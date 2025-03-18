@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.player;
 
+import com.google.common.base.MoreObjects;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
@@ -1738,8 +1739,13 @@ public abstract class Player extends LivingEntity {
         }
     }
 
+    @Nullable
+    public abstract GameType gameMode();
+
     @Override
-    public abstract boolean isSpectator();
+    public boolean isSpectator() {
+        return this.gameMode() == GameType.SPECTATOR;
+    }
 
     @Override
     public boolean canBeHitByProjectile() {
@@ -1751,7 +1757,9 @@ public abstract class Player extends LivingEntity {
         return !this.abilities.flying && !this.isSpectator() && super.isSwimming();
     }
 
-    public abstract boolean isCreative();
+    public boolean isCreative() {
+        return this.gameMode() == GameType.CREATIVE;
+    }
 
     @Override
     public boolean isPushedByFluid() {
@@ -2096,6 +2104,16 @@ public abstract class Player extends LivingEntity {
     @Override
     public boolean onClimbable() {
         return this.abilities.flying ? false : super.onClimbable();
+    }
+
+    public String debugInfo() {
+        return MoreObjects.toStringHelper(this)
+            .add("name", this.getName().getString())
+            .add("id", this.getId())
+            .add("pos", this.position())
+            .add("mode", this.gameMode())
+            .add("permission", this.getPermissionLevel())
+            .toString();
     }
 
     public enum BedSleepingProblem {

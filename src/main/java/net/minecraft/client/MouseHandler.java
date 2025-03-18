@@ -2,17 +2,21 @@ package net.minecraft.client;
 
 import com.mojang.blaze3d.Blaze3D;
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.Window;
 import com.mojang.logging.LogUtils;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.util.Mth;
@@ -50,7 +54,8 @@ public class MouseHandler {
     }
 
     private void onPress(long l, int i, int j, int k) {
-        if (l == this.minecraft.getWindow().getWindow()) {
+        Window window = this.minecraft.getWindow();
+        if (l == window.getWindow()) {
             this.minecraft.getFramerateLimitTracker().onInputReceived();
             if (this.minecraft.screen != null) {
                 this.minecraft.setLastInputType(InputType.MOUSE);
@@ -91,8 +96,8 @@ public class MouseHandler {
                         this.grabMouse();
                     }
                 } else {
-                    double d = this.xpos * this.minecraft.getWindow().getGuiScaledWidth() / this.minecraft.getWindow().getScreenWidth();
-                    double e = this.ypos * this.minecraft.getWindow().getGuiScaledHeight() / this.minecraft.getWindow().getScreenHeight();
+                    double d = this.getScaledXPos(window);
+                    double e = this.getScaledYPos(window);
                     Screen screen = this.minecraft.screen;
                     if (bl) {
                         screen.afterMouseAction();
@@ -105,8 +110,7 @@ public class MouseHandler {
                             CrashReport crashReport = CrashReport.forThrowable(throwable, "mouseClicked event handler");
                             screen.fillCrashDetails(crashReport);
                             CrashReportCategory crashReportCategory = crashReport.addCategory("Mouse");
-                            crashReportCategory.setDetail("Scaled X", d);
-                            crashReportCategory.setDetail("Scaled Y", e);
+                            this.fillMousePositionDetails(crashReportCategory, window);
                             crashReportCategory.setDetail("Button", m);
                             throw new ReportedException(crashReport);
                         }
@@ -119,8 +123,7 @@ public class MouseHandler {
                             CrashReport crashReport2 = CrashReport.forThrowable(throwable2, "mouseReleased event handler");
                             screen.fillCrashDetails(crashReport2);
                             CrashReportCategory crashReportCategory2 = crashReport2.addCategory("Mouse");
-                            crashReportCategory2.setDetail("Scaled X", d);
-                            crashReportCategory2.setDetail("Scaled Y", e);
+                            this.fillMousePositionDetails(crashReportCategory2, window);
                             crashReportCategory2.setDetail("Button", m);
                             throw new ReportedException(crashReport2);
                         }
@@ -149,6 +152,27 @@ public class MouseHandler {
         }
     }
 
+    public void fillMousePositionDetails(CrashReportCategory crashReportCategory, Window window) {
+        crashReportCategory.setDetail(
+            "Mouse location",
+            () -> String.format(
+                Locale.ROOT, "Scaled: (%f, %f). Absolute: (%f, %f)", getScaledXPos(window, this.xpos), getScaledYPos(window, this.ypos), this.xpos, this.ypos
+            )
+        );
+        crashReportCategory.setDetail(
+            "Screen size",
+            () -> String.format(
+                Locale.ROOT,
+                "Scaled: (%d, %d). Absolute: (%d, %d). Scale factor of %f",
+                window.getGuiScaledWidth(),
+                window.getGuiScaledHeight(),
+                window.getWidth(),
+                window.getHeight(),
+                window.getGuiScale()
+            )
+        );
+    }
+
     private void onScroll(long l, double d, double e) {
         if (l == Minecraft.getInstance().getWindow().getWindow()) {
             this.minecraft.getFramerateLimitTracker().onInputReceived();
@@ -158,8 +182,8 @@ public class MouseHandler {
             double h = (bl ? Math.signum(e) : e) * f;
             if (this.minecraft.getOverlay() == null) {
                 if (this.minecraft.screen != null) {
-                    double i = this.xpos * this.minecraft.getWindow().getGuiScaledWidth() / this.minecraft.getWindow().getScreenWidth();
-                    double j = this.ypos * this.minecraft.getWindow().getGuiScaledHeight() / this.minecraft.getWindow().getScreenHeight();
+                    double i = this.getScaledXPos(this.minecraft.getWindow());
+                    double j = this.getScaledYPos(this.minecraft.getWindow());
                     this.minecraft.screen.mouseScrolled(i, j, g, h);
                     this.minecraft.screen.afterMouseAction();
                 } else if (this.minecraft.player != null) {
@@ -255,8 +279,9 @@ public class MouseHandler {
             }
 
             if (screen != null && this.minecraft.getOverlay() == null && bl) {
-                double f = this.xpos * this.minecraft.getWindow().getGuiScaledWidth() / this.minecraft.getWindow().getScreenWidth();
-                double g = this.ypos * this.minecraft.getWindow().getGuiScaledHeight() / this.minecraft.getWindow().getScreenHeight();
+                Window window = this.minecraft.getWindow();
+                double f = this.getScaledXPos(window);
+                double g = this.getScaledYPos(window);
 
                 try {
                     screen.mouseMoved(f, g);
@@ -264,14 +289,13 @@ public class MouseHandler {
                     CrashReport crashReport = CrashReport.forThrowable(throwable, "mouseMoved event handler");
                     screen.fillCrashDetails(crashReport);
                     CrashReportCategory crashReportCategory = crashReport.addCategory("Mouse");
-                    crashReportCategory.setDetail("Scaled X", f);
-                    crashReportCategory.setDetail("Scaled Y", g);
+                    this.fillMousePositionDetails(crashReportCategory, window);
                     throw new ReportedException(crashReport);
                 }
 
                 if (this.activeButton != -1 && this.mousePressedTime > 0.0) {
-                    double h = this.accumulatedDX * this.minecraft.getWindow().getGuiScaledWidth() / this.minecraft.getWindow().getScreenWidth();
-                    double i = this.accumulatedDY * this.minecraft.getWindow().getGuiScaledHeight() / this.minecraft.getWindow().getScreenHeight();
+                    double h = getScaledXPos(window, this.accumulatedDX);
+                    double i = getScaledYPos(window, this.accumulatedDY);
 
                     try {
                         screen.mouseDragged(f, g, this.activeButton, h, i);
@@ -279,8 +303,7 @@ public class MouseHandler {
                         CrashReport crashReport2 = CrashReport.forThrowable(throwable2, "mouseDragged event handler");
                         screen.fillCrashDetails(crashReport2);
                         CrashReportCategory crashReportCategory2 = crashReport2.addCategory("Mouse");
-                        crashReportCategory2.setDetail("Scaled X", f);
-                        crashReportCategory2.setDetail("Scaled Y", g);
+                        this.fillMousePositionDetails(crashReportCategory2, window);
                         throw new ReportedException(crashReport2);
                     }
                 }
@@ -295,6 +318,22 @@ public class MouseHandler {
 
         this.accumulatedDX = 0.0;
         this.accumulatedDY = 0.0;
+    }
+
+    public static double getScaledXPos(Window window, double d) {
+        return d * window.getGuiScaledWidth() / window.getScreenWidth();
+    }
+
+    public double getScaledXPos(Window window) {
+        return getScaledXPos(window, this.xpos);
+    }
+
+    public static double getScaledYPos(Window window, double d) {
+        return d * window.getGuiScaledHeight() / window.getScreenHeight();
+    }
+
+    public double getScaledYPos(Window window) {
+        return getScaledYPos(window, this.ypos);
     }
 
     private void turnPlayer(double d) {
@@ -388,6 +427,14 @@ public class MouseHandler {
 
     public void cursorEntered() {
         this.ignoreFirstMove = true;
+    }
+
+    public void drawDebugMouseInfo(Font font, GuiGraphics guiGraphics) {
+        Window window = this.minecraft.getWindow();
+        double d = this.getScaledXPos(window);
+        double e = this.getScaledYPos(window) - 8.0;
+        String string = String.format(Locale.ROOT, "%.0f,%.0f", d, e);
+        guiGraphics.drawString(font, string, (int)d, (int)e, -1);
     }
 }
 

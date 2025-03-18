@@ -595,15 +595,6 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
     }
 
     @Override
-    public void setMapData(MapId mapId, MapItemSavedData mapItemSavedData) {
-    }
-
-    @Override
-    public MapId getFreeMapId() {
-        return new MapId(0);
-    }
-
-    @Override
     public Scoreboard getScoreboard() {
         return this.connection.scoreboard();
     }

@@ -1309,12 +1309,10 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         return this.getServer().overworld().getDataStorage().get(MapItemSavedData.type(mapId));
     }
 
-    @Override
     public void setMapData(MapId mapId, MapItemSavedData mapItemSavedData) {
         this.getServer().overworld().getDataStorage().set(MapItemSavedData.type(mapId), mapItemSavedData);
     }
 
-    @Override
     public MapId getFreeMapId() {
         return this.getServer().overworld().getDataStorage().computeIfAbsent(MapIndex.TYPE).getNextMapId();
     }

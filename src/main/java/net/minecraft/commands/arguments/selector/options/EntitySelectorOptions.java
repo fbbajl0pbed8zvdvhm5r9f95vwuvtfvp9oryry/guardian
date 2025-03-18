@@ -243,12 +243,12 @@ public class EntitySelectorOptions {
 
                 entitySelectorParser.setIncludesEntities(false);
                 entitySelectorParser.addPredicate(entity -> {
-                    if (!(entity instanceof ServerPlayer)) {
+                    if (entity instanceof ServerPlayer serverPlayer) {
+                        GameType gameType2 = serverPlayer.gameMode();
+                        return gameType2 == gameType ^ bl;
+                    } else {
                         return false;
                     }
-
-                    GameType gameType2 = ((ServerPlayer)entity).gameMode.getGameModeForPlayer();
-                    return bl ? gameType2 != gameType : gameType2 == gameType;
                 });
                 if (bl) {
                     entitySelectorParser.setHasGamemodeNotEquals(true);

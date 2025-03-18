@@ -1075,8 +1075,8 @@ public class ServerGamePacketListenerImpl
                                 if (!this.player.isChangingDimension()
                                     && p > 0.0625
                                     && !this.player.isSleeping()
-                                    && !this.player.gameMode.isCreative()
-                                    && this.player.gameMode.getGameModeForPlayer() != GameType.SPECTATOR) {
+                                    && !this.player.isCreative()
+                                    && !this.player.isSpectator()) {
                                     bl4 = true;
                                     LOGGER.warn("{} moved wrongly!", this.player.getName().getString());
                                 }
@@ -1089,7 +1089,7 @@ public class ServerGamePacketListenerImpl
                                     boolean bl5 = this.player.isAutoSpinAttack();
                                     this.clientIsFloating = s >= -0.03125
                                         && !bl3
-                                        && this.player.gameMode.getGameModeForPlayer() != GameType.SPECTATOR
+                                        && !this.player.isSpectator()
                                         && !this.server.isFlightAllowed()
                                         && !this.player.getAbilities().mayfly
                                         && !this.player.hasEffect(MobEffects.LEVITATION)

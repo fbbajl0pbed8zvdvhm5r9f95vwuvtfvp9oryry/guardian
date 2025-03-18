@@ -69,7 +69,7 @@ public class SmithingMenu extends ItemCombinerMenu {
 
     @Override
     protected void onTake(Player player, ItemStack itemStack) {
-        itemStack.onCraftedBy(player.level(), player, itemStack.getCount());
+        itemStack.onCraftedBy(player, itemStack.getCount());
         this.resultSlots.awardUsedRecipes(player, this.getRelevantItems());
         this.shrinkStackInSlot(0);
         this.shrinkStackInSlot(1);

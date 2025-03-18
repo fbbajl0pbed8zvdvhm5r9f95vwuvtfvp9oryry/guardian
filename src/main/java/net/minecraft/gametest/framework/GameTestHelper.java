@@ -13,6 +13,7 @@ import java.util.function.IntPredicate;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.LongStream;
+import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -289,14 +290,10 @@ public class GameTestHelper {
 
     public Player makeMockPlayer(final GameType gameType) {
         return new Player(this.getLevel(), BlockPos.ZERO, 0.0F, new GameProfile(UUID.randomUUID(), "test-mock-player")) {
+            @Nonnull
             @Override
-            public boolean isSpectator() {
-                return gameType == GameType.SPECTATOR;
-            }
-
-            @Override
-            public boolean isCreative() {
-                return gameType.isCreative();
+            public GameType gameMode() {
+                return gameType;
             }
 
             @Override
@@ -313,13 +310,8 @@ public class GameTestHelper {
             this.getLevel().getServer(), this.getLevel(), commonListenerCookie.gameProfile(), commonListenerCookie.clientInformation()
         ) {
             @Override
-            public boolean isSpectator() {
-                return false;
-            }
-
-            @Override
-            public boolean isCreative() {
-                return true;
+            public GameType gameMode() {
+                return GameType.CREATIVE;
             }
         };
         Connection connection = new Connection(PacketFlow.SERVERBOUND);

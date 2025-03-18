@@ -715,13 +715,15 @@ public class DebugScreenOverlay {
                 .createCommandEncoder()
                 .createRenderPass(gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
             renderPass.setPipeline(renderPipeline);
-            renderPass.setUniform("LineWidth", 4.0F);
+            RenderSystem.setShaderColor(0.0F, 0.0F, 0.0F, 1.0F);
+            RenderSystem.lineWidth(4.0F);
             renderPass.setVertexBuffer(0, this.crosshairBuffer);
             renderPass.setIndexBuffer(gpuBuffer, this.crosshairIndicies.type());
             renderPass.drawIndexed(0, 18);
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            renderPass.setUniform("LineWidth", 2.0F);
+            RenderSystem.lineWidth(2.0F);
             renderPass.drawIndexed(0, 18);
+            RenderSystem.lineWidth(1.0F);
         }
     }
 

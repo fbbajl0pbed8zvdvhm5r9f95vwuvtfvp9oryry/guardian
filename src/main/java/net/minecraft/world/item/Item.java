@@ -269,8 +269,8 @@ public class Item implements FeatureElement, ItemLike {
     public void inventoryTick(ItemStack itemStack, ServerLevel serverLevel, Entity entity, @Nullable EquipmentSlot equipmentSlot) {
     }
 
-    public void onCraftedBy(ItemStack itemStack, Level level, Player player) {
-        this.onCraftedPostProcess(itemStack, level);
+    public void onCraftedBy(ItemStack itemStack, Player player) {
+        this.onCraftedPostProcess(itemStack, player.level());
     }
 
     public void onCraftedPostProcess(ItemStack itemStack, Level level) {

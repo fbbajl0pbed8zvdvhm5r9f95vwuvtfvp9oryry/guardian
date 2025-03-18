@@ -77,7 +77,7 @@ public record PlayerPredicate(
                 return false;
             }
 
-            if (!this.gameType.matches(serverPlayer.gameMode.getGameModeForPlayer())) {
+            if (!this.gameType.matches(serverPlayer.gameMode())) {
                 return false;
             }
 
