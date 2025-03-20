@@ -52,6 +52,7 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.decoration.Brightness;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.BlockBreakingInfo;
 import net.minecraft.nbt.NbtOps;
@@ -1340,22 +1341,23 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
     }
 
     public static int getLightmapCoordinates(BlockRenderView world, BlockPos pos) {
-        return getLightmapCoordinates(world, world.getBlockState(pos), pos);
+        return getLightmapCoordinates(WorldRenderer.BrightnessGetter.DEFAULT, world, world.getBlockState(pos), pos);
     }
 
-    public static int getLightmapCoordinates(BlockRenderView world, BlockState state, BlockPos pos) {
+    public static int getLightmapCoordinates(WorldRenderer.BrightnessGetter brightnessGetter, BlockRenderView world, BlockState state, BlockPos pos) {
         if (state.hasEmissiveLighting(world, pos)) {
             return 15728880;
+        } else {
+            int i = brightnessGetter.packedBrightness(world, pos);
+            int j = LightmapTextureManager.getBlockLightCoordinates(i);
+            int k = state.getLuminance();
+            if (j < k) {
+                int l = LightmapTextureManager.getSkyLightCoordinates(i);
+                return LightmapTextureManager.pack(k, l);
+            } else {
+                return i;
+            }
         }
-
-        int i = world.getLightLevel(LightType.SKY, pos);
-        int j = world.getLightLevel(LightType.BLOCK, pos);
-        int k = state.getLuminance();
-        if (j < k) {
-            j = k;
-        }
-
-        return i << 20 | j << 4;
     }
 
     public boolean isRenderingReady(BlockPos pos) {
@@ -1410,6 +1412,18 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
 
     public CloudRenderer getCloudRenderer() {
         return this.cloudRenderer;
+    }
+
+    @FunctionalInterface
+    @Environment(EnvType.CLIENT)
+    public interface BrightnessGetter {
+        WorldRenderer.BrightnessGetter DEFAULT = (world, pos) -> {
+            int i = world.getLightLevel(LightType.SKY, pos);
+            int j = world.getLightLevel(LightType.BLOCK, pos);
+            return Brightness.pack(j, i);
+        };
+
+        int packedBrightness(BlockRenderView world, BlockPos pos);
     }
 }
 

@@ -61,8 +61,8 @@ public class EntityTrackerEntry {
     private final Entity entity;
     private final int tickInterval;
     private final boolean alwaysUpdateVelocity;
-    private final Consumer<Packet<?>> receiver;
-    private final BiConsumer<Packet<?>, List<UUID>> packetSender;
+    private final Consumer<Packet<?>> watchingSender;
+    private final BiConsumer<Packet<?>, List<UUID>> filteredWatchingSender;
     private final TrackedPosition trackedPos = new TrackedPosition();
     private byte lastYaw;
     private byte lastPitch;
@@ -81,15 +81,15 @@ public class EntityTrackerEntry {
         Entity entity,
         int tickInterval,
         boolean alwaysUpdateVelocity,
-        Consumer<Packet<?>> receiver,
-        BiConsumer<Packet<?>, List<UUID>> packetSender
+        Consumer<Packet<?>> watchingSender,
+        BiConsumer<Packet<?>, List<UUID>> filteredWatchingSender
     ) {
         this.world = world;
-        this.receiver = receiver;
+        this.watchingSender = watchingSender;
         this.entity = entity;
         this.tickInterval = tickInterval;
         this.alwaysUpdateVelocity = alwaysUpdateVelocity;
-        this.packetSender = packetSender;
+        this.filteredWatchingSender = filteredWatchingSender;
         this.trackedPos.setPos(entity.getSyncedPos());
         this.velocity = entity.getVelocity();
         this.lastYaw = MathHelper.packDegrees(entity.getYaw());
@@ -103,7 +103,7 @@ public class EntityTrackerEntry {
         List<Entity> list = this.entity.getPassengerList();
         if (!list.equals(this.lastPassengers)) {
             List<UUID> list2 = this.streamChangedPassengers(list).map(Entity::getUuid).toList();
-            this.packetSender.accept(new EntityPassengersSetS2CPacket(this.entity), list2);
+            this.filteredWatchingSender.accept(new EntityPassengersSetS2CPacket(this.entity), list2);
             this.lastPassengers = list;
         }
 
@@ -132,7 +132,7 @@ public class EntityTrackerEntry {
             boolean bl = Math.abs(b - this.lastYaw) >= 1 || Math.abs(c - this.lastPitch) >= 1;
             if (this.entity.hasVehicle()) {
                 if (bl) {
-                    this.receiver.accept(new EntityS2CPacket.Rotate(this.entity.getId(), b, c, this.entity.isOnGround()));
+                    this.watchingSender.accept(new EntityS2CPacket.Rotate(this.entity.getId(), b, c, this.entity.isOnGround()));
                     this.lastYaw = b;
                     this.lastPitch = c;
                 }
@@ -181,7 +181,7 @@ public class EntityTrackerEntry {
                     if (d > 1.0E-7 || d > 0.0 && vec3d2.lengthSquared() == 0.0) {
                         this.velocity = vec3d2;
                         if (this.entity instanceof ExplosiveProjectileEntity explosiveProjectileEntity) {
-                            this.receiver
+                            this.watchingSender
                                 .accept(
                                     new BundleS2CPacket(
                                         List.of(
@@ -191,13 +191,13 @@ public class EntityTrackerEntry {
                                     )
                                 );
                         } else {
-                            this.receiver.accept(new EntityVelocityUpdateS2CPacket(this.entity.getId(), this.velocity));
+                            this.watchingSender.accept(new EntityVelocityUpdateS2CPacket(this.entity.getId(), this.velocity));
                         }
                     }
                 }
 
                 if (packet2 != null) {
-                    this.receiver.accept(packet2);
+                    this.watchingSender.accept(packet2);
                 }
 
                 this.syncEntityData();
@@ -215,7 +215,7 @@ public class EntityTrackerEntry {
 
             byte e = MathHelper.packDegrees(this.entity.getHeadYaw());
             if (Math.abs(e - this.lastHeadYaw) >= 1) {
-                this.receiver.accept(new EntitySetHeadYawS2CPacket(this.entity, e));
+                this.watchingSender.accept(new EntitySetHeadYawS2CPacket(this.entity, e));
                 this.lastHeadYaw = e;
             }
 
@@ -245,7 +245,7 @@ public class EntityTrackerEntry {
             boolean bl = this.trackedPos.subtract(vec3d2).lengthSquared() >= 7.6293945E-6F;
             boolean bl2 = bl || this.trackingTick % 60 == 0;
             if (bl2 || changedAngles || d > 1.0E-7) {
-                this.receiver
+                this.watchingSender
                     .accept(
                         new MoveMinecartAlongTrackS2CPacket(
                             this.entity.getId(),
@@ -258,7 +258,7 @@ public class EntityTrackerEntry {
                     );
             }
         } else {
-            this.receiver.accept(new MoveMinecartAlongTrackS2CPacket(this.entity.getId(), List.copyOf(controller.stagingLerpSteps)));
+            this.watchingSender.accept(new MoveMinecartAlongTrackS2CPacket(this.entity.getId(), List.copyOf(controller.stagingLerpSteps)));
             controller.stagingLerpSteps.clear();
         }
 
@@ -379,7 +379,7 @@ public class EntityTrackerEntry {
      * Sends a packet for synchronization with watcher and tracked player (if applicable)
      */
     private void sendSyncPacket(Packet<?> packet) {
-        this.receiver.accept(packet);
+        this.watchingSender.accept(packet);
         if (this.entity instanceof ServerPlayerEntity) {
             ((ServerPlayerEntity)this.entity).networkHandler.sendPacket(packet);
         }

@@ -10,16 +10,26 @@ public record Brightness(int block, int sky) {
         instance -> instance.group(LIGHT_LEVEL_CODEC.fieldOf("block").forGetter(Brightness::block), LIGHT_LEVEL_CODEC.fieldOf("sky").forGetter(Brightness::sky))
             .apply(instance, Brightness::new)
     );
-    public static Brightness FULL = new Brightness(15, 15);
+    public static final Brightness FULL = new Brightness(15, 15);
+
+    public static int pack(int block, int sky) {
+        return block << 4 | sky << 20;
+    }
 
     public int pack() {
-        return this.block << 4 | this.sky << 20;
+        return pack(this.block, this.sky);
+    }
+
+    public static int unpackBlock(int packed) {
+        return packed >> 4 & 65535;
+    }
+
+    public static int unpackSky(int packed) {
+        return packed >> 20 & 65535;
     }
 
     public static Brightness unpack(int packed) {
-        int i = packed >> 4 & 65535;
-        int j = packed >> 20 & 65535;
-        return new Brightness(i, j);
+        return new Brightness(unpackBlock(packed), unpackSky(packed));
     }
 }
 

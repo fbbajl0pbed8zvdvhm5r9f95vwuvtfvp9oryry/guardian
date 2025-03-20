@@ -42,7 +42,10 @@ public class BrushableBlockEntityRenderer implements BlockEntityRenderer<Brushab
                         matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees((bl ? 90 : 0) + 11));
                         matrixStack.scale(0.5F, 0.5F, 0.5F);
                         int l = WorldRenderer.getLightmapCoordinates(
-                            brushableBlockEntity.getWorld(), brushableBlockEntity.getCachedState(), brushableBlockEntity.getPos().offset(direction)
+                            WorldRenderer.BrightnessGetter.DEFAULT,
+                            brushableBlockEntity.getWorld(),
+                            brushableBlockEntity.getCachedState(),
+                            brushableBlockEntity.getPos().offset(direction)
                         );
                         this.itemRenderer
                             .renderItem(

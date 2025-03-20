@@ -541,6 +541,21 @@ public class BlockModelRenderer {
             long2FloatLinkedOpenHashMap.defaultReturnValue(Float.NaN);
             return long2FloatLinkedOpenHashMap;
         });
+        private final WorldRenderer.BrightnessGetter brightnessCache = (world, pos) -> {
+            long l = pos.asLong();
+            int i = this.intCache.get(l);
+            if (i != Integer.MAX_VALUE) {
+                return i;
+            }
+
+            int j = WorldRenderer.BrightnessGetter.DEFAULT.packedBrightness(world, pos);
+            if (this.intCache.size() == 100) {
+                this.intCache.removeFirstInt();
+            }
+
+            this.intCache.put(l, j);
+            return j;
+        };
 
         private BrightnessCache() {
         }
@@ -556,24 +571,7 @@ public class BlockModelRenderer {
         }
 
         public int getInt(BlockState state, BlockRenderView world, BlockPos pos) {
-            long l = pos.asLong();
-            if (this.enabled) {
-                int i = this.intCache.get(l);
-                if (i != Integer.MAX_VALUE) {
-                    return i;
-                }
-            }
-
-            int j = WorldRenderer.getLightmapCoordinates(world, state, pos);
-            if (this.enabled) {
-                if (this.intCache.size() == 100) {
-                    this.intCache.removeFirstInt();
-                }
-
-                this.intCache.put(l, j);
-            }
-
-            return j;
+            return WorldRenderer.getLightmapCoordinates(this.enabled ? this.brightnessCache : WorldRenderer.BrightnessGetter.DEFAULT, world, state, pos);
         }
 
         public float getFloat(BlockState state, BlockRenderView blockView, BlockPos pos) {
