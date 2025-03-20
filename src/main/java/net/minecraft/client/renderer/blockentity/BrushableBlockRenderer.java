@@ -40,7 +40,10 @@ public class BrushableBlockRenderer implements BlockEntityRenderer<BrushableBloc
                         poseStack.mulPose(Axis.YP.rotationDegrees((bl ? 90 : 0) + 11));
                         poseStack.scale(0.5F, 0.5F, 0.5F);
                         int l = LevelRenderer.getLightColor(
-                            brushableBlockEntity.getLevel(), brushableBlockEntity.getBlockState(), brushableBlockEntity.getBlockPos().relative(direction)
+                            LevelRenderer.BrightnessGetter.DEFAULT,
+                            brushableBlockEntity.getLevel(),
+                            brushableBlockEntity.getBlockState(),
+                            brushableBlockEntity.getBlockPos().relative(direction)
                         );
                         this.itemRenderer
                             .renderStatic(

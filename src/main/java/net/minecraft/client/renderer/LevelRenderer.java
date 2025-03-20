@@ -71,6 +71,7 @@ import net.minecraft.server.level.ParticleStatus;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.Brightness;
 import net.minecraft.util.Mth;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.util.profiling.Profiler;
@@ -1311,22 +1312,25 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     }
 
     public static int getLightColor(BlockAndTintGetter blockAndTintGetter, BlockPos blockPos) {
-        return getLightColor(blockAndTintGetter, blockAndTintGetter.getBlockState(blockPos), blockPos);
+        return getLightColor(LevelRenderer.BrightnessGetter.DEFAULT, blockAndTintGetter, blockAndTintGetter.getBlockState(blockPos), blockPos);
     }
 
-    public static int getLightColor(BlockAndTintGetter blockAndTintGetter, BlockState blockState, BlockPos blockPos) {
+    public static int getLightColor(
+        LevelRenderer.BrightnessGetter brightnessGetter, BlockAndTintGetter blockAndTintGetter, BlockState blockState, BlockPos blockPos
+    ) {
         if (blockState.emissiveRendering(blockAndTintGetter, blockPos)) {
             return 15728880;
+        } else {
+            int i = brightnessGetter.packedBrightness(blockAndTintGetter, blockPos);
+            int j = LightTexture.block(i);
+            int k = blockState.getLightEmission();
+            if (j < k) {
+                int l = LightTexture.sky(i);
+                return LightTexture.pack(k, l);
+            } else {
+                return i;
+            }
         }
-
-        int i = blockAndTintGetter.getBrightness(LightLayer.SKY, blockPos);
-        int j = blockAndTintGetter.getBrightness(LightLayer.BLOCK, blockPos);
-        int k = blockState.getLightEmission();
-        if (j < k) {
-            j = k;
-        }
-
-        return i << 20 | j << 4;
     }
 
     public boolean isSectionCompiled(BlockPos blockPos) {
@@ -1381,6 +1385,18 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
     public CloudRenderer getCloudRenderer() {
         return this.cloudRenderer;
+    }
+
+    @FunctionalInterface
+    @Environment(EnvType.CLIENT)
+    public interface BrightnessGetter {
+        LevelRenderer.BrightnessGetter DEFAULT = (blockAndTintGetter, blockPos) -> {
+            int i = blockAndTintGetter.getBrightness(LightLayer.SKY, blockPos);
+            int j = blockAndTintGetter.getBrightness(LightLayer.BLOCK, blockPos);
+            return Brightness.pack(j, i);
+        };
+
+        int packedBrightness(BlockAndTintGetter blockAndTintGetter, BlockPos blockPos);
     }
 }
 

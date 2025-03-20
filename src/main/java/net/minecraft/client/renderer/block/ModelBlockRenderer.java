@@ -892,6 +892,21 @@ public class ModelBlockRenderer {
             long2FloatLinkedOpenHashMap.defaultReturnValue(Float.NaN);
             return long2FloatLinkedOpenHashMap;
         });
+        private final LevelRenderer.BrightnessGetter cachedBrightnessGetter = (blockAndTintGetter, blockPos) -> {
+            long l = blockPos.asLong();
+            int i = this.colorCache.get(l);
+            if (i != Integer.MAX_VALUE) {
+                return i;
+            }
+
+            int j = LevelRenderer.BrightnessGetter.DEFAULT.packedBrightness(blockAndTintGetter, blockPos);
+            if (this.colorCache.size() == 100) {
+                this.colorCache.removeFirstInt();
+            }
+
+            this.colorCache.put(l, j);
+            return j;
+        };
 
         private Cache() {
         }
@@ -907,24 +922,9 @@ public class ModelBlockRenderer {
         }
 
         public int getLightColor(BlockState blockState, BlockAndTintGetter blockAndTintGetter, BlockPos blockPos) {
-            long l = blockPos.asLong();
-            if (this.enabled) {
-                int i = this.colorCache.get(l);
-                if (i != Integer.MAX_VALUE) {
-                    return i;
-                }
-            }
-
-            int j = LevelRenderer.getLightColor(blockAndTintGetter, blockState, blockPos);
-            if (this.enabled) {
-                if (this.colorCache.size() == 100) {
-                    this.colorCache.removeFirstInt();
-                }
-
-                this.colorCache.put(l, j);
-            }
-
-            return j;
+            return LevelRenderer.getLightColor(
+                this.enabled ? this.cachedBrightnessGetter : LevelRenderer.BrightnessGetter.DEFAULT, blockAndTintGetter, blockState, blockPos
+            );
         }
 
         public float getShadeBrightness(BlockState blockState, BlockAndTintGetter blockAndTintGetter, BlockPos blockPos) {
