@@ -1094,7 +1094,7 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
         }
     }
 
-    protected void tickBlockCollision(Vec3d lastRenderPos, Vec3d pos) {
+    public void tickBlockCollision(Vec3d lastRenderPos, Vec3d pos) {
         this.tickBlockCollisions(List.of(new Entity.QueuedCollisionCheck(lastRenderPos, pos)));
     }
 

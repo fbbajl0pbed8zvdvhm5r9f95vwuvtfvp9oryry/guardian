@@ -45,7 +45,7 @@ public class SelectiveNbtCollector extends NbtCollector {
         if (this.getDepth() > nbtTreeNode.depth()) {
             return super.visitSubNbtType(type);
         } else if (this.queriesLeft <= 0) {
-            return NbtScanner.NestedResult.HALT;
+            return NbtScanner.NestedResult.BREAK;
         } else {
             return !this.allPossibleTypes.contains(type) ? NbtScanner.NestedResult.SKIP : super.visitSubNbtType(type);
         }

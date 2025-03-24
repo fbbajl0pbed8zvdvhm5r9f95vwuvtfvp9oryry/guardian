@@ -189,10 +189,13 @@ public class PistonBlockEntity extends BlockEntity {
 
     private static void moveEntity(Direction direction, Entity entity, double distance, Direction movementDirection) {
         ENTITY_MOVEMENT_DIRECTION.set(direction);
+        Vec3d vec3d = entity.getPos();
         entity.move(
             MovementType.PISTON,
             new Vec3d(distance * movementDirection.getOffsetX(), distance * movementDirection.getOffsetY(), distance * movementDirection.getOffsetZ())
         );
+        entity.tickBlockCollision(vec3d, entity.getPos());
+        entity.popQueuedCollisionCheck();
         ENTITY_MOVEMENT_DIRECTION.set(null);
     }
 
