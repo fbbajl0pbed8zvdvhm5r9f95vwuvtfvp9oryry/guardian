@@ -185,7 +185,10 @@ public class PistonMovingBlockEntity extends BlockEntity {
 
     private static void moveEntityByPiston(Direction direction, Entity entity, double d, Direction direction2) {
         NOCLIP.set(direction);
+        Vec3 vec3 = entity.position();
         entity.move(MoverType.PISTON, new Vec3(d * direction2.getStepX(), d * direction2.getStepY(), d * direction2.getStepZ()));
+        entity.applyEffectsFromBlocks(vec3, entity.position());
+        entity.removeLatestMovementRecordingBatch();
         NOCLIP.set(null);
     }
 

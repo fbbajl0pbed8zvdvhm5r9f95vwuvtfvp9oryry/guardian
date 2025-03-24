@@ -788,7 +788,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         }
     }
 
-    protected void applyEffectsFromBlocks(Vec3 vec3, Vec3 vec32) {
+    public void applyEffectsFromBlocks(Vec3 vec3, Vec3 vec32) {
         this.applyEffectsFromBlocks(List.of(new Entity.Movement(vec3, vec32)));
     }
 
