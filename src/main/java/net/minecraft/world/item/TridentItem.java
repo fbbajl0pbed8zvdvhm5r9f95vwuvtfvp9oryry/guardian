@@ -1,7 +1,6 @@
 package net.minecraft.world.item;
 
 import java.util.List;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Position;
@@ -13,7 +12,6 @@ import net.minecraft.stats.Stats;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
@@ -28,7 +26,6 @@ import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 public class TridentItem extends Item implements ProjectileItem {
@@ -52,12 +49,7 @@ public class TridentItem extends Item implements ProjectileItem {
     }
 
     public static Tool createToolProperties() {
-        return new Tool(List.of(), 1.0F, 2);
-    }
-
-    @Override
-    public boolean canAttackBlock(BlockState state, Level level, BlockPos pos, Player player) {
-        return !player.isCreative();
+        return new Tool(List.of(), 1.0F, 2, false);
     }
 
     @Override
@@ -92,11 +84,10 @@ public class TridentItem extends Item implements ProjectileItem {
             if (level instanceof ServerLevel serverLevel) {
                 stack.hurtWithoutBreaking(1, player);
                 if (f == 0.0F) {
-                    ThrownTrident thrownTrident = Projectile.spawnProjectileFromRotation(ThrownTrident::new, serverLevel, stack, player, 0.0F, 2.5F, 1.0F);
+                    ItemStack itemStack = stack.consumeAndReturn(1, player);
+                    ThrownTrident thrownTrident = Projectile.spawnProjectileFromRotation(ThrownTrident::new, serverLevel, itemStack, player, 0.0F, 2.5F, 1.0F);
                     if (player.hasInfiniteMaterials()) {
                         thrownTrident.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
-                    } else {
-                        player.getInventory().removeItem(stack);
                     }
 
                     level.playSound(null, thrownTrident, holder.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
@@ -144,19 +135,6 @@ public class TridentItem extends Item implements ProjectileItem {
 
         player.startUsingItem(hand);
         return InteractionResult.CONSUME;
-    }
-
-    /**
-     * Current implementations of this method in child classes do not use the entry argument beside ev. They just raise the damage on the stack.
-     */
-    @Override
-    public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-        return true;
-    }
-
-    @Override
-    public void postHurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-        stack.hurtAndBreak(1, attacker, EquipmentSlot.MAINHAND);
     }
 
     @Override

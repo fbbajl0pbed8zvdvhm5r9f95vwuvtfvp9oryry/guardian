@@ -34,7 +34,6 @@ import net.minecraft.data.structures.SnbtToNbt;
 import net.minecraft.data.structures.StructureUpdater;
 import net.minecraft.data.tags.BannerPatternTagsProvider;
 import net.minecraft.data.tags.BiomeTagsProvider;
-import net.minecraft.data.tags.CatVariantTagsProvider;
 import net.minecraft.data.tags.DamageTypeTagsProvider;
 import net.minecraft.data.tags.EntityTypeTagsProvider;
 import net.minecraft.data.tags.FlatLevelGeneratorPresetTagsProvider;
@@ -46,7 +45,6 @@ import net.minecraft.data.tags.PoiTypeTagsProvider;
 import net.minecraft.data.tags.StructureTagsProvider;
 import net.minecraft.data.tags.TagsProvider;
 import net.minecraft.data.tags.TradeRebalanceEnchantmentTagsProvider;
-import net.minecraft.data.tags.TradeRebalanceStructureTagsProvider;
 import net.minecraft.data.tags.VanillaBlockTagsProvider;
 import net.minecraft.data.tags.VanillaEnchantmentTagsProvider;
 import net.minecraft.data.tags.VanillaItemTagsProvider;
@@ -113,7 +111,6 @@ public class Main {
         TagsProvider<Biome> tagsProvider3 = packGenerator2.addProvider(bindRegistries(BiomeTagsProvider::new, completableFuture));
         TagsProvider<BannerPattern> tagsProvider4 = packGenerator2.addProvider(bindRegistries(BannerPatternTagsProvider::new, completableFuture));
         TagsProvider<Structure> tagsProvider5 = packGenerator2.addProvider(bindRegistries(StructureTagsProvider::new, completableFuture));
-        packGenerator2.addProvider(bindRegistries(CatVariantTagsProvider::new, completableFuture));
         packGenerator2.addProvider(bindRegistries(DamageTypeTagsProvider::new, completableFuture));
         packGenerator2.addProvider(bindRegistries(EntityTypeTagsProvider::new, completableFuture));
         packGenerator2.addProvider(bindRegistries(FlatLevelGeneratorPresetTagsProvider::new, completableFuture));
@@ -144,7 +141,6 @@ public class Main {
             )
         );
         packGenerator5.addProvider(bindRegistries(TradeRebalanceLootTableProvider::create, completableFuture));
-        packGenerator5.addProvider(bindRegistries(TradeRebalanceStructureTagsProvider::new, completableFuture));
         packGenerator5.addProvider(bindRegistries(TradeRebalanceEnchantmentTagsProvider::new, completableFuture));
         packGenerator2 = dataGenerator.getBuiltinDatapack(server, "redstone_experiments");
         packGenerator2.addProvider(

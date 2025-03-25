@@ -2,9 +2,12 @@ package net.minecraft.data.tags;
 
 import java.util.Comparator;
 import java.util.concurrent.CompletableFuture;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Items;
@@ -60,6 +63,7 @@ public class VanillaItemTagsProvider extends ItemTagsProvider {
         this.copy(BlockTags.WOODEN_TRAPDOORS, ItemTags.WOODEN_TRAPDOORS);
         this.copy(BlockTags.TRAPDOORS, ItemTags.TRAPDOORS);
         this.copy(BlockTags.SMALL_FLOWERS, ItemTags.SMALL_FLOWERS);
+        this.copy(BlockTags.FLOWERS, ItemTags.FLOWERS);
         this.copy(BlockTags.BEDS, ItemTags.BEDS);
         this.copy(BlockTags.FENCES, ItemTags.FENCES);
         this.copy(BlockTags.BEE_ATTRACTIVE, ItemTags.BEE_FOOD);
@@ -144,6 +148,7 @@ public class VanillaItemTagsProvider extends ItemTagsProvider {
                 Items.BAMBOO_CHEST_RAFT,
                 Items.CHERRY_CHEST_BOAT
             );
+        this.tag(ItemTags.EGGS).add(Items.EGG, Items.BLUE_EGG, Items.BROWN_EGG);
         this.tag(ItemTags.FISHES).add(Items.COD, Items.COOKED_COD, Items.SALMON, Items.COOKED_SALMON, Items.PUFFERFISH, Items.TROPICAL_FISH);
         this.copy(BlockTags.STANDING_SIGNS, ItemTags.SIGNS);
         this.copy(BlockTags.CEILING_HANGING_SIGNS, ItemTags.HANGING_SIGNS);
@@ -363,10 +368,15 @@ public class VanillaItemTagsProvider extends ItemTagsProvider {
                 Items.PIGLIN_HEAD
             );
         this.tag(ItemTags.TRIMMABLE_ARMOR).addTag(ItemTags.FOOT_ARMOR).addTag(ItemTags.LEG_ARMOR).addTag(ItemTags.CHEST_ARMOR).addTag(ItemTags.HEAD_ARMOR);
-        provider.lookupOrThrow(Registries.TRIM_MATERIAL)
-            .listElements()
-            .sorted(Comparator.comparing(reference -> reference.key().location()))
-            .forEach(reference -> this.tag(ItemTags.TRIM_MATERIALS).add(reference.value().ingredient().value()));
+        this.tag(ItemTags.TRIM_MATERIALS)
+            .addAll(
+                provider.lookupOrThrow(Registries.ITEM)
+                    .listElements()
+                    .filter(reference -> reference.value().components().has(DataComponents.PROVIDES_TRIM_MATERIAL))
+                    .map(Holder.Reference::key)
+                    .sorted(Comparator.comparing(ResourceKey::location))
+                    .toList()
+            );
         this.tag(ItemTags.BOOKSHELF_BOOKS).add(Items.BOOK, Items.WRITTEN_BOOK, Items.ENCHANTED_BOOK, Items.WRITABLE_BOOK, Items.KNOWLEDGE_BOOK);
         this.tag(ItemTags.NOTE_BLOCK_TOP_INSTRUMENTS)
             .add(
@@ -382,6 +392,7 @@ public class VanillaItemTagsProvider extends ItemTagsProvider {
         this.tag(ItemTags.VILLAGER_PLANTABLE_SEEDS)
             .add(Items.WHEAT_SEEDS, Items.POTATO, Items.CARROT, Items.BEETROOT_SEEDS, Items.TORCHFLOWER_SEEDS, Items.PITCHER_POD);
         this.tag(ItemTags.VILLAGER_PICKS_UP).addTag(ItemTags.VILLAGER_PLANTABLE_SEEDS).add(Items.BREAD, Items.WHEAT, Items.BEETROOT);
+        this.tag(ItemTags.BOOK_CLONING_TARGET).add(Items.WRITABLE_BOOK);
         this.tag(ItemTags.FOOT_ARMOR_ENCHANTABLE).addTag(ItemTags.FOOT_ARMOR);
         this.tag(ItemTags.LEG_ARMOR_ENCHANTABLE).addTag(ItemTags.LEG_ARMOR);
         this.tag(ItemTags.CHEST_ARMOR_ENCHANTABLE).addTag(ItemTags.CHEST_ARMOR);

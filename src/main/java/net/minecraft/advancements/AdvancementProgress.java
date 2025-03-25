@@ -17,6 +17,7 @@ import java.util.Set;
 import java.util.Map.Entry;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ExtraCodecs;
@@ -27,18 +28,18 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
         .xmap(Instant::from, instant -> instant.atZone(ZoneId.systemDefault()));
     private static final Codec<Map<String, CriterionProgress>> CRITERIA_CODEC = Codec.unboundedMap(Codec.STRING, OBTAINED_TIME_CODEC)
         .xmap(
-            achievements -> achievements.entrySet().stream().collect(Collectors.toMap(Entry::getKey, entry -> new CriterionProgress(entry.getValue()))),
-            achievements -> achievements.entrySet()
+            map -> Util.mapValues((Map<String, Instant>)map, CriterionProgress::new),
+            map -> map.entrySet()
                 .stream()
-                .filter(criteria -> criteria.getValue().isDone())
+                .filter(entry -> entry.getValue().isDone())
                 .collect(Collectors.toMap(Entry::getKey, entry -> Objects.requireNonNull(entry.getValue().getObtained())))
         );
     public static final Codec<AdvancementProgress> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                CRITERIA_CODEC.optionalFieldOf("criteria", Map.of()).forGetter(progress -> progress.criteria),
+                CRITERIA_CODEC.optionalFieldOf("criteria", Map.of()).forGetter(advancementProgress -> advancementProgress.criteria),
                 Codec.BOOL.fieldOf("done").orElse(true).forGetter(AdvancementProgress::isDone)
             )
-            .apply(instance, (criteria, done) -> new AdvancementProgress(new HashMap<>(criteria)))
+            .apply(instance, (map, boolean_) -> new AdvancementProgress(new HashMap<>(map)))
     );
     private final Map<String, CriterionProgress> criteria;
     private AdvancementRequirements requirements = AdvancementRequirements.EMPTY;
@@ -53,7 +54,7 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
 
     public void update(AdvancementRequirements requirements) {
         Set<String> set = requirements.names();
-        this.criteria.entrySet().removeIf(criteria -> !set.contains(criteria.getKey()));
+        this.criteria.entrySet().removeIf(entry -> !set.contains(entry.getKey()));
 
         for (String string : set) {
             this.criteria.putIfAbsent(string, new CriterionProgress());
@@ -102,7 +103,7 @@ public class AdvancementProgress implements Comparable<AdvancementProgress> {
     }
 
     public void serializeToNetwork(FriendlyByteBuf buffer) {
-        buffer.writeMap(this.criteria, FriendlyByteBuf::writeUtf, (bufferx, criterionProgress) -> criterionProgress.serializeToNetwork(bufferx));
+        buffer.writeMap(this.criteria, FriendlyByteBuf::writeUtf, (friendlyByteBuf, criterionProgress) -> criterionProgress.serializeToNetwork(friendlyByteBuf));
     }
 
     public static AdvancementProgress fromNetwork(FriendlyByteBuf buffer) {

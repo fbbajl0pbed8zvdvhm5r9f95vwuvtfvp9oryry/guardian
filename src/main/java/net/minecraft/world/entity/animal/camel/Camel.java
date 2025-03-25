@@ -4,6 +4,7 @@ import com.google.common.annotations.VisibleForTesting;
 import com.mojang.serialization.Dynamic;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.DebugPackets;
@@ -17,6 +18,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.DifficultyInstance;
@@ -29,6 +31,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
@@ -43,7 +46,9 @@ import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -62,6 +67,7 @@ public class Camel extends AbstractHorse {
     private static final int STANDUP_DURATION_TICKS = 52;
     private static final int IDLE_MINIMAL_DURATION_TICKS = 80;
     private static final float SITTING_HEIGHT_DIFFERENCE = 1.43F;
+    private static final long DEFAULT_LAST_POSE_CHANGE_TICK = 0L;
     public static final EntityDataAccessor<Boolean> DASH = SynchedEntityData.defineId(Camel.class, EntityDataSerializers.BOOLEAN);
     public static final EntityDataAccessor<Long> LAST_POSE_CHANGE_TICK = SynchedEntityData.defineId(Camel.class, EntityDataSerializers.LONG);
     public final AnimationState sitAnimationState = new AnimationState();
@@ -92,7 +98,7 @@ public class Camel extends AbstractHorse {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        long l = compound.getLong("LastPoseTick");
+        long l = compound.getLongOr("LastPoseTick", 0L);
         if (l < 0L) {
             this.setPose(Pose.SITTING);
         }
@@ -122,6 +128,12 @@ public class Camel extends AbstractHorse {
         CamelAi.initMemories(this, level.getRandom());
         this.resetLastPoseChangeTickToFullStand(level.getLevel().getGameTime());
         return super.finalizeSpawn(level, difficulty, spawnReason, spawnGroupData);
+    }
+
+    public static boolean checkCamelSpawnRules(
+        EntityType<Camel> entityType, LevelAccessor level, EntitySpawnReason spawnReason, BlockPos pos, RandomSource random
+    ) {
+        return level.getBlockState(pos.below()).is(BlockTags.CAMELS_SPAWNABLE_ON) && isBrightEnoughToSpawn(level, pos);
     }
 
     @Override
@@ -166,7 +178,7 @@ public class Camel extends AbstractHorse {
         if (this.dashCooldown > 0) {
             this.dashCooldown--;
             if (this.dashCooldown == 0) {
-                this.level().playSound((Player)null, this.blockPosition(), SoundEvents.CAMEL_DASH_READY, SoundSource.NEUTRAL, 1.0F, 1.0F);
+                this.level().playSound(null, this.blockPosition(), SoundEvents.CAMEL_DASH_READY, SoundSource.NEUTRAL, 1.0F, 1.0F);
             }
         }
 
@@ -592,8 +604,8 @@ public class Camel extends AbstractHorse {
     }
 
     @Override
-    public SoundEvent getSaddleSoundEvent() {
-        return SoundEvents.CAMEL_SADDLE;
+    protected Holder<SoundEvent> getEquipSound(EquipmentSlot slot, ItemStack stack, Equippable equippable) {
+        return slot == EquipmentSlot.SADDLE ? SoundEvents.CAMEL_SADDLE : super.getEquipSound(slot, stack, equippable);
     }
 
     @Override

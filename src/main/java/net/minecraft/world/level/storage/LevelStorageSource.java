@@ -213,7 +213,7 @@ public class LevelStorageSource {
 
     static Dynamic<?> readLevelDataTagFixed(Path levelPath, DataFixer dataFixer) throws IOException {
         CompoundTag compoundTag = readLevelDataTagRaw(levelPath);
-        CompoundTag compoundTag2 = compoundTag.getCompound("Data");
+        CompoundTag compoundTag2 = compoundTag.getCompoundOrEmpty("Data");
         int i = NbtUtils.getDataVersion(compoundTag2, -1);
         Dynamic<?> dynamic = DataFixTypes.LEVEL.updateToCurrentVersion(dataFixer, new Dynamic<>(NbtOps.INSTANCE, compoundTag2), i);
         dynamic = dynamic.update("Player", dynamicx -> DataFixTypes.PLAYER.updateToCurrentVersion(dataFixer, dynamicx, i));
@@ -233,7 +233,7 @@ public class LevelStorageSource {
                 }
 
                 if (readLightweightData(path) instanceof CompoundTag compoundTag) {
-                    CompoundTag compoundTag2 = compoundTag.getCompound("Data");
+                    CompoundTag compoundTag2 = compoundTag.getCompoundOrEmpty("Data");
                     int i = NbtUtils.getDataVersion(compoundTag2, -1);
                     Dynamic<?> dynamic = DataFixTypes.LEVEL.updateToCurrentVersion(this.fixerUpper, new Dynamic<>(NbtOps.INSTANCE, compoundTag2), i);
                     return this.makeLevelSummary(dynamic, levelDirectory, locked);
@@ -575,7 +575,7 @@ public class LevelStorageSource {
         private void modifyLevelDataWithoutDatafix(Consumer<CompoundTag> modifier) throws IOException {
             this.checkLock();
             CompoundTag compoundTag = LevelStorageSource.readLevelDataTagRaw(this.levelDirectory.dataFile());
-            modifier.accept(compoundTag.getCompound("Data"));
+            modifier.accept(compoundTag.getCompoundOrEmpty("Data"));
             this.saveLevelData(compoundTag);
         }
 

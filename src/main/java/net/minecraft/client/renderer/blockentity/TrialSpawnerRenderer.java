@@ -10,6 +10,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.TrialSpawnerBlockEntity;
 import net.minecraft.world.level.block.entity.trialspawner.TrialSpawner;
 import net.minecraft.world.level.block.entity.trialspawner.TrialSpawnerData;
+import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class TrialSpawnerRenderer implements BlockEntityRenderer<TrialSpawnerBlockEntity> {
@@ -19,7 +20,9 @@ public class TrialSpawnerRenderer implements BlockEntityRenderer<TrialSpawnerBlo
         this.entityRenderer = context.getEntityRenderer();
     }
 
-    public void render(TrialSpawnerBlockEntity trialSpawnerBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {
+    public void render(
+        TrialSpawnerBlockEntity trialSpawnerBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Vec3 vec3
+    ) {
         Level level = trialSpawnerBlockEntity.getLevel();
         if (level != null) {
             TrialSpawner trialSpawner = trialSpawnerBlockEntity.getTrialSpawner();

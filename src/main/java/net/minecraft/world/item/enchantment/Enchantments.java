@@ -656,7 +656,7 @@ public class Enchantments {
                     EnchantmentTarget.ATTACKER,
                     EnchantmentTarget.VICTIM,
                     new ApplyMobEffect(
-                        HolderSet.direct(MobEffects.MOVEMENT_SLOWDOWN),
+                        HolderSet.direct(MobEffects.SLOWNESS),
                         LevelBasedValue.constant(1.5F),
                         LevelBasedValue.perLevel(1.5F, 0.5F),
                         LevelBasedValue.constant(3.0F),

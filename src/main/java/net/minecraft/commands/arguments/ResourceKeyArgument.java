@@ -59,7 +59,7 @@ public class ResourceKeyArgument<T> implements ArgumentType<ResourceKey<T>> {
         return new ResourceKeyArgument<>(registryKey);
     }
 
-    private static <T> ResourceKey<T> getRegistryKey(
+    public static <T> ResourceKey<T> getRegistryKey(
         CommandContext<CommandSourceStack> context, String argument, ResourceKey<Registry<T>> registryKey, DynamicCommandExceptionType exception
     ) throws CommandSyntaxException {
         ResourceKey<?> resourceKey = context.getArgument(argument, ResourceKey.class);

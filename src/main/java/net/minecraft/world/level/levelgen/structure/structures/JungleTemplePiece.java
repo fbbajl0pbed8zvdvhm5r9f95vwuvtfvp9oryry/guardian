@@ -42,10 +42,10 @@ public class JungleTemplePiece extends ScatteredFeaturePiece {
 
     public JungleTemplePiece(CompoundTag tag) {
         super(StructurePieceType.JUNGLE_PYRAMID_PIECE, tag);
-        this.placedMainChest = tag.getBoolean("placedMainChest");
-        this.placedHiddenChest = tag.getBoolean("placedHiddenChest");
-        this.placedTrap1 = tag.getBoolean("placedTrap1");
-        this.placedTrap2 = tag.getBoolean("placedTrap2");
+        this.placedMainChest = tag.getBooleanOr("placedMainChest", false);
+        this.placedHiddenChest = tag.getBooleanOr("placedHiddenChest", false);
+        this.placedTrap1 = tag.getBooleanOr("placedTrap1", false);
+        this.placedTrap2 = tag.getBooleanOr("placedTrap2", false);
     }
 
     @Override

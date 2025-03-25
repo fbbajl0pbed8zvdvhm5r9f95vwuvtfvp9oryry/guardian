@@ -26,7 +26,7 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.animal.IronGolem;
-import net.minecraft.world.entity.animal.Sheep;
+import net.minecraft.world.entity.animal.sheep.Sheep;
 import net.minecraft.world.entity.monster.creaking.Creaking;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
@@ -268,7 +268,7 @@ public class Evoker extends SpellcasterIllager {
                 BlockPos blockPos = Evoker.this.blockPosition().offset(-2 + Evoker.this.random.nextInt(5), 1, -2 + Evoker.this.random.nextInt(5));
                 Vex vex = EntityType.VEX.create(Evoker.this.level(), EntitySpawnReason.MOB_SUMMONED);
                 if (vex != null) {
-                    vex.moveTo(blockPos, 0.0F, 0.0F);
+                    vex.snapTo(blockPos, 0.0F, 0.0F);
                     vex.finalizeSpawn(serverLevel, Evoker.this.level().getCurrentDifficultyAt(blockPos), EntitySpawnReason.MOB_SUMMONED, null);
                     vex.setOwner(Evoker.this);
                     vex.setBoundOrigin(blockPos);
@@ -297,7 +297,7 @@ public class Evoker extends SpellcasterIllager {
     public class EvokerWololoSpellGoal extends SpellcasterIllager.SpellcasterUseSpellGoal {
         private final TargetingConditions wololoTargeting = TargetingConditions.forNonCombat()
             .range(16.0)
-            .selector((livingEntity, serverLevel) -> ((Sheep)livingEntity).getColor() == DyeColor.BLUE);
+            .selector((entity, level) -> ((Sheep)entity).getColor() == DyeColor.BLUE);
 
         /**
          * Returns whether execution should begin. You can also read and cache any state necessary for execution in this method as well.

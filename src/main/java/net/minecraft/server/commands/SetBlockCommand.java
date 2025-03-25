@@ -14,64 +14,79 @@ import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.Clearable;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
-import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 public class SetBlockCommand {
     private static final SimpleCommandExceptionType ERROR_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.setblock.failed"));
 
-    public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext buildContext) {
+        Predicate<BlockInWorld> predicate = block -> block.getLevel().isEmptyBlock(block.getPos());
         dispatcher.register(
             Commands.literal("setblock")
                 .requires(source -> source.hasPermission(2))
                 .then(
                     Commands.argument("pos", BlockPosArgument.blockPos())
                         .then(
-                            Commands.argument("block", BlockStateArgument.block(context))
+                            Commands.argument("block", BlockStateArgument.block(buildContext))
                                 .executes(
-                                    contextx -> setBlock(
-                                        (CommandSourceStack)contextx.getSource(),
-                                        BlockPosArgument.getLoadedBlockPos(contextx, "pos"),
-                                        BlockStateArgument.getBlock(contextx, "block"),
+                                    context -> setBlock(
+                                        context.getSource(),
+                                        BlockPosArgument.getLoadedBlockPos(context, "pos"),
+                                        BlockStateArgument.getBlock(context, "block"),
                                         SetBlockCommand.Mode.REPLACE,
-                                        null
+                                        null,
+                                        false
                                     )
                                 )
                                 .then(
                                     Commands.literal("destroy")
                                         .executes(
-                                            contextx -> setBlock(
-                                                (CommandSourceStack)contextx.getSource(),
-                                                BlockPosArgument.getLoadedBlockPos(contextx, "pos"),
-                                                BlockStateArgument.getBlock(contextx, "block"),
+                                            context -> setBlock(
+                                                context.getSource(),
+                                                BlockPosArgument.getLoadedBlockPos(context, "pos"),
+                                                BlockStateArgument.getBlock(context, "block"),
                                                 SetBlockCommand.Mode.DESTROY,
-                                                null
+                                                null,
+                                                false
                                             )
                                         )
                                 )
                                 .then(
                                     Commands.literal("keep")
                                         .executes(
-                                            contextx -> setBlock(
-                                                (CommandSourceStack)contextx.getSource(),
-                                                BlockPosArgument.getLoadedBlockPos(contextx, "pos"),
-                                                BlockStateArgument.getBlock(contextx, "block"),
+                                            context -> setBlock(
+                                                context.getSource(),
+                                                BlockPosArgument.getLoadedBlockPos(context, "pos"),
+                                                BlockStateArgument.getBlock(context, "block"),
                                                 SetBlockCommand.Mode.REPLACE,
-                                                pos -> pos.getLevel().isEmptyBlock(pos.getPos())
+                                                predicate,
+                                                false
                                             )
                                         )
                                 )
                                 .then(
                                     Commands.literal("replace")
                                         .executes(
-                                            contextx -> setBlock(
-                                                (CommandSourceStack)contextx.getSource(),
-                                                BlockPosArgument.getLoadedBlockPos(contextx, "pos"),
-                                                BlockStateArgument.getBlock(contextx, "block"),
+                                            context -> setBlock(
+                                                context.getSource(),
+                                                BlockPosArgument.getLoadedBlockPos(context, "pos"),
+                                                BlockStateArgument.getBlock(context, "block"),
                                                 SetBlockCommand.Mode.REPLACE,
-                                                null
+                                                null,
+                                                false
+                                            )
+                                        )
+                                )
+                                .then(
+                                    Commands.literal("strict")
+                                        .executes(
+                                            context -> setBlock(
+                                                context.getSource(),
+                                                BlockPosArgument.getLoadedBlockPos(context, "pos"),
+                                                BlockStateArgument.getBlock(context, "block"),
+                                                SetBlockCommand.Mode.REPLACE,
+                                                null,
+                                                true
                                             )
                                         )
                                 )
@@ -81,35 +96,35 @@ public class SetBlockCommand {
     }
 
     private static int setBlock(
-        CommandSourceStack source, BlockPos pos, BlockInput state, SetBlockCommand.Mode mode, @Nullable Predicate<BlockInWorld> predicate
+        CommandSourceStack source, BlockPos pos, BlockInput block, SetBlockCommand.Mode mode, @Nullable Predicate<BlockInWorld> filter, boolean strict
     ) throws CommandSyntaxException {
         ServerLevel serverLevel = source.getLevel();
-        if (predicate != null && !predicate.test(new BlockInWorld(serverLevel, pos, true))) {
+        if (serverLevel.isDebug()) {
+            throw ERROR_FAILED.create();
+        }
+
+        if (filter != null && !filter.test(new BlockInWorld(serverLevel, pos, true))) {
             throw ERROR_FAILED.create();
         }
 
         boolean bl;
         if (mode == SetBlockCommand.Mode.DESTROY) {
             serverLevel.destroyBlock(pos, true);
-            bl = !state.getState().isAir() || !serverLevel.getBlockState(pos).isAir();
+            bl = !block.getState().isAir() || !serverLevel.getBlockState(pos).isAir();
         } else {
-            BlockEntity blockEntity = serverLevel.getBlockEntity(pos);
-            Clearable.tryClear(blockEntity);
             bl = true;
         }
 
-        if (bl && !state.place(serverLevel, pos, 2)) {
+        if (bl && !block.place(serverLevel, pos, 2 | (strict ? 816 : 256))) {
             throw ERROR_FAILED.create();
         }
 
-        serverLevel.blockUpdated(pos, state.getState().getBlock());
+        if (!strict) {
+            serverLevel.updateNeighborsAt(pos, block.getState().getBlock());
+        }
+
         source.sendSuccess(() -> Component.translatable("commands.setblock.success", pos.getX(), pos.getY(), pos.getZ()), true);
         return 1;
-    }
-
-    public interface Filter {
-        @Nullable
-        BlockInput filter(BoundingBox boundingBox, BlockPos pos, BlockInput blockInput, ServerLevel level);
     }
 
     public enum Mode {

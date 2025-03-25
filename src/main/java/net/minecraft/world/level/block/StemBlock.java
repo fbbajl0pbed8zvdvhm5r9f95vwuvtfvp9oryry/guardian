@@ -26,7 +26,7 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-public class StemBlock extends BushBlock implements BonemealableBlock {
+public class StemBlock extends VegetationBlock implements BonemealableBlock {
     public static final MapCodec<StemBlock> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
                 ResourceKey.codec(Registries.BLOCK).fieldOf("fruit").forGetter(stemBlock -> stemBlock.fruit),
@@ -38,17 +38,7 @@ public class StemBlock extends BushBlock implements BonemealableBlock {
     );
     public static final int MAX_AGE = 7;
     public static final IntegerProperty AGE = BlockStateProperties.AGE_7;
-    protected static final float AABB_OFFSET = 1.0F;
-    protected static final VoxelShape[] SHAPE_BY_AGE = new VoxelShape[]{
-        Block.box(7.0, 0.0, 7.0, 9.0, 2.0, 9.0),
-        Block.box(7.0, 0.0, 7.0, 9.0, 4.0, 9.0),
-        Block.box(7.0, 0.0, 7.0, 9.0, 6.0, 9.0),
-        Block.box(7.0, 0.0, 7.0, 9.0, 8.0, 9.0),
-        Block.box(7.0, 0.0, 7.0, 9.0, 10.0, 9.0),
-        Block.box(7.0, 0.0, 7.0, 9.0, 12.0, 9.0),
-        Block.box(7.0, 0.0, 7.0, 9.0, 14.0, 9.0),
-        Block.box(7.0, 0.0, 7.0, 9.0, 16.0, 9.0)
-    };
+    private static final VoxelShape[] SHAPES = Block.boxes(7, i -> Block.column(2.0, 0.0, 2 + i * 2));
     private final ResourceKey<Block> fruit;
     private final ResourceKey<Block> attachedStem;
     private final ResourceKey<Item> seed;
@@ -68,7 +58,7 @@ public class StemBlock extends BushBlock implements BonemealableBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE_BY_AGE[state.getValue(AGE)];
+        return SHAPES[state.getValue(AGE)];
     }
 
     @Override

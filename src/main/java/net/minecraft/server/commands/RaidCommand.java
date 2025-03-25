@@ -43,7 +43,9 @@ public class RaidCommand {
                     Commands.literal("sound")
                         .then(
                             Commands.argument("type", ComponentArgument.textComponent(context))
-                                .executes(contextx -> playSound((CommandSourceStack)contextx.getSource(), ComponentArgument.getComponent(contextx, "type")))
+                                .executes(
+                                    contextx -> playSound((CommandSourceStack)contextx.getSource(), ComponentArgument.getResolvedComponent(contextx, "type"))
+                                )
                         )
                 )
                 .then(Commands.literal("spawnleader").executes(contextx -> spawnLeader((CommandSourceStack)contextx.getSource())))

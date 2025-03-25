@@ -93,7 +93,7 @@ public class ScoreboardCommand {
                                                                 (CommandSourceStack)contextx.getSource(),
                                                                 StringArgumentType.getString(contextx, "objective"),
                                                                 ObjectiveCriteriaArgument.getCriteria(contextx, "criteria"),
-                                                                ComponentArgument.getComponent(contextx, "displayName")
+                                                                ComponentArgument.getResolvedComponent(contextx, "displayName")
                                                             )
                                                         )
                                                 )
@@ -112,7 +112,7 @@ public class ScoreboardCommand {
                                                             contextx -> setDisplayName(
                                                                 (CommandSourceStack)contextx.getSource(),
                                                                 ObjectiveArgument.getObjective(contextx, "objective"),
-                                                                ComponentArgument.getComponent(contextx, "displayName")
+                                                                ComponentArgument.getResolvedComponent(contextx, "displayName")
                                                             )
                                                         )
                                                 )
@@ -332,7 +332,7 @@ public class ScoreboardCommand {
                                                                         commandContext.getSource(),
                                                                         ScoreHolderArgument.getNamesWithDefaultWildcard(commandContext, "targets"),
                                                                         ObjectiveArgument.getObjective(commandContext, "objective"),
-                                                                        ComponentArgument.getComponent(commandContext, "name")
+                                                                        ComponentArgument.getResolvedComponent(commandContext, "name")
                                                                     )
                                                                 )
                                                         )
@@ -406,7 +406,7 @@ public class ScoreboardCommand {
     ) {
         return argumentBuilder.then(Commands.literal("blank").executes(commandContext -> executor.run(commandContext, BlankFormat.INSTANCE)))
             .then(Commands.literal("fixed").then(Commands.argument("contents", ComponentArgument.textComponent(context)).executes(commandContext -> {
-                Component component = ComponentArgument.getComponent(commandContext, "contents");
+                Component component = ComponentArgument.getResolvedComponent(commandContext, "contents");
                 return executor.run(commandContext, new FixedFormat(component));
             })))
             .then(Commands.literal("styled").then(Commands.argument("style", StyleArgument.style(context)).executes(commandContext -> {

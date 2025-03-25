@@ -15,6 +15,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.TransmuteRecipe;
+import net.minecraft.world.item.crafting.TransmuteResult;
 
 public class TransmuteRecipeBuilder implements RecipeBuilder {
     private final RecipeCategory category;
@@ -60,7 +61,11 @@ public class TransmuteRecipeBuilder implements RecipeBuilder {
             .requirements(AdvancementRequirements.Strategy.OR);
         this.criteria.forEach(builder::addCriterion);
         TransmuteRecipe transmuteRecipe = new TransmuteRecipe(
-            Objects.requireNonNullElse(this.group, ""), RecipeBuilder.determineBookCategory(this.category), this.input, this.material, this.result
+            Objects.requireNonNullElse(this.group, ""),
+            RecipeBuilder.determineBookCategory(this.category),
+            this.input,
+            this.material,
+            new TransmuteResult(this.result.value())
         );
         output.accept(resourceKey, transmuteRecipe, builder.build(resourceKey.location().withPrefix("recipes/" + this.category.getFolderName() + "/")));
     }

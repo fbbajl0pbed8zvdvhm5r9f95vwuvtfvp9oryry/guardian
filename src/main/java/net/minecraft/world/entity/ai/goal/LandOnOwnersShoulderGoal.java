@@ -5,7 +5,6 @@ import net.minecraft.world.entity.animal.ShoulderRidingEntity;
 
 public class LandOnOwnersShoulderGoal extends Goal {
     private final ShoulderRidingEntity entity;
-    private ServerPlayer owner;
     private boolean isSittingOnShoulder;
 
     public LandOnOwnersShoulderGoal(ShoulderRidingEntity entity) {
@@ -17,13 +16,12 @@ public class LandOnOwnersShoulderGoal extends Goal {
      */
     @Override
     public boolean canUse() {
-        ServerPlayer serverPlayer = (ServerPlayer)this.entity.getOwner();
-        boolean bl = serverPlayer != null
-            && !serverPlayer.isSpectator()
-            && !serverPlayer.getAbilities().flying
-            && !serverPlayer.isInWater()
-            && !serverPlayer.isInPowderSnow;
-        return !this.entity.isOrderedToSit() && bl && this.entity.canSitOnShoulder();
+        if (!(this.entity.getOwner() instanceof ServerPlayer serverPlayer)) {
+            return false;
+        } else {
+            boolean bl = !serverPlayer.isSpectator() && !serverPlayer.getAbilities().flying && !serverPlayer.isInWater() && !serverPlayer.isInPowderSnow;
+            return !this.entity.isOrderedToSit() && bl && this.entity.canSitOnShoulder();
+        }
     }
 
     @Override
@@ -36,7 +34,6 @@ public class LandOnOwnersShoulderGoal extends Goal {
      */
     @Override
     public void start() {
-        this.owner = (ServerPlayer)this.entity.getOwner();
         this.isSittingOnShoulder = false;
     }
 
@@ -46,8 +43,8 @@ public class LandOnOwnersShoulderGoal extends Goal {
     @Override
     public void tick() {
         if (!this.isSittingOnShoulder && !this.entity.isInSittingPose() && !this.entity.isLeashed()) {
-            if (this.entity.getBoundingBox().intersects(this.owner.getBoundingBox())) {
-                this.isSittingOnShoulder = this.entity.setEntityOnShoulder(this.owner);
+            if (this.entity.getOwner() instanceof ServerPlayer serverPlayer && this.entity.getBoundingBox().intersects(serverPlayer.getBoundingBox())) {
+                this.isSittingOnShoulder = this.entity.setEntityOnShoulder(serverPlayer);
             }
         }
     }

@@ -36,7 +36,7 @@ public class TreeFeature extends Feature<TreeConfiguration> {
         super(codec);
     }
 
-    private static boolean isVine(LevelSimulatedReader level, BlockPos pos) {
+    public static boolean isVine(LevelSimulatedReader level, BlockPos pos) {
         return level.isStateAtPosition(pos, state -> state.is(Blocks.VINE));
     }
 
@@ -152,9 +152,9 @@ public class TreeFeature extends Feature<TreeConfiguration> {
                 treeConfiguration.decorators.forEach(decorator -> decorator.place(context2));
             }
 
-            return BoundingBox.encapsulatingPositions(Iterables.concat(set, set2, set3, set4)).map(boundingBox -> {
-                DiscreteVoxelShape discreteVoxelShape = updateLeaves(worldGenLevel, boundingBox, set2, set4, set);
-                StructureTemplate.updateShapeAtEdge(worldGenLevel, 3, discreteVoxelShape, boundingBox.minX(), boundingBox.minY(), boundingBox.minZ());
+            return BoundingBox.encapsulatingPositions(Iterables.concat(set, set2, set3, set4)).map(box -> {
+                DiscreteVoxelShape discreteVoxelShape = updateLeaves(worldGenLevel, box, set2, set4, set);
+                StructureTemplate.updateShapeAtEdge(worldGenLevel, 3, discreteVoxelShape, box.minX(), box.minY(), box.minZ());
                 return true;
             }).orElse(false);
         } else {
@@ -224,6 +224,22 @@ public class TreeFeature extends Feature<TreeConfiguration> {
 
             k++;
         }
+    }
+
+    public static List<BlockPos> getLowestTrunkOrRootOfTree(TreeDecorator.Context context) {
+        List<BlockPos> list = Lists.newArrayList();
+        List<BlockPos> list2 = context.roots();
+        List<BlockPos> list3 = context.logs();
+        if (list2.isEmpty()) {
+            list.addAll(list3);
+        } else if (!list3.isEmpty() && list2.get(0).getY() == list3.get(0).getY()) {
+            list.addAll(list3);
+            list.addAll(list2);
+        } else {
+            list.addAll(list2);
+        }
+
+        return list;
     }
 }
 

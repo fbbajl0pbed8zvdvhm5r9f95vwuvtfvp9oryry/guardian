@@ -33,10 +33,10 @@ public class DesertPyramidPiece extends ScatteredFeaturePiece {
 
     public DesertPyramidPiece(CompoundTag tag) {
         super(StructurePieceType.DESERT_PYRAMID_PIECE, tag);
-        this.hasPlacedChest[0] = tag.getBoolean("hasPlacedChest0");
-        this.hasPlacedChest[1] = tag.getBoolean("hasPlacedChest1");
-        this.hasPlacedChest[2] = tag.getBoolean("hasPlacedChest2");
-        this.hasPlacedChest[3] = tag.getBoolean("hasPlacedChest3");
+        this.hasPlacedChest[0] = tag.getBooleanOr("hasPlacedChest0", false);
+        this.hasPlacedChest[1] = tag.getBooleanOr("hasPlacedChest1", false);
+        this.hasPlacedChest[2] = tag.getBooleanOr("hasPlacedChest2", false);
+        this.hasPlacedChest[3] = tag.getBooleanOr("hasPlacedChest3", false);
     }
 
     @Override

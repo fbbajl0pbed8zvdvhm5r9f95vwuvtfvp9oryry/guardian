@@ -9,11 +9,9 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.LongStream;
-import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
@@ -66,17 +64,11 @@ public final class BelowZeroRetrogen {
         this.missingBedrock = missingBedrock.orElse(EMPTY);
     }
 
-    @Nullable
-    public static BelowZeroRetrogen read(CompoundTag tag) {
-        ChunkStatus chunkStatus = ChunkStatus.byName(tag.getString("target_status"));
-        return chunkStatus == ChunkStatus.EMPTY ? null : new BelowZeroRetrogen(chunkStatus, Optional.of(BitSet.valueOf(tag.getLongArray("missing_bedrock"))));
-    }
-
     public static void replaceOldBedrock(ProtoChunk chunk) {
         int i = 4;
         BlockPos.betweenClosed(0, 0, 0, 15, 4, 15).forEach(blockPos -> {
             if (chunk.getBlockState(blockPos).is(Blocks.BEDROCK)) {
-                chunk.setBlockState(blockPos, Blocks.DEEPSLATE.defaultBlockState(), false);
+                chunk.setBlockState(blockPos, Blocks.DEEPSLATE.defaultBlockState());
             }
         });
     }
@@ -89,7 +81,7 @@ public final class BelowZeroRetrogen {
         for (int k = 0; k < 16; k++) {
             for (int l = 0; l < 16; l++) {
                 if (this.hasBedrockHole(k, l)) {
-                    BlockPos.betweenClosed(k, i, l, k, j, l).forEach(blockPos -> chunk.setBlockState(blockPos, Blocks.AIR.defaultBlockState(), false));
+                    BlockPos.betweenClosed(k, i, l, k, j, l).forEach(blockPos -> chunk.setBlockState(blockPos, Blocks.AIR.defaultBlockState()));
                 }
             }
         }

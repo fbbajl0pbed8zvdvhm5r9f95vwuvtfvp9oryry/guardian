@@ -39,7 +39,7 @@ public class InventoryScreen extends AbstractRecipeBookScreen<InventoryMenu> {
     @Override
     public void containerTick() {
         super.containerTick();
-        if (this.minecraft.gameMode.hasInfiniteItems()) {
+        if (this.minecraft.player.hasInfiniteMaterials()) {
             this.minecraft
                 .setScreen(
                     new CreativeModeInventoryScreen(
@@ -51,7 +51,7 @@ public class InventoryScreen extends AbstractRecipeBookScreen<InventoryMenu> {
 
     @Override
     protected void init() {
-        if (this.minecraft.gameMode.hasInfiniteItems()) {
+        if (this.minecraft.player.hasInfiniteMaterials()) {
             this.minecraft
                 .setScreen(
                     new CreativeModeInventoryScreen(

@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexSorting;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectArrayMap;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,6 +21,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SectionBufferBuilderPack;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
+import net.minecraft.client.renderer.block.model.BlockModelPart;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.core.BlockPos;
@@ -51,6 +53,7 @@ public class SectionCompiler {
         ModelBlockRenderer.enableCaching();
         Map<RenderType, BufferBuilder> map = new Reference2ObjectArrayMap<>(RenderType.chunkBufferLayers().size());
         RandomSource randomSource = RandomSource.create();
+        List<BlockModelPart> list = new ObjectArrayList<>();
 
         for (BlockPos blockPos3 : BlockPos.betweenClosed(blockPos, blockPos2)) {
             BlockState blockState = region.getBlockState(blockPos3);
@@ -75,12 +78,15 @@ public class SectionCompiler {
             if (blockState.getRenderShape() == RenderShape.MODEL) {
                 RenderType renderType2 = ItemBlockRenderTypes.getChunkRenderType(blockState);
                 BufferBuilder bufferBuilder2 = this.getOrBeginLayer(map, sectionBufferBuilderPack, renderType2);
+                randomSource.setSeed(blockState.getSeed(blockPos3));
+                this.blockRenderer.getBlockModel(blockState).collectParts(randomSource, list);
                 poseStack.pushPose();
                 poseStack.translate(
                     SectionPos.sectionRelative(blockPos3.getX()), SectionPos.sectionRelative(blockPos3.getY()), SectionPos.sectionRelative(blockPos3.getZ())
                 );
-                this.blockRenderer.renderBatched(blockState, blockPos3, region, poseStack, bufferBuilder2, true, randomSource);
+                this.blockRenderer.renderBatched(blockState, blockPos3, region, poseStack, bufferBuilder2, true, list);
                 poseStack.popPose();
+                list.clear();
             }
         }
 

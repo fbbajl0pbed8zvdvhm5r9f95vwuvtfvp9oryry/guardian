@@ -34,7 +34,7 @@ public class StrollThroughVillageGoal extends Goal {
             return false;
         }
 
-        if (this.mob.level().isDay()) {
+        if (this.mob.level().isBrightOutside()) {
             return false;
         }
 

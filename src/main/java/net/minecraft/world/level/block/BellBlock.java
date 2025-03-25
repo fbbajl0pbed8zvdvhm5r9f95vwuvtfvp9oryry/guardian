@@ -1,6 +1,7 @@
 package net.minecraft.world.level.block;
 
 import com.mojang.serialization.MapCodec;
+import java.util.Map;
 import java.util.function.BiConsumer;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
@@ -45,18 +46,13 @@ public class BellBlock extends BaseEntityBlock {
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     public static final EnumProperty<BellAttachType> ATTACHMENT = BlockStateProperties.BELL_ATTACHMENT;
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
-    private static final VoxelShape NORTH_SOUTH_FLOOR_SHAPE = Block.box(0.0, 0.0, 4.0, 16.0, 16.0, 12.0);
-    private static final VoxelShape EAST_WEST_FLOOR_SHAPE = Block.box(4.0, 0.0, 0.0, 12.0, 16.0, 16.0);
-    private static final VoxelShape BELL_TOP_SHAPE = Block.box(5.0, 6.0, 5.0, 11.0, 13.0, 11.0);
-    private static final VoxelShape BELL_BOTTOM_SHAPE = Block.box(4.0, 4.0, 4.0, 12.0, 6.0, 12.0);
-    private static final VoxelShape BELL_SHAPE = Shapes.or(BELL_BOTTOM_SHAPE, BELL_TOP_SHAPE);
-    private static final VoxelShape NORTH_SOUTH_BETWEEN = Shapes.or(BELL_SHAPE, Block.box(7.0, 13.0, 0.0, 9.0, 15.0, 16.0));
-    private static final VoxelShape EAST_WEST_BETWEEN = Shapes.or(BELL_SHAPE, Block.box(0.0, 13.0, 7.0, 16.0, 15.0, 9.0));
-    private static final VoxelShape TO_WEST = Shapes.or(BELL_SHAPE, Block.box(0.0, 13.0, 7.0, 13.0, 15.0, 9.0));
-    private static final VoxelShape TO_EAST = Shapes.or(BELL_SHAPE, Block.box(3.0, 13.0, 7.0, 16.0, 15.0, 9.0));
-    private static final VoxelShape TO_NORTH = Shapes.or(BELL_SHAPE, Block.box(7.0, 13.0, 0.0, 9.0, 15.0, 13.0));
-    private static final VoxelShape TO_SOUTH = Shapes.or(BELL_SHAPE, Block.box(7.0, 13.0, 3.0, 9.0, 15.0, 16.0));
-    private static final VoxelShape CEILING_SHAPE = Shapes.or(BELL_SHAPE, Block.box(7.0, 13.0, 7.0, 9.0, 16.0, 9.0));
+    private static final VoxelShape BELL_SHAPE = Shapes.or(Block.column(6.0, 6.0, 13.0), Block.column(8.0, 4.0, 6.0));
+    private static final VoxelShape SHAPE_CEILING = Shapes.or(BELL_SHAPE, Block.column(2.0, 13.0, 16.0));
+    private static final Map<Direction.Axis, VoxelShape> SHAPE_FLOOR = Shapes.rotateHorizontalAxis(Block.cube(16.0, 16.0, 8.0));
+    private static final Map<Direction.Axis, VoxelShape> SHAPE_DOUBLE_WALL = Shapes.rotateHorizontalAxis(
+        Shapes.or(BELL_SHAPE, Block.column(2.0, 16.0, 13.0, 15.0))
+    );
+    private static final Map<Direction, VoxelShape> SHAPE_SINGLE_WALL = Shapes.rotateHorizontal(Shapes.or(BELL_SHAPE, Block.boxZ(2.0, 13.0, 15.0, 0.0, 13.0)));
     public static final int EVENT_BELL_RING = 1;
 
     @Override
@@ -85,9 +81,8 @@ public class BellBlock extends BaseEntityBlock {
 
     @Override
     protected void onProjectileHit(Level level, BlockState state, BlockHitResult hit, Projectile projectile) {
-        Entity entity = projectile.getOwner();
-        Player player = entity instanceof Player ? (Player)entity : null;
-        this.onHit(level, state, hit, player, true);
+        Player player2 = projectile.getOwner() instanceof Player player ? player : null;
+        this.onHit(level, state, hit, player2, true);
     }
 
     @Override
@@ -146,7 +141,7 @@ public class BellBlock extends BaseEntityBlock {
             }
 
             ((BellBlockEntity)blockEntity).onHit(direction);
-            level.playSound((Player)null, pos, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 2.0F, 1.0F);
+            level.playSound(null, pos, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 2.0F, 1.0F);
             level.gameEvent(entity, GameEvent.BLOCK_CHANGE, pos);
             return true;
         } else {
@@ -156,20 +151,13 @@ public class BellBlock extends BaseEntityBlock {
 
     private VoxelShape getVoxelShape(BlockState state) {
         Direction direction = state.getValue(FACING);
-        BellAttachType bellAttachType = state.getValue(ATTACHMENT);
-        if (bellAttachType == BellAttachType.FLOOR) {
-            return direction != Direction.NORTH && direction != Direction.SOUTH ? EAST_WEST_FLOOR_SHAPE : NORTH_SOUTH_FLOOR_SHAPE;
-        } else if (bellAttachType == BellAttachType.CEILING) {
-            return CEILING_SHAPE;
-        } else if (bellAttachType == BellAttachType.DOUBLE_WALL) {
-            return direction != Direction.NORTH && direction != Direction.SOUTH ? EAST_WEST_BETWEEN : NORTH_SOUTH_BETWEEN;
-        } else if (direction == Direction.NORTH) {
-            return TO_NORTH;
-        } else if (direction == Direction.SOUTH) {
-            return TO_SOUTH;
-        } else {
-            return direction == Direction.EAST ? TO_EAST : TO_WEST;
-        }
+
+        return switch ((BellAttachType)state.getValue(ATTACHMENT)) {
+            case FLOOR -> (VoxelShape)SHAPE_FLOOR.get(direction.getAxis());
+            case SINGLE_WALL -> (VoxelShape)SHAPE_SINGLE_WALL.get(direction);
+            case DOUBLE_WALL -> (VoxelShape)SHAPE_DOUBLE_WALL.get(direction.getAxis());
+            case CEILING -> SHAPE_CEILING;
+        };
     }
 
     @Override

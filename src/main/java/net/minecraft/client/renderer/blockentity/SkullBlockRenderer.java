@@ -29,6 +29,7 @@ import net.minecraft.world.level.block.WallSkullBlock;
 import net.minecraft.world.level.block.entity.SkullBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.RotationSegment;
+import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity> {
@@ -65,7 +66,7 @@ public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity>
         this.modelByType = Util.memoize(type -> createModel(entityModelSet, type));
     }
 
-    public void render(SkullBlockEntity skullBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {
+    public void render(SkullBlockEntity skullBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Vec3 vec3) {
         float g = skullBlockEntity.getAnimation(f);
         BlockState blockState = skullBlockEntity.getBlockState();
         boolean bl = blockState.getBlock() instanceof WallSkullBlock;

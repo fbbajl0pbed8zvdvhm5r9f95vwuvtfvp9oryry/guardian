@@ -1,9 +1,11 @@
 package net.minecraft.data.loot.packs;
 
 import java.util.function.BiConsumer;
+import net.minecraft.advancements.critereon.DataComponentMatchers;
 import net.minecraft.advancements.critereon.EntityPredicate;
-import net.minecraft.advancements.critereon.EntitySubPredicates;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentExactPredicate;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.data.loot.EntityLootSubProvider;
 import net.minecraft.data.loot.LootTableSubProvider;
 import net.minecraft.resources.ResourceKey;
@@ -56,7 +58,11 @@ public record VanillaShearingLoot(HolderLookup.Provider registries) implements L
                                         LootItemEntityPropertyCondition.hasProperties(
                                             LootContext.EntityTarget.THIS,
                                             EntityPredicate.Builder.entity()
-                                                .subPredicate(EntitySubPredicates.MOOSHROOM.createPredicate(MushroomCow.Variant.RED))
+                                                .components(
+                                                    DataComponentMatchers.Builder.components()
+                                                        .exact(DataComponentExactPredicate.expect(DataComponents.MOOSHROOM_VARIANT, MushroomCow.Variant.RED))
+                                                        .build()
+                                                )
                                         )
                                     ),
                                 NestedLootTable.lootTableReference(BuiltInLootTables.SHEAR_BROWN_MOOSHROOM)
@@ -64,7 +70,11 @@ public record VanillaShearingLoot(HolderLookup.Provider registries) implements L
                                         LootItemEntityPropertyCondition.hasProperties(
                                             LootContext.EntityTarget.THIS,
                                             EntityPredicate.Builder.entity()
-                                                .subPredicate(EntitySubPredicates.MOOSHROOM.createPredicate(MushroomCow.Variant.BROWN))
+                                                .components(
+                                                    DataComponentMatchers.Builder.components()
+                                                        .exact(DataComponentExactPredicate.expect(DataComponents.MOOSHROOM_VARIANT, MushroomCow.Variant.BROWN))
+                                                        .build()
+                                                )
                                         )
                                     )
                             )

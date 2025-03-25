@@ -1,10 +1,8 @@
 package net.minecraft.world.entity.npc;
 
 import com.google.common.collect.Lists;
-import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
 import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.nbt.CompoundTag;
@@ -35,11 +33,9 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
-import org.slf4j.Logger;
 
 public abstract class AbstractVillager extends AgeableMob implements InventoryCarrier, Npc, Merchant {
     private static final EntityDataAccessor<Integer> DATA_UNHAPPY_COUNTER = SynchedEntityData.defineId(AbstractVillager.class, EntityDataSerializers.INT);
-    private static final Logger LOGGER = LogUtils.getLogger();
     public static final int VILLAGER_SLOT_OFFSET = 300;
     private static final int VILLAGER_INVENTORY_SIZE = 8;
     @Nullable
@@ -168,9 +164,7 @@ public abstract class AbstractVillager extends AgeableMob implements InventoryCa
         if (!this.level().isClientSide) {
             MerchantOffers merchantOffers = this.getOffers();
             if (!merchantOffers.isEmpty()) {
-                compound.put(
-                    "Offers", MerchantOffers.CODEC.encodeStart(this.registryAccess().createSerializationContext(NbtOps.INSTANCE), merchantOffers).getOrThrow()
-                );
+                compound.store("Offers", MerchantOffers.CODEC, this.registryAccess().createSerializationContext(NbtOps.INSTANCE), merchantOffers);
             }
         }
 
@@ -183,13 +177,7 @@ public abstract class AbstractVillager extends AgeableMob implements InventoryCa
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        if (compound.contains("Offers")) {
-            MerchantOffers.CODEC
-                .parse(this.registryAccess().createSerializationContext(NbtOps.INSTANCE), compound.get("Offers"))
-                .resultOrPartial(Util.prefix("Failed to load offers: ", LOGGER::warn))
-                .ifPresent(merchantOffers -> this.offers = merchantOffers);
-        }
-
+        this.offers = compound.read("Offers", MerchantOffers.CODEC, this.registryAccess().createSerializationContext(NbtOps.INSTANCE)).orElse(null);
         this.readInventoryFromTag(compound, this.registryAccess());
     }
 

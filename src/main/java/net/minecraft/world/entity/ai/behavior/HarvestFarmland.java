@@ -51,7 +51,7 @@ public class HarvestFarmland extends Behavior<Villager> {
             return false;
         }
 
-        if (owner.getVillagerData().getProfession() != VillagerProfession.FARMER) {
+        if (!owner.getVillagerData().profession().is(VillagerProfession.FARMER)) {
             return false;
         }
 

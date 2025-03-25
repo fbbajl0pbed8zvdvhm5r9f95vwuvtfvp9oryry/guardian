@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.animal.armadillo;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.Dynamic;
 import io.netty.buffer.ByteBuf;
 import java.util.function.IntFunction;
@@ -247,17 +248,15 @@ public class Armadillo extends Animal {
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
-        compound.putString("state", this.getState().getSerializedName());
+        compound.store("state", Armadillo.ArmadilloState.CODEC, this.getState());
         compound.putInt("scute_time", this.scuteTime);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.switchToState(Armadillo.ArmadilloState.fromName(compound.getString("state")));
-        if (compound.contains("scute_time")) {
-            this.scuteTime = compound.getInt("scute_time");
-        }
+        this.switchToState(compound.read("state", Armadillo.ArmadilloState.CODEC).orElse(Armadillo.ArmadilloState.IDLE));
+        compound.getInt("scute_time").ifPresent(integer -> this.scuteTime = integer);
     }
 
     public void rollUp() {
@@ -404,7 +403,7 @@ public class Armadillo extends Animal {
             }
         };
 
-        private static final StringRepresentable.EnumCodec<Armadillo.ArmadilloState> CODEC = StringRepresentable.fromEnum(Armadillo.ArmadilloState::values);
+        static final Codec<Armadillo.ArmadilloState> CODEC = StringRepresentable.fromEnum(Armadillo.ArmadilloState::values);
         private static final IntFunction<Armadillo.ArmadilloState> BY_ID = ByIdMap.continuous(
             Armadillo.ArmadilloState::id, values(), ByIdMap.OutOfBoundsStrategy.ZERO
         );
@@ -419,10 +418,6 @@ public class Armadillo extends Animal {
             this.isThreatened = isThreatened;
             this.animationDuration = animationDuration;
             this.id = id;
-        }
-
-        public static Armadillo.ArmadilloState fromName(String name) {
-            return CODEC.byName(name, IDLE);
         }
 
         @Override

@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.entity;
 
+import com.google.common.collect.ImmutableList.Builder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import javax.annotation.Nullable;
@@ -12,8 +13,12 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.entity.state.HitboxRenderState;
+import net.minecraft.client.renderer.entity.state.HitboxesRenderState;
+import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityAttachment;
@@ -258,6 +263,7 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
     }
 
     public void extractRenderState(T entity, S reusedState, float partialTick) {
+        reusedState.entityType = entity.getType();
         reusedState.x = Mth.lerp(partialTick, entity.xOld, entity.getX());
         reusedState.y = Mth.lerp(partialTick, entity.yOld, entity.getY());
         reusedState.z = Mth.lerp(partialTick, entity.zOld, entity.getZ());
@@ -311,6 +317,81 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
         }
 
         reusedState.displayFireAnimation = entity.displayFireAnimation();
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.getEntityRenderDispatcher().shouldRenderHitBoxes() && !reusedState.isInvisible && !minecraft.showOnlyReducedInfo()) {
+            this.extractHitboxes(entity, reusedState, partialTick);
+        } else {
+            reusedState.hitboxesRenderState = null;
+            reusedState.serverHitboxesRenderState = null;
+        }
+    }
+
+    private void extractHitboxes(T entity, S reusedState, float partialTick) {
+        reusedState.hitboxesRenderState = this.extractHitboxes(entity, partialTick, false);
+        reusedState.serverHitboxesRenderState = null;
+    }
+
+    private HitboxesRenderState extractHitboxes(T entity, float partialTick, boolean green) {
+        Builder<HitboxRenderState> builder = new Builder<>();
+        AABB aABB = entity.getBoundingBox();
+        HitboxRenderState hitboxRenderState;
+        if (green) {
+            hitboxRenderState = new HitboxRenderState(
+                aABB.minX - entity.getX(),
+                aABB.minY - entity.getY(),
+                aABB.minZ - entity.getZ(),
+                aABB.maxX - entity.getX(),
+                aABB.maxY - entity.getY(),
+                aABB.maxZ - entity.getZ(),
+                0.0F,
+                1.0F,
+                0.0F
+            );
+        } else {
+            hitboxRenderState = new HitboxRenderState(
+                aABB.minX - entity.getX(),
+                aABB.minY - entity.getY(),
+                aABB.minZ - entity.getZ(),
+                aABB.maxX - entity.getX(),
+                aABB.maxY - entity.getY(),
+                aABB.maxZ - entity.getZ(),
+                1.0F,
+                1.0F,
+                1.0F
+            );
+        }
+
+        builder.add(hitboxRenderState);
+        Entity entity2 = entity.getVehicle();
+        if (entity2 != null) {
+            float f = Math.min(entity2.getBbWidth(), entity.getBbWidth()) / 2.0F;
+            float g = 0.0625F;
+            Vec3 vec3 = entity2.getPassengerRidingPosition(entity).subtract(entity.position());
+            HitboxRenderState hitboxRenderState3 = new HitboxRenderState(
+                vec3.x - f, vec3.y, vec3.z - f, vec3.x + f, vec3.y + 0.0625, vec3.z + f, 1.0F, 1.0F, 0.0F
+            );
+            builder.add(hitboxRenderState3);
+        }
+
+        this.extractAdditionalHitboxes(entity, builder, partialTick);
+        Vec3 vec32 = entity.getViewVector(partialTick);
+        return new HitboxesRenderState(vec32.x, vec32.y, vec32.z, builder.build());
+    }
+
+    protected void extractAdditionalHitboxes(T entity, Builder<HitboxRenderState> hitboxes, float partialTick) {
+    }
+
+    @Nullable
+    private static Entity getServerSideEntity(Entity entity) {
+        IntegratedServer integratedServer = Minecraft.getInstance().getSingleplayerServer();
+        if (integratedServer != null) {
+            ServerLevel serverLevel = integratedServer.getLevel(entity.level().dimension());
+            if (serverLevel != null) {
+                return serverLevel.getEntity(entity.getId());
+            }
+        }
+
+        return null;
     }
 }
 

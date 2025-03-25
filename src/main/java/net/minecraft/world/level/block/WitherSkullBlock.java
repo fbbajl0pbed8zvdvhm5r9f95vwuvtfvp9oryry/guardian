@@ -61,7 +61,7 @@ public class WitherSkullBlock extends SkullBlock {
                     if (witherBoss != null) {
                         CarvedPumpkinBlock.clearPatternBlocks(level, blockPatternMatch);
                         BlockPos blockPos = blockPatternMatch.getBlock(1, 2, 0).getPos();
-                        witherBoss.moveTo(
+                        witherBoss.snapTo(
                             blockPos.getX() + 0.5,
                             blockPos.getY() + 0.55,
                             blockPos.getZ() + 0.5,

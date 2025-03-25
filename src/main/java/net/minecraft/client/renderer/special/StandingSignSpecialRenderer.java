@@ -55,7 +55,7 @@ public class StandingSignSpecialRenderer implements NoDataSpecialModelRenderer {
         @Override
         public SpecialModelRenderer<?> bake(EntityModelSet modelSet) {
             Model model = SignRenderer.createSignModel(modelSet, this.woodType, true);
-            Material material = this.texture.<Material>map(Sheets::createSignMaterial).orElseGet(() -> Sheets.getSignMaterial(this.woodType));
+            Material material = this.texture.map(Sheets.SIGN_MAPPER::apply).orElseGet(() -> Sheets.getSignMaterial(this.woodType));
             return new StandingSignSpecialRenderer(model, material);
         }
     }

@@ -1,9 +1,12 @@
 package net.minecraft.world.phys.shapes;
 
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.CollisionGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
@@ -17,13 +20,24 @@ public interface CollisionContext {
         return switch (entity) {
             case AbstractMinecart abstractMinecart -> AbstractMinecart.useExperimentalMovement(abstractMinecart.level())
                 ? new MinecartCollisionContext(abstractMinecart, false)
-                : new EntityCollisionContext(entity, false);
-            default -> new EntityCollisionContext(entity, false);
+                : new EntityCollisionContext(entity, false, false);
+            default -> new EntityCollisionContext(entity, false, false);
         };
     }
 
     static CollisionContext of(Entity entity, boolean canStandOnFluid) {
-        return new EntityCollisionContext(entity, canStandOnFluid);
+        return new EntityCollisionContext(entity, canStandOnFluid, false);
+    }
+
+    static CollisionContext placementContext(@Nullable Entity entity) {
+        return new EntityCollisionContext(
+            entity != null ? entity.isDescending() : false,
+            true,
+            entity != null ? entity.getY() : -Double.MAX_VALUE,
+            entity instanceof LivingEntity livingEntity ? livingEntity.getMainHandItem() : ItemStack.EMPTY,
+            entity instanceof LivingEntity livingEntity2 ? fluidState -> livingEntity2.canStandOnFluid(fluidState) : fluidState -> false,
+            entity
+        );
     }
 
     boolean isDescending();
@@ -35,5 +49,9 @@ public interface CollisionContext {
     boolean canStandOnFluid(FluidState fluid1, FluidState fluid2);
 
     VoxelShape getCollisionShape(BlockState state, CollisionGetter collisionGetter, BlockPos pos);
+
+    default boolean isPlacement() {
+        return false;
+    }
 }
 

@@ -37,7 +37,7 @@ public class VanillaTheEndAdvancements implements AdvancementSubProvider {
                 Blocks.END_STONE,
                 Component.translatable("advancements.end.root.title"),
                 Component.translatable("advancements.end.root.description"),
-                ResourceLocation.withDefaultNamespace("textures/gui/advancements/backgrounds/end.png"),
+                ResourceLocation.withDefaultNamespace("gui/advancements/backgrounds/end"),
                 AdvancementType.TASK,
                 false,
                 false,

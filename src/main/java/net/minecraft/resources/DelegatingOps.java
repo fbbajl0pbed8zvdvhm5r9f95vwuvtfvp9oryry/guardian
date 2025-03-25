@@ -3,16 +3,18 @@ package net.minecraft.resources;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.Encoder;
+import com.mojang.serialization.Lifecycle;
 import com.mojang.serialization.ListBuilder;
 import com.mojang.serialization.MapLike;
 import com.mojang.serialization.RecordBuilder;
-import com.mojang.serialization.ListBuilder.Builder;
-import com.mojang.serialization.RecordBuilder.MapBuilder;
 import java.nio.ByteBuffer;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.UnaryOperator;
 import java.util.stream.IntStream;
 import java.util.stream.LongStream;
 import java.util.stream.Stream;
@@ -44,7 +46,7 @@ public abstract class DelegatingOps<T> implements DynamicOps<T> {
 
     @Override
     public <U> U convertTo(DynamicOps<U> outOps, T input) {
-        return this.delegate.convertTo(outOps, input);
+        return (U)(Objects.equals(outOps, this.delegate) ? input : this.delegate.convertTo(outOps, input));
     }
 
     @Override
@@ -225,12 +227,147 @@ public abstract class DelegatingOps<T> implements DynamicOps<T> {
 
     @Override
     public ListBuilder<T> listBuilder() {
-        return new Builder<>(this);
+        return new DelegatingOps.DelegateListBuilder(this.delegate.listBuilder());
     }
 
     @Override
     public RecordBuilder<T> mapBuilder() {
-        return new MapBuilder<>(this);
+        return new DelegatingOps.DelegateRecordBuilder(this.delegate.mapBuilder());
+    }
+
+    protected class DelegateListBuilder implements ListBuilder<T> {
+        private final ListBuilder<T> original;
+
+        protected DelegateListBuilder(final ListBuilder<T> original) {
+            this.original = original;
+        }
+
+        @Override
+        public DynamicOps<T> ops() {
+            return DelegatingOps.this;
+        }
+
+        @Override
+        public DataResult<T> build(T prefix) {
+            return this.original.build(prefix);
+        }
+
+        @Override
+        public ListBuilder<T> add(T value) {
+            this.original.add(value);
+            return this;
+        }
+
+        @Override
+        public ListBuilder<T> add(DataResult<T> value) {
+            this.original.add(value);
+            return this;
+        }
+
+        @Override
+        public <E> ListBuilder<T> add(E element, Encoder<E> encoder) {
+            this.original.add(encoder.encodeStart(this.ops(), element));
+            return this;
+        }
+
+        @Override
+        public <E> ListBuilder<T> addAll(Iterable<E> elements, Encoder<E> encoder) {
+            elements.forEach(object -> this.original.add(encoder.encode((E)object, this.ops(), (T)this.ops().empty())));
+            return this;
+        }
+
+        @Override
+        public ListBuilder<T> withErrorsFrom(DataResult<?> result) {
+            this.original.withErrorsFrom(result);
+            return this;
+        }
+
+        @Override
+        public ListBuilder<T> mapError(UnaryOperator<String> onError) {
+            this.original.mapError(onError);
+            return this;
+        }
+
+        @Override
+        public DataResult<T> build(DataResult<T> prefix) {
+            return this.original.build(prefix);
+        }
+    }
+
+    protected class DelegateRecordBuilder implements RecordBuilder<T> {
+        private final RecordBuilder<T> original;
+
+        protected DelegateRecordBuilder(final RecordBuilder<T> original) {
+            this.original = original;
+        }
+
+        @Override
+        public DynamicOps<T> ops() {
+            return DelegatingOps.this;
+        }
+
+        @Override
+        public RecordBuilder<T> add(T key, T value) {
+            this.original.add(key, value);
+            return this;
+        }
+
+        @Override
+        public RecordBuilder<T> add(T key, DataResult<T> value) {
+            this.original.add(key, value);
+            return this;
+        }
+
+        @Override
+        public RecordBuilder<T> add(DataResult<T> key, DataResult<T> value) {
+            this.original.add(key, value);
+            return this;
+        }
+
+        @Override
+        public RecordBuilder<T> add(String key, T value) {
+            this.original.add(key, value);
+            return this;
+        }
+
+        @Override
+        public RecordBuilder<T> add(String key, DataResult<T> value) {
+            this.original.add(key, value);
+            return this;
+        }
+
+        @Override
+        public <E> RecordBuilder<T> add(String key, E element, Encoder<E> encoder) {
+            return this.original.add(key, encoder.encodeStart(this.ops(), element));
+        }
+
+        @Override
+        public RecordBuilder<T> withErrorsFrom(DataResult<?> result) {
+            this.original.withErrorsFrom(result);
+            return this;
+        }
+
+        @Override
+        public RecordBuilder<T> setLifecycle(Lifecycle lifecycle) {
+            this.original.setLifecycle(lifecycle);
+            return this;
+        }
+
+        @Override
+        public RecordBuilder<T> mapError(UnaryOperator<String> onError) {
+            this.original.mapError(onError);
+            return this;
+        }
+
+        @Override
+        public DataResult<T> build(T prefix) {
+            return this.original.build(prefix);
+        }
+
+        @Override
+        public DataResult<T> build(DataResult<T> prefix) {
+            return this.original.build(prefix);
+        }
     }
 }
 

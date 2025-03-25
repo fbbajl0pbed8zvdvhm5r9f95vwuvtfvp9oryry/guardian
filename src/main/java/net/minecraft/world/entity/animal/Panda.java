@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.animal;
 
+import com.mojang.serialization.Codec;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.function.IntFunction;
@@ -228,8 +229,8 @@ public class Panda extends Animal {
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
-        compound.putString("MainGene", this.getMainGene().getSerializedName());
-        compound.putString("HiddenGene", this.getHiddenGene().getSerializedName());
+        compound.store("MainGene", Panda.Gene.CODEC, this.getMainGene());
+        compound.store("HiddenGene", Panda.Gene.CODEC, this.getHiddenGene());
     }
 
     /**
@@ -238,8 +239,8 @@ public class Panda extends Animal {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.setMainGene(Panda.Gene.byName(compound.getString("MainGene")));
-        this.setHiddenGene(Panda.Gene.byName(compound.getString("HiddenGene")));
+        this.setMainGene(compound.read("MainGene", Panda.Gene.CODEC).orElse(Panda.Gene.NORMAL));
+        this.setHiddenGene(compound.read("HiddenGene", Panda.Gene.CODEC).orElse(Panda.Gene.NORMAL));
     }
 
     @Nullable
@@ -715,7 +716,7 @@ public class Panda extends Animal {
         WEAK(5, "weak", true),
         AGGRESSIVE(6, "aggressive", false);
 
-        public static final StringRepresentable.EnumCodec<Panda.Gene> CODEC = StringRepresentable.fromEnum(Panda.Gene::values);
+        public static final Codec<Panda.Gene> CODEC = StringRepresentable.fromEnum(Panda.Gene::values);
         private static final IntFunction<Panda.Gene> BY_ID = ByIdMap.continuous(Panda.Gene::getId, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
         private static final int MAX_GENE = 6;
         private final int id;
@@ -751,10 +752,6 @@ public class Panda extends Animal {
 
         public static Panda.Gene byId(int index) {
             return BY_ID.apply(index);
-        }
-
-        public static Panda.Gene byName(String name) {
-            return CODEC.byName(name, NORMAL);
         }
 
         public static Panda.Gene getRandom(RandomSource random) {

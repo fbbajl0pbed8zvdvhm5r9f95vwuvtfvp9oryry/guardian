@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
 import net.minecraft.core.cauldron.CauldronInteraction;
+import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -262,7 +263,7 @@ public class Blocks {
         "pale_oak_sapling",
         properties -> new SaplingBlock(TreeGrower.PALE_OAK, properties),
         BlockBehaviour.Properties.of()
-            .mapColor(MapColor.QUARTZ)
+            .mapColor(MapColor.METAL)
             .noCollission()
             .randomTicks()
             .instabreak()
@@ -320,7 +321,7 @@ public class Blocks {
     );
     public static final Block SAND = register(
         "sand",
-        properties -> new ColoredFallingBlock(new ColorRGBA(14406560), properties),
+        properties -> new SandBlock(new ColorRGBA(14406560), properties),
         BlockBehaviour.Properties.of().mapColor(MapColor.SAND).instrument(NoteBlockInstrument.SNARE).strength(0.5F).sound(SoundType.SAND)
     );
     public static final Block SUSPICIOUS_SAND = register(
@@ -335,7 +336,7 @@ public class Blocks {
     );
     public static final Block RED_SAND = register(
         "red_sand",
-        properties -> new ColoredFallingBlock(new ColorRGBA(11098145), properties),
+        properties -> new SandBlock(new ColorRGBA(11098145), properties),
         BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).instrument(NoteBlockInstrument.SNARE).strength(0.5F).sound(SoundType.SAND)
     );
     public static final Block GRAVEL = register(
@@ -565,14 +566,24 @@ public class Blocks {
     public static final Block STRIPPED_MANGROVE_WOOD = register(
         "stripped_mangrove_wood", RotatedPillarBlock::new, logProperties(MapColor.COLOR_RED, MapColor.COLOR_RED, SoundType.WOOD)
     );
-    public static final Block OAK_LEAVES = register("oak_leaves", LeavesBlock::new, leavesProperties(SoundType.GRASS));
-    public static final Block SPRUCE_LEAVES = register("spruce_leaves", LeavesBlock::new, leavesProperties(SoundType.GRASS));
-    public static final Block BIRCH_LEAVES = register("birch_leaves", LeavesBlock::new, leavesProperties(SoundType.GRASS));
-    public static final Block JUNGLE_LEAVES = register("jungle_leaves", LeavesBlock::new, leavesProperties(SoundType.GRASS));
-    public static final Block ACACIA_LEAVES = register("acacia_leaves", LeavesBlock::new, leavesProperties(SoundType.GRASS));
+    public static final Block OAK_LEAVES = register(
+        "oak_leaves", properties -> new TintedParticleLeavesBlock(0.01F, properties), leavesProperties(SoundType.GRASS)
+    );
+    public static final Block SPRUCE_LEAVES = register(
+        "spruce_leaves", properties -> new TintedParticleLeavesBlock(0.01F, properties), leavesProperties(SoundType.GRASS)
+    );
+    public static final Block BIRCH_LEAVES = register(
+        "birch_leaves", properties -> new TintedParticleLeavesBlock(0.01F, properties), leavesProperties(SoundType.GRASS)
+    );
+    public static final Block JUNGLE_LEAVES = register(
+        "jungle_leaves", properties -> new TintedParticleLeavesBlock(0.01F, properties), leavesProperties(SoundType.GRASS)
+    );
+    public static final Block ACACIA_LEAVES = register(
+        "acacia_leaves", properties -> new TintedParticleLeavesBlock(0.01F, properties), leavesProperties(SoundType.GRASS)
+    );
     public static final Block CHERRY_LEAVES = register(
         "cherry_leaves",
-        properties -> new ParticleLeavesBlock(10, ParticleTypes.CHERRY_LEAVES, properties),
+        properties -> new UntintedParticleLeavesBlock(0.1F, ParticleTypes.CHERRY_LEAVES, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_PINK)
             .strength(0.2F)
@@ -586,12 +597,14 @@ public class Blocks {
             .pushReaction(PushReaction.DESTROY)
             .isRedstoneConductor(Blocks::never)
     );
-    public static final Block DARK_OAK_LEAVES = register("dark_oak_leaves", LeavesBlock::new, leavesProperties(SoundType.GRASS));
+    public static final Block DARK_OAK_LEAVES = register(
+        "dark_oak_leaves", properties -> new TintedParticleLeavesBlock(0.01F, properties), leavesProperties(SoundType.GRASS)
+    );
     public static final Block PALE_OAK_LEAVES = register(
         "pale_oak_leaves",
-        properties -> new ParticleLeavesBlock(50, ParticleTypes.PALE_OAK_LEAVES, properties),
+        properties -> new UntintedParticleLeavesBlock(0.02F, ParticleTypes.PALE_OAK_LEAVES, properties),
         BlockBehaviour.Properties.of()
-            .mapColor(MapColor.TERRACOTTA_GREEN)
+            .mapColor(MapColor.METAL)
             .strength(0.2F)
             .randomTicks()
             .sound(SoundType.GRASS)
@@ -603,9 +616,19 @@ public class Blocks {
             .pushReaction(PushReaction.DESTROY)
             .isRedstoneConductor(Blocks::never)
     );
-    public static final Block MANGROVE_LEAVES = register("mangrove_leaves", MangroveLeavesBlock::new, leavesProperties(SoundType.GRASS));
-    public static final Block AZALEA_LEAVES = register("azalea_leaves", LeavesBlock::new, leavesProperties(SoundType.AZALEA_LEAVES));
-    public static final Block FLOWERING_AZALEA_LEAVES = register("flowering_azalea_leaves", LeavesBlock::new, leavesProperties(SoundType.AZALEA_LEAVES));
+    public static final Block MANGROVE_LEAVES = register(
+        "mangrove_leaves", properties -> new MangroveLeavesBlock(0.01F, properties), leavesProperties(SoundType.GRASS)
+    );
+    public static final Block AZALEA_LEAVES = register(
+        "azalea_leaves",
+        properties -> new UntintedParticleLeavesBlock(0.01F, ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, -9399763), properties),
+        leavesProperties(SoundType.AZALEA_LEAVES)
+    );
+    public static final Block FLOWERING_AZALEA_LEAVES = register(
+        "flowering_azalea_leaves",
+        properties -> new UntintedParticleLeavesBlock(0.01F, ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, -9399763), properties),
+        leavesProperties(SoundType.AZALEA_LEAVES)
+    );
     public static final Block SPONGE = register(
         "sponge", SpongeBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.6F).sound(SoundType.SPONGE)
     );
@@ -723,7 +746,7 @@ public class Blocks {
     );
     public static final Block DEAD_BUSH = register(
         "dead_bush",
-        DeadBushBlock::new,
+        DryVegetationBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.WOOD)
             .replaceable()
@@ -731,6 +754,44 @@ public class Blocks {
             .instabreak()
             .sound(SoundType.GRASS)
             .ignitedByLava()
+            .pushReaction(PushReaction.DESTROY)
+    );
+    public static final Block BUSH = register(
+        "bush",
+        BushBlock::new,
+        BlockBehaviour.Properties.of()
+            .mapColor(MapColor.PLANT)
+            .replaceable()
+            .noCollission()
+            .instabreak()
+            .sound(SoundType.GRASS)
+            .ignitedByLava()
+            .pushReaction(PushReaction.DESTROY)
+    );
+    public static final Block SHORT_DRY_GRASS = register(
+        "short_dry_grass",
+        ShortDryGrassBlock::new,
+        BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_YELLOW)
+            .replaceable()
+            .noCollission()
+            .instabreak()
+            .sound(SoundType.GRASS)
+            .ignitedByLava()
+            .offsetType(BlockBehaviour.OffsetType.XYZ)
+            .pushReaction(PushReaction.DESTROY)
+    );
+    public static final Block TALL_DRY_GRASS = register(
+        "tall_dry_grass",
+        TallDryGrassBlock::new,
+        BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_YELLOW)
+            .replaceable()
+            .noCollission()
+            .instabreak()
+            .sound(SoundType.GRASS)
+            .ignitedByLava()
+            .offsetType(BlockBehaviour.OffsetType.XYZ)
             .pushReaction(PushReaction.DESTROY)
     );
     public static final Block SEAGRASS = register(
@@ -1034,7 +1095,7 @@ public class Blocks {
     );
     public static final Block CORNFLOWER = register(
         "cornflower",
-        properties -> new FlowerBlock(MobEffects.JUMP, 5.0F, properties),
+        properties -> new FlowerBlock(MobEffects.JUMP_BOOST, 5.0F, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.PLANT)
             .noCollission()
@@ -1106,7 +1167,7 @@ public class Blocks {
             .instrument(NoteBlockInstrument.IRON_XYLOPHONE)
             .requiresCorrectToolForDrops()
             .strength(5.0F, 6.0F)
-            .sound(SoundType.METAL)
+            .sound(SoundType.IRON)
     );
     public static final Block BRICKS = register(
         "bricks",
@@ -1924,6 +1985,17 @@ public class Blocks {
         CactusBlock::new,
         BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).randomTicks().strength(0.4F).sound(SoundType.WOOL).pushReaction(PushReaction.DESTROY)
     );
+    public static final Block CACTUS_FLOWER = register(
+        "cactus_flower",
+        CactusFlowerBlock::new,
+        BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_PINK)
+            .noCollission()
+            .instabreak()
+            .ignitedByLava()
+            .sound(SoundType.CACTUS_FLOWER)
+            .pushReaction(PushReaction.DESTROY)
+    );
     public static final Block CLAY = register(
         "clay", BlockBehaviour.Properties.of().mapColor(MapColor.CLAY).instrument(NoteBlockInstrument.FLUTE).strength(0.6F).sound(SoundType.GRAVEL)
     );
@@ -2249,7 +2321,7 @@ public class Blocks {
         BlockBehaviour.Properties.of().mapColor(MapColor.WOOL).instrument(NoteBlockInstrument.BASS).strength(0.2F).sound(SoundType.WOOD).ignitedByLava()
     );
     public static final Block IRON_BARS = register(
-        "iron_bars", IronBarsBlock::new, BlockBehaviour.Properties.of().requiresCorrectToolForDrops().strength(5.0F, 6.0F).sound(SoundType.METAL).noOcclusion()
+        "iron_bars", IronBarsBlock::new, BlockBehaviour.Properties.of().requiresCorrectToolForDrops().strength(5.0F, 6.0F).sound(SoundType.IRON).noOcclusion()
     );
     public static final Block CHAIN = register(
         "chain",
@@ -2858,6 +2930,7 @@ public class Blocks {
     );
     public static final Block WHITE_TERRACOTTA = register(
         "white_terracotta",
+        TerracottaBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.TERRACOTTA_WHITE)
             .instrument(NoteBlockInstrument.BASEDRUM)
@@ -2866,6 +2939,7 @@ public class Blocks {
     );
     public static final Block ORANGE_TERRACOTTA = register(
         "orange_terracotta",
+        TerracottaBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.TERRACOTTA_ORANGE)
             .instrument(NoteBlockInstrument.BASEDRUM)
@@ -2874,6 +2948,7 @@ public class Blocks {
     );
     public static final Block MAGENTA_TERRACOTTA = register(
         "magenta_terracotta",
+        TerracottaBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.TERRACOTTA_MAGENTA)
             .instrument(NoteBlockInstrument.BASEDRUM)
@@ -2882,6 +2957,7 @@ public class Blocks {
     );
     public static final Block LIGHT_BLUE_TERRACOTTA = register(
         "light_blue_terracotta",
+        TerracottaBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.TERRACOTTA_LIGHT_BLUE)
             .instrument(NoteBlockInstrument.BASEDRUM)
@@ -2890,6 +2966,7 @@ public class Blocks {
     );
     public static final Block YELLOW_TERRACOTTA = register(
         "yellow_terracotta",
+        TerracottaBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.TERRACOTTA_YELLOW)
             .instrument(NoteBlockInstrument.BASEDRUM)
@@ -2898,6 +2975,7 @@ public class Blocks {
     );
     public static final Block LIME_TERRACOTTA = register(
         "lime_terracotta",
+        TerracottaBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.TERRACOTTA_LIGHT_GREEN)
             .instrument(NoteBlockInstrument.BASEDRUM)
@@ -2906,6 +2984,7 @@ public class Blocks {
     );
     public static final Block PINK_TERRACOTTA = register(
         "pink_terracotta",
+        TerracottaBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.TERRACOTTA_PINK)
             .instrument(NoteBlockInstrument.BASEDRUM)
@@ -2914,6 +2993,7 @@ public class Blocks {
     );
     public static final Block GRAY_TERRACOTTA = register(
         "gray_terracotta",
+        TerracottaBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.TERRACOTTA_GRAY)
             .instrument(NoteBlockInstrument.BASEDRUM)
@@ -2922,6 +3002,7 @@ public class Blocks {
     );
     public static final Block LIGHT_GRAY_TERRACOTTA = register(
         "light_gray_terracotta",
+        TerracottaBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.TERRACOTTA_LIGHT_GRAY)
             .instrument(NoteBlockInstrument.BASEDRUM)
@@ -2930,6 +3011,7 @@ public class Blocks {
     );
     public static final Block CYAN_TERRACOTTA = register(
         "cyan_terracotta",
+        TerracottaBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.TERRACOTTA_CYAN)
             .instrument(NoteBlockInstrument.BASEDRUM)
@@ -2938,6 +3020,7 @@ public class Blocks {
     );
     public static final Block PURPLE_TERRACOTTA = register(
         "purple_terracotta",
+        TerracottaBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.TERRACOTTA_PURPLE)
             .instrument(NoteBlockInstrument.BASEDRUM)
@@ -2946,6 +3029,7 @@ public class Blocks {
     );
     public static final Block BLUE_TERRACOTTA = register(
         "blue_terracotta",
+        TerracottaBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.TERRACOTTA_BLUE)
             .instrument(NoteBlockInstrument.BASEDRUM)
@@ -2954,6 +3038,7 @@ public class Blocks {
     );
     public static final Block BROWN_TERRACOTTA = register(
         "brown_terracotta",
+        TerracottaBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.TERRACOTTA_BROWN)
             .instrument(NoteBlockInstrument.BASEDRUM)
@@ -2962,6 +3047,7 @@ public class Blocks {
     );
     public static final Block GREEN_TERRACOTTA = register(
         "green_terracotta",
+        TerracottaBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.TERRACOTTA_GREEN)
             .instrument(NoteBlockInstrument.BASEDRUM)
@@ -2970,6 +3056,7 @@ public class Blocks {
     );
     public static final Block RED_TERRACOTTA = register(
         "red_terracotta",
+        TerracottaBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.TERRACOTTA_RED)
             .instrument(NoteBlockInstrument.BASEDRUM)
@@ -2978,6 +3065,7 @@ public class Blocks {
     );
     public static final Block BLACK_TERRACOTTA = register(
         "black_terracotta",
+        TerracottaBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.TERRACOTTA_BLACK)
             .instrument(NoteBlockInstrument.BASEDRUM)
@@ -3237,6 +3325,7 @@ public class Blocks {
     );
     public static final Block TERRACOTTA = register(
         "terracotta",
+        TerracottaBlock::new,
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_ORANGE)
             .instrument(NoteBlockInstrument.BASEDRUM)
@@ -5192,7 +5281,7 @@ public class Blocks {
             .forceSolidOn()
             .instrument(NoteBlockInstrument.HAT)
             .strength(3.0F)
-            .lightLevel(blockStatex -> 15)
+            .lightLevel(state -> 15)
             .noOcclusion()
     );
     public static final Block BAMBOO_SAPLING = register(
@@ -5757,6 +5846,14 @@ public class Blocks {
         JigsawBlock::new,
         BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).requiresCorrectToolForDrops().strength(-1.0F, 3600000.0F).noLootTable()
     );
+    public static final Block TEST_BLOCK = register(
+        "test_block", TestBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).strength(-1.0F, 3600000.0F).noLootTable()
+    );
+    public static final Block TEST_INSTANCE_BLOCK = register(
+        "test_instance_block",
+        TestInstanceBlock::new,
+        BlockBehaviour.Properties.of().noOcclusion().strength(-1.0F, 3600000.0F).noLootTable().isViewBlocking(Blocks::never)
+    );
     public static final Block COMPOSTER = register(
         "composter",
         ComposterBlock::new,
@@ -5996,7 +6093,7 @@ public class Blocks {
     );
     public static final Block AMETHYST_CLUSTER = register(
         "amethyst_cluster",
-        properties -> new AmethystClusterBlock(7.0F, 3.0F, properties),
+        properties -> new AmethystClusterBlock(7.0F, 10.0F, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_PURPLE)
             .forceSolidOn()
@@ -6008,17 +6105,17 @@ public class Blocks {
     );
     public static final Block LARGE_AMETHYST_BUD = register(
         "large_amethyst_bud",
-        properties -> new AmethystClusterBlock(5.0F, 3.0F, properties),
+        properties -> new AmethystClusterBlock(5.0F, 10.0F, properties),
         BlockBehaviour.Properties.ofLegacyCopy(AMETHYST_CLUSTER).sound(SoundType.MEDIUM_AMETHYST_BUD).lightLevel(blockStatex -> 4)
     );
     public static final Block MEDIUM_AMETHYST_BUD = register(
         "medium_amethyst_bud",
-        properties -> new AmethystClusterBlock(4.0F, 3.0F, properties),
+        properties -> new AmethystClusterBlock(4.0F, 10.0F, properties),
         BlockBehaviour.Properties.ofLegacyCopy(AMETHYST_CLUSTER).sound(SoundType.LARGE_AMETHYST_BUD).lightLevel(blockStatex -> 2)
     );
     public static final Block SMALL_AMETHYST_BUD = register(
         "small_amethyst_bud",
-        properties -> new AmethystClusterBlock(3.0F, 4.0F, properties),
+        properties -> new AmethystClusterBlock(3.0F, 8.0F, properties),
         BlockBehaviour.Properties.ofLegacyCopy(AMETHYST_CLUSTER).sound(SoundType.SMALL_AMETHYST_BUD).lightLevel(blockStatex -> 1)
     );
     public static final Block TUFF = register(
@@ -6510,8 +6607,23 @@ public class Blocks {
     );
     public static final Block PINK_PETALS = register(
         "pink_petals",
-        PinkPetalsBlock::new,
+        FlowerBedBlock::new,
         BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().sound(SoundType.PINK_PETALS).pushReaction(PushReaction.DESTROY)
+    );
+    public static final Block WILDFLOWERS = register(
+        "wildflowers",
+        FlowerBedBlock::new,
+        BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().sound(SoundType.PINK_PETALS).pushReaction(PushReaction.DESTROY)
+    );
+    public static final Block LEAF_LITTER = register(
+        "leaf_litter",
+        LeafLitterBlock::new,
+        BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_BROWN)
+            .replaceable()
+            .noCollission()
+            .sound(SoundType.LEAF_LITTER)
+            .pushReaction(PushReaction.DESTROY)
     );
     public static final Block MOSS_BLOCK = register(
         "moss_block",
@@ -6775,6 +6887,18 @@ public class Blocks {
     );
     public static final Block POTTED_CLOSED_EYEBLOSSOM = register(
         "potted_closed_eyeblossom", properties -> new FlowerPotBlock(CLOSED_EYEBLOSSOM, properties), flowerPotProperties().randomTicks()
+    );
+    public static final Block FIREFLY_BUSH = register(
+        "firefly_bush",
+        FireflyBushBlock::new,
+        BlockBehaviour.Properties.of()
+            .mapColor(MapColor.PLANT)
+            .ignitedByLava()
+            .lightLevel(blockStatex -> 2)
+            .noCollission()
+            .instabreak()
+            .sound(SoundType.SWEET_BERRY_BUSH)
+            .pushReaction(PushReaction.DESTROY)
     );
 
     private static ToIntFunction<BlockState> litBlockEmission(int lightValue) {

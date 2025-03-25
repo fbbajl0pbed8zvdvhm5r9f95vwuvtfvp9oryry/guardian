@@ -41,7 +41,7 @@ import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.WorldGenRegion;
-import net.minecraft.util.random.WeightedRandomList;
+import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -369,9 +369,7 @@ public abstract class ChunkGenerator {
                             if (k < list3.size()) {
                                 HolderSet<PlacedFeature> holderSet = list3.get(k);
                                 FeatureSorter.StepFeatureData stepFeatureData = list.get(k);
-                                holderSet.stream()
-                                    .map(Holder::value)
-                                    .forEach(placedFeature2 -> intSet.add(stepFeatureData.indexMapping().applyAsInt(placedFeature2)));
+                                holderSet.stream().map(Holder::value).forEach(feature -> intSet.add(stepFeatureData.indexMapping().applyAsInt(feature)));
                             }
                         }
 
@@ -431,9 +429,7 @@ public abstract class ChunkGenerator {
 
     public abstract int getGenDepth();
 
-    public WeightedRandomList<MobSpawnSettings.SpawnerData> getMobsAt(
-        Holder<Biome> biome, StructureManager structureManager, MobCategory category, BlockPos pos
-    ) {
+    public WeightedList<MobSpawnSettings.SpawnerData> getMobsAt(Holder<Biome> biome, StructureManager structureManager, MobCategory category, BlockPos pos) {
         Map<Structure, LongSet> map = structureManager.getAllStructuresAt(pos);
 
         for (Entry<Structure, LongSet> entry : map.entrySet()) {
@@ -471,9 +467,9 @@ public abstract class ChunkGenerator {
         RandomState randomState = structureState.randomState();
         structureState.possibleStructureSets()
             .forEach(
-                holder -> {
-                    StructurePlacement structurePlacement = holder.value().placement();
-                    List<StructureSet.StructureSelectionEntry> list = holder.value().structures();
+                structures -> {
+                    StructurePlacement structurePlacement = structures.value().placement();
+                    List<StructureSet.StructureSelectionEntry> list = structures.value().structures();
 
                     for (StructureSet.StructureSelectionEntry structureSelectionEntry : list) {
                         StructureStart structureStart = structureManager.getStartForStructure(sectionPos, structureSelectionEntry.structure().value(), chunk);

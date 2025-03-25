@@ -157,7 +157,7 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
             return false;
         }
 
-        chunk.setBlockState(pos, blockState2, false);
+        chunk.setBlockState(pos, blockState2);
         if (aquifer.shouldScheduleFluidUpdate() && !blockState2.getFluidState().isEmpty()) {
             chunk.markPosForPostprocessing(pos);
         }
@@ -166,7 +166,7 @@ public abstract class WorldCarver<C extends CarverConfiguration> {
             checkPos.setWithOffset(pos, Direction.DOWN);
             if (chunk.getBlockState(checkPos).is(Blocks.DIRT)) {
                 context.topMaterial(biomeGetter, chunk, checkPos, !blockState2.getFluidState().isEmpty()).ifPresent(blockStatex -> {
-                    chunk.setBlockState(checkPos, blockStatex, false);
+                    chunk.setBlockState(checkPos, blockStatex);
                     if (!blockStatex.getFluidState().isEmpty()) {
                         chunk.markPosForPostprocessing(checkPos);
                     }

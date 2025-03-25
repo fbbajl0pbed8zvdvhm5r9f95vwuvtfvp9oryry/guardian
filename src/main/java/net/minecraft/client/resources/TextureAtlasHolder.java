@@ -53,9 +53,9 @@ public abstract class TextureAtlasHolder implements PreparableReloadListener, Au
             .thenAcceptAsync(this::apply, gameExecutor);
     }
 
-    private void apply(SpriteLoader.Preparations preparations) {
+    private void apply(SpriteLoader.Preparations preperations) {
         try (Zone zone = Profiler.get().zone("upload")) {
-            this.textureAtlas.upload(preparations);
+            this.textureAtlas.upload(preperations);
         }
     }
 

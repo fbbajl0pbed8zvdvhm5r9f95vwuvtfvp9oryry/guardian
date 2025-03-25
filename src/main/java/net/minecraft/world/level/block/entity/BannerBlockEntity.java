@@ -1,25 +1,26 @@
 package net.minecraft.world.level.block.entity;
 
-import com.mojang.logging.LogUtils;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.world.Nameable;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.AbstractBannerBlock;
 import net.minecraft.world.level.block.BannerBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import org.slf4j.Logger;
 
 public class BannerBlockEntity extends BlockEntity implements Nameable {
-    private static final Logger LOGGER = LogUtils.getLogger();
     public static final int MAX_PATTERNS = 6;
     private static final String TAG_PATTERNS = "patterns";
     @Nullable
@@ -53,28 +54,20 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
+        RegistryOps<Tag> registryOps = registries.createSerializationContext(NbtOps.INSTANCE);
         if (!this.patterns.equals(BannerPatternLayers.EMPTY)) {
-            tag.put("patterns", BannerPatternLayers.CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), this.patterns).getOrThrow());
+            tag.store("patterns", BannerPatternLayers.CODEC, registryOps, this.patterns);
         }
 
-        if (this.name != null) {
-            tag.putString("CustomName", Component.Serializer.toJson(this.name, registries));
-        }
+        tag.storeNullable("CustomName", ComponentSerialization.CODEC, registryOps, this.name);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        if (tag.contains("CustomName", 8)) {
-            this.name = parseCustomNameSafe(tag.getString("CustomName"), registries);
-        }
-
-        if (tag.contains("patterns")) {
-            BannerPatternLayers.CODEC
-                .parse(registries.createSerializationContext(NbtOps.INSTANCE), tag.get("patterns"))
-                .resultOrPartial(string -> LOGGER.error("Failed to parse banner patterns: '{}'", string))
-                .ifPresent(bannerPatternLayers -> this.patterns = bannerPatternLayers);
-        }
+        this.name = parseCustomNameSafe(tag.get("CustomName"), registries);
+        RegistryOps<Tag> registryOps = registries.createSerializationContext(NbtOps.INSTANCE);
+        this.patterns = tag.read("patterns", BannerPatternLayers.CODEC, registryOps).orElse(BannerPatternLayers.EMPTY);
     }
 
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
@@ -101,10 +94,10 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
     }
 
     @Override
-    protected void applyImplicitComponents(BlockEntity.DataComponentInput componentInput) {
-        super.applyImplicitComponents(componentInput);
-        this.patterns = componentInput.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY);
-        this.name = componentInput.get(DataComponents.CUSTOM_NAME);
+    protected void applyImplicitComponents(DataComponentGetter componentGetter) {
+        super.applyImplicitComponents(componentGetter);
+        this.patterns = componentGetter.getOrDefault(DataComponents.BANNER_PATTERNS, BannerPatternLayers.EMPTY);
+        this.name = componentGetter.get(DataComponents.CUSTOM_NAME);
     }
 
     @Override

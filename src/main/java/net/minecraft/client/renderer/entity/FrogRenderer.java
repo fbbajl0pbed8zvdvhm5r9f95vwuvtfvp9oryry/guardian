@@ -24,12 +24,12 @@ public class FrogRenderer extends MobRenderer<Frog, FrogRenderState, FrogModel> 
 
     public void extractRenderState(Frog frog, FrogRenderState frogRenderState, float f) {
         super.extractRenderState(frog, frogRenderState, f);
-        frogRenderState.isSwimming = frog.isInWaterOrBubble();
+        frogRenderState.isSwimming = frog.isInWater();
         frogRenderState.jumpAnimationState.copyFrom(frog.jumpAnimationState);
         frogRenderState.croakAnimationState.copyFrom(frog.croakAnimationState);
         frogRenderState.tongueAnimationState.copyFrom(frog.tongueAnimationState);
         frogRenderState.swimIdleAnimationState.copyFrom(frog.swimIdleAnimationState);
-        frogRenderState.texture = frog.getVariant().value().texture();
+        frogRenderState.texture = frog.getVariant().value().assetInfo().texturePath();
     }
 }
 

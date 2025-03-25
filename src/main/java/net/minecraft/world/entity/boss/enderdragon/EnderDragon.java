@@ -60,6 +60,7 @@ public class EnderDragon extends Mob implements Enemy {
     private static final float SITTING_ALLOWED_DAMAGE_PERCENTAGE = 0.25F;
     private static final String DRAGON_DEATH_TIME_KEY = "DragonDeathTime";
     private static final String DRAGON_PHASE_KEY = "DragonPhase";
+    private static final int DEFAULT_DEATH_TIME = 0;
     public final DragonFlightHistory flightHistory = new DragonFlightHistory();
     private final EnderDragonPart[] subEntities;
     public final EnderDragonPart head;
@@ -73,7 +74,7 @@ public class EnderDragon extends Mob implements Enemy {
     public float oFlapTime;
     public float flapTime;
     public boolean inWall;
-    public int dragonDeathTime;
+    public int dragonDeathTime = 0;
     public float yRotA;
     @Nullable
     public EndCrystal nearestCrystal;
@@ -252,11 +253,7 @@ public class EnderDragon extends Mob implements Enemy {
                         this.setDeltaMovement(this.getDeltaMovement().multiply(r, 0.91F, r));
                     }
                 } else {
-                    if (this.lerpSteps > 0) {
-                        this.lerpPositionAndRotationStep(this.lerpSteps, this.lerpX, this.lerpY, this.lerpZ, this.lerpYRot, this.lerpXRot);
-                        this.lerpSteps--;
-                    }
-
+                    this.interpolation.interpolate();
                     this.phaseManager.getCurrentPhase().doClientTick();
                 }
 
@@ -768,13 +765,8 @@ public class EnderDragon extends Mob implements Enemy {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        if (compound.contains("DragonPhase")) {
-            this.phaseManager.setPhase(EnderDragonPhase.getById(compound.getInt("DragonPhase")));
-        }
-
-        if (compound.contains("DragonDeathTime")) {
-            this.dragonDeathTime = compound.getInt("DragonDeathTime");
-        }
+        compound.getInt("DragonPhase").ifPresent(integer -> this.phaseManager.setPhase(EnderDragonPhase.getById(integer)));
+        this.dragonDeathTime = compound.getIntOr("DragonDeathTime", 0);
     }
 
     /**
@@ -846,18 +838,18 @@ public class EnderDragon extends Mob implements Enemy {
     }
 
     public void onCrystalDestroyed(ServerLevel level, EndCrystal crystal, BlockPos pos, DamageSource damageSource) {
-        Player player;
-        if (damageSource.getEntity() instanceof Player) {
-            player = (Player)damageSource.getEntity();
+        Player player2;
+        if (damageSource.getEntity() instanceof Player player) {
+            player2 = player;
         } else {
-            player = level.getNearestPlayer(CRYSTAL_DESTROY_TARGETING, pos.getX(), pos.getY(), pos.getZ());
+            player2 = level.getNearestPlayer(CRYSTAL_DESTROY_TARGETING, pos.getX(), pos.getY(), pos.getZ());
         }
 
         if (crystal == this.nearestCrystal) {
-            this.hurt(level, this.head, this.damageSources().explosion(crystal, player), 10.0F);
+            this.hurt(level, this.head, this.damageSources().explosion(crystal, player2), 10.0F);
         }
 
-        this.phaseManager.getCurrentPhase().onCrystalDestroyed(crystal, pos, damageSource, player);
+        this.phaseManager.getCurrentPhase().onCrystalDestroyed(crystal, pos, damageSource, player2);
     }
 
     @Override

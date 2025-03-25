@@ -174,6 +174,18 @@ public class EntityTypeTagsProvider extends IntrinsicHolderTagsProvider<EntityTy
                 EntityType.MANGROVE_BOAT,
                 EntityType.BAMBOO_RAFT
             );
+        this.tag(EntityTypeTags.CAN_EQUIP_SADDLE)
+            .add(
+                EntityType.HORSE,
+                EntityType.SKELETON_HORSE,
+                EntityType.ZOMBIE_HORSE,
+                EntityType.DONKEY,
+                EntityType.MULE,
+                EntityType.PIG,
+                EntityType.STRIDER,
+                EntityType.CAMEL
+            );
+        this.tag(EntityTypeTags.CAN_WEAR_HORSE_ARMOR).add(EntityType.HORSE);
     }
 }
 

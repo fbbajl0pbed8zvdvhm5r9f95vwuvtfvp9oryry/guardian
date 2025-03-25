@@ -74,7 +74,8 @@ public class GrassBlock extends SpreadingSnowyDirtBlock implements BonemealableB
                         continue;
                     }
 
-                    holder = ((RandomPatchConfiguration)list.get(0).config()).feature();
+                    int k = random.nextInt(list.size());
+                    holder = ((RandomPatchConfiguration)list.get(k).config()).feature();
                 } else {
                     if (!optional.isPresent()) {
                         continue;

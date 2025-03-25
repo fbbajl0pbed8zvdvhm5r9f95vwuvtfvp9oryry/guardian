@@ -1,6 +1,5 @@
 package net.minecraft.world.level.block.entity;
 
-import com.mojang.logging.LogUtils;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -18,17 +17,17 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gameevent.GameEventListener;
 import net.minecraft.world.level.gameevent.PositionSource;
 import net.minecraft.world.level.gameevent.vibrations.VibrationSystem;
-import org.slf4j.Logger;
 
 public class SculkSensorBlockEntity extends BlockEntity implements GameEventListener.Provider<VibrationSystem.Listener>, VibrationSystem {
-    private static final Logger LOGGER = LogUtils.getLogger();
+    private static final int DEFAULT_LAST_VIBRATION_FREQUENCY = 0;
     private VibrationSystem.Data vibrationData;
     private final VibrationSystem.Listener vibrationListener;
-    private final VibrationSystem.User vibrationUser = this.createVibrationUser();
-    private int lastVibrationFrequency;
+    private final VibrationSystem.User vibrationUser;
+    private int lastVibrationFrequency = 0;
 
     protected SculkSensorBlockEntity(BlockEntityType<?> blockEntityType, BlockPos blockPos, BlockState blockState) {
         super(blockEntityType, blockPos, blockState);
+        this.vibrationUser = this.createVibrationUser();
         this.vibrationData = new VibrationSystem.Data();
         this.vibrationListener = new VibrationSystem.Listener(this);
     }
@@ -44,14 +43,9 @@ public class SculkSensorBlockEntity extends BlockEntity implements GameEventList
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        this.lastVibrationFrequency = tag.getInt("last_vibration_frequency");
+        this.lastVibrationFrequency = tag.getIntOr("last_vibration_frequency", 0);
         RegistryOps<Tag> registryOps = registries.createSerializationContext(NbtOps.INSTANCE);
-        if (tag.contains("listener", 10)) {
-            VibrationSystem.Data.CODEC
-                .parse(registryOps, tag.getCompound("listener"))
-                .resultOrPartial(string -> LOGGER.error("Failed to parse vibration listener for Sculk Sensor: '{}'", string))
-                .ifPresent(data -> this.vibrationData = data);
-        }
+        this.vibrationData = tag.read("listener", VibrationSystem.Data.CODEC, registryOps).orElseGet(VibrationSystem.Data::new);
     }
 
     @Override
@@ -59,10 +53,7 @@ public class SculkSensorBlockEntity extends BlockEntity implements GameEventList
         super.saveAdditional(tag, registries);
         tag.putInt("last_vibration_frequency", this.lastVibrationFrequency);
         RegistryOps<Tag> registryOps = registries.createSerializationContext(NbtOps.INSTANCE);
-        VibrationSystem.Data.CODEC
-            .encodeStart(registryOps, this.vibrationData)
-            .resultOrPartial(string -> LOGGER.error("Failed to encode vibration listener for Sculk Sensor: '{}'", string))
-            .ifPresent(tagx -> tag.put("listener", tagx));
+        tag.store("listener", VibrationSystem.Data.CODEC, registryOps, this.vibrationData);
     }
 
     @Override
@@ -114,9 +105,13 @@ public class SculkSensorBlockEntity extends BlockEntity implements GameEventList
 
         @Override
         public boolean canReceiveVibration(ServerLevel level, BlockPos pos, Holder<GameEvent> gameEvent, @Nullable GameEvent.Context context) {
-            return !pos.equals(this.blockPos) || !gameEvent.is(GameEvent.BLOCK_DESTROY) && !gameEvent.is(GameEvent.BLOCK_PLACE)
-                ? SculkSensorBlock.canActivate(SculkSensorBlockEntity.this.getBlockState())
-                : false;
+            if (!pos.equals(this.blockPos) || !gameEvent.is(GameEvent.BLOCK_DESTROY) && !gameEvent.is(GameEvent.BLOCK_PLACE)) {
+                return VibrationSystem.getGameEventFrequency(gameEvent) == 0
+                    ? false
+                    : SculkSensorBlock.canActivate(SculkSensorBlockEntity.this.getBlockState());
+            } else {
+                return false;
+            }
         }
 
         @Override
@@ -125,10 +120,11 @@ public class SculkSensorBlockEntity extends BlockEntity implements GameEventList
         ) {
             BlockState blockState = SculkSensorBlockEntity.this.getBlockState();
             if (SculkSensorBlock.canActivate(blockState)) {
-                SculkSensorBlockEntity.this.setLastVibrationFrequency(VibrationSystem.getGameEventFrequency(gameEvent));
-                int i = VibrationSystem.getRedstoneStrengthForDistance(distance, this.getListenerRadius());
+                int i = VibrationSystem.getGameEventFrequency(gameEvent);
+                SculkSensorBlockEntity.this.setLastVibrationFrequency(i);
+                int j = VibrationSystem.getRedstoneStrengthForDistance(distance, this.getListenerRadius());
                 if (blockState.getBlock() instanceof SculkSensorBlock sculkSensorBlock) {
-                    sculkSensorBlock.activate(entity, level, this.blockPos, blockState, i, SculkSensorBlockEntity.this.getLastVibrationFrequency());
+                    sculkSensorBlock.activate(entity, level, this.blockPos, blockState, j, i);
                 }
             }
         }

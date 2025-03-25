@@ -10,6 +10,7 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.critereon.CriterionValidator;
+import net.minecraft.core.ClientAsset;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -73,7 +74,7 @@ public record Advancement(
         Component component2 = ComponentUtils.mergeStyles(component.copy(), Style.EMPTY.withColor(chatFormatting))
             .append("\n")
             .append(display.getDescription());
-        Component component3 = component.copy().withStyle(style -> style.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, component2)));
+        Component component3 = component.copy().withStyle(style -> style.withHoverEvent(new HoverEvent.ShowText(component2)));
         return ComponentUtils.wrapInSquareBrackets(component3).withStyle(chatFormatting);
     }
 
@@ -148,7 +149,9 @@ public record Advancement(
             boolean announceChat,
             boolean hidden
         ) {
-            return this.display(new DisplayInfo(icon, title, description, Optional.ofNullable(background), type, showToast, announceChat, hidden));
+            return this.display(
+                new DisplayInfo(icon, title, description, Optional.ofNullable(background).map(ClientAsset::new), type, showToast, announceChat, hidden)
+            );
         }
 
         public Advancement.Builder display(
@@ -162,7 +165,16 @@ public record Advancement(
             boolean hidden
         ) {
             return this.display(
-                new DisplayInfo(new ItemStack(icon.asItem()), title, description, Optional.ofNullable(background), type, showToast, announceChat, hidden)
+                new DisplayInfo(
+                    new ItemStack(icon.asItem()),
+                    title,
+                    description,
+                    Optional.ofNullable(background).map(ClientAsset::new),
+                    type,
+                    showToast,
+                    announceChat,
+                    hidden
+                )
             );
         }
 

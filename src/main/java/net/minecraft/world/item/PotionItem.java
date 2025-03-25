@@ -1,6 +1,5 @@
 package net.minecraft.world.item;
 
-import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -42,7 +41,7 @@ public class PotionItem extends Item {
         PotionContents potionContents = itemStack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
         BlockState blockState = level.getBlockState(blockPos);
         if (context.getClickedFace() != Direction.DOWN && blockState.is(BlockTags.CONVERTABLE_TO_MUD) && potionContents.is(Potions.WATER)) {
-            level.playSound((Player)null, blockPos, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.playSound(null, blockPos, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 1.0F, 1.0F);
             player.setItemInHand(context.getHand(), ItemUtils.createFilledResult(itemStack, player, new ItemStack(Items.GLASS_BOTTLE)));
             player.awardStat(Stats.ITEM_USED.get(itemStack.getItem()));
             if (!level.isClientSide) {
@@ -63,7 +62,7 @@ public class PotionItem extends Item {
                 }
             }
 
-            level.playSound((Player)null, blockPos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.playSound(null, blockPos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
             level.gameEvent(null, GameEvent.FLUID_PLACE, blockPos);
             level.setBlockAndUpdate(blockPos, Blocks.MUD.defaultBlockState());
             return InteractionResult.SUCCESS;
@@ -76,14 +75,6 @@ public class PotionItem extends Item {
     public Component getName(ItemStack stack) {
         PotionContents potionContents = stack.get(DataComponents.POTION_CONTENTS);
         return potionContents != null ? potionContents.getName(this.descriptionId + ".effect.") : super.getName(stack);
-    }
-
-    @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        PotionContents potionContents = stack.get(DataComponents.POTION_CONTENTS);
-        if (potionContents != null) {
-            potionContents.addPotionTooltip(tooltipComponents::add, 1.0F, context.tickRate());
-        }
     }
 }
 

@@ -44,6 +44,7 @@ import net.minecraft.world.phys.Vec3;
 public class SnowGolem extends AbstractGolem implements Shearable, RangedAttackMob {
     private static final EntityDataAccessor<Byte> DATA_PUMPKIN_ID = SynchedEntityData.defineId(SnowGolem.class, EntityDataSerializers.BYTE);
     private static final byte PUMPKIN_FLAG = 16;
+    private static final boolean DEFAULT_PUMPKIN = true;
 
     public SnowGolem(EntityType<? extends SnowGolem> entityType, Level level) {
         super(entityType, level);
@@ -81,9 +82,7 @@ public class SnowGolem extends AbstractGolem implements Shearable, RangedAttackM
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        if (compound.contains("Pumpkin")) {
-            this.setPumpkin(compound.getBoolean("Pumpkin"));
-        }
+        this.setPumpkin(compound.getBooleanOr("Pumpkin", true));
     }
 
     @Override

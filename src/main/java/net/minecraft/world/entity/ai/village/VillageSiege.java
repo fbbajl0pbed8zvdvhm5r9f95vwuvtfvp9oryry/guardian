@@ -27,43 +27,37 @@ public class VillageSiege implements CustomSpawner {
     private int spawnZ;
 
     @Override
-    public int tick(ServerLevel level, boolean spawnHostiles, boolean spawnPassives) {
-        if (!level.isDay() && spawnHostiles) {
+    public void tick(ServerLevel level, boolean spawnEnemies, boolean spawnFriendlies) {
+        if (!level.isBrightOutside() && spawnEnemies) {
             float f = level.getTimeOfDay(0.0F);
             if (f == 0.5) {
                 this.siegeState = level.random.nextInt(10) == 0 ? VillageSiege.State.SIEGE_TONIGHT : VillageSiege.State.SIEGE_DONE;
             }
 
-            if (this.siegeState == VillageSiege.State.SIEGE_DONE) {
-                return 0;
-            }
+            if (this.siegeState != VillageSiege.State.SIEGE_DONE) {
+                if (!this.hasSetupSiege) {
+                    if (!this.tryToSetupSiege(level)) {
+                        return;
+                    }
 
-            if (!this.hasSetupSiege) {
-                if (!this.tryToSetupSiege(level)) {
-                    return 0;
+                    this.hasSetupSiege = true;
                 }
 
-                this.hasSetupSiege = true;
+                if (this.nextSpawnTime > 0) {
+                    this.nextSpawnTime--;
+                } else {
+                    this.nextSpawnTime = 2;
+                    if (this.zombiesToSpawn > 0) {
+                        this.trySpawn(level);
+                        this.zombiesToSpawn--;
+                    } else {
+                        this.siegeState = VillageSiege.State.SIEGE_DONE;
+                    }
+                }
             }
-
-            if (this.nextSpawnTime > 0) {
-                this.nextSpawnTime--;
-                return 0;
-            }
-
-            this.nextSpawnTime = 2;
-            if (this.zombiesToSpawn > 0) {
-                this.trySpawn(level);
-                this.zombiesToSpawn--;
-            } else {
-                this.siegeState = VillageSiege.State.SIEGE_DONE;
-            }
-
-            return 1;
         } else {
             this.siegeState = VillageSiege.State.SIEGE_DONE;
             this.hasSetupSiege = false;
-            return 0;
         }
     }
 
@@ -104,7 +98,7 @@ public class VillageSiege implements CustomSpawner {
                 return;
             }
 
-            zombie.moveTo(vec3.x, vec3.y, vec3.z, level.random.nextFloat() * 360.0F, 0.0F);
+            zombie.snapTo(vec3.x, vec3.y, vec3.z, level.random.nextFloat() * 360.0F, 0.0F);
             level.addFreshEntityWithPassengers(zombie);
         }
     }

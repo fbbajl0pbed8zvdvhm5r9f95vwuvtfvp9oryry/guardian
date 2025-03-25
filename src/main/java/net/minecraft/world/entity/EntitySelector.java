@@ -26,8 +26,9 @@ public final class EntitySelector {
     /**
      * Selects entities which are neither creative-mode players nor spectator-players
      */
-    public static final Predicate<Entity> NO_CREATIVE_OR_SPECTATOR = entity -> !(entity instanceof Player)
-        || !entity.isSpectator() && !((Player)entity).isCreative();
+    public static final Predicate<Entity> NO_CREATIVE_OR_SPECTATOR = entity -> !(
+        entity instanceof Player player && (entity.isSpectator() || player.isCreative())
+    );
     /**
      * Selects entities which are either not players or players that are not spectating
      */
@@ -57,7 +58,7 @@ public final class EntitySelector {
                         return false;
                     }
 
-                    if (!entity.level().isClientSide || pushedEntity instanceof Player && ((Player)pushedEntity).isLocalPlayer()) {
+                    if (!entity.level().isClientSide || pushedEntity instanceof Player player && player.isLocalPlayer()) {
                         Team team2 = pushedEntity.getTeam();
                         Team.CollisionRule collisionRule2 = team2 == null ? Team.CollisionRule.ALWAYS : team2.getCollisionRule();
                         if (collisionRule2 == Team.CollisionRule.NEVER) {

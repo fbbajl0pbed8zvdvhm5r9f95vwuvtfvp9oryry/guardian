@@ -16,8 +16,8 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.animal.Bee;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -53,7 +53,7 @@ public class EyeblossomBlock extends FlowerBlock {
         if (this.type.emitSounds() && random.nextInt(700) == 0) {
             BlockState blockState = level.getBlockState(pos.below());
             if (blockState.is(Blocks.PALE_MOSS_BLOCK)) {
-                level.playLocalSound(pos.getX(), pos.getY(), pos.getZ(), SoundEvents.EYEBLOSSOM_IDLE, SoundSource.BLOCKS, 1.0F, 1.0F, false);
+                level.playLocalSound(pos.getX(), pos.getY(), pos.getZ(), SoundEvents.EYEBLOSSOM_IDLE, SoundSource.AMBIENT, 1.0F, 1.0F, false);
             }
         }
     }
@@ -61,7 +61,7 @@ public class EyeblossomBlock extends FlowerBlock {
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (this.tryChangingState(state, level, pos, random)) {
-            level.playSound((Player)null, pos, this.type.transform().longSwitchSound, SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.playSound(null, pos, this.type.transform().longSwitchSound, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
 
         super.randomTick(state, level, pos, random);
@@ -70,7 +70,7 @@ public class EyeblossomBlock extends FlowerBlock {
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (this.tryChangingState(state, level, pos, random)) {
-            level.playSound((Player)null, pos, this.type.transform().shortSwitchSound, SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.playSound(null, pos, this.type.transform().shortSwitchSound, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
 
         super.tick(state, level, pos, random);
@@ -81,7 +81,7 @@ public class EyeblossomBlock extends FlowerBlock {
             return false;
         }
 
-        if (level.isDay() != this.type.open) {
+        if (CreakingHeartBlock.isNaturalNight(level) == this.type.open) {
             return false;
         }
 
@@ -101,7 +101,7 @@ public class EyeblossomBlock extends FlowerBlock {
     }
 
     @Override
-    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier) {
         if (!level.isClientSide()
             && level.getDifficulty() != Difficulty.PEACEFUL
             && entity instanceof Bee bee
@@ -118,7 +118,7 @@ public class EyeblossomBlock extends FlowerBlock {
 
     public enum Type {
         OPEN(true, MobEffects.BLINDNESS, 11.0F, SoundEvents.EYEBLOSSOM_OPEN_LONG, SoundEvents.EYEBLOSSOM_OPEN, 16545810),
-        CLOSED(false, MobEffects.CONFUSION, 7.0F, SoundEvents.EYEBLOSSOM_CLOSE_LONG, SoundEvents.EYEBLOSSOM_CLOSE, 6250335);
+        CLOSED(false, MobEffects.NAUSEA, 7.0F, SoundEvents.EYEBLOSSOM_CLOSE_LONG, SoundEvents.EYEBLOSSOM_CLOSE, 6250335);
 
         final boolean open;
         final Holder<MobEffect> effect;

@@ -63,7 +63,6 @@ import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.Vec3;
 
 public class Dolphin extends AgeableWaterCreature {
-    private static final EntityDataAccessor<BlockPos> TREASURE_POS = SynchedEntityData.defineId(Dolphin.class, EntityDataSerializers.BLOCK_POS);
     private static final EntityDataAccessor<Boolean> GOT_FISH = SynchedEntityData.defineId(Dolphin.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> MOISTNESS_LEVEL = SynchedEntityData.defineId(Dolphin.class, EntityDataSerializers.INT);
     static final TargetingConditions SWIM_WITH_PLAYER_TARGETING = TargetingConditions.forNonCombat().range(10.0).ignoreLineOfSight();
@@ -71,6 +70,9 @@ public class Dolphin extends AgeableWaterCreature {
     private static final int TOTAL_MOISTNESS_LEVEL = 2400;
     public static final Predicate<ItemEntity> ALLOWED_ITEMS = itemEntity -> !itemEntity.hasPickUpDelay() && itemEntity.isAlive() && itemEntity.isInWater();
     public static final float BABY_SCALE = 0.65F;
+    private static final boolean DEFAULT_GOT_FISH = false;
+    @Nullable
+    BlockPos treasurePos;
 
     public Dolphin(EntityType<? extends Dolphin> entityType, Level level) {
         super(entityType, level);
@@ -104,14 +106,6 @@ public class Dolphin extends AgeableWaterCreature {
     protected void handleAirSupply(int airSupply) {
     }
 
-    public void setTreasurePos(BlockPos pos) {
-        this.entityData.set(TREASURE_POS, pos);
-    }
-
-    public BlockPos getTreasurePos() {
-        return this.entityData.get(TREASURE_POS);
-    }
-
     public boolean gotFish() {
         return this.entityData.get(GOT_FISH);
     }
@@ -131,7 +125,6 @@ public class Dolphin extends AgeableWaterCreature {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(TREASURE_POS, BlockPos.ZERO);
         builder.define(GOT_FISH, false);
         builder.define(MOISTNESS_LEVEL, 2400);
     }
@@ -139,9 +132,6 @@ public class Dolphin extends AgeableWaterCreature {
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
-        compound.putInt("TreasurePosX", this.getTreasurePos().getX());
-        compound.putInt("TreasurePosY", this.getTreasurePos().getY());
-        compound.putInt("TreasurePosZ", this.getTreasurePos().getZ());
         compound.putBoolean("GotFish", this.gotFish());
         compound.putInt("Moistness", this.getMoistnessLevel());
     }
@@ -151,13 +141,9 @@ public class Dolphin extends AgeableWaterCreature {
      */
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
-        int i = compound.getInt("TreasurePosX");
-        int j = compound.getInt("TreasurePosY");
-        int k = compound.getInt("TreasurePosZ");
-        this.setTreasurePos(new BlockPos(i, j, k));
         super.readAdditionalSaveData(compound);
-        this.setGotFish(compound.getBoolean("GotFish"));
-        this.setMoisntessLevel(compound.getInt("Moistness"));
+        this.setGotFish(compound.getBooleanOr("GotFish", false));
+        this.setMoisntessLevel(compound.getIntOr("Moistness", 2400));
     }
 
     @Override
@@ -252,7 +238,7 @@ public class Dolphin extends AgeableWaterCreature {
         if (this.isNoAi()) {
             this.setAirSupply(this.getMaxAirSupply());
         } else {
-            if (this.isInWaterRainOrBubble()) {
+            if (this.isInWaterOrRain()) {
                 this.setMoisntessLevel(2400);
             } else {
                 this.setMoisntessLevel(this.getMoistnessLevel() - 1);
@@ -360,7 +346,7 @@ public class Dolphin extends AgeableWaterCreature {
 
     @Override
     public void travel(Vec3 travelVector) {
-        if (this.isControlledByLocalInstance() && this.isInWater()) {
+        if (this.isInWater()) {
             this.moveRelative(this.getSpeed(), travelVector);
             this.move(MoverType.SELF, this.getDeltaMovement());
             this.setDeltaMovement(this.getDeltaMovement().scale(0.9));
@@ -404,10 +390,12 @@ public class Dolphin extends AgeableWaterCreature {
          */
         @Override
         public boolean canContinueToUse() {
-            BlockPos blockPos = this.dolphin.getTreasurePos();
-            return !BlockPos.containing(blockPos.getX(), this.dolphin.getY(), blockPos.getZ()).closerToCenterThan(this.dolphin.position(), 4.0)
-                && !this.stuck
-                && this.dolphin.getAirSupply() >= 100;
+            BlockPos blockPos = this.dolphin.treasurePos;
+            return blockPos == null
+                ? false
+                : !BlockPos.containing(blockPos.getX(), this.dolphin.getY(), blockPos.getZ()).closerToCenterThan(this.dolphin.position(), 4.0)
+                    && !this.stuck
+                    && this.dolphin.getAirSupply() >= 100;
         }
 
         /**
@@ -422,7 +410,7 @@ public class Dolphin extends AgeableWaterCreature {
                 BlockPos blockPos = this.dolphin.blockPosition();
                 BlockPos blockPos2 = serverLevel.findNearestMapStructure(StructureTags.DOLPHIN_LOCATED, blockPos, 50, false);
                 if (blockPos2 != null) {
-                    this.dolphin.setTreasurePos(blockPos2);
+                    this.dolphin.treasurePos = blockPos2;
                     serverLevel.broadcastEntityEvent(this.dolphin, (byte)38);
                 } else {
                     this.stuck = true;
@@ -435,8 +423,10 @@ public class Dolphin extends AgeableWaterCreature {
          */
         @Override
         public void stop() {
-            BlockPos blockPos = this.dolphin.getTreasurePos();
-            if (BlockPos.containing(blockPos.getX(), this.dolphin.getY(), blockPos.getZ()).closerToCenterThan(this.dolphin.position(), 4.0) || this.stuck) {
+            BlockPos blockPos = this.dolphin.treasurePos;
+            if (blockPos == null
+                || BlockPos.containing(blockPos.getX(), this.dolphin.getY(), blockPos.getZ()).closerToCenterThan(this.dolphin.position(), 4.0)
+                || this.stuck) {
                 this.dolphin.setGotFish(false);
             }
         }
@@ -446,30 +436,32 @@ public class Dolphin extends AgeableWaterCreature {
          */
         @Override
         public void tick() {
-            Level level = this.dolphin.level();
-            if (this.dolphin.closeToNextPos() || this.dolphin.getNavigation().isDone()) {
-                Vec3 vec3 = Vec3.atCenterOf(this.dolphin.getTreasurePos());
-                Vec3 vec32 = DefaultRandomPos.getPosTowards(this.dolphin, 16, 1, vec3, (float) (Math.PI / 8));
-                if (vec32 == null) {
-                    vec32 = DefaultRandomPos.getPosTowards(this.dolphin, 8, 4, vec3, (float) (Math.PI / 2));
-                }
-
-                if (vec32 != null) {
-                    BlockPos blockPos = BlockPos.containing(vec32);
-                    if (!level.getFluidState(blockPos).is(FluidTags.WATER) || !level.getBlockState(blockPos).isPathfindable(PathComputationType.WATER)) {
-                        vec32 = DefaultRandomPos.getPosTowards(this.dolphin, 8, 5, vec3, (float) (Math.PI / 2));
+            if (this.dolphin.treasurePos != null) {
+                Level level = this.dolphin.level();
+                if (this.dolphin.closeToNextPos() || this.dolphin.getNavigation().isDone()) {
+                    Vec3 vec3 = Vec3.atCenterOf(this.dolphin.treasurePos);
+                    Vec3 vec32 = DefaultRandomPos.getPosTowards(this.dolphin, 16, 1, vec3, (float) (Math.PI / 8));
+                    if (vec32 == null) {
+                        vec32 = DefaultRandomPos.getPosTowards(this.dolphin, 8, 4, vec3, (float) (Math.PI / 2));
                     }
-                }
 
-                if (vec32 == null) {
-                    this.stuck = true;
-                    return;
-                }
+                    if (vec32 != null) {
+                        BlockPos blockPos = BlockPos.containing(vec32);
+                        if (!level.getFluidState(blockPos).is(FluidTags.WATER) || !level.getBlockState(blockPos).isPathfindable(PathComputationType.WATER)) {
+                            vec32 = DefaultRandomPos.getPosTowards(this.dolphin, 8, 5, vec3, (float) (Math.PI / 2));
+                        }
+                    }
 
-                this.dolphin.getLookControl().setLookAt(vec32.x, vec32.y, vec32.z, this.dolphin.getMaxHeadYRot() + 20, this.dolphin.getMaxHeadXRot());
-                this.dolphin.getNavigation().moveTo(vec32.x, vec32.y, vec32.z, 1.3);
-                if (level.random.nextInt(this.adjustedTickDelay(80)) == 0) {
-                    level.broadcastEntityEvent(this.dolphin, (byte)38);
+                    if (vec32 == null) {
+                        this.stuck = true;
+                        return;
+                    }
+
+                    this.dolphin.getLookControl().setLookAt(vec32.x, vec32.y, vec32.z, this.dolphin.getMaxHeadYRot() + 20, this.dolphin.getMaxHeadXRot());
+                    this.dolphin.getNavigation().moveTo(vec32.x, vec32.y, vec32.z, 1.3);
+                    if (level.random.nextInt(this.adjustedTickDelay(80)) == 0) {
+                        level.broadcastEntityEvent(this.dolphin, (byte)38);
+                    }
                 }
             }
         }

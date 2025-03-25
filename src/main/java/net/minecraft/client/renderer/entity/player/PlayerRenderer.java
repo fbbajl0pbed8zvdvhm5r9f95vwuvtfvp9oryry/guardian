@@ -100,6 +100,10 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
             return HumanoidModel.ArmPose.EMPTY;
         }
 
+        if (!player.swinging && stack.is(Items.CROSSBOW) && CrossbowItem.isCharged(stack)) {
+            return HumanoidModel.ArmPose.CROSSBOW_HOLD;
+        }
+
         if (player.getUsedItemHand() == hand && player.getUseItemRemainingTicks() > 0) {
             ItemUseAnimation itemUseAnimation = stack.getUseAnimation();
             if (itemUseAnimation == ItemUseAnimation.BLOCK) {
@@ -129,8 +133,6 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
             if (itemUseAnimation == ItemUseAnimation.BRUSH) {
                 return HumanoidModel.ArmPose.BRUSH;
             }
-        } else if (!player.swinging && stack.is(Items.CROSSBOW) && CrossbowItem.isCharged(stack)) {
-            return HumanoidModel.ArmPose.CROSSBOW_HOLD;
         }
 
         return HumanoidModel.ArmPose.ITEM;
@@ -202,7 +204,7 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
         if (playerRenderState.isUsingItem) {
             ItemStack itemStack = abstractClientPlayer.getItemInHand(playerRenderState.useItemHand);
             if (itemStack.is(Items.SPYGLASS)) {
-                this.itemModelResolver.updateForLiving(playerRenderState.heldOnHead, itemStack, ItemDisplayContext.HEAD, false, abstractClientPlayer);
+                this.itemModelResolver.updateForLiving(playerRenderState.heldOnHead, itemStack, ItemDisplayContext.HEAD, abstractClientPlayer);
             }
         }
     }
@@ -211,13 +213,11 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
         renderState.fallFlyingTimeInTicks = player.getFallFlyingTicks() + partialTick;
         Vec3 vec3 = player.getViewVector(partialTick);
         Vec3 vec32 = player.getDeltaMovementLerped(partialTick);
-        double d = vec32.horizontalDistanceSqr();
-        double e = vec3.horizontalDistanceSqr();
-        if (d > 0.0 && e > 0.0) {
+        if (vec32.horizontalDistanceSqr() > 1.0E-5F && vec3.horizontalDistanceSqr() > 1.0E-5F) {
             renderState.shouldApplyFlyingYRot = true;
-            double f = Math.min(1.0, (vec32.x * vec3.x + vec32.z * vec3.z) / Math.sqrt(d * e));
-            double g = vec32.x * vec3.z - vec32.z * vec3.x;
-            renderState.flyingYRot = (float)(Math.signum(g) * Math.acos(f));
+            double d = vec32.horizontal().normalize().dot(vec3.horizontal().normalize());
+            double e = vec32.x * vec3.z - vec32.z * vec3.x;
+            renderState.flyingYRot = (float)(Math.signum(e) * Math.acos(Math.min(1.0, Math.abs(d))));
         } else {
             renderState.shouldApplyFlyingYRot = false;
             renderState.flyingYRot = 0.0F;
@@ -246,9 +246,12 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
     @Nullable
     private static Parrot.Variant getParrotOnShoulder(AbstractClientPlayer player, boolean leftShoulder) {
         CompoundTag compoundTag = leftShoulder ? player.getShoulderEntityLeft() : player.getShoulderEntityRight();
-        return EntityType.byString(compoundTag.getString("id")).filter(entityType -> entityType == EntityType.PARROT).isPresent()
-            ? Parrot.Variant.byId(compoundTag.getInt("Variant"))
-            : null;
+        if (compoundTag.isEmpty()) {
+            return null;
+        }
+
+        EntityType<?> entityType = compoundTag.read("id", EntityType.CODEC).orElse(null);
+        return entityType == EntityType.PARROT ? compoundTag.read("Variant", Parrot.Variant.LEGACY_CODEC).orElse(Parrot.Variant.RED_BLUE) : null;
     }
 
     public void renderRightHand(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, ResourceLocation skinTexture, boolean isSleeveVisible) {

@@ -18,7 +18,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 
 public class SignText {
-    private static final Codec<Component[]> LINES_CODEC = ComponentSerialization.FLAT_CODEC
+    private static final Codec<Component[]> LINES_CODEC = ComponentSerialization.CODEC
         .listOf()
         .comapFlatMap(
             lineComponents -> Util.fixedSize((List<Component>)lineComponents, 4)
@@ -129,7 +129,7 @@ public class SignText {
         for (Component component : this.getMessages(player.isTextFilteringEnabled())) {
             Style style = component.getStyle();
             ClickEvent clickEvent = style.getClickEvent();
-            if (clickEvent != null && clickEvent.getAction() == ClickEvent.Action.RUN_COMMAND) {
+            if (clickEvent != null && clickEvent.action() == ClickEvent.Action.RUN_COMMAND) {
                 return true;
             }
         }

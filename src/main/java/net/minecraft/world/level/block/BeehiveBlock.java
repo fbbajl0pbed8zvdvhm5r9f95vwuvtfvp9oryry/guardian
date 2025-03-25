@@ -2,17 +2,14 @@ package net.minecraft.world.level.block;
 
 import com.mojang.serialization.MapCodec;
 import java.util.List;
-import java.util.Objects;
 import java.util.function.BiConsumer;
 import javax.annotation.Nullable;
-import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -22,6 +19,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -37,7 +35,6 @@ import net.minecraft.world.entity.vehicle.MinecartTNT;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.BlockItemStateProperties;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -96,7 +93,7 @@ public class BeehiveBlock extends BaseEntityBlock {
         if (!level.isClientSide && te instanceof BeehiveBlockEntity beehiveBlockEntity) {
             if (!EnchantmentHelper.hasTag(stack, EnchantmentTags.PREVENTS_BEE_SPAWNS_WHEN_MINING)) {
                 beehiveBlockEntity.emptyAllLivingFromHive(player, state, BeehiveBlockEntity.BeeReleaseStatus.EMERGENCY);
-                level.updateNeighbourForOutputSignal(pos, this);
+                Containers.updateNeighboursAfterDestroy(state, level, pos);
                 this.angerNearbyBees(level, pos);
             }
 
@@ -276,7 +273,7 @@ public class BeehiveBlock extends BaseEntityBlock {
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         if (level instanceof ServerLevel serverLevel
-            && player.isCreative()
+            && player.preventsBlockDrops()
             && serverLevel.getGameRules().getBoolean(GameRules.RULE_DOBLOCKDROPS)
             && level.getBlockEntity(pos) instanceof BeehiveBlockEntity beehiveBlockEntity) {
             int i = state.getValue(HONEY_LEVEL);
@@ -347,16 +344,6 @@ public class BeehiveBlock extends BaseEntityBlock {
     @Override
     public BlockState mirror(BlockState state, Mirror mirror) {
         return state.rotate(mirror.getRotation(state.getValue(FACING)));
-    }
-
-    @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
-        BlockItemStateProperties blockItemStateProperties = stack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY);
-        int i = Objects.requireNonNullElse(blockItemStateProperties.get(HONEY_LEVEL), 0);
-        int j = stack.getOrDefault(DataComponents.BEES, List.of()).size();
-        tooltipComponents.add(Component.translatable("container.beehive.bees", j, 3).withStyle(ChatFormatting.GRAY));
-        tooltipComponents.add(Component.translatable("container.beehive.honey", i, 5).withStyle(ChatFormatting.GRAY));
     }
 }
 

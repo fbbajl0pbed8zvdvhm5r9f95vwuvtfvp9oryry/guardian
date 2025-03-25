@@ -34,6 +34,7 @@ import net.minecraft.world.phys.Vec3;
 
 public class Ghast extends FlyingMob implements Enemy {
     private static final EntityDataAccessor<Boolean> DATA_IS_CHARGING = SynchedEntityData.defineId(Ghast.class, EntityDataSerializers.BOOLEAN);
+    private static final byte DEFAULT_EXPLOSION_POWER = 1;
     private int explosionPower = 1;
 
     public Ghast(EntityType<? extends Ghast> entityType, Level level) {
@@ -157,9 +158,7 @@ public class Ghast extends FlyingMob implements Enemy {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        if (compound.contains("ExplosionPower", 99)) {
-            this.explosionPower = compound.getByte("ExplosionPower");
-        }
+        this.explosionPower = compound.getByteOr("ExplosionPower", (byte)1);
     }
 
     static class GhastLookGoal extends Goal {

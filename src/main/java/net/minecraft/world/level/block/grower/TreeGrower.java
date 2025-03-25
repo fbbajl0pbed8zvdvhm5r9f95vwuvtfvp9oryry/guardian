@@ -134,18 +134,18 @@ public final class TreeGrower {
                         if (isTwoByTwoSapling(state, level, pos, i, j)) {
                             ConfiguredFeature<?, ?> configuredFeature = holder.value();
                             BlockState blockState = Blocks.AIR.defaultBlockState();
-                            level.setBlock(pos.offset(i, 0, j), blockState, 4);
-                            level.setBlock(pos.offset(i + 1, 0, j), blockState, 4);
-                            level.setBlock(pos.offset(i, 0, j + 1), blockState, 4);
-                            level.setBlock(pos.offset(i + 1, 0, j + 1), blockState, 4);
+                            level.setBlock(pos.offset(i, 0, j), blockState, 260);
+                            level.setBlock(pos.offset(i + 1, 0, j), blockState, 260);
+                            level.setBlock(pos.offset(i, 0, j + 1), blockState, 260);
+                            level.setBlock(pos.offset(i + 1, 0, j + 1), blockState, 260);
                             if (configuredFeature.place(level, chunkGenerator, random, pos.offset(i, 0, j))) {
                                 return true;
                             }
 
-                            level.setBlock(pos.offset(i, 0, j), state, 4);
-                            level.setBlock(pos.offset(i + 1, 0, j), state, 4);
-                            level.setBlock(pos.offset(i, 0, j + 1), state, 4);
-                            level.setBlock(pos.offset(i + 1, 0, j + 1), state, 4);
+                            level.setBlock(pos.offset(i, 0, j), state, 260);
+                            level.setBlock(pos.offset(i + 1, 0, j), state, 260);
+                            level.setBlock(pos.offset(i, 0, j + 1), state, 260);
+                            level.setBlock(pos.offset(i + 1, 0, j + 1), state, 260);
                             return false;
                         }
                     }
@@ -165,7 +165,7 @@ public final class TreeGrower {
 
         ConfiguredFeature<?, ?> configuredFeature2 = holder2.value();
         BlockState blockState2 = level.getFluidState(pos).createLegacyBlock();
-        level.setBlock(pos, blockState2, 4);
+        level.setBlock(pos, blockState2, 260);
         if (configuredFeature2.place(level, chunkGenerator, random, pos)) {
             if (level.getBlockState(pos) == blockState2) {
                 level.sendBlockUpdated(pos, state, blockState2, 2);
@@ -173,7 +173,7 @@ public final class TreeGrower {
 
             return true;
         } else {
-            level.setBlock(pos, state, 4);
+            level.setBlock(pos, state, 260);
             return false;
         }
     }

@@ -181,7 +181,8 @@ public abstract class PlayerList {
         player.loadGameTypes(optional2.orElse(null));
         ServerGamePacketListenerImpl serverGamePacketListenerImpl = new ServerGamePacketListenerImpl(this.server, connection, player, cookie);
         connection.setupInboundProtocol(
-            GameProtocols.SERVERBOUND_TEMPLATE.bind(RegistryFriendlyByteBuf.decorator(this.server.registryAccess())), serverGamePacketListenerImpl
+            GameProtocols.SERVERBOUND_TEMPLATE.bind(RegistryFriendlyByteBuf.decorator(this.server.registryAccess()), serverGamePacketListenerImpl),
+            serverGamePacketListenerImpl
         );
         GameRules gameRules = serverLevel2.getGameRules();
         boolean bl = gameRules.getBoolean(GameRules.RULE_DO_IMMEDIATE_RESPAWN);
@@ -204,7 +205,7 @@ public abstract class PlayerList {
         );
         serverGamePacketListenerImpl.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
         serverGamePacketListenerImpl.send(new ClientboundPlayerAbilitiesPacket(player.getAbilities()));
-        serverGamePacketListenerImpl.send(new ClientboundSetHeldSlotPacket(player.getInventory().selected));
+        serverGamePacketListenerImpl.send(new ClientboundSetHeldSlotPacket(player.getInventory().getSelectedSlot()));
         RecipeManager recipeManager = this.server.getRecipeManager();
         serverGamePacketListenerImpl.send(
             new ClientboundUpdateRecipesPacket(recipeManager.getSynchronizedItemProperties(), recipeManager.getSynchronizedStonecutterRecipes())
@@ -236,8 +237,10 @@ public abstract class PlayerList {
         serverLevel2.addNewPlayer(player);
         this.server.getCustomBossEvents().onPlayerConnect(player);
         this.sendActivePlayerEffects(player);
-        player.loadAndSpawnEnderpearls(optional2);
-        player.loadAndSpawnParentVehicle(optional2);
+        optional2.ifPresent(compoundTag -> {
+            player.loadAndSpawnEnderPearls(compoundTag);
+            player.loadAndSpawnParentVehicle(compoundTag);
+        });
         player.initInventoryMenu();
     }
 
@@ -444,7 +447,7 @@ public abstract class PlayerList {
         }
 
         Vec3 vec3 = teleportTransition.position();
-        serverPlayer.moveTo(vec3.x, vec3.y, vec3.z, teleportTransition.yRot(), teleportTransition.xRot());
+        serverPlayer.snapTo(vec3.x, vec3.y, vec3.z, teleportTransition.yRot(), teleportTransition.xRot());
         if (teleportTransition.missingRespawnBlock()) {
             serverPlayer.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.NO_RESPAWN_BLOCK_AVAILABLE, 0.0F));
         }
@@ -466,24 +469,27 @@ public abstract class PlayerList {
         this.playersByUUID.put(serverPlayer.getUUID(), serverPlayer);
         serverPlayer.initInventoryMenu();
         serverPlayer.setHealth(serverPlayer.getHealth());
-        BlockPos blockPos = serverPlayer.getRespawnPosition();
-        ServerLevel serverLevel3 = this.server.getLevel(serverPlayer.getRespawnDimension());
-        if (!keepInventory && blockPos != null && serverLevel3 != null) {
-            BlockState blockState = serverLevel3.getBlockState(blockPos);
-            if (blockState.is(Blocks.RESPAWN_ANCHOR)) {
-                serverPlayer.connection
-                    .send(
-                        new ClientboundSoundPacket(
-                            SoundEvents.RESPAWN_ANCHOR_DEPLETE,
-                            SoundSource.BLOCKS,
-                            blockPos.getX(),
-                            blockPos.getY(),
-                            blockPos.getZ(),
-                            1.0F,
-                            1.0F,
-                            serverLevel.getRandom().nextLong()
-                        )
-                    );
+        ServerPlayer.RespawnConfig respawnConfig = serverPlayer.getRespawnConfig();
+        if (!keepInventory && respawnConfig != null) {
+            ServerLevel serverLevel3 = this.server.getLevel(respawnConfig.dimension());
+            if (serverLevel3 != null) {
+                BlockPos blockPos = respawnConfig.pos();
+                BlockState blockState = serverLevel3.getBlockState(blockPos);
+                if (blockState.is(Blocks.RESPAWN_ANCHOR)) {
+                    serverPlayer.connection
+                        .send(
+                            new ClientboundSoundPacket(
+                                SoundEvents.RESPAWN_ANCHOR_DEPLETE,
+                                SoundSource.BLOCKS,
+                                blockPos.getX(),
+                                blockPos.getY(),
+                                blockPos.getZ(),
+                                1.0F,
+                                1.0F,
+                                serverLevel.getRandom().nextLong()
+                            )
+                        );
+                }
             }
         }
 
@@ -697,7 +703,7 @@ public abstract class PlayerList {
     public void sendAllPlayerInfo(ServerPlayer player) {
         player.inventoryMenu.sendAllDataToRemote();
         player.resetSentInfo();
-        player.connection.send(new ClientboundSetHeldSlotPacket(player.getInventory().selected));
+        player.connection.send(new ClientboundSetHeldSlotPacket(player.getInventory().getSelectedSlot()));
     }
 
     /**

@@ -6,10 +6,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.core.Vec3i;
 import net.minecraft.util.ARGB;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 import org.lwjgl.system.MemoryStack;
 
 @Environment(EnvType.CLIENT)
@@ -84,14 +84,14 @@ public interface VertexConsumer {
         int packedOverlay,
         boolean readExistingColor
     ) {
-        int[] is = quad.getVertices();
-        Vec3i vec3i = quad.getDirection().getUnitVec3i();
+        int[] is = quad.vertices();
+        Vector3fc vector3fc = quad.direction().getUnitVec3f();
         Matrix4f matrix4f = pose.pose();
-        Vector3f vector3f = pose.transformNormal(vec3i.getX(), vec3i.getY(), vec3i.getZ(), new Vector3f());
+        Vector3f vector3f = pose.transformNormal(vector3fc, new Vector3f());
         int i = 8;
         int j = is.length / 8;
         int k = (int)(alpha * 255.0F);
-        int l = quad.getLightEmission();
+        int l = quad.lightEmission();
 
         try (MemoryStack memoryStack = MemoryStack.stackPush()) {
             ByteBuffer byteBuffer = memoryStack.malloc(DefaultVertexFormat.BLOCK.getVertexSize());

@@ -22,7 +22,6 @@ import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.Clearable;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -54,18 +53,18 @@ public class CloneCommands {
     }
 
     private static ArgumentBuilder<CommandSourceStack, ?> beginEndDestinationAndModeSuffix(
-        CommandBuildContext buildContext, CloneCommands.CommandFunction<CommandContext<CommandSourceStack>, ServerLevel> levelGetter
+        CommandBuildContext buildContext, InCommandFunction<CommandContext<CommandSourceStack>, ServerLevel> levelGetter
     ) {
         return Commands.argument("begin", BlockPosArgument.blockPos())
             .then(
                 Commands.argument("end", BlockPosArgument.blockPos())
-                    .then(destinationAndModeSuffix(buildContext, levelGetter, context -> context.getSource().getLevel()))
+                    .then(destinationAndStrictSuffix(buildContext, levelGetter, context -> context.getSource().getLevel()))
                     .then(
                         Commands.literal("to")
                             .then(
                                 Commands.argument("targetDimension", DimensionArgument.dimension())
                                     .then(
-                                        destinationAndModeSuffix(
+                                        destinationAndStrictSuffix(
                                             buildContext, levelGetter, context -> DimensionArgument.getDimension(context, "targetDimension")
                                         )
                                     )
@@ -79,110 +78,86 @@ public class CloneCommands {
         return new CloneCommands.DimensionAndPosition(level, blockPos);
     }
 
-    private static ArgumentBuilder<CommandSourceStack, ?> destinationAndModeSuffix(
+    private static ArgumentBuilder<CommandSourceStack, ?> destinationAndStrictSuffix(
         CommandBuildContext buildContext,
-        CloneCommands.CommandFunction<CommandContext<CommandSourceStack>, ServerLevel> sourceLevelGetter,
-        CloneCommands.CommandFunction<CommandContext<CommandSourceStack>, ServerLevel> destinationLevelGetter
+        InCommandFunction<CommandContext<CommandSourceStack>, ServerLevel> sourceLevelGetter,
+        InCommandFunction<CommandContext<CommandSourceStack>, ServerLevel> destinationLevelGetter
     ) {
-        CloneCommands.CommandFunction<CommandContext<CommandSourceStack>, CloneCommands.DimensionAndPosition> commandFunction = context -> getLoadedDimensionAndPosition(
+        InCommandFunction<CommandContext<CommandSourceStack>, CloneCommands.DimensionAndPosition> inCommandFunction = context -> getLoadedDimensionAndPosition(
             context, sourceLevelGetter.apply(context), "begin"
         );
-        CloneCommands.CommandFunction<CommandContext<CommandSourceStack>, CloneCommands.DimensionAndPosition> commandFunction2 = context -> getLoadedDimensionAndPosition(
+        InCommandFunction<CommandContext<CommandSourceStack>, CloneCommands.DimensionAndPosition> inCommandFunction2 = context -> getLoadedDimensionAndPosition(
             context, sourceLevelGetter.apply(context), "end"
         );
-        CloneCommands.CommandFunction<CommandContext<CommandSourceStack>, CloneCommands.DimensionAndPosition> commandFunction3 = context -> getLoadedDimensionAndPosition(
+        InCommandFunction<CommandContext<CommandSourceStack>, CloneCommands.DimensionAndPosition> inCommandFunction3 = context -> getLoadedDimensionAndPosition(
             context, destinationLevelGetter.apply(context), "destination"
         );
-        return Commands.argument("destination", BlockPosArgument.blockPos())
-            .executes(
+        return modeSuffix(
+                buildContext, inCommandFunction, inCommandFunction2, inCommandFunction3, false, Commands.argument("destination", BlockPosArgument.blockPos())
+            )
+            .then(modeSuffix(buildContext, inCommandFunction, inCommandFunction2, inCommandFunction3, true, Commands.literal("strict")));
+    }
+
+    private static ArgumentBuilder<CommandSourceStack, ?> modeSuffix(
+        CommandBuildContext buildContext,
+        InCommandFunction<CommandContext<CommandSourceStack>, CloneCommands.DimensionAndPosition> begin,
+        InCommandFunction<CommandContext<CommandSourceStack>, CloneCommands.DimensionAndPosition> end,
+        InCommandFunction<CommandContext<CommandSourceStack>, CloneCommands.DimensionAndPosition> destination,
+        boolean strict,
+        ArgumentBuilder<CommandSourceStack, ?> argumentBuilder
+    ) {
+        return argumentBuilder.executes(
                 context -> clone(
-                    context.getSource(),
-                    commandFunction.apply(context),
-                    commandFunction2.apply(context),
-                    commandFunction3.apply(context),
-                    blockInWorld -> true,
-                    CloneCommands.Mode.NORMAL
+                    context.getSource(), begin.apply(context), end.apply(context), destination.apply(context), block -> true, CloneCommands.Mode.NORMAL, strict
                 )
             )
-            .then(
-                wrapWithCloneMode(
-                    commandFunction,
-                    commandFunction2,
-                    commandFunction3,
-                    context -> blockInWorld -> true,
-                    Commands.literal("replace")
-                        .executes(
-                            context -> clone(
-                                context.getSource(),
-                                commandFunction.apply(context),
-                                commandFunction2.apply(context),
-                                commandFunction3.apply(context),
-                                blockInWorld -> true,
-                                CloneCommands.Mode.NORMAL
-                            )
-                        )
-                )
-            )
-            .then(
-                wrapWithCloneMode(
-                    commandFunction,
-                    commandFunction2,
-                    commandFunction3,
-                    context -> FILTER_AIR,
-                    Commands.literal("masked")
-                        .executes(
-                            context -> clone(
-                                context.getSource(),
-                                commandFunction.apply(context),
-                                commandFunction2.apply(context),
-                                commandFunction3.apply(context),
-                                FILTER_AIR,
-                                CloneCommands.Mode.NORMAL
-                            )
-                        )
-                )
-            )
+            .then(wrapWithCloneMode(begin, end, destination, context -> block -> true, strict, Commands.literal("replace")))
+            .then(wrapWithCloneMode(begin, end, destination, context -> FILTER_AIR, strict, Commands.literal("masked")))
             .then(
                 Commands.literal("filtered")
                     .then(
                         wrapWithCloneMode(
-                            commandFunction,
-                            commandFunction2,
-                            commandFunction3,
+                            begin,
+                            end,
+                            destination,
                             context -> BlockPredicateArgument.getBlockPredicate(context, "filter"),
+                            strict,
                             Commands.argument("filter", BlockPredicateArgument.blockPredicate(buildContext))
-                                .executes(
-                                    context -> clone(
-                                        context.getSource(),
-                                        commandFunction.apply(context),
-                                        commandFunction2.apply(context),
-                                        commandFunction3.apply(context),
-                                        BlockPredicateArgument.getBlockPredicate(context, "filter"),
-                                        CloneCommands.Mode.NORMAL
-                                    )
-                                )
                         )
                     )
             );
     }
 
     private static ArgumentBuilder<CommandSourceStack, ?> wrapWithCloneMode(
-        CloneCommands.CommandFunction<CommandContext<CommandSourceStack>, CloneCommands.DimensionAndPosition> beginGetter,
-        CloneCommands.CommandFunction<CommandContext<CommandSourceStack>, CloneCommands.DimensionAndPosition> endGetter,
-        CloneCommands.CommandFunction<CommandContext<CommandSourceStack>, CloneCommands.DimensionAndPosition> targetGetter,
-        CloneCommands.CommandFunction<CommandContext<CommandSourceStack>, Predicate<BlockInWorld>> filterGetter,
+        InCommandFunction<CommandContext<CommandSourceStack>, CloneCommands.DimensionAndPosition> begin,
+        InCommandFunction<CommandContext<CommandSourceStack>, CloneCommands.DimensionAndPosition> end,
+        InCommandFunction<CommandContext<CommandSourceStack>, CloneCommands.DimensionAndPosition> destination,
+        InCommandFunction<CommandContext<CommandSourceStack>, Predicate<BlockInWorld>> filter,
+        boolean strict,
         ArgumentBuilder<CommandSourceStack, ?> argumentBuilder
     ) {
-        return argumentBuilder.then(
+        return argumentBuilder.executes(
+                context -> clone(
+                    context.getSource(),
+                    begin.apply(context),
+                    end.apply(context),
+                    destination.apply(context),
+                    filter.apply(context),
+                    CloneCommands.Mode.NORMAL,
+                    strict
+                )
+            )
+            .then(
                 Commands.literal("force")
                     .executes(
                         context -> clone(
                             context.getSource(),
-                            beginGetter.apply(context),
-                            endGetter.apply(context),
-                            targetGetter.apply(context),
-                            filterGetter.apply(context),
-                            CloneCommands.Mode.FORCE
+                            begin.apply(context),
+                            end.apply(context),
+                            destination.apply(context),
+                            filter.apply(context),
+                            CloneCommands.Mode.FORCE,
+                            strict
                         )
                     )
             )
@@ -191,11 +166,12 @@ public class CloneCommands {
                     .executes(
                         context -> clone(
                             context.getSource(),
-                            beginGetter.apply(context),
-                            endGetter.apply(context),
-                            targetGetter.apply(context),
-                            filterGetter.apply(context),
-                            CloneCommands.Mode.MOVE
+                            begin.apply(context),
+                            end.apply(context),
+                            destination.apply(context),
+                            filter.apply(context),
+                            CloneCommands.Mode.MOVE,
+                            strict
                         )
                     )
             )
@@ -204,11 +180,12 @@ public class CloneCommands {
                     .executes(
                         context -> clone(
                             context.getSource(),
-                            beginGetter.apply(context),
-                            endGetter.apply(context),
-                            targetGetter.apply(context),
-                            filterGetter.apply(context),
-                            CloneCommands.Mode.NORMAL
+                            begin.apply(context),
+                            end.apply(context),
+                            destination.apply(context),
+                            filter.apply(context),
+                            CloneCommands.Mode.NORMAL,
+                            strict
                         )
                     )
             );
@@ -218,18 +195,19 @@ public class CloneCommands {
         CommandSourceStack source,
         CloneCommands.DimensionAndPosition begin,
         CloneCommands.DimensionAndPosition end,
-        CloneCommands.DimensionAndPosition target,
+        CloneCommands.DimensionAndPosition destination,
         Predicate<BlockInWorld> filter,
-        CloneCommands.Mode mode
+        CloneCommands.Mode mode,
+        boolean strict
     ) throws CommandSyntaxException {
         BlockPos blockPos = begin.position();
         BlockPos blockPos2 = end.position();
         BoundingBox boundingBox = BoundingBox.fromCorners(blockPos, blockPos2);
-        BlockPos blockPos3 = target.position();
+        BlockPos blockPos3 = destination.position();
         BlockPos blockPos4 = blockPos3.offset(boundingBox.getLength());
         BoundingBox boundingBox2 = BoundingBox.fromCorners(blockPos3, blockPos4);
         ServerLevel serverLevel = begin.dimension();
-        ServerLevel serverLevel2 = target.dimension();
+        ServerLevel serverLevel2 = destination.dimension();
         if (!mode.canOverlap() && serverLevel == serverLevel2 && boundingBox2.intersects(boundingBox)) {
             throw ERROR_OVERLAP.create();
         }
@@ -241,6 +219,10 @@ public class CloneCommands {
         }
 
         if (serverLevel.hasChunksAt(blockPos, blockPos2) && serverLevel2.hasChunksAt(blockPos3, blockPos4)) {
+            if (serverLevel2.isDebug()) {
+                throw ERROR_FAILED.create();
+            }
+
             List<CloneCommands.CloneBlockInfo> list = Lists.newArrayList();
             List<CloneCommands.CloneBlockInfo> list2 = Lists.newArrayList();
             List<CloneCommands.CloneBlockInfo> list3 = Lists.newArrayList();
@@ -276,15 +258,16 @@ public class CloneCommands {
                 }
             }
 
+            int n = 2 | (strict ? 816 : 0);
             if (mode == CloneCommands.Mode.MOVE) {
                 for (BlockPos blockPos8 : deque) {
-                    BlockEntity blockEntity2 = serverLevel.getBlockEntity(blockPos8);
-                    Clearable.tryClear(blockEntity2);
-                    serverLevel.setBlock(blockPos8, Blocks.BARRIER.defaultBlockState(), 2);
+                    serverLevel.setBlock(blockPos8, Blocks.BARRIER.defaultBlockState(), n | 816);
                 }
 
+                int o = strict ? n : 3;
+
                 for (BlockPos blockPos9 : deque) {
-                    serverLevel.setBlock(blockPos9, Blocks.AIR.defaultBlockState(), 3);
+                    serverLevel.setBlock(blockPos9, Blocks.AIR.defaultBlockState(), o);
                 }
             }
 
@@ -295,42 +278,42 @@ public class CloneCommands {
             List<CloneCommands.CloneBlockInfo> list5 = Lists.reverse(list4);
 
             for (CloneCommands.CloneBlockInfo cloneBlockInfo : list5) {
-                BlockEntity blockEntity3 = serverLevel2.getBlockEntity(cloneBlockInfo.pos);
-                Clearable.tryClear(blockEntity3);
-                serverLevel2.setBlock(cloneBlockInfo.pos, Blocks.BARRIER.defaultBlockState(), 2);
+                serverLevel2.setBlock(cloneBlockInfo.pos, Blocks.BARRIER.defaultBlockState(), n | 816);
             }
 
-            int n = 0;
+            int p = 0;
 
             for (CloneCommands.CloneBlockInfo cloneBlockInfo2 : list4) {
-                if (serverLevel2.setBlock(cloneBlockInfo2.pos, cloneBlockInfo2.state, 2)) {
-                    n++;
+                if (serverLevel2.setBlock(cloneBlockInfo2.pos, cloneBlockInfo2.state, n)) {
+                    p++;
                 }
             }
 
             for (CloneCommands.CloneBlockInfo cloneBlockInfo3 : list2) {
-                BlockEntity blockEntity4 = serverLevel2.getBlockEntity(cloneBlockInfo3.pos);
-                if (cloneBlockInfo3.blockEntityInfo != null && blockEntity4 != null) {
-                    blockEntity4.loadCustomOnly(cloneBlockInfo3.blockEntityInfo.tag, serverLevel2.registryAccess());
-                    blockEntity4.setComponents(cloneBlockInfo3.blockEntityInfo.components);
-                    blockEntity4.setChanged();
+                BlockEntity blockEntity2 = serverLevel2.getBlockEntity(cloneBlockInfo3.pos);
+                if (cloneBlockInfo3.blockEntityInfo != null && blockEntity2 != null) {
+                    blockEntity2.loadCustomOnly(cloneBlockInfo3.blockEntityInfo.tag, serverLevel2.registryAccess());
+                    blockEntity2.setComponents(cloneBlockInfo3.blockEntityInfo.components);
+                    blockEntity2.setChanged();
                 }
 
-                serverLevel2.setBlock(cloneBlockInfo3.pos, cloneBlockInfo3.state, 2);
+                serverLevel2.setBlock(cloneBlockInfo3.pos, cloneBlockInfo3.state, n);
             }
 
-            for (CloneCommands.CloneBlockInfo cloneBlockInfo4 : list5) {
-                serverLevel2.blockUpdated(cloneBlockInfo4.pos, cloneBlockInfo4.state.getBlock());
+            if (!strict) {
+                for (CloneCommands.CloneBlockInfo cloneBlockInfo4 : list5) {
+                    serverLevel2.updateNeighborsAt(cloneBlockInfo4.pos, cloneBlockInfo4.state.getBlock());
+                }
             }
 
             serverLevel2.getBlockTicks().copyAreaFrom(serverLevel.getBlockTicks(), boundingBox, blockPos5);
-            if (n == 0) {
+            if (p == 0) {
                 throw ERROR_FAILED.create();
             }
 
-            int o = n;
-            source.sendSuccess(() -> Component.translatable("commands.clone.success", o), true);
-            return n;
+            int q = p;
+            source.sendSuccess(() -> Component.translatable("commands.clone.success", q), true);
+            return p;
         } else {
             throw BlockPosArgument.ERROR_NOT_LOADED.create();
         }
@@ -340,11 +323,6 @@ public class CloneCommands {
     }
 
     record CloneBlockInfo(BlockPos pos, BlockState state, @Nullable CloneCommands.CloneBlockEntityInfo blockEntityInfo) {
-    }
-
-    @FunctionalInterface
-    interface CommandFunction<T, R> {
-        R apply(T input) throws CommandSyntaxException;
     }
 
     record DimensionAndPosition(ServerLevel dimension, BlockPos position) {

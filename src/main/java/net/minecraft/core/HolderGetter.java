@@ -27,6 +27,12 @@ public interface HolderGetter<T> {
         default <T> Optional<Holder.Reference<T>> get(ResourceKey<T> key) {
             return this.lookup(key.registryKey()).flatMap(holderGetter -> holderGetter.get(key));
         }
+
+        default <T> Holder.Reference<T> getOrThrow(ResourceKey<T> key) {
+            return this.lookup(key.registryKey())
+                .flatMap(holderGetter -> holderGetter.get(key))
+                .orElseThrow(() -> new IllegalStateException("Missing element " + key));
+        }
     }
 }
 

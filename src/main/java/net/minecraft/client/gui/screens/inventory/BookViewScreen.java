@@ -212,20 +212,11 @@ public class BookViewScreen extends Screen {
         ClickEvent clickEvent = style.getClickEvent();
         if (clickEvent == null) {
             return false;
-        }
-
-        if (clickEvent.getAction() == ClickEvent.Action.CHANGE_PAGE) {
-            String string = clickEvent.getValue();
-
-            try {
-                int i = Integer.parseInt(string) - 1;
-                return this.forcePage(i);
-            } catch (Exception var5) {
-                return false;
-            }
+        } else if (clickEvent instanceof ClickEvent.ChangePage(int i)) {
+            return this.forcePage(i - 1);
         } else {
             boolean bl = super.handleComponentClicked(style);
-            if (bl && clickEvent.getAction() == ClickEvent.Action.RUN_COMMAND) {
+            if (bl && clickEvent.action() == ClickEvent.Action.RUN_COMMAND) {
                 this.closeScreen();
             }
 

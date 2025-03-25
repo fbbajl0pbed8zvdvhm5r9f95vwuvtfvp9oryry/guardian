@@ -76,8 +76,10 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     private static final float PROBABILITY_OF_SPAWNING_AS_BABY = 0.2F;
     private static final EntityDimensions BABY_DIMENSIONS = EntityType.PIGLIN.getDimensions().scale(0.5F).withEyeHeight(0.97F);
     private static final double PROBABILITY_OF_SPAWNING_WITH_CROSSBOW_INSTEAD_OF_SWORD = 0.5;
+    private static final boolean DEFAULT_IS_BABY = false;
+    private static final boolean DEFAULT_CANNOT_HUNT = false;
     private final SimpleContainer inventory = new SimpleContainer(8);
-    private boolean cannotHunt;
+    private boolean cannotHunt = false;
     protected static final ImmutableList<SensorType<? extends Sensor<? super Piglin>>> SENSOR_TYPES = ImmutableList.of(
         SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS, SensorType.NEAREST_ITEMS, SensorType.HURT_BY, SensorType.PIGLIN_SPECIFIC_SENSOR
     );
@@ -131,14 +133,8 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
-        if (this.isBaby()) {
-            compound.putBoolean("IsBaby", true);
-        }
-
-        if (this.cannotHunt) {
-            compound.putBoolean("CannotHunt", true);
-        }
-
+        compound.putBoolean("IsBaby", this.isBaby());
+        compound.putBoolean("CannotHunt", this.cannotHunt);
         this.writeInventoryToTag(compound, this.registryAccess());
     }
 
@@ -148,8 +144,8 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.setBaby(compound.getBoolean("IsBaby"));
-        this.setCannotHunt(compound.getBoolean("CannotHunt"));
+        this.setBaby(compound.getBooleanOr("IsBaby", false));
+        this.setCannotHunt(compound.getBooleanOr("CannotHunt", false));
         this.readInventoryFromTag(compound, this.registryAccess());
     }
 
@@ -342,6 +338,7 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
         return this.random.nextFloat() < 0.5 ? new ItemStack(Items.CROSSBOW) : new ItemStack(Items.GOLDEN_SWORD);
     }
 
+    @Nullable
     @Override
     public TagKey<Item> getPreferredWeaponType() {
         return this.isBaby() ? null : ItemTags.PIGLIN_PREFERRED_WEAPONS;
@@ -464,9 +461,10 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
 
     private Entity getTopPassenger(Entity vehicle, int maxPosition) {
         List<Entity> list = vehicle.getPassengers();
-        return maxPosition != 1 && !list.isEmpty() ? this.getTopPassenger(list.get(0), maxPosition - 1) : vehicle;
+        return maxPosition != 1 && !list.isEmpty() ? this.getTopPassenger(list.getFirst(), maxPosition - 1) : vehicle;
     }
 
+    @Nullable
     @Override
     protected SoundEvent getAmbientSound() {
         return this.level().isClientSide ? null : PiglinAi.getSoundForCurrentActivity(this).orElse(null);

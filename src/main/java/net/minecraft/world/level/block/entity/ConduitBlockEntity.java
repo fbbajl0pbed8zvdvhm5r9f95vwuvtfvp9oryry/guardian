@@ -6,6 +6,7 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -53,18 +54,14 @@ public class ConduitBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        if (tag.hasUUID("Target")) {
-            this.destroyTargetUUID = tag.getUUID("Target");
-        } else {
-            this.destroyTargetUUID = null;
-        }
+        this.destroyTargetUUID = tag.read("Target", UUIDUtil.CODEC).orElse(null);
     }
 
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         if (this.destroyTarget != null) {
-            tag.putUUID("Target", this.destroyTarget.getUUID());
+            tag.store("Target", UUIDUtil.CODEC, this.destroyTarget.getUUID());
         }
     }
 
@@ -101,7 +98,7 @@ public class ConduitBlockEntity extends BlockEntity {
             boolean bl = updateShape(level, pos, list);
             if (bl != blockEntity.isActive) {
                 SoundEvent soundEvent = bl ? SoundEvents.CONDUIT_ACTIVATE : SoundEvents.CONDUIT_DEACTIVATE;
-                level.playSound((Player)null, pos, soundEvent, SoundSource.BLOCKS, 1.0F, 1.0F);
+                level.playSound(null, pos, soundEvent, SoundSource.BLOCKS, 1.0F, 1.0F);
             }
 
             blockEntity.isActive = bl;
@@ -114,12 +111,12 @@ public class ConduitBlockEntity extends BlockEntity {
 
         if (blockEntity.isActive()) {
             if (l % 80L == 0L) {
-                level.playSound((Player)null, pos, SoundEvents.CONDUIT_AMBIENT, SoundSource.BLOCKS, 1.0F, 1.0F);
+                level.playSound(null, pos, SoundEvents.CONDUIT_AMBIENT, SoundSource.BLOCKS, 1.0F, 1.0F);
             }
 
             if (l > blockEntity.nextAmbientSoundActivation) {
                 blockEntity.nextAmbientSoundActivation = l + 60L + level.getRandom().nextInt(40);
-                level.playSound((Player)null, pos, SoundEvents.CONDUIT_AMBIENT_SHORT, SoundSource.BLOCKS, 1.0F, 1.0F);
+                level.playSound(null, pos, SoundEvents.CONDUIT_AMBIENT_SHORT, SoundSource.BLOCKS, 1.0F, 1.0F);
             }
         }
     }

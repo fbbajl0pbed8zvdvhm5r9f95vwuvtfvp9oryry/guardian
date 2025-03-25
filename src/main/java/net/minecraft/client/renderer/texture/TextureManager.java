@@ -1,7 +1,6 @@
 package net.minecraft.client.renderer.texture;
 
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.gui.screens.AddRealmPopupScreen;
 import java.io.FileNotFoundException;
@@ -38,7 +37,7 @@ public class TextureManager implements PreparableReloadListener, Tickable, AutoC
     public TextureManager(ResourceManager resourceManager) {
         this.resourceManager = resourceManager;
         NativeImage nativeImage = MissingTextureAtlasSprite.generateMissingImage();
-        this.register(MissingTextureAtlasSprite.getLocation(), new DynamicTexture(nativeImage));
+        this.register(MissingTextureAtlasSprite.getLocation(), new DynamicTexture(() -> "(intentionally-)Missing Texture", nativeImage));
     }
 
     public void registerAndLoad(ResourceLocation textureId, ReloadableTexture texture) {
@@ -89,8 +88,6 @@ public class TextureManager implements PreparableReloadListener, Tickable, AutoC
         } catch (Exception exception) {
             LOGGER.warn("Failed to close texture {}", path, exception);
         }
-
-        texture.releaseId();
     }
 
     public AbstractTexture getTexture(ResourceLocation path) {
@@ -130,9 +127,9 @@ public class TextureManager implements PreparableReloadListener, Tickable, AutoC
         PreparableReloadListener.PreparationBarrier barrier, ResourceManager manager, Executor backgroundExecutor, Executor gameExecutor
     ) {
         List<TextureManager.PendingReload> list = new ArrayList<>();
-        this.byPath.forEach((location, texture) -> {
-            if (texture instanceof ReloadableTexture reloadableTexture) {
-                list.add(scheduleLoad(manager, location, reloadableTexture, backgroundExecutor));
+        this.byPath.forEach((resourceLocation, abstractTexture) -> {
+            if (abstractTexture instanceof ReloadableTexture reloadableTexture) {
+                list.add(scheduleLoad(manager, resourceLocation, reloadableTexture, backgroundExecutor));
             }
         });
         return CompletableFuture.allOf(list.stream().map(TextureManager.PendingReload::newContents).toArray(CompletableFuture[]::new))
@@ -147,14 +144,6 @@ public class TextureManager implements PreparableReloadListener, Tickable, AutoC
     }
 
     public void dumpAllSheets(Path path) {
-        if (!RenderSystem.isOnRenderThread()) {
-            RenderSystem.recordRenderCall(() -> this._dumpAllSheets(path));
-        } else {
-            this._dumpAllSheets(path);
-        }
-    }
-
-    private void _dumpAllSheets(Path path) {
         try {
             Files.createDirectories(path);
         } catch (IOException iOException) {
@@ -162,12 +151,12 @@ public class TextureManager implements PreparableReloadListener, Tickable, AutoC
             return;
         }
 
-        this.byPath.forEach((location, texture) -> {
-            if (texture instanceof Dumpable dumpable) {
+        this.byPath.forEach((resourceLocation, abstractTexture) -> {
+            if (abstractTexture instanceof Dumpable dumpable) {
                 try {
-                    dumpable.dumpContents(location, path);
+                    dumpable.dumpContents(resourceLocation, path);
                 } catch (IOException iOException) {
-                    LOGGER.error("Failed to dump texture {}", location, iOException);
+                    LOGGER.error("Failed to dump texture {}", resourceLocation, iOException);
                 }
             }
         });

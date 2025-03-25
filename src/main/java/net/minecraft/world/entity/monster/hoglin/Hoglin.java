@@ -57,10 +57,13 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
     private static final float KNOCKBACK_RESISTANCE = 0.6F;
     private static final int ATTACK_DAMAGE = 6;
     private static final float BABY_ATTACK_DAMAGE = 0.5F;
+    private static final boolean DEFAULT_IMMUNE_TO_ZOMBIFICATION = false;
+    private static final int DEFAULT_TIME_IN_OVERWORLD = 0;
+    private static final boolean DEFAULT_CANNOT_BE_HUNTED = false;
     public static final int CONVERSION_TIME = 300;
     private int attackAnimationRemainingTicks;
-    private int timeInOverworld;
-    private boolean cannotBeHunted;
+    private int timeInOverworld = 0;
+    private boolean cannotBeHunted = false;
     protected static final ImmutableList<? extends SensorType<? extends Sensor<? super Hoglin>>> SENSOR_TYPES = ImmutableList.of(
         SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS, SensorType.NEAREST_ADULT, SensorType.HOGLIN_SPECIFIC_SENSOR
     );
@@ -125,7 +128,7 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
     }
 
     @Override
-    protected void blockedByShield(LivingEntity entity) {
+    protected void blockedByItem(LivingEntity entity) {
         if (this.isAdult()) {
             HoglinBase.throwTarget(this, entity);
         }
@@ -266,7 +269,7 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
 
     private void finishConversion() {
         this.convertTo(
-            EntityType.ZOGLIN, ConversionParams.single(this, true, false), zoglin -> zoglin.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 200, 0))
+            EntityType.ZOGLIN, ConversionParams.single(this, true, false), zoglin -> zoglin.addEffect(new MobEffectInstance(MobEffects.NAUSEA, 200, 0))
         );
     }
 
@@ -291,14 +294,9 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
-        if (this.isImmuneToZombification()) {
-            compound.putBoolean("IsImmuneToZombification", true);
-        }
-
+        compound.putBoolean("IsImmuneToZombification", this.isImmuneToZombification());
         compound.putInt("TimeInOverworld", this.timeInOverworld);
-        if (this.cannotBeHunted) {
-            compound.putBoolean("CannotBeHunted", true);
-        }
+        compound.putBoolean("CannotBeHunted", this.cannotBeHunted);
     }
 
     /**
@@ -307,9 +305,9 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.setImmuneToZombification(compound.getBoolean("IsImmuneToZombification"));
-        this.timeInOverworld = compound.getInt("TimeInOverworld");
-        this.setCannotBeHunted(compound.getBoolean("CannotBeHunted"));
+        this.setImmuneToZombification(compound.getBooleanOr("IsImmuneToZombification", false));
+        this.timeInOverworld = compound.getIntOr("TimeInOverworld", 0);
+        this.setCannotBeHunted(compound.getBooleanOr("CannotBeHunted", false));
     }
 
     public void setImmuneToZombification(boolean immuneToZombification) {

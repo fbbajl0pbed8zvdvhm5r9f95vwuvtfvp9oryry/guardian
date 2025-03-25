@@ -93,16 +93,21 @@ public class ChatListener {
         this.handleMessage(chatMessage.signature(), () -> {
             boolean bl2 = this.showMessageToPlayer(boundChatType, chatMessage, component, gameProfile, bl, instant);
             ClientPacketListener clientPacketListener = this.minecraft.getConnection();
-            if (clientPacketListener != null) {
-                clientPacketListener.markMessageAsProcessed(chatMessage, bl2);
+            if (clientPacketListener != null && chatMessage.signature() != null) {
+                clientPacketListener.markMessageAsProcessed(chatMessage.signature(), bl2);
             }
 
             return bl2;
         });
     }
 
-    public void handleChatMessageError(UUID sender, ChatType.Bound boundChatType) {
+    public void handleChatMessageError(UUID sender, @Nullable MessageSignature signature, ChatType.Bound boundChatType) {
         this.handleMessage(null, () -> {
+            ClientPacketListener clientPacketListener = this.minecraft.getConnection();
+            if (clientPacketListener != null && signature != null) {
+                clientPacketListener.markMessageAsProcessed(signature, false);
+            }
+
             if (this.minecraft.isBlocked(sender)) {
                 return false;
             }

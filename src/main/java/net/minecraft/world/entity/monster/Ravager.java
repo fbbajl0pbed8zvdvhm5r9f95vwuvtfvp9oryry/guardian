@@ -47,7 +47,7 @@ public class Ravager extends Raider {
         && !entity.getType().equals(EntityType.ARMOR_STAND);
     private static final Predicate<LivingEntity> ROAR_TARGET_ON_CLIENT = livingEntity -> !(livingEntity instanceof Ravager)
         && livingEntity.isAlive()
-        && livingEntity.isControlledByLocalInstance();
+        && livingEntity.isLocalInstanceAuthoritative();
     private static final double BASE_MOVEMENT_SPEED = 0.3;
     private static final double ATTACK_MOVEMENT_SPEED = 0.35;
     private static final int STUNNED_COLOR = 8356754;
@@ -56,9 +56,12 @@ public class Ravager extends Raider {
     private static final float STUNNED_COLOR_RED = 0.49803922F;
     public static final int ATTACK_DURATION = 10;
     public static final int STUN_DURATION = 40;
-    private int attackTick;
-    private int stunnedTick;
-    private int roarTick;
+    private static final int DEFAULT_ATTACK_TICK = 0;
+    private static final int DEFAULT_STUN_TICK = 0;
+    private static final int DEFAULT_ROAR_TICK = 0;
+    private int attackTick = 0;
+    private int stunnedTick = 0;
+    private int roarTick = 0;
 
     public Ravager(EntityType<? extends Ravager> entityType, Level level) {
         super(entityType, level);
@@ -119,9 +122,9 @@ public class Ravager extends Raider {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.attackTick = compound.getInt("AttackTick");
-        this.stunnedTick = compound.getInt("StunTick");
-        this.roarTick = compound.getInt("RoarTick");
+        this.attackTick = compound.getIntOr("AttackTick", 0);
+        this.stunnedTick = compound.getIntOr("StunTick", 0);
+        this.roarTick = compound.getIntOr("RoarTick", 0);
     }
 
     @Override
@@ -212,7 +215,7 @@ public class Ravager extends Raider {
     }
 
     @Override
-    protected void blockedByShield(LivingEntity entity) {
+    protected void blockedByItem(LivingEntity entity) {
         if (this.roarTick == 0) {
             if (this.random.nextDouble() < 0.5) {
                 this.stunnedTick = 40;

@@ -4,15 +4,12 @@ import com.google.common.collect.Iterables;
 import com.google.common.collect.LinkedHashMultiset;
 import com.google.common.collect.Multiset;
 import com.google.common.collect.Multisets;
-import java.util.List;
 import javax.annotation.Nullable;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
@@ -20,6 +17,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.component.MapPostProcessing;
 import net.minecraft.world.item.context.UseOnContext;
@@ -42,9 +40,9 @@ public class MapItem extends Item {
         super(properties);
     }
 
-    public static ItemStack create(Level level, int levelX, int levelZ, byte scale, boolean trackingPosition, boolean unlimitedTracking) {
+    public static ItemStack create(ServerLevel level, int x, int z, byte scale, boolean trackingPosition, boolean unlimitedTracking) {
         ItemStack itemStack = new ItemStack(Items.FILLED_MAP);
-        MapId mapId = createNewSavedData(level, levelX, levelZ, scale, trackingPosition, unlimitedTracking, level.dimension());
+        MapId mapId = createNewSavedData(level, x, z, scale, trackingPosition, unlimitedTracking, level.dimension());
         itemStack.set(DataComponents.MAP_ID, mapId);
         return itemStack;
     }
@@ -61,7 +59,7 @@ public class MapItem extends Item {
     }
 
     private static MapId createNewSavedData(
-        Level level, int x, int z, int scale, boolean trackingPosition, boolean unlimitedTracking, ResourceKey<Level> dimension
+        ServerLevel level, int x, int z, int scale, boolean trackingPosition, boolean unlimitedTracking, ResourceKey<Level> dimension
     ) {
         MapItemSavedData mapItemSavedData = MapItemSavedData.createFresh(x, z, (byte)scale, trackingPosition, unlimitedTracking, dimension);
         MapId mapId = level.getFreeMapId();
@@ -268,21 +266,16 @@ public class MapItem extends Item {
         }
     }
 
-    /**
-     * Called each tick as long the item is in a player's inventory. Used by maps to check if it's in a player's hand and update its contents.
-     */
     @Override
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int itemSlot, boolean isSelected) {
-        if (!level.isClientSide) {
-            MapItemSavedData mapItemSavedData = getSavedData(stack, level);
-            if (mapItemSavedData != null) {
-                if (entity instanceof Player player) {
-                    mapItemSavedData.tickCarriedBy(player, stack);
-                }
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
+        MapItemSavedData mapItemSavedData = getSavedData(stack, level);
+        if (mapItemSavedData != null) {
+            if (entity instanceof Player player) {
+                mapItemSavedData.tickCarriedBy(player, stack);
+            }
 
-                if (!mapItemSavedData.locked && (isSelected || entity instanceof Player && ((Player)entity).getOffhandItem() == stack)) {
-                    this.update(level, entity, mapItemSavedData);
-                }
+            if (!mapItemSavedData.locked && slot != null && slot.getType() == EquipmentSlot.Type.HAND) {
+                this.update(level, entity, mapItemSavedData);
             }
         }
     }
@@ -291,17 +284,19 @@ public class MapItem extends Item {
     public void onCraftedPostProcess(ItemStack stack, Level level) {
         MapPostProcessing mapPostProcessing = stack.remove(DataComponents.MAP_POST_PROCESSING);
         if (mapPostProcessing != null) {
-            switch (mapPostProcessing) {
-                case LOCK:
-                    lockMap(level, stack);
-                    break;
-                case SCALE:
-                    scaleMap(stack, level);
+            if (level instanceof ServerLevel serverLevel) {
+                switch (mapPostProcessing) {
+                    case LOCK:
+                        lockMap(stack, serverLevel);
+                        break;
+                    case SCALE:
+                        scaleMap(stack, serverLevel);
+                }
             }
         }
     }
 
-    private static void scaleMap(ItemStack stack, Level level) {
+    private static void scaleMap(ItemStack stack, ServerLevel level) {
         MapItemSavedData mapItemSavedData = getSavedData(stack, level);
         if (mapItemSavedData != null) {
             MapId mapId = level.getFreeMapId();
@@ -310,7 +305,7 @@ public class MapItem extends Item {
         }
     }
 
-    public static void lockMap(Level level, ItemStack stack) {
+    private static void lockMap(ItemStack stack, ServerLevel level) {
         MapItemSavedData mapItemSavedData = getSavedData(stack, level);
         if (mapItemSavedData != null) {
             MapId mapId = level.getFreeMapId();
@@ -318,35 +313,6 @@ public class MapItem extends Item {
             level.setMapData(mapId, mapItemSavedData2);
             stack.set(DataComponents.MAP_ID, mapId);
         }
-    }
-
-    @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        MapId mapId = stack.get(DataComponents.MAP_ID);
-        MapItemSavedData mapItemSavedData = mapId != null ? context.mapData(mapId) : null;
-        MapPostProcessing mapPostProcessing = stack.get(DataComponents.MAP_POST_PROCESSING);
-        if (mapItemSavedData != null && (mapItemSavedData.locked || mapPostProcessing == MapPostProcessing.LOCK)) {
-            tooltipComponents.add(Component.translatable("filled_map.locked", mapId.id()).withStyle(ChatFormatting.GRAY));
-        }
-
-        if (tooltipFlag.isAdvanced()) {
-            if (mapItemSavedData != null) {
-                if (mapPostProcessing == null) {
-                    tooltipComponents.add(getTooltipForId(mapId));
-                }
-
-                int i = mapPostProcessing == MapPostProcessing.SCALE ? 1 : 0;
-                int j = Math.min(mapItemSavedData.scale + i, 4);
-                tooltipComponents.add(Component.translatable("filled_map.scale", 1 << j).withStyle(ChatFormatting.GRAY));
-                tooltipComponents.add(Component.translatable("filled_map.level", j, 4).withStyle(ChatFormatting.GRAY));
-            } else {
-                tooltipComponents.add(Component.translatable("filled_map.unknown").withStyle(ChatFormatting.GRAY));
-            }
-        }
-    }
-
-    public static Component getTooltipForId(MapId mapId) {
-        return Component.translatable("filled_map.id", mapId.id()).withStyle(ChatFormatting.GRAY);
     }
 
     /**

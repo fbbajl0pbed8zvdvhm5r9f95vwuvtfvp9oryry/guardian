@@ -1256,7 +1256,7 @@ public class WoodlandMansionPieces {
                 StructurePieceType.WOODLAND_MANSION_PIECE,
                 tag,
                 structureTemplateManager,
-                resourceLocation -> makeSettings(Mirror.valueOf(tag.getString("Mi")), Rotation.valueOf(tag.getString("Rot")))
+                resourceLocation -> makeSettings(tag.read("Mi", Mirror.LEGACY_CODEC).orElseThrow(), tag.read("Rot", Rotation.LEGACY_CODEC).orElseThrow())
             );
         }
 
@@ -1280,8 +1280,8 @@ public class WoodlandMansionPieces {
         @Override
         protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
             super.addAdditionalSaveData(context, tag);
-            tag.putString("Rot", this.placeSettings.getRotation().name());
-            tag.putString("Mi", this.placeSettings.getMirror().name());
+            tag.store("Rot", Rotation.LEGACY_CODEC, this.placeSettings.getRotation());
+            tag.store("Mi", Mirror.LEGACY_CODEC, this.placeSettings.getMirror());
         }
 
         @Override
@@ -1323,7 +1323,7 @@ public class WoodlandMansionPieces {
                 for (Mob mob : list) {
                     if (mob != null) {
                         mob.setPersistenceRequired();
-                        mob.moveTo(pos, 0.0F, 0.0F);
+                        mob.snapTo(pos, 0.0F, 0.0F);
                         mob.finalizeSpawn(level, level.getCurrentDifficultyAt(mob.blockPosition()), EntitySpawnReason.STRUCTURE, null);
                         level.addFreshEntityWithPassengers(mob);
                         level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);

@@ -99,10 +99,11 @@ public class RespawnAnchorBlock extends Block {
 
             return InteractionResult.SUCCESS;
         } else {
-            if (!level.isClientSide) {
-                ServerPlayer serverPlayer = (ServerPlayer)player;
-                if (serverPlayer.getRespawnDimension() != level.dimension() || !pos.equals(serverPlayer.getRespawnPosition())) {
-                    serverPlayer.setRespawnPosition(level.dimension(), pos, 0.0F, false, true);
+            if (player instanceof ServerPlayer serverPlayer) {
+                ServerPlayer.RespawnConfig respawnConfig = serverPlayer.getRespawnConfig();
+                ServerPlayer.RespawnConfig respawnConfig2 = new ServerPlayer.RespawnConfig(level.dimension(), pos, 0.0F, false);
+                if (respawnConfig == null || !respawnConfig.isSamePosition(respawnConfig2)) {
+                    serverPlayer.setRespawnPosition(respawnConfig2, true);
                     level.playSound(
                         null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, SoundEvents.RESPAWN_ANCHOR_SET_SPAWN, SoundSource.BLOCKS, 1.0F, 1.0F
                     );

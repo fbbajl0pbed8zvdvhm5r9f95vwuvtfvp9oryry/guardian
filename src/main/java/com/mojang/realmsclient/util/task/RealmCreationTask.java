@@ -24,7 +24,7 @@ public class RealmCreationTask extends LongRunningTask {
 
     @Override
     public void run() {
-        RealmsClient realmsClient = RealmsClient.create();
+        RealmsClient realmsClient = RealmsClient.getOrCreate();
 
         try {
             realmsClient.initializeRealm(this.realmId, this.name, this.motd);

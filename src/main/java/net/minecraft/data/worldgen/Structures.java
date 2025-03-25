@@ -9,7 +9,7 @@ import net.minecraft.core.HolderGetter;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BiomeTags;
-import net.minecraft.util.random.WeightedRandomList;
+import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.biome.Biome;
@@ -56,8 +56,7 @@ public class Structures {
                         Map.of(
                             MobCategory.MONSTER,
                             new StructureSpawnOverride(
-                                StructureSpawnOverride.BoundingBoxType.STRUCTURE,
-                                WeightedRandomList.create(new MobSpawnSettings.SpawnerData(EntityType.PILLAGER, 1, 1, 1))
+                                StructureSpawnOverride.BoundingBoxType.STRUCTURE, WeightedList.of(new MobSpawnSettings.SpawnerData(EntityType.PILLAGER, 1, 1))
                             )
                         )
                     )
@@ -115,13 +114,11 @@ public class Structures {
                         Map.of(
                             MobCategory.MONSTER,
                             new StructureSpawnOverride(
-                                StructureSpawnOverride.BoundingBoxType.PIECE,
-                                WeightedRandomList.create(new MobSpawnSettings.SpawnerData(EntityType.WITCH, 1, 1, 1))
+                                StructureSpawnOverride.BoundingBoxType.PIECE, WeightedList.of(new MobSpawnSettings.SpawnerData(EntityType.WITCH, 1, 1))
                             ),
                             MobCategory.CREATURE,
                             new StructureSpawnOverride(
-                                StructureSpawnOverride.BoundingBoxType.PIECE,
-                                WeightedRandomList.create(new MobSpawnSettings.SpawnerData(EntityType.CAT, 1, 1, 1))
+                                StructureSpawnOverride.BoundingBoxType.PIECE, WeightedList.of(new MobSpawnSettings.SpawnerData(EntityType.CAT, 1, 1))
                             )
                         )
                     )
@@ -142,8 +139,7 @@ public class Structures {
                         Map.of(
                             MobCategory.MONSTER,
                             new StructureSpawnOverride(
-                                StructureSpawnOverride.BoundingBoxType.STRUCTURE,
-                                WeightedRandomList.create(new MobSpawnSettings.SpawnerData(EntityType.GUARDIAN, 1, 2, 4))
+                                StructureSpawnOverride.BoundingBoxType.STRUCTURE, WeightedList.of(new MobSpawnSettings.SpawnerData(EntityType.GUARDIAN, 2, 4))
                             ),
                             MobCategory.UNDERGROUND_WATER_CREATURE,
                             new StructureSpawnOverride(StructureSpawnOverride.BoundingBoxType.STRUCTURE, MobSpawnSettings.EMPTY_MOB_LIST),
@@ -338,7 +334,7 @@ public class Structures {
                             .collect(
                                 Collectors.toMap(
                                     mobCategory -> (MobCategory)mobCategory,
-                                    mobCategory -> new StructureSpawnOverride(StructureSpawnOverride.BoundingBoxType.STRUCTURE, WeightedRandomList.create())
+                                    mobCategory -> new StructureSpawnOverride(StructureSpawnOverride.BoundingBoxType.STRUCTURE, WeightedList.of())
                                 )
                             )
                     )
@@ -382,7 +378,7 @@ public class Structures {
                             .collect(
                                 Collectors.toMap(
                                     mobCategory -> (MobCategory)mobCategory,
-                                    mobCategory -> new StructureSpawnOverride(StructureSpawnOverride.BoundingBoxType.PIECE, WeightedRandomList.create())
+                                    mobCategory -> new StructureSpawnOverride(StructureSpawnOverride.BoundingBoxType.PIECE, WeightedList.of())
                                 )
                             )
                     )

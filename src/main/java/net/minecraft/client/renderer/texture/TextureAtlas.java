@@ -2,6 +2,7 @@ package net.minecraft.client.renderer.texture;
 
 import com.mojang.blaze3d.platform.TextureUtil;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.io.Writer;
@@ -41,12 +42,13 @@ public class TextureAtlas extends AbstractTexture implements Dumpable, Tickable 
 
     public TextureAtlas(ResourceLocation location) {
         this.location = location;
-        this.maxSupportedTextureSize = RenderSystem.maxSupportedTextureSize();
+        this.maxSupportedTextureSize = RenderSystem.getDevice().getMaxTextureSize();
     }
 
     public void upload(SpriteLoader.Preparations preparations) {
         LOGGER.info("Created: {}x{}x{} {}-atlas", preparations.width(), preparations.height(), preparations.mipLevel(), this.location);
-        TextureUtil.prepareImage(this.getId(), preparations.mipLevel(), preparations.width(), preparations.height());
+        this.texture = RenderSystem.getDevice()
+            .createTexture(this.location::toString, TextureFormat.RGBA8, preparations.width(), preparations.height(), preparations.mipLevel() + 1);
         this.width = preparations.width();
         this.height = preparations.height();
         this.mipLevel = preparations.mipLevel();
@@ -65,7 +67,7 @@ public class TextureAtlas extends AbstractTexture implements Dumpable, Tickable 
             list.add(textureAtlasSprite.contents());
 
             try {
-                textureAtlasSprite.uploadFirstFrame();
+                textureAtlasSprite.uploadFirstFrame(this.texture);
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.forThrowable(throwable, "Stitching texture atlas");
                 CrashReportCategory crashReportCategory = crashReport.addCategory("Texture being stitched together");
@@ -87,7 +89,7 @@ public class TextureAtlas extends AbstractTexture implements Dumpable, Tickable 
     @Override
     public void dumpContents(ResourceLocation resourceLocation, Path path) throws IOException {
         String string = resourceLocation.toDebugFileName();
-        TextureUtil.writeAsPNG(path, string, this.getId(), this.mipLevel, this.width, this.height);
+        TextureUtil.writeAsPNG(path, string, this.getTexture(), this.mipLevel, i -> i);
         dumpSpriteNames(path, string, this.texturesByName);
     }
 
@@ -115,10 +117,10 @@ public class TextureAtlas extends AbstractTexture implements Dumpable, Tickable 
     }
 
     public void cycleAnimationFrames() {
-        this.bind();
-
-        for (TextureAtlasSprite.Ticker ticker : this.animatedTextures) {
-            ticker.tickAndUpload();
+        if (this.texture != null) {
+            for (TextureAtlasSprite.Ticker ticker : this.animatedTextures) {
+                ticker.tickAndUpload(this.texture);
+            }
         }
     }
 

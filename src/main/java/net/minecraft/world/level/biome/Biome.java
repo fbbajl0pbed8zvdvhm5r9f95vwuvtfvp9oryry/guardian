@@ -18,7 +18,8 @@ import net.minecraft.sounds.Music;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.util.random.SimpleWeightedRandomList;
+import net.minecraft.util.random.WeightedList;
+import net.minecraft.world.level.DryFoliageColor;
 import net.minecraft.world.level.FoliageColor;
 import net.minecraft.world.level.GrassColor;
 import net.minecraft.world.level.LevelReader;
@@ -194,8 +195,13 @@ public final class Biome {
     }
 
     public int getGrassColor(double posX, double posZ) {
-        int i = this.specialEffects.getGrassColorOverride().orElseGet(this::getGrassColorFromTexture);
+        int i = this.getBaseGrassColor();
         return this.specialEffects.getGrassColorModifier().modifyColor(posX, posZ, i);
+    }
+
+    private int getBaseGrassColor() {
+        Optional<Integer> optional = this.specialEffects.getGrassColorOverride();
+        return optional.isPresent() ? optional.get() : this.getGrassColorFromTexture();
     }
 
     private int getGrassColorFromTexture() {
@@ -212,6 +218,16 @@ public final class Biome {
         double d = Mth.clamp(this.climateSettings.temperature, 0.0F, 1.0F);
         double e = Mth.clamp(this.climateSettings.downfall, 0.0F, 1.0F);
         return FoliageColor.get(d, e);
+    }
+
+    public int getDryFoliageColor() {
+        return this.specialEffects.getDryFoliageColorOverride().orElseGet(this::getDryFoliageColorFromTexture);
+    }
+
+    private int getDryFoliageColorFromTexture() {
+        double d = Mth.clamp(this.climateSettings.temperature, 0.0F, 1.0F);
+        double e = Mth.clamp(this.climateSettings.downfall, 0.0F, 1.0F);
+        return DryFoliageColor.get(d, e);
     }
 
     public float getBaseTemperature() {
@@ -246,7 +262,7 @@ public final class Biome {
         return this.specialEffects.getAmbientAdditionsSettings();
     }
 
-    public Optional<SimpleWeightedRandomList<Music>> getBackgroundMusic() {
+    public Optional<WeightedList<Music>> getBackgroundMusic() {
         return this.specialEffects.getBackgroundMusic();
     }
 

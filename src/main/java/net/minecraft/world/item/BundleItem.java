@@ -22,6 +22,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.inventory.tooltip.BundleTooltip;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.component.BundleContents;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import org.apache.commons.lang3.math.Fraction;
 
@@ -236,9 +237,10 @@ public class BundleItem extends Item {
 
     @Override
     public Optional<TooltipComponent> getTooltipImage(ItemStack stack) {
-        return !stack.has(DataComponents.HIDE_TOOLTIP) && !stack.has(DataComponents.HIDE_ADDITIONAL_TOOLTIP)
-            ? Optional.ofNullable(stack.get(DataComponents.BUNDLE_CONTENTS)).map(BundleTooltip::new)
-            : Optional.empty();
+        TooltipDisplay tooltipDisplay = stack.getOrDefault(DataComponents.TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT);
+        return !tooltipDisplay.shows(DataComponents.BUNDLE_CONTENTS)
+            ? Optional.empty()
+            : Optional.ofNullable(stack.get(DataComponents.BUNDLE_CONTENTS)).map(BundleTooltip::new);
     }
 
     @Override
@@ -309,12 +311,7 @@ public class BundleItem extends Item {
 
     private static void playDropContentsSound(Level level, Entity entity) {
         level.playSound(
-            (Player)null,
-            entity.blockPosition(),
-            SoundEvents.BUNDLE_DROP_CONTENTS,
-            SoundSource.PLAYERS,
-            0.8F,
-            0.8F + entity.level().getRandom().nextFloat() * 0.4F
+            null, entity.blockPosition(), SoundEvents.BUNDLE_DROP_CONTENTS, SoundSource.PLAYERS, 0.8F, 0.8F + entity.level().getRandom().nextFloat() * 0.4F
         );
     }
 

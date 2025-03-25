@@ -108,7 +108,6 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
         this.nameEdit = this.addWidget(
             new EditBox(this.minecraft.font, this.column1X, row(1), this.columnWidth, 20, null, Component.translatable("mco.configure.world.edit.slot.name"))
         );
-        this.nameEdit.setMaxLength(10);
         this.nameEdit.setValue(this.worldName);
         this.nameEdit.setResponder(this::setWorldName);
         CycleButton<Boolean> cycleButton = this.addRenderableWidget(

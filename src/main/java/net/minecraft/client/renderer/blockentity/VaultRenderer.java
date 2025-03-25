@@ -15,6 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.vault.VaultBlockEntity;
 import net.minecraft.world.level.block.entity.vault.VaultClientData;
+import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class VaultRenderer implements BlockEntityRenderer<VaultBlockEntity> {
@@ -26,13 +27,13 @@ public class VaultRenderer implements BlockEntityRenderer<VaultBlockEntity> {
         this.itemModelResolver = context.getItemModelResolver();
     }
 
-    public void render(VaultBlockEntity vaultBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {
+    public void render(VaultBlockEntity vaultBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Vec3 vec3) {
         if (VaultBlockEntity.Client.shouldDisplayActiveEffects(vaultBlockEntity.getSharedData())) {
             Level level = vaultBlockEntity.getLevel();
             if (level != null) {
                 ItemStack itemStack = vaultBlockEntity.getSharedData().getDisplayItem();
                 if (!itemStack.isEmpty()) {
-                    this.itemModelResolver.updateForTopItem(this.renderState.item, itemStack, ItemDisplayContext.GROUND, false, level, null, 0);
+                    this.itemModelResolver.updateForTopItem(this.renderState.item, itemStack, ItemDisplayContext.GROUND, level, null, 0);
                     this.renderState.count = ItemClusterRenderState.getRenderedAmount(itemStack.getCount());
                     this.renderState.seed = ItemClusterRenderState.getSeedForItemStack(itemStack);
                     VaultClientData vaultClientData = vaultBlockEntity.getClientData();

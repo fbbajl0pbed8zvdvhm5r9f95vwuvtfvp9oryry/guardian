@@ -4,18 +4,14 @@ import it.unimi.dsi.fastutil.objects.ObjectOpenCustomHashSet;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Optional;
 import java.util.PriorityQueue;
 import java.util.Queue;
 import java.util.Set;
 import java.util.function.BiConsumer;
-import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.world.level.ChunkPos;
 
 public class LevelChunkTicks<T> implements SerializableTickContainer<T>, TickContainerAccess<T> {
     private final Queue<ScheduledTick<T>> tickQueue = new PriorityQueue<>(ScheduledTick.DRAIN_ORDER);
@@ -109,16 +105,6 @@ public class LevelChunkTicks<T> implements SerializableTickContainer<T>, TickCon
         return list;
     }
 
-    public ListTag save(long gametime, Function<T, String> idGetter) {
-        ListTag listTag = new ListTag();
-
-        for (SavedTick<T> savedTick : this.pack(gametime)) {
-            listTag.add(savedTick.save(idGetter));
-        }
-
-        return listTag;
-    }
-
     public void unpack(long gameTime) {
         if (this.pendingTicks != null) {
             int i = -this.pendingTicks.size();
@@ -129,10 +115,6 @@ public class LevelChunkTicks<T> implements SerializableTickContainer<T>, TickCon
         }
 
         this.pendingTicks = null;
-    }
-
-    public static <T> LevelChunkTicks<T> load(ListTag tag, Function<String, Optional<T>> isParser, ChunkPos pos) {
-        return new LevelChunkTicks<>(SavedTick.loadTickList(tag, isParser, pos));
     }
 }
 

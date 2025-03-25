@@ -3,10 +3,8 @@ package net.minecraft.world;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -49,18 +47,10 @@ public interface RandomizableContainer extends Container {
     }
 
     default boolean tryLoadLootTable(CompoundTag tag) {
-        if (tag.contains("LootTable", 8)) {
-            this.setLootTable(ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.parse(tag.getString("LootTable"))));
-            if (tag.contains("LootTableSeed", 4)) {
-                this.setLootTableSeed(tag.getLong("LootTableSeed"));
-            } else {
-                this.setLootTableSeed(0L);
-            }
-
-            return true;
-        } else {
-            return false;
-        }
+        ResourceKey<LootTable> resourceKey = tag.read("LootTable", LootTable.KEY_CODEC).orElse(null);
+        this.setLootTable(resourceKey);
+        this.setLootTableSeed(tag.getLongOr("LootTableSeed", 0L));
+        return resourceKey != null;
     }
 
     default boolean trySaveLootTable(CompoundTag tag) {
@@ -69,7 +59,7 @@ public interface RandomizableContainer extends Container {
             return false;
         }
 
-        tag.putString("LootTable", resourceKey.location().toString());
+        tag.store("LootTable", LootTable.KEY_CODEC, resourceKey);
         long l = this.getLootTableSeed();
         if (l != 0L) {
             tag.putLong("LootTableSeed", l);

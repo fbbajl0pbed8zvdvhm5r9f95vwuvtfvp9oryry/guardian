@@ -21,6 +21,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.debug.GameModeSwitcherScreen;
+import net.minecraft.client.gui.screens.options.VideoSettingsScreen;
 import net.minecraft.client.gui.screens.options.controls.KeyBindsScreen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.player.LocalPlayer;
@@ -261,7 +262,7 @@ public class KeyboardHandler {
                 this.minecraft.getTextureManager().dumpAllSheets(path2);
                 Component component = Component.literal(path.relativize(path2).toString())
                     .withStyle(ChatFormatting.UNDERLINE)
-                    .withStyle(style -> style.withClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, path2.toFile().toString())));
+                    .withStyle(style -> style.withClickEvent(new ClickEvent.OpenFile(path2)));
                 this.debugFeedbackTranslated("debug.dump_dynamic_textures", component);
                 return true;
             case 84:
@@ -389,7 +390,13 @@ public class KeyboardHandler {
             if (action == 1 && (!(this.minecraft.screen instanceof KeyBindsScreen) || ((KeyBindsScreen)screen).lastKeySelection <= Util.getMillis() - 20L)) {
                 if (this.minecraft.options.keyFullscreen.matches(key, scanCode)) {
                     this.minecraft.getWindow().toggleFullScreen();
-                    this.minecraft.options.fullscreen().set(this.minecraft.getWindow().isFullscreen());
+                    boolean bl2 = this.minecraft.getWindow().isFullscreen();
+                    this.minecraft.options.fullscreen().set(bl2);
+                    this.minecraft.options.save();
+                    if (this.minecraft.screen instanceof VideoSettingsScreen videoSettingsScreen) {
+                        videoSettingsScreen.updateFullscreenButton(bl2);
+                    }
+
                     return;
                 }
 
@@ -407,18 +414,18 @@ public class KeyboardHandler {
             }
 
             if (action != 0) {
-                boolean bl2 = screen == null || !(screen.getFocused() instanceof EditBox) || !((EditBox)screen.getFocused()).canConsumeInput();
-                if (bl2) {
+                boolean bl3 = screen == null || !(screen.getFocused() instanceof EditBox) || !((EditBox)screen.getFocused()).canConsumeInput();
+                if (bl3) {
                     if (Screen.hasControlDown() && key == 66 && this.minecraft.getNarrator().isActive() && this.minecraft.options.narratorHotkey().get()) {
-                        boolean bl3 = this.minecraft.options.narrator().get() == NarratorStatus.OFF;
+                        boolean bl4 = this.minecraft.options.narrator().get() == NarratorStatus.OFF;
                         this.minecraft.options.narrator().set(NarratorStatus.byId(this.minecraft.options.narrator().get().getId() + 1));
                         this.minecraft.options.save();
                         if (screen != null) {
-                            screen.updateNarratorStatus(bl3);
+                            screen.updateNarratorStatus(bl4);
                         }
                     }
 
-                    LocalPlayer var16 = this.minecraft.player;
+                    LocalPlayer var17 = this.minecraft.player;
                 }
             }
 
@@ -446,11 +453,11 @@ public class KeyboardHandler {
             }
 
             InputConstants.Key key2 = InputConstants.getKey(key, scanCode);
-            boolean bl4 = this.minecraft.screen == null;
-            boolean bl5 = bl4 || this.minecraft.screen instanceof PauseScreen pauseScreen && !pauseScreen.showsPauseMenu();
+            boolean bl5 = this.minecraft.screen == null;
+            boolean bl6 = bl5 || this.minecraft.screen instanceof PauseScreen pauseScreen && !pauseScreen.showsPauseMenu();
             if (action == 0) {
                 KeyMapping.set(key2, false);
-                if (bl5 && key == 292) {
+                if (bl6 && key == 292) {
                     if (this.handledDebugKey) {
                         this.handledDebugKey = false;
                     } else {
@@ -458,19 +465,19 @@ public class KeyboardHandler {
                     }
                 }
             } else {
-                boolean bl6 = false;
-                if (bl5) {
+                boolean bl7 = false;
+                if (bl6) {
                     if (key == 293 && this.minecraft.gameRenderer != null) {
                         this.minecraft.gameRenderer.togglePostEffect();
                     }
 
                     if (key == 256) {
                         this.minecraft.pauseGame(bl);
-                        bl6 |= bl;
+                        bl7 |= bl;
                     }
 
-                    bl6 |= bl && this.handleDebugKeys(key);
-                    this.handledDebugKey |= bl6;
+                    bl7 |= bl && this.handleDebugKeys(key);
+                    this.handledDebugKey |= bl7;
                     if (key == 290) {
                         this.minecraft.options.hideGui = !this.minecraft.options.hideGui;
                     }
@@ -480,8 +487,8 @@ public class KeyboardHandler {
                     }
                 }
 
-                if (bl4) {
-                    if (bl6) {
+                if (bl5) {
+                    if (bl7) {
                         KeyMapping.set(key2, false);
                     } else {
                         KeyMapping.set(key2, true);

@@ -63,6 +63,7 @@ public class Zoglin extends Monster implements HoglinBase {
     private static final int ATTACK_DURATION = 200;
     private static final float MOVEMENT_SPEED_WHEN_FIGHTING = 0.3F;
     private static final float SPEED_MULTIPLIER_WHEN_IDLING = 0.4F;
+    private static final boolean DEFAULT_BABY = false;
     private int attackAnimationRemainingTicks;
     protected static final ImmutableList<? extends SensorType<? extends Sensor<? super Zoglin>>> SENSOR_TYPES = ImmutableList.of(
         SensorType.NEAREST_LIVING_ENTITIES, SensorType.NEAREST_PLAYERS
@@ -205,7 +206,7 @@ public class Zoglin extends Monster implements HoglinBase {
     }
 
     @Override
-    protected void blockedByShield(LivingEntity entity) {
+    protected void blockedByItem(LivingEntity entity) {
         if (!this.isBaby()) {
             HoglinBase.throwTarget(this, entity);
         }
@@ -341,9 +342,7 @@ public class Zoglin extends Monster implements HoglinBase {
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
-        if (this.isBaby()) {
-            compound.putBoolean("IsBaby", true);
-        }
+        compound.putBoolean("IsBaby", this.isBaby());
     }
 
     /**
@@ -352,9 +351,7 @@ public class Zoglin extends Monster implements HoglinBase {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        if (compound.getBoolean("IsBaby")) {
-            this.setBaby(true);
-        }
+        this.setBaby(compound.getBooleanOr("IsBaby", false));
     }
 }
 

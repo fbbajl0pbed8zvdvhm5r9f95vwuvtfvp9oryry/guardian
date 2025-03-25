@@ -70,7 +70,10 @@ public class ItemBlockRenderTypes {
         renderTypeByBlock.put(Blocks.COBWEB, renderType3);
         renderTypeByBlock.put(Blocks.SHORT_GRASS, renderType3);
         renderTypeByBlock.put(Blocks.FERN, renderType3);
+        renderTypeByBlock.put(Blocks.BUSH, renderType3);
         renderTypeByBlock.put(Blocks.DEAD_BUSH, renderType3);
+        renderTypeByBlock.put(Blocks.SHORT_DRY_GRASS, renderType3);
+        renderTypeByBlock.put(Blocks.TALL_DRY_GRASS, renderType3);
         renderTypeByBlock.put(Blocks.SEAGRASS, renderType3);
         renderTypeByBlock.put(Blocks.TALL_SEAGRASS, renderType3);
         renderTypeByBlock.put(Blocks.DANDELION, renderType3);
@@ -285,6 +288,8 @@ public class ItemBlockRenderTypes {
         renderTypeByBlock.put(Blocks.FLOWERING_AZALEA, renderType3);
         renderTypeByBlock.put(Blocks.AZALEA, renderType3);
         renderTypeByBlock.put(Blocks.PINK_PETALS, renderType3);
+        renderTypeByBlock.put(Blocks.WILDFLOWERS, renderType3);
+        renderTypeByBlock.put(Blocks.LEAF_LITTER, renderType3);
         renderTypeByBlock.put(Blocks.BIG_DRIPLEAF, renderType3);
         renderTypeByBlock.put(Blocks.BIG_DRIPLEAF_STEM, renderType3);
         renderTypeByBlock.put(Blocks.SMALL_DRIPLEAF, renderType3);
@@ -303,6 +308,8 @@ public class ItemBlockRenderTypes {
         renderTypeByBlock.put(Blocks.WAXED_EXPOSED_COPPER_GRATE, renderType3);
         renderTypeByBlock.put(Blocks.WAXED_WEATHERED_COPPER_GRATE, renderType3);
         renderTypeByBlock.put(Blocks.WAXED_OXIDIZED_COPPER_GRATE, renderType3);
+        renderTypeByBlock.put(Blocks.FIREFLY_BUSH, renderType3);
+        renderTypeByBlock.put(Blocks.CACTUS_FLOWER, renderType3);
         RenderType renderType4 = RenderType.translucent();
         renderTypeByBlock.put(Blocks.ICE, renderType4);
         renderTypeByBlock.put(Blocks.NETHER_PORTAL, renderType4);

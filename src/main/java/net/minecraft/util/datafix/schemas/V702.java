@@ -16,11 +16,9 @@ public class V702 extends Schema {
     public Map<String, Supplier<TypeTemplate>> registerEntities(Schema schema) {
         Map<String, Supplier<TypeTemplate>> map = super.registerEntities(schema);
         schema.register(
-            map,
-            "ZombieVillager",
-            string -> DSL.optionalFields("Offers", DSL.optionalFields("Recipes", DSL.list(References.VILLAGER_TRADE.in(schema))), V100.equipment(schema))
+            map, "ZombieVillager", string -> DSL.optionalFields("Offers", DSL.optionalFields("Recipes", DSL.list(References.VILLAGER_TRADE.in(schema))))
         );
-        schema.register(map, "Husk", () -> V100.equipment(schema));
+        schema.registerSimple(map, "Husk");
         return map;
     }
 }

@@ -37,7 +37,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -237,12 +236,12 @@ public class EntitySelectorOptions {
 
                 parser.setIncludesEntities(false);
                 parser.addPredicate(entity -> {
-                    if (!(entity instanceof ServerPlayer)) {
+                    if (entity instanceof ServerPlayer serverPlayer) {
+                        GameType gameType2 = serverPlayer.gameMode();
+                        return gameType2 == gameType ^ bl;
+                    } else {
                         return false;
                     }
-
-                    GameType gameType2 = ((ServerPlayer)entity).gameMode.getGameModeForPlayer();
-                    return bl ? gameType2 != gameType : gameType2 == gameType;
                 });
                 if (bl) {
                     parser.setHasGamemodeNotEquals(true);
@@ -254,10 +253,6 @@ public class EntitySelectorOptions {
                 boolean bl = parser.shouldInvertValue();
                 String string = parser.getReader().readUnquotedString();
                 parser.addPredicate(entity -> {
-                    if (!(entity instanceof LivingEntity)) {
-                        return false;
-                    }
-
                     Team team = entity.getTeam();
                     String string2 = team == null ? "" : team.getName();
                     return string2.equals(string) != bl;
@@ -327,11 +322,11 @@ public class EntitySelectorOptions {
             }, entitySelectorParser -> true, Component.translatable("argument.entity.options.tag.description"));
             register("nbt", entitySelectorParser -> {
                 boolean bl = entitySelectorParser.shouldInvertValue();
-                CompoundTag compoundTag = new TagParser(entitySelectorParser.getReader()).readStruct();
+                CompoundTag compoundTag = TagParser.parseCompoundAsArgument(entitySelectorParser.getReader());
                 entitySelectorParser.addPredicate(entity -> {
                     CompoundTag compoundTag2 = entity.saveWithoutId(new CompoundTag());
                     if (entity instanceof ServerPlayer serverPlayer) {
-                        ItemStack itemStack = serverPlayer.getInventory().getSelected();
+                        ItemStack itemStack = serverPlayer.getInventory().getSelectedItem();
                         if (!itemStack.isEmpty()) {
                             compoundTag2.put("SelectedItem", itemStack.save(serverPlayer.registryAccess()));
                         }

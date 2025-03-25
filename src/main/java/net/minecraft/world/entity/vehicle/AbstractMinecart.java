@@ -5,18 +5,20 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import com.mojang.datafixers.util.Pair;
 import java.util.Map;
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.BlockUtil;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
@@ -24,6 +26,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
@@ -34,7 +37,6 @@ import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseRailBlock;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.PoweredRailBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -44,36 +46,54 @@ import net.minecraft.world.phys.Vec3;
 
 public abstract class AbstractMinecart extends VehicleEntity {
     private static final Vec3 LOWERED_PASSENGER_ATTACHMENT = new Vec3(0.0, 0.0, 0.0);
-    private static final EntityDataAccessor<Integer> DATA_ID_DISPLAY_BLOCK = SynchedEntityData.defineId(AbstractMinecart.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Optional<BlockState>> DATA_ID_CUSTOM_DISPLAY_BLOCK = SynchedEntityData.defineId(
+        AbstractMinecart.class, EntityDataSerializers.OPTIONAL_BLOCK_STATE
+    );
     private static final EntityDataAccessor<Integer> DATA_ID_DISPLAY_OFFSET = SynchedEntityData.defineId(AbstractMinecart.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Boolean> DATA_ID_CUSTOM_DISPLAY = SynchedEntityData.defineId(AbstractMinecart.class, EntityDataSerializers.BOOLEAN);
     private static final ImmutableMap<Pose, ImmutableList<Integer>> POSE_DISMOUNT_HEIGHTS = ImmutableMap.of(
         Pose.STANDING, ImmutableList.of(0, 1, -1), Pose.CROUCHING, ImmutableList.of(0, 1, -1), Pose.SWIMMING, ImmutableList.of(0, 1)
     );
     protected static final float WATER_SLOWDOWN_FACTOR = 0.95F;
+    private static final boolean DEFAULT_FLIPPED_ROTATION = false;
     private boolean onRails;
-    private boolean flipped;
+    private boolean flipped = false;
     private final MinecartBehavior behavior;
-    private static final Map<RailShape, Pair<Vec3i, Vec3i>> EXITS = Util.make(Maps.newEnumMap(RailShape.class), map -> {
-        Vec3i vec3i = Direction.WEST.getUnitVec3i();
-        Vec3i vec3i2 = Direction.EAST.getUnitVec3i();
-        Vec3i vec3i3 = Direction.NORTH.getUnitVec3i();
-        Vec3i vec3i4 = Direction.SOUTH.getUnitVec3i();
-        Vec3i vec3i5 = vec3i.below();
-        Vec3i vec3i6 = vec3i2.below();
-        Vec3i vec3i7 = vec3i3.below();
-        Vec3i vec3i8 = vec3i4.below();
-        map.put(RailShape.NORTH_SOUTH, Pair.of(vec3i3, vec3i4));
-        map.put(RailShape.EAST_WEST, Pair.of(vec3i, vec3i2));
-        map.put(RailShape.ASCENDING_EAST, Pair.of(vec3i5, vec3i2));
-        map.put(RailShape.ASCENDING_WEST, Pair.of(vec3i, vec3i6));
-        map.put(RailShape.ASCENDING_NORTH, Pair.of(vec3i3, vec3i8));
-        map.put(RailShape.ASCENDING_SOUTH, Pair.of(vec3i7, vec3i4));
-        map.put(RailShape.SOUTH_EAST, Pair.of(vec3i4, vec3i2));
-        map.put(RailShape.SOUTH_WEST, Pair.of(vec3i4, vec3i));
-        map.put(RailShape.NORTH_WEST, Pair.of(vec3i3, vec3i));
-        map.put(RailShape.NORTH_EAST, Pair.of(vec3i3, vec3i2));
-    });
+    private static final Map<RailShape, Pair<Vec3i, Vec3i>> EXITS = Maps.newEnumMap(
+        Util.make(
+            () -> {
+                Vec3i vec3i = Direction.WEST.getUnitVec3i();
+                Vec3i vec3i2 = Direction.EAST.getUnitVec3i();
+                Vec3i vec3i3 = Direction.NORTH.getUnitVec3i();
+                Vec3i vec3i4 = Direction.SOUTH.getUnitVec3i();
+                Vec3i vec3i5 = vec3i.below();
+                Vec3i vec3i6 = vec3i2.below();
+                Vec3i vec3i7 = vec3i3.below();
+                Vec3i vec3i8 = vec3i4.below();
+                return ImmutableMap.of(
+                    RailShape.NORTH_SOUTH,
+                    Pair.of(vec3i3, vec3i4),
+                    RailShape.EAST_WEST,
+                    Pair.of(vec3i, vec3i2),
+                    RailShape.ASCENDING_EAST,
+                    Pair.of(vec3i5, vec3i2),
+                    RailShape.ASCENDING_WEST,
+                    Pair.of(vec3i, vec3i6),
+                    RailShape.ASCENDING_NORTH,
+                    Pair.of(vec3i3, vec3i8),
+                    RailShape.ASCENDING_SOUTH,
+                    Pair.of(vec3i7, vec3i4),
+                    RailShape.SOUTH_EAST,
+                    Pair.of(vec3i4, vec3i2),
+                    RailShape.SOUTH_WEST,
+                    Pair.of(vec3i4, vec3i),
+                    RailShape.NORTH_WEST,
+                    Pair.of(vec3i3, vec3i),
+                    RailShape.NORTH_EAST,
+                    Pair.of(vec3i3, vec3i2)
+                );
+            }
+        )
+    );
 
     protected AbstractMinecart(EntityType<?> entityType, Level level) {
         super(entityType, level);
@@ -127,9 +147,8 @@ public abstract class AbstractMinecart extends VehicleEntity {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(DATA_ID_DISPLAY_BLOCK, Block.getId(Blocks.AIR.defaultBlockState()));
-        builder.define(DATA_ID_DISPLAY_OFFSET, 6);
-        builder.define(DATA_ID_CUSTOM_DISPLAY, false);
+        builder.define(DATA_ID_CUSTOM_DISPLAY_BLOCK, Optional.empty());
+        builder.define(DATA_ID_DISPLAY_OFFSET, this.getDefaultDisplayOffset());
     }
 
     @Override
@@ -264,8 +283,9 @@ public abstract class AbstractMinecart extends VehicleEntity {
         this.behavior.tick();
         this.updateInWaterStateAndDoFluidPushing();
         if (this.isInLava()) {
+            this.lavaIgnite();
             this.lavaHurt();
-            this.fallDistance *= 0.5F;
+            this.fallDistance *= 0.5;
         }
 
         this.firstTick = false;
@@ -327,38 +347,8 @@ public abstract class AbstractMinecart extends VehicleEntity {
     }
 
     @Override
-    public void cancelLerp() {
-        this.behavior.cancelLerp();
-    }
-
-    @Override
-    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
-        this.behavior.lerpTo(x, y, z, yRot, xRot, steps);
-    }
-
-    @Override
-    public double lerpTargetX() {
-        return this.behavior.lerpTargetX();
-    }
-
-    @Override
-    public double lerpTargetY() {
-        return this.behavior.lerpTargetY();
-    }
-
-    @Override
-    public double lerpTargetZ() {
-        return this.behavior.lerpTargetZ();
-    }
-
-    @Override
-    public float lerpTargetXRot() {
-        return this.behavior.lerpTargetXRot();
-    }
-
-    @Override
-    public float lerpTargetYRot() {
-        return this.behavior.lerpTargetYRot();
+    public InterpolationHandler getInterpolation() {
+        return this.behavior.getInterpolation();
     }
 
     /**
@@ -483,21 +473,22 @@ public abstract class AbstractMinecart extends VehicleEntity {
      */
     @Override
     protected void readAdditionalSaveData(CompoundTag compound) {
-        if (compound.getBoolean("CustomDisplayTile")) {
-            this.setDisplayBlockState(NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), compound.getCompound("DisplayState")));
-            this.setDisplayOffset(compound.getInt("DisplayOffset"));
-        }
-
-        this.flipped = compound.getBoolean("FlippedRotation");
-        this.firstTick = compound.getBoolean("HasTicked");
+        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        this.setCustomDisplayBlockState(compound.read("DisplayState", BlockState.CODEC, registryOps));
+        this.setDisplayOffset(compound.getIntOr("DisplayOffset", this.getDefaultDisplayOffset()));
+        this.flipped = compound.getBooleanOr("FlippedRotation", false);
+        this.firstTick = compound.getBooleanOr("HasTicked", false);
     }
 
     @Override
     protected void addAdditionalSaveData(CompoundTag compound) {
-        if (this.hasCustomDisplay()) {
-            compound.putBoolean("CustomDisplayTile", true);
-            compound.put("DisplayState", NbtUtils.writeBlockState(this.getDisplayBlockState()));
-            compound.putInt("DisplayOffset", this.getDisplayOffset());
+        this.getCustomDisplayBlockState().ifPresent(state -> {
+            RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+            compound.store("DisplayState", BlockState.CODEC, registryOps, state);
+        });
+        int i = this.getDisplayOffset();
+        if (i != this.getDefaultDisplayOffset()) {
+            compound.putInt("DisplayOffset", i);
         }
 
         compound.putBoolean("FlippedRotation", this.flipped);
@@ -579,7 +570,11 @@ public abstract class AbstractMinecart extends VehicleEntity {
     }
 
     public BlockState getDisplayBlockState() {
-        return !this.hasCustomDisplay() ? this.getDefaultDisplayBlockState() : Block.stateById(this.getEntityData().get(DATA_ID_DISPLAY_BLOCK));
+        return this.getCustomDisplayBlockState().orElseGet(this::getDefaultDisplayBlockState);
+    }
+
+    private Optional<BlockState> getCustomDisplayBlockState() {
+        return this.getEntityData().get(DATA_ID_CUSTOM_DISPLAY_BLOCK);
     }
 
     public BlockState getDefaultDisplayBlockState() {
@@ -587,29 +582,19 @@ public abstract class AbstractMinecart extends VehicleEntity {
     }
 
     public int getDisplayOffset() {
-        return !this.hasCustomDisplay() ? this.getDefaultDisplayOffset() : this.getEntityData().get(DATA_ID_DISPLAY_OFFSET);
+        return this.getEntityData().get(DATA_ID_DISPLAY_OFFSET);
     }
 
     public int getDefaultDisplayOffset() {
         return 6;
     }
 
-    public void setDisplayBlockState(BlockState displayState) {
-        this.getEntityData().set(DATA_ID_DISPLAY_BLOCK, Block.getId(displayState));
-        this.setCustomDisplay(true);
+    public void setCustomDisplayBlockState(Optional<BlockState> customDisplayBlockState) {
+        this.getEntityData().set(DATA_ID_CUSTOM_DISPLAY_BLOCK, customDisplayBlockState);
     }
 
     public void setDisplayOffset(int displayOffset) {
         this.getEntityData().set(DATA_ID_DISPLAY_OFFSET, displayOffset);
-        this.setCustomDisplay(true);
-    }
-
-    public boolean hasCustomDisplay() {
-        return this.getEntityData().get(DATA_ID_CUSTOM_DISPLAY);
-    }
-
-    public void setCustomDisplay(boolean customDisplay) {
-        this.getEntityData().set(DATA_ID_CUSTOM_DISPLAY, customDisplay);
     }
 
     public static boolean useExperimentalMovement(Level level) {

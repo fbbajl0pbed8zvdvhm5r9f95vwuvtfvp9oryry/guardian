@@ -68,7 +68,7 @@ public class MeleeAttackGoal extends Goal {
         } else {
             return !this.mob.isWithinRestriction(livingEntity.blockPosition())
                 ? false
-                : !(livingEntity instanceof Player) || !livingEntity.isSpectator() && !((Player)livingEntity).isCreative();
+                : !(livingEntity instanceof Player player && (player.isSpectator() || player.isCreative()));
         }
     }
 

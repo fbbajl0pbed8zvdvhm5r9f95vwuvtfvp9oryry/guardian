@@ -138,7 +138,7 @@ public class BiomeTagsProvider extends TagsProvider<Biome> {
             .add(Biomes.OLD_GROWTH_SPRUCE_TAIGA)
             .add(Biomes.OLD_GROWTH_BIRCH_FOREST)
             .add(Biomes.JUNGLE);
-        this.tag(BiomeTags.HAS_WOODLAND_MANSION).add(Biomes.DARK_FOREST);
+        this.tag(BiomeTags.HAS_WOODLAND_MANSION).add(Biomes.DARK_FOREST).add(Biomes.PALE_GARDEN);
         this.tag(BiomeTags.STRONGHOLD_BIASED_TO)
             .add(Biomes.PLAINS)
             .add(Biomes.SUNFLOWER_PLAINS)
@@ -214,6 +214,39 @@ public class BiomeTagsProvider extends TagsProvider<Biome> {
             .addTag(BiomeTags.IS_NETHER)
             .addTag(BiomeTags.IS_BADLANDS)
             .add(Biomes.MANGROVE_SWAMP);
+        this.tag(BiomeTags.SPAWNS_COLD_VARIANT_FARM_ANIMALS)
+            .add(Biomes.SNOWY_PLAINS)
+            .add(Biomes.ICE_SPIKES)
+            .add(Biomes.FROZEN_PEAKS)
+            .add(Biomes.JAGGED_PEAKS)
+            .add(Biomes.SNOWY_SLOPES)
+            .add(Biomes.FROZEN_OCEAN)
+            .add(Biomes.DEEP_FROZEN_OCEAN)
+            .add(Biomes.GROVE)
+            .add(Biomes.DEEP_DARK)
+            .add(Biomes.FROZEN_RIVER)
+            .add(Biomes.SNOWY_TAIGA)
+            .add(Biomes.SNOWY_BEACH)
+            .addTag(BiomeTags.IS_END)
+            .add(Biomes.COLD_OCEAN)
+            .add(Biomes.DEEP_COLD_OCEAN)
+            .add(Biomes.OLD_GROWTH_PINE_TAIGA)
+            .add(Biomes.OLD_GROWTH_SPRUCE_TAIGA)
+            .add(Biomes.TAIGA)
+            .add(Biomes.WINDSWEPT_FOREST)
+            .add(Biomes.WINDSWEPT_GRAVELLY_HILLS)
+            .add(Biomes.WINDSWEPT_HILLS)
+            .add(Biomes.STONY_PEAKS);
+        this.tag(BiomeTags.SPAWNS_WARM_VARIANT_FARM_ANIMALS)
+            .add(Biomes.DESERT)
+            .add(Biomes.WARM_OCEAN)
+            .addTag(BiomeTags.IS_JUNGLE)
+            .addTag(BiomeTags.IS_SAVANNA)
+            .addTag(BiomeTags.IS_NETHER)
+            .addTag(BiomeTags.IS_BADLANDS)
+            .add(Biomes.MANGROVE_SWAMP)
+            .add(Biomes.DEEP_LUKEWARM_OCEAN)
+            .add(Biomes.LUKEWARM_OCEAN);
         this.tag(BiomeTags.SPAWNS_GOLD_RABBITS).add(Biomes.DESERT);
         this.tag(BiomeTags.SPAWNS_WHITE_RABBITS)
             .add(Biomes.SNOWY_PLAINS)

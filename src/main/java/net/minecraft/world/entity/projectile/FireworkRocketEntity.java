@@ -8,15 +8,19 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.item.ItemStack;
@@ -39,8 +43,11 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
         FireworkRocketEntity.class, EntityDataSerializers.OPTIONAL_UNSIGNED_INT
     );
     private static final EntityDataAccessor<Boolean> DATA_SHOT_AT_ANGLE = SynchedEntityData.defineId(FireworkRocketEntity.class, EntityDataSerializers.BOOLEAN);
-    private int life;
-    private int lifetime;
+    private static final int DEFAULT_LIFE = 0;
+    private static final int DEFAULT_LIFE_TIME = 0;
+    private static final boolean DEFAULT_SHOT_AT_ANGLE = false;
+    private int life = 0;
+    private int lifetime = 0;
     @Nullable
     private LivingEntity attachedToEntity;
 
@@ -209,7 +216,7 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
     @Override
     protected void onHitBlock(BlockHitResult result) {
         BlockPos blockPos = new BlockPos(result.getBlockPos());
-        this.level().getBlockState(blockPos).entityInside(this.level(), blockPos, this);
+        this.level().getBlockState(blockPos).entityInside(this.level(), blockPos, this, InsideBlockEffectApplier.NOOP);
         if (this.level() instanceof ServerLevel serverLevel && this.hasExplosion()) {
             this.explode(serverLevel);
         }
@@ -281,7 +288,8 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
         super.addAdditionalSaveData(compound);
         compound.putInt("Life", this.life);
         compound.putInt("LifeTime", this.lifetime);
-        compound.put("FireworksItem", this.getItem().save(this.registryAccess()));
+        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        compound.store("FireworksItem", ItemStack.CODEC, registryOps, this.getItem());
         compound.putBoolean("ShotAtAngle", this.entityData.get(DATA_SHOT_AT_ANGLE));
     }
 
@@ -291,21 +299,11 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.life = compound.getInt("Life");
-        this.lifetime = compound.getInt("LifeTime");
-        if (compound.contains("FireworksItem", 10)) {
-            this.entityData
-                .set(
-                    DATA_ID_FIREWORKS_ITEM,
-                    ItemStack.parse(this.registryAccess(), compound.getCompound("FireworksItem")).orElseGet(FireworkRocketEntity::getDefaultItem)
-                );
-        } else {
-            this.entityData.set(DATA_ID_FIREWORKS_ITEM, getDefaultItem());
-        }
-
-        if (compound.contains("ShotAtAngle")) {
-            this.entityData.set(DATA_SHOT_AT_ANGLE, compound.getBoolean("ShotAtAngle"));
-        }
+        this.life = compound.getIntOr("Life", 0);
+        this.lifetime = compound.getIntOr("LifeTime", 0);
+        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        this.entityData.set(DATA_ID_FIREWORKS_ITEM, compound.read("FireworksItem", ItemStack.CODEC, registryOps).orElse(getDefaultItem()));
+        this.entityData.set(DATA_SHOT_AT_ANGLE, compound.getBooleanOr("ShotAtAngle", false));
     }
 
     private List<FireworkExplosion> getExplosions() {

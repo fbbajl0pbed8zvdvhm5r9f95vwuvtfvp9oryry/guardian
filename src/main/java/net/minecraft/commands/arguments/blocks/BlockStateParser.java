@@ -484,7 +484,7 @@ public class BlockStateParser {
     }
 
     private void readNbt() throws CommandSyntaxException {
-        this.nbt = new TagParser(this.reader).readStruct();
+        this.nbt = TagParser.parseCompoundAsArgument(this.reader);
     }
 
     private <T extends Comparable<T>> void setValue(Property<T> property, String value, int valuePosition) throws CommandSyntaxException {

@@ -6,32 +6,29 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.function.Consumer;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Rotation;
 
 public class GameTestBatchFactory {
     private static final int MAX_TESTS_PER_BATCH = 50;
+    public static final GameTestBatchFactory.TestDecorator DIRECT = (instance, level) -> Stream.of(
+        new GameTestInfo(instance, Rotation.NONE, level, RetryOptions.noRetries())
+    );
 
-    public static Collection<GameTestBatch> fromTestFunction(Collection<TestFunction> testFunctions, ServerLevel level) {
-        Map<String, List<TestFunction>> map = testFunctions.stream().collect(Collectors.groupingBy(TestFunction::batchName));
-        return map.entrySet()
-            .stream()
-            .flatMap(
-                entry -> {
-                    String string = entry.getKey();
-                    List<TestFunction> list = entry.getValue();
-                    return Streams.mapWithIndex(
-                        Lists.partition(list, 50).stream(),
-                        (listx, l) -> toGameTestBatch(listx.stream().map(testFunction -> toGameTestInfo(testFunction, 0, level)).toList(), string, l)
-                    );
-                }
-            )
-            .toList();
-    }
-
-    public static GameTestInfo toGameTestInfo(TestFunction testFunction, int rotationSteps, ServerLevel level) {
-        return new GameTestInfo(testFunction, StructureUtils.getRotationForRotationSteps(rotationSteps), level, RetryOptions.noRetries());
+    public static List<GameTestBatch> divideIntoBatches(
+        Collection<Holder.Reference<GameTestInstance>> instances, GameTestBatchFactory.TestDecorator decorator, ServerLevel level
+    ) {
+        Map<Holder<TestEnvironmentDefinition>, List<GameTestInfo>> map = instances.stream()
+            .flatMap(instance -> decorator.decorate((Holder.Reference<GameTestInstance>)instance, level))
+            .collect(Collectors.groupingBy(testInfo -> testInfo.getTest().batch()));
+        return map.entrySet().stream().flatMap(entry -> {
+            Holder<TestEnvironmentDefinition> holder = entry.getKey();
+            List<GameTestInfo> list = entry.getValue();
+            return Streams.mapWithIndex(Lists.partition(list, 50).stream(), (gameTestInfos, index) -> toGameTestBatch(gameTestInfos, holder, (int)index));
+        }).toList();
     }
 
     public static GameTestRunner.GameTestBatcher fromGameTestInfo() {
@@ -40,21 +37,24 @@ public class GameTestBatchFactory {
 
     public static GameTestRunner.GameTestBatcher fromGameTestInfo(int maxTests) {
         return collection -> {
-            Map<String, List<GameTestInfo>> map = collection.stream()
+            Map<Holder<TestEnvironmentDefinition>, List<GameTestInfo>> map = collection.stream()
                 .filter(Objects::nonNull)
-                .collect(Collectors.groupingBy(gameTestInfo -> gameTestInfo.getTestFunction().batchName()));
+                .collect(Collectors.groupingBy(gameTestInfo -> gameTestInfo.getTest().batch()));
             return map.entrySet().stream().flatMap(entry -> {
-                String string = entry.getKey();
+                Holder<TestEnvironmentDefinition> holder = entry.getKey();
                 List<GameTestInfo> list = entry.getValue();
-                return Streams.mapWithIndex(Lists.partition(list, maxTests).stream(), (listx, l) -> toGameTestBatch(List.copyOf(listx), string, l));
+                return Streams.mapWithIndex(Lists.partition(list, maxTests).stream(), (listx, l) -> toGameTestBatch(List.copyOf(listx), holder, (int)l));
             }).toList();
         };
     }
 
-    public static GameTestBatch toGameTestBatch(Collection<GameTestInfo> gameTestInfos, String functionName, long index) {
-        Consumer<ServerLevel> consumer = GameTestRegistry.getBeforeBatchFunction(functionName);
-        Consumer<ServerLevel> consumer2 = GameTestRegistry.getAfterBatchFunction(functionName);
-        return new GameTestBatch(functionName + ":" + index, gameTestInfos, consumer, consumer2);
+    public static GameTestBatch toGameTestBatch(Collection<GameTestInfo> gameTestInfos, Holder<TestEnvironmentDefinition> environment, int index) {
+        return new GameTestBatch(index, gameTestInfos, environment);
+    }
+
+    @FunctionalInterface
+    public interface TestDecorator {
+        Stream<GameTestInfo> decorate(Holder.Reference<GameTestInstance> instance, ServerLevel level);
     }
 }
 

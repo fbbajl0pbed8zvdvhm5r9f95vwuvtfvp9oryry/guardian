@@ -102,8 +102,8 @@ public enum TrialSpawnerState implements StringRepresentable {
                             trialSpawnerData.currentMobs.add(uUID);
                             trialSpawnerData.totalMobsSpawned++;
                             trialSpawnerData.nextMobSpawnsAt = level.getGameTime() + trialSpawnerConfig.ticksBetweenSpawn();
-                            trialSpawnerConfig.spawnPotentialsDefinition().getRandom(level.getRandom()).ifPresent(wrapper -> {
-                                trialSpawnerData.nextSpawnData = Optional.of(wrapper.data());
+                            trialSpawnerConfig.spawnPotentialsDefinition().getRandom(level.getRandom()).ifPresent(spawnData -> {
+                                trialSpawnerData.nextSpawnData = Optional.of(spawnData);
                                 spawner.markUpdated();
                             });
                         });
@@ -129,7 +129,7 @@ public enum TrialSpawnerState implements StringRepresentable {
                     yield COOLDOWN;
                 } else {
                     if (trialSpawnerData.ejectingLootTable.isEmpty()) {
-                        trialSpawnerData.ejectingLootTable = trialSpawnerConfig.lootTablesToEject().getRandomValue(level.getRandom());
+                        trialSpawnerData.ejectingLootTable = trialSpawnerConfig.lootTablesToEject().getRandom(level.getRandom());
                     }
 
                     trialSpawnerData.ejectingLootTable.ifPresent(resourceKey -> spawner.ejectReward(level, pos, (ResourceKey<LootTable>)resourceKey));
@@ -157,15 +157,15 @@ public enum TrialSpawnerState implements StringRepresentable {
     private void spawnOminousOminousItemSpawner(ServerLevel level, BlockPos pos, TrialSpawner spawner) {
         TrialSpawnerData trialSpawnerData = spawner.getData();
         TrialSpawnerConfig trialSpawnerConfig = spawner.getConfig();
-        ItemStack itemStack = trialSpawnerData.getDispensingItems(level, trialSpawnerConfig, pos).getRandomValue(level.random).orElse(ItemStack.EMPTY);
+        ItemStack itemStack = trialSpawnerData.getDispensingItems(level, trialSpawnerConfig, pos).getRandom(level.random).orElse(ItemStack.EMPTY);
         if (!itemStack.isEmpty()) {
             if (this.timeToSpawnItemSpawner(level, trialSpawnerData)) {
                 calculatePositionToSpawnSpawner(level, pos, spawner, trialSpawnerData).ifPresent(vec3 -> {
                     OminousItemSpawner ominousItemSpawner = OminousItemSpawner.create(level, itemStack);
-                    ominousItemSpawner.moveTo(vec3);
+                    ominousItemSpawner.snapTo(vec3);
                     level.addFreshEntity(ominousItemSpawner);
                     float f = (level.getRandom().nextFloat() - level.getRandom().nextFloat()) * 0.2F + 1.0F;
-                    level.playSound((Player)null, BlockPos.containing(vec3), SoundEvents.TRIAL_SPAWNER_SPAWN_ITEM_BEGIN, SoundSource.BLOCKS, 1.0F, f);
+                    level.playSound(null, BlockPos.containing(vec3), SoundEvents.TRIAL_SPAWNER_SPAWN_ITEM_BEGIN, SoundSource.BLOCKS, 1.0F, f);
                     trialSpawnerData.cooldownEndsAt = level.getGameTime() + spawner.getOminousConfig().ticksBetweenItemSpawners();
                 });
             }

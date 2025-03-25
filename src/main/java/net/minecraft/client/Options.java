@@ -18,7 +18,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import java.io.BufferedReader;
 import java.io.File;
@@ -30,7 +29,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
-import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.Iterator;
 import java.util.List;
@@ -56,6 +54,8 @@ import net.minecraft.client.sounds.SoundEngine;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.client.tutorial.TutorialSteps;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -436,11 +436,9 @@ public class Options {
         "options.allowServerListing", OptionInstance.cachedConstantTooltip(ALLOW_SERVER_LISTING_TOOLTIP), true, boolean_ -> {}
     );
     private final OptionInstance<Boolean> reducedDebugInfo = OptionInstance.createBoolean("options.reducedDebugInfo", false);
-    private final Map<SoundSource, OptionInstance<Double>> soundSourceVolumes = Util.make(new EnumMap<>(SoundSource.class), enumMap -> {
-        for (SoundSource soundSource : SoundSource.values()) {
-            enumMap.put(soundSource, this.createSoundSliderOptionInstance("soundCategory." + soundSource.getName(), soundSource));
-        }
-    });
+    private final Map<SoundSource, OptionInstance<Double>> soundSourceVolumes = Util.makeEnumMap(
+        SoundSource.class, soundSource -> this.createSoundSliderOptionInstance("soundCategory." + soundSource.getName(), soundSource)
+    );
     private final OptionInstance<Boolean> showSubtitles = OptionInstance.createBoolean("options.showSubtitles", false);
     private static final Component DIRECTIONAL_AUDIO_TOOLTIP_ON = Component.translatable("options.directionalAudio.on.tooltip");
     private static final Component DIRECTIONAL_AUDIO_TOOLTIP_OFF = Component.translatable("options.directionalAudio.off.tooltip");
@@ -734,6 +732,7 @@ public class Options {
     );
     public boolean onboardAccessibility = true;
     public boolean syncWrites;
+    public boolean startedCleanly = true;
 
     public OptionInstance<Boolean> darkMojangStudiosBackground() {
         return this.darkMojangStudiosBackground;
@@ -1231,6 +1230,7 @@ public class Options {
         accessor.process("telemetryOptInExtra", this.telemetryOptInExtra);
         this.onboardAccessibility = accessor.process("onboardAccessibility", this.onboardAccessibility);
         accessor.process("menuBackgroundBlurriness", this.menuBackgroundBlurriness);
+        this.startedCleanly = accessor.process("startedCleanly", this.startedCleanly);
 
         for (KeyMapping keyMapping : this.keyMappings) {
             String string = keyMapping.saveString();
@@ -1276,39 +1276,41 @@ public class Options {
             }
 
             final CompoundTag compoundTag2 = this.dataFix(compoundTag);
-            if (!compoundTag2.contains("graphicsMode") && compoundTag2.contains("fancyGraphics")) {
-                if (isTrue(compoundTag2.getString("fancyGraphics"))) {
-                    this.graphicsMode.set(GraphicsStatus.FANCY);
-                } else {
-                    this.graphicsMode.set(GraphicsStatus.FAST);
-                }
+            Optional<String> optional = compoundTag2.getString("fancyGraphics");
+            if (optional.isPresent() && !compoundTag2.contains("graphicsMode")) {
+                this.graphicsMode.set(isTrue(optional.get()) ? GraphicsStatus.FANCY : GraphicsStatus.FAST);
             }
 
             this.processOptions(
                 new Options.FieldAccess() {
                     @Nullable
-                    private String getValueOrNull(String name) {
-                        return compoundTag2.contains(name) ? compoundTag2.get(name).getAsString() : null;
+                    private String getValue(String string) {
+                        Tag tag = compoundTag2.get(string);
+                        if (tag == null) {
+                            return null;
+                        } else if (tag instanceof StringTag(String var7)) {
+                            return var7;
+                        } else {
+                            throw new IllegalStateException("Cannot read field of wrong type, expected string: " + tag);
+                        }
                     }
 
                     @Override
                     public <T> void process(String name, OptionInstance<T> value) {
-                        String string = this.getValueOrNull(name);
+                        String string = this.getValue(name);
                         if (string != null) {
                             JsonReader jsonReader = new JsonReader(new StringReader(string.isEmpty() ? "\"\"" : string));
                             JsonElement jsonElement = JsonParser.parseReader(jsonReader);
-                            DataResult<T> dataResult = value.codec().parse(JsonOps.INSTANCE, jsonElement);
-                            dataResult.error()
-                                .ifPresent(
-                                    error -> Options.LOGGER.error("Error parsing option value " + string + " for option " + value + ": " + error.message())
-                                );
-                            dataResult.ifSuccess(value::set);
+                            value.codec()
+                                .parse(JsonOps.INSTANCE, jsonElement)
+                                .ifError(error -> Options.LOGGER.error("Error parsing option value {} for option {}: {}", string, value, error.message()))
+                                .ifSuccess(value::set);
                         }
                     }
 
                     @Override
                     public int process(String name, int value) {
-                        String string = this.getValueOrNull(name);
+                        String string = this.getValue(name);
                         if (string != null) {
                             try {
                                 return Integer.parseInt(string);
@@ -1322,18 +1324,18 @@ public class Options {
 
                     @Override
                     public boolean process(String name, boolean value) {
-                        String string = this.getValueOrNull(name);
+                        String string = this.getValue(name);
                         return string != null ? Options.isTrue(string) : value;
                     }
 
                     @Override
                     public String process(String name, String value) {
-                        return MoreObjects.firstNonNull(this.getValueOrNull(name), value);
+                        return MoreObjects.firstNonNull(this.getValue(name), value);
                     }
 
                     @Override
                     public float process(String name, float value) {
-                        String string = this.getValueOrNull(name);
+                        String string = this.getValue(name);
                         if (string == null) {
                             return value;
                         }
@@ -1356,15 +1358,12 @@ public class Options {
 
                     @Override
                     public <T> T process(String name, T value, Function<String, T> stringValuefier, Function<T, String> valueStringifier) {
-                        String string = this.getValueOrNull(name);
+                        String string = this.getValue(name);
                         return string == null ? value : stringValuefier.apply(string);
                     }
                 }
             );
-            if (compoundTag2.contains("fullscreenResolution")) {
-                this.fullscreenVideoModeString = compoundTag2.getString("fullscreenResolution");
-            }
-
+            compoundTag2.getString("fullscreenResolution").ifPresent(string -> this.fullscreenVideoModeString = string);
             KeyMapping.resetMapping();
         } catch (Exception exception) {
             LOGGER.error("Failed to load options", exception);
@@ -1383,7 +1382,7 @@ public class Options {
         int i = 0;
 
         try {
-            i = Integer.parseInt(nbt.getString("version"));
+            i = nbt.getString("version").map(Integer::parseInt).orElse(0);
         } catch (RuntimeException var4) {
         }
 
@@ -1450,14 +1449,25 @@ public class Options {
                     }
                 }
             );
-            if (this.minecraft.getWindow().getPreferredFullscreenVideoMode().isPresent()) {
-                printWriter.println("fullscreenResolution:" + this.minecraft.getWindow().getPreferredFullscreenVideoMode().get().write());
+            String string = this.getFullscreenVideoModeString();
+            if (string != null) {
+                printWriter.println("fullscreenResolution:" + string);
             }
         } catch (Exception exception) {
             LOGGER.error("Failed to save options", exception);
         }
 
         this.broadcastOptions();
+    }
+
+    @Nullable
+    private String getFullscreenVideoModeString() {
+        Window window = this.minecraft.getWindow();
+        if (window == null) {
+            return this.fullscreenVideoModeString;
+        } else {
+            return window.getPreferredFullscreenVideoMode().isPresent() ? window.getPreferredFullscreenVideoMode().get().write() : null;
+        }
     }
 
     public ClientInformation buildPlayerInformation() {

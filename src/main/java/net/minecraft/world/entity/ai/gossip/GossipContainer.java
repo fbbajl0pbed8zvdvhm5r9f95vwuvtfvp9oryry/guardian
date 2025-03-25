@@ -2,10 +2,7 @@ package net.minecraft.world.entity.ai.gossip;
 
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
-import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.Dynamic;
-import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
@@ -14,6 +11,7 @@ import it.unimi.dsi.fastutil.objects.Object2IntMap.Entry;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -26,12 +24,20 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.VisibleForDebug;
-import org.slf4j.Logger;
 
 public class GossipContainer {
-    private static final Logger LOGGER = LogUtils.getLogger();
+    public static final Codec<GossipContainer> CODEC = GossipContainer.GossipEntry.CODEC
+        .listOf()
+        .xmap(GossipContainer::new, gossipContainer -> gossipContainer.unpack().toList());
     public static final int DISCARD_THRESHOLD = 2;
-    private final Map<UUID, GossipContainer.EntityGossips> gossips = Maps.newHashMap();
+    private final Map<UUID, GossipContainer.EntityGossips> gossips = new HashMap<>();
+
+    public GossipContainer() {
+    }
+
+    private GossipContainer(List<GossipContainer.GossipEntry> entries) {
+        entries.forEach(entry -> this.getOrCreate(entry.target).entries.put(entry.type, entry.value));
+    }
 
     @VisibleForDebug
     public Map<UUID, Object2IntMap<GossipType>> getGossipEntries() {
@@ -56,7 +62,7 @@ public class GossipContainer {
     }
 
     private Stream<GossipContainer.GossipEntry> unpack() {
-        return this.gossips.entrySet().stream().flatMap(gossip -> gossip.getValue().unpack(gossip.getKey()));
+        return this.gossips.entrySet().stream().flatMap(entry -> entry.getValue().unpack(entry.getKey()));
     }
 
     private Collection<GossipContainer.GossipEntry> selectGossipsForTransfer(RandomSource random, int amount) {
@@ -91,10 +97,10 @@ public class GossipContainer {
 
     public void transferFrom(GossipContainer container, RandomSource randomSource, int amount) {
         Collection<GossipContainer.GossipEntry> collection = container.selectGossipsForTransfer(randomSource, amount);
-        collection.forEach(gossip -> {
-            int i = gossip.value - gossip.type.decayPerTransfer;
+        collection.forEach(entry -> {
+            int i = entry.value - entry.type.decayPerTransfer;
             if (i >= 2) {
-                this.getOrCreate(gossip.target).entries.mergeInt(gossip.type, i, GossipContainer::mergeValuesForTransfer);
+                this.getOrCreate(entry.target).entries.mergeInt(entry.type, i, GossipContainer::mergeValuesForTransfer);
             }
         });
     }
@@ -110,7 +116,7 @@ public class GossipContainer {
 
     public void add(UUID identifier, GossipType gossipType, int gossipValue) {
         GossipContainer.EntityGossips entityGossips = this.getOrCreate(identifier);
-        entityGossips.entries.mergeInt(gossipType, gossipValue, (first, second) -> this.mergeValuesForAddition(gossipType, first, second));
+        entityGossips.entries.mergeInt(gossipType, gossipValue, (i, j) -> this.mergeValuesForAddition(gossipType, i, j));
         entityGossips.makeSureValueIsntTooLowOrTooHigh(gossipType);
         if (entityGossips.isEmpty()) {
             this.gossips.remove(identifier);
@@ -143,20 +149,12 @@ public class GossipContainer {
         }
     }
 
-    public <T> T store(DynamicOps<T> ops) {
-        return GossipContainer.GossipEntry.LIST_CODEC
-            .encodeStart(ops, this.unpack().toList())
-            .resultOrPartial(errorMessage -> LOGGER.warn("Failed to serialize gossips: {}", errorMessage))
-            .orElseGet(ops::emptyList);
+    public void clear() {
+        this.gossips.clear();
     }
 
-    public void update(Dynamic<?> dynamic) {
-        GossipContainer.GossipEntry.LIST_CODEC
-            .decode(dynamic)
-            .resultOrPartial(errorMessage -> LOGGER.warn("Failed to deserialize gossips: {}", errorMessage))
-            .stream()
-            .flatMap(result -> result.getFirst().stream())
-            .forEach(gossip -> this.getOrCreate(gossip.target).entries.put(gossip.type, gossip.value));
+    public void putAll(GossipContainer other) {
+        other.gossips.forEach((uuid, gossips) -> this.getOrCreate(uuid).entries.putAll(gossips.entries));
     }
 
     /**
@@ -169,6 +167,12 @@ public class GossipContainer {
     private int mergeValuesForAddition(GossipType gossipType, int existing, int additive) {
         int i = existing + additive;
         return i > gossipType.max ? Math.max(gossipType.max, existing) : i;
+    }
+
+    public GossipContainer copy() {
+        GossipContainer gossipContainer = new GossipContainer();
+        gossipContainer.putAll(this);
+        return gossipContainer;
     }
 
     static class EntityGossips {
@@ -230,7 +234,6 @@ public class GossipContainer {
                 )
                 .apply(instance, GossipContainer.GossipEntry::new)
         );
-        public static final Codec<List<GossipContainer.GossipEntry>> LIST_CODEC = CODEC.listOf();
 
         public int weightedValue() {
             return this.value * this.type.weight;

@@ -5,10 +5,14 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.item.ItemStack;
@@ -40,22 +44,24 @@ public class DecoratedPotBlockEntity extends BlockEntity implements Randomizable
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        this.decorations.save(tag);
+        if (!this.decorations.equals(PotDecorations.EMPTY)) {
+            tag.store("sherds", PotDecorations.CODEC, this.decorations);
+        }
+
         if (!this.trySaveLootTable(tag) && !this.item.isEmpty()) {
-            tag.put("item", this.item.save(registries));
+            tag.store("item", ItemStack.CODEC, registries.createSerializationContext(NbtOps.INSTANCE), this.item);
         }
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        this.decorations = PotDecorations.load(tag);
+        this.decorations = tag.read("sherds", PotDecorations.CODEC).orElse(PotDecorations.EMPTY);
         if (!this.tryLoadLootTable(tag)) {
-            if (tag.contains("item", 10)) {
-                this.item = ItemStack.parse(registries, tag.getCompound("item")).orElse(ItemStack.EMPTY);
-            } else {
-                this.item = ItemStack.EMPTY;
-            }
+            RegistryOps<Tag> registryOps = registries.createSerializationContext(NbtOps.INSTANCE);
+            this.item = tag.read("item", ItemStack.CODEC, registryOps).orElse(ItemStack.EMPTY);
+        } else {
+            this.item = ItemStack.EMPTY;
         }
     }
 
@@ -111,10 +117,10 @@ public class DecoratedPotBlockEntity extends BlockEntity implements Randomizable
     }
 
     @Override
-    protected void applyImplicitComponents(BlockEntity.DataComponentInput componentInput) {
-        super.applyImplicitComponents(componentInput);
-        this.decorations = componentInput.getOrDefault(DataComponents.POT_DECORATIONS, PotDecorations.EMPTY);
-        this.item = componentInput.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyOne();
+    protected void applyImplicitComponents(DataComponentGetter componentGetter) {
+        super.applyImplicitComponents(componentGetter);
+        this.decorations = componentGetter.getOrDefault(DataComponents.POT_DECORATIONS, PotDecorations.EMPTY);
+        this.item = componentGetter.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyOne();
     }
 
     @Override

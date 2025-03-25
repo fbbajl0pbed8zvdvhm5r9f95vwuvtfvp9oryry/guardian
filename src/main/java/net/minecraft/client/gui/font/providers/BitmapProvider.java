@@ -4,6 +4,8 @@ import com.mojang.blaze3d.font.GlyphInfo;
 import com.mojang.blaze3d.font.GlyphProvider;
 import com.mojang.blaze3d.font.SheetGlyphInfo;
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.datafixers.util.Either;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
@@ -183,37 +185,41 @@ public class BitmapProvider implements GlyphProvider {
 
         @Override
         public BakedGlyph bake(Function<SheetGlyphInfo, BakedGlyph> glyphProvider) {
-            return glyphProvider.apply(new SheetGlyphInfo() {
-                @Override
-                public float getOversample() {
-                    return 1.0F / Glyph.this.scale;
-                }
+            return glyphProvider.apply(
+                new SheetGlyphInfo() {
+                    @Override
+                    public float getOversample() {
+                        return 1.0F / Glyph.this.scale;
+                    }
 
-                @Override
-                public int getPixelWidth() {
-                    return Glyph.this.width;
-                }
+                    @Override
+                    public int getPixelWidth() {
+                        return Glyph.this.width;
+                    }
 
-                @Override
-                public int getPixelHeight() {
-                    return Glyph.this.height;
-                }
+                    @Override
+                    public int getPixelHeight() {
+                        return Glyph.this.height;
+                    }
 
-                @Override
-                public float getBearingTop() {
-                    return Glyph.this.ascent;
-                }
+                    @Override
+                    public float getBearingTop() {
+                        return Glyph.this.ascent;
+                    }
 
-                @Override
-                public void upload(int xOffset, int yOffset) {
-                    Glyph.this.image.upload(0, xOffset, yOffset, Glyph.this.offsetX, Glyph.this.offsetY, Glyph.this.width, Glyph.this.height, false);
-                }
+                    @Override
+                    public void upload(int x, int y, GpuTexture texture) {
+                        RenderSystem.getDevice()
+                            .createCommandEncoder()
+                            .writeToTexture(texture, Glyph.this.image, 0, x, y, Glyph.this.width, Glyph.this.height, Glyph.this.offsetX, Glyph.this.offsetY);
+                    }
 
-                @Override
-                public boolean isColored() {
-                    return Glyph.this.image.format().components() > 1;
+                    @Override
+                    public boolean isColored() {
+                        return Glyph.this.image.format().components() > 1;
+                    }
                 }
-            });
+            );
         }
     }
 }

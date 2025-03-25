@@ -68,7 +68,7 @@ public final class BundleContents implements TooltipComponent {
             return BUNDLE_IN_BUNDLE_WEIGHT.add(bundleContents.weight());
         }
 
-        List<BeehiveBlockEntity.Occupant> list = stack.getOrDefault(DataComponents.BEES, List.of());
+        List<BeehiveBlockEntity.Occupant> list = stack.getOrDefault(DataComponents.BEES, Bees.EMPTY).bees();
         return !list.isEmpty() ? Fraction.ONE : Fraction.getFraction(1, stack.getMaxStackSize());
     }
 
@@ -209,7 +209,11 @@ public final class BundleContents implements TooltipComponent {
         }
 
         public void toggleSelectedItem(int selectedItem) {
-            this.selectedItem = this.selectedItem != selectedItem && selectedItem < this.items.size() ? selectedItem : -1;
+            this.selectedItem = this.selectedItem != selectedItem && !this.indexIsOutsideAllowedBounds(selectedItem) ? selectedItem : -1;
+        }
+
+        private boolean indexIsOutsideAllowedBounds(int index) {
+            return index < 0 || index >= this.items.size();
         }
 
         @Nullable
@@ -218,7 +222,7 @@ public final class BundleContents implements TooltipComponent {
                 return null;
             }
 
-            int i = this.selectedItem != -1 && this.selectedItem < this.items.size() ? this.selectedItem : 0;
+            int i = this.indexIsOutsideAllowedBounds(this.selectedItem) ? 0 : this.selectedItem;
             ItemStack itemStack = this.items.remove(i).copy();
             this.weight = this.weight.subtract(BundleContents.getWeight(itemStack).multiplyBy(Fraction.getFraction(itemStack.getCount(), 1)));
             this.toggleSelectedItem(-1);

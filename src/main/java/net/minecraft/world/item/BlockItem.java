@@ -1,6 +1,5 @@
 package net.minecraft.world.item;
 
-import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
@@ -8,7 +7,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -141,9 +139,8 @@ public class BlockItem extends Item {
 
     protected boolean canPlace(BlockPlaceContext context, BlockState state) {
         Player player = context.getPlayer();
-        CollisionContext collisionContext = player == null ? CollisionContext.empty() : CollisionContext.of(player);
         return (!this.mustSurvive() || state.canSurvive(context.getLevel(), context.getClickedPos()))
-            && context.getLevel().isUnobstructed(state, context.getClickedPos(), collisionContext);
+            && context.getLevel().isUnobstructed(state, context.getClickedPos(), CollisionContext.placementContext(player));
     }
 
     protected boolean mustSurvive() {
@@ -182,12 +179,6 @@ public class BlockItem extends Item {
         }
 
         return false;
-    }
-
-    @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
-        this.getBlock().appendHoverText(stack, context, tooltipComponents, tooltipFlag);
     }
 
     @Override

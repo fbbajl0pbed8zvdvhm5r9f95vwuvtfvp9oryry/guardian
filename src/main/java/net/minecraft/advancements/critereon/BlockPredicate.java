@@ -23,12 +23,15 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 
-public record BlockPredicate(Optional<HolderSet<Block>> blocks, Optional<StatePropertiesPredicate> properties, Optional<NbtPredicate> nbt) {
+public record BlockPredicate(
+    Optional<HolderSet<Block>> blocks, Optional<StatePropertiesPredicate> properties, Optional<NbtPredicate> nbt, DataComponentMatchers components
+) {
     public static final Codec<BlockPredicate> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
                 RegistryCodecs.homogeneousList(Registries.BLOCK).optionalFieldOf("blocks").forGetter(BlockPredicate::blocks),
                 StatePropertiesPredicate.CODEC.optionalFieldOf("state").forGetter(BlockPredicate::properties),
-                NbtPredicate.CODEC.optionalFieldOf("nbt").forGetter(BlockPredicate::nbt)
+                NbtPredicate.CODEC.optionalFieldOf("nbt").forGetter(BlockPredicate::nbt),
+                DataComponentMatchers.CODEC.forGetter(BlockPredicate::components)
             )
             .apply(instance, BlockPredicate::new)
     );
@@ -39,17 +42,32 @@ public record BlockPredicate(Optional<HolderSet<Block>> blocks, Optional<StatePr
         BlockPredicate::properties,
         ByteBufCodecs.optional(NbtPredicate.STREAM_CODEC),
         BlockPredicate::nbt,
+        DataComponentMatchers.STREAM_CODEC,
+        BlockPredicate::components,
         BlockPredicate::new
     );
 
     public boolean matches(ServerLevel level, BlockPos pos) {
         if (!level.isLoaded(pos)) {
             return false;
-        } else {
-            return !this.matchesState(level.getBlockState(pos))
-                ? false
-                : !this.nbt.isPresent() || matchesBlockEntity(level, level.getBlockEntity(pos), this.nbt.get());
         }
+
+        if (!this.matchesState(level.getBlockState(pos))) {
+            return false;
+        }
+
+        if (this.nbt.isPresent() || !this.components.isEmpty()) {
+            BlockEntity blockEntity = level.getBlockEntity(pos);
+            if (this.nbt.isPresent() && !matchesBlockEntity(level, blockEntity, this.nbt.get())) {
+                return false;
+            }
+
+            if (!this.components.isEmpty() && !matchesComponents(blockEntity, this.components)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     public boolean matches(BlockInWorld block) {
@@ -64,6 +82,10 @@ public record BlockPredicate(Optional<HolderSet<Block>> blocks, Optional<StatePr
         return blockEntity != null && nbtPredicate.matches(blockEntity.saveWithFullMetadata(level.registryAccess()));
     }
 
+    private static boolean matchesComponents(@Nullable BlockEntity entity, DataComponentMatchers components) {
+        return entity != null && components.test(entity.collectComponents());
+    }
+
     public boolean requiresNbt() {
         return this.nbt.isPresent();
     }
@@ -72,6 +94,7 @@ public record BlockPredicate(Optional<HolderSet<Block>> blocks, Optional<StatePr
         private Optional<HolderSet<Block>> blocks = Optional.empty();
         private Optional<StatePropertiesPredicate> properties = Optional.empty();
         private Optional<NbtPredicate> nbt = Optional.empty();
+        private DataComponentMatchers components = DataComponentMatchers.ANY;
 
         private Builder() {
         }
@@ -104,8 +127,13 @@ public record BlockPredicate(Optional<HolderSet<Block>> blocks, Optional<StatePr
             return this;
         }
 
+        public BlockPredicate.Builder components(DataComponentMatchers components) {
+            this.components = components;
+            return this;
+        }
+
         public BlockPredicate build() {
-            return new BlockPredicate(this.blocks, this.properties, this.nbt);
+            return new BlockPredicate(this.blocks, this.properties, this.nbt, this.components);
         }
     }
 }

@@ -1,6 +1,7 @@
 package net.minecraft.client.renderer.entity;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.ImmutableList.Builder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -16,6 +17,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
+import net.minecraft.client.renderer.entity.state.HitboxRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -240,7 +242,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         if (entity instanceof Player || entity.hasCustomName()) {
             String string = ChatFormatting.stripFormatting(entity.getName().getString());
             if ("Dinnerbone".equals(string) || "Grumm".equals(string)) {
-                return !(entity instanceof Player) || ((Player)entity).isModelPartShown(PlayerModelPart.CAPE);
+                return !(entity instanceof Player player && !player.isModelPartShown(PlayerModelPart.CAPE));
             }
         }
 
@@ -300,7 +302,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
             livingEntityRenderState.wornHeadType = null;
             livingEntityRenderState.wornHeadProfile = null;
             if (!HumanoidArmorLayer.shouldRender(itemStack, EquipmentSlot.HEAD)) {
-                this.itemModelResolver.updateForLiving(livingEntityRenderState.headItem, itemStack, ItemDisplayContext.HEAD, false, livingEntity);
+                this.itemModelResolver.updateForLiving(livingEntityRenderState.headItem, itemStack, ItemDisplayContext.HEAD, livingEntity);
             } else {
                 livingEntityRenderState.headItem.clear();
             }
@@ -310,6 +312,23 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         Minecraft minecraft = Minecraft.getInstance();
         livingEntityRenderState.isInvisibleToPlayer = livingEntityRenderState.isInvisible && livingEntity.isInvisibleTo(minecraft.player);
         livingEntityRenderState.appearsGlowing = minecraft.shouldEntityAppearGlowing(livingEntity);
+    }
+
+    protected void extractAdditionalHitboxes(T livingEntity, Builder<HitboxRenderState> builder, float f) {
+        AABB aABB = livingEntity.getBoundingBox();
+        float g = 0.01F;
+        HitboxRenderState hitboxRenderState = new HitboxRenderState(
+            aABB.minX - livingEntity.getX(),
+            livingEntity.getEyeHeight() - 0.01F,
+            aABB.minZ - livingEntity.getZ(),
+            aABB.maxX - livingEntity.getX(),
+            livingEntity.getEyeHeight() + 0.01F,
+            aABB.maxZ - livingEntity.getZ(),
+            1.0F,
+            0.0F,
+            0.0F
+        );
+        builder.add(hitboxRenderState);
     }
 
     private static float solveBodyRot(LivingEntity entity, float yHeadRot, float partialTick) {

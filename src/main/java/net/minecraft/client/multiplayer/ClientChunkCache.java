@@ -5,6 +5,7 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicReferenceArray;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -14,7 +15,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData;
 import net.minecraft.world.level.BlockGetter;
@@ -26,6 +26,7 @@ import net.minecraft.world.level.chunk.EmptyLevelChunk;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import org.slf4j.Logger;
 
@@ -101,7 +102,11 @@ public class ClientChunkCache extends ChunkSource {
 
     @Nullable
     public LevelChunk replaceWithPacketData(
-        int x, int z, FriendlyByteBuf buffer, CompoundTag tag, Consumer<ClientboundLevelChunkPacketData.BlockEntityTagOutput> consumer
+        int x,
+        int z,
+        FriendlyByteBuf readBuffer,
+        Map<Heightmap.Types, long[]> heightmaps,
+        Consumer<ClientboundLevelChunkPacketData.BlockEntityTagOutput> consumer
     ) {
         if (!this.storage.inRange(x, z)) {
             LOGGER.warn("Ignoring chunk since it's not in the view range: {}, {}", x, z);
@@ -113,10 +118,10 @@ public class ClientChunkCache extends ChunkSource {
         ChunkPos chunkPos = new ChunkPos(x, z);
         if (!isValidChunk(levelChunk, x, z)) {
             levelChunk = new LevelChunk(this.level, chunkPos);
-            levelChunk.replaceWithPacketData(buffer, tag, consumer);
+            levelChunk.replaceWithPacketData(readBuffer, heightmaps, consumer);
             this.storage.replace(i, levelChunk);
         } else {
-            levelChunk.replaceWithPacketData(buffer, tag, consumer);
+            levelChunk.replaceWithPacketData(readBuffer, heightmaps, consumer);
             this.storage.refreshEmptySections(levelChunk);
         }
 

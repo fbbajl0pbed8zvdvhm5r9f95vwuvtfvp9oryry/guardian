@@ -6,10 +6,10 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
@@ -23,7 +23,7 @@ import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 
-public class AxeItem extends DiggerItem {
+public class AxeItem extends Item {
     protected static final Map<Block, Block> STRIPPABLES = new Builder<Block, Block>()
         .put(Blocks.OAK_WOOD, Blocks.STRIPPED_OAK_WOOD)
         .put(Blocks.OAK_LOG, Blocks.STRIPPED_OAK_LOG)
@@ -51,7 +51,7 @@ public class AxeItem extends DiggerItem {
         .build();
 
     public AxeItem(ToolMaterial material, float attackDamage, float attackSpeed, Item.Properties properties) {
-        super(material, BlockTags.MINEABLE_WITH_AXE, attackDamage, attackSpeed, properties);
+        super(properties.axe(material, attackDamage, attackSpeed));
     }
 
     /**
@@ -62,7 +62,7 @@ public class AxeItem extends DiggerItem {
         Level level = context.getLevel();
         BlockPos blockPos = context.getClickedPos();
         Player player = context.getPlayer();
-        if (playerHasShieldUseIntent(context)) {
+        if (playerHasBlockingItemUseIntent(context)) {
             return InteractionResult.PASS;
         }
 
@@ -85,9 +85,11 @@ public class AxeItem extends DiggerItem {
         return InteractionResult.SUCCESS;
     }
 
-    private static boolean playerHasShieldUseIntent(UseOnContext context) {
+    private static boolean playerHasBlockingItemUseIntent(UseOnContext context) {
         Player player = context.getPlayer();
-        return context.getHand().equals(InteractionHand.MAIN_HAND) && player.getOffhandItem().is(Items.SHIELD) && !player.isSecondaryUseActive();
+        return context.getHand().equals(InteractionHand.MAIN_HAND)
+            && player.getOffhandItem().has(DataComponents.BLOCKS_ATTACKS)
+            && !player.isSecondaryUseActive();
     }
 
     private Optional<BlockState> evaluateNewBlockState(Level level, BlockPos pos, @Nullable Player player, BlockState state) {

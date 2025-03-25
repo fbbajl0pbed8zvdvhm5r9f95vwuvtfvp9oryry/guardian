@@ -28,7 +28,7 @@ public class RestoreTask extends LongRunningTask {
 
     @Override
     public void run() {
-        RealmsClient realmsClient = RealmsClient.create();
+        RealmsClient realmsClient = RealmsClient.getOrCreate();
         int i = 0;
 
         while (i < 25) {

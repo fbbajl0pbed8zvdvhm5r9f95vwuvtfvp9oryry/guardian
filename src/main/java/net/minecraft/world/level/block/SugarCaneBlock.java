@@ -22,8 +22,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class SugarCaneBlock extends Block {
     public static final MapCodec<SugarCaneBlock> CODEC = simpleCodec(SugarCaneBlock::new);
     public static final IntegerProperty AGE = BlockStateProperties.AGE_15;
-    protected static final float AABB_OFFSET = 6.0F;
-    protected static final VoxelShape SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 16.0, 14.0);
+    private static final VoxelShape SHAPE = Block.column(12.0, 0.0, 16.0);
 
     @Override
     public MapCodec<SugarCaneBlock> codec() {
@@ -60,9 +59,9 @@ public class SugarCaneBlock extends Block {
                 int j = state.getValue(AGE);
                 if (j == 15) {
                     level.setBlockAndUpdate(pos.above(), this.defaultBlockState());
-                    level.setBlock(pos, state.setValue(AGE, 0), 4);
+                    level.setBlock(pos, state.setValue(AGE, 0), 260);
                 } else {
-                    level.setBlock(pos, state.setValue(AGE, j + 1), 4);
+                    level.setBlock(pos, state.setValue(AGE, j + 1), 260);
                 }
             }
         }

@@ -35,8 +35,8 @@ public class SculkShriekerBlock extends BaseEntityBlock implements SimpleWaterlo
     public static final BooleanProperty SHRIEKING = BlockStateProperties.SHRIEKING;
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     public static final BooleanProperty CAN_SUMMON = BlockStateProperties.CAN_SUMMON;
-    protected static final VoxelShape COLLIDER = Block.box(0.0, 0.0, 0.0, 16.0, 8.0, 16.0);
-    public static final double TOP_Y = COLLIDER.max(Direction.Axis.Y);
+    private static final VoxelShape SHAPE_COLLISION = Block.column(16.0, 0.0, 8.0);
+    public static final double TOP_Y = SHAPE_COLLISION.max(Direction.Axis.Y);
 
     @Override
     public MapCodec<SculkShriekerBlock> codec() {
@@ -68,30 +68,21 @@ public class SculkShriekerBlock extends BaseEntityBlock implements SimpleWaterlo
     }
 
     @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
-        if (level instanceof ServerLevel serverLevel && state.getValue(SHRIEKING) && !state.is(newState.getBlock())) {
-            serverLevel.getBlockEntity(pos, BlockEntityType.SCULK_SHRIEKER).ifPresent(sculkShrieker -> sculkShrieker.tryRespond(serverLevel));
-        }
-
-        super.onRemove(state, level, pos, newState, movedByPiston);
-    }
-
-    @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (state.getValue(SHRIEKING)) {
             level.setBlock(pos, state.setValue(SHRIEKING, false), 3);
-            level.getBlockEntity(pos, BlockEntityType.SCULK_SHRIEKER).ifPresent(sculkShrieker -> sculkShrieker.tryRespond(level));
+            level.getBlockEntity(pos, BlockEntityType.SCULK_SHRIEKER).ifPresent(sculkShriekerBlockEntity -> sculkShriekerBlockEntity.tryRespond(level));
         }
     }
 
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return COLLIDER;
+        return SHAPE_COLLISION;
     }
 
     @Override
     protected VoxelShape getOcclusionShape(BlockState state) {
-        return COLLIDER;
+        return SHAPE_COLLISION;
     }
 
     @Override

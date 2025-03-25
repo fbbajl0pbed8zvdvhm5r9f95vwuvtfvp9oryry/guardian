@@ -4,11 +4,10 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import com.mojang.serialization.MapCodec;
 import java.util.Map;
+import java.util.Map.Entry;
 import java.util.function.BooleanSupplier;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -35,30 +34,14 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class MossyCarpetBlock extends Block implements BonemealableBlock {
     public static final MapCodec<MossyCarpetBlock> CODEC = simpleCodec(MossyCarpetBlock::new);
     public static final BooleanProperty BASE = BlockStateProperties.BOTTOM;
-    private static final EnumProperty<WallSide> NORTH = BlockStateProperties.NORTH_WALL;
-    private static final EnumProperty<WallSide> EAST = BlockStateProperties.EAST_WALL;
-    private static final EnumProperty<WallSide> SOUTH = BlockStateProperties.SOUTH_WALL;
-    private static final EnumProperty<WallSide> WEST = BlockStateProperties.WEST_WALL;
-    private static final Map<Direction, EnumProperty<WallSide>> PROPERTY_BY_DIRECTION = ImmutableMap.copyOf(
-        Util.make(Maps.newEnumMap(Direction.class), map -> {
-            map.put(Direction.NORTH, NORTH);
-            map.put(Direction.EAST, EAST);
-            map.put(Direction.SOUTH, SOUTH);
-            map.put(Direction.WEST, WEST);
-        })
+    public static final EnumProperty<WallSide> NORTH = BlockStateProperties.NORTH_WALL;
+    public static final EnumProperty<WallSide> EAST = BlockStateProperties.EAST_WALL;
+    public static final EnumProperty<WallSide> SOUTH = BlockStateProperties.SOUTH_WALL;
+    public static final EnumProperty<WallSide> WEST = BlockStateProperties.WEST_WALL;
+    public static final Map<Direction, EnumProperty<WallSide>> PROPERTY_BY_DIRECTION = ImmutableMap.copyOf(
+        Maps.newEnumMap(Map.of(Direction.NORTH, NORTH, Direction.EAST, EAST, Direction.SOUTH, SOUTH, Direction.WEST, WEST))
     );
-    private static final float AABB_OFFSET = 1.0F;
-    private static final VoxelShape DOWN_AABB = Block.box(0.0, 0.0, 0.0, 16.0, 1.0, 16.0);
-    private static final VoxelShape WEST_AABB = Block.box(0.0, 0.0, 0.0, 1.0, 16.0, 16.0);
-    private static final VoxelShape EAST_AABB = Block.box(15.0, 0.0, 0.0, 16.0, 16.0, 16.0);
-    private static final VoxelShape NORTH_AABB = Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 1.0);
-    private static final VoxelShape SOUTH_AABB = Block.box(0.0, 0.0, 15.0, 16.0, 16.0, 16.0);
-    private static final int SHORT_HEIGHT = 10;
-    private static final VoxelShape WEST_SHORT_AABB = Block.box(0.0, 0.0, 0.0, 1.0, 10.0, 16.0);
-    private static final VoxelShape EAST_SHORT_AABB = Block.box(15.0, 0.0, 0.0, 16.0, 10.0, 16.0);
-    private static final VoxelShape NORTH_SHORT_AABB = Block.box(0.0, 0.0, 0.0, 16.0, 10.0, 1.0);
-    private static final VoxelShape SOUTH_SHORT_AABB = Block.box(0.0, 0.0, 15.0, 16.0, 10.0, 16.0);
-    private final Map<BlockState, VoxelShape> shapesCache;
+    private final Function<BlockState, VoxelShape> shapes;
 
     @Override
     public MapCodec<MossyCarpetBlock> codec() {
@@ -76,9 +59,7 @@ public class MossyCarpetBlock extends Block implements BonemealableBlock {
                 .setValue(SOUTH, WallSide.NONE)
                 .setValue(WEST, WallSide.NONE)
         );
-        this.shapesCache = ImmutableMap.copyOf(
-            this.stateDefinition.getPossibleStates().stream().collect(Collectors.toMap(Function.identity(), MossyCarpetBlock::calculateShape))
-        );
+        this.shapes = this.makeShapes();
     }
 
     @Override
@@ -86,45 +67,37 @@ public class MossyCarpetBlock extends Block implements BonemealableBlock {
         return Shapes.empty();
     }
 
-    private static VoxelShape calculateShape(BlockState state) {
-        VoxelShape voxelShape = Shapes.empty();
-        if (state.getValue(BASE)) {
-            voxelShape = DOWN_AABB;
-        }
-        voxelShape = switch ((WallSide)state.getValue(NORTH)) {
-            case NONE -> voxelShape;
-            case LOW -> Shapes.or(voxelShape, NORTH_SHORT_AABB);
-            case TALL -> Shapes.or(voxelShape, NORTH_AABB);
-        };
+    public Function<BlockState, VoxelShape> makeShapes() {
+        Map<Direction, VoxelShape> map = Shapes.rotateHorizontal(Block.boxZ(16.0, 0.0, 10.0, 0.0, 1.0));
+        Map<Direction, VoxelShape> map2 = Shapes.rotateAll(Block.boxZ(16.0, 0.0, 1.0));
+        return this.getShapeForEachState(blockState -> {
+            VoxelShape voxelShape = blockState.getValue(BASE) ? map2.get(Direction.DOWN) : Shapes.empty();
 
-        voxelShape = switch ((WallSide)state.getValue(SOUTH)) {
-            case NONE -> voxelShape;
-            case LOW -> Shapes.or(voxelShape, SOUTH_SHORT_AABB);
-            case TALL -> Shapes.or(voxelShape, SOUTH_AABB);
-        };
+            for (Entry<Direction, EnumProperty<WallSide>> entry : PROPERTY_BY_DIRECTION.entrySet()) {
+                switch ((WallSide)blockState.getValue(entry.getValue())) {
+                    case NONE:
+                    default:
+                        break;
+                    case LOW:
+                        voxelShape = Shapes.or(voxelShape, map.get(entry.getKey()));
+                        break;
+                    case TALL:
+                        voxelShape = Shapes.or(voxelShape, map2.get(entry.getKey()));
+                }
+            }
 
-        voxelShape = switch ((WallSide)state.getValue(EAST)) {
-            case NONE -> voxelShape;
-            case LOW -> Shapes.or(voxelShape, EAST_SHORT_AABB);
-            case TALL -> Shapes.or(voxelShape, EAST_AABB);
-        };
-
-        voxelShape = switch ((WallSide)state.getValue(WEST)) {
-            case NONE -> voxelShape;
-            case LOW -> Shapes.or(voxelShape, WEST_SHORT_AABB);
-            case TALL -> Shapes.or(voxelShape, WEST_AABB);
-        };
-        return voxelShape.isEmpty() ? Shapes.block() : voxelShape;
+            return voxelShape.isEmpty() ? Shapes.block() : voxelShape;
+        });
     }
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return this.shapesCache.get(state);
+        return this.shapes.apply(state);
     }
 
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return state.getValue(BASE) ? DOWN_AABB : Shapes.empty();
+        return state.getValue(BASE) ? this.shapes.apply(this.defaultBlockState()) : Shapes.empty();
     }
 
     @Override
@@ -199,10 +172,12 @@ public class MossyCarpetBlock extends Block implements BonemealableBlock {
     public static void placeAt(LevelAccessor level, BlockPos pos, RandomSource random, int flags) {
         BlockState blockState = Blocks.PALE_MOSS_CARPET.defaultBlockState();
         BlockState blockState2 = getUpdatedState(blockState, level, pos, true);
-        level.setBlock(pos, blockState2, 3);
+        level.setBlock(pos, blockState2, flags);
         BlockState blockState3 = createTopperWithSideChance(level, pos, random::nextBoolean);
         if (!blockState3.isAir()) {
             level.setBlock(pos.above(), blockState3, flags);
+            BlockState blockState4 = getUpdatedState(blockState2, level, pos, true);
+            level.setBlock(pos, blockState4, flags);
         }
     }
 

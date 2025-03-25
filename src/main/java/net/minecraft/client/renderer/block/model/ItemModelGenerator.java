@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.block.model;
 
+import com.mojang.math.Quadrant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -7,13 +8,13 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.texture.SpriteContents;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.ModelBaker;
+import net.minecraft.client.resources.model.ModelDebugName;
 import net.minecraft.client.resources.model.ModelState;
-import net.minecraft.client.resources.model.ResolvableModel;
-import net.minecraft.client.resources.model.SimpleBakedModel;
+import net.minecraft.client.resources.model.QuadCollection;
 import net.minecraft.client.resources.model.SpriteGetter;
+import net.minecraft.client.resources.model.UnbakedGeometry;
 import net.minecraft.client.resources.model.UnbakedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -26,38 +27,30 @@ public class ItemModelGenerator implements UnbakedModel {
     private static final float MIN_Z = 7.5F;
     private static final float MAX_Z = 8.5F;
     private static final TextureSlots.Data TEXTURE_SLOTS = new TextureSlots.Data.Builder().addReference("particle", "layer0").build();
+    private static final BlockElementFace.UVs SOUTH_FACE_UVS = new BlockElementFace.UVs(0.0F, 0.0F, 16.0F, 16.0F);
+    private static final BlockElementFace.UVs NORTH_FACE_UVS = new BlockElementFace.UVs(16.0F, 0.0F, 0.0F, 16.0F);
 
     @Override
-    public TextureSlots.Data getTextureSlots() {
+    public TextureSlots.Data textureSlots() {
         return TEXTURE_SLOTS;
     }
 
     @Override
-    public void resolveDependencies(ResolvableModel.Resolver resolver) {
+    public UnbakedGeometry geometry() {
+        return ItemModelGenerator::bake;
     }
 
     @Nullable
     @Override
-    public UnbakedModel.GuiLight getGuiLight() {
+    public UnbakedModel.GuiLight guiLight() {
         return UnbakedModel.GuiLight.FRONT;
     }
 
-    @Override
-    public BakedModel bake(
-        TextureSlots textureSlots, ModelBaker baker, ModelState modelState, boolean hasAmbientOcclusion, boolean useBlockLight, ItemTransforms transforms
-    ) {
-        return this.bake(textureSlots, baker.sprites(), modelState, hasAmbientOcclusion, useBlockLight, transforms);
+    private static QuadCollection bake(TextureSlots textureSlots, ModelBaker baker, ModelState modelState, ModelDebugName debugName) {
+        return bake(textureSlots, baker.sprites(), modelState, debugName);
     }
 
-    private BakedModel bake(
-        TextureSlots textureSlots,
-        SpriteGetter spriteGetter,
-        ModelState modelState,
-        boolean hasAmbientOcclusion,
-        boolean useBlockLight,
-        ItemTransforms transforms
-    ) {
-        TextureSlots.Data.Builder builder = new TextureSlots.Data.Builder();
+    private static QuadCollection bake(TextureSlots textureSlots, SpriteGetter sprites, ModelState modelState, ModelDebugName debugName) {
         List<BlockElement> list = new ArrayList<>();
 
         for (int i = 0; i < LAYERS.size(); i++) {
@@ -67,33 +60,32 @@ public class ItemModelGenerator implements UnbakedModel {
                 break;
             }
 
-            builder.addTexture(string, material);
-            SpriteContents spriteContents = spriteGetter.get(material).contents();
-            list.addAll(this.processFrames(i, string, spriteContents));
+            SpriteContents spriteContents = sprites.get(material, debugName).contents();
+            list.addAll(processFrames(i, string, spriteContents));
         }
 
-        return SimpleBakedModel.bakeElements(list, textureSlots, spriteGetter, modelState, hasAmbientOcclusion, useBlockLight, false, transforms);
+        return SimpleUnbakedGeometry.bake(list, textureSlots, sprites, modelState, debugName);
     }
 
-    private List<BlockElement> processFrames(int tintIndex, String texture, SpriteContents sprite) {
+    private static List<BlockElement> processFrames(int tintIndex, String texture, SpriteContents sprite) {
         Map<Direction, BlockElementFace> map = Map.of(
             Direction.SOUTH,
-            new BlockElementFace(null, tintIndex, texture, new BlockFaceUV(new float[]{0.0F, 0.0F, 16.0F, 16.0F}, 0)),
+            new BlockElementFace(null, tintIndex, texture, SOUTH_FACE_UVS, Quadrant.R0),
             Direction.NORTH,
-            new BlockElementFace(null, tintIndex, texture, new BlockFaceUV(new float[]{16.0F, 0.0F, 0.0F, 16.0F}, 0))
+            new BlockElementFace(null, tintIndex, texture, NORTH_FACE_UVS, Quadrant.R0)
         );
         List<BlockElement> list = new ArrayList<>();
         list.add(new BlockElement(new Vector3f(0.0F, 0.0F, 7.5F), new Vector3f(16.0F, 16.0F, 8.5F), map));
-        list.addAll(this.createSideElements(sprite, texture, tintIndex));
+        list.addAll(createSideElements(sprite, texture, tintIndex));
         return list;
     }
 
-    private List<BlockElement> createSideElements(SpriteContents sprite, String texture, int tintIndex) {
+    private static List<BlockElement> createSideElements(SpriteContents sprite, String texture, int tintIndex) {
         float f = sprite.width();
         float g = sprite.height();
         List<BlockElement> list = new ArrayList<>();
 
-        for (ItemModelGenerator.Span span : this.getSpans(sprite)) {
+        for (ItemModelGenerator.Span span : getSpans(sprite)) {
             float h = 0.0F;
             float i = 0.0F;
             float j = 0.0F;
@@ -157,7 +149,7 @@ public class ItemModelGenerator implements UnbakedModel {
             n *= q;
             o *= q;
             Map<Direction, BlockElementFace> map = Map.of(
-                spanFacing.getDirection(), new BlockElementFace(null, tintIndex, texture, new BlockFaceUV(new float[]{l, n, m, o}, 0))
+                spanFacing.getDirection(), new BlockElementFace(null, tintIndex, texture, new BlockElementFace.UVs(l, n, m, o), Quadrant.R0)
             );
             switch (spanFacing) {
                 case UP:
@@ -177,25 +169,25 @@ public class ItemModelGenerator implements UnbakedModel {
         return list;
     }
 
-    private List<ItemModelGenerator.Span> getSpans(SpriteContents sprite) {
+    private static List<ItemModelGenerator.Span> getSpans(SpriteContents sprite) {
         int i = sprite.width();
         int j = sprite.height();
         List<ItemModelGenerator.Span> list = new ArrayList<>();
-        sprite.getUniqueFrames().forEach(frame -> {
-            for (int k = 0; k < j; k++) {
+        sprite.getUniqueFrames().forEach(k -> {
+            for (int frame = 0; frame < j; frame++) {
                 for (int l = 0; l < i; l++) {
-                    boolean bl = !this.isTransparent(sprite, frame, l, k, i, j);
-                    this.checkTransition(ItemModelGenerator.SpanFacing.UP, list, sprite, frame, l, k, i, j, bl);
-                    this.checkTransition(ItemModelGenerator.SpanFacing.DOWN, list, sprite, frame, l, k, i, j, bl);
-                    this.checkTransition(ItemModelGenerator.SpanFacing.LEFT, list, sprite, frame, l, k, i, j, bl);
-                    this.checkTransition(ItemModelGenerator.SpanFacing.RIGHT, list, sprite, frame, l, k, i, j, bl);
+                    boolean bl = !isTransparent(sprite, k, l, frame, i, j);
+                    checkTransition(ItemModelGenerator.SpanFacing.UP, list, sprite, k, l, frame, i, j, bl);
+                    checkTransition(ItemModelGenerator.SpanFacing.DOWN, list, sprite, k, l, frame, i, j, bl);
+                    checkTransition(ItemModelGenerator.SpanFacing.LEFT, list, sprite, k, l, frame, i, j, bl);
+                    checkTransition(ItemModelGenerator.SpanFacing.RIGHT, list, sprite, k, l, frame, i, j, bl);
                 }
             }
         });
         return list;
     }
 
-    private void checkTransition(
+    private static void checkTransition(
         ItemModelGenerator.SpanFacing spanFacing,
         List<ItemModelGenerator.Span> listSpans,
         SpriteContents contents,
@@ -206,14 +198,14 @@ public class ItemModelGenerator implements UnbakedModel {
         int spriteHeight,
         boolean transparent
     ) {
-        boolean bl = this.isTransparent(contents, frameIndex, pixelX + spanFacing.getXOffset(), pixelY + spanFacing.getYOffset(), spriteWidth, spriteHeight)
+        boolean bl = isTransparent(contents, frameIndex, pixelX + spanFacing.getXOffset(), pixelY + spanFacing.getYOffset(), spriteWidth, spriteHeight)
             && transparent;
         if (bl) {
-            this.createOrExpandSpan(listSpans, spanFacing, pixelX, pixelY);
+            createOrExpandSpan(listSpans, spanFacing, pixelX, pixelY);
         }
     }
 
-    private void createOrExpandSpan(List<ItemModelGenerator.Span> listSpans, ItemModelGenerator.SpanFacing spanFacing, int pixelX, int pixelY) {
+    private static void createOrExpandSpan(List<ItemModelGenerator.Span> listSpans, ItemModelGenerator.SpanFacing spanFacing, int pixelX, int pixelY) {
         ItemModelGenerator.Span span = null;
 
         for (ItemModelGenerator.Span span2 : listSpans) {
@@ -235,7 +227,7 @@ public class ItemModelGenerator implements UnbakedModel {
         }
     }
 
-    private boolean isTransparent(SpriteContents sprite, int frameIndex, int pixelX, int pixelY, int spriteWidth, int spriteHeight) {
+    private static boolean isTransparent(SpriteContents sprite, int frameIndex, int pixelX, int pixelY, int spriteWidth, int spriteHeight) {
         return pixelX >= 0 && pixelY >= 0 && pixelX < spriteWidth && pixelY < spriteHeight ? sprite.isTransparent(frameIndex, pixelX, pixelY) : true;
     }
 

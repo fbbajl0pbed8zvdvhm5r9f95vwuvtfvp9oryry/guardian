@@ -26,6 +26,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class BlockEntityRenderDispatcher implements ResourceManagerReloadListener {
@@ -76,7 +77,7 @@ public class BlockEntityRenderDispatcher implements ResourceManagerReloadListene
             if (blockEntity.hasLevel() && blockEntity.getType().isValid(blockEntity.getBlockState())) {
                 if (blockEntityRenderer.shouldRender(blockEntity, this.camera.getPosition())) {
                     try {
-                        setupAndRender(blockEntityRenderer, blockEntity, partialTick, poseStack, bufferSource);
+                        setupAndRender(blockEntityRenderer, blockEntity, partialTick, poseStack, bufferSource, this.camera.getPosition());
                     } catch (Throwable throwable) {
                         CrashReport crashReport = CrashReport.forThrowable(throwable, "Rendering Block Entity");
                         CrashReportCategory crashReportCategory = crashReport.addCategory("Block Entity Details");
@@ -89,7 +90,7 @@ public class BlockEntityRenderDispatcher implements ResourceManagerReloadListene
     }
 
     private static <T extends BlockEntity> void setupAndRender(
-        BlockEntityRenderer<T> renderer, T blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource
+        BlockEntityRenderer<T> renderer, T blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, Vec3 cameraPos
     ) {
         Level level = blockEntity.getLevel();
         int i;
@@ -99,7 +100,7 @@ public class BlockEntityRenderDispatcher implements ResourceManagerReloadListene
             i = 15728880;
         }
 
-        renderer.render(blockEntity, partialTick, poseStack, bufferSource, i, OverlayTexture.NO_OVERLAY);
+        renderer.render(blockEntity, partialTick, poseStack, bufferSource, i, OverlayTexture.NO_OVERLAY, cameraPos);
     }
 
     public void setLevel(@Nullable Level level) {

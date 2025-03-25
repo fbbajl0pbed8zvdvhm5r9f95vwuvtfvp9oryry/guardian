@@ -16,13 +16,10 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Saddleable;
 import net.minecraft.world.entity.animal.armadillo.Armadillo;
 import net.minecraft.world.entity.animal.horse.AbstractChestedHorse;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.PrimedTnt;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BoneMealItem;
 import net.minecraft.world.item.DispensibleContainerItem;
 import net.minecraft.world.item.DyeColor;
@@ -33,6 +30,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.BaseFireBlock;
@@ -70,6 +68,8 @@ public interface DispenseItemBehavior {
         DispenserBlock.registerProjectileBehavior(Items.TIPPED_ARROW);
         DispenserBlock.registerProjectileBehavior(Items.SPECTRAL_ARROW);
         DispenserBlock.registerProjectileBehavior(Items.EGG);
+        DispenserBlock.registerProjectileBehavior(Items.BLUE_EGG);
+        DispenserBlock.registerProjectileBehavior(Items.BROWN_EGG);
         DispenserBlock.registerProjectileBehavior(Items.SNOWBALL);
         DispenserBlock.registerProjectileBehavior(Items.EXPERIENCE_BOTTLE);
         DispenserBlock.registerProjectileBehavior(Items.SPLASH_POTION);
@@ -119,28 +119,6 @@ public interface DispenseItemBehavior {
                     }
 
                     return item;
-                }
-            }
-        );
-        DispenserBlock.registerBehavior(
-            Items.SADDLE,
-            new OptionalDispenseItemBehavior() {
-                @Override
-                public ItemStack execute(BlockSource blockSource, ItemStack item) {
-                    BlockPos blockPos = blockSource.pos().relative(blockSource.state().getValue(DispenserBlock.FACING));
-                    List<LivingEntity> list = blockSource.level()
-                        .getEntitiesOfClass(
-                            LivingEntity.class,
-                            new AABB(blockPos),
-                            livingEntity -> !(livingEntity instanceof Saddleable saddleable) ? false : !saddleable.isSaddled() && saddleable.isSaddleable()
-                        );
-                    if (!list.isEmpty()) {
-                        ((Saddleable)list.get(0)).equipSaddle(item.split(1), SoundSource.BLOCKS);
-                        this.setSuccess(true);
-                        return item;
-                    } else {
-                        return super.execute(blockSource, item);
-                    }
                 }
             }
         );
@@ -248,8 +226,11 @@ public interface DispenseItemBehavior {
                     serverLevel.setBlockAndUpdate(blockPos, blockState.setValue(BlockStateProperties.LIT, true));
                     serverLevel.gameEvent(null, GameEvent.BLOCK_CHANGE, blockPos);
                 } else if (blockState.getBlock() instanceof TntBlock) {
-                    TntBlock.explode(serverLevel, blockPos);
-                    serverLevel.removeBlock(blockPos, false);
+                    if (TntBlock.prime(serverLevel, blockPos)) {
+                        serverLevel.removeBlock(blockPos, false);
+                    } else {
+                        this.setSuccess(false);
+                    }
                 } else {
                     this.setSuccess(false);
                 }
@@ -276,17 +257,23 @@ public interface DispenseItemBehavior {
                 return item;
             }
         });
-        DispenserBlock.registerBehavior(Blocks.TNT, new DefaultDispenseItemBehavior() {
+        DispenserBlock.registerBehavior(Blocks.TNT, new OptionalDispenseItemBehavior() {
             @Override
             protected ItemStack execute(BlockSource blockSource, ItemStack item) {
-                Level level = blockSource.level();
-                BlockPos blockPos = blockSource.pos().relative(blockSource.state().getValue(DispenserBlock.FACING));
-                PrimedTnt primedTnt = new PrimedTnt(level, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, null);
-                level.addFreshEntity(primedTnt);
-                level.playSound(null, primedTnt.getX(), primedTnt.getY(), primedTnt.getZ(), SoundEvents.TNT_PRIMED, SoundSource.BLOCKS, 1.0F, 1.0F);
-                level.gameEvent(null, GameEvent.ENTITY_PLACE, blockPos);
-                item.shrink(1);
-                return item;
+                ServerLevel serverLevel = blockSource.level();
+                if (!serverLevel.getGameRules().getBoolean(GameRules.RULE_TNT_EXPLODES)) {
+                    this.setSuccess(false);
+                    return item;
+                } else {
+                    BlockPos blockPos = blockSource.pos().relative(blockSource.state().getValue(DispenserBlock.FACING));
+                    PrimedTnt primedTnt = new PrimedTnt(serverLevel, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, null);
+                    serverLevel.addFreshEntity(primedTnt);
+                    serverLevel.playSound(null, primedTnt.getX(), primedTnt.getY(), primedTnt.getZ(), SoundEvents.TNT_PRIMED, SoundSource.BLOCKS, 1.0F, 1.0F);
+                    serverLevel.gameEvent(null, GameEvent.ENTITY_PLACE, blockPos);
+                    item.shrink(1);
+                    this.setSuccess(true);
+                    return item;
+                }
             }
         });
         DispenserBlock.registerBehavior(
@@ -476,7 +463,7 @@ public interface DispenseItemBehavior {
                         }
                     }
 
-                    serverLevel.playSound((Player)null, blockPos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
+                    serverLevel.playSound(null, blockPos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 1.0F);
                     serverLevel.gameEvent(null, GameEvent.FLUID_PLACE, blockPos);
                     serverLevel.setBlockAndUpdate(blockPos2, Blocks.MUD.defaultBlockState());
                     return this.consumeWithRemainder(blockSource, item, new ItemStack(Items.GLASS_BOTTLE));

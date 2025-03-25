@@ -34,6 +34,8 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
     public static final int DATA_BREW_TIME = 0;
     public static final int DATA_FUEL_USES = 1;
     public static final int NUM_DATA_VALUES = 2;
+    private static final short DEFAULT_BREW_TIME = 0;
+    private static final byte DEFAULT_FUEL = 0;
     /**
      * The items currently placed in the slots of the brewing stand.
      */
@@ -199,12 +201,12 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
         super.loadAdditional(tag, registries);
         this.items = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
         ContainerHelper.loadAllItems(tag, this.items, registries);
-        this.brewTime = tag.getShort("BrewTime");
+        this.brewTime = tag.getShortOr("BrewTime", (short)0);
         if (this.brewTime > 0) {
             this.ingredient = this.items.get(3).getItem();
         }
 
-        this.fuel = tag.getByte("Fuel");
+        this.fuel = tag.getByteOr("Fuel", (byte)0);
     }
 
     @Override

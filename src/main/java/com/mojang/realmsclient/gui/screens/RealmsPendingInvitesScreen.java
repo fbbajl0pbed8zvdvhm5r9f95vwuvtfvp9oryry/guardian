@@ -40,7 +40,7 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
     private final Screen lastScreen;
     private final CompletableFuture<List<PendingInvite>> pendingInvites = CompletableFuture.supplyAsync(() -> {
         try {
-            return RealmsClient.create().pendingInvites().pendingInvites;
+            return RealmsClient.getOrCreate().pendingInvites().pendingInvites;
         } catch (RealmsServiceException realmsServiceException) {
             LOGGER.error("Couldn't list invites", realmsServiceException);
             return List.of();
@@ -91,7 +91,7 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
             String string = entry.pendingInvite.invitationId;
             CompletableFuture.<Boolean>supplyAsync(() -> {
                 try {
-                    RealmsClient realmsClient = RealmsClient.create();
+                    RealmsClient realmsClient = RealmsClient.getOrCreate();
                     if (accept) {
                         realmsClient.acceptInvitation(string);
                     } else {

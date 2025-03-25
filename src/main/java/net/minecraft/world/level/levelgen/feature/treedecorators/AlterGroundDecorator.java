@@ -1,10 +1,10 @@
 package net.minecraft.world.level.levelgen.feature.treedecorators;
 
-import com.google.common.collect.Lists;
 import com.mojang.serialization.MapCodec;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.TreeFeature;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 
 public class AlterGroundDecorator extends TreeDecorator {
@@ -24,18 +24,7 @@ public class AlterGroundDecorator extends TreeDecorator {
 
     @Override
     public void place(TreeDecorator.Context context) {
-        List<BlockPos> list = Lists.newArrayList();
-        List<BlockPos> list2 = context.roots();
-        List<BlockPos> list3 = context.logs();
-        if (list2.isEmpty()) {
-            list.addAll(list3);
-        } else if (!list3.isEmpty() && list2.get(0).getY() == list3.get(0).getY()) {
-            list.addAll(list3);
-            list.addAll(list2);
-        } else {
-            list.addAll(list2);
-        }
-
+        List<BlockPos> list = TreeFeature.getLowestTrunkOrRootOfTree(context);
         if (!list.isEmpty()) {
             int i = list.get(0).getY();
             list.stream().filter(pos -> pos.getY() == i).forEach(blockPos -> {

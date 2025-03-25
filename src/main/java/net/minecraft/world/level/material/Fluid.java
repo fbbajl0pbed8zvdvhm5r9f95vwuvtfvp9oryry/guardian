@@ -12,12 +12,15 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -58,6 +61,9 @@ public abstract class Fluid {
     }
 
     protected void randomTick(ServerLevel level, BlockPos pos, FluidState state, RandomSource random) {
+    }
+
+    protected void entityInside(Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier) {
     }
 
     @Nullable
@@ -101,6 +107,16 @@ public abstract class Fluid {
     }
 
     public abstract VoxelShape getShape(FluidState state, BlockGetter level, BlockPos pos);
+
+    @Nullable
+    public AABB getAABB(FluidState state, BlockGetter level, BlockPos pos) {
+        if (this.isEmpty()) {
+            return null;
+        }
+
+        float f = state.getHeight(level, pos);
+        return new AABB(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1.0, pos.getY() + f, pos.getZ() + 1.0);
+    }
 
     public Optional<SoundEvent> getPickupSound() {
         return Optional.empty();

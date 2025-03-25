@@ -14,7 +14,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -118,15 +117,20 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
     public static final String TAG_HAS_NECTAR = "HasNectar";
     public static final String TAG_FLOWER_POS = "flower_pos";
     public static final String TAG_HIVE_POS = "hive_pos";
+    public static final boolean DEFAULT_HAS_NECTAR = false;
+    private static final boolean DEFAULT_HAS_STUNG = false;
+    private static final int DEFAULT_TICKS_SINCE_POLLINATION = 0;
+    private static final int DEFAULT_CANNOT_ENTER_HIVE_TICKS = 0;
+    private static final int DEFAULT_CROPS_GROWN_SINCE_POLLINATION = 0;
     private static final UniformInt PERSISTENT_ANGER_TIME = TimeUtil.rangeOfSeconds(20, 39);
     @Nullable
     private UUID persistentAngerTarget;
     private float rollAmount;
     private float rollAmountO;
     private int timeSinceSting;
-    int ticksWithoutNectarSinceExitingHive;
-    private int stayOutOfHiveCountdown;
-    private int numCropsGrownSincePollination;
+    int ticksWithoutNectarSinceExitingHive = 0;
+    private int stayOutOfHiveCountdown = 0;
+    private int numCropsGrownSincePollination = 0;
     private static final int COOLDOWN_BEFORE_LOCATING_NEW_HIVE = 200;
     int remainingCooldownBeforeLocatingNewHive;
     private static final int COOLDOWN_BEFORE_LOCATING_NEW_FLOWER = 200;
@@ -192,14 +196,8 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
-        if (this.hasHive()) {
-            compound.put("hive_pos", NbtUtils.writeBlockPos(this.getHivePos()));
-        }
-
-        if (this.hasSavedFlowerPos()) {
-            compound.put("flower_pos", NbtUtils.writeBlockPos(this.getSavedFlowerPos()));
-        }
-
+        compound.storeNullable("hive_pos", BlockPos.CODEC, this.hivePos);
+        compound.storeNullable("flower_pos", BlockPos.CODEC, this.savedFlowerPos);
         compound.putBoolean("HasNectar", this.hasNectar());
         compound.putBoolean("HasStung", this.hasStung());
         compound.putInt("TicksSincePollination", this.ticksWithoutNectarSinceExitingHive);
@@ -214,13 +212,13 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.setHasNectar(compound.getBoolean("HasNectar"));
-        this.setHasStung(compound.getBoolean("HasStung"));
-        this.ticksWithoutNectarSinceExitingHive = compound.getInt("TicksSincePollination");
-        this.stayOutOfHiveCountdown = compound.getInt("CannotEnterHiveTicks");
-        this.numCropsGrownSincePollination = compound.getInt("CropsGrownSincePollination");
-        this.hivePos = NbtUtils.readBlockPos(compound, "hive_pos").orElse(null);
-        this.savedFlowerPos = NbtUtils.readBlockPos(compound, "flower_pos").orElse(null);
+        this.setHasNectar(compound.getBooleanOr("HasNectar", false));
+        this.setHasStung(compound.getBooleanOr("HasStung", false));
+        this.ticksWithoutNectarSinceExitingHive = compound.getIntOr("TicksSincePollination", 0);
+        this.stayOutOfHiveCountdown = compound.getIntOr("CannotEnterHiveTicks", 0);
+        this.numCropsGrownSincePollination = compound.getIntOr("CropsGrownSincePollination", 0);
+        this.hivePos = compound.read("hive_pos", BlockPos.CODEC).orElse(null);
+        this.savedFlowerPos = compound.read("flower_pos", BlockPos.CODEC).orElse(null);
         this.readPersistentAngerSaveData(this.level(), compound);
     }
 
@@ -348,7 +346,7 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
     }
 
     public static boolean isNightOrRaining(Level level) {
-        return level.dimensionType().hasSkyLight() && (level.isNight() || level.isRaining());
+        return level.dimensionType().hasSkyLight() && (level.isDarkOutside() || level.isRaining());
     }
 
     public void setStayOutOfHiveCountdown(int stayOutOfHiveCountdown) {
@@ -371,7 +369,7 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
     @Override
     protected void customServerAiStep(ServerLevel level) {
         boolean bl = this.hasStung();
-        if (this.isInWaterOrBubble()) {
+        if (this.isInWater()) {
             this.underWaterTicks++;
         } else {
             this.underWaterTicks = 0;

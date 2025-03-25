@@ -8,6 +8,7 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -25,9 +26,12 @@ public class CactusBlock extends Block {
     public static final MapCodec<CactusBlock> CODEC = simpleCodec(CactusBlock::new);
     public static final IntegerProperty AGE = BlockStateProperties.AGE_15;
     public static final int MAX_AGE = 15;
-    protected static final int AABB_OFFSET = 1;
-    protected static final VoxelShape COLLISION_SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 15.0, 15.0);
-    protected static final VoxelShape OUTLINE_SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 16.0, 15.0);
+    private static final VoxelShape SHAPE = Block.column(14.0, 0.0, 16.0);
+    private static final VoxelShape SHAPE_COLLISION = Block.column(14.0, 0.0, 15.0);
+    private static final int MAX_CACTUS_GROWING_HEIGHT = 3;
+    private static final int ATTEMPT_GROW_CACTUS_FLOWER_AGE = 8;
+    private static final double ATTEMPT_GROW_CACTUS_FLOWER_SMALL_CACTUS_CHANCE = 0.1;
+    private static final double ATTEMPT_GROW_CACTUS_FLOWER_TALL_CACTUS_CHANCE = 0.25;
 
     @Override
     public MapCodec<CactusBlock> codec() {
@@ -51,33 +55,40 @@ public class CactusBlock extends Block {
         BlockPos blockPos = pos.above();
         if (level.isEmptyBlock(blockPos)) {
             int i = 1;
+            int j = state.getValue(AGE);
 
             while (level.getBlockState(pos.below(i)).is(this)) {
-                i++;
+                if (++i == 3 && j == 15) {
+                    return;
+                }
             }
 
-            if (i < 3) {
-                int j = state.getValue(AGE);
-                if (j == 15) {
-                    level.setBlockAndUpdate(blockPos, this.defaultBlockState());
-                    BlockState blockState = state.setValue(AGE, 0);
-                    level.setBlock(pos, blockState, 4);
-                    level.neighborChanged(blockState, blockPos, this, null, false);
-                } else {
-                    level.setBlock(pos, state.setValue(AGE, j + 1), 4);
+            if (j == 8 && this.canSurvive(this.defaultBlockState(), level, pos.above())) {
+                double d = i >= 3 ? 0.25 : 0.1;
+                if (random.nextDouble() <= d) {
+                    level.setBlockAndUpdate(blockPos, Blocks.CACTUS_FLOWER.defaultBlockState());
                 }
+            } else if (j == 15 && i < 3) {
+                level.setBlockAndUpdate(blockPos, this.defaultBlockState());
+                BlockState blockState = state.setValue(AGE, 0);
+                level.setBlock(pos, blockState, 260);
+                level.neighborChanged(blockState, blockPos, this, null, false);
+            }
+
+            if (j < 15) {
+                level.setBlock(pos, state.setValue(AGE, j + 1), 260);
             }
         }
     }
 
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return COLLISION_SHAPE;
+        return SHAPE_COLLISION;
     }
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return OUTLINE_SHAPE;
+        return SHAPE;
     }
 
     @Override
@@ -112,7 +123,7 @@ public class CactusBlock extends Block {
     }
 
     @Override
-    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier) {
         entity.hurt(level.damageSources().cactus(), 1.0F);
     }
 

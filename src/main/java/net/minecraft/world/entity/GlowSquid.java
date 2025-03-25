@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.Blocks;
 
 public class GlowSquid extends Squid {
     private static final EntityDataAccessor<Integer> DATA_DARK_TICKS_REMAINING = SynchedEntityData.defineId(GlowSquid.class, EntityDataSerializers.INT);
+    private static final int DEFAULT_DARK_TICKS_REMAINING = 0;
 
     public GlowSquid(EntityType<? extends GlowSquid> entityType, Level level) {
         super(entityType, level);
@@ -71,7 +72,7 @@ public class GlowSquid extends Squid {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.setDarkTicks(compound.getInt("DarkTicksRemaining"));
+        this.setDarkTicks(compound.getIntOr("DarkTicksRemaining", 0));
     }
 
     @Override

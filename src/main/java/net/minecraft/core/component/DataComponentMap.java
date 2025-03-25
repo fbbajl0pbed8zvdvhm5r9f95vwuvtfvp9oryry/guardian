@@ -19,7 +19,7 @@ import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 import javax.annotation.Nullable;
 
-public interface DataComponentMap extends Iterable<TypedDataComponent<?>> {
+public interface DataComponentMap extends Iterable<TypedDataComponent<?>>, DataComponentGetter {
     DataComponentMap EMPTY = new DataComponentMap() {
         @Nullable
         @Override
@@ -82,24 +82,10 @@ public interface DataComponentMap extends Iterable<TypedDataComponent<?>> {
         return new DataComponentMap.Builder();
     }
 
-    @Nullable
-    <T> T get(DataComponentType<? extends T> component);
-
     Set<DataComponentType<?>> keySet();
 
     default boolean has(DataComponentType<?> component) {
         return this.get(component) != null;
-    }
-
-    default <T> T getOrDefault(DataComponentType<? extends T> component, T defaultValue) {
-        T object = this.get(component);
-        return object != null ? object : defaultValue;
-    }
-
-    @Nullable
-    default <T> TypedDataComponent<T> getTyped(DataComponentType<T> component) {
-        T object = this.get(component);
-        return object != null ? new TypedDataComponent<>(component, object) : null;
     }
 
     @Override

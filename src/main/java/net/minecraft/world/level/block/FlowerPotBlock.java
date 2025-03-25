@@ -36,8 +36,7 @@ public class FlowerPotBlock extends Block {
             .apply(instance, FlowerPotBlock::new)
     );
     private static final Map<Block, Block> POTTED_BY_CONTENT = Maps.newHashMap();
-    public static final float AABB_SIZE = 3.0F;
-    protected static final VoxelShape SHAPE = Block.box(5.0, 0.0, 5.0, 11.0, 6.0, 11.0);
+    private static final VoxelShape SHAPE = Block.column(6.0, 0.0, 6.0);
     private final Block potted;
 
     @Override
@@ -141,7 +140,7 @@ public class FlowerPotBlock extends Block {
                 level.setBlock(pos, this.opposite(state), 3);
                 EyeblossomBlock.Type type = EyeblossomBlock.Type.fromBoolean(bl).transform();
                 type.spawnTransformParticle(level, pos, random);
-                level.playSound((Player)null, pos, type.longSwitchSound(), SoundSource.BLOCKS, 1.0F, 1.0F);
+                level.playSound(null, pos, type.longSwitchSound(), SoundSource.BLOCKS, 1.0F, 1.0F);
             }
         }
 

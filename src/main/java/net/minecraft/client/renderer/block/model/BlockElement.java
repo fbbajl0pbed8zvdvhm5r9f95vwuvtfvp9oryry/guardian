@@ -18,52 +18,18 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 @Environment(EnvType.CLIENT)
-public class BlockElement {
+public record BlockElement(
+    Vector3fc from, Vector3fc to, Map<Direction, BlockElementFace> faces, @Nullable BlockElementRotation rotation, boolean shade, int lightEmission
+) {
     private static final boolean DEFAULT_RESCALE = false;
     private static final float MIN_EXTENT = -16.0F;
     private static final float MAX_EXTENT = 32.0F;
-    public final Vector3f from;
-    public final Vector3f to;
-    public final Map<Direction, BlockElementFace> faces;
-    @Nullable
-    public final BlockElementRotation rotation;
-    public final boolean shade;
-    public final int lightEmission;
 
-    public BlockElement(Vector3f from, Vector3f to, Map<Direction, BlockElementFace> faces) {
+    public BlockElement(Vector3fc from, Vector3fc to, Map<Direction, BlockElementFace> faces) {
         this(from, to, faces, null, true, 0);
-    }
-
-    public BlockElement(
-        Vector3f from, Vector3f to, Map<Direction, BlockElementFace> faces, @Nullable BlockElementRotation rotation, boolean shade, int lightEmission
-    ) {
-        this.from = from;
-        this.to = to;
-        this.faces = faces;
-        this.rotation = rotation;
-        this.shade = shade;
-        this.lightEmission = lightEmission;
-        this.fillUvs();
-    }
-
-    private void fillUvs() {
-        for (Entry<Direction, BlockElementFace> entry : this.faces.entrySet()) {
-            float[] fs = this.uvsByFace(entry.getKey());
-            entry.getValue().uv().setMissingUv(fs);
-        }
-    }
-
-    private float[] uvsByFace(Direction face) {
-        return switch (face) {
-            case DOWN -> new float[]{this.from.x(), 16.0F - this.to.z(), this.to.x(), 16.0F - this.from.z()};
-            case UP -> new float[]{this.from.x(), this.from.z(), this.to.x(), this.to.z()};
-            case NORTH -> new float[]{16.0F - this.to.x(), 16.0F - this.to.y(), 16.0F - this.from.x(), 16.0F - this.from.y()};
-            case SOUTH -> new float[]{this.from.x(), 16.0F - this.to.y(), this.to.x(), 16.0F - this.from.y()};
-            case WEST -> new float[]{this.from.z(), 16.0F - this.to.y(), this.to.z(), 16.0F - this.from.y()};
-            case EAST -> new float[]{16.0F - this.to.z(), 16.0F - this.to.y(), 16.0F - this.from.z(), 16.0F - this.from.y()};
-        };
     }
 
     @Environment(EnvType.CLIENT)

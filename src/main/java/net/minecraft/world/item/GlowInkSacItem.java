@@ -14,7 +14,7 @@ public class GlowInkSacItem extends Item implements SignApplicator {
     @Override
     public boolean tryApplyToSign(Level level, SignBlockEntity sign, boolean isFront, Player player) {
         if (sign.updateText(signText -> signText.setHasGlowingText(true), isFront)) {
-            level.playSound((Player)null, sign.getBlockPos(), SoundEvents.GLOW_INK_SAC_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.playSound(null, sign.getBlockPos(), SoundEvents.GLOW_INK_SAC_USE, SoundSource.BLOCKS, 1.0F, 1.0F);
             return true;
         } else {
             return false;

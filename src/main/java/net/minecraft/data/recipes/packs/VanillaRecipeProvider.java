@@ -1,6 +1,7 @@
 package net.minecraft.data.recipes.packs;
 
 import com.google.common.collect.ImmutableList;
+import com.mojang.datafixers.util.Pair;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
@@ -47,6 +48,8 @@ import net.minecraft.world.item.crafting.RepairItemRecipe;
 import net.minecraft.world.item.crafting.ShieldDecorationRecipe;
 import net.minecraft.world.item.crafting.SmokingRecipe;
 import net.minecraft.world.item.crafting.TippedArrowRecipe;
+import net.minecraft.world.item.equipment.trim.TrimPattern;
+import net.minecraft.world.item.equipment.trim.TrimPatterns;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
@@ -509,11 +512,11 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .define('A', Items.MILK_BUCKET)
             .define('B', Items.SUGAR)
             .define('C', Items.WHEAT)
-            .define('E', Items.EGG)
+            .define('E', ItemTags.EGGS)
             .pattern("AAA")
             .pattern("BEB")
             .pattern("CCC")
-            .unlockedBy("has_egg", this.has(Items.EGG))
+            .unlockedBy("has_egg", this.has(ItemTags.EGGS))
             .save(this.output);
         this.shaped(RecipeCategory.DECORATIONS, Blocks.CAMPFIRE)
             .define('L', ItemTags.LOGS)
@@ -1032,6 +1035,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
         this.shapeless(RecipeCategory.MISC, Items.GRAY_DYE, 2)
             .requires(Items.BLACK_DYE)
             .requires(Items.WHITE_DYE)
+            .group("gray_dye")
             .unlockedBy("has_white_dye", this.has(Items.WHITE_DYE))
             .unlockedBy("has_black_dye", this.has(Items.BLACK_DYE))
             .save(this.output);
@@ -1418,6 +1422,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
         this.threeByThreePacker(RecipeCategory.BUILDING_BLOCKS, Blocks.PACKED_ICE, Blocks.ICE);
         this.oneToOneConversionRecipe(Items.PINK_DYE, Blocks.PEONY, "pink_dye", 2);
         this.oneToOneConversionRecipe(Items.PINK_DYE, Blocks.PINK_TULIP, "pink_dye");
+        this.oneToOneConversionRecipe(Items.PINK_DYE, Blocks.CACTUS_FLOWER, "pink_dye");
         this.shapeless(RecipeCategory.MISC, Items.PINK_DYE, 2)
             .requires(Items.RED_DYE)
             .requires(Items.WHITE_DYE)
@@ -1441,7 +1446,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
         this.shapeless(RecipeCategory.FOOD, Items.PUMPKIN_PIE)
             .requires(Blocks.PUMPKIN)
             .requires(Items.SUGAR)
-            .requires(Items.EGG)
+            .requires(ItemTags.EGGS)
             .unlockedBy("has_carved_pumpkin", this.has(Blocks.CARVED_PUMPKIN))
             .unlockedBy("has_pumpkin", this.has(Blocks.PUMPKIN))
             .save(this.output);
@@ -1883,6 +1888,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .save(this.output);
         this.oneToOneConversionRecipe(Items.YELLOW_DYE, Blocks.DANDELION, "yellow_dye");
         this.oneToOneConversionRecipe(Items.YELLOW_DYE, Blocks.SUNFLOWER, "yellow_dye", 2);
+        this.oneToOneConversionRecipe(Items.YELLOW_DYE, Blocks.WILDFLOWERS, "yellow_dye");
         this.nineBlockStorageRecipes(RecipeCategory.FOOD, Items.DRIED_KELP, RecipeCategory.BUILDING_BLOCKS, Items.DRIED_KELP_BLOCK);
         this.shaped(RecipeCategory.MISC, Blocks.CONDUIT)
             .define('#', Items.NAUTILUS_SHELL)
@@ -1992,11 +1998,12 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .save(this.output);
         this.shaped(RecipeCategory.DECORATIONS, Blocks.LODESTONE)
             .define('S', Items.CHISELED_STONE_BRICKS)
-            .define('#', Items.NETHERITE_INGOT)
+            .define('#', Items.IRON_INGOT)
             .pattern("SSS")
             .pattern("S#S")
             .pattern("SSS")
-            .unlockedBy("has_netherite_ingot", this.has(Items.NETHERITE_INGOT))
+            .unlockedBy("has_iron_ingot", this.has(Items.IRON_INGOT))
+            .unlockedBy("has_lodestone", this.has(Items.LODESTONE))
             .save(this.output);
         this.nineBlockStorageRecipesRecipesWithCustomUnpacking(
             RecipeCategory.MISC,
@@ -2309,6 +2316,9 @@ public class VanillaRecipeProvider extends RecipeProvider {
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(Blocks.COBBLED_DEEPSLATE), RecipeCategory.BUILDING_BLOCKS, Blocks.DEEPSLATE, 0.1F, 200)
             .unlockedBy("has_cobbled_deepslate", this.has(Blocks.COBBLED_DEEPSLATE))
             .save(this.output);
+        SimpleCookingRecipeBuilder.smelting(this.tag(ItemTags.LEAVES), RecipeCategory.MISC, Blocks.LEAF_LITTER, 0.1F, 200)
+            .unlockedBy("has_leaves", this.has(ItemTags.LEAVES))
+            .save(this.output);
         this.oreBlasting(COAL_SMELTABLES, RecipeCategory.MISC, Items.COAL, 0.1F, 100, "coal");
         this.oreBlasting(IRON_SMELTABLES, RecipeCategory.MISC, Items.IRON_INGOT, 0.7F, 100, "iron_ingot");
         this.oreBlasting(COPPER_SMELTABLES, RecipeCategory.MISC, Items.COPPER_INGOT, 0.7F, 100, "copper_ingot");
@@ -2620,7 +2630,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
         this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.DEEPSLATE_TILE_SLAB, Blocks.DEEPSLATE_TILES, 2);
         this.stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, Blocks.DEEPSLATE_TILE_STAIRS, Blocks.DEEPSLATE_TILES);
         this.stonecutterResultFromBase(RecipeCategory.DECORATIONS, Blocks.DEEPSLATE_TILE_WALL, Blocks.DEEPSLATE_TILES);
-        smithingTrims().forEach(trimTemplate -> this.trimSmithing(trimTemplate.template(), trimTemplate.id()));
+        smithingTrims().forEach(trimTemplate -> this.trimSmithing(trimTemplate.template(), trimTemplate.patternId(), trimTemplate.recipeId()));
         this.netheriteSmithing(Items.DIAMOND_CHESTPLATE, RecipeCategory.COMBAT, Items.NETHERITE_CHESTPLATE);
         this.netheriteSmithing(Items.DIAMOND_LEGGINGS, RecipeCategory.COMBAT, Items.NETHERITE_LEGGINGS);
         this.netheriteSmithing(Items.DIAMOND_HELMET, RecipeCategory.COMBAT, Items.NETHERITE_HELMET);
@@ -2804,29 +2814,34 @@ public class VanillaRecipeProvider extends RecipeProvider {
 
     public static Stream<VanillaRecipeProvider.TrimTemplate> smithingTrims() {
         return Stream.of(
-                Items.BOLT_ARMOR_TRIM_SMITHING_TEMPLATE,
-                Items.COAST_ARMOR_TRIM_SMITHING_TEMPLATE,
-                Items.DUNE_ARMOR_TRIM_SMITHING_TEMPLATE,
-                Items.EYE_ARMOR_TRIM_SMITHING_TEMPLATE,
-                Items.FLOW_ARMOR_TRIM_SMITHING_TEMPLATE,
-                Items.HOST_ARMOR_TRIM_SMITHING_TEMPLATE,
-                Items.RAISER_ARMOR_TRIM_SMITHING_TEMPLATE,
-                Items.RIB_ARMOR_TRIM_SMITHING_TEMPLATE,
-                Items.SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE,
-                Items.SHAPER_ARMOR_TRIM_SMITHING_TEMPLATE,
-                Items.SILENCE_ARMOR_TRIM_SMITHING_TEMPLATE,
-                Items.SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE,
-                Items.SPIRE_ARMOR_TRIM_SMITHING_TEMPLATE,
-                Items.TIDE_ARMOR_TRIM_SMITHING_TEMPLATE,
-                Items.VEX_ARMOR_TRIM_SMITHING_TEMPLATE,
-                Items.WARD_ARMOR_TRIM_SMITHING_TEMPLATE,
-                Items.WAYFINDER_ARMOR_TRIM_SMITHING_TEMPLATE,
-                Items.WILD_ARMOR_TRIM_SMITHING_TEMPLATE
+                Pair.of(Items.BOLT_ARMOR_TRIM_SMITHING_TEMPLATE, TrimPatterns.BOLT),
+                Pair.of(Items.COAST_ARMOR_TRIM_SMITHING_TEMPLATE, TrimPatterns.COAST),
+                Pair.of(Items.DUNE_ARMOR_TRIM_SMITHING_TEMPLATE, TrimPatterns.DUNE),
+                Pair.of(Items.EYE_ARMOR_TRIM_SMITHING_TEMPLATE, TrimPatterns.EYE),
+                Pair.of(Items.FLOW_ARMOR_TRIM_SMITHING_TEMPLATE, TrimPatterns.FLOW),
+                Pair.of(Items.HOST_ARMOR_TRIM_SMITHING_TEMPLATE, TrimPatterns.HOST),
+                Pair.of(Items.RAISER_ARMOR_TRIM_SMITHING_TEMPLATE, TrimPatterns.RAISER),
+                Pair.of(Items.RIB_ARMOR_TRIM_SMITHING_TEMPLATE, TrimPatterns.RIB),
+                Pair.of(Items.SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE, TrimPatterns.SENTRY),
+                Pair.of(Items.SHAPER_ARMOR_TRIM_SMITHING_TEMPLATE, TrimPatterns.SHAPER),
+                Pair.of(Items.SILENCE_ARMOR_TRIM_SMITHING_TEMPLATE, TrimPatterns.SILENCE),
+                Pair.of(Items.SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE, TrimPatterns.SNOUT),
+                Pair.of(Items.SPIRE_ARMOR_TRIM_SMITHING_TEMPLATE, TrimPatterns.SPIRE),
+                Pair.of(Items.TIDE_ARMOR_TRIM_SMITHING_TEMPLATE, TrimPatterns.TIDE),
+                Pair.of(Items.VEX_ARMOR_TRIM_SMITHING_TEMPLATE, TrimPatterns.VEX),
+                Pair.of(Items.WARD_ARMOR_TRIM_SMITHING_TEMPLATE, TrimPatterns.WARD),
+                Pair.of(Items.WAYFINDER_ARMOR_TRIM_SMITHING_TEMPLATE, TrimPatterns.WAYFINDER),
+                Pair.of(Items.WILD_ARMOR_TRIM_SMITHING_TEMPLATE, TrimPatterns.WILD)
             )
             .map(
-                item -> new VanillaRecipeProvider.TrimTemplate(
-                    item, ResourceKey.create(Registries.RECIPE, ResourceLocation.withDefaultNamespace(getItemName(item) + "_smithing_trim"))
-                )
+                pair -> {
+                    Item item = (Item)pair.getFirst();
+                    ResourceKey<TrimPattern> resourceKey = (ResourceKey<TrimPattern>)pair.getSecond();
+                    ResourceKey<Recipe<?>> resourceKey2 = ResourceKey.create(
+                        Registries.RECIPE, ResourceLocation.withDefaultNamespace(getItemName(item) + "_smithing_trim")
+                    );
+                    return new VanillaRecipeProvider.TrimTemplate(item, resourceKey, resourceKey2);
+                }
             );
     }
 
@@ -2871,7 +2886,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
         }
     }
 
-    public record TrimTemplate(Item template, ResourceKey<Recipe<?>> id) {
+    public record TrimTemplate(Item template, ResourceKey<TrimPattern> patternId, ResourceKey<Recipe<?>> recipeId) {
     }
 }
 

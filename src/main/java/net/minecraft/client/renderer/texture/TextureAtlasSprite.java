@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.texture;
 
+import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -60,8 +61,8 @@ public class TextureAtlasSprite {
         final SpriteTicker spriteTicker = this.contents.createTicker();
         return spriteTicker != null ? new TextureAtlasSprite.Ticker() {
             @Override
-            public void tickAndUpload() {
-                spriteTicker.tickAndUpload(TextureAtlasSprite.this.x, TextureAtlasSprite.this.y);
+            public void tickAndUpload(GpuTexture texture) {
+                spriteTicker.tickAndUpload(TextureAtlasSprite.this.x, TextureAtlasSprite.this.y, texture);
             }
 
             @Override
@@ -114,8 +115,8 @@ public class TextureAtlasSprite {
         return "TextureAtlasSprite{contents='" + this.contents + "', u0=" + this.u0 + ", u1=" + this.u1 + ", v0=" + this.v0 + ", v1=" + this.v1 + "}";
     }
 
-    public void uploadFirstFrame() {
-        this.contents.uploadFirstFrame(this.x, this.y);
+    public void uploadFirstFrame(GpuTexture texture) {
+        this.contents.uploadFirstFrame(this.x, this.y, texture);
     }
 
     private float atlasSize() {
@@ -134,7 +135,7 @@ public class TextureAtlasSprite {
 
     @Environment(EnvType.CLIENT)
     public interface Ticker extends AutoCloseable {
-        void tickAndUpload();
+        void tickAndUpload(GpuTexture texture);
 
         @Override
         void close();

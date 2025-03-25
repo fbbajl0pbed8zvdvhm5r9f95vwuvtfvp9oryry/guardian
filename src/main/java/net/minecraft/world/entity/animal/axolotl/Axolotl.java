@@ -3,6 +3,7 @@ package net.minecraft.world.entity.animal.axolotl;
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.Dynamic;
+import io.netty.buffer.ByteBuf;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -10,8 +11,12 @@ import java.util.function.IntFunction;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -41,7 +46,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.SpawnGroupData;
-import net.minecraft.world.entity.VariantHolder;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -65,7 +69,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
 
-public class Axolotl extends Animal implements VariantHolder<Axolotl.Variant>, Bucketable {
+public class Axolotl extends Animal implements Bucketable {
     public static final int TOTAL_PLAYDEAD_TIME = 200;
     private static final int POSE_ANIMATION_TICKS = 10;
     protected static final ImmutableList<? extends SensorType<? extends Sensor<? super Axolotl>>> SENSOR_TYPES = ImmutableList.of(
@@ -102,6 +106,7 @@ public class Axolotl extends Animal implements VariantHolder<Axolotl.Variant>, B
     public static final String VARIANT_TAG = "Variant";
     private static final int REHYDRATE_AIR_SUPPLY = 1800;
     private static final int REGEN_BUFF_MAX_DURATION = 2400;
+    private static final boolean DEFAULT_FROM_BUCKET = false;
     public final BinaryAnimator playingDeadAnimator = new BinaryAnimator(10, Mth::easeInOutSine);
     public final BinaryAnimator inWaterAnimator = new BinaryAnimator(10, Mth::easeInOutSine);
     public final BinaryAnimator onGroundAnimator = new BinaryAnimator(10, Mth::easeInOutSine);
@@ -131,15 +136,15 @@ public class Axolotl extends Animal implements VariantHolder<Axolotl.Variant>, B
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
-        compound.putInt("Variant", this.getVariant().getId());
+        compound.store("Variant", Axolotl.Variant.LEGACY_CODEC, this.getVariant());
         compound.putBoolean("FromBucket", this.fromBucket());
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.setVariant(Axolotl.Variant.byId(compound.getInt("Variant")));
-        this.setFromBucket(compound.getBoolean("FromBucket"));
+        this.setVariant(compound.read("Variant", Axolotl.Variant.LEGACY_CODEC).orElse(Axolotl.Variant.DEFAULT));
+        this.setFromBucket(compound.getBooleanOr("FromBucket", false));
     }
 
     @Override
@@ -181,8 +186,8 @@ public class Axolotl extends Animal implements VariantHolder<Axolotl.Variant>, B
     public void baseTick() {
         int i = this.getAirSupply();
         super.baseTick();
-        if (!this.isNoAi()) {
-            this.handleAirSupply(i);
+        if (!this.isNoAi() && this.level() instanceof ServerLevel serverLevel) {
+            this.handleAirSupply(serverLevel, i);
         }
 
         if (this.level().isClientSide()) {
@@ -194,7 +199,7 @@ public class Axolotl extends Animal implements VariantHolder<Axolotl.Variant>, B
         Axolotl.AnimationState animationState;
         if (this.isPlayingDead()) {
             animationState = Axolotl.AnimationState.PLAYING_DEAD;
-        } else if (this.isInWaterOrBubble()) {
+        } else if (this.isInWater()) {
             animationState = Axolotl.AnimationState.IN_WATER;
         } else if (this.onGround()) {
             animationState = Axolotl.AnimationState.ON_GROUND;
@@ -209,12 +214,12 @@ public class Axolotl extends Animal implements VariantHolder<Axolotl.Variant>, B
         this.movingAnimator.tick(bl);
     }
 
-    protected void handleAirSupply(int airSupply) {
-        if (this.isAlive() && !this.isInWaterRainOrBubble()) {
+    protected void handleAirSupply(ServerLevel level, int airSupply) {
+        if (this.isAlive() && !this.isInWaterOrRain()) {
             this.setAirSupply(airSupply - 1);
             if (this.getAirSupply() == -20) {
                 this.setAirSupply(0);
-                this.hurt(this.damageSources().dryOut(), 2.0F);
+                this.hurtServer(level, this.damageSources().dryOut(), 2.0F);
             }
         } else {
             this.setAirSupply(this.getMaxAirSupply());
@@ -235,8 +240,30 @@ public class Axolotl extends Animal implements VariantHolder<Axolotl.Variant>, B
         return Axolotl.Variant.byId(this.entityData.get(DATA_VARIANT));
     }
 
-    public void setVariant(Axolotl.Variant variant) {
+    private void setVariant(Axolotl.Variant variant) {
         this.entityData.set(DATA_VARIANT, variant.getId());
+    }
+
+    @Nullable
+    @Override
+    public <T> T get(DataComponentType<? extends T> component) {
+        return component == DataComponents.AXOLOTL_VARIANT ? castComponentValue((DataComponentType<T>)component, this.getVariant()) : super.get(component);
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentGetter componentGetter) {
+        this.applyImplicitComponentIfPresent(componentGetter, DataComponents.AXOLOTL_VARIANT);
+        super.applyImplicitComponents(componentGetter);
+    }
+
+    @Override
+    protected <T> boolean applyImplicitComponent(DataComponentType<T> component, T value) {
+        if (component == DataComponents.AXOLOTL_VARIANT) {
+            this.setVariant(castComponentValue(DataComponents.AXOLOTL_VARIANT, value));
+            return true;
+        } else {
+            return super.applyImplicitComponent(component, value);
+        }
     }
 
     private static boolean useRareVariant(RandomSource random) {
@@ -367,8 +394,8 @@ public class Axolotl extends Animal implements VariantHolder<Axolotl.Variant>, B
     @Override
     public void saveToBucketTag(ItemStack stack) {
         Bucketable.saveDefaultDataToBucketTag(this, stack);
+        stack.copyFrom(DataComponents.AXOLOTL_VARIANT, this);
         CustomData.update(DataComponents.BUCKET_ENTITY_DATA, stack, tag -> {
-            tag.putInt("Variant", this.getVariant().getId());
             tag.putInt("Age", this.getAge());
             Brain<?> brain = this.getBrain();
             if (brain.hasMemoryValue(MemoryModuleType.HAS_HUNTING_COOLDOWN)) {
@@ -380,14 +407,12 @@ public class Axolotl extends Animal implements VariantHolder<Axolotl.Variant>, B
     @Override
     public void loadFromBucketTag(CompoundTag tag) {
         Bucketable.loadDefaultDataFromBucketTag(this, tag);
-        this.setVariant(Axolotl.Variant.byId(tag.getInt("Variant")));
-        if (tag.contains("Age")) {
-            this.setAge(tag.getInt("Age"));
-        }
-
-        if (tag.contains("HuntingCooldown")) {
-            this.getBrain().setMemoryWithExpiry(MemoryModuleType.HAS_HUNTING_COOLDOWN, true, tag.getLong("HuntingCooldown"));
-        }
+        this.setAge(tag.getIntOr("Age", 0));
+        tag.getLong("HuntingCooldown")
+            .ifPresentOrElse(
+                long_ -> this.getBrain().setMemoryWithExpiry(MemoryModuleType.HAS_HUNTING_COOLDOWN, true, tag.getLongOr("HuntingCooldown", 0L)),
+                () -> this.getBrain().setMemory(MemoryModuleType.HAS_HUNTING_COOLDOWN, Optional.empty())
+            );
     }
 
     @Override
@@ -429,7 +454,7 @@ public class Axolotl extends Animal implements VariantHolder<Axolotl.Variant>, B
             player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, j, 0), this);
         }
 
-        player.removeEffect(MobEffects.DIG_SLOWDOWN);
+        player.removeEffect(MobEffects.MINING_FATIGUE);
     }
 
     @Override
@@ -487,7 +512,7 @@ public class Axolotl extends Animal implements VariantHolder<Axolotl.Variant>, B
 
     @Override
     public void travel(Vec3 travelVector) {
-        if (this.isControlledByLocalInstance() && this.isInWater()) {
+        if (this.isInWater()) {
             this.moveRelative(this.getSpeed(), travelVector);
             this.move(MoverType.SELF, this.getDeltaMovement());
             this.setDeltaMovement(this.getDeltaMovement().scale(0.9));
@@ -578,8 +603,12 @@ public class Axolotl extends Animal implements VariantHolder<Axolotl.Variant>, B
         CYAN(3, "cyan", true),
         BLUE(4, "blue", false);
 
+        public static final Axolotl.Variant DEFAULT = LUCY;
         private static final IntFunction<Axolotl.Variant> BY_ID = ByIdMap.continuous(Axolotl.Variant::getId, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
+        public static final StreamCodec<ByteBuf, Axolotl.Variant> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, Axolotl.Variant::getId);
         public static final Codec<Axolotl.Variant> CODEC = StringRepresentable.fromEnum(Axolotl.Variant::values);
+        @Deprecated
+        public static final Codec<Axolotl.Variant> LEGACY_CODEC = Codec.INT.xmap(BY_ID::apply, Axolotl.Variant::getId);
         private final int id;
         private final String name;
         private final boolean common;

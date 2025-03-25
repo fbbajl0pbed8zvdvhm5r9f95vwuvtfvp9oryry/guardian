@@ -409,6 +409,12 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(LootItem.lootTableItem(Items.GOLDEN_HORSE_ARMOR))
                         .add(LootItem.lootTableItem(Items.DIAMOND_HORSE_ARMOR))
                 )
+                .withPool(
+                    LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(Items.BUNDLE).setWeight(1).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F))))
+                        .add(EmptyLootItem.emptyItem().setWeight(2))
+                )
         );
         output.accept(
             BuiltInLootTables.VILLAGE_TOOLSMITH,
@@ -437,6 +443,12 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(LootItem.lootTableItem(Items.COMPASS).setWeight(5))
                         .add(LootItem.lootTableItem(Items.BREAD).setWeight(15).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 4.0F))))
                         .add(LootItem.lootTableItem(Items.STICK).setWeight(5).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F))))
+                )
+                .withPool(
+                    LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(Items.BUNDLE).setWeight(1).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F))))
+                        .add(EmptyLootItem.emptyItem().setWeight(2))
                 )
         );
         output.accept(
@@ -545,6 +557,12 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(LootItem.lootTableItem(Items.SADDLE).setWeight(1))
                         .add(LootItem.lootTableItem(Items.EMERALD).setWeight(1).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 4.0F))))
                 )
+                .withPool(
+                    LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(Items.BUNDLE).setWeight(1).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F))))
+                        .add(EmptyLootItem.emptyItem().setWeight(2))
+                )
         );
         output.accept(
             BuiltInLootTables.VILLAGE_TEMPLE,
@@ -577,6 +595,12 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(LootItem.lootTableItem(Items.EMERALD).setWeight(2).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 4.0F))))
                         .add(LootItem.lootTableItem(Blocks.OAK_SAPLING).setWeight(5).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F))))
                 )
+                .withPool(
+                    LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(Items.BUNDLE).setWeight(1).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F))))
+                        .add(EmptyLootItem.emptyItem().setWeight(2))
+                )
         );
         output.accept(
             BuiltInLootTables.VILLAGE_TAIGA_HOUSE,
@@ -605,6 +629,12 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(LootItem.lootTableItem(Items.SPRUCE_SIGN).setWeight(1))
                         .add(LootItem.lootTableItem(Items.SPRUCE_LOG).setWeight(10).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 5.0F))))
                 )
+                .withPool(
+                    LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(Items.BUNDLE).setWeight(1).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F))))
+                        .add(EmptyLootItem.emptyItem().setWeight(2))
+                )
         );
         output.accept(
             BuiltInLootTables.VILLAGE_SAVANNA_HOUSE,
@@ -626,6 +656,12 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(LootItem.lootTableItem(Items.SADDLE).setWeight(1))
                         .add(LootItem.lootTableItem(Blocks.TORCH).setWeight(1).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F))))
                         .add(LootItem.lootTableItem(Items.BUCKET).setWeight(1))
+                )
+                .withPool(
+                    LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(Items.BUNDLE).setWeight(1).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F))))
+                        .add(EmptyLootItem.emptyItem().setWeight(2))
                 )
         );
         output.accept(
@@ -649,6 +685,12 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(LootItem.lootTableItem(Items.SNOWBALL).setWeight(10).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 7.0F))))
                         .add(LootItem.lootTableItem(Items.COAL).setWeight(5).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 4.0F))))
                 )
+                .withPool(
+                    LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(Items.BUNDLE).setWeight(1).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F))))
+                        .add(EmptyLootItem.emptyItem().setWeight(2))
+                )
         );
         output.accept(
             BuiltInLootTables.VILLAGE_DESERT_HOUSE,
@@ -664,6 +706,12 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(LootItem.lootTableItem(Items.BOOK).setWeight(1))
                         .add(LootItem.lootTableItem(Blocks.DEAD_BUSH).setWeight(2).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F))))
                         .add(LootItem.lootTableItem(Items.EMERALD).setWeight(1).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 3.0F))))
+                )
+                .withPool(
+                    LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(Items.BUNDLE).setWeight(1).apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F))))
+                        .add(EmptyLootItem.emptyItem().setWeight(2))
                 )
         );
         output.accept(BuiltInLootTables.WOODLAND_MANSION, this.woodlandMansionLootTable());
@@ -738,6 +786,12 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                         .add(LootItem.lootTableItem(Items.BELL).setWeight(1))
                         .add(LootItem.lootTableItem(Items.ENCHANTED_GOLDEN_APPLE).setWeight(1))
                         .add(LootItem.lootTableItem(Items.GOLD_BLOCK).setWeight(1).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F))))
+                )
+                .withPool(
+                    LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(EmptyLootItem.emptyItem().setWeight(1))
+                        .add(LootItem.lootTableItem(Items.LODESTONE).setWeight(2).apply(SetItemCountFunction.setCount(UniformGenerator.between(1.0F, 2.0F))))
                 )
         );
         output.accept(
@@ -1405,7 +1459,7 @@ public record VanillaChestLoot(HolderLookup.Provider registries) implements Loot
                             .apply(
                                 SetStewEffectFunction.stewEffect()
                                     .withEffect(MobEffects.NIGHT_VISION, UniformGenerator.between(7.0F, 10.0F))
-                                    .withEffect(MobEffects.JUMP, UniformGenerator.between(7.0F, 10.0F))
+                                    .withEffect(MobEffects.JUMP_BOOST, UniformGenerator.between(7.0F, 10.0F))
                                     .withEffect(MobEffects.WEAKNESS, UniformGenerator.between(6.0F, 8.0F))
                                     .withEffect(MobEffects.BLINDNESS, UniformGenerator.between(5.0F, 7.0F))
                                     .withEffect(MobEffects.POISON, UniformGenerator.between(10.0F, 20.0F))

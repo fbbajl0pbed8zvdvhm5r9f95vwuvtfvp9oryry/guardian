@@ -28,6 +28,7 @@ import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BaseRailBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
@@ -257,7 +258,7 @@ public class LevelChunk extends ChunkAccess {
 
     @Nullable
     @Override
-    public BlockState setBlockState(BlockPos pos, BlockState state, boolean isMoving) {
+    public BlockState setBlockState(BlockPos pos, BlockState state, int flags) {
         int i = pos.getY();
         LevelChunkSection levelChunkSection = this.getSection(this.getSectionIndex(i));
         boolean bl = levelChunkSection.hasOnlyAir();
@@ -293,39 +294,50 @@ public class LevelChunk extends ChunkAccess {
             profilerFiller.pop();
         }
 
-        boolean bl3 = blockState.hasBlockEntity();
-        if (!this.level.isClientSide) {
-            blockState.onRemove(this.level, pos, state, isMoving);
-        } else if (!blockState.is(block) && bl3) {
+        boolean bl3 = !blockState.is(block);
+        boolean bl4 = (flags & 64) != 0;
+        boolean bl5 = (flags & 256) == 0;
+        if (bl3 && blockState.hasBlockEntity()) {
+            if (!this.level.isClientSide && bl5) {
+                BlockEntity blockEntity = this.level.getBlockEntity(pos);
+                if (blockEntity != null) {
+                    blockEntity.preRemoveSideEffects(pos, blockState);
+                }
+            }
+
             this.removeBlockEntity(pos);
+        }
+
+        if ((bl3 || block instanceof BaseRailBlock) && this.level instanceof ServerLevel serverLevel && ((flags & 1) != 0 || bl4)) {
+            blockState.affectNeighborsAfterRemoval(serverLevel, pos, bl4);
         }
 
         if (!levelChunkSection.getBlockState(j, k, l).is(block)) {
             return null;
         }
 
-        if (!this.level.isClientSide) {
-            state.onPlace(this.level, pos, blockState, isMoving);
+        if (!this.level.isClientSide && (flags & 512) == 0) {
+            state.onPlace(this.level, pos, blockState, bl4);
         }
 
         if (state.hasBlockEntity()) {
-            BlockEntity blockEntity = this.getBlockEntity(pos, LevelChunk.EntityCreationType.CHECK);
-            if (blockEntity != null && !blockEntity.isValidBlockState(state)) {
+            BlockEntity blockEntity2 = this.getBlockEntity(pos, LevelChunk.EntityCreationType.CHECK);
+            if (blockEntity2 != null && !blockEntity2.isValidBlockState(state)) {
                 LOGGER.warn(
-                    "Found mismatched block entity @ {}: type = {}, state = {}", pos, blockEntity.getType().builtInRegistryHolder().key().location(), state
+                    "Found mismatched block entity @ {}: type = {}, state = {}", pos, blockEntity2.getType().builtInRegistryHolder().key().location(), state
                 );
                 this.removeBlockEntity(pos);
-                blockEntity = null;
+                blockEntity2 = null;
             }
 
-            if (blockEntity == null) {
-                blockEntity = ((EntityBlock)block).newBlockEntity(pos, state);
-                if (blockEntity != null) {
-                    this.addAndRegisterBlockEntity(blockEntity);
+            if (blockEntity2 == null) {
+                blockEntity2 = ((EntityBlock)block).newBlockEntity(pos, state);
+                if (blockEntity2 != null) {
+                    this.addAndRegisterBlockEntity(blockEntity2);
                 }
             } else {
-                blockEntity.setBlockState(state);
-                this.updateBlockEntityTicker(blockEntity);
+                blockEntity2.setBlockState(state);
+                this.updateBlockEntityTicker(blockEntity2);
             }
         }
 
@@ -502,20 +514,16 @@ public class LevelChunk extends ChunkAccess {
         return false;
     }
 
-    public void replaceWithPacketData(FriendlyByteBuf buffer, CompoundTag tag, Consumer<ClientboundLevelChunkPacketData.BlockEntityTagOutput> outputTagConsumer) {
+    public void replaceWithPacketData(
+        FriendlyByteBuf buffer, Map<Heightmap.Types, long[]> heightmaps, Consumer<ClientboundLevelChunkPacketData.BlockEntityTagOutput> outputTagConsumer
+    ) {
         this.clearAllBlockEntities();
 
         for (LevelChunkSection levelChunkSection : this.sections) {
             levelChunkSection.read(buffer);
         }
 
-        for (Heightmap.Types types : Heightmap.Types.values()) {
-            String string = types.getSerializationKey();
-            if (tag.contains(string, 12)) {
-                this.setHeightmap(types, tag.getLongArray(string));
-            }
-        }
-
+        heightmaps.forEach(this::setHeightmap);
         this.initializeLightSources();
         outputTagConsumer.accept((pos, blockEntityType, blockEntityTag) -> {
             BlockEntity blockEntity = this.getBlockEntity(pos, LevelChunk.EntityCreationType.IMMEDIATE);
@@ -559,7 +567,7 @@ public class LevelChunk extends ChunkAccess {
                     if (!(blockState.getBlock() instanceof LiquidBlock)) {
                         BlockState blockState2 = Block.updateFromNeighbourShapes(blockState, level, blockPos);
                         if (blockState2 != blockState) {
-                            level.setBlock(blockPos, blockState2, 20);
+                            level.setBlock(blockPos, blockState2, 276);
                         }
                     }
                 }
@@ -580,7 +588,7 @@ public class LevelChunk extends ChunkAccess {
     private BlockEntity promotePendingBlockEntity(BlockPos pos, CompoundTag tag) {
         BlockState blockState = this.getBlockState(pos);
         BlockEntity blockEntity;
-        if ("DUMMY".equals(tag.getString("id"))) {
+        if ("DUMMY".equals(tag.getStringOr("id", ""))) {
             if (blockState.hasBlockEntity()) {
                 blockEntity = ((EntityBlock)blockState.getBlock()).newBlockEntity(pos, blockState);
             } else {

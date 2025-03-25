@@ -11,7 +11,6 @@ import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.GameType;
 
 public class SpectateCommand {
     private static final SimpleCommandExceptionType ERROR_SELF = new SimpleCommandExceptionType(Component.translatable("commands.spectate.self"));
@@ -46,7 +45,7 @@ public class SpectateCommand {
             throw ERROR_SELF.create();
         }
 
-        if (player.gameMode.getGameModeForPlayer() != GameType.SPECTATOR) {
+        if (!player.isSpectator()) {
             throw ERROR_NOT_SPECTATOR.create(player.getDisplayName());
         }
 

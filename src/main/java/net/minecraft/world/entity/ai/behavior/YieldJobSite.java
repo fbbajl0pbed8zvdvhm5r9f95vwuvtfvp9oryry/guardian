@@ -32,7 +32,7 @@ public class YieldJobSite {
                             return false;
                         }
 
-                        if (villager.getVillagerData().getProfession() != VillagerProfession.NONE) {
+                        if (!villager.getVillagerData().profession().is(VillagerProfession.NONE)) {
                             return false;
                         }
 
@@ -71,8 +71,8 @@ public class YieldJobSite {
             return false;
         } else {
             Optional<GlobalPos> optional = villager.getBrain().getMemory(MemoryModuleType.JOB_SITE);
-            VillagerProfession villagerProfession = villager.getVillagerData().getProfession();
-            if (villagerProfession.heldJobSite().test(poi)) {
+            Holder<VillagerProfession> holder = villager.getVillagerData().profession();
+            if (holder.value().heldJobSite().test(poi)) {
                 return optional.isEmpty() ? canReachPos(villager, pos, poi.value()) : optional.get().pos().equals(pos);
             } else {
                 return false;

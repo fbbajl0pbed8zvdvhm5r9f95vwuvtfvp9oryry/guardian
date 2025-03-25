@@ -1,16 +1,10 @@
 package net.minecraft.world.level.block;
 
 import com.mojang.serialization.MapCodec;
-import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.Spawner;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -65,12 +59,6 @@ public class TrialSpawnerBlock extends BaseEntityBlock {
                 (levelx, blockPos, blockState, trialSpawnerBlockEntity) -> trialSpawnerBlockEntity.getTrialSpawner()
                     .tickClient(levelx, blockPos, blockState.getOptionalValue(BlockStateProperties.OMINOUS).orElse(false))
             );
-    }
-
-    @Override
-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
-        Spawner.appendHoverText(stack, tooltipComponents, "spawn_data");
     }
 }
 

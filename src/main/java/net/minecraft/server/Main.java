@@ -180,11 +180,11 @@ public class Main {
                 worldStem = Util.<WorldStem>blockUntilDone(
                         executor -> WorldLoader.load(
                             initConfig,
-                            dataLoadContext -> {
-                                Registry<LevelStem> registry = dataLoadContext.datapackDimensions().lookupOrThrow(Registries.LEVEL_STEM);
+                            context -> {
+                                Registry<LevelStem> registry = context.datapackDimensions().lookupOrThrow(Registries.LEVEL_STEM);
                                 if (dynamic5 != null) {
                                     LevelDataAndDimensions levelDataAndDimensions = LevelStorageSource.getLevelDataAndDimensions(
-                                        dynamic5, dataLoadContext.dataConfiguration(), registry, dataLoadContext.datapackWorldgen()
+                                        dynamic5, context.dataConfiguration(), registry, context.datapackWorldgen()
                                     );
                                     return new WorldLoader.DataLoadOutput<>(
                                         levelDataAndDimensions.worldData(), levelDataAndDimensions.dimensions().dimensionsRegistryAccess()
@@ -198,7 +198,7 @@ public class Main {
                                 if (optionSet.has(optionSpec3)) {
                                     levelSettings = MinecraftServer.DEMO_SETTINGS;
                                     worldOptions = WorldOptions.DEMO_OPTIONS;
-                                    worldDimensions = WorldPresets.createNormalWorldDimensions(dataLoadContext.datapackWorldgen());
+                                    worldDimensions = WorldPresets.createNormalWorldDimensions(context.datapackWorldgen());
                                 } else {
                                     DedicatedServerProperties dedicatedServerProperties = dedicatedServerSettings.getProperties();
                                     levelSettings = new LevelSettings(
@@ -207,17 +207,17 @@ public class Main {
                                         dedicatedServerProperties.hardcore,
                                         dedicatedServerProperties.difficulty,
                                         false,
-                                        new GameRules(dataLoadContext.dataConfiguration().enabledFeatures()),
-                                        dataLoadContext.dataConfiguration()
+                                        new GameRules(context.dataConfiguration().enabledFeatures()),
+                                        context.dataConfiguration()
                                     );
                                     worldOptions = optionSet.has(optionSpec4)
                                         ? dedicatedServerProperties.worldOptions.withBonusChest(true)
                                         : dedicatedServerProperties.worldOptions;
-                                    worldDimensions = dedicatedServerProperties.createDimensions(dataLoadContext.datapackWorldgen());
+                                    worldDimensions = dedicatedServerProperties.createDimensions(context.datapackWorldgen());
                                 }
 
                                 WorldDimensions.Complete complete = worldDimensions.bake(registry);
-                                Lifecycle lifecycle = complete.lifecycle().add(dataLoadContext.datapackWorldgen().allRegistriesLifecycle());
+                                Lifecycle lifecycle = complete.lifecycle().add(context.datapackWorldgen().allRegistriesLifecycle());
                                 return new WorldLoader.DataLoadOutput<>(
                                     new PrimaryLevelData(levelSettings, worldOptions, complete.specialWorldProperty(), lifecycle),
                                     complete.dimensionsRegistryAccess()
@@ -238,12 +238,12 @@ public class Main {
             }
 
             RegistryAccess.Frozen frozen = worldStem.registries().compositeAccess();
+            WorldData worldData = worldStem.worldData();
             boolean bl2 = optionSet.has(optionSpec7);
             if (optionSet.has(optionSpec5) || bl2) {
-                forceUpgrade(levelStorageAccess, DataFixers.getDataFixer(), optionSet.has(optionSpec6), () -> true, frozen, bl2);
+                forceUpgrade(levelStorageAccess, worldData, DataFixers.getDataFixer(), optionSet.has(optionSpec6), () -> true, frozen, bl2);
             }
 
-            WorldData worldData = worldStem.worldData();
             levelStorageAccess.saveDataTag(frozen, worldData);
             final DedicatedServer dedicatedServer = MinecraftServer.spin(
                 threadx -> {
@@ -310,15 +310,16 @@ public class Main {
 
     private static void forceUpgrade(
         LevelStorageSource.LevelStorageAccess levelStorage,
+        WorldData worldData,
         DataFixer dataFixer,
         boolean eraseCache,
-        BooleanSupplier shouldContinue,
+        BooleanSupplier running,
         RegistryAccess registryAccess,
         boolean recreateRegionFiles
     ) {
         LOGGER.info("Forcing world upgrade!");
 
-        try (WorldUpgrader worldUpgrader = new WorldUpgrader(levelStorage, dataFixer, registryAccess, eraseCache, recreateRegionFiles)) {
+        try (WorldUpgrader worldUpgrader = new WorldUpgrader(levelStorage, dataFixer, worldData, registryAccess, eraseCache, recreateRegionFiles)) {
             Component component = null;
 
             while (!worldUpgrader.isFinished()) {
@@ -334,12 +335,12 @@ public class Main {
                     LOGGER.info("{}% completed ({} / {} chunks)...", Mth.floor((float)j / i * 100.0F), j, i);
                 }
 
-                if (!shouldContinue.getAsBoolean()) {
+                if (!running.getAsBoolean()) {
                     worldUpgrader.cancel();
                 } else {
                     try {
                         Thread.sleep(1000L);
-                    } catch (InterruptedException var12) {
+                    } catch (InterruptedException var13) {
                     }
                 }
             }

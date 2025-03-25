@@ -31,7 +31,7 @@ public class ChorusFlowerBlock extends Block {
     );
     public static final int DEAD_AGE = 5;
     public static final IntegerProperty AGE = BlockStateProperties.AGE_5;
-    protected static final VoxelShape BLOCK_SUPPORT_SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 15.0, 15.0);
+    private static final VoxelShape SHAPE_BLOCK_SUPPORT = Block.column(14.0, 0.0, 15.0);
     private final Block plant;
 
     @Override
@@ -62,7 +62,7 @@ public class ChorusFlowerBlock extends Block {
 
     @Override
     public VoxelShape getBlockSupportShape(BlockState state, BlockGetter level, BlockPos pos) {
-        return BLOCK_SUPPORT_SHAPE;
+        return SHAPE_BLOCK_SUPPORT;
     }
 
     @Override

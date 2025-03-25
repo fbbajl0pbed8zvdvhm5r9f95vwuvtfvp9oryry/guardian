@@ -9,7 +9,6 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -44,6 +43,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CreakingHeartBlock;
 import net.minecraft.world.level.block.entity.CreakingHeartBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.CreakingHeartState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathFinder;
 import net.minecraft.world.level.pathfinder.PathType;
@@ -114,7 +114,7 @@ public class Creaking extends Monster {
 
     @Override
     protected Brain<?> makeBrain(Dynamic<?> dynamic) {
-        return CreakingAi.makeBrain(this.brainProvider().makeBrain(dynamic));
+        return CreakingAi.makeBrain(this, this.brainProvider().makeBrain(dynamic));
     }
 
     @Override
@@ -166,6 +166,7 @@ public class Creaking extends Monster {
 
             this.invulnerabilityAnimationRemainingTicks = 8;
             this.level().broadcastEntityEvent(this, (byte)66);
+            this.gameEvent(GameEvent.ENTITY_ACTION);
             if (this.level().getBlockEntity(blockPos) instanceof CreakingHeartBlockEntity creakingHeartBlockEntity
                 && creakingHeartBlockEntity.isProtector(this)) {
                 if (player != null) {
@@ -296,7 +297,9 @@ public class Creaking extends Monster {
                 new BlockParticleOption(ParticleTypes.BLOCK_CRUMBLE, Blocks.PALE_OAK_WOOD.defaultBlockState()), vec3.x, vec3.y, vec3.z, 100, d, e, f, 0.0
             );
             serverLevel.sendParticles(
-                new BlockParticleOption(ParticleTypes.BLOCK_CRUMBLE, Blocks.CREAKING_HEART.defaultBlockState().setValue(CreakingHeartBlock.ACTIVE, true)),
+                new BlockParticleOption(
+                    ParticleTypes.BLOCK_CRUMBLE, Blocks.CREAKING_HEART.defaultBlockState().setValue(CreakingHeartBlock.STATE, CreakingHeartState.AWAKE)
+                ),
                 vec3.x,
                 vec3.y,
                 vec3.z,
@@ -334,11 +337,6 @@ public class Creaking extends Monster {
     @Override
     public boolean fireImmune() {
         return this.isHeartBound() || super.fireImmune();
-    }
-
-    @Override
-    public boolean canBeNameTagged() {
-        return !this.isHeartBound() && super.canBeNameTagged();
     }
 
     @Override
@@ -391,18 +389,13 @@ public class Creaking extends Monster {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        if (compound.contains("home_pos")) {
-            this.setTransient(NbtUtils.readBlockPos(compound, "home_pos").orElseThrow());
-        }
+        compound.read("home_pos", BlockPos.CODEC).ifPresent(this::setTransient);
     }
 
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
-        BlockPos blockPos = this.getHomePos();
-        if (blockPos != null) {
-            compound.put("home_pos", NbtUtils.writeBlockPos(blockPos));
-        }
+        compound.storeNullable("home_pos", BlockPos.CODEC, this.getHomePos());
     }
 
     public void setHomePos(BlockPos homePos) {

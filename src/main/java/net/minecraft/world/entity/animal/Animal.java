@@ -5,6 +5,7 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -36,7 +37,8 @@ import net.minecraft.world.level.pathfinder.PathType;
 
 public abstract class Animal extends AgeableMob {
     protected static final int PARENT_AGE_AFTER_BREEDING = 6000;
-    private int inLove;
+    private static final int DEFAULT_IN_LOVE_TIME = 0;
+    private int inLove = 0;
     @Nullable
     private UUID loveCause;
 
@@ -92,9 +94,7 @@ public abstract class Animal extends AgeableMob {
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
         compound.putInt("InLove", this.inLove);
-        if (this.loveCause != null) {
-            compound.putUUID("LoveCause", this.loveCause);
-        }
+        compound.storeNullable("LoveCause", UUIDUtil.CODEC, this.loveCause);
     }
 
     /**
@@ -103,8 +103,8 @@ public abstract class Animal extends AgeableMob {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.inLove = compound.getInt("InLove");
-        this.loveCause = compound.hasUUID("LoveCause") ? compound.getUUID("LoveCause") : null;
+        this.inLove = compound.getIntOr("InLove", 0);
+        this.loveCause = compound.read("LoveCause", UUIDUtil.CODEC).orElse(null);
     }
 
     public static boolean checkAnimalSpawnRules(
@@ -238,7 +238,7 @@ public abstract class Animal extends AgeableMob {
         AgeableMob ageableMob = this.getBreedOffspring(level, mate);
         if (ageableMob != null) {
             ageableMob.setBaby(true);
-            ageableMob.moveTo(this.getX(), this.getY(), this.getZ(), 0.0F, 0.0F);
+            ageableMob.snapTo(this.getX(), this.getY(), this.getZ(), 0.0F, 0.0F);
             this.finalizeSpawnChildFromBreeding(level, mate, ageableMob);
             level.addFreshEntityWithPassengers(ageableMob);
         }

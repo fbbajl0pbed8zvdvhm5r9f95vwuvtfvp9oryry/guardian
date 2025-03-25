@@ -3,19 +3,24 @@ package net.minecraft.world.level.block.entity;
 import com.mojang.serialization.Codec;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.stream.Stream;
-import javax.annotation.Nullable;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipProvider;
 
-public record PotDecorations(Optional<Item> back, Optional<Item> left, Optional<Item> right, Optional<Item> front) {
+public record PotDecorations(Optional<Item> back, Optional<Item> left, Optional<Item> right, Optional<Item> front) implements TooltipProvider {
     public static final PotDecorations EMPTY = new PotDecorations(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
     public static final Codec<PotDecorations> CODEC = BuiltInRegistries.ITEM
         .byNameCodec()
@@ -42,21 +47,23 @@ public record PotDecorations(Optional<Item> back, Optional<Item> left, Optional<
         return item == Items.BRICK ? Optional.empty() : Optional.of(item);
     }
 
-    public CompoundTag save(CompoundTag tag) {
-        if (this.equals(EMPTY)) {
-            return tag;
-        }
-
-        tag.put("sherds", CODEC.encodeStart(NbtOps.INSTANCE, this).getOrThrow());
-        return tag;
-    }
-
     public List<Item> ordered() {
         return Stream.of(this.back, this.left, this.right, this.front).map(optional -> optional.orElse(Items.BRICK)).toList();
     }
 
-    public static PotDecorations load(@Nullable CompoundTag tag) {
-        return tag != null && tag.contains("sherds") ? CODEC.parse(NbtOps.INSTANCE, tag.get("sherds")).result().orElse(EMPTY) : EMPTY;
+    @Override
+    public void addToTooltip(Item.TooltipContext context, Consumer<Component> tooltipAdder, TooltipFlag flag, DataComponentGetter componentGetter) {
+        if (!this.equals(EMPTY)) {
+            tooltipAdder.accept(CommonComponents.EMPTY);
+            addSideDetailsToTooltip(tooltipAdder, this.front);
+            addSideDetailsToTooltip(tooltipAdder, this.left);
+            addSideDetailsToTooltip(tooltipAdder, this.right);
+            addSideDetailsToTooltip(tooltipAdder, this.back);
+        }
+    }
+
+    private static void addSideDetailsToTooltip(Consumer<Component> tooltipAdder, Optional<Item> item) {
+        tooltipAdder.accept(new ItemStack(item.orElse(Items.BRICK), 1).getHoverName().plainCopy().withStyle(ChatFormatting.GRAY));
     }
 }
 

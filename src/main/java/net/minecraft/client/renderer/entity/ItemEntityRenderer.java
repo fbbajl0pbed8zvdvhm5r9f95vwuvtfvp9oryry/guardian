@@ -13,13 +13,13 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.phys.AABB;
 
 @Environment(EnvType.CLIENT)
 public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRenderState> {
+    private static final float ITEM_MIN_HOVER_HEIGHT = 0.0625F;
     private static final float ITEM_BUNDLE_OFFSET_SCALE = 0.15F;
-    private static final float FLAT_ITEM_BUNDLE_OFFSET_X = 0.0F;
-    private static final float FLAT_ITEM_BUNDLE_OFFSET_Y = 0.0F;
-    private static final float FLAT_ITEM_BUNDLE_OFFSET_Z = 0.09375F;
+    private static final float FLAT_ITEM_DEPTH_THRESHOLD = 0.0625F;
     private final ItemModelResolver itemModelResolver;
     private final RandomSource random = RandomSource.create();
 
@@ -41,16 +41,22 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRen
         itemEntityRenderState.extractItemGroupRenderState(itemEntity, itemEntity.getItem(), this.itemModelResolver);
     }
 
+    private static AABB calculateModelBoundingBox(ItemStackRenderState renderState) {
+        AABB.Builder builder = new AABB.Builder();
+        renderState.visitExtents(builder::include);
+        return builder.build();
+    }
+
     public void render(ItemEntityRenderState itemEntityRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
         if (!itemEntityRenderState.item.isEmpty()) {
             poseStack.pushPose();
-            float f = 0.25F;
+            AABB aABB = calculateModelBoundingBox(itemEntityRenderState.item);
+            float f = -((float)aABB.minY) + 0.0625F;
             float g = Mth.sin(itemEntityRenderState.ageInTicks / 10.0F + itemEntityRenderState.bobOffset) * 0.1F + 0.1F;
-            float h = itemEntityRenderState.item.transform().scale.y();
-            poseStack.translate(0.0F, g + 0.25F * h, 0.0F);
-            float j = ItemEntity.getSpin(itemEntityRenderState.ageInTicks, itemEntityRenderState.bobOffset);
-            poseStack.mulPose(Axis.YP.rotation(j));
-            renderMultipleFromCount(poseStack, multiBufferSource, i, itemEntityRenderState, this.random);
+            poseStack.translate(0.0F, g + f, 0.0F);
+            float h = ItemEntity.getSpin(itemEntityRenderState.ageInTicks, itemEntityRenderState.bobOffset);
+            poseStack.mulPose(Axis.YP.rotation(h));
+            renderMultipleFromCount(poseStack, multiBufferSource, i, itemEntityRenderState, this.random, aABB);
             poseStack.popPose();
             super.render(itemEntityRenderState, poseStack, multiBufferSource, i);
         }
@@ -59,39 +65,44 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRen
     public static void renderMultipleFromCount(
         PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, ItemClusterRenderState renderState, RandomSource random
     ) {
-        random.setSeed(renderState.seed);
+        renderMultipleFromCount(poseStack, bufferSource, packedLight, renderState, random, calculateModelBoundingBox(renderState.item));
+    }
+
+    public static void renderMultipleFromCount(
+        PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, ItemClusterRenderState renderState, RandomSource random, AABB boundingBox
+    ) {
         int i = renderState.count;
-        ItemStackRenderState itemStackRenderState = renderState.item;
-        boolean bl = itemStackRenderState.isGui3d();
-        float f = itemStackRenderState.transform().scale.x();
-        float g = itemStackRenderState.transform().scale.y();
-        float h = itemStackRenderState.transform().scale.z();
-        if (!bl) {
-            float j = -0.0F * (i - 1) * 0.5F * f;
-            float k = -0.0F * (i - 1) * 0.5F * g;
-            float l = -0.09375F * (i - 1) * 0.5F * h;
-            poseStack.translate(j, k, l);
-        }
+        if (i != 0) {
+            random.setSeed(renderState.seed);
+            ItemStackRenderState itemStackRenderState = renderState.item;
+            float f = (float)boundingBox.getZsize();
+            if (f > 0.0625F) {
+                itemStackRenderState.render(poseStack, bufferSource, packedLight, OverlayTexture.NO_OVERLAY);
 
-        for (int m = 0; m < i; m++) {
-            poseStack.pushPose();
-            if (m > 0) {
-                if (bl) {
-                    float n = (random.nextFloat() * 2.0F - 1.0F) * 0.15F;
-                    float o = (random.nextFloat() * 2.0F - 1.0F) * 0.15F;
-                    float p = (random.nextFloat() * 2.0F - 1.0F) * 0.15F;
-                    poseStack.translate(n, o, p);
-                } else {
-                    float q = (random.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
-                    float r = (random.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
-                    poseStack.translate(q, r, 0.0F);
+                for (int j = 1; j < i; j++) {
+                    poseStack.pushPose();
+                    float g = (random.nextFloat() * 2.0F - 1.0F) * 0.15F;
+                    float h = (random.nextFloat() * 2.0F - 1.0F) * 0.15F;
+                    float k = (random.nextFloat() * 2.0F - 1.0F) * 0.15F;
+                    poseStack.translate(g, h, k);
+                    itemStackRenderState.render(poseStack, bufferSource, packedLight, OverlayTexture.NO_OVERLAY);
+                    poseStack.popPose();
                 }
-            }
+            } else {
+                float l = f * 1.5F;
+                poseStack.translate(0.0F, 0.0F, -(l * (i - 1) / 2.0F));
+                itemStackRenderState.render(poseStack, bufferSource, packedLight, OverlayTexture.NO_OVERLAY);
+                poseStack.translate(0.0F, 0.0F, l);
 
-            itemStackRenderState.render(poseStack, bufferSource, packedLight, OverlayTexture.NO_OVERLAY);
-            poseStack.popPose();
-            if (!bl) {
-                poseStack.translate(0.0F * f, 0.0F * g, 0.09375F * h);
+                for (int m = 1; m < i; m++) {
+                    poseStack.pushPose();
+                    float n = (random.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
+                    float o = (random.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
+                    poseStack.translate(n, o, 0.0F);
+                    itemStackRenderState.render(poseStack, bufferSource, packedLight, OverlayTexture.NO_OVERLAY);
+                    poseStack.popPose();
+                    poseStack.translate(0.0F, 0.0F, l);
+                }
             }
         }
     }

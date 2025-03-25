@@ -7,7 +7,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -46,7 +45,7 @@ public class SpongeBlock extends Block {
     protected void tryAbsorbWater(Level level, BlockPos pos) {
         if (this.removeWaterBreadthFirstSearch(level, pos)) {
             level.setBlock(pos, Blocks.WET_SPONGE.defaultBlockState(), 2);
-            level.playSound((Player)null, pos, SoundEvents.SPONGE_ABSORB, SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.playSound(null, pos, SoundEvents.SPONGE_ABSORB, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
     }
 

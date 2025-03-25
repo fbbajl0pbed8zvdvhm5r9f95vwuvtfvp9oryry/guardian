@@ -64,7 +64,7 @@ public class ChestSpecialRenderer implements NoDataSpecialModelRenderer {
         @Override
         public SpecialModelRenderer<?> bake(EntityModelSet modelSet) {
             ChestModel chestModel = new ChestModel(modelSet.bakeLayer(ModelLayers.CHEST));
-            Material material = Sheets.chestMaterial(this.texture);
+            Material material = Sheets.CHEST_MAPPER.apply(this.texture);
             return new ChestSpecialRenderer(chestModel, material, this.openness);
         }
     }

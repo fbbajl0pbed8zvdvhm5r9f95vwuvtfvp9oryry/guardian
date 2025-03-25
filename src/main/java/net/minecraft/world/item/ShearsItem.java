@@ -5,6 +5,7 @@ import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderSet;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -38,7 +39,8 @@ public class ShearsItem extends Item {
                 Tool.Rule.overrideSpeed(HolderSet.direct(Blocks.VINE.builtInRegistryHolder(), Blocks.GLOW_LICHEN.builtInRegistryHolder()), 2.0F)
             ),
             1.0F,
-            1
+            1,
+            true
         );
     }
 
@@ -47,19 +49,16 @@ public class ShearsItem extends Item {
      */
     @Override
     public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity entityLiving) {
-        if (!level.isClientSide && !state.is(BlockTags.FIRE)) {
-            stack.hurtAndBreak(1, entityLiving, EquipmentSlot.MAINHAND);
+        Tool tool = stack.get(DataComponents.TOOL);
+        if (tool == null) {
+            return false;
         }
 
-        return state.is(BlockTags.LEAVES)
-            || state.is(Blocks.COBWEB)
-            || state.is(Blocks.SHORT_GRASS)
-            || state.is(Blocks.FERN)
-            || state.is(Blocks.DEAD_BUSH)
-            || state.is(Blocks.HANGING_ROOTS)
-            || state.is(Blocks.VINE)
-            || state.is(Blocks.TRIPWIRE)
-            || state.is(BlockTags.WOOL);
+        if (!level.isClientSide() && !state.is(BlockTags.FIRE) && tool.damagePerBlock() > 0) {
+            stack.hurtAndBreak(tool.damagePerBlock(), entityLiving, EquipmentSlot.MAINHAND);
+        }
+
+        return true;
     }
 
     @Override

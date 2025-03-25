@@ -29,17 +29,22 @@ public class PartDefinition {
         return this.addOrReplaceChild(name, partDefinition);
     }
 
-    public PartDefinition addOrReplaceChild(String name, PartDefinition child) {
-        PartDefinition partDefinition = this.children.put(name, child);
+    public PartDefinition addOrReplaceChild(String name, PartDefinition chuld) {
+        PartDefinition partDefinition = this.children.put(name, chuld);
         if (partDefinition != null) {
-            child.children.putAll(partDefinition.children);
+            chuld.children.putAll(partDefinition.children);
         }
 
-        return child;
+        return chuld;
     }
 
     public PartDefinition clearChild(String name) {
-        return this.addOrReplaceChild(name, CubeListBuilder.create(), PartPose.ZERO);
+        PartDefinition partDefinition = this.children.get(name);
+        if (partDefinition == null) {
+            throw new IllegalArgumentException("No child with name: " + name);
+        } else {
+            return this.addOrReplaceChild(name, CubeListBuilder.create(), partDefinition.partPose);
+        }
     }
 
     public ModelPart bake(int texWidth, int texHeight) {

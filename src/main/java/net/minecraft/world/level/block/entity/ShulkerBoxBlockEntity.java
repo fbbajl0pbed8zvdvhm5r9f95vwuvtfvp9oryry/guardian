@@ -160,6 +160,10 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
     }
 
     @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+    }
+
+    @Override
     public void startOpen(Player player) {
         if (!this.remove && !player.isSpectator()) {
             if (this.openCount < 0) {
@@ -171,9 +175,7 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
             if (this.openCount == 1) {
                 this.level.gameEvent(player, GameEvent.CONTAINER_OPEN, this.worldPosition);
                 this.level
-                    .playSound(
-                        (Player)null, this.worldPosition, SoundEvents.SHULKER_BOX_OPEN, SoundSource.BLOCKS, 0.5F, this.level.random.nextFloat() * 0.1F + 0.9F
-                    );
+                    .playSound(null, this.worldPosition, SoundEvents.SHULKER_BOX_OPEN, SoundSource.BLOCKS, 0.5F, this.level.random.nextFloat() * 0.1F + 0.9F);
             }
         }
     }
@@ -186,9 +188,7 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
             if (this.openCount <= 0) {
                 this.level.gameEvent(player, GameEvent.CONTAINER_CLOSE, this.worldPosition);
                 this.level
-                    .playSound(
-                        (Player)null, this.worldPosition, SoundEvents.SHULKER_BOX_CLOSE, SoundSource.BLOCKS, 0.5F, this.level.random.nextFloat() * 0.1F + 0.9F
-                    );
+                    .playSound(null, this.worldPosition, SoundEvents.SHULKER_BOX_CLOSE, SoundSource.BLOCKS, 0.5F, this.level.random.nextFloat() * 0.1F + 0.9F);
             }
         }
     }
@@ -214,7 +214,7 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
 
     public void loadFromTag(CompoundTag tag, HolderLookup.Provider levelRegistry) {
         this.itemStacks = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
-        if (!this.tryLoadLootTable(tag) && tag.contains("Items", 9)) {
+        if (!this.tryLoadLootTable(tag)) {
             ContainerHelper.loadAllItems(tag, this.itemStacks, levelRegistry);
         }
     }

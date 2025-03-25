@@ -1,13 +1,11 @@
 package net.minecraft.world.level.levelgen.structure.structures;
 
 import com.google.common.collect.Lists;
-import com.mojang.logging.LogUtils;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.RandomSource;
@@ -37,10 +35,8 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootTable;
-import org.slf4j.Logger;
 
 public class MineshaftPieces {
-    static final Logger LOGGER = LogUtils.getLogger();
     private static final int DEFAULT_SHAFT_WIDTH = 3;
     private static final int DEFAULT_SHAFT_HEIGHT = 3;
     private static final int DEFAULT_SHAFT_LENGTH = 5;
@@ -102,10 +98,10 @@ public class MineshaftPieces {
 
         public MineShaftCorridor(CompoundTag tag) {
             super(StructurePieceType.MINE_SHAFT_CORRIDOR, tag);
-            this.hasRails = tag.getBoolean("hr");
-            this.spiderCorridor = tag.getBoolean("sc");
-            this.hasPlacedSpider = tag.getBoolean("hps");
-            this.numSections = tag.getInt("Num");
+            this.hasRails = tag.getBooleanOr("hr", false);
+            this.spiderCorridor = tag.getBooleanOr("sc", false);
+            this.hasPlacedSpider = tag.getBooleanOr("hps", false);
+            this.numSections = tag.getIntOr("Num", 0);
         }
 
         @Override
@@ -585,15 +581,15 @@ public class MineshaftPieces {
 
         public MineShaftCrossing(CompoundTag tag) {
             super(StructurePieceType.MINE_SHAFT_CROSSING, tag);
-            this.isTwoFloored = tag.getBoolean("tf");
-            this.direction = Direction.from2DDataValue(tag.getInt("D"));
+            this.isTwoFloored = tag.getBooleanOr("tf", false);
+            this.direction = tag.read("D", Direction.LEGACY_ID_CODEC_2D).orElse(Direction.SOUTH);
         }
 
         @Override
         protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
             super.addAdditionalSaveData(context, tag);
             tag.putBoolean("tf", this.isTwoFloored);
-            tag.putInt("D", this.direction.get2DDataValue());
+            tag.store("D", Direction.LEGACY_ID_CODEC_2D, this.direction);
         }
 
         public MineShaftCrossing(int genDepth, BoundingBox boundingBox, @Nullable Direction direction, MineshaftStructure.Type type) {
@@ -835,7 +831,7 @@ public class MineshaftPieces {
 
         public MineShaftPiece(StructurePieceType structurePieceType, CompoundTag compoundTag) {
             super(structurePieceType, compoundTag);
-            this.type = MineshaftStructure.Type.byId(compoundTag.getInt("MST"));
+            this.type = MineshaftStructure.Type.byId(compoundTag.getIntOr("MST", 0));
         }
 
         @Override
@@ -939,11 +935,7 @@ public class MineshaftPieces {
 
         public MineShaftRoom(CompoundTag tag) {
             super(StructurePieceType.MINE_SHAFT_ROOM, tag);
-            BoundingBox.CODEC
-                .listOf()
-                .parse(NbtOps.INSTANCE, tag.getList("Entrances", 11))
-                .resultOrPartial(MineshaftPieces.LOGGER::error)
-                .ifPresent(this.childEntranceBoxes::addAll);
+            this.childEntranceBoxes.addAll(tag.read("Entrances", BoundingBox.CODEC.listOf()).orElse(List.of()));
         }
 
         @Override
@@ -1167,11 +1159,7 @@ public class MineshaftPieces {
         @Override
         protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
             super.addAdditionalSaveData(context, tag);
-            BoundingBox.CODEC
-                .listOf()
-                .encodeStart(NbtOps.INSTANCE, this.childEntranceBoxes)
-                .resultOrPartial(MineshaftPieces.LOGGER::error)
-                .ifPresent(tagx -> tag.put("Entrances", tagx));
+            tag.store("Entrances", BoundingBox.CODEC.listOf(), this.childEntranceBoxes);
         }
     }
 

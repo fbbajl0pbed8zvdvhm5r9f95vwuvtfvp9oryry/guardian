@@ -5,6 +5,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Iterators;
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import com.google.common.util.concurrent.MoreExecutors;
 import com.mojang.datafixers.DataFixUtils;
 import com.mojang.datafixers.Typed;
@@ -108,7 +109,7 @@ public class Util {
     public static final UUID NIL_UUID = new UUID(0L, 0L);
     public static final FileSystemProvider ZIP_FILE_SYSTEM_PROVIDER = FileSystemProvider.installedProviders()
         .stream()
-        .filter(fileSystemProvider -> fileSystemProvider.getScheme().equalsIgnoreCase("jar"))
+        .filter(provider -> provider.getScheme().equalsIgnoreCase("jar"))
         .findFirst()
         .orElseThrow(() -> new IllegalStateException("No jar file system provider found"));
     private static Consumer<String> thePauser = string -> {};
@@ -221,8 +222,8 @@ public class Util {
 
     private static TracingExecutor makeIoExecutor(String name, boolean daemon) {
         AtomicInteger atomicInteger = new AtomicInteger(1);
-        return new TracingExecutor(Executors.newCachedThreadPool(runnable -> {
-            Thread thread = new Thread(runnable);
+        return new TracingExecutor(Executors.newCachedThreadPool(task -> {
+            Thread thread = new Thread(task);
             String string2 = name + atomicInteger.getAndIncrement();
             TracyClient.setThreadName(string2, name.hashCode());
             thread.setName(string2);
@@ -297,7 +298,7 @@ public class Util {
     }
 
     public static <T> Predicate<T> allOf() {
-        return object -> true;
+        return input -> true;
     }
 
     public static <T> Predicate<T> allOf(Predicate<? super T> predicate) {
@@ -305,17 +306,17 @@ public class Util {
     }
 
     public static <T> Predicate<T> allOf(Predicate<? super T> predicate1, Predicate<? super T> predicate2) {
-        return object -> predicate1.test(object) && predicate2.test(object);
+        return input -> predicate1.test(input) && predicate2.test(input);
     }
 
     public static <T> Predicate<T> allOf(Predicate<? super T> predicate1, Predicate<? super T> predicate2, Predicate<? super T> predicate3) {
-        return object -> predicate1.test(object) && predicate2.test(object) && predicate3.test(object);
+        return input -> predicate1.test(input) && predicate2.test(input) && predicate3.test(input);
     }
 
     public static <T> Predicate<T> allOf(
         Predicate<? super T> predicate1, Predicate<? super T> predicate2, Predicate<? super T> predicate3, Predicate<? super T> predicate4
     ) {
-        return object -> predicate1.test(object) && predicate2.test(object) && predicate3.test(object) && predicate4.test(object);
+        return input -> predicate1.test(input) && predicate2.test(input) && predicate3.test(input) && predicate4.test(input);
     }
 
     public static <T> Predicate<T> allOf(
@@ -325,14 +326,14 @@ public class Util {
         Predicate<? super T> predicate4,
         Predicate<? super T> predicate5
     ) {
-        return object -> predicate1.test(object) && predicate2.test(object) && predicate3.test(object) && predicate4.test(object) && predicate5.test(object);
+        return input -> predicate1.test(input) && predicate2.test(input) && predicate3.test(input) && predicate4.test(input) && predicate5.test(input);
     }
 
     @SafeVarargs
     public static <T> Predicate<T> allOf(Predicate<? super T>... predicates) {
-        return object -> {
+        return input -> {
             for (Predicate<? super T> predicate : predicates) {
-                if (!predicate.test(object)) {
+                if (!predicate.test(input)) {
                     return false;
                 }
             }
@@ -368,7 +369,7 @@ public class Util {
     }
 
     public static <T> Predicate<T> anyOf() {
-        return object -> false;
+        return input -> false;
     }
 
     public static <T> Predicate<T> anyOf(Predicate<? super T> predicate) {
@@ -376,17 +377,17 @@ public class Util {
     }
 
     public static <T> Predicate<T> anyOf(Predicate<? super T> predicate1, Predicate<? super T> predicate2) {
-        return object -> predicate1.test(object) || predicate2.test(object);
+        return input -> predicate1.test(input) || predicate2.test(input);
     }
 
     public static <T> Predicate<T> anyOf(Predicate<? super T> predicate1, Predicate<? super T> predicate2, Predicate<? super T> predicate3) {
-        return object -> predicate1.test(object) || predicate2.test(object) || predicate3.test(object);
+        return input -> predicate1.test(input) || predicate2.test(input) || predicate3.test(input);
     }
 
     public static <T> Predicate<T> anyOf(
         Predicate<? super T> predicate1, Predicate<? super T> predicate2, Predicate<? super T> predicate3, Predicate<? super T> predicate4
     ) {
-        return object -> predicate1.test(object) || predicate2.test(object) || predicate3.test(object) || predicate4.test(object);
+        return input -> predicate1.test(input) || predicate2.test(input) || predicate3.test(input) || predicate4.test(input);
     }
 
     public static <T> Predicate<T> anyOf(
@@ -396,14 +397,14 @@ public class Util {
         Predicate<? super T> predicate4,
         Predicate<? super T> predicate5
     ) {
-        return object -> predicate1.test(object) || predicate2.test(object) || predicate3.test(object) || predicate4.test(object) || predicate5.test(object);
+        return input -> predicate1.test(input) || predicate2.test(input) || predicate3.test(input) || predicate4.test(input) || predicate5.test(input);
     }
 
     @SafeVarargs
     public static <T> Predicate<T> anyOf(Predicate<? super T>... predicates) {
-        return object -> {
+        return input -> {
             for (Predicate<? super T> predicate : predicates) {
-                if (predicate.test(object)) {
+                if (predicate.test(input)) {
                     return true;
                 }
             }
@@ -457,6 +458,10 @@ public class Util {
         }
 
         return true;
+    }
+
+    public static int growByHalf(int value, int minValue) {
+        return (int)Math.max(Math.min((long)value + (value >> 1), 2147483639L), minValue);
     }
 
     public static Util.OS getPlatform() {
@@ -548,7 +553,7 @@ public class Util {
         return object;
     }
 
-    public static <K extends Enum<K>, V> EnumMap<K, V> makeEnumMap(Class<K> enumClass, Function<K, V> valueGetter) {
+    public static <K extends Enum<K>, V> Map<K, V> makeEnumMap(Class<K> enumClass, Function<K, V> valueGetter) {
         EnumMap<K, V> enumMap = new EnumMap<>(enumClass);
 
         for (K enum_ : (Enum[])enumClass.getEnumConstants()) {
@@ -556,6 +561,14 @@ public class Util {
         }
 
         return enumMap;
+    }
+
+    public static <K, V1, V2> Map<K, V2> mapValues(Map<K, V1> map, Function<? super V1, V2> mapper) {
+        return map.entrySet().stream().collect(Collectors.toMap(Entry::getKey, entry -> mapper.apply(entry.getValue())));
+    }
+
+    public static <K, V1, V2> Map<K, V2> mapValuesLazy(Map<K, V1> map, com.google.common.base.Function<V1, V2> mapper) {
+        return Maps.transformValues(map, mapper);
     }
 
     /**
@@ -595,28 +608,28 @@ public class Util {
     ) {
         List<V> list = Lists.newArrayListWithCapacity(completableFutures.size());
         CompletableFuture<?>[] completableFutures2 = new CompletableFuture[completableFutures.size()];
-        completableFutures.forEach(completableFuture -> {
+        completableFutures.forEach(future -> {
             int i = list.size();
             list.add(null);
-            completableFutures2[i] = completableFuture.whenComplete((object, throwable) -> {
+            completableFutures2[i] = future.whenComplete((result, throwable) -> {
                 if (throwable != null) {
                     throwableConsumer.accept(throwable);
                 } else {
-                    list.set(i, (V)object);
+                    list.set(i, (V)result);
                 }
             });
         });
         return CompletableFuture.allOf(completableFutures2).thenApply(void_ -> list);
     }
 
-    public static <T> Optional<T> ifElse(Optional<T> opt, Consumer<T> consumer, Runnable orElse) {
-        if (opt.isPresent()) {
-            consumer.accept(opt.get());
+    public static <T> Optional<T> ifElse(Optional<T> optional, Consumer<T> ifPresent, Runnable ifEmpty) {
+        if (optional.isPresent()) {
+            ifPresent.accept(optional.get());
         } else {
-            orElse.run();
+            ifEmpty.run();
         }
 
-        return opt;
+        return optional;
     }
 
     public static <T> Supplier<T> name(Supplier<T> item, Supplier<String> nameSupplier) {

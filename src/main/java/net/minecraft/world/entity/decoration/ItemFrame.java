@@ -5,12 +5,15 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerEntity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -47,11 +50,16 @@ public class ItemFrame extends HangingEntity {
     private static final float DEPTH = 0.0625F;
     private static final float WIDTH = 0.75F;
     private static final float HEIGHT = 0.75F;
+    private static final byte DEFAULT_ROTATION = 0;
+    private static final float DEFAULT_DROP_CHANCE = 1.0F;
+    private static final boolean DEFAULT_INVISIBLE = false;
+    private static final boolean DEFAULT_FIXED = false;
     private float dropChance = 1.0F;
-    private boolean fixed;
+    private boolean fixed = false;
 
     public ItemFrame(EntityType<? extends ItemFrame> entityType, Level level) {
         super(entityType, level);
+        this.setInvisible(false);
     }
 
     public ItemFrame(Level level, BlockPos pos, Direction facingDirection) {
@@ -61,6 +69,7 @@ public class ItemFrame extends HangingEntity {
     public ItemFrame(EntityType<? extends ItemFrame> entityType, Level level, BlockPos pos, Direction direction) {
         super(entityType, level, pos);
         this.setDirection(direction);
+        this.setInvisible(false);
     }
 
     @Override
@@ -326,13 +335,15 @@ public class ItemFrame extends HangingEntity {
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
-        if (!this.getItem().isEmpty()) {
-            compound.put("Item", this.getItem().save(this.registryAccess()));
-            compound.putByte("ItemRotation", (byte)this.getRotation());
-            compound.putFloat("ItemDropChance", this.dropChance);
+        ItemStack itemStack = this.getItem();
+        if (!itemStack.isEmpty()) {
+            RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+            compound.store("Item", ItemStack.CODEC, registryOps, itemStack);
         }
 
-        compound.putByte("Facing", (byte)this.direction.get3DDataValue());
+        compound.putByte("ItemRotation", (byte)this.getRotation());
+        compound.putFloat("ItemDropChance", this.dropChance);
+        compound.store("Facing", Direction.LEGACY_ID_CODEC, this.direction);
         compound.putBoolean("Invisible", this.isInvisible());
         compound.putBoolean("Fixed", this.fixed);
     }
@@ -343,30 +354,19 @@ public class ItemFrame extends HangingEntity {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        ItemStack itemStack;
-        if (compound.contains("Item", 10)) {
-            CompoundTag compoundTag = compound.getCompound("Item");
-            itemStack = ItemStack.parse(this.registryAccess(), compoundTag).orElse(ItemStack.EMPTY);
-        } else {
-            itemStack = ItemStack.EMPTY;
-        }
-
-        ItemStack itemStack3 = this.getItem();
-        if (!itemStack3.isEmpty() && !ItemStack.matches(itemStack, itemStack3)) {
-            this.removeFramedMap(itemStack3);
+        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        ItemStack itemStack = compound.read("Item", ItemStack.CODEC, registryOps).orElse(ItemStack.EMPTY);
+        ItemStack itemStack2 = this.getItem();
+        if (!itemStack2.isEmpty() && !ItemStack.matches(itemStack, itemStack2)) {
+            this.removeFramedMap(itemStack2);
         }
 
         this.setItem(itemStack, false);
-        if (!itemStack.isEmpty()) {
-            this.setRotation(compound.getByte("ItemRotation"), false);
-            if (compound.contains("ItemDropChance", 99)) {
-                this.dropChance = compound.getFloat("ItemDropChance");
-            }
-        }
-
-        this.setDirection(Direction.from3DDataValue(compound.getByte("Facing")));
-        this.setInvisible(compound.getBoolean("Invisible"));
-        this.fixed = compound.getBoolean("Fixed");
+        this.setRotation(compound.getByteOr("ItemRotation", (byte)0), false);
+        this.dropChance = compound.getFloatOr("ItemDropChance", 1.0F);
+        this.setDirection(compound.read("Facing", Direction.LEGACY_ID_CODEC).orElse(Direction.DOWN));
+        this.setInvisible(compound.getBooleanOr("Invisible", false));
+        this.fixed = compound.getBooleanOr("Fixed", false);
     }
 
     @Override

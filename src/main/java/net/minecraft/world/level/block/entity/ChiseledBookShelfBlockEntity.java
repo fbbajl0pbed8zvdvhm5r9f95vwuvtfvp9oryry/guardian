@@ -6,6 +6,7 @@ import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -24,6 +25,7 @@ import org.slf4j.Logger;
 public class ChiseledBookShelfBlockEntity extends BlockEntity implements Container {
     public static final int MAX_BOOKS_IN_STORAGE = 6;
     private static final Logger LOGGER = LogUtils.getLogger();
+    private static final int DEFAULT_LAST_INTERACTED_SLOT = -1;
     private final NonNullList<ItemStack> items = NonNullList.withSize(6, ItemStack.EMPTY);
     private int lastInteractedSlot = -1;
 
@@ -54,7 +56,7 @@ public class ChiseledBookShelfBlockEntity extends BlockEntity implements Contain
         super.loadAdditional(tag, registries);
         this.items.clear();
         ContainerHelper.loadAllItems(tag, this.items, registries);
-        this.lastInteractedSlot = tag.getInt("last_interacted_slot");
+        this.lastInteractedSlot = tag.getIntOr("last_interacted_slot", -1);
     }
 
     @Override
@@ -143,9 +145,9 @@ public class ChiseledBookShelfBlockEntity extends BlockEntity implements Contain
     }
 
     @Override
-    protected void applyImplicitComponents(BlockEntity.DataComponentInput componentInput) {
-        super.applyImplicitComponents(componentInput);
-        componentInput.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(this.items);
+    protected void applyImplicitComponents(DataComponentGetter componentGetter) {
+        super.applyImplicitComponents(componentGetter);
+        componentGetter.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(this.items);
     }
 
     @Override

@@ -16,7 +16,7 @@ public record IsSelected() implements ConditionalItemModelProperty {
 
     @Override
     public boolean get(ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity entity, int seed, ItemDisplayContext displayContext) {
-        return entity instanceof LocalPlayer localPlayer && localPlayer.getInventory().getSelected() == stack;
+        return entity instanceof LocalPlayer localPlayer && localPlayer.getInventory().getSelectedItem() == stack;
     }
 
     @Override

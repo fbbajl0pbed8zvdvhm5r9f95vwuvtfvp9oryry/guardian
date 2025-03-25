@@ -1,6 +1,6 @@
 package com.mojang.blaze3d.vertex;
 
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.mojang.blaze3d.DontObfuscate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
@@ -9,6 +9,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
+@DontObfuscate
 public record VertexFormatElement(int id, int index, VertexFormatElement.Type type, VertexFormatElement.Usage usage, int count) {
     public static final int MAX_COUNT = 32;
     private static final VertexFormatElement[] BY_ID = new VertexFormatElement[32];
@@ -59,10 +60,6 @@ public record VertexFormatElement(int id, int index, VertexFormatElement.Type ty
         return this.type.size() * this.count;
     }
 
-    public void setupBufferState(int stateIndex, long offset, int stride) {
-        this.usage.setupState.setupBufferState(this.count, this.type.glType(), stride, offset, stateIndex);
-    }
-
     @Nullable
     public static VertexFormatElement byId(int id) {
         return BY_ID[id];
@@ -73,31 +70,26 @@ public record VertexFormatElement(int id, int index, VertexFormatElement.Type ty
     }
 
     @Environment(EnvType.CLIENT)
+    @DontObfuscate
     public enum Type {
-        FLOAT(4, "Float", 5126),
-        UBYTE(1, "Unsigned Byte", 5121),
-        BYTE(1, "Byte", 5120),
-        USHORT(2, "Unsigned Short", 5123),
-        SHORT(2, "Short", 5122),
-        UINT(4, "Unsigned Int", 5125),
-        INT(4, "Int", 5124);
+        FLOAT(4, "Float"),
+        UBYTE(1, "Unsigned Byte"),
+        BYTE(1, "Byte"),
+        USHORT(2, "Unsigned Short"),
+        SHORT(2, "Short"),
+        UINT(4, "Unsigned Int"),
+        INT(4, "Int");
 
         private final int size;
         private final String name;
-        private final int glType;
 
-        Type(final int size, final String name, final int glType) {
+        Type(final int size, final String name) {
             this.size = size;
             this.name = name;
-            this.glType = glType;
         }
 
         public int size() {
             return this.size;
-        }
-
-        public int glType() {
-            return this.glType;
         }
 
         @Override
@@ -107,36 +99,23 @@ public record VertexFormatElement(int id, int index, VertexFormatElement.Type ty
     }
 
     @Environment(EnvType.CLIENT)
+    @DontObfuscate
     public enum Usage {
-        POSITION("Position", (size, type, stride, pointer, index) -> GlStateManager._vertexAttribPointer(index, size, type, false, stride, pointer)),
-        NORMAL("Normal", (size, type, stride, pointer, index) -> GlStateManager._vertexAttribPointer(index, size, type, true, stride, pointer)),
-        COLOR("Vertex Color", (size, type, stride, pointer, index) -> GlStateManager._vertexAttribPointer(index, size, type, true, stride, pointer)),
-        UV("UV", (size, type, stride, pointer, index) -> {
-            if (type == 5126) {
-                GlStateManager._vertexAttribPointer(index, size, type, false, stride, pointer);
-            } else {
-                GlStateManager._vertexAttribIPointer(index, size, type, stride, pointer);
-            }
-        }),
-        GENERIC("Generic", (size, type, stride, pointer, index) -> GlStateManager._vertexAttribPointer(index, size, type, false, stride, pointer));
+        POSITION("Position"),
+        NORMAL("Normal"),
+        COLOR("Vertex Color"),
+        UV("UV"),
+        GENERIC("Generic");
 
         private final String name;
-        final VertexFormatElement.Usage.SetupState setupState;
 
-        Usage(final String name, final VertexFormatElement.Usage.SetupState setupState) {
+        Usage(final String name) {
             this.name = name;
-            this.setupState = setupState;
         }
 
         @Override
         public String toString() {
             return this.name;
-        }
-
-        @FunctionalInterface
-        @Environment(EnvType.CLIENT)
-        interface SetupState {
-            void setupBufferState(int size, int type, int stride, long pointer, int index);
         }
     }
 }

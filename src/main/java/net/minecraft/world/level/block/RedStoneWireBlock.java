@@ -4,11 +4,14 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Maps;
 import com.mojang.serialization.MapCodec;
 import java.util.Map;
+import java.util.Map.Entry;
+import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -45,40 +48,9 @@ public class RedStoneWireBlock extends Block {
     public static final EnumProperty<RedstoneSide> SOUTH = BlockStateProperties.SOUTH_REDSTONE;
     public static final EnumProperty<RedstoneSide> WEST = BlockStateProperties.WEST_REDSTONE;
     public static final IntegerProperty POWER = BlockStateProperties.POWER;
-    public static final Map<Direction, EnumProperty<RedstoneSide>> PROPERTY_BY_DIRECTION = Maps.newEnumMap(
-        ImmutableMap.of(Direction.NORTH, NORTH, Direction.EAST, EAST, Direction.SOUTH, SOUTH, Direction.WEST, WEST)
+    public static final Map<Direction, EnumProperty<RedstoneSide>> PROPERTY_BY_DIRECTION = ImmutableMap.copyOf(
+        Maps.newEnumMap(Map.of(Direction.NORTH, NORTH, Direction.EAST, EAST, Direction.SOUTH, SOUTH, Direction.WEST, WEST))
     );
-    protected static final int H = 1;
-    protected static final int W = 3;
-    protected static final int E = 13;
-    protected static final int N = 3;
-    protected static final int S = 13;
-    private static final VoxelShape SHAPE_DOT = Block.box(3.0, 0.0, 3.0, 13.0, 1.0, 13.0);
-    private static final Map<Direction, VoxelShape> SHAPES_FLOOR = Maps.newEnumMap(
-        ImmutableMap.of(
-            Direction.NORTH,
-            Block.box(3.0, 0.0, 0.0, 13.0, 1.0, 13.0),
-            Direction.SOUTH,
-            Block.box(3.0, 0.0, 3.0, 13.0, 1.0, 16.0),
-            Direction.EAST,
-            Block.box(3.0, 0.0, 3.0, 16.0, 1.0, 13.0),
-            Direction.WEST,
-            Block.box(0.0, 0.0, 3.0, 13.0, 1.0, 13.0)
-        )
-    );
-    private static final Map<Direction, VoxelShape> SHAPES_UP = Maps.newEnumMap(
-        ImmutableMap.of(
-            Direction.NORTH,
-            Shapes.or(SHAPES_FLOOR.get(Direction.NORTH), Block.box(3.0, 0.0, 0.0, 13.0, 16.0, 1.0)),
-            Direction.SOUTH,
-            Shapes.or(SHAPES_FLOOR.get(Direction.SOUTH), Block.box(3.0, 0.0, 15.0, 13.0, 16.0, 16.0)),
-            Direction.EAST,
-            Shapes.or(SHAPES_FLOOR.get(Direction.EAST), Block.box(15.0, 0.0, 3.0, 16.0, 16.0, 13.0)),
-            Direction.WEST,
-            Shapes.or(SHAPES_FLOOR.get(Direction.WEST), Block.box(0.0, 0.0, 3.0, 1.0, 16.0, 13.0))
-        )
-    );
-    private static final Map<BlockState, VoxelShape> SHAPES_CACHE = Maps.newHashMap();
     private static final int[] COLORS = Util.make(new int[16], is -> {
         for (int i = 0; i <= 15; i++) {
             float f = i / 15.0F;
@@ -89,6 +61,7 @@ public class RedStoneWireBlock extends Block {
         }
     });
     private static final float PARTICLE_DENSITY = 0.2F;
+    private final Function<BlockState, VoxelShape> shapes;
     private final BlockState crossState;
     private final RedstoneWireEvaluator evaluator = new DefaultRedstoneWireEvaluator(this);
     private boolean shouldSignal = true;
@@ -109,37 +82,38 @@ public class RedStoneWireBlock extends Block {
                 .setValue(WEST, RedstoneSide.NONE)
                 .setValue(POWER, 0)
         );
+        this.shapes = this.makeShapes();
         this.crossState = this.defaultBlockState()
             .setValue(NORTH, RedstoneSide.SIDE)
             .setValue(EAST, RedstoneSide.SIDE)
             .setValue(SOUTH, RedstoneSide.SIDE)
             .setValue(WEST, RedstoneSide.SIDE);
-
-        for (BlockState blockState : this.getStateDefinition().getPossibleStates()) {
-            if (blockState.getValue(POWER) == 0) {
-                SHAPES_CACHE.put(blockState, this.calculateShape(blockState));
-            }
-        }
     }
 
-    private VoxelShape calculateShape(BlockState state) {
-        VoxelShape voxelShape = SHAPE_DOT;
+    private Function<BlockState, VoxelShape> makeShapes() {
+        int i = 1;
+        int j = 10;
+        VoxelShape voxelShape = Block.column(10.0, 0.0, 1.0);
+        Map<Direction, VoxelShape> map = Shapes.rotateHorizontal(Block.boxZ(10.0, 0.0, 1.0, 0.0, 8.0));
+        Map<Direction, VoxelShape> map2 = Shapes.rotateHorizontal(Block.boxZ(10.0, 16.0, 0.0, 1.0));
+        return this.getShapeForEachState(blockState -> {
+            VoxelShape voxelShape2 = voxelShape;
 
-        for (Direction direction : Direction.Plane.HORIZONTAL) {
-            RedstoneSide redstoneSide = state.getValue(PROPERTY_BY_DIRECTION.get(direction));
-            if (redstoneSide == RedstoneSide.SIDE) {
-                voxelShape = Shapes.or(voxelShape, SHAPES_FLOOR.get(direction));
-            } else if (redstoneSide == RedstoneSide.UP) {
-                voxelShape = Shapes.or(voxelShape, SHAPES_UP.get(direction));
+            for (Entry<Direction, EnumProperty<RedstoneSide>> entry : PROPERTY_BY_DIRECTION.entrySet()) {
+                voxelShape2 = switch ((RedstoneSide)blockState.getValue(entry.getValue())) {
+                    case UP -> Shapes.or(voxelShape2, map.get(entry.getKey()), map2.get(entry.getKey()));
+                    case SIDE -> Shapes.or(voxelShape2, map.get(entry.getKey()));
+                    case NONE -> voxelShape2;
+                };
             }
-        }
 
-        return voxelShape;
+            return voxelShape2;
+        }, POWER);
     }
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPES_CACHE.get(state.setValue(POWER, 0));
+        return this.shapes.apply(state);
     }
 
     @Override
@@ -334,17 +308,14 @@ public class RedStoneWireBlock extends Block {
     }
 
     @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-        if (!isMoving && !state.is(newState.getBlock())) {
-            super.onRemove(state, level, pos, newState, isMoving);
-            if (!level.isClientSide) {
-                for (Direction direction : Direction.values()) {
-                    level.updateNeighborsAt(pos.relative(direction), this);
-                }
-
-                this.updatePowerStrength(level, pos, state, null, false);
-                this.updateNeighborsOfNeighboringWires(level, pos);
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        if (!movedByPiston) {
+            for (Direction direction : Direction.values()) {
+                level.updateNeighborsAt(pos.relative(direction), this);
             }
+
+            this.updatePowerStrength(level, pos, state, null, false);
+            this.updateNeighborsOfNeighboringWires(level, pos);
         }
     }
 

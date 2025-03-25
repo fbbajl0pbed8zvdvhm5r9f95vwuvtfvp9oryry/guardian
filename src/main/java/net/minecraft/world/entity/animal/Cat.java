@@ -1,27 +1,23 @@
 package net.minecraft.world.entity.animal;
 
-import java.util.Optional;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.CatVariantTags;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.tags.StructureTags;
-import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
@@ -36,7 +32,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.TamableAnimal;
-import net.minecraft.world.entity.VariantHolder;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
@@ -55,6 +50,8 @@ import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.NonTameRandomTargetGoal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.variant.SpawnContext;
+import net.minecraft.world.entity.variant.VariantUtils;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.DyeItem;
@@ -67,7 +64,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.phys.AABB;
 
-public class Cat extends TamableAnimal implements VariantHolder<Holder<CatVariant>> {
+public class Cat extends TamableAnimal {
     public static final double TEMPT_SPEED_MOD = 0.6;
     public static final double WALK_SPEED_MOD = 0.8;
     public static final double SPRINT_SPEED_MOD = 1.33;
@@ -75,7 +72,8 @@ public class Cat extends TamableAnimal implements VariantHolder<Holder<CatVarian
     private static final EntityDataAccessor<Boolean> IS_LYING = SynchedEntityData.defineId(Cat.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> RELAX_STATE_ONE = SynchedEntityData.defineId(Cat.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> DATA_COLLAR_COLOR = SynchedEntityData.defineId(Cat.class, EntityDataSerializers.INT);
-    private static final ResourceKey<CatVariant> DEFAULT_VARIANT = CatVariant.BLACK;
+    private static final ResourceKey<CatVariant> DEFAULT_VARIANT = CatVariants.BLACK;
+    private static final DyeColor DEFAULT_COLLAR_COLOR = DyeColor.RED;
     @Nullable
     private Cat.CatAvoidEntityGoal<Player> avoidPlayersGoal;
     @Nullable
@@ -95,7 +93,7 @@ public class Cat extends TamableAnimal implements VariantHolder<Holder<CatVarian
 
     @Override
     protected void registerGoals() {
-        this.temptGoal = new Cat.CatTemptGoal(this, 0.6, itemStack -> itemStack.is(ItemTags.CAT_FOOD), true);
+        this.temptGoal = new Cat.CatTemptGoal(this, 0.6, stack -> stack.is(ItemTags.CAT_FOOD), true);
         this.goalSelector.addGoal(1, new FloatGoal(this));
         this.goalSelector.addGoal(1, new TamableAnimal.TamableAnimalPanicGoal(1.5));
         this.goalSelector.addGoal(2, new SitWhenOrderedToGoal(this));
@@ -117,8 +115,38 @@ public class Cat extends TamableAnimal implements VariantHolder<Holder<CatVarian
         return this.entityData.get(DATA_VARIANT_ID);
     }
 
-    public void setVariant(Holder<CatVariant> holder) {
-        this.entityData.set(DATA_VARIANT_ID, holder);
+    private void setVariant(Holder<CatVariant> variant) {
+        this.entityData.set(DATA_VARIANT_ID, variant);
+    }
+
+    @Nullable
+    @Override
+    public <T> T get(DataComponentType<? extends T> component) {
+        if (component == DataComponents.CAT_VARIANT) {
+            return castComponentValue((DataComponentType<T>)component, this.getVariant());
+        } else {
+            return component == DataComponents.CAT_COLLAR ? castComponentValue((DataComponentType<T>)component, this.getCollarColor()) : super.get(component);
+        }
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentGetter componentGetter) {
+        this.applyImplicitComponentIfPresent(componentGetter, DataComponents.CAT_VARIANT);
+        this.applyImplicitComponentIfPresent(componentGetter, DataComponents.CAT_COLLAR);
+        super.applyImplicitComponents(componentGetter);
+    }
+
+    @Override
+    protected <T> boolean applyImplicitComponent(DataComponentType<T> component, T value) {
+        if (component == DataComponents.CAT_VARIANT) {
+            this.setVariant(castComponentValue(DataComponents.CAT_VARIANT, value));
+            return true;
+        } else if (component == DataComponents.CAT_COLLAR) {
+            this.setCollarColor(castComponentValue(DataComponents.CAT_COLLAR, value));
+            return true;
+        } else {
+            return super.applyImplicitComponent(component, value);
+        }
     }
 
     public void setLying(boolean lying) {
@@ -148,17 +176,17 @@ public class Cat extends TamableAnimal implements VariantHolder<Holder<CatVarian
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(DATA_VARIANT_ID, BuiltInRegistries.CAT_VARIANT.getOrThrow(DEFAULT_VARIANT));
+        builder.define(DATA_VARIANT_ID, VariantUtils.getDefaultOrAny(this.registryAccess(), DEFAULT_VARIANT));
         builder.define(IS_LYING, false);
         builder.define(RELAX_STATE_ONE, false);
-        builder.define(DATA_COLLAR_COLOR, DyeColor.RED.getId());
+        builder.define(DATA_COLLAR_COLOR, DEFAULT_COLLAR_COLOR.getId());
     }
 
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
-        compound.putString("variant", this.getVariant().unwrapKey().orElse(DEFAULT_VARIANT).location().toString());
-        compound.putByte("CollarColor", (byte)this.getCollarColor().getId());
+        VariantUtils.writeVariant(compound, this.getVariant());
+        compound.store("CollarColor", DyeColor.LEGACY_ID_CODEC, this.getCollarColor());
     }
 
     /**
@@ -167,13 +195,8 @@ public class Cat extends TamableAnimal implements VariantHolder<Holder<CatVarian
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        Optional.ofNullable(ResourceLocation.tryParse(compound.getString("variant")))
-            .map(resourceLocation -> ResourceKey.create(Registries.CAT_VARIANT, resourceLocation))
-            .flatMap(BuiltInRegistries.CAT_VARIANT::get)
-            .ifPresent(this::setVariant);
-        if (compound.contains("CollarColor", 99)) {
-            this.setCollarColor(DyeColor.byId(compound.getInt("CollarColor")));
-        }
+        VariantUtils.readVariant(compound, this.registryAccess(), Registries.CAT_VARIANT).ifPresent(this::setVariant);
+        this.setCollarColor(compound.read("CollarColor", DyeColor.LEGACY_ID_CODEC).orElse(DEFAULT_COLLAR_COLOR));
     }
 
     @Override
@@ -322,7 +345,7 @@ public class Cat extends TamableAnimal implements VariantHolder<Holder<CatVarian
             }
 
             if (this.isTame()) {
-                cat.setOwnerUUID(this.getOwnerUUID());
+                cat.setOwnerReference(this.getOwnerReference());
                 cat.setTame(true, true);
                 DyeColor dyeColor = this.getCollarColor();
                 DyeColor dyeColor2 = cat2.getCollarColor();
@@ -351,15 +374,7 @@ public class Cat extends TamableAnimal implements VariantHolder<Holder<CatVarian
         ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason spawnReason, @Nullable SpawnGroupData spawnGroupData
     ) {
         spawnGroupData = super.finalizeSpawn(level, difficulty, spawnReason, spawnGroupData);
-        boolean bl = level.getMoonBrightness() > 0.9F;
-        TagKey<CatVariant> tagKey = bl ? CatVariantTags.FULL_MOON_SPAWNS : CatVariantTags.DEFAULT_SPAWNS;
-        BuiltInRegistries.CAT_VARIANT.getRandomElementOf(tagKey, level.getRandom()).ifPresent(this::setVariant);
-        ServerLevel serverLevel = level.getLevel();
-        if (serverLevel.structureManager().getStructureWithPieceAt(this.blockPosition(), StructureTags.CATS_SPAWN_AS_BLACK).isValid()) {
-            this.setVariant(BuiltInRegistries.CAT_VARIANT.getOrThrow(CatVariant.ALL_BLACK));
-            this.setPersistenceRequired();
-        }
-
+        CatVariants.selectVariantToSpawn(this.random, this.registryAccess(), SpawnContext.create(level, this.blockPosition())).ifPresent(this::setVariant);
         return spawnGroupData;
     }
 
@@ -514,8 +529,8 @@ public class Cat extends TamableAnimal implements VariantHolder<Holder<CatVarian
             }
 
             LivingEntity livingEntity = this.cat.getOwner();
-            if (livingEntity instanceof Player) {
-                this.ownerPlayer = (Player)livingEntity;
+            if (livingEntity instanceof Player player) {
+                this.ownerPlayer = player;
                 if (!livingEntity.isSleeping()) {
                     return false;
                 }
@@ -603,13 +618,13 @@ public class Cat extends TamableAnimal implements VariantHolder<Holder<CatVarian
                 .dropFromGiftLootTable(
                     getServerLevel(this.cat),
                     BuiltInLootTables.CAT_MORNING_GIFT,
-                    (serverLevel, itemStack) -> serverLevel.addFreshEntity(
+                    (level, stack) -> level.addFreshEntity(
                         new ItemEntity(
-                            serverLevel,
+                            level,
                             (double)mutableBlockPos.getX() - Mth.sin(this.cat.yBodyRot * (float) (Math.PI / 180.0)),
                             mutableBlockPos.getY(),
                             (double)mutableBlockPos.getZ() + Mth.cos(this.cat.yBodyRot * (float) (Math.PI / 180.0)),
-                            itemStack
+                            stack
                         )
                     )
                 );

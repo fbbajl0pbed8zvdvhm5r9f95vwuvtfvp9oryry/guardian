@@ -44,7 +44,7 @@ public class TitleCommand {
                                             contextx -> showTitle(
                                                 (CommandSourceStack)contextx.getSource(),
                                                 EntityArgument.getPlayers(contextx, "targets"),
-                                                ComponentArgument.getComponent(contextx, "title"),
+                                                ComponentArgument.getRawComponent(contextx, "title"),
                                                 "title",
                                                 ClientboundSetTitleTextPacket::new
                                             )
@@ -59,7 +59,7 @@ public class TitleCommand {
                                             contextx -> showTitle(
                                                 (CommandSourceStack)contextx.getSource(),
                                                 EntityArgument.getPlayers(contextx, "targets"),
-                                                ComponentArgument.getComponent(contextx, "title"),
+                                                ComponentArgument.getRawComponent(contextx, "title"),
                                                 "subtitle",
                                                 ClientboundSetSubtitleTextPacket::new
                                             )
@@ -74,7 +74,7 @@ public class TitleCommand {
                                             contextx -> showTitle(
                                                 (CommandSourceStack)contextx.getSource(),
                                                 EntityArgument.getPlayers(contextx, "targets"),
-                                                ComponentArgument.getComponent(contextx, "title"),
+                                                ComponentArgument.getRawComponent(contextx, "title"),
                                                 "actionbar",
                                                 ClientboundSetActionBarTextPacket::new
                                             )

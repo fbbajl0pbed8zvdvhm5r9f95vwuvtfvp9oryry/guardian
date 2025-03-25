@@ -54,7 +54,7 @@ public class MoveThroughVillageGoal extends Goal {
         }
 
         this.updateVisited();
-        if (this.onlyAtNight && this.mob.level().isDay()) {
+        if (this.onlyAtNight && this.mob.level().isBrightOutside()) {
             return false;
         }
 

@@ -1,0 +1,48 @@
+package com.mojang.blaze3d.systems;
+
+import com.mojang.blaze3d.DontObfuscate;
+import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.textures.GpuTexture;
+import java.nio.ByteBuffer;
+import java.nio.IntBuffer;
+import java.util.OptionalDouble;
+import java.util.OptionalInt;
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+
+@Environment(EnvType.CLIENT)
+@DontObfuscate
+public interface CommandEncoder {
+    RenderPass createRenderPass(GpuTexture texture, OptionalInt color);
+
+    RenderPass createRenderPass(GpuTexture colorTexture, OptionalInt color, @Nullable GpuTexture depthTexture, OptionalDouble clearDepth);
+
+    void clearColorTexture(GpuTexture texture, int color);
+
+    void clearColorAndDepthTextures(GpuTexture colorTexture, int color, GpuTexture depthTexture, double clearDepth);
+
+    void clearDepthTexture(GpuTexture depthTexture, double clearDepth);
+
+    void writeToBuffer(GpuBuffer buffer, ByteBuffer source, int offset);
+
+    GpuBuffer.ReadView readBuffer(GpuBuffer buffer);
+
+    GpuBuffer.ReadView readBuffer(GpuBuffer buffer, int offset, int length);
+
+    void writeToTexture(GpuTexture texture, NativeImage image);
+
+    void writeToTexture(GpuTexture texture, NativeImage image, int mipLevel, int x, int y, int width, int height, int sourceX, int sourceY);
+
+    void writeToTexture(GpuTexture texture, IntBuffer buffer, NativeImage.Format format, int mipLevel, int x, int y, int width, int height);
+
+    void copyTextureToBuffer(GpuTexture texture, GpuBuffer buffer, int offset, Runnable task, int mipLevel);
+
+    void copyTextureToBuffer(GpuTexture texture, GpuBuffer buffer, int offset, Runnable task, int mipLevel, int x, int y, int width, int height);
+
+    void copyTextureToTexture(GpuTexture source, GpuTexture destination, int mipLevel, int x, int y, int sourceX, int sourceY, int width, int height);
+
+    void presentTexture(GpuTexture texture);
+}
+

@@ -44,6 +44,10 @@ public class Creeper extends Monster {
     private static final EntityDataAccessor<Integer> DATA_SWELL_DIR = SynchedEntityData.defineId(Creeper.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_IS_POWERED = SynchedEntityData.defineId(Creeper.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_IS_IGNITED = SynchedEntityData.defineId(Creeper.class, EntityDataSerializers.BOOLEAN);
+    private static final boolean DEFAULT_IGNITED = false;
+    private static final boolean DEFAULT_POWERED = false;
+    private static final short DEFAULT_MAX_SWELL = 30;
+    private static final byte DEFAULT_EXPLOSION_RADIUS = 3;
     private int oldSwell;
     private int swell;
     private int maxSwell = 30;
@@ -81,9 +85,9 @@ public class Creeper extends Monster {
     }
 
     @Override
-    public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
-        boolean bl = super.causeFallDamage(fallDistance, multiplier, source);
-        this.swell += (int)(fallDistance * 1.5F);
+    public boolean causeFallDamage(double fallDistance, float damageMultiplier, DamageSource damageSource) {
+        boolean bl = super.causeFallDamage(fallDistance, damageMultiplier, damageSource);
+        this.swell += (int)(fallDistance * 1.5);
         if (this.swell > this.maxSwell - 5) {
             this.swell = this.maxSwell - 5;
         }
@@ -102,10 +106,7 @@ public class Creeper extends Monster {
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
-        if (this.entityData.get(DATA_IS_POWERED)) {
-            compound.putBoolean("powered", true);
-        }
-
+        compound.putBoolean("powered", this.isPowered());
         compound.putShort("Fuse", (short)this.maxSwell);
         compound.putByte("ExplosionRadius", (byte)this.explosionRadius);
         compound.putBoolean("ignited", this.isIgnited());
@@ -117,16 +118,10 @@ public class Creeper extends Monster {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.entityData.set(DATA_IS_POWERED, compound.getBoolean("powered"));
-        if (compound.contains("Fuse", 99)) {
-            this.maxSwell = compound.getShort("Fuse");
-        }
-
-        if (compound.contains("ExplosionRadius", 99)) {
-            this.explosionRadius = compound.getByte("ExplosionRadius");
-        }
-
-        if (compound.getBoolean("ignited")) {
+        this.entityData.set(DATA_IS_POWERED, compound.getBooleanOr("powered", false));
+        this.maxSwell = compound.getShortOr("Fuse", (short)30);
+        this.explosionRadius = compound.getByteOr("ExplosionRadius", (byte)3);
+        if (compound.getBooleanOr("ignited", false)) {
             this.ignite();
         }
     }
@@ -268,7 +263,8 @@ public class Creeper extends Monster {
             areaEffectCloud.setRadius(2.5F);
             areaEffectCloud.setRadiusOnUse(-0.5F);
             areaEffectCloud.setWaitTime(10);
-            areaEffectCloud.setDuration(areaEffectCloud.getDuration() / 2);
+            areaEffectCloud.setDuration(300);
+            areaEffectCloud.setPotionDurationScale(0.25F);
             areaEffectCloud.setRadiusPerTick(-areaEffectCloud.getRadius() / areaEffectCloud.getDuration());
 
             for (MobEffectInstance mobEffectInstance : collection) {

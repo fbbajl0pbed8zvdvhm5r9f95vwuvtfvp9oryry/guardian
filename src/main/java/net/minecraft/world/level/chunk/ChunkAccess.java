@@ -124,7 +124,12 @@ public abstract class ChunkAccess implements BiomeManager.NoiseBiomeSource, Ligh
     }
 
     @Nullable
-    public abstract BlockState setBlockState(BlockPos pos, BlockState state, boolean isMoving);
+    public BlockState setBlockState(BlockPos pos, BlockState state) {
+        return this.setBlockState(pos, state, 3);
+    }
+
+    @Nullable
+    public abstract BlockState setBlockState(BlockPos pos, BlockState state, int flags);
 
     public abstract void setBlockEntity(BlockEntity blockEntity);
 
@@ -309,7 +314,7 @@ public abstract class ChunkAccess implements BiomeManager.NoiseBiomeSource, Ligh
     }
 
     public void setBlockEntityNbt(CompoundTag tag) {
-        BlockPos blockPos = BlockEntity.getPosFromTag(tag);
+        BlockPos blockPos = BlockEntity.getPosFromTag(this.chunkPos, tag);
         if (!this.blockEntities.containsKey(blockPos)) {
             this.pendingBlockEntities.put(blockPos, tag);
         }

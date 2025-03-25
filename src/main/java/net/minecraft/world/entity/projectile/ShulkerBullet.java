@@ -7,6 +7,7 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
@@ -53,7 +54,7 @@ public class ShulkerBullet extends Projectile {
         this(EntityType.SHULKER_BULLET, level);
         this.setOwner(shooter);
         Vec3 vec3 = shooter.getBoundingBox().getCenter();
-        this.moveTo(vec3.x, vec3.y, vec3.z, this.getYRot(), this.getXRot());
+        this.snapTo(vec3.x, vec3.y, vec3.z, this.getYRot(), this.getXRot());
         this.finalTarget = finalTarget;
         this.currentMoveDirection = Direction.UP;
         this.selectNextMoveDirection(axis);
@@ -68,13 +69,10 @@ public class ShulkerBullet extends Projectile {
     protected void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
         if (this.finalTarget != null) {
-            compound.putUUID("Target", this.finalTarget.getUUID());
+            compound.store("Target", UUIDUtil.CODEC, this.finalTarget.getUUID());
         }
 
-        if (this.currentMoveDirection != null) {
-            compound.putInt("Dir", this.currentMoveDirection.get3DDataValue());
-        }
-
+        compound.storeNullable("Dir", Direction.LEGACY_ID_CODEC, this.currentMoveDirection);
         compound.putInt("Steps", this.flightSteps);
         compound.putDouble("TXD", this.targetDeltaX);
         compound.putDouble("TYD", this.targetDeltaY);
@@ -87,17 +85,12 @@ public class ShulkerBullet extends Projectile {
     @Override
     protected void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.flightSteps = compound.getInt("Steps");
-        this.targetDeltaX = compound.getDouble("TXD");
-        this.targetDeltaY = compound.getDouble("TYD");
-        this.targetDeltaZ = compound.getDouble("TZD");
-        if (compound.contains("Dir", 99)) {
-            this.currentMoveDirection = Direction.from3DDataValue(compound.getInt("Dir"));
-        }
-
-        if (compound.hasUUID("Target")) {
-            this.targetId = compound.getUUID("Target");
-        }
+        this.flightSteps = compound.getIntOr("Steps", 0);
+        this.targetDeltaX = compound.getDoubleOr("TXD", 0.0);
+        this.targetDeltaY = compound.getDoubleOr("TYD", 0.0);
+        this.targetDeltaZ = compound.getDoubleOr("TZD", 0.0);
+        this.currentMoveDirection = compound.read("Dir", Direction.LEGACY_ID_CODEC).orElse(null);
+        this.targetId = compound.read("Target", UUIDUtil.CODEC).orElse(null);
     }
 
     @Override
@@ -267,6 +260,11 @@ public class ShulkerBullet extends Projectile {
                 }
             }
         }
+    }
+
+    @Override
+    protected boolean isAffectedByBlocks() {
+        return !this.isRemoved();
     }
 
     @Override

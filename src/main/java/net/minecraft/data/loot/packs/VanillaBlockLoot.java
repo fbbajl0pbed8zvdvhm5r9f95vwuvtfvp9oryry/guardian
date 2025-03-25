@@ -322,7 +322,6 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.dropSelf(Blocks.LILY_PAD);
         this.dropSelf(Blocks.RESIN_BRICKS);
         this.dropSelf(Blocks.RESIN_BRICK_WALL);
-        this.dropSelf(Blocks.RESIN_BRICK_SLAB);
         this.dropSelf(Blocks.RESIN_BRICK_STAIRS);
         this.dropSelf(Blocks.CHISELED_RESIN_BRICKS);
         this.dropSelf(Blocks.NETHER_BRICKS);
@@ -630,7 +629,9 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.dropSelf(Blocks.FLOWERING_AZALEA);
         this.dropSelf(Blocks.AZALEA);
         this.dropSelf(Blocks.MOSS_CARPET);
-        this.add(Blocks.PINK_PETALS, this.createPetalsDrops(Blocks.PINK_PETALS));
+        this.add(Blocks.PINK_PETALS, this.createSegmentedBlockDrops(Blocks.PINK_PETALS));
+        this.add(Blocks.WILDFLOWERS, this.createSegmentedBlockDrops(Blocks.WILDFLOWERS));
+        this.add(Blocks.LEAF_LITTER, this.createSegmentedBlockDrops(Blocks.LEAF_LITTER));
         this.dropSelf(Blocks.BIG_DRIPLEAF);
         this.dropSelf(Blocks.MOSS_BLOCK);
         this.add(Blocks.PALE_MOSS_CARPET, block -> this.createMossyCarpetBlockDrops(block));
@@ -701,6 +702,8 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.dropSelf(Blocks.WAXED_WEATHERED_COPPER_BULB);
         this.dropSelf(Blocks.WAXED_OXIDIZED_COPPER_BULB);
         this.dropSelf(Blocks.HEAVY_CORE);
+        this.dropSelf(Blocks.FIREFLY_BUSH);
+        this.dropSelf(Blocks.CACTUS_FLOWER);
         this.dropOther(Blocks.FARMLAND, Blocks.DIRT);
         this.dropOther(Blocks.TRIPWIRE, Items.STRING);
         this.dropOther(Blocks.DIRT_PATH, Blocks.DIRT);
@@ -822,12 +825,13 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.add(Blocks.DEEPSLATE_TILE_SLAB, door -> this.createSlabItemTable(door));
         this.add(Blocks.DEEPSLATE_BRICK_SLAB, door -> this.createSlabItemTable(door));
         this.add(Blocks.MUD_BRICK_SLAB, door -> this.createSlabItemTable(door));
+        this.add(Blocks.RESIN_BRICK_SLAB, door -> this.createSlabItemTable(door));
         this.add(Blocks.OAK_DOOR, door -> this.createDoorTable(door));
         this.add(Blocks.SPRUCE_DOOR, door -> this.createDoorTable(door));
         this.add(Blocks.BIRCH_DOOR, door -> this.createDoorTable(door));
         this.add(Blocks.JUNGLE_DOOR, door -> this.createDoorTable(door));
         this.add(Blocks.ACACIA_DOOR, door -> this.createDoorTable(door));
-        this.add(Blocks.DARK_OAK_DOOR, door -> this.createDoorTable(door));
+        this.add(Blocks.DARK_OAK_DOOR, block -> this.createDoorTable(block));
         this.add(Blocks.PALE_OAK_DOOR, block -> this.createDoorTable(block));
         this.add(Blocks.MANGROVE_DOOR, block -> this.createDoorTable(block));
         this.add(Blocks.CHERRY_DOOR, block -> this.createDoorTable(block));
@@ -843,15 +847,15 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.add(Blocks.WAXED_EXPOSED_COPPER_DOOR, block -> this.createDoorTable(block));
         this.add(Blocks.WAXED_WEATHERED_COPPER_DOOR, block -> this.createDoorTable(block));
         this.add(Blocks.WAXED_OXIDIZED_COPPER_DOOR, block -> this.createDoorTable(block));
-        this.add(Blocks.BLACK_BED, bed -> this.createSinglePropConditionTable(bed, BedBlock.PART, BedPart.HEAD));
-        this.add(Blocks.BLUE_BED, lilac -> this.createSinglePropConditionTable(lilac, BedBlock.PART, BedPart.HEAD));
-        this.add(Blocks.BROWN_BED, sunflower -> this.createSinglePropConditionTable(sunflower, BedBlock.PART, BedPart.HEAD));
-        this.add(Blocks.CYAN_BED, peony -> this.createSinglePropConditionTable(peony, BedBlock.PART, BedPart.HEAD));
-        this.add(Blocks.GRAY_BED, bush -> this.createSinglePropConditionTable(bush, BedBlock.PART, BedPart.HEAD));
-        this.add(Blocks.GREEN_BED, cocoa -> this.createSinglePropConditionTable(cocoa, BedBlock.PART, BedPart.HEAD));
-        this.add(Blocks.LIGHT_BLUE_BED, block -> this.createSinglePropConditionTable(block, BedBlock.PART, BedPart.HEAD));
-        this.add(Blocks.LIGHT_GRAY_BED, seaPickle -> this.createSinglePropConditionTable(seaPickle, BedBlock.PART, BedPart.HEAD));
-        this.add(Blocks.LIME_BED, composter -> this.createSinglePropConditionTable(composter, BedBlock.PART, BedPart.HEAD));
+        this.add(Blocks.BLACK_BED, lilac -> this.createSinglePropConditionTable(lilac, BedBlock.PART, BedPart.HEAD));
+        this.add(Blocks.BLUE_BED, sunflower -> this.createSinglePropConditionTable(sunflower, BedBlock.PART, BedPart.HEAD));
+        this.add(Blocks.BROWN_BED, peony -> this.createSinglePropConditionTable(peony, BedBlock.PART, BedPart.HEAD));
+        this.add(Blocks.CYAN_BED, bush -> this.createSinglePropConditionTable(bush, BedBlock.PART, BedPart.HEAD));
+        this.add(Blocks.GRAY_BED, cocoa -> this.createSinglePropConditionTable(cocoa, BedBlock.PART, BedPart.HEAD));
+        this.add(Blocks.GREEN_BED, block -> this.createSinglePropConditionTable(block, BedBlock.PART, BedPart.HEAD));
+        this.add(Blocks.LIGHT_BLUE_BED, seaPickle -> this.createSinglePropConditionTable(seaPickle, BedBlock.PART, BedPart.HEAD));
+        this.add(Blocks.LIGHT_GRAY_BED, composter -> this.createSinglePropConditionTable(composter, BedBlock.PART, BedPart.HEAD));
+        this.add(Blocks.LIME_BED, block -> this.createSinglePropConditionTable(block, BedBlock.PART, BedPart.HEAD));
         this.add(Blocks.MAGENTA_BED, block -> this.createSinglePropConditionTable(block, BedBlock.PART, BedPart.HEAD));
         this.add(Blocks.PURPLE_BED, block -> this.createSinglePropConditionTable(block, BedBlock.PART, BedPart.HEAD));
         this.add(Blocks.ORANGE_BED, block -> this.createSinglePropConditionTable(block, BedBlock.PART, BedPart.HEAD));
@@ -1199,6 +1203,9 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
                 )
             )
         );
+        this.add(Blocks.SHORT_DRY_GRASS, itemLike -> this.createShearsOrSilkTouchOnlyDrop(itemLike));
+        this.add(Blocks.TALL_DRY_GRASS, itemLike -> this.createShearsOrSilkTouchOnlyDrop(itemLike));
+        this.add(Blocks.BUSH, itemLike -> this.createShearsOrSilkTouchOnlyDrop(itemLike));
         this.add(Blocks.NETHER_SPROUTS, itemLike -> this.createShearsOnlyDrop(itemLike));
         this.add(Blocks.SEAGRASS, itemLike -> this.createShearsOnlyDrop(itemLike));
         this.add(Blocks.VINE, itemLike -> this.createShearsOnlyDrop(itemLike));

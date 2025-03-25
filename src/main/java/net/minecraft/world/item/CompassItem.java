@@ -1,6 +1,7 @@
 package net.minecraft.world.item;
 
 import java.util.Optional;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponents;
@@ -10,6 +11,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.component.LodestoneTracker;
 import net.minecraft.world.item.context.UseOnContext;
@@ -33,18 +35,13 @@ public class CompassItem extends Item {
         return stack.has(DataComponents.LODESTONE_TRACKER) || super.isFoil(stack);
     }
 
-    /**
-     * Called each tick as long the item is in a player's inventory. Used by maps to check if it's in a player's hand and update its contents.
-     */
     @Override
-    public void inventoryTick(ItemStack stack, Level level, Entity entity, int itemSlot, boolean isSelected) {
-        if (level instanceof ServerLevel serverLevel) {
-            LodestoneTracker lodestoneTracker = stack.get(DataComponents.LODESTONE_TRACKER);
-            if (lodestoneTracker != null) {
-                LodestoneTracker lodestoneTracker2 = lodestoneTracker.tick(serverLevel);
-                if (lodestoneTracker2 != lodestoneTracker) {
-                    stack.set(DataComponents.LODESTONE_TRACKER, lodestoneTracker2);
-                }
+    public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
+        LodestoneTracker lodestoneTracker = stack.get(DataComponents.LODESTONE_TRACKER);
+        if (lodestoneTracker != null) {
+            LodestoneTracker lodestoneTracker2 = lodestoneTracker.tick(level);
+            if (lodestoneTracker2 != lodestoneTracker) {
+                stack.set(DataComponents.LODESTONE_TRACKER, lodestoneTracker2);
             }
         }
     }
@@ -60,7 +57,7 @@ public class CompassItem extends Item {
             return super.useOn(context);
         }
 
-        level.playSound((Player)null, blockPos, SoundEvents.LODESTONE_COMPASS_LOCK, SoundSource.PLAYERS, 1.0F, 1.0F);
+        level.playSound(null, blockPos, SoundEvents.LODESTONE_COMPASS_LOCK, SoundSource.PLAYERS, 1.0F, 1.0F);
         Player player = context.getPlayer();
         ItemStack itemStack = context.getItemInHand();
         boolean bl = !player.hasInfiniteMaterials() && itemStack.getCount() == 1;

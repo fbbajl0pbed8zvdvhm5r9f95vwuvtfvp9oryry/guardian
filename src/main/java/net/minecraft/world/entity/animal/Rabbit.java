@@ -1,13 +1,19 @@
 package net.minecraft.world.entity.animal;
 
 import com.mojang.serialization.Codec;
+import io.netty.buffer.ByteBuf;
 import java.util.function.IntFunction;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -30,7 +36,6 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.SpawnGroupData;
-import net.minecraft.world.entity.VariantHolder;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -48,6 +53,7 @@ import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -65,13 +71,14 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 
-public class Rabbit extends Animal implements VariantHolder<Rabbit.Variant> {
+public class Rabbit extends Animal {
     public static final double STROLL_SPEED_MOD = 0.6;
     public static final double BREED_SPEED_MOD = 0.8;
     public static final double FOLLOW_SPEED_MOD = 1.0;
     public static final double FLEE_SPEED_MOD = 2.2;
     public static final double ATTACK_SPEED_MOD = 1.4;
     private static final EntityDataAccessor<Integer> DATA_TYPE_ID = SynchedEntityData.defineId(Rabbit.class, EntityDataSerializers.INT);
+    private static final int DEFAULT_MORE_CARROT_TICKS = 0;
     private static final ResourceLocation KILLER_BUNNY = ResourceLocation.withDefaultNamespace("killer_bunny");
     private static final int DEFAULT_ATTACK_POWER = 3;
     private static final int EVIL_ATTACK_POWER_INCREMENT = 5;
@@ -82,7 +89,7 @@ public class Rabbit extends Animal implements VariantHolder<Rabbit.Variant> {
     private int jumpDuration;
     private boolean wasOnGround;
     private int jumpDelayTicks;
-    int moreCarrotTicks;
+    int moreCarrotTicks = 0;
 
     public Rabbit(EntityType<? extends Rabbit> entityType, Level level) {
         super(entityType, level);
@@ -97,7 +104,7 @@ public class Rabbit extends Animal implements VariantHolder<Rabbit.Variant> {
         this.goalSelector.addGoal(1, new ClimbOnTopOfPowderSnowGoal(this, this.level()));
         this.goalSelector.addGoal(1, new Rabbit.RabbitPanicGoal(this, 2.2));
         this.goalSelector.addGoal(2, new BreedGoal(this, 0.8));
-        this.goalSelector.addGoal(3, new TemptGoal(this, 1.0, itemStack -> itemStack.is(ItemTags.RABBIT_FOOD), false));
+        this.goalSelector.addGoal(3, new TemptGoal(this, 1.0, stack -> stack.is(ItemTags.RABBIT_FOOD), false));
         this.goalSelector.addGoal(4, new Rabbit.RabbitAvoidEntityGoal<>(this, Player.class, 8.0F, 2.2, 2.2));
         this.goalSelector.addGoal(4, new Rabbit.RabbitAvoidEntityGoal<>(this, Wolf.class, 10.0F, 2.2, 2.2));
         this.goalSelector.addGoal(4, new Rabbit.RabbitAvoidEntityGoal<>(this, Monster.class, 4.0F, 2.2, 2.2));
@@ -173,7 +180,7 @@ public class Rabbit extends Animal implements VariantHolder<Rabbit.Variant> {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(DATA_TYPE_ID, Rabbit.Variant.BROWN.id);
+        builder.define(DATA_TYPE_ID, Rabbit.Variant.DEFAULT.id);
     }
 
     @Override
@@ -277,7 +284,7 @@ public class Rabbit extends Animal implements VariantHolder<Rabbit.Variant> {
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
-        compound.putInt("RabbitType", this.getVariant().id);
+        compound.store("RabbitType", Rabbit.Variant.LEGACY_CODEC, this.getVariant());
         compound.putInt("MoreCarrotTicks", this.moreCarrotTicks);
     }
 
@@ -287,8 +294,8 @@ public class Rabbit extends Animal implements VariantHolder<Rabbit.Variant> {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.setVariant(Rabbit.Variant.byId(compound.getInt("RabbitType")));
-        this.moreCarrotTicks = compound.getInt("MoreCarrotTicks");
+        this.setVariant(compound.read("RabbitType", Rabbit.Variant.LEGACY_CODEC).orElse(Rabbit.Variant.DEFAULT));
+        this.moreCarrotTicks = compound.getIntOr("MoreCarrotTicks", 0);
     }
 
     protected SoundEvent getJumpSound() {
@@ -353,7 +360,7 @@ public class Rabbit extends Animal implements VariantHolder<Rabbit.Variant> {
         return Rabbit.Variant.byId(this.entityData.get(DATA_TYPE_ID));
     }
 
-    public void setVariant(Rabbit.Variant variant) {
+    private void setVariant(Rabbit.Variant variant) {
         if (variant == Rabbit.Variant.EVIL) {
             this.getAttribute(Attributes.ARMOR).setBaseValue(8.0);
             this.goalSelector.addGoal(4, new MeleeAttackGoal(this, 1.4, true));
@@ -370,6 +377,28 @@ public class Rabbit extends Animal implements VariantHolder<Rabbit.Variant> {
         }
 
         this.entityData.set(DATA_TYPE_ID, variant.id);
+    }
+
+    @Nullable
+    @Override
+    public <T> T get(DataComponentType<? extends T> component) {
+        return component == DataComponents.RABBIT_VARIANT ? castComponentValue((DataComponentType<T>)component, this.getVariant()) : super.get(component);
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentGetter componentGetter) {
+        this.applyImplicitComponentIfPresent(componentGetter, DataComponents.RABBIT_VARIANT);
+        super.applyImplicitComponents(componentGetter);
+    }
+
+    @Override
+    protected <T> boolean applyImplicitComponent(DataComponentType<T> component, T value) {
+        if (component == DataComponents.RABBIT_VARIANT) {
+            this.setVariant(castComponentValue(DataComponents.RABBIT_VARIANT, value));
+            return true;
+        } else {
+            return super.applyImplicitComponent(component, value);
+        }
     }
 
     @Nullable
@@ -637,8 +666,12 @@ public class Rabbit extends Animal implements VariantHolder<Rabbit.Variant> {
         SALT(5, "salt"),
         EVIL(99, "evil");
 
-        private static final IntFunction<Rabbit.Variant> BY_ID = ByIdMap.sparse(Rabbit.Variant::id, values(), BROWN);
+        public static final Rabbit.Variant DEFAULT = BROWN;
+        private static final IntFunction<Rabbit.Variant> BY_ID = ByIdMap.sparse(Rabbit.Variant::id, values(), DEFAULT);
         public static final Codec<Rabbit.Variant> CODEC = StringRepresentable.fromEnum(Rabbit.Variant::values);
+        @Deprecated
+        public static final Codec<Rabbit.Variant> LEGACY_CODEC = Codec.INT.xmap(BY_ID::apply, Rabbit.Variant::id);
+        public static final StreamCodec<ByteBuf, Rabbit.Variant> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, Rabbit.Variant::id);
         final int id;
         private final String name;
 

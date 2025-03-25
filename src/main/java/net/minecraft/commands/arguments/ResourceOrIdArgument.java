@@ -8,6 +8,8 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.Dynamic;
+import com.mojang.serialization.DynamicOps;
 import java.util.Collection;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -18,8 +20,6 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.StringTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.RegistryOps;
@@ -36,6 +36,7 @@ public class ResourceOrIdArgument<T> implements ArgumentType<Holder<T>> {
         object -> Component.translatableEscape("argument.resource_or_id.failed_to_parse", object)
     );
     private static final SimpleCommandExceptionType ERROR_INVALID = new SimpleCommandExceptionType(Component.translatable("argument.resource_or_id.invalid"));
+    private static final TagParser<?> VALUE_PARSER = TagParser.create(NbtOps.INSTANCE);
     private final HolderLookup.Provider registryLookup;
     private final boolean hasRegistry;
     private final Codec<Holder<T>> codec;
@@ -76,27 +77,28 @@ public class ResourceOrIdArgument<T> implements ArgumentType<Holder<T>> {
 
     @Nullable
     public Holder<T> parse(StringReader reader) throws CommandSyntaxException {
-        Tag tag = parseInlineOrId(reader);
-        if (!this.hasRegistry) {
-            return null;
-        }
+        return this.parse(reader, VALUE_PARSER);
+    }
 
-        RegistryOps<Tag> registryOps = this.registryLookup.createSerializationContext(NbtOps.INSTANCE);
-        return this.codec.parse(registryOps, tag).getOrThrow(string -> ERROR_FAILED_TO_PARSE.createWithContext(reader, string));
+    @Nullable
+    private <O> Holder<T> parse(StringReader reader, TagParser<O> parser) throws CommandSyntaxException {
+        RegistryOps<O> registryOps = this.registryLookup.createSerializationContext(parser.getOps());
+        Dynamic<?> dynamic = parseInlineOrId(registryOps, parser, reader);
+        return !this.hasRegistry ? null : this.codec.parse(dynamic).getOrThrow(string -> ERROR_FAILED_TO_PARSE.createWithContext(reader, string));
     }
 
     @VisibleForTesting
-    static Tag parseInlineOrId(StringReader reader) throws CommandSyntaxException {
+    static <T> Dynamic<T> parseInlineOrId(DynamicOps<T> ops, TagParser<T> tagParser, StringReader reader) throws CommandSyntaxException {
         int i = reader.getCursor();
-        Tag tag = new TagParser(reader).readValue();
+        T object = tagParser.parseAsArgument(reader);
         if (hasConsumedWholeArg(reader)) {
-            return tag;
+            return new Dynamic<>(ops, object);
         }
 
         reader.setCursor(i);
         ResourceLocation resourceLocation = ResourceLocation.read(reader);
         if (hasConsumedWholeArg(reader)) {
-            return StringTag.valueOf(resourceLocation.toString());
+            return new Dynamic<>(ops, ops.createString(resourceLocation.toString()));
         }
 
         reader.setCursor(i);

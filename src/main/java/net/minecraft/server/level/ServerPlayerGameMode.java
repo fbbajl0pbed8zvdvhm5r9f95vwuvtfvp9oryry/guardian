@@ -146,7 +146,7 @@ public class ServerPlayerGameMode {
                     return;
                 }
 
-                if (this.isCreative()) {
+                if (this.player.getAbilities().instabuild) {
                     this.destroyAndAck(pos, sequence, "creative destroy");
                     return;
                 }
@@ -241,7 +241,7 @@ public class ServerPlayerGameMode {
      */
     public boolean destroyBlock(BlockPos pos) {
         BlockState blockState = this.level.getBlockState(pos);
-        if (!this.player.getMainHandItem().getItem().canAttackBlock(blockState, this.level, pos, this.player)) {
+        if (!this.player.getMainHandItem().canDestroyBlock(blockState, this.level, pos, this.player)) {
             return false;
         }
 
@@ -262,7 +262,7 @@ public class ServerPlayerGameMode {
             block.destroy(this.level, pos, blockState2);
         }
 
-        if (this.isCreative()) {
+        if (this.player.preventsBlockDrops()) {
             return true;
         }
 
@@ -357,7 +357,7 @@ public class ServerPlayerGameMode {
             if (!stack.isEmpty() && !player.getCooldowns().isOnCooldown(stack)) {
                 UseOnContext useOnContext = new UseOnContext(player, hand, hitResult);
                 InteractionResult interactionResult3;
-                if (this.isCreative()) {
+                if (player.hasInfiniteMaterials()) {
                     int i = stack.getCount();
                     interactionResult3 = stack.useOn(useOnContext);
                     stack.setCount(i);

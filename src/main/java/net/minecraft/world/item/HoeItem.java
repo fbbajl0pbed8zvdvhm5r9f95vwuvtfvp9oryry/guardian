@@ -10,7 +10,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -22,7 +21,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 
-public class HoeItem extends DiggerItem {
+public class HoeItem extends Item {
     protected static final Map<Block, Pair<Predicate<UseOnContext>, Consumer<UseOnContext>>> TILLABLES = Maps.newHashMap(
         ImmutableMap.of(
             Blocks.GRASS_BLOCK,
@@ -39,7 +38,7 @@ public class HoeItem extends DiggerItem {
     );
 
     public HoeItem(ToolMaterial material, float attackDamage, float attackSpeed, Item.Properties properties) {
-        super(material, BlockTags.MINEABLE_WITH_HOE, attackDamage, attackSpeed, properties);
+        super(properties.hoe(material, attackDamage, attackSpeed));
     }
 
     /**

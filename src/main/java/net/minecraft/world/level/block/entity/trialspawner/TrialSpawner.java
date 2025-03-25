@@ -2,6 +2,7 @@ package net.minecraft.world.level.block.entity.trialspawner;
 
 import com.google.common.annotations.VisibleForTesting;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.Optional;
@@ -14,7 +15,6 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -63,8 +63,8 @@ public final class TrialSpawner {
     private boolean overridePeacefulAndMobSpawnRule;
     private boolean isOminous;
 
-    public Codec<TrialSpawner> codec() {
-        return RecordCodecBuilder.create(
+    public MapCodec<TrialSpawner> codec() {
+        return RecordCodecBuilder.mapCodec(
             instance -> instance.group(
                     TrialSpawnerConfig.CODEC
                         .optionalFieldOf("normal_config", Holder.direct(TrialSpawnerConfig.DEFAULT))
@@ -192,21 +192,23 @@ public final class TrialSpawner {
         RandomSource randomSource = level.getRandom();
         SpawnData spawnData = this.data.getOrCreateNextSpawnData(this, level.getRandom());
         CompoundTag compoundTag = spawnData.entityToSpawn();
-        ListTag listTag = compoundTag.getList("Pos", 6);
         Optional<EntityType<?>> optional = EntityType.by(compoundTag);
         if (optional.isEmpty()) {
             return Optional.empty();
         }
 
-        int i = listTag.size();
-        double d = i >= 1 ? listTag.getDouble(0) : pos.getX() + (randomSource.nextDouble() - randomSource.nextDouble()) * this.getConfig().spawnRange() + 0.5;
-        double e = i >= 2 ? listTag.getDouble(1) : pos.getY() + randomSource.nextInt(3) - 1;
-        double f = i >= 3 ? listTag.getDouble(2) : pos.getZ() + (randomSource.nextDouble() - randomSource.nextDouble()) * this.getConfig().spawnRange() + 0.5;
-        if (!level.noCollision(optional.get().getSpawnAABB(d, e, f))) {
+        Vec3 vec3 = compoundTag.read("Pos", Vec3.CODEC)
+            .orElseGet(
+                () -> new Vec3(
+                    pos.getX() + (randomSource.nextDouble() - randomSource.nextDouble()) * this.getConfig().spawnRange() + 0.5,
+                    pos.getY() + randomSource.nextInt(3) - 1,
+                    pos.getZ() + (randomSource.nextDouble() - randomSource.nextDouble()) * this.getConfig().spawnRange() + 0.5
+                )
+            );
+        if (!level.noCollision(optional.get().getSpawnAABB(vec3.x, vec3.y, vec3.z))) {
             return Optional.empty();
         }
 
-        Vec3 vec3 = new Vec3(d, e, f);
         if (!inLineOfSight(level, pos.getCenter(), vec3)) {
             return Optional.empty();
         }
@@ -224,7 +226,7 @@ public final class TrialSpawner {
         }
 
         Entity entity = EntityType.loadEntityRecursive(compoundTag, level, EntitySpawnReason.TRIAL_SPAWNER, entityx -> {
-            entityx.moveTo(d, e, f, randomSource.nextFloat() * 360.0F, 0.0F);
+            entityx.snapTo(vec3.x, vec3.y, vec3.z, randomSource.nextFloat() * 360.0F, 0.0F);
             return entityx;
         });
         if (entity == null) {
@@ -236,7 +238,7 @@ public final class TrialSpawner {
                 return Optional.empty();
             }
 
-            boolean bl = spawnData.getEntityToSpawn().size() == 1 && spawnData.getEntityToSpawn().contains("id", 8);
+            boolean bl = spawnData.getEntityToSpawn().size() == 1 && spawnData.getEntityToSpawn().getString("id").isPresent();
             if (bl) {
                 mob.finalizeSpawn(level, level.getCurrentDifficultyAt(mob.blockPosition()), EntitySpawnReason.TRIAL_SPAWNER, null);
             }
@@ -290,7 +292,7 @@ public final class TrialSpawner {
     public void tickServer(ServerLevel level, BlockPos pos, boolean isOminous) {
         this.isOminous = isOminous;
         TrialSpawnerState trialSpawnerState = this.getState();
-        if (this.data.currentMobs.removeIf(uuid -> shouldMobBeUntracked(level, pos, uuid))) {
+        if (this.data.currentMobs.removeIf(uUID -> shouldMobBeUntracked(level, pos, uUID))) {
             this.data.nextMobSpawnsAt = level.getGameTime() + this.getConfig().ticksBetweenSpawn();
         }
 

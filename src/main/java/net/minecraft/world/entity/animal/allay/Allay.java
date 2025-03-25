@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.animal.allay;
 
 import com.google.common.collect.ImmutableList;
-import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
 import java.util.Objects;
 import java.util.Optional;
@@ -72,14 +71,13 @@ import net.minecraft.world.level.gameevent.GameEventListener;
 import net.minecraft.world.level.gameevent.PositionSource;
 import net.minecraft.world.level.gameevent.vibrations.VibrationSystem;
 import net.minecraft.world.phys.Vec3;
-import org.slf4j.Logger;
 
 public class Allay extends PathfinderMob implements InventoryCarrier, VibrationSystem {
-    private static final Logger LOGGER = LogUtils.getLogger();
     private static final Vec3i ITEM_PICKUP_REACH = new Vec3i(1, 1, 1);
     private static final int LIFTING_ITEM_ANIMATION_DURATION = 5;
     private static final float DANCING_LOOP_DURATION = 55.0F;
     private static final float SPINNING_ANIMATION_DURATION = 15.0F;
+    private static final int DEFAULT_DUPLICATION_COOLDOWN = 0;
     private static final int DUPLICATION_COOLDOWN_TICKS = 6000;
     private static final int NUM_OF_DUPLICATION_HEARTS = 3;
     public static final int MAX_NOTEBLOCK_DISTANCE = 1024;
@@ -112,7 +110,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
     private final SimpleContainer inventory = new SimpleContainer(1);
     @Nullable
     private BlockPos jukeboxPos;
-    private long duplicationCooldown;
+    private long duplicationCooldown = 0L;
     private float holdingItemAnimationTicks;
     private float holdingItemAnimationTicks0;
     private float dancingAnimationTicks;
@@ -172,20 +170,18 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
 
     @Override
     public void travel(Vec3 travelVector) {
-        if (this.isControlledByLocalInstance()) {
-            if (this.isInWater()) {
-                this.moveRelative(0.02F, travelVector);
-                this.move(MoverType.SELF, this.getDeltaMovement());
-                this.setDeltaMovement(this.getDeltaMovement().scale(0.8F));
-            } else if (this.isInLava()) {
-                this.moveRelative(0.02F, travelVector);
-                this.move(MoverType.SELF, this.getDeltaMovement());
-                this.setDeltaMovement(this.getDeltaMovement().scale(0.5));
-            } else {
-                this.moveRelative(this.getSpeed(), travelVector);
-                this.move(MoverType.SELF, this.getDeltaMovement());
-                this.setDeltaMovement(this.getDeltaMovement().scale(0.91F));
-            }
+        if (this.isInWater()) {
+            this.moveRelative(0.02F, travelVector);
+            this.move(MoverType.SELF, this.getDeltaMovement());
+            this.setDeltaMovement(this.getDeltaMovement().scale(0.8F));
+        } else if (this.isInLava()) {
+            this.moveRelative(0.02F, travelVector);
+            this.move(MoverType.SELF, this.getDeltaMovement());
+            this.setDeltaMovement(this.getDeltaMovement().scale(0.5));
+        } else {
+            this.moveRelative(this.getSpeed(), travelVector);
+            this.move(MoverType.SELF, this.getDeltaMovement());
+            this.setDeltaMovement(this.getDeltaMovement().scale(0.91F));
         }
     }
 
@@ -473,12 +469,8 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
         super.addAdditionalSaveData(compound);
         this.writeInventoryToTag(compound, this.registryAccess());
         RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        VibrationSystem.Data.CODEC
-            .encodeStart(registryOps, this.vibrationData)
-            .resultOrPartial(string -> LOGGER.error("Failed to encode vibration listener for Allay: '{}'", string))
-            .ifPresent(tag -> compound.put("listener", tag));
+        compound.store("listener", VibrationSystem.Data.CODEC, registryOps, this.vibrationData);
         compound.putLong("DuplicationCooldown", this.duplicationCooldown);
-        compound.putBoolean("CanDuplicate", this.canDuplicate());
     }
 
     @Override
@@ -486,15 +478,8 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
         super.readAdditionalSaveData(compound);
         this.readInventoryFromTag(compound, this.registryAccess());
         RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        if (compound.contains("listener", 10)) {
-            VibrationSystem.Data.CODEC
-                .parse(registryOps, compound.getCompound("listener"))
-                .resultOrPartial(string -> LOGGER.error("Failed to parse vibration listener for Allay: '{}'", string))
-                .ifPresent(data -> this.vibrationData = data);
-        }
-
-        this.duplicationCooldown = compound.getInt("DuplicationCooldown");
-        this.entityData.set(DATA_CAN_DUPLICATE, compound.getBoolean("CanDuplicate"));
+        this.vibrationData = compound.read("listener", VibrationSystem.Data.CODEC, registryOps).orElseGet(VibrationSystem.Data::new);
+        this.setDuplicationCooldown(compound.getIntOr("DuplicationCooldown", 0));
     }
 
     @Override
@@ -503,19 +488,20 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
     }
 
     private void updateDuplicationCooldown() {
-        if (this.duplicationCooldown > 0L) {
-            this.duplicationCooldown--;
+        if (!this.level().isClientSide() && this.duplicationCooldown > 0L) {
+            this.setDuplicationCooldown(this.duplicationCooldown - 1L);
         }
+    }
 
-        if (!this.level().isClientSide() && this.duplicationCooldown == 0L && !this.canDuplicate()) {
-            this.entityData.set(DATA_CAN_DUPLICATE, true);
-        }
+    private void setDuplicationCooldown(long duplicationCooldown) {
+        this.duplicationCooldown = duplicationCooldown;
+        this.entityData.set(DATA_CAN_DUPLICATE, duplicationCooldown == 0L);
     }
 
     private void duplicateAllay() {
         Allay allay = EntityType.ALLAY.create(this.level(), EntitySpawnReason.BREEDING);
         if (allay != null) {
-            allay.moveTo(this.position());
+            allay.snapTo(this.position());
             allay.setPersistenceRequired();
             allay.resetDuplicationCooldown();
             this.resetDuplicationCooldown();
@@ -524,8 +510,7 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
     }
 
     private void resetDuplicationCooldown() {
-        this.duplicationCooldown = 6000L;
-        this.entityData.set(DATA_CAN_DUPLICATE, false);
+        this.setDuplicationCooldown(6000L);
     }
 
     private boolean canDuplicate() {

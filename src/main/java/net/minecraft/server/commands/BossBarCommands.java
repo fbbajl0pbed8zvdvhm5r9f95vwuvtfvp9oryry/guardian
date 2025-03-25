@@ -75,7 +75,7 @@ public class BossBarCommands {
                                             contextx -> createBar(
                                                 (CommandSourceStack)contextx.getSource(),
                                                 ResourceLocationArgument.getId(contextx, "id"),
-                                                ComponentArgument.getComponent(contextx, "name")
+                                                ComponentArgument.getResolvedComponent(contextx, "name")
                                             )
                                         )
                                 )
@@ -103,7 +103,7 @@ public class BossBarCommands {
                                                     contextx -> setName(
                                                         (CommandSourceStack)contextx.getSource(),
                                                         getBossBar(contextx),
-                                                        ComponentArgument.getComponent(contextx, "name")
+                                                        ComponentArgument.getResolvedComponent(contextx, "name")
                                                     )
                                                 )
                                         )

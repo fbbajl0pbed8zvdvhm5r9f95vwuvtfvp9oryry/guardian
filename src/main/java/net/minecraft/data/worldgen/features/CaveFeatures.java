@@ -12,7 +12,7 @@ import net.minecraft.data.worldgen.placement.PlacementUtils;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.util.random.SimpleWeightedRandomList;
+import net.minecraft.util.random.WeightedList;
 import net.minecraft.util.valueproviders.ClampedNormalFloat;
 import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.util.valueproviders.IntProvider;
@@ -88,7 +88,7 @@ public class CaveFeatures {
             new BlockColumnConfiguration(
                 List.of(
                     BlockColumnConfiguration.layer(
-                        new WeightedListInt(SimpleWeightedRandomList.<IntProvider>builder().add(UniformInt.of(0, 4), 2).add(ConstantInt.of(0), 1).build()),
+                        new WeightedListInt(WeightedList.<IntProvider>builder().add(UniformInt.of(0, 4), 2).add(ConstantInt.of(0), 1).build()),
                         BlockStateProvider.simple(
                             Blocks.BIG_DRIPLEAF_STEM.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, facingDirection)
                         )
@@ -110,7 +110,7 @@ public class CaveFeatures {
             Feature.SIMPLE_BLOCK,
             new SimpleBlockConfiguration(
                 new WeightedStateProvider(
-                    SimpleWeightedRandomList.<BlockState>builder()
+                    WeightedList.<BlockState>builder()
                         .add(Blocks.SMALL_DRIPLEAF.defaultBlockState().setValue(SmallDripleafBlock.FACING, Direction.EAST), 1)
                         .add(Blocks.SMALL_DRIPLEAF.defaultBlockState().setValue(SmallDripleafBlock.FACING, Direction.WEST), 1)
                         .add(Blocks.SMALL_DRIPLEAF.defaultBlockState().setValue(SmallDripleafBlock.FACING, Direction.NORTH), 1)
@@ -262,13 +262,13 @@ public class CaveFeatures {
             )
         );
         WeightedStateProvider weightedStateProvider = new WeightedStateProvider(
-            SimpleWeightedRandomList.<BlockState>builder()
+            WeightedList.<BlockState>builder()
                 .add(Blocks.CAVE_VINES_PLANT.defaultBlockState(), 4)
                 .add(Blocks.CAVE_VINES_PLANT.defaultBlockState().setValue(CaveVines.BERRIES, true), 1)
         );
         RandomizedIntStateProvider randomizedIntStateProvider = new RandomizedIntStateProvider(
             new WeightedStateProvider(
-                SimpleWeightedRandomList.<BlockState>builder()
+                WeightedList.<BlockState>builder()
                     .add(Blocks.CAVE_VINES.defaultBlockState(), 4)
                     .add(Blocks.CAVE_VINES.defaultBlockState().setValue(CaveVines.BERRIES, true), 1)
             ),
@@ -283,11 +283,7 @@ public class CaveFeatures {
                 List.of(
                     BlockColumnConfiguration.layer(
                         new WeightedListInt(
-                            SimpleWeightedRandomList.<IntProvider>builder()
-                                .add(UniformInt.of(0, 19), 2)
-                                .add(UniformInt.of(0, 2), 3)
-                                .add(UniformInt.of(0, 6), 10)
-                                .build()
+                            WeightedList.<IntProvider>builder().add(UniformInt.of(0, 19), 2).add(UniformInt.of(0, 2), 3).add(UniformInt.of(0, 6), 10).build()
                         ),
                         weightedStateProvider
                     ),
@@ -305,7 +301,7 @@ public class CaveFeatures {
             new BlockColumnConfiguration(
                 List.of(
                     BlockColumnConfiguration.layer(
-                        new WeightedListInt(SimpleWeightedRandomList.<IntProvider>builder().add(UniformInt.of(0, 3), 5).add(UniformInt.of(1, 7), 1).build()),
+                        new WeightedListInt(WeightedList.<IntProvider>builder().add(UniformInt.of(0, 3), 5).add(UniformInt.of(1, 7), 1).build()),
                         weightedStateProvider
                     ),
                     BlockColumnConfiguration.layer(ConstantInt.of(1), randomizedIntStateProvider)
@@ -321,7 +317,7 @@ public class CaveFeatures {
             Feature.SIMPLE_BLOCK,
             new SimpleBlockConfiguration(
                 new WeightedStateProvider(
-                    SimpleWeightedRandomList.<BlockState>builder()
+                    WeightedList.<BlockState>builder()
                         .add(Blocks.FLOWERING_AZALEA.defaultBlockState(), 4)
                         .add(Blocks.AZALEA.defaultBlockState(), 7)
                         .add(Blocks.MOSS_CARPET.defaultBlockState(), 25)

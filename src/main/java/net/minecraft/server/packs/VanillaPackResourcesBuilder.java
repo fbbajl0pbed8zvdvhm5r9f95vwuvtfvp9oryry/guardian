@@ -6,9 +6,6 @@ import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URL;
-import java.nio.file.FileSystemAlreadyExistsException;
-import java.nio.file.FileSystemNotFoundException;
-import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -25,6 +22,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 import net.minecraft.Util;
+import net.minecraft.util.FileSystemUtil;
 import org.slf4j.Logger;
 
 public class VanillaPackResourcesBuilder {
@@ -47,7 +45,7 @@ public class VanillaPackResourcesBuilder {
                             LOGGER.warn("Assets URL '{}' uses unexpected schema", uRI);
                         }
 
-                        Path path = safeGetPath(uRI);
+                        Path path = FileSystemUtil.safeGetPath(uRI);
                         builder.put(packType, path.getParent());
                     } catch (Exception exception) {
                         LOGGER.error("Couldn't resolve path to vanilla assets", exception);
@@ -62,22 +60,6 @@ public class VanillaPackResourcesBuilder {
     private final Map<PackType, Set<Path>> pathsForType = new EnumMap<>(PackType.class);
     private BuiltInMetadata metadata = BuiltInMetadata.of();
     private final Set<String> namespaces = new HashSet<>();
-
-    private static Path safeGetPath(URI uri) throws IOException {
-        try {
-            return Paths.get(uri);
-        } catch (FileSystemNotFoundException var3) {
-        } catch (Throwable throwable) {
-            LOGGER.warn("Unable to get path for: {}", uri, throwable);
-        }
-
-        try {
-            FileSystems.newFileSystem(uri, Collections.emptyMap());
-        } catch (FileSystemAlreadyExistsException var2) {
-        }
-
-        return Paths.get(uri);
-    }
 
     private boolean validateDirPath(Path path) {
         if (!Files.exists(path)) {
@@ -167,14 +149,13 @@ public class VanillaPackResourcesBuilder {
     }
 
     public VanillaPackResources build(PackLocationInfo location) {
-        Map<PackType, List<Path>> map = new EnumMap<>(PackType.class);
-
-        for (PackType packType : PackType.values()) {
-            List<Path> list = copyAndReverse(this.pathsForType.getOrDefault(packType, Set.of()));
-            map.put(packType, list);
-        }
-
-        return new VanillaPackResources(location, this.metadata, Set.copyOf(this.namespaces), copyAndReverse(this.rootPaths), map);
+        return new VanillaPackResources(
+            location,
+            this.metadata,
+            Set.copyOf(this.namespaces),
+            copyAndReverse(this.rootPaths),
+            Util.makeEnumMap(PackType.class, packType -> copyAndReverse(this.pathsForType.getOrDefault(packType, Set.of())))
+        );
     }
 
     private static List<Path> copyAndReverse(Collection<Path> paths) {

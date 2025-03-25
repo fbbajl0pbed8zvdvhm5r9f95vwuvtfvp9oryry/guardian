@@ -6,8 +6,10 @@ import java.io.IOException;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
@@ -40,6 +42,7 @@ import net.minecraft.world.TickRateManager;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageSources;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.boss.EnderDragonPart;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.player.Player;
@@ -63,6 +66,7 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.level.entity.LevelEntityGetter;
+import net.minecraft.world.level.entity.UUIDLookup;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.lighting.LevelLightEngine;
@@ -79,7 +83,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Scoreboard;
 
-public abstract class Level implements LevelAccessor, AutoCloseable {
+public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCloseable {
     public static final Codec<ResourceKey<Level>> RESOURCE_KEY_CODEC = ResourceKey.codec(Registries.DIMENSION);
     public static final ResourceKey<Level> OVERWORLD = ResourceKey.create(Registries.DIMENSION, ResourceLocation.withDefaultNamespace("overworld"));
     public static final ResourceKey<Level> NETHER = ResourceKey.create(Registries.DIMENSION, ResourceLocation.withDefaultNamespace("the_nether"));
@@ -236,7 +240,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
 
         LevelChunk levelChunk = this.getChunkAt(pos);
         Block block = state.getBlock();
-        BlockState blockState = levelChunk.setBlockState(pos, state, (flags & 64) != 0);
+        BlockState blockState = levelChunk.setBlockState(pos, state, flags);
         if (blockState == null) {
             return false;
         }
@@ -254,7 +258,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
             }
 
             if ((flags & 1) != 0) {
-                this.blockUpdated(pos, blockState.getBlock());
+                this.updateNeighborsAt(pos, blockState.getBlock());
                 if (!this.isClientSide && state.hasAnalogOutputSignal()) {
                     this.updateNeighbourForOutputSignal(pos, block);
                 }
@@ -267,13 +271,13 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
                 state.updateIndirectNeighbourShapes(this, pos, i, recursionLeft - 1);
             }
 
-            this.onBlockStateChange(pos, blockState, blockState2);
+            this.updatePOIOnBlockStateChange(pos, blockState, blockState2);
         }
 
         return true;
     }
 
-    public void onBlockStateChange(BlockPos pos, BlockState blockState, BlockState newState) {
+    public void updatePOIOnBlockStateChange(BlockPos pos, BlockState oldState, BlockState newState) {
     }
 
     @Override
@@ -323,9 +327,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     public abstract void sendBlockUpdated(BlockPos pos, BlockState oldState, BlockState newState, int flags);
 
     public void setBlocksDirty(BlockPos blockPos, BlockState oldState, BlockState newState) {
-    }
-
-    public void updateNeighborsAt(BlockPos pos, Block block) {
     }
 
     public void updateNeighborsAt(BlockPos pos, Block block, @Nullable Orientation orientation) {
@@ -386,67 +387,69 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return levelChunk.getFluidState(pos);
     }
 
-    /**
-     * Checks whether its daytime by seeing if the light subtracted from the skylight is less than 4. Always returns true on the client because vanilla has no need for it on the client, therefore it is not synced to the client
-     */
-    public boolean isDay() {
+    public boolean isBrightOutside() {
         return !this.dimensionType().hasFixedTime() && this.skyDarken < 4;
     }
 
-    public boolean isNight() {
-        return !this.dimensionType().hasFixedTime() && !this.isDay();
+    public boolean isDarkOutside() {
+        return !this.dimensionType().hasFixedTime() && !this.isBrightOutside();
     }
 
-    public void playSound(@Nullable Entity entity, BlockPos pos, SoundEvent sound, SoundSource category, float volume, float pitch) {
-        this.playSound(entity instanceof Player player ? player : null, pos, sound, category, volume, pitch);
+    public boolean isMoonVisible() {
+        if (!this.dimensionType().natural()) {
+            return false;
+        }
+
+        int i = (int)(this.getDayTime() % 24000L);
+        return i >= 12600 && i <= 23400;
     }
 
-    /**
-     * Plays a sound. On the server, the sound is broadcast to all nearby <em>except</em> the given player. On the client, the sound only plays if the given player is the client player. Thus, this method is intended to be called from code running on both sides. The client plays it locally and the server plays it for everyone else.
-     */
     @Override
-    public void playSound(@Nullable Player player, BlockPos pos, SoundEvent sound, SoundSource category, float volume, float pitch) {
-        this.playSound(player, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, sound, category, volume, pitch);
+    public void playSound(@Nullable Entity entity, BlockPos pos, SoundEvent sound, SoundSource category, float volume, float pitch) {
+        this.playSound(entity, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, sound, category, volume, pitch);
     }
 
     public abstract void playSeededSound(
-        @Nullable Player player, double x, double y, double z, Holder<SoundEvent> sound, SoundSource category, float volume, float pitch, long seed
+        @Nullable Entity entity, double x, double y, double z, Holder<SoundEvent> sound, SoundSource source, float volume, float pitch, long seed
     );
 
     public void playSeededSound(
-        @Nullable Player player, double x, double y, double z, SoundEvent sound, SoundSource category, float volume, float pitch, long seed
+        @Nullable Entity entity, double x, double y, double z, SoundEvent sound, SoundSource source, float volume, float pitch, long seed
     ) {
-        this.playSeededSound(player, x, y, z, BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound), category, volume, pitch, seed);
+        this.playSeededSound(entity, x, y, z, BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound), source, volume, pitch, seed);
     }
 
     public abstract void playSeededSound(
-        @Nullable Player player, Entity entity, Holder<SoundEvent> sound, SoundSource category, float volume, float pitch, long seed
+        @Nullable Entity entity, Entity sourceEntity, Holder<SoundEvent> sound, SoundSource source, float volume, float pitch, long seed
     );
 
-    public void playSound(@Nullable Player player, double x, double y, double z, SoundEvent sound, SoundSource category) {
-        this.playSound(player, x, y, z, sound, category, 1.0F, 1.0F);
+    public void playSound(@Nullable Entity entity, double x, double y, double z, SoundEvent sound, SoundSource source) {
+        this.playSound(entity, x, y, z, sound, source, 1.0F, 1.0F);
     }
 
-    public void playSound(@Nullable Player player, double x, double y, double z, SoundEvent sound, SoundSource category, float volume, float pitch) {
-        this.playSeededSound(player, x, y, z, sound, category, volume, pitch, this.threadSafeRandom.nextLong());
+    public void playSound(@Nullable Entity entity, double x, double y, double z, SoundEvent sound, SoundSource source, float volume, float pitch) {
+        this.playSeededSound(entity, x, y, z, sound, source, volume, pitch, this.threadSafeRandom.nextLong());
     }
 
-    public void playSound(@Nullable Player player, double x, double y, double z, Holder<SoundEvent> sound, SoundSource category, float volume, float pitch) {
-        this.playSeededSound(player, x, y, z, sound, category, volume, pitch, this.threadSafeRandom.nextLong());
+    public void playSound(@Nullable Entity entity, double x, double y, double z, Holder<SoundEvent> sound, SoundSource source, float volume, float pitch) {
+        this.playSeededSound(entity, x, y, z, sound, source, volume, pitch, this.threadSafeRandom.nextLong());
     }
 
-    public void playSound(@Nullable Player player, Entity entity, SoundEvent event, SoundSource category, float volume, float pitch) {
-        this.playSeededSound(player, entity, BuiltInRegistries.SOUND_EVENT.wrapAsHolder(event), category, volume, pitch, this.threadSafeRandom.nextLong());
+    public void playSound(@Nullable Entity entity, Entity sourceEntity, SoundEvent sound, SoundSource source, float volume, float pitch) {
+        this.playSeededSound(entity, sourceEntity, BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound), source, volume, pitch, this.threadSafeRandom.nextLong());
     }
 
-    public void playLocalSound(BlockPos pos, SoundEvent sound, SoundSource category, float volume, float pitch, boolean distanceDelay) {
-        this.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, sound, category, volume, pitch, distanceDelay);
+    public void playLocalSound(BlockPos pos, SoundEvent sound, SoundSource source, float volume, float pitch, boolean distanceDelay) {
+        this.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, sound, source, volume, pitch, distanceDelay);
     }
 
-    public void playLocalSound(Entity entity, SoundEvent sound, SoundSource category, float volume, float pitch) {
+    public void playLocalSound(Entity entity, SoundEvent sound, SoundSource source, float volume, float pitch) {
     }
 
-    public void playLocalSound(double x, double y, double z, SoundEvent sound, SoundSource category, float volume, float pitch, boolean distanceDelay) {
+    public void playLocalSound(double x, double y, double z, SoundEvent sound, SoundSource source, float volume, float pitch, boolean distanceDelay) {
+    }
+
+    public void playPlayerSound(SoundEvent sound, SoundSource source, float volume, float pitch) {
     }
 
     @Override
@@ -792,11 +795,20 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         });
     }
 
+    public List<Entity> getPushableEntities(Entity entity, AABB boundingBox) {
+        return this.getEntities(entity, boundingBox, EntitySelector.pushableBy(entity));
+    }
+
     /**
      * Returns the Entity with the given ID, or null if it doesn't exist in this Level.
      */
     @Nullable
     public abstract Entity getEntity(int id);
+
+    @Nullable
+    public Entity getEntity(UUID uUID) {
+        return this.getEntities().get(uUID);
+    }
 
     public abstract Collection<EnderDragonPart> dragonParts();
 
@@ -820,7 +832,7 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
         return this.levelData.getDayTime();
     }
 
-    public boolean mayInteract(Player player, BlockPos pos) {
+    public boolean mayInteract(Entity entity, BlockPos pos) {
         return true;
     }
 
@@ -917,10 +929,6 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     @Nullable
     public abstract MapItemSavedData getMapData(MapId mapId);
 
-    public abstract void setMapData(MapId mapId, MapItemSavedData mapData);
-
-    public abstract MapId getFreeMapId();
-
     public void globalLevelEvent(int id, BlockPos pos, int data) {
     }
 
@@ -929,7 +937,10 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
      */
     public CrashReportCategory fillReportDetails(CrashReport report) {
         CrashReportCategory crashReportCategory = report.addCategory("Affected level", 1);
-        crashReportCategory.setDetail("All players", () -> this.players().size() + " total; " + this.players());
+        crashReportCategory.setDetail("All players", () -> {
+            List<? extends Player> list = this.players();
+            return list.size() + " total; " + list.stream().map(Player::debugInfo).collect(Collectors.joining(", "));
+        });
         crashReportCategory.setDetail("Chunk stats", this.getChunkSource()::gatherStats);
         crashReportCategory.setDetail("Level dimension", () -> this.dimension().location().toString());
 
@@ -1064,6 +1075,10 @@ public abstract class Level implements LevelAccessor, AutoCloseable {
     public abstract PotionBrewing potionBrewing();
 
     public abstract FuelValues fuelValues();
+
+    public int getClientLeafTintColor(BlockPos pos) {
+        return 0;
+    }
 
     public enum ExplosionInteraction implements StringRepresentable {
         NONE("none"),

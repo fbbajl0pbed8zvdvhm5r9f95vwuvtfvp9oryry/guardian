@@ -10,10 +10,9 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.stream.IntStream;
 import net.minecraft.advancements.critereon.BlockPredicate;
+import net.minecraft.advancements.critereon.DataComponentMatchers;
 import net.minecraft.advancements.critereon.EnchantmentPredicate;
-import net.minecraft.advancements.critereon.ItemEnchantmentsPredicate;
 import net.minecraft.advancements.critereon.ItemPredicate;
-import net.minecraft.advancements.critereon.ItemSubPredicates;
 import net.minecraft.advancements.critereon.LocationPredicate;
 import net.minecraft.advancements.critereon.MinMaxBounds;
 import net.minecraft.advancements.critereon.StatePropertiesPredicate;
@@ -21,6 +20,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.component.predicates.DataComponentPredicates;
+import net.minecraft.core.component.predicates.EnchantmentsPredicate;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -41,7 +42,7 @@ import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.MossyCarpetBlock;
 import net.minecraft.world.level.block.MultifaceBlock;
-import net.minecraft.world.level.block.PinkPetalsBlock;
+import net.minecraft.world.level.block.SegmentableBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StemBlock;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -82,14 +83,21 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
     private static final float[] NORMAL_LEAVES_STICK_CHANCES = new float[]{0.02F, 0.022222223F, 0.025F, 0.033333335F, 0.1F};
 
     protected LootItemCondition.Builder hasSilkTouch() {
-        HolderLookup.RegistryLookup<Enchantment> registryLookup = this.registries.lookupOrThrow(Registries.ENCHANTMENT);
         return MatchTool.toolMatches(
             ItemPredicate.Builder.item()
-                .withSubPredicate(
-                    ItemSubPredicates.ENCHANTMENTS,
-                    ItemEnchantmentsPredicate.enchantments(
-                        List.of(new EnchantmentPredicate(registryLookup.getOrThrow(Enchantments.SILK_TOUCH), MinMaxBounds.Ints.atLeast(1)))
-                    )
+                .withComponents(
+                    DataComponentMatchers.Builder.components()
+                        .partial(
+                            DataComponentPredicates.ENCHANTMENTS,
+                            EnchantmentsPredicate.enchantments(
+                                List.of(
+                                    new EnchantmentPredicate(
+                                        this.registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH), MinMaxBounds.Ints.atLeast(1)
+                                    )
+                                )
+                            )
+                        )
+                        .build()
                 )
         );
     }
@@ -340,7 +348,7 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
                                     CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
                                         .include(DataComponents.CUSTOM_NAME)
                                         .include(DataComponents.ITEM_NAME)
-                                        .include(DataComponents.HIDE_ADDITIONAL_TOOLTIP)
+                                        .include(DataComponents.TOOLTIP_DISPLAY)
                                         .include(DataComponents.BANNER_PATTERNS)
                                         .include(DataComponents.RARITY)
                                 )
@@ -699,28 +707,31 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
             );
     }
 
-    protected LootTable.Builder createPetalsDrops(Block petalBlock) {
-        return LootTable.lootTable()
-            .withPool(
-                LootPool.lootPool()
-                    .setRolls(ConstantValue.exactly(1.0F))
-                    .add(
-                        (LootPoolEntryContainer.Builder<?>)this.applyExplosionDecay(
-                            petalBlock,
-                            LootItem.lootTableItem(petalBlock)
-                                .apply(
-                                    IntStream.rangeClosed(1, 4).boxed().toList(),
-                                    amount -> SetItemCountFunction.setCount(ConstantValue.exactly(amount.intValue()))
-                                        .when(
-                                            LootItemBlockStatePropertyCondition.hasBlockStateProperties(petalBlock)
-                                                .setProperties(
-                                                    StatePropertiesPredicate.Builder.properties().hasProperty(PinkPetalsBlock.AMOUNT, amount.intValue())
-                                                )
-                                        )
-                                )
+    public LootTable.Builder createSegmentedBlockDrops(Block block) {
+        return block instanceof SegmentableBlock segmentableBlock
+            ? LootTable.lootTable()
+                .withPool(
+                    LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(
+                            (LootPoolEntryContainer.Builder<?>)this.applyExplosionDecay(
+                                block,
+                                LootItem.lootTableItem(block)
+                                    .apply(
+                                        IntStream.rangeClosed(1, 4).boxed().toList(),
+                                        amount -> SetItemCountFunction.setCount(ConstantValue.exactly(amount.intValue()))
+                                            .when(
+                                                LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
+                                                    .setProperties(
+                                                        StatePropertiesPredicate.Builder.properties()
+                                                            .hasProperty(segmentableBlock.getSegmentAmountProperty(), amount.intValue())
+                                                    )
+                                            )
+                                    )
+                            )
                         )
-                    )
-            );
+                )
+            : noDrop();
     }
 
     protected static LootTable.Builder createCandleCakeDrops(Block candleCakeBlock) {
@@ -742,18 +753,18 @@ public abstract class BlockLootSubProvider implements LootTableSubProvider {
             if (block.isEnabled(this.enabledFeatures)) {
                 block.getLootTable()
                     .ifPresent(
-                        resourceKey -> {
-                            if (set.add((ResourceKey<LootTable>)resourceKey)) {
-                                LootTable.Builder builder = this.map.remove(resourceKey);
+                        lootTable -> {
+                            if (set.add((ResourceKey<LootTable>)lootTable)) {
+                                LootTable.Builder builder = this.map.remove(lootTable);
                                 if (builder == null) {
                                     throw new IllegalStateException(
                                         String.format(
-                                            Locale.ROOT, "Missing loottable '%s' for '%s'", resourceKey.location(), BuiltInRegistries.BLOCK.getKey(block)
+                                            Locale.ROOT, "Missing loottable '%s' for '%s'", lootTable.location(), BuiltInRegistries.BLOCK.getKey(block)
                                         )
                                     );
                                 }
 
-                                output.accept((ResourceKey<LootTable>)resourceKey, builder);
+                                output.accept((ResourceKey<LootTable>)lootTable, builder);
                             }
                         }
                     );

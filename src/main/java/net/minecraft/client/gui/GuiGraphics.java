@@ -1054,9 +1054,9 @@ public class GuiGraphics {
      */
     private void renderItem(@Nullable LivingEntity entity, @Nullable Level level, ItemStack stack, int x, int y, int seed, int guiOffset) {
         if (!stack.isEmpty()) {
-            this.minecraft.getItemModelResolver().updateForTopItem(this.scratchItemStackRenderState, stack, ItemDisplayContext.GUI, false, level, entity, seed);
+            this.minecraft.getItemModelResolver().updateForTopItem(this.scratchItemStackRenderState, stack, ItemDisplayContext.GUI, level, entity, seed);
             this.pose.pushPose();
-            this.pose.translate(x + 8, y + 8, 150 + (this.scratchItemStackRenderState.isGui3d() ? guiOffset : 0));
+            this.pose.translate(x + 8, y + 8, 150 + guiOffset);
 
             try {
                 this.pose.scale(16.0F, -16.0F, 16.0F);
@@ -1321,22 +1321,19 @@ public class GuiGraphics {
      */
     public void renderComponentHoverEffect(Font font, @Nullable Style style, int mouseX, int mouseY) {
         if (style != null && style.getHoverEvent() != null) {
-            HoverEvent hoverEvent = style.getHoverEvent();
-            HoverEvent.ItemStackInfo itemStackInfo = hoverEvent.getValue(HoverEvent.Action.SHOW_ITEM);
-            if (itemStackInfo != null) {
-                this.renderTooltip(font, itemStackInfo.getItemStack(), mouseX, mouseY);
-            } else {
-                HoverEvent.EntityTooltipInfo entityTooltipInfo = hoverEvent.getValue(HoverEvent.Action.SHOW_ENTITY);
-                if (entityTooltipInfo != null) {
+            switch (style.getHoverEvent()) {
+                case HoverEvent.ShowItem(ItemStack itemStack):
+                    this.renderTooltip(font, itemStack, mouseX, mouseY);
+                    break;
+                case HoverEvent.ShowEntity(HoverEvent.EntityTooltipInfo entityTooltipInfo):
                     if (this.minecraft.options.advancedItemTooltips) {
                         this.renderComponentTooltip(font, entityTooltipInfo.getTooltipLines(), mouseX, mouseY);
                     }
-                } else {
-                    Component component = hoverEvent.getValue(HoverEvent.Action.SHOW_TEXT);
-                    if (component != null) {
-                        this.renderTooltip(font, font.split(component, Math.max(this.guiWidth() / 2, 200)), mouseX, mouseY);
-                    }
-                }
+                    break;
+                case HoverEvent.ShowText(Component component):
+                    this.renderTooltip(font, font.split(component, Math.max(this.guiWidth() / 2, 200)), mouseX, mouseY);
+                    break;
+                default:
             }
         }
     }

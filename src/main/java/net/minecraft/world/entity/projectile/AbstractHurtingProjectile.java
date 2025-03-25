@@ -31,7 +31,7 @@ public abstract class AbstractHurtingProjectile extends Projectile {
 
     public AbstractHurtingProjectile(EntityType<? extends AbstractHurtingProjectile> entityType, double x, double y, double z, Vec3 movement, Level level) {
         this(entityType, level);
-        this.moveTo(x, y, z, this.getYRot(), this.getXRot());
+        this.snapTo(x, y, z, this.getYRot(), this.getXRot());
         this.reapplyPosition();
         this.assignDirectionalMovement(movement, this.accelerationPower);
     }
@@ -167,9 +167,7 @@ public abstract class AbstractHurtingProjectile extends Projectile {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        if (compound.contains("acceleration_power", 6)) {
-            this.accelerationPower = compound.getDouble("acceleration_power");
-        }
+        this.accelerationPower = compound.getDoubleOr("acceleration_power", 0.1);
     }
 
     @Override

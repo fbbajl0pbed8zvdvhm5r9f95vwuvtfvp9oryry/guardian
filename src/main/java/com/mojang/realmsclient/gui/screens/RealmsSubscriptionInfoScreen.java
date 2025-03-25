@@ -101,7 +101,7 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
                 @Override
                 public void run() {
                     try {
-                        RealmsClient realmsClient = RealmsClient.create();
+                        RealmsClient realmsClient = RealmsClient.getOrCreate();
                         realmsClient.deleteRealm(RealmsSubscriptionInfoScreen.this.serverData.id);
                     } catch (RealmsServiceException realmsServiceException) {
                         RealmsSubscriptionInfoScreen.LOGGER.error("Couldn't delete world", realmsServiceException);
@@ -116,7 +116,7 @@ public class RealmsSubscriptionInfoScreen extends RealmsScreen {
     }
 
     private void getSubscription(long serverId) {
-        RealmsClient realmsClient = RealmsClient.create();
+        RealmsClient realmsClient = RealmsClient.getOrCreate();
 
         try {
             Subscription subscription = realmsClient.subscriptionFor(serverId);

@@ -81,7 +81,7 @@ public class TeamCommand {
                                             contextx -> createTeam(
                                                 (CommandSourceStack)contextx.getSource(),
                                                 StringArgumentType.getString(contextx, "team"),
-                                                ComponentArgument.getComponent(contextx, "displayName")
+                                                ComponentArgument.getResolvedComponent(contextx, "displayName")
                                             )
                                         )
                                 )
@@ -149,7 +149,7 @@ public class TeamCommand {
                                                     contextx -> setDisplayName(
                                                         (CommandSourceStack)contextx.getSource(),
                                                         TeamArgument.getTeam(contextx, "team"),
-                                                        ComponentArgument.getComponent(contextx, "displayName")
+                                                        ComponentArgument.getResolvedComponent(contextx, "displayName")
                                                     )
                                                 )
                                         )
@@ -326,7 +326,7 @@ public class TeamCommand {
                                                     contextx -> setPrefix(
                                                         (CommandSourceStack)contextx.getSource(),
                                                         TeamArgument.getTeam(contextx, "team"),
-                                                        ComponentArgument.getComponent(contextx, "prefix")
+                                                        ComponentArgument.getResolvedComponent(contextx, "prefix")
                                                     )
                                                 )
                                         )
@@ -339,7 +339,7 @@ public class TeamCommand {
                                                     contextx -> setSuffix(
                                                         (CommandSourceStack)contextx.getSource(),
                                                         TeamArgument.getTeam(contextx, "team"),
-                                                        ComponentArgument.getComponent(contextx, "suffix")
+                                                        ComponentArgument.getResolvedComponent(contextx, "suffix")
                                                     )
                                                 )
                                         )

@@ -10,6 +10,7 @@ import net.minecraft.Util;
 import net.minecraft.core.AxisCycle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Vec3i;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -74,6 +75,10 @@ public abstract class VoxelShape {
 
     public VoxelShape move(Vec3 offset) {
         return this.move(offset.x, offset.y, offset.z);
+    }
+
+    public VoxelShape move(Vec3i offset) {
+        return this.move(offset.getX(), offset.getY(), offset.getZ());
     }
 
     public VoxelShape move(double xOffset, double yOffset, double zOffset) {
@@ -307,6 +312,11 @@ public abstract class VoxelShape {
         }
 
         return desiredOffset;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        return super.equals(other);
     }
 
     @Override

@@ -23,7 +23,6 @@ import net.minecraft.server.packs.repository.ServerPacksSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.worldupdate.WorldUpgrader;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.WorldData;
 import org.slf4j.Logger;
@@ -52,7 +51,7 @@ public class OptimizeWorldScreen extends Screen {
                 WorldData worldData = worldStem.worldData();
                 RegistryAccess.Frozen frozen = worldStem.registries().compositeAccess();
                 levelStorage.saveDataTag(frozen, worldData);
-                return new OptimizeWorldScreen(callback, dataFixer, levelStorage, worldData.getLevelSettings(), eraseCache, frozen);
+                return new OptimizeWorldScreen(callback, dataFixer, levelStorage, worldData, eraseCache, frozen);
             }
         } catch (Exception exception) {
             LOGGER.warn("Failed to load datapacks, can't optimize world", exception);
@@ -64,13 +63,13 @@ public class OptimizeWorldScreen extends Screen {
         BooleanConsumer callback,
         DataFixer dataFixer,
         LevelStorageSource.LevelStorageAccess levelStorage,
-        LevelSettings levelSettings,
+        WorldData worldData,
         boolean eraseCache,
         RegistryAccess registryAccess
     ) {
-        super(Component.translatable("optimizeWorld.title", levelSettings.levelName()));
+        super(Component.translatable("optimizeWorld.title", worldData.getLevelSettings().levelName()));
         this.callback = callback;
-        this.upgrader = new WorldUpgrader(levelStorage, dataFixer, registryAccess, eraseCache, false);
+        this.upgrader = new WorldUpgrader(levelStorage, dataFixer, worldData, registryAccess, eraseCache, false);
     }
 
     @Override

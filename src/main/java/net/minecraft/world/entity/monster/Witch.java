@@ -31,7 +31,7 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableWitchTargetGoa
 import net.minecraft.world.entity.ai.goal.target.NearestHealableRaiderTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.entity.projectile.ThrownPotion;
+import net.minecraft.world.entity.projectile.ThrownSplashPotion;
 import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -126,7 +126,7 @@ public class Witch extends Raider implements RangedAttackMob {
                     this.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
                     PotionContents potionContents = itemStack.get(DataComponents.POTION_CONTENTS);
                     if (itemStack.is(Items.POTION) && potionContents != null) {
-                        potionContents.forEachEffect(this::addEffect);
+                        potionContents.forEachEffect(this::addEffect, itemStack.getOrDefault(DataComponents.POTION_DURATION_SCALE, 1.0F));
                     }
 
                     this.gameEvent(GameEvent.DRINK);
@@ -144,7 +144,7 @@ public class Witch extends Raider implements RangedAttackMob {
                     holder = Potions.HEALING;
                 } else if (this.random.nextFloat() < 0.5F
                     && this.getTarget() != null
-                    && !this.hasEffect(MobEffects.MOVEMENT_SPEED)
+                    && !this.hasEffect(MobEffects.SPEED)
                     && this.getTarget().distanceToSqr(this) > 121.0) {
                     holder = Potions.SWIFTNESS;
                 }
@@ -246,7 +246,7 @@ public class Witch extends Raider implements RangedAttackMob {
                 }
 
                 this.setTarget(null);
-            } else if (g >= 8.0 && !target.hasEffect(MobEffects.MOVEMENT_SLOWDOWN)) {
+            } else if (g >= 8.0 && !target.hasEffect(MobEffects.SLOWNESS)) {
                 holder = Potions.SLOWNESS;
             } else if (target.getHealth() >= 8.0F && !target.hasEffect(MobEffects.POISON)) {
                 holder = Potions.POISON;
@@ -256,7 +256,7 @@ public class Witch extends Raider implements RangedAttackMob {
 
             if (this.level() instanceof ServerLevel serverLevel) {
                 ItemStack itemStack = PotionContents.createItemStack(Items.SPLASH_POTION, holder);
-                Projectile.spawnProjectileUsingShoot(ThrownPotion::new, serverLevel, itemStack, this, d, e + g * 0.2, f, 0.75F, 8.0F);
+                Projectile.spawnProjectileUsingShoot(ThrownSplashPotion::new, serverLevel, itemStack, this, d, e + g * 0.2, f, 0.75F, 8.0F);
             }
 
             if (!this.isSilent()) {

@@ -3,9 +3,12 @@ package net.minecraft.core;
 import com.google.common.base.MoreObjects;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import io.netty.buffer.ByteBuf;
 import java.util.stream.IntStream;
 import javax.annotation.concurrent.Immutable;
 import net.minecraft.Util;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.Mth;
 
 @Immutable
@@ -15,6 +18,9 @@ public class Vec3i implements Comparable<Vec3i> {
             vec3i -> Util.fixedSize(vec3i, 3).map(positions -> new Vec3i(positions[0], positions[1], positions[2])),
             vec3i -> IntStream.of(vec3i.getX(), vec3i.getY(), vec3i.getZ())
         );
+    public static final StreamCodec<ByteBuf, Vec3i> STREAM_CODEC = StreamCodec.composite(
+        ByteBufCodecs.VAR_INT, Vec3i::getX, ByteBufCodecs.VAR_INT, Vec3i::getY, ByteBufCodecs.VAR_INT, Vec3i::getZ, Vec3i::new
+    );
     /**
      * An immutable vector with zero as all coordinates.
      */

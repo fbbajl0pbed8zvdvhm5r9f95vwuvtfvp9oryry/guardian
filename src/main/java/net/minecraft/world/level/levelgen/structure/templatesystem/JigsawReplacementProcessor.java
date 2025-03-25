@@ -37,7 +37,7 @@ public class JigsawReplacementProcessor extends StructureProcessor {
                 return relativeBlockInfo;
             }
 
-            String string = relativeBlockInfo.nbt().getString("final_state");
+            String string = relativeBlockInfo.nbt().getStringOr("final_state", "minecraft:air");
 
             BlockState blockState2;
             try {

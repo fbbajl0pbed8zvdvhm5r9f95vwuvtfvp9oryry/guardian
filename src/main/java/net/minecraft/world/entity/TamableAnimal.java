@@ -1,7 +1,6 @@
 package net.minecraft.world.entity;
 
 import java.util.Optional;
-import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
@@ -13,7 +12,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.players.OldUsersConverter;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
@@ -33,11 +31,12 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
     private static final int MIN_HORIZONTAL_DISTANCE_FROM_TARGET_AFTER_TELEPORTING = 2;
     private static final int MAX_HORIZONTAL_DISTANCE_FROM_TARGET_AFTER_TELEPORTING = 3;
     private static final int MAX_VERTICAL_DISTANCE_FROM_TARGET_AFTER_TELEPORTING = 1;
+    private static final boolean DEFAULT_ORDERED_TO_SIT = false;
     protected static final EntityDataAccessor<Byte> DATA_FLAGS_ID = SynchedEntityData.defineId(TamableAnimal.class, EntityDataSerializers.BYTE);
-    protected static final EntityDataAccessor<Optional<UUID>> DATA_OWNERUUID_ID = SynchedEntityData.defineId(
-        TamableAnimal.class, EntityDataSerializers.OPTIONAL_UUID
+    protected static final EntityDataAccessor<Optional<EntityReference<LivingEntity>>> DATA_OWNERUUID_ID = SynchedEntityData.defineId(
+        TamableAnimal.class, EntityDataSerializers.OPTIONAL_LIVING_ENTITY_REFERENCE
     );
-    private boolean orderedToSit;
+    private boolean orderedToSit = false;
 
     protected TamableAnimal(EntityType<? extends TamableAnimal> entityType, Level level) {
         super(entityType, level);
@@ -53,8 +52,9 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
-        if (this.getOwnerUUID() != null) {
-            compound.putUUID("Owner", this.getOwnerUUID());
+        EntityReference<LivingEntity> entityReference = this.getOwnerReference();
+        if (entityReference != null) {
+            entityReference.store(compound, "Owner");
         }
 
         compound.putBoolean("Sitting", this.orderedToSit);
@@ -66,27 +66,20 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        UUID uUID;
-        if (compound.hasUUID("Owner")) {
-            uUID = compound.getUUID("Owner");
-        } else {
-            String string = compound.getString("Owner");
-            uUID = OldUsersConverter.convertMobOwnerIfNecessary(this.getServer(), string);
-        }
-
-        if (uUID != null) {
+        EntityReference<LivingEntity> entityReference = EntityReference.readWithOldOwnerConversion(compound, "Owner", this.level());
+        if (entityReference != null) {
             try {
-                this.setOwnerUUID(uUID);
+                this.entityData.set(DATA_OWNERUUID_ID, Optional.of(entityReference));
                 this.setTame(true, false);
             } catch (Throwable throwable) {
                 this.setTame(false, true);
             }
         } else {
-            this.setOwnerUUID(null);
+            this.entityData.set(DATA_OWNERUUID_ID, Optional.empty());
             this.setTame(false, true);
         }
 
-        this.orderedToSit = compound.getBoolean("Sitting");
+        this.orderedToSit = compound.getBooleanOr("Sitting", false);
         this.setInSittingPose(this.orderedToSit);
     }
 
@@ -171,17 +164,21 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
 
     @Nullable
     @Override
-    public UUID getOwnerUUID() {
+    public EntityReference<LivingEntity> getOwnerReference() {
         return this.entityData.get(DATA_OWNERUUID_ID).orElse(null);
     }
 
-    public void setOwnerUUID(@Nullable UUID uuid) {
-        this.entityData.set(DATA_OWNERUUID_ID, Optional.ofNullable(uuid));
+    public void setOwner(@Nullable LivingEntity owner) {
+        this.entityData.set(DATA_OWNERUUID_ID, Optional.ofNullable(owner).map(EntityReference::new));
+    }
+
+    public void setOwnerReference(@Nullable EntityReference<LivingEntity> owner) {
+        this.entityData.set(DATA_OWNERUUID_ID, Optional.ofNullable(owner));
     }
 
     public void tame(Player player) {
         this.setTame(true, true);
-        this.setOwnerUUID(player.getUUID());
+        this.setOwner(player);
         if (player instanceof ServerPlayer serverPlayer) {
             CriteriaTriggers.TAME_ANIMAL.trigger(serverPlayer, this);
         }
@@ -200,22 +197,28 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
         return true;
     }
 
+    @Nullable
     @Override
     public PlayerTeam getTeam() {
+        PlayerTeam playerTeam = super.getTeam();
+        if (playerTeam != null) {
+            return playerTeam;
+        }
+
         if (this.isTame()) {
-            LivingEntity livingEntity = this.getOwner();
+            LivingEntity livingEntity = this.getRootOwner();
             if (livingEntity != null) {
                 return livingEntity.getTeam();
             }
         }
 
-        return super.getTeam();
+        return null;
     }
 
     @Override
     protected boolean considersEntityAsAlly(Entity entity) {
         if (this.isTame()) {
-            LivingEntity livingEntity = this.getOwner();
+            LivingEntity livingEntity = this.getRootOwner();
             if (entity == livingEntity) {
                 return true;
             }
@@ -280,7 +283,7 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
             return false;
         }
 
-        this.moveTo(x + 0.5, y, z + 0.5, this.getYRot(), this.getXRot());
+        this.snapTo(x + 0.5, y, z + 0.5, this.getYRot(), this.getXRot());
         this.navigation.stop();
         return true;
     }

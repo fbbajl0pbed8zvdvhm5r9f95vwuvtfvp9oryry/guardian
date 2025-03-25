@@ -48,7 +48,8 @@ public class BlockColors {
             Blocks.GRASS_BLOCK,
             Blocks.FERN,
             Blocks.SHORT_GRASS,
-            Blocks.POTTED_FERN
+            Blocks.POTTED_FERN,
+            Blocks.BUSH
         );
         blockColors.register((state, level, pos, tintIndex) -> {
             if (tintIndex != 0) {
@@ -56,7 +57,7 @@ public class BlockColors {
             } else {
                 return -1;
             }
-        }, Blocks.PINK_PETALS);
+        }, Blocks.PINK_PETALS, Blocks.WILDFLOWERS);
         blockColors.register((state, level, pos, tintIndex) -> -10380959, Blocks.SPRUCE_LEAVES);
         blockColors.register((state, level, pos, tintIndex) -> -8345771, Blocks.BIRCH_LEAVES);
         blockColors.register(
@@ -69,6 +70,9 @@ public class BlockColors {
             Blocks.MANGROVE_LEAVES
         );
         blockColors.register(
+            (state, level, pos, tintIndex) -> level != null && pos != null ? BiomeColors.getAverageDryFoliageColor(level, pos) : -10732494, Blocks.LEAF_LITTER
+        );
+        blockColors.register(
             (state, level, pos, tintIndex) -> level != null && pos != null ? BiomeColors.getAverageWaterColor(level, pos) : -1,
             Blocks.WATER,
             Blocks.BUBBLE_COLUMN,
@@ -79,12 +83,13 @@ public class BlockColors {
         );
         blockColors.addColoringState(RedStoneWireBlock.POWER, Blocks.REDSTONE_WIRE);
         blockColors.register(
-            (state, level, pos, tintIndex) -> level != null && pos != null ? BiomeColors.getAverageGrassColor(level, pos) : -1, Blocks.SUGAR_CANE
+            (state, lightReader, pos, tintIndex) -> lightReader != null && pos != null ? BiomeColors.getAverageGrassColor(lightReader, pos) : -1,
+            Blocks.SUGAR_CANE
         );
-        blockColors.register((state, lightReader, pos, tintIndex) -> -2046180, Blocks.ATTACHED_MELON_STEM, Blocks.ATTACHED_PUMPKIN_STEM);
-        blockColors.register((state, level, pos, tintIndex) -> {
-            int i = state.getValue(StemBlock.AGE);
-            return ARGB.color(i * 32, 255 - i * 8, i * 4);
+        blockColors.register((state, level, pos, tintIndex) -> -2046180, Blocks.ATTACHED_MELON_STEM, Blocks.ATTACHED_PUMPKIN_STEM);
+        blockColors.register((blockState, blockAndTintGetter, blockPos, i) -> {
+            int j = blockState.getValue(StemBlock.AGE);
+            return ARGB.color(j * 32, 255 - j * 8, j * 4);
         }, Blocks.MELON_STEM, Blocks.PUMPKIN_STEM);
         blockColors.addColoringState(StemBlock.AGE, Blocks.MELON_STEM, Blocks.PUMPKIN_STEM);
         blockColors.register(

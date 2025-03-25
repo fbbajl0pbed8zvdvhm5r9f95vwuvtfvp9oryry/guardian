@@ -139,7 +139,12 @@ public class ClientConfigurationPacketListenerImpl extends ClientCommonPacketLis
                 )
             );
         this.connection.send(ServerboundFinishConfigurationPacket.INSTANCE);
-        this.connection.setupOutboundProtocol(GameProtocols.SERVERBOUND_TEMPLATE.bind(RegistryFriendlyByteBuf.decorator(frozen)));
+        this.connection.setupOutboundProtocol(GameProtocols.SERVERBOUND_TEMPLATE.bind(RegistryFriendlyByteBuf.decorator(frozen), new GameProtocols.Context() {
+            @Override
+            public boolean hasInfiniteMaterials() {
+                return true;
+            }
+        }));
     }
 
     @Override

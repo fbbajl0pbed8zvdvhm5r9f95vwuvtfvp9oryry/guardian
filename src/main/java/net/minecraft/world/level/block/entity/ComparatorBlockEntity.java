@@ -6,7 +6,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class ComparatorBlockEntity extends BlockEntity {
-    private int output;
+    private static final int DEFAULT_OUTPUT = 0;
+    private int output = 0;
 
     public ComparatorBlockEntity(BlockPos pos, BlockState blockState) {
         super(BlockEntityType.COMPARATOR, pos, blockState);
@@ -21,7 +22,7 @@ public class ComparatorBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        this.output = tag.getInt("OutputSignal");
+        this.output = tag.getIntOr("OutputSignal", 0);
     }
 
     public int getOutputSignal() {

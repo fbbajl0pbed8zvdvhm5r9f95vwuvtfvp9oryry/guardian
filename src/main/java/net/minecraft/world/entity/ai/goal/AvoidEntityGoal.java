@@ -30,8 +30,8 @@ public class AvoidEntityGoal<T extends LivingEntity> extends Goal {
     protected final Predicate<LivingEntity> predicateOnAvoidEntity;
     private final TargetingConditions avoidEntityTargeting;
 
-    public AvoidEntityGoal(PathfinderMob mob, Class<T> entityClassToAvoid, float maxDistance, double walkSpeedModifier, double sprintSpeedModifier) {
-        this(mob, entityClassToAvoid, entity -> true, maxDistance, walkSpeedModifier, sprintSpeedModifier, EntitySelector.NO_CREATIVE_OR_SPECTATOR::test);
+    public AvoidEntityGoal(PathfinderMob mob, Class<T> avoidClass, float maxDistance, double walkSpeedModifier, double sprintSpeedModifier) {
+        this(mob, avoidClass, entity -> true, maxDistance, walkSpeedModifier, sprintSpeedModifier, EntitySelector.NO_CREATIVE_OR_SPECTATOR::test);
     }
 
     /**
@@ -39,7 +39,7 @@ public class AvoidEntityGoal<T extends LivingEntity> extends Goal {
      */
     public AvoidEntityGoal(
         PathfinderMob mob,
-        Class<T> entityClassToAvoid,
+        Class<T> avoidClass,
         Predicate<LivingEntity> avoidPredicate,
         float maxDistance,
         double walkSpeedModifier,
@@ -47,7 +47,7 @@ public class AvoidEntityGoal<T extends LivingEntity> extends Goal {
         Predicate<LivingEntity> predicateOnAvoidEntity
     ) {
         this.mob = mob;
-        this.avoidClass = entityClassToAvoid;
+        this.avoidClass = avoidClass;
         this.avoidPredicate = avoidPredicate;
         this.maxDist = maxDistance;
         this.walkSpeedModifier = walkSpeedModifier;
@@ -62,13 +62,13 @@ public class AvoidEntityGoal<T extends LivingEntity> extends Goal {
 
     public AvoidEntityGoal(
         PathfinderMob mob,
-        Class<T> entityClassToAvoid,
+        Class<T> avoidClass,
         float maxDistance,
         double walkSpeedModifier,
         double sprintSpeedModifier,
         Predicate<LivingEntity> predicateOnAvoidEntity
     ) {
-        this(mob, entityClassToAvoid, livingEntity -> true, maxDistance, walkSpeedModifier, sprintSpeedModifier, predicateOnAvoidEntity);
+        this(mob, avoidClass, livingEntity -> true, maxDistance, walkSpeedModifier, sprintSpeedModifier, predicateOnAvoidEntity);
     }
 
     /**

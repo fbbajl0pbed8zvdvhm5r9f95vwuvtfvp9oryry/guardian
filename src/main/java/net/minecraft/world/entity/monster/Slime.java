@@ -52,10 +52,11 @@ public class Slime extends Mob implements Enemy {
     public static final int MIN_SIZE = 1;
     public static final int MAX_SIZE = 127;
     public static final int MAX_NATURAL_SIZE = 4;
+    private static final boolean DEFAULT_WAS_ON_GROUND = false;
     public float targetSquish;
     public float squish;
     public float oSquish;
-    private boolean wasOnGround;
+    private boolean wasOnGround = false;
 
     public Slime(EntityType<? extends Slime> entityType, Level level) {
         super(entityType, level);
@@ -125,9 +126,9 @@ public class Slime extends Mob implements Enemy {
      */
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
-        this.setSize(compound.getInt("Size") + 1, false);
+        this.setSize(compound.getIntOr("Size", 0) + 1, false);
         super.readAdditionalSaveData(compound);
-        this.wasOnGround = compound.getBoolean("wasOnGround");
+        this.wasOnGround = compound.getBooleanOr("wasOnGround", false);
     }
 
     public boolean isTiny() {
@@ -228,7 +229,7 @@ public class Slime extends Mob implements Enemy {
                 this.convertTo(
                     this.getType(), new ConversionParams(ConversionType.SPLIT_ON_DEATH, false, false, playerTeam), EntitySpawnReason.TRIGGERED, slime -> {
                         slime.setSize(j, true);
-                        slime.moveTo(this.getX() + h, this.getY() + 0.5, this.getZ() + m, this.random.nextFloat() * 360.0F, 0.0F);
+                        slime.snapTo(this.getX() + h, this.getY() + 0.5, this.getZ() + m, this.random.nextFloat() * 360.0F, 0.0F);
                     }
                 );
             }

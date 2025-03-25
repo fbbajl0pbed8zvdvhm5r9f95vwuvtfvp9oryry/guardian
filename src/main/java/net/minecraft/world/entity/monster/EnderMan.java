@@ -8,12 +8,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -45,7 +46,7 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.ResetUniversalAngerTargetGoal;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.ThrownPotion;
+import net.minecraft.world.entity.projectile.AbstractThrownPotion;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
@@ -193,7 +194,8 @@ public class EnderMan extends Monster implements NeutralMob {
         super.addAdditionalSaveData(compound);
         BlockState blockState = this.getCarriedBlock();
         if (blockState != null) {
-            compound.put("carriedBlockState", NbtUtils.writeBlockState(blockState));
+            RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+            compound.store("carriedBlockState", BlockState.CODEC, registryOps, blockState);
         }
 
         this.addPersistentAngerSaveData(compound);
@@ -205,15 +207,8 @@ public class EnderMan extends Monster implements NeutralMob {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        BlockState blockState = null;
-        if (compound.contains("carriedBlockState", 10)) {
-            blockState = NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), compound.getCompound("carriedBlockState"));
-            if (blockState.isAir()) {
-                blockState = null;
-            }
-        }
-
-        this.setCarriedBlock(blockState);
+        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+        this.setCarriedBlock(compound.read("carriedBlockState", BlockState.CODEC, registryOps).filter(blockState -> !blockState.isAir()).orElse(null));
         this.readPersistentAngerSaveData(this.level(), compound);
     }
 
@@ -253,7 +248,7 @@ public class EnderMan extends Monster implements NeutralMob {
 
     @Override
     protected void customServerAiStep(ServerLevel level) {
-        if (level.isDay() && this.tickCount >= this.targetChangeTime + 600) {
+        if (level.isBrightOutside() && this.tickCount >= this.targetChangeTime + 600) {
             float f = this.getLightLevelDependentMagicValue();
             if (f > 0.5F && level.canSeeSky(this.blockPosition()) && this.random.nextFloat() * 30.0F < (f - 0.4F) * 2.0F) {
                 this.setTarget(null);
@@ -375,16 +370,18 @@ public class EnderMan extends Monster implements NeutralMob {
             return false;
         }
 
-        boolean bl = damageSource.getDirectEntity() instanceof ThrownPotion;
-        if (!damageSource.is(DamageTypeTags.IS_PROJECTILE) && !bl) {
-            boolean bl3 = super.hurtServer(level, damageSource, amount);
+        AbstractThrownPotion abstractThrownPotion2 = damageSource.getDirectEntity() instanceof AbstractThrownPotion abstractThrownPotion
+            ? abstractThrownPotion
+            : null;
+        if (!damageSource.is(DamageTypeTags.IS_PROJECTILE) && abstractThrownPotion2 == null) {
+            boolean bl2 = super.hurtServer(level, damageSource, amount);
             if (!(damageSource.getEntity() instanceof LivingEntity) && this.random.nextInt(10) != 0) {
                 this.teleport();
             }
 
-            return bl3;
+            return bl2;
         } else {
-            boolean bl2 = bl && this.hurtWithCleanWater(level, damageSource, (ThrownPotion)damageSource.getDirectEntity(), amount);
+            boolean bl = abstractThrownPotion2 != null && this.hurtWithCleanWater(level, damageSource, abstractThrownPotion2, amount);
 
             for (int i = 0; i < 64; i++) {
                 if (this.teleport()) {
@@ -392,14 +389,14 @@ public class EnderMan extends Monster implements NeutralMob {
                 }
             }
 
-            return bl2;
+            return bl;
         }
     }
 
-    private boolean hurtWithCleanWater(ServerLevel level, DamageSource damageSource, ThrownPotion potion, float amount) {
+    private boolean hurtWithCleanWater(ServerLevel level, DamageSource damageSource, AbstractThrownPotion potion, float damageAmount) {
         ItemStack itemStack = potion.getItem();
         PotionContents potionContents = itemStack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
-        return potionContents.is(Potions.WATER) ? super.hurtServer(level, damageSource, amount) : false;
+        return potionContents.is(Potions.WATER) ? super.hurtServer(level, damageSource, damageAmount) : false;
     }
 
     public boolean isCreepy() {
@@ -435,12 +432,12 @@ public class EnderMan extends Monster implements NeutralMob {
         @Override
         public boolean canUse() {
             this.target = this.enderman.getTarget();
-            if (!(this.target instanceof Player)) {
+            if (this.target instanceof Player player) {
+                double d = this.target.distanceToSqr(this.enderman);
+                return d > 256.0 ? false : this.enderman.isBeingStaredBy(player);
+            } else {
                 return false;
             }
-
-            double d = this.target.distanceToSqr(this.enderman);
-            return d > 256.0 ? false : this.enderman.isBeingStaredBy((Player)this.target);
         }
 
         /**

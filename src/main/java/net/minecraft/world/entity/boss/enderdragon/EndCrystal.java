@@ -4,7 +4,6 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -24,6 +23,7 @@ public class EndCrystal extends Entity {
         EndCrystal.class, EntityDataSerializers.OPTIONAL_BLOCK_POS
     );
     private static final EntityDataAccessor<Boolean> DATA_SHOW_BOTTOM = SynchedEntityData.defineId(EndCrystal.class, EntityDataSerializers.BOOLEAN);
+    private static final boolean DEFAULT_SHOW_BOTTOM = true;
     public int time;
 
     public EndCrystal(EntityType<? extends EndCrystal> entityType, Level level) {
@@ -66,10 +66,7 @@ public class EndCrystal extends Entity {
 
     @Override
     protected void addAdditionalSaveData(CompoundTag compound) {
-        if (this.getBeamTarget() != null) {
-            compound.put("beam_target", NbtUtils.writeBlockPos(this.getBeamTarget()));
-        }
-
+        compound.storeNullable("beam_target", BlockPos.CODEC, this.getBeamTarget());
         compound.putBoolean("ShowBottom", this.showsBottom());
     }
 
@@ -78,10 +75,8 @@ public class EndCrystal extends Entity {
      */
     @Override
     protected void readAdditionalSaveData(CompoundTag compound) {
-        NbtUtils.readBlockPos(compound, "beam_target").ifPresent(this::setBeamTarget);
-        if (compound.contains("ShowBottom", 1)) {
-            this.setShowBottom(compound.getBoolean("ShowBottom"));
-        }
+        this.setBeamTarget(compound.read("beam_target", BlockPos.CODEC).orElse(null));
+        this.setShowBottom(compound.getBooleanOr("ShowBottom", true));
     }
 
     /**

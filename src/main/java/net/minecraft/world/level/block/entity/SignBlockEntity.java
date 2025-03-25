@@ -36,11 +36,12 @@ public class SignBlockEntity extends BlockEntity {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int MAX_TEXT_LINE_WIDTH = 90;
     private static final int TEXT_LINE_HEIGHT = 10;
+    private static final boolean DEFAULT_IS_WAXED = false;
     @Nullable
     private UUID playerWhoMayEdit;
-    private SignText frontText = this.createDefaultSignText();
-    private SignText backText = this.createDefaultSignText();
-    private boolean isWaxed;
+    private SignText frontText;
+    private SignText backText;
+    private boolean isWaxed = false;
 
     public SignBlockEntity(BlockPos pos, BlockState blockState) {
         this(BlockEntityType.SIGN, pos, blockState);
@@ -48,6 +49,8 @@ public class SignBlockEntity extends BlockEntity {
 
     public SignBlockEntity(BlockEntityType blockEntityType, BlockPos blockPos, BlockState blockState) {
         super(blockEntityType, blockPos, blockState);
+        this.frontText = this.createDefaultSignText();
+        this.backText = this.createDefaultSignText();
     }
 
     protected SignText createDefaultSignText() {
@@ -91,11 +94,8 @@ public class SignBlockEntity extends BlockEntity {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         DynamicOps<Tag> dynamicOps = registries.createSerializationContext(NbtOps.INSTANCE);
-        SignText.DIRECT_CODEC
-            .encodeStart(dynamicOps, this.frontText)
-            .resultOrPartial(LOGGER::error)
-            .ifPresent(frontTextTag -> tag.put("front_text", frontTextTag));
-        SignText.DIRECT_CODEC.encodeStart(dynamicOps, this.backText).resultOrPartial(LOGGER::error).ifPresent(backTextTag -> tag.put("back_text", backTextTag));
+        tag.store("front_text", SignText.DIRECT_CODEC, dynamicOps, this.frontText);
+        tag.store("back_text", SignText.DIRECT_CODEC, dynamicOps, this.backText);
         tag.putBoolean("is_waxed", this.isWaxed);
     }
 
@@ -103,21 +103,9 @@ public class SignBlockEntity extends BlockEntity {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         DynamicOps<Tag> dynamicOps = registries.createSerializationContext(NbtOps.INSTANCE);
-        if (tag.contains("front_text")) {
-            SignText.DIRECT_CODEC
-                .parse(dynamicOps, tag.getCompound("front_text"))
-                .resultOrPartial(LOGGER::error)
-                .ifPresent(signText -> this.frontText = this.loadLines(signText));
-        }
-
-        if (tag.contains("back_text")) {
-            SignText.DIRECT_CODEC
-                .parse(dynamicOps, tag.getCompound("back_text"))
-                .resultOrPartial(LOGGER::error)
-                .ifPresent(signText -> this.backText = this.loadLines(signText));
-        }
-
-        this.isWaxed = tag.getBoolean("is_waxed");
+        this.frontText = tag.read("front_text", SignText.DIRECT_CODEC, dynamicOps).map(this::loadLines).orElseGet(SignText::new);
+        this.backText = tag.read("back_text", SignText.DIRECT_CODEC, dynamicOps).map(this::loadLines).orElseGet(SignText::new);
+        this.isWaxed = tag.getBooleanOr("is_waxed", false);
     }
 
     private SignText loadLines(SignText text) {
@@ -205,9 +193,8 @@ public class SignBlockEntity extends BlockEntity {
 
         for (Component component : this.getText(frontText).getMessages(player.isTextFilteringEnabled())) {
             Style style = component.getStyle();
-            ClickEvent clickEvent = style.getClickEvent();
-            if (clickEvent != null && clickEvent.getAction() == ClickEvent.Action.RUN_COMMAND) {
-                player.getServer().getCommands().performPrefixedCommand(createCommandSourceStack(player, level, pos), clickEvent.getValue());
+            if (style.getClickEvent() instanceof ClickEvent.RunCommand(String string)) {
+                player.getServer().getCommands().performPrefixedCommand(createCommandSourceStack(player, level, pos), string);
                 bl = true;
             }
         }

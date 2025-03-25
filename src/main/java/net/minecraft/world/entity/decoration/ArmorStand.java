@@ -3,13 +3,11 @@ package net.minecraft.world.entity.decoration;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.NonNullList;
 import net.minecraft.core.Rotations;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -75,14 +73,18 @@ public class ArmorStand extends LivingEntity {
     public static final EntityDataAccessor<Rotations> DATA_LEFT_LEG_POSE = SynchedEntityData.defineId(ArmorStand.class, EntityDataSerializers.ROTATIONS);
     public static final EntityDataAccessor<Rotations> DATA_RIGHT_LEG_POSE = SynchedEntityData.defineId(ArmorStand.class, EntityDataSerializers.ROTATIONS);
     private static final Predicate<Entity> RIDABLE_MINECARTS = entity -> entity instanceof AbstractMinecart abstractMinecart && abstractMinecart.isRideable();
-    private final NonNullList<ItemStack> handItems = NonNullList.withSize(2, ItemStack.EMPTY);
-    private final NonNullList<ItemStack> armorItems = NonNullList.withSize(4, ItemStack.EMPTY);
-    private boolean invisible;
+    private static final boolean DEFAULT_INVISIBLE = false;
+    private static final int DEFAULT_DISABLED_SLOTS = 0;
+    private static final boolean DEFAULT_SMALL = false;
+    private static final boolean DEFAULT_SHOW_ARMS = false;
+    private static final boolean DEFAULT_NO_BASE_PLATE = false;
+    private static final boolean DEFAULT_MARKER = false;
+    private boolean invisible = false;
     /**
      * After punching the stand, the cooldown before you can punch it again without breaking it.
      */
     public long lastHit;
-    private int disabledSlots;
+    private int disabledSlots = 0;
     private Rotations headPose = DEFAULT_HEAD_POSE;
     private Rotations bodyPose = DEFAULT_BODY_POSE;
     private Rotations leftArmPose = DEFAULT_LEFT_ARM_POSE;
@@ -137,61 +139,13 @@ public class ArmorStand extends LivingEntity {
     }
 
     @Override
-    public Iterable<ItemStack> getHandSlots() {
-        return this.handItems;
-    }
-
-    @Override
-    public Iterable<ItemStack> getArmorSlots() {
-        return this.armorItems;
-    }
-
-    @Override
-    public ItemStack getItemBySlot(EquipmentSlot slot) {
-        switch (slot.getType()) {
-            case HAND:
-                return this.handItems.get(slot.getIndex());
-            case HUMANOID_ARMOR:
-                return this.armorItems.get(slot.getIndex());
-            default:
-                return ItemStack.EMPTY;
-        }
-    }
-
-    @Override
     public boolean canUseSlot(EquipmentSlot slot) {
-        return slot != EquipmentSlot.BODY && !this.isDisabled(slot);
-    }
-
-    @Override
-    public void setItemSlot(EquipmentSlot slot, ItemStack stack) {
-        this.verifyEquippedItem(stack);
-        switch (slot.getType()) {
-            case HAND:
-                this.onEquipItem(slot, this.handItems.set(slot.getIndex(), stack), stack);
-                break;
-            case HUMANOID_ARMOR:
-                this.onEquipItem(slot, this.armorItems.set(slot.getIndex(), stack), stack);
-        }
+        return slot != EquipmentSlot.BODY && slot != EquipmentSlot.SADDLE && !this.isDisabled(slot);
     }
 
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
-        ListTag listTag = new ListTag();
-
-        for (ItemStack itemStack : this.armorItems) {
-            listTag.add(itemStack.saveOptional(this.registryAccess()));
-        }
-
-        compound.put("ArmorItems", listTag);
-        ListTag listTag2 = new ListTag();
-
-        for (ItemStack itemStack2 : this.handItems) {
-            listTag2.add(itemStack2.saveOptional(this.registryAccess()));
-        }
-
-        compound.put("HandItems", listTag2);
         compound.putBoolean("Invisible", this.isInvisible());
         compound.putBoolean("Small", this.isSmall());
         compound.putBoolean("ShowArms", this.showArms());
@@ -210,74 +164,49 @@ public class ArmorStand extends LivingEntity {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        if (compound.contains("ArmorItems", 9)) {
-            ListTag listTag = compound.getList("ArmorItems", 10);
-
-            for (int i = 0; i < this.armorItems.size(); i++) {
-                CompoundTag compoundTag = listTag.getCompound(i);
-                this.armorItems.set(i, ItemStack.parseOptional(this.registryAccess(), compoundTag));
-            }
-        }
-
-        if (compound.contains("HandItems", 9)) {
-            ListTag listTag2 = compound.getList("HandItems", 10);
-
-            for (int j = 0; j < this.handItems.size(); j++) {
-                CompoundTag compoundTag2 = listTag2.getCompound(j);
-                this.handItems.set(j, ItemStack.parseOptional(this.registryAccess(), compoundTag2));
-            }
-        }
-
-        this.setInvisible(compound.getBoolean("Invisible"));
-        this.setSmall(compound.getBoolean("Small"));
-        this.setShowArms(compound.getBoolean("ShowArms"));
-        this.disabledSlots = compound.getInt("DisabledSlots");
-        this.setNoBasePlate(compound.getBoolean("NoBasePlate"));
-        this.setMarker(compound.getBoolean("Marker"));
+        this.setInvisible(compound.getBooleanOr("Invisible", false));
+        this.setSmall(compound.getBooleanOr("Small", false));
+        this.setShowArms(compound.getBooleanOr("ShowArms", false));
+        this.disabledSlots = compound.getIntOr("DisabledSlots", 0);
+        this.setNoBasePlate(compound.getBooleanOr("NoBasePlate", false));
+        this.setMarker(compound.getBooleanOr("Marker", false));
         this.noPhysics = !this.hasPhysics();
-        CompoundTag compoundTag3 = compound.getCompound("Pose");
-        this.readPose(compoundTag3);
+        this.readPose(compound.getCompoundOrEmpty("Pose"));
     }
 
     private void readPose(CompoundTag compound) {
-        ListTag listTag = compound.getList("Head", 5);
-        this.setHeadPose(listTag.isEmpty() ? DEFAULT_HEAD_POSE : new Rotations(listTag));
-        ListTag listTag2 = compound.getList("Body", 5);
-        this.setBodyPose(listTag2.isEmpty() ? DEFAULT_BODY_POSE : new Rotations(listTag2));
-        ListTag listTag3 = compound.getList("LeftArm", 5);
-        this.setLeftArmPose(listTag3.isEmpty() ? DEFAULT_LEFT_ARM_POSE : new Rotations(listTag3));
-        ListTag listTag4 = compound.getList("RightArm", 5);
-        this.setRightArmPose(listTag4.isEmpty() ? DEFAULT_RIGHT_ARM_POSE : new Rotations(listTag4));
-        ListTag listTag5 = compound.getList("LeftLeg", 5);
-        this.setLeftLegPose(listTag5.isEmpty() ? DEFAULT_LEFT_LEG_POSE : new Rotations(listTag5));
-        ListTag listTag6 = compound.getList("RightLeg", 5);
-        this.setRightLegPose(listTag6.isEmpty() ? DEFAULT_RIGHT_LEG_POSE : new Rotations(listTag6));
+        this.setHeadPose(compound.read("Head", Rotations.CODEC).orElse(DEFAULT_HEAD_POSE));
+        this.setBodyPose(compound.read("Body", Rotations.CODEC).orElse(DEFAULT_BODY_POSE));
+        this.setLeftArmPose(compound.read("LeftArm", Rotations.CODEC).orElse(DEFAULT_LEFT_ARM_POSE));
+        this.setRightArmPose(compound.read("RightArm", Rotations.CODEC).orElse(DEFAULT_RIGHT_ARM_POSE));
+        this.setLeftLegPose(compound.read("LeftLeg", Rotations.CODEC).orElse(DEFAULT_LEFT_LEG_POSE));
+        this.setRightLegPose(compound.read("RightLeg", Rotations.CODEC).orElse(DEFAULT_RIGHT_LEG_POSE));
     }
 
     private CompoundTag writePose() {
         CompoundTag compoundTag = new CompoundTag();
         if (!DEFAULT_HEAD_POSE.equals(this.headPose)) {
-            compoundTag.put("Head", this.headPose.save());
+            compoundTag.store("Head", Rotations.CODEC, this.headPose);
         }
 
         if (!DEFAULT_BODY_POSE.equals(this.bodyPose)) {
-            compoundTag.put("Body", this.bodyPose.save());
+            compoundTag.store("Body", Rotations.CODEC, this.bodyPose);
         }
 
         if (!DEFAULT_LEFT_ARM_POSE.equals(this.leftArmPose)) {
-            compoundTag.put("LeftArm", this.leftArmPose.save());
+            compoundTag.store("LeftArm", Rotations.CODEC, this.leftArmPose);
         }
 
         if (!DEFAULT_RIGHT_ARM_POSE.equals(this.rightArmPose)) {
-            compoundTag.put("RightArm", this.rightArmPose.save());
+            compoundTag.store("RightArm", Rotations.CODEC, this.rightArmPose);
         }
 
         if (!DEFAULT_LEFT_LEG_POSE.equals(this.leftLegPose)) {
-            compoundTag.put("LeftLeg", this.leftLegPose.save());
+            compoundTag.store("LeftLeg", Rotations.CODEC, this.leftLegPose);
         }
 
         if (!DEFAULT_RIGHT_LEG_POSE.equals(this.rightLegPose)) {
-            compoundTag.put("RightLeg", this.rightLegPose.save());
+            compoundTag.store("RightLeg", Rotations.CODEC, this.rightLegPose);
         }
 
         return compoundTag;
@@ -532,19 +461,10 @@ public class ArmorStand extends LivingEntity {
         this.playBrokenSound();
         this.dropAllDeathLoot(level, damageSource);
 
-        for (int i = 0; i < this.handItems.size(); i++) {
-            ItemStack itemStack = this.handItems.get(i);
+        for (EquipmentSlot equipmentSlot : EquipmentSlot.VALUES) {
+            ItemStack itemStack = this.equipment.set(equipmentSlot, ItemStack.EMPTY);
             if (!itemStack.isEmpty()) {
                 Block.popResource(this.level(), this.blockPosition().above(), itemStack);
-                this.handItems.set(i, ItemStack.EMPTY);
-            }
-        }
-
-        for (int j = 0; j < this.armorItems.size(); j++) {
-            ItemStack itemStack2 = this.armorItems.get(j);
-            if (!itemStack2.isEmpty()) {
-                Block.popResource(this.level(), this.blockPosition().above(), itemStack2);
-                this.armorItems.set(j, ItemStack.EMPTY);
             }
         }
     }
@@ -554,10 +474,9 @@ public class ArmorStand extends LivingEntity {
     }
 
     @Override
-    protected float tickHeadTurn(float yRot, float animStep) {
+    protected void tickHeadTurn(float yBodyRot) {
         this.yBodyRotO = this.yRotO;
         this.yBodyRot = this.getYRot();
-        return 0.0F;
     }
 
     @Override
@@ -780,7 +699,7 @@ public class ArmorStand extends LivingEntity {
      */
     @Override
     public boolean skipAttackInteraction(Entity entity) {
-        return entity instanceof Player && !this.level().mayInteract((Player)entity, this.blockPosition());
+        return entity instanceof Player player && !this.level().mayInteract(player, this.blockPosition());
     }
 
     @Override

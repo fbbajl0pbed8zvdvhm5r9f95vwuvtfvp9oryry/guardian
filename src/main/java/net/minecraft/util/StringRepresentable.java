@@ -71,7 +71,6 @@ public interface StringRepresentable {
         };
     }
 
-    @Deprecated
     class EnumCodec<E extends Enum<E> & StringRepresentable> extends StringRepresentable.StringRepresentableCodec<E> {
         private final Function<String, E> resolver;
 

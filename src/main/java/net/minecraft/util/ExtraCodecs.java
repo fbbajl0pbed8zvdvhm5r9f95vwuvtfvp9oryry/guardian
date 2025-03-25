@@ -32,6 +32,8 @@ import it.unimi.dsi.fastutil.floats.FloatList;
 import it.unimi.dsi.fastutil.objects.Object2BooleanMap;
 import it.unimi.dsi.fastutil.objects.Object2BooleanOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalAccessor;
@@ -60,6 +62,7 @@ import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.mutable.MutableObject;
 import org.joml.AxisAngle4f;
 import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
@@ -93,7 +96,7 @@ public class ExtraCodecs {
             .apply(instance, AxisAngle4f::new)
     );
     public static final Codec<Quaternionf> QUATERNIONF = Codec.withAlternative(QUATERNIONF_COMPONENTS, AXISANGLE4F.xmap(Quaternionf::new, AxisAngle4f::new));
-    public static final Codec<Matrix4f> MATRIX4F = Codec.FLOAT.listOf().comapFlatMap(list -> Util.fixedSize((List<Float>)list, 16).map(values -> {
+    public static final Codec<Matrix4fc> MATRIX4F = Codec.FLOAT.listOf().comapFlatMap(list -> Util.fixedSize((List<Float>)list, 16).map(values -> {
         Matrix4f matrix4f = new Matrix4f();
 
         for (int i = 0; i < values.size(); i++) {
@@ -101,11 +104,11 @@ public class ExtraCodecs {
         }
 
         return matrix4f.determineProperties();
-    }), matrix -> {
+    }), matrix4fc -> {
         FloatList floatList = new FloatArrayList(16);
 
         for (int i = 0; i < 16; i++) {
-            floatList.add(matrix.getRowColumn(i >> 2, i & 3));
+            floatList.add(matrix4fc.getRowColumn(i >> 2, i & 3));
         }
 
         return floatList;
@@ -121,12 +124,12 @@ public class ExtraCodecs {
             UnsignedBytes::toInt,
             value -> value > 255 ? DataResult.error(() -> "Unsigned byte was too large: " + value + " > 255") : DataResult.success(value.byteValue())
         );
-    public static final Codec<Integer> NON_NEGATIVE_INT = intRangeWithMessage(0, Integer.MAX_VALUE, integer -> "Value must be non-negative: " + integer);
-    public static final Codec<Integer> POSITIVE_INT = intRangeWithMessage(1, Integer.MAX_VALUE, integer -> "Value must be positive: " + integer);
+    public static final Codec<Integer> NON_NEGATIVE_INT = intRangeWithMessage(0, Integer.MAX_VALUE, value -> "Value must be non-negative: " + value);
+    public static final Codec<Integer> POSITIVE_INT = intRangeWithMessage(1, Integer.MAX_VALUE, value -> "Value must be positive: " + value);
     public static final Codec<Float> NON_NEGATIVE_FLOAT = floatRangeMinInclusiveWithMessage(
-        0.0F, Float.MAX_VALUE, float_ -> "Value must be non-negative: " + float_
+        0.0F, Float.MAX_VALUE, value -> "Value must be non-negative: " + value
     );
-    public static final Codec<Float> POSITIVE_FLOAT = floatRangeMinExclusiveWithMessage(0.0F, Float.MAX_VALUE, float_ -> "Value must be positive: " + float_);
+    public static final Codec<Float> POSITIVE_FLOAT = floatRangeMinExclusiveWithMessage(0.0F, Float.MAX_VALUE, value -> "Value must be positive: " + value);
     public static final Codec<Pattern> PATTERN = Codec.STRING.comapFlatMap(value -> {
         try {
             return DataResult.success(Pattern.compile(value));
@@ -141,7 +144,7 @@ public class ExtraCodecs {
         } catch (IllegalArgumentException illegalArgumentException) {
             return DataResult.error(() -> "Malformed base64 string");
         }
-    }, bs -> Base64.getEncoder().encodeToString(bs));
+    }, data -> Base64.getEncoder().encodeToString(data));
     public static final Codec<String> ESCAPED_STRING = Codec.STRING
         .comapFlatMap(value -> DataResult.success(StringEscapeUtils.unescapeJava(value)), StringEscapeUtils::escapeJava);
     public static final Codec<ExtraCodecs.TagOrElementLocation> TAG_OR_ELEMENT_ID = Codec.STRING
@@ -212,9 +215,26 @@ public class ExtraCodecs {
                 ? DataResult.error(() -> "Invalid string to use as a resource path element: " + value)
                 : DataResult.success(value)
         );
+    public static final Codec<URI> UNTRUSTED_URI = Codec.STRING.comapFlatMap(string -> {
+        try {
+            return DataResult.success(Util.parseAndValidateUntrustedUri(string));
+        } catch (URISyntaxException uRISyntaxException) {
+            return DataResult.error(uRISyntaxException::getMessage);
+        }
+    }, URI::toString);
+    public static final Codec<String> CHAT_STRING = Codec.STRING.validate(string -> {
+        for (int i = 0; i < string.length(); i++) {
+            char c = string.charAt(i);
+            if (!StringUtil.isAllowedChatCharacter(c)) {
+                return DataResult.error(() -> "Disallowed chat character: '" + c + "'");
+            }
+        }
+
+        return DataResult.success(string);
+    });
 
     public static <T> Codec<T> converter(DynamicOps<T> ops) {
-        return Codec.PASSTHROUGH.xmap(dynamic -> dynamic.convert(ops).getValue(), value -> new Dynamic<>(ops, (T)value));
+        return Codec.PASSTHROUGH.xmap(data -> data.convert(ops).getValue(), value -> new Dynamic<>(ops, (T)value));
     }
 
     public static <P, I> Codec<I> intervalCodec(
@@ -264,12 +284,10 @@ public class ExtraCodecs {
     public static <E> Codec<E> idResolverCodec(ToIntFunction<E> encoder, IntFunction<E> decoder, int notFoundValue) {
         return Codec.INT
             .flatXmap(
-                integer -> Optional.ofNullable(decoder.apply(integer))
-                    .map(DataResult::success)
-                    .orElseGet(() -> DataResult.error(() -> "Unknown element id: " + integer)),
-                object -> {
-                    int j = encoder.applyAsInt((E)object);
-                    return j == notFoundValue ? DataResult.error(() -> "Element with unknown id: " + object) : DataResult.success(j);
+                id -> Optional.ofNullable(decoder.apply(id)).map(DataResult::success).orElseGet(() -> DataResult.error(() -> "Unknown element id: " + id)),
+                data -> {
+                    int j = encoder.applyAsInt((E)data);
+                    return j == notFoundValue ? DataResult.error(() -> "Element with unknown id: " + data) : DataResult.success(j);
                 }
             );
     }
@@ -549,6 +567,17 @@ public class ExtraCodecs {
                 return input.isEmpty() ? DataResult.success(ops.emptyMap()) : codec.encode(input.get(), ops, value);
             }
         };
+    }
+
+    @Deprecated
+    public static <E extends Enum<E>> Codec<E> legacyEnum(Function<String, E> fromString) {
+        return Codec.STRING.comapFlatMap(string -> {
+            try {
+                return DataResult.success(fromString.apply(string));
+            } catch (IllegalArgumentException illegalArgumentException) {
+                return DataResult.error(() -> "No value with id: " + string);
+            }
+        }, Enum::toString);
     }
 
     public static class LateBoundIdMapper<I, V> {

@@ -115,7 +115,11 @@ public class V1451_6 extends NamespacedSchema {
         schema.registerType(
             false,
             References.OBJECTIVE,
-            () -> DSL.hook(DSL.optionalFields("CriteriaType", DSL.taggedChoiceLazy("type", DSL.string(), map)), UNPACK_OBJECTIVE_ID, REPACK_OBJECTIVE_ID)
+            () -> DSL.hook(
+                DSL.optionalFields("CriteriaType", DSL.taggedChoiceLazy("type", DSL.string(), map), "DisplayName", References.TEXT_COMPONENT.in(schema)),
+                UNPACK_OBJECTIVE_ID,
+                REPACK_OBJECTIVE_ID
+            )
         );
     }
 

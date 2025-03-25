@@ -12,6 +12,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 
 public class SpectralArrow extends AbstractArrow {
+    private static final int DEFAULT_DURATION = 200;
     private int duration = 200;
 
     public SpectralArrow(EntityType<? extends SpectralArrow> entityType, Level level) {
@@ -50,9 +51,7 @@ public class SpectralArrow extends AbstractArrow {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        if (compound.contains("Duration")) {
-            this.duration = compound.getInt("Duration");
-        }
+        this.duration = compound.getIntOr("Duration", 200);
     }
 
     @Override

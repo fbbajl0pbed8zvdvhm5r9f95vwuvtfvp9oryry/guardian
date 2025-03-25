@@ -12,6 +12,9 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
+import net.minecraft.world.entity.InsideBlockEffectType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
@@ -53,7 +56,7 @@ public abstract class LavaFluid extends FlowingFluid {
                 double f = pos.getZ() + random.nextDouble();
                 level.addParticle(ParticleTypes.LAVA, d, e, f, 0.0, 0.0, 0.0);
                 level.playLocalSound(
-                    d, e, f, SoundEvents.LAVA_POP, SoundSource.BLOCKS, 0.2F + random.nextFloat() * 0.2F, 0.9F + random.nextFloat() * 0.15F, false
+                    d, e, f, SoundEvents.LAVA_POP, SoundSource.AMBIENT, 0.2F + random.nextFloat() * 0.2F, 0.9F + random.nextFloat() * 0.15F, false
                 );
             }
 
@@ -63,7 +66,7 @@ public abstract class LavaFluid extends FlowingFluid {
                     pos.getY(),
                     pos.getZ(),
                     SoundEvents.LAVA_AMBIENT,
-                    SoundSource.BLOCKS,
+                    SoundSource.AMBIENT,
                     0.2F + random.nextFloat() * 0.2F,
                     0.9F + random.nextFloat() * 0.15F,
                     false
@@ -75,39 +78,47 @@ public abstract class LavaFluid extends FlowingFluid {
     @Override
     public void randomTick(ServerLevel level, BlockPos pos, FluidState state, RandomSource random) {
         if (level.getGameRules().getBoolean(GameRules.RULE_DOFIRETICK)) {
-            int i = random.nextInt(3);
-            if (i > 0) {
-                BlockPos blockPos = pos;
+            if (level.getGameRules().getBoolean(GameRules.RULE_ALLOWFIRETICKAWAYFROMPLAYERS) || level.anyPlayerCloseEnoughForSpawning(pos)) {
+                int i = random.nextInt(3);
+                if (i > 0) {
+                    BlockPos blockPos = pos;
 
-                for (int j = 0; j < i; j++) {
-                    blockPos = blockPos.offset(random.nextInt(3) - 1, 1, random.nextInt(3) - 1);
-                    if (!level.isLoaded(blockPos)) {
-                        return;
-                    }
-
-                    BlockState blockState = level.getBlockState(blockPos);
-                    if (blockState.isAir()) {
-                        if (this.hasFlammableNeighbours(level, blockPos)) {
-                            level.setBlockAndUpdate(blockPos, BaseFireBlock.getState(level, blockPos));
+                    for (int j = 0; j < i; j++) {
+                        blockPos = blockPos.offset(random.nextInt(3) - 1, 1, random.nextInt(3) - 1);
+                        if (!level.isLoaded(blockPos)) {
                             return;
                         }
-                    } else if (blockState.blocksMotion()) {
-                        return;
-                    }
-                }
-            } else {
-                for (int k = 0; k < 3; k++) {
-                    BlockPos blockPos2 = pos.offset(random.nextInt(3) - 1, 0, random.nextInt(3) - 1);
-                    if (!level.isLoaded(blockPos2)) {
-                        return;
-                    }
 
-                    if (level.isEmptyBlock(blockPos2.above()) && this.isFlammable(level, blockPos2)) {
-                        level.setBlockAndUpdate(blockPos2.above(), BaseFireBlock.getState(level, blockPos2));
+                        BlockState blockState = level.getBlockState(blockPos);
+                        if (blockState.isAir()) {
+                            if (this.hasFlammableNeighbours(level, blockPos)) {
+                                level.setBlockAndUpdate(blockPos, BaseFireBlock.getState(level, blockPos));
+                                return;
+                            }
+                        } else if (blockState.blocksMotion()) {
+                            return;
+                        }
+                    }
+                } else {
+                    for (int k = 0; k < 3; k++) {
+                        BlockPos blockPos2 = pos.offset(random.nextInt(3) - 1, 0, random.nextInt(3) - 1);
+                        if (!level.isLoaded(blockPos2)) {
+                            return;
+                        }
+
+                        if (level.isEmptyBlock(blockPos2.above()) && this.isFlammable(level, blockPos2)) {
+                            level.setBlockAndUpdate(blockPos2.above(), BaseFireBlock.getState(level, blockPos2));
+                        }
                     }
                 }
             }
         }
+    }
+
+    @Override
+    protected void entityInside(Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier) {
+        effectApplier.apply(InsideBlockEffectType.LAVA_IGNITE);
+        effectApplier.runAfter(InsideBlockEffectType.LAVA_IGNITE, Entity::lavaHurt);
     }
 
     private boolean hasFlammableNeighbours(LevelReader level, BlockPos pos) {

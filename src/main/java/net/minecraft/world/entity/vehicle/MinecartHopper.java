@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.RailShape;
 
 public class MinecartHopper extends AbstractMinecartContainer implements Hopper {
+    private static final boolean DEFAULT_ENABLED = true;
     private boolean enabled = true;
     private boolean consumedItemThisFrame = false;
 
@@ -159,7 +160,7 @@ public class MinecartHopper extends AbstractMinecartContainer implements Hopper 
     @Override
     protected void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        this.enabled = compound.contains("Enabled") ? compound.getBoolean("Enabled") : true;
+        this.enabled = compound.getBooleanOr("Enabled", true);
     }
 
     @Override

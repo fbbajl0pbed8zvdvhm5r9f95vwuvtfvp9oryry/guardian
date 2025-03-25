@@ -10,7 +10,7 @@ import com.mojang.datafixers.types.templates.TaggedChoice.TaggedChoiceType;
 import java.util.Map;
 
 public class BlockEntityIdFix extends DataFix {
-    private static final Map<String, String> ID_MAP = DataFixUtils.make(Maps.newHashMap(), map -> {
+    public static final Map<String, String> ID_MAP = DataFixUtils.make(Maps.newHashMap(), map -> {
         map.put("Airportal", "minecraft:end_portal");
         map.put("Banner", "minecraft:banner");
         map.put("Beacon", "minecraft:beacon");

@@ -30,7 +30,7 @@ public abstract class AbstractBoatRenderer extends EntityRenderer<AbstractBoat, 
             poseStack.mulPose(Axis.XP.rotationDegrees(Mth.sin(f) * f * boatRenderState.damageTime / 10.0F * boatRenderState.hurtDir));
         }
 
-        if (!Mth.equal(boatRenderState.bubbleAngle, 0.0F)) {
+        if (!boatRenderState.isUnderWater && !Mth.equal(boatRenderState.bubbleAngle, 0.0F)) {
             poseStack.mulPose(new Quaternionf().setAngleAxis(boatRenderState.bubbleAngle * (float) (Math.PI / 180.0), 1.0F, 0.0F, 1.0F));
         }
 

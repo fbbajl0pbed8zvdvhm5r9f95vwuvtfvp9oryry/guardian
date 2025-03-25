@@ -80,7 +80,7 @@ public class RealmsInviteScreen extends RealmsScreen {
             this.showMessage(INVITING_PLAYER_TEXT);
             CompletableFuture.<RealmsServer>supplyAsync(() -> {
                 try {
-                    return RealmsClient.create().invite(l, string);
+                    return RealmsClient.getOrCreate().invite(l, string);
                 } catch (Exception exception) {
                     LOGGER.error("Couldn't invite user");
                     return null;

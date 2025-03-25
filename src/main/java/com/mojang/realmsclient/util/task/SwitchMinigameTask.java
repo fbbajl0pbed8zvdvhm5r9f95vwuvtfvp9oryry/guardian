@@ -26,7 +26,7 @@ public class SwitchMinigameTask extends LongRunningTask {
 
     @Override
     public void run() {
-        RealmsClient realmsClient = RealmsClient.create();
+        RealmsClient realmsClient = RealmsClient.getOrCreate();
 
         for (int i = 0; i < 25; i++) {
             try {

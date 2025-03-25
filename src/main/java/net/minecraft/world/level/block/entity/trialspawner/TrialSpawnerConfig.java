@@ -9,7 +9,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.RegistryFileCodec;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.random.SimpleWeightedRandomList;
+import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.SpawnData;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
@@ -22,8 +22,8 @@ public record TrialSpawnerConfig(
     float totalMobsAddedPerPlayer,
     float simultaneousMobsAddedPerPlayer,
     int ticksBetweenSpawn,
-    SimpleWeightedRandomList<SpawnData> spawnPotentialsDefinition,
-    SimpleWeightedRandomList<ResourceKey<LootTable>> lootTablesToEject,
+    WeightedList<SpawnData> spawnPotentialsDefinition,
+    WeightedList<ResourceKey<LootTable>> lootTablesToEject,
     ResourceKey<LootTable> itemsToDropWhenOminous
 ) {
     public static final TrialSpawnerConfig DEFAULT = builder().build();
@@ -43,13 +43,11 @@ public record TrialSpawnerConfig(
                 Codec.intRange(0, Integer.MAX_VALUE)
                     .optionalFieldOf("ticks_between_spawn", DEFAULT.ticksBetweenSpawn)
                     .forGetter(TrialSpawnerConfig::ticksBetweenSpawn),
-                SpawnData.LIST_CODEC
-                    .optionalFieldOf("spawn_potentials", SimpleWeightedRandomList.empty())
-                    .forGetter(TrialSpawnerConfig::spawnPotentialsDefinition),
-                SimpleWeightedRandomList.wrappedCodecAllowingEmpty(ResourceKey.codec(Registries.LOOT_TABLE))
+                SpawnData.LIST_CODEC.optionalFieldOf("spawn_potentials", WeightedList.of()).forGetter(TrialSpawnerConfig::spawnPotentialsDefinition),
+                WeightedList.codec(LootTable.KEY_CODEC)
                     .optionalFieldOf("loot_tables_to_eject", DEFAULT.lootTablesToEject)
                     .forGetter(TrialSpawnerConfig::lootTablesToEject),
-                ResourceKey.codec(Registries.LOOT_TABLE)
+                LootTable.KEY_CODEC
                     .optionalFieldOf("items_to_drop_when_ominous", DEFAULT.itemsToDropWhenOminous)
                     .forGetter(TrialSpawnerConfig::itemsToDropWhenOminous)
             )
@@ -84,7 +82,7 @@ public record TrialSpawnerConfig(
             this.totalMobsAddedPerPlayer,
             this.simultaneousMobsAddedPerPlayer,
             this.ticksBetweenSpawn,
-            SimpleWeightedRandomList.single(spawnData),
+            WeightedList.of(spawnData),
             this.lootTablesToEject,
             this.itemsToDropWhenOminous
         );
@@ -97,8 +95,8 @@ public record TrialSpawnerConfig(
         private float totalMobsAddedPerPlayer = 2.0F;
         private float simultaneousMobsAddedPerPlayer = 1.0F;
         private int ticksBetweenSpawn = 40;
-        private SimpleWeightedRandomList<SpawnData> spawnPotentialsDefinition = SimpleWeightedRandomList.empty();
-        private SimpleWeightedRandomList<ResourceKey<LootTable>> lootTablesToEject = SimpleWeightedRandomList.<ResourceKey<LootTable>>builder()
+        private WeightedList<SpawnData> spawnPotentialsDefinition = WeightedList.of();
+        private WeightedList<ResourceKey<LootTable>> lootTablesToEject = WeightedList.<ResourceKey<LootTable>>builder()
             .add(BuiltInLootTables.SPAWNER_TRIAL_CHAMBER_CONSUMABLES)
             .add(BuiltInLootTables.SPAWNER_TRIAL_CHAMBER_KEY)
             .build();
@@ -134,12 +132,12 @@ public record TrialSpawnerConfig(
             return this;
         }
 
-        public TrialSpawnerConfig.Builder spawnPotentialsDefinition(SimpleWeightedRandomList<SpawnData> spawnPotentialsDefinition) {
+        public TrialSpawnerConfig.Builder spawnPotentialsDefinition(WeightedList<SpawnData> spawnPotentialsDefinition) {
             this.spawnPotentialsDefinition = spawnPotentialsDefinition;
             return this;
         }
 
-        public TrialSpawnerConfig.Builder lootTablesToEject(SimpleWeightedRandomList<ResourceKey<LootTable>> lootTablesToEject) {
+        public TrialSpawnerConfig.Builder lootTablesToEject(WeightedList<ResourceKey<LootTable>> lootTablesToEject) {
             this.lootTablesToEject = lootTablesToEject;
             return this;
         }

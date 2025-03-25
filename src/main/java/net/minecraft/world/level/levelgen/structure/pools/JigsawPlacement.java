@@ -315,7 +315,7 @@ public class JigsawPlacement {
                 BlockPos blockPos3 = blockPos2.relative(direction);
                 int j = blockPos2.getY() - i;
                 int k = Integer.MIN_VALUE;
-                ResourceKey<StructureTemplatePool> resourceKey = readPoolKey(jigsawBlockInfo, poolAliasLookup);
+                ResourceKey<StructureTemplatePool> resourceKey = poolAliasLookup.lookup(jigsawBlockInfo.pool());
                 Optional<? extends Holder<StructureTemplatePool>> optional = this.pools.get(resourceKey);
                 if (optional.isEmpty()) {
                     JigsawPlacement.LOGGER.warn("Empty or non-existent pool: {}", resourceKey.location());
@@ -373,7 +373,7 @@ public class JigsawPlacement {
                                                         return 0;
                                                     }
 
-                                                    ResourceKey<StructureTemplatePool> resourceKeyx = readPoolKey(info, poolAliasLookup);
+                                                    ResourceKey<StructureTemplatePool> resourceKeyx = poolAliasLookup.lookup(info.pool());
                                                     Optional<? extends Holder<StructureTemplatePool>> optionalx = this.pools.get(resourceKeyx);
                                                     Optional<Holder<StructureTemplatePool>> optional2 = optionalx.map(
                                                         holderx -> ((StructureTemplatePool)holderx.value()).getFallback()
@@ -481,10 +481,6 @@ public class JigsawPlacement {
                     }
                 }
             }
-        }
-
-        private static ResourceKey<StructureTemplatePool> readPoolKey(StructureTemplate.JigsawBlockInfo jigsawBlockInfo, PoolAliasLookup aliasLookup) {
-            return aliasLookup.lookup(Pools.createKey(jigsawBlockInfo.pool()));
         }
     }
 }

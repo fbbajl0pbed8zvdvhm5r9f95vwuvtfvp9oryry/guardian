@@ -13,12 +13,15 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.NbtPathArgument;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentContents;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.world.entity.Entity;
 import org.slf4j.Logger;
 
@@ -107,38 +110,44 @@ public class NbtContents implements ComponentContents {
     @Override
     public MutableComponent resolve(@Nullable CommandSourceStack nbtPathPattern, @Nullable Entity entity, int recursionDepth) throws CommandSyntaxException {
         if (nbtPathPattern != null && this.compiledNbtPath != null) {
-            Stream<String> stream = this.dataSource.getData(nbtPathPattern).flatMap(tag -> {
+            Stream<Tag> stream = this.dataSource.getData(nbtPathPattern).flatMap(tag -> {
                 try {
                     return this.compiledNbtPath.get(tag).stream();
                 } catch (CommandSyntaxException commandSyntaxException) {
                     return Stream.empty();
                 }
-            }).map(Tag::getAsString);
+            });
             if (this.interpreting) {
+                RegistryOps<Tag> registryOps = nbtPathPattern.registryAccess().createSerializationContext(NbtOps.INSTANCE);
                 Component component = DataFixUtils.orElse(
                     ComponentUtils.updateForEntity(nbtPathPattern, this.separator, entity, recursionDepth), ComponentUtils.DEFAULT_NO_STYLE_SEPARATOR
                 );
-                return stream.flatMap(text -> {
+                return stream.flatMap(tag -> {
                     try {
-                        MutableComponent mutableComponent = Component.Serializer.fromJson(text, nbtPathPattern.registryAccess());
-                        return Stream.of(ComponentUtils.updateForEntity(nbtPathPattern, mutableComponent, entity, recursionDepth));
+                        Component componentx = ComponentSerialization.CODEC.parse(registryOps, tag).getOrThrow();
+                        return Stream.of(ComponentUtils.updateForEntity(nbtPathPattern, componentx, entity, recursionDepth));
                     } catch (Exception exception) {
-                        LOGGER.warn("Failed to parse component: {}", text, exception);
+                        LOGGER.warn("Failed to parse component: {}", tag, exception);
                         return Stream.of();
                     }
                 }).reduce((mutableComponent, componentx) -> mutableComponent.append(component).append(componentx)).orElseGet(Component::empty);
             } else {
+                Stream<String> stream2 = stream.map(NbtContents::asString);
                 return ComponentUtils.updateForEntity(nbtPathPattern, this.separator, entity, recursionDepth)
                     .map(
-                        mutableComponent -> stream.map(Component::literal)
+                        mutableComponent -> stream2.map(Component::literal)
                             .reduce((mutableComponentx, otherMutableComponent) -> mutableComponentx.append(mutableComponent).append(otherMutableComponent))
                             .orElseGet(Component::empty)
                     )
-                    .orElseGet(() -> Component.literal(stream.collect(Collectors.joining(", "))));
+                    .orElseGet(() -> Component.literal(stream2.collect(Collectors.joining(", "))));
             }
         } else {
             return Component.empty();
         }
+    }
+
+    private static String asString(Tag tag) {
+        return tag instanceof StringTag(String var5) ? var5 : tag.toString();
     }
 
     @Override

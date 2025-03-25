@@ -16,15 +16,14 @@ import net.minecraft.advancements.critereon.BlockPredicate;
 import net.minecraft.advancements.critereon.ChanneledLightningTrigger;
 import net.minecraft.advancements.critereon.DamagePredicate;
 import net.minecraft.advancements.critereon.DamageSourcePredicate;
+import net.minecraft.advancements.critereon.DataComponentMatchers;
 import net.minecraft.advancements.critereon.DistancePredicate;
 import net.minecraft.advancements.critereon.DistanceTrigger;
 import net.minecraft.advancements.critereon.EntityEquipmentPredicate;
 import net.minecraft.advancements.critereon.EntityPredicate;
 import net.minecraft.advancements.critereon.FallAfterExplosionTrigger;
 import net.minecraft.advancements.critereon.InventoryChangeTrigger;
-import net.minecraft.advancements.critereon.ItemJukeboxPlayablePredicate;
 import net.minecraft.advancements.critereon.ItemPredicate;
-import net.minecraft.advancements.critereon.ItemSubPredicates;
 import net.minecraft.advancements.critereon.ItemUsedOnLocationTrigger;
 import net.minecraft.advancements.critereon.KilledByArrowTrigger;
 import net.minecraft.advancements.critereon.KilledTrigger;
@@ -51,6 +50,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
+import net.minecraft.core.component.predicates.DataComponentPredicates;
+import net.minecraft.core.component.predicates.JukeboxPlayablePredicate;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.advancements.AdvancementSubProvider;
@@ -159,7 +160,7 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                 Items.MAP,
                 Component.translatable("advancements.adventure.root.title"),
                 Component.translatable("advancements.adventure.root.description"),
-                ResourceLocation.withDefaultNamespace("textures/gui/advancements/backgrounds/adventure.png"),
+                ResourceLocation.withDefaultNamespace("gui/advancements/backgrounds/adventure"),
                 AdvancementType.TASK,
                 false,
                 false,
@@ -569,7 +570,12 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                     LocationPredicate.Builder.location()
                         .setBiomes(HolderSet.direct(registries.lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.MEADOW)))
                         .setBlock(BlockPredicate.Builder.block().of(holderGetter3, Blocks.JUKEBOX)),
-                    ItemPredicate.Builder.item().withSubPredicate(ItemSubPredicates.JUKEBOX_PLAYABLE, ItemJukeboxPlayablePredicate.any())
+                    ItemPredicate.Builder.item()
+                        .withComponents(
+                            DataComponentMatchers.Builder.components()
+                                .partial(DataComponentPredicates.JUKEBOX_PLAYABLE, JukeboxPlayablePredicate.any())
+                                .build()
+                        )
                 )
             )
             .save(writer, "adventure/play_jukebox_in_meadows");
@@ -887,6 +893,26 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             )
             .save(writer, "adventure/crafters_crafting_crafters");
         Advancement.Builder.advancement()
+            .parent(advancementHolder)
+            .display(
+                Items.LODESTONE,
+                Component.translatable("advancements.adventure.use_lodestone.title"),
+                Component.translatable("advancements.adventure.use_lodestone.description"),
+                null,
+                AdvancementType.TASK,
+                true,
+                true,
+                false
+            )
+            .addCriterion(
+                "use_lodestone",
+                ItemUsedOnLocationTrigger.TriggerInstance.itemUsedOnBlock(
+                    LocationPredicate.Builder.location().setBlock(BlockPredicate.Builder.block().of(holderGetter3, Blocks.LODESTONE)),
+                    ItemPredicate.Builder.item().of(holderGetter2, Items.COMPASS)
+                )
+            )
+            .save(writer, "adventure/use_lodestone");
+        Advancement.Builder.advancement()
             .parent(advancementHolder13)
             .display(
                 Items.WIND_CHARGE,
@@ -1020,7 +1046,7 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             .filter(trimTemplate -> set.contains(trimTemplate.template()))
             .forEach(
                 trimTemplate -> builder.addCriterion(
-                    "armor_trimmed_" + trimTemplate.id().location(), RecipeCraftedTrigger.TriggerInstance.craftedItem(trimTemplate.id())
+                    "armor_trimmed_" + trimTemplate.recipeId().location(), RecipeCraftedTrigger.TriggerInstance.craftedItem(trimTemplate.recipeId())
                 )
             );
         return builder;
@@ -1029,7 +1055,7 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
     private static Advancement.Builder craftingANewLook(Advancement.Builder builder) {
         builder.requirements(AdvancementRequirements.Strategy.OR);
         VanillaRecipeProvider.smithingTrims()
-            .map(VanillaRecipeProvider.TrimTemplate::id)
+            .map(VanillaRecipeProvider.TrimTemplate::recipeId)
             .forEach(
                 resourceKey -> builder.addCriterion(
                     "armor_trimmed_" + resourceKey.location(), RecipeCraftedTrigger.TriggerInstance.craftedItem((ResourceKey<Recipe<?>>)resourceKey)

@@ -26,7 +26,9 @@ import net.minecraft.commands.arguments.NbtPathArgument;
 import net.minecraft.commands.arguments.NbtTagArgument;
 import net.minecraft.nbt.CollectionTag;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.EndTag;
 import net.minecraft.nbt.NumericTag;
+import net.minecraft.nbt.PrimitiveTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
@@ -182,11 +184,11 @@ public class DataCommands {
     }
 
     private static String getAsText(Tag tag) throws CommandSyntaxException {
-        if (tag.getType().isValue()) {
-            return tag.getAsString();
-        } else {
-            throw ERROR_EXPECTED_VALUE.create(tag);
-        }
+        return switch (tag) {
+            case StringTag(String string) -> string;
+            case PrimitiveTag primitiveTag -> primitiveTag.toString();
+            default -> throw ERROR_EXPECTED_VALUE.create(tag);
+        };
     }
 
     private static List<Tag> stringifyTagList(List<Tag> tagList, DataCommands.StringProcessor processor) throws CommandSyntaxException {
@@ -387,21 +389,15 @@ public class DataCommands {
      */
     private static int getData(CommandSourceStack source, DataAccessor accessor, NbtPathArgument.NbtPath path) throws CommandSyntaxException {
         Tag tag = getSingleTag(path, accessor);
-        int i;
-        if (tag instanceof NumericTag) {
-            i = Mth.floor(((NumericTag)tag).getAsDouble());
-        } else if (tag instanceof CollectionTag) {
-            i = ((CollectionTag)tag).size();
-        } else if (tag instanceof CompoundTag) {
-            i = ((CompoundTag)tag).size();
-        } else {
-            if (!(tag instanceof StringTag)) {
-                throw ERROR_GET_NON_EXISTENT.create(path.toString());
-            }
 
-            i = tag.getAsString().length();
-        }
-
+        int i = switch (tag) {
+            case NumericTag numericTag -> Mth.floor(numericTag.doubleValue());
+            case CollectionTag collectionTag -> collectionTag.size();
+            case CompoundTag compoundTag -> compoundTag.size();
+            case StringTag(String string) -> string.length();
+            case EndTag endTag -> throw ERROR_GET_NON_EXISTENT.create(path.toString());
+            default -> throw new MatchException(null, null);
+        };
         source.sendSuccess(() -> accessor.getPrintSuccess(tag), false);
         return i;
     }
@@ -417,7 +413,7 @@ public class DataCommands {
             throw ERROR_GET_NOT_NUMBER.create(path.toString());
         }
 
-        int i = Mth.floor(((NumericTag)tag).getAsDouble() * scale);
+        int i = Mth.floor(((NumericTag)tag).doubleValue() * scale);
         source.sendSuccess(() -> accessor.getPrintSuccess(path, scale, i), false);
         return i;
     }

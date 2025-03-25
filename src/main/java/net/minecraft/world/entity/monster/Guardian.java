@@ -162,17 +162,17 @@ public class Guardian extends Monster {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return this.isInWaterOrBubble() ? SoundEvents.GUARDIAN_AMBIENT : SoundEvents.GUARDIAN_AMBIENT_LAND;
+        return this.isInWater() ? SoundEvents.GUARDIAN_AMBIENT : SoundEvents.GUARDIAN_AMBIENT_LAND;
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource damageSource) {
-        return this.isInWaterOrBubble() ? SoundEvents.GUARDIAN_HURT : SoundEvents.GUARDIAN_HURT_LAND;
+        return this.isInWater() ? SoundEvents.GUARDIAN_HURT : SoundEvents.GUARDIAN_HURT_LAND;
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return this.isInWaterOrBubble() ? SoundEvents.GUARDIAN_DEATH : SoundEvents.GUARDIAN_DEATH_LAND;
+        return this.isInWater() ? SoundEvents.GUARDIAN_DEATH : SoundEvents.GUARDIAN_DEATH_LAND;
     }
 
     @Override
@@ -213,7 +213,7 @@ public class Guardian extends Monster {
 
                 this.clientSideTailAnimation = this.clientSideTailAnimation + this.clientSideTailAnimationSpeed;
                 this.clientSideSpikesAnimationO = this.clientSideSpikesAnimation;
-                if (!this.isInWaterOrBubble()) {
+                if (!this.isInWater()) {
                     this.clientSideSpikesAnimation = this.random.nextFloat();
                 } else if (this.isMoving()) {
                     this.clientSideSpikesAnimation = this.clientSideSpikesAnimation + (0.0F - this.clientSideSpikesAnimation) * 0.25F;
@@ -265,7 +265,7 @@ public class Guardian extends Monster {
                 }
             }
 
-            if (this.isInWaterOrBubble()) {
+            if (this.isInWater()) {
                 this.setAirSupply(300);
             } else if (this.onGround()) {
                 this.setDeltaMovement(
@@ -344,7 +344,7 @@ public class Guardian extends Monster {
 
     @Override
     public void travel(Vec3 travelVector) {
-        if (this.isControlledByLocalInstance() && this.isInWater()) {
+        if (this.isInWater()) {
             this.moveRelative(0.1F, travelVector);
             this.move(MoverType.SELF, this.getDeltaMovement());
             this.setDeltaMovement(this.getDeltaMovement().scale(0.9));

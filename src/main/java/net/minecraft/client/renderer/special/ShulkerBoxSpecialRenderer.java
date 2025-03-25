@@ -63,7 +63,7 @@ public class ShulkerBoxSpecialRenderer implements NoDataSpecialModelRenderer {
 
         @Override
         public SpecialModelRenderer<?> bake(EntityModelSet modelSet) {
-            return new ShulkerBoxSpecialRenderer(new ShulkerBoxRenderer(modelSet), this.openness, this.orientation, Sheets.createShulkerMaterial(this.texture));
+            return new ShulkerBoxSpecialRenderer(new ShulkerBoxRenderer(modelSet), this.openness, this.orientation, Sheets.SHULKER_MAPPER.apply(this.texture));
         }
     }
 }

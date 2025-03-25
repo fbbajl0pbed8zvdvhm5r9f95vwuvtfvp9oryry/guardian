@@ -52,7 +52,7 @@ public class ChunkStorage implements AutoCloseable {
         try {
             if (i < 1493) {
                 chunkData = DataFixTypes.CHUNK.update(this.fixerUpper, chunkData, i, 1493);
-                if (chunkData.getCompound("Level").getBoolean("hasLegacyStructureData")) {
+                if (chunkData.getCompound("Level").flatMap(compoundTag -> compoundTag.getBoolean("hasLegacyStructureData")).orElse(false)) {
                     LegacyStructureDataHandler legacyStructureDataHandler = this.getLegacyStructureHandler(levelKey, storage);
                     chunkData = legacyStructureDataHandler.updateFromLegacy(chunkData);
                 }
@@ -90,7 +90,7 @@ public class ChunkStorage implements AutoCloseable {
     ) {
         CompoundTag compoundTag = new CompoundTag();
         compoundTag.putString("dimension", levelKey.location().toString());
-        chunkGeneratorKey.ifPresent(generator -> compoundTag.putString("generator", generator.location().toString()));
+        chunkGeneratorKey.ifPresent(resourceKey -> compoundTag.putString("generator", resourceKey.location().toString()));
         chunkData.put("__context", compoundTag);
     }
 

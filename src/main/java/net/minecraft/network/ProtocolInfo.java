@@ -1,7 +1,6 @@
 package net.minecraft.network;
 
 import io.netty.buffer.ByteBuf;
-import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.BundlerInfo;
@@ -20,20 +19,22 @@ public interface ProtocolInfo<T extends PacketListener> {
     @Nullable
     BundlerInfo bundlerInfo();
 
-    interface Unbound<T extends PacketListener, B extends ByteBuf> {
-        ProtocolInfo<T> bind(Function<ByteBuf, B> bufferFactory);
-
+    interface Details {
         ConnectionProtocol id();
 
         PacketFlow flow();
 
         @VisibleForDebug
-        void listPackets(ProtocolInfo.Unbound.PacketVisitor visitor);
+        void listPackets(ProtocolInfo.Details.PacketVisitor visitor);
 
         @FunctionalInterface
         interface PacketVisitor {
             void accept(PacketType<?> packetType, int index);
         }
+    }
+
+    interface DetailsProvider {
+        ProtocolInfo.Details details();
     }
 }
 

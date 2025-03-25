@@ -23,6 +23,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 
 public class TraderLlama extends Llama {
+    private static final int DEFAULT_DESPAWN_DELAY = 47999;
     private int despawnDelay = 47999;
 
     public TraderLlama(EntityType<? extends TraderLlama> entityType, Level level) {
@@ -52,9 +53,7 @@ public class TraderLlama extends Llama {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        if (compound.contains("DespawnDelay", 99)) {
-            this.despawnDelay = compound.getInt("DespawnDelay");
-        }
+        this.despawnDelay = compound.getIntOr("DespawnDelay", 47999);
     }
 
     @Override

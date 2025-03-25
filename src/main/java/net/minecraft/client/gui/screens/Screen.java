@@ -4,9 +4,7 @@ import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.logging.LogUtils;
-import java.io.File;
 import java.net.URI;
-import java.net.URISyntaxException;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
@@ -47,7 +45,6 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.Music;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.StringUtil;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -261,13 +258,12 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
                 this.insertText(style.getInsertion(), false);
             }
         } else if (clickEvent != null) {
-            if (clickEvent.getAction() == ClickEvent.Action.OPEN_URL) {
-                if (!this.minecraft.options.chatLinks().get()) {
-                    return false;
-                }
+            switch (clickEvent) {
+                case ClickEvent.OpenUrl(URI uRI):
+                    if (!this.minecraft.options.chatLinks().get()) {
+                        return false;
+                    }
 
-                try {
-                    URI uRI = Util.parseAndValidateUntrustedUri(clickEvent.getValue());
                     if (this.minecraft.options.chatLinksPrompt().get()) {
                         this.minecraft.setScreen(new ConfirmLinkScreen(confirmed -> {
                             if (confirmed) {
@@ -275,30 +271,31 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
                             }
 
                             this.minecraft.setScreen(this);
-                        }, clickEvent.getValue(), false));
+                        }, uRI.toString(), false));
                     } else {
                         Util.getPlatform().openUri(uRI);
                     }
-                } catch (URISyntaxException uRISyntaxException) {
-                    LOGGER.error("Can't open url for {}", clickEvent, uRISyntaxException);
-                }
-            } else if (clickEvent.getAction() == ClickEvent.Action.OPEN_FILE) {
-                Util.getPlatform().openFile(new File(clickEvent.getValue()));
-            } else if (clickEvent.getAction() == ClickEvent.Action.SUGGEST_COMMAND) {
-                this.insertText(StringUtil.filterText(clickEvent.getValue()), true);
-            } else if (clickEvent.getAction() == ClickEvent.Action.RUN_COMMAND) {
-                String string = StringUtil.filterText(clickEvent.getValue());
-                if (string.startsWith("/")) {
-                    if (!this.minecraft.player.connection.sendUnsignedCommand(string.substring(1))) {
-                        LOGGER.error("Not allowed to run command with signed argument from click event: '{}'", string);
+                    break;
+                case ClickEvent.OpenFile openFile:
+                    Util.getPlatform().openFile(openFile.file());
+                    break;
+                case ClickEvent.SuggestCommand(String string):
+                    this.insertText(string, true);
+                    break;
+                case ClickEvent.RunCommand(String string2):
+                    if (string2.startsWith("/")) {
+                        string2 = string2.substring(1);
                     }
-                } else {
-                    LOGGER.error("Failed to run command without '/' prefix from click event: '{}'", string);
-                }
-            } else if (clickEvent.getAction() == ClickEvent.Action.COPY_TO_CLIPBOARD) {
-                this.minecraft.keyboardHandler.setClipboard(clickEvent.getValue());
-            } else {
-                LOGGER.error("Don't know how to handle {}", clickEvent);
+
+                    if (!this.minecraft.player.connection.sendUnsignedCommand(string2)) {
+                        LOGGER.error("Not allowed to run command with signed argument from click event: '{}'", string2);
+                    }
+                    break;
+                case ClickEvent.CopyToClipboard(String string3):
+                    this.minecraft.keyboardHandler.setClipboard(string3);
+                    break;
+                default:
+                    LOGGER.error("Don't know how to handle {}", clickEvent);
             }
 
             return true;
@@ -359,7 +356,6 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
 
     protected void renderBlurredBackground() {
         this.minecraft.gameRenderer.processBlurEffect();
-        this.minecraft.getMainRenderTarget().bindWrite(false);
     }
 
     protected void renderPanorama(GuiGraphics guiGraphics, float partialTick) {

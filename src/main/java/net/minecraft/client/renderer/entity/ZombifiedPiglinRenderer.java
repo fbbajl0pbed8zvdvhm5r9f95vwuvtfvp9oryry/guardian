@@ -36,7 +36,7 @@ public class ZombifiedPiglinRenderer extends HumanoidMobRenderer<ZombifiedPiglin
                 new HumanoidArmorModel(context.bakeLayer(innerArmorLayer)),
                 new HumanoidArmorModel(context.bakeLayer(outerArmorLayer)),
                 new HumanoidArmorModel(context.bakeLayer(innerArmorBaby)),
-                new HumanoidArmorModel(context.bakeLayer(innerArmorBaby)),
+                new HumanoidArmorModel(context.bakeLayer(outerArmorBaby)),
                 context.getEquipmentRenderer()
             )
         );

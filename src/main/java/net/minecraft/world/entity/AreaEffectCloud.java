@@ -1,12 +1,15 @@
 package net.minecraft.world.entity;
 
-import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import com.mojang.logging.LogUtils;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import javax.annotation.Nullable;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -25,27 +28,36 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.PushReaction;
-import org.slf4j.Logger;
 
 public class AreaEffectCloud extends Entity implements TraceableEntity {
-    private static final Logger LOGGER = LogUtils.getLogger();
     private static final int TIME_BETWEEN_APPLICATIONS = 5;
     private static final EntityDataAccessor<Float> DATA_RADIUS = SynchedEntityData.defineId(AreaEffectCloud.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> DATA_WAITING = SynchedEntityData.defineId(AreaEffectCloud.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<ParticleOptions> DATA_PARTICLE = SynchedEntityData.defineId(AreaEffectCloud.class, EntityDataSerializers.PARTICLE);
     private static final float MAX_RADIUS = 32.0F;
+    private static final int DEFAULT_AGE = 0;
+    private static final int DEFAULT_DURATION_ON_USE = 0;
+    private static final float DEFAULT_RADIUS_ON_USE = 0.0F;
+    private static final float DEFAULT_RADIUS_PER_TICK = 0.0F;
+    private static final float DEFAULT_POTION_DURATION_SCALE = 1.0F;
     private static final float MINIMAL_RADIUS = 0.5F;
     private static final float DEFAULT_RADIUS = 3.0F;
     public static final float DEFAULT_WIDTH = 6.0F;
     public static final float HEIGHT = 0.5F;
+    public static final int INFINITE_DURATION = -1;
+    public static final int DEFAULT_LINGERING_DURATION = 600;
+    private static final int DEFAULT_WAIT_TIME = 20;
+    private static final int DEFAULT_REAPPLICATION_DELAY = 20;
+    private static final ColorParticleOption DEFAULT_PARTICLE = ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, -1);
     private PotionContents potionContents = PotionContents.EMPTY;
+    private float potionDurationScale = 1.0F;
     private final Map<Entity, Integer> victims = Maps.newHashMap();
-    private int duration = 600;
+    private int duration = -1;
     private int waitTime = 20;
     private int reapplicationDelay = 20;
-    private int durationOnUse;
-    private float radiusOnUse;
-    private float radiusPerTick;
+    private int durationOnUse = 0;
+    private float radiusOnUse = 0.0F;
+    private float radiusPerTick = 0.0F;
     @Nullable
     private LivingEntity owner;
     @Nullable
@@ -65,7 +77,7 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(DATA_RADIUS, 3.0F);
         builder.define(DATA_WAITING, false);
-        builder.define(DATA_PARTICLE, ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, -1));
+        builder.define(DATA_PARTICLE, DEFAULT_PARTICLE);
     }
 
     public void setRadius(float radius) {
@@ -90,6 +102,10 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
     public void setPotionContents(PotionContents potionContents) {
         this.potionContents = potionContents;
         this.updateColor();
+    }
+
+    public void setPotionDurationScale(float potionDurationScale) {
+        this.potionDurationScale = potionDurationScale;
     }
 
     private void updateColor() {
@@ -187,7 +203,7 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
     }
 
     private void serverTick(ServerLevel level) {
-        if (this.tickCount >= this.waitTime + this.duration) {
+        if (this.duration != -1 && this.tickCount >= this.waitTime + this.duration) {
             this.discard();
         } else {
             boolean bl = this.isWaiting();
@@ -213,22 +229,8 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
                     if (!this.potionContents.hasEffects()) {
                         this.victims.clear();
                     } else {
-                        List<MobEffectInstance> list = Lists.newArrayList();
-                        if (this.potionContents.potion().isPresent()) {
-                            for (MobEffectInstance mobEffectInstance : this.potionContents.potion().get().value().getEffects()) {
-                                list.add(
-                                    new MobEffectInstance(
-                                        mobEffectInstance.getEffect(),
-                                        mobEffectInstance.mapDuration(duration -> duration / 4),
-                                        mobEffectInstance.getAmplifier(),
-                                        mobEffectInstance.isAmbient(),
-                                        mobEffectInstance.isVisible()
-                                    )
-                                );
-                            }
-                        }
-
-                        list.addAll(this.potionContents.customEffects());
+                        List<MobEffectInstance> list = new ArrayList<>();
+                        this.potionContents.forEachEffect(list::add, this.potionDurationScale);
                         List<LivingEntity> list2 = this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox());
                         if (!list2.isEmpty()) {
                             for (LivingEntity livingEntity : list2) {
@@ -241,13 +243,13 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
                                     if (g <= f * f) {
                                         this.victims.put(livingEntity, this.tickCount + this.reapplicationDelay);
 
-                                        for (MobEffectInstance mobEffectInstance2 : list) {
-                                            if (mobEffectInstance2.getEffect().value().isInstantenous()) {
-                                                mobEffectInstance2.getEffect()
+                                        for (MobEffectInstance mobEffectInstance : list) {
+                                            if (mobEffectInstance.getEffect().value().isInstantenous()) {
+                                                mobEffectInstance.getEffect()
                                                     .value()
-                                                    .applyInstantenousEffect(level, this, this.getOwner(), livingEntity, mobEffectInstance2.getAmplifier(), 0.5);
+                                                    .applyInstantenousEffect(level, this, this.getOwner(), livingEntity, mobEffectInstance.getAmplifier(), 0.5);
                                             } else {
-                                                livingEntity.addEffect(new MobEffectInstance(mobEffectInstance2), this);
+                                                livingEntity.addEffect(new MobEffectInstance(mobEffectInstance), this);
                                             }
                                         }
 
@@ -261,7 +263,7 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
                                             this.setRadius(f);
                                         }
 
-                                        if (this.durationOnUse != 0) {
+                                        if (this.durationOnUse != 0 && this.duration != -1) {
                                             this.duration = this.duration + this.durationOnUse;
                                             if (this.duration <= 0) {
                                                 this.discard();
@@ -333,32 +335,19 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
      */
     @Override
     protected void readAdditionalSaveData(CompoundTag compound) {
-        this.tickCount = compound.getInt("Age");
-        this.duration = compound.getInt("Duration");
-        this.waitTime = compound.getInt("WaitTime");
-        this.reapplicationDelay = compound.getInt("ReapplicationDelay");
-        this.durationOnUse = compound.getInt("DurationOnUse");
-        this.radiusOnUse = compound.getFloat("RadiusOnUse");
-        this.radiusPerTick = compound.getFloat("RadiusPerTick");
-        this.setRadius(compound.getFloat("Radius"));
-        if (compound.hasUUID("Owner")) {
-            this.ownerUUID = compound.getUUID("Owner");
-        }
-
+        this.tickCount = compound.getIntOr("Age", 0);
+        this.duration = compound.getIntOr("Duration", -1);
+        this.waitTime = compound.getIntOr("WaitTime", 20);
+        this.reapplicationDelay = compound.getIntOr("ReapplicationDelay", 20);
+        this.durationOnUse = compound.getIntOr("DurationOnUse", 0);
+        this.radiusOnUse = compound.getFloatOr("RadiusOnUse", 0.0F);
+        this.radiusPerTick = compound.getFloatOr("RadiusPerTick", 0.0F);
+        this.setRadius(compound.getFloatOr("Radius", 3.0F));
+        this.ownerUUID = compound.read("Owner", UUIDUtil.CODEC).orElse(null);
         RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        if (compound.contains("Particle", 10)) {
-            ParticleTypes.CODEC
-                .parse(registryOps, compound.get("Particle"))
-                .resultOrPartial(string -> LOGGER.warn("Failed to parse area effect cloud particle options: '{}'", string))
-                .ifPresent(this::setParticle);
-        }
-
-        if (compound.contains("potion_contents")) {
-            PotionContents.CODEC
-                .parse(registryOps, compound.get("potion_contents"))
-                .resultOrPartial(string -> LOGGER.warn("Failed to parse area effect cloud potions: '{}'", string))
-                .ifPresent(this::setPotionContents);
-        }
+        this.setParticle(compound.read("Particle", ParticleTypes.CODEC, registryOps).orElse(DEFAULT_PARTICLE));
+        this.setPotionContents(compound.read("potion_contents", PotionContents.CODEC, registryOps).orElse(PotionContents.EMPTY));
+        this.potionDurationScale = compound.getFloatOr("potion_duration_scale", 1.0F);
     }
 
     @Override
@@ -372,14 +361,14 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
         compound.putFloat("RadiusPerTick", this.radiusPerTick);
         compound.putFloat("Radius", this.getRadius());
         RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        compound.put("Particle", ParticleTypes.CODEC.encodeStart(registryOps, this.getParticle()).getOrThrow());
-        if (this.ownerUUID != null) {
-            compound.putUUID("Owner", this.ownerUUID);
+        compound.store("Particle", ParticleTypes.CODEC, registryOps, this.getParticle());
+        compound.storeNullable("Owner", UUIDUtil.CODEC, this.ownerUUID);
+        if (!this.potionContents.equals(PotionContents.EMPTY)) {
+            compound.store("potion_contents", PotionContents.CODEC, registryOps, this.potionContents);
         }
 
-        if (!this.potionContents.equals(PotionContents.EMPTY)) {
-            Tag tag = PotionContents.CODEC.encodeStart(registryOps, this.potionContents).getOrThrow();
-            compound.put("potion_contents", tag);
+        if (this.potionDurationScale != 1.0F) {
+            compound.putFloat("potion_duration_scale", this.potionDurationScale);
         }
     }
 
@@ -405,6 +394,38 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
     @Override
     public final boolean hurtServer(ServerLevel level, DamageSource damageSource, float amount) {
         return false;
+    }
+
+    @Nullable
+    @Override
+    public <T> T get(DataComponentType<? extends T> component) {
+        if (component == DataComponents.POTION_CONTENTS) {
+            return castComponentValue((DataComponentType<T>)component, this.potionContents);
+        } else {
+            return component == DataComponents.POTION_DURATION_SCALE
+                ? castComponentValue((DataComponentType<T>)component, this.potionDurationScale)
+                : super.get(component);
+        }
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentGetter componentGetter) {
+        this.applyImplicitComponentIfPresent(componentGetter, DataComponents.POTION_CONTENTS);
+        this.applyImplicitComponentIfPresent(componentGetter, DataComponents.POTION_DURATION_SCALE);
+        super.applyImplicitComponents(componentGetter);
+    }
+
+    @Override
+    protected <T> boolean applyImplicitComponent(DataComponentType<T> component, T value) {
+        if (component == DataComponents.POTION_CONTENTS) {
+            this.setPotionContents(castComponentValue(DataComponents.POTION_CONTENTS, value));
+            return true;
+        } else if (component == DataComponents.POTION_DURATION_SCALE) {
+            this.setPotionDurationScale(castComponentValue(DataComponents.POTION_DURATION_SCALE, value));
+            return true;
+        } else {
+            return super.applyImplicitComponent(component, value);
+        }
     }
 }
 

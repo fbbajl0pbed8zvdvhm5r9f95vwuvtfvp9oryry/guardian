@@ -187,16 +187,12 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
     public void containerTick() {
         super.containerTick();
         if (this.minecraft != null) {
-            if (this.minecraft.player != null) {
-                this.tryRefreshInvalidatedTabs(
-                    this.minecraft.player.connection.enabledFeatures(),
-                    this.hasPermissions(this.minecraft.player),
-                    this.minecraft.player.level().registryAccess()
-                );
-            }
-
-            if (!this.minecraft.gameMode.hasInfiniteItems()) {
-                this.minecraft.setScreen(new InventoryScreen(this.minecraft.player));
+            LocalPlayer localPlayer = this.minecraft.player;
+            if (localPlayer != null) {
+                this.tryRefreshInvalidatedTabs(localPlayer.connection.enabledFeatures(), this.hasPermissions(localPlayer), localPlayer.level().registryAccess());
+                if (!localPlayer.hasInfiniteMaterials()) {
+                    this.minecraft.setScreen(new InventoryScreen(localPlayer));
+                }
             }
         }
     }
@@ -343,7 +339,7 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
 
     @Override
     protected void init() {
-        if (this.minecraft.gameMode.hasInfiniteItems()) {
+        if (this.minecraft.player.hasInfiniteMaterials()) {
             super.init();
             this.searchBox = new EditBox(this.font, this.leftPos + 82, this.topPos + 6, 80, 9, Component.translatable("itemGroup.search"));
             this.searchBox.setMaxLength(50);
@@ -722,6 +718,10 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
         TooltipFlag.Default default_ = this.minecraft.options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL;
         TooltipFlag tooltipFlag = bl ? default_.asCreative() : default_;
         List<Component> list = stack.getTooltipLines(Item.TooltipContext.of(this.minecraft.level), this.minecraft.player, tooltipFlag);
+        if (list.isEmpty()) {
+            return list;
+        }
+
         if (bl2 && bl) {
             return list;
         }

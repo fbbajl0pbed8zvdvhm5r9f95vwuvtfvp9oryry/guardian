@@ -1,6 +1,8 @@
 package com.mojang.blaze3d.font;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.GpuTexture;
 import it.unimi.dsi.fastutil.ints.IntArraySet;
 import it.unimi.dsi.fastutil.ints.IntSet;
 import java.nio.ByteBuffer;
@@ -159,48 +161,52 @@ public class TrueTypeGlyphProvider implements GlyphProvider {
 
         @Override
         public BakedGlyph bake(Function<SheetGlyphInfo, BakedGlyph> glyphProvider) {
-            return glyphProvider.apply(new SheetGlyphInfo() {
-                @Override
-                public int getPixelWidth() {
-                    return Glyph.this.width;
-                }
+            return glyphProvider.apply(
+                new SheetGlyphInfo() {
+                    @Override
+                    public int getPixelWidth() {
+                        return Glyph.this.width;
+                    }
 
-                @Override
-                public int getPixelHeight() {
-                    return Glyph.this.height;
-                }
+                    @Override
+                    public int getPixelHeight() {
+                        return Glyph.this.height;
+                    }
 
-                @Override
-                public float getOversample() {
-                    return TrueTypeGlyphProvider.this.oversample;
-                }
+                    @Override
+                    public float getOversample() {
+                        return TrueTypeGlyphProvider.this.oversample;
+                    }
 
-                @Override
-                public float getBearingLeft() {
-                    return Glyph.this.bearingX;
-                }
+                    @Override
+                    public float getBearingLeft() {
+                        return Glyph.this.bearingX;
+                    }
 
-                @Override
-                public float getBearingTop() {
-                    return Glyph.this.bearingY;
-                }
+                    @Override
+                    public float getBearingTop() {
+                        return Glyph.this.bearingY;
+                    }
 
-                @Override
-                public void upload(int xOffset, int yOffset) {
-                    FT_Face fT_Face = TrueTypeGlyphProvider.this.validateFontOpen();
-                    NativeImage nativeImage = new NativeImage(NativeImage.Format.LUMINANCE, Glyph.this.width, Glyph.this.height, false);
-                    if (nativeImage.copyFromFont(fT_Face, Glyph.this.index)) {
-                        nativeImage.upload(0, xOffset, yOffset, 0, 0, Glyph.this.width, Glyph.this.height, true);
-                    } else {
-                        nativeImage.close();
+                    @Override
+                    public void upload(int x, int y, GpuTexture texture) {
+                        FT_Face fT_Face = TrueTypeGlyphProvider.this.validateFontOpen();
+
+                        try (NativeImage nativeImage = new NativeImage(NativeImage.Format.LUMINANCE, Glyph.this.width, Glyph.this.height, false)) {
+                            if (nativeImage.copyFromFont(fT_Face, Glyph.this.index)) {
+                                RenderSystem.getDevice()
+                                    .createCommandEncoder()
+                                    .writeToTexture(texture, nativeImage, 0, x, y, Glyph.this.width, Glyph.this.height, 0, 0);
+                            }
+                        }
+                    }
+
+                    @Override
+                    public boolean isColored() {
+                        return false;
                     }
                 }
-
-                @Override
-                public boolean isColored() {
-                    return false;
-                }
-            });
+            );
         }
     }
 

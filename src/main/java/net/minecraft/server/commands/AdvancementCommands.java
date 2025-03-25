@@ -32,7 +32,7 @@ public class AdvancementCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("advancement")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+                .requires(source -> source.hasPermission(2))
                 .then(
                     Commands.literal("grant")
                         .then(
@@ -42,32 +42,29 @@ public class AdvancementCommands {
                                         .then(
                                             Commands.argument("advancement", ResourceKeyArgument.key(Registries.ADVANCEMENT))
                                                 .executes(
-                                                    commandContext -> perform(
-                                                        commandContext.getSource(),
-                                                        EntityArgument.getPlayers(commandContext, "targets"),
+                                                    context -> perform(
+                                                        context.getSource(),
+                                                        EntityArgument.getPlayers(context, "targets"),
                                                         AdvancementCommands.Action.GRANT,
                                                         getAdvancements(
-                                                            commandContext,
-                                                            ResourceKeyArgument.getAdvancement(commandContext, "advancement"),
-                                                            AdvancementCommands.Mode.ONLY
+                                                            context, ResourceKeyArgument.getAdvancement(context, "advancement"), AdvancementCommands.Mode.ONLY
                                                         )
                                                     )
                                                 )
                                                 .then(
                                                     Commands.argument("criterion", StringArgumentType.greedyString())
                                                         .suggests(
-                                                            (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggest(
-                                                                ResourceKeyArgument.getAdvancement(commandContext, "advancement").value().criteria().keySet(),
-                                                                suggestionsBuilder
+                                                            (context, builder) -> SharedSuggestionProvider.suggest(
+                                                                ResourceKeyArgument.getAdvancement(context, "advancement").value().criteria().keySet(), builder
                                                             )
                                                         )
                                                         .executes(
-                                                            commandContext -> performCriterion(
-                                                                commandContext.getSource(),
-                                                                EntityArgument.getPlayers(commandContext, "targets"),
+                                                            context -> performCriterion(
+                                                                context.getSource(),
+                                                                EntityArgument.getPlayers(context, "targets"),
                                                                 AdvancementCommands.Action.GRANT,
-                                                                ResourceKeyArgument.getAdvancement(commandContext, "advancement"),
-                                                                StringArgumentType.getString(commandContext, "criterion")
+                                                                ResourceKeyArgument.getAdvancement(context, "advancement"),
+                                                                StringArgumentType.getString(context, "criterion")
                                                             )
                                                         )
                                                 )
@@ -130,7 +127,8 @@ public class AdvancementCommands {
                                                 context.getSource(),
                                                 EntityArgument.getPlayers(context, "targets"),
                                                 AdvancementCommands.Action.GRANT,
-                                                context.getSource().getServer().getAdvancements().getAllAdvancements()
+                                                context.getSource().getServer().getAdvancements().getAllAdvancements(),
+                                                false
                                             )
                                         )
                                 )
@@ -157,18 +155,17 @@ public class AdvancementCommands {
                                                 .then(
                                                     Commands.argument("criterion", StringArgumentType.greedyString())
                                                         .suggests(
-                                                            (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggest(
-                                                                ResourceKeyArgument.getAdvancement(commandContext, "advancement").value().criteria().keySet(),
-                                                                suggestionsBuilder
+                                                            (context, builder) -> SharedSuggestionProvider.suggest(
+                                                                ResourceKeyArgument.getAdvancement(context, "advancement").value().criteria().keySet(), builder
                                                             )
                                                         )
                                                         .executes(
-                                                            commandContext -> performCriterion(
-                                                                commandContext.getSource(),
-                                                                EntityArgument.getPlayers(commandContext, "targets"),
+                                                            context -> performCriterion(
+                                                                context.getSource(),
+                                                                EntityArgument.getPlayers(context, "targets"),
                                                                 AdvancementCommands.Action.REVOKE,
-                                                                ResourceKeyArgument.getAdvancement(commandContext, "advancement"),
-                                                                StringArgumentType.getString(commandContext, "criterion")
+                                                                ResourceKeyArgument.getAdvancement(context, "advancement"),
+                                                                StringArgumentType.getString(context, "criterion")
                                                             )
                                                         )
                                                 )
@@ -248,10 +245,20 @@ public class AdvancementCommands {
     private static int perform(
         CommandSourceStack source, Collection<ServerPlayer> targets, AdvancementCommands.Action action, Collection<AdvancementHolder> advancements
     ) throws CommandSyntaxException {
+        return perform(source, targets, action, advancements, true);
+    }
+
+    private static int perform(
+        CommandSourceStack source,
+        Collection<ServerPlayer> targets,
+        AdvancementCommands.Action action,
+        Collection<AdvancementHolder> advancements,
+        boolean grantEverything
+    ) throws CommandSyntaxException {
         int i = 0;
 
         for (ServerPlayer serverPlayer : targets) {
-            i += action.perform(serverPlayer, advancements);
+            i += action.perform(serverPlayer, advancements, grantEverything);
         }
 
         if (i == 0) {
@@ -431,18 +438,20 @@ public class AdvancementCommands {
             this.key = "commands.advancement." + key;
         }
 
-        /**
-         * Applies this action to all the given advancements.
-         * 
-         * @return The number of players affected.
-         */
-        public int perform(ServerPlayer player, Iterable<AdvancementHolder> advancements) {
+        public int perform(ServerPlayer player, Iterable<AdvancementHolder> advancements, boolean grantEverything) {
             int i = 0;
+            if (!grantEverything) {
+                player.getAdvancements().flushDirty(player, true);
+            }
 
             for (AdvancementHolder advancementHolder : advancements) {
                 if (this.perform(player, advancementHolder)) {
                     i++;
                 }
+            }
+
+            if (!grantEverything) {
+                player.getAdvancements().flushDirty(player, false);
             }
 
             return i;

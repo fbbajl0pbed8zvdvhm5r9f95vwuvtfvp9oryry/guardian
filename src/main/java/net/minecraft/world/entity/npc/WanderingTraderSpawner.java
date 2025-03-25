@@ -50,32 +50,23 @@ public class WanderingTraderSpawner implements CustomSpawner {
     }
 
     @Override
-    public int tick(ServerLevel level, boolean spawnHostiles, boolean spawnPassives) {
-        if (!level.getGameRules().getBoolean(GameRules.RULE_DO_TRADER_SPAWNING)) {
-            return 0;
-        } else if (--this.tickDelay > 0) {
-            return 0;
-        } else {
-            this.tickDelay = 1200;
-            this.spawnDelay -= 1200;
-            this.serverLevelData.setWanderingTraderSpawnDelay(this.spawnDelay);
-            if (this.spawnDelay > 0) {
-                return 0;
-            } else {
-                this.spawnDelay = 24000;
-                if (!level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) {
-                    return 0;
-                } else {
-                    int i = this.spawnChance;
-                    this.spawnChance = Mth.clamp(this.spawnChance + 25, 25, 75);
-                    this.serverLevelData.setWanderingTraderSpawnChance(this.spawnChance);
-                    if (this.random.nextInt(100) > i) {
-                        return 0;
-                    } else if (this.spawn(level)) {
-                        this.spawnChance = 25;
-                        return 1;
-                    } else {
-                        return 0;
+    public void tick(ServerLevel level, boolean spawnEnemies, boolean spawnFriendlies) {
+        if (level.getGameRules().getBoolean(GameRules.RULE_DO_TRADER_SPAWNING)) {
+            if (--this.tickDelay <= 0) {
+                this.tickDelay = 1200;
+                this.spawnDelay -= 1200;
+                this.serverLevelData.setWanderingTraderSpawnDelay(this.spawnDelay);
+                if (this.spawnDelay <= 0) {
+                    this.spawnDelay = 24000;
+                    if (level.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) {
+                        int i = this.spawnChance;
+                        this.spawnChance = Mth.clamp(this.spawnChance + 25, 25, 75);
+                        this.serverLevelData.setWanderingTraderSpawnChance(this.spawnChance);
+                        if (this.random.nextInt(100) <= i) {
+                            if (this.spawn(level)) {
+                                this.spawnChance = 25;
+                            }
+                        }
                     }
                 }
             }

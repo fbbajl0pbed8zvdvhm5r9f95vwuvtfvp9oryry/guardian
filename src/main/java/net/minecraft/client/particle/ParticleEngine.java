@@ -40,6 +40,7 @@ import net.minecraft.client.renderer.texture.SpriteLoader;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureManager;
+import net.minecraft.client.resources.model.AtlasIds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleGroup;
@@ -68,7 +69,6 @@ import org.slf4j.Logger;
 public class ParticleEngine implements PreparableReloadListener {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final FileToIdConverter PARTICLE_LISTER = FileToIdConverter.json("particles");
-    private static final ResourceLocation PARTICLES_ATLAS_INFO = ResourceLocation.withDefaultNamespace("particles");
     private static final int MAX_PARTICLES_PER_LAYER = 16384;
     private static final List<ParticleRenderType> RENDER_ORDER = List.of(
         ParticleRenderType.TERRAIN_SHEET, ParticleRenderType.PARTICLE_SHEET_OPAQUE, ParticleRenderType.PARTICLE_SHEET_TRANSLUCENT
@@ -76,7 +76,6 @@ public class ParticleEngine implements PreparableReloadListener {
     protected ClientLevel level;
     private final Map<ParticleRenderType, Queue<Particle>> particles = Maps.newIdentityHashMap();
     private final Queue<TrackingEmitter> trackingEmitters = Queues.newArrayDeque();
-    private final TextureManager textureManager;
     private final RandomSource random = RandomSource.create();
     private final Int2ObjectMap<ParticleProvider<?>> providers = new Int2ObjectOpenHashMap<>();
     private final Queue<Particle> particlesToAdd = Queues.newArrayDeque();
@@ -88,7 +87,6 @@ public class ParticleEngine implements PreparableReloadListener {
         this.textureAtlas = new TextureAtlas(TextureAtlas.LOCATION_PARTICLES);
         textureManager.register(this.textureAtlas.location(), this.textureAtlas);
         this.level = level;
-        this.textureManager = textureManager;
         this.registerProviders();
     }
 
@@ -184,6 +182,7 @@ public class ParticleEngine implements PreparableReloadListener {
         this.register(ParticleTypes.FALLING_DRIPSTONE_WATER, DripParticle::createDripstoneWaterFallParticle);
         this.register(ParticleTypes.CHERRY_LEAVES, FallingLeavesParticle.CherryProvider::new);
         this.register(ParticleTypes.PALE_OAK_LEAVES, FallingLeavesParticle.PaleOakProvider::new);
+        this.register(ParticleTypes.TINTED_LEAVES, FallingLeavesParticle.TintedLeavesProvider::new);
         this.register(ParticleTypes.DRIPPING_DRIPSTONE_LAVA, DripParticle::createDripstoneLavaHangParticle);
         this.register(ParticleTypes.FALLING_DRIPSTONE_LAVA, DripParticle::createDripstoneLavaFallParticle);
         this.register(ParticleTypes.VIBRATION, VibrationSignalParticle.Provider::new);
@@ -205,6 +204,7 @@ public class ParticleEngine implements PreparableReloadListener {
         this.register(ParticleTypes.TRIAL_OMEN, SpellParticle.Provider::new);
         this.register(ParticleTypes.OMINOUS_SPAWNING, FlyStraightTowardsParticle.OminousSpawnProvider::new);
         this.register(ParticleTypes.BLOCK_CRUMBLE, new TerrainParticle.CrumblingProvider());
+        this.register(ParticleTypes.FIREFLY, FireflyParticle.FireflyProvider::new);
     }
 
     private <T extends ParticleOptions> void register(ParticleType<T> particleType, ParticleProvider<T> particleFactory) {
@@ -257,7 +257,7 @@ public class ParticleEngine implements PreparableReloadListener {
                 }
             );
         CompletableFuture<SpriteLoader.Preparations> completableFuture2 = SpriteLoader.create(this.textureAtlas)
-            .loadAndStitch(manager, PARTICLES_ATLAS_INFO, 0, backgroundExecutor)
+            .loadAndStitch(manager, AtlasIds.PARTICLES, 0, backgroundExecutor)
             .thenCompose(SpriteLoader.Preparations::waitForUpload);
         return CompletableFuture.allOf(completableFuture2, completableFuture).thenCompose(barrier::wait).thenAcceptAsync(void_ -> {
             this.clearParticles();

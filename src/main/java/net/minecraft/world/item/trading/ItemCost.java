@@ -5,8 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import java.util.function.UnaryOperator;
 import net.minecraft.core.Holder;
-import net.minecraft.core.component.DataComponentPredicate;
-import net.minecraft.core.registries.Registries;
+import net.minecraft.core.component.DataComponentExactPredicate;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -15,21 +14,21 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 
-public record ItemCost(Holder<Item> item, int count, DataComponentPredicate components, ItemStack itemStack) {
+public record ItemCost(Holder<Item> item, int count, DataComponentExactPredicate components, ItemStack itemStack) {
     public static final Codec<ItemCost> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
                 Item.CODEC.fieldOf("id").forGetter(ItemCost::item),
                 ExtraCodecs.POSITIVE_INT.fieldOf("count").orElse(1).forGetter(ItemCost::count),
-                DataComponentPredicate.CODEC.optionalFieldOf("components", DataComponentPredicate.EMPTY).forGetter(ItemCost::components)
+                DataComponentExactPredicate.CODEC.optionalFieldOf("components", DataComponentExactPredicate.EMPTY).forGetter(ItemCost::components)
             )
             .apply(instance, ItemCost::new)
     );
     public static final StreamCodec<RegistryFriendlyByteBuf, ItemCost> STREAM_CODEC = StreamCodec.composite(
-        ByteBufCodecs.holderRegistry(Registries.ITEM),
+        Item.STREAM_CODEC,
         ItemCost::item,
         ByteBufCodecs.VAR_INT,
         ItemCost::count,
-        DataComponentPredicate.STREAM_CODEC,
+        DataComponentExactPredicate.STREAM_CODEC,
         ItemCost::components,
         ItemCost::new
     );
@@ -40,19 +39,19 @@ public record ItemCost(Holder<Item> item, int count, DataComponentPredicate comp
     }
 
     public ItemCost(ItemLike item, int count) {
-        this(item.asItem().builtInRegistryHolder(), count, DataComponentPredicate.EMPTY);
+        this(item.asItem().builtInRegistryHolder(), count, DataComponentExactPredicate.EMPTY);
     }
 
-    public ItemCost(Holder<Item> item, int count, DataComponentPredicate componentPredicate) {
-        this(item, count, componentPredicate, createStack(item, count, componentPredicate));
+    public ItemCost(Holder<Item> item, int count, DataComponentExactPredicate components) {
+        this(item, count, components, createStack(item, count, components));
     }
 
-    public ItemCost withComponents(UnaryOperator<DataComponentPredicate.Builder> components) {
-        return new ItemCost(this.item, this.count, components.apply(DataComponentPredicate.builder()).build());
+    public ItemCost withComponents(UnaryOperator<DataComponentExactPredicate.Builder> components) {
+        return new ItemCost(this.item, this.count, components.apply(DataComponentExactPredicate.builder()).build());
     }
 
-    private static ItemStack createStack(Holder<Item> item, int count, DataComponentPredicate componentPredicate) {
-        return new ItemStack(item, count, componentPredicate.asPatch());
+    private static ItemStack createStack(Holder<Item> item, int count, DataComponentExactPredicate components) {
+        return new ItemStack(item, count, components.asPatch());
     }
 
     public boolean test(ItemStack stack) {

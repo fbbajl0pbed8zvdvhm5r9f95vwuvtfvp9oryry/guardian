@@ -1,135 +1,111 @@
 package net.minecraft.client.resources.model;
 
-import com.google.common.collect.Maps;
-import com.google.gson.JsonObject;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.JsonOps;
 import java.io.Reader;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.function.Function;
-import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
-import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.renderer.block.model.BlockModelDefinition;
-import net.minecraft.client.renderer.block.model.UnbakedBlockStateModel;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.util.GsonHelper;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class BlockStateModelLoader {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final FileToIdConverter BLOCKSTATE_LISTER = FileToIdConverter.json("blockstates");
-    private static final String FRAME_MAP_PROPERTY = "map";
-    private static final String FRAME_MAP_PROPERTY_TRUE = "map=true";
-    private static final String FRAME_MAP_PROPERTY_FALSE = "map=false";
-    private static final StateDefinition<Block, BlockState> ITEM_FRAME_FAKE_DEFINITION = new StateDefinition.Builder<Block, BlockState>(Blocks.AIR)
-        .add(BooleanProperty.create("map"))
-        .create(Block::defaultBlockState, BlockState::new);
-    private static final ResourceLocation GLOW_ITEM_FRAME_LOCATION = ResourceLocation.withDefaultNamespace("glow_item_frame");
-    private static final ResourceLocation ITEM_FRAME_LOCATION = ResourceLocation.withDefaultNamespace("item_frame");
-    private static final Map<ResourceLocation, StateDefinition<Block, BlockState>> STATIC_DEFINITIONS = Map.of(
-        ITEM_FRAME_LOCATION, ITEM_FRAME_FAKE_DEFINITION, GLOW_ITEM_FRAME_LOCATION, ITEM_FRAME_FAKE_DEFINITION
-    );
-    public static final ModelResourceLocation GLOW_MAP_FRAME_LOCATION = new ModelResourceLocation(GLOW_ITEM_FRAME_LOCATION, "map=true");
-    public static final ModelResourceLocation GLOW_FRAME_LOCATION = new ModelResourceLocation(GLOW_ITEM_FRAME_LOCATION, "map=false");
-    public static final ModelResourceLocation MAP_FRAME_LOCATION = new ModelResourceLocation(ITEM_FRAME_LOCATION, "map=true");
-    public static final ModelResourceLocation FRAME_LOCATION = new ModelResourceLocation(ITEM_FRAME_LOCATION, "map=false");
 
-    private static Function<ResourceLocation, StateDefinition<Block, BlockState>> definitionLocationToBlockMapper() {
-        Map<ResourceLocation, StateDefinition<Block, BlockState>> map = new HashMap<>(STATIC_DEFINITIONS);
-
-        for (Block block : BuiltInRegistries.BLOCK) {
-            map.put(block.builtInRegistryHolder().key().location(), block.getStateDefinition());
-        }
-
-        return map::get;
-    }
-
-    public static CompletableFuture<BlockStateModelLoader.LoadedModels> loadBlockStates(UnbakedModel model, ResourceManager resourceManager, Executor executor) {
-        Function<ResourceLocation, StateDefinition<Block, BlockState>> function = definitionLocationToBlockMapper();
+    public static CompletableFuture<BlockStateModelLoader.LoadedModels> loadBlockStates(ResourceManager resourceManager, Executor executor) {
+        Function<ResourceLocation, StateDefinition<Block, BlockState>> function = BlockStateDefinitions.definitionLocationToBlockStateMapper();
         return CompletableFuture.<Map<ResourceLocation, List<Resource>>>supplyAsync(
                 () -> BLOCKSTATE_LISTER.listMatchingResourceStacks(resourceManager), executor
             )
-            .thenCompose(map -> {
-                List<CompletableFuture<BlockStateModelLoader.LoadedModels>> list = new ArrayList<>(map.size());
+            .thenCompose(
+                map -> {
+                    List<CompletableFuture<BlockStateModelLoader.LoadedModels>> list = new ArrayList<>(map.size());
 
-                for (Entry<ResourceLocation, List<Resource>> entry : map.entrySet()) {
-                    list.add(CompletableFuture.supplyAsync(() -> {
-                        ResourceLocation resourceLocation = BLOCKSTATE_LISTER.fileToId(entry.getKey());
-                        StateDefinition<Block, BlockState> stateDefinition = function.apply(resourceLocation);
-                        if (stateDefinition == null) {
-                            LOGGER.debug("Discovered unknown block state definition {}, ignoring", resourceLocation);
-                            return null;
-                        }
+                    for (Entry<ResourceLocation, List<Resource>> entry : map.entrySet()) {
+                        list.add(
+                            CompletableFuture.supplyAsync(
+                                () -> {
+                                    ResourceLocation resourceLocation = BLOCKSTATE_LISTER.fileToId(entry.getKey());
+                                    StateDefinition<Block, BlockState> stateDefinition = function.apply(resourceLocation);
+                                    if (stateDefinition == null) {
+                                        LOGGER.debug("Discovered unknown block state definition {}, ignoring", resourceLocation);
+                                        return null;
+                                    }
 
-                        List<Resource> listx = entry.getValue();
-                        List<BlockStateModelLoader.LoadedBlockModelDefinition> list2 = new ArrayList<>(listx.size());
+                                    List<Resource> listx = entry.getValue();
+                                    List<BlockStateModelLoader.LoadedBlockModelDefinition> list2 = new ArrayList<>(listx.size());
 
-                        for (Resource resource : listx) {
-                            try (Reader reader = resource.openAsReader()) {
-                                JsonObject jsonObject = GsonHelper.parse(reader);
-                                BlockModelDefinition blockModelDefinition = BlockModelDefinition.fromJsonElement(jsonObject);
-                                list2.add(new BlockStateModelLoader.LoadedBlockModelDefinition(resource.sourcePackId(), blockModelDefinition));
-                            } catch (Exception exception) {
-                                LOGGER.error("Failed to load blockstate definition {} from pack {}", resourceLocation, resource.sourcePackId(), exception);
+                                    for (Resource resource : listx) {
+                                        try (Reader reader = resource.openAsReader()) {
+                                            JsonElement jsonElement = JsonParser.parseReader(reader);
+                                            BlockModelDefinition blockModelDefinition = BlockModelDefinition.CODEC
+                                                .parse(JsonOps.INSTANCE, jsonElement)
+                                                .getOrThrow(JsonParseException::new);
+                                            list2.add(new BlockStateModelLoader.LoadedBlockModelDefinition(resource.sourcePackId(), blockModelDefinition));
+                                        } catch (Exception exception) {
+                                            LOGGER.error(
+                                                "Failed to load blockstate definition {} from pack {}", resourceLocation, resource.sourcePackId(), exception
+                                            );
+                                        }
+                                    }
+
+                                    try {
+                                        return loadBlockStateDefinitionStack(resourceLocation, stateDefinition, list2);
+                                    } catch (Exception exception2) {
+                                        LOGGER.error("Failed to load blockstate definition {}", resourceLocation, exception2);
+                                        return null;
+                                    }
+                                },
+                                executor
+                            )
+                        );
+                    }
+
+                    return Util.sequence(list).thenApply(listx -> {
+                        Map<BlockState, BlockStateModel.UnbakedRoot> mapx = new IdentityHashMap<>();
+
+                        for (BlockStateModelLoader.LoadedModels loadedModels : listx) {
+                            if (loadedModels != null) {
+                                mapx.putAll(loadedModels.models());
                             }
                         }
 
-                        try {
-                            return loadBlockStateDefinitionStack(resourceLocation, stateDefinition, list2, model);
-                        } catch (Exception exception2) {
-                            LOGGER.error("Failed to load blockstate definition {}", resourceLocation, exception2);
-                            return null;
-                        }
-                    }, executor));
+                        return new BlockStateModelLoader.LoadedModels(mapx);
+                    });
                 }
-
-                return Util.sequence(list).thenApply(listx -> {
-                    Map<ModelResourceLocation, BlockStateModelLoader.LoadedModel> mapx = new HashMap<>();
-
-                    for (BlockStateModelLoader.LoadedModels loadedModels : listx) {
-                        if (loadedModels != null) {
-                            mapx.putAll(loadedModels.models());
-                        }
-                    }
-
-                    return new BlockStateModelLoader.LoadedModels(mapx);
-                });
-            });
+            );
     }
 
     private static BlockStateModelLoader.LoadedModels loadBlockStateDefinitionStack(
-        ResourceLocation id,
+        ResourceLocation blockStateId,
         StateDefinition<Block, BlockState> stateDefinition,
-        List<BlockStateModelLoader.LoadedBlockModelDefinition> modelDefinitions,
-        UnbakedModel model
+        List<BlockStateModelLoader.LoadedBlockModelDefinition> modelDefinitions
     ) {
-        Map<ModelResourceLocation, BlockStateModelLoader.LoadedModel> map = new HashMap<>();
+        Map<BlockState, BlockStateModel.UnbakedRoot> map = new IdentityHashMap<>();
 
         for (BlockStateModelLoader.LoadedBlockModelDefinition loadedBlockModelDefinition : modelDefinitions) {
-            loadedBlockModelDefinition.contents
-                .instantiate(stateDefinition, id + "/" + loadedBlockModelDefinition.source)
-                .forEach((state, unbakedBlockStateModel) -> {
-                    ModelResourceLocation modelResourceLocation = BlockModelShaper.stateToModelLocation(id, state);
-                    map.put(modelResourceLocation, new BlockStateModelLoader.LoadedModel(state, unbakedBlockStateModel));
-                });
+            map.putAll(loadedBlockModelDefinition.contents.instantiate(stateDefinition, () -> blockStateId + "/" + loadedBlockModelDefinition.source));
         }
 
         return new BlockStateModelLoader.LoadedModels(map);
@@ -140,18 +116,7 @@ public class BlockStateModelLoader {
     }
 
     @Environment(EnvType.CLIENT)
-    public record LoadedModel(BlockState state, UnbakedBlockStateModel model) {
-    }
-
-    @Environment(EnvType.CLIENT)
-    public record LoadedModels(Map<ModelResourceLocation, BlockStateModelLoader.LoadedModel> models) {
-        public Stream<ResolvableModel> forResolving() {
-            return this.models.values().stream().map(BlockStateModelLoader.LoadedModel::model);
-        }
-
-        public Map<ModelResourceLocation, UnbakedBlockStateModel> plainModels() {
-            return Maps.transformValues(this.models, BlockStateModelLoader.LoadedModel::model);
-        }
+    public record LoadedModels(Map<BlockState, BlockStateModel.UnbakedRoot> models) {
     }
 }
 

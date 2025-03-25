@@ -100,7 +100,7 @@ public class RealmsBackupScreen extends RealmsScreen {
         (new Thread("Realms-fetch-backups") {
                 @Override
                 public void run() {
-                    RealmsClient realmsClient = RealmsClient.create();
+                    RealmsClient realmsClient = RealmsClient.getOrCreate();
 
                     try {
                         List<Backup> list = realmsClient.backupsFor(RealmsBackupScreen.this.serverData.id).backups;

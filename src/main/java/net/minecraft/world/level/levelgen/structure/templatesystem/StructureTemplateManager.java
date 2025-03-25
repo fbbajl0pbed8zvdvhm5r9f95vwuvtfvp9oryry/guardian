@@ -19,7 +19,6 @@ import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -127,17 +126,16 @@ public class StructureTemplateManager {
     }
 
     private Optional<StructureTemplate> loadFromTestStructures(ResourceLocation id) {
-        return this.loadFromSnbt(id, Paths.get(StructureUtils.testStructuresDir));
+        return this.loadFromSnbt(id, StructureUtils.testStructuresDir);
     }
 
     private Stream<ResourceLocation> listTestStructures() {
-        Path path = Paths.get(StructureUtils.testStructuresDir);
-        if (!Files.isDirectory(path)) {
+        if (!Files.isDirectory(StructureUtils.testStructuresDir)) {
             return Stream.empty();
         }
 
         List<ResourceLocation> list = new ArrayList<>();
-        this.listFolderContents(path, "minecraft", ".snbt", list::add);
+        this.listFolderContents(StructureUtils.testStructuresDir, "minecraft", ".snbt", list::add);
         return list.stream();
     }
 

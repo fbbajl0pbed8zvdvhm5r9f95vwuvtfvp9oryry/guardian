@@ -125,7 +125,7 @@ public class CraftingMenu extends AbstractCraftingMenu {
             ItemStack itemStack2 = slot.getItem();
             itemStack = itemStack2.copy();
             if (index == 0) {
-                this.access.execute((level, pos) -> itemStack2.getItem().onCraftedBy(itemStack2, level, player));
+                itemStack2.getItem().onCraftedBy(itemStack2, player);
                 if (!this.moveItemStackTo(itemStack2, 10, 46, true)) {
                     return ItemStack.EMPTY;
                 }

@@ -6,7 +6,6 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtUtils;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -24,10 +23,12 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 public abstract class PatrollingMonster extends Monster {
+    private static final boolean DEFAULT_PATROL_LEADER = false;
+    private static final boolean DEFAULT_PATROLLING = false;
     @Nullable
     private BlockPos patrolTarget;
-    private boolean patrolLeader;
-    private boolean patrolling;
+    private boolean patrolLeader = false;
+    private boolean patrolling = false;
 
     protected PatrollingMonster(EntityType<? extends PatrollingMonster> entityType, Level level) {
         super(entityType, level);
@@ -42,10 +43,7 @@ public abstract class PatrollingMonster extends Monster {
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
         super.addAdditionalSaveData(compound);
-        if (this.patrolTarget != null) {
-            compound.put("patrol_target", NbtUtils.writeBlockPos(this.patrolTarget));
-        }
-
+        compound.storeNullable("patrol_target", BlockPos.CODEC, this.patrolTarget);
         compound.putBoolean("PatrolLeader", this.patrolLeader);
         compound.putBoolean("Patrolling", this.patrolling);
     }
@@ -56,9 +54,9 @@ public abstract class PatrollingMonster extends Monster {
     @Override
     public void readAdditionalSaveData(CompoundTag compound) {
         super.readAdditionalSaveData(compound);
-        NbtUtils.readBlockPos(compound, "patrol_target").ifPresent(blockPos -> this.patrolTarget = blockPos);
-        this.patrolLeader = compound.getBoolean("PatrolLeader");
-        this.patrolling = compound.getBoolean("Patrolling");
+        this.patrolTarget = compound.read("patrol_target", BlockPos.CODEC).orElse(null);
+        this.patrolLeader = compound.getBooleanOr("PatrolLeader", false);
+        this.patrolling = compound.getBooleanOr("Patrolling", false);
     }
 
     public boolean canBeLeader() {
