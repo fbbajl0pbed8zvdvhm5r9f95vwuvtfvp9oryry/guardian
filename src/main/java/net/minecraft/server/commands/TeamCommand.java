@@ -346,7 +346,7 @@ public class TeamCommand {
     }
 
     private static int leaveTeam(CommandSourceStack commandSourceStack, Collection<ScoreHolder> collection) {
-        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
+        Scoreboard scoreboard = commandSourceStack.theGame().getScoreboard();
 
         for (ScoreHolder scoreHolder : collection) {
             scoreboard.removePlayerFromTeam(scoreHolder.getScoreboardName());
@@ -362,7 +362,7 @@ public class TeamCommand {
     }
 
     private static int joinTeam(CommandSourceStack commandSourceStack, PlayerTeam playerTeam, Collection<ScoreHolder> collection) {
-        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
+        Scoreboard scoreboard = commandSourceStack.theGame().getScoreboard();
 
         for (ScoreHolder scoreHolder : collection) {
             scoreboard.addPlayerToTeam(scoreHolder.getScoreboardName(), playerTeam);
@@ -480,7 +480,7 @@ public class TeamCommand {
     }
 
     private static int emptyTeam(CommandSourceStack commandSourceStack, PlayerTeam playerTeam) throws CommandSyntaxException {
-        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
+        Scoreboard scoreboard = commandSourceStack.theGame().getScoreboard();
         Collection<String> collection = Lists.newArrayList(playerTeam.getPlayers());
         if (collection.isEmpty()) {
             throw ERROR_TEAM_ALREADY_EMPTY.create();
@@ -497,7 +497,7 @@ public class TeamCommand {
     }
 
     private static int deleteTeam(CommandSourceStack commandSourceStack, PlayerTeam playerTeam) {
-        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
+        Scoreboard scoreboard = commandSourceStack.theGame().getScoreboard();
         scoreboard.removePlayerTeam(playerTeam);
         commandSourceStack.sendSuccess(() -> Component.translatable("commands.team.remove.success", playerTeam.getFormattedDisplayName()), true);
         return scoreboard.getPlayerTeams().size();
@@ -508,7 +508,7 @@ public class TeamCommand {
     }
 
     private static int createTeam(CommandSourceStack commandSourceStack, String string, Component component) throws CommandSyntaxException {
-        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
+        Scoreboard scoreboard = commandSourceStack.theGame().getScoreboard();
         if (scoreboard.getPlayerTeam(string) != null) {
             throw ERROR_TEAM_ALREADY_EXISTS.create();
         }
@@ -536,7 +536,7 @@ public class TeamCommand {
     }
 
     private static int listTeams(CommandSourceStack commandSourceStack) {
-        Collection<PlayerTeam> collection = commandSourceStack.getServer().getScoreboard().getPlayerTeams();
+        Collection<PlayerTeam> collection = commandSourceStack.theGame().getScoreboard().getPlayerTeams();
         if (collection.isEmpty()) {
             commandSourceStack.sendSuccess(() -> Component.translatable("commands.team.list.teams.empty"), false);
         } else {

@@ -85,6 +85,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.mines.WorldEffects;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
@@ -483,6 +484,16 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
         }
     }
 
+    @Override
+    public boolean isAngryAt(LivingEntity livingEntity, ServerLevel serverLevel) {
+        return serverLevel.isActive(WorldEffects.BEES) ? true : NeutralMob.super.isAngryAt(livingEntity, serverLevel);
+    }
+
+    @Override
+    public boolean isAngryAtAllPlayers(ServerLevel serverLevel) {
+        return serverLevel.isActive(WorldEffects.BEES) ? true : NeutralMob.super.isAngryAtAllPlayers(serverLevel);
+    }
+
     @Nullable
     BeehiveBlockEntity getBeehiveBlockEntity() {
         if (this.hivePos == null) {
@@ -735,7 +746,7 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
 
         private boolean beeCanTarget() {
             Bee bee = (Bee)this.mob;
-            return bee.isAngry() && !bee.hasStung();
+            return bee.level() instanceof ServerLevel serverLevel && serverLevel.isActive(WorldEffects.BEES) || bee.isAngry() && !bee.hasStung();
         }
     }
 
@@ -773,7 +784,7 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
     @VisibleForDebug
     public class BeeGoToHiveGoal extends Bee.BaseBeeGoal {
         public static final int MAX_TRAVELLING_TICKS = 2400;
-        int travellingTicks = Bee.this.level().random.nextInt(10);
+        int travellingTicks = 0;
         private static final int MAX_BLACKLISTED_TARGETS = 3;
         final List<BlockPos> blacklistedTargets = Lists.newArrayList();
         @Nullable
@@ -889,7 +900,7 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
 
     public class BeeGoToKnownFlowerGoal extends Bee.BaseBeeGoal {
         private static final int MAX_TRAVELLING_TICKS = 2400;
-        int travellingTicks = Bee.this.level().random.nextInt(10);
+        int travellingTicks = 0;
 
         BeeGoToKnownFlowerGoal() {
             this.setFlags(EnumSet.of(Goal.Flag.MOVE));

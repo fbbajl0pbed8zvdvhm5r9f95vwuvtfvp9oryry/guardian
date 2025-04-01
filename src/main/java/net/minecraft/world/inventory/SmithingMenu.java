@@ -33,12 +33,12 @@ public class SmithingMenu extends ItemCombinerMenu {
     private final RecipePropertySet additionItemTest;
     private final DataSlot hasRecipeError = DataSlot.standalone();
 
-    public SmithingMenu(int i, Inventory inventory) {
+    public SmithingMenu(int i, Inventory inventory, List<Integer> list) {
         this(i, inventory, ContainerLevelAccess.NULL);
     }
 
     public SmithingMenu(int i, Inventory inventory, ContainerLevelAccess containerLevelAccess) {
-        this(i, inventory, containerLevelAccess, inventory.player.level());
+        this(i, inventory, containerLevelAccess, inventory.getPlayer().level());
     }
 
     private SmithingMenu(int i, Inventory inventory, ContainerLevelAccess containerLevelAccess, Level level) {

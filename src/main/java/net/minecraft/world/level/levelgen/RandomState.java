@@ -32,8 +32,9 @@ public final class RandomState {
         return new RandomState(noiseGeneratorSettings, holderGetter, l);
     }
 
-    private RandomState(NoiseGeneratorSettings noiseGeneratorSettings, HolderGetter<NormalNoise.NoiseParameters> holderGetter, final long l) {
-        this.random = noiseGeneratorSettings.getRandomSource().newInstance(l).forkPositional();
+    private RandomState(NoiseGeneratorSettings noiseGeneratorSettings, HolderGetter<NormalNoise.NoiseParameters> holderGetter, long l) {
+        final long m = l ^ noiseGeneratorSettings.salt();
+        this.random = noiseGeneratorSettings.getRandomSource().newInstance(m).forkPositional();
         this.noises = holderGetter;
         this.aquiferRandom = this.random.fromHashOf(ResourceLocation.withDefaultNamespace("aquifer")).forkPositional();
         this.oreRandom = this.random.fromHashOf(ResourceLocation.withDefaultNamespace("ore")).forkPositional();
@@ -45,8 +46,8 @@ public final class RandomState {
         class NoiseWiringHelper implements DensityFunction.Visitor {
             private final Map<DensityFunction, DensityFunction> wrapped = new HashMap<>();
 
-            private RandomSource newLegacyInstance(long lx) {
-                return new LegacyRandomSource(l + l);
+            private RandomSource newLegacyInstance(long l) {
+                return new LegacyRandomSource(m + l);
             }
 
             @Override
@@ -85,7 +86,7 @@ public final class RandomState {
                     return blendedNoise.withNewRandom(randomSource);
                 } else {
                     return densityFunction instanceof DensityFunctions.EndIslandDensityFunction
-                        ? new DensityFunctions.EndIslandDensityFunction(l)
+                        ? new DensityFunctions.EndIslandDensityFunction(m)
                         : densityFunction;
                 }
             }

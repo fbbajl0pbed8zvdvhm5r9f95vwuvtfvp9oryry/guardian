@@ -15,8 +15,12 @@ import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.Executor;
+import net.minecraft.Util;
+import net.minecraft.commands.CommandResultCallback;
+import net.minecraft.commands.CommandSigningContext;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.commands.functions.CommandFunction;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
@@ -28,6 +32,7 @@ import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.tags.TagLoader;
+import net.minecraft.util.TaskChainer;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
@@ -81,7 +86,20 @@ public class ServerFunctionLibrary implements PreparableReloadListener {
                 map -> {
                     Map<ResourceLocation, CompletableFuture<CommandFunction<CommandSourceStack>>> map2 = Maps.newHashMap();
                     CommandSourceStack commandSourceStack = new CommandSourceStack(
-                        CommandSource.NULL, Vec3.ZERO, Vec2.ZERO, null, this.functionCompilationLevel, "", CommonComponents.EMPTY, null, null
+                        CommandSource.NULL,
+                        Vec3.ZERO,
+                        Vec2.ZERO,
+                        null,
+                        this.functionCompilationLevel,
+                        "",
+                        CommonComponents.EMPTY,
+                        null,
+                        null,
+                        false,
+                        CommandResultCallback.EMPTY,
+                        EntityAnchorArgument.Anchor.FEET,
+                        CommandSigningContext.ANONYMOUS,
+                        TaskChainer.immediate(Util.backgroundExecutor())
                     );
 
                     for (Entry<ResourceLocation, Resource> entry : map.entrySet()) {

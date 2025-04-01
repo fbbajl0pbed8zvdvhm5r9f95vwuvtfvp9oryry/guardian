@@ -29,7 +29,7 @@ public class AnvilScreen extends ItemCombinerScreen<AnvilMenu> {
 
     public AnvilScreen(AnvilMenu anvilMenu, Inventory inventory, Component component) {
         super(anvilMenu, inventory, component, ANVIL_LOCATION);
-        this.player = inventory.player;
+        this.player = inventory.getPlayer();
         this.titleLabelX = 60;
     }
 

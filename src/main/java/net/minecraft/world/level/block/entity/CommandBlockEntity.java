@@ -58,7 +58,7 @@ public class CommandBlockEntity extends BlockEntity {
                 2,
                 this.getName().getString(),
                 this.getName(),
-                this.getLevel().getServer(),
+                this.getLevel().theGame(),
                 null
             );
         }

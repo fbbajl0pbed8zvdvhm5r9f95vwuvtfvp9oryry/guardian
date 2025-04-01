@@ -24,7 +24,7 @@ public class HorseInventoryMenu extends AbstractContainerMenu {
         super(null, i);
         this.horseContainer = container;
         this.horse = abstractHorse;
-        container.startOpen(inventory.player);
+        container.startOpen(inventory.getPlayer());
         Container container2 = abstractHorse.createEquipmentSlotContainer(EquipmentSlot.SADDLE);
         this.addSlot(new ArmorSlot(container2, abstractHorse, EquipmentSlot.SADDLE, 0, 8, 18, SADDLE_SLOT_SPRITE) {
             @Override

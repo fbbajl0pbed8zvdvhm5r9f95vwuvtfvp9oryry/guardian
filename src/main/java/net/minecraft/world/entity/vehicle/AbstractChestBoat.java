@@ -155,7 +155,7 @@ public abstract class AbstractChestBoat extends AbstractBoat implements HasCusto
             return null;
         }
 
-        this.unpackLootTable(inventory.player);
+        this.unpackLootTable(inventory.getPlayer());
         return ChestMenu.threeRows(i, inventory, this);
     }
 

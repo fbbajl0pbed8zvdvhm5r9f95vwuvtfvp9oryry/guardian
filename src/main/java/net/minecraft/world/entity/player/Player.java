@@ -19,6 +19,7 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -35,6 +36,8 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.PlayerUnlock;
+import net.minecraft.server.players.PlayerUnlocks;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -46,6 +49,7 @@ import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.Unit;
 import net.minecraft.world.Container;
 import net.minecraft.world.Difficulty;
@@ -70,6 +74,8 @@ import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Parrot;
@@ -82,6 +88,7 @@ import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileDeflection;
 import net.minecraft.world.food.FoodData;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.InventoryMenu;
@@ -92,8 +99,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.component.BlocksAttacks;
+import net.minecraft.world.item.component.Consumables;
+import net.minecraft.world.item.crafting.CampfireCookingRecipe;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.equipment.Equippable;
@@ -111,6 +123,7 @@ import net.minecraft.world.level.block.entity.TestInstanceBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.mines.WorldEffects;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.PlayerTeam;
@@ -206,8 +219,11 @@ public abstract class Player extends LivingEntity {
     public Vec3 currentImpulseImpactPos;
     @Nullable
     public Entity currentExplosionCause;
+    final RecipeManager.CachedCheck<SingleRecipeInput, CampfireCookingRecipe> campfireRecipeCache;
     private boolean ignoreFallDamageFromCurrentImpulse = false;
     private int currentImpulseContextResetGraceTime = 0;
+    private int nextArrowRegen = 0;
+    public static final int ARROW_REGEN_COOLDOWN = 600;
 
     public Player(Level level, BlockPos blockPos, float f, GameProfile gameProfile) {
         super(EntityType.PLAYER, level);
@@ -216,7 +232,39 @@ public abstract class Player extends LivingEntity {
         this.inventory = new Inventory(this, this.equipment);
         this.inventoryMenu = new InventoryMenu(this.inventory, !level.isClientSide, this);
         this.containerMenu = this.inventoryMenu;
+        this.campfireRecipeCache = RecipeManager.createCheck(RecipeType.CAMPFIRE_COOKING);
         this.snapTo(blockPos.getX() + 0.5, blockPos.getY() + 1, blockPos.getZ() + 0.5, f, 0.0F);
+    }
+
+    public boolean isActive(Holder<PlayerUnlock> holder) {
+        return false;
+    }
+
+    public boolean isUnlocked(Holder<PlayerUnlock> holder) {
+        return false;
+    }
+
+    public boolean buyUnlock(Holder<PlayerUnlock> holder) {
+        if (this.experienceLevel < holder.value().unlockPrice() || this.isUnlocked(holder)) {
+            return false;
+        } else if (holder.value().parent().isPresent()) {
+            Holder<PlayerUnlock> holder2 = holder.value().parent().get();
+            return this.isUnlocked(holder2);
+        } else {
+            return true;
+        }
+    }
+
+    public void reactivateUnlock(Holder<PlayerUnlock> holder) {
+    }
+
+    public boolean canDonateExperienceToMineCrafter() {
+        int i = this.getTotalExperienceBasedOnLevels();
+        return i >= 20;
+    }
+
+    public boolean donateExperienceToMineCrafter() {
+        return this.canDonateExperienceToMineCrafter();
     }
 
     @Override
@@ -253,7 +301,10 @@ public abstract class Player extends LivingEntity {
             .add(Attributes.SUBMERGED_MINING_SPEED)
             .add(Attributes.SNEAKING_SPEED)
             .add(Attributes.MINING_EFFICIENCY)
-            .add(Attributes.SWEEPING_DAMAGE_RATIO);
+            .add(Attributes.SWEEPING_DAMAGE_RATIO)
+            .add(Attributes.EXPERIENCE_GAIN_MODIFIER)
+            .add(Attributes.PICKUP_AREA_SIZE)
+            .add(Attributes.MAX_JUMPS);
     }
 
     @Override
@@ -269,6 +320,87 @@ public abstract class Player extends LivingEntity {
 
     @Override
     public void tick() {
+        if (this.level() instanceof ServerLevel serverLevel && serverLevel.isMine()) {
+            if (this.isActive(PlayerUnlocks.YOU_ARE_THE_CAMPFIRE)) {
+                boolean bl = this.cookInHand(serverLevel, this.getMainHandItem());
+                bl |= this.cookInHand(serverLevel, this.getOffhandItem());
+                if (!bl && this.random.nextInt(10) == 0) {
+                    Vec3 vec3 = this.getEyePosition();
+                    serverLevel.playSound(
+                        null,
+                        vec3.x,
+                        vec3.y,
+                        vec3.z,
+                        SoundEvents.CAMPFIRE_CRACKLE,
+                        SoundSource.BLOCKS,
+                        0.1F + this.random.nextFloat() * 0.5F,
+                        this.random.nextFloat() * 0.7F + 0.6F
+                    );
+                }
+            }
+
+            if (this.isActive(PlayerUnlocks.DIRT_CONNOISSEUR) && this.getMainHandItem().is(ItemTags.DIRT) && !this.getMainHandItem().has(DataComponents.FOOD)) {
+                this.getMainHandItem().set(DataComponents.FOOD, new FoodProperties.Builder().nutrition(4).saturationModifier(0.3F).build());
+                this.getMainHandItem().set(DataComponents.CONSUMABLE, Consumables.defaultFood().build());
+            }
+
+            int i = 0;
+            i += this.isActive(PlayerUnlocks.DIRT_ENJOYER_1) ? 1 : 0;
+            i += this.isActive(PlayerUnlocks.DIRT_ENJOYER_2) ? 1 : 0;
+            i += this.isActive(PlayerUnlocks.DIRT_ENJOYER_3) ? 1 : 0;
+            i += this.isActive(PlayerUnlocks.DIRT_DESTROYER_1) ? 1 : 0;
+            i += this.isActive(PlayerUnlocks.DIRT_DESTROYER_2) ? 1 : 0;
+            i += this.isActive(PlayerUnlocks.DIRT_CONNOISSEUR) ? 1 : 0;
+            if (i > 0 && this.random.nextInt(600 / i) == 0) {
+                for (ItemStack itemStack : this.getInventory().getNonEquipmentItems()) {
+                    if (itemStack.is(ItemTags.DIRT)) {
+                        this.drop(itemStack.copyWithCount(1), true, false, false);
+                        itemStack.setCount(itemStack.getCount() - 1);
+                        break;
+                    }
+                }
+            }
+
+            if (this.isActive(PlayerUnlocks.DIRT_CONNOISSEUR) && this.random.nextInt(1200) == 0) {
+                this.drop(Items.DIRT.getDefaultInstance().copyWithCount(1), true, false, false);
+            }
+
+            AttributeInstance attributeInstance = this.getAttribute(Attributes.MAX_HEALTH);
+            if (this.isAlive() && this.getHealth() > 1.0F && !this.isSpectator() && serverLevel.isActive(WorldEffects.ONE_HP)) {
+                attributeInstance.addPermanentModifier(
+                    new AttributeModifier(ResourceLocation.withDefaultNamespace("one_hp"), -19.0, AttributeModifier.Operation.ADD_VALUE)
+                );
+                this.setHealth(1.0F);
+            } else if (!serverLevel.isActive(WorldEffects.ONE_HP)) {
+                attributeInstance.removeModifier(ResourceLocation.withDefaultNamespace("one_hp"));
+            }
+        }
+
+        if (this.isActive(PlayerUnlocks.ARROWVERSE)
+            && this.isHolding(Items.BOW)
+            && this.level() instanceof ServerLevel serverLevel2
+            && serverLevel2.isMine()
+            && this instanceof ServerPlayer serverPlayer) {
+            this.nextArrowRegen--;
+            if (this.nextArrowRegen < 0) {
+                ItemStack itemStack2 = Items.ARROW.getDefaultInstance();
+                int j = serverPlayer.getInventory().findSlotMatchingItem(itemStack2);
+                if (j == -1) {
+                    if (serverPlayer.getInventory().getFreeSlot() != -1) {
+                        this.nextArrowRegen = 600;
+                        serverPlayer.getInventory().add(itemStack2.copyWithCount(16));
+                    }
+                } else {
+                    ItemStack itemStack3 = serverPlayer.getInventory().getItem(j);
+                    int k = Math.min(itemStack2.getMaxStackSize() - itemStack3.getCount(), 16);
+                    if (k > 0) {
+                        this.nextArrowRegen = 600;
+                        serverPlayer.getInventory().add(itemStack2.copyWithCount(k));
+                    }
+                }
+            }
+        }
+
         this.noPhysics = this.isSpectator();
         if (this.isSpectator() || this.isPassenger()) {
             this.setOnGround(false);
@@ -302,8 +434,8 @@ public abstract class Player extends LivingEntity {
         }
 
         this.moveCloak();
-        if (this instanceof ServerPlayer serverPlayer) {
-            this.foodData.tick(serverPlayer);
+        if (this instanceof ServerPlayer serverPlayer2) {
+            this.foodData.tick(serverPlayer2);
             this.awardStat(Stats.PLAY_TIME);
             this.awardStat(Stats.TOTAL_WORLD_TIME);
             if (this.isAlive()) {
@@ -319,7 +451,7 @@ public abstract class Player extends LivingEntity {
             }
         }
 
-        int i = 29999999;
+        int l = 29999999;
         double d = Mth.clamp(this.getX(), -2.9999999E7, 2.9999999E7);
         double e = Mth.clamp(this.getZ(), -2.9999999E7, 2.9999999E7);
         if (d != this.getX() || e != this.getZ()) {
@@ -327,23 +459,79 @@ public abstract class Player extends LivingEntity {
         }
 
         this.attackStrengthTicker++;
-        ItemStack itemStack = this.getMainHandItem();
-        if (!ItemStack.matches(this.lastItemInMainHand, itemStack)) {
-            if (!ItemStack.isSameItem(this.lastItemInMainHand, itemStack)) {
+        ItemStack itemStack4 = this.getMainHandItem();
+        if (!ItemStack.matches(this.lastItemInMainHand, itemStack4)) {
+            if (!ItemStack.isSameItem(this.lastItemInMainHand, itemStack4)) {
                 this.resetAttackStrengthTicker();
             }
 
-            this.lastItemInMainHand = itemStack.copy();
+            this.lastItemInMainHand = itemStack4.copy();
         }
 
         if (!this.isEyeInFluid(FluidTags.WATER) && this.isEquipped(Items.TURTLE_HELMET)) {
             this.turtleHelmetTick();
         }
 
+        if (this.isEquipped(Items.SHAZBOOTS)) {
+            this.shazbootsTick();
+        }
+
         this.cooldowns.tick();
         this.updatePlayerPose();
         if (this.currentImpulseContextResetGraceTime > 0) {
             this.currentImpulseContextResetGraceTime--;
+        }
+    }
+
+    public void cookParticleTick(ServerLevel serverLevel, ItemStack itemStack) {
+        RandomSource randomSource = serverLevel.random;
+        Vec3 vec3 = this.getHandHoldingItemAngle(itemStack.getItem());
+        Vec3 vec32 = this.getEyePosition().add(vec3.scale(0.8)).add(this.getLookAngle().scale(0.2));
+        if (randomSource.nextFloat() < 0.15F) {
+            serverLevel.sendParticles(ParticleTypes.SMOKE, vec32.x, vec32.y - 0.5, vec32.z, 1, 0.1, 0.0, 0.1, 0.02);
+        }
+
+        if (randomSource.nextFloat() < 0.05F) {
+            serverLevel.sendParticles(ParticleTypes.LARGE_SMOKE, vec32.x, vec32.y - 0.5, vec32.z, 1, 0.1, 0.0, 0.1, 0.02);
+        }
+
+        if (randomSource.nextFloat() < 0.03F) {
+            serverLevel.sendParticles(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, vec32.x, vec32.y - 0.5, vec32.z, 1, 0.1, 0.0, 0.1, 0.02);
+        }
+    }
+
+    private boolean cookInHand(ServerLevel serverLevel, ItemStack itemStack) {
+        SingleRecipeInput singleRecipeInput = new SingleRecipeInput(itemStack);
+        ItemStack itemStack2 = this.campfireRecipeCache
+            .getRecipeFor(singleRecipeInput, serverLevel)
+            .map(recipeHolder -> recipeHolder.value().assemble(singleRecipeInput, serverLevel.registryAccess()))
+            .orElse(itemStack);
+        if (itemStack2.isItemEnabled(this.level().enabledFeatures()) && itemStack2 != itemStack) {
+            this.cookParticleTick(serverLevel, itemStack);
+            Vec3 vec3 = this.getEyePosition();
+            if (this.random.nextInt(10) == 0) {
+                serverLevel.playSound(
+                    null,
+                    vec3.x,
+                    vec3.y,
+                    vec3.z,
+                    SoundEvents.CAMPFIRE_CRACKLE,
+                    SoundSource.BLOCKS,
+                    0.5F + this.random.nextFloat() * 0.5F,
+                    this.random.nextFloat() * 0.7F + 0.6F
+                );
+            }
+
+            if (this.random.nextInt(100) != 0) {
+                return true;
+            }
+
+            this.drop(itemStack2.copyWithCount(1), false, true, true);
+            serverLevel.playSound(null, vec3.x, vec3.y, vec3.z, SoundEvents.GENERIC_BURN, SoundSource.BLOCKS, 1.5F, this.random.nextFloat() * 0.7F + 1.0F);
+            itemStack.setCount(itemStack.getCount() - 1);
+            return true;
+        } else {
+            return false;
         }
     }
 
@@ -387,7 +575,11 @@ public abstract class Player extends LivingEntity {
         this.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, 200, 0, false, false, true));
     }
 
-    private boolean isEquipped(Item item) {
+    private void shazbootsTick() {
+        this.addEffect(new MobEffectInstance(MobEffects.SHAZBOOTS, 20, 0, false, false, true));
+    }
+
+    public boolean isEquipped(Item item) {
         for (EquipmentSlot equipmentSlot : EquipmentSlot.VALUES) {
             ItemStack itemStack = this.getItemBySlot(equipmentSlot);
             Equippable equippable = itemStack.get(DataComponents.EQUIPPABLE);
@@ -531,7 +723,7 @@ public abstract class Player extends LivingEntity {
         }
     }
 
-    protected void closeContainer() {
+    public void closeContainer() {
         this.containerMenu = this.inventoryMenu;
     }
 
@@ -576,11 +768,12 @@ public abstract class Player extends LivingEntity {
 
         this.bob = this.bob + (g - this.bob) * 0.4F;
         if (this.getHealth() > 0.0F && !this.isSpectator()) {
+            double d = this.getAttributeValue(Attributes.PICKUP_AREA_SIZE);
             AABB aABB;
             if (this.isPassenger() && !this.getVehicle().isRemoved()) {
-                aABB = this.getBoundingBox().minmax(this.getVehicle().getBoundingBox()).inflate(1.0, 0.0, 1.0);
+                aABB = this.getBoundingBox().minmax(this.getVehicle().getBoundingBox()).inflate(1.0 * d, 0.0 * d, 1.0 * d);
             } else {
-                aABB = this.getBoundingBox().inflate(1.0, 0.5, 1.0);
+                aABB = this.getBoundingBox().inflate(1.0 * d, 0.5 * d, 1.0 * d);
             }
 
             List<Entity> list = this.level().getEntities(this, aABB);
@@ -722,13 +915,28 @@ public abstract class Player extends LivingEntity {
 
     @Nullable
     public ItemEntity drop(ItemStack itemStack, boolean bl) {
-        return this.drop(itemStack, false, bl);
+        if (itemStack.is(ItemTags.DIRT)) {
+            itemStack.remove(DataComponents.FOOD);
+            itemStack.remove(DataComponents.CONSUMABLE);
+        }
+
+        return this.drop(itemStack, false, bl, true);
     }
 
     public float getDestroySpeed(BlockState blockState) {
         float f = this.inventory.getSelectedItem().getDestroySpeed(blockState);
         if (f > 1.0F) {
             f += (float)this.getAttributeValue(Attributes.MINING_EFFICIENCY);
+        }
+
+        if (blockState.is(BlockTags.DIRT) && (this.getMainHandItem().isEmpty() || this.getMainHandItem().is(ItemTags.DIRT))) {
+            if (this.isActive(PlayerUnlocks.DIRT_DESTROYER_1)) {
+                f += 10.0F;
+            }
+
+            if (this.isActive(PlayerUnlocks.DIRT_DESTROYER_2)) {
+                f += 10.0F;
+            }
         }
 
         if (MobEffectUtil.hasDigSpeed(this)) {
@@ -1093,6 +1301,14 @@ public abstract class Player extends LivingEntity {
                 float f = this.isAutoSpinAttack() ? this.autoSpinAttackDmg : (float)this.getAttributeValue(Attributes.ATTACK_DAMAGE);
                 ItemStack itemStack = this.getWeaponItem();
                 DamageSource damageSource = Optional.ofNullable(itemStack.getItem().getDamageSource(this)).orElse(this.damageSources().playerAttack(this));
+                if (itemStack.isEmpty() && this.isActive(PlayerUnlocks.YOU_ARE_THE_CAMPFIRE)) {
+                    entity.igniteForSeconds(5.0F);
+                }
+
+                if (this.isActive(PlayerUnlocks.SHIELD_BASH) && itemStack.is(Items.SHIELD)) {
+                    f += 3.0F;
+                }
+
                 float g = this.getEnchantedDamage(entity, f, damageSource) - f;
                 float h = this.getAttackStrengthScale(0.5F);
                 f *= 0.2F + h * h * 0.8F;
@@ -1248,13 +1464,20 @@ public abstract class Player extends LivingEntity {
                                 }
                             }
 
-                            if (entity instanceof LivingEntity) {
-                                float n = j - ((LivingEntity)entity).getHealth();
+                            if (entity instanceof LivingEntity livingEntity5) {
+                                float n = j - livingEntity5.getHealth();
                                 this.awardStat(Stats.DAMAGE_DEALT, Math.round(n * 10.0F));
                                 if (this.level() instanceof ServerLevel && n > 2.0F) {
                                     int o = (int)(n * 0.5);
                                     ((ServerLevel)this.level())
                                         .sendParticles(ParticleTypes.DAMAGE_INDICATOR, entity.getX(), entity.getY(0.5), entity.getZ(), o, 0.1, 0.0, 0.1, 0.2);
+                                }
+
+                                if (this.isActive(PlayerUnlocks.SHIELD_BASH) && itemStack.is(Items.SHIELD)) {
+                                    livingEntity5.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 126), this);
+                                    livingEntity5.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 40, 126), this);
+                                    this.level()
+                                        .playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.SHIELD_BLOCK, this.getSoundSource(), 1.0F, 1.0F);
                                 }
                             }
 
@@ -1591,14 +1814,16 @@ public abstract class Player extends LivingEntity {
     }
 
     public void onEnchantmentPerformed(ItemStack itemStack, int i) {
-        this.experienceLevel -= i;
-        if (this.experienceLevel < 0) {
-            this.experienceLevel = 0;
-            this.experienceProgress = 0.0F;
-            this.totalExperience = 0;
-        }
+        if (!this.isActive(PlayerUnlocks.EFFICIENT_ENCHANTING) || this.random.nextBoolean()) {
+            this.experienceLevel -= i;
+            if (this.experienceLevel < 0) {
+                this.experienceLevel = 0;
+                this.experienceProgress = 0.0F;
+                this.totalExperience = 0;
+            }
 
-        this.enchantmentSeed = this.random.nextInt();
+            this.enchantmentSeed = this.random.nextInt();
+        }
     }
 
     public void giveExperienceLevels(int i) {
@@ -1617,10 +1842,25 @@ public abstract class Player extends LivingEntity {
     }
 
     public int getXpNeededForNextLevel() {
-        if (this.experienceLevel >= 30) {
-            return 112 + (this.experienceLevel - 30) * 9;
+        return getXpNeededForLevel(this.experienceLevel);
+    }
+
+    public int getTotalExperienceBasedOnLevels() {
+        int i = (int)(this.getXpNeededForNextLevel() * this.experienceProgress);
+        int j = 0;
+
+        for (int k = 0; k < this.experienceLevel; k++) {
+            j += getXpNeededForLevel(k);
+        }
+
+        return j + i;
+    }
+
+    public static int getXpNeededForLevel(int i) {
+        if (i >= 30) {
+            return 112 + (i - 30) * 9;
         } else {
-            return this.experienceLevel >= 15 ? 37 + (this.experienceLevel - 15) * 5 : 7 + this.experienceLevel * 2;
+            return i >= 15 ? 37 + (i - 15) * 5 : 7 + Math.max(0, i) * 2;
         }
     }
 
@@ -1699,8 +1939,30 @@ public abstract class Player extends LivingEntity {
         return equipmentSlot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR;
     }
 
+    public void addOrDropItem(ItemStack itemStack) {
+        if (!this.addItem(itemStack)) {
+            ItemEntity itemEntity = this.drop(itemStack, false);
+            if (itemEntity != null) {
+                itemEntity.setNoPickUpDelay();
+                itemEntity.setTarget(this.getUUID());
+            }
+        }
+    }
+
     public boolean addItem(ItemStack itemStack) {
-        return this.inventory.add(itemStack);
+        if (this.isActive(PlayerUnlocks.DIRT_CONNOISSEUR) && itemStack.is(ItemTags.DIRT)) {
+            itemStack.set(DataComponents.FOOD, new FoodProperties.Builder().nutrition(4).saturationModifier(0.3F).build());
+            itemStack.set(DataComponents.CONSUMABLE, Consumables.defaultFood().build());
+            if (!this.inventory.add(itemStack)) {
+                itemStack.remove(DataComponents.FOOD);
+                itemStack.remove(DataComponents.CONSUMABLE);
+                return false;
+            } else {
+                return true;
+            }
+        } else {
+            return this.inventory.add(itemStack);
+        }
     }
 
     public boolean setEntityOnShoulder(CompoundTag compoundTag) {
@@ -1822,7 +2084,7 @@ public abstract class Player extends LivingEntity {
         }
 
         final int j = i - 500;
-        if (j >= 0 && j < 4) {
+        if (j >= 0 && j < 9) {
             return new SlotAccess() {
                 @Override
                 public ItemStack get() {
@@ -2124,7 +2386,8 @@ public abstract class Player extends LivingEntity {
         TOO_FAR_AWAY(Component.translatable("block.minecraft.bed.too_far_away")),
         OBSTRUCTED(Component.translatable("block.minecraft.bed.obstructed")),
         OTHER_PROBLEM,
-        NOT_SAFE(Component.translatable("block.minecraft.bed.not_safe"));
+        NOT_SAFE(Component.translatable("block.minecraft.bed.not_safe")),
+        NO_SLEEP_FOR_YOU(Component.translatable("block.minecraft.bed.no_sleep_for_you"));
 
         @Nullable
         private final Component message;

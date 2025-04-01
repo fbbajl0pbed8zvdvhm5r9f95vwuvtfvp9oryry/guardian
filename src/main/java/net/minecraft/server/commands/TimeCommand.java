@@ -6,6 +6,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.TimeArgument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.TheGame;
 import net.minecraft.server.level.ServerLevel;
 
 public class TimeCommand {
@@ -67,21 +68,25 @@ public class TimeCommand {
     }
 
     public static int setTime(CommandSourceStack commandSourceStack, int i) {
-        for (ServerLevel serverLevel : commandSourceStack.getServer().getAllLevels()) {
+        TheGame theGame = commandSourceStack.theGame();
+
+        for (ServerLevel serverLevel : theGame.getAllLevels()) {
             serverLevel.setDayTime(i);
         }
 
-        commandSourceStack.getServer().forceTimeSynchronization();
+        theGame.forceTimeSynchronization();
         commandSourceStack.sendSuccess(() -> Component.translatable("commands.time.set", i), true);
         return getDayTime(commandSourceStack.getLevel());
     }
 
     public static int addTime(CommandSourceStack commandSourceStack, int i) {
-        for (ServerLevel serverLevel : commandSourceStack.getServer().getAllLevels()) {
+        TheGame theGame = commandSourceStack.theGame();
+
+        for (ServerLevel serverLevel : theGame.getAllLevels()) {
             serverLevel.setDayTime(serverLevel.getDayTime() + i);
         }
 
-        commandSourceStack.getServer().forceTimeSynchronization();
+        theGame.forceTimeSynchronization();
         int j = getDayTime(commandSourceStack.getLevel());
         commandSourceStack.sendSuccess(() -> Component.translatable("commands.time.set", j), true);
         return j;

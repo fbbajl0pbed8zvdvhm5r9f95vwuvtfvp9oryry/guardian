@@ -59,6 +59,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.mines.WorldEffects;
 
 public class Piglin extends AbstractPiglin implements CrossbowAttackMob, InventoryCarrier {
     private static final EntityDataAccessor<Boolean> DATA_BABY_ID = SynchedEntityData.defineId(Piglin.class, EntityDataSerializers.BOOLEAN);
@@ -154,14 +155,16 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
 
     @Override
     protected void dropCustomDeathLoot(ServerLevel serverLevel, DamageSource damageSource, boolean bl) {
-        super.dropCustomDeathLoot(serverLevel, damageSource, bl);
-        if (damageSource.getEntity() instanceof Creeper creeper && creeper.canDropMobsSkull()) {
-            ItemStack itemStack = new ItemStack(Items.PIGLIN_HEAD);
-            creeper.increaseDroppedSkulls();
-            this.spawnAtLocation(serverLevel, itemStack);
-        }
+        if (!serverLevel.isActive(WorldEffects.NO_DROPS)) {
+            super.dropCustomDeathLoot(serverLevel, damageSource, bl);
+            if (damageSource.getEntity() instanceof Creeper creeper && creeper.canDropMobsSkull()) {
+                ItemStack itemStack = new ItemStack(Items.PIGLIN_HEAD);
+                creeper.increaseDroppedSkulls();
+                this.spawnAtLocation(serverLevel, itemStack);
+            }
 
-        this.inventory.removeAllItems().forEach(itemStackx -> this.spawnAtLocation(serverLevel, itemStackx));
+            this.inventory.removeAllItems().forEach(itemStackx -> this.spawnAtLocation(serverLevel, itemStackx));
+        }
     }
 
     protected ItemStack addToInventory(ItemStack itemStack) {

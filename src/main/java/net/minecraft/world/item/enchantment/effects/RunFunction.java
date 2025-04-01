@@ -7,7 +7,6 @@ import java.util.Optional;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.functions.CommandFunction;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerFunctionManager;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -23,11 +22,11 @@ public record RunFunction(ResourceLocation function) implements EnchantmentEntit
 
     @Override
     public void apply(ServerLevel serverLevel, int i, EnchantedItemInUse enchantedItemInUse, Entity entity, Vec3 vec3) {
-        MinecraftServer minecraftServer = serverLevel.getServer();
-        ServerFunctionManager serverFunctionManager = minecraftServer.getFunctions();
+        ServerFunctionManager serverFunctionManager = serverLevel.theGame().getFunctions();
         Optional<CommandFunction<CommandSourceStack>> optional = serverFunctionManager.get(this.function);
         if (optional.isPresent()) {
-            CommandSourceStack commandSourceStack = minecraftServer.createCommandSourceStack()
+            CommandSourceStack commandSourceStack = serverLevel.theGame()
+                .createCommandSourceStack()
                 .withPermission(2)
                 .withSuppressedOutput()
                 .withEntity(entity)

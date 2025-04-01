@@ -10,6 +10,7 @@ import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.world.item.ItemDisplayContext;
 
 @Environment(EnvType.CLIENT)
@@ -24,7 +25,12 @@ public class TridentSpecialRenderer implements NoDataSpecialModelRenderer {
     public void render(ItemDisplayContext itemDisplayContext, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, boolean bl) {
         poseStack.pushPose();
         poseStack.scale(1.0F, -1.0F, -1.0F);
-        VertexConsumer vertexConsumer = ItemRenderer.getFoilBuffer(multiBufferSource, this.model.renderType(TridentModel.TEXTURE), false, bl);
+        VertexConsumer vertexConsumer = ItemRenderer.getFoilBuffer(
+            multiBufferSource,
+            this.model.renderType(TridentModel.TEXTURE),
+            false,
+            bl ? ItemStackRenderState.FoilType.STANDARD : ItemStackRenderState.FoilType.NONE
+        );
         this.model.renderToBuffer(poseStack, vertexConsumer, i, j);
         poseStack.popPose();
     }

@@ -71,7 +71,7 @@ public class ResourceKeyArgument<T> implements ArgumentType<ResourceKey<T>> {
     }
 
     private static <T> Registry<T> getRegistry(CommandContext<CommandSourceStack> commandContext, ResourceKey<? extends Registry<T>> resourceKey) {
-        return commandContext.getSource().getServer().registryAccess().lookupOrThrow(resourceKey);
+        return commandContext.getSource().theGame().registryAccess().lookupOrThrow(resourceKey);
     }
 
     private static <T> Holder.Reference<T> resolveKey(
@@ -97,14 +97,14 @@ public class ResourceKeyArgument<T> implements ArgumentType<ResourceKey<T>> {
     }
 
     public static RecipeHolder<?> getRecipe(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
-        RecipeManager recipeManager = commandContext.getSource().getServer().getRecipeManager();
+        RecipeManager recipeManager = commandContext.getSource().theGame().getRecipeManager();
         ResourceKey<Recipe<?>> resourceKey = getRegistryKey(commandContext, string, Registries.RECIPE, ERROR_INVALID_RECIPE);
         return recipeManager.byKey(resourceKey).orElseThrow(() -> ERROR_INVALID_RECIPE.create(resourceKey.location()));
     }
 
     public static AdvancementHolder getAdvancement(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
         ResourceKey<Advancement> resourceKey = getRegistryKey(commandContext, string, Registries.ADVANCEMENT, ERROR_INVALID_ADVANCEMENT);
-        AdvancementHolder advancementHolder = commandContext.getSource().getServer().getAdvancements().get(resourceKey.location());
+        AdvancementHolder advancementHolder = commandContext.getSource().theGame().getAdvancements().get(resourceKey.location());
         if (advancementHolder == null) {
             throw ERROR_INVALID_ADVANCEMENT.create(resourceKey.location());
         } else {

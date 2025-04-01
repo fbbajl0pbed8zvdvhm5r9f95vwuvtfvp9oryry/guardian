@@ -91,7 +91,6 @@ import net.minecraft.world.level.chunk.storage.ChunkStorage;
 import net.minecraft.world.level.chunk.storage.RegionStorageInfo;
 import net.minecraft.world.level.chunk.storage.SerializableChunkData;
 import net.minecraft.world.level.entity.ChunkStatusUpdateListener;
-import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
@@ -176,8 +175,9 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         this.level = serverLevel;
         RegistryAccess registryAccess = serverLevel.registryAccess();
         long l = serverLevel.getSeed();
-        if (chunkGenerator instanceof NoiseBasedChunkGenerator noiseBasedChunkGenerator) {
-            this.randomState = RandomState.create(noiseBasedChunkGenerator.generatorSettings().value(), registryAccess.lookupOrThrow(Registries.NOISE), l);
+        NoiseGeneratorSettings noiseGeneratorSettings = chunkGenerator.getNoiseGeneratorSettings();
+        if (noiseGeneratorSettings != null) {
+            this.randomState = RandomState.create(noiseGeneratorSettings, registryAccess.lookupOrThrow(Registries.NOISE), l);
         } else {
             this.randomState = RandomState.create(NoiseGeneratorSettings.dummy(), registryAccess.lookupOrThrow(Registries.NOISE), l);
         }
@@ -202,7 +202,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
             dataFixer,
             bl,
             registryAccess,
-            serverLevel.getServer(),
+            serverLevel.chunkIOErrorReporter(),
             serverLevel
         );
         this.setServerViewDistance(i);
@@ -595,7 +595,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
             if (!bl2) {
             }
 
-            this.level.getServer().reportChunkLoadFailure(throwable3, this.storageInfo(), chunkPos);
+            this.level.chunkIOErrorReporter().reportChunkLoadFailure(throwable3, this.storageInfo(), chunkPos);
             return this.createEmptyChunk(chunkPos);
         } else {
             CrashReport crashReport = CrashReport.forThrowable(throwable, "Exception loading chunk");
@@ -786,7 +786,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
             CompletableFuture<CompoundTag> completableFuture = CompletableFuture.supplyAsync(serializableChunkData::write, Util.backgroundExecutor());
             this.write(chunkPos, completableFuture::join).handle((void_, throwable) -> {
                 if (throwable != null) {
-                    this.level.getServer().reportChunkSaveFailure(throwable, this.storageInfo(), chunkPos);
+                    this.level.chunkIOErrorReporter().reportChunkSaveFailure(throwable, this.storageInfo(), chunkPos);
                 }
 
                 this.activeChunkWrites.decrementAndGet();
@@ -795,7 +795,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
             this.markPosition(chunkPos, chunkStatus.getChunkType());
             return true;
         } catch (Exception exception) {
-            this.level.getServer().reportChunkSaveFailure(exception, this.storageInfo(), chunkPos);
+            this.level.chunkIOErrorReporter().reportChunkSaveFailure(exception, this.storageInfo(), chunkPos);
             return false;
         }
     }
@@ -1363,7 +1363,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         }
 
         private int scaledRange(int i) {
-            return ChunkMap.this.level.getServer().getScaledTrackingDistance(i);
+            return ChunkMap.this.level.theGame().server().getScaledTrackingDistance(i);
         }
 
         private int getEffectiveRange() {

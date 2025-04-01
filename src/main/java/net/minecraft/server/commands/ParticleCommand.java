@@ -36,7 +36,7 @@ public class ParticleCommand {
                                 0.0F,
                                 0,
                                 false,
-                                commandContext.getSource().getServer().getPlayerList().getPlayers()
+                                commandContext.getSource().playerList().getPlayers()
                             )
                         )
                         .then(
@@ -50,7 +50,7 @@ public class ParticleCommand {
                                         0.0F,
                                         0,
                                         false,
-                                        commandContext.getSource().getServer().getPlayerList().getPlayers()
+                                        commandContext.getSource().playerList().getPlayers()
                                     )
                                 )
                                 .then(
@@ -68,7 +68,7 @@ public class ParticleCommand {
                                                                 FloatArgumentType.getFloat(commandContext, "speed"),
                                                                 IntegerArgumentType.getInteger(commandContext, "count"),
                                                                 false,
-                                                                commandContext.getSource().getServer().getPlayerList().getPlayers()
+                                                                commandContext.getSource().playerList().getPlayers()
                                                             )
                                                         )
                                                         .then(
@@ -82,7 +82,7 @@ public class ParticleCommand {
                                                                         FloatArgumentType.getFloat(commandContext, "speed"),
                                                                         IntegerArgumentType.getInteger(commandContext, "count"),
                                                                         true,
-                                                                        commandContext.getSource().getServer().getPlayerList().getPlayers()
+                                                                        commandContext.getSource().playerList().getPlayers()
                                                                     )
                                                                 )
                                                                 .then(
@@ -112,7 +112,7 @@ public class ParticleCommand {
                                                                         FloatArgumentType.getFloat(commandContext, "speed"),
                                                                         IntegerArgumentType.getInteger(commandContext, "count"),
                                                                         false,
-                                                                        commandContext.getSource().getServer().getPlayerList().getPlayers()
+                                                                        commandContext.getSource().playerList().getPlayers()
                                                                     )
                                                                 )
                                                                 .then(

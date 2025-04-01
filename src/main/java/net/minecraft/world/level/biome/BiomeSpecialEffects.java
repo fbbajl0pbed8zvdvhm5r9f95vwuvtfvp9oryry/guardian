@@ -2,6 +2,7 @@ package net.minecraft.world.level.biome;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalInt;
 import javax.annotation.Nullable;
@@ -31,7 +32,11 @@ public class BiomeSpecialEffects {
                     .optionalFieldOf("additions_sound")
                     .forGetter(biomeSpecialEffects -> biomeSpecialEffects.ambientAdditionsSettings),
                 WeightedList.codec(Music.CODEC).optionalFieldOf("music").forGetter(biomeSpecialEffects -> biomeSpecialEffects.backgroundMusic),
-                Codec.FLOAT.fieldOf("music_volume").orElse(1.0F).forGetter(biomeSpecialEffects -> biomeSpecialEffects.backgroundMusicVolume)
+                Codec.FLOAT.fieldOf("music_volume").orElse(1.0F).forGetter(biomeSpecialEffects -> biomeSpecialEffects.backgroundMusicVolume),
+                BiomeSpecialEffects.ExitType.CODEC
+                    .fieldOf("exit_type")
+                    .orElse(BiomeSpecialEffects.ExitType.NONE)
+                    .forGetter(biomeSpecialEffects -> biomeSpecialEffects.exitType)
             )
             .apply(instance, BiomeSpecialEffects::new)
     );
@@ -49,6 +54,7 @@ public class BiomeSpecialEffects {
     private final Optional<AmbientAdditionsSettings> ambientAdditionsSettings;
     private final Optional<WeightedList<Music>> backgroundMusic;
     private final float backgroundMusicVolume;
+    private final BiomeSpecialEffects.ExitType exitType;
 
     BiomeSpecialEffects(
         int i,
@@ -64,7 +70,8 @@ public class BiomeSpecialEffects {
         Optional<AmbientMoodSettings> optional6,
         Optional<AmbientAdditionsSettings> optional7,
         Optional<WeightedList<Music>> optional8,
-        float f
+        float f,
+        BiomeSpecialEffects.ExitType exitType
     ) {
         this.fogColor = i;
         this.waterColor = j;
@@ -80,6 +87,7 @@ public class BiomeSpecialEffects {
         this.ambientAdditionsSettings = optional7;
         this.backgroundMusic = optional8;
         this.backgroundMusicVolume = f;
+        this.exitType = exitType;
     }
 
     public int getFogColor() {
@@ -138,6 +146,75 @@ public class BiomeSpecialEffects {
         return this.backgroundMusicVolume;
     }
 
+    public BiomeSpecialEffects.ExitType getExitType() {
+        return this.exitType;
+    }
+
+    @Override
+    public boolean equals(Object object) {
+        if (this == object) {
+            return true;
+        } else if (object != null && this.getClass() == object.getClass()) {
+            BiomeSpecialEffects biomeSpecialEffects = (BiomeSpecialEffects)object;
+            return this.fogColor == biomeSpecialEffects.fogColor
+                && this.waterColor == biomeSpecialEffects.waterColor
+                && this.waterFogColor == biomeSpecialEffects.waterFogColor
+                && this.skyColor == biomeSpecialEffects.skyColor
+                && Float.compare(this.backgroundMusicVolume, biomeSpecialEffects.backgroundMusicVolume) == 0
+                && Objects.equals(this.foliageColorOverride, biomeSpecialEffects.foliageColorOverride)
+                && Objects.equals(this.dryFoliageColorOverride, biomeSpecialEffects.dryFoliageColorOverride)
+                && Objects.equals(this.grassColorOverride, biomeSpecialEffects.grassColorOverride)
+                && this.grassColorModifier == biomeSpecialEffects.grassColorModifier
+                && Objects.equals(this.ambientParticleSettings, biomeSpecialEffects.ambientParticleSettings)
+                && Objects.equals(this.ambientLoopSoundEvent, biomeSpecialEffects.ambientLoopSoundEvent)
+                && Objects.equals(this.ambientMoodSettings, biomeSpecialEffects.ambientMoodSettings)
+                && Objects.equals(this.ambientAdditionsSettings, biomeSpecialEffects.ambientAdditionsSettings)
+                && Objects.equals(this.backgroundMusic, biomeSpecialEffects.backgroundMusic)
+                && this.exitType == biomeSpecialEffects.exitType;
+        } else {
+            return false;
+        }
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(
+            this.fogColor,
+            this.waterColor,
+            this.waterFogColor,
+            this.skyColor,
+            this.foliageColorOverride,
+            this.dryFoliageColorOverride,
+            this.grassColorOverride,
+            this.grassColorModifier,
+            this.ambientParticleSettings,
+            this.ambientLoopSoundEvent,
+            this.ambientMoodSettings,
+            this.ambientAdditionsSettings,
+            this.backgroundMusic,
+            this.backgroundMusicVolume,
+            this.exitType
+        );
+    }
+
+    public BiomeSpecialEffects.Builder asBuilder() {
+        BiomeSpecialEffects.Builder builder = new BiomeSpecialEffects.Builder()
+            .fogColor(this.fogColor)
+            .waterColor(this.waterColor)
+            .waterFogColor(this.waterFogColor)
+            .skyColor(this.skyColor)
+            .backgroundMusicVolume(this.backgroundMusicVolume);
+        this.foliageColorOverride.ifPresent(builder::foliageColorOverride);
+        this.dryFoliageColorOverride.ifPresent(builder::dryFoliageColorOverride);
+        this.grassColorOverride.ifPresent(builder::grassColorOverride);
+        this.ambientParticleSettings.ifPresent(builder::ambientParticle);
+        this.ambientLoopSoundEvent.ifPresent(builder::ambientLoopSound);
+        this.ambientMoodSettings.ifPresent(builder::ambientMoodSound);
+        this.ambientAdditionsSettings.ifPresent(builder::ambientAdditionsSound);
+        this.backgroundMusic.ifPresent(builder::backgroundMusic);
+        return builder;
+    }
+
     public static class Builder {
         private OptionalInt fogColor = OptionalInt.empty();
         private OptionalInt waterColor = OptionalInt.empty();
@@ -153,6 +230,7 @@ public class BiomeSpecialEffects {
         private Optional<AmbientAdditionsSettings> ambientAdditionsSettings = Optional.empty();
         private Optional<WeightedList<Music>> backgroundMusic = Optional.empty();
         private float backgroundMusicVolume = 1.0F;
+        private BiomeSpecialEffects.ExitType exitType = BiomeSpecialEffects.ExitType.NONE;
 
         public BiomeSpecialEffects.Builder fogColor(int i) {
             this.fogColor = OptionalInt.of(i);
@@ -238,6 +316,11 @@ public class BiomeSpecialEffects {
             return this;
         }
 
+        public BiomeSpecialEffects.Builder withExitType(BiomeSpecialEffects.ExitType exitType) {
+            this.exitType = exitType;
+            return this;
+        }
+
         public BiomeSpecialEffects build() {
             return new BiomeSpecialEffects(
                 this.fogColor.orElseThrow(() -> new IllegalStateException("Missing 'fog' color.")),
@@ -253,8 +336,28 @@ public class BiomeSpecialEffects {
                 this.ambientMoodSettings,
                 this.ambientAdditionsSettings,
                 this.backgroundMusic,
-                this.backgroundMusicVolume
+                this.backgroundMusicVolume,
+                this.exitType
             );
+        }
+    }
+
+    public enum ExitType implements StringRepresentable {
+        NONE("none"),
+        SURFACE("surface"),
+        RARE_SURFACE("rare_surface"),
+        CAVE("cave");
+
+        public static final Codec<BiomeSpecialEffects.ExitType> CODEC = StringRepresentable.fromEnum(BiomeSpecialEffects.ExitType::values);
+        private final String id;
+
+        ExitType(final String string) {
+            this.id = string;
+        }
+
+        @Override
+        public String getSerializedName() {
+            return this.id;
         }
     }
 

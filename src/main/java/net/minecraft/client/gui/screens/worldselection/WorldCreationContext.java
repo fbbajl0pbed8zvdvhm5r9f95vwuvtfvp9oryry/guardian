@@ -5,6 +5,7 @@ import java.util.function.BiFunction;
 import java.util.function.UnaryOperator;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.core.Holder;
 import net.minecraft.core.LayeredRegistryAccess;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
@@ -103,9 +104,9 @@ public record WorldCreationContext(
     }
 
     public void validate() {
-        for (LevelStem levelStem : this.datapackDimensions()) {
-            levelStem.generator().validate();
-        }
+        this.datapackDimensions()
+            .listElements()
+            .forEach(reference -> LevelStem.generator(this.worldgenRegistries.compositeAccess(), (Holder.Reference<LevelStem>)reference).validate());
     }
 
     @FunctionalInterface

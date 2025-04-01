@@ -20,7 +20,8 @@ public record ArmorMaterial(
     float toughness,
     float knockbackResistance,
     TagKey<Item> repairIngredient,
-    ResourceKey<EquipmentAsset> assetId
+    ResourceKey<EquipmentAsset> assetId,
+    float experienceExchangeValue
 ) {
     public ItemAttributeModifiers createAttributes(ArmorType armorType) {
         int i = this.defense.getOrDefault(armorType, 0);

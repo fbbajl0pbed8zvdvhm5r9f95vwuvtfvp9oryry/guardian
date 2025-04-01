@@ -19,6 +19,7 @@ public class LootContextParamSets {
             REGISTRY.inverse()::get
         );
     public static final ContextKeySet EMPTY = register("empty", builder -> {});
+    public static final ContextKeySet HUB_REWARD = register("hub_reward", builder -> builder.required(LootContextParams.ORIGIN));
     public static final ContextKeySet CHEST = register("chest", builder -> builder.required(LootContextParams.ORIGIN).optional(LootContextParams.THIS_ENTITY));
     public static final ContextKeySet COMMAND = register(
         "command", builder -> builder.required(LootContextParams.ORIGIN).optional(LootContextParams.THIS_ENTITY)

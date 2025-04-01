@@ -61,11 +61,11 @@ public class PublishCommand {
     }
 
     private static int publish(CommandSourceStack commandSourceStack, int i, boolean bl, @Nullable GameType gameType) throws CommandSyntaxException {
-        if (commandSourceStack.getServer().isPublished()) {
-            throw ERROR_ALREADY_PUBLISHED.create(commandSourceStack.getServer().getPort());
+        if (commandSourceStack.theGame().server().isPublished()) {
+            throw ERROR_ALREADY_PUBLISHED.create(commandSourceStack.theGame().server().getPort());
         }
 
-        if (!commandSourceStack.getServer().publishServer(gameType, bl, i)) {
+        if (!commandSourceStack.theGame().server().publishServer(commandSourceStack.theGame(), gameType, bl, i)) {
             throw ERROR_FAILED.create();
         }
 

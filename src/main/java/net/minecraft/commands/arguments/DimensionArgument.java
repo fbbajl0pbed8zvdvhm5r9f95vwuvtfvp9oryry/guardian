@@ -53,7 +53,7 @@ public class DimensionArgument implements ArgumentType<ResourceLocation> {
     public static ServerLevel getDimension(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
         ResourceLocation resourceLocation = commandContext.getArgument(string, ResourceLocation.class);
         ResourceKey<Level> resourceKey = ResourceKey.create(Registries.DIMENSION, resourceLocation);
-        ServerLevel serverLevel = commandContext.getSource().getServer().getLevel(resourceKey);
+        ServerLevel serverLevel = commandContext.getSource().theGame().getLevel(resourceKey);
         if (serverLevel == null) {
             throw ERROR_INVALID_VALUE.create(resourceLocation);
         } else {

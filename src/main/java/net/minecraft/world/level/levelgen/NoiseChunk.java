@@ -162,7 +162,7 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
         this.initialDensityNoJaggedness = noiseRouter2.initialDensityWithoutJaggedness();
     }
 
-    protected Climate.Sampler cachedClimateSampler(NoiseRouter noiseRouter, List<Climate.ParameterPoint> list) {
+    public Climate.Sampler cachedClimateSampler(NoiseRouter noiseRouter, List<Climate.ParameterPoint> list) {
         return new Climate.Sampler(
             noiseRouter.temperature().mapAll(this::wrap),
             noiseRouter.vegetation().mapAll(this::wrap),

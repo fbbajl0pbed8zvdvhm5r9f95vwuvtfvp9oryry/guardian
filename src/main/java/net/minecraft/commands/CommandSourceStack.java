@@ -32,8 +32,10 @@ import net.minecraft.network.chat.OutgoingChatMessage;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TheGame;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.PlayerList;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.util.TaskChainer;
@@ -54,7 +56,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
     private final int permissionLevel;
     private final String textName;
     private final Component displayName;
-    private final MinecraftServer server;
+    private final TheGame theGame;
     private final boolean silent;
     @Nullable
     private final Entity entity;
@@ -72,7 +74,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
         int i,
         String string,
         Component component,
-        MinecraftServer minecraftServer,
+        TheGame theGame,
         @Nullable Entity entity
     ) {
         this(
@@ -83,17 +85,17 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
             i,
             string,
             component,
-            minecraftServer,
+            theGame,
             entity,
             false,
             CommandResultCallback.EMPTY,
             EntityAnchorArgument.Anchor.FEET,
             CommandSigningContext.ANONYMOUS,
-            TaskChainer.immediate(minecraftServer)
+            TaskChainer.immediate(theGame.eventLoop())
         );
     }
 
-    protected CommandSourceStack(
+    public CommandSourceStack(
         CommandSource commandSource,
         Vec3 vec3,
         Vec2 vec2,
@@ -101,7 +103,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
         int i,
         String string,
         Component component,
-        MinecraftServer minecraftServer,
+        TheGame theGame,
         @Nullable Entity entity,
         boolean bl,
         CommandResultCallback commandResultCallback,
@@ -117,7 +119,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
         this.permissionLevel = i;
         this.textName = string;
         this.displayName = component;
-        this.server = minecraftServer;
+        this.theGame = theGame;
         this.resultCallback = commandResultCallback;
         this.anchor = anchor;
         this.rotation = vec2;
@@ -136,7 +138,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
                 this.permissionLevel,
                 this.textName,
                 this.displayName,
-                this.server,
+                this.theGame,
                 this.entity,
                 this.silent,
                 this.resultCallback,
@@ -157,7 +159,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
                 this.permissionLevel,
                 entity.getName().getString(),
                 entity.getDisplayName(),
-                this.server,
+                this.theGame,
                 entity,
                 this.silent,
                 this.resultCallback,
@@ -178,7 +180,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
                 this.permissionLevel,
                 this.textName,
                 this.displayName,
-                this.server,
+                this.theGame,
                 this.entity,
                 this.silent,
                 this.resultCallback,
@@ -199,7 +201,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
                 this.permissionLevel,
                 this.textName,
                 this.displayName,
-                this.server,
+                this.theGame,
                 this.entity,
                 this.silent,
                 this.resultCallback,
@@ -220,7 +222,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
                 this.permissionLevel,
                 this.textName,
                 this.displayName,
-                this.server,
+                this.theGame,
                 this.entity,
                 this.silent,
                 commandResultCallback,
@@ -245,7 +247,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
                 this.permissionLevel,
                 this.textName,
                 this.displayName,
-                this.server,
+                this.theGame,
                 this.entity,
                 true,
                 this.resultCallback,
@@ -267,7 +269,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
                 i,
                 this.textName,
                 this.displayName,
-                this.server,
+                this.theGame,
                 this.entity,
                 this.silent,
                 this.resultCallback,
@@ -288,7 +290,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
                 i,
                 this.textName,
                 this.displayName,
-                this.server,
+                this.theGame,
                 this.entity,
                 this.silent,
                 this.resultCallback,
@@ -309,7 +311,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
                 this.permissionLevel,
                 this.textName,
                 this.displayName,
-                this.server,
+                this.theGame,
                 this.entity,
                 this.silent,
                 this.resultCallback,
@@ -334,7 +336,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
             this.permissionLevel,
             this.textName,
             this.displayName,
-            this.server,
+            this.theGame,
             this.entity,
             this.silent,
             this.resultCallback,
@@ -370,7 +372,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
                 this.permissionLevel,
                 this.textName,
                 this.displayName,
-                this.server,
+                this.theGame,
                 this.entity,
                 this.silent,
                 this.resultCallback,
@@ -435,8 +437,12 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
         return this.rotation;
     }
 
-    public MinecraftServer getServer() {
-        return this.server;
+    public TheGame theGame() {
+        return this.theGame;
+    }
+
+    public PlayerList playerList() {
+        return this.theGame.playerList();
     }
 
     public EntityAnchorArgument.Anchor getAnchor() {
@@ -496,16 +502,19 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
     private void broadcastToAdmins(Component component) {
         Component component2 = Component.translatable("chat.type.admin", this.getDisplayName(), component)
             .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
-        if (this.server.getGameRules().getBoolean(GameRules.RULE_SENDCOMMANDFEEDBACK)) {
-            for (ServerPlayer serverPlayer : this.server.getPlayerList().getPlayers()) {
-                if (serverPlayer.commandSource() != this.source && this.server.getPlayerList().isOp(serverPlayer.getGameProfile())) {
+        if (this.theGame().getGameRules().getBoolean(GameRules.RULE_SENDCOMMANDFEEDBACK)) {
+            PlayerList playerList = this.theGame.playerList();
+
+            for (ServerPlayer serverPlayer : playerList.getPlayers()) {
+                if (serverPlayer.commandSource() != this.source && playerList.isOp(serverPlayer.getGameProfile())) {
                     serverPlayer.sendSystemMessage(component2);
                 }
             }
         }
 
-        if (this.source != this.server && this.server.getGameRules().getBoolean(GameRules.RULE_LOGADMINCOMMANDS)) {
-            this.server.sendSystemMessage(component2);
+        MinecraftServer minecraftServer = this.theGame.server();
+        if (this.source != minecraftServer && this.theGame().getGameRules().getBoolean(GameRules.RULE_LOGADMINCOMMANDS)) {
+            minecraftServer.sendSystemMessage(component2);
         }
     }
 
@@ -522,12 +531,12 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
 
     @Override
     public Collection<String> getOnlinePlayerNames() {
-        return Lists.newArrayList(this.server.getPlayerNames());
+        return Lists.newArrayList(this.theGame.playerList().getPlayerNamesArray());
     }
 
     @Override
     public Collection<String> getAllTeams() {
-        return this.server.getScoreboard().getTeamNames();
+        return this.theGame().getScoreboard().getTeamNames();
     }
 
     @Override
@@ -549,10 +558,10 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
     ) {
         if (resourceKey == Registries.RECIPE) {
             return SharedSuggestionProvider.suggestResource(
-                this.server.getRecipeManager().getRecipes().stream().map(recipeHolder -> recipeHolder.id().location()), suggestionsBuilder
+                this.theGame().getRecipeManager().getRecipes().stream().map(recipeHolder -> recipeHolder.id().location()), suggestionsBuilder
             );
         } else if (resourceKey == Registries.ADVANCEMENT) {
-            Collection<AdvancementHolder> collection = this.server.getAdvancements().getAllAdvancements();
+            Collection<AdvancementHolder> collection = this.theGame().getAdvancements().getAllAdvancements();
             return SharedSuggestionProvider.suggestResource(collection.stream().map(AdvancementHolder::id), suggestionsBuilder);
         } else {
             return this.registryAccess().lookup(resourceKey).map(registry -> {
@@ -564,12 +573,12 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
 
     @Override
     public Set<ResourceKey<Level>> levels() {
-        return this.server.levelKeys();
+        return this.theGame().levelKeys();
     }
 
     @Override
     public RegistryAccess registryAccess() {
-        return this.server.registryAccess();
+        return this.theGame().registryAccess();
     }
 
     @Override
@@ -579,7 +588,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
 
     @Override
     public CommandDispatcher<CommandSourceStack> dispatcher() {
-        return this.getServer().getFunctions().getDispatcher();
+        return this.theGame().getFunctions().getDispatcher();
     }
 
     @Override

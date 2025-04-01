@@ -67,7 +67,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TheGame;
 import net.minecraft.server.level.ServerEntity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -788,7 +788,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         }
     }
 
-    public void applyEffectsFromBlocks(Vec3 vec3, Vec3 vec32) {
+    protected void applyEffectsFromBlocks(Vec3 vec3, Vec3 vec32) {
         this.applyEffectsFromBlocks(List.of(new Entity.Movement(vec3, vec32)));
     }
 
@@ -2249,7 +2249,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
                     TeleportTransition teleportTransition = this.portalProcess.getPortalDestination(serverLevel, this);
                     if (teleportTransition != null) {
                         ServerLevel serverLevel3 = teleportTransition.newLevel();
-                        if (serverLevel.getServer().isLevelEnabled(serverLevel3)
+                        if (serverLevel.theGame().server().isLevelEnabled(serverLevel3)
                             && (serverLevel3.dimension() == serverLevel.dimension() || this.canTeleport(serverLevel, serverLevel3))) {
                             this.teleport(teleportTransition);
                         }
@@ -2746,6 +2746,15 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         serverLevel.resetEmptyTime();
         teleportTransition.postTeleportTransition().onTransition(entity3);
         profilerFiller.pop();
+        if (this.level() instanceof ServerLevel serverLevel2) {
+            for (ServerPlayer serverPlayer : new ArrayList<>(serverLevel2.players())) {
+                if (serverPlayer.getCamera() == this) {
+                    serverPlayer.teleport(teleportTransition);
+                    serverPlayer.setCamera(null);
+                }
+            }
+        }
+
         return entity3;
     }
 
@@ -3076,8 +3085,8 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     }
 
     @Nullable
-    public MinecraftServer getServer() {
-        return this.level().getServer();
+    public TheGame theGame() {
+        return this.level() instanceof ServerLevel serverLevel ? serverLevel.theGame() : null;
     }
 
     public InteractionResult interactAt(Player player, Vec3 vec3, InteractionHand interactionHand) {
@@ -3270,7 +3279,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
             0,
             this.getName().getString(),
             this.getDisplayName(),
-            serverLevel.getServer(),
+            serverLevel.theGame(),
             this
         );
     }

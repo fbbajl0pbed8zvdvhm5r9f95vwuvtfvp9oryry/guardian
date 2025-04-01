@@ -4,6 +4,7 @@ import java.util.List;
 import net.minecraft.recipebook.ServerPlaceRecipe;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.players.PlayerUnlocks;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -23,7 +24,7 @@ public abstract class AbstractFurnaceMenu extends RecipeBookMenu {
     public static final int FUEL_SLOT = 1;
     public static final int RESULT_SLOT = 2;
     public static final int SLOT_COUNT = 3;
-    public static final int DATA_COUNT = 4;
+    public static final int DATA_COUNT = 5;
     private static final int INV_SLOT_START = 3;
     private static final int INV_SLOT_END = 30;
     private static final int USE_ROW_SLOT_START = 30;
@@ -34,6 +35,7 @@ public abstract class AbstractFurnaceMenu extends RecipeBookMenu {
     private final RecipeType<? extends AbstractCookingRecipe> recipeType;
     private final RecipePropertySet acceptedInputs;
     private final RecipeBookType recipeBookType;
+    private final Inventory inventory;
 
     protected AbstractFurnaceMenu(
         MenuType<?> menuType,
@@ -43,7 +45,7 @@ public abstract class AbstractFurnaceMenu extends RecipeBookMenu {
         int i,
         Inventory inventory
     ) {
-        this(menuType, recipeType, resourceKey, recipeBookType, i, inventory, new SimpleContainer(3), new SimpleContainerData(4));
+        this(menuType, recipeType, resourceKey, recipeBookType, i, inventory, new SimpleContainer(3), new SimpleContainerData(5));
     }
 
     protected AbstractFurnaceMenu(
@@ -52,22 +54,35 @@ public abstract class AbstractFurnaceMenu extends RecipeBookMenu {
         ResourceKey<RecipePropertySet> resourceKey,
         RecipeBookType recipeBookType,
         int i,
-        Inventory inventory,
+        final Inventory inventory,
         Container container,
-        ContainerData containerData
+        final ContainerData containerData
     ) {
         super(menuType, i);
         this.recipeType = recipeType;
         this.recipeBookType = recipeBookType;
         checkContainerSize(container, 3);
-        checkContainerDataCount(containerData, 4);
+        checkContainerDataCount(containerData, 5);
         this.container = container;
         this.data = containerData;
-        this.level = inventory.player.level();
+        this.inventory = inventory;
+        this.level = inventory.getPlayer().level();
         this.acceptedInputs = this.level.recipeAccess().propertySet(resourceKey);
-        this.addSlot(new Slot(container, 0, 56, 17));
+        this.addSlot(new Slot(container, 0, 56, 17) {
+            @Override
+            public void setByPlayer(ItemStack itemStack) {
+                super.setByPlayer(itemStack);
+                if (inventory.getPlayer() != null) {
+                    if (inventory.getPlayer().isActive(PlayerUnlocks.SMELTER_2)) {
+                        containerData.set(4, 2);
+                    } else if (inventory.getPlayer().isActive(PlayerUnlocks.SMELTER_1)) {
+                        containerData.set(4, 1);
+                    }
+                }
+            }
+        });
         this.addSlot(new FurnaceFuelSlot(this, container, 1, 56, 53));
-        this.addSlot(new FurnaceResultSlot(inventory.player, container, 2, 116, 35));
+        this.addSlot(new FurnaceResultSlot(inventory.getPlayer(), container, 2, 116, 35));
         this.addStandardInventorySlots(inventory, 8, 84);
         this.addDataSlots(containerData);
     }
@@ -104,6 +119,14 @@ public abstract class AbstractFurnaceMenu extends RecipeBookMenu {
             } else if (i != 1 && i != 0) {
                 if (this.canSmelt(itemStack2)) {
                     if (!this.moveItemStackTo(itemStack2, 0, 1, false)) {
+                        if (this.inventory.getPlayer() != null) {
+                            if (this.inventory.getPlayer().isActive(PlayerUnlocks.SMELTER_2)) {
+                                this.data.set(4, 2);
+                            } else if (this.inventory.getPlayer().isActive(PlayerUnlocks.SMELTER_1)) {
+                                this.data.set(4, 1);
+                            }
+                        }
+
                         return ItemStack.EMPTY;
                     }
                 } else if (this.isFuel(itemStack2)) {

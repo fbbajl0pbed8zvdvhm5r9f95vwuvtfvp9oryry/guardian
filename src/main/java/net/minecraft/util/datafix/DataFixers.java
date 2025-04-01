@@ -360,6 +360,7 @@ import net.minecraft.util.datafix.schemas.V4302;
 import net.minecraft.util.datafix.schemas.V4306;
 import net.minecraft.util.datafix.schemas.V4307;
 import net.minecraft.util.datafix.schemas.V4312;
+import net.minecraft.util.datafix.schemas.V4317;
 import net.minecraft.util.datafix.schemas.V501;
 import net.minecraft.util.datafix.schemas.V700;
 import net.minecraft.util.datafix.schemas.V701;
@@ -1569,6 +1570,8 @@ public class DataFixers {
         dataFixerBuilder.addFixer(new PlayerEquipmentFix(schema262));
         Schema schema263 = dataFixerBuilder.addSchema(4314, SAME_NAMESPACED);
         dataFixerBuilder.addFixer(new InlineBlockPosFormatFix(schema263));
+        Schema schema264 = dataFixerBuilder.addSchema(4317, V4317::new);
+        dataFixerBuilder.addFixer(new AddNewChoices(schema264, "Add roguelike block entities", References.BLOCK_ENTITY));
     }
 
     private static UnaryOperator<String> createRenamerNoNamespace(Map<String, String> map) {

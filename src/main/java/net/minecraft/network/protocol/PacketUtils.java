@@ -15,7 +15,7 @@ public class PacketUtils {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     public static <T extends PacketListener> void ensureRunningOnSameThread(Packet<T> packet, T packetListener, ServerLevel serverLevel) throws RunningOnDifferentThreadException {
-        ensureRunningOnSameThread(packet, packetListener, serverLevel.getServer());
+        ensureRunningOnSameThread(packet, packetListener, serverLevel.eventLoop());
     }
 
     public static <T extends PacketListener> void ensureRunningOnSameThread(Packet<T> packet, T packetListener, BlockableEventLoop<?> blockableEventLoop) throws RunningOnDifferentThreadException {

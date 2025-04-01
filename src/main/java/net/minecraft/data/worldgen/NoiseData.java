@@ -9,8 +9,10 @@ public class NoiseData {
     public static final NormalNoise.NoiseParameters DEFAULT_SHIFT = new NormalNoise.NoiseParameters(-3, 1.0, 1.0, 1.0, 0.0);
 
     public static void bootstrap(BootstrapContext<NormalNoise.NoiseParameters> bootstrapContext) {
-        registerBiomeNoises(bootstrapContext, 0, Noises.TEMPERATURE, Noises.VEGETATION, Noises.CONTINENTALNESS, Noises.EROSION);
-        registerBiomeNoises(bootstrapContext, -2, Noises.TEMPERATURE_LARGE, Noises.VEGETATION_LARGE, Noises.CONTINENTALNESS_LARGE, Noises.EROSION_LARGE);
+        register(bootstrapContext, Noises.TEMPERATURE, -6, 1.5, 0.0, 1.0, 0.0, 0.0, 0.0);
+        register(bootstrapContext, Noises.VEGETATION, -5, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0);
+        register(bootstrapContext, Noises.CONTINENTALNESS, -6, 1.0, 1.0, 2.0, 2.0, 2.0, 1.0, 1.0, 1.0, 1.0);
+        register(bootstrapContext, Noises.EROSION, -6, 1.0, 1.0, 0.0, 1.0, 1.0);
         register(bootstrapContext, Noises.RIDGE, -7, 1.0, 2.0, 1.0, 0.0, 0.0, 0.0);
         bootstrapContext.register(Noises.SHIFT, DEFAULT_SHIFT);
         register(bootstrapContext, Noises.AQUIFER_BARRIER, -3, 1.0);
@@ -63,20 +65,6 @@ public class NoiseData {
         register(bootstrapContext, Noises.NETHERRACK, -3, 1.0, 0.0, 0.0, 0.35);
         register(bootstrapContext, Noises.NETHER_WART, -3, 1.0, 0.0, 0.0, 0.9);
         register(bootstrapContext, Noises.NETHER_STATE_SELECTOR, -4, 1.0);
-    }
-
-    private static void registerBiomeNoises(
-        BootstrapContext<NormalNoise.NoiseParameters> bootstrapContext,
-        int i,
-        ResourceKey<NormalNoise.NoiseParameters> resourceKey,
-        ResourceKey<NormalNoise.NoiseParameters> resourceKey2,
-        ResourceKey<NormalNoise.NoiseParameters> resourceKey3,
-        ResourceKey<NormalNoise.NoiseParameters> resourceKey4
-    ) {
-        register(bootstrapContext, resourceKey, -10 + i, 1.5, 0.0, 1.0, 0.0, 0.0, 0.0);
-        register(bootstrapContext, resourceKey2, -8 + i, 1.0, 1.0, 0.0, 0.0, 0.0, 0.0);
-        register(bootstrapContext, resourceKey3, -9 + i, 1.0, 1.0, 2.0, 2.0, 2.0, 1.0, 1.0, 1.0, 1.0);
-        register(bootstrapContext, resourceKey4, -9 + i, 1.0, 1.0, 0.0, 1.0, 1.0);
     }
 
     private static void register(

@@ -3,9 +3,11 @@ package net.minecraft.world.inventory;
 import java.util.List;
 import net.minecraft.recipebook.ServerPlaceRecipe;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.players.PlayerUnlocks;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.StackedItemContents;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
@@ -22,14 +24,38 @@ public abstract class AbstractCraftingMenu extends RecipeBookMenu {
         this.craftSlots = new TransientCraftingContainer(this, j, k);
     }
 
-    protected Slot addResultSlot(Player player, int i, int j) {
-        return this.addSlot(new ResultSlot(player, this.craftSlots, this.resultSlots, 0, i, j));
+    protected Slot addResultSlot(final Player player, int i, int j) {
+        return this.addSlot(new ResultSlot(player, this.craftSlots, this.resultSlots, 0, i, j) {
+            @Override
+            public boolean isActive() {
+                return player.isActive(PlayerUnlocks.CRAFTING) && super.isActive();
+            }
+        });
     }
 
-    protected void addCraftingGridSlots(int i, int j) {
+    protected void addCraftingGridSlots(final Player player, int i, int j) {
         for (int k = 0; k < this.width; k++) {
             for (int l = 0; l < this.height; l++) {
-                this.addSlot(new Slot(this.craftSlots, l + k * this.width, i + l * 18, j + k * 18));
+                this.addSlot(new Slot(this.craftSlots, l + k * this.width, i + l * 18, j + k * 18) {
+                    @Override
+                    public boolean mayPlace(ItemStack itemStack) {
+                        return player.isActive(PlayerUnlocks.CRAFTING);
+                    }
+
+                    @Override
+                    public boolean isActive() {
+                        return player.isActive(PlayerUnlocks.CRAFTING) && super.isActive();
+                    }
+                });
+            }
+        }
+    }
+
+    protected void adjustCraftingGridSlotsPosition(int i, int j, int k) {
+        for (int l = 0; l < this.width; l++) {
+            for (int m = 0; m < this.height; m++) {
+                this.getSlot(i + m + l * this.height).x = j + m * 18;
+                this.getSlot(i + m + l * this.height).y = k + l * 18;
             }
         }
     }
@@ -73,11 +99,11 @@ public abstract class AbstractCraftingMenu extends RecipeBookMenu {
 
     public abstract List<Slot> getInputGridSlots();
 
-    public int getGridWidth() {
+    public int getGridWidth(Player player) {
         return this.width;
     }
 
-    public int getGridHeight() {
+    public int getGridHeight(Player player) {
         return this.height;
     }
 

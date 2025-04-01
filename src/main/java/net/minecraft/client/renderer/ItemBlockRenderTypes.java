@@ -40,6 +40,8 @@ public class ItemBlockRenderTypes {
         hashMap.put(Blocks.MANGROVE_ROOTS, renderType2);
         hashMap.put(Blocks.MANGROVE_LEAVES, renderType2);
         RenderType renderType3 = RenderType.cutout();
+        hashMap.put(Blocks.MOB_TROPHY, renderType3);
+        hashMap.put(Blocks.TROPHY, renderType3);
         hashMap.put(Blocks.OAK_SAPLING, renderType3);
         hashMap.put(Blocks.SPRUCE_SAPLING, renderType3);
         hashMap.put(Blocks.BIRCH_SAPLING, renderType3);
@@ -298,6 +300,8 @@ public class ItemBlockRenderTypes {
         hashMap.put(Blocks.CALIBRATED_SCULK_SENSOR, renderType3);
         hashMap.put(Blocks.SCULK_VEIN, renderType3);
         hashMap.put(Blocks.SCULK_SHRIEKER, renderType3);
+        hashMap.put(Blocks.MINE_REVISITOR, renderType3);
+        hashMap.put(Blocks.MINE_CRAFTER, renderType3);
         hashMap.put(Blocks.MANGROVE_PROPAGULE, renderType3);
         hashMap.put(Blocks.FROGSPAWN, renderType3);
         hashMap.put(Blocks.COPPER_GRATE, renderType3);
@@ -360,6 +364,10 @@ public class ItemBlockRenderTypes {
 
     public static RenderType getChunkRenderType(BlockState blockState) {
         Block block = blockState.getBlock();
+        if (block == Blocks.SKY || block == Blocks.SHIMMERING_DOOR || block == Blocks.DIMENSION_CONTROL) {
+            return RenderType.skyBlock();
+        }
+
         if (block instanceof LeavesBlock) {
             return renderCutout ? RenderType.cutoutMipped() : RenderType.solid();
         }

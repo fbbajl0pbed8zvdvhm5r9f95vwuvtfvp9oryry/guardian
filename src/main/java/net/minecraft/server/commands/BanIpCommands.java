@@ -45,7 +45,7 @@ public class BanIpCommands {
         if (InetAddresses.isInetAddress(string)) {
             return banIp(commandSourceStack, string, component);
         } else {
-            ServerPlayer serverPlayer = commandSourceStack.getServer().getPlayerList().getPlayerByName(string);
+            ServerPlayer serverPlayer = commandSourceStack.playerList().getPlayerByName(string);
             if (serverPlayer != null) {
                 return banIp(commandSourceStack, serverPlayer.getIpAddress(), component);
             } else {
@@ -55,12 +55,12 @@ public class BanIpCommands {
     }
 
     private static int banIp(CommandSourceStack commandSourceStack, String string, @Nullable Component component) throws CommandSyntaxException {
-        IpBanList ipBanList = commandSourceStack.getServer().getPlayerList().getIpBans();
+        IpBanList ipBanList = commandSourceStack.playerList().getIpBans();
         if (ipBanList.isBanned(string)) {
             throw ERROR_ALREADY_BANNED.create();
         }
 
-        List<ServerPlayer> list = commandSourceStack.getServer().getPlayerList().getPlayersWithAddress(string);
+        List<ServerPlayer> list = commandSourceStack.playerList().getPlayersWithAddress(string);
         IpBanListEntry ipBanListEntry = new IpBanListEntry(
             string, null, commandSourceStack.getTextName(), null, component == null ? null : component.getString()
         );

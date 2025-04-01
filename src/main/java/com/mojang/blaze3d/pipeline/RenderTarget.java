@@ -68,6 +68,21 @@ public abstract class RenderTarget {
             .copyTextureToTexture(renderTarget.depthTexture, this.depthTexture, 0, 0, 0, 0, 0, this.width, this.height);
     }
 
+    public void copyColorAndDepthFrom(RenderTarget renderTarget) {
+        RenderSystem.assertOnRenderThread();
+        if (this.depthTexture == null || this.colorTexture == null) {
+            throw new IllegalStateException("Trying to copy depth texture to a RenderTarget without a depth texture");
+        }
+
+        if (renderTarget.depthTexture != null && renderTarget.colorTexture != null) {
+            RenderSystem.getDevice()
+                .createCommandEncoder()
+                .copyTextureToTexture(renderTarget.colorTexture, this.colorTexture, 0, 0, 0, 0, 0, this.width, this.height);
+        } else {
+            throw new IllegalStateException("Trying to copy depth texture from a RenderTarget without a depth texture");
+        }
+    }
+
     public void createBuffers(int i, int j) {
         RenderSystem.assertOnRenderThread();
         int k = RenderSystem.getDevice().getMaxTextureSize();

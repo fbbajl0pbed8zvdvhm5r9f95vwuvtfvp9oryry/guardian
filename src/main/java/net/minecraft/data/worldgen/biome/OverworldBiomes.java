@@ -15,8 +15,10 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.biome.AmbientMoodSettings;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeBuilder;
 import net.minecraft.world.level.biome.BiomeGenerationSettings;
 import net.minecraft.world.level.biome.BiomeSpecialEffects;
+import net.minecraft.world.level.biome.ClimateSettings;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver;
@@ -74,13 +76,11 @@ public class OverworldBiomes {
             builder3.dryFoliageColorOverride(integer3);
         }
 
-        return new Biome.BiomeBuilder()
-            .hasPrecipitation(bl)
-            .temperature(f)
-            .downfall(g)
-            .specialEffects(builder3.build())
-            .mobSpawnSettings(builder.build())
-            .generationSettings(builder2.build())
+        return new BiomeBuilder()
+            .climate(new ClimateSettings.Builder().hasPrecipitation(bl).temperature(f).downfall(g))
+            .specialEffects(builder3)
+            .mobSpawnSettings(builder)
+            .generationSettings(builder2)
             .build();
     }
 
@@ -343,10 +343,8 @@ public class OverworldBiomes {
         BiomeDefaultFeatures.addBadlandGrass(builder2);
         BiomeDefaultFeatures.addDefaultMushrooms(builder2);
         BiomeDefaultFeatures.addBadlandExtraVegetation(builder2);
-        return new Biome.BiomeBuilder()
-            .hasPrecipitation(false)
-            .temperature(2.0F)
-            .downfall(0.0F)
+        return new BiomeBuilder()
+            .climate(new ClimateSettings.Builder().hasPrecipitation(false).temperature(2.0F).downfall(0.0F))
             .specialEffects(
                 new BiomeSpecialEffects.Builder()
                     .waterColor(4159204)
@@ -357,10 +355,9 @@ public class OverworldBiomes {
                     .grassColorOverride(9470285)
                     .ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS)
                     .backgroundMusic(Musics.createGameMusic(SoundEvents.MUSIC_BIOME_BADLANDS))
-                    .build()
             )
-            .mobSpawnSettings(builder.build())
-            .generationSettings(builder2.build())
+            .mobSpawnSettings(builder)
+            .generationSettings(builder2)
             .build();
     }
 
@@ -450,11 +447,8 @@ public class OverworldBiomes {
         BiomeDefaultFeatures.addDefaultGrass(builder2);
         BiomeDefaultFeatures.addDefaultMushrooms(builder2);
         BiomeDefaultFeatures.addDefaultExtraVegetation(builder2, true);
-        return new Biome.BiomeBuilder()
-            .hasPrecipitation(true)
-            .temperature(f)
-            .temperatureAdjustment(Biome.TemperatureModifier.FROZEN)
-            .downfall(0.5F)
+        return new BiomeBuilder()
+            .climate(new ClimateSettings.Builder().hasPrecipitation(true).temperature(f).temperatureAdjustment(Biome.TemperatureModifier.FROZEN).downfall(0.5F))
             .specialEffects(
                 new BiomeSpecialEffects.Builder()
                     .waterColor(3750089)
@@ -462,10 +456,9 @@ public class OverworldBiomes {
                     .fogColor(12638463)
                     .skyColor(calculateSkyColor(f))
                     .ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS)
-                    .build()
             )
-            .mobSpawnSettings(builder.build())
-            .generationSettings(builder2.build())
+            .mobSpawnSettings(builder)
+            .generationSettings(builder2)
             .build();
     }
 
@@ -581,10 +574,8 @@ public class OverworldBiomes {
         }
 
         BiomeDefaultFeatures.addDefaultExtraVegetation(builder2, true);
-        return new Biome.BiomeBuilder()
-            .hasPrecipitation(true)
-            .temperature(0.7F)
-            .downfall(0.8F)
+        return new BiomeBuilder()
+            .climate(new ClimateSettings.Builder().hasPrecipitation(true).temperature(0.7F).downfall(0.8F))
             .specialEffects(
                 bl
                     ? new BiomeSpecialEffects.Builder()
@@ -597,7 +588,6 @@ public class OverworldBiomes {
                         .dryFoliageColorOverride(10528412)
                         .ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS)
                         .silenceAllBackgroundMusic()
-                        .build()
                     : new BiomeSpecialEffects.Builder()
                         .waterColor(4159204)
                         .waterFogColor(329011)
@@ -607,10 +597,9 @@ public class OverworldBiomes {
                         .grassColorModifier(BiomeSpecialEffects.GrassColorModifier.DARK_FOREST)
                         .ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS)
                         .backgroundMusic(Musics.createGameMusic(SoundEvents.MUSIC_BIOME_FOREST))
-                        .build()
             )
-            .mobSpawnSettings(builder.build())
-            .generationSettings(builder2.build())
+            .mobSpawnSettings(builder)
+            .generationSettings(builder2)
             .build();
     }
 
@@ -631,10 +620,8 @@ public class OverworldBiomes {
         BiomeDefaultFeatures.addSwampExtraVegetation(builder2);
         builder2.addFeature(GenerationStep.Decoration.VEGETAL_DECORATION, AquaticPlacements.SEAGRASS_SWAMP);
         Music music = Musics.createGameMusic(SoundEvents.MUSIC_BIOME_SWAMP);
-        return new Biome.BiomeBuilder()
-            .hasPrecipitation(true)
-            .temperature(0.8F)
-            .downfall(0.9F)
+        return new BiomeBuilder()
+            .climate(new ClimateSettings.Builder().hasPrecipitation(true).temperature(0.8F).downfall(0.9F))
             .specialEffects(
                 new BiomeSpecialEffects.Builder()
                     .waterColor(6388580)
@@ -646,10 +633,9 @@ public class OverworldBiomes {
                     .grassColorModifier(BiomeSpecialEffects.GrassColorModifier.SWAMP)
                     .ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS)
                     .backgroundMusic(music)
-                    .build()
             )
-            .mobSpawnSettings(builder.build())
-            .generationSettings(builder2.build())
+            .mobSpawnSettings(builder)
+            .generationSettings(builder2)
             .build();
     }
 
@@ -668,10 +654,8 @@ public class OverworldBiomes {
         BiomeDefaultFeatures.addMangroveSwampVegetation(builder2);
         BiomeDefaultFeatures.addMangroveSwampExtraVegetation(builder2);
         Music music = Musics.createGameMusic(SoundEvents.MUSIC_BIOME_SWAMP);
-        return new Biome.BiomeBuilder()
-            .hasPrecipitation(true)
-            .temperature(0.8F)
-            .downfall(0.9F)
+        return new BiomeBuilder()
+            .climate(new ClimateSettings.Builder().hasPrecipitation(true).temperature(0.8F).downfall(0.9F))
             .specialEffects(
                 new BiomeSpecialEffects.Builder()
                     .waterColor(3832426)
@@ -683,10 +667,9 @@ public class OverworldBiomes {
                     .grassColorModifier(BiomeSpecialEffects.GrassColorModifier.SWAMP)
                     .ambientMoodSound(AmbientMoodSettings.LEGACY_CAVE_SETTINGS)
                     .backgroundMusic(music)
-                    .build()
             )
-            .mobSpawnSettings(builder.build())
-            .generationSettings(builder2.build())
+            .mobSpawnSettings(builder)
+            .generationSettings(builder2)
             .build();
     }
 
@@ -743,6 +726,12 @@ public class OverworldBiomes {
     }
 
     public static Biome theVoid(HolderGetter<PlacedFeature> holderGetter, HolderGetter<ConfiguredWorldCarver<?>> holderGetter2) {
+        BiomeGenerationSettings.Builder builder = new BiomeGenerationSettings.Builder(holderGetter, holderGetter2);
+        builder.addFeature(GenerationStep.Decoration.TOP_LAYER_MODIFICATION, MiscOverworldPlacements.VOID_START_PLATFORM);
+        return biome(false, 0.5F, 0.5F, new MobSpawnSettings.Builder(), builder, NORMAL_MUSIC);
+    }
+
+    public static Biome hub(HolderGetter<PlacedFeature> holderGetter, HolderGetter<ConfiguredWorldCarver<?>> holderGetter2) {
         BiomeGenerationSettings.Builder builder = new BiomeGenerationSettings.Builder(holderGetter, holderGetter2);
         builder.addFeature(GenerationStep.Decoration.TOP_LAYER_MODIFICATION, MiscOverworldPlacements.VOID_START_PLATFORM);
         return biome(false, 0.5F, 0.5F, new MobSpawnSettings.Builder(), builder, NORMAL_MUSIC);

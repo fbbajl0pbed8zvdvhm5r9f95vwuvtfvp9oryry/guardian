@@ -12,12 +12,13 @@ import java.util.Locale;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.Scanner;
+import java.util.concurrent.Executor;
 import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TheGame;
 import net.minecraft.server.commands.ChaseCommand;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -32,17 +33,19 @@ public class ChaseClient {
     private static final int RECONNECT_INTERVAL_SECONDS = 5;
     private final String serverHost;
     private final int serverPort;
-    private final MinecraftServer server;
+    private final TheGame theGame;
+    private final Executor mainThreadExecutor;
     private volatile boolean wantsToRun;
     @Nullable
     private Socket socket;
     @Nullable
     private Thread thread;
 
-    public ChaseClient(String string, int i, MinecraftServer minecraftServer) {
+    public ChaseClient(String string, int i, TheGame theGame, Executor executor) {
         this.serverHost = string;
         this.serverPort = i;
-        this.server = minecraftServer;
+        this.theGame = theGame;
+        this.mainThreadExecutor = executor;
     }
 
     public void start() {
@@ -145,13 +148,14 @@ public class ChaseClient {
     }
 
     private void executeCommand(String string) {
-        this.server
+        this.mainThreadExecutor
             .execute(
                 () -> {
-                    List<ServerPlayer> list = this.server.getPlayerList().getPlayers();
+                    List<ServerPlayer> list = this.theGame.playerList().getPlayers();
                     if (!list.isEmpty()) {
                         ServerPlayer serverPlayer = list.get(0);
-                        ServerLevel serverLevel = this.server.overworld();
+                        TheGame theGame = serverPlayer.theGame();
+                        ServerLevel serverLevel = theGame.overworld();
                         CommandSourceStack commandSourceStack = new CommandSourceStack(
                             serverPlayer.commandSource(),
                             Vec3.atLowerCornerOf(serverLevel.getSharedSpawnPos()),
@@ -160,10 +164,10 @@ public class ChaseClient {
                             4,
                             "",
                             CommonComponents.EMPTY,
-                            this.server,
+                            theGame,
                             serverPlayer
                         );
-                        Commands commands = this.server.getCommands();
+                        Commands commands = theGame.getCommands();
                         commands.performPrefixedCommand(commandSourceStack, string);
                     }
                 }

@@ -137,9 +137,9 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
     }
 
     @Override
-    public void updateEntityMovementAfterFallOn(BlockGetter blockGetter, Entity entity) {
+    public void updateEntityMovementAfterFallOn(Level level, Entity entity) {
         if (entity.isSuppressingBounce()) {
-            super.updateEntityMovementAfterFallOn(blockGetter, entity);
+            super.updateEntityMovementAfterFallOn(level, entity);
         } else {
             this.bounceUp(entity);
         }

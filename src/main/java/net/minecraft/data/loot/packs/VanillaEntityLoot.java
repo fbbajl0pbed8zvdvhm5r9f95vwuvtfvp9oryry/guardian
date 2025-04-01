@@ -334,6 +334,7 @@ public class VanillaEntityLoot extends EntityLootSubProvider {
                         )
                 )
         );
+        this.add(EntityType.ANGRY_GHAST, LootTable.lootTable());
         this.add(EntityType.GIANT, LootTable.lootTable());
         this.add(
             EntityType.GLOW_SQUID,
@@ -551,6 +552,19 @@ public class VanillaEntityLoot extends EntityLootSubProvider {
                         )
                 )
         );
+        this.add(EntityType.PET_ARMADILLO, LootTable.lootTable());
+        this.add(EntityType.PET_AXOLOTL, LootTable.lootTable());
+        this.add(EntityType.PET_BEE, LootTable.lootTable());
+        this.add(EntityType.PET_CAT, LootTable.lootTable());
+        this.add(EntityType.PET_CHICKEN, LootTable.lootTable());
+        this.add(EntityType.PET_COW, LootTable.lootTable());
+        this.add(EntityType.PET_CREEPER, LootTable.lootTable());
+        this.add(EntityType.PET_FOX, LootTable.lootTable());
+        this.add(EntityType.PET_FROG, LootTable.lootTable());
+        this.add(EntityType.PET_MOOSHROOM, LootTable.lootTable());
+        this.add(EntityType.PET_SLIME, LootTable.lootTable());
+        this.add(EntityType.PET_TURTLE, LootTable.lootTable());
+        this.add(EntityType.PET_WOLF, LootTable.lootTable());
         this.add(
             EntityType.PHANTOM,
             LootTable.lootTable()
@@ -600,6 +614,27 @@ public class VanillaEntityLoot extends EntityLootSubProvider {
         this.add(EntityType.PLAYER, LootTable.lootTable());
         this.add(
             EntityType.POLAR_BEAR,
+            LootTable.lootTable()
+                .withPool(
+                    LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(
+                            LootItem.lootTableItem(Items.COD)
+                                .apply(SmeltItemFunction.smelted().when(this.shouldSmeltLoot()))
+                                .setWeight(3)
+                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(0.0F, 2.0F)))
+                                .apply(EnchantedCountIncreaseFunction.lootingMultiplier(this.registries, UniformGenerator.between(0.0F, 1.0F)))
+                        )
+                        .add(
+                            LootItem.lootTableItem(Items.SALMON)
+                                .apply(SmeltItemFunction.smelted().when(this.shouldSmeltLoot()))
+                                .apply(SetItemCountFunction.setCount(UniformGenerator.between(0.0F, 2.0F)))
+                                .apply(EnchantedCountIncreaseFunction.lootingMultiplier(this.registries, UniformGenerator.between(0.0F, 1.0F)))
+                        )
+                )
+        );
+        this.add(
+            EntityType.PET_POLAR_BEAR,
             LootTable.lootTable()
                 .withPool(
                     LootPool.lootPool()

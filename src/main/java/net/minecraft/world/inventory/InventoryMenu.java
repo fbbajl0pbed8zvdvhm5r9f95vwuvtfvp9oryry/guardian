@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.players.PlayerUnlocks;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
@@ -13,19 +14,19 @@ import net.minecraft.world.item.ItemStack;
 public class InventoryMenu extends AbstractCraftingMenu {
     public static final int CONTAINER_ID = 0;
     public static final int RESULT_SLOT = 0;
-    private static final int CRAFTING_GRID_WIDTH = 2;
-    private static final int CRAFTING_GRID_HEIGHT = 2;
+    private static final int CRAFTING_GRID_WIDTH = 3;
+    private static final int CRAFTING_GRID_HEIGHT = 3;
     public static final int CRAFT_SLOT_START = 1;
-    public static final int CRAFT_SLOT_COUNT = 4;
-    public static final int CRAFT_SLOT_END = 5;
-    public static final int ARMOR_SLOT_START = 5;
+    public static final int CRAFT_SLOT_COUNT = 9;
+    public static final int CRAFT_SLOT_END = 10;
+    public static final int ARMOR_SLOT_START = 10;
     public static final int ARMOR_SLOT_COUNT = 4;
-    public static final int ARMOR_SLOT_END = 9;
-    public static final int INV_SLOT_START = 9;
-    public static final int INV_SLOT_END = 36;
-    public static final int USE_ROW_SLOT_START = 36;
-    public static final int USE_ROW_SLOT_END = 45;
-    public static final int SHIELD_SLOT = 45;
+    public static final int ARMOR_SLOT_END = 14;
+    public static final int INV_SLOT_START = 14;
+    public static final int INV_SLOT_END = 41;
+    public static final int USE_ROW_SLOT_START = 41;
+    public static final int USE_ROW_SLOT_END = 50;
+    public static final int SHIELD_SLOT = 50;
     public static final ResourceLocation EMPTY_ARMOR_SLOT_HELMET = ResourceLocation.withDefaultNamespace("container/slot/helmet");
     public static final ResourceLocation EMPTY_ARMOR_SLOT_CHESTPLATE = ResourceLocation.withDefaultNamespace("container/slot/chestplate");
     public static final ResourceLocation EMPTY_ARMOR_SLOT_LEGGINGS = ResourceLocation.withDefaultNamespace("container/slot/leggings");
@@ -46,16 +47,26 @@ public class InventoryMenu extends AbstractCraftingMenu {
     private final Player owner;
 
     public InventoryMenu(Inventory inventory, boolean bl, final Player player) {
-        super(null, 0, 2, 2);
+        super(null, 0, 3, 3);
         this.active = bl;
         this.owner = player;
         this.addResultSlot(player, 154, 28);
-        this.addCraftingGridSlots(98, 18);
+        this.addCraftingGridSlots(player, 98, 18);
 
         for (int i = 0; i < 4; i++) {
-            EquipmentSlot equipmentSlot = SLOT_IDS[i];
+            final EquipmentSlot equipmentSlot = SLOT_IDS[i];
             ResourceLocation resourceLocation = TEXTURE_EMPTY_SLOTS.get(equipmentSlot);
-            this.addSlot(new ArmorSlot(inventory, player, equipmentSlot, 39 - i, 8, 8 + i * 18, resourceLocation));
+            this.addSlot(new ArmorSlot(inventory, player, equipmentSlot, 39 - i, 8, 8 + i * 18, resourceLocation) {
+                @Override
+                public boolean mayPlace(ItemStack itemStack) {
+                    return player.isActive(PlayerUnlocks.ARMAMENTS) && player.isEquippableInSlot(itemStack, equipmentSlot);
+                }
+
+                @Override
+                public boolean isActive() {
+                    return player.isActive(PlayerUnlocks.ARMAMENTS) && player.canUseSlot(equipmentSlot);
+                }
+            });
         }
 
         this.addStandardInventorySlots(inventory, 8, 84);
@@ -73,8 +84,48 @@ public class InventoryMenu extends AbstractCraftingMenu {
         });
     }
 
+    public void menuTick(Player player) {
+        if (player.isActive(PlayerUnlocks.INVENTORY_CRAFTING_3X3)) {
+            this.adjustCraftingGridSlotsPosition(1, 85, 11);
+
+            for (Slot slot : this.getInputGridSlots()) {
+                slot.setActive(true);
+            }
+
+            this.getResultSlot().setActive(true);
+        } else if (player.isActive(PlayerUnlocks.INVENTORY_CRAFTING)) {
+            for (int i = 0; i < 3; i++) {
+                for (int j = 0; j < 3; j++) {
+                    if (j < 2 && i < 2) {
+                        this.getSlot(1 + j + i * 3).setActive(true);
+                    } else {
+                        this.getSlot(1 + j + i * 3).setActive(false);
+                    }
+                }
+            }
+
+            this.getResultSlot().setActive(true);
+        } else {
+            for (Slot slot2 : this.getInputGridSlots()) {
+                slot2.setActive(false);
+            }
+
+            this.getResultSlot().setActive(false);
+        }
+    }
+
+    @Override
+    public int getGridHeight(Player player) {
+        return player.isActive(PlayerUnlocks.INVENTORY_CRAFTING_3X3) ? 3 : 2;
+    }
+
+    @Override
+    public int getGridWidth(Player player) {
+        return player.isActive(PlayerUnlocks.INVENTORY_CRAFTING_3X3) ? 3 : 2;
+    }
+
     public static boolean isHotbarSlot(int i) {
-        return i >= 36 && i < 45 || i == 45;
+        return i >= 41 && i < 50 || i == 50;
     }
 
     @Override
@@ -107,37 +158,37 @@ public class InventoryMenu extends AbstractCraftingMenu {
             itemStack = itemStack2.copy();
             EquipmentSlot equipmentSlot = player.getEquipmentSlotForItem(itemStack);
             if (i == 0) {
-                if (!this.moveItemStackTo(itemStack2, 9, 45, true)) {
+                if (!this.moveItemStackTo(itemStack2, 14, 50, true)) {
                     return ItemStack.EMPTY;
                 }
 
                 slot.onQuickCraft(itemStack2, itemStack);
-            } else if (i >= 1 && i < 5) {
-                if (!this.moveItemStackTo(itemStack2, 9, 45, false)) {
+            } else if (i >= 1 && i < 10) {
+                if (!this.moveItemStackTo(itemStack2, 14, 50, false)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (i >= 5 && i < 9) {
-                if (!this.moveItemStackTo(itemStack2, 9, 45, false)) {
+            } else if (i >= 10 && i < 14) {
+                if (!this.moveItemStackTo(itemStack2, 14, 50, false)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (equipmentSlot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR && !this.slots.get(8 - equipmentSlot.getIndex()).hasItem()) {
-                int j = 8 - equipmentSlot.getIndex();
-                if (!this.moveItemStackTo(itemStack2, j, j + 1, false)) {
+            } else if (equipmentSlot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR && !this.slots.get(13 - equipmentSlot.getIndex()).hasItem()) {
+                int j = 13 - equipmentSlot.getIndex();
+                if (!this.owner.isActive(PlayerUnlocks.ARMAMENTS) || !this.moveItemStackTo(itemStack2, j, j + 1, false)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (equipmentSlot == EquipmentSlot.OFFHAND && !this.slots.get(45).hasItem()) {
-                if (!this.moveItemStackTo(itemStack2, 45, 46, false)) {
+            } else if (equipmentSlot == EquipmentSlot.OFFHAND && !this.slots.get(50).hasItem()) {
+                if (!this.owner.isActive(PlayerUnlocks.ARMAMENTS) || !this.moveItemStackTo(itemStack2, 50, 51, false)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (i >= 9 && i < 36) {
-                if (!this.moveItemStackTo(itemStack2, 36, 45, false)) {
+            } else if (i >= 14 && i < 41) {
+                if (!this.moveItemStackTo(itemStack2, 41, 50, false)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (i >= 36 && i < 45) {
-                if (!this.moveItemStackTo(itemStack2, 9, 36, false)) {
+            } else if (i >= 41 && i < 50) {
+                if (!this.moveItemStackTo(itemStack2, 14, 41, false)) {
                     return ItemStack.EMPTY;
                 }
-            } else if (!this.moveItemStackTo(itemStack2, 9, 45, false)) {
+            } else if (!this.moveItemStackTo(itemStack2, 14, 50, false)) {
                 return ItemStack.EMPTY;
             }
 
@@ -172,7 +223,7 @@ public class InventoryMenu extends AbstractCraftingMenu {
 
     @Override
     public List<Slot> getInputGridSlots() {
-        return this.slots.subList(1, 5);
+        return this.slots.subList(1, 10);
     }
 
     public CraftingContainer getCraftSlots() {

@@ -12,6 +12,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.PlayerUnlocks;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
@@ -145,9 +146,14 @@ public class BeehiveBlock extends BaseEntityBlock {
         boolean bl = false;
         if (i >= 5) {
             Item item = itemStack.getItem();
+            boolean bl2 = player.isActive(PlayerUnlocks.GATHERER);
             if (itemStack.is(Items.SHEARS)) {
                 level.playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.BEEHIVE_SHEAR, SoundSource.BLOCKS, 1.0F, 1.0F);
                 dropHoneycomb(level, blockPos);
+                if (bl2) {
+                    dropHoneycomb(level, blockPos);
+                }
+
                 itemStack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(interactionHand));
                 bl = true;
                 level.gameEvent(player, GameEvent.SHEAR, blockPos);
@@ -156,6 +162,9 @@ public class BeehiveBlock extends BaseEntityBlock {
                 level.playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);
                 if (itemStack.isEmpty()) {
                     player.setItemInHand(interactionHand, new ItemStack(Items.HONEY_BOTTLE));
+                    if (bl2) {
+                        player.addItem(new ItemStack(Items.HONEY_BOTTLE));
+                    }
                 } else if (!player.getInventory().add(new ItemStack(Items.HONEY_BOTTLE))) {
                     player.drop(new ItemStack(Items.HONEY_BOTTLE), false);
                 }

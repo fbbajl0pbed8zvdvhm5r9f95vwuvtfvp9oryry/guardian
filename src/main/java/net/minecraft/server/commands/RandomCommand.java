@@ -172,8 +172,7 @@ public class RandomCommand {
 
         int k = Mth.randomBetweenInclusive(randomSource, i, j);
         if (bl) {
-            commandSourceStack.getServer()
-                .getPlayerList()
+            commandSourceStack.playerList()
                 .broadcastSystemMessage(Component.translatable("commands.random.roll", commandSourceStack.getDisplayName(), k, i, j), false);
         } else {
             commandSourceStack.sendSuccess(() -> Component.translatable("commands.random.sample.success", k), false);

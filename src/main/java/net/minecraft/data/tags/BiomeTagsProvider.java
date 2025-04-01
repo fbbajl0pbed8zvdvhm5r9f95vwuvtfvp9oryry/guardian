@@ -191,7 +191,7 @@ public class BiomeTagsProvider extends TagsProvider<Biome> {
         this.tag(BiomeTags.WATER_ON_MAP_OUTLINES).addTag(BiomeTags.IS_OCEAN).addTag(BiomeTags.IS_RIVER).add(Biomes.SWAMP).add(Biomes.MANGROVE_SWAMP);
         this.tag(BiomeTags.WITHOUT_ZOMBIE_SIEGES).add(Biomes.MUSHROOM_FIELDS);
         this.tag(BiomeTags.WITHOUT_PATROL_SPAWNS).add(Biomes.MUSHROOM_FIELDS);
-        this.tag(BiomeTags.WITHOUT_WANDERING_TRADER_SPAWNS).add(Biomes.THE_VOID);
+        this.tag(BiomeTags.WITHOUT_WANDERING_TRADER_SPAWNS).add(Biomes.THE_VOID).add(Biomes.HUB);
         this.tag(BiomeTags.SPAWNS_COLD_VARIANT_FROGS)
             .add(Biomes.SNOWY_PLAINS)
             .add(Biomes.ICE_SPIKES)

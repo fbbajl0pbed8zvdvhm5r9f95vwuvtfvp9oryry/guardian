@@ -1,5 +1,6 @@
 package net.minecraft.network.protocol.game;
 
+import java.util.List;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.core.GlobalPos;
@@ -7,10 +8,12 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.mines.WorldEffect;
 
 public record CommonPlayerSpawnInfo(
     Holder<DimensionType> dimensionType,
@@ -22,7 +25,10 @@ public record CommonPlayerSpawnInfo(
     boolean isFlat,
     Optional<GlobalPos> lastDeathLocation,
     int portalCooldown,
-    int seaLevel
+    int seaLevel,
+    boolean isMap,
+    List<WorldEffect> unlockedEffects,
+    List<WorldEffect> activeEffects
 ) {
     public CommonPlayerSpawnInfo(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
         this(
@@ -35,7 +41,10 @@ public record CommonPlayerSpawnInfo(
             registryFriendlyByteBuf.readBoolean(),
             registryFriendlyByteBuf.readOptional(FriendlyByteBuf::readGlobalPos),
             registryFriendlyByteBuf.readVarInt(),
-            registryFriendlyByteBuf.readVarInt()
+            registryFriendlyByteBuf.readVarInt(),
+            registryFriendlyByteBuf.readBoolean(),
+            WorldEffect.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(registryFriendlyByteBuf),
+            WorldEffect.STREAM_CODEC.apply(ByteBufCodecs.list()).decode(registryFriendlyByteBuf)
         );
     }
 
@@ -50,6 +59,9 @@ public record CommonPlayerSpawnInfo(
         registryFriendlyByteBuf.writeOptional(this.lastDeathLocation, FriendlyByteBuf::writeGlobalPos);
         registryFriendlyByteBuf.writeVarInt(this.portalCooldown);
         registryFriendlyByteBuf.writeVarInt(this.seaLevel);
+        registryFriendlyByteBuf.writeBoolean(this.isMap);
+        WorldEffect.STREAM_CODEC.apply(ByteBufCodecs.list()).encode(registryFriendlyByteBuf, this.unlockedEffects);
+        WorldEffect.STREAM_CODEC.apply(ByteBufCodecs.list()).encode(registryFriendlyByteBuf, this.activeEffects);
     }
 }
 

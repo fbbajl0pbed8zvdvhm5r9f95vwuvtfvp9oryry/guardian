@@ -286,11 +286,11 @@ public class MushroomCow extends AbstractCow implements Shearable {
             return this.type;
         }
 
-        private int id() {
+        public int id() {
             return this.id;
         }
 
-        static MushroomCow.Variant byId(int i) {
+        public static MushroomCow.Variant byId(int i) {
             return BY_ID.apply(i);
         }
     }

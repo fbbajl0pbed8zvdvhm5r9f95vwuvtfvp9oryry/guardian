@@ -53,6 +53,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.mines.WorldEffects;
 import net.minecraft.world.phys.Vec3;
 
 public class WitherBoss extends Monster implements RangedAttackMob {
@@ -486,10 +487,12 @@ public class WitherBoss extends Monster implements RangedAttackMob {
 
     @Override
     protected void dropCustomDeathLoot(ServerLevel serverLevel, DamageSource damageSource, boolean bl) {
-        super.dropCustomDeathLoot(serverLevel, damageSource, bl);
-        ItemEntity itemEntity = this.spawnAtLocation(serverLevel, Items.NETHER_STAR);
-        if (itemEntity != null) {
-            itemEntity.setExtendedLifetime();
+        if (!serverLevel.isActive(WorldEffects.NO_DROPS)) {
+            super.dropCustomDeathLoot(serverLevel, damageSource, bl);
+            ItemEntity itemEntity = this.spawnAtLocation(serverLevel, Items.NETHER_STAR);
+            if (itemEntity != null) {
+                itemEntity.setExtendedLifetime();
+            }
         }
     }
 

@@ -16,7 +16,6 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.resources.RegistryOps;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.InteractionResult;
@@ -108,8 +107,7 @@ public abstract class BaseCommandBlock implements CommandSource {
         }
 
         this.successCount = 0;
-        MinecraftServer minecraftServer = this.getLevel().getServer();
-        if (minecraftServer.isCommandBlockEnabled() && !StringUtil.isNullOrEmpty(this.command)) {
+        if (this.getLevel().theGame().server().isCommandBlockEnabled() && !StringUtil.isNullOrEmpty(this.command)) {
             try {
                 this.lastOutput = null;
                 CommandSourceStack commandSourceStack = this.createCommandSourceStack().withCallback((bl, i) -> {
@@ -117,7 +115,7 @@ public abstract class BaseCommandBlock implements CommandSource {
                         this.successCount++;
                     }
                 });
-                minecraftServer.getCommands().performPrefixedCommand(commandSourceStack, this.command);
+                this.getLevel().theGame().getCommands().performPrefixedCommand(commandSourceStack, this.command);
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.forThrowable(throwable, "Executing command block");
                 CrashReportCategory crashReportCategory = crashReport.addCategory("Command to be executed");

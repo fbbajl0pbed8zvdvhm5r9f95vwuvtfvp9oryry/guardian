@@ -34,7 +34,7 @@ public class ListPlayersCommand {
     }
 
     private static int format(CommandSourceStack commandSourceStack, Function<ServerPlayer, Component> function) {
-        PlayerList playerList = commandSourceStack.getServer().getPlayerList();
+        PlayerList playerList = commandSourceStack.playerList();
         List<ServerPlayer> list = playerList.getPlayers();
         Component component = ComponentUtils.formatList(list, function);
         commandSourceStack.sendSuccess(() -> Component.translatable("commands.list.players", list.size(), playerList.getMaxPlayers(), component), false);

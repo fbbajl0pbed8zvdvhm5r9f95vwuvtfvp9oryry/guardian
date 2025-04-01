@@ -23,6 +23,7 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.color.item.GradeColor;
 import net.minecraft.client.color.item.GrassColorSource;
 import net.minecraft.client.color.item.ItemTintSource;
 import net.minecraft.client.data.models.blockstates.BlockModelDefinitionGenerator;
@@ -42,12 +43,15 @@ import net.minecraft.client.renderer.block.model.Variant;
 import net.minecraft.client.renderer.block.model.VariantMutator;
 import net.minecraft.client.renderer.block.model.multipart.CombinedCondition;
 import net.minecraft.client.renderer.block.model.multipart.Condition;
+import net.minecraft.client.renderer.item.BlockModelWrapper;
+import net.minecraft.client.renderer.item.CompositeModel;
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.special.BannerSpecialRenderer;
 import net.minecraft.client.renderer.special.BedSpecialRenderer;
 import net.minecraft.client.renderer.special.ChestSpecialRenderer;
 import net.minecraft.client.renderer.special.ConduitSpecialRenderer;
 import net.minecraft.client.renderer.special.DecoratedPotSpecialRenderer;
+import net.minecraft.client.renderer.special.MobTrophySpecialRenderer;
 import net.minecraft.client.renderer.special.ShulkerBoxSpecialRenderer;
 import net.minecraft.client.renderer.special.SkullSpecialRenderer;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
@@ -76,6 +80,7 @@ import net.minecraft.world.level.block.PitcherCropBlock;
 import net.minecraft.world.level.block.SkullBlock;
 import net.minecraft.world.level.block.SnifferEggBlock;
 import net.minecraft.world.level.block.TestBlock;
+import net.minecraft.world.level.block.TrophyType;
 import net.minecraft.world.level.block.VaultBlock;
 import net.minecraft.world.level.block.state.StateHolder;
 import net.minecraft.world.level.block.state.properties.AttachFace;
@@ -272,6 +277,11 @@ public class BlockModelGenerators {
     ) {
         Variant variant2 = plainModel(ModelTemplates.CUBE_MIRRORED_ALL.create(block, textureMapping, biConsumer));
         return MultiVariantGenerator.dispatch(block, createRotatedVariants(variant, variant2));
+    }
+
+    private void generateFlatTrophy(TrophyType trophyType) {
+        ResourceLocation resourceLocation = ResourceLocation.withDefaultNamespace("block/trophy_" + trophyType.getSerializedName());
+        ModelTemplates.FLAT_BLOCK.create(resourceLocation, TextureMapping.layer0(resourceLocation), this.modelOutput);
     }
 
     private static BlockModelDefinitionGenerator createNorthWestMirroredCubeGenerator(
@@ -625,6 +635,17 @@ public class BlockModelGenerators {
             .select(Direction.Axis.Y, NOP)
             .select(Direction.Axis.Z, X_ROT_90)
             .select(Direction.Axis.X, X_ROT_90.then(Y_ROT_90));
+    }
+
+    private void createTrophyBlock() {
+        PropertyDispatch.C1<MultiVariant, TrophyType> c1 = PropertyDispatch.initial(BlockStateProperties.TROPHY_TYPE);
+
+        for (TrophyType trophyType : TrophyType.values()) {
+            ResourceLocation resourceLocation = ResourceLocation.withDefaultNamespace("block/trophy_" + trophyType.getSerializedName());
+            c1.select(trophyType, plainVariant(resourceLocation));
+        }
+
+        this.blockStateOutput.accept(MultiVariantGenerator.dispatch(Blocks.TROPHY).with(c1).with(ROTATION_HORIZONTAL_FACING));
     }
 
     static BlockModelDefinitionGenerator createPillarBlockUVLocked(
@@ -1626,6 +1647,18 @@ public class BlockModelGenerators {
             );
     }
 
+    private void createMineCraftingTable() {
+        ResourceLocation resourceLocation = ModelTemplates.MINE_CRAFTER.create(Blocks.MINE_CRAFTER, TextureMapping.mineCrafter(false), this.modelOutput);
+        this.registerSimpleItemModel(Blocks.MINE_CRAFTER, resourceLocation);
+        this.blockStateOutput.accept(createSimpleBlock(Blocks.MINE_CRAFTER, plainVariant(ModelLocationUtils.getModelLocation(Blocks.MINE_CRAFTER))));
+    }
+
+    private void createRevisitorBlock() {
+        ResourceLocation resourceLocation = ModelTemplates.MINE_REVISITOR.create(Blocks.MINE_REVISITOR, TextureMapping.mineRevisitor(false), this.modelOutput);
+        this.registerSimpleItemModel(Blocks.MINE_REVISITOR, resourceLocation);
+        this.blockStateOutput.accept(createSimpleBlock(Blocks.MINE_REVISITOR, plainVariant(ModelLocationUtils.getModelLocation(Blocks.MINE_REVISITOR))));
+    }
+
     private void createSmithingTable() {
         TextureMapping textureMapping = new TextureMapping()
             .put(TextureSlot.PARTICLE, TextureMapping.getBlockTexture(Blocks.SMITHING_TABLE, "_front"))
@@ -1639,8 +1672,8 @@ public class BlockModelGenerators {
             .accept(createSimpleBlock(Blocks.SMITHING_TABLE, plainVariant(ModelTemplates.CUBE.create(Blocks.SMITHING_TABLE, textureMapping, this.modelOutput))));
     }
 
-    private void createCraftingTableLike(Block block, Block block2, BiFunction<Block, Block, TextureMapping> biFunction) {
-        TextureMapping textureMapping = biFunction.apply(block, block2);
+    private void createCraftingTableLike(Block block, Block block2, Block block3, BiFunction<Block, Block, TextureMapping> biFunction) {
+        TextureMapping textureMapping = biFunction.apply(block2, block3);
         this.blockStateOutput.accept(createSimpleBlock(block, plainVariant(ModelTemplates.CUBE.create(block, textureMapping, this.modelOutput))));
     }
 
@@ -1831,17 +1864,6 @@ public class BlockModelGenerators {
                             .select(Direction.SOUTH, multiVariant.with(Y_ROT_180))
                             .select(Direction.WEST, multiVariant.with(Y_ROT_270))
                     )
-            );
-    }
-
-    private void createEndPortalFrame() {
-        MultiVariant multiVariant = plainVariant(ModelLocationUtils.getModelLocation(Blocks.END_PORTAL_FRAME));
-        MultiVariant multiVariant2 = plainVariant(ModelLocationUtils.getModelLocation(Blocks.END_PORTAL_FRAME, "_filled"));
-        this.blockStateOutput
-            .accept(
-                MultiVariantGenerator.dispatch(Blocks.END_PORTAL_FRAME)
-                    .with(PropertyDispatch.initial(BlockStateProperties.EYE).select(false, multiVariant).select(true, multiVariant2))
-                    .with(ROTATION_HORIZONTAL_FACING_ALT)
             );
     }
 
@@ -2257,6 +2279,21 @@ public class BlockModelGenerators {
                     )
                     .with(ROTATION_HORIZONTAL_FACING_ALT)
             );
+    }
+
+    private void createMobTrophy() {
+        ResourceLocation resourceLocation = ModelLocationUtils.getModelLocation(Blocks.MOB_TROPHY);
+        this.itemModelOutput
+            .accept(
+                Blocks.MOB_TROPHY.asItem(),
+                new CompositeModel.Unbaked(
+                    List.of(
+                        new BlockModelWrapper.Unbaked(resourceLocation, List.of(new GradeColor())),
+                        ItemModelUtils.specialModel(resourceLocation, new MobTrophySpecialRenderer.Unbaked())
+                    )
+                )
+            );
+        this.blockStateOutput.accept(MultiVariantGenerator.dispatch(Blocks.MOB_TROPHY, plainVariant(resourceLocation)).with(ROTATION_HORIZONTAL_FACING));
     }
 
     private void createDirtPath() {
@@ -3502,6 +3539,8 @@ public class BlockModelGenerators {
         this.createAirLikeBlock(Blocks.STRUCTURE_VOID, Items.STRUCTURE_VOID);
         this.registerSimpleFlatItemModel(Items.STRUCTURE_VOID);
         this.createAirLikeBlock(Blocks.MOVING_PISTON, TextureMapping.getBlockTexture(Blocks.PISTON, "_side"));
+        this.createTrivialBlock(Blocks.SKY, TexturedModel.LEAVES);
+        this.createDoor(Blocks.SHIMMERING_DOOR);
         this.createTrivialCube(Blocks.COAL_ORE);
         this.createTrivialCube(Blocks.DEEPSLATE_COAL_ORE);
         this.createTrivialCube(Blocks.COAL_BLOCK);
@@ -3614,12 +3653,12 @@ public class BlockModelGenerators {
         this.createCakeBlock();
         this.createCampfires(Blocks.CAMPFIRE, Blocks.SOUL_CAMPFIRE);
         this.createCartographyTable();
+        this.createMineCraftingTable();
         this.createCauldrons();
         this.createChorusFlower();
         this.createChorusPlant();
         this.createComposter();
         this.createDaylightDetector();
-        this.createEndPortalFrame();
         this.createRotatableColumn(Blocks.END_ROD);
         this.createLightningRod();
         this.createFarmland();
@@ -3628,6 +3667,7 @@ public class BlockModelGenerators {
         this.createFrostedIce();
         this.createGrassBlocks();
         this.createCocoa();
+        this.createMobTrophy();
         this.createDirtPath();
         this.createGrindstone();
         this.createHopper();
@@ -3664,6 +3704,7 @@ public class BlockModelGenerators {
         this.createSculkSensor();
         this.createCalibratedSculkSensor();
         this.createSculkShrieker();
+        this.createRevisitorBlock();
         this.createFrogspawnBlock();
         this.createMangrovePropagule();
         this.createMuddyMangroveRoots();
@@ -3676,8 +3717,9 @@ public class BlockModelGenerators {
         this.createNonTemplateHorizontalBlock(Blocks.BIG_DRIPLEAF_STEM);
         this.createNormalTorch(Blocks.TORCH, Blocks.WALL_TORCH);
         this.createNormalTorch(Blocks.SOUL_TORCH, Blocks.SOUL_WALL_TORCH);
-        this.createCraftingTableLike(Blocks.CRAFTING_TABLE, Blocks.OAK_PLANKS, TextureMapping::craftingTable);
-        this.createCraftingTableLike(Blocks.FLETCHING_TABLE, Blocks.BIRCH_PLANKS, TextureMapping::fletchingTable);
+        this.createCraftingTableLike(Blocks.CRAFTING_TABLE, Blocks.CRAFTING_TABLE, Blocks.OAK_PLANKS, TextureMapping::craftingTable);
+        this.createCraftingTableLike(Blocks.DIMENSION_CONTROL, Blocks.CRAFTING_TABLE, Blocks.OAK_PLANKS, TextureMapping::craftingTable);
+        this.createCraftingTableLike(Blocks.FLETCHING_TABLE, Blocks.FLETCHING_TABLE, Blocks.BIRCH_PLANKS, TextureMapping::fletchingTable);
         this.createNyliumBlock(Blocks.CRIMSON_NYLIUM);
         this.createNyliumBlock(Blocks.WARPED_NYLIUM);
         this.createDispenserBlock(Blocks.DISPENSER);
@@ -3741,8 +3783,8 @@ public class BlockModelGenerators {
         this.generateSimpleSpecialItemModel(Blocks.CONDUIT, new ConduitSpecialRenderer.Unbaked());
         this.createParticleOnlyBlock(Blocks.DECORATED_POT, Blocks.TERRACOTTA);
         this.generateSimpleSpecialItemModel(Blocks.DECORATED_POT, new DecoratedPotSpecialRenderer.Unbaked());
-        this.createParticleOnlyBlock(Blocks.END_PORTAL, Blocks.OBSIDIAN);
         this.createParticleOnlyBlock(Blocks.END_GATEWAY, Blocks.OBSIDIAN);
+        this.createNonTemplateModelBlock(Blocks.MINE_TRAVELLING_BLOCK);
         this.createTrivialCube(Blocks.AZALEA_LEAVES);
         this.createTrivialCube(Blocks.FLOWERING_AZALEA_LEAVES);
         this.createTrivialCube(Blocks.WHITE_CONCRETE);
@@ -4046,6 +4088,8 @@ public class BlockModelGenerators {
         this.createInfestedStone();
         this.copyModel(Blocks.STONE_BRICKS, Blocks.INFESTED_STONE_BRICKS);
         this.createInfestedDeepslate();
+        this.createTrophyBlock();
+        this.generateFlatTrophy(TrophyType.NO_MEDAL);
     }
 
     private void createLightBlock() {

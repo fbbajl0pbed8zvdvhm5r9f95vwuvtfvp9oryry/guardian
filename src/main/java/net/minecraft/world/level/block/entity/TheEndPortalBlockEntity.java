@@ -9,10 +9,6 @@ public class TheEndPortalBlockEntity extends BlockEntity {
         super(blockEntityType, blockPos, blockState);
     }
 
-    public TheEndPortalBlockEntity(BlockPos blockPos, BlockState blockState) {
-        this(BlockEntityType.END_PORTAL, blockPos, blockState);
-    }
-
     public boolean shouldRenderFace(Direction direction) {
         return direction.getAxis() == Direction.Axis.Y;
     }

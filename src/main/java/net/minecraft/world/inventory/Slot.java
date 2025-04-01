@@ -11,14 +11,19 @@ public class Slot {
     private final int slot;
     public final Container container;
     public int index;
-    public final int x;
-    public final int y;
+    public int x;
+    public int y;
+    public float x0;
+    public float y0;
+    private boolean active = true;
 
     public Slot(Container container, int i, int j, int k) {
         this.container = container;
         this.slot = i;
         this.x = j;
         this.y = k;
+        this.x0 = j;
+        this.y0 = k;
     }
 
     public void onQuickCraft(ItemStack itemStack, ItemStack itemStack2) {
@@ -26,6 +31,10 @@ public class Slot {
         if (i > 0) {
             this.onQuickCraft(itemStack2, i);
         }
+    }
+
+    public boolean shouldMove() {
+        return false;
     }
 
     protected void onQuickCraft(ItemStack itemStack, int i) {
@@ -92,7 +101,11 @@ public class Slot {
     }
 
     public boolean isActive() {
-        return true;
+        return this.active;
+    }
+
+    public void setActive(boolean bl) {
+        this.active = bl;
     }
 
     public Optional<ItemStack> tryRemove(int i, int j, Player player) {
@@ -162,6 +175,10 @@ public class Slot {
     }
 
     public boolean isFake() {
+        return false;
+    }
+
+    public boolean shouldRotate() {
         return false;
     }
 }

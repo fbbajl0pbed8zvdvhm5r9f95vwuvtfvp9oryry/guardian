@@ -3,6 +3,7 @@ package net.minecraft.world.level.block;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.players.PlayerUnlocks;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -114,10 +115,18 @@ public class SweetBerryBushBlock extends VegetationBlock implements Bonemealable
     @Override
     protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
         int i = blockState.getValue(AGE);
-        boolean bl = i == 3;
+        int j = 0;
         if (i > 1) {
-            int j = 1 + level.random.nextInt(2);
-            popResource(level, blockPos, new ItemStack(Items.SWEET_BERRIES, j + (bl ? 1 : 0)));
+            if (i == 3) {
+                j++;
+            }
+
+            if (player.isActive(PlayerUnlocks.GATHERER)) {
+                j += 2;
+            }
+
+            int k = 1 + level.random.nextInt(2);
+            popResource(level, blockPos, new ItemStack(Items.SWEET_BERRIES, k + j));
             level.playSound(null, blockPos, SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, SoundSource.BLOCKS, 1.0F, 0.8F + level.random.nextFloat() * 0.4F);
             BlockState blockState2 = blockState.setValue(AGE, 1);
             level.setBlock(blockPos, blockState2, 2);

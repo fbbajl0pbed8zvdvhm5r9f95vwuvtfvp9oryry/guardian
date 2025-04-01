@@ -22,6 +22,7 @@ import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.screens.LoadingOverlay;
 import net.minecraft.client.renderer.blockentity.TheEndPortalRenderer;
 import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.TriState;
 
@@ -255,6 +256,19 @@ public abstract class RenderType extends RenderStateShard {
             );
         }
     );
+    private static final Function<ResourceLocation, RenderType> VERY_BRIGHT_VERY_HOT_FIRE = Util.memoize(
+        resourceLocation -> {
+            RenderStateShard.TextureStateShard textureStateShard = new RenderStateShard.TextureStateShard(resourceLocation, TriState.FALSE, false);
+            return create(
+                "very_bright_very_hot_fire",
+                1536,
+                false,
+                true,
+                RenderPipelines.VERY_BRIGHT_VERY_HOT_FIRE,
+                RenderType.CompositeState.builder().setTextureState(textureStateShard).createCompositeState(false)
+            );
+        }
+    );
     private static final RenderType LEASH = create(
         "leash",
         1536,
@@ -284,6 +298,26 @@ public abstract class RenderType extends RenderStateShard {
             .setOutputState(ITEM_ENTITY_TARGET)
             .createCompositeState(false)
     );
+    private static final RenderType MAP_WON_GLINT_TRANSLUCENT = create(
+        "map_won_glint_translucent",
+        1536,
+        RenderPipelines.GLINT,
+        RenderType.CompositeState.builder()
+            .setTextureState(new RenderStateShard.TextureStateShard(ItemRenderer.MAP_WON_GLINT, TriState.DEFAULT, false))
+            .setTexturingState(GLINT_TEXTURING)
+            .setOutputState(ITEM_ENTITY_TARGET)
+            .createCompositeState(false)
+    );
+    private static final RenderType MAP_LOST_GLINT_TRANSLUCENT = create(
+        "map_lost_glint_translucent",
+        1536,
+        RenderPipelines.GLINT,
+        RenderType.CompositeState.builder()
+            .setTextureState(new RenderStateShard.TextureStateShard(ItemRenderer.MAP_LOST_GLINT, TriState.DEFAULT, false))
+            .setTexturingState(GLINT_TEXTURING)
+            .setOutputState(ITEM_ENTITY_TARGET)
+            .createCompositeState(false)
+    );
     private static final RenderType GLINT = create(
         "glint",
         1536,
@@ -293,12 +327,48 @@ public abstract class RenderType extends RenderStateShard {
             .setTexturingState(GLINT_TEXTURING)
             .createCompositeState(false)
     );
+    private static final RenderType MAP_WON_GLINT = create(
+        "map_won_glint",
+        1536,
+        RenderPipelines.GLINT,
+        RenderType.CompositeState.builder()
+            .setTextureState(new RenderStateShard.TextureStateShard(ItemRenderer.MAP_WON_GLINT, TriState.DEFAULT, false))
+            .setTexturingState(GLINT_TEXTURING)
+            .createCompositeState(false)
+    );
+    private static final RenderType MAP_LOST_GLINT = create(
+        "map_lost_glint",
+        1536,
+        RenderPipelines.GLINT,
+        RenderType.CompositeState.builder()
+            .setTextureState(new RenderStateShard.TextureStateShard(ItemRenderer.MAP_LOST_GLINT, TriState.DEFAULT, false))
+            .setTexturingState(GLINT_TEXTURING)
+            .createCompositeState(false)
+    );
     private static final RenderType ENTITY_GLINT = create(
         "entity_glint",
         1536,
         RenderPipelines.GLINT,
         RenderType.CompositeState.builder()
             .setTextureState(new RenderStateShard.TextureStateShard(ItemRenderer.ENCHANTED_GLINT_ITEM, TriState.DEFAULT, false))
+            .setTexturingState(ENTITY_GLINT_TEXTURING)
+            .createCompositeState(false)
+    );
+    private static final RenderType ENTITY_MAP_WON_GLINT = create(
+        "entity_map_won_glint",
+        1536,
+        RenderPipelines.GLINT,
+        RenderType.CompositeState.builder()
+            .setTextureState(new RenderStateShard.TextureStateShard(ItemRenderer.MAP_WON_GLINT, TriState.DEFAULT, false))
+            .setTexturingState(ENTITY_GLINT_TEXTURING)
+            .createCompositeState(false)
+    );
+    private static final RenderType ENTITY_MAP_LOST_GLINT = create(
+        "entity_map_lost_glint",
+        1536,
+        RenderPipelines.GLINT,
+        RenderType.CompositeState.builder()
+            .setTextureState(new RenderStateShard.TextureStateShard(ItemRenderer.MAP_LOST_GLINT, TriState.DEFAULT, false))
             .setTexturingState(ENTITY_GLINT_TEXTURING)
             .createCompositeState(false)
     );
@@ -465,6 +535,17 @@ public abstract class RenderType extends RenderStateShard {
             )
             .createCompositeState(false)
     );
+    private static final RenderType MAP_GATEWAY = create(
+        "map_gateway", 1536, false, false, RenderPipelines.MAP_GATEWAY, RenderType.CompositeState.builder().createCompositeState(false)
+    );
+    private static final RenderType SKY_BLOCK = create(
+        "sky_block",
+        1536,
+        false,
+        false,
+        RenderPipelines.SKY_BLOCK,
+        RenderType.CompositeState.builder().setTextureState(BLOCKS_AND_SKY).setTexturingState(SHIMMERING_GLINT_TEXTURING).createCompositeState(false)
+    );
     public static final RenderType.CompositeRenderType LINES = create(
         "lines",
         1536,
@@ -577,6 +658,7 @@ public abstract class RenderType extends RenderStateShard {
             RenderPipelines.CELESTIAL,
             RenderType.CompositeState.builder()
                 .setTextureState(new RenderStateShard.TextureStateShard(resourceLocation, TriState.FALSE, false))
+                .setOutputState(SKY_TARGET)
                 .createCompositeState(false)
         )
     );
@@ -682,7 +764,9 @@ public abstract class RenderType extends RenderStateShard {
             .setTextureState(new RenderStateShard.TextureStateShard(LoadingOverlay.MOJANG_STUDIOS_LOGO_LOCATION, TriState.DEFAULT, false))
             .createCompositeState(false)
     );
-    private static final ImmutableList<RenderType> CHUNK_BUFFER_LAYERS = ImmutableList.of(solid(), cutoutMipped(), cutout(), translucent(), tripwire());
+    private static final ImmutableList<RenderType> CHUNK_BUFFER_LAYERS = ImmutableList.of(
+        skyBlock(), solid(), cutoutMipped(), cutout(), translucent(), tripwire()
+    );
     private final int bufferSize;
     private final boolean affectsCrumbling;
     private final boolean sortOnUpload;
@@ -805,6 +889,10 @@ public abstract class RenderType extends RenderStateShard {
         return ENTITY_TRANSLUCENT_EMISSIVE.apply(resourceLocation, false);
     }
 
+    public static RenderType veryBrightVeryHotFire(ResourceLocation resourceLocation) {
+        return VERY_BRIGHT_VERY_HOT_FIRE.apply(resourceLocation);
+    }
+
     public static RenderType breezeWind(ResourceLocation resourceLocation, float f, float g) {
         return create(
             "breeze_wind",
@@ -853,16 +941,28 @@ public abstract class RenderType extends RenderStateShard {
         return ARMOR_ENTITY_GLINT;
     }
 
-    public static RenderType glintTranslucent() {
-        return GLINT_TRANSLUCENT;
+    public static RenderType glintTranslucent(ItemStackRenderState.FoilType foilType) {
+        return switch (foilType) {
+            case WON -> MAP_WON_GLINT_TRANSLUCENT;
+            case LOST -> MAP_LOST_GLINT_TRANSLUCENT;
+            default -> GLINT_TRANSLUCENT;
+        };
     }
 
-    public static RenderType glint() {
-        return GLINT;
+    public static RenderType glint(ItemStackRenderState.FoilType foilType) {
+        return switch (foilType) {
+            case WON -> MAP_WON_GLINT;
+            case LOST -> MAP_LOST_GLINT;
+            default -> GLINT;
+        };
     }
 
-    public static RenderType entityGlint() {
-        return ENTITY_GLINT;
+    public static RenderType entityGlint(ItemStackRenderState.FoilType foilType) {
+        return switch (foilType) {
+            case WON -> ENTITY_MAP_WON_GLINT;
+            case LOST -> ENTITY_MAP_LOST_GLINT;
+            default -> ENTITY_GLINT;
+        };
     }
 
     public static RenderType crumbling(ResourceLocation resourceLocation) {
@@ -923,6 +1023,14 @@ public abstract class RenderType extends RenderStateShard {
 
     public static RenderType endGateway() {
         return END_GATEWAY;
+    }
+
+    public static RenderType mapGateway() {
+        return MAP_GATEWAY;
+    }
+
+    public static RenderType skyBlock() {
+        return SKY_BLOCK;
     }
 
     public static RenderType lines() {

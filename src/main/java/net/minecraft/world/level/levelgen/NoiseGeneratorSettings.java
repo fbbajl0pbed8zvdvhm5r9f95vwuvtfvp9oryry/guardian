@@ -3,6 +3,7 @@ package net.minecraft.world.level.levelgen;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
+import java.util.function.UnaryOperator;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
@@ -26,7 +27,8 @@ public record NoiseGeneratorSettings(
     @Deprecated boolean disableMobGeneration,
     boolean aquifersEnabled,
     boolean oreVeinsEnabled,
-    boolean useLegacyRandomSource
+    boolean useLegacyRandomSource,
+    long salt
 ) {
     public static final Codec<NoiseGeneratorSettings> DIRECT_CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
@@ -40,16 +42,14 @@ public record NoiseGeneratorSettings(
                 Codec.BOOL.fieldOf("disable_mob_generation").forGetter(NoiseGeneratorSettings::disableMobGeneration),
                 Codec.BOOL.fieldOf("aquifers_enabled").forGetter(NoiseGeneratorSettings::isAquifersEnabled),
                 Codec.BOOL.fieldOf("ore_veins_enabled").forGetter(NoiseGeneratorSettings::oreVeinsEnabled),
-                Codec.BOOL.fieldOf("legacy_random_source").forGetter(NoiseGeneratorSettings::useLegacyRandomSource)
+                Codec.BOOL.fieldOf("legacy_random_source").forGetter(NoiseGeneratorSettings::useLegacyRandomSource),
+                Codec.LONG.optionalFieldOf("salt", 0L).forGetter(NoiseGeneratorSettings::salt)
             )
             .apply(instance, NoiseGeneratorSettings::new)
     );
     public static final Codec<Holder<NoiseGeneratorSettings>> CODEC = RegistryFileCodec.create(Registries.NOISE_SETTINGS, DIRECT_CODEC);
     public static final ResourceKey<NoiseGeneratorSettings> OVERWORLD = ResourceKey.create(
         Registries.NOISE_SETTINGS, ResourceLocation.withDefaultNamespace("overworld")
-    );
-    public static final ResourceKey<NoiseGeneratorSettings> LARGE_BIOMES = ResourceKey.create(
-        Registries.NOISE_SETTINGS, ResourceLocation.withDefaultNamespace("large_biomes")
     );
     public static final ResourceKey<NoiseGeneratorSettings> AMPLIFIED = ResourceKey.create(
         Registries.NOISE_SETTINGS, ResourceLocation.withDefaultNamespace("amplified")
@@ -74,9 +74,8 @@ public record NoiseGeneratorSettings(
     }
 
     public static void bootstrap(BootstrapContext<NoiseGeneratorSettings> bootstrapContext) {
-        bootstrapContext.register(OVERWORLD, overworld(bootstrapContext, false, false));
-        bootstrapContext.register(LARGE_BIOMES, overworld(bootstrapContext, false, true));
-        bootstrapContext.register(AMPLIFIED, overworld(bootstrapContext, true, false));
+        bootstrapContext.register(OVERWORLD, overworld(bootstrapContext, false));
+        bootstrapContext.register(AMPLIFIED, overworld(bootstrapContext, true));
         bootstrapContext.register(NETHER, nether(bootstrapContext));
         bootstrapContext.register(END, end(bootstrapContext));
         bootstrapContext.register(CAVES, caves(bootstrapContext));
@@ -95,7 +94,8 @@ public record NoiseGeneratorSettings(
             true,
             false,
             false,
-            true
+            true,
+            0L
         );
     }
 
@@ -111,23 +111,25 @@ public record NoiseGeneratorSettings(
             false,
             false,
             false,
-            true
+            true,
+            0L
         );
     }
 
-    private static NoiseGeneratorSettings overworld(BootstrapContext<?> bootstrapContext, boolean bl, boolean bl2) {
+    private static NoiseGeneratorSettings overworld(BootstrapContext<?> bootstrapContext, boolean bl) {
         return new NoiseGeneratorSettings(
             NoiseSettings.OVERWORLD_NOISE_SETTINGS,
             Blocks.STONE.defaultBlockState(),
             Blocks.WATER.defaultBlockState(),
-            NoiseRouterData.overworld(bootstrapContext.lookup(Registries.DENSITY_FUNCTION), bootstrapContext.lookup(Registries.NOISE), bl2, bl),
+            NoiseRouterData.overworld(bootstrapContext.lookup(Registries.DENSITY_FUNCTION), bootstrapContext.lookup(Registries.NOISE), bl, false),
             SurfaceRuleData.overworld(),
             new OverworldBiomeBuilder().spawnTarget(),
             63,
             false,
             true,
             true,
-            false
+            false,
+            0L
         );
     }
 
@@ -143,7 +145,8 @@ public record NoiseGeneratorSettings(
             false,
             false,
             false,
-            true
+            true,
+            0L
         );
     }
 
@@ -159,7 +162,8 @@ public record NoiseGeneratorSettings(
             false,
             false,
             false,
-            true
+            true,
+            0L
         );
     }
 
@@ -175,8 +179,129 @@ public record NoiseGeneratorSettings(
             true,
             false,
             false,
-            false
+            false,
+            0L
         );
+    }
+
+    public NoiseGeneratorSettings.Builder asBuilder() {
+        return new NoiseGeneratorSettings.Builder(this);
+    }
+
+    public static class Builder {
+        private NoiseSettings noiseSettings;
+        private BlockState defaultBlock;
+        private BlockState defaultFluid;
+        private NoiseRouter noiseRouter;
+        private SurfaceRules.RuleSource surfaceRule;
+        private List<Climate.ParameterPoint> spawnTarget;
+        private int seaLevel;
+        private boolean disableMobGeneration;
+        private boolean aquifersEnabled;
+        private boolean oreVeinsEnabled;
+        private boolean useLegacyRandomSource;
+        private long salt;
+
+        public Builder(NoiseGeneratorSettings noiseGeneratorSettings) {
+            this.noiseSettings = noiseGeneratorSettings.noiseSettings;
+            this.defaultBlock = noiseGeneratorSettings.defaultBlock;
+            this.defaultFluid = noiseGeneratorSettings.defaultFluid;
+            this.noiseRouter = noiseGeneratorSettings.noiseRouter;
+            this.surfaceRule = noiseGeneratorSettings.surfaceRule;
+            this.spawnTarget = noiseGeneratorSettings.spawnTarget;
+            this.seaLevel = noiseGeneratorSettings.seaLevel;
+            this.disableMobGeneration = noiseGeneratorSettings.disableMobGeneration;
+            this.aquifersEnabled = noiseGeneratorSettings.aquifersEnabled;
+            this.oreVeinsEnabled = noiseGeneratorSettings.oreVeinsEnabled;
+            this.useLegacyRandomSource = noiseGeneratorSettings.useLegacyRandomSource;
+            this.salt = noiseGeneratorSettings.salt;
+        }
+
+        public NoiseGeneratorSettings.Builder noiseSettings(NoiseSettings noiseSettings) {
+            this.noiseSettings = noiseSettings;
+            return this;
+        }
+
+        public NoiseGeneratorSettings.Builder defaultBlock(BlockState blockState) {
+            this.defaultBlock = blockState;
+            return this;
+        }
+
+        public NoiseGeneratorSettings.Builder defaultFluid(BlockState blockState) {
+            this.defaultFluid = blockState;
+            return this;
+        }
+
+        public NoiseGeneratorSettings.Builder noiseRouter(NoiseRouter noiseRouter) {
+            this.noiseRouter = noiseRouter;
+            return this;
+        }
+
+        public NoiseGeneratorSettings.Builder surfaceRule(SurfaceRules.RuleSource ruleSource) {
+            this.surfaceRule = ruleSource;
+            return this;
+        }
+
+        public NoiseGeneratorSettings.Builder modifySurfaceRule(UnaryOperator<SurfaceRules.RuleSource> unaryOperator) {
+            this.surfaceRule = unaryOperator.apply(this.surfaceRule);
+            return this;
+        }
+
+        public NoiseGeneratorSettings.Builder spawnTarget(List<Climate.ParameterPoint> list) {
+            this.spawnTarget = list;
+            return this;
+        }
+
+        public NoiseGeneratorSettings.Builder seaLevel(int i) {
+            this.seaLevel = i;
+            return this;
+        }
+
+        public int seaLevel() {
+            return this.seaLevel;
+        }
+
+        public NoiseGeneratorSettings.Builder disableMobGeneration(boolean bl) {
+            this.disableMobGeneration = bl;
+            return this;
+        }
+
+        public NoiseGeneratorSettings.Builder aquifersEnabled(boolean bl) {
+            this.aquifersEnabled = bl;
+            return this;
+        }
+
+        public NoiseGeneratorSettings.Builder oreVeinsEnabled(boolean bl) {
+            this.oreVeinsEnabled = bl;
+            return this;
+        }
+
+        public NoiseGeneratorSettings.Builder useLegacyRandomSource(boolean bl) {
+            this.useLegacyRandomSource = bl;
+            return this;
+        }
+
+        public NoiseGeneratorSettings.Builder salt(long l) {
+            this.salt = l;
+            return this;
+        }
+
+        public NoiseGeneratorSettings create() {
+            return new NoiseGeneratorSettings(
+                this.noiseSettings,
+                this.defaultBlock,
+                this.defaultFluid,
+                this.noiseRouter,
+                this.surfaceRule,
+                this.spawnTarget,
+                this.seaLevel,
+                this.disableMobGeneration,
+                this.aquifersEnabled,
+                this.oreVeinsEnabled,
+                this.useLegacyRandomSource,
+                this.salt
+            );
+        }
     }
 }
 

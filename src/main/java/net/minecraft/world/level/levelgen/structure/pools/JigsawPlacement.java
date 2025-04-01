@@ -19,9 +19,12 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.util.SequencedPriorityIterator;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
+import net.minecraft.world.level.NoiseColumn;
 import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.JigsawBlock;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
@@ -55,6 +58,7 @@ public class JigsawPlacement {
         BlockPos blockPos,
         boolean bl,
         Optional<Heightmap.Types> optional2,
+        boolean bl2,
         int j,
         PoolAliasLookup poolAliasLookup,
         DimensionPadding dimensionPadding,
@@ -112,8 +116,31 @@ public class JigsawPlacement {
         int m = optional2.isEmpty()
             ? blockPos4.getY()
             : blockPos.getY() + chunkGenerator.getFirstFreeHeight(k, l, optional2.get(), levelHeightAccessor, generationContext.randomState());
-        int n = boundingBox.minY() + poolElementStructurePiece.getGroundLevelDelta();
-        poolElementStructurePiece.move(0, m - n, 0);
+        int n = levelHeightAccessor.getMinY();
+        int o = levelHeightAccessor.getMaxY();
+        if (bl2) {
+            int p = m;
+            NoiseColumn noiseColumn = chunkGenerator.getBaseColumn(k, l, levelHeightAccessor, generationContext.randomState());
+
+            while (m > n + 5 && !isOkSpawnPos(noiseColumn, m)) {
+                m--;
+            }
+
+            if (!isOkSpawnPos(noiseColumn, m)) {
+                m = p;
+
+                while (m < o && !isOkSpawnPos(noiseColumn, m)) {
+                    m++;
+                }
+
+                if (!isOkSpawnPos(noiseColumn, m)) {
+                    m = p;
+                }
+            }
+        }
+
+        int q = boundingBox.minY() + poolElementStructurePiece.getGroundLevelDelta();
+        poolElementStructurePiece.move(0, m - q, 0);
         if (isStartTooCloseToWorldHeightLimits(levelHeightAccessor, dimensionPadding, poolElementStructurePiece.getBoundingBox())) {
             LOGGER.debug(
                 "Center piece {} with bounding box {} does not fit dimension padding {}",
@@ -123,20 +150,20 @@ public class JigsawPlacement {
             );
             return Optional.empty();
         } else {
-            int o = m + vec3i.getY();
+            int r = m + vec3i.getY();
             return Optional.of(
                 new Structure.GenerationStub(
-                    new BlockPos(k, o, l),
+                    new BlockPos(k, r, l),
                     structurePiecesBuilder -> {
                         List<PoolElementStructurePiece> list = Lists.newArrayList();
                         list.add(poolElementStructurePiece);
                         if (i > 0) {
                             AABB aABB = new AABB(
                                 k - j,
-                                Math.max(o - j, levelHeightAccessor.getMinY() + dimensionPadding.bottom()),
+                                Math.max(r - j, n + dimensionPadding.bottom()),
                                 l - j,
                                 k + j + 1,
-                                Math.min(o + j + 1, levelHeightAccessor.getMaxY() + 1 - dimensionPadding.top()),
+                                Math.min(r + j + 1, levelHeightAccessor.getMaxY() + 1 - dimensionPadding.top()),
                                 l + j + 1
                             );
                             VoxelShape voxelShape = Shapes.join(Shapes.create(aABB), Shapes.create(AABB.of(boundingBox)), BooleanOp.ONLY_FIRST);
@@ -161,6 +188,12 @@ public class JigsawPlacement {
                 )
             );
         }
+    }
+
+    private static boolean isOkSpawnPos(NoiseColumn noiseColumn, int i) {
+        BlockState blockState = noiseColumn.getBlock(i);
+        BlockState blockState2 = noiseColumn.getBlock(i + 1);
+        return !blockState.isAir() && !blockState.is(Blocks.WATER) && (blockState2.isAir() || blockState2.is(Blocks.WATER));
     }
 
     private static boolean isStartTooCloseToWorldHeightLimits(
@@ -223,7 +256,7 @@ public class JigsawPlacement {
     }
 
     public static boolean generateJigsaw(
-        ServerLevel serverLevel, Holder<StructureTemplatePool> holder, ResourceLocation resourceLocation, int i, BlockPos blockPos, boolean bl
+        ServerLevel serverLevel, Holder<StructureTemplatePool> holder, Optional<ResourceLocation> optional, int i, BlockPos blockPos, boolean bl
     ) {
         ChunkGenerator chunkGenerator = serverLevel.getChunkSource().getGenerator();
         StructureTemplateManager structureTemplateManager = serverLevel.getStructureManager();
@@ -240,21 +273,22 @@ public class JigsawPlacement {
             serverLevel,
             holderx -> true
         );
-        Optional<Structure.GenerationStub> optional = addPieces(
+        Optional<Structure.GenerationStub> optional2 = addPieces(
             generationContext,
             holder,
-            Optional.of(resourceLocation),
+            optional,
             i,
             blockPos,
             false,
             Optional.empty(),
+            false,
             128,
             PoolAliasLookup.EMPTY,
             JigsawStructure.DEFAULT_DIMENSION_PADDING,
             JigsawStructure.DEFAULT_LIQUID_SETTINGS
         );
-        if (optional.isPresent()) {
-            StructurePiecesBuilder structurePiecesBuilder = optional.get().getPiecesBuilder();
+        if (optional2.isPresent()) {
+            StructurePiecesBuilder structurePiecesBuilder = optional2.get().getPiecesBuilder();
 
             for (StructurePiece structurePiece : structurePiecesBuilder.build().pieces()) {
                 if (structurePiece instanceof PoolElementStructurePiece poolElementStructurePiece) {

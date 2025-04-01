@@ -29,6 +29,7 @@ import net.minecraft.world.phys.Vec3;
 
 public class ThrownEnderpearl extends ThrowableItemProjectile {
     private long ticketTimer = 0L;
+    private boolean wand;
 
     public ThrownEnderpearl(EntityType<? extends ThrownEnderpearl> entityType, Level level) {
         super(entityType, level);
@@ -36,6 +37,11 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
 
     public ThrownEnderpearl(Level level, LivingEntity livingEntity, ItemStack itemStack) {
         super(EntityType.ENDER_PEARL, livingEntity, level, itemStack);
+    }
+
+    public ThrownEnderpearl(Level level, LivingEntity livingEntity, ItemStack itemStack, boolean bl) {
+        this(level, livingEntity, itemStack);
+        this.wand = bl;
     }
 
     @Override
@@ -78,7 +84,7 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
                 return entity;
             }
 
-            for (ServerLevel serverLevel3 : serverLevel.getServer().getAllLevels()) {
+            for (ServerLevel serverLevel3 : serverLevel.theGame().getAllLevels()) {
                 if (serverLevel3 != serverLevel) {
                     entity = serverLevel3.getEntity(uUID);
                     if (entity != null) {
@@ -122,7 +128,7 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
                 Vec3 vec3 = this.oldPosition();
                 if (entity instanceof ServerPlayer serverPlayer) {
                     if (serverPlayer.connection.isAcceptingMessages()) {
-                        if (this.random.nextFloat() < 0.05F && serverLevel.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) {
+                        if (!this.wand && this.random.nextFloat() < 0.05F && serverLevel.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)) {
                             Endermite endermite = EntityType.ENDERMITE.create(serverLevel, EntitySpawnReason.TRIGGERED);
                             if (endermite != null) {
                                 endermite.snapTo(entity.getX(), entity.getY(), entity.getZ(), entity.getYRot(), entity.getXRot());
@@ -142,7 +148,9 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
                         if (serverPlayer2 != null) {
                             serverPlayer2.resetFallDistance();
                             serverPlayer2.resetCurrentImpulseContext();
-                            serverPlayer2.hurtServer(serverPlayer.serverLevel(), this.damageSources().enderPearl(), 5.0F);
+                            if (!this.wand) {
+                                serverPlayer2.hurtServer(serverPlayer.serverLevel(), this.damageSources().enderPearl(), 5.0F);
+                            }
                         }
 
                         this.playSound(serverLevel, vec3);

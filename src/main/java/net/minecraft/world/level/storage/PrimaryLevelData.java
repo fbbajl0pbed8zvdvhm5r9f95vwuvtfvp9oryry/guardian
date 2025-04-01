@@ -3,10 +3,18 @@ package net.minecraft.world.level.storage;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Sets;
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.Lifecycle;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -15,25 +23,38 @@ import net.minecraft.CrashReportCategory;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.server.MinecraftServer;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.TheGame;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.block.entity.MineCrafterBlockEntity;
 import net.minecraft.world.level.border.WorldBorder;
+import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.end.EndDragonFight;
 import net.minecraft.world.level.levelgen.WorldGenSettings;
 import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.mines.MineEventData;
+import net.minecraft.world.level.mines.SpecialMine;
+import net.minecraft.world.level.mines.SpecialMines;
+import net.minecraft.world.level.mines.UnlockMode;
+import net.minecraft.world.level.mines.WorldEffect;
 import net.minecraft.world.level.timers.TimerCallbacks;
 import net.minecraft.world.level.timers.TimerQueue;
 import org.slf4j.Logger;
@@ -43,8 +64,10 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     public static final String LEVEL_NAME = "LevelName";
     protected static final String PLAYER = "Player";
     protected static final String WORLD_GEN_SETTINGS = "WorldGenSettings";
+    protected static final Random RANDOM = new Random();
     private LevelSettings settings;
     private final WorldOptions worldOptions;
+    private Optional<Holder<DimensionType>> hubDimensionType;
     private final PrimaryLevelData.SpecialWorldProperty specialWorldProperty;
     private final Lifecycle worldGenSettingsLifecycle;
     private BlockPos spawnPos;
@@ -72,7 +95,14 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     private final Set<String> knownServerBrands;
     private boolean wasModded;
     private final Set<String> removedFeatureFlags;
-    private final TimerQueue<MinecraftServer> scheduledEvents;
+    private final TimerQueue<TheGame> scheduledEvents;
+    private final List<WorldEffect> worldEffectsUnlocked;
+    private final List<SpecialMine> specialMinesUnlocked;
+    private final List<SpecialMine> specialMinesWon;
+    private int mineCrafterLevel;
+    private int mineCrafterExp;
+    private int levelCount;
+    private final Map<ResourceKey<Level>, MineEventData> events;
 
     private PrimaryLevelData(
         @Nullable CompoundTag compoundTag,
@@ -95,13 +125,22 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         @Nullable UUID uUID,
         Set<String> set,
         Set<String> set2,
-        TimerQueue<MinecraftServer> timerQueue,
+        TimerQueue<TheGame> timerQueue,
         @Nullable CompoundTag compoundTag2,
         EndDragonFight.Data data,
         LevelSettings levelSettings,
         WorldOptions worldOptions,
         PrimaryLevelData.SpecialWorldProperty specialWorldProperty,
-        Lifecycle lifecycle
+        Optional<Holder<DimensionType>> optional,
+        Lifecycle lifecycle,
+        List<WorldEffect> list,
+        List<SpecialMine> list2,
+        List<SpecialMine> list3,
+        Object2IntOpenHashMap<SpecialMine> object2IntOpenHashMap,
+        int q,
+        int r,
+        int s,
+        Map<ResourceKey<Level>, MineEventData> map
     ) {
         this.wasModded = bl;
         this.spawnPos = blockPos;
@@ -130,6 +169,26 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         this.worldOptions = worldOptions;
         this.specialWorldProperty = specialWorldProperty;
         this.worldGenSettingsLifecycle = lifecycle;
+        this.worldEffectsUnlocked = list;
+        this.specialMinesUnlocked = list2;
+        this.specialMinesWon = list3;
+        this.mineCrafterLevel = q;
+        this.mineCrafterExp = r;
+        this.levelCount = s;
+        this.events = new HashMap<>(map);
+        this.hubDimensionType = optional;
+
+        for (WorldEffect worldEffect : BuiltInRegistries.WORLD_EFFECT) {
+            if (worldEffect.unlockMode() == UnlockMode.ALWAYS_UNLOCKED && !list.contains(worldEffect)) {
+                list.add(worldEffect);
+            }
+        }
+
+        for (SpecialMine specialMine : SpecialMines.DEFAULT_UNLOCKED) {
+            if (!list2.contains(specialMine)) {
+                this.unlockSpecialMine(specialMine);
+            }
+        }
     }
 
     public PrimaryLevelData(
@@ -162,7 +221,16 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
             levelSettings.copy(),
             worldOptions,
             specialWorldProperty,
-            lifecycle
+            Optional.empty(),
+            lifecycle,
+            new ArrayList<>(),
+            new ArrayList<>(),
+            new ArrayList<>(),
+            new Object2IntOpenHashMap<>(),
+            0,
+            0,
+            0,
+            Map.of()
         );
     }
 
@@ -204,7 +272,29 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
             levelSettings,
             worldOptions,
             specialWorldProperty,
-            lifecycle
+            dynamic.get("hub_dimension_type").read(DimensionType.CODEC).result(),
+            lifecycle,
+            dynamic.get("effects_unlocked")
+                .asStream()
+                .flatMap(dynamicx -> dynamicx.read(WorldEffect.CODEC).result().stream())
+                .collect(Collectors.toCollection(ArrayList::new)),
+            dynamic.get("special_mines_unlocked")
+                .asStream()
+                .flatMap(dynamicx -> dynamicx.read(SpecialMine.CODEC).result().stream())
+                .collect(Collectors.toCollection(ArrayList::new)),
+            dynamic.get("special_mines_won")
+                .asStream()
+                .flatMap(dynamicx -> dynamicx.read(SpecialMine.CODEC).result().stream())
+                .collect(Collectors.toCollection(ArrayList::new)),
+            dynamic.get("special_mines_rotation")
+                .read(Codec.unboundedMap(SpecialMine.CODEC, Codec.INT))
+                .result()
+                .map(Object2IntOpenHashMap::new)
+                .orElse(new Object2IntOpenHashMap<>()),
+            dynamic.get("mine_crafter_level").asInt(0),
+            dynamic.get("mine_crafter_exp").asInt(0),
+            dynamic.get("level_count").asInt(0),
+            dynamic.get("events").read(Codec.unboundedMap(ResourceKey.codec(Registries.DIMENSION), MineEventData.CODEC)).result().orElse(Map.of())
         );
     }
 
@@ -260,6 +350,7 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         compoundTag.putBoolean("DifficultyLocked", this.difficultyLocked);
         compoundTag.put("GameRules", this.settings.gameRules().createTag());
         compoundTag.store("DragonFight", EndDragonFight.Data.CODEC, this.endDragonFightData);
+        this.hubDimensionType.ifPresent(holder -> compoundTag.store("hub_dimension_type", DimensionType.CODEC, (Holder<DimensionType>)holder));
         if (compoundTag2 != null) {
             compoundTag.put("Player", compoundTag2);
         }
@@ -273,6 +364,13 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
         compoundTag.putInt("WanderingTraderSpawnDelay", this.wanderingTraderSpawnDelay);
         compoundTag.putInt("WanderingTraderSpawnChance", this.wanderingTraderSpawnChance);
         compoundTag.storeNullable("WanderingTraderId", UUIDUtil.CODEC, this.wanderingTraderId);
+        compoundTag.store("effects_unlocked", WorldEffect.CODEC.listOf(), this.worldEffectsUnlocked);
+        compoundTag.store("special_mines_unlocked", SpecialMine.CODEC.listOf(), this.specialMinesUnlocked);
+        compoundTag.store("won_special_mines_won", SpecialMine.CODEC.listOf(), this.specialMinesWon);
+        compoundTag.store("events", Codec.unboundedMap(ResourceKey.codec(Registries.DIMENSION), MineEventData.CODEC), dynamicOps, this.events);
+        compoundTag.putInt("mine_crafter_level", this.mineCrafterLevel);
+        compoundTag.putInt("mine_crafter_exp", this.mineCrafterExp);
+        compoundTag.putInt("level_count", this.levelCount);
     }
 
     private static ListTag stringCollectionToTag(Set<String> set) {
@@ -419,6 +517,16 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     @Override
+    public int getLevelCount() {
+        return this.levelCount;
+    }
+
+    @Override
+    public int incrementAndGetLevelCount() {
+        return ++this.levelCount;
+    }
+
+    @Override
     public WorldBorder.Settings getWorldBorder() {
         return this.worldBorder;
     }
@@ -444,12 +552,94 @@ public class PrimaryLevelData implements ServerLevelData, WorldData {
     }
 
     @Override
+    public void unlockEffect(WorldEffect worldEffect) {
+        this.worldEffectsUnlocked.add(worldEffect);
+    }
+
+    @Override
+    public Iterable<WorldEffect> getUnlockedEffects() {
+        return this.worldEffectsUnlocked;
+    }
+
+    @Override
+    public boolean isSpecialMineUnlocked(SpecialMine specialMine) {
+        return this.specialMinesUnlocked.contains(specialMine);
+    }
+
+    @Override
+    public void unlockSpecialMine(SpecialMine specialMine) {
+        this.specialMinesUnlocked.add(specialMine);
+    }
+
+    @Override
+    public void mineCompleted(Optional<SpecialMine> optional, boolean bl) {
+        if (bl && optional.isPresent()) {
+            this.specialMinesWon.add(optional.get());
+        }
+    }
+
+    @Override
+    public Optional<SpecialMine> getNextSpecialMine(RandomSource randomSource) {
+        if (!this.isSpecialMineLevel(this.getLevelCount() + 1)) {
+            return Optional.empty();
+        }
+
+        List<SpecialMine> list = this.specialMinesUnlocked.stream().filter(specialMine -> !this.specialMinesWon.contains(specialMine)).toList();
+        if (list.isEmpty()) {
+            list = this.specialMinesUnlocked.stream().toList();
+        }
+
+        return Optional.of(Util.getRandom(list, randomSource));
+    }
+
+    public boolean isSpecialMineLevel(int i) {
+        return i % 5 == 0;
+    }
+
+    @Override
+    public boolean isEffectUnlocked(WorldEffect worldEffect) {
+        return this.worldEffectsUnlocked.contains(worldEffect);
+    }
+
+    @Override
+    public Optional<Holder<DimensionType>> hubDimensionType() {
+        return this.hubDimensionType;
+    }
+
+    @Override
+    public void setHubDimensionType(Holder<DimensionType> holder) {
+        this.hubDimensionType = Optional.of(holder);
+    }
+
+    @Override
+    public int getMineCrafterLevel() {
+        return this.mineCrafterLevel;
+    }
+
+    @Override
+    public int getMineCrafterExp() {
+        return this.mineCrafterExp;
+    }
+
+    @Override
+    public void addExperienceToMineCrafter(int i) {
+        for (this.mineCrafterExp += i; this.mineCrafterExp >= MineCrafterBlockEntity.experienceRequiredForLevel(this.mineCrafterLevel); this.mineCrafterLevel++) {
+            this.mineCrafterExp = this.mineCrafterExp - MineCrafterBlockEntity.experienceRequiredForLevel(this.mineCrafterLevel);
+        }
+    }
+
+    @Override
+    public Map<ResourceKey<Level>, MineEventData> events() {
+        return this.events;
+    }
+
+    @Override
     public void setDifficultyLocked(boolean bl) {
         this.difficultyLocked = bl;
     }
 
     @Override
-    public TimerQueue<MinecraftServer> getScheduledEvents() {
+    public TimerQueue<TheGame> getScheduledEvents() {
         return this.scheduledEvents;
     }
 

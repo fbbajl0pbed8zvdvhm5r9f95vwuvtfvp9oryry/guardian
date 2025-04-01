@@ -6,7 +6,6 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
@@ -94,9 +93,8 @@ public interface ContainerEntity extends Container, MenuProvider {
     }
 
     default void unpackChestVehicleLootTable(@Nullable Player player) {
-        MinecraftServer minecraftServer = this.level().getServer();
-        if (this.getContainerLootTable() != null && minecraftServer != null) {
-            LootTable lootTable = minecraftServer.reloadableRegistries().getLootTable(this.getContainerLootTable());
+        if (this.getContainerLootTable() != null && this.level() instanceof ServerLevel serverLevel) {
+            LootTable lootTable = serverLevel.theGame().reloadableRegistries().getLootTable(this.getContainerLootTable());
             if (player != null) {
                 CriteriaTriggers.GENERATE_LOOT.trigger((ServerPlayer)player, this.getContainerLootTable());
             }

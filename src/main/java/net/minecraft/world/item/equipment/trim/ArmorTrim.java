@@ -3,17 +3,19 @@ package net.minecraft.world.item.equipment.trim;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.function.Consumer;
+import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.core.Holder;
-import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipProvider;
 import net.minecraft.world.item.equipment.EquipmentAsset;
@@ -34,7 +36,9 @@ public record ArmorTrim(Holder<TrimMaterial> material, Holder<TrimPattern> patte
         .withStyle(ChatFormatting.GRAY);
 
     @Override
-    public void addToTooltip(Item.TooltipContext tooltipContext, Consumer<Component> consumer, TooltipFlag tooltipFlag, DataComponentGetter dataComponentGetter) {
+    public void addToTooltip(
+        Item.TooltipContext tooltipContext, Consumer<Component> consumer, TooltipFlag tooltipFlag, @Nullable Player player, ItemStack itemStack
+    ) {
         consumer.accept(UPGRADE_TITLE);
         consumer.accept(CommonComponents.space().append(this.pattern.value().copyWithStyle(this.material)));
         consumer.accept(CommonComponents.space().append(this.material.value().description()));

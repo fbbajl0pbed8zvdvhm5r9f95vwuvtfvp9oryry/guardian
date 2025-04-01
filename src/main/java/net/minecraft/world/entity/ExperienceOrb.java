@@ -35,6 +35,7 @@ public class ExperienceOrb extends Entity {
     private static final short DEFAULT_AGE = 0;
     private static final short DEFAULT_VALUE = 0;
     private static final int DEFAULT_COUNT = 1;
+    public static final int PICKUP_AGE_DELAY = 40;
     private int age = 0;
     private int health = 5;
     private int count = 1;
@@ -43,13 +44,22 @@ public class ExperienceOrb extends Entity {
     private final InterpolationHandler interpolation = new InterpolationHandler(this);
 
     public ExperienceOrb(Level level, double d, double e, double f, int i) {
+        this(level, new Vec3(d, e, f), Vec3.ZERO, i);
+    }
+
+    public ExperienceOrb(Level level, Vec3 vec3, Vec3 vec32, int i) {
         this(EntityType.EXPERIENCE_ORB, level);
-        this.setPos(d, e, f);
+        this.setPos(vec3);
         if (!this.level().isClientSide) {
             this.setYRot((float)(this.random.nextDouble() * 360.0));
-            this.setDeltaMovement(
+            Vec3 vec33 = new Vec3(
                 (this.random.nextDouble() * 0.2F - 0.1F) * 2.0, this.random.nextDouble() * 0.2 * 2.0, (this.random.nextDouble() * 0.2F - 0.1F) * 2.0
             );
+            if (vec32.lengthSqr() > 0.0 && vec32.dot(vec33) < 0.0) {
+                vec33 = vec33.scale(-1.0);
+            }
+
+            this.setDeltaMovement(vec33);
         }
 
         this.setValue(i);
@@ -94,14 +104,20 @@ public class ExperienceOrb extends Entity {
                 );
             }
 
-            if (this.tickCount % 20 == 1) {
+            if (this.isOfAge() && this.tickCount % 20 == 1) {
                 this.scanForMerges();
             }
 
-            this.followNearbyPlayer();
+            if (this.isOfAge()) {
+                this.followNearbyPlayer();
+            }
+
             if (this.followingPlayer == null && !this.level().isClientSide && bl) {
-                this.moveTowardsClosestSpace(this.getX(), (this.getBoundingBox().minY + this.getBoundingBox().maxY) / 2.0, this.getZ());
-                this.hasImpulse = true;
+                boolean bl2 = !this.level().noCollision(this.getBoundingBox().move(this.getDeltaMovement()));
+                if (bl2) {
+                    this.moveTowardsClosestSpace(this.getX(), (this.getBoundingBox().minY + this.getBoundingBox().maxY) / 2.0, this.getZ());
+                    this.hasImpulse = true;
+                }
             }
 
             double d = this.getDeltaMovement().y;
@@ -109,7 +125,7 @@ public class ExperienceOrb extends Entity {
             this.applyEffectsFromBlocks();
             float f = 0.98F;
             if (this.onGround()) {
-                f = this.level().getBlockState(this.getBlockPosBelowThatAffectsMyMovement()).getBlock().getFriction() * 0.98F;
+                f = this.level().getBlockState(this.getBlockPosBelowThatAffectsMyMovement()).getBlock().getFriction(this.level().getIsIcy()) * 0.98F;
             }
 
             this.setDeltaMovement(this.getDeltaMovement().scale(f));
@@ -122,6 +138,10 @@ public class ExperienceOrb extends Entity {
                 this.discard();
             }
         }
+    }
+
+    private boolean isOfAge() {
+        return this.age > 40 || this.level().isMine();
     }
 
     private void followNearbyPlayer() {
@@ -161,11 +181,15 @@ public class ExperienceOrb extends Entity {
     }
 
     public static void award(ServerLevel serverLevel, Vec3 vec3, int i) {
+        awardWithDirection(serverLevel, vec3, Vec3.ZERO, i);
+    }
+
+    public static void awardWithDirection(ServerLevel serverLevel, Vec3 vec3, Vec3 vec32, int i) {
         while (i > 0) {
             int j = getExperienceValue(i);
             i -= j;
             if (!tryMergeToExisting(serverLevel, vec3, j)) {
-                serverLevel.addFreshEntity(new ExperienceOrb(serverLevel, vec3.x(), vec3.y(), vec3.z(), j));
+                serverLevel.addFreshEntity(new ExperienceOrb(serverLevel, vec3, vec32, j));
             }
         }
     }
@@ -245,18 +269,20 @@ public class ExperienceOrb extends Entity {
 
     @Override
     public void playerTouch(Player player) {
-        if (player instanceof ServerPlayer serverPlayer) {
-            if (player.takeXpDelay == 0) {
-                player.takeXpDelay = 2;
-                player.take(this, 1);
-                int i = this.repairPlayerItems(serverPlayer, this.getValue());
-                if (i > 0) {
-                    player.giveExperiencePoints(i);
-                }
+        if (this.isOfAge()) {
+            if (player instanceof ServerPlayer serverPlayer && !serverPlayer.isRevisiting()) {
+                if (player.takeXpDelay == 0) {
+                    player.takeXpDelay = 2;
+                    player.take(this, 1);
+                    int i = this.repairPlayerItems(serverPlayer, this.getValue());
+                    if (i > 0) {
+                        player.giveExperiencePoints(i);
+                    }
 
-                this.count--;
-                if (this.count == 0) {
-                    this.discard();
+                    this.count--;
+                    if (this.count == 0) {
+                        this.discard();
+                    }
                 }
             }
         }

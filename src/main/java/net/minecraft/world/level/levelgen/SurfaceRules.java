@@ -8,6 +8,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -170,6 +171,13 @@ public class SurfaceRules {
         }
 
         @Override
+        public SurfaceRules.ConditionSource mapBiomes(Map<ResourceKey<Biome>, ResourceKey<Biome>> map) {
+            return new SurfaceRules.BiomeConditionSource(
+                this.biomes.stream().map(resourceKey -> map.getOrDefault(resourceKey, (ResourceKey<Biome>)resourceKey)).toList()
+            );
+        }
+
+        @Override
         public KeyDispatchDataCodec<? extends SurfaceRules.ConditionSource> codec() {
             return CODEC;
         }
@@ -249,6 +257,10 @@ public class SurfaceRules {
             SurfaceRules.register(registry, "hole", SurfaceRules.Hole.CODEC);
             SurfaceRules.register(registry, "above_preliminary_surface", SurfaceRules.AbovePreliminarySurface.CODEC);
             return SurfaceRules.register(registry, "stone_depth", SurfaceRules.StoneDepthCheck.CODEC);
+        }
+
+        default SurfaceRules.ConditionSource mapBiomes(Map<ResourceKey<Biome>, ResourceKey<Biome>> map) {
+            return this;
         }
 
         KeyDispatchDataCodec<? extends SurfaceRules.ConditionSource> codec();
@@ -551,6 +563,11 @@ public class SurfaceRules {
         );
 
         @Override
+        public SurfaceRules.ConditionSource mapBiomes(Map<ResourceKey<Biome>, ResourceKey<Biome>> map) {
+            return new SurfaceRules.NotConditionSource(this.target.mapBiomes(map));
+        }
+
+        @Override
         public KeyDispatchDataCodec<? extends SurfaceRules.ConditionSource> codec() {
             return CODEC;
         }
@@ -570,6 +587,10 @@ public class SurfaceRules {
             SurfaceRules.register(registry, "block", SurfaceRules.BlockRuleSource.CODEC);
             SurfaceRules.register(registry, "sequence", SurfaceRules.SequenceRuleSource.CODEC);
             return SurfaceRules.register(registry, "condition", SurfaceRules.TestRuleSource.CODEC);
+        }
+
+        default SurfaceRules.RuleSource mapBiomes(Map<ResourceKey<Biome>, ResourceKey<Biome>> map) {
+            return this;
         }
 
         KeyDispatchDataCodec<? extends SurfaceRules.RuleSource> codec();
@@ -594,6 +615,11 @@ public class SurfaceRules {
         static final KeyDispatchDataCodec<SurfaceRules.SequenceRuleSource> CODEC = KeyDispatchDataCodec.of(
             SurfaceRules.RuleSource.CODEC.listOf().xmap(SurfaceRules.SequenceRuleSource::new, SurfaceRules.SequenceRuleSource::sequence).fieldOf("sequence")
         );
+
+        @Override
+        public SurfaceRules.RuleSource mapBiomes(Map<ResourceKey<Biome>, ResourceKey<Biome>> map) {
+            return new SurfaceRules.SequenceRuleSource(this.sequence.stream().map(ruleSource -> ruleSource.mapBiomes(map)).toList());
+        }
 
         @Override
         public KeyDispatchDataCodec<? extends SurfaceRules.RuleSource> codec() {
@@ -716,6 +742,11 @@ public class SurfaceRules {
                     .apply(instance, SurfaceRules.TestRuleSource::new)
             )
         );
+
+        @Override
+        public SurfaceRules.RuleSource mapBiomes(Map<ResourceKey<Biome>, ResourceKey<Biome>> map) {
+            return new SurfaceRules.TestRuleSource(this.ifTrue.mapBiomes(map), this.thenRun.mapBiomes(map));
+        }
 
         @Override
         public KeyDispatchDataCodec<? extends SurfaceRules.RuleSource> codec() {

@@ -35,6 +35,10 @@ public class RenderPipelines {
     private static final RenderPipeline.Snippet MATRICES_COLOR_SNIPPET = RenderPipeline.builder(MATRICES_SNIPPET)
         .withUniform("ColorModulator", UniformType.VEC4)
         .buildSnippet();
+    private static final RenderPipeline.Snippet CODE_SNIPPET = RenderPipeline.builder(MATRICES_COLOR_SNIPPET)
+        .withUniform("GameTime", UniformType.FLOAT)
+        .withUniform("ScreenSize", UniformType.VEC2)
+        .buildSnippet();
     private static final RenderPipeline.Snippet MATRICES_COLOR_FOG_SNIPPET = RenderPipeline.builder(MATRICES_COLOR_SNIPPET, FOG_SNIPPET).buildSnippet();
     private static final RenderPipeline.Snippet MATRICES_COLOR_FOG_OFFSET_SNIPPET = RenderPipeline.builder(MATRICES_COLOR_FOG_SNIPPET)
         .withUniform("ModelOffset", UniformType.VEC3)
@@ -47,6 +51,15 @@ public class RenderPipelines {
         .withVertexShader("core/terrain")
         .withFragmentShader("core/terrain")
         .withSampler("Sampler0")
+        .withSampler("Sampler2")
+        .withVertexFormat(DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS)
+        .buildSnippet();
+    private static final RenderPipeline.Snippet SKY_BLOCK_SNIPPET = RenderPipeline.builder(MATRICES_COLOR_FOG_OFFSET_SNIPPET)
+        .withUniform("TextureMat", UniformType.MATRIX4X4)
+        .withVertexShader("core/sky_block")
+        .withFragmentShader("core/sky_block")
+        .withSampler("Sampler0")
+        .withSampler("Sampler1")
         .withSampler("Sampler2")
         .withVertexFormat(DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS)
         .buildSnippet();
@@ -68,6 +81,14 @@ public class RenderPipelines {
         .withVertexFormat(DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP, VertexFormat.Mode.QUADS)
         .buildSnippet();
     private static final RenderPipeline.Snippet END_PORTAL_SNIPPET = RenderPipeline.builder(MATRICES_SNIPPET, FOG_SNIPPET)
+        .withVertexShader("core/rendertype_end_portal")
+        .withFragmentShader("core/rendertype_end_portal")
+        .withSampler("Sampler0")
+        .withSampler("Sampler1")
+        .withUniform("GameTime", UniformType.FLOAT)
+        .withVertexFormat(DefaultVertexFormat.POSITION, VertexFormat.Mode.QUADS)
+        .buildSnippet();
+    private static final RenderPipeline.Snippet MAP_PORTAL_SNIPPET = RenderPipeline.builder(MATRICES_SNIPPET, FOG_SNIPPET)
         .withVertexShader("core/rendertype_end_portal")
         .withFragmentShader("core/rendertype_end_portal")
         .withSampler("Sampler0")
@@ -136,6 +157,7 @@ public class RenderPipelines {
         .withUniform("OutSize", UniformType.VEC2)
         .buildSnippet();
     public static final RenderPipeline SOLID = register(RenderPipeline.builder(TERRAIN_SNIPPET).withLocation("pipeline/solid").build());
+    public static final RenderPipeline SKY_BLOCK = register(RenderPipeline.builder(SKY_BLOCK_SNIPPET).withLocation("pipeline/sky_block").build());
     public static final RenderPipeline WIREFRAME = register(
         RenderPipeline.builder(TERRAIN_SNIPPET).withLocation("pipeline/wireframe").withPolygonMode(PolygonMode.WIREFRAME).build()
     );
@@ -294,6 +316,19 @@ public class RenderPipelines {
             .withSampler("Sampler0")
             .withBlend(BlendFunction.TRANSLUCENT)
             .withDepthWrite(false)
+            .withVertexFormat(DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS)
+            .build()
+    );
+    public static final RenderPipeline VERY_BRIGHT_VERY_HOT_FIRE = register(
+        RenderPipeline.builder(MATRICES_COLOR_FOG_SNIPPET)
+            .withLocation("pipeline/very_bright_very_hot_fire")
+            .withVertexShader("core/entity")
+            .withFragmentShader("core/entity")
+            .withShaderDefine("ALPHA_CUTOUT", 0.1F)
+            .withShaderDefine("EMISSIVE")
+            .withShaderDefine("NO_OVERLAY")
+            .withShaderDefine("NO_CARDINAL_LIGHTING")
+            .withSampler("Sampler0")
             .withVertexFormat(DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS)
             .build()
     );
@@ -500,6 +535,9 @@ public class RenderPipelines {
     public static final RenderPipeline END_GATEWAY = register(
         RenderPipeline.builder(END_PORTAL_SNIPPET).withLocation("pipeline/end_gateway").withShaderDefine("PORTAL_LAYERS", 16).build()
     );
+    public static final RenderPipeline MAP_GATEWAY = register(
+        RenderPipeline.builder(MAP_PORTAL_SNIPPET).withLocation("pipeline/end_gateway").withShaderDefine("PORTAL_LAYERS", 16).build()
+    );
     public static final RenderPipeline FLAT_CLOUDS = register(
         RenderPipeline.builder(CLOUDS_SNIPPET).withLocation("pipeline/flat_clouds").withCull(false).build()
     );
@@ -592,6 +630,17 @@ public class RenderPipelines {
             .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
             .build()
     );
+    public static final RenderPipeline HUB_SKY = register(
+        RenderPipeline.builder(MATRICES_COLOR_SNIPPET)
+            .withLocation("pipeline/hub_sky")
+            .withVertexShader("core/position_tex_color")
+            .withFragmentShader("core/position_tex_color")
+            .withSampler("Sampler0")
+            .withBlend(BlendFunction.TRANSLUCENT)
+            .withDepthWrite(false)
+            .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
+            .build()
+    );
     public static final RenderPipeline SUNRISE_SUNSET = register(
         RenderPipeline.builder(MATRICES_COLOR_SNIPPET)
             .withLocation("pipeline/sunrise_sunset")
@@ -621,6 +670,29 @@ public class RenderPipelines {
             .withBlend(BlendFunction.OVERLAY)
             .withDepthWrite(false)
             .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.QUADS)
+            .build()
+    );
+    public static final RenderPipeline CODE_SKY = register(
+        RenderPipeline.builder(CODE_SNIPPET)
+            .withLocation("pipeline/code")
+            .withVertexShader("core/position_tex")
+            .withFragmentShader("core/rain")
+            .withSampler("Sampler0")
+            .withDepthWrite(false)
+            .withVertexFormat(DefaultVertexFormat.POSITION_TEX, VertexFormat.Mode.QUADS)
+            .build()
+    );
+    public static final RenderPipeline CODE_PANORAMA = register(
+        RenderPipeline.builder(CODE_SNIPPET)
+            .withLocation("pipeline/code_panorama")
+            .withVertexShader("core/position_tex")
+            .withFragmentShader("core/title_rain")
+            .withSampler("Sampler0")
+            .withDepthWrite(false)
+            .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+            .withColorWrite(true, false)
+            .withBlend(BlendFunction.PANORAMA)
+            .withVertexFormat(DefaultVertexFormat.POSITION_TEX, VertexFormat.Mode.QUADS)
             .build()
     );
     public static final RenderPipeline GUI = register(RenderPipeline.builder(GUI_SNIPPET).withLocation("pipeline/gui").build());

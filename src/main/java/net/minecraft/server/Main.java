@@ -30,6 +30,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.NbtException;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.ReportedNbtException;
 import net.minecraft.network.chat.Component;
 import net.minecraft.obfuscate.DontObfuscate;
@@ -173,10 +174,10 @@ public class Main {
             }
 
             PackRepository packRepository = ServerPacksSource.createPackRepository(levelStorageAccess);
+            WorldLoader.InitConfig initConfig = loadOrCreateConfig(dedicatedServerSettings.getProperties(), dynamic5, bl, packRepository);
 
             WorldStem worldStem;
             try {
-                WorldLoader.InitConfig initConfig = loadOrCreateConfig(dedicatedServerSettings.getProperties(), dynamic5, bl, packRepository);
                 worldStem = Util.<WorldStem>blockUntilDone(
                         executor -> WorldLoader.load(
                             initConfig,
@@ -246,16 +247,13 @@ public class Main {
 
             levelStorageAccess.saveDataTag(frozen, worldData);
             final DedicatedServer dedicatedServer = MinecraftServer.spin(
+                packRepository,
+                worldStem,
+                createWorldReloader(dedicatedServerSettings),
+                LoggerChunkProgressListener::createFromGameruleRadius,
                 threadx -> {
                     DedicatedServer dedicatedServerx = new DedicatedServer(
-                        threadx,
-                        levelStorageAccess,
-                        packRepository,
-                        worldStem,
-                        dedicatedServerSettings,
-                        DataFixers.getDataFixer(),
-                        services,
-                        LoggerChunkProgressListener::createFromGameruleRadius
+                        threadx, levelStorageAccess, dedicatedServerSettings, DataFixers.getDataFixer(), services
                     );
                     dedicatedServerx.setPort(optionSet.valueOf(optionSpec12));
                     dedicatedServerx.setDemo(optionSet.has(optionSpec3));
@@ -279,6 +277,41 @@ public class Main {
         } catch (Exception exception4) {
             LOGGER.error(LogUtils.FATAL_MARKER, "Failed to start the minecraft server", exception4);
         }
+    }
+
+    private static MinecraftServer.WorldReloader createWorldReloader(DedicatedServerSettings dedicatedServerSettings) {
+        return (levelStorageAccess, packRepository, worldStem, compoundTag) -> {
+            try {
+                Dynamic<?> dynamic = new Dynamic<>(NbtOps.INSTANCE, worldStem.worldData().createTag(worldStem.registries().compositeAccess(), null));
+                WorldLoader.PackConfig packConfig = LevelStorageSource.getPackConfig(dynamic, packRepository, false);
+                WorldLoader.InitConfig initConfig = createInitialConfig(packConfig, dedicatedServerSettings.getProperties());
+                return Util.<WorldStem>blockUntilDone(
+                        executor -> WorldLoader.load(
+                            initConfig,
+                            dataLoadContext -> {
+                                Registry<LevelStem> registry = dataLoadContext.datapackDimensions().lookupOrThrow(Registries.LEVEL_STEM);
+                                LevelDataAndDimensions levelDataAndDimensions = LevelStorageSource.getLevelDataAndDimensions(
+                                    dynamic, dataLoadContext.dataConfiguration(), registry, dataLoadContext.datapackWorldgen()
+                                );
+                                return new WorldLoader.DataLoadOutput<>(
+                                    levelDataAndDimensions.worldData(), levelDataAndDimensions.dimensions().dimensionsRegistryAccess()
+                                );
+                            },
+                            WorldStem::new,
+                            Util.backgroundExecutor(),
+                            executor
+                        )
+                    )
+                    .get();
+            } catch (Exception exception) {
+                LOGGER.warn("Failed to reload, returning to existing data", exception);
+                return worldStem;
+            }
+        };
+    }
+
+    private static WorldLoader.InitConfig createInitialConfig(WorldLoader.PackConfig packConfig, DedicatedServerProperties dedicatedServerProperties) {
+        return new WorldLoader.InitConfig(packConfig, Commands.CommandSelection.DEDICATED, dedicatedServerProperties.functionPermissionLevel);
     }
 
     private static void writePidFile(Path path) {
@@ -305,7 +338,7 @@ public class Main {
         }
 
         WorldLoader.PackConfig packConfig = new WorldLoader.PackConfig(packRepository, worldDataConfiguration2, bl, bl2);
-        return new WorldLoader.InitConfig(packConfig, Commands.CommandSelection.DEDICATED, dedicatedServerProperties.functionPermissionLevel);
+        return createInitialConfig(packConfig, dedicatedServerProperties);
     }
 
     private static void forceUpgrade(

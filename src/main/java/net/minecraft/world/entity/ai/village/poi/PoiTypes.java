@@ -123,7 +123,7 @@ public class PoiTypes {
         register(registry, BEEHIVE, getBlockStates(Blocks.BEEHIVE), 0, 1);
         register(registry, BEE_NEST, getBlockStates(Blocks.BEE_NEST), 0, 1);
         register(registry, NETHER_PORTAL, getBlockStates(Blocks.NETHER_PORTAL), 0, 1);
-        register(registry, LODESTONE, getBlockStates(Blocks.LODESTONE), 0, 1);
+        register(registry, LODESTONE, getBlockStates(Blocks.LODESTONE), 1, 1);
         return register(registry, LIGHTNING_ROD, getBlockStates(Blocks.LIGHTNING_ROD), 0, 1);
     }
 }

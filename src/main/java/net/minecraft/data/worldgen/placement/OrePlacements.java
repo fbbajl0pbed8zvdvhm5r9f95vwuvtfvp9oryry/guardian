@@ -29,6 +29,8 @@ public class OrePlacements {
     public static final ResourceKey<PlacedFeature> ORE_BLACKSTONE = PlacementUtils.createKey("ore_blackstone");
     public static final ResourceKey<PlacedFeature> ORE_DIRT = PlacementUtils.createKey("ore_dirt");
     public static final ResourceKey<PlacedFeature> ORE_GRAVEL = PlacementUtils.createKey("ore_gravel");
+    public static final ResourceKey<PlacedFeature> ORE_STONE_UPPER = PlacementUtils.createKey("ore_stone_upper");
+    public static final ResourceKey<PlacedFeature> ORE_STONE_LOWER = PlacementUtils.createKey("ore_stone_lower");
     public static final ResourceKey<PlacedFeature> ORE_GRANITE_UPPER = PlacementUtils.createKey("ore_granite_upper");
     public static final ResourceKey<PlacedFeature> ORE_GRANITE_LOWER = PlacementUtils.createKey("ore_granite_lower");
     public static final ResourceKey<PlacedFeature> ORE_DIORITE_UPPER = PlacementUtils.createKey("ore_diorite_upper");
@@ -82,30 +84,31 @@ public class OrePlacements {
         Holder<ConfiguredFeature<?, ?>> holder6 = holderGetter.getOrThrow(OreFeatures.ORE_BLACKSTONE);
         Holder<ConfiguredFeature<?, ?>> holder7 = holderGetter.getOrThrow(OreFeatures.ORE_DIRT);
         Holder<ConfiguredFeature<?, ?>> holder8 = holderGetter.getOrThrow(OreFeatures.ORE_GRAVEL);
-        Holder<ConfiguredFeature<?, ?>> holder9 = holderGetter.getOrThrow(OreFeatures.ORE_GRANITE);
-        Holder<ConfiguredFeature<?, ?>> holder10 = holderGetter.getOrThrow(OreFeatures.ORE_DIORITE);
-        Holder<ConfiguredFeature<?, ?>> holder11 = holderGetter.getOrThrow(OreFeatures.ORE_ANDESITE);
-        Holder<ConfiguredFeature<?, ?>> holder12 = holderGetter.getOrThrow(OreFeatures.ORE_TUFF);
-        Holder<ConfiguredFeature<?, ?>> holder13 = holderGetter.getOrThrow(OreFeatures.ORE_COAL);
-        Holder<ConfiguredFeature<?, ?>> holder14 = holderGetter.getOrThrow(OreFeatures.ORE_COAL_BURIED);
-        Holder<ConfiguredFeature<?, ?>> holder15 = holderGetter.getOrThrow(OreFeatures.ORE_IRON);
-        Holder<ConfiguredFeature<?, ?>> holder16 = holderGetter.getOrThrow(OreFeatures.ORE_IRON_SMALL);
-        Holder<ConfiguredFeature<?, ?>> holder17 = holderGetter.getOrThrow(OreFeatures.ORE_GOLD);
-        Holder<ConfiguredFeature<?, ?>> holder18 = holderGetter.getOrThrow(OreFeatures.ORE_GOLD_BURIED);
-        Holder<ConfiguredFeature<?, ?>> holder19 = holderGetter.getOrThrow(OreFeatures.ORE_REDSTONE);
-        Holder<ConfiguredFeature<?, ?>> holder20 = holderGetter.getOrThrow(OreFeatures.ORE_DIAMOND_SMALL);
-        Holder<ConfiguredFeature<?, ?>> holder21 = holderGetter.getOrThrow(OreFeatures.ORE_DIAMOND_MEDIUM);
-        Holder<ConfiguredFeature<?, ?>> holder22 = holderGetter.getOrThrow(OreFeatures.ORE_DIAMOND_LARGE);
-        Holder<ConfiguredFeature<?, ?>> holder23 = holderGetter.getOrThrow(OreFeatures.ORE_DIAMOND_BURIED);
-        Holder<ConfiguredFeature<?, ?>> holder24 = holderGetter.getOrThrow(OreFeatures.ORE_LAPIS);
-        Holder<ConfiguredFeature<?, ?>> holder25 = holderGetter.getOrThrow(OreFeatures.ORE_LAPIS_BURIED);
-        Holder<ConfiguredFeature<?, ?>> holder26 = holderGetter.getOrThrow(OreFeatures.ORE_INFESTED);
-        Holder<ConfiguredFeature<?, ?>> holder27 = holderGetter.getOrThrow(OreFeatures.ORE_EMERALD);
-        Holder<ConfiguredFeature<?, ?>> holder28 = holderGetter.getOrThrow(OreFeatures.ORE_ANCIENT_DEBRIS_LARGE);
-        Holder<ConfiguredFeature<?, ?>> holder29 = holderGetter.getOrThrow(OreFeatures.ORE_ANCIENT_DEBRIS_SMALL);
-        Holder<ConfiguredFeature<?, ?>> holder30 = holderGetter.getOrThrow(OreFeatures.ORE_COPPPER_SMALL);
-        Holder<ConfiguredFeature<?, ?>> holder31 = holderGetter.getOrThrow(OreFeatures.ORE_COPPER_LARGE);
-        Holder<ConfiguredFeature<?, ?>> holder32 = holderGetter.getOrThrow(OreFeatures.ORE_CLAY);
+        Holder<ConfiguredFeature<?, ?>> holder9 = holderGetter.getOrThrow(OreFeatures.ORE_STONE);
+        Holder<ConfiguredFeature<?, ?>> holder10 = holderGetter.getOrThrow(OreFeatures.ORE_GRANITE);
+        Holder<ConfiguredFeature<?, ?>> holder11 = holderGetter.getOrThrow(OreFeatures.ORE_DIORITE);
+        Holder<ConfiguredFeature<?, ?>> holder12 = holderGetter.getOrThrow(OreFeatures.ORE_ANDESITE);
+        Holder<ConfiguredFeature<?, ?>> holder13 = holderGetter.getOrThrow(OreFeatures.ORE_TUFF);
+        Holder<ConfiguredFeature<?, ?>> holder14 = holderGetter.getOrThrow(OreFeatures.ORE_COAL);
+        Holder<ConfiguredFeature<?, ?>> holder15 = holderGetter.getOrThrow(OreFeatures.ORE_COAL_BURIED);
+        Holder<ConfiguredFeature<?, ?>> holder16 = holderGetter.getOrThrow(OreFeatures.ORE_IRON);
+        Holder<ConfiguredFeature<?, ?>> holder17 = holderGetter.getOrThrow(OreFeatures.ORE_IRON_SMALL);
+        Holder<ConfiguredFeature<?, ?>> holder18 = holderGetter.getOrThrow(OreFeatures.ORE_GOLD);
+        Holder<ConfiguredFeature<?, ?>> holder19 = holderGetter.getOrThrow(OreFeatures.ORE_GOLD_BURIED);
+        Holder<ConfiguredFeature<?, ?>> holder20 = holderGetter.getOrThrow(OreFeatures.ORE_REDSTONE);
+        Holder<ConfiguredFeature<?, ?>> holder21 = holderGetter.getOrThrow(OreFeatures.ORE_DIAMOND_SMALL);
+        Holder<ConfiguredFeature<?, ?>> holder22 = holderGetter.getOrThrow(OreFeatures.ORE_DIAMOND_MEDIUM);
+        Holder<ConfiguredFeature<?, ?>> holder23 = holderGetter.getOrThrow(OreFeatures.ORE_DIAMOND_LARGE);
+        Holder<ConfiguredFeature<?, ?>> holder24 = holderGetter.getOrThrow(OreFeatures.ORE_DIAMOND_BURIED);
+        Holder<ConfiguredFeature<?, ?>> holder25 = holderGetter.getOrThrow(OreFeatures.ORE_LAPIS);
+        Holder<ConfiguredFeature<?, ?>> holder26 = holderGetter.getOrThrow(OreFeatures.ORE_LAPIS_BURIED);
+        Holder<ConfiguredFeature<?, ?>> holder27 = holderGetter.getOrThrow(OreFeatures.ORE_INFESTED);
+        Holder<ConfiguredFeature<?, ?>> holder28 = holderGetter.getOrThrow(OreFeatures.ORE_EMERALD);
+        Holder<ConfiguredFeature<?, ?>> holder29 = holderGetter.getOrThrow(OreFeatures.ORE_ANCIENT_DEBRIS_LARGE);
+        Holder<ConfiguredFeature<?, ?>> holder30 = holderGetter.getOrThrow(OreFeatures.ORE_ANCIENT_DEBRIS_SMALL);
+        Holder<ConfiguredFeature<?, ?>> holder31 = holderGetter.getOrThrow(OreFeatures.ORE_COPPPER_SMALL);
+        Holder<ConfiguredFeature<?, ?>> holder32 = holderGetter.getOrThrow(OreFeatures.ORE_COPPER_LARGE);
+        Holder<ConfiguredFeature<?, ?>> holder33 = holderGetter.getOrThrow(OreFeatures.ORE_CLAY);
         PlacementUtils.register(
             bootstrapContext, ORE_MAGMA, holder, commonOrePlacement(4, HeightRangePlacement.uniform(VerticalAnchor.absolute(27), VerticalAnchor.absolute(36)))
         );
@@ -139,170 +142,182 @@ public class OrePlacements {
         );
         PlacementUtils.register(
             bootstrapContext,
-            ORE_GRANITE_UPPER,
+            ORE_STONE_UPPER,
             holder9,
+            rareOrePlacement(6, HeightRangePlacement.uniform(VerticalAnchor.absolute(64), VerticalAnchor.absolute(128)))
+        );
+        PlacementUtils.register(
+            bootstrapContext,
+            ORE_STONE_LOWER,
+            holder9,
+            commonOrePlacement(2, HeightRangePlacement.uniform(VerticalAnchor.absolute(0), VerticalAnchor.absolute(60)))
+        );
+        PlacementUtils.register(
+            bootstrapContext,
+            ORE_GRANITE_UPPER,
+            holder10,
             rareOrePlacement(6, HeightRangePlacement.uniform(VerticalAnchor.absolute(64), VerticalAnchor.absolute(128)))
         );
         PlacementUtils.register(
             bootstrapContext,
             ORE_GRANITE_LOWER,
-            holder9,
+            holder10,
             commonOrePlacement(2, HeightRangePlacement.uniform(VerticalAnchor.absolute(0), VerticalAnchor.absolute(60)))
         );
         PlacementUtils.register(
             bootstrapContext,
             ORE_DIORITE_UPPER,
-            holder10,
+            holder11,
             rareOrePlacement(6, HeightRangePlacement.uniform(VerticalAnchor.absolute(64), VerticalAnchor.absolute(128)))
         );
         PlacementUtils.register(
             bootstrapContext,
             ORE_DIORITE_LOWER,
-            holder10,
+            holder11,
             commonOrePlacement(2, HeightRangePlacement.uniform(VerticalAnchor.absolute(0), VerticalAnchor.absolute(60)))
         );
         PlacementUtils.register(
             bootstrapContext,
             ORE_ANDESITE_UPPER,
-            holder11,
+            holder12,
             rareOrePlacement(6, HeightRangePlacement.uniform(VerticalAnchor.absolute(64), VerticalAnchor.absolute(128)))
         );
         PlacementUtils.register(
             bootstrapContext,
             ORE_ANDESITE_LOWER,
-            holder11,
+            holder12,
             commonOrePlacement(2, HeightRangePlacement.uniform(VerticalAnchor.absolute(0), VerticalAnchor.absolute(60)))
         );
         PlacementUtils.register(
-            bootstrapContext, ORE_TUFF, holder12, commonOrePlacement(2, HeightRangePlacement.uniform(VerticalAnchor.bottom(), VerticalAnchor.absolute(0)))
+            bootstrapContext, ORE_TUFF, holder13, commonOrePlacement(2, HeightRangePlacement.uniform(VerticalAnchor.bottom(), VerticalAnchor.absolute(0)))
         );
         PlacementUtils.register(
             bootstrapContext,
             ORE_COAL_UPPER,
-            holder13,
+            holder14,
             commonOrePlacement(30, HeightRangePlacement.uniform(VerticalAnchor.absolute(136), VerticalAnchor.top()))
         );
         PlacementUtils.register(
             bootstrapContext,
             ORE_COAL_LOWER,
-            holder14,
+            holder15,
             commonOrePlacement(20, HeightRangePlacement.triangle(VerticalAnchor.absolute(0), VerticalAnchor.absolute(192)))
         );
         PlacementUtils.register(
             bootstrapContext,
             ORE_IRON_UPPER,
-            holder15,
+            holder16,
             commonOrePlacement(90, HeightRangePlacement.triangle(VerticalAnchor.absolute(80), VerticalAnchor.absolute(384)))
         );
         PlacementUtils.register(
             bootstrapContext,
             ORE_IRON_MIDDLE,
-            holder15,
+            holder16,
             commonOrePlacement(10, HeightRangePlacement.triangle(VerticalAnchor.absolute(-24), VerticalAnchor.absolute(56)))
         );
         PlacementUtils.register(
             bootstrapContext,
             ORE_IRON_SMALL,
-            holder16,
+            holder17,
             commonOrePlacement(10, HeightRangePlacement.uniform(VerticalAnchor.bottom(), VerticalAnchor.absolute(72)))
         );
         PlacementUtils.register(
             bootstrapContext,
             ORE_GOLD_EXTRA,
-            holder17,
+            holder18,
             commonOrePlacement(50, HeightRangePlacement.uniform(VerticalAnchor.absolute(32), VerticalAnchor.absolute(256)))
         );
         PlacementUtils.register(
             bootstrapContext,
             ORE_GOLD,
-            holder18,
+            holder19,
             commonOrePlacement(4, HeightRangePlacement.triangle(VerticalAnchor.absolute(-64), VerticalAnchor.absolute(32)))
         );
         PlacementUtils.register(
             bootstrapContext,
             ORE_GOLD_LOWER,
-            holder18,
+            holder19,
             orePlacement(CountPlacement.of(UniformInt.of(0, 1)), HeightRangePlacement.uniform(VerticalAnchor.absolute(-64), VerticalAnchor.absolute(-48)))
         );
         PlacementUtils.register(
-            bootstrapContext, ORE_REDSTONE, holder19, commonOrePlacement(4, HeightRangePlacement.uniform(VerticalAnchor.bottom(), VerticalAnchor.absolute(15)))
+            bootstrapContext, ORE_REDSTONE, holder20, commonOrePlacement(4, HeightRangePlacement.uniform(VerticalAnchor.bottom(), VerticalAnchor.absolute(15)))
         );
         PlacementUtils.register(
             bootstrapContext,
             ORE_REDSTONE_LOWER,
-            holder19,
+            holder20,
             commonOrePlacement(8, HeightRangePlacement.triangle(VerticalAnchor.aboveBottom(-32), VerticalAnchor.aboveBottom(32)))
         );
         PlacementUtils.register(
             bootstrapContext,
             ORE_DIAMOND,
-            holder20,
+            holder21,
             commonOrePlacement(7, HeightRangePlacement.triangle(VerticalAnchor.aboveBottom(-80), VerticalAnchor.aboveBottom(80)))
         );
         PlacementUtils.register(
             bootstrapContext,
             ORE_DIAMOND_MEDIUM,
-            holder21,
+            holder22,
             commonOrePlacement(2, HeightRangePlacement.uniform(VerticalAnchor.absolute(-64), VerticalAnchor.absolute(-4)))
         );
         PlacementUtils.register(
             bootstrapContext,
             ORE_DIAMOND_LARGE,
-            holder22,
+            holder23,
             rareOrePlacement(9, HeightRangePlacement.triangle(VerticalAnchor.aboveBottom(-80), VerticalAnchor.aboveBottom(80)))
         );
         PlacementUtils.register(
             bootstrapContext,
             ORE_DIAMOND_BURIED,
-            holder23,
+            holder24,
             commonOrePlacement(4, HeightRangePlacement.triangle(VerticalAnchor.aboveBottom(-80), VerticalAnchor.aboveBottom(80)))
         );
         PlacementUtils.register(
             bootstrapContext,
             ORE_LAPIS,
-            holder24,
+            holder25,
             commonOrePlacement(2, HeightRangePlacement.triangle(VerticalAnchor.absolute(-32), VerticalAnchor.absolute(32)))
         );
         PlacementUtils.register(
             bootstrapContext,
             ORE_LAPIS_BURIED,
-            holder25,
+            holder26,
             commonOrePlacement(4, HeightRangePlacement.uniform(VerticalAnchor.bottom(), VerticalAnchor.absolute(64)))
         );
         PlacementUtils.register(
             bootstrapContext,
             ORE_INFESTED,
-            holder26,
+            holder27,
             commonOrePlacement(14, HeightRangePlacement.uniform(VerticalAnchor.bottom(), VerticalAnchor.absolute(63)))
         );
         PlacementUtils.register(
             bootstrapContext,
             ORE_EMERALD,
-            holder27,
+            holder28,
             commonOrePlacement(100, HeightRangePlacement.triangle(VerticalAnchor.absolute(-16), VerticalAnchor.absolute(480)))
         );
         PlacementUtils.register(
             bootstrapContext,
             ORE_ANCIENT_DEBRIS_LARGE,
-            holder28,
+            holder29,
             InSquarePlacement.spread(),
             HeightRangePlacement.triangle(VerticalAnchor.absolute(8), VerticalAnchor.absolute(24)),
             BiomeFilter.biome()
         );
-        PlacementUtils.register(bootstrapContext, ORE_ANCIENT_DEBRIS_SMALL, holder29, InSquarePlacement.spread(), PlacementUtils.RANGE_8_8, BiomeFilter.biome());
+        PlacementUtils.register(bootstrapContext, ORE_ANCIENT_DEBRIS_SMALL, holder30, InSquarePlacement.spread(), PlacementUtils.RANGE_8_8, BiomeFilter.biome());
         PlacementUtils.register(
             bootstrapContext,
             ORE_COPPER,
-            holder30,
+            holder31,
             commonOrePlacement(16, HeightRangePlacement.triangle(VerticalAnchor.absolute(-16), VerticalAnchor.absolute(112)))
         );
         PlacementUtils.register(
             bootstrapContext,
             ORE_COPPER_LARGE,
-            holder31,
+            holder32,
             commonOrePlacement(16, HeightRangePlacement.triangle(VerticalAnchor.absolute(-16), VerticalAnchor.absolute(112)))
         );
-        PlacementUtils.register(bootstrapContext, ORE_CLAY, holder32, commonOrePlacement(46, PlacementUtils.RANGE_BOTTOM_TO_MAX_TERRAIN_HEIGHT));
+        PlacementUtils.register(bootstrapContext, ORE_CLAY, holder33, commonOrePlacement(46, PlacementUtils.RANGE_BOTTOM_TO_MAX_TERRAIN_HEIGHT));
     }
 }
 

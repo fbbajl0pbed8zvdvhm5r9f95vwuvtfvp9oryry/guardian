@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.mines.WorldEffects;
 
 public interface NeutralMob {
     String TAG_ANGER_TIME = "AngerTime";
@@ -72,7 +73,9 @@ public interface NeutralMob {
     }
 
     default boolean isAngryAtAllPlayers(ServerLevel serverLevel) {
-        return serverLevel.getGameRules().getBoolean(GameRules.RULE_UNIVERSAL_ANGER) && this.isAngry() && this.getPersistentAngerTarget() == null;
+        return serverLevel.isActive(WorldEffects.UNIVERSAL_ANGER)
+            ? true
+            : serverLevel.getGameRules().getBoolean(GameRules.RULE_UNIVERSAL_ANGER) && this.isAngry() && this.getPersistentAngerTarget() == null;
     }
 
     default boolean isAngry() {

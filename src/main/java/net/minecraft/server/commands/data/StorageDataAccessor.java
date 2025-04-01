@@ -42,7 +42,7 @@ public class StorageDataAccessor implements DataAccessor {
     private final ResourceLocation id;
 
     static CommandStorage getGlobalTags(CommandContext<CommandSourceStack> commandContext) {
-        return commandContext.getSource().getServer().getCommandStorage();
+        return commandContext.getSource().theGame().getCommandStorage();
     }
 
     StorageDataAccessor(CommandStorage commandStorage, ResourceLocation resourceLocation) {

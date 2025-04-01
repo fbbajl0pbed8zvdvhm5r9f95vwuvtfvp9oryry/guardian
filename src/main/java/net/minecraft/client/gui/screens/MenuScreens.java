@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screens;
 
 import com.google.common.collect.Maps;
 import com.mojang.logging.LogUtils;
+import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -15,6 +16,7 @@ import net.minecraft.client.gui.screens.inventory.CartographyTableScreen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CrafterScreen;
 import net.minecraft.client.gui.screens.inventory.CraftingScreen;
+import net.minecraft.client.gui.screens.inventory.DimensionControlScreen;
 import net.minecraft.client.gui.screens.inventory.DispenserScreen;
 import net.minecraft.client.gui.screens.inventory.EnchantmentScreen;
 import net.minecraft.client.gui.screens.inventory.FurnaceScreen;
@@ -24,6 +26,7 @@ import net.minecraft.client.gui.screens.inventory.LecternScreen;
 import net.minecraft.client.gui.screens.inventory.LoomScreen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.client.gui.screens.inventory.MerchantScreen;
+import net.minecraft.client.gui.screens.inventory.MineCraftingScreen;
 import net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen;
 import net.minecraft.client.gui.screens.inventory.SmithingScreen;
 import net.minecraft.client.gui.screens.inventory.SmokerScreen;
@@ -40,12 +43,12 @@ public class MenuScreens {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Map<MenuType<?>, MenuScreens.ScreenConstructor<?, ?>> SCREENS = Maps.newHashMap();
 
-    public static <T extends AbstractContainerMenu> void create(MenuType<T> menuType, Minecraft minecraft, int i, Component component) {
+    public static <T extends AbstractContainerMenu> void create(MenuType<T> menuType, Minecraft minecraft, int i, Component component, List<Integer> list) {
         MenuScreens.ScreenConstructor<T, ?> screenConstructor = getConstructor(menuType);
         if (screenConstructor == null) {
             LOGGER.warn("Failed to create screen for menu type: {}", BuiltInRegistries.MENU.getKey(menuType));
         } else {
-            screenConstructor.fromPacket(component, menuType, minecraft, i);
+            screenConstructor.fromPacket(component, menuType, minecraft, i, list);
         }
     }
 
@@ -96,18 +99,20 @@ public class MenuScreens {
         register(MenuType.HOPPER, HopperScreen::new);
         register(MenuType.LECTERN, LecternScreen::new);
         register(MenuType.LOOM, LoomScreen::new);
+        register(MenuType.MAP_MAKING, MineCraftingScreen::new);
         register(MenuType.MERCHANT, MerchantScreen::new);
         register(MenuType.SHULKER_BOX, ShulkerBoxScreen::new);
         register(MenuType.SMITHING, SmithingScreen::new);
         register(MenuType.SMOKER, SmokerScreen::new);
         register(MenuType.CARTOGRAPHY_TABLE, CartographyTableScreen::new);
         register(MenuType.STONECUTTER, StonecutterScreen::new);
+        register(MenuType.DIMENSION_CONTROL, DimensionControlScreen::new);
     }
 
     @Environment(EnvType.CLIENT)
     interface ScreenConstructor<T extends AbstractContainerMenu, U extends Screen & MenuAccess<T>> {
-        default void fromPacket(Component component, MenuType<T> menuType, Minecraft minecraft, int i) {
-            U screen = this.create(menuType.create(i, minecraft.player.getInventory()), minecraft.player.getInventory(), component);
+        default void fromPacket(Component component, MenuType<T> menuType, Minecraft minecraft, int i, List<Integer> list) {
+            U screen = this.create(menuType.create(i, minecraft.player.getInventory(), list), minecraft.player.getInventory(), component);
             minecraft.player.containerMenu = screen.getMenu();
             minecraft.setScreen(screen);
         }

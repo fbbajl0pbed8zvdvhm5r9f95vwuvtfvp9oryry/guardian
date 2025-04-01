@@ -128,7 +128,7 @@ public abstract class AbstractMinecartContainer extends AbstractMinecart impleme
             return null;
         }
 
-        this.unpackChestVehicleLootTable(inventory.player);
+        this.unpackChestVehicleLootTable(inventory.getPlayer());
         return this.createMenu(i, inventory);
     }
 

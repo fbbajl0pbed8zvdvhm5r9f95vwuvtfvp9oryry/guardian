@@ -3,6 +3,7 @@ package net.minecraft.client.renderer.entity;
 import com.google.common.collect.Maps;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Map;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.AdultAndBabyModelPair;
@@ -14,10 +15,13 @@ import net.minecraft.client.renderer.entity.layers.SimpleEquipmentLayer;
 import net.minecraft.client.renderer.entity.state.PigRenderState;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.animal.PigVariant;
+import net.minecraft.world.level.Level;
 
 @Environment(EnvType.CLIENT)
 public class PigRenderer extends MobRenderer<Pig, PigRenderState, PigModel> {
@@ -64,6 +68,12 @@ public class PigRenderer extends MobRenderer<Pig, PigRenderState, PigModel> {
 
     public PigRenderState createRenderState() {
         return new PigRenderState();
+    }
+
+    public PigRenderState createSpecialRenderStateBecauseImLazyMojangDevAndItsTimeToHack(@Nullable Level level) {
+        PigRenderState pigRenderState = (PigRenderState)super.createSpecialRenderStateBecauseImLazyMojangDevAndItsTimeToHack(level);
+        pigRenderState.variant = level != null ? level.registryAccess().lookupOrThrow(Registries.PIG_VARIANT).getAny().map(Holder::value).orElse(null) : null;
+        return pigRenderState;
     }
 
     public void extractRenderState(Pig pig, PigRenderState pigRenderState, float f) {

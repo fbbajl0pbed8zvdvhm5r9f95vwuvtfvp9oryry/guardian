@@ -66,6 +66,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.mines.WorldEffects;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -379,7 +380,7 @@ public class PiglinAi {
         if (piglin.isAdult()) {
             boolean bl2 = isBarterCurrency(itemStack);
             if (bl && bl2) {
-                throwItems(piglin, getBarterResponseItems(piglin));
+                throwItems(piglin, getBarterResponseItems(serverLevel, piglin));
             } else if (!bl2) {
                 boolean bl3 = !piglin.equipItemIfPossible(serverLevel, itemStack).isEmpty();
                 if (!bl3) {
@@ -440,8 +441,8 @@ public class PiglinAi {
         }
     }
 
-    private static List<ItemStack> getBarterResponseItems(Piglin piglin) {
-        LootTable lootTable = piglin.level().getServer().reloadableRegistries().getLootTable(BuiltInLootTables.PIGLIN_BARTERING);
+    private static List<ItemStack> getBarterResponseItems(ServerLevel serverLevel, Piglin piglin) {
+        LootTable lootTable = serverLevel.theGame().reloadableRegistries().getLootTable(BuiltInLootTables.PIGLIN_BARTERING);
         return lootTable.getRandomItems(
             new LootParams.Builder((ServerLevel)piglin.level()).withParameter(LootContextParams.THIS_ENTITY, piglin).create(LootContextParamSets.PIGLIN_BARTER)
         );
@@ -526,10 +527,10 @@ public class PiglinAi {
     public static void angerNearbyPiglins(ServerLevel serverLevel, Player player, boolean bl) {
         List<Piglin> list = player.level().getEntitiesOfClass(Piglin.class, player.getBoundingBox().inflate(16.0));
         list.stream().filter(PiglinAi::isIdle).filter(piglin -> !bl || BehaviorUtils.canSee(piglin, player)).forEach(piglin -> {
-            if (serverLevel.getGameRules().getBoolean(GameRules.RULE_UNIVERSAL_ANGER)) {
-                setAngerTargetToNearestTargetablePlayerIfFound(serverLevel, piglin, player);
-            } else {
+            if (!serverLevel.getGameRules().getBoolean(GameRules.RULE_UNIVERSAL_ANGER) && !serverLevel.isActive(WorldEffects.UNIVERSAL_ANGER)) {
                 setAngerTarget(serverLevel, piglin, player);
+            } else {
+                setAngerTargetToNearestTargetablePlayerIfFound(serverLevel, piglin, player);
             }
         });
     }
@@ -588,12 +589,13 @@ public class PiglinAi {
         if (!abstractPiglin.getBrain().isActive(Activity.AVOID)) {
             if (Sensor.isEntityAttackableIgnoringLineOfSight(serverLevel, abstractPiglin, livingEntity)) {
                 if (!BehaviorUtils.isOtherTargetMuchFurtherAwayThanCurrentAttackTarget(abstractPiglin, livingEntity, 4.0)) {
-                    if (livingEntity.getType() == EntityType.PLAYER && serverLevel.getGameRules().getBoolean(GameRules.RULE_UNIVERSAL_ANGER)) {
-                        setAngerTargetToNearestTargetablePlayerIfFound(serverLevel, abstractPiglin, livingEntity);
-                        broadcastUniversalAnger(serverLevel, abstractPiglin);
-                    } else {
+                    if (livingEntity.getType() != EntityType.PLAYER
+                        || !serverLevel.getGameRules().getBoolean(GameRules.RULE_UNIVERSAL_ANGER) && !serverLevel.isActive(WorldEffects.UNIVERSAL_ANGER)) {
                         setAngerTarget(serverLevel, abstractPiglin, livingEntity);
                         broadcastAngerTarget(serverLevel, abstractPiglin, livingEntity);
+                    } else {
+                        setAngerTargetToNearestTargetablePlayerIfFound(serverLevel, abstractPiglin, livingEntity);
+                        broadcastUniversalAnger(serverLevel, abstractPiglin);
                     }
                 }
             }
@@ -683,7 +685,8 @@ public class PiglinAi {
                 dontKillAnyMoreHoglinsForAWhile(abstractPiglin);
             }
 
-            if (livingEntity.getType() == EntityType.PLAYER && serverLevel.getGameRules().getBoolean(GameRules.RULE_UNIVERSAL_ANGER)) {
+            if (livingEntity.getType() == EntityType.PLAYER
+                && (serverLevel.getGameRules().getBoolean(GameRules.RULE_UNIVERSAL_ANGER) || serverLevel.isActive(WorldEffects.UNIVERSAL_ANGER))) {
                 abstractPiglin.getBrain().setMemoryWithExpiry(MemoryModuleType.UNIVERSAL_ANGER, true, 600L);
             }
         }

@@ -431,7 +431,7 @@ public class FishingHook extends Projectile {
 
     public int retrieve(ItemStack itemStack) {
         Player player = this.getPlayerOwner();
-        if (!this.level().isClientSide && player != null && !this.shouldStopFishing(player)) {
+        if (this.level() instanceof ServerLevel serverLevel && player != null && !this.shouldStopFishing(player)) {
             int i = 0;
             if (this.hookedIn != null) {
                 this.pullEntity(this.hookedIn);
@@ -445,7 +445,7 @@ public class FishingHook extends Projectile {
                     .withParameter(LootContextParams.THIS_ENTITY, this)
                     .withLuck(this.luck + player.getLuck())
                     .create(LootContextParamSets.FISHING);
-                LootTable lootTable = this.level().getServer().reloadableRegistries().getLootTable(BuiltInLootTables.FISHING);
+                LootTable lootTable = serverLevel.theGame().reloadableRegistries().getLootTable(BuiltInLootTables.FISHING);
                 List<ItemStack> list = lootTable.getRandomItems(lootParams);
                 CriteriaTriggers.FISHING_ROD_HOOKED.trigger((ServerPlayer)player, itemStack, this, list);
 

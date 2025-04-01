@@ -59,7 +59,7 @@ public class DragonLandingApproachPhase extends AbstractDragonPhaseInstance {
             int j;
             if (player != null) {
                 Vec3 vec3 = new Vec3(player.getX(), 0.0, player.getZ()).normalize();
-                j = this.dragon.findClosestNode(-vec3.x * 40.0, 105.0, -vec3.z * 40.0);
+                j = this.dragon.findClosestNode(-vec3.x * 40.0, blockPos.getY() + 16, -vec3.z * 40.0);
             } else {
                 j = this.dragon.findClosestNode(40.0, blockPos.getY(), 0.0);
             }

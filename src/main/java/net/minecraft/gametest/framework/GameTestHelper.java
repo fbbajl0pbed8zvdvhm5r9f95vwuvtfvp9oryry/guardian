@@ -23,6 +23,7 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.TheGame;
 import net.minecraft.server.commands.FillBiomeCommand;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -306,9 +307,8 @@ public class GameTestHelper {
     @Deprecated(forRemoval = true)
     public ServerPlayer makeMockServerPlayerInLevel() {
         CommonListenerCookie commonListenerCookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "test-mock-player"), false);
-        ServerPlayer serverPlayer = new ServerPlayer(
-            this.getLevel().getServer(), this.getLevel(), commonListenerCookie.gameProfile(), commonListenerCookie.clientInformation()
-        ) {
+        TheGame theGame = this.getLevel().theGame();
+        ServerPlayer serverPlayer = new ServerPlayer(theGame, this.getLevel(), commonListenerCookie.gameProfile(), commonListenerCookie.clientInformation()) {
             @Override
             public GameType gameMode() {
                 return GameType.CREATIVE;
@@ -316,7 +316,7 @@ public class GameTestHelper {
         };
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
         new EmbeddedChannel(connection);
-        this.getLevel().getServer().getPlayerList().placeNewPlayer(connection, serverPlayer, commonListenerCookie);
+        theGame.playerList().placeNewPlayer(connection, serverPlayer, commonListenerCookie);
         return serverPlayer;
     }
 

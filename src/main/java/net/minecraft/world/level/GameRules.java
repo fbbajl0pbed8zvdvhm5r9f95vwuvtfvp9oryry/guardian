@@ -26,7 +26,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
-import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TheGame;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.flag.FeatureFlagSet;
@@ -86,10 +86,10 @@ public class GameRules {
         "sendCommandFeedback", GameRules.Category.CHAT, GameRules.BooleanValue.create(true)
     );
     public static final GameRules.Key<GameRules.BooleanValue> RULE_REDUCEDDEBUGINFO = register(
-        "reducedDebugInfo", GameRules.Category.MISC, GameRules.BooleanValue.create(false, (minecraftServer, booleanValue) -> {
+        "reducedDebugInfo", GameRules.Category.MISC, GameRules.BooleanValue.create(false, (theGame, booleanValue) -> {
             byte b = (byte)(booleanValue.get() ? 22 : 23);
 
-            for (ServerPlayer serverPlayer : minecraftServer.getPlayerList().getPlayers()) {
+            for (ServerPlayer serverPlayer : theGame.playerList().getPlayers()) {
                 serverPlayer.connection.send(new ClientboundEntityEventPacket(serverPlayer, b));
             }
         })
@@ -113,8 +113,8 @@ public class GameRules {
         "doWeatherCycle", GameRules.Category.UPDATES, GameRules.BooleanValue.create(true)
     );
     public static final GameRules.Key<GameRules.BooleanValue> RULE_LIMITED_CRAFTING = register(
-        "doLimitedCrafting", GameRules.Category.PLAYER, GameRules.BooleanValue.create(false, (minecraftServer, booleanValue) -> {
-            for (ServerPlayer serverPlayer : minecraftServer.getPlayerList().getPlayers()) {
+        "doLimitedCrafting", GameRules.Category.PLAYER, GameRules.BooleanValue.create(false, (theGame, booleanValue) -> {
+            for (ServerPlayer serverPlayer : theGame.playerList().getPlayers()) {
                 serverPlayer.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.LIMITED_CRAFTING, booleanValue.get() ? 1.0F : 0.0F));
             }
         })
@@ -138,8 +138,8 @@ public class GameRules {
         "doInsomnia", GameRules.Category.SPAWNING, GameRules.BooleanValue.create(true)
     );
     public static final GameRules.Key<GameRules.BooleanValue> RULE_DO_IMMEDIATE_RESPAWN = register(
-        "doImmediateRespawn", GameRules.Category.PLAYER, GameRules.BooleanValue.create(false, (minecraftServer, booleanValue) -> {
-            for (ServerPlayer serverPlayer : minecraftServer.getPlayerList().getPlayers()) {
+        "doImmediateRespawn", GameRules.Category.PLAYER, GameRules.BooleanValue.create(false, (theGame, booleanValue) -> {
+            for (ServerPlayer serverPlayer : theGame.playerList().getPlayers()) {
                 serverPlayer.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.IMMEDIATE_RESPAWN, booleanValue.get() ? 1.0F : 0.0F));
             }
         })
@@ -210,11 +210,11 @@ public class GameRules {
     public static final GameRules.Key<GameRules.IntegerValue> RULE_MINECART_MAX_SPEED = register(
         "minecartMaxSpeed",
         GameRules.Category.MISC,
-        GameRules.IntegerValue.create(8, 1, 1000, FeatureFlagSet.of(FeatureFlags.MINECART_IMPROVEMENTS), (minecraftServer, integerValue) -> {})
+        GameRules.IntegerValue.create(8, 1, 1000, FeatureFlagSet.of(FeatureFlags.MINECART_IMPROVEMENTS), (theGame, integerValue) -> {})
     );
     public static final GameRules.Key<GameRules.IntegerValue> RULE_SPAWN_CHUNK_RADIUS = register(
-        "spawnChunkRadius", GameRules.Category.MISC, GameRules.IntegerValue.create(2, 0, 32, FeatureFlagSet.of(), (minecraftServer, integerValue) -> {
-            ServerLevel serverLevel = minecraftServer.overworld();
+        "spawnChunkRadius", GameRules.Category.MISC, GameRules.IntegerValue.create(2, 0, 32, FeatureFlagSet.of(), (theGame, integerValue) -> {
+            ServerLevel serverLevel = theGame.overworld();
             serverLevel.setDefaultSpawnPos(serverLevel.getSharedSpawnPos(), serverLevel.getSharedSpawnAngle());
         })
     );
@@ -316,13 +316,13 @@ public class GameRules {
         }
     }
 
-    public void assignFrom(GameRules gameRules, @Nullable MinecraftServer minecraftServer) {
-        gameRules.rules.keySet().forEach(key -> this.assignCap((GameRules.Key<?>)key, gameRules, minecraftServer));
+    public void assignFrom(GameRules gameRules, @Nullable TheGame theGame) {
+        gameRules.rules.keySet().forEach(key -> this.assignCap((GameRules.Key<?>)key, gameRules, theGame));
     }
 
-    private <T extends GameRules.Value<T>> void assignCap(GameRules.Key<T> key, GameRules gameRules, @Nullable MinecraftServer minecraftServer) {
+    private <T extends GameRules.Value<T>> void assignCap(GameRules.Key<T> key, GameRules gameRules, @Nullable TheGame theGame) {
         T value = gameRules.getRule(key);
-        this.<T>getRule(key).setFrom(value, minecraftServer);
+        this.<T>getRule(key).setFrom(value, theGame);
     }
 
     public boolean getBoolean(GameRules.Key<GameRules.BooleanValue> key) {
@@ -336,7 +336,7 @@ public class GameRules {
     public static class BooleanValue extends GameRules.Value<GameRules.BooleanValue> {
         private boolean value;
 
-        static GameRules.Type<GameRules.BooleanValue> create(boolean bl, BiConsumer<MinecraftServer, GameRules.BooleanValue> biConsumer) {
+        static GameRules.Type<GameRules.BooleanValue> create(boolean bl, BiConsumer<TheGame, GameRules.BooleanValue> biConsumer) {
             return new GameRules.Type<>(
                 BoolArgumentType::bool,
                 type -> new GameRules.BooleanValue(type, bl),
@@ -348,7 +348,7 @@ public class GameRules {
         }
 
         static GameRules.Type<GameRules.BooleanValue> create(boolean bl) {
-            return create(bl, (minecraftServer, booleanValue) -> {});
+            return create(bl, (theGame, booleanValue) -> {});
         }
 
         public BooleanValue(GameRules.Type<GameRules.BooleanValue> type, boolean bl) {
@@ -365,9 +365,9 @@ public class GameRules {
             return this.value;
         }
 
-        public void set(boolean bl, @Nullable MinecraftServer minecraftServer) {
+        public void set(boolean bl, @Nullable TheGame theGame) {
             this.value = bl;
-            this.onChanged(minecraftServer);
+            this.onChanged(theGame);
         }
 
         @Override
@@ -393,9 +393,9 @@ public class GameRules {
             return new GameRules.BooleanValue(this.type, this.value);
         }
 
-        public void setFrom(GameRules.BooleanValue booleanValue, @Nullable MinecraftServer minecraftServer) {
+        public void setFrom(GameRules.BooleanValue booleanValue, @Nullable TheGame theGame) {
             this.value = booleanValue.value;
-            this.onChanged(minecraftServer);
+            this.onChanged(theGame);
         }
     }
 
@@ -433,7 +433,7 @@ public class GameRules {
     public static class IntegerValue extends GameRules.Value<GameRules.IntegerValue> {
         private int value;
 
-        private static GameRules.Type<GameRules.IntegerValue> create(int i, BiConsumer<MinecraftServer, GameRules.IntegerValue> biConsumer) {
+        private static GameRules.Type<GameRules.IntegerValue> create(int i, BiConsumer<TheGame, GameRules.IntegerValue> biConsumer) {
             return new GameRules.Type<>(
                 IntegerArgumentType::integer,
                 type -> new GameRules.IntegerValue(type, i),
@@ -445,7 +445,7 @@ public class GameRules {
         }
 
         static GameRules.Type<GameRules.IntegerValue> create(
-            int i, int j, int k, FeatureFlagSet featureFlagSet, BiConsumer<MinecraftServer, GameRules.IntegerValue> biConsumer
+            int i, int j, int k, FeatureFlagSet featureFlagSet, BiConsumer<TheGame, GameRules.IntegerValue> biConsumer
         ) {
             return new GameRules.Type<>(
                 () -> IntegerArgumentType.integer(j, k),
@@ -458,7 +458,7 @@ public class GameRules {
         }
 
         static GameRules.Type<GameRules.IntegerValue> create(int i) {
-            return create(i, (minecraftServer, integerValue) -> {});
+            return create(i, (theGame, integerValue) -> {});
         }
 
         public IntegerValue(GameRules.Type<GameRules.IntegerValue> type, int i) {
@@ -475,9 +475,9 @@ public class GameRules {
             return this.value;
         }
 
-        public void set(int i, @Nullable MinecraftServer minecraftServer) {
+        public void set(int i, @Nullable TheGame theGame) {
             this.value = i;
-            this.onChanged(minecraftServer);
+            this.onChanged(theGame);
         }
 
         @Override
@@ -525,9 +525,9 @@ public class GameRules {
             return new GameRules.IntegerValue(this.type, this.value);
         }
 
-        public void setFrom(GameRules.IntegerValue integerValue, @Nullable MinecraftServer minecraftServer) {
+        public void setFrom(GameRules.IntegerValue integerValue, @Nullable TheGame theGame) {
             this.value = integerValue.value;
-            this.onChanged(minecraftServer);
+            this.onChanged(theGame);
         }
     }
 
@@ -571,7 +571,7 @@ public class GameRules {
     public static class Type<T extends GameRules.Value<T>> {
         final Supplier<ArgumentType<?>> argument;
         private final Function<GameRules.Type<T>, T> constructor;
-        final BiConsumer<MinecraftServer, T> callback;
+        final BiConsumer<TheGame, T> callback;
         private final GameRules.VisitorCaller<T> visitorCaller;
         final Class<T> valueClass;
         final FeatureFlagSet requiredFeatures;
@@ -579,7 +579,7 @@ public class GameRules {
         Type(
             Supplier<ArgumentType<?>> supplier,
             Function<GameRules.Type<T>, T> function,
-            BiConsumer<MinecraftServer, T> biConsumer,
+            BiConsumer<TheGame, T> biConsumer,
             GameRules.VisitorCaller<T> visitorCaller,
             Class<T> class_,
             FeatureFlagSet featureFlagSet
@@ -620,12 +620,12 @@ public class GameRules {
 
         public void setFromArgument(CommandContext<CommandSourceStack> commandContext, String string) {
             this.updateFromArgument(commandContext, string);
-            this.onChanged(commandContext.getSource().getServer());
+            this.onChanged(commandContext.getSource().theGame());
         }
 
-        protected void onChanged(@Nullable MinecraftServer minecraftServer) {
-            if (minecraftServer != null) {
-                this.type.callback.accept(minecraftServer, this.getSelf());
+        protected void onChanged(@Nullable TheGame theGame) {
+            if (theGame != null) {
+                this.type.callback.accept(theGame, this.getSelf());
             }
         }
 
@@ -644,7 +644,7 @@ public class GameRules {
 
         protected abstract T copy();
 
-        public abstract void setFrom(T value, @Nullable MinecraftServer minecraftServer);
+        public abstract void setFrom(T value, @Nullable TheGame theGame);
     }
 
     interface VisitorCaller<T extends GameRules.Value<T>> {

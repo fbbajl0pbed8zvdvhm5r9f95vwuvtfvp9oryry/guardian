@@ -12,6 +12,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.monster.warden.Warden;
+import net.minecraft.world.entity.schedule.Activity;
 
 public class WardenEntitySensor extends NearestLivingEntitySensor<Warden> {
     @Override
@@ -21,12 +22,14 @@ public class WardenEntitySensor extends NearestLivingEntitySensor<Warden> {
 
     protected void doTick(ServerLevel serverLevel, Warden warden) {
         super.doTick(serverLevel, warden);
-        getClosest(warden, livingEntity -> livingEntity.getType() == EntityType.PLAYER)
-            .or(() -> getClosest(warden, livingEntity -> livingEntity.getType() != EntityType.PLAYER))
-            .ifPresentOrElse(
-                livingEntity -> warden.getBrain().setMemory(MemoryModuleType.NEAREST_ATTACKABLE, livingEntity),
-                () -> warden.getBrain().eraseMemory(MemoryModuleType.NEAREST_ATTACKABLE)
-            );
+        if (!warden.getBrain().isActive(Activity.ACTING)) {
+            getClosest(warden, livingEntity -> livingEntity.getType() == EntityType.PLAYER)
+                .or(() -> getClosest(warden, livingEntity -> livingEntity.getType() != EntityType.PLAYER))
+                .ifPresentOrElse(
+                    livingEntity -> warden.getBrain().setMemory(MemoryModuleType.NEAREST_ATTACKABLE, livingEntity),
+                    () -> warden.getBrain().eraseMemory(MemoryModuleType.NEAREST_ATTACKABLE)
+                );
+        }
     }
 
     private static Optional<LivingEntity> getClosest(Warden warden, Predicate<LivingEntity> predicate) {

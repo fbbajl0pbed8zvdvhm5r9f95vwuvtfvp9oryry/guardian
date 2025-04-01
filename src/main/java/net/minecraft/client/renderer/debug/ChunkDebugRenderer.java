@@ -14,9 +14,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientChunkCache;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.SectionPos;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.TheGame;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
@@ -40,9 +40,9 @@ public class ChunkDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         double g = Util.getNanos();
         if (g - this.lastUpdateTime > 3.0E9) {
             this.lastUpdateTime = g;
-            IntegratedServer integratedServer = this.minecraft.getSingleplayerServer();
-            if (integratedServer != null) {
-                this.data = new ChunkDebugRenderer.ChunkData(integratedServer, d, f);
+            TheGame theGame = this.minecraft.getSingleplayerGame();
+            if (theGame != null) {
+                this.data = new ChunkDebugRenderer.ChunkData(theGame, d, f);
             } else {
                 this.data = null;
             }
@@ -87,7 +87,7 @@ public class ChunkDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         final Map<ChunkPos, String> clientData;
         final CompletableFuture<Map<ChunkPos, String>> serverData;
 
-        ChunkData(final IntegratedServer integratedServer, final double d, final double e) {
+        ChunkData(final TheGame theGame, final double d, final double e) {
             ClientLevel clientLevel = ChunkDebugRenderer.this.minecraft.level;
             ResourceKey<Level> resourceKey = clientLevel.dimension();
             int i = SectionPos.posToSectionCoord(d);
@@ -113,8 +113,8 @@ public class ChunkDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
             }
 
             this.clientData = builder.build();
-            this.serverData = integratedServer.submit(() -> {
-                ServerLevel serverLevel = integratedServer.getLevel(resourceKey);
+            this.serverData = theGame.eventLoop().submit(() -> {
+                ServerLevel serverLevel = theGame.getLevel(resourceKey);
                 if (serverLevel == null) {
                     return ImmutableMap.of();
                 }

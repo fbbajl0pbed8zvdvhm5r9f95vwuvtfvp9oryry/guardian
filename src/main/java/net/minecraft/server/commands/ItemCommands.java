@@ -61,7 +61,7 @@ public class ItemCommands {
         (object, object2) -> Component.translatableEscape("commands.item.target.no_changed.known_item", object, object2)
     );
     private static final SuggestionProvider<CommandSourceStack> SUGGEST_MODIFIER = (commandContext, suggestionsBuilder) -> {
-        ReloadableServerRegistries.Holder holder = commandContext.getSource().getServer().reloadableRegistries();
+        ReloadableServerRegistries.Holder holder = commandContext.getSource().theGame().reloadableRegistries();
         return SharedSuggestionProvider.suggestResource(holder.getKeys(Registries.ITEM_MODIFIER), suggestionsBuilder);
     };
 

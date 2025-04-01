@@ -43,14 +43,14 @@ public class StonecutterMenu extends AbstractContainerMenu {
     };
     final ResultContainer resultContainer = new ResultContainer();
 
-    public StonecutterMenu(int i, Inventory inventory) {
+    public StonecutterMenu(int i, Inventory inventory, List<Integer> list) {
         this(i, inventory, ContainerLevelAccess.NULL);
     }
 
     public StonecutterMenu(int i, Inventory inventory, final ContainerLevelAccess containerLevelAccess) {
         super(MenuType.STONECUTTER, i);
         this.access = containerLevelAccess;
-        this.level = inventory.player.level();
+        this.level = inventory.getPlayer().level();
         this.inputSlot = this.addSlot(new Slot(this.container, 0, 20, 33));
         this.resultSlot = this.addSlot(new Slot(this.resultContainer, 1, 143, 33) {
             @Override

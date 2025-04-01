@@ -64,6 +64,11 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
         this.globalFluidPicker = Suppliers.memoize(() -> createFluidPicker(holder.value()));
     }
 
+    @Override
+    public NoiseGeneratorSettings getNoiseGeneratorSettings() {
+        return this.settings.value();
+    }
+
     private static Aquifer.FluidPicker createFluidPicker(NoiseGeneratorSettings noiseGeneratorSettings) {
         Aquifer.FluidStatus fluidStatus = new Aquifer.FluidStatus(-54, Blocks.LAVA.defaultBlockState());
         int i = noiseGeneratorSettings.seaLevel();
@@ -100,10 +105,6 @@ public final class NoiseBasedChunkGenerator extends ChunkGenerator {
     @Override
     protected MapCodec<? extends ChunkGenerator> codec() {
         return CODEC;
-    }
-
-    public Holder<NoiseGeneratorSettings> generatorSettings() {
-        return this.settings;
     }
 
     public boolean stable(ResourceKey<NoiseGeneratorSettings> resourceKey) {

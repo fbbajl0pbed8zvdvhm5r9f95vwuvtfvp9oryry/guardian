@@ -127,7 +127,7 @@ public final class WeightedList<E> {
     }
 
     public static class Builder<E> {
-        private final ImmutableList.Builder<Weighted<E>> result = ImmutableList.builder();
+        private ImmutableList.Builder<Weighted<E>> result = ImmutableList.builder();
 
         public WeightedList.Builder<E> add(E object) {
             return this.add(object, 1);
@@ -140,6 +140,11 @@ public final class WeightedList<E> {
 
         public WeightedList<E> build() {
             return new WeightedList<>(this.result.build());
+        }
+
+        public WeightedList.Builder<E> clear() {
+            this.result = ImmutableList.builder();
+            return this;
         }
     }
 

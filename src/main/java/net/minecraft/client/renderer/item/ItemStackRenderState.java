@@ -100,7 +100,9 @@ public class ItemStackRenderState {
     public enum FoilType {
         NONE,
         STANDARD,
-        SPECIAL;
+        SPECIAL,
+        WON,
+        LOST;
     }
 
     @Environment(EnvType.CLIENT)

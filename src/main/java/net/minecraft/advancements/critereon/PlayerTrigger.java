@@ -5,10 +5,15 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.advancements.Criterion;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.PlayerUnlock;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.mines.SpecialMine;
+import net.minecraft.world.level.mines.WorldEffect;
 
 public class PlayerTrigger extends SimpleCriterionTrigger<PlayerTrigger.TriggerInstance> {
     @Override
@@ -53,6 +58,137 @@ public class PlayerTrigger extends SimpleCriterionTrigger<PlayerTrigger.TriggerI
 
         public static Criterion<PlayerTrigger.TriggerInstance> tick() {
             return CriteriaTriggers.TICK.createCriterion(new PlayerTrigger.TriggerInstance(Optional.empty()));
+        }
+
+        public static Criterion<PlayerTrigger.TriggerInstance> playerUnlockUnlocked() {
+            return CriteriaTriggers.PLAYER_UNLOCK_UNLOCKED.createCriterion(new PlayerTrigger.TriggerInstance(Optional.empty()));
+        }
+
+        public static Criterion<PlayerTrigger.TriggerInstance> playerUnlockBought() {
+            return CriteriaTriggers.PLAYER_UNLOCK_BOUGHT.createCriterion(new PlayerTrigger.TriggerInstance(Optional.empty()));
+        }
+
+        public static Criterion<PlayerTrigger.TriggerInstance> playerUnlockBought(Optional<EntityPredicate> optional) {
+            return CriteriaTriggers.PLAYER_UNLOCK_BOUGHT.createCriterion(new PlayerTrigger.TriggerInstance(EntityPredicate.wrap(optional)));
+        }
+
+        public static Criterion<PlayerTrigger.TriggerInstance> playerUnlockBought(Holder<PlayerUnlock> holder) {
+            return CriteriaTriggers.PLAYER_UNLOCK_BOUGHT
+                .createCriterion(
+                    new PlayerTrigger.TriggerInstance(
+                        Optional.of(
+                            EntityPredicate.wrap(
+                                EntityPredicate.Builder.entity()
+                                    .subPredicate(
+                                        PlayerPredicate.Builder.player().withPlayerUnlocks(UnlockPredicate.Builder.unlocks().isUnlocked(holder)).build()
+                                    )
+                            )
+                        )
+                    )
+                );
+        }
+
+        public static Criterion<PlayerTrigger.TriggerInstance> mineRevisitorActivated() {
+            return CriteriaTriggers.MINE_REVISITOR_ACTIVATED.createCriterion(new PlayerTrigger.TriggerInstance(Optional.empty()));
+        }
+
+        public static Criterion<PlayerTrigger.TriggerInstance> mineCrafterUpgraded() {
+            return CriteriaTriggers.MINE_CRAFTER_UPGRADED.createCriterion(new PlayerTrigger.TriggerInstance(Optional.empty()));
+        }
+
+        public static Criterion<PlayerTrigger.TriggerInstance> levelCompleted() {
+            return CriteriaTriggers.LEVEL_COMPLETED.createCriterion(new PlayerTrigger.TriggerInstance(Optional.empty()));
+        }
+
+        public static Criterion<PlayerTrigger.TriggerInstance> specialMineCompleted() {
+            return CriteriaTriggers.SPECIAL_MINE_COMPLETED.createCriterion(new PlayerTrigger.TriggerInstance(Optional.empty()));
+        }
+
+        public static Criterion<PlayerTrigger.TriggerInstance> specialMineCompleted(SpecialMine specialMine) {
+            return CriteriaTriggers.SPECIAL_MINE_COMPLETED
+                .createCriterion(
+                    new PlayerTrigger.TriggerInstance(
+                        Optional.of(
+                            EntityPredicate.wrap(
+                                EntityPredicate.Builder.entity()
+                                    .located(
+                                        LocationPredicate.Builder.location().setSpecialMine(BuiltInRegistries.SPECIAL_MINE.getResourceKey(specialMine).get())
+                                    )
+                            )
+                        )
+                    )
+                );
+        }
+
+        @SafeVarargs
+        public static Criterion<PlayerTrigger.TriggerInstance> levelCompletedWithPlayerUnlocks(Holder<PlayerUnlock>... holders) {
+            return CriteriaTriggers.LEVEL_COMPLETED
+                .createCriterion(
+                    new PlayerTrigger.TriggerInstance(
+                        Optional.of(
+                            EntityPredicate.wrap(
+                                EntityPredicate.Builder.entity()
+                                    .subPredicate(
+                                        PlayerPredicate.Builder.player().withPlayerUnlocks(UnlockPredicate.Builder.unlocks().isUnlocked(holders)).build()
+                                    )
+                            )
+                        )
+                    )
+                );
+        }
+
+        @SafeVarargs
+        public static Criterion<PlayerTrigger.TriggerInstance> specialMineCompletedWithPlayerUnlocks(Holder<PlayerUnlock>... holders) {
+            return CriteriaTriggers.SPECIAL_MINE_COMPLETED
+                .createCriterion(
+                    new PlayerTrigger.TriggerInstance(
+                        Optional.of(
+                            EntityPredicate.wrap(
+                                EntityPredicate.Builder.entity()
+                                    .subPredicate(
+                                        PlayerPredicate.Builder.player().withPlayerUnlocks(UnlockPredicate.Builder.unlocks().isUnlocked(holders)).build()
+                                    )
+                            )
+                        )
+                    )
+                );
+        }
+
+        public static Criterion<PlayerTrigger.TriggerInstance> specialMineCompletedWithEffects(WorldEffect... worldEffects) {
+            return CriteriaTriggers.SPECIAL_MINE_COMPLETED
+                .createCriterion(
+                    new PlayerTrigger.TriggerInstance(
+                        Optional.of(
+                            EntityPredicate.wrap(EntityPredicate.Builder.entity().located(LocationPredicate.Builder.location().hasWorldEffects(worldEffects)))
+                        )
+                    )
+                );
+        }
+
+        public static Criterion<PlayerTrigger.TriggerInstance> levelCompletedWithEffects(WorldEffect... worldEffects) {
+            return CriteriaTriggers.LEVEL_COMPLETED
+                .createCriterion(
+                    new PlayerTrigger.TriggerInstance(
+                        Optional.of(
+                            EntityPredicate.wrap(EntityPredicate.Builder.entity().located(LocationPredicate.Builder.location().hasWorldEffects(worldEffects)))
+                        )
+                    )
+                );
+        }
+
+        public static Criterion<PlayerTrigger.TriggerInstance> levelFailed() {
+            return CriteriaTriggers.LEVEL_FAILED.createCriterion(new PlayerTrigger.TriggerInstance(Optional.empty()));
+        }
+
+        public static Criterion<PlayerTrigger.TriggerInstance> levelFailedWithEffects(WorldEffect... worldEffects) {
+            return CriteriaTriggers.LEVEL_FAILED
+                .createCriterion(
+                    new PlayerTrigger.TriggerInstance(
+                        Optional.of(
+                            EntityPredicate.wrap(EntityPredicate.Builder.entity().located(LocationPredicate.Builder.location().hasWorldEffects(worldEffects)))
+                        )
+                    )
+                );
         }
 
         public static Criterion<PlayerTrigger.TriggerInstance> walkOnBlockWithEquipment(

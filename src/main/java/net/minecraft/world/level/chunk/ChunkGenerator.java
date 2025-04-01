@@ -60,6 +60,7 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
+import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.RandomSupport;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
@@ -110,6 +111,11 @@ public abstract class ChunkGenerator {
 
     public Optional<ResourceKey<MapCodec<? extends ChunkGenerator>>> getTypeNameForDataFixer() {
         return BuiltInRegistries.CHUNK_GENERATOR.getResourceKey(this.codec());
+    }
+
+    @Nullable
+    public NoiseGeneratorSettings getNoiseGeneratorSettings() {
+        return null;
     }
 
     public CompletableFuture<ChunkAccess> createBiomes(RandomState randomState, Blender blender, StructureManager structureManager, ChunkAccess chunkAccess) {
@@ -561,7 +567,7 @@ public abstract class ChunkGenerator {
     ) {
         Structure structure = structureSelectionEntry.structure().value();
         int i = fetchReferences(structureManager, chunkAccess, sectionPos, structure);
-        HolderSet<Biome> holderSet = structure.biomes();
+        HolderSet<Biome> holderSet = structure.filteredBiomes(HolderSet.direct(this.biomeSource.possibleBiomes()));
         Predicate<Holder<Biome>> predicate = holderSet::contains;
         StructureStart structureStart = structure.generate(
             structureSelectionEntry.structure(),

@@ -9,10 +9,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.function.Consumer;
+import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.core.Holder;
-import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.CommonComponents;
@@ -240,10 +240,10 @@ public record PotionContents(Optional<Holder<Potion>> potion, Optional<Integer> 
     }
 
     @Override
-    public void addToTooltip(Item.TooltipContext tooltipContext, Consumer<Component> consumer, TooltipFlag tooltipFlag, DataComponentGetter dataComponentGetter) {
-        addPotionTooltip(
-            this.getAllEffects(), consumer, dataComponentGetter.getOrDefault(DataComponents.POTION_DURATION_SCALE, 1.0F), tooltipContext.tickRate()
-        );
+    public void addToTooltip(
+        Item.TooltipContext tooltipContext, Consumer<Component> consumer, TooltipFlag tooltipFlag, @Nullable Player player, ItemStack itemStack
+    ) {
+        addPotionTooltip(this.getAllEffects(), consumer, itemStack.getOrDefault(DataComponents.POTION_DURATION_SCALE, 1.0F), tooltipContext.tickRate());
     }
 }
 

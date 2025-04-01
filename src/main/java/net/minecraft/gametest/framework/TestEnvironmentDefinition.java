@@ -15,8 +15,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.RegistryFileCodec;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerFunctionManager;
+import net.minecraft.server.TheGame;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.StringRepresentable;
@@ -91,14 +91,11 @@ public interface TestEnvironmentDefinition {
         }
 
         private static void run(ServerLevel serverLevel, ResourceLocation resourceLocation) {
-            MinecraftServer minecraftServer = serverLevel.getServer();
-            ServerFunctionManager serverFunctionManager = minecraftServer.getFunctions();
+            TheGame theGame = serverLevel.theGame();
+            ServerFunctionManager serverFunctionManager = serverLevel.theGame().getFunctions();
             Optional<CommandFunction<CommandSourceStack>> optional = serverFunctionManager.get(resourceLocation);
             if (optional.isPresent()) {
-                CommandSourceStack commandSourceStack = minecraftServer.createCommandSourceStack()
-                    .withPermission(2)
-                    .withSuppressedOutput()
-                    .withLevel(serverLevel);
+                CommandSourceStack commandSourceStack = theGame.createCommandSourceStack().withPermission(2).withSuppressedOutput().withLevel(serverLevel);
                 serverFunctionManager.execute(optional.get(), commandSourceStack);
             } else {
                 LOGGER.error("Test Batch failed for non-existent function {}", resourceLocation);
@@ -132,28 +129,28 @@ public interface TestEnvironmentDefinition {
         @Override
         public void setup(ServerLevel serverLevel) {
             GameRules gameRules = serverLevel.getGameRules();
-            MinecraftServer minecraftServer = serverLevel.getServer();
+            TheGame theGame = serverLevel.theGame();
 
             for (TestEnvironmentDefinition.SetGameRules.Entry<Boolean, GameRules.BooleanValue> entry : this.boolRules) {
-                gameRules.getRule(entry.key()).set(entry.value(), minecraftServer);
+                gameRules.getRule(entry.key()).set(entry.value(), theGame);
             }
 
             for (TestEnvironmentDefinition.SetGameRules.Entry<Integer, GameRules.IntegerValue> entry2 : this.intRules) {
-                gameRules.getRule(entry2.key()).set(entry2.value(), minecraftServer);
+                gameRules.getRule(entry2.key()).set(entry2.value(), theGame);
             }
         }
 
         @Override
         public void teardown(ServerLevel serverLevel) {
             GameRules gameRules = serverLevel.getGameRules();
-            MinecraftServer minecraftServer = serverLevel.getServer();
+            TheGame theGame = serverLevel.theGame();
 
             for (TestEnvironmentDefinition.SetGameRules.Entry<Boolean, GameRules.BooleanValue> entry : this.boolRules) {
-                gameRules.getRule(entry.key()).setFrom(GameRules.getType(entry.key()).createRule(), minecraftServer);
+                gameRules.getRule(entry.key()).setFrom(GameRules.getType(entry.key()).createRule(), theGame);
             }
 
             for (TestEnvironmentDefinition.SetGameRules.Entry<Integer, GameRules.IntegerValue> entry2 : this.intRules) {
-                gameRules.getRule(entry2.key()).setFrom(GameRules.getType(entry2.key()).createRule(), minecraftServer);
+                gameRules.getRule(entry2.key()).setFrom(GameRules.getType(entry2.key()).createRule(), theGame);
             }
         }
 

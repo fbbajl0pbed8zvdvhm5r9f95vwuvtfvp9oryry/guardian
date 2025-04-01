@@ -31,16 +31,16 @@ public class CraftingMenu extends AbstractCraftingMenu {
     private final Player player;
     private boolean placingRecipe;
 
-    public CraftingMenu(int i, Inventory inventory) {
+    public CraftingMenu(int i, Inventory inventory, List<Integer> list) {
         this(i, inventory, ContainerLevelAccess.NULL);
     }
 
     public CraftingMenu(int i, Inventory inventory, ContainerLevelAccess containerLevelAccess) {
         super(MenuType.CRAFTING, i, 3, 3);
         this.access = containerLevelAccess;
-        this.player = inventory.player;
+        this.player = inventory.getPlayer();
         this.addResultSlot(this.player, 124, 35);
-        this.addCraftingGridSlots(30, 17);
+        this.addCraftingGridSlots(this.player, 30, 17);
         this.addStandardInventorySlots(inventory, 8, 84);
     }
 
@@ -55,7 +55,7 @@ public class CraftingMenu extends AbstractCraftingMenu {
         CraftingInput craftingInput = craftingContainer.asCraftInput();
         ServerPlayer serverPlayer = (ServerPlayer)player;
         ItemStack itemStack = ItemStack.EMPTY;
-        Optional<RecipeHolder<CraftingRecipe>> optional = serverLevel.getServer()
+        Optional<RecipeHolder<CraftingRecipe>> optional = serverLevel.theGame()
             .getRecipeManager()
             .getRecipeFor(RecipeType.CRAFTING, craftingInput, serverLevel, recipeHolder);
         if (optional.isPresent()) {

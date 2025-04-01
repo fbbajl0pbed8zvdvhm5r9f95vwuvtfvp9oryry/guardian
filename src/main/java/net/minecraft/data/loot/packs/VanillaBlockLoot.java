@@ -28,6 +28,7 @@ import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.DecoratedPotBlock;
 import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.MangrovePropaguleBlock;
+import net.minecraft.world.level.block.MobTrophyBlock;
 import net.minecraft.world.level.block.NetherWartBlock;
 import net.minecraft.world.level.block.PitcherCropBlock;
 import net.minecraft.world.level.block.PotatoBlock;
@@ -35,6 +36,8 @@ import net.minecraft.world.level.block.SeaPickleBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.level.block.TntBlock;
+import net.minecraft.world.level.block.TrophyBlock;
+import net.minecraft.world.level.block.TrophyType;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.storage.loot.IntRange;
@@ -47,8 +50,10 @@ import net.minecraft.world.level.storage.loot.entries.LootItem;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntryContainer;
 import net.minecraft.world.level.storage.loot.entries.LootPoolSingletonContainer;
 import net.minecraft.world.level.storage.loot.functions.ApplyBonusCount;
+import net.minecraft.world.level.storage.loot.functions.CopyBlockState;
 import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
 import net.minecraft.world.level.storage.loot.functions.LimitCount;
+import net.minecraft.world.level.storage.loot.functions.SetComponentsFunction;
 import net.minecraft.world.level.storage.loot.functions.SetItemCountFunction;
 import net.minecraft.world.level.storage.loot.predicates.BonusLevelTableCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
@@ -235,6 +240,7 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.dropSelf(Blocks.REDSTONE_WIRE);
         this.dropSelf(Blocks.DIAMOND_BLOCK);
         this.dropSelf(Blocks.CRAFTING_TABLE);
+        this.dropSelf(Blocks.DIMENSION_CONTROL);
         this.dropSelf(Blocks.OAK_SIGN);
         this.dropSelf(Blocks.SPRUCE_SIGN);
         this.dropSelf(Blocks.BIRCH_SIGN);
@@ -974,6 +980,8 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.add(Blocks.SMOKER, block -> this.createNameableBlockEntityTable(block));
         this.add(Blocks.BLAST_FURNACE, block -> this.createNameableBlockEntityTable(block));
         this.add(Blocks.BARREL, block -> this.createNameableBlockEntityTable(block));
+        this.dropSelf(Blocks.MINE_CRAFTER);
+        this.dropSelf(Blocks.MINE_REVISITOR);
         this.dropSelf(Blocks.CARTOGRAPHY_TABLE);
         this.dropSelf(Blocks.FLETCHING_TABLE);
         this.dropSelf(Blocks.GRINDSTONE);
@@ -1038,6 +1046,21 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         );
         this.add(Blocks.BEE_NEST, block -> this.createBeeNestDrop(block));
         this.add(Blocks.BEEHIVE, block -> this.createBeeHiveDrop(block));
+        this.add(
+            Blocks.MOB_TROPHY,
+            block -> LootTable.lootTable()
+                .withPool(
+                    LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(
+                            LootItem.lootTableItem(block)
+                                .apply(CopyBlockState.copyState(block).copy(MobTrophyBlock.GRADE))
+                                .apply(
+                                    CopyComponentsFunction.copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY).include(DataComponents.MOB_TROPHY_TYPE)
+                                )
+                        )
+                )
+        );
         this.add(Blocks.OAK_LEAVES, block -> this.createOakLeavesDrops(block, Blocks.OAK_SAPLING, NORMAL_LEAVES_SAPLING_CHANCES));
         this.add(Blocks.SPRUCE_LEAVES, block -> this.createLeavesDrops(block, Blocks.SPRUCE_SAPLING, NORMAL_LEAVES_SAPLING_CHANCES));
         this.add(Blocks.BIRCH_LEAVES, block -> this.createLeavesDrops(block, Blocks.BIRCH_SAPLING, NORMAL_LEAVES_SAPLING_CHANCES));
@@ -1514,6 +1537,24 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
         this.add(Blocks.REINFORCED_DEEPSLATE, noDrop());
         this.add(Blocks.SUSPICIOUS_SAND, noDrop());
         this.add(Blocks.SUSPICIOUS_GRAVEL, noDrop());
+        this.addTrophies();
+    }
+
+    private void addTrophies() {
+        LootPool.Builder builder = LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F));
+
+        for (TrophyType trophyType : TrophyType.values()) {
+            builder.add(
+                LootItem.lootTableItem(Items.TROPHY)
+                    .when(
+                        LootItemBlockStatePropertyCondition.hasBlockStateProperties(Blocks.TROPHY)
+                            .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(TrophyBlock.TYPE, trophyType))
+                    )
+                    .apply(SetComponentsFunction.setComponent(DataComponents.TROPHY_TYPE, trophyType))
+            );
+        }
+
+        this.add(Blocks.TROPHY, LootTable.lootTable().withPool(builder));
     }
 
     private LootTable.Builder createDecoratedPotTable(Block block) {

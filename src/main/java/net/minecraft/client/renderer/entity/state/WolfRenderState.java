@@ -9,7 +9,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
-public class WolfRenderState extends LivingEntityRenderState {
+public class WolfRenderState extends HoldingEntityRenderState {
     private static final ResourceLocation DEFAULT_TEXTURE = ResourceLocation.withDefaultNamespace("textures/entity/wolf/wolf.png");
     public boolean isAngry;
     public boolean isSitting;

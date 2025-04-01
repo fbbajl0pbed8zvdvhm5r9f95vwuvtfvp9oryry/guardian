@@ -10,12 +10,13 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.SpikeFeature;
 import net.minecraft.world.level.levelgen.feature.configurations.SpikeConfiguration;
+import org.jetbrains.annotations.NotNull;
 
 public enum DragonRespawnAnimation {
     START {
         @Override
         public void tick(ServerLevel serverLevel, EndDragonFight endDragonFight, List<EndCrystal> list, int i, BlockPos blockPos) {
-            BlockPos blockPos2 = new BlockPos(0, 128, 0);
+            BlockPos blockPos2 = DragonRespawnAnimation.getPosAbovePortal(endDragonFight);
 
             for (EndCrystal endCrystal : list) {
                 endCrystal.setBeamTarget(blockPos2);
@@ -29,7 +30,7 @@ public enum DragonRespawnAnimation {
         public void tick(ServerLevel serverLevel, EndDragonFight endDragonFight, List<EndCrystal> list, int i, BlockPos blockPos) {
             if (i < 100) {
                 if (i == 0 || i == 50 || i == 51 || i == 52 || i >= 95) {
-                    serverLevel.levelEvent(3001, new BlockPos(0, 128, 0), 0);
+                    serverLevel.levelEvent(3001, DragonRespawnAnimation.getPosAbovePortal(endDragonFight), 0);
                 }
             } else {
                 endDragonFight.setRespawnStage(SUMMONING_PILLARS);
@@ -64,7 +65,11 @@ public enum DragonRespawnAnimation {
                         serverLevel.explode(
                             null, endSpike.getCenterX() + 0.5F, endSpike.getHeight(), endSpike.getCenterZ() + 0.5F, 5.0F, Level.ExplosionInteraction.BLOCK
                         );
-                        SpikeConfiguration spikeConfiguration = new SpikeConfiguration(true, ImmutableList.of(endSpike), new BlockPos(0, 128, 0));
+                        SpikeConfiguration spikeConfiguration = new SpikeConfiguration(
+                            true,
+                            ImmutableList.of(endSpike),
+                            endDragonFight.portalLocation != null ? endDragonFight.portalLocation.above(16) : new BlockPos(0, 128, 0)
+                        );
                         Feature.END_SPIKE
                             .place(
                                 spikeConfiguration,
@@ -93,13 +98,13 @@ public enum DragonRespawnAnimation {
                     endCrystal.discard();
                 }
             } else if (i >= 80) {
-                serverLevel.levelEvent(3001, new BlockPos(0, 128, 0), 0);
+                serverLevel.levelEvent(3001, DragonRespawnAnimation.getPosAbovePortal(endDragonFight), 0);
             } else if (i == 0) {
                 for (EndCrystal endCrystal2 : list) {
                     endCrystal2.setBeamTarget(new BlockPos(0, 128, 0));
                 }
             } else if (i < 5) {
-                serverLevel.levelEvent(3001, new BlockPos(0, 128, 0), 0);
+                serverLevel.levelEvent(3001, DragonRespawnAnimation.getPosAbovePortal(endDragonFight), 0);
             }
         }
     },
@@ -108,6 +113,11 @@ public enum DragonRespawnAnimation {
         public void tick(ServerLevel serverLevel, EndDragonFight endDragonFight, List<EndCrystal> list, int i, BlockPos blockPos) {
         }
     };
+
+    @NotNull
+    static BlockPos getPosAbovePortal(EndDragonFight endDragonFight) {
+        return endDragonFight.portalLocation != null ? endDragonFight.portalLocation.above(16) : new BlockPos(0, 128, 0);
+    }
 
     public abstract void tick(ServerLevel serverLevel, EndDragonFight endDragonFight, List<EndCrystal> list, int i, BlockPos blockPos);
 }

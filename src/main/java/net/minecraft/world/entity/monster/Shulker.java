@@ -291,6 +291,10 @@ public class Shulker extends AbstractGolem implements Enemy {
         this.setYRot(0.0F);
         this.yHeadRot = this.getYRot();
         this.setOldPosAndRot();
+        if (entitySpawnReason == EntitySpawnReason.NATURAL) {
+            this.setVariant(Optional.of(Util.getRandom(DyeColor.values(), this.getRandom())));
+        }
+
         return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
     }
 

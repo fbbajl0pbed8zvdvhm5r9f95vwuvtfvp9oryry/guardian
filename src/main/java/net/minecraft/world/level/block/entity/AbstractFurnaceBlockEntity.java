@@ -50,7 +50,8 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
     public static final int DATA_LIT_DURATION = 1;
     public static final int DATA_COOKING_PROGRESS = 2;
     public static final int DATA_COOKING_TOTAL_TIME = 3;
-    public static final int NUM_DATA_VALUES = 4;
+    public static final int DATA_SUPER_CHARGE_LEVEL = 4;
+    public static final int NUM_DATA_VALUES = 5;
     public static final int BURN_TIME_STANDARD = 200;
     public static final int BURN_COOL_SPEED = 2;
     private static final Codec<Map<ResourceKey<Recipe<?>>, Integer>> RECIPES_USED_CODEC = Codec.unboundedMap(Recipe.KEY_CODEC, Codec.INT);
@@ -63,6 +64,7 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
     int litTotalTime;
     int cookingTimer;
     int cookingTotalTime;
+    int superChargeLevel;
     protected final ContainerData dataAccess = new ContainerData() {
         @Override
         public int get(int i) {
@@ -75,6 +77,8 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
                     return AbstractFurnaceBlockEntity.this.cookingTimer;
                 case 3:
                     return AbstractFurnaceBlockEntity.this.cookingTotalTime;
+                case 4:
+                    return AbstractFurnaceBlockEntity.this.superChargeLevel;
                 default:
                     return 0;
             }
@@ -94,12 +98,15 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
                     break;
                 case 3:
                     AbstractFurnaceBlockEntity.this.cookingTotalTime = j;
+                    break;
+                case 4:
+                    AbstractFurnaceBlockEntity.this.superChargeLevel = j;
             }
         }
 
         @Override
         public int getCount() {
-            return 4;
+            return 5;
         }
     };
     private final Reference2IntOpenHashMap<ResourceKey<Recipe<?>>> recipesUsed = new Reference2IntOpenHashMap<>();
@@ -125,6 +132,7 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
         this.cookingTotalTime = compoundTag.getShortOr("cooking_total_time", (short)0);
         this.litTimeRemaining = compoundTag.getShortOr("lit_time_remaining", (short)0);
         this.litTotalTime = compoundTag.getShortOr("lit_total_time", (short)0);
+        this.superChargeLevel = compoundTag.getShortOr("super_charge_level", (short)0);
         this.recipesUsed.clear();
         this.recipesUsed.putAll(compoundTag.read("RecipesUsed", RECIPES_USED_CODEC).orElse(Map.of()));
     }
@@ -136,6 +144,7 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
         compoundTag.putShort("cooking_total_time", (short)this.cookingTotalTime);
         compoundTag.putShort("lit_time_remaining", (short)this.litTimeRemaining);
         compoundTag.putShort("lit_total_time", (short)this.litTotalTime);
+        compoundTag.putShort("super_charge_level", (short)this.superChargeLevel);
         ContainerHelper.saveAllItems(compoundTag, this.items, provider);
         compoundTag.store("RecipesUsed", RECIPES_USED_CODEC, this.recipesUsed);
     }
@@ -269,10 +278,11 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
 
     private static int getTotalCookTime(ServerLevel serverLevel, AbstractFurnaceBlockEntity abstractFurnaceBlockEntity) {
         SingleRecipeInput singleRecipeInput = new SingleRecipeInput(abstractFurnaceBlockEntity.getItem(0));
-        return abstractFurnaceBlockEntity.quickCheck
+        Integer integer = abstractFurnaceBlockEntity.quickCheck
             .getRecipeFor(singleRecipeInput, serverLevel)
             .map(recipeHolder -> recipeHolder.value().cookingTime())
             .orElse(200);
+        return abstractFurnaceBlockEntity.superChargeLevel > 0 ? (int)(integer.intValue() / (1.0F + abstractFurnaceBlockEntity.superChargeLevel)) : integer;
     }
 
     @Override

@@ -2,10 +2,10 @@ package net.minecraft.world.item;
 
 import com.mojang.serialization.Codec;
 import java.util.function.Consumer;
+import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -33,7 +33,9 @@ public record JukeboxPlayable(EitherHolder<JukeboxSong> song) implements Tooltip
     );
 
     @Override
-    public void addToTooltip(Item.TooltipContext tooltipContext, Consumer<Component> consumer, TooltipFlag tooltipFlag, DataComponentGetter dataComponentGetter) {
+    public void addToTooltip(
+        Item.TooltipContext tooltipContext, Consumer<Component> consumer, TooltipFlag tooltipFlag, @Nullable Player player, ItemStack itemStack
+    ) {
         HolderLookup.Provider provider = tooltipContext.registries();
         if (provider != null) {
             this.song.unwrap(provider).ifPresent(holder -> {

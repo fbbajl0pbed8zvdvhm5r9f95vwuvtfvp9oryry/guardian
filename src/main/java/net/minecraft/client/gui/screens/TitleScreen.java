@@ -31,6 +31,7 @@ import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.client.renderer.PanoramaRenderer;
+import net.minecraft.client.renderer.SkyRenderer;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.CommonComponents;
@@ -89,6 +90,7 @@ public class TitleScreen extends Screen {
         textureManager.registerForNextReload(LogoRenderer.MINECRAFT_EDITION);
         textureManager.registerForNextReload(PanoramaRenderer.PANORAMA_OVERLAY);
         CUBE_MAP.registerTextures(textureManager);
+        textureManager.registerForNextReload(SkyRenderer.THE_CODE);
     }
 
     @Override
@@ -331,7 +333,9 @@ public class TitleScreen extends Screen {
 
     @Override
     protected void renderPanorama(GuiGraphics guiGraphics, float f) {
-        PANORAMA.render(guiGraphics, this.width, this.height, this.panoramaFade, f);
+        guiGraphics.flush();
+        this.minecraft.levelRenderer.getSkyRenderer().renderCodeSkyForTitle(this.minecraft, this.panoramaFade, f);
+        guiGraphics.flush();
     }
 
     @Override

@@ -83,6 +83,14 @@ public class ItemUsedOnLocationTrigger extends SimpleCriterionTrigger<ItemUsedOn
             return CriteriaTriggers.ALLAY_DROP_ITEM_ON_BLOCK.createCriterion(itemUsedOnLocation(builder, builder2));
         }
 
+        public static Criterion<ItemUsedOnLocationTrigger.TriggerInstance> cashedInItems(LocationPredicate.Builder builder, ItemPredicate.Builder builder2) {
+            return CriteriaTriggers.INVENTORY_CASHED_IN.createCriterion(itemUsedOnLocation(builder, builder2));
+        }
+
+        public static Criterion<ItemUsedOnLocationTrigger.TriggerInstance> cashedInItems(ItemPredicate.Builder builder) {
+            return cashedInItems(LocationPredicate.Builder.location(), builder);
+        }
+
         public boolean matches(LootContext lootContext) {
             return this.location.isEmpty() || this.location.get().matches(lootContext);
         }

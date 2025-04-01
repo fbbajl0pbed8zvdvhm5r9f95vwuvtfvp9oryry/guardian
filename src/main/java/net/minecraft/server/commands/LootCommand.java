@@ -47,7 +47,7 @@ import net.minecraft.world.phys.Vec3;
 
 public class LootCommand {
     public static final SuggestionProvider<CommandSourceStack> SUGGEST_LOOT_TABLE = (commandContext, suggestionsBuilder) -> {
-        ReloadableServerRegistries.Holder holder = commandContext.getSource().getServer().reloadableRegistries();
+        ReloadableServerRegistries.Holder holder = commandContext.getSource().theGame().reloadableRegistries();
         return SharedSuggestionProvider.suggestResource(holder.getKeys(Registries.LOOT_TABLE), suggestionsBuilder);
     };
     private static final DynamicCommandExceptionType ERROR_NO_HELD_ITEMS = new DynamicCommandExceptionType(
@@ -492,7 +492,7 @@ public class LootCommand {
         builder.withParameter(LootContextParams.THIS_ENTITY, entity);
         builder.withParameter(LootContextParams.ORIGIN, commandSourceStack.getPosition());
         LootParams lootParams = builder.create(LootContextParamSets.ENTITY);
-        LootTable lootTable = commandSourceStack.getServer().reloadableRegistries().getLootTable(optional.get());
+        LootTable lootTable = commandSourceStack.theGame().reloadableRegistries().getLootTable(optional.get());
         List<ItemStack> list = lootTable.getRandomItems(lootParams);
         return dropConsumer.accept(commandContext, list, listx -> callback(commandSourceStack, listx, optional.get()));
     }

@@ -3,6 +3,7 @@ package net.minecraft.world.level.levelgen.structure.templatesystem;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Maps;
 import com.google.common.collect.ImmutableList.Builder;
+import com.google.common.io.MoreFiles;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.logging.LogUtils;
@@ -19,6 +20,7 @@ import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -27,15 +29,18 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
+import net.minecraft.ChatFormatting;
 import net.minecraft.FileUtil;
 import net.minecraft.ResourceLocationException;
 import net.minecraft.SharedConstants;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.gametest.framework.StructureUtils;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -61,6 +66,26 @@ public class StructureTemplateManager {
     private final HolderGetter<Block> blockLookup;
     private static final FileToIdConverter RESOURCE_LISTER = new FileToIdConverter("structure", ".nbt");
 
+    public void copyToFinal(CommandSourceStack commandSourceStack, ResourceLocation resourceLocation) {
+        Path path = this.createAndValidatePathToGeneratedStructure(resourceLocation, ".nbt");
+        if (!Files.isRegularFile(path)) {
+            commandSourceStack.sendFailure(Component.literal("No such file: " + path.toAbsolutePath()));
+        } else {
+            Path path2 = createAndValidatePathToDatapackStructure(resourceLocation, ".nbt");
+
+            try {
+                MoreFiles.createParentDirectories(path2);
+                Files.copy(path, path2, StandardCopyOption.REPLACE_EXISTING);
+            } catch (IOException iOException) {
+                commandSourceStack.sendFailure(Component.literal("Failed to copy " + path.toAbsolutePath() + " to " + path2.toAbsolutePath()));
+                return;
+            }
+
+            commandSourceStack.sendSuccess(() -> Component.literal("Copied " + path.toAbsolutePath() + " to " + path2.toAbsolutePath() + ")"), false);
+            commandSourceStack.sendSuccess(() -> Component.literal("Don't forget to commit!").withStyle(ChatFormatting.YELLOW), false);
+        }
+    }
+
     public StructureTemplateManager(
         ResourceManager resourceManager, LevelStorageSource.LevelStorageAccess levelStorageAccess, DataFixer dataFixer, HolderGetter<Block> holderGetter
     ) {
@@ -69,12 +94,12 @@ public class StructureTemplateManager {
         this.generatedDir = levelStorageAccess.getLevelPath(LevelResource.GENERATED_DIR).normalize();
         this.blockLookup = holderGetter;
         Builder<StructureTemplateManager.Source> builder = ImmutableList.builder();
-        builder.add(new StructureTemplateManager.Source(this::loadFromGenerated, this::listGenerated));
+        builder.add(new StructureTemplateManager.Source(StructureTemplateManager.SourceType.WORLD, this::loadFromGenerated, this::listGenerated));
         if (SharedConstants.IS_RUNNING_IN_IDE) {
-            builder.add(new StructureTemplateManager.Source(this::loadFromTestStructures, this::listTestStructures));
+            builder.add(new StructureTemplateManager.Source(StructureTemplateManager.SourceType.TEST, this::loadFromTestStructures, this::listTestStructures));
         }
 
-        builder.add(new StructureTemplateManager.Source(this::loadFromResource, this::listResources));
+        builder.add(new StructureTemplateManager.Source(StructureTemplateManager.SourceType.PACK, this::loadFromResource, this::listResources));
         this.sources = builder.build();
     }
 
@@ -95,6 +120,10 @@ public class StructureTemplateManager {
 
     public Stream<ResourceLocation> listTemplates() {
         return this.sources.stream().flatMap(source -> source.lister().get()).distinct();
+    }
+
+    public Stream<ResourceLocation> listTemplates(StructureTemplateManager.SourceType sourceType) {
+        return this.sources.stream().filter(source -> source.type == sourceType).flatMap(source -> source.lister().get()).distinct();
     }
 
     private Optional<StructureTemplate> tryLoad(ResourceLocation resourceLocation) {
@@ -288,6 +317,25 @@ public class StructureTemplateManager {
         }
     }
 
+    public static Path createAndValidatePathToDatapackStructure(ResourceLocation resourceLocation, String string) {
+        if (resourceLocation.getPath().contains("//")) {
+            throw new ResourceLocationException("Invalid resource path: " + resourceLocation);
+        }
+
+        try {
+            Path path = StructureUtils.plainStructuresDir.resolve(resourceLocation.getNamespace());
+            Path path2 = path.resolve("structure");
+            Path path3 = FileUtil.createPathToResource(path2, resourceLocation.getPath(), string);
+            if (path3.startsWith(StructureUtils.plainStructuresDir) && FileUtil.isPathNormalized(path3) && FileUtil.isPathPortable(path3)) {
+                return path3;
+            } else {
+                throw new ResourceLocationException("Invalid resource path: " + path3);
+            }
+        } catch (InvalidPathException invalidPathException) {
+            throw new ResourceLocationException("Invalid resource path: " + resourceLocation, invalidPathException);
+        }
+    }
+
     public void remove(ResourceLocation resourceLocation) {
         this.structureRepository.remove(resourceLocation);
     }
@@ -297,7 +345,15 @@ public class StructureTemplateManager {
         InputStream open() throws IOException;
     }
 
-    record Source(Function<ResourceLocation, Optional<StructureTemplate>> loader, Supplier<Stream<ResourceLocation>> lister) {
+    record Source(
+        StructureTemplateManager.SourceType type, Function<ResourceLocation, Optional<StructureTemplate>> loader, Supplier<Stream<ResourceLocation>> lister
+    ) {
+    }
+
+    public enum SourceType {
+        WORLD,
+        TEST,
+        PACK;
     }
 }
 

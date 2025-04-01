@@ -26,6 +26,7 @@ import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.players.PlayerUnlocks;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
@@ -377,6 +378,9 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     @Override
     protected void dropFromLootTable(ServerLevel serverLevel, DamageSource damageSource, boolean bl) {
         super.dropFromLootTable(serverLevel, damageSource, bl);
+        if (bl && damageSource.getEntity() instanceof Player player && player.isActive(PlayerUnlocks.HUNTER)) {
+        }
+
         this.lootTable = Optional.empty();
     }
 

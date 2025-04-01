@@ -22,6 +22,7 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.HashedStack;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.PlayerUnlocks;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
@@ -85,10 +86,46 @@ public abstract class AbstractContainerMenu {
         }
     }
 
+    protected void addInventoryExtendedSlots(Container container, final Player player, int i, int j, final int k) {
+        for (int l = 0; l < 3; l++) {
+            for (int m = 0; m < 9; m++) {
+                this.addSlot(new Slot(container, m + (l + 1) * 9, i + m * 18, j + l * 18) {
+                    @Override
+                    public boolean mayPlace(ItemStack itemStack) {
+                        return super.mayPlace(itemStack) && this.inventorySlotActive();
+                    }
+
+                    @Override
+                    public boolean isActive() {
+                        return super.isActive() && this.inventorySlotActive();
+                    }
+
+                    private boolean inventorySlotActive() {
+                        int i = this.index - k;
+                        int j = i / 9;
+
+                        return switch (j) {
+                            case 0 -> player.isActive(PlayerUnlocks.INVENTORY_SLOTS_1);
+                            case 1 -> player.isActive(PlayerUnlocks.INVENTORY_SLOTS_2);
+                            case 2 -> player.isActive(PlayerUnlocks.INVENTORY_SLOTS_3);
+                            default -> true;
+                        };
+                    }
+                });
+            }
+        }
+    }
+
     protected void addStandardInventorySlots(Container container, int i, int j) {
-        this.addInventoryExtendedSlots(container, i, j);
-        int k = 4;
-        int l = 58;
+        int k = this.slots.size();
+        if (container.getPlayer() != null) {
+            this.addInventoryExtendedSlots(container, container.getPlayer(), i, j, k);
+        } else {
+            this.addInventoryExtendedSlots(container, i, j);
+        }
+
+        int l = 4;
+        int m = 58;
         this.addInventoryHotbarSlots(container, i, j + 58);
     }
 
@@ -104,6 +141,11 @@ public abstract class AbstractContainerMenu {
         } else {
             return this.menuType;
         }
+    }
+
+    @Nullable
+    public MenuType<?> getTypeRaw() {
+        return this.menuType;
     }
 
     protected static void checkContainerSize(Container container, int i) {
@@ -335,7 +377,7 @@ public abstract class AbstractContainerMenu {
         }
     }
 
-    private void doClick(int i, int j, ClickType clickType, Player player) {
+    protected void doClick(int i, int j, ClickType clickType, Player player) {
         Inventory inventory = player.getInventory();
         if (clickType == ClickType.QUICK_CRAFT) {
             int k = this.quickcraftStatus;
@@ -826,6 +868,9 @@ public abstract class AbstractContainerMenu {
     public int incrementStateId() {
         this.stateId = this.stateId + 1 & 32767;
         return this.stateId;
+    }
+
+    public void updateData(List<Integer> list) {
     }
 }
 

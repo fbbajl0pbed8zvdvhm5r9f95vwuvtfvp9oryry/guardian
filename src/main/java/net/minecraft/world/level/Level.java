@@ -26,7 +26,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TheGame;
 import net.minecraft.server.level.FullChunkStatus;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -72,6 +72,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.mines.WorldEffect;
+import net.minecraft.world.level.mines.WorldEffects;
 import net.minecraft.world.level.redstone.CollectingNeighborUpdater;
 import net.minecraft.world.level.redstone.NeighborUpdater;
 import net.minecraft.world.level.redstone.Orientation;
@@ -84,6 +86,10 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.Scoreboard;
 
 public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCloseable {
+    public static final int TIME_DAY = 1000;
+    public static final int TIME_NOON = 6000;
+    public static final int TIME_NIGHT = 13000;
+    public static final int TIME_MIDNIGHT = 18000;
     public static final Codec<ResourceKey<Level>> RESOURCE_KEY_CODEC = ResourceKey.codec(Registries.DIMENSION);
     public static final ResourceKey<Level> OVERWORLD = ResourceKey.create(Registries.DIMENSION, ResourceLocation.withDefaultNamespace("overworld"));
     public static final ResourceKey<Level> NETHER = ResourceKey.create(Registries.DIMENSION, ResourceLocation.withDefaultNamespace("the_nether"));
@@ -108,10 +114,12 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
     protected float rainLevel;
     protected float oThunderLevel;
     protected float thunderLevel;
+    protected boolean isIcy;
+    protected boolean isBouncy;
     public final RandomSource random = RandomSource.create();
     @Deprecated
     private final RandomSource threadSafeRandom = RandomSource.createThreadSafe();
-    private final Holder<DimensionType> dimensionTypeRegistration;
+    private Holder<DimensionType> dimensionTypeRegistration;
     protected final WritableLevelData levelData;
     public final boolean isClientSide;
     private final WorldBorder worldBorder;
@@ -158,6 +166,12 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
         this.neighborUpdater = new CollectingNeighborUpdater(this, i);
         this.registryAccess = registryAccess;
         this.damageSources = new DamageSources(registryAccess);
+        this.isIcy = false;
+        this.isBouncy = false;
+    }
+
+    public void setDimensionType(Holder<DimensionType> holder) {
+        this.dimensionTypeRegistration = holder;
     }
 
     @Override
@@ -166,8 +180,7 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
     }
 
     @Nullable
-    @Override
-    public MinecraftServer getServer() {
+    public TheGame theGame() {
         return null;
     }
 
@@ -495,6 +508,10 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
         return this.shouldTickBlocksAt(ChunkPos.asLong(blockPos));
     }
 
+    public boolean isMine() {
+        return false;
+    }
+
     public void explode(@Nullable Entity entity, double d, double e, double f, float g, Level.ExplosionInteraction explosionInteraction) {
         this.explode(
             entity,
@@ -802,7 +819,7 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
     public abstract TickRateManager tickRateManager();
 
     public float getThunderLevel(float f) {
-        return Mth.lerp(f, this.oThunderLevel, this.thunderLevel) * this.getRainLevel(f);
+        return this.isActive(WorldEffects.ETERNAL_LIGHTNING) ? 1.0F : Mth.lerp(f, this.oThunderLevel, this.thunderLevel) * this.getRainLevel(f);
     }
 
     public void setThunderLevel(float f) {
@@ -812,13 +829,23 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
     }
 
     public float getRainLevel(float f) {
-        return Mth.lerp(f, this.oRainLevel, this.rainLevel);
+        return !this.isActive(WorldEffects.ETERNAL_RAIN) && !this.isActive(WorldEffects.ETERNAL_LIGHTNING)
+            ? Mth.lerp(f, this.oRainLevel, this.rainLevel)
+            : 1.0F;
     }
 
     public void setRainLevel(float f) {
         float g = Mth.clamp(f, 0.0F, 1.0F);
         this.oRainLevel = g;
         this.rainLevel = g;
+    }
+
+    public boolean getIsIcy() {
+        return this.isActive(WorldEffects.ICY);
+    }
+
+    public boolean getIsBouncy() {
+        return this.isActive(WorldEffects.BOUNCY);
     }
 
     private boolean canHaveWeather() {
@@ -999,6 +1026,22 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
 
     public int getClientLeafTintColor(BlockPos blockPos) {
         return 0;
+    }
+
+    public boolean isEffectUnlocked(WorldEffect worldEffect) {
+        return false;
+    }
+
+    public boolean isActive(WorldEffect worldEffect) {
+        return false;
+    }
+
+    public List<WorldEffect> getActiveEffects() {
+        return List.of();
+    }
+
+    public List<WorldEffect> getUnlockedEffects() {
+        return List.of();
     }
 
     public enum ExplosionInteraction implements StringRepresentable {

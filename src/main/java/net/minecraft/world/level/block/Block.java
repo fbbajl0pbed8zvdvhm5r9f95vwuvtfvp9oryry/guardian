@@ -50,6 +50,7 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.UnlockCondition;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -327,26 +328,28 @@ public class Block extends BlockBehaviour implements ItemLike {
     }
 
     public static void dropResources(BlockState blockState, Level level, BlockPos blockPos) {
-        if (level instanceof ServerLevel) {
-            getDrops(blockState, (ServerLevel)level, blockPos, null).forEach(itemStack -> popResource(level, blockPos, itemStack));
-            blockState.spawnAfterBreak((ServerLevel)level, blockPos, ItemStack.EMPTY, true);
+        if (level instanceof ServerLevel serverLevel) {
+            UnlockCondition.onBlockDrops(serverLevel, blockPos, blockState);
+            getDrops(blockState, serverLevel, blockPos, null).forEach(itemStack -> popResource(level, blockPos, itemStack));
+            blockState.spawnAfterBreak(serverLevel, blockPos, ItemStack.EMPTY, true);
         }
     }
 
     public static void dropResources(BlockState blockState, LevelAccessor levelAccessor, BlockPos blockPos, @Nullable BlockEntity blockEntity) {
-        if (levelAccessor instanceof ServerLevel) {
-            getDrops(blockState, (ServerLevel)levelAccessor, blockPos, blockEntity)
-                .forEach(itemStack -> popResource((ServerLevel)levelAccessor, blockPos, itemStack));
-            blockState.spawnAfterBreak((ServerLevel)levelAccessor, blockPos, ItemStack.EMPTY, true);
+        if (levelAccessor instanceof ServerLevel serverLevel) {
+            UnlockCondition.onBlockDrops(serverLevel, blockPos, blockState);
+            getDrops(blockState, serverLevel, blockPos, blockEntity).forEach(itemStack -> popResource((ServerLevel)levelAccessor, blockPos, itemStack));
+            blockState.spawnAfterBreak(serverLevel, blockPos, ItemStack.EMPTY, true);
         }
     }
 
     public static void dropResources(
         BlockState blockState, Level level, BlockPos blockPos, @Nullable BlockEntity blockEntity, @Nullable Entity entity, ItemStack itemStack
     ) {
-        if (level instanceof ServerLevel) {
-            getDrops(blockState, (ServerLevel)level, blockPos, blockEntity, entity, itemStack).forEach(itemStackx -> popResource(level, blockPos, itemStackx));
-            blockState.spawnAfterBreak((ServerLevel)level, blockPos, itemStack, true);
+        if (level instanceof ServerLevel serverLevel) {
+            UnlockCondition.onBlockDrops(serverLevel, blockPos, blockState);
+            getDrops(blockState, serverLevel, blockPos, blockEntity, entity, itemStack).forEach(itemStackx -> popResource(level, blockPos, itemStackx));
+            blockState.spawnAfterBreak(serverLevel, blockPos, itemStack, true);
         }
     }
 
@@ -395,6 +398,13 @@ public class Block extends BlockBehaviour implements ItemLike {
     }
 
     public void stepOn(Level level, BlockPos blockPos, BlockState blockState, Entity entity) {
+        if (level.getIsBouncy()) {
+            double d = Math.abs(entity.getDeltaMovement().y);
+            if (d < 0.1 && !entity.isSteppingCarefully()) {
+                double e = 0.4 + d * 0.2;
+                entity.setDeltaMovement(entity.getDeltaMovement().multiply(e, 1.0, e));
+            }
+        }
     }
 
     @Nullable
@@ -420,15 +430,37 @@ public class Block extends BlockBehaviour implements ItemLike {
     }
 
     public void fallOn(Level level, BlockState blockState, BlockPos blockPos, Entity entity, double d) {
-        entity.causeFallDamage(d, 1.0F, entity.damageSources().fall());
+        if (level.getIsBouncy()) {
+            if (!entity.isSuppressingBounce()) {
+                entity.causeFallDamage(d, 0.0F, level.damageSources().fall());
+            }
+        } else {
+            entity.causeFallDamage(d, 1.0F, entity.damageSources().fall());
+        }
     }
 
-    public void updateEntityMovementAfterFallOn(BlockGetter blockGetter, Entity entity) {
-        entity.setDeltaMovement(entity.getDeltaMovement().multiply(1.0, 0.0, 1.0));
+    public void updateEntityMovementAfterFallOn(Level level, Entity entity) {
+        if (level.getIsBouncy()) {
+            if (entity.isSuppressingBounce()) {
+                entity.setDeltaMovement(entity.getDeltaMovement().multiply(1.0, 0.0, 1.0));
+            } else {
+                this.bounceUp(entity);
+            }
+        } else {
+            entity.setDeltaMovement(entity.getDeltaMovement().multiply(1.0, 0.0, 1.0));
+        }
     }
 
-    public float getFriction() {
-        return this.friction;
+    private void bounceUp(Entity entity) {
+        Vec3 vec3 = entity.getDeltaMovement();
+        if (vec3.y < 0.0) {
+            double d = entity instanceof LivingEntity ? 1.0 : 0.8;
+            entity.setDeltaMovement(vec3.x, -vec3.y * d, vec3.z);
+        }
+    }
+
+    public float getFriction(boolean bl) {
+        return bl ? 0.989F : this.friction;
     }
 
     public float getSpeedFactor() {

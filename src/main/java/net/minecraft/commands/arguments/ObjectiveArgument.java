@@ -31,7 +31,7 @@ public class ObjectiveArgument implements ArgumentType<String> {
 
     public static Objective getObjective(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
         String string2 = commandContext.getArgument(string, String.class);
-        Scoreboard scoreboard = commandContext.getSource().getServer().getScoreboard();
+        Scoreboard scoreboard = commandContext.getSource().theGame().getScoreboard();
         Objective objective = scoreboard.getObjective(string2);
         if (objective == null) {
             throw ERROR_OBJECTIVE_NOT_FOUND.create(string2);
@@ -57,7 +57,7 @@ public class ObjectiveArgument implements ArgumentType<String> {
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
         S object = commandContext.getSource();
         if (object instanceof CommandSourceStack commandSourceStack) {
-            return SharedSuggestionProvider.suggest(commandSourceStack.getServer().getScoreboard().getObjectiveNames(), suggestionsBuilder);
+            return SharedSuggestionProvider.suggest(commandSourceStack.theGame().getScoreboard().getObjectiveNames(), suggestionsBuilder);
         } else {
             return object instanceof SharedSuggestionProvider sharedSuggestionProvider
                 ? sharedSuggestionProvider.customSuggestion(commandContext)

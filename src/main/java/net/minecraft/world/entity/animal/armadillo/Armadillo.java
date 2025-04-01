@@ -403,7 +403,7 @@ public class Armadillo extends Animal {
             }
         };
 
-        static final Codec<Armadillo.ArmadilloState> CODEC = StringRepresentable.fromEnum(Armadillo.ArmadilloState::values);
+        public static final Codec<Armadillo.ArmadilloState> CODEC = StringRepresentable.fromEnum(Armadillo.ArmadilloState::values);
         private static final IntFunction<Armadillo.ArmadilloState> BY_ID = ByIdMap.continuous(
             Armadillo.ArmadilloState::id, values(), ByIdMap.OutOfBoundsStrategy.ZERO
         );

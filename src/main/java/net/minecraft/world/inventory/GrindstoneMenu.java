@@ -1,6 +1,7 @@
 package net.minecraft.world.inventory;
 
 import it.unimi.dsi.fastutil.objects.Object2IntMap.Entry;
+import java.util.List;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
@@ -38,7 +39,7 @@ public class GrindstoneMenu extends AbstractContainerMenu {
     };
     private final ContainerLevelAccess access;
 
-    public GrindstoneMenu(int i, Inventory inventory) {
+    public GrindstoneMenu(int i, Inventory inventory, List<Integer> list) {
         this(i, inventory, ContainerLevelAccess.NULL);
     }
 

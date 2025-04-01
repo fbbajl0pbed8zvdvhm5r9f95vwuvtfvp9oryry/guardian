@@ -1,6 +1,7 @@
 package net.minecraft.util.debugchart;
 
 import net.minecraft.network.protocol.game.ClientboundDebugSamplePacket;
+import net.minecraft.server.level.ServerPlayer;
 
 public class RemoteSampleLogger extends AbstractSampleLogger {
     private final DebugSampleSubscriptionTracker subscriptionTracker;
@@ -19,6 +20,18 @@ public class RemoteSampleLogger extends AbstractSampleLogger {
     @Override
     protected void useSample() {
         this.subscriptionTracker.broadcast(new ClientboundDebugSamplePacket((long[])this.sample.clone(), this.sampleType));
+    }
+
+    public void tick(int i) {
+        this.subscriptionTracker.tick(i);
+    }
+
+    public boolean isEnabled() {
+        return this.subscriptionTracker.shouldLogSamples(RemoteDebugSampleType.TICK_TIME);
+    }
+
+    public void subscribe(ServerPlayer serverPlayer, RemoteDebugSampleType remoteDebugSampleType) {
+        this.subscriptionTracker.subscribe(serverPlayer, remoteDebugSampleType);
     }
 }
 

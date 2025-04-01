@@ -94,16 +94,14 @@ public class SpawnArmorTrimsCommand {
     }
 
     private static int spawnAllArmorTrims(CommandSourceStack commandSourceStack, Player player) {
-        return spawnArmorTrims(
-            commandSourceStack, player, commandSourceStack.getServer().registryAccess().lookupOrThrow(Registries.TRIM_PATTERN).listElements()
-        );
+        return spawnArmorTrims(commandSourceStack, player, commandSourceStack.theGame().registryAccess().lookupOrThrow(Registries.TRIM_PATTERN).listElements());
     }
 
     private static int spawnArmorTrim(CommandSourceStack commandSourceStack, Player player, ResourceKey<TrimPattern> resourceKey) {
         return spawnArmorTrims(
             commandSourceStack,
             player,
-            Stream.of(commandSourceStack.getServer().registryAccess().lookupOrThrow(Registries.TRIM_PATTERN).get(resourceKey).orElseThrow())
+            Stream.of(commandSourceStack.theGame().registryAccess().lookupOrThrow(Registries.TRIM_PATTERN).get(resourceKey).orElseThrow())
         );
     }
 

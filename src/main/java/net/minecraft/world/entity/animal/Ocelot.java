@@ -12,7 +12,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
@@ -41,10 +40,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
-import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 public class Ocelot extends Animal {
@@ -225,24 +221,7 @@ public class Ocelot extends Animal {
     public static boolean checkOcelotSpawnRules(
         EntityType<Ocelot> entityType, LevelAccessor levelAccessor, EntitySpawnReason entitySpawnReason, BlockPos blockPos, RandomSource randomSource
     ) {
-        return randomSource.nextInt(3) != 0;
-    }
-
-    @Override
-    public boolean checkSpawnObstruction(LevelReader levelReader) {
-        if (levelReader.isUnobstructed(this) && !levelReader.containsAnyLiquid(this.getBoundingBox())) {
-            BlockPos blockPos = this.blockPosition();
-            if (blockPos.getY() < levelReader.getSeaLevel()) {
-                return false;
-            }
-
-            BlockState blockState = levelReader.getBlockState(blockPos.below());
-            if (blockState.is(Blocks.GRASS_BLOCK) || blockState.is(BlockTags.LEAVES)) {
-                return true;
-            }
-        }
-
-        return false;
+        return true;
     }
 
     @Nullable

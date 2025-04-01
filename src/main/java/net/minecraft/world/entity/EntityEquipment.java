@@ -62,7 +62,7 @@ public class EntityEquipment {
 
     public void dropAll(LivingEntity livingEntity) {
         for (ItemStack itemStack : this.items.values()) {
-            livingEntity.drop(itemStack, true, false);
+            livingEntity.drop(itemStack, true, false, true);
         }
 
         this.clear();

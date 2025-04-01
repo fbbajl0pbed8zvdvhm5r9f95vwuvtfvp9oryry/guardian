@@ -16,6 +16,7 @@ import net.minecraft.SuppressForbidden;
 import net.minecraft.Util;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.progress.LoggerChunkProgressListener;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.repository.ServerPacksSource;
 import net.minecraft.world.level.storage.LevelStorageSource;
@@ -78,7 +79,11 @@ public class GameTestMainUtil {
             LevelStorageSource.LevelStorageAccess levelStorageAccess = LevelStorageSource.createDefault(Paths.get(string)).createAccess("gametestworld");
             PackRepository packRepository = ServerPacksSource.createPackRepository(levelStorageAccess);
             MinecraftServer.spin(
-                thread -> GameTestServer.create(thread, levelStorageAccess, packRepository, optionalFromOption(optionSet, tests), optionSet.has(verify))
+                packRepository,
+                GameTestServer.createWorldStem(packRepository),
+                (levelStorageAccessx, packRepositoryx, worldStem, compoundTag) -> worldStem,
+                LoggerChunkProgressListener::createFromGameruleRadius,
+                thread -> GameTestServer.create(thread, levelStorageAccess, optionalFromOption(optionSet, tests), optionSet.has(verify))
             );
         }
     }

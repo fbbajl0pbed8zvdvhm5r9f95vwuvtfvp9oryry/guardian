@@ -101,6 +101,7 @@ public class BuiltInLootTables {
     public static final ResourceKey<LootTable> PANDA_SNEEZE = register("gameplay/panda_sneeze");
     public static final ResourceKey<LootTable> CHICKEN_LAY = register("gameplay/chicken_lay");
     public static final ResourceKey<LootTable> ARMADILLO_SHED = register("gameplay/armadillo_shed");
+    public static final ResourceKey<LootTable> ROOM_REWARD = register("gameplay/room_rewards");
     public static final ResourceKey<LootTable> PIGLIN_BARTERING = register("gameplay/piglin_bartering");
     public static final ResourceKey<LootTable> SPAWNER_TRIAL_CHAMBER_KEY = register("spawners/trial_chamber/key");
     public static final ResourceKey<LootTable> SPAWNER_TRIAL_CHAMBER_CONSUMABLES = register("spawners/trial_chamber/consumables");
@@ -120,6 +121,7 @@ public class BuiltInLootTables {
     public static final ResourceKey<LootTable> TRAIL_RUINS_ARCHAEOLOGY_RARE = register("archaeology/trail_ruins_rare");
     public static final ResourceKey<LootTable> OCEAN_RUIN_WARM_ARCHAEOLOGY = register("archaeology/ocean_ruin_warm");
     public static final ResourceKey<LootTable> OCEAN_RUIN_COLD_ARCHAEOLOGY = register("archaeology/ocean_ruin_cold");
+    public static final ResourceKey<LootTable> EAT_YOUR_VEGGIES = register("mines/eat_your_veggies");
 
     private static Map<DyeColor, ResourceKey<LootTable>> makeDyeKeyMap(String string) {
         return Util.makeEnumMap(DyeColor.class, dyeColor -> register(string + "/" + dyeColor.getName()));

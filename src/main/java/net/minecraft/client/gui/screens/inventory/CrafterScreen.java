@@ -26,7 +26,7 @@ public class CrafterScreen extends AbstractContainerScreen<CrafterMenu> {
 
     public CrafterScreen(CrafterMenu crafterMenu, Inventory inventory, Component component) {
         super(crafterMenu, inventory, component);
-        this.player = inventory.player;
+        this.player = inventory.getPlayer();
     }
 
     @Override

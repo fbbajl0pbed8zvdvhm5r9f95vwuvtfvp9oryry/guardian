@@ -40,7 +40,7 @@ public abstract class ItemCombinerMenu extends AbstractContainerMenu {
     ) {
         super(menuType, i);
         this.access = containerLevelAccess;
-        this.player = inventory.player;
+        this.player = inventory.getPlayer();
         this.inputSlots = this.createContainer(itemCombinerMenuSlotDefinition.getNumOfInputSlots());
         this.resultSlotIndex = itemCombinerMenuSlotDefinition.getResultSlotIndex();
         this.createInputSlots(itemCombinerMenuSlotDefinition);

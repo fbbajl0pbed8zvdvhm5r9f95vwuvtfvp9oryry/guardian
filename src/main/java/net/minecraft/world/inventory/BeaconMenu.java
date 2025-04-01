@@ -1,5 +1,6 @@
 package net.minecraft.world.inventory;
 
+import java.util.List;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
@@ -37,7 +38,7 @@ public class BeaconMenu extends AbstractContainerMenu {
     private final ContainerLevelAccess access;
     private final ContainerData beaconData;
 
-    public BeaconMenu(int i, Container container) {
+    public BeaconMenu(int i, Container container, List<Integer> list) {
         this(i, container, new SimpleContainerData(3), ContainerLevelAccess.NULL);
     }
 

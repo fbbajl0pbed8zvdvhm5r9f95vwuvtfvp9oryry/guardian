@@ -23,6 +23,10 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
+import net.minecraft.world.entity.monster.warden.Warden;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.FireworkExplosion;
@@ -30,6 +34,7 @@ import net.minecraft.world.item.component.Fireworks;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.mines.WorldEffects;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -68,6 +73,18 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
 
         this.setDeltaMovement(this.random.triangle(0.0, 0.002297), 0.05, this.random.triangle(0.0, 0.002297));
         this.lifetime = 10 * i + this.random.nextInt(6) + this.random.nextInt(7);
+        if (level instanceof ServerLevel serverLevel && serverLevel.isActive(WorldEffects.WARDEN_BOSS_FIGHT)) {
+            TargetingConditions targetingConditions = TargetingConditions.forNonCombat();
+            Player player = serverLevel.getNearestPlayer(this.position().x, this.position().y, this.position().z, 16.0, false);
+            if (player != null) {
+                Warden warden = serverLevel.getNearestEntity(
+                    Warden.class, targetingConditions, player, player.getX(), player.getY(), player.getZ(), player.getBoundingBox().inflate(16.0)
+                );
+                if (warden != null && warden.getBrain().isMemoryValue(MemoryModuleType.ACTING_STAGE, 3)) {
+                    warden.getBrain().setMemory(MemoryModuleType.ACTING_STAGE, 4);
+                }
+            }
+        }
     }
 
     public FireworkRocketEntity(Level level, @Nullable Entity entity, double d, double e, double f, ItemStack itemStack) {

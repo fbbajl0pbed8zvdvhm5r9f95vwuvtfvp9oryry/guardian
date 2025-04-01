@@ -45,14 +45,14 @@ public class KickCommand {
     }
 
     private static int kickPlayers(CommandSourceStack commandSourceStack, Collection<ServerPlayer> collection, Component component) throws CommandSyntaxException {
-        if (!commandSourceStack.getServer().isPublished()) {
+        if (!commandSourceStack.theGame().server().isPublished()) {
             throw ERROR_SINGLEPLAYER.create();
         }
 
         int i = 0;
 
         for (ServerPlayer serverPlayer : collection) {
-            if (!commandSourceStack.getServer().isSingleplayerOwner(serverPlayer.getGameProfile())) {
+            if (!commandSourceStack.theGame().server().isSingleplayerOwner(serverPlayer.getGameProfile())) {
                 serverPlayer.connection.disconnect(component);
                 commandSourceStack.sendSuccess(() -> Component.translatable("commands.kick.success", serverPlayer.getDisplayName(), component), true);
                 i++;

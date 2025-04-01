@@ -83,8 +83,8 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
                 @Override
                 public AbstractContainerMenu createMenu(int i, Inventory inventory, Player player) {
                     if (chestBlockEntity.canOpen(player) && chestBlockEntity2.canOpen(player)) {
-                        chestBlockEntity.unpackLootTable(inventory.player);
-                        chestBlockEntity2.unpackLootTable(inventory.player);
+                        chestBlockEntity.unpackLootTable(inventory.getPlayer());
+                        chestBlockEntity2.unpackLootTable(inventory.getPlayer());
                         return ChestMenu.sixRows(i, inventory, container);
                     } else {
                         return null;

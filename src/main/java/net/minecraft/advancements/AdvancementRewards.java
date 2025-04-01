@@ -10,7 +10,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.functions.CommandFunction;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.ServerFunctionManager;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -43,7 +43,7 @@ public record AdvancementRewards(int experience, List<ResourceKey<LootTable>> lo
         boolean bl = false;
 
         for (ResourceKey<LootTable> resourceKey : this.loot) {
-            for (ItemStack itemStack : serverPlayer.server.reloadableRegistries().getLootTable(resourceKey).getRandomItems(lootParams)) {
+            for (ItemStack itemStack : serverPlayer.theGame().reloadableRegistries().getLootTable(resourceKey).getRandomItems(lootParams)) {
                 if (serverPlayer.addItem(itemStack)) {
                     serverPlayer.level()
                         .playSound(
@@ -75,14 +75,13 @@ public record AdvancementRewards(int experience, List<ResourceKey<LootTable>> lo
             serverPlayer.awardRecipesByKey(this.recipes);
         }
 
-        MinecraftServer minecraftServer = serverPlayer.server;
+        ServerFunctionManager serverFunctionManager = serverPlayer.theGame().getFunctions();
         this.function
-            .flatMap(cacheableFunction -> cacheableFunction.get(minecraftServer.getFunctions()))
+            .flatMap(cacheableFunction -> cacheableFunction.get(serverFunctionManager))
             .ifPresent(
-                commandFunction -> minecraftServer.getFunctions()
-                    .execute(
-                        (CommandFunction<CommandSourceStack>)commandFunction, serverPlayer.createCommandSourceStack().withSuppressedOutput().withPermission(2)
-                    )
+                commandFunction -> serverFunctionManager.execute(
+                    (CommandFunction<CommandSourceStack>)commandFunction, serverPlayer.createCommandSourceStack().withSuppressedOutput().withPermission(2)
+                )
             );
     }
 

@@ -13,10 +13,22 @@ public enum AdvancementWidgetType {
         ResourceLocation.withDefaultNamespace("advancements/challenge_frame_obtained"),
         ResourceLocation.withDefaultNamespace("advancements/goal_frame_obtained")
     ),
+    OBTAINED_ACTIVE(
+        ResourceLocation.withDefaultNamespace("advancements/box_obtained_active"),
+        ResourceLocation.withDefaultNamespace("advancements/task_frame_obtained_active"),
+        ResourceLocation.withDefaultNamespace("advancements/challenge_frame_obtained"),
+        ResourceLocation.withDefaultNamespace("advancements/goal_frame_obtained")
+    ),
     UNOBTAINED(
         ResourceLocation.withDefaultNamespace("advancements/box_unobtained"),
         ResourceLocation.withDefaultNamespace("advancements/task_frame_unobtained"),
         ResourceLocation.withDefaultNamespace("advancements/challenge_frame_unobtained"),
+        ResourceLocation.withDefaultNamespace("advancements/goal_frame_unobtained")
+    ),
+    UNOBTAINED_LOCKED(
+        ResourceLocation.withDefaultNamespace("advancements/box_unobtained_locked"),
+        ResourceLocation.withDefaultNamespace("advancements/task_frame_unobtained_locked"),
+        ResourceLocation.withDefaultNamespace("advancements/challenge_frame_unobtained_locked"),
         ResourceLocation.withDefaultNamespace("advancements/goal_frame_unobtained")
     );
 

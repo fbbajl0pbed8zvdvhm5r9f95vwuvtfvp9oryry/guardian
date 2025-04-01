@@ -7,6 +7,8 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.PlayerUnlocks;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
@@ -34,9 +36,14 @@ public class CompassItem extends Item {
     public void inventoryTick(ItemStack itemStack, ServerLevel serverLevel, Entity entity, @Nullable EquipmentSlot equipmentSlot) {
         LodestoneTracker lodestoneTracker = itemStack.get(DataComponents.LODESTONE_TRACKER);
         if (lodestoneTracker != null) {
-            LodestoneTracker lodestoneTracker2 = lodestoneTracker.tick(serverLevel);
+            LodestoneTracker lodestoneTracker2 = lodestoneTracker.tick(entity.blockPosition(), serverLevel);
             if (lodestoneTracker2 != lodestoneTracker) {
                 itemStack.set(DataComponents.LODESTONE_TRACKER, lodestoneTracker2);
+            }
+        } else if (entity instanceof ServerPlayer serverPlayer && serverPlayer.isActive(PlayerUnlocks.LODESTONE_EXITS)) {
+            LodestoneTracker lodestoneTracker3 = LodestoneTracker.getExitTracker(serverPlayer.blockPosition(), serverLevel);
+            if (lodestoneTracker3 != null) {
+                itemStack.set(DataComponents.LODESTONE_TRACKER, lodestoneTracker3);
             }
         }
     }
@@ -53,7 +60,7 @@ public class CompassItem extends Item {
         Player player = useOnContext.getPlayer();
         ItemStack itemStack = useOnContext.getItemInHand();
         boolean bl = !player.hasInfiniteMaterials() && itemStack.getCount() == 1;
-        LodestoneTracker lodestoneTracker = new LodestoneTracker(Optional.of(GlobalPos.of(level.dimension(), blockPos)), true);
+        LodestoneTracker lodestoneTracker = new LodestoneTracker(Optional.of(GlobalPos.of(level.dimension(), blockPos)), true, false);
         if (bl) {
             itemStack.set(DataComponents.LODESTONE_TRACKER, lodestoneTracker);
         } else {

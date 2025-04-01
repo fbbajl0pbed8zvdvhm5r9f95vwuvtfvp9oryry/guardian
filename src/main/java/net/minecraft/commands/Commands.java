@@ -43,7 +43,7 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.game.ClientboundCommandsPacket;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TheGame;
 import net.minecraft.server.commands.AdvancementCommands;
 import net.minecraft.server.commands.AttributeCommand;
 import net.minecraft.server.commands.BanIpCommands;
@@ -78,6 +78,7 @@ import net.minecraft.server.commands.ItemCommands;
 import net.minecraft.server.commands.JfrCommand;
 import net.minecraft.server.commands.KickCommand;
 import net.minecraft.server.commands.KillCommand;
+import net.minecraft.server.commands.LevelCommand;
 import net.minecraft.server.commands.ListPlayersCommand;
 import net.minecraft.server.commands.LocateCommand;
 import net.minecraft.server.commands.LootCommand;
@@ -96,6 +97,7 @@ import net.minecraft.server.commands.RecipeCommand;
 import net.minecraft.server.commands.ReloadCommand;
 import net.minecraft.server.commands.ReturnCommand;
 import net.minecraft.server.commands.RideCommand;
+import net.minecraft.server.commands.RoomCommand;
 import net.minecraft.server.commands.RotateCommand;
 import net.minecraft.server.commands.SaveAllCommand;
 import net.minecraft.server.commands.SaveOffCommand;
@@ -125,6 +127,8 @@ import net.minecraft.server.commands.TimeCommand;
 import net.minecraft.server.commands.TitleCommand;
 import net.minecraft.server.commands.TransferCommand;
 import net.minecraft.server.commands.TriggerCommand;
+import net.minecraft.server.commands.UnlockCommand;
+import net.minecraft.server.commands.UnlockWorldEffectCommand;
 import net.minecraft.server.commands.WardenSpawnTrackerCommand;
 import net.minecraft.server.commands.WeatherCommand;
 import net.minecraft.server.commands.WhitelistCommand;
@@ -224,9 +228,11 @@ public class Commands {
             WardenSpawnTrackerCommand.register(this.dispatcher);
             SpawnArmorTrimsCommand.register(this.dispatcher);
             ServerPackCommand.register(this.dispatcher);
-            if (commandSelection.includeDedicated) {
-                DebugConfigCommand.register(this.dispatcher);
-            }
+            LevelCommand.register(this.dispatcher, commandBuildContext);
+            DebugConfigCommand.register(this.dispatcher);
+            UnlockCommand.register(this.dispatcher, commandBuildContext);
+            UnlockWorldEffectCommand.register(this.dispatcher, commandBuildContext);
+            RoomCommand.register(this.dispatcher);
         }
 
         if (commandSelection.includeDedicated) {
@@ -342,12 +348,12 @@ public class Commands {
     }
 
     public static void executeCommandInContext(CommandSourceStack commandSourceStack, Consumer<ExecutionContext<CommandSourceStack>> consumer) {
-        MinecraftServer minecraftServer = commandSourceStack.getServer();
+        TheGame theGame = commandSourceStack.theGame();
         ExecutionContext<CommandSourceStack> executionContext = CURRENT_EXECUTION_CONTEXT.get();
         boolean bl = executionContext == null;
         if (bl) {
-            int i = Math.max(1, minecraftServer.getGameRules().getInt(GameRules.RULE_MAX_COMMAND_CHAIN_LENGTH));
-            int j = minecraftServer.getGameRules().getInt(GameRules.RULE_MAX_COMMAND_FORK_COUNT);
+            int i = Math.max(1, theGame.getGameRules().getInt(GameRules.RULE_MAX_COMMAND_CHAIN_LENGTH));
+            int j = theGame.getGameRules().getInt(GameRules.RULE_MAX_COMMAND_FORK_COUNT);
 
             try (ExecutionContext<CommandSourceStack> executionContext2 = new ExecutionContext<>(i, j, Profiler.get())) {
                 CURRENT_EXECUTION_CONTEXT.set(executionContext2);

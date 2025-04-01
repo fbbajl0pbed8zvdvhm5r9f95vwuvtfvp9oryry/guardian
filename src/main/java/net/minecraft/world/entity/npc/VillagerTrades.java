@@ -55,6 +55,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.mines.WorldEffects;
 import net.minecraft.world.level.saveddata.maps.MapDecorationType;
 import net.minecraft.world.level.saveddata.maps.MapDecorationTypes;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
@@ -611,6 +612,37 @@ public class VillagerTrades {
                         },
                         5,
                         new VillagerTrades.ItemListing[]{new VillagerTrades.EnchantedItemForEmeralds(Items.DIAMOND_PICKAXE, 13, 3, 30, 0.2F)}
+                    )
+                )
+            );
+            hashMap.put(
+                VillagerProfession.TRAITOR,
+                toIntMap(
+                    ImmutableMap.of(
+                        1,
+                        new VillagerTrades.ItemListing[]{
+                            new VillagerTrades.EmeraldForItems(Items.COAL, 8, 16, 2),
+                            new VillagerTrades.ItemsForEmeralds(WorldEffects.createEffectItem(WorldEffects.PILLAGERS, true), 5, 1, 12, 1, 0.2F)
+                        },
+                        2,
+                        new VillagerTrades.ItemListing[]{
+                            new VillagerTrades.EmeraldForItems(Items.IRON_INGOT, 4, 12, 10),
+                            new VillagerTrades.ItemsForEmeralds(WorldEffects.createEffectItem(WorldEffects.VINDICATORS, true), 5, 1, 12, 5, 0.2F)
+                        },
+                        3,
+                        new VillagerTrades.ItemListing[]{
+                            new VillagerTrades.EmeraldForItems(Items.REDSTONE, 8, 12, 20),
+                            new VillagerTrades.ItemsForEmeralds(WorldEffects.createEffectItem(WorldEffects.EVOKERS, true), 5, 1, 12, 5, 0.2F)
+                        },
+                        4,
+                        new VillagerTrades.ItemListing[]{
+                            new VillagerTrades.EmeraldForItems(Items.DIAMOND, 1, 12, 30),
+                            new VillagerTrades.ItemsForEmeralds(WorldEffects.createEffectItem(WorldEffects.RAVAGERS, true), 5, 1, 12, 5, 0.2F)
+                        },
+                        5,
+                        new VillagerTrades.ItemListing[]{
+                            new VillagerTrades.ItemsForEmeralds(WorldEffects.createEffectItem(WorldEffects.ILLUSIONERS, true), 5, 1, 12, 5, 0.2F)
+                        }
                     )
                 )
             );

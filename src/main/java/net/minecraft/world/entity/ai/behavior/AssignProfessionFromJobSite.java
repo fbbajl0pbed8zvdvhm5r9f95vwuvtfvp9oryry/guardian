@@ -4,7 +4,6 @@ import java.util.Optional;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
@@ -30,8 +29,7 @@ public class AssignProfessionFromJobSite {
                             return true;
                         }
 
-                        MinecraftServer minecraftServer = serverLevel.getServer();
-                        Optional.ofNullable(minecraftServer.getLevel(globalPos.dimension()))
+                        Optional.ofNullable(serverLevel.theGame().getLevel(globalPos.dimension()))
                             .flatMap(serverLevelx -> serverLevelx.getPoiManager().getType(globalPos.pos()))
                             .flatMap(
                                 holder -> BuiltInRegistries.VILLAGER_PROFESSION

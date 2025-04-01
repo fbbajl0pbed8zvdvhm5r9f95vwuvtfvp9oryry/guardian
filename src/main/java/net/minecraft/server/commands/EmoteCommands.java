@@ -12,7 +12,7 @@ public class EmoteCommands {
         commandDispatcher.register(Commands.literal("me").then(Commands.argument("action", MessageArgument.message()).executes(commandContext -> {
             MessageArgument.resolveChatMessage(commandContext, "action", playerChatMessage -> {
                 CommandSourceStack commandSourceStack = commandContext.getSource();
-                PlayerList playerList = commandSourceStack.getServer().getPlayerList();
+                PlayerList playerList = commandSourceStack.playerList();
                 playerList.broadcastChatMessage(playerChatMessage, commandSourceStack, ChatType.bind(ChatType.EMOTE_COMMAND, commandSourceStack));
             });
             return 1;

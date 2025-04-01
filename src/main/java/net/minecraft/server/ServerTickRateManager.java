@@ -13,10 +13,10 @@ public class ServerTickRateManager extends TickRateManager {
     private long sprintTimeSpend = 0L;
     private long scheduledCurrentSprintTicks = 0L;
     private boolean previousIsFrozen = false;
-    private final MinecraftServer server;
+    private final TheGame theGame;
 
-    public ServerTickRateManager(MinecraftServer minecraftServer) {
-        this.server = minecraftServer;
+    public ServerTickRateManager(TheGame theGame) {
+        this.theGame = theGame;
     }
 
     public boolean isSprinting() {
@@ -30,11 +30,11 @@ public class ServerTickRateManager extends TickRateManager {
     }
 
     private void updateStateToClients() {
-        this.server.getPlayerList().broadcastAll(ClientboundTickingStatePacket.from(this));
+        this.theGame.playerList().broadcastAll(ClientboundTickingStatePacket.from(this));
     }
 
     private void updateStepTicks() {
-        this.server.getPlayerList().broadcastAll(ClientboundTickingStepPacket.from(this));
+        this.theGame.playerList().broadcastAll(ClientboundTickingStepPacket.from(this));
     }
 
     public boolean stepGameIfPaused(int i) {
@@ -83,10 +83,10 @@ public class ServerTickRateManager extends TickRateManager {
         String string = String.format("%.2f", l == 0L ? this.millisecondsPerTick() : d / l);
         this.scheduledCurrentSprintTicks = 0L;
         this.sprintTimeSpend = 0L;
-        this.server.createCommandSourceStack().sendSuccess(() -> Component.translatable("commands.tick.sprint.report", i, string), true);
+        this.theGame.createCommandSourceStack().sendSuccess(() -> Component.translatable("commands.tick.sprint.report", i, string), true);
         this.remainingSprintTicks = 0L;
         this.setFrozen(this.previousIsFrozen);
-        this.server.onTickRateChanged();
+        this.theGame.server().onTickRateChanged(this.theGame);
     }
 
     public boolean checkShouldSprintThisTick() {
@@ -109,7 +109,7 @@ public class ServerTickRateManager extends TickRateManager {
     @Override
     public void setTickRate(float f) {
         super.setTickRate(f);
-        this.server.onTickRateChanged();
+        this.theGame.server().onTickRateChanged(this.theGame);
         this.updateStateToClients();
     }
 

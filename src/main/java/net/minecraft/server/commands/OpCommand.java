@@ -23,7 +23,7 @@ public class OpCommand {
                     Commands.argument("targets", GameProfileArgument.gameProfile())
                         .suggests(
                             (commandContext, suggestionsBuilder) -> {
-                                PlayerList playerList = commandContext.getSource().getServer().getPlayerList();
+                                PlayerList playerList = commandContext.getSource().playerList();
                                 return SharedSuggestionProvider.suggest(
                                     playerList.getPlayers()
                                         .stream()
@@ -39,7 +39,7 @@ public class OpCommand {
     }
 
     private static int opPlayers(CommandSourceStack commandSourceStack, Collection<GameProfile> collection) throws CommandSyntaxException {
-        PlayerList playerList = commandSourceStack.getServer().getPlayerList();
+        PlayerList playerList = commandSourceStack.playerList();
         int i = 0;
 
         for (GameProfile gameProfile : collection) {

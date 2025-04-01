@@ -34,6 +34,7 @@ public class CustomBossEvents {
     }
 
     public void remove(CustomBossEvent customBossEvent) {
+        customBossEvent.removeAllPlayers();
         this.events.remove(customBossEvent.getTextId());
     }
 

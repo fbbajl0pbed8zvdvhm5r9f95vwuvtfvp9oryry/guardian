@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -32,8 +33,8 @@ public class KnowledgeBookItem extends Item {
             return InteractionResult.FAIL;
         }
 
-        if (!level.isClientSide) {
-            RecipeManager recipeManager = level.getServer().getRecipeManager();
+        if (level instanceof ServerLevel serverLevel) {
+            RecipeManager recipeManager = serverLevel.theGame().getRecipeManager();
             List<RecipeHolder<?>> list2 = new ArrayList<>(list.size());
 
             for (ResourceKey<Recipe<?>> resourceKey : list) {

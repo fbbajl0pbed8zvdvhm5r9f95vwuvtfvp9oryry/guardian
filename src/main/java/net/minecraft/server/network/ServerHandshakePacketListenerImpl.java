@@ -11,9 +11,11 @@ import net.minecraft.network.protocol.login.LoginProtocols;
 import net.minecraft.network.protocol.status.ServerStatus;
 import net.minecraft.network.protocol.status.StatusProtocols;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TheGame;
 
 public class ServerHandshakePacketListenerImpl implements ServerHandshakePacketListener {
     private static final Component IGNORE_STATUS_REASON = Component.translatable("disconnect.ignoring_status_request");
+    private static final Component NO_GAME = Component.literal("We are not playing any games here");
     private final MinecraftServer server;
     private final Connection connection;
 
@@ -65,7 +67,13 @@ public class ServerHandshakePacketListenerImpl implements ServerHandshakePacketL
             this.connection.send(new ClientboundLoginDisconnectPacket(component));
             this.connection.disconnect(component);
         } else {
-            this.connection.setupInboundProtocol(LoginProtocols.SERVERBOUND, new ServerLoginPacketListenerImpl(this.server, this.connection, bl));
+            TheGame theGame = this.server.theGame();
+            if (theGame == null) {
+                this.connection.send(new ClientboundLoginDisconnectPacket(NO_GAME));
+                this.connection.disconnect(NO_GAME);
+            } else {
+                this.connection.setupInboundProtocol(LoginProtocols.SERVERBOUND, new ServerLoginPacketListenerImpl(theGame, this.connection, bl));
+            }
         }
     }
 

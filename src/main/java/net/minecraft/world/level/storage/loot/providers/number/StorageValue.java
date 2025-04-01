@@ -26,7 +26,7 @@ public record StorageValue(ResourceLocation storage, NbtPathArgument.NbtPath pat
     }
 
     private Number getNumericTag(LootContext lootContext, Number number) {
-        CompoundTag compoundTag = lootContext.getLevel().getServer().getCommandStorage().get(this.storage);
+        CompoundTag compoundTag = lootContext.getLevel().theGame().getCommandStorage().get(this.storage);
 
         try {
             List<Tag> list = this.path.get(compoundTag);

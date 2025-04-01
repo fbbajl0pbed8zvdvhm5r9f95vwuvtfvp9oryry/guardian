@@ -43,6 +43,8 @@ public abstract class SpriteIconButton extends Button {
         private int width = 150;
         private int height = 20;
         @Nullable
+        private Tooltip tooltip;
+        @Nullable
         private ResourceLocation sprite;
         private int spriteWidth;
         private int spriteHeight;
@@ -78,18 +80,29 @@ public abstract class SpriteIconButton extends Button {
             return this;
         }
 
+        public SpriteIconButton.Builder tooltip(@Nullable Tooltip tooltip) {
+            this.tooltip = tooltip;
+            return this;
+        }
+
         public SpriteIconButton build() {
             if (this.sprite == null) {
                 throw new IllegalStateException("Sprite not set");
-            } else {
-                return this.iconOnly
-                    ? new SpriteIconButton.CenteredIcon(
-                        this.width, this.height, this.message, this.spriteWidth, this.spriteHeight, this.sprite, this.onPress, this.narration
-                    )
-                    : new SpriteIconButton.TextAndIcon(
-                        this.width, this.height, this.message, this.spriteWidth, this.spriteHeight, this.sprite, this.onPress, this.narration
-                    );
             }
+
+            SpriteIconButton spriteIconButton;
+            if (this.iconOnly) {
+                spriteIconButton = new SpriteIconButton.CenteredIcon(
+                    this.width, this.height, this.message, this.spriteWidth, this.spriteHeight, this.sprite, this.onPress, this.narration
+                );
+            } else {
+                spriteIconButton = new SpriteIconButton.TextAndIcon(
+                    this.width, this.height, this.message, this.spriteWidth, this.spriteHeight, this.sprite, this.onPress, this.narration
+                );
+            }
+
+            spriteIconButton.setTooltip(this.tooltip);
+            return spriteIconButton;
         }
     }
 

@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screens.inventory;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
@@ -16,8 +17,10 @@ import net.minecraft.world.item.crafting.display.RecipeDisplay;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractRecipeBookScreen<T extends RecipeBookMenu> extends AbstractContainerScreen<T> implements RecipeUpdateListener {
-    private final RecipeBookComponent<?> recipeBookComponent;
+    protected final RecipeBookComponent<?> recipeBookComponent;
     private boolean widthTooNarrow;
+    @Nullable
+    protected ImageButton recipeBookButton;
 
     public AbstractRecipeBookScreen(T recipeBookMenu, RecipeBookComponent<?> recipeBookComponent, Inventory inventory, Component component) {
         super(recipeBookMenu, inventory, component);
@@ -37,13 +40,14 @@ public abstract class AbstractRecipeBookScreen<T extends RecipeBookMenu> extends
 
     private void initButton() {
         ScreenPosition screenPosition = this.getRecipeBookButtonPosition();
-        this.addRenderableWidget(new ImageButton(screenPosition.x(), screenPosition.y(), 20, 18, RecipeBookComponent.RECIPE_BUTTON_SPRITES, button -> {
+        this.recipeBookButton = new ImageButton(screenPosition.x(), screenPosition.y(), 20, 18, RecipeBookComponent.RECIPE_BUTTON_SPRITES, button -> {
             this.recipeBookComponent.toggleVisibility();
             this.leftPos = this.recipeBookComponent.updateScreenPosition(this.width, this.imageWidth);
             ScreenPosition screenPositionx = this.getRecipeBookButtonPosition();
             button.setPosition(screenPositionx.x(), screenPositionx.y());
             this.onRecipeBookButtonClick();
-        }));
+        });
+        this.addRenderableWidget(this.recipeBookButton);
         this.addWidget(this.recipeBookComponent);
     }
 

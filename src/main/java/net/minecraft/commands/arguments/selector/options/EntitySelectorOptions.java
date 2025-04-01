@@ -365,7 +365,7 @@ public class EntitySelectorOptions {
                 stringReader.expect('}');
                 if (!map.isEmpty()) {
                     entitySelectorParser.addPredicate(entity -> {
-                        Scoreboard scoreboard = entity.getServer().getScoreboard();
+                        Scoreboard scoreboard = entity.theGame().getScoreboard();
 
                         for (Entry<String, MinMaxBounds.Ints> entry : map.entrySet()) {
                             Objective objective = scoreboard.getObjective(entry.getKey());
@@ -452,7 +452,7 @@ public class EntitySelectorOptions {
                             return false;
                         } else {
                             PlayerAdvancements playerAdvancements = serverPlayer.getAdvancements();
-                            ServerAdvancementManager serverAdvancementManager = serverPlayer.getServer().getAdvancements();
+                            ServerAdvancementManager serverAdvancementManager = serverPlayer.theGame().getAdvancements();
 
                             for (Entry<ResourceLocation, Predicate<AdvancementProgress>> entry : map.entrySet()) {
                                 AdvancementHolder advancementHolder = serverAdvancementManager.get(entry.getKey());
@@ -478,23 +478,26 @@ public class EntitySelectorOptions {
                     );
                     entitySelectorParser.addPredicate(
                         entity -> {
-                            if (!(entity.level() instanceof ServerLevel)) {
+                            if (entity.level() instanceof ServerLevel serverLevel) {
+                                Optional<LootItemCondition> optional = serverLevel.theGame()
+                                    .reloadableRegistries()
+                                    .lookup()
+                                    .get(resourceKey)
+                                    .map(Holder::value);
+                                if (optional.isEmpty()) {
+                                    return false;
+                                }
+
+                                LootParams lootParams = new LootParams.Builder(serverLevel)
+                                    .withParameter(LootContextParams.THIS_ENTITY, entity)
+                                    .withParameter(LootContextParams.ORIGIN, entity.position())
+                                    .create(LootContextParamSets.SELECTOR);
+                                LootContext lootContext = new LootContext.Builder(lootParams).create(Optional.empty());
+                                lootContext.pushVisitedElement(LootContext.createVisitedEntry(optional.get()));
+                                return bl ^ optional.get().test(lootContext);
+                            } else {
                                 return false;
                             }
-
-                            ServerLevel serverLevel = (ServerLevel)entity.level();
-                            Optional<LootItemCondition> optional = serverLevel.getServer().reloadableRegistries().lookup().get(resourceKey).map(Holder::value);
-                            if (optional.isEmpty()) {
-                                return false;
-                            }
-
-                            LootParams lootParams = new LootParams.Builder(serverLevel)
-                                .withParameter(LootContextParams.THIS_ENTITY, entity)
-                                .withParameter(LootContextParams.ORIGIN, entity.position())
-                                .create(LootContextParamSets.SELECTOR);
-                            LootContext lootContext = new LootContext.Builder(lootParams).create(Optional.empty());
-                            lootContext.pushVisitedElement(LootContext.createVisitedEntry(optional.get()));
-                            return bl ^ optional.get().test(lootContext);
                         }
                     );
                 },

@@ -8,6 +8,7 @@ import com.mojang.serialization.Lifecycle;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -24,13 +25,11 @@ import net.minecraft.core.WritableRegistry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
-import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterLists;
-import net.minecraft.world.level.biome.TheEndBiomeSource;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.dimension.LevelStem;
+import net.minecraft.world.level.mines.MineSpawnStrategy;
 import net.minecraft.world.level.storage.PrimaryLevelData;
 
 public record WorldDimensions(Map<ResourceKey<LevelStem>, LevelStem> dimensions) {
@@ -40,7 +39,7 @@ public record WorldDimensions(Map<ResourceKey<LevelStem>, LevelStem> dimensions)
             )
             .apply(instance, instance.stable(WorldDimensions::new))
     );
-    private static final Set<ResourceKey<LevelStem>> BUILTIN_ORDER = ImmutableSet.of(LevelStem.OVERWORLD, LevelStem.NETHER, LevelStem.END);
+    private static final Set<ResourceKey<LevelStem>> BUILTIN_ORDER = ImmutableSet.of(LevelStem.OVERWORLD);
     private static final int VANILLA_DIMENSION_COUNT = BUILTIN_ORDER.size();
 
     public WorldDimensions {
@@ -77,8 +76,14 @@ public record WorldDimensions(Map<ResourceKey<LevelStem>, LevelStem> dimensions)
     ) {
         Builder<ResourceKey<LevelStem>, LevelStem> builder = ImmutableMap.builder();
         builder.putAll(map);
-        builder.put(LevelStem.OVERWORLD, new LevelStem(holder, chunkGenerator));
+        builder.put(LevelStem.OVERWORLD, new LevelStem(holder, Optional.of(chunkGenerator), List.of(), Optional.empty(), MineSpawnStrategy.SURFACE));
         return builder.buildKeepingLast();
+    }
+
+    public WorldDimensions stripGenerated() {
+        HashMap<ResourceKey<LevelStem>, LevelStem> hashMap = new HashMap<>(this.dimensions);
+        hashMap.entrySet().removeIf(entry -> entry.getKey().location().getPath().startsWith("level") & entry.getValue().generator().isEmpty());
+        return new WorldDimensions(hashMap);
     }
 
     public ChunkGenerator overworld() {
@@ -86,7 +91,7 @@ public record WorldDimensions(Map<ResourceKey<LevelStem>, LevelStem> dimensions)
         if (levelStem == null) {
             throw new IllegalStateException("Overworld settings missing");
         } else {
-            return levelStem.generator();
+            return levelStem.generator().get();
         }
     }
 
@@ -104,7 +109,7 @@ public record WorldDimensions(Map<ResourceKey<LevelStem>, LevelStem> dimensions)
 
     private static PrimaryLevelData.SpecialWorldProperty specialWorldProperty(Registry<LevelStem> registry) {
         return registry.getOptional(LevelStem.OVERWORLD).map(levelStem -> {
-            ChunkGenerator chunkGenerator = levelStem.generator();
+            ChunkGenerator chunkGenerator = levelStem.generator().get();
             if (chunkGenerator instanceof DebugLevelSource) {
                 return PrimaryLevelData.SpecialWorldProperty.DEBUG;
             } else {
@@ -118,38 +123,7 @@ public record WorldDimensions(Map<ResourceKey<LevelStem>, LevelStem> dimensions)
     }
 
     private static boolean isVanillaLike(ResourceKey<LevelStem> resourceKey, LevelStem levelStem) {
-        if (resourceKey == LevelStem.OVERWORLD) {
-            return isStableOverworld(levelStem);
-        } else if (resourceKey == LevelStem.NETHER) {
-            return isStableNether(levelStem);
-        } else {
-            return resourceKey == LevelStem.END ? isStableEnd(levelStem) : false;
-        }
-    }
-
-    private static boolean isStableOverworld(LevelStem levelStem) {
-        Holder<DimensionType> holder = levelStem.type();
-        return !holder.is(BuiltinDimensionTypes.OVERWORLD) && !holder.is(BuiltinDimensionTypes.OVERWORLD_CAVES)
-            ? false
-            : !(
-                levelStem.generator().getBiomeSource() instanceof MultiNoiseBiomeSource multiNoiseBiomeSource
-                    && !multiNoiseBiomeSource.stable(MultiNoiseBiomeSourceParameterLists.OVERWORLD)
-            );
-    }
-
-    private static boolean isStableNether(LevelStem levelStem) {
-        return levelStem.type().is(BuiltinDimensionTypes.NETHER)
-            && levelStem.generator() instanceof NoiseBasedChunkGenerator noiseBasedChunkGenerator
-            && noiseBasedChunkGenerator.stable(NoiseGeneratorSettings.NETHER)
-            && noiseBasedChunkGenerator.getBiomeSource() instanceof MultiNoiseBiomeSource multiNoiseBiomeSource
-            && multiNoiseBiomeSource.stable(MultiNoiseBiomeSourceParameterLists.NETHER);
-    }
-
-    private static boolean isStableEnd(LevelStem levelStem) {
-        return levelStem.type().is(BuiltinDimensionTypes.END)
-            && levelStem.generator() instanceof NoiseBasedChunkGenerator noiseBasedChunkGenerator
-            && noiseBasedChunkGenerator.stable(NoiseGeneratorSettings.END)
-            && noiseBasedChunkGenerator.getBiomeSource() instanceof TheEndBiomeSource;
+        return true;
     }
 
     public WorldDimensions.Complete bake(Registry<LevelStem> registry) {

@@ -79,14 +79,14 @@ public class FunctionArgument implements ArgumentType<FunctionArgument.Result> {
 
     static CommandFunction<CommandSourceStack> getFunction(CommandContext<CommandSourceStack> commandContext, ResourceLocation resourceLocation) throws CommandSyntaxException {
         return commandContext.getSource()
-            .getServer()
+            .theGame()
             .getFunctions()
             .get(resourceLocation)
             .orElseThrow(() -> ERROR_UNKNOWN_FUNCTION.create(resourceLocation.toString()));
     }
 
     static Collection<CommandFunction<CommandSourceStack>> getFunctionTag(CommandContext<CommandSourceStack> commandContext, ResourceLocation resourceLocation) throws CommandSyntaxException {
-        Collection<CommandFunction<CommandSourceStack>> collection = commandContext.getSource().getServer().getFunctions().getTag(resourceLocation);
+        Collection<CommandFunction<CommandSourceStack>> collection = commandContext.getSource().theGame().getFunctions().getTag(resourceLocation);
         if (collection == null) {
             throw ERROR_UNKNOWN_TAG.create(resourceLocation.toString());
         } else {

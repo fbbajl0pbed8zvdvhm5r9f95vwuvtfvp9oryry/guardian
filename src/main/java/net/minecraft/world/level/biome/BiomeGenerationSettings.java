@@ -8,6 +8,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -72,6 +73,36 @@ public class BiomeGenerationSettings {
 
     public boolean hasFeature(PlacedFeature placedFeature) {
         return this.featureSet.get().contains(placedFeature);
+    }
+
+    @Override
+    public boolean equals(Object object) {
+        if (this == object) {
+            return true;
+        } else if (object != null && this.getClass() == object.getClass()) {
+            BiomeGenerationSettings biomeGenerationSettings = (BiomeGenerationSettings)object;
+            return Objects.equals(this.carvers, biomeGenerationSettings.carvers) && Objects.equals(this.features, biomeGenerationSettings.features);
+        } else {
+            return false;
+        }
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(this.carvers, this.features);
+    }
+
+    public BiomeGenerationSettings.PlainBuilder asBuilder() {
+        BiomeGenerationSettings.PlainBuilder plainBuilder = new BiomeGenerationSettings.PlainBuilder();
+
+        for (int i = 0; i < this.features.size(); i++) {
+            for (Holder<PlacedFeature> holder : this.features.get(i)) {
+                plainBuilder.addFeature(i, holder);
+            }
+        }
+
+        this.carvers.forEach(plainBuilder::addCarver);
+        return plainBuilder;
     }
 
     public static class Builder extends BiomeGenerationSettings.PlainBuilder {

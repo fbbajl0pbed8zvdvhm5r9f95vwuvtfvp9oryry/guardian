@@ -19,6 +19,7 @@ public class BlockTypes {
         Registry.register(registry, "anvil", AnvilBlock.CODEC);
         Registry.register(registry, "attached_stem", AttachedStemBlock.CODEC);
         Registry.register(registry, "azalea", AzaleaBlock.CODEC);
+        Registry.register(registry, "mob_trophy", MobTrophyBlock.CODEC);
         Registry.register(registry, "bamboo_sapling", BambooSaplingBlock.CODEC);
         Registry.register(registry, "bamboo_stalk", BambooStalkBlock.CODEC);
         Registry.register(registry, "banner", BannerBlock.CODEC);
@@ -51,6 +52,7 @@ public class BlockTypes {
         Registry.register(registry, "carpet", CarpetBlock.CODEC);
         Registry.register(registry, "carrot", CarrotBlock.CODEC);
         Registry.register(registry, "cartography_table", CartographyTableBlock.CODEC);
+        Registry.register(registry, "mine_crafter", MineCrafterBlock.CODEC);
         Registry.register(registry, "cauldron", CauldronBlock.CODEC);
         Registry.register(registry, "cave_vines", CaveVinesBlock.CODEC);
         Registry.register(registry, "cave_vines_plant", CaveVinesPlantBlock.CODEC);
@@ -83,6 +85,7 @@ public class BlockTypes {
         Registry.register(registry, "dirt_path", DirtPathBlock.CODEC);
         Registry.register(registry, "dispenser", DispenserBlock.CODEC);
         Registry.register(registry, "door", DoorBlock.CODEC);
+        Registry.register(registry, "shimmering_door", ShimmeringDoorBlock.CODEC);
         Registry.register(registry, "double_plant", DoublePlantBlock.CODEC);
         Registry.register(registry, "dragon_egg", DragonEggBlock.CODEC);
         Registry.register(registry, "drop_experience", DropExperienceBlock.CODEC);
@@ -90,8 +93,8 @@ public class BlockTypes {
         Registry.register(registry, "enchantment_table", EnchantingTableBlock.CODEC);
         Registry.register(registry, "ender_chest", EnderChestBlock.CODEC);
         Registry.register(registry, "end_gateway", EndGatewayBlock.CODEC);
-        Registry.register(registry, "end_portal", EndPortalBlock.CODEC);
-        Registry.register(registry, "end_portal_frame", EndPortalFrameBlock.CODEC);
+        Registry.register(registry, "mine_travelling_block", MineTravellingBlock.CODEC);
+        Registry.register(registry, "mine_revisitor_block", MineRevisitorBlock.CODEC);
         Registry.register(registry, "end_rod", EndRodBlock.CODEC);
         Registry.register(registry, "eyeblossom", EyeblossomBlock.CODEC);
         Registry.register(registry, "farm", FarmBlock.CODEC);
@@ -266,6 +269,8 @@ public class BlockTypes {
         Registry.register(registry, "wither_rose", WitherRoseBlock.CODEC);
         Registry.register(registry, "wither_skull", WitherSkullBlock.CODEC);
         Registry.register(registry, "wither_wall_skull", WitherWallSkullBlock.CODEC);
+        Registry.register(registry, "trophy", TrophyBlock.CODEC);
+        Registry.register(registry, "dimension_control", DimensionControlBlock.CODEC);
         return Registry.register(registry, "wool_carpet", WoolCarpetBlock.CODEC);
     }
 }

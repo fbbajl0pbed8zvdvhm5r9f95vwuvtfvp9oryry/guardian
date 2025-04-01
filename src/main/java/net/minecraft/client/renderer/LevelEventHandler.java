@@ -73,7 +73,7 @@ public class LevelEventHandler {
                     if (i == 1023) {
                         this.level.playLocalSound(vec32.x, vec32.y, vec32.z, SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 1.0F, 1.0F, false);
                     } else if (i == 1038) {
-                        this.level.playLocalSound(vec32.x, vec32.y, vec32.z, SoundEvents.END_PORTAL_SPAWN, SoundSource.HOSTILE, 1.0F, 1.0F, false);
+                        this.level.playLocalSound(vec32.x, vec32.y, vec32.z, SoundEvents.END_PORTAL_SPAWN, SoundSource.HOSTILE, 0.2F, 1.0F, false);
                     } else {
                         this.level.playLocalSound(vec32.x, vec32.y, vec32.z, SoundEvents.ENDER_DRAGON_DEATH, SoundSource.HOSTILE, 5.0F, 1.0F, false);
                     }
@@ -490,7 +490,7 @@ public class LevelEventHandler {
                 for (int k = 0; k < 8; k++) {
                     this.levelRenderer
                         .addParticle(
-                            new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.ENDER_EYE)),
+                            new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.EXIT_EYE)),
                             d,
                             e,
                             f,

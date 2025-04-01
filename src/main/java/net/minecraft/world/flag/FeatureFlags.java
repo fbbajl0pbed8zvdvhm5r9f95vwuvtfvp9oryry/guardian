@@ -26,7 +26,7 @@ public class FeatureFlags {
     }
 
     public static boolean isExperimental(FeatureFlagSet featureFlagSet) {
-        return !featureFlagSet.isSubsetOf(VANILLA_SET);
+        return false;
     }
 
     static {
@@ -38,7 +38,7 @@ public class FeatureFlags {
         REGISTRY = builder.build();
         CODEC = REGISTRY.codec();
         VANILLA_SET = FeatureFlagSet.of(VANILLA);
-        DEFAULT_FLAGS = VANILLA_SET;
+        DEFAULT_FLAGS = FeatureFlagSet.of(VANILLA, REDSTONE_EXPERIMENTS, MINECART_IMPROVEMENTS);
     }
 }
 

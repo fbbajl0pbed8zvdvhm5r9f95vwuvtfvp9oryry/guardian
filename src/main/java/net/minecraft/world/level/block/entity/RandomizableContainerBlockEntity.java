@@ -85,7 +85,7 @@ public abstract class RandomizableContainerBlockEntity extends BaseContainerBloc
     @Override
     public AbstractContainerMenu createMenu(int i, Inventory inventory, Player player) {
         if (this.canOpen(player)) {
-            this.unpackLootTable(inventory.player);
+            this.unpackLootTable(inventory.getPlayer());
             return this.createMenu(i, inventory);
         } else {
             return null;

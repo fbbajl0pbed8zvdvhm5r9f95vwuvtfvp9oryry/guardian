@@ -4,7 +4,6 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -30,9 +29,9 @@ public class SlimeBlock extends HalfTransparentBlock {
     }
 
     @Override
-    public void updateEntityMovementAfterFallOn(BlockGetter blockGetter, Entity entity) {
+    public void updateEntityMovementAfterFallOn(Level level, Entity entity) {
         if (entity.isSuppressingBounce()) {
-            super.updateEntityMovementAfterFallOn(blockGetter, entity);
+            super.updateEntityMovementAfterFallOn(level, entity);
         } else {
             this.bounceUp(entity);
         }
@@ -53,8 +52,6 @@ public class SlimeBlock extends HalfTransparentBlock {
             double e = 0.4 + d * 0.2;
             entity.setDeltaMovement(entity.getDeltaMovement().multiply(e, 1.0, e));
         }
-
-        super.stepOn(level, blockPos, blockState, entity);
     }
 }
 

@@ -7,7 +7,7 @@ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TheGame;
 import net.minecraft.world.Difficulty;
 
 public class DifficultyCommand {
@@ -30,12 +30,12 @@ public class DifficultyCommand {
     }
 
     public static int setDifficulty(CommandSourceStack commandSourceStack, Difficulty difficulty) throws CommandSyntaxException {
-        MinecraftServer minecraftServer = commandSourceStack.getServer();
-        if (minecraftServer.getWorldData().getDifficulty() == difficulty) {
+        TheGame theGame = commandSourceStack.theGame();
+        if (theGame.getWorldData().getDifficulty() == difficulty) {
             throw ERROR_ALREADY_DIFFICULT.create(difficulty.getKey());
         }
 
-        minecraftServer.setDifficulty(difficulty, true);
+        theGame.setDifficulty(difficulty, true);
         commandSourceStack.sendSuccess(() -> Component.translatable("commands.difficulty.success", difficulty.getDisplayName()), true);
         return 0;
     }

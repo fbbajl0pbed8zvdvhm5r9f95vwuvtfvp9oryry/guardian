@@ -14,7 +14,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ExtraCodecs;
 
 public class Style {
-    public static final Style EMPTY = new Style(null, null, null, null, null, null, null, null, null, null, null);
+    public static final Style EMPTY = new Style(null, null, null, null, null, null, null, null, null, null, null, null, null);
     public static final ResourceLocation DEFAULT_FONT = ResourceLocation.withDefaultNamespace("default");
     @Nullable
     final TextColor color;
@@ -38,6 +38,10 @@ public class Style {
     final String insertion;
     @Nullable
     final ResourceLocation font;
+    @Nullable
+    final Boolean mega;
+    @Nullable
+    final Float scale;
 
     private static Style create(
         Optional<TextColor> optional,
@@ -50,7 +54,9 @@ public class Style {
         Optional<ClickEvent> optional8,
         Optional<HoverEvent> optional9,
         Optional<String> optional10,
-        Optional<ResourceLocation> optional11
+        Optional<ResourceLocation> optional11,
+        Optional<Boolean> optional12,
+        Optional<Float> optional13
     ) {
         Style style = new Style(
             optional.orElse(null),
@@ -63,7 +69,9 @@ public class Style {
             optional8.orElse(null),
             optional9.orElse(null),
             optional10.orElse(null),
-            optional11.orElse(null)
+            optional11.orElse(null),
+            optional12.orElse(null),
+            optional13.orElse(null)
         );
         return style.equals(EMPTY) ? EMPTY : style;
     }
@@ -79,7 +87,9 @@ public class Style {
         @Nullable ClickEvent clickEvent,
         @Nullable HoverEvent hoverEvent,
         @Nullable String string,
-        @Nullable ResourceLocation resourceLocation
+        @Nullable ResourceLocation resourceLocation,
+        @Nullable Boolean boolean_6,
+        @Nullable Float float_
     ) {
         this.color = textColor;
         this.shadowColor = integer;
@@ -88,10 +98,12 @@ public class Style {
         this.underlined = boolean_3;
         this.strikethrough = boolean_4;
         this.obfuscated = boolean_5;
+        this.mega = boolean_6;
         this.clickEvent = clickEvent;
         this.hoverEvent = hoverEvent;
         this.insertion = string;
         this.font = resourceLocation;
+        this.scale = float_;
     }
 
     @Nullable
@@ -122,6 +134,15 @@ public class Style {
 
     public boolean isObfuscated() {
         return this.obfuscated == Boolean.TRUE;
+    }
+
+    public boolean isMega() {
+        return this.mega == Boolean.TRUE;
+    }
+
+    @Nullable
+    public Float getScale() {
+        return this.scale;
     }
 
     public boolean isEmpty() {
@@ -166,7 +187,9 @@ public class Style {
                     this.clickEvent,
                     this.hoverEvent,
                     this.insertion,
-                    this.font
+                    this.font,
+                    this.mega,
+                    this.scale
                 ),
                 this.color,
                 textColor
@@ -194,7 +217,9 @@ public class Style {
                 this.clickEvent,
                 this.hoverEvent,
                 this.insertion,
-                this.font
+                this.font,
+                this.mega,
+                this.scale
             ),
             this.shadowColor,
             i
@@ -216,10 +241,60 @@ public class Style {
                     this.clickEvent,
                     this.hoverEvent,
                     this.insertion,
-                    this.font
+                    this.font,
+                    this.mega,
+                    this.scale
                 ),
                 this.bold,
                 boolean_
+            );
+    }
+
+    public Style withMEGA(@Nullable Boolean boolean_) {
+        return Objects.equals(this.mega, boolean_)
+            ? this
+            : checkEmptyAfterChange(
+                new Style(
+                    this.color,
+                    this.shadowColor,
+                    this.bold,
+                    this.italic,
+                    this.underlined,
+                    this.strikethrough,
+                    this.obfuscated,
+                    this.clickEvent,
+                    this.hoverEvent,
+                    this.insertion,
+                    this.font,
+                    boolean_,
+                    this.scale
+                ),
+                this.mega,
+                boolean_
+            );
+    }
+
+    public Style withScale(@Nullable Float float_) {
+        return Objects.equals(this.scale, float_)
+            ? this
+            : checkEmptyAfterChange(
+                new Style(
+                    this.color,
+                    this.shadowColor,
+                    this.bold,
+                    this.italic,
+                    this.underlined,
+                    this.strikethrough,
+                    this.obfuscated,
+                    this.clickEvent,
+                    this.hoverEvent,
+                    this.insertion,
+                    this.font,
+                    this.mega,
+                    float_
+                ),
+                this.scale,
+                float_
             );
     }
 
@@ -238,7 +313,9 @@ public class Style {
                     this.clickEvent,
                     this.hoverEvent,
                     this.insertion,
-                    this.font
+                    this.font,
+                    this.mega,
+                    this.scale
                 ),
                 this.italic,
                 boolean_
@@ -260,7 +337,9 @@ public class Style {
                     this.clickEvent,
                     this.hoverEvent,
                     this.insertion,
-                    this.font
+                    this.font,
+                    this.mega,
+                    this.scale
                 ),
                 this.underlined,
                 boolean_
@@ -282,7 +361,9 @@ public class Style {
                     this.clickEvent,
                     this.hoverEvent,
                     this.insertion,
-                    this.font
+                    this.font,
+                    this.mega,
+                    this.scale
                 ),
                 this.strikethrough,
                 boolean_
@@ -304,7 +385,9 @@ public class Style {
                     this.clickEvent,
                     this.hoverEvent,
                     this.insertion,
-                    this.font
+                    this.font,
+                    this.mega,
+                    this.scale
                 ),
                 this.obfuscated,
                 boolean_
@@ -326,7 +409,9 @@ public class Style {
                     clickEvent,
                     this.hoverEvent,
                     this.insertion,
-                    this.font
+                    this.font,
+                    this.mega,
+                    this.scale
                 ),
                 this.clickEvent,
                 clickEvent
@@ -348,7 +433,9 @@ public class Style {
                     this.clickEvent,
                     hoverEvent,
                     this.insertion,
-                    this.font
+                    this.font,
+                    this.mega,
+                    this.scale
                 ),
                 this.hoverEvent,
                 hoverEvent
@@ -370,7 +457,9 @@ public class Style {
                     this.clickEvent,
                     this.hoverEvent,
                     string,
-                    this.font
+                    this.font,
+                    this.mega,
+                    this.scale
                 ),
                 this.insertion,
                 string
@@ -392,7 +481,9 @@ public class Style {
                     this.clickEvent,
                     this.hoverEvent,
                     this.insertion,
-                    resourceLocation
+                    resourceLocation,
+                    this.mega,
+                    this.scale
                 ),
                 this.font,
                 resourceLocation
@@ -429,7 +520,19 @@ public class Style {
         }
 
         return new Style(
-            textColor, this.shadowColor, boolean_, boolean_2, boolean_4, boolean_3, boolean_5, this.clickEvent, this.hoverEvent, this.insertion, this.font
+            textColor,
+            this.shadowColor,
+            boolean_,
+            boolean_2,
+            boolean_4,
+            boolean_3,
+            boolean_5,
+            this.clickEvent,
+            this.hoverEvent,
+            this.insertion,
+            this.font,
+            this.mega,
+            this.scale
         );
     }
 
@@ -468,7 +571,19 @@ public class Style {
         }
 
         return new Style(
-            textColor, this.shadowColor, boolean_, boolean_2, boolean_4, boolean_3, boolean_5, this.clickEvent, this.hoverEvent, this.insertion, this.font
+            textColor,
+            this.shadowColor,
+            boolean_,
+            boolean_2,
+            boolean_4,
+            boolean_3,
+            boolean_5,
+            this.clickEvent,
+            this.hoverEvent,
+            this.insertion,
+            this.font,
+            this.mega,
+            this.scale
         );
     }
 
@@ -505,7 +620,19 @@ public class Style {
         }
 
         return new Style(
-            textColor, this.shadowColor, boolean_, boolean_2, boolean_4, boolean_3, boolean_5, this.clickEvent, this.hoverEvent, this.insertion, this.font
+            textColor,
+            this.shadowColor,
+            boolean_,
+            boolean_2,
+            boolean_4,
+            boolean_3,
+            boolean_5,
+            this.clickEvent,
+            this.hoverEvent,
+            this.insertion,
+            this.font,
+            this.mega,
+            this.scale
         );
     }
 
@@ -526,7 +653,9 @@ public class Style {
                     this.clickEvent != null ? this.clickEvent : style.clickEvent,
                     this.hoverEvent != null ? this.hoverEvent : style.hoverEvent,
                     this.insertion != null ? this.insertion : style.insertion,
-                    this.font != null ? this.font : style.font
+                    this.font != null ? this.font : style.font,
+                    this.mega != null ? this.mega : style.mega,
+                    this.scale != null ? this.scale : style.scale
                 );
         }
     }
@@ -600,7 +729,9 @@ public class Style {
                     && Objects.equals(this.clickEvent, style.clickEvent)
                     && Objects.equals(this.hoverEvent, style.hoverEvent)
                     && Objects.equals(this.insertion, style.insertion)
-                    && Objects.equals(this.font, style.font);
+                    && Objects.equals(this.font, style.font)
+                    && Objects.equals(this.mega, style.mega)
+                    && Objects.equals(this.scale, style.scale);
         }
     }
 
@@ -633,7 +764,9 @@ public class Style {
                     ClickEvent.CODEC.optionalFieldOf("click_event").forGetter(style -> Optional.ofNullable(style.clickEvent)),
                     HoverEvent.CODEC.optionalFieldOf("hover_event").forGetter(style -> Optional.ofNullable(style.hoverEvent)),
                     Codec.STRING.optionalFieldOf("insertion").forGetter(style -> Optional.ofNullable(style.insertion)),
-                    ResourceLocation.CODEC.optionalFieldOf("font").forGetter(style -> Optional.ofNullable(style.font))
+                    ResourceLocation.CODEC.optionalFieldOf("font").forGetter(style -> Optional.ofNullable(style.font)),
+                    Codec.BOOL.optionalFieldOf("mega").forGetter(style -> Optional.ofNullable(style.mega)),
+                    Codec.FLOAT.optionalFieldOf("scale").forGetter(style -> Optional.ofNullable(style.scale))
                 )
                 .apply(instance, Style::create)
         );

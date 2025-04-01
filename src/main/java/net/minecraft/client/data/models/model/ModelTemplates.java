@@ -189,6 +189,7 @@ public class ModelTemplates {
     public static final ModelTemplate BUNDLE_OPEN_BACK_INVENTORY = createItem("template_bundle_open_back", "_open_back", TextureSlot.LAYER0);
     public static final ModelTemplate BOW = createItem("bow", TextureSlot.LAYER0);
     public static final ModelTemplate CROSSBOW = createItem("crossbow", TextureSlot.LAYER0);
+    public static final ModelTemplate FLAT_BLOCK = create("block_generated", TextureSlot.LAYER0);
     public static final ModelTemplate CANDLE = create("template_candle", TextureSlot.ALL, TextureSlot.PARTICLE);
     public static final ModelTemplate TWO_CANDLES = create("template_two_candles", TextureSlot.ALL, TextureSlot.PARTICLE);
     public static final ModelTemplate THREE_CANDLES = create("template_three_candles", TextureSlot.ALL, TextureSlot.PARTICLE);
@@ -198,6 +199,12 @@ public class ModelTemplates {
     );
     public static final ModelTemplate SCULK_SHRIEKER = create(
         "template_sculk_shrieker", TextureSlot.BOTTOM, TextureSlot.SIDE, TextureSlot.TOP, TextureSlot.PARTICLE, TextureSlot.INNER_TOP
+    );
+    public static final ModelTemplate MINE_CRAFTER = create(
+        "template_mine_crafter", TextureSlot.BOTTOM, TextureSlot.SIDE, TextureSlot.TOP, TextureSlot.PARTICLE, TextureSlot.INNER_TOP
+    );
+    public static final ModelTemplate MINE_REVISITOR = create(
+        "template_mine_revisitor", TextureSlot.BOTTOM, TextureSlot.SIDE, TextureSlot.TOP, TextureSlot.PARTICLE, TextureSlot.INNER_TOP
     );
     public static final ModelTemplate VAULT = create("template_vault", TextureSlot.TOP, TextureSlot.BOTTOM, TextureSlot.SIDE, TextureSlot.FRONT);
     public static final ModelTemplate FLAT_HANDHELD_MACE_ITEM = createItem("handheld_mace", TextureSlot.LAYER0);

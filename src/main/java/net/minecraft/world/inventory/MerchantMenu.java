@@ -1,5 +1,6 @@
 package net.minecraft.world.inventory;
 
+import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Container;
@@ -31,8 +32,8 @@ public class MerchantMenu extends AbstractContainerMenu {
     private boolean showProgressBar;
     private boolean canRestock;
 
-    public MerchantMenu(int i, Inventory inventory) {
-        this(i, inventory, new ClientSideMerchant(inventory.player));
+    public MerchantMenu(int i, Inventory inventory, List<Integer> list) {
+        this(i, inventory, new ClientSideMerchant(inventory.getPlayer()));
     }
 
     public MerchantMenu(int i, Inventory inventory, Merchant merchant) {
@@ -41,7 +42,7 @@ public class MerchantMenu extends AbstractContainerMenu {
         this.tradeContainer = new MerchantContainer(merchant);
         this.addSlot(new Slot(this.tradeContainer, 0, 136, 37));
         this.addSlot(new Slot(this.tradeContainer, 1, 162, 37));
-        this.addSlot(new MerchantResultSlot(inventory.player, merchant, this.tradeContainer, 2, 220, 37));
+        this.addSlot(new MerchantResultSlot(inventory.getPlayer(), merchant, this.tradeContainer, 2, 220, 37));
         this.addStandardInventorySlots(inventory, 108, 84);
     }
 

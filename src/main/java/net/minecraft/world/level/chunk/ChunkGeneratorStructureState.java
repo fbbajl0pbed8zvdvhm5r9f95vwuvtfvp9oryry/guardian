@@ -59,7 +59,7 @@ public class ChunkGeneratorStructureState {
     private static boolean hasBiomesForStructureSet(StructureSet structureSet, BiomeSource biomeSource) {
         Stream<Holder<Biome>> stream = structureSet.structures().stream().flatMap(structureSelectionEntry -> {
             Structure structure = structureSelectionEntry.structure().value();
-            return structure.biomes().stream();
+            return structure.filteredBiomes(HolderSet.direct(biomeSource.possibleBiomes())).stream();
         });
         return stream.anyMatch(biomeSource.possibleBiomes()::contains);
     }
@@ -86,7 +86,7 @@ public class ChunkGeneratorStructureState {
 
                     for (StructureSet.StructureSelectionEntry structureSelectionEntry : structureSet.structures()) {
                         Structure structure = structureSelectionEntry.structure().value();
-                        if (structure.biomes().stream().anyMatch(set::contains)) {
+                        if (structure.filteredBiomes(HolderSet.direct(set)).stream().anyMatch(set::contains)) {
                             this.placementsForStructure.computeIfAbsent(structure, structurex -> new ArrayList<>()).add(structureSet.placement());
                             bl = true;
                         }

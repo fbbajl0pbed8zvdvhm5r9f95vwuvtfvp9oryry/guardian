@@ -33,16 +33,14 @@ public class PlayerItemInHandLayer<S extends PlayerRenderState, M extends Entity
         MultiBufferSource multiBufferSource,
         int i
     ) {
-        if (!itemStackRenderState.isEmpty()) {
-            InteractionHand interactionHand = humanoidArm == playerRenderState.mainArm ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
-            if (playerRenderState.isUsingItem
-                && playerRenderState.useItemHand == interactionHand
-                && playerRenderState.attackTime < 1.0E-5F
-                && !playerRenderState.heldOnHead.isEmpty()) {
-                this.renderItemHeldToEye(playerRenderState.heldOnHead, humanoidArm, poseStack, multiBufferSource, i);
-            } else {
-                super.renderArmWithItem(playerRenderState, itemStackRenderState, humanoidArm, poseStack, multiBufferSource, i);
-            }
+        InteractionHand interactionHand = humanoidArm == playerRenderState.mainArm ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
+        if (!playerRenderState.isUsingItem
+            || playerRenderState.useItemHand != interactionHand
+            || !(playerRenderState.attackTime < 1.0E-5F)
+            || playerRenderState.heldOnHead.isEmpty()) {
+            super.renderArmWithItem(playerRenderState, itemStackRenderState, humanoidArm, poseStack, multiBufferSource, i);
+        } else if (!itemStackRenderState.isEmpty()) {
+            this.renderItemHeldToEye(playerRenderState.heldOnHead, humanoidArm, poseStack, multiBufferSource, i);
         }
     }
 

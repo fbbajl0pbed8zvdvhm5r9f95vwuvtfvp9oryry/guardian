@@ -49,7 +49,7 @@ public class FunctionCommand {
         (object, object2) -> Component.translatableEscape("commands.function.instantiationFailure", object, object2)
     );
     public static final SuggestionProvider<CommandSourceStack> SUGGEST_FUNCTION = (commandContext, suggestionsBuilder) -> {
-        ServerFunctionManager serverFunctionManager = commandContext.getSource().getServer().getFunctions();
+        ServerFunctionManager serverFunctionManager = commandContext.getSource().theGame().getFunctions();
         SharedSuggestionProvider.suggestResource(serverFunctionManager.getTagNames(), suggestionsBuilder, "#");
         return SharedSuggestionProvider.suggestResource(serverFunctionManager.getFunctionNames(), suggestionsBuilder);
     };

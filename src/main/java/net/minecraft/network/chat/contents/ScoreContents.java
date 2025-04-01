@@ -15,7 +15,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentContents;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.numbers.StyledFormat;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.ReadOnlyScoreInfo;
@@ -57,15 +56,12 @@ public record ScoreContents(Either<SelectorPattern, String> name, String objecti
     }
 
     private MutableComponent getScore(ScoreHolder scoreHolder, CommandSourceStack commandSourceStack) {
-        MinecraftServer minecraftServer = commandSourceStack.getServer();
-        if (minecraftServer != null) {
-            Scoreboard scoreboard = minecraftServer.getScoreboard();
-            Objective objective = scoreboard.getObjective(this.objective);
-            if (objective != null) {
-                ReadOnlyScoreInfo readOnlyScoreInfo = scoreboard.getPlayerScoreInfo(scoreHolder, objective);
-                if (readOnlyScoreInfo != null) {
-                    return readOnlyScoreInfo.formatValue(objective.numberFormatOrDefault(StyledFormat.NO_STYLE));
-                }
+        Scoreboard scoreboard = commandSourceStack.theGame().getScoreboard();
+        Objective objective = scoreboard.getObjective(this.objective);
+        if (objective != null) {
+            ReadOnlyScoreInfo readOnlyScoreInfo = scoreboard.getPlayerScoreInfo(scoreHolder, objective);
+            if (readOnlyScoreInfo != null) {
+                return readOnlyScoreInfo.formatValue(objective.numberFormatOrDefault(StyledFormat.NO_STYLE));
             }
         }
 

@@ -17,6 +17,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TheGame;
 import net.minecraft.util.FileZipper;
 import net.minecraft.util.TimeUtil;
 import net.minecraft.util.profiling.EmptyProfileResults;
@@ -42,20 +43,20 @@ public class PerfCommand {
     }
 
     private static int startProfilingDedicatedServer(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
-        MinecraftServer minecraftServer = commandSourceStack.getServer();
+        MinecraftServer minecraftServer = commandSourceStack.theGame().server();
         if (minecraftServer.isRecordingMetrics()) {
             throw ERROR_ALREADY_RUNNING.create();
         }
 
         Consumer<ProfileResults> consumer = profileResults -> whenStopped(commandSourceStack, profileResults);
-        Consumer<Path> consumer2 = path -> saveResults(commandSourceStack, path, minecraftServer);
+        Consumer<Path> consumer2 = path -> saveResults(commandSourceStack, path, commandSourceStack.theGame());
         minecraftServer.startRecordingMetrics(consumer, consumer2);
         commandSourceStack.sendSuccess(() -> Component.translatable("commands.perf.started"), false);
         return 0;
     }
 
     private static int stopProfilingDedicatedServer(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
-        MinecraftServer minecraftServer = commandSourceStack.getServer();
+        MinecraftServer minecraftServer = commandSourceStack.theGame().server();
         if (!minecraftServer.isRecordingMetrics()) {
             throw ERROR_NOT_RUNNING.create();
         }
@@ -64,13 +65,9 @@ public class PerfCommand {
         return 0;
     }
 
-    private static void saveResults(CommandSourceStack commandSourceStack, Path path, MinecraftServer minecraftServer) {
+    private static void saveResults(CommandSourceStack commandSourceStack, Path path, TheGame theGame) {
         String string = String.format(
-            Locale.ROOT,
-            "%s-%s-%s",
-            Util.getFilenameFormattedDateTime(),
-            minecraftServer.getWorldData().getLevelName(),
-            SharedConstants.getCurrentVersion().getId()
+            Locale.ROOT, "%s-%s-%s", Util.getFilenameFormattedDateTime(), theGame.getWorldData().getLevelName(), SharedConstants.getCurrentVersion().getId()
         );
 
         String string2;
@@ -83,7 +80,7 @@ public class PerfCommand {
         }
 
         try (FileZipper fileZipper = new FileZipper(MetricsPersister.PROFILING_RESULTS_DIR.resolve(string2))) {
-            fileZipper.add(Paths.get("system.txt"), minecraftServer.fillSystemReport(new SystemReport()).toLineSeparatedString());
+            fileZipper.add(Paths.get("system.txt"), theGame.server().fillSystemReport(new SystemReport()).toLineSeparatedString());
             fileZipper.add(path);
         }
 

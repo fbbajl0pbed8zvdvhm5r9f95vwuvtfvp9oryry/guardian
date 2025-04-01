@@ -47,6 +47,7 @@ import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.AbstractSkeleton;
+import net.minecraft.world.entity.monster.AngryGhast;
 import net.minecraft.world.entity.monster.Blaze;
 import net.minecraft.world.entity.monster.Bogged;
 import net.minecraft.world.entity.monster.CaveSpider;
@@ -81,6 +82,19 @@ import net.minecraft.world.entity.monster.piglin.Piglin;
 import net.minecraft.world.entity.monster.piglin.PiglinBrute;
 import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.entity.pets.PetArmadillo;
+import net.minecraft.world.entity.pets.PetAxolotl;
+import net.minecraft.world.entity.pets.PetBee;
+import net.minecraft.world.entity.pets.PetCat;
+import net.minecraft.world.entity.pets.PetChicken;
+import net.minecraft.world.entity.pets.PetCow;
+import net.minecraft.world.entity.pets.PetCreeper;
+import net.minecraft.world.entity.pets.PetFox;
+import net.minecraft.world.entity.pets.PetFrog;
+import net.minecraft.world.entity.pets.PetMushroomCow;
+import net.minecraft.world.entity.pets.PetSlime;
+import net.minecraft.world.entity.pets.PetTurtle;
+import net.minecraft.world.entity.pets.PetWolf;
 import net.minecraft.world.entity.player.Player;
 import org.slf4j.Logger;
 
@@ -115,6 +129,7 @@ public class DefaultAttributes {
         .put(EntityType.FOX, Fox.createAttributes().build())
         .put(EntityType.FROG, Frog.createAttributes().build())
         .put(EntityType.GHAST, Ghast.createAttributes().build())
+        .put(EntityType.ANGRY_GHAST, AngryGhast.createAttributes().build())
         .put(EntityType.GIANT, Giant.createAttributes().build())
         .put(EntityType.GLOW_SQUID, GlowSquid.createAttributes().build())
         .put(EntityType.GOAT, Goat.createAttributes().build())
@@ -131,6 +146,18 @@ public class DefaultAttributes {
         .put(EntityType.OCELOT, Ocelot.createAttributes().build())
         .put(EntityType.PANDA, Panda.createAttributes().build())
         .put(EntityType.PARROT, Parrot.createAttributes().build())
+        .put(EntityType.PET_ARMADILLO, PetArmadillo.createAttributes().build())
+        .put(EntityType.PET_AXOLOTL, PetAxolotl.createAttributes().build())
+        .put(EntityType.PET_BEE, PetBee.createAttributes().build())
+        .put(EntityType.PET_CAT, PetCat.createAttributes().build())
+        .put(EntityType.PET_CHICKEN, PetChicken.createAttributes().build())
+        .put(EntityType.PET_COW, PetCow.createAttributes().build())
+        .put(EntityType.PET_FOX, PetFox.createAttributes().build())
+        .put(EntityType.PET_FROG, PetFrog.createAttributes().build())
+        .put(EntityType.PET_MOOSHROOM, PetMushroomCow.createAttributes().build())
+        .put(EntityType.PET_SLIME, PetSlime.createAttributes().build())
+        .put(EntityType.PET_TURTLE, PetTurtle.createAttributes().build())
+        .put(EntityType.PET_WOLF, PetWolf.createAttributes().build())
         .put(EntityType.PHANTOM, Monster.createMonsterAttributes().build())
         .put(EntityType.PIG, Pig.createAttributes().build())
         .put(EntityType.PIGLIN, Piglin.createAttributes().build())
@@ -138,6 +165,7 @@ public class DefaultAttributes {
         .put(EntityType.PILLAGER, Pillager.createAttributes().build())
         .put(EntityType.PLAYER, Player.createAttributes().build())
         .put(EntityType.POLAR_BEAR, PolarBear.createAttributes().build())
+        .put(EntityType.PET_POLAR_BEAR, PolarBear.createAttributes().build())
         .put(EntityType.PUFFERFISH, AbstractFish.createAttributes().build())
         .put(EntityType.RABBIT, Rabbit.createAttributes().build())
         .put(EntityType.RAVAGER, Ravager.createAttributes().build())
@@ -172,6 +200,7 @@ public class DefaultAttributes {
         .put(EntityType.ZOMBIE_HORSE, ZombieHorse.createAttributes().build())
         .put(EntityType.ZOMBIE_VILLAGER, Zombie.createAttributes().build())
         .put(EntityType.ZOMBIFIED_PIGLIN, ZombifiedPiglin.createAttributes().build())
+        .put(EntityType.PET_CREEPER, PetCreeper.createAttributes().build())
         .build();
 
     public static AttributeSupplier getSupplier(EntityType<? extends LivingEntity> entityType) {

@@ -23,6 +23,8 @@ import net.minecraft.client.gui.components.DebugScreenOverlay;
 import net.minecraft.client.gui.components.PlayerTabOverlay;
 import net.minecraft.client.gui.components.SubtitleOverlay;
 import net.minecraft.client.gui.components.spectator.SpectatorGui;
+import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.RenderType;
@@ -31,6 +33,7 @@ import net.minecraft.client.resources.MobEffectTextureManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.numbers.NumberFormat;
@@ -62,6 +65,8 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.border.WorldBorder;
+import net.minecraft.world.level.mines.WorldEffect;
+import net.minecraft.world.level.mines.WorldEffects;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -194,6 +199,7 @@ public class Gui {
             .add(this::renderHotbarAndDecorations)
             .add(this::renderExperienceLevel)
             .add(this::renderEffects)
+            .add(this::renderActiveWorldEffects)
             .add((guiGraphics, deltaTracker) -> this.bossOverlay.render(guiGraphics));
         LayeredDraw layeredDraw2 = new LayeredDraw()
             .add(this::renderDemoOverlay)
@@ -290,16 +296,44 @@ public class Gui {
 
             if (i > 8) {
                 guiGraphics.pose().pushPose();
-                guiGraphics.pose().translate(guiGraphics.guiWidth() / 2, guiGraphics.guiHeight() - 68, 0.0F);
                 int j;
-                if (this.animateOverlayMessageColor) {
-                    j = Mth.hsvToArgb(f / 50.0F, 0.7F, 0.6F, i);
+                if (this.overlayMessageString.getStyle().isMega()) {
+                    j = (int)(guiGraphics.guiHeight() * 0.5F);
                 } else {
-                    j = ARGB.color(i, -1);
+                    j = guiGraphics.guiHeight() - 68;
                 }
 
-                int l = font.width(this.overlayMessageString);
-                guiGraphics.drawStringWithBackdrop(font, this.overlayMessageString, -l / 2, -4, l, j);
+                guiGraphics.pose().translate(guiGraphics.guiWidth() / 2, j, 0.0F);
+                int l;
+                if (this.animateOverlayMessageColor) {
+                    l = Mth.hsvToArgb(f / 50.0F, 0.7F, 0.6F, i);
+                } else {
+                    l = ARGB.color(i, -1);
+                }
+
+                int n = font.width(this.overlayMessageString);
+                float g = this.overlayMessageString.getStyle().getScale() != null ? this.overlayMessageString.getStyle().getScale() : 1.0F;
+                int q;
+                int r;
+                if (g > 1.0F && !this.minecraft.options.hideLightningFlash().get()) {
+                    float h = 3000.0F / (g * g * 0.4F);
+                    float o = 1500.0F / (g * g * 0.4F);
+                    float p = g * 0.4F;
+                    q = (int)(Mth.sin((float)Util.getMillis() % h / h * (float) (Math.PI * 2)) * p * p);
+                    r = (int)(Mth.sin((float)Util.getMillis() % o / o * (float) (Math.PI * 2)) * p * p);
+                } else {
+                    r = 0;
+                    q = 0;
+                }
+
+                if (this.overlayMessageString.getStyle().isMega()) {
+                    float u = 1.8F - Mth.abs(Mth.sin((float)(Util.getMillis() % 1000L) / 1000.0F * (float) (Math.PI * 2)) * 0.1F);
+                    u = u * 100.0F / (n + 32);
+                    g *= u * 2.0F;
+                }
+
+                guiGraphics.pose().scale(g, g, g);
+                guiGraphics.drawStringWithBackdrop(font, this.overlayMessageString, -n / 2 + q, -4 + r, n, l);
                 guiGraphics.pose().popPose();
             }
 
@@ -497,6 +531,60 @@ public class Gui {
         }
     }
 
+    private void renderActiveWorldEffects(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
+        List<WorldEffect> list = this.minecraft.level.getActiveEffects();
+        if (!list.isEmpty()) {
+            Screen screen = this.minecraft.screen;
+            int i;
+            int j;
+            if (screen instanceof ChatScreen) {
+                Window window = this.minecraft.getWindow();
+                i = Mth.floor(this.minecraft.mouseHandler.getScaledXPos(window));
+                j = Mth.floor(this.minecraft.mouseHandler.getScaledYPos(window));
+            } else {
+                i = Integer.MIN_VALUE;
+                j = Integer.MIN_VALUE;
+            }
+
+            List<Runnable> list2 = Lists.newArrayListWithExpectedSize(list.size());
+            int m = 0;
+            int n = Mth.ceil(list.size() / 10.0F);
+            int o = 10;
+
+            for (WorldEffect worldEffect : list) {
+                if (worldEffect.itemModel() != null) {
+                    int p = 1;
+                    int q = 1;
+                    if (this.minecraft.isDemo()) {
+                        q += 15;
+                    }
+
+                    int r = Mth.floor(m / 10.0F);
+                    p += 25 * (m % 10);
+                    if (n > 3) {
+                        q += (int)(50.0F / n * r);
+                    } else {
+                        q += 25 * r;
+                    }
+
+                    guiGraphics.blitSprite(RenderType::guiTextured, EFFECT_BACKGROUND_SPRITE, p, q, 24, 24);
+                    int s = p;
+                    int t = q;
+                    list2.add(() -> guiGraphics.renderFakeItem(WorldEffects.createEffectItem(worldEffect, false), s + 4, t + 4));
+                    if (screen != null && i >= p && j >= q && i < p + 24 && j < q + 24) {
+                        screen.setTooltipForNextRenderPass(
+                            CommonComponents.joinLines(worldEffect.name(), worldEffect.description().copy().withStyle(ChatFormatting.GRAY))
+                        );
+                    }
+
+                    m++;
+                }
+            }
+
+            list2.forEach(Runnable::run);
+        }
+    }
+
     private void renderHotbarAndDecorations(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
         if (this.minecraft.gameMode.getPlayerMode() == GameType.SPECTATOR) {
             this.spectatorGui.renderHotbar(guiGraphics);
@@ -508,6 +596,8 @@ public class Gui {
         PlayerRideableJumping playerRideableJumping = this.minecraft.player.jumpableVehicle();
         if (playerRideableJumping != null) {
             this.renderJumpMeter(playerRideableJumping, guiGraphics, i);
+        } else if (this.minecraft.player.hasEffect(MobEffects.SHAZBOOTS) && this.minecraft.player.input.keyPresses.jump()) {
+            this.renderShazbootJumpMeter(guiGraphics, i);
         } else if (this.isExperienceBarVisible()) {
             this.renderExperienceBar(guiGraphics, i);
         }
@@ -584,6 +674,15 @@ public class Gui {
                 }
             }
         }
+    }
+
+    private void renderShazbootJumpMeter(GuiGraphics guiGraphics, int i) {
+        float f = (int)(this.minecraft.player.getDeltaMovement().horizontalDistance() * 7.5) * 0.085F;
+        int j = 182;
+        int k = guiGraphics.guiHeight() - 32 + 3;
+        int l = (int)(Math.min(f, 1.0F) * 183.0F);
+        guiGraphics.blitSprite(RenderType::guiTextured, JUMP_BAR_BACKGROUND_SPRITE, i, k, 182, 5);
+        guiGraphics.blitSprite(RenderType::guiTextured, JUMP_BAR_PROGRESS_SPRITE, 182, 5, 0, 0, i, k, l, 5);
     }
 
     private void renderJumpMeter(PlayerRideableJumping playerRideableJumping, GuiGraphics guiGraphics, int i) {

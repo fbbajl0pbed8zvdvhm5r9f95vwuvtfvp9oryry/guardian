@@ -12,6 +12,7 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.TheGame;
 import net.minecraft.server.commands.PublishCommand;
 import net.minecraft.util.HttpUtil;
 import net.minecraft.world.level.GameType;
@@ -42,8 +43,9 @@ public class ShareToLanScreen extends Screen {
     @Override
     protected void init() {
         IntegratedServer integratedServer = this.minecraft.getSingleplayerServer();
-        this.gameMode = integratedServer.getDefaultGameType();
-        this.commands = integratedServer.getWorldData().isAllowCommands();
+        TheGame theGame = this.minecraft.getSingleplayerGame();
+        this.gameMode = theGame.getDefaultGameType();
+        this.commands = theGame.getWorldData().isAllowCommands();
         this.addRenderableWidget(
             CycleButton.builder(GameType::getShortDisplayName)
                 .withValues(GameType.SURVIVAL, GameType.SPECTATOR, GameType.CREATIVE, GameType.ADVENTURE)
@@ -57,7 +59,7 @@ public class ShareToLanScreen extends Screen {
         Button button = Button.builder(Component.translatable("lanServer.start"), buttonx -> {
             this.minecraft.setScreen(null);
             Component component;
-            if (integratedServer.publishServer(this.gameMode, this.commands, this.port)) {
+            if (integratedServer.publishServer(theGame, this.gameMode, this.commands, this.port)) {
                 component = PublishCommand.getSuccessMessage(this.port);
             } else {
                 component = Component.translatable("commands.publish.failed");

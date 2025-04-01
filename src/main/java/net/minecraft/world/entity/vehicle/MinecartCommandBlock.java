@@ -129,7 +129,7 @@ public class MinecartCommandBlock extends AbstractMinecart {
                 2,
                 this.getName().getString(),
                 MinecartCommandBlock.this.getDisplayName(),
-                this.getLevel().getServer(),
+                this.getLevel().theGame(),
                 MinecartCommandBlock.this
             );
         }

@@ -6,7 +6,6 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.MinecraftServer;
 
 public class SaveAllCommand {
     private static final SimpleCommandExceptionType ERROR_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.save.failed"));
@@ -22,8 +21,7 @@ public class SaveAllCommand {
 
     private static int saveAll(CommandSourceStack commandSourceStack, boolean bl) throws CommandSyntaxException {
         commandSourceStack.sendSuccess(() -> Component.translatable("commands.save.saving"), false);
-        MinecraftServer minecraftServer = commandSourceStack.getServer();
-        boolean bl2 = minecraftServer.saveEverything(true, bl, true);
+        boolean bl2 = commandSourceStack.theGame().server().saveEverything(commandSourceStack.theGame(), true, bl, true);
         if (!bl2) {
             throw ERROR_FAILED.create();
         }

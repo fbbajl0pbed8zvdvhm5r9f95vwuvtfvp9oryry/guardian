@@ -373,6 +373,26 @@ public class TextureMapping {
             .put(TextureSlot.BOTTOM, getBlockTexture(Blocks.SCULK_SHRIEKER, "_bottom"));
     }
 
+    public static TextureMapping mineCrafter(boolean bl) {
+        String string = bl ? "_active" : "";
+        return new TextureMapping()
+            .put(TextureSlot.PARTICLE, getBlockTexture(Blocks.MINE_CRAFTER, "_bottom"))
+            .put(TextureSlot.SIDE, getBlockTexture(Blocks.MINE_CRAFTER, "_side"))
+            .put(TextureSlot.TOP, getBlockTexture(Blocks.MINE_CRAFTER, "_top"))
+            .put(TextureSlot.INNER_TOP, getBlockTexture(Blocks.MINE_CRAFTER, string + "_inner_top"))
+            .put(TextureSlot.BOTTOM, getBlockTexture(Blocks.MINE_CRAFTER, "_bottom"));
+    }
+
+    public static TextureMapping mineRevisitor(boolean bl) {
+        String string = bl ? "_active" : "";
+        return new TextureMapping()
+            .put(TextureSlot.PARTICLE, getBlockTexture(Blocks.MINE_REVISITOR, "_bottom"))
+            .put(TextureSlot.SIDE, getBlockTexture(Blocks.MINE_REVISITOR, "_side"))
+            .put(TextureSlot.TOP, getBlockTexture(Blocks.MINE_REVISITOR, "_top"))
+            .put(TextureSlot.INNER_TOP, getBlockTexture(Blocks.MINE_REVISITOR, string + "_inner_top"))
+            .put(TextureSlot.BOTTOM, getBlockTexture(Blocks.MINE_REVISITOR, "_bottom"));
+    }
+
     public static TextureMapping layer0(Item item) {
         return new TextureMapping().put(TextureSlot.LAYER0, getItemTexture(item));
     }

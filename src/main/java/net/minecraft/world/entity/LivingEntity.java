@@ -90,10 +90,13 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.animal.FlyingAnimal;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -110,10 +113,12 @@ import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.UnlockCondition;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HoneyBlock;
 import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.level.block.MobTrophyBlock;
 import net.minecraft.world.level.block.PowderSnowBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.TrapDoorBlock;
@@ -121,6 +126,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.mines.WorldEffects;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -229,7 +235,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
     private LivingEntity lastHurtMob;
     private int lastHurtMobTimestamp;
     private float speed;
-    private int noJumpDelay;
+    public int noJumpDelay;
     private float absorptionAmount;
     protected ItemStack useItem = ItemStack.EMPTY;
     protected int useItemRemaining;
@@ -251,6 +257,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
         EquipmentSlot.class
     );
     protected final EntityEquipment equipment;
+    public int consecutiveJumps;
 
     protected LivingEntity(EntityType<? extends LivingEntity> entityType, Level level) {
         super(entityType, level);
@@ -355,6 +362,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
         super.checkFallDamage(d, bl, blockState, blockPos);
         if (bl) {
             this.lastClimbablePos = Optional.empty();
+            this.consecutiveJumps = 0;
         }
     }
 
@@ -402,10 +410,37 @@ public abstract class LivingEntity extends Entity implements Attackable {
                 }
             }
 
-            if (this.isEyeInFluid(FluidTags.WATER)
+            if (serverLevel2.isActive(WorldEffects.FISH_OUT_OF_WATER) && bl) {
+                if (this.isEyeInFluid(FluidTags.WATER)
+                    && !serverLevel2.getBlockState(BlockPos.containing(this.getX(), this.getEyeY(), this.getZ())).is(Blocks.BUBBLE_COLUMN)
+                    && this.isPassenger()
+                    && this.getVehicle() != null
+                    && this.getVehicle().dismountsUnderwater()) {
+                    this.stopRiding();
+                }
+
+                if (this.isEyeInFluid(FluidTags.WATER)
+                    && !serverLevel2.getBlockState(BlockPos.containing(this.getX(), this.getEyeY(), this.getZ())).is(Blocks.BUBBLE_COLUMN)) {
+                    if (this.getAirSupply() < this.getMaxAirSupply()) {
+                        this.setAirSupply(this.increaseAirSupply(this.getAirSupply()));
+                    }
+                } else {
+                    boolean bl2 = !MobEffectUtil.hasWaterBreathing(this) && (!bl || !((Player)this).getAbilities().invulnerable);
+                    if (bl2) {
+                        this.setAirSupply(this.decreaseAirSupply(this.getAirSupply()));
+                        if (this.getAirSupply() == -20) {
+                            this.setAirSupply(0);
+                            serverLevel2.broadcastEntityEvent(this, (byte)67);
+                            this.hurtServer(serverLevel2, this.damageSources().drown(), 2.0F);
+                        }
+                    } else if (this.getAirSupply() < this.getMaxAirSupply()) {
+                        this.setAirSupply(this.increaseAirSupply(this.getAirSupply()));
+                    }
+                }
+            } else if (this.isEyeInFluid(FluidTags.WATER)
                 && !serverLevel2.getBlockState(BlockPos.containing(this.getX(), this.getEyeY(), this.getZ())).is(Blocks.BUBBLE_COLUMN)) {
-                boolean bl2 = !this.canBreatheUnderwater() && !MobEffectUtil.hasWaterBreathing(this) && (!bl || !((Player)this).getAbilities().invulnerable);
-                if (bl2) {
+                boolean bl3 = !this.canBreatheUnderwater() && !MobEffectUtil.hasWaterBreathing(this) && (!bl || !((Player)this).getAbilities().invulnerable);
+                if (bl3) {
                     this.setAirSupply(this.decreaseAirSupply(this.getAirSupply()));
                     if (this.getAirSupply() == -20) {
                         this.setAirSupply(0);
@@ -650,6 +685,19 @@ public abstract class LivingEntity extends Entity implements Attackable {
     public void onEquipItem(EquipmentSlot equipmentSlot, ItemStack itemStack, ItemStack itemStack2) {
         if (!this.level().isClientSide() && !this.isSpectator()) {
             if (!ItemStack.isSameItemSameComponents(itemStack, itemStack2) && !this.firstTick) {
+                if (this.level() instanceof ServerLevel serverLevel && serverLevel.isActive(WorldEffects.WARDEN_BOSS_FIGHT) && itemStack2.is(ItemTags.SKULLS)) {
+                    TargetingConditions targetingConditions = TargetingConditions.forNonCombat();
+                    Player player = serverLevel.getNearestPlayer(this.getX(), this.getY(), this.getZ(), 16.0, false);
+                    if (player != null) {
+                        Warden warden = serverLevel.getNearestEntity(
+                            Warden.class, targetingConditions, player, player.getX(), player.getY(), player.getZ(), player.getBoundingBox().inflate(16.0)
+                        );
+                        if (warden != null && warden.getBrain().isMemoryValue(MemoryModuleType.ACTING_STAGE, 2)) {
+                            warden.getBrain().setMemory(MemoryModuleType.ACTING_STAGE, 3);
+                        }
+                    }
+                }
+
                 Equippable equippable = itemStack2.get(DataComponents.EQUIPPABLE);
                 if (!this.isSilent() && equippable != null && equipmentSlot == equippable.slot()) {
                     this.level()
@@ -729,12 +777,12 @@ public abstract class LivingEntity extends Entity implements Attackable {
     }
 
     @Nullable
-    public ItemEntity drop(ItemStack itemStack, boolean bl, boolean bl2) {
+    public ItemEntity drop(ItemStack itemStack, boolean bl, boolean bl2, boolean bl3) {
         if (itemStack.isEmpty()) {
             return null;
         }
 
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide && bl3) {
             this.swing(InteractionHand.MAIN_HAND);
             return null;
         }
@@ -1400,6 +1448,10 @@ public abstract class LivingEntity extends Entity implements Attackable {
                 livingEntity.awardKillScore(this, damageSource);
             }
 
+            if (livingEntity instanceof ServerPlayer serverPlayer) {
+                UnlockCondition.onPlayerKilledEntity(serverPlayer.level(), serverPlayer, this);
+            }
+
             if (this.isSleeping()) {
                 this.stopSleeping();
             }
@@ -1454,6 +1506,9 @@ public abstract class LivingEntity extends Entity implements Attackable {
 
         this.dropEquipment(serverLevel);
         this.dropExperience(serverLevel, damageSource.getEntity());
+        if (bl && serverLevel.random.nextFloat() < 0.1F) {
+            this.spawnAtLocation(serverLevel, MobTrophyBlock.generateForMob(this.getType().builtInRegistryHolder(), serverLevel.random));
+        }
     }
 
     protected void dropEquipment(ServerLevel serverLevel) {
@@ -1484,22 +1539,24 @@ public abstract class LivingEntity extends Entity implements Attackable {
     }
 
     protected void dropFromLootTable(ServerLevel serverLevel, DamageSource damageSource, boolean bl) {
-        Optional<ResourceKey<LootTable>> optional = this.getLootTable();
-        if (!optional.isEmpty()) {
-            LootTable lootTable = serverLevel.getServer().reloadableRegistries().getLootTable(optional.get());
-            LootParams.Builder builder = new LootParams.Builder(serverLevel)
-                .withParameter(LootContextParams.THIS_ENTITY, this)
-                .withParameter(LootContextParams.ORIGIN, this.position())
-                .withParameter(LootContextParams.DAMAGE_SOURCE, damageSource)
-                .withOptionalParameter(LootContextParams.ATTACKING_ENTITY, damageSource.getEntity())
-                .withOptionalParameter(LootContextParams.DIRECT_ATTACKING_ENTITY, damageSource.getDirectEntity());
-            Player player = this.getLastHurtByPlayer();
-            if (bl && player != null) {
-                builder = builder.withParameter(LootContextParams.LAST_DAMAGE_PLAYER, player).withLuck(player.getLuck());
-            }
+        if (!serverLevel.isActive(WorldEffects.NO_DROPS)) {
+            Optional<ResourceKey<LootTable>> optional = this.getLootTable();
+            if (!optional.isEmpty()) {
+                LootTable lootTable = serverLevel.theGame().reloadableRegistries().getLootTable(optional.get());
+                LootParams.Builder builder = new LootParams.Builder(serverLevel)
+                    .withParameter(LootContextParams.THIS_ENTITY, this)
+                    .withParameter(LootContextParams.ORIGIN, this.position())
+                    .withParameter(LootContextParams.DAMAGE_SOURCE, damageSource)
+                    .withOptionalParameter(LootContextParams.ATTACKING_ENTITY, damageSource.getEntity())
+                    .withOptionalParameter(LootContextParams.DIRECT_ATTACKING_ENTITY, damageSource.getDirectEntity());
+                Player player = this.getLastHurtByPlayer();
+                if (bl && player != null) {
+                    builder = builder.withParameter(LootContextParams.LAST_DAMAGE_PLAYER, player).withLuck(player.getLuck());
+                }
 
-            LootParams lootParams = builder.create(LootContextParamSets.ENTITY);
-            lootTable.getRandomItems(lootParams, this.getLootTableSeed(), itemStack -> this.spawnAtLocation(serverLevel, itemStack));
+                LootParams lootParams = builder.create(LootContextParamSets.ENTITY);
+                lootTable.getRandomItems(lootParams, this.getLootTableSeed(), itemStack -> this.spawnAtLocation(serverLevel, itemStack));
+            }
         }
     }
 
@@ -1534,7 +1591,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
         Function<LootParams.Builder, LootParams> function,
         BiConsumer<ServerLevel, ItemStack> biConsumer
     ) {
-        LootTable lootTable = serverLevel.getServer().reloadableRegistries().getLootTable(resourceKey);
+        LootTable lootTable = serverLevel.theGame().reloadableRegistries().getLootTable(resourceKey);
         LootParams lootParams = function.apply(new LootParams.Builder(serverLevel));
         List<ItemStack> list = lootTable.getRandomItems(lootParams);
         if (!list.isEmpty()) {
@@ -2187,6 +2244,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
     public void jumpFromGround() {
         float f = this.getJumpPower();
         if (!(f <= 1.0E-5F)) {
+            boolean bl = this.onGround();
             Vec3 vec3 = this.getDeltaMovement();
             this.setDeltaMovement(vec3.x, Math.max(f, vec3.y), vec3.z);
             if (this.isSprinting()) {
@@ -2195,6 +2253,9 @@ public abstract class LivingEntity extends Entity implements Attackable {
             }
 
             this.hasImpulse = true;
+            if (!bl) {
+                this.consecutiveJumps++;
+            }
         }
     }
 
@@ -2237,8 +2298,9 @@ public abstract class LivingEntity extends Entity implements Attackable {
 
     private void travelInAir(Vec3 vec3) {
         BlockPos blockPos = this.getBlockPosBelowThatAffectsMyMovement();
-        float f = this.onGround() ? this.level().getBlockState(blockPos).getBlock().getFriction() : 1.0F;
-        float g = f * 0.91F;
+        float f = this.onGround() ? this.level().getBlockState(blockPos).getBlock().getFriction(this.level().getIsIcy()) : 1.0F;
+        float g = this.hasEffect(MobEffects.SHAZBOOTS) ? 1.0F : f;
+        float h = g * 0.91F;
         Vec3 vec32 = this.handleRelativeFrictionAndCalculateMovement(vec3, f);
         double d = vec32.y;
         MobEffectInstance mobEffectInstance = this.getEffect(MobEffects.LEVITATION);
@@ -2255,8 +2317,8 @@ public abstract class LivingEntity extends Entity implements Attackable {
         if (this.shouldDiscardFriction()) {
             this.setDeltaMovement(vec32.x, d, vec32.z);
         } else {
-            float h = this instanceof FlyingAnimal ? g : 0.98F;
-            this.setDeltaMovement(vec32.x * g, d * h, vec32.z * g);
+            float i = this instanceof FlyingAnimal ? h : 0.98F;
+            this.setDeltaMovement(vec32.x * h, d * i, vec32.z * h);
         }
     }
 
@@ -2450,7 +2512,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
     }
 
     private float getFrictionInfluencedSpeed(float f) {
-        return this.onGround() ? this.getSpeed() * (0.21600002F / (f * f * f)) : this.getFlyingSpeed();
+        return !this.onGround() && !this.hasEffect(MobEffects.SHAZBOOTS) ? this.getFlyingSpeed() : this.getSpeed() * (0.21600002F / (f * f * f));
     }
 
     protected float getFlyingSpeed() {
@@ -2748,7 +2810,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
             double i = this.getFluidJumpThreshold();
             if (!bl || this.onGround() && !(g > i)) {
                 if (!this.isInLava() || this.onGround() && !(g > i)) {
-                    if ((this.onGround() || bl && g <= i) && this.noJumpDelay == 0) {
+                    if ((this.canJumpInAir() || this.onGround() || bl && g <= i) && this.noJumpDelay == 0) {
                         this.jumpFromGround();
                         this.noJumpDelay = 10;
                     }
@@ -2814,6 +2876,16 @@ public abstract class LivingEntity extends Entity implements Attackable {
         profilerFiller.pop();
         if (this.level() instanceof ServerLevel serverLevel2 && this.isSensitiveToWater() && this.isInWaterOrRain()) {
             this.hurtServer(serverLevel2, this.damageSources().drown(), 1.0F);
+        }
+    }
+
+    private boolean canJumpInAir() {
+        if (this.getAttribute(Attributes.MAX_JUMPS) == null) {
+            return false;
+        } else {
+            return this.getAttribute(Attributes.MAX_JUMPS).getValue() == 1.0
+                ? false
+                : this.getAttribute(Attributes.MAX_JUMPS).getValue() > this.consecutiveJumps + 1;
         }
     }
 

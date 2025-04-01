@@ -41,7 +41,7 @@ import net.minecraft.advancements.critereon.SummonedEntityTrigger;
 import net.minecraft.advancements.critereon.TameAnimalTrigger;
 import net.minecraft.advancements.critereon.TargetBlockTrigger;
 import net.minecraft.advancements.critereon.TradeTrigger;
-import net.minecraft.advancements.critereon.UsedEnderEyeTrigger;
+import net.minecraft.advancements.critereon.UsedExitEyeTrigger;
 import net.minecraft.advancements.critereon.UsedTotemTrigger;
 import net.minecraft.advancements.critereon.UsingItemTrigger;
 import net.minecraft.core.Registry;
@@ -61,7 +61,7 @@ public class CriteriaTriggers {
     public static final FilledBucketTrigger FILLED_BUCKET = register("filled_bucket", new FilledBucketTrigger());
     public static final BrewedPotionTrigger BREWED_POTION = register("brewed_potion", new BrewedPotionTrigger());
     public static final ConstructBeaconTrigger CONSTRUCT_BEACON = register("construct_beacon", new ConstructBeaconTrigger());
-    public static final UsedEnderEyeTrigger USED_ENDER_EYE = register("used_ender_eye", new UsedEnderEyeTrigger());
+    public static final UsedExitEyeTrigger USED_EXIT_EYE = register("used_exit_eye", new UsedExitEyeTrigger());
     public static final SummonedEntityTrigger SUMMONED_ENTITY = register("summoned_entity", new SummonedEntityTrigger());
     public static final BredAnimalsTrigger BRED_ANIMALS = register("bred_animals", new BredAnimalsTrigger());
     public static final PlayerTrigger LOCATION = register("location", new PlayerTrigger());
@@ -75,6 +75,7 @@ public class CriteriaTriggers {
     public static final TameAnimalTrigger TAME_ANIMAL = register("tame_animal", new TameAnimalTrigger());
     public static final ItemUsedOnLocationTrigger PLACED_BLOCK = register("placed_block", new ItemUsedOnLocationTrigger());
     public static final ConsumeItemTrigger CONSUME_ITEM = register("consume_item", new ConsumeItemTrigger());
+    public static final ConsumeItemTrigger CONSUMED_HUNDRED_POISONOUS_POTATOES = register("consume_poisonous_potatoes", new ConsumeItemTrigger());
     public static final EffectsChangedTrigger EFFECTS_CHANGED = register("effects_changed", new EffectsChangedTrigger());
     public static final UsedTotemTrigger USED_TOTEM = register("used_totem", new UsedTotemTrigger());
     public static final DistanceTrigger NETHER_TRAVEL = register("nether_travel", new DistanceTrigger());
@@ -105,6 +106,14 @@ public class CriteriaTriggers {
     public static final RecipeCraftedTrigger RECIPE_CRAFTED = register("recipe_crafted", new RecipeCraftedTrigger());
     public static final RecipeCraftedTrigger CRAFTER_RECIPE_CRAFTED = register("crafter_recipe_crafted", new RecipeCraftedTrigger());
     public static final FallAfterExplosionTrigger FALL_AFTER_EXPLOSION = register("fall_after_explosion", new FallAfterExplosionTrigger());
+    public static final PlayerTrigger PLAYER_UNLOCK_BOUGHT = register("player_unlock_bought", new PlayerTrigger());
+    public static final PlayerTrigger PLAYER_UNLOCK_UNLOCKED = register("player_unlock_unlocked", new PlayerTrigger());
+    public static final PlayerTrigger MINE_CRAFTER_UPGRADED = register("mine_crafter_upgraded", new PlayerTrigger());
+    public static final PlayerTrigger MINE_REVISITOR_ACTIVATED = register("mine_revisitor_activated", new PlayerTrigger());
+    public static final PlayerTrigger LEVEL_COMPLETED = register("level_completed", new PlayerTrigger());
+    public static final PlayerTrigger SPECIAL_MINE_COMPLETED = register("special_mine_completed", new PlayerTrigger());
+    public static final PlayerTrigger LEVEL_FAILED = register("level_failed", new PlayerTrigger());
+    public static final ItemUsedOnLocationTrigger INVENTORY_CASHED_IN = register("inventory_cashed_in", new ItemUsedOnLocationTrigger());
 
     private static <T extends CriterionTrigger<?>> T register(String string, T criterionTrigger) {
         return Registry.register(BuiltInRegistries.TRIGGER_TYPES, string, criterionTrigger);

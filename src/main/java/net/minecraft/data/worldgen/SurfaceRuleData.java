@@ -123,7 +123,20 @@ public class SurfaceRuleData {
             SurfaceRules.ifTrue(SurfaceRules.isBiome(Biomes.MANGROVE_SWAMP), MUD),
             DIRT
         );
-        SurfaceRules.RuleSource ruleSource8 = SurfaceRules.sequence(
+        SurfaceRules.ConditionSource conditionSource16 = SurfaceRules.yBlockCheck(VerticalAnchor.absolute(31), 0);
+        SurfaceRules.ConditionSource conditionSource17 = SurfaceRules.yBlockCheck(VerticalAnchor.absolute(32), 0);
+        SurfaceRules.ConditionSource conditionSource18 = SurfaceRules.yStartCheck(VerticalAnchor.absolute(30), 0);
+        SurfaceRules.ConditionSource conditionSource19 = SurfaceRules.not(SurfaceRules.yStartCheck(VerticalAnchor.absolute(35), 0));
+        SurfaceRules.ConditionSource conditionSource20 = SurfaceRules.noiseCondition(Noises.SOUL_SAND_LAYER, -0.012);
+        SurfaceRules.ConditionSource conditionSource21 = SurfaceRules.noiseCondition(Noises.GRAVEL_LAYER, -0.012);
+        SurfaceRules.ConditionSource conditionSource22 = SurfaceRules.noiseCondition(Noises.PATCH, -0.012);
+        SurfaceRules.ConditionSource conditionSource23 = SurfaceRules.noiseCondition(Noises.NETHERRACK, 0.54);
+        SurfaceRules.ConditionSource conditionSource24 = SurfaceRules.noiseCondition(Noises.NETHER_WART, 1.17);
+        SurfaceRules.ConditionSource conditionSource25 = SurfaceRules.noiseCondition(Noises.NETHER_STATE_SELECTOR, 0.0);
+        SurfaceRules.RuleSource ruleSource8 = SurfaceRules.ifTrue(
+            conditionSource22, SurfaceRules.ifTrue(conditionSource18, SurfaceRules.ifTrue(conditionSource19, GRAVEL))
+        );
+        SurfaceRules.RuleSource ruleSource9 = SurfaceRules.sequence(
             SurfaceRules.ifTrue(
                 SurfaceRules.isBiome(Biomes.FROZEN_PEAKS),
                 SurfaceRules.sequence(
@@ -165,10 +178,98 @@ public class SurfaceRuleData {
             SurfaceRules.ifTrue(SurfaceRules.isBiome(Biomes.MUSHROOM_FIELDS), MYCELIUM),
             ruleSource
         );
-        SurfaceRules.ConditionSource conditionSource16 = SurfaceRules.noiseCondition(Noises.SURFACE, -0.909, -0.5454);
-        SurfaceRules.ConditionSource conditionSource17 = SurfaceRules.noiseCondition(Noises.SURFACE, -0.1818, 0.1818);
-        SurfaceRules.ConditionSource conditionSource18 = SurfaceRules.noiseCondition(Noises.SURFACE, 0.5454, 0.909);
-        SurfaceRules.RuleSource ruleSource9 = SurfaceRules.sequence(
+        SurfaceRules.ConditionSource conditionSource26 = SurfaceRules.noiseCondition(Noises.SURFACE, -0.909, -0.5454);
+        SurfaceRules.ConditionSource conditionSource27 = SurfaceRules.noiseCondition(Noises.SURFACE, -0.1818, 0.1818);
+        SurfaceRules.ConditionSource conditionSource28 = SurfaceRules.noiseCondition(Noises.SURFACE, 0.5454, 0.909);
+        SurfaceRules.RuleSource ruleSource10 = SurfaceRules.sequence(
+            SurfaceRules.ifTrue(
+                SurfaceRules.isBiome(Biomes.NETHER_WASTES),
+                SurfaceRules.sequence(
+                    SurfaceRules.ifTrue(
+                        SurfaceRules.UNDER_FLOOR,
+                        SurfaceRules.ifTrue(
+                            conditionSource20,
+                            SurfaceRules.sequence(
+                                SurfaceRules.ifTrue(
+                                    SurfaceRules.not(conditionSource11),
+                                    SurfaceRules.ifTrue(conditionSource18, SurfaceRules.ifTrue(conditionSource19, SOUL_SAND))
+                                ),
+                                NETHERRACK
+                            )
+                        )
+                    ),
+                    SurfaceRules.ifTrue(
+                        SurfaceRules.ON_FLOOR,
+                        SurfaceRules.ifTrue(
+                            conditionSource16,
+                            SurfaceRules.ifTrue(
+                                conditionSource19,
+                                SurfaceRules.ifTrue(
+                                    conditionSource21,
+                                    SurfaceRules.sequence(
+                                        SurfaceRules.ifTrue(conditionSource17, GRAVEL), SurfaceRules.ifTrue(SurfaceRules.not(conditionSource11), GRAVEL)
+                                    )
+                                )
+                            )
+                        )
+                    ),
+                    NETHERRACK
+                )
+            ),
+            SurfaceRules.ifTrue(
+                SurfaceRules.isBiome(Biomes.BASALT_DELTAS),
+                SurfaceRules.sequence(
+                    SurfaceRules.ifTrue(SurfaceRules.UNDER_CEILING, BASALT),
+                    SurfaceRules.ifTrue(
+                        SurfaceRules.UNDER_FLOOR, SurfaceRules.sequence(ruleSource8, SurfaceRules.ifTrue(conditionSource25, BASALT), BLACKSTONE)
+                    )
+                )
+            ),
+            SurfaceRules.ifTrue(
+                SurfaceRules.isBiome(Biomes.SOUL_SAND_VALLEY),
+                SurfaceRules.sequence(
+                    SurfaceRules.ifTrue(SurfaceRules.UNDER_CEILING, SurfaceRules.sequence(SurfaceRules.ifTrue(conditionSource25, SOUL_SAND), SOUL_SOIL)),
+                    SurfaceRules.ifTrue(
+                        SurfaceRules.UNDER_FLOOR, SurfaceRules.sequence(ruleSource8, SurfaceRules.ifTrue(conditionSource25, SOUL_SAND), SOUL_SOIL)
+                    ),
+                    NETHERRACK
+                )
+            ),
+            SurfaceRules.ifTrue(
+                SurfaceRules.ON_FLOOR,
+                SurfaceRules.sequence(
+                    SurfaceRules.ifTrue(SurfaceRules.not(conditionSource17), SurfaceRules.ifTrue(conditionSource11, LAVA)),
+                    SurfaceRules.ifTrue(
+                        SurfaceRules.isBiome(Biomes.WARPED_FOREST),
+                        SurfaceRules.sequence(
+                            SurfaceRules.ifTrue(
+                                SurfaceRules.not(conditionSource23),
+                                SurfaceRules.ifTrue(
+                                    conditionSource16, SurfaceRules.sequence(SurfaceRules.ifTrue(conditionSource24, WARPED_WART_BLOCK), WARPED_NYLIUM)
+                                )
+                            ),
+                            NETHERRACK
+                        )
+                    ),
+                    SurfaceRules.ifTrue(
+                        SurfaceRules.isBiome(Biomes.CRIMSON_FOREST),
+                        SurfaceRules.sequence(
+                            SurfaceRules.ifTrue(
+                                SurfaceRules.not(conditionSource23),
+                                SurfaceRules.ifTrue(
+                                    conditionSource16, SurfaceRules.sequence(SurfaceRules.ifTrue(conditionSource24, NETHER_WART_BLOCK), CRIMSON_NYLIUM)
+                                )
+                            ),
+                            NETHERRACK
+                        )
+                    )
+                )
+            ),
+            SurfaceRules.ifTrue(SurfaceRules.isBiome(Biomes.THE_END), ENDSTONE),
+            SurfaceRules.ifTrue(SurfaceRules.isBiome(Biomes.END_HIGHLANDS), ENDSTONE),
+            SurfaceRules.ifTrue(SurfaceRules.isBiome(Biomes.END_MIDLANDS), ENDSTONE),
+            SurfaceRules.ifTrue(SurfaceRules.isBiome(Biomes.END_BARRENS), ENDSTONE),
+            SurfaceRules.ifTrue(SurfaceRules.isBiome(Biomes.SMALL_END_ISLANDS), ENDSTONE),
             SurfaceRules.ifTrue(
                 SurfaceRules.ON_FLOOR,
                 SurfaceRules.sequence(
@@ -177,9 +278,9 @@ public class SurfaceRuleData {
                         SurfaceRules.ifTrue(
                             conditionSource,
                             SurfaceRules.sequence(
-                                SurfaceRules.ifTrue(conditionSource16, COARSE_DIRT),
-                                SurfaceRules.ifTrue(conditionSource17, COARSE_DIRT),
-                                SurfaceRules.ifTrue(conditionSource18, COARSE_DIRT),
+                                SurfaceRules.ifTrue(conditionSource26, COARSE_DIRT),
+                                SurfaceRules.ifTrue(conditionSource27, COARSE_DIRT),
+                                SurfaceRules.ifTrue(conditionSource28, COARSE_DIRT),
                                 ruleSource
                             )
                         )
@@ -210,9 +311,9 @@ public class SurfaceRuleData {
                             SurfaceRules.ifTrue(
                                 conditionSource4,
                                 SurfaceRules.sequence(
-                                    SurfaceRules.ifTrue(conditionSource16, TERRACOTTA),
-                                    SurfaceRules.ifTrue(conditionSource17, TERRACOTTA),
-                                    SurfaceRules.ifTrue(conditionSource18, TERRACOTTA),
+                                    SurfaceRules.ifTrue(conditionSource26, TERRACOTTA),
+                                    SurfaceRules.ifTrue(conditionSource27, TERRACOTTA),
+                                    SurfaceRules.ifTrue(conditionSource28, TERRACOTTA),
                                     SurfaceRules.bandlands()
                                 )
                             ),
@@ -244,7 +345,7 @@ public class SurfaceRuleData {
                                 SurfaceRules.sequence(SurfaceRules.ifTrue(conditionSource9, AIR), SurfaceRules.ifTrue(SurfaceRules.temperature(), ICE), WATER)
                             )
                         ),
-                        ruleSource8
+                        ruleSource9
                     )
                 )
             ),
@@ -277,8 +378,8 @@ public class SurfaceRuleData {
             builder.add(SurfaceRules.ifTrue(SurfaceRules.verticalGradient("bedrock_floor", VerticalAnchor.bottom(), VerticalAnchor.aboveBottom(5)), BEDROCK));
         }
 
-        SurfaceRules.RuleSource ruleSource10 = SurfaceRules.ifTrue(SurfaceRules.abovePreliminarySurface(), ruleSource9);
-        builder.add(bl ? ruleSource10 : ruleSource9);
+        SurfaceRules.RuleSource ruleSource11 = SurfaceRules.ifTrue(SurfaceRules.abovePreliminarySurface(), ruleSource10);
+        builder.add(bl ? ruleSource11 : ruleSource10);
         builder.add(SurfaceRules.ifTrue(SurfaceRules.verticalGradient("deepslate", VerticalAnchor.absolute(0), VerticalAnchor.absolute(8)), DEEPSLATE));
         return SurfaceRules.sequence(builder.build().toArray(SurfaceRules.RuleSource[]::new));
     }

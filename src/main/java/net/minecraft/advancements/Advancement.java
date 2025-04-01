@@ -150,7 +150,9 @@ public record Advancement(
             boolean bl3
         ) {
             return this.display(
-                new DisplayInfo(itemStack, component, component2, Optional.ofNullable(resourceLocation).map(ClientAsset::new), advancementType, bl, bl2, bl3)
+                new DisplayInfo(
+                    itemStack, component, component2, component2, Optional.ofNullable(resourceLocation).map(ClientAsset::new), advancementType, bl, bl2, bl3
+                )
             );
         }
 
@@ -168,6 +170,7 @@ public record Advancement(
                 new DisplayInfo(
                     new ItemStack(itemLike.asItem()),
                     component,
+                    component2,
                     component2,
                     Optional.ofNullable(resourceLocation).map(ClientAsset::new),
                     advancementType,

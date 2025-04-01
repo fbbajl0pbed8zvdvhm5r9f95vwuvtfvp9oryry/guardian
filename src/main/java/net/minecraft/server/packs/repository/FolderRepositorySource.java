@@ -88,8 +88,8 @@ public class FolderRepositorySource implements RepositorySource {
         }
     }
 
-    static class FolderPackDetector extends PackDetector<Pack.ResourcesSupplier> {
-        protected FolderPackDetector(DirectoryValidator directoryValidator) {
+    public static class FolderPackDetector extends PackDetector<Pack.ResourcesSupplier> {
+        public FolderPackDetector(DirectoryValidator directoryValidator) {
             super(directoryValidator);
         }
 

@@ -276,7 +276,7 @@ public class PlaceCommand {
         ServerLevel serverLevel = commandSourceStack.getLevel();
         ChunkPos chunkPos = new ChunkPos(blockPos);
         checkLoaded(serverLevel, chunkPos, chunkPos);
-        if (!JigsawPlacement.generateJigsaw(serverLevel, holder, resourceLocation, i, blockPos, false)) {
+        if (!JigsawPlacement.generateJigsaw(serverLevel, holder, Optional.of(resourceLocation), i, blockPos, false)) {
             throw ERROR_JIGSAW_FAILED.create();
         }
 

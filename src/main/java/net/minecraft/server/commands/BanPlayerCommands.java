@@ -42,7 +42,7 @@ public class BanPlayerCommands {
     }
 
     private static int banPlayers(CommandSourceStack commandSourceStack, Collection<GameProfile> collection, @Nullable Component component) throws CommandSyntaxException {
-        UserBanList userBanList = commandSourceStack.getServer().getPlayerList().getBans();
+        UserBanList userBanList = commandSourceStack.playerList().getBans();
         int i = 0;
 
         for (GameProfile gameProfile : collection) {
@@ -55,7 +55,7 @@ public class BanPlayerCommands {
                 commandSourceStack.sendSuccess(
                     () -> Component.translatable("commands.ban.success", Component.literal(gameProfile.getName()), userBanListEntry.getReason()), true
                 );
-                ServerPlayer serverPlayer = commandSourceStack.getServer().getPlayerList().getPlayer(gameProfile.getId());
+                ServerPlayer serverPlayer = commandSourceStack.playerList().getPlayer(gameProfile.getId());
                 if (serverPlayer != null) {
                     serverPlayer.connection.disconnect(Component.translatable("multiplayer.disconnect.banned"));
                 }

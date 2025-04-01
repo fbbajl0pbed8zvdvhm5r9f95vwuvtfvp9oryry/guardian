@@ -92,7 +92,6 @@ public class BlockEntityType<T extends BlockEntity> {
     public static final BlockEntityType<EnchantingTableBlockEntity> ENCHANTING_TABLE = register(
         "enchanting_table", EnchantingTableBlockEntity::new, Blocks.ENCHANTING_TABLE
     );
-    public static final BlockEntityType<TheEndPortalBlockEntity> END_PORTAL = register("end_portal", TheEndPortalBlockEntity::new, Blocks.END_PORTAL);
     public static final BlockEntityType<BeaconBlockEntity> BEACON = register("beacon", BeaconBlockEntity::new, Blocks.BEACON);
     public static final BlockEntityType<SkullBlockEntity> SKULL = register(
         "skull",
@@ -155,6 +154,10 @@ public class BlockEntityType<T extends BlockEntity> {
     );
     public static final BlockEntityType<StructureBlockEntity> STRUCTURE_BLOCK = register("structure_block", StructureBlockEntity::new, Blocks.STRUCTURE_BLOCK);
     public static final BlockEntityType<TheEndGatewayBlockEntity> END_GATEWAY = register("end_gateway", TheEndGatewayBlockEntity::new, Blocks.END_GATEWAY);
+    public static final BlockEntityType<MineTravellingBlockEntity> MINE_TRAVELLING_BLOCK_ENTITY = register(
+        "mine_travelling_block", MineTravellingBlockEntity::new, Blocks.MINE_TRAVELLING_BLOCK
+    );
+    public static final BlockEntityType<MineCrafterBlockEntity> MINE_CRAFTER = register("mine_crafter", MineCrafterBlockEntity::new, Blocks.MINE_CRAFTER);
     public static final BlockEntityType<CommandBlockEntity> COMMAND_BLOCK = register(
         "command_block", CommandBlockEntity::new, Blocks.COMMAND_BLOCK, Blocks.CHAIN_COMMAND_BLOCK, Blocks.REPEATING_COMMAND_BLOCK
     );
@@ -228,6 +231,7 @@ public class BlockEntityType<T extends BlockEntity> {
     public static final BlockEntityType<CrafterBlockEntity> CRAFTER = register("crafter", CrafterBlockEntity::new, Blocks.CRAFTER);
     public static final BlockEntityType<TrialSpawnerBlockEntity> TRIAL_SPAWNER = register("trial_spawner", TrialSpawnerBlockEntity::new, Blocks.TRIAL_SPAWNER);
     public static final BlockEntityType<VaultBlockEntity> VAULT = register("vault", VaultBlockEntity::new, Blocks.VAULT);
+    public static final BlockEntityType<MobTrophyBlockEntity> MOB_TROPHY = register("mob_trophy", MobTrophyBlockEntity::new, Blocks.MOB_TROPHY);
     public static final BlockEntityType<TestBlockEntity> TEST_BLOCK = register("test_block", TestBlockEntity::new, Blocks.TEST_BLOCK);
     public static final BlockEntityType<TestInstanceBlockEntity> TEST_INSTANCE_BLOCK = register(
         "test_instance_block", TestInstanceBlockEntity::new, Blocks.TEST_INSTANCE_BLOCK

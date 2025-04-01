@@ -28,7 +28,7 @@ public class TeamArgument implements ArgumentType<String> {
 
     public static PlayerTeam getTeam(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
         String string2 = commandContext.getArgument(string, String.class);
-        Scoreboard scoreboard = commandContext.getSource().getServer().getScoreboard();
+        Scoreboard scoreboard = commandContext.getSource().theGame().getScoreboard();
         PlayerTeam playerTeam = scoreboard.getPlayerTeam(string2);
         if (playerTeam == null) {
             throw ERROR_TEAM_NOT_FOUND.create(string2);

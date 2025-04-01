@@ -38,6 +38,7 @@ public final class JigsawStructure extends Structure {
                     HeightProvider.CODEC.fieldOf("start_height").forGetter(jigsawStructure -> jigsawStructure.startHeight),
                     Codec.BOOL.fieldOf("use_expansion_hack").forGetter(jigsawStructure -> jigsawStructure.useExpansionHack),
                     Heightmap.Types.CODEC.optionalFieldOf("project_start_to_heightmap").forGetter(jigsawStructure -> jigsawStructure.projectStartToHeightmap),
+                    Codec.BOOL.fieldOf("project_start_to_surface").forGetter(jigsawStructure -> jigsawStructure.projectStartToSurface),
                     Codec.intRange(1, 128).fieldOf("max_distance_from_center").forGetter(jigsawStructure -> jigsawStructure.maxDistanceFromCenter),
                     Codec.list(PoolAliasBinding.CODEC).optionalFieldOf("pool_aliases", List.of()).forGetter(jigsawStructure -> jigsawStructure.poolAliases),
                     DimensionPadding.CODEC
@@ -56,6 +57,7 @@ public final class JigsawStructure extends Structure {
     private final HeightProvider startHeight;
     private final boolean useExpansionHack;
     private final Optional<Heightmap.Types> projectStartToHeightmap;
+    private final boolean projectStartToSurface;
     private final int maxDistanceFromCenter;
     private final List<PoolAliasBinding> poolAliases;
     private final DimensionPadding dimensionPadding;
@@ -79,6 +81,7 @@ public final class JigsawStructure extends Structure {
         HeightProvider heightProvider,
         boolean bl,
         Optional<Heightmap.Types> optional2,
+        boolean bl2,
         int j,
         List<PoolAliasBinding> list,
         DimensionPadding dimensionPadding,
@@ -91,6 +94,7 @@ public final class JigsawStructure extends Structure {
         this.startHeight = heightProvider;
         this.useExpansionHack = bl;
         this.projectStartToHeightmap = optional2;
+        this.projectStartToSurface = bl2;
         this.maxDistanceFromCenter = j;
         this.poolAliases = list;
         this.dimensionPadding = dimensionPadding;
@@ -113,6 +117,7 @@ public final class JigsawStructure extends Structure {
             heightProvider,
             bl,
             Optional.of(types),
+            false,
             80,
             List.of(),
             DEFAULT_DIMENSION_PADDING,
@@ -131,6 +136,26 @@ public final class JigsawStructure extends Structure {
             heightProvider,
             bl,
             Optional.empty(),
+            false,
+            80,
+            List.of(),
+            DEFAULT_DIMENSION_PADDING,
+            DEFAULT_LIQUID_SETTINGS
+        );
+    }
+
+    public JigsawStructure(
+        Structure.StructureSettings structureSettings, Holder<StructureTemplatePool> holder, int i, HeightProvider heightProvider, boolean bl, boolean bl2
+    ) {
+        this(
+            structureSettings,
+            holder,
+            Optional.empty(),
+            i,
+            heightProvider,
+            bl2,
+            Optional.empty(),
+            bl,
             80,
             List.of(),
             DEFAULT_DIMENSION_PADDING,
@@ -152,6 +177,7 @@ public final class JigsawStructure extends Structure {
             blockPos,
             this.useExpansionHack,
             this.projectStartToHeightmap,
+            this.projectStartToSurface,
             this.maxDistanceFromCenter,
             PoolAliasLookup.create(this.poolAliases, blockPos, generationContext.seed()),
             this.dimensionPadding,

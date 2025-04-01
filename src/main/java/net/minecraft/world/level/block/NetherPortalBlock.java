@@ -136,7 +136,7 @@ public class NetherPortalBlock extends Block implements Portal {
     @Override
     public TeleportTransition getPortalDestination(ServerLevel serverLevel, Entity entity, BlockPos blockPos) {
         ResourceKey<Level> resourceKey = serverLevel.dimension() == Level.NETHER ? Level.OVERWORLD : Level.NETHER;
-        ServerLevel serverLevel2 = serverLevel.getServer().getLevel(resourceKey);
+        ServerLevel serverLevel2 = serverLevel.theGame().getLevel(resourceKey);
         if (serverLevel2 == null) {
             return null;
         }

@@ -23,7 +23,7 @@ public class PardonIpCommand {
                     Commands.argument("target", StringArgumentType.word())
                         .suggests(
                             (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggest(
-                                commandContext.getSource().getServer().getPlayerList().getIpBans().getUserList(), suggestionsBuilder
+                                commandContext.getSource().playerList().getIpBans().getUserList(), suggestionsBuilder
                             )
                         )
                         .executes(commandContext -> unban(commandContext.getSource(), StringArgumentType.getString(commandContext, "target")))
@@ -36,7 +36,7 @@ public class PardonIpCommand {
             throw ERROR_INVALID.create();
         }
 
-        IpBanList ipBanList = commandSourceStack.getServer().getPlayerList().getIpBans();
+        IpBanList ipBanList = commandSourceStack.playerList().getIpBans();
         if (!ipBanList.isBanned(string)) {
             throw ERROR_NOT_BANNED.create();
         }

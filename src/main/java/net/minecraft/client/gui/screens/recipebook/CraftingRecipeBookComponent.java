@@ -40,12 +40,12 @@ public class CraftingRecipeBookComponent extends RecipeBookComponent<AbstractCra
 
     @Override
     protected boolean isCraftingSlot(Slot slot) {
-        return this.menu.getResultSlot() == slot || this.menu.getInputGridSlots().contains(slot);
+        return slot.isActive() && (this.menu.getResultSlot() == slot || this.menu.getInputGridSlots().contains(slot));
     }
 
     private boolean canDisplay(RecipeDisplay recipeDisplay) {
-        int i = this.menu.getGridWidth();
-        int j = this.menu.getGridHeight();
+        int i = this.menu.getGridWidth(this.minecraft.player);
+        int j = this.menu.getGridHeight(this.minecraft.player);
 
         return switch (recipeDisplay) {
             case ShapedCraftingRecipeDisplay shapedCraftingRecipeDisplay -> i >= shapedCraftingRecipeDisplay.width()
@@ -62,8 +62,8 @@ public class CraftingRecipeBookComponent extends RecipeBookComponent<AbstractCra
             case ShapedCraftingRecipeDisplay shapedCraftingRecipeDisplay:
                 List<Slot> list = this.menu.getInputGridSlots();
                 PlaceRecipeHelper.placeRecipe(
-                    this.menu.getGridWidth(),
-                    this.menu.getGridHeight(),
+                    this.menu.getGridWidth(this.minecraft.player),
+                    this.menu.getGridHeight(this.minecraft.player),
                     shapedCraftingRecipeDisplay.width(),
                     shapedCraftingRecipeDisplay.height(),
                     shapedCraftingRecipeDisplay.ingredients(),

@@ -18,10 +18,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.Services;
+import net.minecraft.server.TheGame;
 import net.minecraft.server.WorldStem;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.progress.ChunkProgressListenerFactory;
 import net.minecraft.server.packs.repository.PackRepository;
+import net.minecraft.server.players.PlayerList;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.ModCheck;
 import net.minecraft.util.debugchart.LocalSampleLogger;
@@ -48,34 +50,38 @@ public class IntegratedServer extends MinecraftServer {
     private UUID uuid;
     private int previousSimulationDistance = 0;
 
-    public IntegratedServer(
-        Thread thread,
-        Minecraft minecraft,
-        LevelStorageSource.LevelStorageAccess levelStorageAccess,
-        PackRepository packRepository,
-        WorldStem worldStem,
-        Services services,
-        ChunkProgressListenerFactory chunkProgressListenerFactory
-    ) {
-        super(thread, levelStorageAccess, packRepository, worldStem, minecraft.getProxy(), minecraft.getFixerUpper(), services, chunkProgressListenerFactory);
+    public IntegratedServer(Thread thread, Minecraft minecraft, LevelStorageSource.LevelStorageAccess levelStorageAccess, Services services) {
+        super(thread, levelStorageAccess, minecraft.getProxy(), minecraft.getFixerUpper(), services);
         this.setSingleplayerProfile(minecraft.getGameProfile());
         this.setDemo(minecraft.isDemo());
-        this.setPlayerList(new IntegratedPlayerList(this, this.registries(), this.playerDataStorage));
         this.minecraft = minecraft;
     }
 
     @Override
-    public boolean initServer() {
+    public boolean initServer() throws IOException {
         LOGGER.info("Starting integrated minecraft server version {}", SharedConstants.getCurrentVersion().getName());
         this.setUsesAuthentication(true);
         this.setPvpAllowed(true);
         this.setFlightAllowed(true);
         this.initializeKeyPair();
-        this.loadLevel();
-        GameProfile gameProfile = this.getSingleplayerProfile();
-        String string = this.getWorldData().getLevelName();
-        this.setMotd(gameProfile != null ? gameProfile.getName() + " - " + string : string);
         return true;
+    }
+
+    @Override
+    public TheGame initGame(PackRepository packRepository, WorldStem worldStem, ChunkProgressListenerFactory chunkProgressListenerFactory) {
+        TheGame theGame = TheGame.create(
+            this,
+            packRepository,
+            worldStem,
+            this.storageSource,
+            chunkProgressListenerFactory,
+            theGamex -> new IntegratedPlayerList(theGamex, this.playerDataStorage)
+        );
+        GameProfile gameProfile = this.getSingleplayerProfile();
+        String string = theGame.getWorldData().getLevelName();
+        this.setMotd(gameProfile != null ? gameProfile.getName() + " - " + string : string);
+        this.previousSimulationDistance = 0;
+        return theGame;
     }
 
     @Override
@@ -84,52 +90,48 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    public void tickServer(BooleanSupplier booleanSupplier) {
+    public void tickServer(TheGame theGame, BooleanSupplier booleanSupplier) {
         boolean bl = this.paused;
         this.paused = Minecraft.getInstance().isPaused();
         ProfilerFiller profilerFiller = Profiler.get();
         if (!bl && this.paused) {
             profilerFiller.push("autoSave");
             LOGGER.info("Saving and pausing game...");
-            this.saveEverything(false, false, false);
+            this.saveEverything(theGame, false, false, false);
             profilerFiller.pop();
         }
 
         boolean bl2 = Minecraft.getInstance().getConnection() != null;
         if (bl2 && this.paused) {
-            this.tickPaused();
+            this.tickPaused(theGame);
         } else {
             if (bl && !this.paused) {
-                this.forceTimeSynchronization();
+                theGame.forceTimeSynchronization();
             }
 
-            super.tickServer(booleanSupplier);
+            super.tickServer(theGame, booleanSupplier);
             int i = Math.max(2, this.minecraft.options.renderDistance().get());
-            if (i != this.getPlayerList().getViewDistance()) {
-                LOGGER.info("Changing view distance to {}, from {}", i, this.getPlayerList().getViewDistance());
-                this.getPlayerList().setViewDistance(i);
+            PlayerList playerList = theGame.playerList();
+            if (i != playerList.getViewDistance()) {
+                LOGGER.info("Changing view distance to {}, from {}", i, playerList.getViewDistance());
+                playerList.setViewDistance(i);
             }
 
             int j = Math.max(2, this.minecraft.options.simulationDistance().get());
             if (j != this.previousSimulationDistance) {
                 LOGGER.info("Changing simulation distance to {}, from {}", j, this.previousSimulationDistance);
-                this.getPlayerList().setSimulationDistance(j);
+                playerList.setSimulationDistance(j);
                 this.previousSimulationDistance = j;
             }
         }
     }
 
-    protected LocalSampleLogger getTickTimeLogger() {
+    protected LocalSampleLogger getTickTimeLoggerIfEnabled() {
         return this.minecraft.getDebugOverlay().getTickTimeLogger();
     }
 
-    @Override
-    public boolean isTickTimeLoggingEnabled() {
-        return true;
-    }
-
-    private void tickPaused() {
-        for (ServerPlayer serverPlayer : this.getPlayerList().getPlayers()) {
+    private void tickPaused(TheGame theGame) {
+        for (ServerPlayer serverPlayer : theGame.playerList().getPlayers()) {
             serverPlayer.awardStat(Stats.TOTAL_WORLD_TIME);
         }
     }
@@ -183,7 +185,7 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    public boolean publishServer(@Nullable GameType gameType, boolean bl, int i) {
+    public boolean publishServer(TheGame theGame, @Nullable GameType gameType, boolean bl, int i) {
         try {
             this.minecraft.prepareForMultiplayer();
             this.minecraft.getConnection().prepareKeyPair();
@@ -193,23 +195,24 @@ public class IntegratedServer extends MinecraftServer {
             this.lanPinger = new LanServerPinger(this.getMotd(), i + "");
             this.lanPinger.start();
             this.publishedGameType = gameType;
-            this.getPlayerList().setAllowCommandsForAllPlayers(bl);
+            PlayerList playerList = theGame.playerList();
+            playerList.setAllowCommandsForAllPlayers(bl);
             int j = this.getProfilePermissions(this.minecraft.player.getGameProfile());
             this.minecraft.player.setPermissionLevel(j);
 
-            for (ServerPlayer serverPlayer : this.getPlayerList().getPlayers()) {
-                this.getCommands().sendCommands(serverPlayer);
+            for (ServerPlayer serverPlayer : playerList.getPlayers()) {
+                theGame.getCommands().sendCommands(serverPlayer);
             }
 
             return true;
-        } catch (IOException var7) {
+        } catch (IOException var9) {
             return false;
         }
     }
 
     @Override
-    public void stopServer() {
-        super.stopServer();
+    public void stopServer(TheGame theGame) {
+        super.stopServer(theGame);
         if (this.lanPinger != null) {
             this.lanPinger.interrupt();
             this.lanPinger = null;
@@ -219,9 +222,14 @@ public class IntegratedServer extends MinecraftServer {
     @Override
     public void halt(boolean bl) {
         this.executeBlocking(() -> {
-            for (ServerPlayer serverPlayer : Lists.newArrayList(this.getPlayerList().getPlayers())) {
-                if (!serverPlayer.getUUID().equals(this.uuid)) {
-                    this.getPlayerList().remove(serverPlayer);
+            TheGame theGame = this.theGame();
+            if (theGame != null) {
+                PlayerList playerList = theGame.playerList();
+
+                for (ServerPlayer serverPlayer : Lists.newArrayList(playerList.getPlayers())) {
+                    if (!serverPlayer.getUUID().equals(this.uuid)) {
+                        playerList.remove(serverPlayer);
+                    }
                 }
             }
         });
@@ -243,8 +251,8 @@ public class IntegratedServer extends MinecraftServer {
     }
 
     @Override
-    public void setDefaultGameType(GameType gameType) {
-        super.setDefaultGameType(gameType);
+    public void setDefaultGameType(TheGame theGame, GameType gameType) {
+        super.setDefaultGameType(theGame, gameType);
         this.publishedGameType = null;
     }
 
@@ -284,13 +292,13 @@ public class IntegratedServer extends MinecraftServer {
 
     @Nullable
     @Override
-    public GameType getForcedGameType() {
-        return this.isPublished() && !this.isHardcore() ? MoreObjects.firstNonNull(this.publishedGameType, this.worldData.getGameType()) : null;
+    public GameType getForcedGameType(TheGame theGame) {
+        return this.isPublished() && !this.isHardcore(theGame) ? MoreObjects.firstNonNull(this.publishedGameType, theGame.getWorldData().getGameType()) : null;
     }
 
     @Override
-    public boolean saveEverything(boolean bl, boolean bl2, boolean bl3) {
-        boolean bl4 = super.saveEverything(bl, bl2, bl3);
+    public boolean saveEverything(TheGame theGame, boolean bl, boolean bl2, boolean bl3) {
+        boolean bl4 = super.saveEverything(theGame, bl, bl2, bl3);
         this.warnOnLowDiskSpace();
         return bl4;
     }

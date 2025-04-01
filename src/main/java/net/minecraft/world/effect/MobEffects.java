@@ -59,6 +59,13 @@ public class MobEffects {
                 Attributes.SAFE_FALL_DISTANCE, ResourceLocation.withDefaultNamespace("effect.jump_boost"), 1.0, AttributeModifier.Operation.ADD_VALUE
             )
     );
+    public static final Holder<MobEffect> SHAZBOOTS = register(
+        "shazboots",
+        new MobEffect(MobEffectCategory.BENEFICIAL, 43724)
+            .addAttributeModifier(
+                Attributes.SAFE_FALL_DISTANCE, ResourceLocation.withDefaultNamespace("effect.shazboots"), 100.0, AttributeModifier.Operation.ADD_VALUE
+            )
+    );
     public static final Holder<MobEffect> NAUSEA = register("nausea", new MobEffect(MobEffectCategory.HARMFUL, 5578058).setBlendDuration(150, 20, 60));
     public static final Holder<MobEffect> REGENERATION = register("regeneration", new RegenerationMobEffect(MobEffectCategory.BENEFICIAL, 13458603));
     public static final Holder<MobEffect> RESISTANCE = register("resistance", new MobEffect(MobEffectCategory.BENEFICIAL, 9520880));

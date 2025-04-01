@@ -24,22 +24,20 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.ResourceSelectorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.LayeredRegistryAccess;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.RegistryLayer;
 import net.minecraft.server.Services;
+import net.minecraft.server.TheGame;
 import net.minecraft.server.WorldLoader;
 import net.minecraft.server.WorldStem;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.progress.LoggerChunkProgressListener;
+import net.minecraft.server.level.progress.ChunkProgressListenerFactory;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.util.datafix.DataFixers;
-import net.minecraft.util.debugchart.LocalSampleLogger;
 import net.minecraft.util.debugchart.SampleLogger;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.flag.FeatureFlagSet;
@@ -63,21 +61,18 @@ public class GameTestServer extends MinecraftServer {
     private static final int PROGRESS_REPORT_INTERVAL = 20;
     private static final int TEST_POSITION_RANGE = 14999992;
     private static final Services NO_SERVICES = new Services(null, ServicesKeySet.EMPTY, null, null);
-    private static final FeatureFlagSet ENABLED_FEATURES = FeatureFlags.REGISTRY
+    public static final FeatureFlagSet ENABLED_FEATURES = FeatureFlags.REGISTRY
         .allFlags()
         .subtract(FeatureFlagSet.of(FeatureFlags.REDSTONE_EXPERIMENTS, FeatureFlags.MINECART_IMPROVEMENTS));
-    private final LocalSampleLogger sampleLogger = new LocalSampleLogger(4);
     private final Optional<String> testSelection;
     private final boolean verify;
     private List<GameTestBatch> testBatches = new ArrayList<>();
     private final Stopwatch stopwatch = Stopwatch.createUnstarted();
-    private static final WorldOptions WORLD_OPTIONS = new WorldOptions(0L, false, false);
+    public static final WorldOptions WORLD_OPTIONS = new WorldOptions(0L, false, false);
     @Nullable
     private MultipleTestTracker testTracker;
 
-    public static GameTestServer create(
-        Thread thread, LevelStorageSource.LevelStorageAccess levelStorageAccess, PackRepository packRepository, Optional<String> optional, boolean bl
-    ) {
+    public static WorldStem createWorldStem(PackRepository packRepository) {
         packRepository.reload();
         ArrayList<String> arrayList = new ArrayList<>(packRepository.getAvailableIds());
         arrayList.remove("vanilla");
@@ -116,7 +111,7 @@ public class GameTestServer extends MinecraftServer {
                 .get();
             stopwatch.stop();
             LOGGER.debug("Finished resource loading after {} ms", stopwatch.elapsed(TimeUnit.MILLISECONDS));
-            return new GameTestServer(thread, levelStorageAccess, packRepository, worldStem, optional, bl);
+            return worldStem;
         } catch (Exception exception) {
             LOGGER.warn("Failed to load vanilla datapack, bit oops", exception);
             System.exit(-1);
@@ -124,36 +119,35 @@ public class GameTestServer extends MinecraftServer {
         }
     }
 
-    private GameTestServer(
-        Thread thread,
-        LevelStorageSource.LevelStorageAccess levelStorageAccess,
-        PackRepository packRepository,
-        WorldStem worldStem,
-        Optional<String> optional,
-        boolean bl
-    ) {
-        super(
-            thread,
-            levelStorageAccess,
-            packRepository,
-            worldStem,
-            Proxy.NO_PROXY,
-            DataFixers.getDataFixer(),
-            NO_SERVICES,
-            LoggerChunkProgressListener::createFromGameruleRadius
-        );
+    public static GameTestServer create(Thread thread, LevelStorageSource.LevelStorageAccess levelStorageAccess, Optional<String> optional, boolean bl) {
+        return new GameTestServer(thread, levelStorageAccess, optional, bl);
+    }
+
+    private GameTestServer(Thread thread, LevelStorageSource.LevelStorageAccess levelStorageAccess, Optional<String> optional, boolean bl) {
+        super(thread, levelStorageAccess, Proxy.NO_PROXY, DataFixers.getDataFixer(), NO_SERVICES);
         this.testSelection = optional;
         this.verify = bl;
     }
 
     @Override
     public boolean initServer() {
-        this.setPlayerList(new PlayerList(this, this.registries(), this.playerDataStorage, 1) {});
-        this.loadLevel();
-        ServerLevel serverLevel = this.overworld();
+        return true;
+    }
+
+    @Override
+    public TheGame initGame(PackRepository packRepository, WorldStem worldStem, ChunkProgressListenerFactory chunkProgressListenerFactory) {
+        TheGame theGame = TheGame.create(
+            this,
+            packRepository,
+            worldStem,
+            this.storageSource,
+            chunkProgressListenerFactory,
+            theGamex -> new PlayerList(theGamex, this.playerDataStorage, 1) {}
+        );
+        ServerLevel serverLevel = theGame.overworld();
         this.testBatches = this.evaluateTestsToRun(serverLevel);
         LOGGER.info("Started game test server");
-        return true;
+        return theGame;
     }
 
     private List<GameTestBatch> evaluateTestsToRun(ServerLevel serverLevel) {
@@ -196,9 +190,9 @@ public class GameTestServer extends MinecraftServer {
     }
 
     @Override
-    public void tickServer(BooleanSupplier booleanSupplier) {
-        super.tickServer(booleanSupplier);
-        ServerLevel serverLevel = this.overworld();
+    public void tickServer(TheGame theGame, BooleanSupplier booleanSupplier) {
+        super.tickServer(theGame, booleanSupplier);
+        ServerLevel serverLevel = theGame.overworld();
         if (!this.haveTestsStarted()) {
             this.startTests(serverLevel);
         }
@@ -242,13 +236,8 @@ public class GameTestServer extends MinecraftServer {
     }
 
     @Override
-    public SampleLogger getTickTimeLogger() {
-        return this.sampleLogger;
-    }
-
-    @Override
-    public boolean isTickTimeLoggingEnabled() {
-        return false;
+    public SampleLogger getTickTimeLoggerIfEnabled() {
+        return null;
     }
 
     @Override
@@ -297,7 +286,7 @@ public class GameTestServer extends MinecraftServer {
     }
 
     @Override
-    public boolean isHardcore() {
+    public boolean isHardcore(TheGame theGame) {
         return false;
     }
 

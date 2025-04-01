@@ -290,7 +290,7 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeaconBeamOw
                 GameTestInfo gameTestInfo = new GameTestInfo(optional.get(), this.data.rotation(), serverLevel, RetryOptions.noRetries());
                 gameTestInfo.setTestBlockPos(blockPos);
                 GameTestRunner gameTestRunner = GameTestRunner.Builder.fromInfo(List.of(gameTestInfo), serverLevel).build();
-                TestCommand.trackAndStartRunner(serverLevel.getServer().createCommandSourceStack(), gameTestRunner);
+                TestCommand.trackAndStartRunner(serverLevel.theGame().createCommandSourceStack(), gameTestRunner);
             }
         }
     }

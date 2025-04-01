@@ -61,7 +61,7 @@ public class ServerPackCommand {
     }
 
     private static void sendToAllConnections(CommandSourceStack commandSourceStack, Packet<?> packet) {
-        commandSourceStack.getServer().getConnection().getConnections().forEach(connection -> connection.send(packet));
+        commandSourceStack.theGame().server().getConnection().getConnections().forEach(connection -> connection.send(packet));
     }
 
     private static int pushPack(CommandSourceStack commandSourceStack, String string, Optional<UUID> optional, Optional<String> optional2) {

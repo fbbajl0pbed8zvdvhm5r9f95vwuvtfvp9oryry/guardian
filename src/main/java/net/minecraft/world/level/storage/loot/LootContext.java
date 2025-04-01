@@ -7,7 +7,6 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
@@ -115,11 +114,10 @@ public class LootContext {
 
         public LootContext create(Optional<ResourceLocation> optional) {
             ServerLevel serverLevel = this.getLevel();
-            MinecraftServer minecraftServer = serverLevel.getServer();
             RandomSource randomSource = Optional.ofNullable(this.random)
                 .or(() -> optional.map(serverLevel::getRandomSequence))
                 .orElseGet(serverLevel::getRandom);
-            return new LootContext(this.params, randomSource, minecraftServer.reloadableRegistries().lookup());
+            return new LootContext(this.params, randomSource, serverLevel.theGame().reloadableRegistries().lookup());
         }
     }
 

@@ -134,7 +134,7 @@ public class AdvancementCommands {
                                                 commandContext.getSource(),
                                                 EntityArgument.getPlayers(commandContext, "targets"),
                                                 AdvancementCommands.Action.GRANT,
-                                                commandContext.getSource().getServer().getAdvancements().getAllAdvancements(),
+                                                commandContext.getSource().theGame().getAdvancements().getAllAdvancements(),
                                                 false
                                             )
                                         )
@@ -242,7 +242,7 @@ public class AdvancementCommands {
                                                 commandContext.getSource(),
                                                 EntityArgument.getPlayers(commandContext, "targets"),
                                                 AdvancementCommands.Action.REVOKE,
-                                                commandContext.getSource().getServer().getAdvancements().getAllAdvancements()
+                                                commandContext.getSource().theGame().getAdvancements().getAllAdvancements()
                                             )
                                         )
                                 )
@@ -388,7 +388,7 @@ public class AdvancementCommands {
     private static List<AdvancementHolder> getAdvancements(
         CommandContext<CommandSourceStack> commandContext, AdvancementHolder advancementHolder, AdvancementCommands.Mode mode
     ) {
-        AdvancementTree advancementTree = commandContext.getSource().getServer().getAdvancements().tree();
+        AdvancementTree advancementTree = commandContext.getSource().theGame().getAdvancements().tree();
         AdvancementNode advancementNode = advancementTree.get(advancementHolder);
         if (advancementNode == null) {
             return List.of(advancementHolder);

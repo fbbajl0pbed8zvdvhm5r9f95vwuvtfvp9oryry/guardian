@@ -269,6 +269,19 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
         }
     }
 
+    public void replaceListener(PacketListener packetListener) {
+        PacketListener packetListener2 = this.packetListener;
+        if (packetListener2 == null) {
+            throw new IllegalStateException("Listener not set");
+        }
+
+        if (packetListener.protocol() == packetListener2.protocol() && packetListener.flow() == packetListener2.flow()) {
+            this.packetListener = packetListener;
+        } else {
+            throw new IllegalStateException("Incompatible listener");
+        }
+    }
+
     public void initiateServerboundStatusConnection(String string, int i, ClientStatusPacketListener clientStatusPacketListener) {
         this.initiateServerboundConnection(string, i, StatusProtocols.SERVERBOUND, StatusProtocols.CLIENTBOUND, clientStatusPacketListener, ClientIntent.STATUS);
     }

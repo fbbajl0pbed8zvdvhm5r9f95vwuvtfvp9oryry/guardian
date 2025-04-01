@@ -26,6 +26,8 @@ import net.minecraft.world.level.Level;
 @Environment(EnvType.CLIENT)
 public class ItemRenderer {
     public static final ResourceLocation ENCHANTED_GLINT_ARMOR = ResourceLocation.withDefaultNamespace("textures/misc/enchanted_glint_armor.png");
+    public static final ResourceLocation MAP_WON_GLINT = ResourceLocation.withDefaultNamespace("textures/misc/map_won_glint.png");
+    public static final ResourceLocation MAP_LOST_GLINT = ResourceLocation.withDefaultNamespace("textures/misc/map_lost_glint.png");
     public static final ResourceLocation ENCHANTED_GLINT_ITEM = ResourceLocation.withDefaultNamespace("textures/misc/enchanted_glint_item.png");
     public static final int GUI_SLOT_CENTER_X = 8;
     public static final int GUI_SLOT_CENTER_Y = 8;
@@ -63,7 +65,7 @@ public class ItemRenderer {
 
             vertexConsumer = getCompassFoilBuffer(multiBufferSource, renderType, pose);
         } else {
-            vertexConsumer = getFoilBuffer(multiBufferSource, renderType, true, foilType != ItemStackRenderState.FoilType.NONE);
+            vertexConsumer = getFoilBuffer(multiBufferSource, renderType, true, foilType);
         }
 
         renderQuadList(poseStack, vertexConsumer, list, is, i, j);
@@ -77,16 +79,17 @@ public class ItemRenderer {
 
     private static VertexConsumer getCompassFoilBuffer(MultiBufferSource multiBufferSource, RenderType renderType, PoseStack.Pose pose) {
         return VertexMultiConsumer.create(
-            new SheetedDecalTextureGenerator(multiBufferSource.getBuffer(RenderType.glint()), pose, 0.0078125F), multiBufferSource.getBuffer(renderType)
+            new SheetedDecalTextureGenerator(multiBufferSource.getBuffer(RenderType.glint(ItemStackRenderState.FoilType.SPECIAL)), pose, 0.0078125F),
+            multiBufferSource.getBuffer(renderType)
         );
     }
 
-    public static VertexConsumer getFoilBuffer(MultiBufferSource multiBufferSource, RenderType renderType, boolean bl, boolean bl2) {
-        if (bl2) {
+    public static VertexConsumer getFoilBuffer(MultiBufferSource multiBufferSource, RenderType renderType, boolean bl, ItemStackRenderState.FoilType foilType) {
+        if (foilType != ItemStackRenderState.FoilType.NONE) {
             return Minecraft.useShaderTransparency() && renderType == Sheets.translucentItemSheet()
-                ? VertexMultiConsumer.create(multiBufferSource.getBuffer(RenderType.glintTranslucent()), multiBufferSource.getBuffer(renderType))
+                ? VertexMultiConsumer.create(multiBufferSource.getBuffer(RenderType.glintTranslucent(foilType)), multiBufferSource.getBuffer(renderType))
                 : VertexMultiConsumer.create(
-                    multiBufferSource.getBuffer(bl ? RenderType.glint() : RenderType.entityGlint()), multiBufferSource.getBuffer(renderType)
+                    multiBufferSource.getBuffer(bl ? RenderType.glint(foilType) : RenderType.entityGlint(foilType)), multiBufferSource.getBuffer(renderType)
                 );
         } else {
             return multiBufferSource.getBuffer(renderType);

@@ -5,15 +5,18 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderSet;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.LakeFeature;
 import net.minecraft.world.level.levelgen.feature.configurations.BlockStateConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.DiskConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.PlaceTemplateConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.SpringConfiguration;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 import net.minecraft.world.level.levelgen.feature.stateproviders.RuleBasedBlockStateProvider;
@@ -38,6 +41,12 @@ public class MiscOverworldFeatures {
     public static final ResourceKey<ConfiguredFeature<?, ?>> SPRING_LAVA_OVERWORLD = FeatureUtils.createKey("spring_lava_overworld");
     public static final ResourceKey<ConfiguredFeature<?, ?>> SPRING_LAVA_FROZEN = FeatureUtils.createKey("spring_lava_frozen");
     public static final ResourceKey<ConfiguredFeature<?, ?>> SPRING_WATER = FeatureUtils.createKey("spring_water");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> MINE_START = FeatureUtils.createKey("mine_start");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> WARDEN_ARENA = FeatureUtils.createKey("warden_arena");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> DIRTY_ICE_BALL = FeatureUtils.createKey("dirty_ice_ball");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> DIRTY_ICE_BALL_FOX = FeatureUtils.createKey("dirty_ice_ball_fox");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> DIRTY_ICE_BALL_GOLEMS = FeatureUtils.createKey("dirty_ice_ball_golems");
+    public static final ResourceKey<ConfiguredFeature<?, ?>> SPACE_IGLOO = FeatureUtils.createKey("space_igloo");
 
     public static void bootstrap(BootstrapContext<ConfiguredFeature<?, ?>> bootstrapContext) {
         FeatureUtils.register(bootstrapContext, ICE_SPIKE, Feature.ICE_SPIKE);
@@ -188,6 +197,42 @@ public class MiscOverworldFeatures {
                     Blocks.PACKED_ICE
                 )
             )
+        );
+        FeatureUtils.register(
+            bootstrapContext,
+            MINE_START,
+            Feature.PLACE_TEMPLATE,
+            new PlaceTemplateConfiguration(List.of(ResourceLocation.withDefaultNamespace("mines/start_platform")))
+        );
+        FeatureUtils.register(
+            bootstrapContext,
+            WARDEN_ARENA,
+            Feature.PLACE_TEMPLATE,
+            new PlaceTemplateConfiguration(List.of(ResourceLocation.withDefaultNamespace("mines/warden_arena")), Rotation.NONE)
+        );
+        FeatureUtils.register(
+            bootstrapContext,
+            DIRTY_ICE_BALL,
+            Feature.PLACE_TEMPLATE,
+            new PlaceTemplateConfiguration(List.of(ResourceLocation.withDefaultNamespace("mines/dirty_ice_ball")))
+        );
+        FeatureUtils.register(
+            bootstrapContext,
+            DIRTY_ICE_BALL_FOX,
+            Feature.PLACE_TEMPLATE,
+            new PlaceTemplateConfiguration(List.of(ResourceLocation.withDefaultNamespace("mines/dirty_ice_ball_fox")))
+        );
+        FeatureUtils.register(
+            bootstrapContext,
+            DIRTY_ICE_BALL_GOLEMS,
+            Feature.PLACE_TEMPLATE,
+            new PlaceTemplateConfiguration(List.of(ResourceLocation.withDefaultNamespace("mines/dirty_ice_ball_golems")))
+        );
+        FeatureUtils.register(
+            bootstrapContext,
+            SPACE_IGLOO,
+            Feature.PLACE_TEMPLATE,
+            new PlaceTemplateConfiguration(List.of(ResourceLocation.withDefaultNamespace("mines/space_igloo")), Rotation.CLOCKWISE_90)
         );
     }
 }

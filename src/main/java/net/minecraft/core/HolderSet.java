@@ -54,8 +54,8 @@ public interface HolderSet<T> extends Iterable<Holder<T>> {
         return new HolderSet.Direct<>(List.of(holders));
     }
 
-    static <T> HolderSet.Direct<T> direct(List<? extends Holder<T>> list) {
-        return new HolderSet.Direct<>(List.copyOf(list));
+    static <T> HolderSet.Direct<T> direct(Collection<? extends Holder<T>> collection) {
+        return new HolderSet.Direct<>(List.copyOf(collection));
     }
 
     @SafeVarargs

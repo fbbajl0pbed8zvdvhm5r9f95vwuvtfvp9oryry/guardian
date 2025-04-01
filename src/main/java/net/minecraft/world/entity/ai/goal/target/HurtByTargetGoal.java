@@ -4,6 +4,7 @@ import java.util.EnumSet;
 import java.util.Iterator;
 import java.util.List;
 import javax.annotation.Nullable;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -13,6 +14,7 @@ import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.mines.WorldEffects;
 import net.minecraft.world.phys.AABB;
 
 public class HurtByTargetGoal extends TargetGoal {
@@ -35,17 +37,19 @@ public class HurtByTargetGoal extends TargetGoal {
         int i = this.mob.getLastHurtByMobTimestamp();
         LivingEntity livingEntity = this.mob.getLastHurtByMob();
         if (i != this.timestamp && livingEntity != null) {
-            if (livingEntity.getType() == EntityType.PLAYER && getServerLevel(this.mob).getGameRules().getBoolean(GameRules.RULE_UNIVERSAL_ANGER)) {
+            ServerLevel serverLevel = getServerLevel(this.mob);
+            if (livingEntity.getType() != EntityType.PLAYER
+                || !serverLevel.getGameRules().getBoolean(GameRules.RULE_UNIVERSAL_ANGER) && !serverLevel.isActive(WorldEffects.UNIVERSAL_ANGER)) {
+                for (Class<?> class_ : this.toIgnoreDamage) {
+                    if (class_.isAssignableFrom(livingEntity.getClass())) {
+                        return false;
+                    }
+                }
+
+                return this.canAttack(livingEntity, HURT_BY_TARGETING);
+            } else {
                 return false;
             }
-
-            for (Class<?> class_ : this.toIgnoreDamage) {
-                if (class_.isAssignableFrom(livingEntity.getClass())) {
-                    return false;
-                }
-            }
-
-            return this.canAttack(livingEntity, HURT_BY_TARGETING);
         } else {
             return false;
         }

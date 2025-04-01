@@ -27,7 +27,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.DependantName;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TheGame;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
@@ -82,6 +82,7 @@ import net.minecraft.world.entity.decoration.Painting;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
+import net.minecraft.world.entity.monster.AngryGhast;
 import net.minecraft.world.entity.monster.Blaze;
 import net.minecraft.world.entity.monster.Bogged;
 import net.minecraft.world.entity.monster.CaveSpider;
@@ -123,6 +124,20 @@ import net.minecraft.world.entity.monster.piglin.PiglinBrute;
 import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.WanderingTrader;
+import net.minecraft.world.entity.pets.PetArmadillo;
+import net.minecraft.world.entity.pets.PetAxolotl;
+import net.minecraft.world.entity.pets.PetBee;
+import net.minecraft.world.entity.pets.PetCat;
+import net.minecraft.world.entity.pets.PetChicken;
+import net.minecraft.world.entity.pets.PetCow;
+import net.minecraft.world.entity.pets.PetCreeper;
+import net.minecraft.world.entity.pets.PetFox;
+import net.minecraft.world.entity.pets.PetFrog;
+import net.minecraft.world.entity.pets.PetMushroomCow;
+import net.minecraft.world.entity.pets.PetPolarBear;
+import net.minecraft.world.entity.pets.PetSlime;
+import net.minecraft.world.entity.pets.PetTurtle;
+import net.minecraft.world.entity.pets.PetWolf;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.entity.projectile.DragonFireball;
@@ -221,6 +236,9 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     public static final EntityType<Armadillo> ARMADILLO = register(
         "armadillo", EntityType.Builder.of(Armadillo::new, MobCategory.CREATURE).sized(0.7F, 0.65F).eyeHeight(0.26F).clientTrackingRange(10)
     );
+    public static final EntityType<PetArmadillo> PET_ARMADILLO = register(
+        "pet_armadillo", EntityType.Builder.of(PetArmadillo::new, MobCategory.CREATURE).sized(0.7F, 0.65F).eyeHeight(0.26F).clientTrackingRange(10)
+    );
     public static final EntityType<ArmorStand> ARMOR_STAND = register(
         "armor_stand", EntityType.Builder.<ArmorStand>of(ArmorStand::new, MobCategory.MISC).sized(0.5F, 1.975F).eyeHeight(1.7775F).clientTrackingRange(10)
     );
@@ -230,6 +248,9 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     );
     public static final EntityType<Axolotl> AXOLOTL = register(
         "axolotl", EntityType.Builder.of(Axolotl::new, MobCategory.AXOLOTLS).sized(0.75F, 0.42F).eyeHeight(0.2751F).clientTrackingRange(10)
+    );
+    public static final EntityType<PetAxolotl> PET_AXOLOTL = register(
+        "pet_axolotl", EntityType.Builder.of(PetAxolotl::new, MobCategory.AXOLOTLS).sized(0.75F, 0.42F).eyeHeight(0.2751F).clientTrackingRange(10)
     );
     public static final EntityType<ChestRaft> BAMBOO_CHEST_RAFT = register(
         "bamboo_chest_raft",
@@ -252,6 +273,9 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     );
     public static final EntityType<Bee> BEE = register(
         "bee", EntityType.Builder.of(Bee::new, MobCategory.CREATURE).sized(0.7F, 0.6F).eyeHeight(0.3F).clientTrackingRange(8)
+    );
+    public static final EntityType<PetBee> PET_BEE = register(
+        "pet_bee", EntityType.Builder.of(PetBee::new, MobCategory.CREATURE).sized(0.7F, 0.6F).eyeHeight(0.3F).clientTrackingRange(8)
     );
     public static final EntityType<Boat> BIRCH_BOAT = register(
         "birch_boat",
@@ -295,7 +319,11 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         "camel", EntityType.Builder.of(Camel::new, MobCategory.CREATURE).sized(1.7F, 2.375F).eyeHeight(2.275F).clientTrackingRange(10)
     );
     public static final EntityType<Cat> CAT = register(
-        "cat", EntityType.Builder.of(Cat::new, MobCategory.CREATURE).sized(0.6F, 0.7F).eyeHeight(0.35F).passengerAttachments(0.5125F).clientTrackingRange(8)
+        "pet_cat",
+        EntityType.Builder.of(Cat::new, MobCategory.CREATURE).sized(0.6F, 0.7F).eyeHeight(0.35F).passengerAttachments(0.5125F).clientTrackingRange(8)
+    );
+    public static final EntityType<PetCat> PET_CAT = register(
+        "cat", EntityType.Builder.of(PetCat::new, MobCategory.CREATURE).sized(0.6F, 0.7F).eyeHeight(0.35F).passengerAttachments(0.5125F).clientTrackingRange(8)
     );
     public static final EntityType<CaveSpider> CAVE_SPIDER = register(
         "cave_spider", EntityType.Builder.of(CaveSpider::new, MobCategory.MONSTER).sized(0.7F, 0.5F).eyeHeight(0.45F).clientTrackingRange(8)
@@ -481,6 +509,15 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
             .clientTrackingRange(8)
             .immuneTo(Blocks.SWEET_BERRY_BUSH)
     );
+    public static final EntityType<PetFox> PET_FOX = register(
+        "pet_fox",
+        EntityType.Builder.of(PetFox::new, MobCategory.CREATURE)
+            .sized(0.6F, 0.7F)
+            .eyeHeight(0.4F)
+            .passengerAttachments(new Vec3(0.0, 0.6375, -0.25))
+            .clientTrackingRange(8)
+            .immuneTo(Blocks.SWEET_BERRY_BUSH)
+    );
     public static final EntityType<Frog> FROG = register(
         "frog",
         EntityType.Builder.of(Frog::new, MobCategory.CREATURE).sized(0.5F, 0.5F).passengerAttachments(new Vec3(0.0, 0.375, -0.25)).clientTrackingRange(10)
@@ -494,6 +531,16 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         EntityType.Builder.of(Ghast::new, MobCategory.MONSTER)
             .fireImmune()
             .sized(4.0F, 4.0F)
+            .eyeHeight(2.6F)
+            .passengerAttachments(4.0625F)
+            .ridingOffset(0.5F)
+            .clientTrackingRange(10)
+    );
+    public static final EntityType<AngryGhast> ANGRY_GHAST = register(
+        "angry_ghast",
+        EntityType.Builder.of(AngryGhast::new, MobCategory.MONSTER)
+            .fireImmune()
+            .sized(9.0F, 9.0F)
             .eyeHeight(2.6F)
             .passengerAttachments(4.0625F)
             .ridingOffset(0.5F)
@@ -713,6 +760,13 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         "parrot",
         EntityType.Builder.of(Parrot::new, MobCategory.CREATURE).sized(0.5F, 0.9F).eyeHeight(0.54F).passengerAttachments(0.4625F).clientTrackingRange(8)
     );
+    public static final EntityType<PetTurtle> PET_TURTLE = register(
+        "pet_turtle",
+        EntityType.Builder.of(PetTurtle::new, MobCategory.CREATURE)
+            .sized(1.2F, 0.4F)
+            .passengerAttachments(new Vec3(0.0, 0.55625, -0.25))
+            .clientTrackingRange(10)
+    );
     public static final EntityType<Phantom> PHANTOM = register(
         "phantom",
         EntityType.Builder.of(Phantom::new, MobCategory.MONSTER)
@@ -754,6 +808,9 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     );
     public static final EntityType<PolarBear> POLAR_BEAR = register(
         "polar_bear", EntityType.Builder.of(PolarBear::new, MobCategory.CREATURE).immuneTo(Blocks.POWDER_SNOW).sized(1.4F, 1.4F).clientTrackingRange(10)
+    );
+    public static final EntityType<PetPolarBear> PET_POLAR_BEAR = register(
+        "pet_polar_bear", EntityType.Builder.of(PetPolarBear::new, MobCategory.CREATURE).immuneTo(Blocks.POWDER_SNOW).sized(1.4F, 1.4F).clientTrackingRange(10)
     );
     public static final EntityType<ThrownSplashPotion> SPLASH_POTION = register(
         "splash_potion",
@@ -817,6 +874,10 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     public static final EntityType<Slime> SLIME = register(
         "slime",
         EntityType.Builder.of(Slime::new, MobCategory.MONSTER).sized(0.52F, 0.52F).eyeHeight(0.325F).spawnDimensionsScale(4.0F).clientTrackingRange(10)
+    );
+    public static final EntityType<PetSlime> PET_SLIME = register(
+        "pet_slime",
+        EntityType.Builder.of(PetSlime::new, MobCategory.MONSTER).sized(0.52F, 0.52F).eyeHeight(0.325F).spawnDimensionsScale(1.0F).clientTrackingRange(10)
     );
     public static final EntityType<SmallFireball> SMALL_FIREBALL = register(
         "small_fireball",
@@ -1004,6 +1065,14 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
             .passengerAttachments(new Vec3(0.0, 0.81875, -0.0625))
             .clientTrackingRange(10)
     );
+    public static final EntityType<PetWolf> PET_WOLF = register(
+        "pet_wolf",
+        EntityType.Builder.of(PetWolf::new, MobCategory.CREATURE)
+            .sized(0.6F, 0.85F)
+            .eyeHeight(0.68F)
+            .passengerAttachments(new Vec3(0.0, 0.81875, -0.0625))
+            .clientTrackingRange(10)
+    );
     public static final EntityType<Zoglin> ZOGLIN = register(
         "zoglin",
         EntityType.Builder.of(Zoglin::new, MobCategory.MONSTER).fireImmune().sized(1.3964844F, 1.4F).passengerAttachments(1.49375F).clientTrackingRange(8)
@@ -1043,6 +1112,42 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
             .passengerAttachments(2.0F)
             .ridingOffset(-0.7F)
             .clientTrackingRange(8)
+    );
+    public static final EntityType<PetCreeper> PET_CREEPER = register(
+        "pet_creeper",
+        EntityType.Builder.of(PetCreeper::new, MobCategory.CREATURE)
+            .fireImmune()
+            .sized(0.6F, 1.95F)
+            .eyeHeight(1.79F)
+            .passengerAttachments(2.0F)
+            .ridingOffset(-0.7F)
+            .clientTrackingRange(8)
+    );
+    public static final EntityType<PetChicken> PET_CHICKEN = register(
+        "pet_chicken",
+        EntityType.Builder.of(PetChicken::new, MobCategory.CREATURE)
+            .fireImmune()
+            .sized(0.6F, 1.95F)
+            .eyeHeight(1.79F)
+            .passengerAttachments(2.0F)
+            .ridingOffset(-0.7F)
+            .clientTrackingRange(8)
+    );
+    public static final EntityType<PetFrog> PET_FROG = register(
+        "pet_frog",
+        EntityType.Builder.of(PetFrog::new, MobCategory.CREATURE).sized(0.5F, 0.5F).passengerAttachments(new Vec3(0.0, 0.375, -0.25)).clientTrackingRange(10)
+    );
+    public static final EntityType<PetCow> PET_COW = register(
+        "pet_cow",
+        EntityType.Builder.of(PetCow::new, MobCategory.CREATURE).sized(0.9F, 1.4F).eyeHeight(1.3F).passengerAttachments(1.36875F).clientTrackingRange(10)
+    );
+    public static final EntityType<PetMushroomCow> PET_MOOSHROOM = register(
+        "pet_mooshroom",
+        EntityType.Builder.of(PetMushroomCow::new, MobCategory.CREATURE)
+            .sized(0.9F, 1.4F)
+            .eyeHeight(1.3F)
+            .passengerAttachments(1.36875F)
+            .clientTrackingRange(10)
     );
     public static final EntityType<Player> PLAYER = register(
         "player",
@@ -1234,13 +1339,13 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     }
 
     public static void updateCustomEntityTag(Level level, @Nullable LivingEntity livingEntity, @Nullable Entity entity, CustomData customData) {
-        MinecraftServer minecraftServer = level.getServer();
-        if (minecraftServer != null && entity != null) {
-            EntityType<?> entityType = customData.parseEntityType(minecraftServer.registryAccess(), Registries.ENTITY_TYPE);
+        TheGame theGame = level.theGame();
+        if (theGame != null && entity != null) {
+            EntityType<?> entityType = customData.parseEntityType(theGame.registryAccess(), Registries.ENTITY_TYPE);
             if (entity.getType() == entityType) {
                 if (level.isClientSide
                     || !entity.getType().onlyOpCanSetNbt()
-                    || livingEntity instanceof Player player && minecraftServer.getPlayerList().isOp(player.getGameProfile())) {
+                    || livingEntity instanceof Player player && theGame.playerList().isOp(player.getGameProfile())) {
                     customData.loadInto(entity);
                 }
             }

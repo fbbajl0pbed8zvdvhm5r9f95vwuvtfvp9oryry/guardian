@@ -413,8 +413,8 @@ public abstract class FlowingFluid extends Fluid {
                     && !blockState.is(Blocks.SUGAR_CANE)
                     && !blockState.is(Blocks.BUBBLE_COLUMN)
                     && !blockState.is(Blocks.NETHER_PORTAL)
-                    && !blockState.is(Blocks.END_PORTAL)
                     && !blockState.is(Blocks.END_GATEWAY)
+                    && !blockState.is(Blocks.MINE_TRAVELLING_BLOCK)
                     && !blockState.is(Blocks.STRUCTURE_VOID);
         }
     }

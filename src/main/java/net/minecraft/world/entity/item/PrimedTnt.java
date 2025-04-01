@@ -64,11 +64,15 @@ public class PrimedTnt extends Entity implements TraceableEntity {
     }
 
     public PrimedTnt(Level level, double d, double e, double f, @Nullable LivingEntity livingEntity) {
+        this(level, d, e, f, livingEntity, 80);
+    }
+
+    public PrimedTnt(Level level, double d, double e, double f, @Nullable LivingEntity livingEntity, int i) {
         this(EntityType.TNT, level);
         this.setPos(d, e, f);
         double g = level.random.nextDouble() * (float) (Math.PI * 2);
         this.setDeltaMovement(-Math.sin(g) * 0.02, 0.2F, -Math.cos(g) * 0.02);
-        this.setFuse(80);
+        this.setFuse(i);
         this.xo = d;
         this.yo = e;
         this.zo = f;

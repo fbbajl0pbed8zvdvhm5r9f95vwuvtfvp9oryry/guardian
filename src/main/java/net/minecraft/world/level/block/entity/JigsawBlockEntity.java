@@ -1,6 +1,7 @@
 package net.minecraft.world.level.block.entity;
 
 import com.mojang.serialization.Codec;
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
@@ -138,7 +139,7 @@ public class JigsawBlockEntity extends BlockEntity {
         BlockPos blockPos = this.getBlockPos().relative(this.getBlockState().getValue(JigsawBlock.ORIENTATION).front());
         Registry<StructureTemplatePool> registry = serverLevel.registryAccess().lookupOrThrow(Registries.TEMPLATE_POOL);
         Holder<StructureTemplatePool> holder = registry.getOrThrow(this.pool);
-        JigsawPlacement.generateJigsaw(serverLevel, holder, this.target, i, blockPos, bl);
+        JigsawPlacement.generateJigsaw(serverLevel, holder, Optional.of(this.target), i, blockPos, bl);
     }
 
     public enum JointType implements StringRepresentable {

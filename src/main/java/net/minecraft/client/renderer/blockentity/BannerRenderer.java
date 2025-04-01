@@ -12,6 +12,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.core.BlockPos;
@@ -118,7 +119,12 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity> {
         boolean bl2,
         boolean bl3
     ) {
-        modelPart.render(poseStack, material.buffer(multiBufferSource, RenderType::entitySolid, bl3, bl2), i, j);
+        modelPart.render(
+            poseStack,
+            material.buffer(multiBufferSource, RenderType::entitySolid, bl3, bl2 ? ItemStackRenderState.FoilType.STANDARD : ItemStackRenderState.FoilType.NONE),
+            i,
+            j
+        );
         renderPatternLayer(poseStack, multiBufferSource, i, j, modelPart, bl ? Sheets.BANNER_BASE : Sheets.SHIELD_BASE, dyeColor);
 
         for (int k = 0; k < 16 && k < bannerPatternLayers.layers().size(); k++) {

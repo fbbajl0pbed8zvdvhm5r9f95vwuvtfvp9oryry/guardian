@@ -6,6 +6,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.GameModeArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TheGame;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
 
@@ -23,11 +24,12 @@ public class DefaultGameModeCommands {
 
     private static int setMode(CommandSourceStack commandSourceStack, GameType gameType) {
         int i = 0;
-        MinecraftServer minecraftServer = commandSourceStack.getServer();
-        minecraftServer.setDefaultGameType(gameType);
-        GameType gameType2 = minecraftServer.getForcedGameType();
+        MinecraftServer minecraftServer = commandSourceStack.theGame().server();
+        TheGame theGame = commandSourceStack.theGame();
+        minecraftServer.setDefaultGameType(theGame, gameType);
+        GameType gameType2 = minecraftServer.getForcedGameType(theGame);
         if (gameType2 != null) {
-            for (ServerPlayer serverPlayer : minecraftServer.getPlayerList().getPlayers()) {
+            for (ServerPlayer serverPlayer : commandSourceStack.playerList().getPlayers()) {
                 if (serverPlayer.setGameMode(gameType2)) {
                     i++;
                 }

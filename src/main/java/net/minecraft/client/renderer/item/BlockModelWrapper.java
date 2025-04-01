@@ -21,6 +21,7 @@ import net.minecraft.client.resources.model.BlockModelRotation;
 import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ResolvableModel;
 import net.minecraft.client.resources.model.ResolvedModel;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.entity.LivingEntity;
@@ -66,6 +67,14 @@ public class BlockModelWrapper implements ItemModel {
         ItemStackRenderState.LayerRenderState layerRenderState = itemStackRenderState.newLayer();
         if (itemStack.hasFoil()) {
             layerRenderState.setFoilType(hasSpecialAnimatedTexture(itemStack) ? ItemStackRenderState.FoilType.SPECIAL : ItemStackRenderState.FoilType.STANDARD);
+        }
+
+        if (itemStack.has(DataComponents.MINE_COMPLETED)) {
+            if (itemStack.get(DataComponents.MINE_COMPLETED)) {
+                layerRenderState.setFoilType(ItemStackRenderState.FoilType.WON);
+            } else {
+                layerRenderState.setFoilType(ItemStackRenderState.FoilType.LOST);
+            }
         }
 
         int j = this.tints.size();

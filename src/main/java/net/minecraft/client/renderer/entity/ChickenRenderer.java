@@ -3,6 +3,7 @@ package net.minecraft.client.renderer.entity;
 import com.google.common.collect.Maps;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Map;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.AdultAndBabyModelPair;
@@ -12,10 +13,13 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.state.ChickenRenderState;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.animal.Chicken;
 import net.minecraft.world.entity.animal.ChickenVariant;
+import net.minecraft.world.level.Level;
 
 @Environment(EnvType.CLIENT)
 public class ChickenRenderer extends MobRenderer<Chicken, ChickenRenderState, ChickenModel> {
@@ -56,6 +60,14 @@ public class ChickenRenderer extends MobRenderer<Chicken, ChickenRenderState, Ch
 
     public ChickenRenderState createRenderState() {
         return new ChickenRenderState();
+    }
+
+    public ChickenRenderState createSpecialRenderStateBecauseImLazyMojangDevAndItsTimeToHack(@Nullable Level level) {
+        ChickenRenderState chickenRenderState = (ChickenRenderState)super.createSpecialRenderStateBecauseImLazyMojangDevAndItsTimeToHack(level);
+        chickenRenderState.variant = level != null
+            ? level.registryAccess().lookupOrThrow(Registries.CHICKEN_VARIANT).getAny().map(Holder::value).orElse(null)
+            : null;
+        return chickenRenderState;
     }
 
     public void extractRenderState(Chicken chicken, ChickenRenderState chickenRenderState, float f) {

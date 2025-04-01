@@ -1,5 +1,6 @@
 package net.minecraft.world.inventory;
 
+import java.util.List;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
@@ -20,9 +21,9 @@ public class CrafterMenu extends AbstractContainerMenu implements ContainerListe
     private final Player player;
     private final CraftingContainer container;
 
-    public CrafterMenu(int i, Inventory inventory) {
+    public CrafterMenu(int i, Inventory inventory, List<Integer> list) {
         super(MenuType.CRAFTER_3x3, i);
-        this.player = inventory.player;
+        this.player = inventory.getPlayer();
         this.containerData = new SimpleContainerData(10);
         this.container = new TransientCraftingContainer(this, 3, 3);
         this.addSlots(inventory);
@@ -30,11 +31,11 @@ public class CrafterMenu extends AbstractContainerMenu implements ContainerListe
 
     public CrafterMenu(int i, Inventory inventory, CraftingContainer craftingContainer, ContainerData containerData) {
         super(MenuType.CRAFTER_3x3, i);
-        this.player = inventory.player;
+        this.player = inventory.getPlayer();
         this.containerData = containerData;
         this.container = craftingContainer;
         checkContainerSize(craftingContainer, 9);
-        craftingContainer.startOpen(inventory.player);
+        craftingContainer.startOpen(inventory.getPlayer());
         this.addSlots(inventory);
         this.addSlotListener(this);
     }

@@ -35,6 +35,7 @@ public class GiveGiftToHero extends Behavior<Villager> {
         .put(VillagerProfession.SHEPHERD, BuiltInLootTables.SHEPHERD_GIFT)
         .put(VillagerProfession.TOOLSMITH, BuiltInLootTables.TOOLSMITH_GIFT)
         .put(VillagerProfession.WEAPONSMITH, BuiltInLootTables.WEAPONSMITH_GIFT)
+        .put(VillagerProfession.TRAITOR, BuiltInLootTables.WEAPONSMITH_GIFT)
         .build();
     private static final float SPEED_MODIFIER = 0.5F;
     private int timeUntilNextGift = 600;

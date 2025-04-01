@@ -59,7 +59,7 @@ public class FeatureCountTracker {
             .forEach(
                 (serverLevel, levelData) -> {
                     String string = serverLevel.dimension().location().toString();
-                    boolean bl = serverLevel.getServer().isRunning();
+                    boolean bl = serverLevel.theGame().server().isRunning();
                     Registry<PlacedFeature> registry = serverLevel.registryAccess().lookupOrThrow(Registries.PLACED_FEATURE);
                     String string2 = (bl ? "running" : "dead") + " " + string;
                     Integer integer = levelData.chunksWithFeatures().getValue();

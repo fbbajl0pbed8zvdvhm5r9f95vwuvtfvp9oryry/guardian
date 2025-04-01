@@ -15,7 +15,7 @@ public record StorageDataSource(ResourceLocation id) implements DataSource {
 
     @Override
     public Stream<CompoundTag> getData(CommandSourceStack commandSourceStack) {
-        CompoundTag compoundTag = commandSourceStack.getServer().getCommandStorage().get(this.id);
+        CompoundTag compoundTag = commandSourceStack.theGame().getCommandStorage().get(this.id);
         return Stream.of(compoundTag);
     }
 

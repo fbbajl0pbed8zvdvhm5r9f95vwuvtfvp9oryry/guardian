@@ -3,6 +3,7 @@ package net.minecraft.client.renderer.entity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.model.BreezeModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
@@ -20,7 +21,9 @@ public class BreezeRenderer extends MobRenderer<Breeze, BreezeRenderState, Breez
     public BreezeRenderer(EntityRendererProvider.Context context) {
         super(context, new BreezeModel(context.bakeLayer(ModelLayers.BREEZE)), 0.5F);
         this.addLayer(new BreezeWindLayer(context, this));
-        this.addLayer(new BreezeEyesLayer(this));
+        if (!SharedConstants.IS_RUNNING_IN_IDE) {
+            this.addLayer(new BreezeEyesLayer(this));
+        }
     }
 
     public void render(BreezeRenderState breezeRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {

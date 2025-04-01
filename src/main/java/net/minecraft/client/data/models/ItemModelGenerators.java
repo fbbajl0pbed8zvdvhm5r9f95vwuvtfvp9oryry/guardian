@@ -19,6 +19,7 @@ import net.minecraft.client.data.models.model.ModelTemplates;
 import net.minecraft.client.data.models.model.TextureMapping;
 import net.minecraft.client.renderer.item.BundleSelectedItemSpecialRenderer;
 import net.minecraft.client.renderer.item.ItemModel;
+import net.minecraft.client.renderer.item.MineIngredientModel;
 import net.minecraft.client.renderer.item.RangeSelectItemModel;
 import net.minecraft.client.renderer.item.SelectItemModel;
 import net.minecraft.client.renderer.item.properties.conditional.Broken;
@@ -32,6 +33,7 @@ import net.minecraft.client.renderer.item.properties.numeric.Time;
 import net.minecraft.client.renderer.item.properties.numeric.UseCycle;
 import net.minecraft.client.renderer.item.properties.numeric.UseDuration;
 import net.minecraft.client.renderer.item.properties.select.Charge;
+import net.minecraft.client.renderer.item.properties.select.ComponentContents;
 import net.minecraft.client.renderer.item.properties.select.DisplayContext;
 import net.minecraft.client.renderer.item.properties.select.TrimMaterialProperty;
 import net.minecraft.client.renderer.special.ShieldSpecialRenderer;
@@ -39,6 +41,7 @@ import net.minecraft.client.renderer.special.TridentSpecialRenderer;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.players.PlayerUnlocks;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.Item;
@@ -49,6 +52,9 @@ import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.minecraft.world.item.equipment.trim.MaterialAssetGroup;
 import net.minecraft.world.item.equipment.trim.TrimMaterial;
 import net.minecraft.world.item.equipment.trim.TrimMaterials;
+import net.minecraft.world.level.block.TrophyType;
+import net.minecraft.world.level.mines.CustomIcons;
+import net.minecraft.world.level.mines.WorldEffects;
 
 @Environment(EnvType.CLIENT)
 public class ItemModelGenerators {
@@ -237,6 +243,13 @@ public class ItemModelGenerators {
         this.itemModelOutput.accept(item, ItemModelUtils.select(new DisplayContext(), unbaked, ItemModelUtils.when(ItemDisplayContext.GUI, unbaked3)));
     }
 
+    private void generateLevelIngredient(Item item) {
+        ItemModel.Unbaked unbaked = ItemModelUtils.composite(
+            new MineIngredientModel.Unbaked(), ItemModelUtils.plainModel(this.createFlatItemModel(item, ModelTemplates.FLAT_ITEM))
+        );
+        this.itemModelOutput.accept(item, unbaked);
+    }
+
     private ResourceLocation generateBundleCoverModel(Item item, ModelTemplate modelTemplate, String string) {
         ResourceLocation resourceLocation = TextureMapping.getItemTexture(item, string);
         return modelTemplate.create(item, TextureMapping.layer0(resourceLocation), this.modelOutput);
@@ -394,6 +407,20 @@ public class ItemModelGenerators {
             );
     }
 
+    public void generateTrophies() {
+        List<SelectItemModel.SwitchCase<TrophyType>> list = new ArrayList<>();
+
+        for (TrophyType trophyType : TrophyType.values()) {
+            list.add(
+                ItemModelUtils.when(
+                    trophyType, ItemModelUtils.plainModel(ResourceLocation.withDefaultNamespace("block/trophy_" + trophyType.getSerializedName()))
+                )
+            );
+        }
+
+        this.itemModelOutput.accept(Items.TROPHY, ItemModelUtils.select(new ComponentContents<>(DataComponents.TROPHY_TYPE), list.getFirst().model(), list));
+    }
+
     public void run() {
         this.generateFlatItem(Items.ACACIA_BOAT, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.CHERRY_BOAT, ModelTemplates.FLAT_ITEM);
@@ -465,7 +492,7 @@ public class ItemModelGenerators {
         this.generateFlatItem(Items.BROWN_EGG, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.EMERALD, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.ENCHANTED_BOOK, ModelTemplates.FLAT_ITEM);
-        this.generateFlatItem(Items.ENDER_EYE, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.EXIT_EYE, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.ENDER_PEARL, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.END_CRYSTAL, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.EXPERIENCE_BOTTLE, ModelTemplates.FLAT_ITEM);
@@ -540,6 +567,7 @@ public class ItemModelGenerators {
         this.generateFlatItem(Items.DISC_FRAGMENT_5, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.MUSIC_DISC_11, ModelTemplates.MUSIC_DISC);
         this.generateFlatItem(Items.MUSIC_DISC_13, ModelTemplates.MUSIC_DISC);
+        this.generateFlatItem(Items.MUSIC_DISC_AND_ACTION, ModelTemplates.MUSIC_DISC);
         this.generateFlatItem(Items.MUSIC_DISC_BLOCKS, ModelTemplates.MUSIC_DISC);
         this.generateFlatItem(Items.MUSIC_DISC_CAT, ModelTemplates.MUSIC_DISC);
         this.generateFlatItem(Items.MUSIC_DISC_CHIRP, ModelTemplates.MUSIC_DISC);
@@ -657,7 +685,11 @@ public class ItemModelGenerators {
         this.generateFlatItem(Items.HOST_ARMOR_TRIM_SMITHING_TEMPLATE, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.FLOW_ARMOR_TRIM_SMITHING_TEMPLATE, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.BOLT_ARMOR_TRIM_SMITHING_TEMPLATE, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.SHAZBOOTS, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.DEBUG_STICK, Items.STICK, ModelTemplates.FLAT_HANDHELD_ITEM);
+        this.generateFlatItem(Items.FIRE_WAND, Items.BLAZE_ROD, ModelTemplates.FLAT_HANDHELD_ITEM);
+        this.generateFlatItem(Items.WIND_WAND, Items.BREEZE_ROD, ModelTemplates.FLAT_HANDHELD_ITEM);
+        this.generateFlatItem(Items.TELEPORTATION_WAND, Items.STICK, ModelTemplates.FLAT_HANDHELD_ITEM);
         this.generateFlatItem(Items.ENCHANTED_GOLDEN_APPLE, Items.GOLDEN_APPLE, ModelTemplates.FLAT_ITEM);
         this.generateTrimmableItem(Items.TURTLE_HELMET, EquipmentAssets.TURTLE_SCUTE, TRIM_PREFIX_HELMET, false);
         this.generateTrimmableItem(Items.LEATHER_HELMET, EquipmentAssets.LEATHER, TRIM_PREFIX_HELMET, true);
@@ -685,6 +717,7 @@ public class ItemModelGenerators {
         this.generateTrimmableItem(Items.NETHERITE_LEGGINGS, EquipmentAssets.NETHERITE, TRIM_PREFIX_LEGGINGS, false);
         this.generateTrimmableItem(Items.NETHERITE_BOOTS, EquipmentAssets.NETHERITE, TRIM_PREFIX_BOOTS, false);
         this.generateDyedItem(Items.LEATHER_HORSE_ARMOR, -6265536);
+        this.generateFlatItem(Items.SHIMMERING_KEY, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.ANGLER_POTTERY_SHERD, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.ARCHER_POTTERY_SHERD, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.ARMS_UP_POTTERY_SHERD, ModelTemplates.FLAT_ITEM);
@@ -711,6 +744,7 @@ public class ItemModelGenerators {
         this.generateFlatItem(Items.TRIAL_KEY, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.OMINOUS_TRIAL_KEY, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.OMINOUS_BOTTLE, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.GRAVE_ADVANCEMENT, ModelTemplates.FLAT_ITEM);
         this.generateItemWithTintedOverlay(Items.FIREWORK_STAR, new Firework());
         this.generateItemWithTintedOverlay(Items.FILLED_MAP, "_markings", new MapColor());
         this.generateBundleModels(Items.BUNDLE);
@@ -838,6 +872,21 @@ public class ItemModelGenerators {
         this.declareCustomModelItem(Items.COD);
         this.declareCustomModelItem(Items.FEATHER);
         this.declareCustomModelItem(Items.LEAD);
+        this.declareCustomModelItem(Items.SKY_BOX);
+        this.generateLevelIngredient(Items.MINE_INGREDIENT);
+        this.generateFlatItem(Items.MINE, ModelTemplates.FLAT_ITEM);
+        this.generateTrophies();
+        PlayerUnlocks.beep();
+        WorldEffects.boop();
+
+        for (ResourceLocation resourceLocation : CustomIcons.ICONS) {
+            ResourceLocation resourceLocation2 = resourceLocation.withPrefix("item/");
+            this.itemModelOutput
+                .accept(
+                    resourceLocation,
+                    ItemModelUtils.plainModel(ModelTemplates.FLAT_ITEM.create(resourceLocation2, TextureMapping.layer0(resourceLocation2), this.modelOutput))
+                );
+        }
     }
 
     @Environment(EnvType.CLIENT)

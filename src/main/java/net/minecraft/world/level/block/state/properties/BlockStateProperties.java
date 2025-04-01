@@ -2,6 +2,7 @@ package net.minecraft.world.level.block.state.properties;
 
 import net.minecraft.core.Direction;
 import net.minecraft.core.FrontAndTop;
+import net.minecraft.world.level.block.TrophyType;
 import net.minecraft.world.level.block.entity.trialspawner.TrialSpawnerState;
 import net.minecraft.world.level.block.entity.vault.VaultState;
 
@@ -152,5 +153,6 @@ public class BlockStateProperties {
     public static final BooleanProperty OMINOUS = BooleanProperty.create("ominous");
     public static final EnumProperty<TestBlockMode> TEST_BLOCK_MODE = EnumProperty.create("mode", TestBlockMode.class);
     public static final BooleanProperty MAP = BooleanProperty.create("map");
+    public static final EnumProperty<TrophyType> TROPHY_TYPE = EnumProperty.create("type", TrophyType.class, TrophyType.values());
 }
 

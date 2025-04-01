@@ -62,6 +62,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.Connection;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.ServerTickRateManager;
+import net.minecraft.server.TheGame;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
@@ -265,6 +266,7 @@ public class DebugScreenOverlay {
 
     protected List<String> getGameInformation() {
         IntegratedServer integratedServer = this.minecraft.getSingleplayerServer();
+        TheGame theGame = this.minecraft.getSingleplayerGame();
         ClientPacketListener clientPacketListener = this.minecraft.getConnection();
         Connection connection = clientPacketListener.getConnection();
         float f = connection.getAverageSentPackets();
@@ -280,8 +282,8 @@ public class DebugScreenOverlay {
         }
 
         String string5;
-        if (integratedServer != null) {
-            ServerTickRateManager serverTickRateManager = integratedServer.tickRateManager();
+        if (integratedServer != null && theGame != null) {
+            ServerTickRateManager serverTickRateManager = theGame.tickRateManager();
             boolean bl = serverTickRateManager.isSprinting();
             if (bl) {
                 string = " (sprinting)";
@@ -501,8 +503,8 @@ public class DebugScreenOverlay {
 
     @Nullable
     private ServerLevel getServerLevel() {
-        IntegratedServer integratedServer = this.minecraft.getSingleplayerServer();
-        return integratedServer != null ? integratedServer.getLevel(this.minecraft.level.dimension()) : null;
+        TheGame theGame = this.minecraft.getSingleplayerGame();
+        return theGame != null ? theGame.getLevel(this.minecraft.level.dimension()) : null;
     }
 
     @Nullable
@@ -513,8 +515,8 @@ public class DebugScreenOverlay {
 
     private Level getLevel() {
         return DataFixUtils.orElse(
-            Optional.ofNullable(this.minecraft.getSingleplayerServer())
-                .flatMap(integratedServer -> Optional.ofNullable(integratedServer.getLevel(this.minecraft.level.dimension()))),
+            Optional.ofNullable(this.minecraft.getSingleplayerGame())
+                .flatMap(theGame -> Optional.ofNullable(theGame.getLevel(this.minecraft.level.dimension()))),
             this.minecraft.level
         );
     }

@@ -6,13 +6,11 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.tags.BiomeTags;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.structure.BuiltinStructureSets;
 import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
-import net.minecraft.world.level.levelgen.structure.placement.ConcentricRingsStructurePlacement;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
@@ -48,6 +46,24 @@ public interface StructureSets {
             BuiltinStructureSets.JUNGLE_TEMPLES,
             new StructureSet(
                 holderGetter.getOrThrow(BuiltinStructures.JUNGLE_TEMPLE), new RandomSpreadStructurePlacement(32, 8, RandomSpreadType.LINEAR, 14357619)
+            )
+        );
+        bootstrapContext.register(
+            BuiltinStructureSets.SURFACE_MINE_EXITS,
+            new StructureSet(
+                holderGetter.getOrThrow(BuiltinStructures.SURFACE_MINE_EXIT), new RandomSpreadStructurePlacement(40, 16, RandomSpreadType.LINEAR, 5657987)
+            )
+        );
+        bootstrapContext.register(
+            BuiltinStructureSets.CAVE_MINE_EXITS,
+            new StructureSet(
+                holderGetter.getOrThrow(BuiltinStructures.CAVE_MINE_EXIT), new RandomSpreadStructurePlacement(8, 2, RandomSpreadType.LINEAR, 34432322)
+            )
+        );
+        bootstrapContext.register(
+            BuiltinStructureSets.RARE_SURFACE_MINE_EXITS,
+            new StructureSet(
+                holderGetter.getOrThrow(BuiltinStructures.RARE_SURFACE_MINE_EXIT), new RandomSpreadStructurePlacement(80, 50, RandomSpreadType.LINEAR, 5657987)
             )
         );
         bootstrapContext.register(
@@ -169,8 +185,7 @@ public interface StructureSets {
         bootstrapContext.register(
             BuiltinStructureSets.STRONGHOLDS,
             new StructureSet(
-                holderGetter.getOrThrow(BuiltinStructures.STRONGHOLD),
-                new ConcentricRingsStructurePlacement(32, 3, 128, holderGetter2.getOrThrow(BiomeTags.STRONGHOLD_BIASED_TO))
+                holderGetter.getOrThrow(BuiltinStructures.STRONGHOLD), new RandomSpreadStructurePlacement(64, 5, RandomSpreadType.LINEAR, 98712938)
             )
         );
         bootstrapContext.register(

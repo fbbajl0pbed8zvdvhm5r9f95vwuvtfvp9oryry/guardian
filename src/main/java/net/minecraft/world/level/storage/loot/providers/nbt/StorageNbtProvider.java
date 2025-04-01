@@ -20,7 +20,7 @@ public record StorageNbtProvider(ResourceLocation id) implements NbtProvider {
 
     @Override
     public Tag get(LootContext lootContext) {
-        return lootContext.getLevel().getServer().getCommandStorage().get(this.id);
+        return lootContext.getLevel().theGame().getCommandStorage().get(this.id);
     }
 
     @Override

@@ -9,7 +9,7 @@ import java.math.BigInteger;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.SocketAddress;
-import java.security.PrivateKey;
+import java.security.KeyPair;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.annotation.Nullable;
@@ -36,6 +36,7 @@ import net.minecraft.network.protocol.login.ServerboundHelloPacket;
 import net.minecraft.network.protocol.login.ServerboundKeyPacket;
 import net.minecraft.network.protocol.login.ServerboundLoginAcknowledgedPacket;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TheGame;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.util.Crypt;
 import net.minecraft.util.CryptException;
@@ -49,7 +50,7 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
     static final Logger LOGGER = LogUtils.getLogger();
     private static final int MAX_TICKS_BEFORE_LOGIN = 600;
     private final byte[] challenge;
-    final MinecraftServer server;
+    final TheGame theGame;
     final Connection connection;
     private volatile ServerLoginPacketListenerImpl.State state = ServerLoginPacketListenerImpl.State.HELLO;
     private int tick;
@@ -60,8 +61,8 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
     private final String serverId = "";
     private final boolean transferred;
 
-    public ServerLoginPacketListenerImpl(MinecraftServer minecraftServer, Connection connection, boolean bl) {
-        this.server = minecraftServer;
+    public ServerLoginPacketListenerImpl(TheGame theGame, Connection connection, boolean bl) {
+        this.theGame = theGame;
         this.connection = connection;
         this.challenge = Ints.toByteArray(RandomSource.create().nextInt());
         this.transferred = bl;
@@ -99,7 +100,7 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
     }
 
     private boolean isPlayerAlreadyInWorld(GameProfile gameProfile) {
-        return this.server.getPlayerList().getPlayer(gameProfile.getId()) != null;
+        return this.theGame.playerList().getPlayer(gameProfile.getId()) != null;
     }
 
     @Override
@@ -108,7 +109,7 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
     }
 
     public String getUserName() {
-        String string = this.connection.getLoggableAddress(this.server.logIPs());
+        String string = this.connection.getLoggableAddress(this.theGame.server().logIPs());
         return this.requestedUsername != null ? this.requestedUsername + " (" + string + ")" : string;
     }
 
@@ -117,13 +118,14 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
         Validate.validState(this.state == ServerLoginPacketListenerImpl.State.HELLO, "Unexpected hello packet");
         Validate.validState(StringUtil.isValidPlayerName(serverboundHelloPacket.name()), "Invalid characters in username");
         this.requestedUsername = serverboundHelloPacket.name();
-        GameProfile gameProfile = this.server.getSingleplayerProfile();
+        MinecraftServer minecraftServer = this.theGame.server();
+        GameProfile gameProfile = minecraftServer.getSingleplayerProfile();
         if (gameProfile != null && this.requestedUsername.equalsIgnoreCase(gameProfile.getName())) {
             this.startClientVerification(gameProfile);
         } else {
-            if (this.server.usesAuthentication() && !this.connection.isMemoryConnection()) {
+            if (minecraftServer.usesAuthentication() && !this.connection.isMemoryConnection()) {
                 this.state = ServerLoginPacketListenerImpl.State.KEY;
-                this.connection.send(new ClientboundHelloPacket("", this.server.getKeyPair().getPublic().getEncoded(), this.challenge, true));
+                this.connection.send(new ClientboundHelloPacket("", minecraftServer.getKeyPair().getPublic().getEncoded(), this.challenge, true));
             } else {
                 this.startClientVerification(UUIDUtil.createOfflineProfile(this.requestedUsername));
             }
@@ -136,17 +138,14 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
     }
 
     private void verifyLoginAndFinishConnectionSetup(GameProfile gameProfile) {
-        PlayerList playerList = this.server.getPlayerList();
+        PlayerList playerList = this.theGame.playerList();
         Component component = playerList.canPlayerLogin(this.connection.getRemoteAddress(), gameProfile);
         if (component != null) {
             this.disconnect(component);
         } else {
-            if (this.server.getCompressionThreshold() >= 0 && !this.connection.isMemoryConnection()) {
-                this.connection
-                    .send(
-                        new ClientboundLoginCompressionPacket(this.server.getCompressionThreshold()),
-                        PacketSendListener.thenRun(() -> this.connection.setupCompression(this.server.getCompressionThreshold(), true))
-                    );
+            int i = this.theGame.server().getCompressionThreshold();
+            if (i >= 0 && !this.connection.isMemoryConnection()) {
+                this.connection.send(new ClientboundLoginCompressionPacket(i), PacketSendListener.thenRun(() -> this.connection.setupCompression(i, true)));
             }
 
             boolean bl = playerList.disconnectAllPlayersWithProfile(gameProfile);
@@ -169,15 +168,15 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
 
         final String string;
         try {
-            PrivateKey privateKey = this.server.getKeyPair().getPrivate();
-            if (!serverboundKeyPacket.isChallengeValid(this.challenge, privateKey)) {
+            KeyPair keyPair = this.theGame.server().getKeyPair();
+            if (!serverboundKeyPacket.isChallengeValid(this.challenge, keyPair.getPrivate())) {
                 throw new IllegalStateException("Protocol error");
             }
 
-            SecretKey secretKey = serverboundKeyPacket.getSecretKey(privateKey);
+            SecretKey secretKey = serverboundKeyPacket.getSecretKey(keyPair.getPrivate());
             Cipher cipher = Crypt.getCipher(2, secretKey);
             Cipher cipher2 = Crypt.getCipher(1, secretKey);
-            string = new BigInteger(Crypt.digestData("", this.server.getKeyPair().getPublic(), secretKey)).toString(16);
+            string = new BigInteger(Crypt.digestData("", keyPair.getPublic(), secretKey)).toString(16);
             this.state = ServerLoginPacketListenerImpl.State.AUTHENTICATING;
             this.connection.setEncryptionKey(cipher, cipher2);
         } catch (CryptException cryptException) {
@@ -188,16 +187,15 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
             @Override
             public void run() {
                 String stringx = Objects.requireNonNull(ServerLoginPacketListenerImpl.this.requestedUsername, "Player name not initialized");
+                MinecraftServer minecraftServer = ServerLoginPacketListenerImpl.this.theGame.server();
 
                 try {
-                    ProfileResult profileResult = ServerLoginPacketListenerImpl.this.server
-                        .getSessionService()
-                        .hasJoinedServer(stringx, string, this.getAddress());
+                    ProfileResult profileResult = minecraftServer.getSessionService().hasJoinedServer(stringx, string, this.getAddress());
                     if (profileResult != null) {
                         GameProfile gameProfile = profileResult.profile();
                         ServerLoginPacketListenerImpl.LOGGER.info("UUID of player {} is {}", gameProfile.getName(), gameProfile.getId());
                         ServerLoginPacketListenerImpl.this.startClientVerification(gameProfile);
-                    } else if (ServerLoginPacketListenerImpl.this.server.isSingleplayer()) {
+                    } else if (minecraftServer.isSingleplayer()) {
                         ServerLoginPacketListenerImpl.LOGGER.warn("Failed to verify username but will let them in anyway!");
                         ServerLoginPacketListenerImpl.this.startClientVerification(UUIDUtil.createOfflineProfile(stringx));
                     } else {
@@ -205,7 +203,7 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
                         ServerLoginPacketListenerImpl.LOGGER.error("Username '{}' tried to join with an invalid session", stringx);
                     }
                 } catch (AuthenticationUnavailableException authenticationUnavailableException) {
-                    if (ServerLoginPacketListenerImpl.this.server.isSingleplayer()) {
+                    if (minecraftServer.isSingleplayer()) {
                         ServerLoginPacketListenerImpl.LOGGER.warn("Authentication servers are down but will let them in anyway!");
                         ServerLoginPacketListenerImpl.this.startClientVerification(UUIDUtil.createOfflineProfile(stringx));
                     } else {
@@ -218,7 +216,7 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
             @Nullable
             private InetAddress getAddress() {
                 SocketAddress socketAddress = ServerLoginPacketListenerImpl.this.connection.getRemoteAddress();
-                return ServerLoginPacketListenerImpl.this.server.getPreventProxyConnections() && socketAddress instanceof InetSocketAddress
+                return ServerLoginPacketListenerImpl.this.theGame.server().getPreventProxyConnections() && socketAddress instanceof InetSocketAddress
                     ? ((InetSocketAddress)socketAddress).getAddress()
                     : null;
             }
@@ -238,7 +236,7 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
         this.connection.setupOutboundProtocol(ConfigurationProtocols.CLIENTBOUND);
         CommonListenerCookie commonListenerCookie = CommonListenerCookie.createInitial(Objects.requireNonNull(this.authenticatedProfile), this.transferred);
         ServerConfigurationPacketListenerImpl serverConfigurationPacketListenerImpl = new ServerConfigurationPacketListenerImpl(
-            this.server, this.connection, commonListenerCookie
+            this.theGame, this.connection, commonListenerCookie
         );
         this.connection.setupInboundProtocol(ConfigurationProtocols.SERVERBOUND, serverConfigurationPacketListenerImpl);
         serverConfigurationPacketListenerImpl.startConfiguration();

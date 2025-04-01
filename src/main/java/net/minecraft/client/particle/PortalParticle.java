@@ -56,7 +56,7 @@ public class PortalParticle extends TextureSheetParticle {
         float g = (float)this.age / this.lifetime;
         g *= g;
         g *= g;
-        int j = i & 0xFF;
+        int j = i & 85;
         int k = i >> 16 & 0xFF;
         k += (int)(g * 15.0F * 16.0F);
         if (k > 240) {

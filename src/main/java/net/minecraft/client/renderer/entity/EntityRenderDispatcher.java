@@ -115,8 +115,14 @@ public class EntityRenderDispatcher implements ResourceManagerReloadListener {
             EntityRenderer<? extends Player, ?> entityRenderer = this.playerRenderers.get(model);
             return (EntityRenderer<? super T, ?>)(entityRenderer != null ? entityRenderer : this.playerRenderers.get(PlayerSkin.Model.WIDE));
         } else {
-            return (EntityRenderer<? super T, ?>)this.renderers.get(entity.getType());
+            EntityType<?> entityType = entity.getType();
+            return this.getRenderer(entityType);
         }
+    }
+
+    @Nullable
+    public <T extends Entity> EntityRenderer<? super T, ?> getRenderer(EntityType<?> entityType) {
+        return (EntityRenderer<? super T, ?>)this.renderers.get(entityType);
     }
 
     public <S extends EntityRenderState> EntityRenderer<?, ? super S> getRenderer(S entityRenderState) {

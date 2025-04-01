@@ -42,7 +42,7 @@ public class RecipeCommand {
                                             commandContext -> giveRecipes(
                                                 commandContext.getSource(),
                                                 EntityArgument.getPlayers(commandContext, "targets"),
-                                                commandContext.getSource().getServer().getRecipeManager().getRecipes()
+                                                commandContext.getSource().theGame().getRecipeManager().getRecipes()
                                             )
                                         )
                                 )
@@ -68,7 +68,7 @@ public class RecipeCommand {
                                             commandContext -> takeRecipes(
                                                 commandContext.getSource(),
                                                 EntityArgument.getPlayers(commandContext, "targets"),
-                                                commandContext.getSource().getServer().getRecipeManager().getRecipes()
+                                                commandContext.getSource().theGame().getRecipeManager().getRecipes()
                                             )
                                         )
                                 )

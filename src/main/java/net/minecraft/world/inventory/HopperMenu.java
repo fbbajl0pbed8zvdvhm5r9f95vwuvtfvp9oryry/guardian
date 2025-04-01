@@ -1,5 +1,6 @@
 package net.minecraft.world.inventory;
 
+import java.util.List;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -10,7 +11,7 @@ public class HopperMenu extends AbstractContainerMenu {
     public static final int CONTAINER_SIZE = 5;
     private final Container hopper;
 
-    public HopperMenu(int i, Inventory inventory) {
+    public HopperMenu(int i, Inventory inventory, List<Integer> list) {
         this(i, inventory, new SimpleContainer(5));
     }
 
@@ -18,7 +19,7 @@ public class HopperMenu extends AbstractContainerMenu {
         super(MenuType.HOPPER, i);
         this.hopper = container;
         checkContainerSize(container, 5);
-        container.startOpen(inventory.player);
+        container.startOpen(inventory.getPlayer());
 
         for (int j = 0; j < 5; j++) {
             this.addSlot(new Slot(container, j, 44 + j * 18, 20));

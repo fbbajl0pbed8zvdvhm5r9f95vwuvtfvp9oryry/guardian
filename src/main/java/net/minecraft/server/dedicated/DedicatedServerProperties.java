@@ -205,9 +205,7 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
     }
 
     record WorldDimensionData(JsonObject generatorSettings, String levelType) {
-        private static final Map<String, ResourceKey<WorldPreset>> LEGACY_PRESET_NAMES = Map.of(
-            "default", WorldPresets.NORMAL, "largebiomes", WorldPresets.LARGE_BIOMES
-        );
+        private static final Map<String, ResourceKey<WorldPreset>> LEGACY_PRESET_NAMES = Map.of("default", WorldPresets.NORMAL);
 
         public WorldDimensions create(HolderLookup.Provider provider) {
             HolderLookup<WorldPreset> holderLookup = provider.lookupOrThrow(Registries.WORLD_PRESET);

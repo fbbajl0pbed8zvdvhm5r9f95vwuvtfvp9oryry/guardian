@@ -24,9 +24,9 @@ import net.minecraft.network.protocol.configuration.ServerConfigurationPacketLis
 import net.minecraft.network.protocol.configuration.ServerboundFinishConfigurationPacket;
 import net.minecraft.network.protocol.configuration.ServerboundSelectKnownPacks;
 import net.minecraft.network.protocol.game.GameProtocols;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.RegistryLayer;
 import net.minecraft.server.ServerLinks;
+import net.minecraft.server.TheGame;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.config.JoinWorldTask;
@@ -48,8 +48,8 @@ public class ServerConfigurationPacketListenerImpl extends ServerCommonPacketLis
     @Nullable
     private SynchronizeRegistriesTask synchronizeRegistriesTask;
 
-    public ServerConfigurationPacketListenerImpl(MinecraftServer minecraftServer, Connection connection, CommonListenerCookie commonListenerCookie) {
-        super(minecraftServer, connection, commonListenerCookie);
+    public ServerConfigurationPacketListenerImpl(TheGame theGame, Connection connection, CommonListenerCookie commonListenerCookie) {
+        super(theGame, connection, commonListenerCookie);
         this.gameProfile = commonListenerCookie.gameProfile();
         this.clientInformation = commonListenerCookie.clientInformation();
     }
@@ -70,34 +70,40 @@ public class ServerConfigurationPacketListenerImpl extends ServerCommonPacketLis
         return this.connection.isConnected();
     }
 
-    public void startConfiguration() {
-        this.send(new ClientboundCustomPayloadPacket(new BrandPayload(this.server.getServerModName())));
-        ServerLinks serverLinks = this.server.serverLinks();
-        if (!serverLinks.isEmpty()) {
-            this.send(new ClientboundServerLinksPacket(serverLinks.untrust()));
-        }
-
-        LayeredRegistryAccess<RegistryLayer> layeredRegistryAccess = this.server.registries();
-        List<KnownPack> list = this.server
+    private void queueRegistrySynchronizationTask() {
+        LayeredRegistryAccess<RegistryLayer> layeredRegistryAccess = this.theGame.registries();
+        List<KnownPack> list = this.theGame
             .getResourceManager()
             .listPacks()
             .flatMap(packResources -> packResources.location().knownPackInfo().stream())
             .toList();
-        this.send(new ClientboundUpdateEnabledFeaturesPacket(FeatureFlags.REGISTRY.toNames(this.server.getWorldData().enabledFeatures())));
+        this.send(new ClientboundUpdateEnabledFeaturesPacket(FeatureFlags.REGISTRY.toNames(this.theGame.getWorldData().enabledFeatures())));
         this.synchronizeRegistriesTask = new SynchronizeRegistriesTask(list, layeredRegistryAccess);
         this.configurationTasks.add(this.synchronizeRegistriesTask);
+    }
+
+    public void startConfiguration() {
+        this.send(new ClientboundCustomPayloadPacket(new BrandPayload(this.theGame.server().getServerModName())));
+        ServerLinks serverLinks = this.theGame.server().serverLinks();
+        if (!serverLinks.isEmpty()) {
+            this.send(new ClientboundServerLinksPacket(serverLinks.untrust()));
+        }
+
+        this.queueRegistrySynchronizationTask();
         this.addOptionalTasks();
         this.configurationTasks.add(new JoinWorldTask());
         this.startNextTask();
     }
 
     public void returnToWorld() {
+        this.queueRegistrySynchronizationTask();
         this.configurationTasks.add(new JoinWorldTask());
         this.startNextTask();
     }
 
     private void addOptionalTasks() {
-        this.server
+        this.theGame
+            .server()
             .getServerResourcePack()
             .ifPresent(serverResourcePackInfo -> this.configurationTasks.add(new ServerResourcePackConfigurationTask(serverResourcePackInfo)));
     }
@@ -117,7 +123,7 @@ public class ServerConfigurationPacketListenerImpl extends ServerCommonPacketLis
 
     @Override
     public void handleSelectKnownPacks(ServerboundSelectKnownPacks serverboundSelectKnownPacks) {
-        PacketUtils.ensureRunningOnSameThread(serverboundSelectKnownPacks, this, this.server);
+        PacketUtils.ensureRunningOnSameThread(serverboundSelectKnownPacks, this, this.theGame.eventLoop());
         if (this.synchronizeRegistriesTask == null) {
             throw new IllegalStateException("Unexpected response from client: received pack selection, but no negotiation ongoing");
         }
@@ -128,12 +134,12 @@ public class ServerConfigurationPacketListenerImpl extends ServerCommonPacketLis
 
     @Override
     public void handleConfigurationFinished(ServerboundFinishConfigurationPacket serverboundFinishConfigurationPacket) {
-        PacketUtils.ensureRunningOnSameThread(serverboundFinishConfigurationPacket, this, this.server);
+        PacketUtils.ensureRunningOnSameThread(serverboundFinishConfigurationPacket, this, this.theGame.eventLoop());
         this.finishCurrentTask(JoinWorldTask.TYPE);
-        this.connection.setupOutboundProtocol(GameProtocols.CLIENTBOUND_TEMPLATE.bind(RegistryFriendlyByteBuf.decorator(this.server.registryAccess())));
+        this.connection.setupOutboundProtocol(GameProtocols.CLIENTBOUND_TEMPLATE.bind(RegistryFriendlyByteBuf.decorator(this.theGame.registryAccess())));
 
         try {
-            PlayerList playerList = this.server.getPlayerList();
+            PlayerList playerList = this.theGame.playerList();
             if (playerList.getPlayer(this.gameProfile.getId()) != null) {
                 this.disconnect(PlayerList.DUPLICATE_LOGIN_DISCONNECT_MESSAGE);
                 return;
@@ -145,7 +151,7 @@ public class ServerConfigurationPacketListenerImpl extends ServerCommonPacketLis
                 return;
             }
 
-            ServerPlayer serverPlayer = playerList.getPlayerForLogin(this.gameProfile, this.clientInformation);
+            ServerPlayer serverPlayer = new ServerPlayer(this.theGame, this.theGame.overworld(), this.gameProfile, this.clientInformation);
             playerList.placeNewPlayer(this.connection, serverPlayer, this.createCookie(this.clientInformation));
         } catch (Exception exception) {
             LOGGER.error("Couldn't place player in world", exception);

@@ -30,6 +30,11 @@ public class ConsumeItemTrigger extends SimpleCriterionTrigger<ConsumeItemTrigge
                 .apply(instance, ConsumeItemTrigger.TriggerInstance::new)
         );
 
+        public static Criterion<ConsumeItemTrigger.TriggerInstance> hasEatenOneHundredPotatoes() {
+            return CriteriaTriggers.CONSUMED_HUNDRED_POISONOUS_POTATOES
+                .createCriterion(new ConsumeItemTrigger.TriggerInstance(Optional.empty(), Optional.empty()));
+        }
+
         public static Criterion<ConsumeItemTrigger.TriggerInstance> usedItem() {
             return CriteriaTriggers.CONSUME_ITEM.createCriterion(new ConsumeItemTrigger.TriggerInstance(Optional.empty(), Optional.empty()));
         }

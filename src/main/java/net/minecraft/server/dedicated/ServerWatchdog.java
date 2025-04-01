@@ -1,6 +1,5 @@
 package net.minecraft.server.dedicated;
 
-import com.google.common.collect.Streams;
 import com.mojang.logging.LogUtils;
 import java.lang.management.ManagementFactory;
 import java.lang.management.ThreadInfo;
@@ -15,6 +14,8 @@ import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportType;
 import net.minecraft.Util;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TheGame;
 import net.minecraft.util.TimeUtil;
 import net.minecraft.world.level.GameRules;
 import org.slf4j.Logger;
@@ -23,37 +24,42 @@ public class ServerWatchdog implements Runnable {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final long MAX_SHUTDOWN_TIME = 10000L;
     private static final int SHUTDOWN_STATUS = 1;
-    private final DedicatedServer server;
+    private final MinecraftServer server;
+    private final TheGame theGame;
     private final long maxTickTimeNanos;
 
-    public ServerWatchdog(DedicatedServer dedicatedServer) {
-        this.server = dedicatedServer;
-        this.maxTickTimeNanos = dedicatedServer.getMaxTickLength() * TimeUtil.NANOSECONDS_PER_MILLISECOND;
+    public ServerWatchdog(TheGame theGame, long l) {
+        this.theGame = theGame;
+        this.server = theGame.server();
+        this.maxTickTimeNanos = l;
     }
 
     @Override
     public void run() {
-        while (this.server.isRunning()) {
+        while (this.server.isRunning() && this.server.theGame() == this.theGame) {
             long l = this.server.getNextTickTime();
             long m = Util.getNanos();
             long n = m - l;
             if (n > this.maxTickTimeNanos) {
+                float f = this.theGame.tickRateManager().millisecondsPerTick() / (float)TimeUtil.MILLISECONDS_PER_SECOND;
                 LOGGER.error(
                     LogUtils.FATAL_MARKER,
                     "A single server tick took {} seconds (should be max {})",
                     String.format(Locale.ROOT, "%.2f", (float)n / (float)TimeUtil.NANOSECONDS_PER_SECOND),
-                    String.format(Locale.ROOT, "%.2f", this.server.tickRateManager().millisecondsPerTick() / (float)TimeUtil.MILLISECONDS_PER_SECOND)
+                    String.format(Locale.ROOT, "%.2f", f)
                 );
                 LOGGER.error(LogUtils.FATAL_MARKER, "Considering it to be crashed, server will forcibly shutdown.");
                 CrashReport crashReport = createWatchdogCrashReport("Watching Server", this.server.getRunningThread().threadId());
                 this.server.fillSystemReport(crashReport.getSystemReport());
                 CrashReportCategory crashReportCategory = crashReport.addCategory("Performance stats");
                 crashReportCategory.setDetail(
-                    "Random tick rate", () -> this.server.getWorldData().getGameRules().getRule(GameRules.RULE_RANDOMTICKING).toString()
+                    "Random tick rate", () -> this.theGame.getWorldData().getGameRules().getRule(GameRules.RULE_RANDOMTICKING).toString()
                 );
                 crashReportCategory.setDetail(
                     "Level stats",
-                    () -> Streams.stream(this.server.getAllLevels())
+                    () -> this.theGame
+                        .getAllLevels()
+                        .stream()
                         .map(serverLevel -> serverLevel.dimension().location() + ": " + serverLevel.getWatchdogStats())
                         .collect(Collectors.joining(",\n"))
                 );
@@ -70,9 +76,11 @@ public class ServerWatchdog implements Runnable {
 
             try {
                 Thread.sleep((l + this.maxTickTimeNanos - m) / TimeUtil.NANOSECONDS_PER_MILLISECOND);
-            } catch (InterruptedException var10) {
+            } catch (InterruptedException var11) {
             }
         }
+
+        LOGGER.info("Watchdog shutting down");
     }
 
     public static CrashReport createWatchdogCrashReport(String string, long l) {

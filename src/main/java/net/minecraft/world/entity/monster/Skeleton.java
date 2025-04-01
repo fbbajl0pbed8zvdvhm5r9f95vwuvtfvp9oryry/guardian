@@ -13,6 +13,7 @@ import net.minecraft.world.entity.ConversionParams;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.mines.WorldEffects;
 
 public class Skeleton extends AbstractSkeleton {
     private static final int TOTAL_CONVERSION_TIME = 300;
@@ -127,10 +128,12 @@ public class Skeleton extends AbstractSkeleton {
 
     @Override
     protected void dropCustomDeathLoot(ServerLevel serverLevel, DamageSource damageSource, boolean bl) {
-        super.dropCustomDeathLoot(serverLevel, damageSource, bl);
-        if (damageSource.getEntity() instanceof Creeper creeper && creeper.canDropMobsSkull()) {
-            creeper.increaseDroppedSkulls();
-            this.spawnAtLocation(serverLevel, Items.SKELETON_SKULL);
+        if (!serverLevel.isActive(WorldEffects.NO_DROPS)) {
+            super.dropCustomDeathLoot(serverLevel, damageSource, bl);
+            if (damageSource.getEntity() instanceof Creeper creeper && creeper.canDropMobsSkull()) {
+                creeper.increaseDroppedSkulls();
+                this.spawnAtLocation(serverLevel, Items.SKELETON_SKULL);
+            }
         }
     }
 }

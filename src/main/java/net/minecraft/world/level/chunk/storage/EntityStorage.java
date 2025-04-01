@@ -56,11 +56,11 @@ public class EntityStorage implements EntityPersistentStorage<Entity> {
                 ChunkPos chunkPos2 = optional.get().read("Position", ChunkPos.CODEC).orElseThrow();
                 if (!Objects.equals(chunkPos, chunkPos2)) {
                     LOGGER.error("Chunk file at {} is in the wrong location. (Expected {}, got {})", chunkPos, chunkPos, chunkPos2);
-                    this.level.getServer().reportMisplacedChunk(chunkPos2, chunkPos, this.simpleRegionStorage.storageInfo());
+                    this.level.chunkIOErrorReporter().reportMisplacedChunk(chunkPos2, chunkPos, this.simpleRegionStorage.storageInfo());
                 }
             } catch (Exception exception) {
                 LOGGER.warn("Failed to parse chunk {} position info", chunkPos, exception);
-                this.level.getServer().reportChunkLoadFailure(exception, this.simpleRegionStorage.storageInfo(), chunkPos);
+                this.level.chunkIOErrorReporter().reportChunkLoadFailure(exception, this.simpleRegionStorage.storageInfo(), chunkPos);
             }
 
             CompoundTag compoundTag = this.simpleRegionStorage.upgradeChunkTag(optional.get(), -1);
@@ -100,7 +100,7 @@ public class EntityStorage implements EntityPersistentStorage<Entity> {
     private void reportSaveFailureIfPresent(CompletableFuture<?> completableFuture, ChunkPos chunkPos) {
         completableFuture.exceptionally(throwable -> {
             LOGGER.error("Failed to store entity chunk {}", chunkPos, throwable);
-            this.level.getServer().reportChunkSaveFailure(throwable, this.simpleRegionStorage.storageInfo(), chunkPos);
+            this.level.chunkIOErrorReporter().reportChunkSaveFailure(throwable, this.simpleRegionStorage.storageInfo(), chunkPos);
             return null;
         });
     }
@@ -108,7 +108,7 @@ public class EntityStorage implements EntityPersistentStorage<Entity> {
     private void reportLoadFailureIfPresent(CompletableFuture<?> completableFuture, ChunkPos chunkPos) {
         completableFuture.exceptionally(throwable -> {
             LOGGER.error("Failed to load entity chunk {}", chunkPos, throwable);
-            this.level.getServer().reportChunkLoadFailure(throwable, this.simpleRegionStorage.storageInfo(), chunkPos);
+            this.level.chunkIOErrorReporter().reportChunkLoadFailure(throwable, this.simpleRegionStorage.storageInfo(), chunkPos);
             return null;
         });
     }

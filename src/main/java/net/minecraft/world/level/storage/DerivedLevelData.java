@@ -1,14 +1,18 @@
 package net.minecraft.world.level.storage;
 
+import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TheGame;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.border.WorldBorder;
+import net.minecraft.world.level.mines.SpecialMine;
+import net.minecraft.world.level.mines.WorldEffect;
 import net.minecraft.world.level.timers.TimerQueue;
 
 public class DerivedLevelData implements ServerLevelData {
@@ -136,6 +140,16 @@ public class DerivedLevelData implements ServerLevelData {
     }
 
     @Override
+    public int getLevelCount() {
+        return this.wrapped.getLevelCount();
+    }
+
+    @Override
+    public int incrementAndGetLevelCount() {
+        return this.wrapped.incrementAndGetLevelCount();
+    }
+
+    @Override
     public WorldBorder.Settings getWorldBorder() {
         return this.wrapped.getWorldBorder();
     }
@@ -155,7 +169,52 @@ public class DerivedLevelData implements ServerLevelData {
     }
 
     @Override
-    public TimerQueue<MinecraftServer> getScheduledEvents() {
+    public void unlockEffect(WorldEffect worldEffect) {
+        this.worldData.unlockEffect(worldEffect);
+    }
+
+    @Override
+    public boolean isEffectUnlocked(WorldEffect worldEffect) {
+        return this.worldData.isEffectUnlocked(worldEffect);
+    }
+
+    @Override
+    public boolean isSpecialMineUnlocked(SpecialMine specialMine) {
+        return this.worldData.isSpecialMineUnlocked(specialMine);
+    }
+
+    @Override
+    public void unlockSpecialMine(SpecialMine specialMine) {
+        this.worldData.unlockSpecialMine(specialMine);
+    }
+
+    @Override
+    public void mineCompleted(Optional<SpecialMine> optional, boolean bl) {
+        this.worldData.mineCompleted(optional, bl);
+    }
+
+    @Override
+    public Optional<SpecialMine> getNextSpecialMine(RandomSource randomSource) {
+        return this.worldData.getNextSpecialMine(randomSource);
+    }
+
+    @Override
+    public int getMineCrafterLevel() {
+        return this.worldData.getMineCrafterLevel();
+    }
+
+    @Override
+    public int getMineCrafterExp() {
+        return this.worldData.getMineCrafterExp();
+    }
+
+    @Override
+    public void addExperienceToMineCrafter(int i) {
+        this.worldData.addExperienceToMineCrafter(i);
+    }
+
+    @Override
+    public TimerQueue<TheGame> getScheduledEvents() {
         return this.wrapped.getScheduledEvents();
     }
 

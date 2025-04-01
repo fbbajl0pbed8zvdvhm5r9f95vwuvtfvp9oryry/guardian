@@ -33,10 +33,12 @@ import net.minecraft.client.gui.screens.RecoverWorldDataScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.server.DownloadedPackSource;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.LayeredRegistryAccess;
 import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.ReportedNbtException;
@@ -51,6 +53,7 @@ import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.repository.ServerPacksSource;
 import net.minecraft.server.packs.resources.CloseableResourceManager;
 import net.minecraft.util.MemoryReserve;
+import net.minecraft.util.thread.BlockableEventLoop;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.dimension.LevelStem;
@@ -141,9 +144,9 @@ public class WorldOpenFlows {
             );
     }
 
-    public WorldStem loadWorldStem(Dynamic<?> dynamic, boolean bl, PackRepository packRepository) throws Exception {
+    public static WorldStem loadWorldStem(Dynamic<?> dynamic, boolean bl, PackRepository packRepository, BlockableEventLoop<?> blockableEventLoop) throws Exception {
         WorldLoader.PackConfig packConfig = LevelStorageSource.getPackConfig(dynamic, packRepository, bl);
-        return this.loadWorldDataBlocking(
+        return loadWorldDataBlocking(
             packConfig,
             dataLoadContext -> {
                 Registry<LevelStem> registry = dataLoadContext.datapackDimensions().lookupOrThrow(Registries.LEVEL_STEM);
@@ -152,7 +155,8 @@ public class WorldOpenFlows {
                 );
                 return new WorldLoader.DataLoadOutput<>(levelDataAndDimensions.worldData(), levelDataAndDimensions.dimensions().dimensionsRegistryAccess());
             },
-            WorldStem::new
+            WorldStem::new,
+            blockableEventLoop
         );
     }
 
@@ -170,7 +174,7 @@ public class WorldOpenFlows {
             dataLoadContext -> {
                 Registry<LevelStem> registry = new MappedRegistry<>(Registries.LEVEL_STEM, Lifecycle.stable()).freeze();
                 LevelDataAndDimensions levelDataAndDimensions = LevelStorageSource.getLevelDataAndDimensions(
-                    dynamic, dataLoadContext.dataConfiguration(), registry, dataLoadContext.datapackWorldgen()
+                    dynamic, dataLoadContext.dataConfiguration(), registry, dataLoadContext.datapackWorldgen(), true
                 );
                 return new WorldLoader.DataLoadOutput<>(
                     new Data(
@@ -204,9 +208,18 @@ public class WorldOpenFlows {
     private <D, R> R loadWorldDataBlocking(
         WorldLoader.PackConfig packConfig, WorldLoader.WorldDataSupplier<D> worldDataSupplier, WorldLoader.ResultFactory<D, R> resultFactory
     ) throws Exception {
+        return loadWorldDataBlocking(packConfig, worldDataSupplier, resultFactory, this.minecraft);
+    }
+
+    private static <D, R> R loadWorldDataBlocking(
+        WorldLoader.PackConfig packConfig,
+        WorldLoader.WorldDataSupplier<D> worldDataSupplier,
+        WorldLoader.ResultFactory<D, R> resultFactory,
+        BlockableEventLoop<?> blockableEventLoop
+    ) throws Exception {
         WorldLoader.InitConfig initConfig = new WorldLoader.InitConfig(packConfig, Commands.CommandSelection.INTEGRATED, 2);
-        CompletableFuture<R> completableFuture = WorldLoader.load(initConfig, worldDataSupplier, resultFactory, Util.backgroundExecutor(), this.minecraft);
-        this.minecraft.managedBlock(completableFuture::isDone);
+        CompletableFuture<R> completableFuture = WorldLoader.load(initConfig, worldDataSupplier, resultFactory, Util.backgroundExecutor(), blockableEventLoop);
+        blockableEventLoop.managedBlock(completableFuture::isDone);
         return completableFuture.get();
     }
 
@@ -346,11 +359,11 @@ public class WorldOpenFlows {
 
         WorldStem worldStem;
         try {
-            worldStem = this.loadWorldStem(dynamic, bl, packRepository);
-
-            for (LevelStem levelStem : worldStem.registries().compositeAccess().lookupOrThrow(Registries.LEVEL_STEM)) {
-                levelStem.generator().validate();
-            }
+            worldStem = loadWorldStem(dynamic, bl, packRepository, this.minecraft);
+            RegistryAccess.Frozen frozen = worldStem.registries().compositeAccess();
+            frozen.lookupOrThrow(Registries.LEVEL_STEM)
+                .listElements()
+                .forEach(reference -> LevelStem.generator(frozen, (Holder.Reference<LevelStem>)reference).validate());
         } catch (Exception exception) {
             LOGGER.warn("Failed to load level data or datapacks, can't proceed with server load", exception);
             if (!bl) {
@@ -383,10 +396,7 @@ public class WorldOpenFlows {
     ) {
         WorldData worldData = worldStem.worldData();
         boolean bl = worldData.worldGenOptions().isOldCustomizedWorld();
-        boolean bl2 = worldData.worldGenSettingsLifecycle() != Lifecycle.stable();
-        if (!bl && !bl2) {
-            this.openWorldLoadBundledResourcePack(levelStorageAccess, worldStem, packRepository, runnable);
-        } else {
+        if (bl) {
             this.askForBackup(
                 levelStorageAccess, bl, () -> this.openWorldLoadBundledResourcePack(levelStorageAccess, worldStem, packRepository, runnable), () -> {
                     worldStem.close();
@@ -394,6 +404,8 @@ public class WorldOpenFlows {
                     runnable.run();
                 }
             );
+        } else {
+            this.openWorldLoadBundledResourcePack(levelStorageAccess, worldStem, packRepository, runnable);
         }
     }
 

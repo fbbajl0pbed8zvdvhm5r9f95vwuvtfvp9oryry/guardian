@@ -16,7 +16,7 @@ public class SaveOffCommand {
                 CommandSourceStack commandSourceStack = commandContext.getSource();
                 boolean bl = false;
 
-                for (ServerLevel serverLevel : commandSourceStack.getServer().getAllLevels()) {
+                for (ServerLevel serverLevel : commandSourceStack.theGame().getAllLevels()) {
                     if (serverLevel != null && !serverLevel.noSave) {
                         serverLevel.noSave = true;
                         bl = true;

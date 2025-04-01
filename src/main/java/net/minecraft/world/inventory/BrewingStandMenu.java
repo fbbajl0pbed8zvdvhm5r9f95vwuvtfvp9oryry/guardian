@@ -1,11 +1,13 @@
 package net.minecraft.world.inventory;
 
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.PlayerUnlocks;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -34,20 +36,40 @@ public class BrewingStandMenu extends AbstractContainerMenu {
     private final ContainerData brewingStandData;
     private final Slot ingredientSlot;
 
-    public BrewingStandMenu(int i, Inventory inventory) {
+    public BrewingStandMenu(int i, Inventory inventory, List<Integer> list) {
         this(i, inventory, new SimpleContainer(5), new SimpleContainerData(2));
     }
 
-    public BrewingStandMenu(int i, Inventory inventory, Container container, ContainerData containerData) {
+    public BrewingStandMenu(int i, final Inventory inventory, Container container, ContainerData containerData) {
         super(MenuType.BREWING_STAND, i);
         checkContainerSize(container, 5);
         checkContainerDataCount(containerData, 2);
         this.brewingStand = container;
         this.brewingStandData = containerData;
-        PotionBrewing potionBrewing = inventory.player.level().potionBrewing();
-        this.addSlot(new BrewingStandMenu.PotionSlot(container, 0, 56, 51));
+        PotionBrewing potionBrewing = inventory.getPlayer().level().potionBrewing();
+        this.addSlot(new BrewingStandMenu.PotionSlot(container, 0, 56, 51) {
+            @Override
+            public boolean mayPlace(ItemStack itemStack) {
+                return inventory.getPlayer().isActive(PlayerUnlocks.MASS_PRODUCTION);
+            }
+
+            @Override
+            public boolean isActive() {
+                return inventory.getPlayer().isActive(PlayerUnlocks.MASS_PRODUCTION) && super.isActive();
+            }
+        });
         this.addSlot(new BrewingStandMenu.PotionSlot(container, 1, 79, 58));
-        this.addSlot(new BrewingStandMenu.PotionSlot(container, 2, 102, 51));
+        this.addSlot(new BrewingStandMenu.PotionSlot(container, 2, 102, 51) {
+            @Override
+            public boolean mayPlace(ItemStack itemStack) {
+                return inventory.getPlayer().isActive(PlayerUnlocks.MASS_PRODUCTION);
+            }
+
+            @Override
+            public boolean isActive() {
+                return inventory.getPlayer().isActive(PlayerUnlocks.MASS_PRODUCTION) && super.isActive();
+            }
+        });
         this.ingredientSlot = this.addSlot(new BrewingStandMenu.IngredientsSlot(potionBrewing, container, 3, 79, 17));
         this.addSlot(new BrewingStandMenu.FuelSlot(container, 4, 17, 17));
         this.addDataSlots(containerData);

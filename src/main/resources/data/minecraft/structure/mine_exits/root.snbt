@@ -1,0 +1,10 @@
+{
+    size: [1, 1, 1],
+    data: [
+        {pos: [0, 0, 0], state: "minecraft:jigsaw{orientation:up_east}", nbt: {final_state: "minecraft:air", id: "minecraft:jigsaw", joint: "rollable", name: "minecraft:start", placement_priority: 0, pool: "minecraft:mine_exits/starts", selection_priority: 0, target: "minecraft:start"}}
+    ],
+    entities: [],
+    palette: [
+        "minecraft:jigsaw{orientation:up_east}"
+    ]
+}

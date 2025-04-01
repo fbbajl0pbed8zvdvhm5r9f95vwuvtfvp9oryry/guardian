@@ -30,7 +30,7 @@ import org.joml.Matrix4fStack;
 
 @Environment(EnvType.CLIENT)
 public class CubeMap {
-    private static final int SIDES = 6;
+    public static final int SIDES = 6;
     @Nullable
     private GpuBuffer cubeMapBuffer = null;
     private final List<ResourceLocation> sides;
@@ -41,7 +41,7 @@ public class CubeMap {
 
     public void render(Minecraft minecraft, float f, float g, float h) {
         if (this.cubeMapBuffer == null) {
-            this.initializeVertices();
+            this.cubeMapBuffer = initializeVertices();
         }
 
         Matrix4f matrix4f = new Matrix4f()
@@ -90,8 +90,8 @@ public class CubeMap {
         matrix4fStack.popMatrix();
     }
 
-    private void initializeVertices() {
-        this.cubeMapBuffer = RenderSystem.getDevice()
+    public static GpuBuffer initializeVertices() {
+        GpuBuffer gpuBuffer = RenderSystem.getDevice()
             .createBuffer(() -> "Cube map vertex buffer", BufferType.VERTICES, BufferUsage.DYNAMIC_WRITE, 24 * DefaultVertexFormat.POSITION_TEX.getVertexSize());
 
         try (ByteBufferBuilder byteBufferBuilder = new ByteBufferBuilder(DefaultVertexFormat.POSITION_TEX.getVertexSize() * 4)) {
@@ -123,8 +123,10 @@ public class CubeMap {
 
             try (MeshData meshData = bufferBuilder.buildOrThrow()) {
                 CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
-                commandEncoder.writeToBuffer(this.cubeMapBuffer, meshData.vertexBuffer(), 0);
+                commandEncoder.writeToBuffer(gpuBuffer, meshData.vertexBuffer(), 0);
             }
+
+            return gpuBuffer;
         }
     }
 

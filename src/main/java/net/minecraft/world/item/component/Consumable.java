@@ -24,6 +24,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUseAnimation;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.consume_effects.ConsumeEffect;
 import net.minecraft.world.item.consume_effects.PlaySoundConsumeEffect;
 import net.minecraft.world.level.Level;
@@ -80,6 +81,9 @@ public record Consumable(
         if (livingEntity instanceof ServerPlayer serverPlayer) {
             serverPlayer.awardStat(Stats.ITEM_USED.get(itemStack.getItem()));
             CriteriaTriggers.CONSUME_ITEM.trigger(serverPlayer, itemStack);
+            if (itemStack.is(Items.POISONOUS_POTATO) && serverPlayer.getStats().getValue(Stats.ITEM_USED.get(itemStack.getItem())) >= 100) {
+                CriteriaTriggers.CONSUMED_HUNDRED_POISONOUS_POTATOES.trigger(serverPlayer, itemStack);
+            }
         }
 
         itemStack.getAllOfType(ConsumableListener.class).forEach(consumableListener -> consumableListener.onConsume(level, livingEntity, itemStack, this));

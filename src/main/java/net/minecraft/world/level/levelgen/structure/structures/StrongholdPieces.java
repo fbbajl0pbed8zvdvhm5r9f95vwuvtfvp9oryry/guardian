@@ -16,7 +16,6 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ButtonBlock;
 import net.minecraft.world.level.block.DoorBlock;
-import net.minecraft.world.level.block.EndPortalFrameBlock;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.LadderBlock;
@@ -878,43 +877,18 @@ public class StrongholdPieces {
                 this.placeBlock(worldGenLevel, blockState3, l, 3, 6, boundingBox);
             }
 
-            BlockState blockState4 = Blocks.END_PORTAL_FRAME.defaultBlockState().setValue(EndPortalFrameBlock.FACING, Direction.NORTH);
-            BlockState blockState5 = Blocks.END_PORTAL_FRAME.defaultBlockState().setValue(EndPortalFrameBlock.FACING, Direction.SOUTH);
-            BlockState blockState6 = Blocks.END_PORTAL_FRAME.defaultBlockState().setValue(EndPortalFrameBlock.FACING, Direction.EAST);
-            BlockState blockState7 = Blocks.END_PORTAL_FRAME.defaultBlockState().setValue(EndPortalFrameBlock.FACING, Direction.WEST);
-            boolean bl = true;
-            boolean[] bls = new boolean[12];
-
-            for (int m = 0; m < bls.length; m++) {
-                bls[m] = randomSource.nextFloat() > 0.9F;
-                bl &= bls[m];
-            }
-
-            this.placeBlock(worldGenLevel, blockState4.setValue(EndPortalFrameBlock.HAS_EYE, bls[0]), 4, 3, 8, boundingBox);
-            this.placeBlock(worldGenLevel, blockState4.setValue(EndPortalFrameBlock.HAS_EYE, bls[1]), 5, 3, 8, boundingBox);
-            this.placeBlock(worldGenLevel, blockState4.setValue(EndPortalFrameBlock.HAS_EYE, bls[2]), 6, 3, 8, boundingBox);
-            this.placeBlock(worldGenLevel, blockState5.setValue(EndPortalFrameBlock.HAS_EYE, bls[3]), 4, 3, 12, boundingBox);
-            this.placeBlock(worldGenLevel, blockState5.setValue(EndPortalFrameBlock.HAS_EYE, bls[4]), 5, 3, 12, boundingBox);
-            this.placeBlock(worldGenLevel, blockState5.setValue(EndPortalFrameBlock.HAS_EYE, bls[5]), 6, 3, 12, boundingBox);
-            this.placeBlock(worldGenLevel, blockState6.setValue(EndPortalFrameBlock.HAS_EYE, bls[6]), 3, 3, 9, boundingBox);
-            this.placeBlock(worldGenLevel, blockState6.setValue(EndPortalFrameBlock.HAS_EYE, bls[7]), 3, 3, 10, boundingBox);
-            this.placeBlock(worldGenLevel, blockState6.setValue(EndPortalFrameBlock.HAS_EYE, bls[8]), 3, 3, 11, boundingBox);
-            this.placeBlock(worldGenLevel, blockState7.setValue(EndPortalFrameBlock.HAS_EYE, bls[9]), 7, 3, 9, boundingBox);
-            this.placeBlock(worldGenLevel, blockState7.setValue(EndPortalFrameBlock.HAS_EYE, bls[10]), 7, 3, 10, boundingBox);
-            this.placeBlock(worldGenLevel, blockState7.setValue(EndPortalFrameBlock.HAS_EYE, bls[11]), 7, 3, 11, boundingBox);
-            if (bl) {
-                BlockState blockState8 = Blocks.END_PORTAL.defaultBlockState();
-                this.placeBlock(worldGenLevel, blockState8, 4, 3, 9, boundingBox);
-                this.placeBlock(worldGenLevel, blockState8, 5, 3, 9, boundingBox);
-                this.placeBlock(worldGenLevel, blockState8, 6, 3, 9, boundingBox);
-                this.placeBlock(worldGenLevel, blockState8, 4, 3, 10, boundingBox);
-                this.placeBlock(worldGenLevel, blockState8, 5, 3, 10, boundingBox);
-                this.placeBlock(worldGenLevel, blockState8, 6, 3, 10, boundingBox);
-                this.placeBlock(worldGenLevel, blockState8, 4, 3, 11, boundingBox);
-                this.placeBlock(worldGenLevel, blockState8, 5, 3, 11, boundingBox);
-                this.placeBlock(worldGenLevel, blockState8, 6, 3, 11, boundingBox);
-            }
-
+            this.placeBlock(worldGenLevel, Blocks.DIAMOND_BLOCK.defaultBlockState(), 4, 3, 8, boundingBox);
+            this.placeBlock(worldGenLevel, Blocks.DIAMOND_BLOCK.defaultBlockState(), 5, 3, 8, boundingBox);
+            this.placeBlock(worldGenLevel, Blocks.DIAMOND_BLOCK.defaultBlockState(), 6, 3, 8, boundingBox);
+            this.placeBlock(worldGenLevel, Blocks.DIAMOND_BLOCK.defaultBlockState(), 4, 3, 12, boundingBox);
+            this.placeBlock(worldGenLevel, Blocks.DIAMOND_BLOCK.defaultBlockState(), 5, 3, 12, boundingBox);
+            this.placeBlock(worldGenLevel, Blocks.DIAMOND_BLOCK.defaultBlockState(), 6, 3, 12, boundingBox);
+            this.placeBlock(worldGenLevel, Blocks.DIAMOND_BLOCK.defaultBlockState(), 3, 3, 9, boundingBox);
+            this.placeBlock(worldGenLevel, Blocks.DIAMOND_BLOCK.defaultBlockState(), 3, 3, 10, boundingBox);
+            this.placeBlock(worldGenLevel, Blocks.DIAMOND_BLOCK.defaultBlockState(), 3, 3, 11, boundingBox);
+            this.placeBlock(worldGenLevel, Blocks.DIAMOND_BLOCK.defaultBlockState(), 7, 3, 9, boundingBox);
+            this.placeBlock(worldGenLevel, Blocks.DIAMOND_BLOCK.defaultBlockState(), 7, 3, 10, boundingBox);
+            this.placeBlock(worldGenLevel, Blocks.DIAMOND_BLOCK.defaultBlockState(), 7, 3, 11, boundingBox);
             if (!this.hasPlacedSpawner) {
                 BlockPos blockPos2 = this.getWorldPos(5, 3, 6);
                 if (boundingBox.isInside(blockPos2)) {

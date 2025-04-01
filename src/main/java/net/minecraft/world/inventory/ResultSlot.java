@@ -2,6 +2,8 @@ package net.minecraft.world.inventory;
 
 import net.minecraft.core.NonNullList;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.PlayerUnlocks;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -9,6 +11,7 @@ import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.UnlockCondition;
 
 public class ResultSlot extends Slot {
     private final CraftingContainer craftSlots;
@@ -81,11 +84,16 @@ public class ResultSlot extends Slot {
     @Override
     public void onTake(Player player, ItemStack itemStack) {
         this.checkTakeAchievements(itemStack);
+        if (player instanceof ServerPlayer serverPlayer) {
+            UnlockCondition.onCraftedItem(player.level(), serverPlayer, itemStack);
+        }
+
         CraftingInput.Positioned positioned = this.craftSlots.asPositionedCraftInput();
         CraftingInput craftingInput = positioned.input();
         int i = positioned.left();
         int j = positioned.top();
         NonNullList<ItemStack> nonNullList = this.getRemainingItems(craftingInput, player.level());
+        boolean bl = player.isActive(PlayerUnlocks.CRAFTING_EFFICIENCY);
 
         for (int k = 0; k < craftingInput.height(); k++) {
             for (int l = 0; l < craftingInput.width(); l++) {
@@ -93,7 +101,10 @@ public class ResultSlot extends Slot {
                 ItemStack itemStack2 = this.craftSlots.getItem(m);
                 ItemStack itemStack3 = nonNullList.get(l + k * craftingInput.width());
                 if (!itemStack2.isEmpty()) {
-                    this.craftSlots.removeItem(m, 1);
+                    if (!bl || player.getRandom().nextBoolean()) {
+                        this.craftSlots.removeItem(m, 1);
+                    }
+
                     itemStack2 = this.craftSlots.getItem(m);
                 }
 

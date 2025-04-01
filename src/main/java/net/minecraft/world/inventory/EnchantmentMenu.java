@@ -45,7 +45,7 @@ public class EnchantmentMenu extends AbstractContainerMenu {
     public final int[] enchantClue = new int[]{-1, -1, -1};
     public final int[] levelClue = new int[]{-1, -1, -1};
 
-    public EnchantmentMenu(int i, Inventory inventory) {
+    public EnchantmentMenu(int i, Inventory inventory, List<Integer> list) {
         this(i, inventory, ContainerLevelAccess.NULL);
     }
 
@@ -73,7 +73,7 @@ public class EnchantmentMenu extends AbstractContainerMenu {
         this.addDataSlot(DataSlot.shared(this.costs, 0));
         this.addDataSlot(DataSlot.shared(this.costs, 1));
         this.addDataSlot(DataSlot.shared(this.costs, 2));
-        this.addDataSlot(this.enchantmentSeed).set(inventory.player.getEnchantmentSeed());
+        this.addDataSlot(this.enchantmentSeed).set(inventory.getPlayer().getEnchantmentSeed());
         this.addDataSlot(DataSlot.shared(this.enchantClue, 0));
         this.addDataSlot(DataSlot.shared(this.enchantClue, 1));
         this.addDataSlot(DataSlot.shared(this.enchantClue, 2));

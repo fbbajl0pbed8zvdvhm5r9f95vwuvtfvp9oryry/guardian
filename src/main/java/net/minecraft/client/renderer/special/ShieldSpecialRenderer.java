@@ -13,6 +13,7 @@ import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BannerRenderer;
 import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.core.component.DataComponentMap;
@@ -54,7 +55,12 @@ public class ShieldSpecialRenderer implements SpecialModelRenderer<DataComponent
         Material material = bl2 ? ModelBakery.SHIELD_BASE : ModelBakery.NO_PATTERN_SHIELD;
         VertexConsumer vertexConsumer = material.sprite()
             .wrap(
-                ItemRenderer.getFoilBuffer(multiBufferSource, this.model.renderType(material.atlasLocation()), itemDisplayContext == ItemDisplayContext.GUI, bl)
+                ItemRenderer.getFoilBuffer(
+                    multiBufferSource,
+                    this.model.renderType(material.atlasLocation()),
+                    itemDisplayContext == ItemDisplayContext.GUI,
+                    bl ? ItemStackRenderState.FoilType.STANDARD : ItemStackRenderState.FoilType.NONE
+                )
             );
         this.model.handle().render(poseStack, vertexConsumer, i, j);
         if (bl2) {

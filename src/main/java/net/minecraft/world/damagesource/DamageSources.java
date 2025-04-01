@@ -192,6 +192,10 @@ public class DamageSources {
         return this.source(DamageTypes.STING, livingEntity);
     }
 
+    public DamageSource devour(LivingEntity livingEntity) {
+        return this.source(DamageTypes.DEVOUR, livingEntity);
+    }
+
     public DamageSource mobAttack(LivingEntity livingEntity) {
         return this.source(DamageTypes.MOB_ATTACK, livingEntity);
     }

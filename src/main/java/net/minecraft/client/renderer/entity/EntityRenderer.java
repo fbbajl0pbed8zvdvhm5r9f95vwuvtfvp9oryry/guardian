@@ -25,6 +25,7 @@ import net.minecraft.world.entity.EntityAttachment;
 import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.entity.vehicle.NewMinecartBehavior;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -246,6 +247,10 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
 
     public abstract S createRenderState();
 
+    public S createSpecialRenderStateBecauseImLazyMojangDevAndItsTimeToHack(@Nullable Level level) {
+        return this.createRenderState();
+    }
+
     public final S createRenderState(T entity, float f) {
         S entityRenderState = this.reusedState;
         this.extractRenderState(entity, entityRenderState, f);
@@ -375,7 +380,7 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
     private static Entity getServerSideEntity(Entity entity) {
         IntegratedServer integratedServer = Minecraft.getInstance().getSingleplayerServer();
         if (integratedServer != null) {
-            ServerLevel serverLevel = integratedServer.getLevel(entity.level().dimension());
+            ServerLevel serverLevel = integratedServer.theGame().getLevel(entity.level().dimension());
             if (serverLevel != null) {
                 return serverLevel.getEntity(entity.getId());
             }

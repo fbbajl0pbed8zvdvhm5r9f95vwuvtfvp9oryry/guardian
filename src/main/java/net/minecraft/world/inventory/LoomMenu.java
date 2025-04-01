@@ -54,7 +54,7 @@ public class LoomMenu extends AbstractContainerMenu {
         }
     };
 
-    public LoomMenu(int i, Inventory inventory) {
+    public LoomMenu(int i, Inventory inventory, List<Integer> list) {
         this(i, inventory, ContainerLevelAccess.NULL);
     }
 
@@ -105,7 +105,7 @@ public class LoomMenu extends AbstractContainerMenu {
         });
         this.addStandardInventorySlots(inventory, 8, 84);
         this.addDataSlot(this.selectedBannerPatternIndex);
-        this.patternGetter = inventory.player.registryAccess().lookupOrThrow(Registries.BANNER_PATTERN);
+        this.patternGetter = inventory.getPlayer().registryAccess().lookupOrThrow(Registries.BANNER_PATTERN);
     }
 
     @Override

@@ -15,6 +15,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -29,6 +30,7 @@ public class EyeOfEnder extends Entity implements ItemSupplier {
     private double tz;
     private int life;
     private boolean surviveAfterDeath;
+    protected InterpolationHandler interpolation = new InterpolationHandler(this);
 
     public EyeOfEnder(EntityType<? extends EyeOfEnder> entityType, Level level) {
         super(entityType, level);
@@ -45,6 +47,11 @@ public class EyeOfEnder extends Entity implements ItemSupplier {
         } else {
             this.getEntityData().set(DATA_ITEM_STACK, itemStack.copyWithCount(1));
         }
+    }
+
+    @Override
+    public InterpolationHandler getInterpolation() {
+        return this.interpolation;
     }
 
     @Override
@@ -180,7 +187,7 @@ public class EyeOfEnder extends Entity implements ItemSupplier {
     }
 
     private ItemStack getDefaultItem() {
-        return new ItemStack(Items.ENDER_EYE);
+        return new ItemStack(Items.EXIT_EYE);
     }
 
     @Override

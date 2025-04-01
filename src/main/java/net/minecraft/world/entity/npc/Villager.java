@@ -28,7 +28,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TheGame;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -643,17 +643,17 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     }
 
     public void releasePoi(MemoryModuleType<GlobalPos> memoryModuleType) {
-        if (this.level() instanceof ServerLevel) {
-            MinecraftServer minecraftServer = ((ServerLevel)this.level()).getServer();
+        if (this.level() instanceof ServerLevel serverLevel) {
+            TheGame theGame = serverLevel.theGame();
             this.brain.getMemory(memoryModuleType).ifPresent(globalPos -> {
-                ServerLevel serverLevel = minecraftServer.getLevel(globalPos.dimension());
-                if (serverLevel != null) {
-                    PoiManager poiManager = serverLevel.getPoiManager();
+                ServerLevel serverLevelx = theGame.getLevel(globalPos.dimension());
+                if (serverLevelx != null) {
+                    PoiManager poiManager = serverLevelx.getPoiManager();
                     Optional<Holder<PoiType>> optional = poiManager.getType(globalPos.pos());
                     BiPredicate<Villager, Holder<PoiType>> biPredicate = POI_MEMORIES.get(memoryModuleType);
                     if (optional.isPresent() && biPredicate.test(this, optional.get())) {
                         poiManager.release(globalPos.pos());
-                        DebugPackets.sendPoiTicketCountPacket(serverLevel, globalPos.pos());
+                        DebugPackets.sendPoiTicketCountPacket(serverLevelx, globalPos.pos());
                     }
                 }
             });

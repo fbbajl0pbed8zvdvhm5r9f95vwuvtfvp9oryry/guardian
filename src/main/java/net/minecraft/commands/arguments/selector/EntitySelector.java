@@ -128,12 +128,12 @@ public class EntitySelector {
         }
 
         if (this.playerName != null) {
-            ServerPlayer serverPlayer = commandSourceStack.getServer().getPlayerList().getPlayerByName(this.playerName);
+            ServerPlayer serverPlayer = commandSourceStack.playerList().getPlayerByName(this.playerName);
             return serverPlayer == null ? List.of() : List.of(serverPlayer);
         }
 
         if (this.entityUUID != null) {
-            for (ServerLevel serverLevel : commandSourceStack.getServer().getAllLevels()) {
+            for (ServerLevel serverLevel : commandSourceStack.theGame().getAllLevels()) {
                 Entity entity = serverLevel.getEntity(this.entityUUID);
                 if (entity != null) {
                     if (entity.getType().isEnabled(commandSourceStack.enabledFeatures())) {
@@ -159,7 +159,7 @@ public class EntitySelector {
             if (this.isWorldLimited()) {
                 this.addEntities(list, commandSourceStack.getLevel(), aABB, predicate2);
             } else {
-                for (ServerLevel serverLevel2 : commandSourceStack.getServer().getAllLevels()) {
+                for (ServerLevel serverLevel2 : commandSourceStack.theGame().getAllLevels()) {
                     this.addEntities(list, serverLevel2, aABB, predicate2);
                 }
             }
@@ -196,12 +196,12 @@ public class EntitySelector {
     public List<ServerPlayer> findPlayers(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
         this.checkPermissions(commandSourceStack);
         if (this.playerName != null) {
-            ServerPlayer serverPlayer = commandSourceStack.getServer().getPlayerList().getPlayerByName(this.playerName);
+            ServerPlayer serverPlayer = commandSourceStack.playerList().getPlayerByName(this.playerName);
             return serverPlayer == null ? List.of() : List.of(serverPlayer);
         }
 
         if (this.entityUUID != null) {
-            ServerPlayer serverPlayer2 = commandSourceStack.getServer().getPlayerList().getPlayer(this.entityUUID);
+            ServerPlayer serverPlayer2 = commandSourceStack.playerList().getPlayer(this.entityUUID);
             return serverPlayer2 == null ? List.of() : List.of(serverPlayer2);
         }
 
@@ -219,7 +219,7 @@ public class EntitySelector {
         } else {
             list = new ObjectArrayList<>();
 
-            for (ServerPlayer serverPlayer4 : commandSourceStack.getServer().getPlayerList().getPlayers()) {
+            for (ServerPlayer serverPlayer4 : commandSourceStack.playerList().getPlayers()) {
                 if (predicate.test(serverPlayer4)) {
                     list.add(serverPlayer4);
                     if (list.size() >= i) {

@@ -67,7 +67,7 @@ public class TickCommand {
     }
 
     private static int setTickingRate(CommandSourceStack commandSourceStack, float f) {
-        ServerTickRateManager serverTickRateManager = commandSourceStack.getServer().tickRateManager();
+        ServerTickRateManager serverTickRateManager = commandSourceStack.theGame().tickRateManager();
         serverTickRateManager.setTickRate(f);
         String string = String.format(Locale.ROOT, "%.1f", f);
         commandSourceStack.sendSuccess(() -> Component.translatable("commands.tick.rate.success", string), true);
@@ -75,8 +75,8 @@ public class TickCommand {
     }
 
     private static int tickQuery(CommandSourceStack commandSourceStack) {
-        ServerTickRateManager serverTickRateManager = commandSourceStack.getServer().tickRateManager();
-        String string = nanosToMilisString(commandSourceStack.getServer().getAverageTickTimeNanos());
+        ServerTickRateManager serverTickRateManager = commandSourceStack.theGame().tickRateManager();
+        String string = nanosToMilisString(commandSourceStack.theGame().server().getAverageTickTimeNanos());
         float f = serverTickRateManager.tickrate();
         String string2 = String.format(Locale.ROOT, "%.1f", f);
         if (serverTickRateManager.isSprinting()) {
@@ -85,7 +85,7 @@ public class TickCommand {
         } else {
             if (serverTickRateManager.isFrozen()) {
                 commandSourceStack.sendSuccess(() -> Component.translatable("commands.tick.status.frozen"), false);
-            } else if (serverTickRateManager.nanosecondsPerTick() < commandSourceStack.getServer().getAverageTickTimeNanos()) {
+            } else if (serverTickRateManager.nanosecondsPerTick() < commandSourceStack.theGame().server().getAverageTickTimeNanos()) {
                 commandSourceStack.sendSuccess(() -> Component.translatable("commands.tick.status.lagging"), false);
             } else {
                 commandSourceStack.sendSuccess(() -> Component.translatable("commands.tick.status.running"), false);
@@ -95,7 +95,7 @@ public class TickCommand {
             commandSourceStack.sendSuccess(() -> Component.translatable("commands.tick.query.rate.running", string2, string, string3), false);
         }
 
-        long[] ls = Arrays.copyOf(commandSourceStack.getServer().getTickTimesNanos(), commandSourceStack.getServer().getTickTimesNanos().length);
+        long[] ls = Arrays.copyOf(commandSourceStack.theGame().server().getTickTimesNanos(), commandSourceStack.theGame().server().getTickTimesNanos().length);
         Arrays.sort(ls);
         String string4 = nanosToMilisString(ls[ls.length / 2]);
         String string5 = nanosToMilisString(ls[(int)(ls.length * 0.95)]);
@@ -105,7 +105,7 @@ public class TickCommand {
     }
 
     private static int sprint(CommandSourceStack commandSourceStack, int i) {
-        boolean bl = commandSourceStack.getServer().tickRateManager().requestGameToSprint(i);
+        boolean bl = commandSourceStack.theGame().tickRateManager().requestGameToSprint(i);
         if (bl) {
             commandSourceStack.sendSuccess(() -> Component.translatable("commands.tick.sprint.stop.success"), true);
         }
@@ -115,7 +115,7 @@ public class TickCommand {
     }
 
     private static int setFreeze(CommandSourceStack commandSourceStack, boolean bl) {
-        ServerTickRateManager serverTickRateManager = commandSourceStack.getServer().tickRateManager();
+        ServerTickRateManager serverTickRateManager = commandSourceStack.theGame().tickRateManager();
         if (bl) {
             if (serverTickRateManager.isSprinting()) {
                 serverTickRateManager.stopSprinting();
@@ -137,7 +137,7 @@ public class TickCommand {
     }
 
     private static int step(CommandSourceStack commandSourceStack, int i) {
-        ServerTickRateManager serverTickRateManager = commandSourceStack.getServer().tickRateManager();
+        ServerTickRateManager serverTickRateManager = commandSourceStack.theGame().tickRateManager();
         boolean bl = serverTickRateManager.stepGameIfPaused(i);
         if (bl) {
             commandSourceStack.sendSuccess(() -> Component.translatable("commands.tick.step.success", i), true);
@@ -149,7 +149,7 @@ public class TickCommand {
     }
 
     private static int stopStepping(CommandSourceStack commandSourceStack) {
-        ServerTickRateManager serverTickRateManager = commandSourceStack.getServer().tickRateManager();
+        ServerTickRateManager serverTickRateManager = commandSourceStack.theGame().tickRateManager();
         boolean bl = serverTickRateManager.stopStepping();
         if (bl) {
             commandSourceStack.sendSuccess(() -> Component.translatable("commands.tick.step.stop.success"), true);
@@ -161,7 +161,7 @@ public class TickCommand {
     }
 
     private static int stopSprinting(CommandSourceStack commandSourceStack) {
-        ServerTickRateManager serverTickRateManager = commandSourceStack.getServer().tickRateManager();
+        ServerTickRateManager serverTickRateManager = commandSourceStack.theGame().tickRateManager();
         boolean bl = serverTickRateManager.stopSprinting();
         if (bl) {
             commandSourceStack.sendSuccess(() -> Component.translatable("commands.tick.sprint.stop.success"), true);

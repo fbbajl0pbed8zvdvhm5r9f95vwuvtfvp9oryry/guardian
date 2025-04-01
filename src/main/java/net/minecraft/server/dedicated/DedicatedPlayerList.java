@@ -3,17 +3,18 @@ package net.minecraft.server.dedicated;
 import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
-import net.minecraft.core.LayeredRegistryAccess;
-import net.minecraft.server.RegistryLayer;
+import net.minecraft.server.TheGame;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.level.storage.PlayerDataStorage;
 import org.slf4j.Logger;
 
 public class DedicatedPlayerList extends PlayerList {
     private static final Logger LOGGER = LogUtils.getLogger();
+    private final DedicatedServer dedicatedServer;
 
-    public DedicatedPlayerList(DedicatedServer dedicatedServer, LayeredRegistryAccess<RegistryLayer> layeredRegistryAccess, PlayerDataStorage playerDataStorage) {
-        super(dedicatedServer, layeredRegistryAccess, playerDataStorage, dedicatedServer.getProperties().maxPlayers);
+    public DedicatedPlayerList(DedicatedServer dedicatedServer, TheGame theGame, PlayerDataStorage playerDataStorage) {
+        super(theGame, playerDataStorage, dedicatedServer.getProperties().maxPlayers);
+        this.dedicatedServer = dedicatedServer;
         DedicatedServerProperties dedicatedServerProperties = dedicatedServer.getProperties();
         this.setViewDistance(dedicatedServerProperties.viewDistance);
         this.setSimulationDistance(dedicatedServerProperties.simulationDistance);
@@ -33,7 +34,7 @@ public class DedicatedPlayerList extends PlayerList {
     @Override
     public void setUsingWhiteList(boolean bl) {
         super.setUsingWhiteList(bl);
-        this.getServer().storeUsingWhiteList(bl);
+        this.dedicatedServer.storeUsingWhiteList(this.theGame(), bl);
     }
 
     @Override
@@ -120,10 +121,6 @@ public class DedicatedPlayerList extends PlayerList {
     @Override
     public boolean isWhiteListed(GameProfile gameProfile) {
         return !this.isUsingWhitelist() || this.isOp(gameProfile) || this.getWhiteList().isWhiteListed(gameProfile);
-    }
-
-    public DedicatedServer getServer() {
-        return (DedicatedServer)super.getServer();
     }
 
     @Override

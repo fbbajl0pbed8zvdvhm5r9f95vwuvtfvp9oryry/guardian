@@ -2,7 +2,6 @@ package net.minecraft.world.level.biome;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.longs.Long2FloatLinkedOpenHashMap;
 import java.util.Optional;
@@ -36,7 +35,7 @@ import net.minecraft.world.level.material.Fluids;
 public final class Biome {
     public static final Codec<Biome> DIRECT_CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                Biome.ClimateSettings.CODEC.forGetter(biome -> biome.climateSettings),
+                ClimateSettings.CODEC.forGetter(biome -> biome.climateSettings),
                 BiomeSpecialEffects.CODEC.fieldOf("effects").forGetter(biome -> biome.specialEffects),
                 BiomeGenerationSettings.CODEC.forGetter(biome -> biome.generationSettings),
                 MobSpawnSettings.CODEC.forGetter(biome -> biome.mobSettings)
@@ -45,7 +44,7 @@ public final class Biome {
     );
     public static final Codec<Biome> NETWORK_CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
-                Biome.ClimateSettings.CODEC.forGetter(biome -> biome.climateSettings),
+                ClimateSettings.CODEC.forGetter(biome -> biome.climateSettings),
                 BiomeSpecialEffects.CODEC.fieldOf("effects").forGetter(biome -> biome.specialEffects)
             )
             .apply(
@@ -62,7 +61,7 @@ public final class Biome {
     @Deprecated(forRemoval = true)
     public static final PerlinSimplexNoise BIOME_INFO_NOISE = new PerlinSimplexNoise(new WorldgenRandom(new LegacyRandomSource(2345L)), ImmutableList.of(0));
     private static final int TEMPERATURE_CACHE_SIZE = 1024;
-    private final Biome.ClimateSettings climateSettings;
+    private final ClimateSettings climateSettings;
     private final BiomeGenerationSettings generationSettings;
     private final MobSpawnSettings mobSettings;
     private final BiomeSpecialEffects specialEffects;
@@ -76,8 +75,8 @@ public final class Biome {
         return long2FloatLinkedOpenHashMap;
     }));
 
-    Biome(
-        Biome.ClimateSettings climateSettings,
+    public Biome(
+        ClimateSettings climateSettings,
         BiomeSpecialEffects biomeSpecialEffects,
         BiomeGenerationSettings biomeGenerationSettings,
         MobSpawnSettings mobSpawnSettings
@@ -109,7 +108,7 @@ public final class Biome {
     }
 
     private float getHeightAdjustedTemperature(BlockPos blockPos, int i) {
-        float f = this.climateSettings.temperatureModifier.modifyTemperature(blockPos, this.getBaseTemperature());
+        float f = this.climateSettings.temperatureModifier().modifyTemperature(blockPos, this.getBaseTemperature());
         int j = i + 17;
         if (blockPos.getY() > j) {
             float g = (float)(TEMPERATURE_NOISE.getValue(blockPos.getX() / 8.0F, blockPos.getZ() / 8.0F, false) * 8.0);
@@ -213,8 +212,8 @@ public final class Biome {
     }
 
     private int getGrassColorFromTexture() {
-        double d = Mth.clamp(this.climateSettings.temperature, 0.0F, 1.0F);
-        double e = Mth.clamp(this.climateSettings.downfall, 0.0F, 1.0F);
+        double d = Mth.clamp(this.climateSettings.temperature(), 0.0F, 1.0F);
+        double e = Mth.clamp(this.climateSettings.downfall(), 0.0F, 1.0F);
         return GrassColor.get(d, e);
     }
 
@@ -223,8 +222,8 @@ public final class Biome {
     }
 
     private int getFoliageColorFromTexture() {
-        double d = Mth.clamp(this.climateSettings.temperature, 0.0F, 1.0F);
-        double e = Mth.clamp(this.climateSettings.downfall, 0.0F, 1.0F);
+        double d = Mth.clamp(this.climateSettings.temperature(), 0.0F, 1.0F);
+        double e = Mth.clamp(this.climateSettings.downfall(), 0.0F, 1.0F);
         return FoliageColor.get(d, e);
     }
 
@@ -233,13 +232,13 @@ public final class Biome {
     }
 
     private int getDryFoliageColorFromTexture() {
-        double d = Mth.clamp(this.climateSettings.temperature, 0.0F, 1.0F);
-        double e = Mth.clamp(this.climateSettings.downfall, 0.0F, 1.0F);
+        double d = Mth.clamp(this.climateSettings.temperature(), 0.0F, 1.0F);
+        double e = Mth.clamp(this.climateSettings.downfall(), 0.0F, 1.0F);
         return DryFoliageColor.get(d, e);
     }
 
     public float getBaseTemperature() {
-        return this.climateSettings.temperature;
+        return this.climateSettings.temperature();
     }
 
     public BiomeSpecialEffects getSpecialEffects() {
@@ -278,104 +277,29 @@ public final class Biome {
         return this.specialEffects.getBackgroundMusicVolume();
     }
 
-    public static class BiomeBuilder {
-        private boolean hasPrecipitation = true;
-        @Nullable
-        private Float temperature;
-        private Biome.TemperatureModifier temperatureModifier = Biome.TemperatureModifier.NONE;
-        @Nullable
-        private Float downfall;
-        @Nullable
-        private BiomeSpecialEffects specialEffects;
-        @Nullable
-        private MobSpawnSettings mobSpawnSettings;
-        @Nullable
-        private BiomeGenerationSettings generationSettings;
-
-        public Biome.BiomeBuilder hasPrecipitation(boolean bl) {
-            this.hasPrecipitation = bl;
-            return this;
-        }
-
-        public Biome.BiomeBuilder temperature(float f) {
-            this.temperature = f;
-            return this;
-        }
-
-        public Biome.BiomeBuilder downfall(float f) {
-            this.downfall = f;
-            return this;
-        }
-
-        public Biome.BiomeBuilder specialEffects(BiomeSpecialEffects biomeSpecialEffects) {
-            this.specialEffects = biomeSpecialEffects;
-            return this;
-        }
-
-        public Biome.BiomeBuilder mobSpawnSettings(MobSpawnSettings mobSpawnSettings) {
-            this.mobSpawnSettings = mobSpawnSettings;
-            return this;
-        }
-
-        public Biome.BiomeBuilder generationSettings(BiomeGenerationSettings biomeGenerationSettings) {
-            this.generationSettings = biomeGenerationSettings;
-            return this;
-        }
-
-        public Biome.BiomeBuilder temperatureAdjustment(Biome.TemperatureModifier temperatureModifier) {
-            this.temperatureModifier = temperatureModifier;
-            return this;
-        }
-
-        public Biome build() {
-            if (this.temperature != null
-                && this.downfall != null
-                && this.specialEffects != null
-                && this.mobSpawnSettings != null
-                && this.generationSettings != null) {
-                return new Biome(
-                    new Biome.ClimateSettings(this.hasPrecipitation, this.temperature, this.temperatureModifier, this.downfall),
-                    this.specialEffects,
-                    this.generationSettings,
-                    this.mobSpawnSettings
-                );
-            } else {
-                throw new IllegalStateException("You are missing parameters to build a proper biome\n" + this);
-            }
-        }
-
-        @Override
-        public String toString() {
-            return "BiomeBuilder{\nhasPrecipitation="
-                + this.hasPrecipitation
-                + ",\ntemperature="
-                + this.temperature
-                + ",\ntemperatureModifier="
-                + this.temperatureModifier
-                + ",\ndownfall="
-                + this.downfall
-                + ",\nspecialEffects="
-                + this.specialEffects
-                + ",\nmobSpawnSettings="
-                + this.mobSpawnSettings
-                + ",\ngenerationSettings="
-                + this.generationSettings
-                + ",\n}";
-        }
+    public BiomeBuilder asBuilder() {
+        return new BiomeBuilder()
+            .climate(this.climateSettings.asBuilder())
+            .specialEffects(this.specialEffects.asBuilder())
+            .mobSpawnSettings(this.mobSettings.asBuilder())
+            .generationSettings(this.generationSettings.asBuilder());
     }
 
-    record ClimateSettings(boolean hasPrecipitation, float temperature, Biome.TemperatureModifier temperatureModifier, float downfall) {
-        public static final MapCodec<Biome.ClimateSettings> CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(
-                    Codec.BOOL.fieldOf("has_precipitation").forGetter(climateSettings -> climateSettings.hasPrecipitation),
-                    Codec.FLOAT.fieldOf("temperature").forGetter(climateSettings -> climateSettings.temperature),
-                    Biome.TemperatureModifier.CODEC
-                        .optionalFieldOf("temperature_modifier", Biome.TemperatureModifier.NONE)
-                        .forGetter(climateSettings -> climateSettings.temperatureModifier),
-                    Codec.FLOAT.fieldOf("downfall").forGetter(climateSettings -> climateSettings.downfall)
-                )
-                .apply(instance, Biome.ClimateSettings::new)
-        );
+    @Override
+    public boolean equals(@Nullable Object object) {
+        if (object == null) {
+            return false;
+        }
+
+        if (!object.getClass().equals(this.getClass())) {
+            return false;
+        }
+
+        Biome biome = (Biome)object;
+        return biome.climateSettings.equals(this.climateSettings)
+            && biome.mobSettings.equals(this.mobSettings)
+            && biome.generationSettings.equals(this.generationSettings)
+            && biome.specialEffects.equals(this.specialEffects);
     }
 
     public enum Precipitation implements StringRepresentable {

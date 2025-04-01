@@ -11,6 +11,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.PlayerUnlocks;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
@@ -32,6 +33,7 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.UnlockCondition;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.pathfinder.PathType;
 
@@ -98,6 +100,14 @@ public abstract class Animal extends AgeableMob {
     }
 
     @Override
+    protected void dropFromLootTable(ServerLevel serverLevel, DamageSource damageSource, boolean bl) {
+        super.dropFromLootTable(serverLevel, damageSource, bl);
+        if (bl && damageSource.getEntity() instanceof Player player && player.isActive(PlayerUnlocks.HUNTER)) {
+            super.dropFromLootTable(serverLevel, damageSource, true);
+        }
+    }
+
+    @Override
     public void readAdditionalSaveData(CompoundTag compoundTag) {
         super.readAdditionalSaveData(compoundTag);
         this.inLove = compoundTag.getIntOr("InLove", 0);
@@ -141,6 +151,10 @@ public abstract class Animal extends AgeableMob {
                 this.usePlayerItem(player, interactionHand, itemStack);
                 this.setInLove(player);
                 this.playEatingSound();
+                if (player instanceof ServerPlayer serverPlayer) {
+                    UnlockCondition.onFedAnimal(player.level(), serverPlayer, this, itemStack);
+                }
+
                 return InteractionResult.SUCCESS_SERVER;
             }
 
@@ -148,6 +162,10 @@ public abstract class Animal extends AgeableMob {
                 this.usePlayerItem(player, interactionHand, itemStack);
                 this.ageUp(getSpeedUpSecondsWhenFeeding(-i), true);
                 this.playEatingSound();
+                if (player instanceof ServerPlayer serverPlayer2) {
+                    UnlockCondition.onFedAnimal(player.level(), serverPlayer2, this, itemStack);
+                }
+
                 return InteractionResult.SUCCESS;
             }
 

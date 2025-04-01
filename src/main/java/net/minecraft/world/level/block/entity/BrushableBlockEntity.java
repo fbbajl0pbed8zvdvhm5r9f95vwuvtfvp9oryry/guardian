@@ -86,7 +86,7 @@ public class BrushableBlockEntity extends BlockEntity {
 
     private void unpackLootTable(ServerLevel serverLevel, LivingEntity livingEntity, ItemStack itemStack) {
         if (this.lootTable != null) {
-            LootTable lootTable = serverLevel.getServer().reloadableRegistries().getLootTable(this.lootTable);
+            LootTable lootTable = serverLevel.theGame().reloadableRegistries().getLootTable(this.lootTable);
             if (livingEntity instanceof ServerPlayer serverPlayer) {
                 CriteriaTriggers.GENERATE_LOOT.trigger(serverPlayer, this.lootTable);
             }

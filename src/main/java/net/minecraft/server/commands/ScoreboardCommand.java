@@ -439,7 +439,7 @@ public class ScoreboardCommand {
         CommandSourceStack commandSourceStack, Collection<ScoreHolder> collection, SuggestionsBuilder suggestionsBuilder
     ) {
         List<String> list = Lists.newArrayList();
-        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
+        Scoreboard scoreboard = commandSourceStack.theGame().getScoreboard();
 
         for (Objective objective : scoreboard.getObjectives()) {
             if (objective.getCriteria() == ObjectiveCriteria.TRIGGER) {
@@ -463,7 +463,7 @@ public class ScoreboardCommand {
     }
 
     private static int getScore(CommandSourceStack commandSourceStack, ScoreHolder scoreHolder, Objective objective) throws CommandSyntaxException {
-        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
+        Scoreboard scoreboard = commandSourceStack.theGame().getScoreboard();
         ReadOnlyScoreInfo readOnlyScoreInfo = scoreboard.getPlayerScoreInfo(scoreHolder, objective);
         if (readOnlyScoreInfo == null) {
             throw ERROR_NO_VALUE.create(objective.getName(), scoreHolder.getFeedbackDisplayName());
@@ -490,7 +490,7 @@ public class ScoreboardCommand {
         Collection<ScoreHolder> collection2,
         Objective objective2
     ) throws CommandSyntaxException {
-        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
+        Scoreboard scoreboard = commandSourceStack.theGame().getScoreboard();
         int i = 0;
 
         for (ScoreHolder scoreHolder : collection) {
@@ -527,7 +527,7 @@ public class ScoreboardCommand {
             throw ERROR_NOT_TRIGGER.create();
         }
 
-        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
+        Scoreboard scoreboard = commandSourceStack.theGame().getScoreboard();
         int i = 0;
 
         for (ScoreHolder scoreHolder : collection) {
@@ -560,7 +560,7 @@ public class ScoreboardCommand {
     }
 
     private static int resetScores(CommandSourceStack commandSourceStack, Collection<ScoreHolder> collection) {
-        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
+        Scoreboard scoreboard = commandSourceStack.theGame().getScoreboard();
 
         for (ScoreHolder scoreHolder : collection) {
             scoreboard.resetAllPlayerScores(scoreHolder);
@@ -576,7 +576,7 @@ public class ScoreboardCommand {
     }
 
     private static int resetScore(CommandSourceStack commandSourceStack, Collection<ScoreHolder> collection, Objective objective) {
-        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
+        Scoreboard scoreboard = commandSourceStack.theGame().getScoreboard();
 
         for (ScoreHolder scoreHolder : collection) {
             scoreboard.resetSinglePlayerScore(scoreHolder, objective);
@@ -600,7 +600,7 @@ public class ScoreboardCommand {
     }
 
     private static int setScore(CommandSourceStack commandSourceStack, Collection<ScoreHolder> collection, Objective objective, int i) {
-        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
+        Scoreboard scoreboard = commandSourceStack.theGame().getScoreboard();
 
         for (ScoreHolder scoreHolder : collection) {
             scoreboard.getOrCreatePlayerScore(scoreHolder, objective).set(i);
@@ -626,7 +626,7 @@ public class ScoreboardCommand {
     private static int setScoreDisplay(
         CommandSourceStack commandSourceStack, Collection<ScoreHolder> collection, Objective objective, @Nullable Component component
     ) {
-        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
+        Scoreboard scoreboard = commandSourceStack.theGame().getScoreboard();
 
         for (ScoreHolder scoreHolder : collection) {
             scoreboard.getOrCreatePlayerScore(scoreHolder, objective).display(component);
@@ -673,7 +673,7 @@ public class ScoreboardCommand {
     private static int setScoreNumberFormat(
         CommandSourceStack commandSourceStack, Collection<ScoreHolder> collection, Objective objective, @Nullable NumberFormat numberFormat
     ) {
-        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
+        Scoreboard scoreboard = commandSourceStack.theGame().getScoreboard();
 
         for (ScoreHolder scoreHolder : collection) {
             scoreboard.getOrCreatePlayerScore(scoreHolder, objective).numberFormatOverride(numberFormat);
@@ -717,7 +717,7 @@ public class ScoreboardCommand {
     }
 
     private static int addScore(CommandSourceStack commandSourceStack, Collection<ScoreHolder> collection, Objective objective, int i) {
-        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
+        Scoreboard scoreboard = commandSourceStack.theGame().getScoreboard();
         int j = 0;
 
         for (ScoreHolder scoreHolder : collection) {
@@ -745,7 +745,7 @@ public class ScoreboardCommand {
     }
 
     private static int removeScore(CommandSourceStack commandSourceStack, Collection<ScoreHolder> collection, Objective objective, int i) {
-        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
+        Scoreboard scoreboard = commandSourceStack.theGame().getScoreboard();
         int j = 0;
 
         for (ScoreHolder scoreHolder : collection) {
@@ -773,7 +773,7 @@ public class ScoreboardCommand {
     }
 
     private static int listTrackedPlayers(CommandSourceStack commandSourceStack) {
-        Collection<ScoreHolder> collection = commandSourceStack.getServer().getScoreboard().getTrackedPlayers();
+        Collection<ScoreHolder> collection = commandSourceStack.theGame().getScoreboard().getTrackedPlayers();
         if (collection.isEmpty()) {
             commandSourceStack.sendSuccess(() -> Component.translatable("commands.scoreboard.players.list.empty"), false);
         } else {
@@ -789,7 +789,7 @@ public class ScoreboardCommand {
     }
 
     private static int listTrackedPlayerScores(CommandSourceStack commandSourceStack, ScoreHolder scoreHolder) {
-        Object2IntMap<Objective> object2IntMap = commandSourceStack.getServer().getScoreboard().listPlayerScores(scoreHolder);
+        Object2IntMap<Objective> object2IntMap = commandSourceStack.theGame().getScoreboard().listPlayerScores(scoreHolder);
         if (object2IntMap.isEmpty()) {
             commandSourceStack.sendSuccess(
                 () -> Component.translatable("commands.scoreboard.players.list.entity.empty", scoreHolder.getFeedbackDisplayName()), false
@@ -814,7 +814,7 @@ public class ScoreboardCommand {
     }
 
     private static int clearDisplaySlot(CommandSourceStack commandSourceStack, DisplaySlot displaySlot) throws CommandSyntaxException {
-        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
+        Scoreboard scoreboard = commandSourceStack.theGame().getScoreboard();
         if (scoreboard.getDisplayObjective(displaySlot) == null) {
             throw ERROR_DISPLAY_SLOT_ALREADY_EMPTY.create();
         }
@@ -825,7 +825,7 @@ public class ScoreboardCommand {
     }
 
     private static int setDisplaySlot(CommandSourceStack commandSourceStack, DisplaySlot displaySlot, Objective objective) throws CommandSyntaxException {
-        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
+        Scoreboard scoreboard = commandSourceStack.theGame().getScoreboard();
         if (scoreboard.getDisplayObjective(displaySlot) == objective) {
             throw ERROR_DISPLAY_SLOT_ALREADY_SET.create();
         }
@@ -897,14 +897,14 @@ public class ScoreboardCommand {
     }
 
     private static int removeObjective(CommandSourceStack commandSourceStack, Objective objective) {
-        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
+        Scoreboard scoreboard = commandSourceStack.theGame().getScoreboard();
         scoreboard.removeObjective(objective);
         commandSourceStack.sendSuccess(() -> Component.translatable("commands.scoreboard.objectives.remove.success", objective.getFormattedDisplayName()), true);
         return scoreboard.getObjectives().size();
     }
 
     private static int addObjective(CommandSourceStack commandSourceStack, String string, ObjectiveCriteria objectiveCriteria, Component component) throws CommandSyntaxException {
-        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
+        Scoreboard scoreboard = commandSourceStack.theGame().getScoreboard();
         if (scoreboard.getObjective(string) != null) {
             throw ERROR_OBJECTIVE_ALREADY_EXISTS.create();
         }
@@ -916,7 +916,7 @@ public class ScoreboardCommand {
     }
 
     private static int listObjectives(CommandSourceStack commandSourceStack) {
-        Collection<Objective> collection = commandSourceStack.getServer().getScoreboard().getObjectives();
+        Collection<Objective> collection = commandSourceStack.theGame().getScoreboard().getObjectives();
         if (collection.isEmpty()) {
             commandSourceStack.sendSuccess(() -> Component.translatable("commands.scoreboard.objectives.list.empty"), false);
         } else {

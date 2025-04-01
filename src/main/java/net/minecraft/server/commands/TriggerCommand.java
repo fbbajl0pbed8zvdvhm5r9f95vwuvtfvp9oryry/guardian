@@ -79,7 +79,7 @@ public class TriggerCommand {
         ScoreHolder scoreHolder = commandSourceStack.getEntity();
         List<String> list = Lists.newArrayList();
         if (scoreHolder != null) {
-            Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
+            Scoreboard scoreboard = commandSourceStack.theGame().getScoreboard();
 
             for (Objective objective : scoreboard.getObjectives()) {
                 if (objective.getCriteria() == ObjectiveCriteria.TRIGGER) {
@@ -95,21 +95,21 @@ public class TriggerCommand {
     }
 
     private static int addValue(CommandSourceStack commandSourceStack, ServerPlayer serverPlayer, Objective objective, int i) throws CommandSyntaxException {
-        ScoreAccess scoreAccess = getScore(commandSourceStack.getServer().getScoreboard(), serverPlayer, objective);
+        ScoreAccess scoreAccess = getScore(commandSourceStack.theGame().getScoreboard(), serverPlayer, objective);
         int j = scoreAccess.add(i);
         commandSourceStack.sendSuccess(() -> Component.translatable("commands.trigger.add.success", objective.getFormattedDisplayName(), i), true);
         return j;
     }
 
     private static int setValue(CommandSourceStack commandSourceStack, ServerPlayer serverPlayer, Objective objective, int i) throws CommandSyntaxException {
-        ScoreAccess scoreAccess = getScore(commandSourceStack.getServer().getScoreboard(), serverPlayer, objective);
+        ScoreAccess scoreAccess = getScore(commandSourceStack.theGame().getScoreboard(), serverPlayer, objective);
         scoreAccess.set(i);
         commandSourceStack.sendSuccess(() -> Component.translatable("commands.trigger.set.success", objective.getFormattedDisplayName(), i), true);
         return i;
     }
 
     private static int simpleTrigger(CommandSourceStack commandSourceStack, ServerPlayer serverPlayer, Objective objective) throws CommandSyntaxException {
-        ScoreAccess scoreAccess = getScore(commandSourceStack.getServer().getScoreboard(), serverPlayer, objective);
+        ScoreAccess scoreAccess = getScore(commandSourceStack.theGame().getScoreboard(), serverPlayer, objective);
         int i = scoreAccess.add(1);
         commandSourceStack.sendSuccess(() -> Component.translatable("commands.trigger.simple.success", objective.getFormattedDisplayName()), true);
         return i;

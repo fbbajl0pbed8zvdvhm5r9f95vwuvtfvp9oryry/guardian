@@ -12,11 +12,13 @@ public class LevelLoadStatusManager {
     private final ClientLevel level;
     private final LevelRenderer levelRenderer;
     private LevelLoadStatusManager.Status status = LevelLoadStatusManager.Status.WAITING_FOR_SERVER;
+    private final boolean lingerScreen;
 
-    public LevelLoadStatusManager(LocalPlayer localPlayer, ClientLevel clientLevel, LevelRenderer levelRenderer) {
+    public LevelLoadStatusManager(LocalPlayer localPlayer, ClientLevel clientLevel, LevelRenderer levelRenderer, boolean bl) {
         this.player = localPlayer;
         this.level = clientLevel;
         this.levelRenderer = levelRenderer;
+        this.lingerScreen = bl;
     }
 
     public void tick() {
@@ -33,7 +35,7 @@ public class LevelLoadStatusManager {
     }
 
     public boolean levelReady() {
-        return this.status == LevelLoadStatusManager.Status.LEVEL_READY;
+        return this.status == LevelLoadStatusManager.Status.LEVEL_READY && !this.lingerScreen;
     }
 
     public void loadingPacketsReceived() {

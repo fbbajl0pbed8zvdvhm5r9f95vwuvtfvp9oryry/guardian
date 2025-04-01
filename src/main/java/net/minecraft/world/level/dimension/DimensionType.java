@@ -8,6 +8,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.nio.file.Path;
 import java.util.Optional;
 import java.util.OptionalLong;
+import java.util.function.UnaryOperator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -16,10 +17,10 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.RegistryFileCodec;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
+import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.util.valueproviders.IntProvider;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -37,7 +38,7 @@ public record DimensionType(
     int height,
     int logicalHeight,
     TagKey<Block> infiniburn,
-    ResourceLocation effectsLocation,
+    DimensionSpecialEffects dimensionSpecialEffects,
     float ambientLight,
     DimensionType.MonsterSettings monsterSettings
 ) {
@@ -63,14 +64,17 @@ public record DimensionType(
                     Codec.intRange(16, Y_SIZE).fieldOf("height").forGetter(DimensionType::height),
                     Codec.intRange(0, Y_SIZE).fieldOf("logical_height").forGetter(DimensionType::logicalHeight),
                     TagKey.hashedCodec(Registries.BLOCK).fieldOf("infiniburn").forGetter(DimensionType::infiniburn),
-                    ResourceLocation.CODEC.fieldOf("effects").orElse(BuiltinDimensionTypes.OVERWORLD_EFFECTS).forGetter(DimensionType::effectsLocation),
+                    DimensionSpecialEffects.CODEC.fieldOf("effects").forGetter(DimensionType::dimensionSpecialEffects),
                     Codec.FLOAT.fieldOf("ambient_light").forGetter(DimensionType::ambientLight),
                     DimensionType.MonsterSettings.CODEC.forGetter(DimensionType::monsterSettings)
                 )
                 .apply(instance, DimensionType::new)
         )
     );
-    public static final StreamCodec<RegistryFriendlyByteBuf, Holder<DimensionType>> STREAM_CODEC = ByteBufCodecs.holderRegistry(Registries.DIMENSION_TYPE);
+    public static final StreamCodec<RegistryFriendlyByteBuf, DimensionType> DIRECT_STREAM_CODEC = ByteBufCodecs.fromCodecWithRegistries(DIRECT_CODEC);
+    public static final StreamCodec<RegistryFriendlyByteBuf, Holder<DimensionType>> STREAM_CODEC = ByteBufCodecs.holder(
+        Registries.DIMENSION_TYPE, DIRECT_STREAM_CODEC
+    );
     public static final int MOON_PHASES = 8;
     public static final float[] MOON_BRIGHTNESS_PER_PHASE = new float[]{1.0F, 0.75F, 0.5F, 0.25F, 0.0F, 0.25F, 0.5F, 0.75F};
     public static final Codec<Holder<DimensionType>> CODEC = RegistryFileCodec.create(Registries.DIMENSION_TYPE, DIRECT_CODEC);
@@ -95,6 +99,30 @@ public record DimensionType(
         if (minY % 16 != 0) {
             throw new IllegalStateException("min_y has to be a multiple of 16");
         }
+    }
+
+    public DimensionType withSpecialEffects(DimensionSpecialEffects dimensionSpecialEffects) {
+        return new DimensionType(
+            this.fixedTime,
+            this.hasSkyLight,
+            this.hasCeiling,
+            this.ultraWarm,
+            this.natural,
+            this.coordinateScale,
+            this.bedWorks,
+            this.respawnAnchorWorks,
+            this.minY,
+            this.height,
+            this.logicalHeight,
+            this.infiniburn,
+            dimensionSpecialEffects,
+            this.ambientLight,
+            this.monsterSettings
+        );
+    }
+
+    public DimensionType withSpecialEffects(UnaryOperator<DimensionSpecialEffects> unaryOperator) {
+        return this.withSpecialEffects(unaryOperator.apply(this.dimensionSpecialEffects));
     }
 
     @Deprecated
@@ -154,6 +182,26 @@ public record DimensionType(
         return this.monsterSettings.piglinSafe();
     }
 
+    public DimensionType asPiglinSafe() {
+        return new DimensionType(
+            this.fixedTime,
+            this.hasSkyLight,
+            this.hasCeiling,
+            this.ultraWarm,
+            this.natural,
+            this.coordinateScale,
+            this.bedWorks,
+            this.respawnAnchorWorks,
+            this.minY,
+            this.height,
+            this.logicalHeight,
+            this.infiniburn,
+            this.dimensionSpecialEffects,
+            this.ambientLight,
+            this.monsterSettings.asPiglinSafe()
+        );
+    }
+
     public boolean hasRaids() {
         return this.monsterSettings.hasRaids();
     }
@@ -166,6 +214,46 @@ public record DimensionType(
         return this.monsterSettings.monsterSpawnBlockLightLimit();
     }
 
+    public DimensionType madeUltrawarm() {
+        return new DimensionType(
+            this.fixedTime,
+            this.hasSkyLight,
+            this.hasCeiling,
+            true,
+            this.natural,
+            this.coordinateScale,
+            this.bedWorks,
+            this.respawnAnchorWorks,
+            this.minY,
+            this.height,
+            this.logicalHeight,
+            this.infiniburn,
+            this.dimensionSpecialEffects,
+            this.ambientLight,
+            this.monsterSettings
+        );
+    }
+
+    public DimensionType withAmbientLight() {
+        return new DimensionType(
+            this.fixedTime,
+            this.hasSkyLight,
+            this.hasCeiling,
+            true,
+            this.natural,
+            this.coordinateScale,
+            this.bedWorks,
+            this.respawnAnchorWorks,
+            this.minY,
+            this.height,
+            this.logicalHeight,
+            this.infiniburn,
+            this.dimensionSpecialEffects,
+            0.1F,
+            new DimensionType.MonsterSettings(true, true, ConstantInt.of(7), 15)
+        );
+    }
+
     public record MonsterSettings(boolean piglinSafe, boolean hasRaids, IntProvider monsterSpawnLightTest, int monsterSpawnBlockLightLimit) {
         public static final MapCodec<DimensionType.MonsterSettings> CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
@@ -176,6 +264,10 @@ public record DimensionType(
                 )
                 .apply(instance, DimensionType.MonsterSettings::new)
         );
+
+        public DimensionType.MonsterSettings asPiglinSafe() {
+            return new DimensionType.MonsterSettings(true, this.hasRaids, this.monsterSpawnLightTest, this.monsterSpawnBlockLightLimit);
+        }
     }
 }
 

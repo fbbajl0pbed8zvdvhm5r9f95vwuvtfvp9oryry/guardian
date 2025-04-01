@@ -37,6 +37,7 @@ public class Pools {
         AncientCityStructurePieces.bootstrap(bootstrapContext);
         TrailRuinsStructurePools.bootstrap(bootstrapContext);
         TrialChambersStructurePools.bootstrap(bootstrapContext);
+        MineExitPools.bootstrap(bootstrapContext);
     }
 }
 

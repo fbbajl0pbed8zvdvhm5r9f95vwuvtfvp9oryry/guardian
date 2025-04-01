@@ -32,6 +32,7 @@ import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
+import net.minecraft.world.level.biome.BiomeSpecialEffects;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.GenerationStep;
@@ -60,8 +61,13 @@ public abstract class Structure {
         this.settings = structureSettings;
     }
 
-    public HolderSet<Biome> biomes() {
-        return this.settings.biomes;
+    public HolderSet<Biome> filteredBiomes(HolderSet<Biome> holderSet) {
+        HolderSet<Biome> holderSet2 = this.settings.biomes.orElse(holderSet);
+        return this.settings.requiredExitType != BiomeSpecialEffects.ExitType.NONE
+            ? HolderSet.direct(
+                holderSet2.stream().filter(holder -> this.settings.requiredExitType == holder.value().getSpecialEffects().getExitType()).toList()
+            )
+            : holderSet2;
     }
 
     public Map<MobCategory, StructureSpawnOverride> spawnOverrides() {
@@ -269,14 +275,22 @@ public abstract class Structure {
     }
 
     public record StructureSettings(
-        HolderSet<Biome> biomes, Map<MobCategory, StructureSpawnOverride> spawnOverrides, GenerationStep.Decoration step, TerrainAdjustment terrainAdaptation
+        Optional<HolderSet<Biome>> biomes,
+        BiomeSpecialEffects.ExitType requiredExitType,
+        Map<MobCategory, StructureSpawnOverride> spawnOverrides,
+        GenerationStep.Decoration step,
+        TerrainAdjustment terrainAdaptation
     ) {
         static final Structure.StructureSettings DEFAULT = new Structure.StructureSettings(
-            HolderSet.direct(), Map.of(), GenerationStep.Decoration.SURFACE_STRUCTURES, TerrainAdjustment.NONE
+            Optional.of(HolderSet.direct()), BiomeSpecialEffects.ExitType.NONE, Map.of(), GenerationStep.Decoration.SURFACE_STRUCTURES, TerrainAdjustment.NONE
         );
         public static final MapCodec<Structure.StructureSettings> CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
-                    RegistryCodecs.homogeneousList(Registries.BIOME).fieldOf("biomes").forGetter(Structure.StructureSettings::biomes),
+                    RegistryCodecs.homogeneousList(Registries.BIOME).optionalFieldOf("biomes").forGetter(Structure.StructureSettings::biomes),
+                    BiomeSpecialEffects.ExitType.CODEC
+                        .fieldOf("required_exit_type")
+                        .orElse(BiomeSpecialEffects.ExitType.NONE)
+                        .forGetter(Structure.StructureSettings::requiredExitType),
                     Codec.simpleMap(MobCategory.CODEC, StructureSpawnOverride.CODEC, StringRepresentable.keys(MobCategory.values()))
                         .fieldOf("spawn_overrides")
                         .forGetter(Structure.StructureSettings::spawnOverrides),
@@ -289,11 +303,15 @@ public abstract class Structure {
         );
 
         public StructureSettings(HolderSet<Biome> holderSet) {
-            this(holderSet, DEFAULT.spawnOverrides, DEFAULT.step, DEFAULT.terrainAdaptation);
+            this(Optional.of(holderSet), DEFAULT.requiredExitType, DEFAULT.spawnOverrides, DEFAULT.step, DEFAULT.terrainAdaptation);
+        }
+
+        public StructureSettings(BiomeSpecialEffects.ExitType exitType) {
+            this(Optional.empty(), exitType, DEFAULT.spawnOverrides, DEFAULT.step, DEFAULT.terrainAdaptation);
         }
 
         public static class Builder {
-            private final HolderSet<Biome> biomes;
+            private final Optional<HolderSet<Biome>> biomes;
             private Map<MobCategory, StructureSpawnOverride> spawnOverrides;
             private GenerationStep.Decoration step;
             private TerrainAdjustment terrainAdaption;
@@ -302,7 +320,14 @@ public abstract class Structure {
                 this.spawnOverrides = Structure.StructureSettings.DEFAULT.spawnOverrides;
                 this.step = Structure.StructureSettings.DEFAULT.step;
                 this.terrainAdaption = Structure.StructureSettings.DEFAULT.terrainAdaptation;
-                this.biomes = holderSet;
+                this.biomes = Optional.of(holderSet);
+            }
+
+            public Builder() {
+                this.spawnOverrides = Structure.StructureSettings.DEFAULT.spawnOverrides;
+                this.step = Structure.StructureSettings.DEFAULT.step;
+                this.terrainAdaption = Structure.StructureSettings.DEFAULT.terrainAdaptation;
+                this.biomes = Optional.empty();
             }
 
             public Structure.StructureSettings.Builder spawnOverrides(Map<MobCategory, StructureSpawnOverride> map) {
@@ -321,7 +346,9 @@ public abstract class Structure {
             }
 
             public Structure.StructureSettings build() {
-                return new Structure.StructureSettings(this.biomes, this.spawnOverrides, this.step, this.terrainAdaption);
+                return new Structure.StructureSettings(
+                    this.biomes, Structure.StructureSettings.DEFAULT.requiredExitType, this.spawnOverrides, this.step, this.terrainAdaption
+                );
             }
         }
     }

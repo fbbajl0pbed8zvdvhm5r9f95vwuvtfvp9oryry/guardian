@@ -164,6 +164,7 @@ public class DamageTypeTagsProvider extends TagsProvider<DamageType> {
                 DamageTypes.INDIRECT_MAGIC,
                 DamageTypes.MAGIC,
                 DamageTypes.MOB_ATTACK,
+                DamageTypes.DEVOUR,
                 DamageTypes.MOB_PROJECTILE,
                 DamageTypes.PLAYER_EXPLOSION,
                 DamageTypes.SONIC_BOOM,

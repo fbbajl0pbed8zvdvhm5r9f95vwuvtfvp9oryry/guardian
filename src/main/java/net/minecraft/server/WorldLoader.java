@@ -89,7 +89,7 @@ public class WorldLoader {
 
     public record PackConfig(PackRepository packRepository, WorldDataConfiguration initialDataConfig, boolean safeMode, boolean initMode) {
         public Pair<WorldDataConfiguration, CloseableResourceManager> createResourceManager() {
-            WorldDataConfiguration worldDataConfiguration = MinecraftServer.configurePackRepository(
+            WorldDataConfiguration worldDataConfiguration = PackStuff.configurePackRepository(
                 this.packRepository, this.initialDataConfig, this.initMode, this.safeMode
             );
             List<PackResources> list = this.packRepository.openAllSelected();

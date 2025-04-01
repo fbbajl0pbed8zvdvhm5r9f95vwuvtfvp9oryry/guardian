@@ -58,7 +58,7 @@ public class BossBarCommands {
         Component.translatable("commands.bossbar.set.visibility.unchanged.visible")
     );
     public static final SuggestionProvider<CommandSourceStack> SUGGEST_BOSS_BAR = (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggestResource(
-        commandContext.getSource().getServer().getCustomBossEvents().getIds(), suggestionsBuilder
+        commandContext.getSource().theGame().getCustomBossEvents().getIds(), suggestionsBuilder
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher, CommandBuildContext commandBuildContext) {
@@ -423,7 +423,7 @@ public class BossBarCommands {
     }
 
     private static int listBars(CommandSourceStack commandSourceStack) {
-        Collection<CustomBossEvent> collection = commandSourceStack.getServer().getCustomBossEvents().getEvents();
+        Collection<CustomBossEvent> collection = commandSourceStack.theGame().getCustomBossEvents().getEvents();
         if (collection.isEmpty()) {
             commandSourceStack.sendSuccess(() -> Component.translatable("commands.bossbar.list.bars.none"), false);
         } else {
@@ -439,7 +439,7 @@ public class BossBarCommands {
     }
 
     private static int createBar(CommandSourceStack commandSourceStack, ResourceLocation resourceLocation, Component component) throws CommandSyntaxException {
-        CustomBossEvents customBossEvents = commandSourceStack.getServer().getCustomBossEvents();
+        CustomBossEvents customBossEvents = commandSourceStack.theGame().getCustomBossEvents();
         if (customBossEvents.get(resourceLocation) != null) {
             throw ERROR_ALREADY_EXISTS.create(resourceLocation.toString());
         }
@@ -450,8 +450,7 @@ public class BossBarCommands {
     }
 
     private static int removeBar(CommandSourceStack commandSourceStack, CustomBossEvent customBossEvent) {
-        CustomBossEvents customBossEvents = commandSourceStack.getServer().getCustomBossEvents();
-        customBossEvent.removeAllPlayers();
+        CustomBossEvents customBossEvents = commandSourceStack.theGame().getCustomBossEvents();
         customBossEvents.remove(customBossEvent);
         commandSourceStack.sendSuccess(() -> Component.translatable("commands.bossbar.remove.success", customBossEvent.getDisplayName()), true);
         return customBossEvents.getEvents().size();
@@ -459,7 +458,7 @@ public class BossBarCommands {
 
     public static CustomBossEvent getBossBar(CommandContext<CommandSourceStack> commandContext) throws CommandSyntaxException {
         ResourceLocation resourceLocation = ResourceLocationArgument.getId(commandContext, "id");
-        CustomBossEvent customBossEvent = commandContext.getSource().getServer().getCustomBossEvents().get(resourceLocation);
+        CustomBossEvent customBossEvent = commandContext.getSource().theGame().getCustomBossEvents().get(resourceLocation);
         if (customBossEvent == null) {
             throw ERROR_DOESNT_EXIST.create(resourceLocation.toString());
         } else {

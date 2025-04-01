@@ -33,6 +33,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.numbers.StyledFormat;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.players.PlayerUnlocks;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
@@ -172,6 +173,7 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
         playerRenderState.stingerCount = abstractClientPlayer.getStingerCount();
         playerRenderState.useItemRemainingTicks = abstractClientPlayer.getUseItemRemainingTicks();
         playerRenderState.swinging = abstractClientPlayer.swinging;
+        playerRenderState.isCampfirePlayer = abstractClientPlayer.isActive(PlayerUnlocks.YOU_ARE_THE_CAMPFIRE);
         playerRenderState.isSpectator = abstractClientPlayer.isSpectator();
         playerRenderState.showHat = abstractClientPlayer.isModelPartShown(PlayerModelPart.HAT);
         playerRenderState.showJacket = abstractClientPlayer.isModelPartShown(PlayerModelPart.JACKET);

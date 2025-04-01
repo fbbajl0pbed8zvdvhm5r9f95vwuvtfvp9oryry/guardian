@@ -11,13 +11,7 @@ public class VanillaAdvancementProvider {
         return new AdvancementProvider(
             packOutput,
             completableFuture,
-            List.of(
-                new VanillaTheEndAdvancements(),
-                new VanillaHusbandryAdvancements(),
-                new VanillaAdventureAdvancements(),
-                new VanillaNetherAdvancements(),
-                new VanillaStoryAdvancements()
-            )
+            List.of(new VanillaMineAdvancements(), new VanillaUnlockAdvancements(), new VanillaFeatsAdvancements(), new VanillaStoryAdvancements())
         );
     }
 }

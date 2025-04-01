@@ -50,7 +50,8 @@ public record PlayerPredicate(
     Object2BooleanMap<ResourceKey<Recipe<?>>> recipes,
     Map<ResourceLocation, PlayerPredicate.AdvancementPredicate> advancements,
     Optional<EntityPredicate> lookingAt,
-    Optional<InputPredicate> input
+    Optional<InputPredicate> input,
+    UnlockPredicate unlocks
 ) implements EntitySubPredicate {
     public static final int LOOKING_AT_RANGE = 100;
     public static final MapCodec<PlayerPredicate> CODEC = RecordCodecBuilder.mapCodec(
@@ -63,7 +64,8 @@ public record PlayerPredicate(
                     .optionalFieldOf("advancements", Map.of())
                     .forGetter(PlayerPredicate::advancements),
                 EntityPredicate.CODEC.optionalFieldOf("looking_at").forGetter(PlayerPredicate::lookingAt),
-                InputPredicate.CODEC.optionalFieldOf("input").forGetter(PlayerPredicate::input)
+                InputPredicate.CODEC.optionalFieldOf("input").forGetter(PlayerPredicate::input),
+                UnlockPredicate.CODEC.optionalFieldOf("unlocks", UnlockPredicate.ANY).forGetter(PlayerPredicate::unlocks)
             )
             .apply(instance, PlayerPredicate::new)
     );
@@ -99,7 +101,7 @@ public record PlayerPredicate(
 
             if (!this.advancements.isEmpty()) {
                 PlayerAdvancements playerAdvancements = serverPlayer.getAdvancements();
-                ServerAdvancementManager serverAdvancementManager = serverPlayer.getServer().getAdvancements();
+                ServerAdvancementManager serverAdvancementManager = serverPlayer.theGame().getAdvancements();
 
                 for (java.util.Map.Entry<ResourceLocation, PlayerPredicate.AdvancementPredicate> entry2 : this.advancements.entrySet()) {
                     AdvancementHolder advancementHolder = serverAdvancementManager.get(entry2.getKey());
@@ -126,7 +128,7 @@ public record PlayerPredicate(
                 }
             }
 
-            return !this.input.isPresent() || this.input.get().matches(serverPlayer.getLastClientInput());
+            return this.input.isPresent() && !this.input.get().matches(serverPlayer.getLastClientInput()) ? false : this.unlocks.test(serverPlayer);
         }
     }
 
@@ -183,6 +185,7 @@ public record PlayerPredicate(
         private final Map<ResourceLocation, PlayerPredicate.AdvancementPredicate> advancements = Maps.newHashMap();
         private Optional<EntityPredicate> lookingAt = Optional.empty();
         private Optional<InputPredicate> input = Optional.empty();
+        private Optional<UnlockPredicate> unlocks = Optional.empty();
 
         public static PlayerPredicate.Builder player() {
             return new PlayerPredicate.Builder();
@@ -228,8 +231,22 @@ public record PlayerPredicate(
             return this;
         }
 
+        public PlayerPredicate.Builder withPlayerUnlocks(UnlockPredicate.Builder builder) {
+            this.unlocks = Optional.of(builder.build());
+            return this;
+        }
+
         public PlayerPredicate build() {
-            return new PlayerPredicate(this.level, this.gameType, this.stats.build(), this.recipes, this.advancements, this.lookingAt, this.input);
+            return new PlayerPredicate(
+                this.level,
+                this.gameType,
+                this.stats.build(),
+                this.recipes,
+                this.advancements,
+                this.lookingAt,
+                this.input,
+                this.unlocks.orElse(UnlockPredicate.ANY)
+            );
         }
     }
 

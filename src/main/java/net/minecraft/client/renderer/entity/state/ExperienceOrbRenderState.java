@@ -5,6 +5,6 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class ExperienceOrbRenderState extends EntityRenderState {
-    public int icon;
+    public int icon = 5;
 }
 

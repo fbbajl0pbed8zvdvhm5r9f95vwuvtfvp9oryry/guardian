@@ -100,6 +100,8 @@ public interface ClientGamePacketListener extends ClientPongPacketListener, Clie
 
     void handleRespawn(ClientboundRespawnPacket clientboundRespawnPacket);
 
+    void handleUpdateUnlockedEffects(ClientboundUpdateUnlockedEffectsPacket clientboundUpdateUnlockedEffectsPacket);
+
     void handleRotateMob(ClientboundRotateHeadPacket clientboundRotateHeadPacket);
 
     void handleSetHeldSlot(ClientboundSetHeldSlotPacket clientboundSetHeldSlotPacket);
@@ -174,6 +176,8 @@ public interface ClientGamePacketListener extends ClientPongPacketListener, Clie
 
     void handleMoveVehicle(ClientboundMoveVehiclePacket clientboundMoveVehiclePacket);
 
+    void handleUpdatePlayerUnlocksPacket(ClientboundUpdatePlayerUnlocksPacket clientboundUpdatePlayerUnlocksPacket);
+
     void handleUpdateAdvancementsPacket(ClientboundUpdateAdvancementsPacket clientboundUpdateAdvancementsPacket);
 
     void handleSelectAdvancementsTab(ClientboundSelectAdvancementsTabPacket clientboundSelectAdvancementsTabPacket);
@@ -196,7 +200,9 @@ public interface ClientGamePacketListener extends ClientPongPacketListener, Clie
 
     void handleOpenBook(ClientboundOpenBookPacket clientboundOpenBookPacket);
 
-    void handleOpenScreen(ClientboundOpenScreenPacket clientboundOpenScreenPacket);
+    void handleWindowScreen(ClientboundOpenWindowPacket clientboundOpenWindowPacket);
+
+    void handleUpdateScreen(ClientboundUpdateScreenPacket clientboundUpdateScreenPacket);
 
     void handleMerchantOffers(ClientboundMerchantOffersPacket clientboundMerchantOffersPacket);
 
@@ -241,5 +247,9 @@ public interface ClientGamePacketListener extends ClientPongPacketListener, Clie
     void handleSetPlayerInventory(ClientboundSetPlayerInventoryPacket clientboundSetPlayerInventoryPacket);
 
     void handleTestInstanceBlockStatus(ClientboundTestInstanceBlockStatus clientboundTestInstanceBlockStatus);
+
+    void handleOpenDoorPacket(ClientboundOpenDoorPacket clientboundOpenDoorPacket);
+
+    void handleChangeDimensionType(ClientboundChangeDimensionTypePacket clientboundChangeDimensionTypePacket);
 }
 

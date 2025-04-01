@@ -2544,28 +2544,6 @@ public class Blocks {
         properties -> new LayeredCauldronBlock(Biome.Precipitation.SNOW, CauldronInteraction.POWDER_SNOW, properties),
         BlockBehaviour.Properties.ofLegacyCopy(CAULDRON)
     );
-    public static final Block END_PORTAL = register(
-        "end_portal",
-        EndPortalBlock::new,
-        BlockBehaviour.Properties.of()
-            .mapColor(MapColor.COLOR_BLACK)
-            .noCollission()
-            .lightLevel(blockStatex -> 15)
-            .strength(-1.0F, 3600000.0F)
-            .noLootTable()
-            .pushReaction(PushReaction.BLOCK)
-    );
-    public static final Block END_PORTAL_FRAME = register(
-        "end_portal_frame",
-        EndPortalFrameBlock::new,
-        BlockBehaviour.Properties.of()
-            .mapColor(MapColor.COLOR_GREEN)
-            .instrument(NoteBlockInstrument.BASEDRUM)
-            .sound(SoundType.GLASS)
-            .lightLevel(blockStatex -> 1)
-            .strength(-1.0F, 3600000.0F)
-            .noLootTable()
-    );
     public static final Block END_STONE = register(
         "end_stone",
         BlockBehaviour.Properties.of().mapColor(MapColor.SAND).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(3.0F, 9.0F)
@@ -4419,6 +4397,25 @@ public class Blocks {
             .noLootTable()
             .pushReaction(PushReaction.BLOCK)
     );
+    public static final Block MINE_TRAVELLING_BLOCK = register(
+        "mine_travelling_block",
+        MineTravellingBlock::new,
+        BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_BLACK)
+            .lightLevel(blockStatex -> 15)
+            .strength(-1.0F, 3600000.0F)
+            .noLootTable()
+            .pushReaction(PushReaction.BLOCK)
+    );
+    public static final Block MINE_REVISITOR = register(
+        "mine_revisitor",
+        MineRevisitorBlock::new,
+        BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_BLACK)
+            .lightLevel(blockStatex -> 15)
+            .strength(-1.0F, 3600000.0F)
+            .pushReaction(PushReaction.BLOCK)
+    );
     public static final Block REPEATING_COMMAND_BLOCK = register(
         "repeating_command_block",
         properties -> new CommandBlock(false, properties),
@@ -5446,6 +5443,11 @@ public class Blocks {
         CartographyTableBlock::new,
         BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).strength(2.5F).sound(SoundType.WOOD).ignitedByLava()
     );
+    public static final Block MINE_CRAFTER = register(
+        "mine_crafter",
+        MineCrafterBlock::new,
+        BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).strength(2.5F).sound(SoundType.WOOD).strength(-1.0F)
+    );
     public static final Block FLETCHING_TABLE = register(
         "fletching_table",
         FletchingTableBlock::new,
@@ -5987,6 +5989,11 @@ public class Blocks {
     );
     public static final Block POLISHED_BLACKSTONE_WALL = register(
         "polished_blackstone_wall", WallBlock::new, BlockBehaviour.Properties.ofLegacyCopy(POLISHED_BLACKSTONE).forceSolidOn()
+    );
+    public static final Block DIMENSION_CONTROL = register(
+        "dimension_control",
+        DimensionControlBlock::new,
+        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).instrument(NoteBlockInstrument.BANJO).strength(2.5F).sound(SoundType.WOOD)
     );
     public static final Block CHISELED_NETHER_BRICKS = register(
         "chiseled_nether_bricks",
@@ -6888,6 +6895,26 @@ public class Blocks {
     public static final Block POTTED_CLOSED_EYEBLOSSOM = register(
         "potted_closed_eyeblossom", properties -> new FlowerPotBlock(CLOSED_EYEBLOSSOM, properties), flowerPotProperties().randomTicks()
     );
+    public static final Block SKY = register(
+        "sky",
+        TransparentBlock::new,
+        BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_BLUE)
+            .lightLevel(blockStatex -> 15)
+            .strength(-1.0F, 3600000.0F)
+            .noLootTable()
+            .pushReaction(PushReaction.BLOCK)
+    );
+    public static final Block SHIMMERING_DOOR = register(
+        "shimmering_door",
+        properties -> new ShimmeringDoorBlock(BlockSetType.IRON, properties),
+        BlockBehaviour.Properties.of()
+            .mapColor(MapColor.COLOR_BLUE)
+            .lightLevel(blockStatex -> 15)
+            .strength(-1.0F, 3600000.0F)
+            .noLootTable()
+            .pushReaction(PushReaction.BLOCK)
+    );
     public static final Block FIREFLY_BUSH = register(
         "firefly_bush",
         FireflyBushBlock::new,
@@ -6900,6 +6927,8 @@ public class Blocks {
             .sound(SoundType.SWEET_BERRY_BUSH)
             .pushReaction(PushReaction.DESTROY)
     );
+    public static final Block TROPHY = register("trophy", TrophyBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).noCollission());
+    public static final Block MOB_TROPHY = register("mob_trophy", MobTrophyBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.GOLD).noCollission());
 
     private static ToIntFunction<BlockState> litBlockEmission(int i) {
         return blockState -> blockState.getValue(BlockStateProperties.LIT) ? i : 0;

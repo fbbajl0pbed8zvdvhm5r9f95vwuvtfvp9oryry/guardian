@@ -29,7 +29,8 @@ public class PoiTypeTagsProvider extends TagsProvider<PoiType> {
                 PoiTypes.MASON,
                 PoiTypes.SHEPHERD,
                 PoiTypes.TOOLSMITH,
-                PoiTypes.WEAPONSMITH
+                PoiTypes.WEAPONSMITH,
+                PoiTypes.LODESTONE
             );
         this.tag(PoiTypeTags.VILLAGE).addTag(PoiTypeTags.ACQUIRABLE_JOB_SITE).add(PoiTypes.HOME, PoiTypes.MEETING);
         this.tag(PoiTypeTags.BEE_HOME).add(PoiTypes.BEEHIVE, PoiTypes.BEE_NEST);

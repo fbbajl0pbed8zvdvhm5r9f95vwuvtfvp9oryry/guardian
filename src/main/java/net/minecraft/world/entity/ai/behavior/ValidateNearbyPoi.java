@@ -26,7 +26,7 @@ public class ValidateNearbyPoi {
                 GlobalPos globalPos = instance.get(memoryAccessor);
                 BlockPos blockPos = globalPos.pos();
                 if (serverLevel.dimension() == globalPos.dimension() && blockPos.closerToCenterThan(livingEntity.position(), 16.0)) {
-                    ServerLevel serverLevel2 = serverLevel.getServer().getLevel(globalPos.dimension());
+                    ServerLevel serverLevel2 = serverLevel.theGame().getLevel(globalPos.dimension());
                     if (serverLevel2 == null || !serverLevel2.getPoiManager().exists(blockPos, predicate)) {
                         memoryAccessor.erase();
                     } else if (bedIsOccupied(serverLevel2, blockPos, livingEntity)) {

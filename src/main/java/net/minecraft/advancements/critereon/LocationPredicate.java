@@ -2,11 +2,15 @@ package net.minecraft.advancements.critereon;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.RegistryCodecs;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -14,17 +18,21 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.mines.SpecialMine;
+import net.minecraft.world.level.mines.WorldEffect;
 
 public record LocationPredicate(
     Optional<LocationPredicate.PositionPredicate> position,
     Optional<HolderSet<Biome>> biomes,
     Optional<HolderSet<Structure>> structures,
     Optional<ResourceKey<Level>> dimension,
+    Optional<ResourceKey<SpecialMine>> specialMine,
     Optional<Boolean> smokey,
     Optional<LightPredicate> light,
     Optional<BlockPredicate> block,
     Optional<FluidPredicate> fluid,
-    Optional<Boolean> canSeeSky
+    Optional<Boolean> canSeeSky,
+    List<WorldEffect> worldEffects
 ) {
     public static final Codec<LocationPredicate> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
@@ -32,11 +40,13 @@ public record LocationPredicate(
                 RegistryCodecs.homogeneousList(Registries.BIOME).optionalFieldOf("biomes").forGetter(LocationPredicate::biomes),
                 RegistryCodecs.homogeneousList(Registries.STRUCTURE).optionalFieldOf("structures").forGetter(LocationPredicate::structures),
                 ResourceKey.codec(Registries.DIMENSION).optionalFieldOf("dimension").forGetter(LocationPredicate::dimension),
+                ResourceKey.codec(Registries.SPECIAL_MINE).optionalFieldOf("special_mine").forGetter(LocationPredicate::specialMine),
                 Codec.BOOL.optionalFieldOf("smokey").forGetter(LocationPredicate::smokey),
                 LightPredicate.CODEC.optionalFieldOf("light").forGetter(LocationPredicate::light),
                 BlockPredicate.CODEC.optionalFieldOf("block").forGetter(LocationPredicate::block),
                 FluidPredicate.CODEC.optionalFieldOf("fluid").forGetter(LocationPredicate::fluid),
-                Codec.BOOL.optionalFieldOf("can_see_sky").forGetter(LocationPredicate::canSeeSky)
+                Codec.BOOL.optionalFieldOf("can_see_sky").forGetter(LocationPredicate::canSeeSky),
+                WorldEffect.CODEC.listOf().optionalFieldOf("effects", List.of()).forGetter(LocationPredicate::worldEffects)
             )
             .apply(instance, LocationPredicate::new)
     );
@@ -50,19 +60,38 @@ public record LocationPredicate(
             return false;
         }
 
-        BlockPos blockPos = BlockPos.containing(d, e, f);
-        boolean bl = serverLevel.isLoaded(blockPos);
-        if (!this.biomes.isPresent() || bl && this.biomes.get().contains(serverLevel.getBiome(blockPos))) {
-            if (!this.structures.isPresent() || bl && serverLevel.structureManager().getStructureWithPieceAt(blockPos, this.structures.get()).isValid()) {
-                if (!this.smokey.isPresent() || bl && this.smokey.get() == CampfireBlock.isSmokeyPos(serverLevel, blockPos)) {
-                    if (this.light.isPresent() && !this.light.get().matches(serverLevel, blockPos)) {
-                        return false;
-                    } else if (this.block.isPresent() && !this.block.get().matches(serverLevel, blockPos)) {
-                        return false;
+        Optional<ResourceKey<SpecialMine>> optional = serverLevel.specialMine().flatMap(BuiltInRegistries.SPECIAL_MINE::getResourceKey);
+        if (!this.specialMine.isPresent() || !optional.isEmpty() && this.specialMine.get() == optional.get()) {
+            BlockPos blockPos = BlockPos.containing(d, e, f);
+            boolean bl = serverLevel.isLoaded(blockPos);
+            if (!this.biomes.isPresent() || bl && this.biomes.get().contains(serverLevel.getBiome(blockPos))) {
+                if (!this.structures.isPresent() || bl && serverLevel.structureManager().getStructureWithPieceAt(blockPos, this.structures.get()).isValid()) {
+                    if (!this.smokey.isPresent() || bl && this.smokey.get() == CampfireBlock.isSmokeyPos(serverLevel, blockPos)) {
+                        if (this.light.isPresent() && !this.light.get().matches(serverLevel, blockPos)) {
+                            return false;
+                        }
+
+                        if (this.block.isPresent() && !this.block.get().matches(serverLevel, blockPos)) {
+                            return false;
+                        }
+
+                        if (this.fluid.isPresent() && !this.fluid.get().matches(serverLevel, blockPos)) {
+                            return false;
+                        }
+
+                        if (this.canSeeSky.isPresent() && this.canSeeSky.get() != serverLevel.canSeeSky(blockPos)) {
+                            return false;
+                        }
+
+                        for (WorldEffect worldEffect : this.worldEffects) {
+                            if (!serverLevel.isActive(worldEffect)) {
+                                return false;
+                            }
+                        }
+
+                        return true;
                     } else {
-                        return this.fluid.isPresent() && !this.fluid.get().matches(serverLevel, blockPos)
-                            ? false
-                            : !this.canSeeSky.isPresent() || this.canSeeSky.get() == serverLevel.canSeeSky(blockPos);
+                        return false;
                     }
                 } else {
                     return false;
@@ -82,11 +111,13 @@ public record LocationPredicate(
         private Optional<HolderSet<Biome>> biomes = Optional.empty();
         private Optional<HolderSet<Structure>> structures = Optional.empty();
         private Optional<ResourceKey<Level>> dimension = Optional.empty();
+        private Optional<ResourceKey<SpecialMine>> specialMine = Optional.empty();
         private Optional<Boolean> smokey = Optional.empty();
         private Optional<LightPredicate> light = Optional.empty();
         private Optional<BlockPredicate> block = Optional.empty();
         private Optional<FluidPredicate> fluid = Optional.empty();
         private Optional<Boolean> canSeeSky = Optional.empty();
+        private List<WorldEffect> effects = new ArrayList<>();
 
         public static LocationPredicate.Builder location() {
             return new LocationPredicate.Builder();
@@ -138,6 +169,11 @@ public record LocationPredicate(
             return this;
         }
 
+        public LocationPredicate.Builder setSpecialMine(ResourceKey<SpecialMine> resourceKey) {
+            this.specialMine = Optional.of(resourceKey);
+            return this;
+        }
+
         public LocationPredicate.Builder setLight(LightPredicate.Builder builder) {
             this.light = Optional.of(builder.build());
             return this;
@@ -163,10 +199,25 @@ public record LocationPredicate(
             return this;
         }
 
+        public LocationPredicate.Builder hasWorldEffects(WorldEffect... worldEffects) {
+            this.effects.addAll(Arrays.asList(worldEffects));
+            return this;
+        }
+
         public LocationPredicate build() {
             Optional<LocationPredicate.PositionPredicate> optional = LocationPredicate.PositionPredicate.of(this.x, this.y, this.z);
             return new LocationPredicate(
-                optional, this.biomes, this.structures, this.dimension, this.smokey, this.light, this.block, this.fluid, this.canSeeSky
+                optional,
+                this.biomes,
+                this.structures,
+                this.dimension,
+                this.specialMine,
+                this.smokey,
+                this.light,
+                this.block,
+                this.fluid,
+                this.canSeeSky,
+                List.copyOf(this.effects)
             );
         }
     }

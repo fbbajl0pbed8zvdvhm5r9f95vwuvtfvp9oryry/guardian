@@ -26,6 +26,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.mines.WorldEffects;
 import net.minecraft.world.level.pathfinder.PathType;
 
 public class WitherSkeleton extends AbstractSkeleton {
@@ -72,10 +73,12 @@ public class WitherSkeleton extends AbstractSkeleton {
 
     @Override
     protected void dropCustomDeathLoot(ServerLevel serverLevel, DamageSource damageSource, boolean bl) {
-        super.dropCustomDeathLoot(serverLevel, damageSource, bl);
-        if (damageSource.getEntity() instanceof Creeper creeper && creeper.canDropMobsSkull()) {
-            creeper.increaseDroppedSkulls();
-            this.spawnAtLocation(serverLevel, Items.WITHER_SKELETON_SKULL);
+        if (!serverLevel.isActive(WorldEffects.NO_DROPS)) {
+            super.dropCustomDeathLoot(serverLevel, damageSource, bl);
+            if (damageSource.getEntity() instanceof Creeper creeper && creeper.canDropMobsSkull()) {
+                creeper.increaseDroppedSkulls();
+                this.spawnAtLocation(serverLevel, Items.WITHER_SKELETON_SKULL);
+            }
         }
     }
 

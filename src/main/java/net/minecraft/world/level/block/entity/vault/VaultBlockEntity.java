@@ -312,7 +312,7 @@ public class VaultBlockEntity extends BlockEntity {
         }
 
         private static ItemStack getRandomDisplayItemFromLootTable(ServerLevel serverLevel, BlockPos blockPos, ResourceKey<LootTable> resourceKey) {
-            LootTable lootTable = serverLevel.getServer().reloadableRegistries().getLootTable(resourceKey);
+            LootTable lootTable = serverLevel.theGame().reloadableRegistries().getLootTable(resourceKey);
             LootParams lootParams = new LootParams.Builder(serverLevel)
                 .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(blockPos))
                 .create(LootContextParamSets.VAULT);
@@ -338,7 +338,7 @@ public class VaultBlockEntity extends BlockEntity {
         private static List<ItemStack> resolveItemsToEject(
             ServerLevel serverLevel, VaultConfig vaultConfig, BlockPos blockPos, Player player, ItemStack itemStack
         ) {
-            LootTable lootTable = serverLevel.getServer().reloadableRegistries().getLootTable(vaultConfig.lootTable());
+            LootTable lootTable = serverLevel.theGame().reloadableRegistries().getLootTable(vaultConfig.lootTable());
             LootParams lootParams = new LootParams.Builder(serverLevel)
                 .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(blockPos))
                 .withLuck(player.getLuck())

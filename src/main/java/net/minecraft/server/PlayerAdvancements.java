@@ -43,6 +43,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.UnlockCondition;
 import org.slf4j.Logger;
 
 public class PlayerAdvancements {
@@ -175,6 +176,7 @@ public class PlayerAdvancements {
             this.progressChanged.add(advancementHolder);
             bl = true;
             if (!bl2 && advancementProgress.isDone()) {
+                UnlockCondition.onPlayerAdvancement(this.player.level(), this.player, advancementHolder);
                 advancementHolder.value().rewards().grant(this.player);
                 advancementHolder.value().display().ifPresent(displayInfo -> {
                     if (displayInfo.shouldAnnounceChat() && this.player.serverLevel().getGameRules().getBoolean(GameRules.RULE_ANNOUNCE_ADVANCEMENTS)) {

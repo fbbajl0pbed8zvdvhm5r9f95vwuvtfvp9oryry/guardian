@@ -60,6 +60,7 @@ import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.item.component.DamageResistant;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.component.ItemExchangeValue;
 import net.minecraft.world.item.component.ProvidesTrimMaterial;
 import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.item.component.TooltipDisplay;
@@ -95,6 +96,8 @@ public class Item implements FeatureElement, ItemLike {
     public static final ResourceLocation BASE_ATTACK_DAMAGE_ID = ResourceLocation.withDefaultNamespace("base_attack_damage");
     public static final ResourceLocation BASE_ATTACK_SPEED_ID = ResourceLocation.withDefaultNamespace("base_attack_speed");
     public static final int DEFAULT_MAX_STACK_SIZE = 64;
+    public static final ItemExchangeValue DEFAULT_EXCHANGE_VALUE = new ItemExchangeValue(0.01F);
+    public static final ItemExchangeValue NO_EXCHANGE = new ItemExchangeValue(0.0F);
     public static final int ABSOLUTE_MAX_STACK_SIZE = 99;
     public static final int MAX_BAR_WIDTH = 13;
     protected static final int APPROXIMATELY_INFINITE_USE_DURATION = 72000;
@@ -386,6 +389,10 @@ public class Item implements FeatureElement, ItemLike {
             return this.component(DataComponents.MAX_STACK_SIZE, i);
         }
 
+        public Item.Properties experienceExchangeValue(float f) {
+            return this.component(DataComponents.EXCHANGE_VALUE, new ItemExchangeValue(f));
+        }
+
         public Item.Properties durability(int i) {
             this.component(DataComponents.MAX_DAMAGE, i);
             this.component(DataComponents.MAX_STACK_SIZE, 1);
@@ -459,6 +466,7 @@ public class Item implements FeatureElement, ItemLike {
             return this.durability(armorType.getDurability(armorMaterial.durability()))
                 .attributes(armorMaterial.createAttributes(armorType))
                 .enchantable(armorMaterial.enchantmentValue())
+                .component(DataComponents.EXCHANGE_VALUE, new ItemExchangeValue(armorMaterial.experienceExchangeValue() * (armorType.getDurability(1) % 10)))
                 .component(
                     DataComponents.EQUIPPABLE,
                     Equippable.builder(armorType.getSlot()).setEquipSound(armorMaterial.equipSound()).setAsset(armorMaterial.assetId()).build()
@@ -494,6 +502,7 @@ public class Item implements FeatureElement, ItemLike {
                         .setDamageOnHurt(false)
                         .build()
                 )
+                .experienceExchangeValue(armorMaterial.experienceExchangeValue())
                 .stacksTo(1);
         }
 
@@ -536,6 +545,11 @@ public class Item implements FeatureElement, ItemLike {
 
         public <T> Item.Properties component(DataComponentType<T> dataComponentType, T object) {
             this.components.set(dataComponentType, object);
+            return this;
+        }
+
+        public <T> Item.Properties withoutComponent(DataComponentType<T> dataComponentType) {
+            this.components.set(dataComponentType, null);
             return this;
         }
 

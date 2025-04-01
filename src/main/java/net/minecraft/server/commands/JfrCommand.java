@@ -35,7 +35,7 @@ public class JfrCommand {
     }
 
     private static int startJfr(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
-        Environment environment = Environment.from(commandSourceStack.getServer());
+        Environment environment = Environment.from(commandSourceStack.theGame().server());
         if (!JvmProfiler.INSTANCE.start(environment)) {
             throw START_FAILED.create();
         }
@@ -47,7 +47,7 @@ public class JfrCommand {
     private static int stopJfr(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
         try {
             Path path = Paths.get(".").relativize(JvmProfiler.INSTANCE.stop().normalize());
-            Path path2 = commandSourceStack.getServer().isPublished() && !SharedConstants.IS_RUNNING_IN_IDE ? path : path.toAbsolutePath();
+            Path path2 = commandSourceStack.theGame().server().isPublished() && !SharedConstants.IS_RUNNING_IN_IDE ? path : path.toAbsolutePath();
             Component component = Component.literal(path.toString())
                 .withStyle(ChatFormatting.UNDERLINE)
                 .withStyle(

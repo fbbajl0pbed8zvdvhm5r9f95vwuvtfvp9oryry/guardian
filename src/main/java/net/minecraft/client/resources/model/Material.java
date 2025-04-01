@@ -11,6 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
 
@@ -51,8 +52,10 @@ public class Material {
         return this.sprite().wrap(multiBufferSource.getBuffer(this.renderType(function)));
     }
 
-    public VertexConsumer buffer(MultiBufferSource multiBufferSource, Function<ResourceLocation, RenderType> function, boolean bl, boolean bl2) {
-        return this.sprite().wrap(ItemRenderer.getFoilBuffer(multiBufferSource, this.renderType(function), bl, bl2));
+    public VertexConsumer buffer(
+        MultiBufferSource multiBufferSource, Function<ResourceLocation, RenderType> function, boolean bl, ItemStackRenderState.FoilType foilType
+    ) {
+        return this.sprite().wrap(ItemRenderer.getFoilBuffer(multiBufferSource, this.renderType(function), bl, foilType));
     }
 
     @Override

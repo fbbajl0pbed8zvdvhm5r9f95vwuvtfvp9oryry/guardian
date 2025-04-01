@@ -27,6 +27,7 @@ import javax.swing.border.TitledBorder;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.Document;
 import net.minecraft.DefaultUncaughtExceptionHandler;
+import net.minecraft.server.TheGame;
 import net.minecraft.server.dedicated.DedicatedServer;
 import org.slf4j.Logger;
 
@@ -112,7 +113,10 @@ public class MinecraftServerGui extends JComponent {
         jTextField.addActionListener(actionEvent -> {
             String string = jTextField.getText().trim();
             if (!string.isEmpty()) {
-                this.server.handleConsoleInput(string, this.server.createCommandSourceStack());
+                TheGame theGame = this.server.theGame();
+                if (theGame != null) {
+                    this.server.handleConsoleInput(string, theGame.createCommandSourceStack());
+                }
             }
 
             jTextField.setText("");

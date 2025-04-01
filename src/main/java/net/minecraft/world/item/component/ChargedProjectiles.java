@@ -4,13 +4,14 @@ import com.google.common.collect.Lists;
 import com.mojang.serialization.Codec;
 import java.util.List;
 import java.util.function.Consumer;
+import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -71,25 +72,27 @@ public final class ChargedProjectiles implements TooltipProvider {
     }
 
     @Override
-    public void addToTooltip(Item.TooltipContext tooltipContext, Consumer<Component> consumer, TooltipFlag tooltipFlag, DataComponentGetter dataComponentGetter) {
-        ItemStack itemStack = null;
+    public void addToTooltip(
+        Item.TooltipContext tooltipContext, Consumer<Component> consumer, TooltipFlag tooltipFlag, @Nullable Player player, ItemStack itemStack
+    ) {
+        ItemStack itemStack2 = null;
         int i = 0;
 
-        for (ItemStack itemStack2 : this.items) {
-            if (itemStack == null) {
-                itemStack = itemStack2;
+        for (ItemStack itemStack3 : this.items) {
+            if (itemStack2 == null) {
+                itemStack2 = itemStack3;
                 i = 1;
-            } else if (ItemStack.matches(itemStack, itemStack2)) {
+            } else if (ItemStack.matches(itemStack2, itemStack3)) {
                 i++;
             } else {
-                addProjectileTooltip(tooltipContext, consumer, itemStack, i);
-                itemStack = itemStack2;
+                addProjectileTooltip(tooltipContext, consumer, itemStack2, i);
+                itemStack2 = itemStack3;
                 i = 1;
             }
         }
 
-        if (itemStack != null) {
-            addProjectileTooltip(tooltipContext, consumer, itemStack, i);
+        if (itemStack2 != null) {
+            addProjectileTooltip(tooltipContext, consumer, itemStack2, i);
         }
     }
 

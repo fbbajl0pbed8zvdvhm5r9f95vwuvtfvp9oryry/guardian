@@ -16,6 +16,7 @@ import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
+import net.minecraft.world.level.mines.WorldEffects;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 
@@ -90,7 +91,12 @@ public class ShootTongue extends Behavior<Frog> {
         if (optional.isPresent()) {
             Entity entity = optional.get();
             if (entity.isAlive()) {
-                frog.doHurtTarget(serverLevel, entity);
+                if (serverLevel.isActive(WorldEffects.WEDNESDAY_FROGS)) {
+                    entity.hurtServer(serverLevel, frog.damageSources().devour(frog), 9001.0F);
+                } else {
+                    frog.doHurtTarget(serverLevel, entity);
+                }
+
                 if (!entity.isAlive()) {
                     entity.remove(Entity.RemovalReason.KILLED);
                 }

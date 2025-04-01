@@ -39,6 +39,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.mines.WorldEffects;
 
 public class Creeper extends Monster {
     private static final EntityDataAccessor<Integer> DATA_SWELL_DIR = SynchedEntityData.defineId(Creeper.class, EntityDataSerializers.INT);
@@ -167,11 +168,13 @@ public class Creeper extends Monster {
 
     @Override
     protected void dropCustomDeathLoot(ServerLevel serverLevel, DamageSource damageSource, boolean bl) {
-        super.dropCustomDeathLoot(serverLevel, damageSource, bl);
-        Entity entity = damageSource.getEntity();
-        if (entity != this && entity instanceof Creeper creeper && creeper.canDropMobsSkull()) {
-            creeper.increaseDroppedSkulls();
-            this.spawnAtLocation(serverLevel, Items.CREEPER_HEAD);
+        if (!serverLevel.isActive(WorldEffects.NO_DROPS)) {
+            super.dropCustomDeathLoot(serverLevel, damageSource, bl);
+            Entity entity = damageSource.getEntity();
+            if (entity != this && entity instanceof Creeper creeper && creeper.canDropMobsSkull()) {
+                creeper.increaseDroppedSkulls();
+                this.spawnAtLocation(serverLevel, Items.CREEPER_HEAD);
+            }
         }
     }
 

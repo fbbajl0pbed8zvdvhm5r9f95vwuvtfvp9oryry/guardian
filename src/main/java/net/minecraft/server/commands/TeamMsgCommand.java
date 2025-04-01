@@ -39,8 +39,7 @@ public class TeamMsgCommand {
                                     throw ERROR_NOT_ON_TEAM.create();
                                 }
 
-                                List<ServerPlayer> list = commandSourceStack.getServer()
-                                    .getPlayerList()
+                                List<ServerPlayer> list = commandSourceStack.playerList()
                                     .getPlayers()
                                     .stream()
                                     .filter(serverPlayer -> serverPlayer == entity || serverPlayer.getTeam() == playerTeam)

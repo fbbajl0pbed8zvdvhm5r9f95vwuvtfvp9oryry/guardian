@@ -54,7 +54,7 @@ import org.slf4j.Logger;
 public abstract class Screen extends AbstractContainerEventHandler implements Renderable {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Component USAGE_NARRATION = Component.translatable("narrator.screen.usage");
-    protected static final CubeMap CUBE_MAP = new CubeMap(ResourceLocation.withDefaultNamespace("textures/gui/title/background/panorama"));
+    public static final CubeMap CUBE_MAP = new CubeMap(ResourceLocation.withDefaultNamespace("textures/gui/title/background/panorama"));
     protected static final PanoramaRenderer PANORAMA = new PanoramaRenderer(CUBE_MAP);
     public static final ResourceLocation MENU_BACKGROUND = ResourceLocation.withDefaultNamespace("textures/gui/menu_background.png");
     public static final ResourceLocation HEADER_SEPARATOR = ResourceLocation.withDefaultNamespace("textures/gui/header_separator.png");
@@ -62,7 +62,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     private static final ResourceLocation INWORLD_MENU_BACKGROUND = ResourceLocation.withDefaultNamespace("textures/gui/inworld_menu_background.png");
     public static final ResourceLocation INWORLD_HEADER_SEPARATOR = ResourceLocation.withDefaultNamespace("textures/gui/inworld_header_separator.png");
     public static final ResourceLocation INWORLD_FOOTER_SEPARATOR = ResourceLocation.withDefaultNamespace("textures/gui/inworld_footer_separator.png");
-    protected final Component title;
+    protected Component title;
     private final List<GuiEventListener> children = Lists.newArrayList();
     private final List<NarratableEntry> narratables = Lists.newArrayList();
     @Nullable
@@ -359,7 +359,10 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     }
 
     protected void renderPanorama(GuiGraphics guiGraphics, float f) {
-        PANORAMA.render(guiGraphics, this.width, this.height, 1.0F, f);
+        guiGraphics.fill(0, 0, guiGraphics.guiWidth(), guiGraphics.guiHeight(), -16777216);
+        guiGraphics.flush();
+        this.minecraft.levelRenderer.getSkyRenderer().renderCodeSkyForTitle(this.minecraft, 1.0F, f);
+        guiGraphics.flush();
     }
 
     protected void renderMenuBackground(GuiGraphics guiGraphics) {

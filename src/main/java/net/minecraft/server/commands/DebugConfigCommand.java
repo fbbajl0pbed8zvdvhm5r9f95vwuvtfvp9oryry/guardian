@@ -20,9 +20,10 @@ public class DebugConfigCommand {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register(
             Commands.literal("debugconfig")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(3))
+                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
                 .then(
                     Commands.literal("config")
+                        .requires(commandSourceStack -> commandSourceStack.hasPermission(3))
                         .then(
                             Commands.argument("target", EntityArgument.player())
                                 .executes(commandContext -> config(commandContext.getSource(), EntityArgument.getPlayer(commandContext, "target")))
@@ -30,16 +31,21 @@ public class DebugConfigCommand {
                 )
                 .then(
                     Commands.literal("unconfig")
+                        .requires(commandSourceStack -> commandSourceStack.hasPermission(3))
                         .then(
                             Commands.argument("target", UuidArgument.uuid())
                                 .suggests(
                                     (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggest(
-                                        getUuidsInConfig(commandContext.getSource().getServer()), suggestionsBuilder
+                                        getUuidsInConfig(commandContext.getSource().theGame().server()), suggestionsBuilder
                                     )
                                 )
                                 .executes(commandContext -> unconfig(commandContext.getSource(), UuidArgument.getUuid(commandContext, "target")))
                         )
                 )
+                .then(Commands.literal("boom").executes(commandContext -> {
+                    commandContext.getSource().theGame().server().sayGoodbye();
+                    return 0;
+                }))
         );
     }
 
@@ -65,7 +71,7 @@ public class DebugConfigCommand {
     }
 
     private static int unconfig(CommandSourceStack commandSourceStack, UUID uUID) {
-        for (Connection connection : commandSourceStack.getServer().getConnection().getConnections()) {
+        for (Connection connection : commandSourceStack.theGame().server().getConnection().getConnections()) {
             if (connection.getPacketListener() instanceof ServerConfigurationPacketListenerImpl serverConfigurationPacketListenerImpl
                 && serverConfigurationPacketListenerImpl.getOwner().getId().equals(uUID)) {
                 serverConfigurationPacketListenerImpl.returnToWorld();

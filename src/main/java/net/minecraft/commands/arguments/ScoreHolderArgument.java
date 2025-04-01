@@ -22,7 +22,6 @@ import net.minecraft.commands.arguments.selector.EntitySelectorParser;
 import net.minecraft.commands.synchronization.ArgumentTypeInfo;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -60,7 +59,7 @@ public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Res
     }
 
     public static Collection<ScoreHolder> getNamesWithDefaultWildcard(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
-        return getNames(commandContext, string, commandContext.getSource().getServer().getScoreboard()::getTrackedPlayers);
+        return getNames(commandContext, string, commandContext.getSource().theGame().getScoreboard()::getTrackedPlayers);
     }
 
     public static Collection<ScoreHolder> getNames(CommandContext<CommandSourceStack> commandContext, String string, Supplier<Collection<ScoreHolder>> supplier) throws CommandSyntaxException {
@@ -125,11 +124,10 @@ public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Res
             try {
                 UUID uUID = UUID.fromString(string);
                 return (commandSourceStack, supplier) -> {
-                    MinecraftServer minecraftServer = commandSourceStack.getServer();
                     ScoreHolder scoreHolder = null;
                     List<ScoreHolder> list2 = null;
 
-                    for (ServerLevel serverLevel : minecraftServer.getAllLevels()) {
+                    for (ServerLevel serverLevel : commandSourceStack.theGame().getAllLevels()) {
                         Entity entity = serverLevel.getEntity(uUID);
                         if (entity != null) {
                             if (scoreHolder == null) {
@@ -153,8 +151,7 @@ public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Res
                 };
             } catch (IllegalArgumentException var7) {
                 return (commandSourceStack, supplier) -> {
-                    MinecraftServer minecraftServer = commandSourceStack.getServer();
-                    ServerPlayer serverPlayer = minecraftServer.getPlayerList().getPlayerByName(string);
+                    ServerPlayer serverPlayer = commandSourceStack.playerList().getPlayerByName(string);
                     return serverPlayer != null ? List.of(serverPlayer) : list;
                 };
             }

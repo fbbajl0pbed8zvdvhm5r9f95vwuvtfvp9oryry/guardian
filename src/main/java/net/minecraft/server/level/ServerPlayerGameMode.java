@@ -9,16 +9,20 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
+import net.minecraft.server.players.PlayerUnlocks;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.FlintAndSteelItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.UnlockCondition;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.GameMasterBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -55,8 +59,8 @@ public class ServerPlayerGameMode {
         this.setGameModeForPlayer(gameType, this.previousGameModeForPlayer);
         this.player.onUpdateAbilities();
         this.player
-            .server
-            .getPlayerList()
+            .theGame()
+            .playerList()
             .broadcastAll(new ClientboundPlayerInfoUpdatePacket(ClientboundPlayerInfoUpdatePacket.Action.UPDATE_GAME_MODE, this.player));
         this.level.updateSleepingPlayerList();
         if (gameType == GameType.CREATIVE) {
@@ -157,6 +161,10 @@ public class ServerPlayerGameMode {
                 this.destroyProgressStart = this.gameTicks;
                 float f = 1.0F;
                 BlockState blockState = this.level.getBlockState(blockPos);
+                if (blockState.is(Blocks.FIRE) && this.player.isActive(PlayerUnlocks.YOU_ARE_THE_CAMPFIRE) && this.player.getMainHandItem().isEmpty()) {
+                    return;
+                }
+
                 if (!blockState.isAir()) {
                     EnchantmentHelper.onHitBlock(
                         this.level,
@@ -170,6 +178,11 @@ public class ServerPlayerGameMode {
                     );
                     blockState.attack(this.level, blockPos, this.player);
                     f = blockState.getDestroyProgress(this.player, this.player.level(), blockPos);
+                    if (this.player.isActive(PlayerUnlocks.YOU_ARE_THE_CAMPFIRE) && this.player.getMainHandItem().isEmpty()) {
+                        FlintAndSteelItem.ignite(
+                            new UseOnContext(this.player, this.player.getUsedItemHand(), new BlockHitResult(blockPos.getCenter(), direction, blockPos, true))
+                        );
+                    }
                 }
 
                 if (!blockState.isAir() && f >= 1.0F) {
@@ -253,6 +266,7 @@ public class ServerPlayerGameMode {
         BlockState blockState2 = block.playerWillDestroy(this.level, blockPos, blockState, this.player);
         boolean bl = this.level.removeBlock(blockPos, false);
         if (bl) {
+            UnlockCondition.onBlockBreak(this.level, this.player, blockPos, blockState);
             block.destroy(this.level, blockPos, blockState2);
         }
 
@@ -280,29 +294,31 @@ public class ServerPlayerGameMode {
             return InteractionResult.PASS;
         }
 
+        ItemStack itemStack2 = itemStack.copy();
         int i = itemStack.getCount();
         int j = itemStack.getDamageValue();
         InteractionResult interactionResult = itemStack.use(level, serverPlayer, interactionHand);
-        ItemStack itemStack2;
+        ItemStack itemStack3;
         if (interactionResult instanceof InteractionResult.Success success) {
-            itemStack2 = Objects.requireNonNullElse(success.heldItemTransformedTo(), serverPlayer.getItemInHand(interactionHand));
+            UnlockCondition.onUsedItem(level, serverPlayer, itemStack2);
+            itemStack3 = Objects.requireNonNullElse(success.heldItemTransformedTo(), serverPlayer.getItemInHand(interactionHand));
         } else {
-            itemStack2 = serverPlayer.getItemInHand(interactionHand);
+            itemStack3 = serverPlayer.getItemInHand(interactionHand);
         }
 
-        if (itemStack2 == itemStack && itemStack2.getCount() == i && itemStack2.getUseDuration(serverPlayer) <= 0 && itemStack2.getDamageValue() == j) {
+        if (itemStack3 == itemStack && itemStack3.getCount() == i && itemStack3.getUseDuration(serverPlayer) <= 0 && itemStack3.getDamageValue() == j) {
             return interactionResult;
         }
 
-        if (interactionResult instanceof InteractionResult.Fail && itemStack2.getUseDuration(serverPlayer) > 0 && !serverPlayer.isUsingItem()) {
+        if (interactionResult instanceof InteractionResult.Fail && itemStack3.getUseDuration(serverPlayer) > 0 && !serverPlayer.isUsingItem()) {
             return interactionResult;
         }
 
-        if (itemStack != itemStack2) {
-            serverPlayer.setItemInHand(interactionHand, itemStack2);
+        if (itemStack != itemStack3) {
+            serverPlayer.setItemInHand(interactionHand, itemStack3);
         }
 
-        if (itemStack2.isEmpty()) {
+        if (itemStack3.isEmpty()) {
             serverPlayer.setItemInHand(interactionHand, ItemStack.EMPTY);
         }
 

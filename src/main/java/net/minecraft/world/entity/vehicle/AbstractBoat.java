@@ -462,7 +462,7 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
                                 && Shapes.joinIsNotEmpty(
                                     blockState.getCollisionShape(this.level(), mutableBlockPos).move(mutableBlockPos), voxelShape, BooleanOp.AND
                                 )) {
-                                f += blockState.getBlock().getFriction();
+                                f += blockState.getBlock().getFriction(this.level().getIsIcy());
                                 o++;
                             }
                         }

@@ -301,7 +301,7 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
                     this.menu.clicked(slot == null ? i : slot.index, j, clickType, this.minecraft.player);
                     if (AbstractContainerMenu.getQuickcraftHeader(j) == 2) {
                         for (int m = 0; m < 9; m++) {
-                            this.minecraft.gameMode.handleCreativeModeItemAdd(this.menu.getSlot(45 + m).getItem(), 36 + m);
+                            this.minecraft.gameMode.handleCreativeModeItemAdd(this.menu.getSlot(45 + m).getItem(), 41 + m);
                         }
                     } else if (slot != null && Inventory.isHotbarSlot(slot.getContainerSlot()) && selectedTab.getType() != CreativeModeTab.Type.INVENTORY) {
                         if (clickType == ClickType.THROW && !itemStack7.isEmpty() && !this.menu.getCarried().isEmpty()) {
@@ -563,24 +563,24 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
             for (int k = 0; k < abstractContainerMenu.slots.size(); k++) {
                 int o;
                 int p;
-                if (k >= 5 && k < 9) {
-                    int l = k - 5;
+                if (k >= 10 && k < 14) {
+                    int l = k - 10;
                     int m = l / 2;
                     int n = l % 2;
                     o = 54 + m * 54;
                     p = 6 + n * 27;
-                } else if (k >= 0 && k < 5) {
+                } else if (k >= 0 && k < 10) {
                     o = -2000;
                     p = -2000;
-                } else if (k == 45) {
+                } else if (k == 50) {
                     o = 35;
                     p = 20;
                 } else {
-                    int u = k - 9;
+                    int u = k - 14;
                     int v = u % 9;
                     int w = u / 9;
                     o = 9 + v * 18;
-                    if (k >= 36) {
+                    if (k >= 41) {
                         p = 112;
                     } else {
                         p = 54 + w * 18;
@@ -832,7 +832,7 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
             for (int j = 0; j < Inventory.getSelectionSize(); j++) {
                 ItemStack itemStack = list.get(j);
                 localPlayer.getInventory().setItem(j, itemStack);
-                minecraft.gameMode.handleCreativeModeItemAdd(itemStack, 36 + j);
+                minecraft.gameMode.handleCreativeModeItemAdd(itemStack, 41 + j);
             }
 
             localPlayer.inventoryMenu.broadcastChanges();

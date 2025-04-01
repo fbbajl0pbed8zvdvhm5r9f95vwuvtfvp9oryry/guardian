@@ -4,6 +4,7 @@ import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TheGame;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
@@ -26,10 +27,10 @@ public class RconConsoleSource implements CommandSource {
         return this.buffer.toString();
     }
 
-    public CommandSourceStack createCommandSourceStack() {
-        ServerLevel serverLevel = this.server.overworld();
+    public CommandSourceStack createCommandSourceStack(TheGame theGame) {
+        ServerLevel serverLevel = theGame.overworld();
         return new CommandSourceStack(
-            this, Vec3.atLowerCornerOf(serverLevel.getSharedSpawnPos()), Vec2.ZERO, serverLevel, 4, "Rcon", RCON_COMPONENT, this.server, null
+            this, Vec3.atLowerCornerOf(serverLevel.getSharedSpawnPos()), Vec2.ZERO, serverLevel, 4, "Rcon", RCON_COMPONENT, theGame, null
         );
     }
 

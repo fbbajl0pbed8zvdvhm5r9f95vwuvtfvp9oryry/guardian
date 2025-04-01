@@ -38,6 +38,7 @@ import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
 import net.minecraft.network.protocol.game.ServerboundSetCreativeModeSlotPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemPacket;
+import net.minecraft.server.players.PlayerUnlocks;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.StatsCounter;
 import net.minecraft.util.Mth;
@@ -55,6 +56,7 @@ import net.minecraft.world.item.crafting.display.RecipeDisplayId;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.GameMasterBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -164,25 +166,33 @@ public class MultiPlayerGameMode {
 
             BlockState blockState2 = this.minecraft.level.getBlockState(blockPos);
             this.minecraft.getTutorial().onDestroyBlock(this.minecraft.level, blockPos, blockState2, 0.0F);
-            this.startPrediction(this.minecraft.level, i -> {
-                boolean bl = !blockState2.isAir();
-                if (bl && this.destroyProgress == 0.0F) {
-                    blockState2.attack(this.minecraft.level, blockPos, this.minecraft.player);
-                }
+            this.startPrediction(
+                this.minecraft.level,
+                i -> {
+                    boolean bl = !blockState2.isAir();
+                    boolean bl2 = !blockState2.is(Blocks.FIRE)
+                        || !this.minecraft.player.isActive(PlayerUnlocks.YOU_ARE_THE_CAMPFIRE)
+                        || !this.minecraft.player.getMainHandItem().isEmpty();
+                    if (bl2) {
+                        if (bl && this.destroyProgress == 0.0F) {
+                            blockState2.attack(this.minecraft.level, blockPos, this.minecraft.player);
+                        }
 
-                if (bl && blockState2.getDestroyProgress(this.minecraft.player, this.minecraft.player.level(), blockPos) >= 1.0F) {
-                    this.destroyBlock(blockPos);
-                } else {
-                    this.isDestroying = true;
-                    this.destroyBlockPos = blockPos;
-                    this.destroyingItem = this.minecraft.player.getMainHandItem();
-                    this.destroyProgress = 0.0F;
-                    this.destroyTicks = 0.0F;
-                    this.minecraft.level.destroyBlockProgress(this.minecraft.player.getId(), this.destroyBlockPos, this.getDestroyStage());
-                }
+                        if (bl && blockState2.getDestroyProgress(this.minecraft.player, this.minecraft.player.level(), blockPos) >= 1.0F) {
+                            this.destroyBlock(blockPos);
+                        } else {
+                            this.isDestroying = true;
+                            this.destroyBlockPos = blockPos;
+                            this.destroyingItem = this.minecraft.player.getMainHandItem();
+                            this.destroyProgress = 0.0F;
+                            this.destroyTicks = 0.0F;
+                            this.minecraft.level.destroyBlockProgress(this.minecraft.player.getId(), this.destroyBlockPos, this.getDestroyStage());
+                        }
+                    }
 
-                return new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, blockPos, direction, i);
-            });
+                    return new ServerboundPlayerActionPacket(ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, blockPos, direction, i);
+                }
+            );
         }
 
         return true;

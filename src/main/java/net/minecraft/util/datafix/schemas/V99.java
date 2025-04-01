@@ -289,6 +289,7 @@ public class V99 extends Schema {
         schema.registerType(false, References.STATS, DSL::remainder);
         schema.registerType(false, References.SAVED_DATA_COMMAND_STORAGE, DSL::remainder);
         schema.registerType(false, References.SAVED_DATA_TICKETS, DSL::remainder);
+        schema.registerType(false, References.SAVED_DATA_MINE_PROGRESS, DSL::remainder);
         schema.registerType(
             false,
             References.SAVED_DATA_MAP_DATA,

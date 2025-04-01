@@ -284,7 +284,7 @@ public class TrialSpawnerData {
             return this.dispensing;
         }
 
-        LootTable lootTable = serverLevel.getServer().reloadableRegistries().getLootTable(trialSpawnerConfig.itemsToDropWhenOminous());
+        LootTable lootTable = serverLevel.theGame().reloadableRegistries().getLootTable(trialSpawnerConfig.itemsToDropWhenOminous());
         LootParams lootParams = new LootParams.Builder(serverLevel).create(LootContextParamSets.EMPTY);
         long l = lowResolutionPosition(serverLevel, blockPos);
         ObjectArrayList<ItemStack> objectArrayList = lootTable.getRandomItems(lootParams, l);

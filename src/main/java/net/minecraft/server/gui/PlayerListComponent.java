@@ -3,6 +3,8 @@ package net.minecraft.server.gui;
 import java.util.Vector;
 import javax.swing.JList;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TheGame;
+import net.minecraft.server.level.ServerPlayer;
 
 public class PlayerListComponent extends JList<String> {
     private final MinecraftServer server;
@@ -16,9 +18,11 @@ public class PlayerListComponent extends JList<String> {
     public void tick() {
         if (this.tickCount++ % 20 == 0) {
             Vector<String> vector = new Vector<>();
-
-            for (int i = 0; i < this.server.getPlayerList().getPlayers().size(); i++) {
-                vector.add(this.server.getPlayerList().getPlayers().get(i).getGameProfile().getName());
+            TheGame theGame = this.server.theGame();
+            if (theGame != null) {
+                for (ServerPlayer serverPlayer : theGame.playerList().getPlayers()) {
+                    vector.add(serverPlayer.getGameProfile().getName());
+                }
             }
 
             this.setListData(vector);

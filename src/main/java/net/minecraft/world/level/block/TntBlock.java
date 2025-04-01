@@ -84,8 +84,12 @@ public class TntBlock extends Block {
     }
 
     private static boolean prime(Level level, BlockPos blockPos, @Nullable LivingEntity livingEntity) {
+        return prime(level, blockPos, livingEntity, 80);
+    }
+
+    public static boolean prime(Level level, BlockPos blockPos, @Nullable LivingEntity livingEntity, int i) {
         if (level instanceof ServerLevel serverLevel && serverLevel.getGameRules().getBoolean(GameRules.RULE_TNT_EXPLODES)) {
-            PrimedTnt primedTnt = new PrimedTnt(level, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, livingEntity);
+            PrimedTnt primedTnt = new PrimedTnt(level, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, livingEntity, i);
             level.addFreshEntity(primedTnt);
             level.playSound(null, primedTnt.getX(), primedTnt.getY(), primedTnt.getZ(), SoundEvents.TNT_PRIMED, SoundSource.BLOCKS, 1.0F, 1.0F);
             level.gameEvent(livingEntity, GameEvent.PRIME_FUSE, blockPos);

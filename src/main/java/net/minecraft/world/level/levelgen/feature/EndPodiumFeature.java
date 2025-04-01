@@ -54,9 +54,7 @@ public class EndPodiumFeature extends Feature<NoneFeatureConfiguration> {
                     }
                 } else if (!bl) {
                     this.setBlock(worldGenLevel, blockPos2, Blocks.BEDROCK.defaultBlockState());
-                } else if (this.active) {
-                    this.dropPreviousAndSetBlock(worldGenLevel, new BlockPos(blockPos2), Blocks.END_PORTAL);
-                } else {
+                } else if (!this.active) {
                     this.setBlock(worldGenLevel, new BlockPos(blockPos2), Blocks.AIR.defaultBlockState());
                 }
             }

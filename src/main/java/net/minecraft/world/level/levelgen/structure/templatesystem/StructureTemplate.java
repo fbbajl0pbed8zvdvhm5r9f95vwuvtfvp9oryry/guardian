@@ -232,6 +232,27 @@ public class StructureTemplate {
         return objectArrayList;
     }
 
+    public ObjectArrayList<StructureTemplate.StructureBlockInfo> getBlocks(BlockPos blockPos, StructurePlaceSettings structurePlaceSettings, boolean bl) {
+        ObjectArrayList<StructureTemplate.StructureBlockInfo> objectArrayList = new ObjectArrayList<>();
+        BoundingBox boundingBox = structurePlaceSettings.getBoundingBox();
+        if (this.palettes.isEmpty()) {
+            return objectArrayList;
+        }
+
+        for (StructureTemplate.StructureBlockInfo structureBlockInfo : structurePlaceSettings.getRandomPalette(this.palettes, blockPos).blocks()) {
+            BlockPos blockPos2 = bl ? calculateRelativePosition(structurePlaceSettings, structureBlockInfo.pos).offset(blockPos) : structureBlockInfo.pos;
+            if (boundingBox == null || boundingBox.isInside(blockPos2)) {
+                objectArrayList.add(
+                    new StructureTemplate.StructureBlockInfo(
+                        blockPos2, structureBlockInfo.state.rotate(structurePlaceSettings.getRotation()), structureBlockInfo.nbt
+                    )
+                );
+            }
+        }
+
+        return objectArrayList;
+    }
+
     public BlockPos calculateConnectedPosition(
         StructurePlaceSettings structurePlaceSettings, BlockPos blockPos, StructurePlaceSettings structurePlaceSettings2, BlockPos blockPos2
     ) {

@@ -1,5 +1,6 @@
 package net.minecraft.world.inventory;
 
+import java.util.List;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -39,7 +40,7 @@ public class CartographyTableMenu extends AbstractContainerMenu {
         }
     };
 
-    public CartographyTableMenu(int i, Inventory inventory) {
+    public CartographyTableMenu(int i, Inventory inventory, List<Integer> list) {
         this(i, inventory, ContainerLevelAccess.NULL);
     }
 

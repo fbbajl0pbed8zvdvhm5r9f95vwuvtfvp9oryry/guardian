@@ -4,6 +4,7 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import java.util.Map;
 import java.util.function.Predicate;
+import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
@@ -15,6 +16,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetPlayerInventoryPacket;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.PlayerUnlocks;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
@@ -46,7 +48,7 @@ public class Inventory implements Container, Nameable {
     );
     private final NonNullList<ItemStack> items = NonNullList.withSize(36, ItemStack.EMPTY);
     private int selected;
-    public final Player player;
+    private final Player player;
     private final EntityEquipment equipment;
     private int timesChanged;
 
@@ -91,9 +93,22 @@ public class Inventory implements Container, Nameable {
     }
 
     public int getFreeSlot() {
-        for (int i = 0; i < this.items.size(); i++) {
-            if (this.items.get(i).isEmpty()) {
-                return i;
+        int i = 9;
+        if (this.player.isActive(PlayerUnlocks.INVENTORY_SLOTS_1)) {
+            i += 9;
+        }
+
+        if (this.player.isActive(PlayerUnlocks.INVENTORY_SLOTS_2)) {
+            i += 9;
+        }
+
+        if (this.player.isActive(PlayerUnlocks.INVENTORY_SLOTS_3)) {
+            i += 9;
+        }
+
+        for (int j = 0; j < i; j++) {
+            if (this.items.get(j).isEmpty()) {
+                return j;
             }
         }
 
@@ -443,7 +458,7 @@ public class Inventory implements Container, Nameable {
         for (int i = 0; i < this.items.size(); i++) {
             ItemStack itemStack = this.items.get(i);
             if (!itemStack.isEmpty()) {
-                this.player.drop(itemStack, true, false);
+                this.player.drop(itemStack, true, false, true);
                 this.items.set(i, ItemStack.EMPTY);
             }
         }
@@ -518,6 +533,12 @@ public class Inventory implements Container, Nameable {
     public ItemStack removeFromSelected(boolean bl) {
         ItemStack itemStack = this.getSelectedItem();
         return itemStack.isEmpty() ? ItemStack.EMPTY : this.removeItem(this.selected, bl ? itemStack.getCount() : 1);
+    }
+
+    @Nullable
+    @Override
+    public Player getPlayer() {
+        return this.player;
     }
 }
 

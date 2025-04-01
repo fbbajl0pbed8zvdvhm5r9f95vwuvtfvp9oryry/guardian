@@ -13,6 +13,7 @@ import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.BiomeSpecialEffects;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.levelgen.GenerationStep;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -93,6 +94,39 @@ public class Structures {
         );
         bootstrapContext.register(
             BuiltinStructures.JUNGLE_TEMPLE, new JungleTempleStructure(new Structure.StructureSettings(holderGetter.getOrThrow(BiomeTags.HAS_JUNGLE_TEMPLE)))
+        );
+        bootstrapContext.register(
+            BuiltinStructures.SURFACE_MINE_EXIT,
+            new JigsawStructure(
+                new Structure.StructureSettings(BiomeSpecialEffects.ExitType.SURFACE),
+                holderGetter2.getOrThrow(MineExitPools.ROOT),
+                7,
+                ConstantHeight.of(VerticalAnchor.absolute(0)),
+                false,
+                Heightmap.Types.OCEAN_FLOOR_WG
+            )
+        );
+        bootstrapContext.register(
+            BuiltinStructures.RARE_SURFACE_MINE_EXIT,
+            new JigsawStructure(
+                new Structure.StructureSettings(BiomeSpecialEffects.ExitType.RARE_SURFACE),
+                holderGetter2.getOrThrow(MineExitPools.ROOT),
+                7,
+                ConstantHeight.of(VerticalAnchor.absolute(0)),
+                false,
+                Heightmap.Types.OCEAN_FLOOR_WG
+            )
+        );
+        bootstrapContext.register(
+            BuiltinStructures.CAVE_MINE_EXIT,
+            new JigsawStructure(
+                new Structure.StructureSettings(BiomeSpecialEffects.ExitType.CAVE),
+                holderGetter2.getOrThrow(MineExitPools.ROOT),
+                7,
+                UniformHeight.of(VerticalAnchor.BOTTOM, VerticalAnchor.aboveBottom(120)),
+                true,
+                false
+            )
         );
         bootstrapContext.register(
             BuiltinStructures.DESERT_PYRAMID,
@@ -349,6 +383,7 @@ public class Structures {
                 ConstantHeight.of(VerticalAnchor.absolute(-27)),
                 false,
                 Optional.empty(),
+                false,
                 116,
                 List.of(),
                 JigsawStructure.DEFAULT_DIMENSION_PADDING,
@@ -391,6 +426,7 @@ public class Structures {
                 UniformHeight.of(VerticalAnchor.absolute(-40), VerticalAnchor.absolute(-20)),
                 false,
                 Optional.empty(),
+                false,
                 116,
                 TrialChambersStructurePools.ALIAS_BINDINGS,
                 new DimensionPadding(10),

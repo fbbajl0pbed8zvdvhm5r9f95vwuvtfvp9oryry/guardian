@@ -15,6 +15,7 @@ public class VanillaLootTableProvider {
             BuiltInLootTables.all(),
             List.of(
                 new LootTableProvider.SubProviderEntry(VanillaFishingLoot::new, LootContextParamSets.FISHING),
+                new LootTableProvider.SubProviderEntry(VanillaHubRewardLoot::new, LootContextParamSets.HUB_REWARD),
                 new LootTableProvider.SubProviderEntry(VanillaChestLoot::new, LootContextParamSets.CHEST),
                 new LootTableProvider.SubProviderEntry(VanillaEntityLoot::new, LootContextParamSets.ENTITY),
                 new LootTableProvider.SubProviderEntry(VanillaEquipmentLoot::new, LootContextParamSets.EQUIPMENT),

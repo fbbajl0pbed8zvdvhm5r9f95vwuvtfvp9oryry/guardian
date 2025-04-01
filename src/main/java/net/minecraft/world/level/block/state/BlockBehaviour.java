@@ -275,7 +275,7 @@ public abstract class BlockBehaviour implements FeatureElement {
 
         LootParams lootParams = builder.withParameter(LootContextParams.BLOCK_STATE, blockState).create(LootContextParamSets.BLOCK);
         ServerLevel serverLevel = lootParams.getLevel();
-        LootTable lootTable = serverLevel.getServer().reloadableRegistries().getLootTable(this.drops.get());
+        LootTable lootTable = serverLevel.theGame().reloadableRegistries().getLootTable(this.drops.get());
         return lootTable.getRandomItems(lootParams);
     }
 

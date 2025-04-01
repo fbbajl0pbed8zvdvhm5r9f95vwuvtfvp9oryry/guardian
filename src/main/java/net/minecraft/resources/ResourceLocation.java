@@ -26,7 +26,7 @@ public final class ResourceLocation implements Comparable<ResourceLocation> {
     private final String namespace;
     private final String path;
 
-    private ResourceLocation(String string, String string2) {
+    public ResourceLocation(String string, String string2) {
         assert isValidNamespace(string);
         assert isValidPath(string2);
         this.namespace = string;

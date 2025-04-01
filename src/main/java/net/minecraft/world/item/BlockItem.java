@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -20,6 +21,7 @@ import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.UnlockCondition;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
 import net.minecraft.world.level.block.SoundType;
@@ -79,8 +81,9 @@ public class BlockItem extends Item {
             this.updateCustomBlockEntityTag(blockPos, level, player, itemStack, blockState2);
             updateBlockEntityComponents(level, blockPos, itemStack);
             blockState2.getBlock().setPlacedBy(level, blockPos, blockState2, player, itemStack);
-            if (player instanceof ServerPlayer) {
-                CriteriaTriggers.PLACED_BLOCK.trigger((ServerPlayer)player, blockPos, itemStack);
+            if (player instanceof ServerPlayer serverPlayer && level instanceof ServerLevel serverLevel) {
+                UnlockCondition.onBlockPlace(serverLevel, serverPlayer, blockPos, blockState2);
+                CriteriaTriggers.PLACED_BLOCK.trigger(serverPlayer, blockPos, itemStack);
             }
         }
 

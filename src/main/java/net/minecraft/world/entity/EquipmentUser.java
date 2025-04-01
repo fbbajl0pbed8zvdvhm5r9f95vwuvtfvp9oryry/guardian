@@ -27,7 +27,7 @@ public interface EquipmentUser {
     }
 
     default void equip(ResourceKey<LootTable> resourceKey, LootParams lootParams, long l, Map<EquipmentSlot, Float> map) {
-        LootTable lootTable = lootParams.getLevel().getServer().reloadableRegistries().getLootTable(resourceKey);
+        LootTable lootTable = lootParams.getLevel().theGame().reloadableRegistries().getLootTable(resourceKey);
         if (lootTable != LootTable.EMPTY) {
             List<ItemStack> list = lootTable.getRandomItems(lootParams, l);
             List<EquipmentSlot> list2 = new ArrayList<>();

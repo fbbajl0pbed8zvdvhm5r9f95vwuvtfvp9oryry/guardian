@@ -17,7 +17,7 @@ public class BanListCommands {
                 .requires(commandSourceStack -> commandSourceStack.hasPermission(3))
                 .executes(
                     commandContext -> {
-                        PlayerList playerList = commandContext.getSource().getServer().getPlayerList();
+                        PlayerList playerList = commandContext.getSource().playerList();
                         return showList(
                             commandContext.getSource(),
                             Lists.newArrayList(Iterables.concat(playerList.getBans().getEntries(), playerList.getIpBans().getEntries()))
@@ -26,19 +26,11 @@ public class BanListCommands {
                 )
                 .then(
                     Commands.literal("ips")
-                        .executes(
-                            commandContext -> showList(
-                                commandContext.getSource(), commandContext.getSource().getServer().getPlayerList().getIpBans().getEntries()
-                            )
-                        )
+                        .executes(commandContext -> showList(commandContext.getSource(), commandContext.getSource().playerList().getIpBans().getEntries()))
                 )
                 .then(
                     Commands.literal("players")
-                        .executes(
-                            commandContext -> showList(
-                                commandContext.getSource(), commandContext.getSource().getServer().getPlayerList().getBans().getEntries()
-                            )
-                        )
+                        .executes(commandContext -> showList(commandContext.getSource(), commandContext.getSource().playerList().getBans().getEntries()))
                 )
         );
     }

@@ -194,7 +194,7 @@ public class SignBlockEntity extends BlockEntity {
         for (Component component : this.getText(bl).getMessages(player.isTextFilteringEnabled())) {
             Style style = component.getStyle();
             if (style.getClickEvent() instanceof ClickEvent.RunCommand(String string)) {
-                player.getServer().getCommands().performPrefixedCommand(createCommandSourceStack(player, level, blockPos), string);
+                player.theGame().getCommands().performPrefixedCommand(createCommandSourceStack(player, level, blockPos), string);
                 bl2 = true;
             }
         }
@@ -205,8 +205,9 @@ public class SignBlockEntity extends BlockEntity {
     private static CommandSourceStack createCommandSourceStack(@Nullable Player player, Level level, BlockPos blockPos) {
         String string = player == null ? "Sign" : player.getName().getString();
         Component component = player == null ? Component.literal("Sign") : player.getDisplayName();
+        ServerLevel serverLevel = (ServerLevel)level;
         return new CommandSourceStack(
-            CommandSource.NULL, Vec3.atCenterOf(blockPos), Vec2.ZERO, (ServerLevel)level, 2, string, component, level.getServer(), player
+            CommandSource.NULL, Vec3.atCenterOf(blockPos), Vec2.ZERO, serverLevel, 2, string, component, serverLevel.theGame(), player
         );
     }
 

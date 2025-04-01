@@ -6,12 +6,17 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
+import net.minecraft.world.entity.monster.warden.Warden;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.mines.WorldEffects;
 import net.minecraft.world.level.redstone.Orientation;
 
 public class CopperBulbBlock extends Block {
@@ -48,6 +53,19 @@ public class CopperBulbBlock extends Block {
         if (bl != blockState.getValue(POWERED)) {
             BlockState blockState2 = blockState;
             if (!blockState.getValue(POWERED)) {
+                if (serverLevel instanceof ServerLevel serverLevel2 && serverLevel2.isActive(WorldEffects.WARDEN_BOSS_FIGHT)) {
+                    TargetingConditions targetingConditions = TargetingConditions.forNonCombat();
+                    Player player = serverLevel2.getNearestPlayer(blockPos.getX(), blockPos.getY(), blockPos.getZ(), 16.0, false);
+                    if (player != null) {
+                        Warden warden = serverLevel2.getNearestEntity(
+                            Warden.class, targetingConditions, player, player.getX(), player.getY(), player.getZ(), player.getBoundingBox().inflate(16.0)
+                        );
+                        if (warden != null && warden.getBrain().isMemoryValue(MemoryModuleType.ACTING_STAGE, 1)) {
+                            warden.getBrain().setMemory(MemoryModuleType.ACTING_STAGE, 2);
+                        }
+                    }
+                }
+
                 blockState2 = blockState2.cycle(LIT);
                 serverLevel.playSound(
                     null, blockPos, blockState2.getValue(LIT) ? SoundEvents.COPPER_BULB_TURN_ON : SoundEvents.COPPER_BULB_TURN_OFF, SoundSource.BLOCKS

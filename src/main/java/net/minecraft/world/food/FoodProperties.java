@@ -5,8 +5,10 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.server.players.PlayerUnlocks;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -50,17 +52,31 @@ public record FoodProperties(int nutrition, float saturation, boolean canAlwaysE
             randomSource.triangle(1.0F, 0.4F)
         );
         if (livingEntity instanceof Player player) {
-            player.getFoodData().eat(this);
-            level.playSound(
-                null,
-                player.getX(),
-                player.getY(),
-                player.getZ(),
-                SoundEvents.PLAYER_BURP,
-                SoundSource.PLAYERS,
-                0.5F,
-                Mth.randomBetween(randomSource, 0.9F, 1.0F)
-            );
+            if (player.isActive(PlayerUnlocks.DIRT_CONNOISSEUR) && !itemStack.is(ItemTags.DIRT)) {
+                player.hurt(player.damageSources().starve(), 1.0F);
+                level.playSound(
+                    null,
+                    player.getX(),
+                    player.getY(),
+                    player.getZ(),
+                    SoundEvents.PLAYER_HURT,
+                    SoundSource.PLAYERS,
+                    0.5F,
+                    Mth.randomBetween(randomSource, 0.9F, 1.0F)
+                );
+            } else {
+                player.getFoodData().eat(this);
+                level.playSound(
+                    null,
+                    player.getX(),
+                    player.getY(),
+                    player.getZ(),
+                    SoundEvents.PLAYER_BURP,
+                    SoundSource.PLAYERS,
+                    0.5F,
+                    Mth.randomBetween(randomSource, 0.9F, 1.0F)
+                );
+            }
         }
     }
 

@@ -1,5 +1,6 @@
 package net.minecraft.world.inventory;
 
+import java.util.List;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -14,7 +15,7 @@ public class DispenserMenu extends AbstractContainerMenu {
     private static final int USE_ROW_SLOT_END = 45;
     private final Container dispenser;
 
-    public DispenserMenu(int i, Inventory inventory) {
+    public DispenserMenu(int i, Inventory inventory, List<Integer> list) {
         this(i, inventory, new SimpleContainer(9));
     }
 
@@ -22,7 +23,7 @@ public class DispenserMenu extends AbstractContainerMenu {
         super(MenuType.GENERIC_3x3, i);
         checkContainerSize(container, 9);
         this.dispenser = container;
-        container.startOpen(inventory.player);
+        container.startOpen(inventory.getPlayer());
         this.add3x3GridSlots(container, 62, 17);
         this.addStandardInventorySlots(inventory, 8, 84);
     }

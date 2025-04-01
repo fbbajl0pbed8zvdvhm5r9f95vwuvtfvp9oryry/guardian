@@ -25,6 +25,10 @@ public class FlintAndSteelItem extends Item {
 
     @Override
     public InteractionResult useOn(UseOnContext useOnContext) {
+        return ignite(useOnContext) ? InteractionResult.SUCCESS : InteractionResult.FAIL;
+    }
+
+    public static boolean ignite(UseOnContext useOnContext) {
         Player player = useOnContext.getPlayer();
         Level level = useOnContext.getLevel();
         BlockPos blockPos = useOnContext.getClickedPos();
@@ -42,19 +46,19 @@ public class FlintAndSteelItem extends Item {
                     itemStack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(useOnContext.getHand()));
                 }
 
-                return InteractionResult.SUCCESS;
+                return true;
             } else {
-                return InteractionResult.FAIL;
+                return false;
             }
         } else {
             level.playSound(player, blockPos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 1.0F, level.getRandom().nextFloat() * 0.4F + 0.8F);
             level.setBlock(blockPos, blockState.setValue(BlockStateProperties.LIT, true), 11);
             level.gameEvent(player, GameEvent.BLOCK_CHANGE, blockPos);
-            if (player != null) {
+            if (player != null && !useOnContext.getItemInHand().isEmpty()) {
                 useOnContext.getItemInHand().hurtAndBreak(1, player, LivingEntity.getSlotForHand(useOnContext.getHand()));
             }
 
-            return InteractionResult.SUCCESS;
+            return true;
         }
     }
 }

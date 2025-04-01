@@ -686,8 +686,6 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
             .add(
                 Blocks.BARRIER,
                 Blocks.BEDROCK,
-                Blocks.END_PORTAL,
-                Blocks.END_PORTAL_FRAME,
                 Blocks.END_GATEWAY,
                 Blocks.COMMAND_BLOCK,
                 Blocks.REPEATING_COMMAND_BLOCK,
@@ -709,8 +707,6 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
             .add(
                 Blocks.BARRIER,
                 Blocks.BEDROCK,
-                Blocks.END_PORTAL,
-                Blocks.END_PORTAL_FRAME,
                 Blocks.END_GATEWAY,
                 Blocks.COMMAND_BLOCK,
                 Blocks.REPEATING_COMMAND_BLOCK,
@@ -759,7 +755,7 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
                 Blocks.WHITE_SHULKER_BOX,
                 Blocks.YELLOW_SHULKER_BOX
             );
-        this.tag(BlockTags.PORTALS).add(Blocks.NETHER_PORTAL, Blocks.END_PORTAL, Blocks.END_GATEWAY);
+        this.tag(BlockTags.PORTALS).add(Blocks.NETHER_PORTAL, Blocks.END_GATEWAY, Blocks.MINE_TRAVELLING_BLOCK);
         this.tag(BlockTags.FIRE).add(Blocks.FIRE, Blocks.SOUL_FIRE);
         this.tag(BlockTags.NYLIUM).add(Blocks.CRIMSON_NYLIUM, Blocks.WARPED_NYLIUM);
         this.tag(BlockTags.WART_BLOCKS).add(Blocks.NETHER_WART_BLOCK, Blocks.WARPED_WART_BLOCK);
@@ -836,7 +832,11 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
             .add(Blocks.DIORITE)
             .add(Blocks.ANDESITE)
             .add(Blocks.TUFF)
-            .add(Blocks.DEEPSLATE);
+            .add(Blocks.DEEPSLATE)
+            .add(Blocks.NETHERRACK)
+            .add(Blocks.BASALT)
+            .add(Blocks.BLACKSTONE)
+            .add(Blocks.END_STONE);
         this.tag(BlockTags.BASE_STONE_NETHER).add(Blocks.NETHERRACK).add(Blocks.BASALT).add(Blocks.BLACKSTONE);
         this.tag(BlockTags.OVERWORLD_CARVER_REPLACEABLES)
             .addTag(BlockTags.BASE_STONE_OVERWORLD)
@@ -1556,7 +1556,7 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
         this.tag(BlockTags.INCORRECT_FOR_GOLD_TOOL).addTag(BlockTags.NEEDS_DIAMOND_TOOL).addTag(BlockTags.NEEDS_IRON_TOOL).addTag(BlockTags.NEEDS_STONE_TOOL);
         this.tag(BlockTags.INCORRECT_FOR_WOODEN_TOOL).addTag(BlockTags.NEEDS_DIAMOND_TOOL).addTag(BlockTags.NEEDS_IRON_TOOL).addTag(BlockTags.NEEDS_STONE_TOOL);
         this.tag(BlockTags.FEATURES_CANNOT_REPLACE)
-            .add(Blocks.BEDROCK, Blocks.SPAWNER, Blocks.CHEST, Blocks.END_PORTAL_FRAME, Blocks.REINFORCED_DEEPSLATE, Blocks.TRIAL_SPAWNER, Blocks.VAULT);
+            .add(Blocks.BEDROCK, Blocks.SPAWNER, Blocks.CHEST, Blocks.REINFORCED_DEEPSLATE, Blocks.TRIAL_SPAWNER, Blocks.VAULT);
         this.tag(BlockTags.LAVA_POOL_STONE_CANNOT_REPLACE).addTag(BlockTags.FEATURES_CANNOT_REPLACE).addTag(BlockTags.LEAVES).addTag(BlockTags.LOGS);
         this.tag(BlockTags.GEODE_INVALID_BLOCKS).add(Blocks.BEDROCK, Blocks.WATER, Blocks.LAVA, Blocks.ICE, Blocks.PACKED_ICE, Blocks.BLUE_ICE);
         this.tag(BlockTags.ANIMALS_SPAWNABLE_ON).add(Blocks.GRASS_BLOCK);
@@ -1564,7 +1564,7 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
             .addTag(BlockTags.ANIMALS_SPAWNABLE_ON)
             .addTag(BlockTags.BADLANDS_TERRACOTTA)
             .add(Blocks.RED_SAND, Blocks.COARSE_DIRT);
-        this.tag(BlockTags.AXOLOTLS_SPAWNABLE_ON).add(Blocks.CLAY);
+        this.tag(BlockTags.AXOLOTLS_SPAWNABLE_ON).add(Blocks.CLAY, Blocks.MOSS_BLOCK, Blocks.DIRT);
         this.tag(BlockTags.GOATS_SPAWNABLE_ON)
             .addTag(BlockTags.ANIMALS_SPAWNABLE_ON)
             .add(Blocks.STONE, Blocks.SNOW, Blocks.SNOW_BLOCK, Blocks.PACKED_ICE, Blocks.GRAVEL);
@@ -1750,7 +1750,7 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
             .add(Blocks.COAL_ORE)
             .add(Blocks.COPPER_ORE)
             .add(Blocks.EMERALD_ORE);
-        this.tag(BlockTags.INVALID_SPAWN_INSIDE).add(Blocks.END_PORTAL, Blocks.END_GATEWAY);
+        this.tag(BlockTags.INVALID_SPAWN_INSIDE).add(Blocks.END_GATEWAY, Blocks.MINE_TRAVELLING_BLOCK);
         this.tag(BlockTags.SAND).add(Blocks.SUSPICIOUS_SAND);
         this.tag(BlockTags.TRAIL_RUINS_REPLACEABLE).add(Blocks.GRAVEL);
         this.tag(BlockTags.SNIFFER_DIGGABLE_BLOCK)

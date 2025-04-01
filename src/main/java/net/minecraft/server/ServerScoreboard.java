@@ -5,14 +5,15 @@ import com.google.common.collect.Sets;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundResetScorePacket;
 import net.minecraft.network.protocol.game.ClientboundSetDisplayObjectivePacket;
 import net.minecraft.network.protocol.game.ClientboundSetObjectivePacket;
 import net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket;
 import net.minecraft.network.protocol.game.ClientboundSetScorePacket;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import net.minecraft.world.scores.DisplaySlot;
@@ -31,21 +32,20 @@ public class ServerScoreboard extends Scoreboard {
             return ScoreboardSaveData.Packed.CODEC.xmap(serverScoreboard::createData, ScoreboardSaveData::pack);
         }, DataFixTypes.SAVED_DATA_SCOREBOARD
     );
-    private final MinecraftServer server;
+    private final Consumer<Packet<? extends ClientGamePacketListener>> broadcaster;
     private final Set<Objective> trackedObjectives = Sets.newHashSet();
     private final List<Runnable> dirtyListeners = Lists.newArrayList();
 
-    public ServerScoreboard(MinecraftServer minecraftServer) {
-        this.server = minecraftServer;
+    public ServerScoreboard(Consumer<Packet<? extends ClientGamePacketListener>> consumer) {
+        this.broadcaster = consumer;
     }
 
     @Override
     protected void onScoreChanged(ScoreHolder scoreHolder, Objective objective, Score score) {
         super.onScoreChanged(scoreHolder, objective, score);
         if (this.trackedObjectives.contains(objective)) {
-            this.server
-                .getPlayerList()
-                .broadcastAll(
+            this.broadcaster
+                .accept(
                     new ClientboundSetScorePacket(
                         scoreHolder.getScoreboardName(),
                         objective.getName(),
@@ -68,7 +68,7 @@ public class ServerScoreboard extends Scoreboard {
     @Override
     public void onPlayerRemoved(ScoreHolder scoreHolder) {
         super.onPlayerRemoved(scoreHolder);
-        this.server.getPlayerList().broadcastAll(new ClientboundResetScorePacket(scoreHolder.getScoreboardName(), null));
+        this.broadcaster.accept(new ClientboundResetScorePacket(scoreHolder.getScoreboardName(), null));
         this.setDirty();
     }
 
@@ -76,7 +76,7 @@ public class ServerScoreboard extends Scoreboard {
     public void onPlayerScoreRemoved(ScoreHolder scoreHolder, Objective objective) {
         super.onPlayerScoreRemoved(scoreHolder, objective);
         if (this.trackedObjectives.contains(objective)) {
-            this.server.getPlayerList().broadcastAll(new ClientboundResetScorePacket(scoreHolder.getScoreboardName(), objective.getName()));
+            this.broadcaster.accept(new ClientboundResetScorePacket(scoreHolder.getScoreboardName(), objective.getName()));
         }
 
         this.setDirty();
@@ -88,7 +88,7 @@ public class ServerScoreboard extends Scoreboard {
         super.setDisplayObjective(displaySlot, objective);
         if (objective2 != objective && objective2 != null) {
             if (this.getObjectiveDisplaySlotCount(objective2) > 0) {
-                this.server.getPlayerList().broadcastAll(new ClientboundSetDisplayObjectivePacket(displaySlot, objective));
+                this.broadcaster.accept(new ClientboundSetDisplayObjectivePacket(displaySlot, objective));
             } else {
                 this.stopTrackingObjective(objective2);
             }
@@ -96,7 +96,7 @@ public class ServerScoreboard extends Scoreboard {
 
         if (objective != null) {
             if (this.trackedObjectives.contains(objective)) {
-                this.server.getPlayerList().broadcastAll(new ClientboundSetDisplayObjectivePacket(displaySlot, objective));
+                this.broadcaster.accept(new ClientboundSetDisplayObjectivePacket(displaySlot, objective));
             } else {
                 this.startTrackingObjective(objective);
             }
@@ -108,9 +108,7 @@ public class ServerScoreboard extends Scoreboard {
     @Override
     public boolean addPlayerToTeam(String string, PlayerTeam playerTeam) {
         if (super.addPlayerToTeam(string, playerTeam)) {
-            this.server
-                .getPlayerList()
-                .broadcastAll(ClientboundSetPlayerTeamPacket.createPlayerPacket(playerTeam, string, ClientboundSetPlayerTeamPacket.Action.ADD));
+            this.broadcaster.accept(ClientboundSetPlayerTeamPacket.createPlayerPacket(playerTeam, string, ClientboundSetPlayerTeamPacket.Action.ADD));
             this.setDirty();
             return true;
         } else {
@@ -121,9 +119,7 @@ public class ServerScoreboard extends Scoreboard {
     @Override
     public void removePlayerFromTeam(String string, PlayerTeam playerTeam) {
         super.removePlayerFromTeam(string, playerTeam);
-        this.server
-            .getPlayerList()
-            .broadcastAll(ClientboundSetPlayerTeamPacket.createPlayerPacket(playerTeam, string, ClientboundSetPlayerTeamPacket.Action.REMOVE));
+        this.broadcaster.accept(ClientboundSetPlayerTeamPacket.createPlayerPacket(playerTeam, string, ClientboundSetPlayerTeamPacket.Action.REMOVE));
         this.setDirty();
     }
 
@@ -137,7 +133,7 @@ public class ServerScoreboard extends Scoreboard {
     public void onObjectiveChanged(Objective objective) {
         super.onObjectiveChanged(objective);
         if (this.trackedObjectives.contains(objective)) {
-            this.server.getPlayerList().broadcastAll(new ClientboundSetObjectivePacket(objective, 2));
+            this.broadcaster.accept(new ClientboundSetObjectivePacket(objective, 2));
         }
 
         this.setDirty();
@@ -156,21 +152,21 @@ public class ServerScoreboard extends Scoreboard {
     @Override
     public void onTeamAdded(PlayerTeam playerTeam) {
         super.onTeamAdded(playerTeam);
-        this.server.getPlayerList().broadcastAll(ClientboundSetPlayerTeamPacket.createAddOrModifyPacket(playerTeam, true));
+        this.broadcaster.accept(ClientboundSetPlayerTeamPacket.createAddOrModifyPacket(playerTeam, true));
         this.setDirty();
     }
 
     @Override
     public void onTeamChanged(PlayerTeam playerTeam) {
         super.onTeamChanged(playerTeam);
-        this.server.getPlayerList().broadcastAll(ClientboundSetPlayerTeamPacket.createAddOrModifyPacket(playerTeam, false));
+        this.broadcaster.accept(ClientboundSetPlayerTeamPacket.createAddOrModifyPacket(playerTeam, false));
         this.setDirty();
     }
 
     @Override
     public void onTeamRemoved(PlayerTeam playerTeam) {
         super.onTeamRemoved(playerTeam);
-        this.server.getPlayerList().broadcastAll(ClientboundSetPlayerTeamPacket.createRemovePacket(playerTeam));
+        this.broadcaster.accept(ClientboundSetPlayerTeamPacket.createRemovePacket(playerTeam));
         this.setDirty();
     }
 
@@ -184,8 +180,8 @@ public class ServerScoreboard extends Scoreboard {
         }
     }
 
-    public List<Packet<?>> getStartTrackingPackets(Objective objective) {
-        List<Packet<?>> list = Lists.newArrayList();
+    public List<Packet<? extends ClientGamePacketListener>> getStartTrackingPackets(Objective objective) {
+        List<Packet<? extends ClientGamePacketListener>> list = Lists.newArrayList();
         list.add(new ClientboundSetObjectivePacket(objective, 0));
 
         for (DisplaySlot displaySlot : DisplaySlot.values()) {
@@ -210,19 +206,12 @@ public class ServerScoreboard extends Scoreboard {
     }
 
     public void startTrackingObjective(Objective objective) {
-        List<Packet<?>> list = this.getStartTrackingPackets(objective);
-
-        for (ServerPlayer serverPlayer : this.server.getPlayerList().getPlayers()) {
-            for (Packet<?> packet : list) {
-                serverPlayer.connection.send(packet);
-            }
-        }
-
+        this.getStartTrackingPackets(objective).forEach(this.broadcaster);
         this.trackedObjectives.add(objective);
     }
 
-    public List<Packet<?>> getStopTrackingPackets(Objective objective) {
-        List<Packet<?>> list = Lists.newArrayList();
+    public List<Packet<? extends ClientGamePacketListener>> getStopTrackingPackets(Objective objective) {
+        List<Packet<? extends ClientGamePacketListener>> list = Lists.newArrayList();
         list.add(new ClientboundSetObjectivePacket(objective, 1));
 
         for (DisplaySlot displaySlot : DisplaySlot.values()) {
@@ -235,14 +224,7 @@ public class ServerScoreboard extends Scoreboard {
     }
 
     public void stopTrackingObjective(Objective objective) {
-        List<Packet<?>> list = this.getStopTrackingPackets(objective);
-
-        for (ServerPlayer serverPlayer : this.server.getPlayerList().getPlayers()) {
-            for (Packet<?> packet : list) {
-                serverPlayer.connection.send(packet);
-            }
-        }
-
+        this.getStopTrackingPackets(objective).forEach(this.broadcaster);
         this.trackedObjectives.remove(objective);
     }
 

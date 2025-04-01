@@ -30,7 +30,7 @@ public class FossilFeature extends Feature<FossilFeatureConfiguration> {
         Rotation rotation = Rotation.getRandom(randomSource);
         FossilFeatureConfiguration fossilFeatureConfiguration = featurePlaceContext.config();
         int i = randomSource.nextInt(fossilFeatureConfiguration.fossilStructures.size());
-        StructureTemplateManager structureTemplateManager = worldGenLevel.getLevel().getServer().getStructureManager();
+        StructureTemplateManager structureTemplateManager = worldGenLevel.getLevel().theGame().getStructureManager();
         StructureTemplate structureTemplate = structureTemplateManager.getOrCreate(fossilFeatureConfiguration.fossilStructures.get(i));
         StructureTemplate structureTemplate2 = structureTemplateManager.getOrCreate(fossilFeatureConfiguration.overlayStructures.get(i));
         ChunkPos chunkPos = new ChunkPos(blockPos);

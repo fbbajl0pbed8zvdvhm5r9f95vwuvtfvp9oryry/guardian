@@ -20,6 +20,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -62,6 +63,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.mines.WorldEffects;
 import net.minecraft.world.level.pathfinder.AmphibiousNodeEvaluator;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.PathFinder;
@@ -365,7 +367,11 @@ public class Frog extends Animal {
     }
 
     public static boolean canEat(LivingEntity livingEntity) {
-        return livingEntity instanceof Slime slime && slime.getSize() != 1 ? false : livingEntity.getType().is(EntityTypeTags.FROG_FOOD);
+        if (livingEntity instanceof ServerPlayer serverPlayer && serverPlayer.serverLevel().isActive(WorldEffects.WEDNESDAY_FROGS)) {
+            return true;
+        } else {
+            return livingEntity instanceof Slime slime && slime.getSize() != 1 ? false : livingEntity.getType().is(EntityTypeTags.FROG_FOOD);
+        }
     }
 
     @Override

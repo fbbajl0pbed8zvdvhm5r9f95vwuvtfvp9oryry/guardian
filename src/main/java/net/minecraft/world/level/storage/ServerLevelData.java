@@ -1,14 +1,18 @@
 package net.minecraft.world.level.storage;
 
 import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.CrashReportCategory;
-import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TheGame;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.border.WorldBorder;
+import net.minecraft.world.level.mines.SpecialMine;
+import net.minecraft.world.level.mines.WorldEffect;
 import net.minecraft.world.level.timers.TimerQueue;
 
 public interface ServerLevelData extends WritableLevelData {
@@ -83,12 +87,34 @@ public interface ServerLevelData extends WritableLevelData {
 
     void setGameType(GameType gameType);
 
-    TimerQueue<MinecraftServer> getScheduledEvents();
+    void unlockEffect(WorldEffect worldEffect);
+
+    boolean isEffectUnlocked(WorldEffect worldEffect);
+
+    boolean isSpecialMineUnlocked(SpecialMine specialMine);
+
+    void unlockSpecialMine(SpecialMine specialMine);
+
+    void mineCompleted(Optional<SpecialMine> optional, boolean bl);
+
+    Optional<SpecialMine> getNextSpecialMine(RandomSource randomSource);
+
+    int getMineCrafterLevel();
+
+    int getMineCrafterExp();
+
+    void addExperienceToMineCrafter(int i);
+
+    TimerQueue<TheGame> getScheduledEvents();
 
     void setGameTime(long l);
 
     void setDayTime(long l);
 
     GameRules getGameRules();
+
+    int getLevelCount();
+
+    int incrementAndGetLevelCount();
 }
 

@@ -135,7 +135,7 @@ public class ExecuteCommand {
         (object, object2) -> Component.translatableEscape("commands.execute.function.instantiationFailure", object, object2)
     );
     private static final SuggestionProvider<CommandSourceStack> SUGGEST_PREDICATE = (commandContext, suggestionsBuilder) -> {
-        ReloadableServerRegistries.Holder holder = commandContext.getSource().getServer().reloadableRegistries();
+        ReloadableServerRegistries.Holder holder = commandContext.getSource().theGame().reloadableRegistries();
         return SharedSuggestionProvider.suggestResource(holder.getKeys(Registries.PREDICATE), suggestionsBuilder);
     };
 
@@ -466,7 +466,7 @@ public class ExecuteCommand {
     }
 
     private static CommandSourceStack storeValue(CommandSourceStack commandSourceStack, Collection<ScoreHolder> collection, Objective objective, boolean bl) {
-        Scoreboard scoreboard = commandSourceStack.getServer().getScoreboard();
+        Scoreboard scoreboard = commandSourceStack.theGame().getScoreboard();
         return commandSourceStack.withCallback((bl2, i) -> {
             for (ScoreHolder scoreHolder : collection) {
                 ScoreAccess scoreAccess = scoreboard.getOrCreatePlayerScore(scoreHolder, objective);
@@ -884,7 +884,7 @@ public class ExecuteCommand {
         Objective objective = ObjectiveArgument.getObjective(commandContext, "targetObjective");
         ScoreHolder scoreHolder2 = ScoreHolderArgument.getName(commandContext, "source");
         Objective objective2 = ObjectiveArgument.getObjective(commandContext, "sourceObjective");
-        Scoreboard scoreboard = commandContext.getSource().getServer().getScoreboard();
+        Scoreboard scoreboard = commandContext.getSource().theGame().getScoreboard();
         ReadOnlyScoreInfo readOnlyScoreInfo = scoreboard.getPlayerScoreInfo(scoreHolder, objective);
         ReadOnlyScoreInfo readOnlyScoreInfo2 = scoreboard.getPlayerScoreInfo(scoreHolder2, objective2);
         return readOnlyScoreInfo != null && readOnlyScoreInfo2 != null ? intBiPredicate.test(readOnlyScoreInfo.value(), readOnlyScoreInfo2.value()) : false;
@@ -893,7 +893,7 @@ public class ExecuteCommand {
     private static boolean checkScore(CommandContext<CommandSourceStack> commandContext, MinMaxBounds.Ints ints) throws CommandSyntaxException {
         ScoreHolder scoreHolder = ScoreHolderArgument.getName(commandContext, "target");
         Objective objective = ObjectiveArgument.getObjective(commandContext, "targetObjective");
-        Scoreboard scoreboard = commandContext.getSource().getServer().getScoreboard();
+        Scoreboard scoreboard = commandContext.getSource().theGame().getScoreboard();
         ReadOnlyScoreInfo readOnlyScoreInfo = scoreboard.getPlayerScoreInfo(scoreHolder, objective);
         return readOnlyScoreInfo == null ? false : ints.matches(readOnlyScoreInfo.value());
     }

@@ -65,6 +65,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.mines.WorldEffects;
 
 public class Zombie extends Monster {
     private static final ResourceLocation SPEED_MODIFIER_BABY_ID = ResourceLocation.withDefaultNamespace("baby");
@@ -583,12 +584,14 @@ public class Zombie extends Monster {
 
     @Override
     protected void dropCustomDeathLoot(ServerLevel serverLevel, DamageSource damageSource, boolean bl) {
-        super.dropCustomDeathLoot(serverLevel, damageSource, bl);
-        if (damageSource.getEntity() instanceof Creeper creeper && creeper.canDropMobsSkull()) {
-            ItemStack itemStack = this.getSkull();
-            if (!itemStack.isEmpty()) {
-                creeper.increaseDroppedSkulls();
-                this.spawnAtLocation(serverLevel, itemStack);
+        if (!serverLevel.isActive(WorldEffects.NO_DROPS)) {
+            super.dropCustomDeathLoot(serverLevel, damageSource, bl);
+            if (damageSource.getEntity() instanceof Creeper creeper && creeper.canDropMobsSkull()) {
+                ItemStack itemStack = this.getSkull();
+                if (!itemStack.isEmpty()) {
+                    creeper.increaseDroppedSkulls();
+                    this.spawnAtLocation(serverLevel, itemStack);
+                }
             }
         }
     }

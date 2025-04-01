@@ -26,7 +26,6 @@ import net.minecraft.client.particle.FireworkParticles;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.BiomeColors;
-import net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.client.renderer.LevelEventHandler;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.resources.sounds.EntityBoundSoundInstance;
@@ -43,6 +42,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.TheGame;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
@@ -81,6 +81,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.FuelValues;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.dimension.DimensionSpecialEffects;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.entity.EntityTickList;
 import net.minecraft.world.level.entity.LevelCallback;
@@ -89,6 +90,7 @@ import net.minecraft.world.level.entity.TransientEntitySectionManager;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.mines.WorldEffect;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.level.storage.WritableLevelData;
@@ -112,7 +114,6 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
     private final LevelRenderer levelRenderer;
     private final LevelEventHandler levelEventHandler;
     private final ClientLevel.ClientLevelData clientLevelData;
-    private final DimensionSpecialEffects effects;
     private final TickRateManager tickRateManager;
     private final Minecraft minecraft = Minecraft.getInstance();
     final List<AbstractClientPlayer> players = Lists.newArrayList();
@@ -144,6 +145,8 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
     private final BlockStatePredictionHandler blockStatePredictionHandler = new BlockStatePredictionHandler();
     private final int seaLevel;
     private boolean tickDayTime;
+    private final List<WorldEffect> unlockedEffects;
+    private final List<WorldEffect> activeEffects;
     private static final Set<Item> MARKER_PARTICLE_ITEMS = Set.of(Items.BARRIER, Items.LIGHT);
 
     public void handleBlockChangedAck(int i) {
@@ -196,18 +199,21 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         LevelRenderer levelRenderer,
         boolean bl,
         long l,
-        int k
+        int k,
+        List<WorldEffect> list,
+        List<WorldEffect> list2
     ) {
         super(clientLevelData, resourceKey, clientPacketListener.registryAccess(), holder, true, bl, l, 1000000);
         this.connection = clientPacketListener;
         this.chunkSource = new ClientChunkCache(this, i);
+        this.unlockedEffects = list;
+        this.activeEffects = list2;
         this.tickRateManager = new TickRateManager();
         this.clientLevelData = clientLevelData;
         this.levelRenderer = levelRenderer;
         this.seaLevel = k;
         this.levelEventHandler = new LevelEventHandler(this.minecraft, this, levelRenderer);
-        this.effects = DimensionSpecialEffects.forType(holder.value());
-        this.setDefaultSpawnPos(new BlockPos(8, 64, 8), 0.0F);
+        this.setDefaultSpawnPos(TheGame.DEFAULT_SPAWN, 90.0F);
         this.serverSimulationDistance = j;
         this.updateSkyBrightness();
         this.prepareWeather();
@@ -232,7 +238,7 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
     }
 
     public DimensionSpecialEffects effects() {
-        return this.effects;
+        return this.dimensionType().dimensionSpecialEffects();
     }
 
     public void tick(BooleanSupplier booleanSupplier) {
@@ -907,10 +913,41 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         this.connection.registerForCleaning(cacheSlot);
     }
 
+    @Override
+    public boolean isEffectUnlocked(WorldEffect worldEffect) {
+        return this.unlockedEffects.contains(worldEffect);
+    }
+
+    @Override
+    public boolean isActive(WorldEffect worldEffect) {
+        return this.activeEffects.contains(worldEffect);
+    }
+
+    @Override
+    public List<WorldEffect> getActiveEffects() {
+        return this.activeEffects;
+    }
+
+    @Override
+    public List<WorldEffect> getUnlockedEffects() {
+        return this.unlockedEffects;
+    }
+
+    public void setUnlockedWorldEffects(List<WorldEffect> list) {
+        this.unlockedEffects.clear();
+        this.unlockedEffects.addAll(list);
+    }
+
+    @Override
+    public boolean isMine() {
+        return this.clientLevelData.isMap();
+    }
+
     @Environment(EnvType.CLIENT)
     public static class ClientLevelData implements WritableLevelData {
         private final boolean hardcore;
         private final boolean isFlat;
+        private final boolean isMap;
         private BlockPos spawnPos;
         private float spawnAngle;
         private long gameTime;
@@ -919,10 +956,11 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         private Difficulty difficulty;
         private boolean difficultyLocked;
 
-        public ClientLevelData(Difficulty difficulty, boolean bl, boolean bl2) {
+        public ClientLevelData(Difficulty difficulty, boolean bl, boolean bl2, boolean bl3) {
             this.difficulty = difficulty;
             this.hardcore = bl;
             this.isFlat = bl2;
+            this.isMap = bl3;
         }
 
         @Override
@@ -977,6 +1015,10 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         @Override
         public boolean isHardcore() {
             return this.hardcore;
+        }
+
+        public boolean isMap() {
+            return this.isMap;
         }
 
         @Override

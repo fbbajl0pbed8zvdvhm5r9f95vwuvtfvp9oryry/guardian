@@ -107,7 +107,7 @@ public class ChaseCommand {
             return 0;
         }
 
-        chaseServer = new ChaseServer(string, i, commandSourceStack.getServer().getPlayerList(), 100);
+        chaseServer = new ChaseServer(string, i, commandSourceStack.playerList(), 100);
 
         try {
             chaseServer.start();
@@ -128,7 +128,7 @@ public class ChaseCommand {
             return 0;
         }
 
-        chaseClient = new ChaseClient(string, i, commandSourceStack.getServer());
+        chaseClient = new ChaseClient(string, i, commandSourceStack.theGame(), commandSourceStack.theGame().eventLoop());
         chaseClient.start();
         commandSourceStack.sendSuccess(
             () -> Component.literal(

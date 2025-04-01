@@ -7,11 +7,13 @@ import com.google.common.hash.HashCode;
 import com.google.common.net.InetAddresses;
 import com.mojang.authlib.GameProfile;
 import com.mojang.datafixers.util.Either;
+import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.net.InetSocketAddress;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
@@ -34,6 +36,7 @@ import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponents;
@@ -65,8 +68,9 @@ import net.minecraft.network.protocol.game.ClientboundHorseScreenOpenPacket;
 import net.minecraft.network.protocol.game.ClientboundHurtAnimationPacket;
 import net.minecraft.network.protocol.game.ClientboundMerchantOffersPacket;
 import net.minecraft.network.protocol.game.ClientboundOpenBookPacket;
-import net.minecraft.network.protocol.game.ClientboundOpenScreenPacket;
+import net.minecraft.network.protocol.game.ClientboundOpenDoorPacket;
 import net.minecraft.network.protocol.game.ClientboundOpenSignEditorPacket;
+import net.minecraft.network.protocol.game.ClientboundOpenWindowPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerAbilitiesPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerCombatEndPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerCombatEnterPacket;
@@ -90,9 +94,13 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.PlayerAdvancements;
+import net.minecraft.server.ServerPlayerUnlocks;
+import net.minecraft.server.TheGame;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.server.network.TextFilter;
 import net.minecraft.server.players.PlayerList;
+import net.minecraft.server.players.PlayerUnlock;
+import net.minecraft.server.players.PlayerUnlocks;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.ServerRecipeBook;
@@ -132,7 +140,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.Strider;
 import net.minecraft.world.entity.monster.warden.WardenSpawnTracker;
 import net.minecraft.world.entity.player.ChatVisiblity;
@@ -144,9 +151,12 @@ import net.minecraft.world.entity.projectile.ThrownEnderpearl;
 import net.minecraft.world.entity.vehicle.AbstractBoat;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.ContainerListener;
 import net.minecraft.world.inventory.ContainerSynchronizer;
+import net.minecraft.world.inventory.DoorMenu;
 import net.minecraft.world.inventory.HorseInventoryMenu;
+import net.minecraft.world.inventory.PlayerHubInventory;
 import net.minecraft.world.inventory.RemoteSlot;
 import net.minecraft.world.inventory.ResultSlot;
 import net.minecraft.world.inventory.Slot;
@@ -155,25 +165,31 @@ import net.minecraft.world.item.ItemCooldowns;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.MapItem;
 import net.minecraft.world.item.ServerItemCooldowns;
+import net.minecraft.world.item.component.RoomerinoComponentino;
 import net.minecraft.world.item.component.WrittenBookContent;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.UnlockCondition;
 import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.RespawnAnchorBlock;
+import net.minecraft.world.level.block.TntBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.CommandBlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.mines.WorldEffects;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
@@ -207,9 +223,10 @@ public class ServerPlayer extends Player {
     private static final boolean DEFAULT_SEEN_CREDITS = false;
     private static final boolean DEFAULT_SPAWN_EXTRA_PARTICLES_ON_FALL = false;
     public ServerGamePacketListenerImpl connection;
-    public final MinecraftServer server;
+    private final TheGame theGame;
     public final ServerPlayerGameMode gameMode;
     private final PlayerAdvancements advancements;
+    private final ServerPlayerUnlocks playerUnlocks;
     private final ServerStatsCounter stats;
     private float lastRecordedHealthAndAbsorption = Float.MIN_VALUE;
     private int lastRecordedFoodLevel = Integer.MIN_VALUE;
@@ -256,6 +273,9 @@ public class ServerPlayer extends Player {
     private Vec3 lastKnownClientMovement = Vec3.ZERO;
     private Input lastClientInput = Input.EMPTY;
     private final Set<ThrownEnderpearl> enderPearls = new HashSet<>();
+    private PlayerHubInventory hubInventory;
+    private boolean revisiting;
+    private final List<ItemStack> pendingHubRewards = new ArrayList<>();
     private final ContainerSynchronizer containerSynchronizer = new ContainerSynchronizer() {
         private final LoadingCache<TypedDataComponent<?>, Integer> cache = CacheBuilder.newBuilder()
             .maximumSize(256L)
@@ -313,6 +333,7 @@ public class ServerPlayer extends Player {
             if (!(slot instanceof ResultSlot)) {
                 if (slot.container == ServerPlayer.this.getInventory()) {
                     CriteriaTriggers.INVENTORY_CHANGED.trigger(ServerPlayer.this, ServerPlayer.this.getInventory(), itemStack);
+                    UnlockCondition.onObtainedItem(ServerPlayer.this.serverLevel(), ServerPlayer.this, itemStack);
                 }
             }
         }
@@ -346,18 +367,23 @@ public class ServerPlayer extends Player {
             ServerPlayer.this.sendSystemMessage(component);
         }
     };
+    final ResourceLocation MOVEMENT_BOOST = ResourceLocation.withDefaultNamespace("movement_boost");
     private int containerCounter;
     public boolean wonGame;
 
-    public ServerPlayer(MinecraftServer minecraftServer, ServerLevel serverLevel, GameProfile gameProfile, ClientInformation clientInformation) {
+    public ServerPlayer(TheGame theGame, ServerLevel serverLevel, GameProfile gameProfile, ClientInformation clientInformation) {
         super(serverLevel, serverLevel.getSharedSpawnPos(), serverLevel.getSharedSpawnAngle(), gameProfile);
+        MinecraftServer minecraftServer = theGame.server();
+        this.hubInventory = new PlayerHubInventory(this.getInventory().getContainerSize());
         this.textFilter = minecraftServer.createTextFilterForPlayer(this);
         this.gameMode = minecraftServer.createGameModeForPlayer(this);
-        this.recipeBook = new ServerRecipeBook((resourceKey, consumer) -> minecraftServer.getRecipeManager().listDisplaysForRecipe(resourceKey, consumer));
-        this.server = minecraftServer;
-        this.stats = minecraftServer.getPlayerList().getPlayerStats(this);
-        this.advancements = minecraftServer.getPlayerList().getPlayerAdvancements(this);
-        this.snapTo(this.adjustSpawnLocation(serverLevel, serverLevel.getSharedSpawnPos()).getBottomCenter(), 0.0F, 0.0F);
+        this.recipeBook = new ServerRecipeBook((resourceKey, consumer) -> theGame.getRecipeManager().listDisplaysForRecipe(resourceKey, consumer));
+        this.theGame = theGame;
+        PlayerList playerList = theGame.playerList();
+        this.stats = playerList.getPlayerStats(this);
+        this.advancements = playerList.getPlayerAdvancements(this);
+        this.playerUnlocks = playerList.getPlayerUnlocks(this);
+        this.snapTo(this.adjustSpawnLocation(serverLevel, serverLevel.getSharedSpawnPos()).getBottomCenter(), serverLevel.getSharedSpawnAngle(), 0.0F);
         this.updateOptions(clientInformation);
         this.object = null;
     }
@@ -366,8 +392,10 @@ public class ServerPlayer extends Player {
     public BlockPos adjustSpawnLocation(ServerLevel serverLevel, BlockPos blockPos) {
         AABB aABB = this.getDimensions(Pose.STANDING).makeBoundingBox(Vec3.ZERO);
         BlockPos blockPos2 = blockPos;
-        if (serverLevel.dimensionType().hasSkyLight() && serverLevel.getServer().getWorldData().getGameType() != GameType.ADVENTURE) {
-            int i = Math.max(0, this.server.getSpawnRadius(serverLevel));
+        if (serverLevel.dimension() != Level.OVERWORLD
+            && serverLevel.dimensionType().hasSkyLight()
+            && this.theGame().getWorldData().getGameType() != GameType.ADVENTURE) {
+            int i = Math.max(0, this.theGame.server().getSpawnRadius(serverLevel));
             int j = Mth.floor(serverLevel.getWorldBorder().getDistanceToBorder(blockPos.getX(), blockPos.getZ()));
             if (j < i) {
                 i = j;
@@ -436,7 +464,7 @@ public class ServerPlayer extends Player {
         this.wardenSpawnTracker = compoundTag.read("warden_spawn_tracker", WardenSpawnTracker.CODEC).orElseGet(WardenSpawnTracker::new);
         this.enteredNetherPosition = compoundTag.read("entered_nether_pos", Vec3.CODEC).orElse(null);
         this.seenCredits = compoundTag.getBooleanOr("seenCredits", false);
-        this.recipeBook.fromNbt(compoundTag.getCompoundOrEmpty("recipeBook"), resourceKey -> this.server.getRecipeManager().byKey(resourceKey).isPresent());
+        this.recipeBook.fromNbt(compoundTag.getCompoundOrEmpty("recipeBook"), resourceKey -> this.theGame().getRecipeManager().byKey(resourceKey).isPresent());
         if (this.isSleeping()) {
             this.stopSleeping();
         }
@@ -444,6 +472,8 @@ public class ServerPlayer extends Player {
         this.respawnConfig = compoundTag.read("respawn", ServerPlayer.RespawnConfig.CODEC).orElse(null);
         this.spawnExtraParticlesOnFall = compoundTag.getBooleanOr("spawn_extra_particles_on_fall", false);
         this.raidOmenPosition = compoundTag.read("raid_omen_position", BlockPos.CODEC).orElse(null);
+        compoundTag.getList("hub_items").ifPresent(listTag -> this.hubInventory.fromTag(listTag, this.registryAccess()));
+        this.revisiting = compoundTag.getBooleanOr("revisiting", false);
     }
 
     @Override
@@ -460,6 +490,8 @@ public class ServerPlayer extends Player {
         compoundTag.putBoolean("spawn_extra_particles_on_fall", this.spawnExtraParticlesOnFall);
         compoundTag.storeNullable("raid_omen_position", BlockPos.CODEC, this.raidOmenPosition);
         this.saveEnderPearls(compoundTag);
+        compoundTag.put("hub_items", this.hubInventory.createTag(this.registryAccess()));
+        compoundTag.putBoolean("revisiting", this.revisiting);
     }
 
     private void saveParentVehicle(CompoundTag compoundTag) {
@@ -533,7 +565,7 @@ public class ServerPlayer extends Player {
     private void loadAndSpawnEnderPearl(CompoundTag compoundTag) {
         Optional<ResourceKey<Level>> optional = compoundTag.read("ender_pearl_dimension", Level.RESOURCE_KEY_CODEC);
         if (!optional.isEmpty()) {
-            ServerLevel serverLevel = this.serverLevel().getServer().getLevel(optional.get());
+            ServerLevel serverLevel = this.theGame().getLevel(optional.get());
             if (serverLevel != null) {
                 Entity entity = EntityType.loadEntityRecursive(
                     compoundTag, serverLevel, EntitySpawnReason.LOAD, entityx -> !serverLevel.addWithUUID(entityx) ? null : entityx
@@ -547,6 +579,35 @@ public class ServerPlayer extends Player {
                 LOGGER.warn("Trying to load ender pearl without level ({}) being loaded, skipping", optional.get());
             }
         }
+    }
+
+    public void addHubReward(ItemStack itemStack) {
+        this.pendingHubRewards.add(itemStack);
+    }
+
+    public void swapInventoryToHub() {
+        Inventory inventory = this.getInventory();
+        inventory.clearContent();
+
+        for (int i = 0; i < this.hubInventory.getContainerSize(); i++) {
+            ItemStack itemStack = this.hubInventory.getItem(i);
+            inventory.setItem(i, itemStack);
+        }
+
+        this.hubInventory.clearContent();
+        this.pendingHubRewards.forEach(inventory::add);
+        this.pendingHubRewards.clear();
+    }
+
+    public void swapInventoryFromHub() {
+        this.hubInventory.clearContent();
+
+        for (int i = 0; i < this.getInventory().getContainerSize(); i++) {
+            ItemStack itemStack = this.getInventory().getItem(i);
+            this.hubInventory.setItem(i, itemStack);
+        }
+
+        this.getInventory().clearContent();
     }
 
     public void setExperiencePoints(int i) {
@@ -620,10 +681,11 @@ public class ServerPlayer extends Player {
         }
 
         Entity entity = this.getCamera();
+        ServerLevel serverLevel = this.serverLevel();
         if (entity != this) {
             if (entity.isAlive()) {
                 this.absSnapTo(entity.getX(), entity.getY(), entity.getZ(), entity.getYRot(), entity.getXRot());
-                this.serverLevel().getChunkSource().move(this);
+                serverLevel.getChunkSource().move(this);
                 if (this.wantsToStopRiding()) {
                     this.setCamera(this);
                 }
@@ -640,7 +702,84 @@ public class ServerPlayer extends Player {
         this.trackStartFallingPosition();
         this.trackEnteredOrExitedLavaOnVehicle();
         this.updatePlayerAttributes();
+        if (this.onGround() && serverLevel.isActive(WorldEffects.EXPLOSIVE_TRAPS) && this.random.nextInt(400) == 0) {
+            BlockPos blockPos = this.blockPosition().below();
+            if (TntBlock.prime(this.level(), blockPos, null, 40)) {
+                serverLevel.removeBlock(blockPos, false);
+            }
+        }
+
         this.advancements.flushDirty(this, true);
+        this.playerUnlocks.flushDirty(this);
+    }
+
+    public void makeVisibile(Holder<PlayerUnlock> holder) {
+        this.playerUnlocks.makeVisible(holder);
+    }
+
+    @Override
+    public boolean isUnlocked(Holder<PlayerUnlock> holder) {
+        return this.playerUnlocks.isUnlocked(holder);
+    }
+
+    @Override
+    public boolean isActive(Holder<PlayerUnlock> holder) {
+        return this.playerUnlocks.isActive(holder);
+    }
+
+    @Override
+    public boolean buyUnlock(Holder<PlayerUnlock> holder) {
+        if (this.playerUnlocks.isVisibleAtAll(holder) && super.buyUnlock(holder)) {
+            this.experienceLevel = this.experienceLevel - holder.value().unlockPrice();
+            if (this.experienceLevel < 0) {
+                this.experienceLevel = 0;
+                this.experienceProgress = 0.0F;
+                this.totalExperience = 0;
+            }
+
+            this.forceUnlock(holder);
+            CriteriaTriggers.PLAYER_UNLOCK_BOUGHT.trigger(this);
+            this.lastSentExp = -1;
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    @Override
+    public void reactivateUnlock(Holder<PlayerUnlock> holder) {
+        if (this.playerUnlocks.isVisibleAtAll(holder)) {
+            this.playerUnlocks.reactivateUnlock(holder);
+        }
+    }
+
+    public void forceUnlock(Holder<PlayerUnlock> holder) {
+        this.playerUnlocks.unlock(holder);
+        UnlockCondition.onUnlockedPlayerUnlock(this.serverLevel(), this, holder);
+    }
+
+    @Override
+    public boolean donateExperienceToMineCrafter() {
+        if (!super.donateExperienceToMineCrafter()) {
+            return false;
+        }
+
+        int i = 20;
+
+        while (i > 0) {
+            int j = (int)(this.experienceProgress * this.getXpNeededForNextLevel());
+            if (j >= i) {
+                this.setExperiencePoints(j - i);
+                i = 0;
+            } else {
+                i -= j;
+                this.setExperienceLevels(this.experienceLevel - 1);
+                this.setExperiencePoints(getXpNeededForLevel(this.experienceLevel));
+            }
+        }
+
+        this.serverLevel().addExperienceToMineCrafter(20);
+        return true;
     }
 
     private void updatePlayerAttributes() {
@@ -801,8 +940,16 @@ public class ServerPlayer extends Player {
 
     @Override
     public void die(DamageSource damageSource) {
+        UnlockCondition.onPlayerDied(this.level(), this, damageSource);
         this.gameEvent(GameEvent.ENTITY_DIE);
         boolean bl = this.serverLevel().getGameRules().getBoolean(GameRules.RULE_SHOWDEATHMESSAGES);
+        if (!this.revisiting && (this.theGame.isHardcore() || this.serverLevel().isMine())) {
+            this.serverLevel().mineData.addDeadPlayer(this.getUUID());
+            if (this.theGame.isHardcore()) {
+                this.theGame.overworld().mineData.addDeadPlayer(this.getUUID());
+            }
+        }
+
         if (bl) {
             Component component = this.getCombatTracker().getDeathMessage();
             this.connection
@@ -823,11 +970,11 @@ public class ServerPlayer extends Player {
                 );
             Team team = this.getTeam();
             if (team == null || team.getDeathMessageVisibility() == Team.Visibility.ALWAYS) {
-                this.server.getPlayerList().broadcastSystemMessage(component, false);
+                this.theGame.playerList().broadcastSystemMessage(component, false);
             } else if (team.getDeathMessageVisibility() == Team.Visibility.HIDE_FOR_OTHER_TEAMS) {
-                this.server.getPlayerList().broadcastSystemToTeam(this, component);
+                this.theGame.playerList().broadcastSystemToTeam(this, component);
             } else if (team.getDeathMessageVisibility() == Team.Visibility.HIDE_FOR_OWN_TEAM) {
-                this.server.getPlayerList().broadcastSystemToAllExceptTeam(this, component);
+                this.theGame.playerList().broadcastSystemToAllExceptTeam(this, component);
             }
         } else {
             this.connection.send(new ClientboundPlayerCombatKillPacket(this.getId(), CommonComponents.EMPTY));
@@ -907,10 +1054,34 @@ public class ServerPlayer extends Player {
             Entity entity = damageSource.getEntity();
             if (entity instanceof Player player && !this.canHarmPlayer(player)) {
                 return false;
+            } else if (entity instanceof AbstractArrow abstractArrow && abstractArrow.getOwner() instanceof Player player2 && !this.canHarmPlayer(player2)) {
+                return false;
             } else {
-                return entity instanceof AbstractArrow abstractArrow && abstractArrow.getOwner() instanceof Player player2 && !this.canHarmPlayer(player2)
-                    ? false
-                    : super.hurtServer(serverLevel, damageSource, f);
+                if (this.isActive(PlayerUnlocks.THORNS_PLUS_PLUS) && this.random.nextBoolean()) {
+                    this.level()
+                        .explode(
+                            null,
+                            Explosion.getDefaultDamageSource(this.level(), this),
+                            null,
+                            this.getX(),
+                            this.getY(0.0625),
+                            this.getZ(),
+                            6.0F,
+                            false,
+                            Level.ExplosionInteraction.MOB
+                        );
+                }
+
+                if (serverLevel.isActive(WorldEffects.SOUL_LINK)) {
+                    for (ServerPlayer serverPlayer : serverLevel.players()) {
+                        if (serverPlayer != this) {
+                            serverPlayer.hurtServer(serverLevel, this.damageSources().magic(), f);
+                        }
+                    }
+                }
+
+                UnlockCondition.onPlayerTookDamage(serverLevel, this, damageSource, f);
+                return super.hurtServer(serverLevel, damageSource, f);
             }
         }
     }
@@ -921,23 +1092,44 @@ public class ServerPlayer extends Player {
     }
 
     private boolean isPvpAllowed() {
-        return this.server.isPvpAllowed();
+        return this.theGame.server().isPvpAllowed();
     }
 
     public TeleportTransition findRespawnPositionAndUseSpawnBlock(boolean bl, TeleportTransition.PostTeleportTransition postTeleportTransition) {
         ServerPlayer.RespawnConfig respawnConfig = this.getRespawnConfig();
-        ServerLevel serverLevel = this.server.getLevel(ServerPlayer.RespawnConfig.getDimensionOrDefault(respawnConfig));
+        ServerLevel serverLevel = this.theGame().getLevel(ServerPlayer.RespawnConfig.getDimensionOrDefault(respawnConfig));
         if (serverLevel != null && respawnConfig != null) {
             Optional<ServerPlayer.RespawnPosAngle> optional = findRespawnAndUseSpawnBlock(serverLevel, respawnConfig, bl);
             if (optional.isPresent()) {
                 ServerPlayer.RespawnPosAngle respawnPosAngle = optional.get();
                 return new TeleportTransition(serverLevel, respawnPosAngle.position(), Vec3.ZERO, respawnPosAngle.yaw(), 0.0F, postTeleportTransition);
             } else {
-                return TeleportTransition.missingRespawnBlock(this.server.overworld(), this, postTeleportTransition);
+                return TeleportTransition.missingRespawnBlock(this.theGame().overworld(), this, postTeleportTransition);
             }
         } else {
-            return new TeleportTransition(this.server.overworld(), this, postTeleportTransition);
+            return new TeleportTransition(this.theGame().overworld(), this, postTeleportTransition);
         }
+    }
+
+    @Nonnull
+    @Override
+    public TheGame theGame() {
+        return this.theGame;
+    }
+
+    public void onMineEntered() {
+        this.stats.setValue(this, Stats.CUSTOM.get(Stats.TIME_SINCE_REST), 0);
+        this.foodData.setFoodLevel(20);
+        this.setHealth(this.getMaxHealth());
+        this.playerUnlocks.onMineEnter();
+    }
+
+    public boolean isRevisiting() {
+        return this.revisiting;
+    }
+
+    public void setRevisiting(boolean bl) {
+        this.revisiting = bl;
     }
 
     private static Optional<ServerPlayer.RespawnPosAngle> findRespawnAndUseSpawnBlock(
@@ -1012,7 +1204,7 @@ public class ServerPlayer extends Player {
         LevelData levelData = serverLevel.getLevelData();
         this.connection.send(new ClientboundRespawnPacket(this.createCommonSpawnInfo(serverLevel), (byte)3));
         this.connection.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
-        PlayerList playerList = this.server.getPlayerList();
+        PlayerList playerList = this.theGame.playerList();
         playerList.sendPlayerPermissionLevel(this);
         serverLevel2.removePlayerImmediately(this, Entity.RemovalReason.CHANGED_DIMENSION);
         this.unsetRemoved();
@@ -1039,6 +1231,14 @@ public class ServerPlayer extends Player {
         this.lastSentExp = -1;
         this.lastSentHealth = -1.0F;
         this.lastSentFood = -1;
+
+        for (ServerPlayer serverPlayer : new ArrayList<>(serverLevel2.players())) {
+            if (serverPlayer.getCamera() == this) {
+                serverPlayer.teleport(teleportTransition);
+                serverPlayer.setCamera(null);
+            }
+        }
+
         return this;
     }
 
@@ -1080,50 +1280,15 @@ public class ServerPlayer extends Player {
         Direction direction = this.level().getBlockState(blockPos).getValue(HorizontalDirectionalBlock.FACING);
         if (this.isSleeping() || !this.isAlive()) {
             return Either.left(Player.BedSleepingProblem.OTHER_PROBLEM);
-        }
-
-        if (!this.level().dimensionType().natural()) {
+        } else if (!this.level().dimensionType().natural()) {
             return Either.left(Player.BedSleepingProblem.NOT_POSSIBLE_HERE);
-        }
-
-        if (!this.bedInRange(blockPos, direction)) {
+        } else if (!this.bedInRange(blockPos, direction)) {
             return Either.left(Player.BedSleepingProblem.TOO_FAR_AWAY);
+        } else {
+            return this.bedBlocked(blockPos, direction)
+                ? Either.left(Player.BedSleepingProblem.OBSTRUCTED)
+                : Either.left(Player.BedSleepingProblem.NO_SLEEP_FOR_YOU);
         }
-
-        if (this.bedBlocked(blockPos, direction)) {
-            return Either.left(Player.BedSleepingProblem.OBSTRUCTED);
-        }
-
-        this.setRespawnPosition(new ServerPlayer.RespawnConfig(this.level().dimension(), blockPos, this.getYRot(), false), true);
-        if (this.level().isBrightOutside()) {
-            return Either.left(Player.BedSleepingProblem.NOT_POSSIBLE_NOW);
-        }
-
-        if (!this.isCreative()) {
-            double d = 8.0;
-            double e = 5.0;
-            Vec3 vec3 = Vec3.atBottomCenterOf(blockPos);
-            List<Monster> list = this.level()
-                .getEntitiesOfClass(
-                    Monster.class,
-                    new AABB(vec3.x() - 8.0, vec3.y() - 5.0, vec3.z() - 8.0, vec3.x() + 8.0, vec3.y() + 5.0, vec3.z() + 8.0),
-                    monster -> monster.isPreventingPlayerRest(this.serverLevel(), this)
-                );
-            if (!list.isEmpty()) {
-                return Either.left(Player.BedSleepingProblem.NOT_SAFE);
-            }
-        }
-
-        Either<Player.BedSleepingProblem, Unit> either = super.startSleepInBed(blockPos).ifRight(unit -> {
-            this.awardStat(Stats.SLEEP_IN_BED);
-            CriteriaTriggers.SLEPT_IN_BED.trigger(this);
-        });
-        if (!this.serverLevel().canSleepThroughNights()) {
-            this.displayClientMessage(Component.translatable("sleep.not_possible"), true);
-        }
-
-        ((ServerLevel)this.level()).updateSleepingPlayerList();
-        return either;
     }
 
     @Override
@@ -1229,11 +1394,46 @@ public class ServerPlayer extends Player {
             return OptionalInt.empty();
         } else {
             this.connection
-                .send(new ClientboundOpenScreenPacket(abstractContainerMenu.containerId, abstractContainerMenu.getType(), menuProvider.getDisplayName()));
+                .send(
+                    new ClientboundOpenWindowPacket(
+                        abstractContainerMenu.containerId, abstractContainerMenu.getType(), menuProvider.getDisplayName(), menuProvider.getAdditionalData()
+                    )
+                );
             this.initMenu(abstractContainerMenu);
             this.containerMenu = abstractContainerMenu;
             return OptionalInt.of(this.containerCounter);
         }
+    }
+
+    public void openDoor(ItemStack itemStack, BlockPos blockPos, Direction direction, DoubleBlockHalf doubleBlockHalf) {
+        if (this.isSpectator()) {
+            this.displayClientMessage(Component.translatable("container.spectatorCantOpen").withStyle(ChatFormatting.RED), true);
+        }
+
+        if (this.containerMenu != this.inventoryMenu) {
+            this.closeContainer();
+        }
+
+        this.nextContainerCounter();
+        RoomerinoComponentino roomerinoComponentino = itemStack.get(DataComponents.ROOM);
+        List<DoorMenu.Layout> list;
+        List<DoorMenu.PlacementInfo> list2;
+        if (roomerinoComponentino == null) {
+            list = List.of();
+            list2 = null;
+        } else {
+            List<Pair<DoorMenu.Layout, DoorMenu.PlacementInfo>> list3 = DoorMenu.extractLayout(
+                this.serverLevel(), blockPos, direction, doubleBlockHalf, roomerinoComponentino
+            );
+            list = list3.stream().map(Pair::getFirst).toList();
+            list2 = list3.stream().map(Pair::getSecond).toList();
+        }
+
+        DoorMenu doorMenu = new DoorMenu(this.containerCounter, this.getInventory(), ContainerLevelAccess.create(this.level(), blockPos), list, list2);
+        doorMenu.setKey(itemStack.split(1));
+        this.connection.send(new ClientboundOpenDoorPacket(doorMenu.containerId, list));
+        this.initMenu(doorMenu);
+        this.containerMenu = doorMenu;
     }
 
     @Override
@@ -1389,7 +1589,7 @@ public class ServerPlayer extends Player {
     @Override
     public void awardRecipesByKey(List<ResourceKey<Recipe<?>>> list) {
         List<RecipeHolder<?>> list2 = list.stream()
-            .flatMap(resourceKey -> this.server.getRecipeManager().byKey((ResourceKey<Recipe<?>>)resourceKey).stream())
+            .flatMap(resourceKey -> this.theGame().getRecipeManager().byKey((ResourceKey<Recipe<?>>)resourceKey).stream())
             .collect(Collectors.toList());
         this.awardRecipes(list2);
     }
@@ -1460,6 +1660,8 @@ public class ServerPlayer extends Player {
     public void restoreFrom(ServerPlayer serverPlayer, boolean bl) {
         this.wardenSpawnTracker = serverPlayer.wardenSpawnTracker;
         this.chatSession = serverPlayer.chatSession;
+        this.hubInventory = serverPlayer.hubInventory;
+        this.revisiting = serverPlayer.revisiting;
         this.gameMode.setGameModeForPlayer(serverPlayer.gameMode.getGameModeForPlayer(), serverPlayer.gameMode.getPreviousGameModeForPlayer());
         this.onUpdateAbilities();
         if (bl) {
@@ -1479,9 +1681,10 @@ public class ServerPlayer extends Player {
             this.setScore(serverPlayer.getScore());
             this.portalProcess = serverPlayer.portalProcess;
         } else {
+            this.playerUnlocks.reactivateAllUnlocks();
             this.getAttributes().assignBaseValues(serverPlayer.getAttributes());
             this.setHealth(this.getMaxHealth());
-            if (this.serverLevel().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY) || serverPlayer.isSpectator()) {
+            if (this.serverLevel().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY) || serverPlayer.isSpectator() || serverPlayer.isRevisiting()) {
                 this.getInventory().replaceWith(serverPlayer.getInventory());
                 this.experienceLevel = serverPlayer.experienceLevel;
                 this.totalExperience = serverPlayer.totalExperience;
@@ -1636,7 +1839,7 @@ public class ServerPlayer extends Player {
             this.getPermissionLevel(),
             this.getName().getString(),
             this.getDisplayName(),
-            this.server,
+            this.theGame,
             this
         );
     }
@@ -1734,7 +1937,7 @@ public class ServerPlayer extends Player {
 
     @Override
     public int getPermissionLevel() {
-        return this.server.getProfilePermissions(this.getGameProfile());
+        return this.theGame.server().getProfilePermissions(this.getGameProfile());
     }
 
     public void resetLastActionTime() {
@@ -1871,8 +2074,8 @@ public class ServerPlayer extends Player {
     }
 
     @Override
-    public ItemEntity drop(ItemStack itemStack, boolean bl, boolean bl2) {
-        ItemEntity itemEntity = super.drop(itemStack, bl, bl2);
+    public ItemEntity drop(ItemStack itemStack, boolean bl, boolean bl2, boolean bl3) {
+        ItemEntity itemEntity = super.drop(itemStack, bl, bl2, bl3);
         if (bl2) {
             ItemStack itemStack2 = itemEntity != null ? itemEntity.getItem() : ItemStack.EMPTY;
             if (!itemStack2.isEmpty()) {
@@ -1899,11 +2102,11 @@ public class ServerPlayer extends Player {
     }
 
     private GameType calculateGameModeForNewPlayer(@Nullable GameType gameType) {
-        GameType gameType2 = this.server.getForcedGameType();
+        GameType gameType2 = this.theGame.server().getForcedGameType(this.theGame);
         if (gameType2 != null) {
             return gameType2;
         } else {
-            return gameType != null ? gameType : this.server.getDefaultGameType();
+            return gameType != null ? gameType : this.theGame().getDefaultGameType();
         }
     }
 
@@ -1944,7 +2147,7 @@ public class ServerPlayer extends Player {
         Inventory inventory = this.getInventory();
         ItemStack itemStack = inventory.removeFromSelected(bl);
         this.containerMenu.findSlot(inventory, inventory.getSelectedSlot()).ifPresent(i -> this.containerMenu.setRemoteSlot(i, inventory.getSelectedItem()));
-        return this.drop(itemStack, false, true) != null;
+        return this.drop(itemStack, false, true, true) != null;
     }
 
     @Override
@@ -1997,7 +2200,7 @@ public class ServerPlayer extends Player {
             entity.positionRider(this);
             this.connection.teleport(new PositionMoveRotation(this.position(), Vec3.ZERO, 0.0F, 0.0F), Relative.ROTATION);
             if (entity instanceof LivingEntity livingEntity) {
-                this.server.getPlayerList().sendActiveEffects(livingEntity, this.connection);
+                this.theGame.playerList().sendActiveEffects(livingEntity, this.connection);
             }
 
             this.connection.send(new ClientboundSetPassengersPacket(entity));
@@ -2033,7 +2236,10 @@ public class ServerPlayer extends Player {
             serverLevel.isFlat(),
             this.getLastDeathLocation(),
             this.getPortalCooldown(),
-            serverLevel.getSeaLevel()
+            serverLevel.getSeaLevel(),
+            serverLevel.isMine(),
+            serverLevel.getUnlockedEffects(),
+            serverLevel.getActiveEffects()
         );
     }
 

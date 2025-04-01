@@ -1,5 +1,6 @@
 package net.minecraft.world.inventory;
 
+import java.util.List;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -14,27 +15,27 @@ public class ChestMenu extends AbstractContainerMenu {
         this(menuType, i, inventory, new SimpleContainer(9 * j), j);
     }
 
-    public static ChestMenu oneRow(int i, Inventory inventory) {
+    public static ChestMenu oneRow(int i, Inventory inventory, List<Integer> list) {
         return new ChestMenu(MenuType.GENERIC_9x1, i, inventory, 1);
     }
 
-    public static ChestMenu twoRows(int i, Inventory inventory) {
+    public static ChestMenu twoRows(int i, Inventory inventory, List<Integer> list) {
         return new ChestMenu(MenuType.GENERIC_9x2, i, inventory, 2);
     }
 
-    public static ChestMenu threeRows(int i, Inventory inventory) {
+    public static ChestMenu threeRows(int i, Inventory inventory, List<Integer> list) {
         return new ChestMenu(MenuType.GENERIC_9x3, i, inventory, 3);
     }
 
-    public static ChestMenu fourRows(int i, Inventory inventory) {
+    public static ChestMenu fourRows(int i, Inventory inventory, List<Integer> list) {
         return new ChestMenu(MenuType.GENERIC_9x4, i, inventory, 4);
     }
 
-    public static ChestMenu fiveRows(int i, Inventory inventory) {
+    public static ChestMenu fiveRows(int i, Inventory inventory, List<Integer> list) {
         return new ChestMenu(MenuType.GENERIC_9x5, i, inventory, 5);
     }
 
-    public static ChestMenu sixRows(int i, Inventory inventory) {
+    public static ChestMenu sixRows(int i, Inventory inventory, List<Integer> list) {
         return new ChestMenu(MenuType.GENERIC_9x6, i, inventory, 6);
     }
 
@@ -51,7 +52,7 @@ public class ChestMenu extends AbstractContainerMenu {
         checkContainerSize(container, j * 9);
         this.container = container;
         this.containerRows = j;
-        container.startOpen(inventory.player);
+        container.startOpen(inventory.getPlayer());
         int k = 18;
         this.addChestGrid(container, 8, 18);
         int l = 18 + this.containerRows * 18 + 13;

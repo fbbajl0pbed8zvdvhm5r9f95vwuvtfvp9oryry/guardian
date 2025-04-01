@@ -95,46 +95,51 @@ public class ModelProvider implements DataProvider {
 
     @Environment(EnvType.CLIENT)
     static class ItemInfoCollector implements ItemModelOutput {
-        private final Map<Item, ClientItem> itemInfos = new HashMap<>();
-        private final Map<Item, Item> copies = new HashMap<>();
+        private final Map<ResourceLocation, ClientItem> itemInfos = new HashMap<>();
+        private final Map<ResourceLocation, ResourceLocation> copies = new HashMap<>();
 
         @Override
         public void accept(Item item, ItemModel.Unbaked unbaked) {
-            this.register(item, new ClientItem(unbaked, ClientItem.Properties.DEFAULT));
+            this.register(item.builtInRegistryHolder().key().location(), new ClientItem(unbaked, ClientItem.Properties.DEFAULT));
         }
 
-        private void register(Item item, ClientItem clientItem) {
-            ClientItem clientItem2 = this.itemInfos.put(item, clientItem);
+        private void register(ResourceLocation resourceLocation, ClientItem clientItem) {
+            ClientItem clientItem2 = this.itemInfos.put(resourceLocation, clientItem);
             if (clientItem2 != null) {
-                throw new IllegalStateException("Duplicate item model definition for " + item);
+                throw new IllegalStateException("Duplicate item model definition for " + resourceLocation);
             }
         }
 
         @Override
+        public void accept(ResourceLocation resourceLocation, ItemModel.Unbaked unbaked) {
+            this.register(resourceLocation, new ClientItem(unbaked, ClientItem.Properties.DEFAULT));
+        }
+
+        @Override
         public void copy(Item item, Item item2) {
-            this.copies.put(item2, item);
+            this.copies.put(item2.builtInRegistryHolder().key().location(), item.builtInRegistryHolder().key().location());
         }
 
         public void finalizeAndValidate() {
             BuiltInRegistries.ITEM.forEach(item -> {
-                if (!this.copies.containsKey(item)) {
-                    if (item instanceof BlockItem blockItem && !this.itemInfos.containsKey(blockItem)) {
+                if (!this.copies.containsKey(item.builtInRegistryHolder().key().location())) {
+                    if (item instanceof BlockItem blockItem && !this.itemInfos.containsKey(blockItem.builtInRegistryHolder().key().location())) {
                         ResourceLocation resourceLocation = ModelLocationUtils.getModelLocation(blockItem.getBlock());
                         this.accept(blockItem, ItemModelUtils.plainModel(resourceLocation));
                     }
                 }
             });
-            this.copies.forEach((item, item2) -> {
-                ClientItem clientItem = this.itemInfos.get(item2);
+            this.copies.forEach((resourceLocation, resourceLocation2) -> {
+                ClientItem clientItem = this.itemInfos.get(resourceLocation2);
                 if (clientItem == null) {
-                    throw new IllegalStateException("Missing donor: " + item2 + " -> " + item);
+                    throw new IllegalStateException("Missing donor: " + resourceLocation2 + " -> " + resourceLocation);
                 }
 
-                this.register(item, clientItem);
+                this.register(resourceLocation, clientItem);
             });
             List<ResourceLocation> list = BuiltInRegistries.ITEM
                 .listElements()
-                .filter(reference -> !this.itemInfos.containsKey(reference.value()))
+                .filter(reference -> !this.itemInfos.containsKey(reference.key().location()))
                 .map(reference -> reference.key().location())
                 .toList();
             if (!list.isEmpty()) {
@@ -143,9 +148,7 @@ public class ModelProvider implements DataProvider {
         }
 
         public CompletableFuture<?> save(CachedOutput cachedOutput, PackOutput.PathProvider pathProvider) {
-            return DataProvider.saveAll(
-                cachedOutput, ClientItem.CODEC, item -> pathProvider.json(item.builtInRegistryHolder().key().location()), this.itemInfos
-            );
+            return DataProvider.saveAll(cachedOutput, ClientItem.CODEC, pathProvider::json, this.itemInfos);
         }
     }
 

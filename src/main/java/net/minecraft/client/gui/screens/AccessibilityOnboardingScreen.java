@@ -114,11 +114,6 @@ public class AccessibilityOnboardingScreen extends Screen {
         this.logoRenderer.renderLogo(guiGraphics, this.width, 1.0F);
     }
 
-    @Override
-    protected void renderPanorama(GuiGraphics guiGraphics, float f) {
-        PANORAMA.render(guiGraphics, this.width, this.height, 1.0F, 0.0F);
-    }
-
     private void handleInitialNarrationDelay() {
         if (!this.hasNarrated && this.narratorAvailable) {
             if (this.timer < 40.0F) {

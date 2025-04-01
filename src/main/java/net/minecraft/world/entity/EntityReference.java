@@ -97,7 +97,7 @@ public class EntityReference<StoredEntityType extends UniquelyIdentifyable> {
         return optional.isPresent()
             ? new EntityReference<>(optional.get())
             : compoundTag.getString(string)
-                .map(stringx -> OldUsersConverter.convertMobOwnerIfNecessary(level.getServer(), stringx))
+                .map(stringx -> OldUsersConverter.convertMobOwnerIfNecessary(level.theGame(), stringx))
                 .map(EntityReference::new)
                 .orElse(null);
     }

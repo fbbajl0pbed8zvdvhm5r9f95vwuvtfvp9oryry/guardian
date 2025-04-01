@@ -72,8 +72,8 @@ public interface RandomizableContainer extends Container {
         Level level = this.getLevel();
         BlockPos blockPos = this.getBlockPos();
         ResourceKey<LootTable> resourceKey = this.getLootTable();
-        if (resourceKey != null && level != null && level.getServer() != null) {
-            LootTable lootTable = level.getServer().reloadableRegistries().getLootTable(resourceKey);
+        if (resourceKey != null && level instanceof ServerLevel serverLevel) {
+            LootTable lootTable = serverLevel.theGame().reloadableRegistries().getLootTable(resourceKey);
             if (player instanceof ServerPlayer) {
                 CriteriaTriggers.GENERATE_LOOT.trigger((ServerPlayer)player, resourceKey);
             }

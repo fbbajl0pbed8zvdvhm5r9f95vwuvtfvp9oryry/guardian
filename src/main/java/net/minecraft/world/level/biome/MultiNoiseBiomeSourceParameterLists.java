@@ -8,11 +8,13 @@ import net.minecraft.resources.ResourceLocation;
 
 public class MultiNoiseBiomeSourceParameterLists {
     public static final ResourceKey<MultiNoiseBiomeSourceParameterList> NETHER = register("nether");
+    public static final ResourceKey<MultiNoiseBiomeSourceParameterList> ENDISH = register("endish");
     public static final ResourceKey<MultiNoiseBiomeSourceParameterList> OVERWORLD = register("overworld");
 
     public static void bootstrap(BootstrapContext<MultiNoiseBiomeSourceParameterList> bootstrapContext) {
         HolderGetter<Biome> holderGetter = bootstrapContext.lookup(Registries.BIOME);
         bootstrapContext.register(NETHER, new MultiNoiseBiomeSourceParameterList(MultiNoiseBiomeSourceParameterList.Preset.NETHER, holderGetter));
+        bootstrapContext.register(ENDISH, new MultiNoiseBiomeSourceParameterList(MultiNoiseBiomeSourceParameterList.Preset.ENDISH, holderGetter));
         bootstrapContext.register(OVERWORLD, new MultiNoiseBiomeSourceParameterList(MultiNoiseBiomeSourceParameterList.Preset.OVERWORLD, holderGetter));
     }
 

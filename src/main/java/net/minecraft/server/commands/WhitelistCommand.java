@@ -41,7 +41,7 @@ public class WhitelistCommand {
                             Commands.argument("targets", GameProfileArgument.gameProfile())
                                 .suggests(
                                     (commandContext, suggestionsBuilder) -> {
-                                        PlayerList playerList = commandContext.getSource().getServer().getPlayerList();
+                                        PlayerList playerList = commandContext.getSource().playerList();
                                         return SharedSuggestionProvider.suggest(
                                             playerList.getPlayers()
                                                 .stream()
@@ -62,7 +62,7 @@ public class WhitelistCommand {
                             Commands.argument("targets", GameProfileArgument.gameProfile())
                                 .suggests(
                                     (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggest(
-                                        commandContext.getSource().getServer().getPlayerList().getWhiteListNames(), suggestionsBuilder
+                                        commandContext.getSource().playerList().getWhiteListNames(), suggestionsBuilder
                                     )
                                 )
                                 .executes(
@@ -75,14 +75,14 @@ public class WhitelistCommand {
     }
 
     private static int reload(CommandSourceStack commandSourceStack) {
-        commandSourceStack.getServer().getPlayerList().reloadWhiteList();
+        commandSourceStack.playerList().reloadWhiteList();
         commandSourceStack.sendSuccess(() -> Component.translatable("commands.whitelist.reloaded"), true);
-        commandSourceStack.getServer().kickUnlistedPlayers(commandSourceStack);
+        commandSourceStack.theGame().server().kickUnlistedPlayers(commandSourceStack);
         return 1;
     }
 
     private static int addPlayers(CommandSourceStack commandSourceStack, Collection<GameProfile> collection) throws CommandSyntaxException {
-        UserWhiteList userWhiteList = commandSourceStack.getServer().getPlayerList().getWhiteList();
+        UserWhiteList userWhiteList = commandSourceStack.playerList().getWhiteList();
         int i = 0;
 
         for (GameProfile gameProfile : collection) {
@@ -102,7 +102,7 @@ public class WhitelistCommand {
     }
 
     private static int removePlayers(CommandSourceStack commandSourceStack, Collection<GameProfile> collection) throws CommandSyntaxException {
-        UserWhiteList userWhiteList = commandSourceStack.getServer().getPlayerList().getWhiteList();
+        UserWhiteList userWhiteList = commandSourceStack.playerList().getWhiteList();
         int i = 0;
 
         for (GameProfile gameProfile : collection) {
@@ -120,24 +120,24 @@ public class WhitelistCommand {
             throw ERROR_NOT_WHITELISTED.create();
         }
 
-        commandSourceStack.getServer().kickUnlistedPlayers(commandSourceStack);
+        commandSourceStack.theGame().server().kickUnlistedPlayers(commandSourceStack);
         return i;
     }
 
     private static int enableWhitelist(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
-        PlayerList playerList = commandSourceStack.getServer().getPlayerList();
+        PlayerList playerList = commandSourceStack.playerList();
         if (playerList.isUsingWhitelist()) {
             throw ERROR_ALREADY_ENABLED.create();
         }
 
         playerList.setUsingWhiteList(true);
         commandSourceStack.sendSuccess(() -> Component.translatable("commands.whitelist.enabled"), true);
-        commandSourceStack.getServer().kickUnlistedPlayers(commandSourceStack);
+        commandSourceStack.theGame().server().kickUnlistedPlayers(commandSourceStack);
         return 1;
     }
 
     private static int disableWhitelist(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
-        PlayerList playerList = commandSourceStack.getServer().getPlayerList();
+        PlayerList playerList = commandSourceStack.playerList();
         if (!playerList.isUsingWhitelist()) {
             throw ERROR_ALREADY_DISABLED.create();
         }
@@ -148,7 +148,7 @@ public class WhitelistCommand {
     }
 
     private static int showList(CommandSourceStack commandSourceStack) {
-        String[] strings = commandSourceStack.getServer().getPlayerList().getWhiteListNames();
+        String[] strings = commandSourceStack.playerList().getWhiteListNames();
         if (strings.length == 0) {
             commandSourceStack.sendSuccess(() -> Component.translatable("commands.whitelist.none"), false);
         } else {

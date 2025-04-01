@@ -284,7 +284,7 @@ public class ItemIdFix extends DataFix {
         int2ObjectOpenHashMap.put(378, "minecraft:magma_cream");
         int2ObjectOpenHashMap.put(379, "minecraft:brewing_stand");
         int2ObjectOpenHashMap.put(380, "minecraft:cauldron");
-        int2ObjectOpenHashMap.put(381, "minecraft:ender_eye");
+        int2ObjectOpenHashMap.put(381, "minecraft:exit_eye");
         int2ObjectOpenHashMap.put(382, "minecraft:speckled_melon");
         int2ObjectOpenHashMap.put(383, "minecraft:spawn_egg");
         int2ObjectOpenHashMap.put(384, "minecraft:experience_bottle");

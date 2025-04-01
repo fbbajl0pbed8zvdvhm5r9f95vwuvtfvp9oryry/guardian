@@ -3,6 +3,7 @@ package net.minecraft.client.renderer;
 import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.GpuTexture;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -12,6 +13,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureManager;
@@ -33,6 +35,7 @@ public abstract class RenderStateShard {
         TextureAtlas.LOCATION_BLOCKS, TriState.FALSE, false
     );
     protected static final RenderStateShard.EmptyTextureStateShard NO_TEXTURE = new RenderStateShard.EmptyTextureStateShard();
+    protected static final RenderStateShard.SkyTextureStateShard BLOCKS_AND_SKY = new RenderStateShard.SkyTextureStateShard();
     protected static final RenderStateShard.TexturingStateShard DEFAULT_TEXTURING = new RenderStateShard.TexturingStateShard(
         "default_texturing", () -> {}, () -> {}
     );
@@ -44,6 +47,9 @@ public abstract class RenderStateShard {
     );
     protected static final RenderStateShard.TexturingStateShard ARMOR_ENTITY_GLINT_TEXTURING = new RenderStateShard.TexturingStateShard(
         "armor_entity_glint_texturing", () -> setupGlintTexturing(0.16F), RenderSystem::resetTextureMatrix
+    );
+    protected static final RenderStateShard.TexturingStateShard SHIMMERING_GLINT_TEXTURING = new RenderStateShard.TexturingStateShard(
+        "shimmering_glint_texturing", () -> setupGlintTexturing(0.01F), RenderSystem::resetTextureMatrix
     );
     protected static final RenderStateShard.LightmapStateShard LIGHTMAP = new RenderStateShard.LightmapStateShard(true);
     protected static final RenderStateShard.LightmapStateShard NO_LIGHTMAP = new RenderStateShard.LightmapStateShard(false);
@@ -93,6 +99,9 @@ public abstract class RenderStateShard {
         RenderTarget renderTarget = Minecraft.getInstance().levelRenderer.getItemEntityTarget();
         return renderTarget != null ? renderTarget : Minecraft.getInstance().getMainRenderTarget();
     });
+    protected static final RenderStateShard.OutputStateShard SKY_TARGET = new RenderStateShard.OutputStateShard(
+        "sky_target", () -> Minecraft.getInstance().levelRenderer.getSkyTarget()
+    );
     protected static final RenderStateShard.LineStateShard DEFAULT_LINE = new RenderStateShard.LineStateShard(OptionalDouble.of(1.0));
 
     public RenderStateShard(String string, Runnable runnable, Runnable runnable2) {
@@ -284,6 +293,34 @@ public abstract class RenderStateShard {
                     Minecraft.getInstance().gameRenderer.overlayTexture().teardownOverlayColor();
                 }
             }, bl);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    protected static class SkyTextureStateShard extends RenderStateShard.EmptyTextureStateShard {
+        public SkyTextureStateShard() {
+            super(() -> {
+                Minecraft minecraft = Minecraft.getInstance();
+                TextureManager textureManager = minecraft.getTextureManager();
+                AbstractTexture abstractTexture = textureManager.getTexture(TextureAtlas.LOCATION_BLOCKS);
+                abstractTexture.setFilter(TriState.FALSE, true);
+                RenderSystem.setShaderTexture(0, abstractTexture.getTexture());
+                GpuTexture gpuTexture = minecraft.levelRenderer.getSkyTarget().getColorTexture();
+                RenderSystem.setShaderTexture(1, gpuTexture);
+                AbstractTexture abstractTexture2 = textureManager.getTexture(ItemRenderer.ENCHANTED_GLINT_ARMOR);
+                abstractTexture2.setFilter(TriState.DEFAULT, false);
+                RenderSystem.setShaderTexture(2, abstractTexture2.getTexture());
+            }, () -> {});
+        }
+
+        @Override
+        public String toString() {
+            return this.name + "[]";
+        }
+
+        @Override
+        protected Optional<ResourceLocation> cutoutTexture() {
+            return Optional.empty();
         }
     }
 

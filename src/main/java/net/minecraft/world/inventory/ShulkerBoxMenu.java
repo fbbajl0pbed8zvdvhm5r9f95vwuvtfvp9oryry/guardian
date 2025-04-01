@@ -1,5 +1,6 @@
 package net.minecraft.world.inventory;
 
+import java.util.List;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -10,7 +11,7 @@ public class ShulkerBoxMenu extends AbstractContainerMenu {
     private static final int CONTAINER_SIZE = 27;
     private final Container container;
 
-    public ShulkerBoxMenu(int i, Inventory inventory) {
+    public ShulkerBoxMenu(int i, Inventory inventory, List<Integer> list) {
         this(i, inventory, new SimpleContainer(27));
     }
 
@@ -18,7 +19,7 @@ public class ShulkerBoxMenu extends AbstractContainerMenu {
         super(MenuType.SHULKER_BOX, i);
         checkContainerSize(container, 27);
         this.container = container;
-        container.startOpen(inventory.player);
+        container.startOpen(inventory.getPlayer());
         int j = 3;
         int k = 9;
 

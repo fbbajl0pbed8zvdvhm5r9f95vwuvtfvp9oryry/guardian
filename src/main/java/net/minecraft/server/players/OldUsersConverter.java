@@ -21,6 +21,7 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TheGame;
 import net.minecraft.server.dedicated.DedicatedServer;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.level.storage.LevelResource;
@@ -238,7 +239,8 @@ public class OldUsersConverter {
     }
 
     @Nullable
-    public static UUID convertMobOwnerIfNecessary(final MinecraftServer minecraftServer, String string) {
+    public static UUID convertMobOwnerIfNecessary(TheGame theGame, String string) {
+        final MinecraftServer minecraftServer = theGame.server();
         if (!StringUtil.isNullOrEmpty(string) && string.length() <= 16) {
             Optional<UUID> optional = minecraftServer.getProfileCache().get(string).map(GameProfile::getId);
             if (optional.isPresent()) {

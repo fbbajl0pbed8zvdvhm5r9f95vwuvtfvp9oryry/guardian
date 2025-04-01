@@ -195,7 +195,7 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
         }
 
         Vec3 vec3 = Vec3.atCenterOf(this.worldPosition);
-        return new CommandSourceStack(CommandSource.NULL, vec3, Vec2.ZERO, serverLevel, 2, string, component, serverLevel.getServer(), player);
+        return new CommandSourceStack(CommandSource.NULL, vec3, Vec2.ZERO, serverLevel, 2, string, component, serverLevel.theGame(), player);
     }
 
     @Override

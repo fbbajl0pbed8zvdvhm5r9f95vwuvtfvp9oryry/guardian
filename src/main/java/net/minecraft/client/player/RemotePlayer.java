@@ -4,7 +4,11 @@ import com.mojang.authlib.GameProfile;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.multiplayer.ClientPlayerUnlocks;
+import net.minecraft.core.Holder;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
+import net.minecraft.network.protocol.game.ClientboundUpdatePlayerUnlocksPacket;
+import net.minecraft.server.players.PlayerUnlock;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.Zone;
 import net.minecraft.world.damagesource.DamageSource;
@@ -14,6 +18,7 @@ import net.minecraft.world.phys.Vec3;
 public class RemotePlayer extends AbstractClientPlayer {
     private Vec3 lerpDeltaMovement = Vec3.ZERO;
     private int lerpDeltaMovementSteps;
+    private final ClientPlayerUnlocks unlocks = new ClientPlayerUnlocks();
 
     public RemotePlayer(ClientLevel clientLevel, GameProfile gameProfile) {
         super(clientLevel, gameProfile);
@@ -94,6 +99,20 @@ public class RemotePlayer extends AbstractClientPlayer {
     public void recreateFromPacket(ClientboundAddEntityPacket clientboundAddEntityPacket) {
         super.recreateFromPacket(clientboundAddEntityPacket);
         this.setOldPosAndRot();
+    }
+
+    @Override
+    public boolean isUnlocked(Holder<PlayerUnlock> holder) {
+        return this.unlocks.isUnlocked(holder);
+    }
+
+    @Override
+    public boolean isActive(Holder<PlayerUnlock> holder) {
+        return this.unlocks.isActive(holder);
+    }
+
+    public void updateUnlocks(ClientboundUpdatePlayerUnlocksPacket clientboundUpdatePlayerUnlocksPacket) {
+        this.unlocks.update(clientboundUpdatePlayerUnlocksPacket);
     }
 }
 

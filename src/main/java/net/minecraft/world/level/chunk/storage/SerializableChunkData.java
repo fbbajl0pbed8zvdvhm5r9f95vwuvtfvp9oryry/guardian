@@ -220,7 +220,7 @@ public record SerializableChunkData(
     public ProtoChunk read(ServerLevel serverLevel, PoiManager poiManager, RegionStorageInfo regionStorageInfo, ChunkPos chunkPos) {
         if (!Objects.equals(chunkPos, this.chunkPos)) {
             LOGGER.error("Chunk file at {} is in the wrong location; relocating. (Expected {}, got {})", chunkPos, chunkPos, this.chunkPos);
-            serverLevel.getServer().reportMisplacedChunk(this.chunkPos, chunkPos, regionStorageInfo);
+            serverLevel.chunkIOErrorReporter().reportMisplacedChunk(this.chunkPos, chunkPos, regionStorageInfo);
         }
 
         int i = serverLevel.getSectionsCount();

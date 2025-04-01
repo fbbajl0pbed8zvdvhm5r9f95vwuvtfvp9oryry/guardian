@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Unit;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.behavior.BehaviorControl;
@@ -36,11 +37,18 @@ import net.minecraft.world.entity.ai.behavior.warden.SetWardenLookTarget;
 import net.minecraft.world.entity.ai.behavior.warden.Sniffing;
 import net.minecraft.world.entity.ai.behavior.warden.SonicBoom;
 import net.minecraft.world.entity.ai.behavior.warden.TryToSniff;
+import net.minecraft.world.entity.ai.behavior.warden.Stages.StageFour;
+import net.minecraft.world.entity.ai.behavior.warden.Stages.StageMinusOne;
+import net.minecraft.world.entity.ai.behavior.warden.Stages.StageOne;
+import net.minecraft.world.entity.ai.behavior.warden.Stages.StageThree;
+import net.minecraft.world.entity.ai.behavior.warden.Stages.StageTwo;
+import net.minecraft.world.entity.ai.behavior.warden.Stages.StageZero;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.schedule.Activity;
+import net.minecraft.world.phys.Vec3;
 
 public class WardenAi {
     private static final float SPEED_MULTIPLIER_WHEN_IDLING = 0.5F;
@@ -80,7 +88,8 @@ public class WardenAi {
         MemoryModuleType.VIBRATION_COOLDOWN,
         MemoryModuleType.SONIC_BOOM_COOLDOWN,
         MemoryModuleType.SONIC_BOOM_SOUND_COOLDOWN,
-        MemoryModuleType.SONIC_BOOM_SOUND_DELAY
+        MemoryModuleType.SONIC_BOOM_SOUND_DELAY,
+        MemoryModuleType.ACTING_STAGE
     );
     private static final BehaviorControl<Warden> DIG_COOLDOWN_SETTER = BehaviorBuilder.create(
         instance -> instance.group(instance.registered(MemoryModuleType.DIG_COOLDOWN)).apply(instance, memoryAccessor -> (serverLevel, warden, l) -> {
@@ -95,13 +104,16 @@ public class WardenAi {
     public static void updateActivity(Warden warden) {
         warden.getBrain()
             .setActiveActivityToFirstValid(
-                ImmutableList.of(Activity.EMERGE, Activity.DIG, Activity.ROAR, Activity.FIGHT, Activity.INVESTIGATE, Activity.SNIFF, Activity.IDLE)
+                ImmutableList.of(
+                    Activity.FIGHT, Activity.ACTING, Activity.EMERGE, Activity.DIG, Activity.ROAR, Activity.INVESTIGATE, Activity.SNIFF, Activity.IDLE
+                )
             );
     }
 
     protected static Brain<?> makeBrain(Warden warden, Dynamic<?> dynamic) {
         Brain.Provider<Warden> provider = Brain.provider(MEMORY_TYPES, SENSOR_TYPES);
         Brain<Warden> brain = provider.makeBrain(dynamic);
+        initStageActivity(brain);
         initCoreActivity(brain);
         initEmergeActivity(brain);
         initDiggingActivity(brain);
@@ -114,6 +126,26 @@ public class WardenAi {
         brain.setDefaultActivity(Activity.IDLE);
         brain.useDefaultActivity();
         return brain;
+    }
+
+    private static void initStageActivity(Brain<Warden> brain) {
+        brain.addActivityWithConditions(
+            Activity.ACTING,
+            10,
+            ImmutableList.of(
+                new LookAtTargetSink(45, 90),
+                new MoveToTargetSink(500, 600),
+                new StageMinusOne<>(6000, Pose.SLEEPING),
+                new StageZero(1200, new Vec3(-3.0, 0.0, 7.0), Pose.EMERGING),
+                new StageOne(1200, new Vec3(0.0, 0.0, -14.0), Pose.STANDING),
+                new StageTwo(1200, new Vec3(0.0, 0.0, 7.0), Pose.SLEEPING),
+                new StageThree(1200, new Vec3(3.0, 0.0, 0.0), Pose.ROARING),
+                new StageFour(60, Pose.DIGGING)
+            ),
+            ImmutableSet.of(
+                Pair.of(MemoryModuleType.ACTING_STAGE, MemoryStatus.VALUE_PRESENT), Pair.of(MemoryModuleType.ATTACK_TARGET, MemoryStatus.VALUE_ABSENT)
+            )
+        );
     }
 
     private static void initCoreActivity(Brain<Warden> brain) {

@@ -58,10 +58,14 @@ public class ServerReconfigScreen extends Screen {
             this.disconnectButton.active = true;
         }
 
-        if (this.connection.isConnected()) {
-            this.connection.tick();
+        tickTheConnectionPls(this.connection);
+    }
+
+    public static void tickTheConnectionPls(Connection connection) {
+        if (connection.isConnected()) {
+            connection.tick();
         } else {
-            this.connection.handleDisconnection();
+            connection.handleDisconnection();
         }
     }
 }

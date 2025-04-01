@@ -49,10 +49,7 @@ public class HolderSetCodec<E> implements Codec<HolderSet<E>> {
                     .flatMap(
                         pair -> {
                             DataResult<HolderSet<E>> dataResult = pair.getFirst()
-                                .map(
-                                    tagKey -> lookupTag(holderGetter, (TagKey<E>)tagKey),
-                                    list -> DataResult.success(HolderSet.direct((List<? extends Holder<E>>)list))
-                                );
+                                .map(tagKey -> lookupTag(holderGetter, (TagKey<E>)tagKey), list -> DataResult.success(HolderSet.direct(list)));
                             return dataResult.map(holderSet -> Pair.of((HolderSet<E>)holderSet, (T)pair.getSecond()));
                         }
                     );

@@ -7,6 +7,7 @@ import net.minecraft.network.protocol.handshake.ClientIntentionPacket;
 import net.minecraft.network.protocol.handshake.ServerHandshakePacketListener;
 import net.minecraft.network.protocol.login.LoginProtocols;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TheGame;
 
 public class MemoryServerHandshakePacketListenerImpl implements ServerHandshakePacketListener {
     private final MinecraftServer server;
@@ -23,7 +24,12 @@ public class MemoryServerHandshakePacketListenerImpl implements ServerHandshakeP
             throw new UnsupportedOperationException("Invalid intention " + clientIntentionPacket.intention());
         }
 
-        this.connection.setupInboundProtocol(LoginProtocols.SERVERBOUND, new ServerLoginPacketListenerImpl(this.server, this.connection, false));
+        TheGame theGame = this.server.theGame();
+        if (theGame == null) {
+            throw new IllegalStateException("Not really running, what's up?");
+        }
+
+        this.connection.setupInboundProtocol(LoginProtocols.SERVERBOUND, new ServerLoginPacketListenerImpl(theGame, this.connection, false));
         this.connection.setupOutboundProtocol(LoginProtocols.CLIENTBOUND);
     }
 

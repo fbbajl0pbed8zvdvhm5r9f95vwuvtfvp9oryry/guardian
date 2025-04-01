@@ -27,7 +27,6 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.configurations.LayerConfiguration;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
-import net.minecraft.world.level.levelgen.structure.BuiltinStructureSets;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import org.slf4j.Logger;
 
@@ -148,7 +147,7 @@ public class FlatLevelGeneratorSettings {
             }
         }
 
-        boolean bl = (!this.voidGen || holder.is(Biomes.THE_VOID)) && this.decoration;
+        boolean bl = (!this.voidGen || holder.is(Biomes.THE_VOID) || holder.is(Biomes.HUB)) && this.decoration;
         if (bl) {
             List<HolderSet<PlacedFeature>> list = biomeGenerationSettings.features();
 
@@ -209,21 +208,16 @@ public class FlatLevelGeneratorSettings {
     public static FlatLevelGeneratorSettings getDefault(
         HolderGetter<Biome> holderGetter, HolderGetter<StructureSet> holderGetter2, HolderGetter<PlacedFeature> holderGetter3
     ) {
-        HolderSet<StructureSet> holderSet = HolderSet.direct(
-            holderGetter2.getOrThrow(BuiltinStructureSets.STRONGHOLDS), holderGetter2.getOrThrow(BuiltinStructureSets.VILLAGES)
-        );
-        FlatLevelGeneratorSettings flatLevelGeneratorSettings = new FlatLevelGeneratorSettings(
-            Optional.of(holderSet), getDefaultBiome(holderGetter), createLakesList(holderGetter3)
-        );
-        flatLevelGeneratorSettings.getLayersInfo().add(new FlatLayerInfo(1, Blocks.BEDROCK));
-        flatLevelGeneratorSettings.getLayersInfo().add(new FlatLayerInfo(2, Blocks.DIRT));
-        flatLevelGeneratorSettings.getLayersInfo().add(new FlatLayerInfo(1, Blocks.GRASS_BLOCK));
+        HolderSet<StructureSet> holderSet = HolderSet.direct();
+        FlatLevelGeneratorSettings flatLevelGeneratorSettings = new FlatLevelGeneratorSettings(Optional.of(holderSet), getDefaultBiome(holderGetter), List.of());
+        flatLevelGeneratorSettings.getLayersInfo().add(new FlatLayerInfo(1, Blocks.AIR));
+        flatLevelGeneratorSettings.setDecoration();
         flatLevelGeneratorSettings.updateLayers();
         return flatLevelGeneratorSettings;
     }
 
     public static Holder<Biome> getDefaultBiome(HolderGetter<Biome> holderGetter) {
-        return holderGetter.getOrThrow(Biomes.PLAINS);
+        return holderGetter.getOrThrow(Biomes.HUB);
     }
 
     public static List<Holder<PlacedFeature>> createLakesList(HolderGetter<PlacedFeature> holderGetter) {

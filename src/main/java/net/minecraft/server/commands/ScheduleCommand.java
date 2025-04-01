@@ -20,7 +20,7 @@ import net.minecraft.commands.functions.CommandFunction;
 import net.minecraft.commands.functions.MacroFunction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TheGame;
 import net.minecraft.world.level.timers.FunctionCallback;
 import net.minecraft.world.level.timers.FunctionTagCallback;
 import net.minecraft.world.level.timers.TimerQueue;
@@ -32,7 +32,7 @@ public class ScheduleCommand {
     );
     private static final SimpleCommandExceptionType ERROR_MACRO = new SimpleCommandExceptionType(Component.translatableEscape("commands.schedule.macro"));
     private static final SuggestionProvider<CommandSourceStack> SUGGEST_SCHEDULE = (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggest(
-        commandContext.getSource().getServer().getWorldData().overworldData().getScheduledEvents().getEventsIds(), suggestionsBuilder
+        commandContext.getSource().theGame().getWorldData().overworldData().getScheduledEvents().getEventsIds(), suggestionsBuilder
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
@@ -102,7 +102,7 @@ public class ScheduleCommand {
 
         long l = commandSourceStack.getLevel().getGameTime() + i;
         ResourceLocation resourceLocation = pair.getFirst();
-        TimerQueue<MinecraftServer> timerQueue = commandSourceStack.getServer().getWorldData().overworldData().getScheduledEvents();
+        TimerQueue<TheGame> timerQueue = commandSourceStack.theGame().getWorldData().overworldData().getScheduledEvents();
         Optional<CommandFunction<CommandSourceStack>> optional = pair.getSecond().left();
         if (optional.isPresent()) {
             if (optional.get() instanceof MacroFunction) {
@@ -134,7 +134,7 @@ public class ScheduleCommand {
     }
 
     private static int remove(CommandSourceStack commandSourceStack, String string) throws CommandSyntaxException {
-        int i = commandSourceStack.getServer().getWorldData().overworldData().getScheduledEvents().remove(string);
+        int i = commandSourceStack.theGame().getWorldData().overworldData().getScheduledEvents().remove(string);
         if (i == 0) {
             throw ERROR_CANT_REMOVE.create(string);
         }

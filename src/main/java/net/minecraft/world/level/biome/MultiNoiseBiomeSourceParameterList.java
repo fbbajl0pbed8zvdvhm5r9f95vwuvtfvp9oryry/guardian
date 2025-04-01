@@ -41,6 +41,19 @@ public class MultiNoiseBiomeSourceParameterList {
         this.parameters = preset.provider.apply(holderGetter::getOrThrow);
     }
 
+    public MultiNoiseBiomeSourceParameterList(List<Holder<Biome>> list, Map<Holder<Biome>, Holder<Biome>> map, HolderGetter<Biome> holderGetter) {
+        this.preset = MultiNoiseBiomeSourceParameterList.Preset.OVERWORLD;
+        this.parameters = new Climate.ParameterList<>(
+            MultiNoiseBiomeSourceParameterList.Preset.OVERWORLD
+                .provider
+                .apply(resourceKey -> map.getOrDefault(holderGetter.getOrThrow(resourceKey), holderGetter.getOrThrow(resourceKey)))
+                .values()
+                .stream()
+                .filter(pair -> list.contains(pair.getSecond()))
+                .toList()
+        );
+    }
+
     public Climate.ParameterList<Holder<Biome>> parameters() {
         return this.parameters;
     }
@@ -62,11 +75,28 @@ public class MultiNoiseBiomeSourceParameterList {
                 public <T> Climate.ParameterList<T> apply(Function<ResourceKey<Biome>, T> function) {
                     return new Climate.ParameterList<>(
                         List.of(
-                            Pair.of(Climate.parameters(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F), function.apply(Biomes.NETHER_WASTES)),
-                            Pair.of(Climate.parameters(0.0F, -0.5F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F), function.apply(Biomes.SOUL_SAND_VALLEY)),
-                            Pair.of(Climate.parameters(0.4F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F), function.apply(Biomes.CRIMSON_FOREST)),
-                            Pair.of(Climate.parameters(0.0F, 0.5F, 0.0F, 0.0F, 0.0F, 0.0F, 0.375F), function.apply(Biomes.WARPED_FOREST)),
-                            Pair.of(Climate.parameters(-0.5F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.175F), function.apply(Biomes.BASALT_DELTAS))
+                            Pair.of(Climate.parameters(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, -0.5F, 0.0F), function.apply(Biomes.NETHER_WASTES)),
+                            Pair.of(Climate.parameters(0.0F, -0.5F, 0.0F, 0.0F, 0.0F, -0.5F, 0.0F), function.apply(Biomes.SOUL_SAND_VALLEY)),
+                            Pair.of(Climate.parameters(0.4F, 0.0F, 0.0F, 0.0F, 0.0F, -0.5F, 0.0F), function.apply(Biomes.CRIMSON_FOREST)),
+                            Pair.of(Climate.parameters(0.0F, 0.5F, 0.0F, 0.0F, 0.0F, -0.5F, 0.375F), function.apply(Biomes.WARPED_FOREST)),
+                            Pair.of(Climate.parameters(-0.5F, 0.0F, 0.0F, 0.0F, 0.0F, -0.5F, 0.175F), function.apply(Biomes.BASALT_DELTAS))
+                        )
+                    );
+                }
+            }
+        );
+        public static final MultiNoiseBiomeSourceParameterList.Preset ENDISH = new MultiNoiseBiomeSourceParameterList.Preset(
+            ResourceLocation.withDefaultNamespace("endish"),
+            new MultiNoiseBiomeSourceParameterList.Preset.SourceProvider() {
+                @Override
+                public <T> Climate.ParameterList<T> apply(Function<ResourceKey<Biome>, T> function) {
+                    return new Climate.ParameterList<>(
+                        List.of(
+                            Pair.of(Climate.parameters(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.5F, 0.0F), function.apply(Biomes.THE_END)),
+                            Pair.of(Climate.parameters(0.0F, -0.5F, 0.0F, 0.0F, 0.0F, 0.5F, 0.0F), function.apply(Biomes.END_BARRENS)),
+                            Pair.of(Climate.parameters(0.4F, 0.0F, 0.0F, 0.0F, 0.0F, 0.5F, 0.0F), function.apply(Biomes.END_MIDLANDS)),
+                            Pair.of(Climate.parameters(0.0F, 0.5F, 0.0F, 0.0F, 0.0F, 0.5F, 0.375F), function.apply(Biomes.SMALL_END_ISLANDS)),
+                            Pair.of(Climate.parameters(-0.5F, 0.0F, 0.0F, 0.0F, 0.0F, 0.5F, 0.175F), function.apply(Biomes.END_HIGHLANDS))
                         )
                     );
                 }
@@ -80,7 +110,7 @@ public class MultiNoiseBiomeSourceParameterList {
                 }
             }
         );
-        static final Map<ResourceLocation, MultiNoiseBiomeSourceParameterList.Preset> BY_NAME = Stream.of(NETHER, OVERWORLD)
+        static final Map<ResourceLocation, MultiNoiseBiomeSourceParameterList.Preset> BY_NAME = Stream.of(NETHER, OVERWORLD, ENDISH)
             .collect(Collectors.toMap(MultiNoiseBiomeSourceParameterList.Preset::id, preset -> (MultiNoiseBiomeSourceParameterList.Preset)preset));
         public static final Codec<MultiNoiseBiomeSourceParameterList.Preset> CODEC = ResourceLocation.CODEC
             .flatXmap(

@@ -42,7 +42,7 @@ public class SlotRanges {
         addSingleSlot(arrayList, "saddle", EquipmentSlot.SADDLE.getIndex(106));
         addSingleSlot(arrayList, "horse.chest", 499);
         addSingleSlot(arrayList, "player.cursor", 499);
-        addSlotRange(arrayList, "player.crafting.", 500, 4);
+        addSlotRange(arrayList, "player.crafting.", 500, 9);
     });
     public static final Codec<SlotRange> CODEC = StringRepresentable.fromValues(() -> SLOTS.toArray(new SlotRange[0]));
     private static final Function<String, SlotRange> NAME_LOOKUP = StringRepresentable.createNameLookup(SLOTS.toArray(new SlotRange[0]), string -> string);

@@ -131,11 +131,22 @@ public class LevelStorageSource {
     public static LevelDataAndDimensions getLevelDataAndDimensions(
         Dynamic<?> dynamic, WorldDataConfiguration worldDataConfiguration, Registry<LevelStem> registry, HolderLookup.Provider provider
     ) {
+        return getLevelDataAndDimensions(dynamic, worldDataConfiguration, registry, provider, false);
+    }
+
+    public static LevelDataAndDimensions getLevelDataAndDimensions(
+        Dynamic<?> dynamic, WorldDataConfiguration worldDataConfiguration, Registry<LevelStem> registry, HolderLookup.Provider provider, boolean bl
+    ) {
         Dynamic<?> dynamic2 = RegistryOps.injectRegistryContext(dynamic, provider);
         Dynamic<?> dynamic3 = dynamic2.get("WorldGenSettings").orElseEmptyMap();
         WorldGenSettings worldGenSettings = WorldGenSettings.CODEC.parse(dynamic3).getOrThrow();
         LevelSettings levelSettings = LevelSettings.parse(dynamic2, worldDataConfiguration);
-        WorldDimensions.Complete complete = worldGenSettings.dimensions().bake(registry);
+        WorldDimensions worldDimensions = worldGenSettings.dimensions();
+        if (bl) {
+            worldDimensions = worldDimensions.stripGenerated();
+        }
+
+        WorldDimensions.Complete complete = worldDimensions.bake(registry);
         Lifecycle lifecycle = complete.lifecycle().add(provider.allRegistriesLifecycle());
         PrimaryLevelData primaryLevelData = PrimaryLevelData.parse(
             dynamic2, levelSettings, complete.specialWorldProperty(), worldGenSettings.options(), lifecycle

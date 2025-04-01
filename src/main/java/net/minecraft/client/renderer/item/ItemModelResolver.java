@@ -89,5 +89,9 @@ public class ItemModelResolver {
         ResourceLocation resourceLocation = itemStack.get(DataComponents.ITEM_MODEL);
         return resourceLocation == null ? true : this.clientProperties.apply(resourceLocation).handAnimationOnSwap();
     }
+
+    public ItemModel get(ResourceLocation resourceLocation) {
+        return this.modelGetter.apply(resourceLocation);
+    }
 }
 

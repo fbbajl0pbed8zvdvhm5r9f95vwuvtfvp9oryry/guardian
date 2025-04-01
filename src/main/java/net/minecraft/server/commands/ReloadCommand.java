@@ -7,7 +7,7 @@ import java.util.Collection;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.TheGame;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.world.level.storage.WorldData;
 import org.slf4j.Logger;
@@ -16,7 +16,7 @@ public class ReloadCommand {
     private static final Logger LOGGER = LogUtils.getLogger();
 
     public static void reloadPacks(Collection<String> collection, CommandSourceStack commandSourceStack) {
-        commandSourceStack.getServer().reloadResources(collection).exceptionally(throwable -> {
+        commandSourceStack.theGame().reloadResources(collection).exceptionally(throwable -> {
             LOGGER.warn("Failed to execute reload", throwable);
             commandSourceStack.sendFailure(Component.translatable("commands.reload.failure"));
             return null;
@@ -40,9 +40,9 @@ public class ReloadCommand {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register(Commands.literal("reload").requires(commandSourceStack -> commandSourceStack.hasPermission(2)).executes(commandContext -> {
             CommandSourceStack commandSourceStack = commandContext.getSource();
-            MinecraftServer minecraftServer = commandSourceStack.getServer();
-            PackRepository packRepository = minecraftServer.getPackRepository();
-            WorldData worldData = minecraftServer.getWorldData();
+            TheGame theGame = commandSourceStack.theGame();
+            PackRepository packRepository = theGame.getPackRepository();
+            WorldData worldData = theGame.getWorldData();
             Collection<String> collection = packRepository.getSelectedIds();
             Collection<String> collection2 = discoverNewPacks(packRepository, worldData, collection);
             commandSourceStack.sendSuccess(() -> Component.translatable("commands.reload.success"), true);

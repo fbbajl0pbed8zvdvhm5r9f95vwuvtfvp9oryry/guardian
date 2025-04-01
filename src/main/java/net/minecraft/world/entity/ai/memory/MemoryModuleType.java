@@ -109,6 +109,7 @@ public class MemoryModuleType<U> {
     public static final MemoryModuleType<Unit> RECENT_PROJECTILE = register("recent_projectile", Unit.CODEC);
     public static final MemoryModuleType<Unit> IS_SNIFFING = register("is_sniffing", Unit.CODEC);
     public static final MemoryModuleType<Unit> IS_EMERGING = register("is_emerging", Unit.CODEC);
+    public static final MemoryModuleType<Integer> ACTING_STAGE = register("acting_stage", Codec.INT);
     public static final MemoryModuleType<Unit> ROAR_SOUND_DELAY = register("roar_sound_delay", Unit.CODEC);
     public static final MemoryModuleType<Unit> DIG_COOLDOWN = register("dig_cooldown", Unit.CODEC);
     public static final MemoryModuleType<Unit> ROAR_SOUND_COOLDOWN = register("roar_sound_cooldown", Unit.CODEC);

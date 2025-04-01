@@ -78,6 +78,16 @@ public class VanillaItemTagsProvider extends ItemTagsProvider {
         this.copy(BlockTags.COAL_ORES, ItemTags.COAL_ORES);
         this.copy(BlockTags.EMERALD_ORES, ItemTags.EMERALD_ORES);
         this.copy(BlockTags.COPPER_ORES, ItemTags.COPPER_ORES);
+        this.tag(ItemTags.ORE)
+            .addTag(ItemTags.GOLD_ORES)
+            .addTag(ItemTags.IRON_ORES)
+            .addTag(ItemTags.DIAMOND_ORES)
+            .addTag(ItemTags.REDSTONE_ORES)
+            .addTag(ItemTags.LAPIS_ORES)
+            .addTag(ItemTags.COAL_ORES)
+            .addTag(ItemTags.EMERALD_ORES)
+            .addTag(ItemTags.COPPER_ORES);
+        this.tag(ItemTags.INGOT).add(Items.COPPER_INGOT, Items.IRON_INGOT, Items.GOLD_INGOT, Items.NETHERITE_INGOT);
         this.copy(BlockTags.DIRT, ItemTags.DIRT);
         this.copy(BlockTags.TERRACOTTA, ItemTags.TERRACOTTA);
         this.copy(BlockTags.COMPLETES_FIND_TREE_TUTORIAL, ItemTags.COMPLETES_FIND_TREE_TUTORIAL);
@@ -238,7 +248,8 @@ public class VanillaItemTagsProvider extends ItemTagsProvider {
                 Items.CRIMSON_HANGING_SIGN
             );
         this.tag(ItemTags.WOODEN_TOOL_MATERIALS).addTag(ItemTags.PLANKS);
-        this.tag(ItemTags.STONE_TOOL_MATERIALS).add(Items.COBBLESTONE, Items.BLACKSTONE, Items.COBBLED_DEEPSLATE);
+        this.tag(ItemTags.STONE_TOOL_MATERIALS)
+            .add(Items.COBBLESTONE, Items.BLACKSTONE, Items.COBBLED_DEEPSLATE, Items.ANDESITE, Items.DIORITE, Items.GRANITE, Items.END_STONE, Items.TUFF);
         this.tag(ItemTags.IRON_TOOL_MATERIALS).add(Items.IRON_INGOT);
         this.tag(ItemTags.GOLD_TOOL_MATERIALS).add(Items.GOLD_INGOT);
         this.tag(ItemTags.DIAMOND_TOOL_MATERIALS).add(Items.DIAMOND);
@@ -251,7 +262,8 @@ public class VanillaItemTagsProvider extends ItemTagsProvider {
         this.tag(ItemTags.REPAIRS_NETHERITE_ARMOR).add(Items.NETHERITE_INGOT);
         this.tag(ItemTags.REPAIRS_TURTLE_HELMET).add(Items.TURTLE_SCUTE);
         this.tag(ItemTags.REPAIRS_WOLF_ARMOR).add(Items.ARMADILLO_SCUTE);
-        this.tag(ItemTags.STONE_CRAFTING_MATERIALS).add(Items.COBBLESTONE, Items.BLACKSTONE, Items.COBBLED_DEEPSLATE);
+        this.tag(ItemTags.STONE_CRAFTING_MATERIALS)
+            .add(Items.COBBLESTONE, Items.BLACKSTONE, Items.COBBLED_DEEPSLATE, Items.ANDESITE, Items.DIORITE, Items.GRANITE, Items.END_STONE, Items.TUFF);
         this.tag(ItemTags.FREEZE_IMMUNE_WEARABLES)
             .add(Items.LEATHER_BOOTS, Items.LEATHER_LEGGINGS, Items.LEATHER_CHESTPLATE, Items.LEATHER_HELMET, Items.LEATHER_HORSE_ARMOR);
         this.tag(ItemTags.AXOLOTL_FOOD).add(Items.TROPICAL_FISH_BUCKET);
@@ -335,7 +347,7 @@ public class VanillaItemTagsProvider extends ItemTagsProvider {
             );
         this.tag(ItemTags.DECORATED_POT_INGREDIENTS).add(Items.BRICK).addTag(ItemTags.DECORATED_POT_SHERDS);
         this.tag(ItemTags.FOOT_ARMOR)
-            .add(Items.LEATHER_BOOTS, Items.CHAINMAIL_BOOTS, Items.GOLDEN_BOOTS, Items.IRON_BOOTS, Items.DIAMOND_BOOTS, Items.NETHERITE_BOOTS);
+            .add(Items.LEATHER_BOOTS, Items.CHAINMAIL_BOOTS, Items.GOLDEN_BOOTS, Items.IRON_BOOTS, Items.DIAMOND_BOOTS, Items.NETHERITE_BOOTS, Items.SHAZBOOTS);
         this.tag(ItemTags.LEG_ARMOR)
             .add(Items.LEATHER_LEGGINGS, Items.CHAINMAIL_LEGGINGS, Items.GOLDEN_LEGGINGS, Items.IRON_LEGGINGS, Items.DIAMOND_LEGGINGS, Items.NETHERITE_LEGGINGS);
         this.tag(ItemTags.CHEST_ARMOR)
@@ -478,7 +490,7 @@ public class VanillaItemTagsProvider extends ItemTagsProvider {
         this.tag(ItemTags.LLAMA_TEMPT_ITEMS).add(Items.HAY_BLOCK);
         this.tag(ItemTags.PANDA_FOOD).add(Items.BAMBOO);
         this.tag(ItemTags.PANDA_EATS_FROM_GROUND).addTag(ItemTags.PANDA_FOOD).add(Items.CAKE);
-        this.tag(ItemTags.PIG_FOOD).add(Items.CARROT, Items.POTATO, Items.BEETROOT);
+        this.tag(ItemTags.PIG_FOOD).add(Items.CARROT, Items.POTATO, Items.BEETROOT, Items.GOLDEN_CARROT);
         this.tag(ItemTags.RABBIT_FOOD).add(Items.CARROT, Items.GOLDEN_CARROT, Items.DANDELION);
         this.tag(ItemTags.STRIDER_FOOD).add(Items.WARPED_FUNGUS);
         this.tag(ItemTags.STRIDER_TEMPT_ITEMS).addTag(ItemTags.STRIDER_FOOD).add(Items.WARPED_FUNGUS_ON_A_STICK);
@@ -491,6 +503,9 @@ public class VanillaItemTagsProvider extends ItemTagsProvider {
         this.tag(ItemTags.GOAT_FOOD).add(Items.WHEAT);
         this.tag(ItemTags.MAP_INVISIBILITY_EQUIPMENT).add(Items.CARVED_PUMPKIN);
         this.tag(ItemTags.GAZE_DISGUISE_EQUIPMENT).add(Items.CARVED_PUMPKIN);
+        this.tag(ItemTags.AMETHYST_CRYSTALS)
+            .add(Items.AMETHYST_BLOCK, Items.SMALL_AMETHYST_BUD, Items.MEDIUM_AMETHYST_BUD, Items.LARGE_AMETHYST_BUD, Items.AMETHYST_CLUSTER);
+        this.tag(ItemTags.CARRY_OVER).add(Items.TROPHY, Items.MOB_TROPHY);
     }
 }
 

@@ -41,7 +41,9 @@ import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.AdventureModePredicate;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.EitherHolder;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.JukeboxPlayable;
+import net.minecraft.world.item.MobTrophyInfo;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.component.Bees;
@@ -61,6 +63,7 @@ import net.minecraft.world.item.component.Fireworks;
 import net.minecraft.world.item.component.InstrumentComponent;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.item.component.ItemExchangeValue;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.component.LodestoneTracker;
 import net.minecraft.world.item.component.MapDecorations;
@@ -69,6 +72,7 @@ import net.minecraft.world.item.component.MapPostProcessing;
 import net.minecraft.world.item.component.OminousBottleAmplifier;
 import net.minecraft.world.item.component.ProvidesTrimMaterial;
 import net.minecraft.world.item.component.ResolvableProfile;
+import net.minecraft.world.item.component.RoomerinoComponentino;
 import net.minecraft.world.item.component.SeededContainerLoot;
 import net.minecraft.world.item.component.SuspiciousStewEffects;
 import net.minecraft.world.item.component.Tool;
@@ -76,6 +80,7 @@ import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.component.UseCooldown;
 import net.minecraft.world.item.component.UseRemainder;
 import net.minecraft.world.item.component.Weapon;
+import net.minecraft.world.item.component.WorldModifiers;
 import net.minecraft.world.item.component.WritableBookContent;
 import net.minecraft.world.item.component.WrittenBookContent;
 import net.minecraft.world.item.crafting.Recipe;
@@ -84,9 +89,13 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.item.enchantment.Repairable;
 import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.item.equipment.trim.ArmorTrim;
+import net.minecraft.world.level.block.TrophyType;
 import net.minecraft.world.level.block.entity.BannerPattern;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import net.minecraft.world.level.block.entity.PotDecorations;
+import net.minecraft.world.level.dimension.DimensionSpecialEffects;
+import net.minecraft.world.level.dimension.LevelStem;
+import net.minecraft.world.level.mines.SpecialMine;
 import net.minecraft.world.level.saveddata.maps.MapId;
 
 public class DataComponents {
@@ -94,6 +103,9 @@ public class DataComponents {
     public static final DataComponentType<CustomData> CUSTOM_DATA = register("custom_data", builder -> builder.persistent(CustomData.CODEC));
     public static final DataComponentType<Integer> MAX_STACK_SIZE = register(
         "max_stack_size", builder -> builder.persistent(ExtraCodecs.intRange(1, 99)).networkSynchronized(ByteBufCodecs.VAR_INT)
+    );
+    public static final DataComponentType<ItemExchangeValue> EXCHANGE_VALUE = register(
+        "exchange_value", builder -> builder.persistent(ItemExchangeValue.CODEC).networkSynchronized(ItemExchangeValue.STREAM_CODEC)
     );
     public static final DataComponentType<Integer> MAX_DAMAGE = register(
         "max_damage", builder -> builder.persistent(ExtraCodecs.POSITIVE_INT).networkSynchronized(ByteBufCodecs.VAR_INT)
@@ -103,6 +115,21 @@ public class DataComponents {
     );
     public static final DataComponentType<Unit> UNBREAKABLE = register(
         "unbreakable", builder -> builder.persistent(Unit.CODEC).networkSynchronized(Unit.STREAM_CODEC)
+    );
+    public static final DataComponentType<Unit> WORLD_EFFECT_UNLOCK = register(
+        "world_effect_unlock", builder -> builder.persistent(Unit.CODEC).networkSynchronized(Unit.STREAM_CODEC)
+    );
+    public static final DataComponentType<Unit> WORLD_EFFECT_HINT = register(
+        "world_effect_uhint", builder -> builder.persistent(Unit.CODEC).networkSynchronized(Unit.STREAM_CODEC)
+    );
+    public static final DataComponentType<Unit> MINE_ACTIVE = register(
+        "mine_active", builder -> builder.persistent(Unit.CODEC).networkSynchronized(Unit.STREAM_CODEC)
+    );
+    public static final DataComponentType<SpecialMine> SPECIAL_MINE = register(
+        "special_mine", builder -> builder.persistent(SpecialMine.CODEC).networkSynchronized(SpecialMine.STREAM_CODEC)
+    );
+    public static final DataComponentType<Boolean> MINE_COMPLETED = register(
+        "mine_completed", builder -> builder.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL)
     );
     public static final DataComponentType<Component> CUSTOM_NAME = register(
         "custom_name", builder -> builder.persistent(ComponentSerialization.CODEC).networkSynchronized(ComponentSerialization.STREAM_CODEC).cacheEncoding()
@@ -242,6 +269,15 @@ public class DataComponents {
     public static final DataComponentType<InstrumentComponent> INSTRUMENT = register(
         "instrument", builder -> builder.persistent(InstrumentComponent.CODEC).networkSynchronized(InstrumentComponent.STREAM_CODEC).cacheEncoding()
     );
+    public static final DataComponentType<WorldModifiers> WORLD_MODIFIERS = register(
+        "world_modifiers", builder -> builder.persistent(WorldModifiers.CODEC).networkSynchronized(WorldModifiers.STREAM_CODEC).cacheEncoding()
+    );
+    public static final DataComponentType<ResourceKey<LevelStem>> DIMENSION_ID = register(
+        "dimension_id",
+        builder -> builder.persistent(ResourceKey.codec(Registries.LEVEL_STEM))
+            .networkSynchronized(ResourceKey.streamCodec(Registries.LEVEL_STEM))
+            .cacheEncoding()
+    );
     public static final DataComponentType<ProvidesTrimMaterial> PROVIDES_TRIM_MATERIAL = register(
         "provides_trim_material",
         builder -> builder.persistent(ProvidesTrimMaterial.CODEC).networkSynchronized(ProvidesTrimMaterial.STREAM_CODEC).cacheEncoding()
@@ -300,6 +336,9 @@ public class DataComponents {
     );
     public static final DataComponentType<Holder<SoundEvent>> BREAK_SOUND = register(
         "break_sound", builder -> builder.persistent(SoundEvent.CODEC).networkSynchronized(SoundEvent.STREAM_CODEC).cacheEncoding()
+    );
+    public static final DataComponentType<RoomerinoComponentino> ROOM = register(
+        "instant_room", builder -> builder.persistent(RoomerinoComponentino.CODEC).networkSynchronized(RoomerinoComponentino.STREAM_CODEC)
     );
     public static final DataComponentType<Holder<VillagerType>> VILLAGER_VARIANT = register(
         "villager/variant", builder -> builder.persistent(VillagerType.CODEC).networkSynchronized(VillagerType.STREAM_CODEC)
@@ -375,6 +414,15 @@ public class DataComponents {
     public static final DataComponentType<DyeColor> SHULKER_COLOR = register(
         "shulker/color", builder -> builder.persistent(DyeColor.CODEC).networkSynchronized(DyeColor.STREAM_CODEC)
     );
+    public static final DataComponentType<DimensionSpecialEffects.Sky> SKY = register(
+        "sky", builder -> builder.persistent(DimensionSpecialEffects.Sky.CODEC).networkSynchronized(DimensionSpecialEffects.Sky.STREAM_CODEC)
+    );
+    public static final DataComponentType<TrophyType> TROPHY_TYPE = register(
+        "trophy/type", builder -> builder.persistent(TrophyType.CODEC).networkSynchronized(TrophyType.STREAM_CODEC)
+    );
+    public static final DataComponentType<MobTrophyInfo> MOB_TROPHY_TYPE = register(
+        "mob_trophy/type", builder -> builder.persistent(MobTrophyInfo.CODEC).networkSynchronized(MobTrophyInfo.STREAM_CODEC)
+    );
     public static final DataComponentMap COMMON_ITEM_COMPONENTS = DataComponentMap.builder()
         .set(MAX_STACK_SIZE, 64)
         .set(LORE, ItemLore.EMPTY)
@@ -384,6 +432,7 @@ public class DataComponents {
         .set(RARITY, Rarity.COMMON)
         .set(BREAK_SOUND, SoundEvents.ITEM_BREAK)
         .set(TOOLTIP_DISPLAY, TooltipDisplay.DEFAULT)
+        .set(EXCHANGE_VALUE, Item.NO_EXCHANGE)
         .build();
 
     public static DataComponentType<?> bootstrap(Registry<DataComponentType<?>> registry) {

@@ -43,6 +43,7 @@ public record VillagerProfession(
     public static final ResourceKey<VillagerProfession> SHEPHERD = createKey("shepherd");
     public static final ResourceKey<VillagerProfession> TOOLSMITH = createKey("toolsmith");
     public static final ResourceKey<VillagerProfession> WEAPONSMITH = createKey("weaponsmith");
+    public static final ResourceKey<VillagerProfession> TRAITOR = createKey("traitor");
 
     private static ResourceKey<VillagerProfession> createKey(String string) {
         return ResourceKey.create(Registries.VILLAGER_PROFESSION, ResourceLocation.withDefaultNamespace(string));
@@ -120,6 +121,7 @@ public record VillagerProfession(
         register(registry, NITWIT, PoiType.NONE, PoiType.NONE, null);
         register(registry, SHEPHERD, PoiTypes.SHEPHERD, SoundEvents.VILLAGER_WORK_SHEPHERD);
         register(registry, TOOLSMITH, PoiTypes.TOOLSMITH, SoundEvents.VILLAGER_WORK_TOOLSMITH);
+        register(registry, TRAITOR, PoiTypes.LODESTONE, SoundEvents.PILLAGER_AMBIENT);
         return register(registry, WEAPONSMITH, PoiTypes.WEAPONSMITH, SoundEvents.VILLAGER_WORK_WEAPONSMITH);
     }
 }

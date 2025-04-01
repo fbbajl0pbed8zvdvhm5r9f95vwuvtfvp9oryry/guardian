@@ -259,7 +259,7 @@ public final class TrialSpawner {
     }
 
     public void ejectReward(ServerLevel serverLevel, BlockPos blockPos, ResourceKey<LootTable> resourceKey) {
-        LootTable lootTable = serverLevel.getServer().reloadableRegistries().getLootTable(resourceKey);
+        LootTable lootTable = serverLevel.theGame().reloadableRegistries().getLootTable(resourceKey);
         LootParams lootParams = new LootParams.Builder(serverLevel).create(LootContextParamSets.EMPTY);
         ObjectArrayList<ItemStack> objectArrayList = lootTable.getRandomItems(lootParams);
         if (!objectArrayList.isEmpty()) {

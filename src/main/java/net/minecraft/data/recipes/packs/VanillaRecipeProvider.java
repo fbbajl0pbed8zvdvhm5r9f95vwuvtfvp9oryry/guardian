@@ -801,7 +801,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .save(this.output);
         this.shaped(RecipeCategory.REDSTONE, Blocks.DISPENSER)
             .define('R', Items.REDSTONE)
-            .define('#', Blocks.COBBLESTONE)
+            .define('#', ItemTags.STONE_TOOL_MATERIALS)
             .define('X', Items.BOW)
             .pattern("###")
             .pattern("#X#")
@@ -811,7 +811,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
         this.twoByTwoPacker(RecipeCategory.BUILDING_BLOCKS, Blocks.DRIPSTONE_BLOCK, Items.POINTED_DRIPSTONE);
         this.shaped(RecipeCategory.REDSTONE, Blocks.DROPPER)
             .define('R', Items.REDSTONE)
-            .define('#', Blocks.COBBLESTONE)
+            .define('#', ItemTags.STONE_TOOL_MATERIALS)
             .pattern("###")
             .pattern("# #")
             .pattern("#R#")
@@ -829,16 +829,22 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .save(this.output);
         this.shaped(RecipeCategory.DECORATIONS, Blocks.ENDER_CHEST)
             .define('#', Blocks.OBSIDIAN)
-            .define('E', Items.ENDER_EYE)
+            .define('E', Items.EXIT_EYE)
             .pattern("###")
             .pattern("#E#")
             .pattern("###")
-            .unlockedBy("has_ender_eye", this.has(Items.ENDER_EYE))
+            .unlockedBy("has_exit_eye", this.has(Items.EXIT_EYE))
             .save(this.output);
-        this.shapeless(RecipeCategory.MISC, Items.ENDER_EYE)
-            .requires(Items.ENDER_PEARL)
-            .requires(Items.BLAZE_POWDER)
-            .unlockedBy("has_blaze_powder", this.has(Items.BLAZE_POWDER))
+        this.shaped(RecipeCategory.MISC, Items.EXIT_EYE)
+            .define('I', Items.IRON_INGOT)
+            .define('C', Items.COPPER_INGOT)
+            .pattern("CCC")
+            .pattern("CIC")
+            .pattern("CCC")
+            .unlockedBy("has_dirt", this.has(Items.DIRT))
+            .unlockedBy("has_cobblestone", this.has(ItemTags.STONE_TOOL_MATERIALS))
+            .unlockedBy("has_ender_iron_ore", this.has(Items.RAW_IRON))
+            .unlockedBy("has_ender_copper_ore", this.has(Items.RAW_COPPER))
             .save(this.output);
         this.shaped(RecipeCategory.BUILDING_BLOCKS, Blocks.END_STONE_BRICKS, 4)
             .define('#', Blocks.END_STONE)
@@ -848,12 +854,12 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .save(this.output);
         this.shaped(RecipeCategory.DECORATIONS, Items.END_CRYSTAL)
             .define('T', Items.GHAST_TEAR)
-            .define('E', Items.ENDER_EYE)
+            .define('E', Items.EXIT_EYE)
             .define('G', Blocks.GLASS)
             .pattern("GGG")
             .pattern("GEG")
             .pattern("GTG")
-            .unlockedBy("has_ender_eye", this.has(Items.ENDER_EYE))
+            .unlockedBy("has_exit_eye", this.has(Items.EXIT_EYE))
             .save(this.output);
         this.shaped(RecipeCategory.DECORATIONS, Blocks.END_ROD, 4)
             .define('#', Items.POPPED_CHORUS_FRUIT)
@@ -904,7 +910,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .pattern("###")
             .pattern("# #")
             .pattern("###")
-            .unlockedBy("has_cobblestone", this.has(ItemTags.STONE_CRAFTING_MATERIALS))
+            .unlockedBy("has_cobblestone", this.has(ItemTags.STONE_TOOL_MATERIALS))
             .save(this.output);
         this.shapeless(RecipeCategory.TRANSPORTATION, Items.FURNACE_MINECART)
             .requires(Blocks.FURNACE)
@@ -1218,11 +1224,11 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .unlockedBy("has_book", this.has(Items.BOOK))
             .save(this.output);
         this.shaped(RecipeCategory.REDSTONE, Blocks.LEVER)
-            .define('#', Blocks.COBBLESTONE)
+            .define('#', ItemTags.STONE_TOOL_MATERIALS)
             .define('X', Items.STICK)
             .pattern("X")
             .pattern("#")
-            .unlockedBy("has_cobblestone", this.has(Blocks.COBBLESTONE))
+            .unlockedBy("has_cobblestone", this.has(ItemTags.STONE_TOOL_MATERIALS))
             .save(this.output);
         this.oneToOneConversionRecipe(Items.LIGHT_BLUE_DYE, Blocks.BLUE_ORCHID, "light_blue_dye");
         this.shapeless(RecipeCategory.MISC, Items.LIGHT_BLUE_DYE, 2)
@@ -1384,7 +1390,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
         this.shaped(RecipeCategory.REDSTONE, Blocks.OBSERVER)
             .define('Q', Items.QUARTZ)
             .define('R', Items.REDSTONE)
-            .define('#', Blocks.COBBLESTONE)
+            .define('#', ItemTags.STONE_TOOL_MATERIALS)
             .pattern("###")
             .pattern("RRQ")
             .pattern("###")
@@ -1432,7 +1438,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .save(this.output, "pink_dye_from_red_white_dye");
         this.shaped(RecipeCategory.REDSTONE, Blocks.PISTON)
             .define('R', Items.REDSTONE)
-            .define('#', Blocks.COBBLESTONE)
+            .define('#', ItemTags.STONE_TOOL_MATERIALS)
             .define('T', ItemTags.PLANKS)
             .define('X', Items.IRON_INGOT)
             .pattern("TTT")

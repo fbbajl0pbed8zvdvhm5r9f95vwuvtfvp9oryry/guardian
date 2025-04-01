@@ -19,7 +19,6 @@ import net.minecraft.network.chat.ChatDecorator;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.PlayerChatMessage;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.FilteredText;
 
@@ -52,9 +51,11 @@ public class MessageArgument implements SignedArgument<MessageArgument.Message> 
     }
 
     private static void resolveSignedMessage(Consumer<PlayerChatMessage> consumer, CommandSourceStack commandSourceStack, PlayerChatMessage playerChatMessage) {
-        MinecraftServer minecraftServer = commandSourceStack.getServer();
         CompletableFuture<FilteredText> completableFuture = filterPlainText(commandSourceStack, playerChatMessage);
-        Component component = minecraftServer.getChatDecorator().decorate(commandSourceStack.getPlayer(), playerChatMessage.decoratedContent());
+        Component component = commandSourceStack.theGame()
+            .server()
+            .getChatDecorator()
+            .decorate(commandSourceStack.getPlayer(), playerChatMessage.decoratedContent());
         commandSourceStack.getChatMessageChainer().append(completableFuture, filteredText -> {
             PlayerChatMessage playerChatMessage2 = playerChatMessage.withUnsignedContent(component).filter(filteredText.mask());
             consumer.accept(playerChatMessage2);
@@ -64,7 +65,7 @@ public class MessageArgument implements SignedArgument<MessageArgument.Message> 
     private static void resolveDisguisedMessage(
         Consumer<PlayerChatMessage> consumer, CommandSourceStack commandSourceStack, PlayerChatMessage playerChatMessage
     ) {
-        ChatDecorator chatDecorator = commandSourceStack.getServer().getChatDecorator();
+        ChatDecorator chatDecorator = commandSourceStack.theGame().server().getChatDecorator();
         Component component = chatDecorator.decorate(commandSourceStack.getPlayer(), playerChatMessage.decoratedContent());
         consumer.accept(playerChatMessage.withUnsignedContent(component));
     }

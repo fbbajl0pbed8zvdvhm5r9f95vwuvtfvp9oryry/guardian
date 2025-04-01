@@ -23,7 +23,7 @@ public class DeOpCommands {
                     Commands.argument("targets", GameProfileArgument.gameProfile())
                         .suggests(
                             (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggest(
-                                commandContext.getSource().getServer().getPlayerList().getOpNames(), suggestionsBuilder
+                                commandContext.getSource().playerList().getOpNames(), suggestionsBuilder
                             )
                         )
                         .executes(commandContext -> deopPlayers(commandContext.getSource(), GameProfileArgument.getGameProfiles(commandContext, "targets")))
@@ -32,7 +32,7 @@ public class DeOpCommands {
     }
 
     private static int deopPlayers(CommandSourceStack commandSourceStack, Collection<GameProfile> collection) throws CommandSyntaxException {
-        PlayerList playerList = commandSourceStack.getServer().getPlayerList();
+        PlayerList playerList = commandSourceStack.playerList();
         int i = 0;
 
         for (GameProfile gameProfile : collection) {
@@ -47,7 +47,7 @@ public class DeOpCommands {
             throw ERROR_NOT_OP.create();
         }
 
-        commandSourceStack.getServer().kickUnlistedPlayers(commandSourceStack);
+        commandSourceStack.theGame().server().kickUnlistedPlayers(commandSourceStack);
         return i;
     }
 }

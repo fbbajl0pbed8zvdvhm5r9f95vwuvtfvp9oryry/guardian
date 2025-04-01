@@ -11,6 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 @Environment(EnvType.CLIENT)
 public class LevelTargetBundle implements PostChain.TargetBundle {
     public static final ResourceLocation MAIN_TARGET_ID = PostChain.MAIN_TARGET_ID;
+    public static final ResourceLocation SKY_TARGET_ID = ResourceLocation.withDefaultNamespace("sky");
     public static final ResourceLocation TRANSLUCENT_TARGET_ID = ResourceLocation.withDefaultNamespace("translucent");
     public static final ResourceLocation ITEM_ENTITY_TARGET_ID = ResourceLocation.withDefaultNamespace("item_entity");
     public static final ResourceLocation PARTICLES_TARGET_ID = ResourceLocation.withDefaultNamespace("particles");
@@ -23,6 +24,7 @@ public class LevelTargetBundle implements PostChain.TargetBundle {
         MAIN_TARGET_ID, TRANSLUCENT_TARGET_ID, ITEM_ENTITY_TARGET_ID, PARTICLES_TARGET_ID, WEATHER_TARGET_ID, CLOUDS_TARGET_ID
     );
     public ResourceHandle<RenderTarget> main = ResourceHandle.invalid();
+    public ResourceHandle<RenderTarget> sky = ResourceHandle.invalid();
     @Nullable
     public ResourceHandle<RenderTarget> translucent;
     @Nullable
@@ -40,6 +42,8 @@ public class LevelTargetBundle implements PostChain.TargetBundle {
     public void replace(ResourceLocation resourceLocation, ResourceHandle<RenderTarget> resourceHandle) {
         if (resourceLocation.equals(MAIN_TARGET_ID)) {
             this.main = resourceHandle;
+        } else if (resourceLocation.equals(SKY_TARGET_ID)) {
+            this.sky = resourceHandle;
         } else if (resourceLocation.equals(TRANSLUCENT_TARGET_ID)) {
             this.translucent = resourceHandle;
         } else if (resourceLocation.equals(ITEM_ENTITY_TARGET_ID)) {
@@ -64,6 +68,8 @@ public class LevelTargetBundle implements PostChain.TargetBundle {
     public ResourceHandle<RenderTarget> get(ResourceLocation resourceLocation) {
         if (resourceLocation.equals(MAIN_TARGET_ID)) {
             return this.main;
+        } else if (resourceLocation.equals(SKY_TARGET_ID)) {
+            return this.sky;
         } else if (resourceLocation.equals(TRANSLUCENT_TARGET_ID)) {
             return this.translucent;
         } else if (resourceLocation.equals(ITEM_ENTITY_TARGET_ID)) {
@@ -81,6 +87,7 @@ public class LevelTargetBundle implements PostChain.TargetBundle {
 
     public void clear() {
         this.main = ResourceHandle.invalid();
+        this.sky = ResourceHandle.invalid();
         this.translucent = null;
         this.itemEntity = null;
         this.particles = null;

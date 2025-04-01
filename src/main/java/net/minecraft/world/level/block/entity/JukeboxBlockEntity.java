@@ -10,8 +10,13 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.RegistryOps;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.warden.Warden;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.JukeboxSong;
 import net.minecraft.world.item.JukeboxSongPlayer;
@@ -19,6 +24,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.JukeboxBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.mines.WorldEffects;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.ticks.ContainerSingleItem;
 
@@ -120,6 +126,25 @@ public class JukeboxBlockEntity extends BlockEntity implements ContainerSingleIt
         Optional<Holder<JukeboxSong>> optional = JukeboxSong.fromStack(this.level.registryAccess(), this.item);
         this.notifyItemChangedInJukebox(bl);
         if (bl && optional.isPresent()) {
+            if (this.level instanceof ServerLevel serverLevel && serverLevel.isActive(WorldEffects.WARDEN_BOSS_FIGHT)) {
+                TargetingConditions targetingConditions = TargetingConditions.forNonCombat();
+                Player player = serverLevel.getNearestPlayer(this.getBlockPos().getX(), this.getBlockPos().getY(), this.getBlockPos().getZ(), 16.0, false);
+                if (player != null) {
+                    Warden warden = serverLevel.getNearestEntity(
+                        Warden.class,
+                        targetingConditions,
+                        player,
+                        this.getBlockPos().getX(),
+                        this.getBlockPos().getY(),
+                        this.getBlockPos().getZ(),
+                        player.getBoundingBox().inflate(16.0)
+                    );
+                    if (warden != null && warden.getBrain().isMemoryValue(MemoryModuleType.ACTING_STAGE, 0)) {
+                        warden.getBrain().setMemory(MemoryModuleType.ACTING_STAGE, 1);
+                    }
+                }
+            }
+
             this.jukeboxSongPlayer.play(this.level, optional.get());
         } else {
             this.jukeboxSongPlayer.stop(this.level, this.getBlockState());

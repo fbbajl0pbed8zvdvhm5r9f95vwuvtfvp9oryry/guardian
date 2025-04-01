@@ -64,6 +64,7 @@ public class WorldUpgrader implements AutoCloseable {
     final boolean eraseCache;
     final boolean recreateRegionFiles;
     final LevelStorageSource.LevelStorageAccess levelStorage;
+    final RegistryAccess registryAccess;
     private final Thread thread;
     final DataFixer dataFixer;
     volatile boolean running = true;
@@ -87,6 +88,7 @@ public class WorldUpgrader implements AutoCloseable {
         boolean bl2
     ) {
         this.dimensions = registryAccess.lookupOrThrow(Registries.LEVEL_STEM);
+        this.registryAccess = registryAccess;
         this.levels = this.dimensions.registryKeySet().stream().map(Registries::levelStemToLevel).collect(Collectors.toUnmodifiableSet());
         this.eraseCache = bl;
         this.dataFixer = dataFixer;
@@ -364,7 +366,9 @@ public class WorldUpgrader implements AutoCloseable {
             CompoundTag compoundTag = chunkStorage.read(chunkPos).join().orElse(null);
             if (compoundTag != null) {
                 int i = ChunkStorage.getVersion(compoundTag);
-                ChunkGenerator chunkGenerator = WorldUpgrader.this.dimensions.getValueOrThrow(Registries.levelToLevelStem(resourceKey)).generator();
+                ChunkGenerator chunkGenerator = LevelStem.generator(
+                    WorldUpgrader.this.registryAccess, WorldUpgrader.this.dimensions.get(Registries.levelToLevelStem(resourceKey)).get()
+                );
                 CompoundTag compoundTag2 = chunkStorage.upgradeChunkTag(
                     resourceKey, () -> WorldUpgrader.this.overworldDataStorage, compoundTag, chunkGenerator.getTypeNameForDataFixer()
                 );

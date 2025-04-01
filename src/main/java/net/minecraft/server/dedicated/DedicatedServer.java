@@ -31,6 +31,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerInterface;
 import net.minecraft.server.ServerLinks;
 import net.minecraft.server.Services;
+import net.minecraft.server.TheGame;
 import net.minecraft.server.WorldStem;
 import net.minecraft.server.gui.MinecraftServerGui;
 import net.minecraft.server.level.ServerLevel;
@@ -44,7 +45,7 @@ import net.minecraft.server.players.OldUsersConverter;
 import net.minecraft.server.rcon.RconConsoleSource;
 import net.minecraft.server.rcon.thread.QueryThreadGs4;
 import net.minecraft.server.rcon.thread.RconThread;
-import net.minecraft.util.Mth;
+import net.minecraft.util.TimeUtil;
 import net.minecraft.util.debugchart.DebugSampleSubscriptionTracker;
 import net.minecraft.util.debugchart.RemoteDebugSampleType;
 import net.minecraft.util.debugchart.RemoteSampleLogger;
@@ -76,21 +77,16 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     private final ServerTextFilter serverTextFilter;
     @Nullable
     private RemoteSampleLogger tickTimeLogger;
-    @Nullable
-    private DebugSampleSubscriptionTracker debugSampleSubscriptionTracker;
     private final ServerLinks serverLinks;
 
     public DedicatedServer(
         Thread thread,
         LevelStorageSource.LevelStorageAccess levelStorageAccess,
-        PackRepository packRepository,
-        WorldStem worldStem,
         DedicatedServerSettings dedicatedServerSettings,
         DataFixer dataFixer,
-        Services services,
-        ChunkProgressListenerFactory chunkProgressListenerFactory
+        Services services
     ) {
-        super(thread, levelStorageAccess, packRepository, worldStem, Proxy.NO_PROXY, dataFixer, services, chunkProgressListenerFactory);
+        super(thread, levelStorageAccess, Proxy.NO_PROXY, dataFixer, services);
         this.settings = dedicatedServerSettings;
         this.rconConsoleSource = new RconConsoleSource(this);
         this.serverTextFilter = ServerTextFilter.createFromConfig(dedicatedServerSettings.getProperties());
@@ -107,7 +103,12 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
                 String string;
                 try {
                     while (!DedicatedServer.this.isStopped() && DedicatedServer.this.isRunning() && (string = bufferedReader.readLine()) != null) {
-                        DedicatedServer.this.handleConsoleInput(string, DedicatedServer.this.createCommandSourceStack());
+                        TheGame theGame = DedicatedServer.this.theGame();
+                        if (theGame != null) {
+                            DedicatedServer.this.handleConsoleInput(string, theGame.createCommandSourceStack());
+                        } else {
+                            DedicatedServer.LOGGER.error("Whoops, can't really run your command right now, terribly sorry");
+                        }
                     }
                 } catch (IOException iOException) {
                     DedicatedServer.LOGGER.error("Exception handling console input", iOException);
@@ -135,10 +136,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         this.setPvpAllowed(dedicatedServerProperties.pvp);
         this.setFlightAllowed(dedicatedServerProperties.allowFlight);
         this.setMotd(dedicatedServerProperties.motd);
-        super.setPlayerIdleTimeout(dedicatedServerProperties.playerIdleTimeout.get());
         this.setEnforceWhitelist(dedicatedServerProperties.enforceWhitelist);
-        this.worldData.setGameType(dedicatedServerProperties.gamemode);
-        LOGGER.info("Default game type: {}", dedicatedServerProperties.gamemode);
         InetAddress inetAddress = null;
         if (!this.getLocalIp().isEmpty()) {
             inetAddress = InetAddress.getByName(this.getLocalIp());
@@ -177,21 +175,8 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
             return false;
         }
 
-        this.setPlayerList(new DedicatedPlayerList(this, this.registries(), this.playerDataStorage));
-        this.debugSampleSubscriptionTracker = new DebugSampleSubscriptionTracker(this.getPlayerList());
-        this.tickTimeLogger = new RemoteSampleLogger(TpsDebugDimensions.values().length, this.debugSampleSubscriptionTracker, RemoteDebugSampleType.TICK_TIME);
-        long l = Util.getNanos();
         SkullBlockEntity.setup(this.services, this);
         GameProfileCache.setUsesAuthentication(this.usesAuthentication());
-        LOGGER.info("Preparing level \"{}\"", this.getLevelIdName());
-        this.loadLevel();
-        long m = Util.getNanos() - l;
-        String string = String.format(Locale.ROOT, "%.3fs", m / 1.0E9);
-        LOGGER.info("Done ({})! For help, type \"help\"", string);
-        if (dedicatedServerProperties.announcePlayerAchievements != null) {
-            this.getGameRules().getRule(GameRules.RULE_ANNOUNCE_ADVANCEMENTS).set(dedicatedServerProperties.announcePlayerAchievements, this);
-        }
-
         if (dedicatedServerProperties.enableQuery) {
             LOGGER.info("Starting GS4 status listener");
             this.queryThreadGs4 = QueryThreadGs4.create(this);
@@ -200,14 +185,6 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         if (dedicatedServerProperties.enableRcon) {
             LOGGER.info("Starting remote control listener");
             this.rconThread = RconThread.create(this);
-        }
-
-        if (this.getMaxTickLength() > 0L) {
-            Thread thread2 = new Thread(new ServerWatchdog(this));
-            thread2.setUncaughtExceptionHandler(new DefaultUncaughtExceptionHandlerWithName(LOGGER));
-            thread2.setName("Server Watchdog");
-            thread2.setDaemon(true);
-            thread2.start();
         }
 
         if (dedicatedServerProperties.enableJmxMonitoring) {
@@ -219,8 +196,46 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     }
 
     @Override
-    public boolean isSpawningMonsters() {
-        return this.settings.getProperties().spawnMonsters && super.isSpawningMonsters();
+    public TheGame initGame(PackRepository packRepository, WorldStem worldStem, ChunkProgressListenerFactory chunkProgressListenerFactory) throws IOException {
+        DedicatedServerProperties dedicatedServerProperties = this.settings.getProperties();
+        long l = Util.getNanos();
+        LOGGER.info("Preparing level \"{}\"", this.getLevelIdName());
+        TheGame theGame = TheGame.create(
+            this,
+            packRepository,
+            worldStem,
+            this.storageSource,
+            chunkProgressListenerFactory,
+            theGamex -> new DedicatedPlayerList(this, theGamex, this.playerDataStorage)
+        );
+        this.tickTimeLogger = new RemoteSampleLogger(
+            TpsDebugDimensions.values().length, new DebugSampleSubscriptionTracker(theGame.playerList()), RemoteDebugSampleType.TICK_TIME
+        );
+        super.setPlayerIdleTimeout(theGame, dedicatedServerProperties.playerIdleTimeout.get());
+        theGame.getWorldData().setGameType(dedicatedServerProperties.gamemode);
+        LOGGER.info("Default game type: {}", dedicatedServerProperties.gamemode);
+        long m = Util.getNanos() - l;
+        String string = String.format(Locale.ROOT, "%.3fs", m / 1.0E9);
+        LOGGER.info("Done ({})! For help, type \"help\"", string);
+        if (dedicatedServerProperties.announcePlayerAchievements != null) {
+            theGame.getGameRules().getRule(GameRules.RULE_ANNOUNCE_ADVANCEMENTS).set(dedicatedServerProperties.announcePlayerAchievements, theGame);
+        }
+
+        long n = this.getMaxTickLength();
+        if (n > 0L) {
+            Thread thread = new Thread(new ServerWatchdog(theGame, n * TimeUtil.NANOSECONDS_PER_MILLISECOND));
+            thread.setUncaughtExceptionHandler(new DefaultUncaughtExceptionHandlerWithName(LOGGER));
+            thread.setName("Server Watchdog");
+            thread.setDaemon(true);
+            thread.start();
+        }
+
+        return theGame;
+    }
+
+    @Override
+    public boolean isSpawningMonsters(TheGame theGame) {
+        return this.settings.getProperties().spawnMonsters && super.isSpawningMonsters(theGame);
     }
 
     @Override
@@ -229,8 +244,8 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     }
 
     @Override
-    public void forceDifficulty() {
-        this.setDifficulty(this.getProperties().difficulty, true);
+    public void forceDifficulty(TheGame theGame) {
+        theGame.setDifficulty(this.getProperties().difficulty, true);
     }
 
     @Override
@@ -295,7 +310,10 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     public void handleConsoleInputs() {
         while (!this.consoleInput.isEmpty()) {
             ConsoleInput consoleInput = this.consoleInput.remove(0);
-            this.getCommands().performPrefixedCommand(consoleInput.source, consoleInput.msg);
+            TheGame theGame = this.theGame();
+            if (theGame != null) {
+                theGame.getCommands().performPrefixedCommand(consoleInput.source, consoleInput.msg);
+            }
         }
     }
 
@@ -312,10 +330,6 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     @Override
     public boolean isEpollEnabled() {
         return this.getProperties().useNativeTransport;
-    }
-
-    public DedicatedPlayerList getPlayerList() {
-        return (DedicatedPlayerList)super.getPlayerList();
     }
 
     @Override
@@ -338,6 +352,12 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         return this.getMotd();
     }
 
+    @Override
+    public String[] getPlayerNames() {
+        TheGame theGame = this.theGame();
+        return theGame != null ? theGame.playerList().getPlayerNamesArray() : new String[0];
+    }
+
     public void showGui() {
         if (this.gui == null) {
             this.gui = MinecraftServerGui.showFrameFor(this);
@@ -356,32 +376,12 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
 
     @Override
     public int getSpawnProtectionRadius() {
-        return this.getProperties().spawnProtection;
+        return 0;
     }
 
     @Override
     public boolean isUnderSpawnProtection(ServerLevel serverLevel, BlockPos blockPos, Player player) {
-        if (serverLevel.dimension() != Level.OVERWORLD) {
-            return false;
-        }
-
-        if (this.getPlayerList().getOps().isEmpty()) {
-            return false;
-        }
-
-        if (this.getPlayerList().isOp(player.getGameProfile())) {
-            return false;
-        }
-
-        if (this.getSpawnProtectionRadius() <= 0) {
-            return false;
-        }
-
-        BlockPos blockPos2 = serverLevel.getSharedSpawnPos();
-        int i = Mth.abs(blockPos.getX() - blockPos2.getX());
-        int j = Mth.abs(blockPos.getZ() - blockPos2.getZ());
-        int k = Math.max(i, j);
-        return k <= this.getSpawnProtectionRadius();
+        return false;
     }
 
     @Override
@@ -405,9 +405,9 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     }
 
     @Override
-    public void setPlayerIdleTimeout(int i) {
-        super.setPlayerIdleTimeout(i);
-        this.settings.update(dedicatedServerProperties -> dedicatedServerProperties.playerIdleTimeout.update(this.registryAccess(), i));
+    public void setPlayerIdleTimeout(TheGame theGame, int i) {
+        super.setPlayerIdleTimeout(theGame, i);
+        this.settings.update(dedicatedServerProperties -> dedicatedServerProperties.playerIdleTimeout.update(theGame.registryAccess(), i));
     }
 
     @Override
@@ -524,17 +524,22 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     @Override
     public String runCommand(String string) {
         this.rconConsoleSource.prepareForCommand();
-        this.executeBlocking(() -> this.getCommands().performPrefixedCommand(this.rconConsoleSource.createCommandSourceStack(), string));
+        this.executeBlocking(() -> {
+            TheGame theGame = this.theGame();
+            if (theGame != null) {
+                theGame.getCommands().performPrefixedCommand(this.rconConsoleSource.createCommandSourceStack(theGame), string);
+            }
+        });
         return this.rconConsoleSource.getCommandResponse();
     }
 
-    public void storeUsingWhiteList(boolean bl) {
-        this.settings.update(dedicatedServerProperties -> dedicatedServerProperties.whiteList.update(this.registryAccess(), bl));
+    public void storeUsingWhiteList(TheGame theGame, boolean bl) {
+        this.settings.update(dedicatedServerProperties -> dedicatedServerProperties.whiteList.update(theGame.registryAccess(), bl));
     }
 
     @Override
-    public void stopServer() {
-        super.stopServer();
+    public void stopServer(TheGame theGame) {
+        super.stopServer(theGame);
         Util.shutdownExecutors();
         SkullBlockEntity.clear();
     }
@@ -566,8 +571,8 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
 
     @Nullable
     @Override
-    public GameType getForcedGameType() {
-        return this.settings.getProperties().forceGameMode ? this.worldData.getGameType() : null;
+    public GameType getForcedGameType(TheGame theGame) {
+        return this.settings.getProperties().forceGameMode ? theGame.getWorldData().getGameType() : null;
     }
 
     @Override
@@ -578,22 +583,21 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     @Override
     public void endMetricsRecordingTick() {
         super.endMetricsRecordingTick();
-        this.debugSampleSubscriptionTracker.tick(this.getTickCount());
+        if (this.tickTimeLogger != null) {
+            this.tickTimeLogger.tick(this.getTickCount());
+        }
     }
 
     @Override
-    public SampleLogger getTickTimeLogger() {
-        return this.tickTimeLogger;
-    }
-
-    @Override
-    public boolean isTickTimeLoggingEnabled() {
-        return this.debugSampleSubscriptionTracker.shouldLogSamples(RemoteDebugSampleType.TICK_TIME);
+    public SampleLogger getTickTimeLoggerIfEnabled() {
+        return this.tickTimeLogger != null && this.tickTimeLogger.isEnabled() ? this.tickTimeLogger : null;
     }
 
     @Override
     public void subscribeToDebugSample(ServerPlayer serverPlayer, RemoteDebugSampleType remoteDebugSampleType) {
-        this.debugSampleSubscriptionTracker.subscribe(serverPlayer, remoteDebugSampleType);
+        if (this.tickTimeLogger != null) {
+            this.tickTimeLogger.subscribe(serverPlayer, remoteDebugSampleType);
+        }
     }
 
     @Override

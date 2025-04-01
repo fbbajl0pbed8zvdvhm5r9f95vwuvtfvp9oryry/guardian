@@ -6,11 +6,17 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.SpriteIconButton;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.navigation.ScreenPosition;
 import net.minecraft.client.gui.screens.recipebook.CraftingRecipeBookComponent;
+import net.minecraft.client.gui.screens.unlocks.PlayerUnlocksScreen;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.players.PlayerUnlocks;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.InventoryMenu;
@@ -23,11 +29,17 @@ public class InventoryScreen extends AbstractRecipeBookScreen<InventoryMenu> {
     private float yMouse;
     private boolean buttonClicked;
     private final EffectsInInventory effects;
+    final Button unlocksButton;
 
     public InventoryScreen(Player player) {
-        super(player.inventoryMenu, new CraftingRecipeBookComponent(player.inventoryMenu), player.getInventory(), Component.translatable("container.crafting"));
+        super(player.inventoryMenu, new CraftingRecipeBookComponent(player.inventoryMenu), player.getInventory(), Component.empty());
         this.titleLabelX = 97;
         this.effects = new EffectsInInventory(this);
+        this.unlocksButton = SpriteIconButton.builder(PlayerUnlocksScreen.TITLE, this::openUpgradeScreen, true)
+            .sprite(ResourceLocation.withDefaultNamespace("icon/player_unlocks"), 24, 24)
+            .size(24, 24)
+            .tooltip(Tooltip.create(PlayerUnlocksScreen.TITLE))
+            .build();
     }
 
     @Override
@@ -41,6 +53,8 @@ public class InventoryScreen extends AbstractRecipeBookScreen<InventoryMenu> {
                     )
                 );
         }
+
+        this.menu.menuTick(this.minecraft.player);
     }
 
     @Override
@@ -54,12 +68,27 @@ public class InventoryScreen extends AbstractRecipeBookScreen<InventoryMenu> {
                 );
         } else {
             super.init();
+            this.addWidget(this.unlocksButton);
+            boolean bl = this.minecraft.player.isActive(PlayerUnlocks.INVENTORY_CRAFTING);
+            if (this.recipeBookButton != null) {
+                this.recipeBookButton.visible = bl;
+            }
+
+            if (this.recipeBookComponent.isVisible() && !bl) {
+                this.recipeBookComponent.toggleVisibility();
+            }
+
+            this.title = bl ? Component.translatable("container.crafting") : Component.empty();
         }
+    }
+
+    private void openUpgradeScreen(Button button) {
+        this.minecraft.setScreen(new PlayerUnlocksScreen(this.minecraft.player.connection.getUnlocks(), this));
     }
 
     @Override
     protected ScreenPosition getRecipeBookButtonPosition() {
-        return new ScreenPosition(this.leftPos + 104, this.height / 2 - 22);
+        return new ScreenPosition(this.leftPos + 104 + 48, this.height / 2 - 22);
     }
 
     @Override
@@ -75,6 +104,8 @@ public class InventoryScreen extends AbstractRecipeBookScreen<InventoryMenu> {
     @Override
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
         super.render(guiGraphics, i, j, f);
+        this.unlocksButton.setPosition(this.leftPos + this.imageWidth, this.topPos - 22);
+        this.unlocksButton.render(guiGraphics, i, j, f);
         this.effects.render(guiGraphics, i, j, f);
         this.xMouse = i;
         this.yMouse = j;
@@ -94,7 +125,14 @@ public class InventoryScreen extends AbstractRecipeBookScreen<InventoryMenu> {
     protected void renderBg(GuiGraphics guiGraphics, float f, int i, int j) {
         int k = this.leftPos;
         int l = this.topPos;
-        guiGraphics.blit(RenderType::guiTextured, INVENTORY_LOCATION, k, l, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
+        if (this.minecraft.player.isActive(PlayerUnlocks.INVENTORY_CRAFTING_3X3)) {
+            guiGraphics.blit(RenderType::guiTextured, INVENTORY_LOCATION_3x3, k, l, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
+        } else if (this.minecraft.player.isActive(PlayerUnlocks.INVENTORY_CRAFTING)) {
+            guiGraphics.blit(RenderType::guiTextured, INVENTORY_LOCATION, k, l, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
+        } else {
+            guiGraphics.blit(RenderType::guiTextured, INVENTORY_LOCATION_NO_CRAFTING, k, l, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
+        }
+
         renderEntityInInventoryFollowsMouse(guiGraphics, k + 26, l + 8, k + 75, l + 78, 30, 0.0625F, this.xMouse, this.yMouse, this.minecraft.player);
     }
 

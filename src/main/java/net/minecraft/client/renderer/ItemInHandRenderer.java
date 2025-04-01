@@ -2,6 +2,7 @@ package net.minecraft.client.renderer;
 
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.base.MoreObjects;
+import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -12,12 +13,14 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.state.MapRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.players.PlayerUnlocks;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
@@ -275,6 +278,13 @@ public class ItemInHandRenderer {
         } else {
             playerRenderer.renderLeftHand(poseStack, multiBufferSource, i, resourceLocation, abstractClientPlayer.isModelPartShown(PlayerModelPart.LEFT_SLEEVE));
         }
+
+        Lighting.setupLevel();
+        poseStack.translate(-0.4F, 0.7F, 0.1F);
+        poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
+        if (abstractClientPlayer.isActive(PlayerUnlocks.YOU_ARE_THE_CAMPFIRE)) {
+            ItemInHandLayer.renderFireHands(0.7F, poseStack, multiBufferSource);
+        }
     }
 
     private void applyEatTransform(PoseStack poseStack, float f, HumanoidArm humanoidArm, ItemStack itemStack, Player player) {
@@ -454,6 +464,15 @@ public class ItemInHandRenderer {
                     }
                 }
 
+                if (abstractClientPlayer.isActive(PlayerUnlocks.YOU_ARE_THE_CAMPFIRE)) {
+                    Lighting.setupLevel();
+                    poseStack.pushPose();
+                    poseStack.translate(0.1F, -0.2F, 0.2F);
+                    poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
+                    ItemInHandLayer.renderFireHands(0.7F, poseStack, multiBufferSource);
+                    poseStack.popPose();
+                }
+
                 this.renderItem(
                     abstractClientPlayer,
                     itemStack,
@@ -546,6 +565,15 @@ public class ItemInHandRenderer {
                     poseStack.mulPose(Axis.ZP.rotationDegrees(q * -85.0F));
                 } else {
                     this.swingArm(h, i, poseStack, q, humanoidArm);
+                }
+
+                if (abstractClientPlayer.isActive(PlayerUnlocks.YOU_ARE_THE_CAMPFIRE)) {
+                    Lighting.setupLevel();
+                    poseStack.pushPose();
+                    poseStack.translate(0.1F, -0.2F, 0.2F);
+                    poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
+                    ItemInHandLayer.renderFireHands(0.7F, poseStack, multiBufferSource);
+                    poseStack.popPose();
                 }
 
                 this.renderItem(

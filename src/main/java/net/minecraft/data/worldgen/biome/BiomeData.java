@@ -13,6 +13,7 @@ public abstract class BiomeData {
         HolderGetter<PlacedFeature> holderGetter = bootstrapContext.lookup(Registries.PLACED_FEATURE);
         HolderGetter<ConfiguredWorldCarver<?>> holderGetter2 = bootstrapContext.lookup(Registries.CONFIGURED_CARVER);
         bootstrapContext.register(Biomes.THE_VOID, OverworldBiomes.theVoid(holderGetter, holderGetter2));
+        bootstrapContext.register(Biomes.HUB, OverworldBiomes.hub(holderGetter, holderGetter2));
         bootstrapContext.register(Biomes.PLAINS, OverworldBiomes.plains(holderGetter, holderGetter2, false, false, false));
         bootstrapContext.register(Biomes.SUNFLOWER_PLAINS, OverworldBiomes.plains(holderGetter, holderGetter2, true, false, false));
         bootstrapContext.register(Biomes.SNOWY_PLAINS, OverworldBiomes.plains(holderGetter, holderGetter2, false, true, false));

@@ -62,6 +62,10 @@ public interface ServerGamePacketListener extends ServerCommonPacketListener, Se
 
     void handleAcceptPlayerLoad(ServerboundPlayerLoadedPacket serverboundPlayerLoadedPacket);
 
+    void handleBuyUnlock(ServerboundPlayerBuyUnlockPacket serverboundPlayerBuyUnlockPacket);
+
+    void handleReactivateUnlock(ServerboundPlayerReactivateUnlockPacket serverboundPlayerReactivateUnlockPacket);
+
     void handleRecipeBookSeenRecipePacket(ServerboundRecipeBookSeenRecipePacket serverboundRecipeBookSeenRecipePacket);
 
     void handleBundleItemSelectedPacket(ServerboundSelectBundleItemPacket serverboundSelectBundleItemPacket);
@@ -117,5 +121,7 @@ public interface ServerGamePacketListener extends ServerCommonPacketListener, Se
     void handleDebugSampleSubscription(ServerboundDebugSampleSubscriptionPacket serverboundDebugSampleSubscriptionPacket);
 
     void handleClientTickEnd(ServerboundClientTickEndPacket serverboundClientTickEndPacket);
+
+    void handlePlayerDonateExperience(ServerboundPlayerDonateExperiencePacket serverboundPlayerDonateExperiencePacket);
 }
 

@@ -967,6 +967,9 @@ public class CreativeModeTabs {
                 .icon(() -> new ItemStack(Items.OAK_SIGN))
                 .displayItems(
                     (itemDisplayParameters, output) -> {
+                        output.accept(Items.SHIMMERING_DOOR);
+                        output.accept(Items.SHIMMERING_KEY);
+                        output.accept(Items.SKY);
                         output.accept(Items.TORCH);
                         output.accept(Items.SOUL_TORCH);
                         output.accept(Items.REDSTONE_TORCH);
@@ -995,6 +998,8 @@ public class CreativeModeTabs {
                         output.accept(Items.CRAFTING_TABLE);
                         output.accept(Items.STONECUTTER);
                         output.accept(Items.CARTOGRAPHY_TABLE);
+                        output.accept(Items.MINE_CRAFTER);
+                        output.accept(Items.MINE_REVISITOR);
                         output.accept(Items.FLETCHING_TABLE);
                         output.accept(Items.SMITHING_TABLE);
                         output.accept(Items.GRINDSTONE);
@@ -1149,8 +1154,7 @@ public class CreativeModeTabs {
                         output.accept(Items.PIGLIN_HEAD);
                         output.accept(Items.DRAGON_HEAD);
                         output.accept(Items.DRAGON_EGG);
-                        output.accept(Items.END_PORTAL_FRAME);
-                        output.accept(Items.ENDER_EYE);
+                        output.accept(Items.EXIT_EYE);
                         output.accept(Items.VAULT);
                         output.accept(Items.INFESTED_STONE);
                         output.accept(Items.INFESTED_COBBLESTONE);
@@ -1159,6 +1163,8 @@ public class CreativeModeTabs {
                         output.accept(Items.INFESTED_CRACKED_STONE_BRICKS);
                         output.accept(Items.INFESTED_CHISELED_STONE_BRICKS);
                         output.accept(Items.INFESTED_DEEPSLATE);
+                        output.accept(Items.DIMENSION_CONTROL);
+                        output.accept(Items.SKY_BOX);
                     }
                 )
                 .build()
@@ -1349,7 +1355,7 @@ public class CreativeModeTabs {
                         output.accept(Items.WRITABLE_BOOK);
                         output.accept(Items.WIND_CHARGE);
                         output.accept(Items.ENDER_PEARL);
-                        output.accept(Items.ENDER_EYE);
+                        output.accept(Items.EXIT_EYE);
                         output.accept(Items.ELYTRA);
                         generateFireworksAllDurations(output, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
                         output.accept(Items.SADDLE);
@@ -1392,6 +1398,7 @@ public class CreativeModeTabs {
                                 )
                             );
                         output.accept(Items.MUSIC_DISC_13);
+                        output.accept(Items.MUSIC_DISC_AND_ACTION);
                         output.accept(Items.MUSIC_DISC_CAT);
                         output.accept(Items.MUSIC_DISC_BLOCKS);
                         output.accept(Items.MUSIC_DISC_CHIRP);
@@ -1633,7 +1640,7 @@ public class CreativeModeTabs {
                     output.accept(Items.HEAVY_CORE);
                     output.accept(Items.NETHER_STAR);
                     output.accept(Items.ENDER_PEARL);
-                    output.accept(Items.ENDER_EYE);
+                    output.accept(Items.EXIT_EYE);
                     output.accept(Items.SHULKER_SHELL);
                     output.accept(Items.POPPED_CHORUS_FRUIT);
                     output.accept(Items.ECHO_SHARD);

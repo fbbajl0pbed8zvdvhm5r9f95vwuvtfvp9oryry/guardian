@@ -8,12 +8,14 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.util.random.Weighted;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -65,6 +67,41 @@ public class MobSpawnSettings {
         return this.creatureGenerationProbability;
     }
 
+    MobSpawnSettings.Builder asBuilder() {
+        MobSpawnSettings.Builder builder = new MobSpawnSettings.Builder().creatureGenerationProbability(this.creatureGenerationProbability);
+
+        for (Entry<MobCategory, WeightedList<MobSpawnSettings.SpawnerData>> entry : this.spawners.entrySet()) {
+            for (Weighted<MobSpawnSettings.SpawnerData> weighted : entry.getValue().unwrap()) {
+                builder.addSpawn(entry.getKey(), weighted.weight(), weighted.value());
+            }
+        }
+
+        for (Entry<EntityType<?>, MobSpawnSettings.MobSpawnCost> entry2 : this.mobSpawnCosts.entrySet()) {
+            builder.addMobCharge(entry2.getKey(), entry2.getValue().charge(), entry2.getValue().energyBudget());
+        }
+
+        return builder;
+    }
+
+    @Override
+    public boolean equals(Object object) {
+        if (this == object) {
+            return true;
+        } else if (object != null && this.getClass() == object.getClass()) {
+            MobSpawnSettings mobSpawnSettings = (MobSpawnSettings)object;
+            return Float.compare(this.creatureGenerationProbability, mobSpawnSettings.creatureGenerationProbability) == 0
+                && Objects.equals(this.spawners, mobSpawnSettings.spawners)
+                && Objects.equals(this.mobSpawnCosts, mobSpawnSettings.mobSpawnCosts);
+        } else {
+            return false;
+        }
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(this.creatureGenerationProbability, this.spawners, this.mobSpawnCosts);
+    }
+
     public static class Builder {
         private final Map<MobCategory, WeightedList.Builder<MobSpawnSettings.SpawnerData>> spawners = Util.makeEnumMap(
             MobCategory.class, mobCategory -> WeightedList.builder()
@@ -74,6 +111,11 @@ public class MobSpawnSettings {
 
         public MobSpawnSettings.Builder addSpawn(MobCategory mobCategory, int i, MobSpawnSettings.SpawnerData spawnerData) {
             this.spawners.get(mobCategory).add(spawnerData, i);
+            return this;
+        }
+
+        public MobSpawnSettings.Builder clearSpawns(MobCategory mobCategory) {
+            this.spawners.get(mobCategory).clear();
             return this;
         }
 

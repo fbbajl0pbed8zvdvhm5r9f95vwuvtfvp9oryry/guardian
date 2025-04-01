@@ -13,6 +13,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import javax.annotation.Nullable;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
@@ -108,7 +109,7 @@ public class StructureCheck {
                     this.seed,
                     chunkPos,
                     this.heightAccessor,
-                    structure.biomes()::contains
+                    structure.filteredBiomes(HolderSet.direct(this.biomeSource.possibleBiomes()))::contains
                 )
             )
             .isPresent();

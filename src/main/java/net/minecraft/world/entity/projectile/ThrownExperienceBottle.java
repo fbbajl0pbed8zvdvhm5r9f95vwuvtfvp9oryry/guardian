@@ -8,7 +8,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 public class ThrownExperienceBottle extends ThrowableItemProjectile {
     public ThrownExperienceBottle(EntityType<? extends ThrownExperienceBottle> entityType, Level level) {
@@ -39,7 +41,13 @@ public class ThrownExperienceBottle extends ThrowableItemProjectile {
         if (this.level() instanceof ServerLevel) {
             this.level().levelEvent(2002, this.blockPosition(), -13083194);
             int i = 3 + this.level().random.nextInt(5) + this.level().random.nextInt(5);
-            ExperienceOrb.award((ServerLevel)this.level(), hitResult.getLocation(), i);
+            if (hitResult instanceof BlockHitResult blockHitResult) {
+                Vec3 vec3 = blockHitResult.getDirection().getUnitVec3();
+                ExperienceOrb.awardWithDirection((ServerLevel)this.level(), hitResult.getLocation().add(vec3.scale(0.1)), vec3, i);
+            } else {
+                ExperienceOrb.awardWithDirection((ServerLevel)this.level(), hitResult.getLocation(), this.getDeltaMovement().scale(-1.0), i);
+            }
+
             this.discard();
         }
     }

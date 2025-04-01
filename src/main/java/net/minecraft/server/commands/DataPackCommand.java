@@ -39,10 +39,10 @@ public class DataPackCommand {
         (object, object2) -> Component.translatableEscape("commands.datapack.enable.failed.no_flags", object, object2)
     );
     private static final SuggestionProvider<CommandSourceStack> SELECTED_PACKS = (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggest(
-        commandContext.getSource().getServer().getPackRepository().getSelectedIds().stream().map(StringArgumentType::escapeIfRequired), suggestionsBuilder
+        commandContext.getSource().theGame().getPackRepository().getSelectedIds().stream().map(StringArgumentType::escapeIfRequired), suggestionsBuilder
     );
     private static final SuggestionProvider<CommandSourceStack> UNSELECTED_PACKS = (commandContext, suggestionsBuilder) -> {
-        PackRepository packRepository = commandContext.getSource().getServer().getPackRepository();
+        PackRepository packRepository = commandContext.getSource().theGame().getPackRepository();
         Collection<String> collection = packRepository.getSelectedIds();
         FeatureFlagSet featureFlagSet = commandContext.getSource().enabledFeatures();
         return SharedSuggestionProvider.suggest(
@@ -132,7 +132,7 @@ public class DataPackCommand {
     }
 
     private static int enablePack(CommandSourceStack commandSourceStack, Pack pack, DataPackCommand.Inserter inserter) throws CommandSyntaxException {
-        PackRepository packRepository = commandSourceStack.getServer().getPackRepository();
+        PackRepository packRepository = commandSourceStack.theGame().getPackRepository();
         List<Pack> list = Lists.newArrayList(packRepository.getSelectedPacks());
         inserter.apply(list, pack);
         commandSourceStack.sendSuccess(() -> Component.translatable("commands.datapack.modify.enable", pack.getChatLink(true)), true);
@@ -141,7 +141,7 @@ public class DataPackCommand {
     }
 
     private static int disablePack(CommandSourceStack commandSourceStack, Pack pack) {
-        PackRepository packRepository = commandSourceStack.getServer().getPackRepository();
+        PackRepository packRepository = commandSourceStack.theGame().getPackRepository();
         List<Pack> list = Lists.newArrayList(packRepository.getSelectedPacks());
         list.remove(pack);
         commandSourceStack.sendSuccess(() -> Component.translatable("commands.datapack.modify.disable", pack.getChatLink(true)), true);
@@ -154,7 +154,7 @@ public class DataPackCommand {
     }
 
     private static int listAvailablePacks(CommandSourceStack commandSourceStack) {
-        PackRepository packRepository = commandSourceStack.getServer().getPackRepository();
+        PackRepository packRepository = commandSourceStack.theGame().getPackRepository();
         packRepository.reload();
         Collection<Pack> collection = packRepository.getSelectedPacks();
         Collection<Pack> collection2 = packRepository.getAvailablePacks();
@@ -175,7 +175,7 @@ public class DataPackCommand {
     }
 
     private static int listEnabledPacks(CommandSourceStack commandSourceStack) {
-        PackRepository packRepository = commandSourceStack.getServer().getPackRepository();
+        PackRepository packRepository = commandSourceStack.theGame().getPackRepository();
         packRepository.reload();
         Collection<? extends Pack> collection = packRepository.getSelectedPacks();
         if (collection.isEmpty()) {
@@ -194,7 +194,7 @@ public class DataPackCommand {
 
     private static Pack getPack(CommandContext<CommandSourceStack> commandContext, String string, boolean bl) throws CommandSyntaxException {
         String string2 = StringArgumentType.getString(commandContext, string);
-        PackRepository packRepository = commandContext.getSource().getServer().getPackRepository();
+        PackRepository packRepository = commandContext.getSource().theGame().getPackRepository();
         Pack pack = packRepository.getPack(string2);
         if (pack == null) {
             throw ERROR_UNKNOWN_PACK.create(string2);

@@ -23,7 +23,7 @@ public class PardonCommand {
                     Commands.argument("targets", GameProfileArgument.gameProfile())
                         .suggests(
                             (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggest(
-                                commandContext.getSource().getServer().getPlayerList().getBans().getUserList(), suggestionsBuilder
+                                commandContext.getSource().playerList().getBans().getUserList(), suggestionsBuilder
                             )
                         )
                         .executes(commandContext -> pardonPlayers(commandContext.getSource(), GameProfileArgument.getGameProfiles(commandContext, "targets")))
@@ -32,7 +32,7 @@ public class PardonCommand {
     }
 
     private static int pardonPlayers(CommandSourceStack commandSourceStack, Collection<GameProfile> collection) throws CommandSyntaxException {
-        UserBanList userBanList = commandSourceStack.getServer().getPlayerList().getBans();
+        UserBanList userBanList = commandSourceStack.playerList().getBans();
         int i = 0;
 
         for (GameProfile gameProfile : collection) {

@@ -22,6 +22,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.SlotAccess;
@@ -56,6 +57,7 @@ public class ItemEntity extends Entity implements TraceableEntity {
     @Nullable
     private UUID target;
     public final float bobOffs;
+    protected InterpolationHandler interpolation = new InterpolationHandler(this);
 
     public ItemEntity(EntityType<? extends ItemEntity> entityType, Level level) {
         super(entityType, level);
@@ -80,6 +82,11 @@ public class ItemEntity extends Entity implements TraceableEntity {
         this.copyPosition(itemEntity);
         this.age = itemEntity.age;
         this.bobOffs = itemEntity.bobOffs;
+    }
+
+    @Override
+    public InterpolationHandler getInterpolation() {
+        return this.interpolation;
     }
 
     @Override
@@ -159,7 +166,7 @@ public class ItemEntity extends Entity implements TraceableEntity {
                 this.applyEffectsFromBlocks();
                 float f = 0.98F;
                 if (this.onGround()) {
-                    f = this.level().getBlockState(this.getBlockPosBelowThatAffectsMyMovement()).getBlock().getFriction() * 0.98F;
+                    f = this.level().getBlockState(this.getBlockPosBelowThatAffectsMyMovement()).getBlock().getFriction(this.level().getIsIcy()) * 0.98F;
                 }
 
                 this.setDeltaMovement(this.getDeltaMovement().multiply(f, 0.98, f));
@@ -352,7 +359,7 @@ public class ItemEntity extends Entity implements TraceableEntity {
             ItemStack itemStack = this.getItem();
             Item item = itemStack.getItem();
             int i = itemStack.getCount();
-            if (this.pickupDelay == 0 && (this.target == null || this.target.equals(player.getUUID())) && player.getInventory().add(itemStack)) {
+            if (this.pickupDelay == 0 && (this.target == null || this.target.equals(player.getUUID())) && player.addItem(itemStack)) {
                 player.take(this, i);
                 if (itemStack.isEmpty()) {
                     this.discard();

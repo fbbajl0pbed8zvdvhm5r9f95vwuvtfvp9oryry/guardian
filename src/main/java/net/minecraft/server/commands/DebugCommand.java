@@ -66,7 +66,7 @@ public class DebugCommand {
     }
 
     private static int start(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
-        MinecraftServer minecraftServer = commandSourceStack.getServer();
+        MinecraftServer minecraftServer = commandSourceStack.theGame().server();
         if (minecraftServer.isTimeProfilerRunning()) {
             throw ERROR_ALREADY_RUNNING.create();
         }
@@ -77,7 +77,7 @@ public class DebugCommand {
     }
 
     private static int stop(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
-        MinecraftServer minecraftServer = commandSourceStack.getServer();
+        MinecraftServer minecraftServer = commandSourceStack.theGame().server();
         if (!minecraftServer.isTimeProfilerRunning()) {
             throw ERROR_NOT_RUNNING.create();
         }
@@ -113,13 +113,12 @@ public class DebugCommand {
 
             CommandContext<CommandSourceStack> commandContext = contextChain.getTopContext();
             Collection<CommandFunction<CommandSourceStack>> collection = FunctionArgument.getFunctions(commandContext, "name");
-            MinecraftServer minecraftServer = commandSourceStack.getServer();
             String string = "debug-trace-" + Util.getFilenameFormattedDateTime() + ".txt";
-            CommandDispatcher<CommandSourceStack> commandDispatcher = commandSourceStack.getServer().getFunctions().getDispatcher();
+            CommandDispatcher<CommandSourceStack> commandDispatcher = commandSourceStack.theGame().getFunctions().getDispatcher();
             int i = 0;
 
             try {
-                Path path = minecraftServer.getFile("debug");
+                Path path = commandSourceStack.theGame().server().getFile("debug");
                 Files.createDirectories(path);
                 final PrintWriter printWriter = new PrintWriter(Files.newBufferedWriter(path.resolve(string), StandardCharsets.UTF_8));
                 DebugCommand.Tracer tracer = new DebugCommand.Tracer(printWriter);

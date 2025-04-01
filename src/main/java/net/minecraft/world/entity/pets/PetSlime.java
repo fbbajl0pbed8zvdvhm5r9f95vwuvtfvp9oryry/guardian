@@ -1,0 +1,362 @@
+package net.minecraft.world.entity.pets;
+
+import com.google.common.annotations.VisibleForTesting;
+import java.util.EnumSet;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.control.MoveControl;
+import net.minecraft.world.entity.ai.goal.FollowOwnerGoal;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.phys.Vec3;
+
+public class PetSlime extends AbstractPet {
+    private static final EntityDataAccessor<Integer> ID_SIZE = SynchedEntityData.defineId(PetSlime.class, EntityDataSerializers.INT);
+    public static final int MIN_SIZE = 1;
+    public static final int MAX_SIZE = 127;
+    public static final int MAX_NATURAL_SIZE = 4;
+    private static final boolean DEFAULT_WAS_ON_GROUND = false;
+    public float targetSquish;
+    public float squish;
+    public float oSquish;
+    private boolean wasOnGround = false;
+
+    public PetSlime(EntityType<? extends PetSlime> entityType, Level level) {
+        super(entityType, level);
+        this.fixupDimensions();
+        this.moveControl = new PetSlime.SlimeMoveControl(this);
+    }
+
+    @Override
+    protected void registerGoals() {
+        this.goalSelector.addGoal(1, new PetSlime.SlimeFloatGoal(this));
+        this.goalSelector.addGoal(2, new FollowOwnerGoal(this, 1.0, 10.0F, 2.0F));
+        this.goalSelector.addGoal(7, new PetSlime.SlimeKeepOnJumpingGoal(this));
+        this.goalSelector.addGoal(8, new WaterAvoidingRandomStrollGoal(this, 1.0));
+        this.goalSelector.addGoal(10, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(10, new RandomLookAroundGoal(this));
+    }
+
+    @Override
+    public SoundSource getSoundSource() {
+        return SoundSource.HOSTILE;
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(ID_SIZE, 1);
+    }
+
+    @VisibleForTesting
+    public void setSize(int i, boolean bl) {
+        int j = 1;
+        this.entityData.set(ID_SIZE, 1);
+        this.reapplyPosition();
+        this.refreshDimensions();
+        this.getAttribute(Attributes.MAX_HEALTH).setBaseValue(10.0);
+        this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.3F);
+        this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(1.0);
+        if (bl) {
+            this.setHealth(this.getMaxHealth());
+        }
+
+        this.xpReward = 1;
+    }
+
+    public int getSize() {
+        return this.entityData.get(ID_SIZE);
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag compoundTag) {
+        super.addAdditionalSaveData(compoundTag);
+        compoundTag.putInt("Size", this.getSize() - 1);
+        compoundTag.putBoolean("wasOnGround", this.wasOnGround);
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag compoundTag) {
+        this.setSize(compoundTag.getIntOr("Size", 0) + 1, false);
+        super.readAdditionalSaveData(compoundTag);
+        this.wasOnGround = compoundTag.getBooleanOr("wasOnGround", false);
+    }
+
+    public boolean isTiny() {
+        return this.getSize() <= 1;
+    }
+
+    protected ParticleOptions getParticleType() {
+        return ParticleTypes.ITEM_SLIME;
+    }
+
+    @Override
+    protected boolean shouldDespawnInPeaceful() {
+        return this.getSize() > 0;
+    }
+
+    @Override
+    public void tick() {
+        this.oSquish = this.squish;
+        this.squish = this.squish + (this.targetSquish - this.squish) * 0.5F;
+        super.tick();
+        if (this.onGround() && !this.wasOnGround) {
+            float f = this.getDimensions(this.getPose()).width() * 2.0F;
+            float g = f / 2.0F;
+
+            for (int i = 0; i < f * 16.0F; i++) {
+                float h = this.random.nextFloat() * (float) (Math.PI * 2);
+                float j = this.random.nextFloat() * 0.5F + 0.5F;
+                float k = Mth.sin(h) * g * j;
+                float l = Mth.cos(h) * g * j;
+                this.level().addParticle(this.getParticleType(), this.getX() + k, this.getY(), this.getZ() + l, 0.0, 0.0, 0.0);
+            }
+
+            this.playSound(this.getSquishSound(), this.getSoundVolume(), ((this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F) / 0.8F);
+            this.targetSquish = -0.5F;
+        } else if (!this.onGround() && this.wasOnGround) {
+            this.targetSquish = 1.0F;
+        }
+
+        this.wasOnGround = this.onGround();
+        this.decreaseSquish();
+    }
+
+    protected void decreaseSquish() {
+        this.targetSquish *= 0.6F;
+    }
+
+    protected int getJumpDelay() {
+        return this.random.nextInt(20) + 10;
+    }
+
+    @Override
+    public void refreshDimensions() {
+        double d = this.getX();
+        double e = this.getY();
+        double f = this.getZ();
+        super.refreshDimensions();
+        this.setPos(d, e, f);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> entityDataAccessor) {
+        if (ID_SIZE.equals(entityDataAccessor)) {
+            this.refreshDimensions();
+            this.setYRot(this.yHeadRot);
+            this.yBodyRot = this.yHeadRot;
+            if (this.isInWater() && this.random.nextInt(20) == 0) {
+                this.doWaterSplashEffect();
+            }
+        }
+
+        super.onSyncedDataUpdated(entityDataAccessor);
+    }
+
+    @Override
+    public EntityType<? extends PetSlime> getType() {
+        return (EntityType<? extends PetSlime>)super.getType();
+    }
+
+    @Override
+    protected Vec3 getPassengerAttachmentPoint(Entity entity, EntityDimensions entityDimensions, float f) {
+        return new Vec3(0.0, entityDimensions.height() - 0.015625 * this.getSize() * f, 0.0);
+    }
+
+    protected SoundEvent getSquishSound() {
+        return SoundEvents.SLIME_SQUISH_SMALL;
+    }
+
+    public static boolean checkSlimeSpawnRules(
+        EntityType<PetSlime> entityType, LevelAccessor levelAccessor, EntitySpawnReason entitySpawnReason, BlockPos blockPos, RandomSource randomSource
+    ) {
+        return true;
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return 0.4F * this.getSize();
+    }
+
+    @Override
+    public int getMaxHeadXRot() {
+        return 0;
+    }
+
+    protected boolean doPlayJumpSound() {
+        return this.getSize() > 0;
+    }
+
+    @Override
+    public void jumpFromGround() {
+        Vec3 vec3 = this.getDeltaMovement();
+        this.setDeltaMovement(vec3.x, this.getJumpPower(), vec3.z);
+        this.hasImpulse = true;
+    }
+
+    @Nullable
+    @Override
+    public SpawnGroupData finalizeSpawn(
+        ServerLevelAccessor serverLevelAccessor,
+        DifficultyInstance difficultyInstance,
+        EntitySpawnReason entitySpawnReason,
+        @Nullable SpawnGroupData spawnGroupData
+    ) {
+        RandomSource randomSource = serverLevelAccessor.getRandom();
+        int i = randomSource.nextInt(3);
+        if (i < 2 && randomSource.nextFloat() < 0.5F * difficultyInstance.getSpecialMultiplier()) {
+            i++;
+        }
+
+        int j = 1 << i;
+        this.setSize(j, true);
+        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
+    }
+
+    float getSoundPitch() {
+        float f = this.isTiny() ? 1.4F : 0.8F;
+        return ((this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F) * f;
+    }
+
+    protected SoundEvent getJumpSound() {
+        return this.isTiny() ? SoundEvents.SLIME_JUMP_SMALL : SoundEvents.SLIME_JUMP;
+    }
+
+    @Override
+    public EntityDimensions getDefaultDimensions(Pose pose) {
+        return super.getDefaultDimensions(pose).scale(this.getSize());
+    }
+
+    static class SlimeFloatGoal extends Goal {
+        private final PetSlime slime;
+
+        public SlimeFloatGoal(PetSlime petSlime) {
+            this.slime = petSlime;
+            this.setFlags(EnumSet.of(Goal.Flag.JUMP, Goal.Flag.MOVE));
+            petSlime.getNavigation().setCanFloat(true);
+        }
+
+        @Override
+        public boolean canUse() {
+            return (this.slime.isInWater() || this.slime.isInLava()) && this.slime.getMoveControl() instanceof PetSlime.SlimeMoveControl;
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            if (this.slime.getRandom().nextFloat() < 0.8F) {
+                this.slime.getJumpControl().jump();
+            }
+
+            if (this.slime.getMoveControl() instanceof PetSlime.SlimeMoveControl slimeMoveControl) {
+                slimeMoveControl.setWantedMovement(1.2);
+            }
+        }
+    }
+
+    static class SlimeKeepOnJumpingGoal extends Goal {
+        private final PetSlime slime;
+
+        public SlimeKeepOnJumpingGoal(PetSlime petSlime) {
+            this.slime = petSlime;
+            this.setFlags(EnumSet.of(Goal.Flag.JUMP, Goal.Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            return !this.slime.isPassenger();
+        }
+
+        @Override
+        public void tick() {
+            if (this.slime.getMoveControl() instanceof PetSlime.SlimeMoveControl slimeMoveControl) {
+                slimeMoveControl.setWantedMovement(1.0);
+            }
+        }
+    }
+
+    static class SlimeMoveControl extends MoveControl {
+        private float yRot;
+        private int jumpDelay;
+        private final PetSlime slime;
+        private boolean isAggressive;
+
+        public SlimeMoveControl(PetSlime petSlime) {
+            super(petSlime);
+            this.slime = petSlime;
+            this.yRot = 180.0F * petSlime.getYRot() / (float) Math.PI;
+        }
+
+        public void setDirection(float f, boolean bl) {
+            this.yRot = f;
+            this.isAggressive = bl;
+        }
+
+        public void setWantedMovement(double d) {
+            this.speedModifier = d;
+            this.operation = MoveControl.Operation.MOVE_TO;
+        }
+
+        @Override
+        public void tick() {
+            this.mob.setYRot(this.rotlerp(this.mob.getYRot(), this.yRot, 90.0F));
+            this.mob.yHeadRot = this.mob.getYRot();
+            this.mob.yBodyRot = this.mob.getYRot();
+            if (this.operation != MoveControl.Operation.MOVE_TO) {
+                this.mob.setZza(0.0F);
+            } else {
+                this.operation = MoveControl.Operation.WAIT;
+                if (this.mob.onGround()) {
+                    this.mob.setSpeed((float)(this.speedModifier * this.mob.getAttributeValue(Attributes.MOVEMENT_SPEED)));
+                    if (this.jumpDelay-- <= 0) {
+                        this.jumpDelay = this.slime.getJumpDelay();
+                        if (this.isAggressive) {
+                            this.jumpDelay /= 3;
+                        }
+
+                        this.slime.getJumpControl().jump();
+                        if (this.slime.doPlayJumpSound()) {
+                            this.slime.playSound(this.slime.getJumpSound(), this.slime.getSoundVolume(), this.slime.getSoundPitch());
+                        }
+                    } else {
+                        this.slime.xxa = 0.0F;
+                        this.slime.zza = 0.0F;
+                        this.mob.setSpeed(0.0F);
+                    }
+                } else {
+                    this.mob.setSpeed((float)(this.speedModifier * this.mob.getAttributeValue(Attributes.MOVEMENT_SPEED)));
+                }
+            }
+        }
+    }
+}
+
