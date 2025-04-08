@@ -1392,7 +1392,7 @@ public class Options {
 
     public void save() {
         try (final PrintWriter printWriter = new PrintWriter(new OutputStreamWriter(new FileOutputStream(this.optionsFile), StandardCharsets.UTF_8))) {
-            printWriter.println("version:" + SharedConstants.getCurrentVersion().getDataVersion().getVersion());
+            printWriter.println("version:" + SharedConstants.getCurrentVersion().dataVersion().version());
             this.processOptions(
                 new Options.FieldAccess() {
                     public void writePrefix(String string) {

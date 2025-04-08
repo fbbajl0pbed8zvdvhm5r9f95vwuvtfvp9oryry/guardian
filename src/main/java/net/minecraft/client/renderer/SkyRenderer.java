@@ -26,7 +26,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.util.TriState;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
@@ -287,7 +286,7 @@ public class SkyRenderer implements AutoCloseable {
     public void renderEndSky() {
         TextureManager textureManager = Minecraft.getInstance().getTextureManager();
         AbstractTexture abstractTexture = textureManager.getTexture(END_SKY_LOCATION);
-        abstractTexture.setFilter(TriState.FALSE, false);
+        abstractTexture.setUseMipmaps(false);
         RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
         GpuBuffer gpuBuffer = autoStorageIndexBuffer.getBuffer(36);
         GpuTexture gpuTexture = Minecraft.getInstance().getMainRenderTarget().getColorTexture();

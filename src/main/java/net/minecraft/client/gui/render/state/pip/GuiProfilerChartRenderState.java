@@ -1,0 +1,20 @@
+package net.minecraft.client.gui.render.state.pip;
+
+import java.util.List;
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.gui.render.GuiLayer;
+import net.minecraft.util.profiling.ResultField;
+
+@Environment(EnvType.CLIENT)
+public record GuiProfilerChartRenderState(
+    List<ResultField> chartData, int x0, int y0, int x1, int y1, float z, GuiLayer layer, @Nullable ScreenRectangle scissorArea
+) implements PictureInPictureRenderState {
+    @Override
+    public float scale() {
+        return 1.0F;
+    }
+}
+

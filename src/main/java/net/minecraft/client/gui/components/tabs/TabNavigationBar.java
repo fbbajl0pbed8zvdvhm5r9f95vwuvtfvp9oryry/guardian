@@ -23,7 +23,7 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
@@ -137,7 +137,7 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
     @Override
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
         guiGraphics.blit(
-            RenderType::guiTextured,
+            RenderPipelines.GUI_TEXTURED,
             Screen.HEADER_SEPARATOR,
             0,
             this.layout.getY() + this.layout.getHeight() - 2,
@@ -150,7 +150,7 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
         );
         int k = this.tabButtons.get(this.tabButtons.size() - 1).getRight();
         guiGraphics.blit(
-            RenderType::guiTextured, Screen.HEADER_SEPARATOR, k, this.layout.getY() + this.layout.getHeight() - 2, 0.0F, 0.0F, this.width, 2, 32, 2
+            RenderPipelines.GUI_TEXTURED, Screen.HEADER_SEPARATOR, k, this.layout.getY() + this.layout.getHeight() - 2, 0.0F, 0.0F, this.width, 2, 32, 2
         );
 
         for (TabButton tabButton : this.tabButtons) {

@@ -43,6 +43,7 @@ public class FontTexture extends AbstractTexture implements Dumpable {
                 float h = 0.01F;
                 return new BakedGlyph(
                     this.renderTypes,
+                    this.texture,
                     (node.x + 0.01F) / 256.0F,
                     (node.x - 0.01F + sheetGlyphInfo.getPixelWidth()) / 256.0F,
                     (node.y + 0.01F) / 256.0F,

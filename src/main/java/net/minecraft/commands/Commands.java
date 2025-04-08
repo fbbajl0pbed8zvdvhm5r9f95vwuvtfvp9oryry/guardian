@@ -125,7 +125,9 @@ import net.minecraft.server.commands.TimeCommand;
 import net.minecraft.server.commands.TitleCommand;
 import net.minecraft.server.commands.TransferCommand;
 import net.minecraft.server.commands.TriggerCommand;
+import net.minecraft.server.commands.VersionCommand;
 import net.minecraft.server.commands.WardenSpawnTrackerCommand;
+import net.minecraft.server.commands.WaypointCommand;
 import net.minecraft.server.commands.WeatherCommand;
 import net.minecraft.server.commands.WhitelistCommand;
 import net.minecraft.server.commands.WorldBorderCommand;
@@ -158,7 +160,7 @@ public class Commands {
         CloneCommands.register(this.dispatcher, commandBuildContext);
         DamageCommand.register(this.dispatcher, commandBuildContext);
         DataCommands.register(this.dispatcher);
-        DataPackCommand.register(this.dispatcher);
+        DataPackCommand.register(this.dispatcher, commandBuildContext);
         DebugCommand.register(this.dispatcher);
         DefaultGameModeCommands.register(this.dispatcher);
         DifficultyCommand.register(this.dispatcher);
@@ -194,6 +196,7 @@ public class Commands {
         ScheduleCommand.register(this.dispatcher);
         ScoreboardCommand.register(this.dispatcher, commandBuildContext);
         SeedCommand.register(this.dispatcher, commandSelection != Commands.CommandSelection.INTEGRATED);
+        VersionCommand.register(this.dispatcher, commandSelection != Commands.CommandSelection.INTEGRATED);
         SetBlockCommand.register(this.dispatcher, commandBuildContext);
         SetSpawnCommand.register(this.dispatcher);
         SetWorldSpawnCommand.register(this.dispatcher);
@@ -211,6 +214,10 @@ public class Commands {
         TimeCommand.register(this.dispatcher);
         TitleCommand.register(this.dispatcher, commandBuildContext);
         TriggerCommand.register(this.dispatcher);
+        if (commandBuildContext.enabledFeatures().contains(FeatureFlags.LOCATOR_BAR)) {
+            WaypointCommand.register(this.dispatcher, commandBuildContext);
+        }
+
         WeatherCommand.register(this.dispatcher);
         WorldBorderCommand.register(this.dispatcher);
         if (JvmProfiler.INSTANCE.isAvailable()) {

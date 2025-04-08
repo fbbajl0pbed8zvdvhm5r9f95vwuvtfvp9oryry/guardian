@@ -18,6 +18,7 @@ import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
+import net.minecraft.world.entity.ai.util.AirAndWaterRandomPos;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.phys.Vec3;
@@ -29,15 +30,31 @@ public class AnimalPanic<E extends PathfinderMob> extends Behavior<E> {
     private static final int PANIC_DISTANCE_VERTICAL = 4;
     private final float speedMultiplier;
     private final Function<PathfinderMob, TagKey<DamageType>> panicCausingDamageTypes;
+    private final Function<E, Vec3> positionGetter;
 
     public AnimalPanic(float f) {
-        this(f, pathfinderMob -> DamageTypeTags.PANIC_CAUSES);
+        this(f, pathfinderMob -> DamageTypeTags.PANIC_CAUSES, pathfinderMob -> LandRandomPos.getPos(pathfinderMob, 5, 4));
+    }
+
+    public AnimalPanic(float f, int i) {
+        this(
+            f,
+            pathfinderMob -> DamageTypeTags.PANIC_CAUSES,
+            pathfinderMob -> AirAndWaterRandomPos.getPos(
+                pathfinderMob, 5, 4, i, pathfinderMob.getViewVector(0.0F).x, pathfinderMob.getViewVector(0.0F).z, (float) (Math.PI / 2)
+            )
+        );
     }
 
     public AnimalPanic(float f, Function<PathfinderMob, TagKey<DamageType>> function) {
+        this(f, function, pathfinderMob -> LandRandomPos.getPos(pathfinderMob, 5, 4));
+    }
+
+    public AnimalPanic(float f, Function<PathfinderMob, TagKey<DamageType>> function, Function<E, Vec3> function2) {
         super(Map.of(MemoryModuleType.IS_PANICKING, MemoryStatus.REGISTERED, MemoryModuleType.HURT_BY, MemoryStatus.REGISTERED), 100, 120);
         this.speedMultiplier = f;
         this.panicCausingDamageTypes = function;
+        this.positionGetter = function2;
     }
 
     protected boolean checkExtraStartConditions(ServerLevel serverLevel, E pathfinderMob) {
@@ -55,6 +72,7 @@ public class AnimalPanic<E extends PathfinderMob> extends Behavior<E> {
     protected void start(ServerLevel serverLevel, E pathfinderMob, long l) {
         pathfinderMob.getBrain().setMemory(MemoryModuleType.IS_PANICKING, true);
         pathfinderMob.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+        pathfinderMob.getNavigation().stop();
     }
 
     protected void stop(ServerLevel serverLevel, E pathfinderMob, long l) {
@@ -80,7 +98,7 @@ public class AnimalPanic<E extends PathfinderMob> extends Behavior<E> {
             }
         }
 
-        return LandRandomPos.getPos(pathfinderMob, 5, 4);
+        return this.positionGetter.apply(pathfinderMob);
     }
 
     private Optional<BlockPos> lookForWater(BlockGetter blockGetter, Entity entity) {

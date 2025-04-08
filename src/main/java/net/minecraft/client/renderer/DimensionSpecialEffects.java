@@ -23,18 +23,14 @@ public abstract class DimensionSpecialEffects {
             object2ObjectArrayMap.put(BuiltinDimensionTypes.END_EFFECTS, new DimensionSpecialEffects.EndEffects());
         }
     );
-    private final float cloudLevel;
-    private final boolean hasGround;
     private final DimensionSpecialEffects.SkyType skyType;
     private final boolean forceBrightLightmap;
     private final boolean constantAmbientLight;
 
-    public DimensionSpecialEffects(float f, boolean bl, DimensionSpecialEffects.SkyType skyType, boolean bl2, boolean bl3) {
-        this.cloudLevel = f;
-        this.hasGround = bl;
+    public DimensionSpecialEffects(DimensionSpecialEffects.SkyType skyType, boolean bl, boolean bl2) {
         this.skyType = skyType;
-        this.forceBrightLightmap = bl2;
-        this.constantAmbientLight = bl3;
+        this.forceBrightLightmap = bl;
+        this.constantAmbientLight = bl2;
     }
 
     public static DimensionSpecialEffects forType(DimensionType dimensionType) {
@@ -47,14 +43,6 @@ public abstract class DimensionSpecialEffects {
 
     public int getSunriseOrSunsetColor(float f) {
         return 0;
-    }
-
-    public float getCloudHeight() {
-        return this.cloudLevel;
-    }
-
-    public boolean hasGround() {
-        return this.hasGround;
     }
 
     public abstract Vec3 getBrightnessDependentFogColor(Vec3 vec3, float f);
@@ -76,7 +64,7 @@ public abstract class DimensionSpecialEffects {
     @Environment(EnvType.CLIENT)
     public static class EndEffects extends DimensionSpecialEffects {
         public EndEffects() {
-            super(Float.NaN, false, DimensionSpecialEffects.SkyType.END, true, false);
+            super(DimensionSpecialEffects.SkyType.END, true, false);
         }
 
         @Override
@@ -93,7 +81,7 @@ public abstract class DimensionSpecialEffects {
     @Environment(EnvType.CLIENT)
     public static class NetherEffects extends DimensionSpecialEffects {
         public NetherEffects() {
-            super(Float.NaN, true, DimensionSpecialEffects.SkyType.NONE, false, true);
+            super(DimensionSpecialEffects.SkyType.NONE, false, true);
         }
 
         @Override
@@ -109,11 +97,10 @@ public abstract class DimensionSpecialEffects {
 
     @Environment(EnvType.CLIENT)
     public static class OverworldEffects extends DimensionSpecialEffects {
-        public static final int CLOUD_LEVEL = 192;
         private static final float SUNRISE_AND_SUNSET_TIMESPAN = 0.4F;
 
         public OverworldEffects() {
-            super(192.0F, true, DimensionSpecialEffects.SkyType.OVERWORLD, false, false);
+            super(DimensionSpecialEffects.SkyType.OVERWORLD, false, false);
         }
 
         @Override

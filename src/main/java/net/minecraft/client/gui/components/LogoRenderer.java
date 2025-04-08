@@ -3,7 +3,8 @@ package net.minecraft.client.gui.components;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.gui.render.GuiLayer;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.RandomSource;
@@ -38,10 +39,12 @@ public class LogoRenderer {
         int k = i / 2 - 128;
         float g = this.keepLogoThroughFade ? 1.0F : f;
         int l = ARGB.white(g);
-        guiGraphics.blit(RenderType::guiTextured, this.showEasterEgg ? EASTER_EGG_LOGO : MINECRAFT_LOGO, k, j, 0.0F, 0.0F, 256, 44, 256, 64, l);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, this.showEasterEgg ? EASTER_EGG_LOGO : MINECRAFT_LOGO, k, j, 0.0F, 0.0F, 256, 44, 256, 64, l);
         int m = i / 2 - 64;
         int n = j + 44 - 7;
-        guiGraphics.blit(RenderType::guiTextured, MINECRAFT_EDITION, m, n, 0.0F, 0.0F, 128, 14, 128, 16, l);
+        guiGraphics.pushGuiLayer(GuiLayer.TITLE_SCREEN_JAVA_EDITION);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, MINECRAFT_EDITION, m, n, 0.0F, 0.0F, 128, 14, 128, 16, l);
+        guiGraphics.popGuiLayer();
     }
 }
 

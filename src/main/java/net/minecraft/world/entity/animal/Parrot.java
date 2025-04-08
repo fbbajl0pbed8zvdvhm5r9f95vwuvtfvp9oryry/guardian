@@ -90,6 +90,7 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
         hashMap.put(EntityType.ENDERMITE, SoundEvents.PARROT_IMITATE_ENDERMITE);
         hashMap.put(EntityType.EVOKER, SoundEvents.PARROT_IMITATE_EVOKER);
         hashMap.put(EntityType.GHAST, SoundEvents.PARROT_IMITATE_GHAST);
+        hashMap.put(EntityType.HAPPY_GHAST, SoundEvents.EMPTY);
         hashMap.put(EntityType.GUARDIAN, SoundEvents.PARROT_IMITATE_GUARDIAN);
         hashMap.put(EntityType.HOGLIN, SoundEvents.PARROT_IMITATE_HOGLIN);
         hashMap.put(EntityType.HUSK, SoundEvents.PARROT_IMITATE_HUSK);

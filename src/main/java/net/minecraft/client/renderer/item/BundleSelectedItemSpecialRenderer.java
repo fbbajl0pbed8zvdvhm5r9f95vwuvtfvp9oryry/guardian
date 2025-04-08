@@ -25,6 +25,7 @@ public class BundleSelectedItemSpecialRenderer implements ItemModel {
         @Nullable LivingEntity livingEntity,
         int i
     ) {
+        itemStackRenderState.appendModelIdentityElement(this);
         ItemStack itemStack2 = BundleItem.getSelectedItemStack(itemStack);
         if (!itemStack2.isEmpty()) {
             itemModelResolver.appendItemLayers(itemStackRenderState, itemStack2, itemDisplayContext, clientLevel, livingEntity, i);

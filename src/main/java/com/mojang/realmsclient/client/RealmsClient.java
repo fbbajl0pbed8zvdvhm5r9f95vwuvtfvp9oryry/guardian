@@ -447,7 +447,7 @@ public class RealmsClient {
     private String execute(Request<?> request) throws RealmsServiceException {
         request.cookie("sid", this.sessionId);
         request.cookie("user", this.username);
-        request.cookie("version", SharedConstants.getCurrentVersion().getName());
+        request.cookie("version", SharedConstants.getCurrentVersion().name());
         request.addSnapshotHeader(RealmsMainScreen.isSnapshot());
 
         try {

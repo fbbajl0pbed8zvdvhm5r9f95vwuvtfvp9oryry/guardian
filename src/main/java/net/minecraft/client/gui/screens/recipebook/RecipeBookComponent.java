@@ -28,7 +28,7 @@ import net.minecraft.client.gui.navigation.ScreenAxis;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.language.LanguageInfo;
 import net.minecraft.client.resources.language.LanguageManager;
 import net.minecraft.network.chat.Component;
@@ -311,11 +311,9 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
                 this.time += f;
             }
 
-            guiGraphics.pose().pushPose();
-            guiGraphics.pose().translate(0.0F, 0.0F, 100.0F);
             int k = this.getXOrigin();
             int l = this.getYOrigin();
-            guiGraphics.blit(RenderType::guiTextured, RECIPE_BOOK_LOCATION, k, l, 1.0F, 1.0F, 147, 166, 256, 256);
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, RECIPE_BOOK_LOCATION, k, l, 1.0F, 1.0F, 147, 166, 256, 256);
             this.searchBox.render(guiGraphics, i, j, f);
 
             for (RecipeBookTabButton recipeBookTabButton : this.tabButtons) {
@@ -324,7 +322,6 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
 
             this.filterButton.render(guiGraphics, i, j, f);
             this.recipeBookPage.render(guiGraphics, k, l, i, j, f);
-            guiGraphics.pose().popPose();
         }
     }
 

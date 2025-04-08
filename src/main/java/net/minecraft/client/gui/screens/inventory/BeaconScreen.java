@@ -12,7 +12,7 @@ import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.CommonComponents;
@@ -131,15 +131,12 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
     protected void renderBg(GuiGraphics guiGraphics, float f, int i, int j) {
         int k = (this.width - this.imageWidth) / 2;
         int l = (this.height - this.imageHeight) / 2;
-        guiGraphics.blit(RenderType::guiTextured, BEACON_LOCATION, k, l, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
-        guiGraphics.pose().pushPose();
-        guiGraphics.pose().translate(0.0F, 0.0F, 100.0F);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BEACON_LOCATION, k, l, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
         guiGraphics.renderItem(new ItemStack(Items.NETHERITE_INGOT), k + 20, l + 109);
         guiGraphics.renderItem(new ItemStack(Items.EMERALD), k + 41, l + 109);
         guiGraphics.renderItem(new ItemStack(Items.DIAMOND), k + 41 + 22, l + 109);
         guiGraphics.renderItem(new ItemStack(Items.GOLD_INGOT), k + 42 + 44, l + 109);
         guiGraphics.renderItem(new ItemStack(Items.IRON_INGOT), k + 42 + 66, l + 109);
-        guiGraphics.pose().popPose();
     }
 
     @Override
@@ -228,7 +225,7 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
 
         @Override
         protected void renderIcon(GuiGraphics guiGraphics) {
-            guiGraphics.blitSprite(RenderType::guiTextured, this.sprite, this.getX() + 2, this.getY() + 2, 18, 18);
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.sprite, this.getX() + 2, this.getY() + 2, 18, 18);
         }
 
         @Override
@@ -268,7 +265,7 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
                 resourceLocation = BeaconScreen.BUTTON_SPRITE;
             }
 
-            guiGraphics.blitSprite(RenderType::guiTextured, resourceLocation, this.getX(), this.getY(), this.width, this.height);
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, this.getX(), this.getY(), this.width, this.height);
             this.renderIcon(guiGraphics);
         }
 
@@ -299,7 +296,7 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
 
         @Override
         protected void renderIcon(GuiGraphics guiGraphics) {
-            guiGraphics.blitSprite(RenderType::guiTextured, this.sprite, this.getX() + 2, this.getY() + 2, 18, 18);
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.sprite, this.getX() + 2, this.getY() + 2, 18, 18);
         }
     }
 

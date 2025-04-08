@@ -19,12 +19,13 @@ import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.ObjectSelectionList;
+import net.minecraft.client.gui.render.GuiLayer;
 import net.minecraft.client.gui.screens.FaviconTexture;
 import net.minecraft.client.gui.screens.LoadingDotsText;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.ServerList;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.server.LanServer;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -124,7 +125,7 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
             int l = this.getRowTop(k);
             int m = this.getRowBottom(k);
             if (m >= this.getY() && l <= this.getBottom()) {
-                this.minecraft.getNarrator().say(Component.translatable("multiplayer.lan.server_found", networkServerEntry.getServerNarration()));
+                this.minecraft.getNarrator().saySystemQueued(Component.translatable("multiplayer.lan.server_found", networkServerEntry.getServerNarration()));
             }
         }
     }
@@ -267,7 +268,7 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
                                         () -> {
                                             this.serverData
                                                 .setState(
-                                                    this.serverData.protocol == SharedConstants.getCurrentVersion().getProtocolVersion()
+                                                    this.serverData.protocol == SharedConstants.getCurrentVersion().protocolVersion()
                                                         ? ServerData.State.SUCCESSFUL
                                                         : ServerData.State.INCOMPATIBLE
                                                 );
@@ -294,7 +295,9 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
                 guiGraphics.drawString(this.minecraft.font, list.get(p), k + 32 + 3, j + 12 + 9 * p, -8355712);
             }
 
+            guiGraphics.pushGuiLayer(GuiLayer.SCREEN_SLOT);
             this.drawIcon(guiGraphics, k, j, this.icon.textureLocation());
+            guiGraphics.popGuiLayer();
             if (this.serverData.state() == ServerData.State.PINGING) {
                 int q = (int)(Util.getMillis() / 100L + i * 2 & 7L);
                 if (q > 4) {
@@ -311,7 +314,7 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
 
             int r = k + l - 10 - 5;
             if (this.statusIcon != null) {
-                guiGraphics.blitSprite(RenderType::guiTextured, this.statusIcon, r, j, 10, 8);
+                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.statusIcon, r, j, 10, 8);
             }
 
             byte[] bs = this.serverData.getIconBytes();
@@ -337,32 +340,36 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
             }
 
             if (this.minecraft.options.touchscreen().get() || bl) {
+                guiGraphics.pushGuiLayer(GuiLayer.SCREEN_SLOT_HIGHLIGHT_FRONT);
                 guiGraphics.fill(k, j, k + 32, j + 32, -1601138544);
                 int u = n - k;
                 int v = o - j;
+                guiGraphics.popPushGuiLayer(GuiLayer.SCREEN_SLOT_ICON_ABOVE_HIGHLIGHT);
                 if (this.canJoin()) {
                     if (u < 32 && u > 16) {
-                        guiGraphics.blitSprite(RenderType::guiTextured, ServerSelectionList.JOIN_HIGHLIGHTED_SPRITE, k, j, 32, 32);
+                        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ServerSelectionList.JOIN_HIGHLIGHTED_SPRITE, k, j, 32, 32);
                     } else {
-                        guiGraphics.blitSprite(RenderType::guiTextured, ServerSelectionList.JOIN_SPRITE, k, j, 32, 32);
+                        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ServerSelectionList.JOIN_SPRITE, k, j, 32, 32);
                     }
                 }
 
                 if (i > 0) {
                     if (u < 16 && v < 16) {
-                        guiGraphics.blitSprite(RenderType::guiTextured, ServerSelectionList.MOVE_UP_HIGHLIGHTED_SPRITE, k, j, 32, 32);
+                        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ServerSelectionList.MOVE_UP_HIGHLIGHTED_SPRITE, k, j, 32, 32);
                     } else {
-                        guiGraphics.blitSprite(RenderType::guiTextured, ServerSelectionList.MOVE_UP_SPRITE, k, j, 32, 32);
+                        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ServerSelectionList.MOVE_UP_SPRITE, k, j, 32, 32);
                     }
                 }
 
                 if (i < this.screen.getServers().size() - 1) {
                     if (u < 16 && v > 16) {
-                        guiGraphics.blitSprite(RenderType::guiTextured, ServerSelectionList.MOVE_DOWN_HIGHLIGHTED_SPRITE, k, j, 32, 32);
+                        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ServerSelectionList.MOVE_DOWN_HIGHLIGHTED_SPRITE, k, j, 32, 32);
                     } else {
-                        guiGraphics.blitSprite(RenderType::guiTextured, ServerSelectionList.MOVE_DOWN_SPRITE, k, j, 32, 32);
+                        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ServerSelectionList.MOVE_DOWN_SPRITE, k, j, 32, 32);
                     }
                 }
+
+                guiGraphics.popGuiLayer();
             }
         }
 
@@ -406,7 +413,7 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
         }
 
         protected void drawIcon(GuiGraphics guiGraphics, int i, int j, ResourceLocation resourceLocation) {
-            guiGraphics.blit(RenderType::guiTextured, resourceLocation, i, j, 0.0F, 0.0F, 32, 32, 32, 32);
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, resourceLocation, i, j, 0.0F, 0.0F, 32, 32, 32, 32);
         }
 
         private boolean canJoin() {

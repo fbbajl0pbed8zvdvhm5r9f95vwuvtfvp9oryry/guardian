@@ -340,6 +340,18 @@ public class TextureMapping {
             .put(TextureSlot.WEST, getBlockTexture(Blocks.SNIFFER_EGG, string + "_west"));
     }
 
+    public static TextureMapping driedGhast(String string) {
+        return new TextureMapping()
+            .put(TextureSlot.PARTICLE, getBlockTexture(Blocks.DRIED_GHAST, string + "_north"))
+            .put(TextureSlot.BOTTOM, getBlockTexture(Blocks.DRIED_GHAST, string + "_bottom"))
+            .put(TextureSlot.TOP, getBlockTexture(Blocks.DRIED_GHAST, string + "_top"))
+            .put(TextureSlot.NORTH, getBlockTexture(Blocks.DRIED_GHAST, string + "_north"))
+            .put(TextureSlot.SOUTH, getBlockTexture(Blocks.DRIED_GHAST, string + "_south"))
+            .put(TextureSlot.EAST, getBlockTexture(Blocks.DRIED_GHAST, string + "_east"))
+            .put(TextureSlot.WEST, getBlockTexture(Blocks.DRIED_GHAST, string + "_west"))
+            .put(TextureSlot.TENTACLES, getBlockTexture(Blocks.DRIED_GHAST, string + "_tentacles"));
+    }
+
     public static TextureMapping campfire(Block block) {
         return new TextureMapping().put(TextureSlot.LIT_LOG, getBlockTexture(block, "_log_lit")).put(TextureSlot.FIRE, getBlockTexture(block, "_fire"));
     }

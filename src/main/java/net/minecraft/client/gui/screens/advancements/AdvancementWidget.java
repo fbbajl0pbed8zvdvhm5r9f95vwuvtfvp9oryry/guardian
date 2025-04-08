@@ -12,7 +12,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.StringSplitter;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
@@ -164,7 +164,7 @@ public class AdvancementWidget {
                 advancementWidgetType = AdvancementWidgetType.UNOBTAINED;
             }
 
-            guiGraphics.blitSprite(RenderType::guiTextured, advancementWidgetType.frameSprite(this.display.getType()), i + this.x + 3, j + this.y, 26, 26);
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, advancementWidgetType.frameSprite(this.display.getType()), i + this.x + 3, j + this.y, 26, 26);
             guiGraphics.renderFakeItem(this.display.getIcon(), i + this.x + 8, j + this.y + 5);
         }
 
@@ -233,20 +233,20 @@ public class AdvancementWidget {
         int w = m + q;
         if (!this.description.isEmpty()) {
             if (bl2) {
-                guiGraphics.blitSprite(RenderType::guiTextured, TITLE_BOX_SPRITE, u, o - w, this.width, w);
+                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, TITLE_BOX_SPRITE, u, o - w, this.width, w);
             } else {
-                guiGraphics.blitSprite(RenderType::guiTextured, TITLE_BOX_SPRITE, u, n, this.width, w);
+                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, TITLE_BOX_SPRITE, u, n, this.width, w);
             }
         }
 
         if (advancementWidgetType != advancementWidgetType2) {
-            guiGraphics.blitSprite(RenderType::guiTextured, advancementWidgetType.boxSprite(), 200, m, 0, 0, u, n, s, m);
-            guiGraphics.blitSprite(RenderType::guiTextured, advancementWidgetType2.boxSprite(), 200, m, 200 - t, 0, u + s, n, t, m);
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, advancementWidgetType.boxSprite(), 200, m, 0, 0, u, n, s, m);
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, advancementWidgetType2.boxSprite(), 200, m, 200 - t, 0, u + s, n, t, m);
         } else {
-            guiGraphics.blitSprite(RenderType::guiTextured, advancementWidgetType.boxSprite(), u, n, this.width, m);
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, advancementWidgetType.boxSprite(), u, n, this.width, m);
         }
 
-        guiGraphics.blitSprite(RenderType::guiTextured, advancementWidgetType3.frameSprite(this.display.getType()), i + this.x + 3, j + this.y, 26, 26);
+        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, advancementWidgetType3.frameSprite(this.display.getType()), i + this.x + 3, j + this.y, 26, 26);
         int x = u + 5;
         if (bl) {
             this.drawMultilineText(guiGraphics, this.titleLines, x, n + 9, -1);

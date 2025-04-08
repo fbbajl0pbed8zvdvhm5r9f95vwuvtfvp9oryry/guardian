@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer;
 
+import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -7,6 +8,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.core.BlockPos;
@@ -14,7 +16,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Matrix4f;
@@ -22,25 +27,100 @@ import org.joml.Matrix4f;
 @Environment(EnvType.CLIENT)
 public class ScreenEffectRenderer {
     private static final ResourceLocation UNDERWATER_LOCATION = ResourceLocation.withDefaultNamespace("textures/misc/underwater.png");
+    private final Minecraft minecraft;
+    private final MultiBufferSource bufferSource;
+    public static final int ITEM_ACTIVATION_ANIMATION_LENGTH = 40;
+    @Nullable
+    private ItemStack itemActivationItem;
+    private int itemActivationTicks;
+    private float itemActivationOffX;
+    private float itemActivationOffY;
 
-    public static void renderScreenEffect(Minecraft minecraft, PoseStack poseStack, MultiBufferSource multiBufferSource) {
-        Player player = minecraft.player;
-        if (!player.noPhysics) {
-            BlockState blockState = getViewBlockingState(player);
-            if (blockState != null) {
-                renderTex(minecraft.getBlockRenderer().getBlockModelShaper().getParticleIcon(blockState), poseStack, multiBufferSource);
+    public ScreenEffectRenderer(Minecraft minecraft, MultiBufferSource multiBufferSource) {
+        this.minecraft = minecraft;
+        this.bufferSource = multiBufferSource;
+    }
+
+    public void tick() {
+        if (this.itemActivationTicks > 0) {
+            this.itemActivationTicks--;
+            if (this.itemActivationTicks == 0) {
+                this.itemActivationItem = null;
+            }
+        }
+    }
+
+    public void renderScreenEffect(boolean bl, float f) {
+        PoseStack poseStack = new PoseStack();
+        Player player = this.minecraft.player;
+        if (this.minecraft.options.getCameraType().isFirstPerson() && !bl) {
+            if (!player.noPhysics) {
+                BlockState blockState = getViewBlockingState(player);
+                if (blockState != null) {
+                    renderTex(this.minecraft.getBlockRenderer().getBlockModelShaper().getParticleIcon(blockState), poseStack, this.bufferSource);
+                }
+            }
+
+            if (!this.minecraft.player.isSpectator()) {
+                if (this.minecraft.player.isEyeInFluid(FluidTags.WATER)) {
+                    renderWater(this.minecraft, poseStack, this.bufferSource);
+                }
+
+                if (this.minecraft.player.isOnFire()) {
+                    renderFire(poseStack, this.bufferSource);
+                }
             }
         }
 
-        if (!minecraft.player.isSpectator()) {
-            if (minecraft.player.isEyeInFluid(FluidTags.WATER)) {
-                renderWater(minecraft, poseStack, multiBufferSource);
-            }
-
-            if (minecraft.player.isOnFire()) {
-                renderFire(poseStack, multiBufferSource);
-            }
+        if (!this.minecraft.options.hideGui) {
+            this.renderItemActivationAnimation(poseStack, f);
         }
+    }
+
+    private void renderItemActivationAnimation(PoseStack poseStack, float f) {
+        if (this.itemActivationItem != null && this.itemActivationTicks > 0) {
+            int i = 40 - this.itemActivationTicks;
+            float g = (i + f) / 40.0F;
+            float h = g * g;
+            float j = g * h;
+            float k = 10.25F * j * h - 24.95F * h * h + 25.5F * j - 13.8F * h + 4.0F * g;
+            float l = k * (float) Math.PI;
+            float m = (float)this.minecraft.getWindow().getWidth() / this.minecraft.getWindow().getHeight();
+            float n = this.itemActivationOffX * 15.0F * m;
+            float o = this.itemActivationOffY * 15.0F;
+            poseStack.pushPose();
+            poseStack.translate(n * Mth.abs(Mth.sin(l * 2.0F)), o * Mth.abs(Mth.sin(l * 2.0F)), -50.0F);
+            float p = 11.0F + 38.5F * Mth.sin(l);
+            poseStack.scale(p, p, p);
+            poseStack.mulPose(Axis.YP.rotationDegrees(900.0F * Mth.abs(Mth.sin(l))));
+            poseStack.mulPose(Axis.XP.rotationDegrees(6.0F * Mth.cos(g * 8.0F)));
+            poseStack.mulPose(Axis.ZP.rotationDegrees(6.0F * Mth.cos(g * 8.0F)));
+            Lighting.setupFor3DItems();
+            this.minecraft
+                .getItemRenderer()
+                .renderStatic(
+                    this.itemActivationItem,
+                    ItemDisplayContext.FIXED,
+                    15728880,
+                    OverlayTexture.NO_OVERLAY,
+                    poseStack,
+                    this.bufferSource,
+                    this.minecraft.level,
+                    0
+                );
+            poseStack.popPose();
+        }
+    }
+
+    public void resetItemActivation() {
+        this.itemActivationItem = null;
+    }
+
+    public void displayItemActivation(ItemStack itemStack, RandomSource randomSource) {
+        this.itemActivationItem = itemStack;
+        this.itemActivationTicks = 40;
+        this.itemActivationOffX = randomSource.nextFloat() * 2.0F - 1.0F;
+        this.itemActivationOffY = randomSource.nextFloat() * 2.0F - 1.0F;
     }
 
     @Nullable

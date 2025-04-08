@@ -334,6 +334,7 @@ public class VanillaEntityLoot extends EntityLootSubProvider {
                         )
                 )
         );
+        this.add(EntityType.HAPPY_GHAST, LootTable.lootTable());
         this.add(EntityType.GIANT, LootTable.lootTable());
         this.add(
             EntityType.GLOW_SQUID,

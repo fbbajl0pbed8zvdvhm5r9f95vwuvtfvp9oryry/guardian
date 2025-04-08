@@ -9,6 +9,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -90,8 +91,23 @@ public class NetherFossilPieces {
             ChunkPos chunkPos,
             BlockPos blockPos
         ) {
-            boundingBox.encapsulate(this.template.getBoundingBox(this.placeSettings, this.templatePosition));
+            BoundingBox boundingBox2 = this.template.getBoundingBox(this.placeSettings, this.templatePosition);
+            boundingBox.encapsulate(boundingBox2);
             super.postProcess(worldGenLevel, structureManager, chunkGenerator, randomSource, boundingBox, chunkPos, blockPos);
+            this.placeDriedGhast(worldGenLevel, randomSource, boundingBox2, boundingBox);
+        }
+
+        private void placeDriedGhast(WorldGenLevel worldGenLevel, RandomSource randomSource, BoundingBox boundingBox, BoundingBox boundingBox2) {
+            RandomSource randomSource2 = RandomSource.create(worldGenLevel.getSeed()).forkPositional().at(boundingBox.getCenter());
+            if (randomSource2.nextFloat() < 0.5F) {
+                int i = boundingBox.minX() + randomSource2.nextInt(boundingBox.getXSpan());
+                int j = boundingBox.minY();
+                int k = boundingBox.minZ() + randomSource2.nextInt(boundingBox.getZSpan());
+                BlockPos blockPos = new BlockPos(i, j, k);
+                if (worldGenLevel.getBlockState(blockPos).isAir() && boundingBox2.isInside(blockPos)) {
+                    worldGenLevel.setBlock(blockPos, Blocks.DRIED_GHAST.defaultBlockState(), 2);
+                }
+            }
         }
     }
 }

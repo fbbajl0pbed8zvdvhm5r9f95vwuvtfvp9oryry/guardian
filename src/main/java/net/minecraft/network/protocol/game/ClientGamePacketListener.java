@@ -241,5 +241,7 @@ public interface ClientGamePacketListener extends ClientPongPacketListener, Clie
     void handleSetPlayerInventory(ClientboundSetPlayerInventoryPacket clientboundSetPlayerInventoryPacket);
 
     void handleTestInstanceBlockStatus(ClientboundTestInstanceBlockStatus clientboundTestInstanceBlockStatus);
+
+    void handleWaypoint(ClientboundTrackedWaypointPacket clientboundTrackedWaypointPacket);
 }
 

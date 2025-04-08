@@ -14,6 +14,7 @@ import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 
 public class SetBlockCommand {
@@ -120,12 +121,13 @@ public class SetBlockCommand {
             bl2 = true;
         }
 
+        BlockState blockState = serverLevel.getBlockState(blockPos);
         if (bl2 && !blockInput.place(serverLevel, blockPos, 2 | (bl ? 816 : 256))) {
             throw ERROR_FAILED.create();
         }
 
         if (!bl) {
-            serverLevel.updateNeighborsAt(blockPos, blockInput.getState().getBlock());
+            serverLevel.updateNeighboursOnBlockSet(blockPos, blockState);
         }
 
         commandSourceStack.sendSuccess(() -> Component.translatable("commands.setblock.success", blockPos.getX(), blockPos.getY(), blockPos.getZ()), true);

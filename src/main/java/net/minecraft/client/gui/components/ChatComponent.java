@@ -14,6 +14,7 @@ import net.minecraft.client.GuiMessage;
 import net.minecraft.client.GuiMessageTag;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.render.GuiLayer;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.multiplayer.chat.ChatListener;
 import net.minecraft.network.chat.Component;
@@ -64,12 +65,13 @@ public class ChatComponent {
             if (m > 0) {
                 ProfilerFiller profilerFiller = Profiler.get();
                 profilerFiller.push("chat");
+                guiGraphics.pushGuiLayer(GuiLayer.SCREEN_CHAT);
                 float f = (float)this.getScale();
                 int n = Mth.ceil(this.getWidth() / f);
                 int o = guiGraphics.guiHeight();
-                guiGraphics.pose().pushPose();
-                guiGraphics.pose().scale(f, f, 1.0F);
-                guiGraphics.pose().translate(4.0F, 0.0F, 0.0F);
+                guiGraphics.pose().pushMatrix();
+                guiGraphics.pose().scale(f, f);
+                guiGraphics.pose().translate(4.0F, 0.0F);
                 int p = Mth.floor((o - 40) / f);
                 int q = this.getMessageEndIndexAt(this.screenToChatX(j), this.screenToChatY(k));
                 double d = this.minecraft.options.chatOpacity().get() * 0.9 + 0.1;
@@ -105,10 +107,9 @@ public class ChatComponent {
                                     }
                                 }
 
-                                guiGraphics.pose().pushPose();
-                                guiGraphics.pose().translate(0.0F, 0.0F, 50.0F);
+                                guiGraphics.pushGuiLayer(GuiLayer.SCREEN_CHAT_TEXT);
                                 guiGraphics.drawString(this.minecraft.font, line.content(), 0, bb, ARGB.color(x, -1));
-                                guiGraphics.pose().popPose();
+                                guiGraphics.popGuiLayer();
                             }
                         }
                     }
@@ -118,12 +119,13 @@ public class ChatComponent {
                 if (fb > 0L) {
                     int gb = (int)(128.0 * d);
                     int hb = (int)(255.0 * e);
-                    guiGraphics.pose().pushPose();
-                    guiGraphics.pose().translate(0.0F, p, 0.0F);
+                    guiGraphics.pose().pushMatrix();
+                    guiGraphics.pose().translate(0.0F, p);
                     guiGraphics.fill(-2, 0, n + 4, 9, hb << 24);
-                    guiGraphics.pose().translate(0.0F, 0.0F, 50.0F);
+                    guiGraphics.pushGuiLayer(GuiLayer.SCREEN_CHAT_TEXT);
                     guiGraphics.drawString(this.minecraft.font, Component.translatable("chat.queue", fb), 0, 1, 16777215 + (gb << 24));
-                    guiGraphics.pose().popPose();
+                    guiGraphics.popGuiLayer();
+                    guiGraphics.pose().popMatrix();
                 }
 
                 if (bl) {
@@ -136,12 +138,13 @@ public class ChatComponent {
                         int nb = lb > 0 ? 170 : 96;
                         int ob = this.newMessageSinceScroll ? 13382451 : 3355562;
                         int pb = n + 4;
-                        guiGraphics.fill(pb, -lb, pb + 2, -lb - mb, 100, ob + (nb << 24));
-                        guiGraphics.fill(pb + 2, -lb, pb + 1, -lb - mb, 100, 13421772 + (nb << 24));
+                        guiGraphics.fill(pb, -lb, pb + 2, -lb - mb, ob + (nb << 24));
+                        guiGraphics.fill(pb + 2, -lb, pb + 1, -lb - mb, 13421772 + (nb << 24));
                     }
                 }
 
-                guiGraphics.pose().popPose();
+                guiGraphics.popGuiLayer();
+                guiGraphics.pose().popMatrix();
                 profilerFiller.pop();
             }
         }

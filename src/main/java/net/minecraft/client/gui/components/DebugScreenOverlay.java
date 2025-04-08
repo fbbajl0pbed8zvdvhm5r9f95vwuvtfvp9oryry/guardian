@@ -42,6 +42,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
+import net.minecraft.client.Camera;
 import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -51,6 +52,7 @@ import net.minecraft.client.gui.components.debugchart.FpsDebugChart;
 import net.minecraft.client.gui.components.debugchart.PingDebugChart;
 import net.minecraft.client.gui.components.debugchart.ProfilerPieChart;
 import net.minecraft.client.gui.components.debugchart.TpsDebugChart;
+import net.minecraft.client.gui.render.GuiLayer;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.server.IntegratedServer;
@@ -92,10 +94,11 @@ import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import org.joml.Matrix4fStack;
 
 @Environment(EnvType.CLIENT)
 public class DebugScreenOverlay {
-    private static final float CROSSHAIR_LENGTH = 10.0F;
+    private static final float CROSSHAIR_SCALE = 0.007F;
     private static final int CROSHAIR_INDEX_COUNT = 18;
     private static final int COLOR_GREY = 14737632;
     private static final int MARGIN_RIGHT = 2;
@@ -158,11 +161,11 @@ public class DebugScreenOverlay {
         try (ByteBufferBuilder byteBufferBuilder = new ByteBufferBuilder(DefaultVertexFormat.POSITION_COLOR_NORMAL.getVertexSize() * 12)) {
             BufferBuilder bufferBuilder = new BufferBuilder(byteBufferBuilder, VertexFormat.Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL);
             bufferBuilder.addVertex(0.0F, 0.0F, 0.0F).setColor(-65536).setNormal(1.0F, 0.0F, 0.0F);
-            bufferBuilder.addVertex(10.0F, 0.0F, 0.0F).setColor(-65536).setNormal(1.0F, 0.0F, 0.0F);
+            bufferBuilder.addVertex(1.0F, 0.0F, 0.0F).setColor(-65536).setNormal(1.0F, 0.0F, 0.0F);
             bufferBuilder.addVertex(0.0F, 0.0F, 0.0F).setColor(-16711936).setNormal(0.0F, 1.0F, 0.0F);
-            bufferBuilder.addVertex(0.0F, 10.0F, 0.0F).setColor(-16711936).setNormal(0.0F, 1.0F, 0.0F);
+            bufferBuilder.addVertex(0.0F, 1.0F, 0.0F).setColor(-16711936).setNormal(0.0F, 1.0F, 0.0F);
             bufferBuilder.addVertex(0.0F, 0.0F, 0.0F).setColor(-8421377).setNormal(0.0F, 0.0F, 1.0F);
-            bufferBuilder.addVertex(0.0F, 0.0F, 10.0F).setColor(-8421377).setNormal(0.0F, 0.0F, 1.0F);
+            bufferBuilder.addVertex(0.0F, 0.0F, 1.0F).setColor(-8421377).setNormal(0.0F, 0.0F, 1.0F);
 
             try (MeshData meshData = bufferBuilder.buildOrThrow()) {
                 this.crosshairBuffer = RenderSystem.getDevice()
@@ -210,7 +213,9 @@ public class DebugScreenOverlay {
         }
 
         try (Zone zone = profilerFiller.zone("profilerPie")) {
+            guiGraphics.pushGuiLayer(GuiLayer.DEBUG_OVERLAY_PROFILER_CHART);
             this.profilerPieChart.render(guiGraphics);
+            guiGraphics.popGuiLayer();
         }
 
         profilerFiller.pop();
@@ -299,7 +304,7 @@ public class DebugScreenOverlay {
         if (this.minecraft.showOnlyReducedInfo()) {
             return Lists.newArrayList(
                 "Minecraft "
-                    + SharedConstants.getCurrentVersion().getName()
+                    + SharedConstants.getCurrentVersion().name()
                     + " ("
                     + this.minecraft.getLaunchedVersion()
                     + "/"
@@ -336,7 +341,7 @@ public class DebugScreenOverlay {
         LongSet longSet = level instanceof ServerLevel ? ((ServerLevel)level).getForceLoadedChunks() : LongSets.EMPTY_SET;
         List<String> list = Lists.newArrayList(
             "Minecraft "
-                + SharedConstants.getCurrentVersion().getName()
+                + SharedConstants.getCurrentVersion().name()
                 + " ("
                 + this.minecraft.getLaunchedVersion()
                 + "/"
@@ -703,7 +708,14 @@ public class DebugScreenOverlay {
         this.bandwidthLogger.reset();
     }
 
-    public void render3dCrosshair() {
+    public void render3dCrosshair(Camera camera) {
+        Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
+        matrix4fStack.pushMatrix();
+        matrix4fStack.translate(0.0F, 0.0F, -1.0F);
+        matrix4fStack.rotateX(camera.getXRot() * (float) (Math.PI / 180.0));
+        matrix4fStack.rotateY(camera.getYRot() * (float) (Math.PI / 180.0));
+        float f = 0.007F * this.minecraft.getWindow().getGuiScale();
+        matrix4fStack.scale(-f, f, -f);
         RenderPipeline renderPipeline = RenderPipelines.LINES;
         RenderSystem.setShaderColor(0.0F, 0.0F, 0.0F, 1.0F);
         RenderTarget renderTarget = Minecraft.getInstance().getMainRenderTarget();
@@ -725,6 +737,8 @@ public class DebugScreenOverlay {
             renderPass.drawIndexed(0, 18);
             RenderSystem.lineWidth(1.0F);
         }
+
+        matrix4fStack.popMatrix();
     }
 
     @Environment(EnvType.CLIENT)

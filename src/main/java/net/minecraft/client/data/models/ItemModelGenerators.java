@@ -377,7 +377,7 @@ public class ItemModelGenerators {
         this.itemModelOutput.accept(item, ItemModelUtils.tintedModel(resourceLocation, new Dye(i)));
     }
 
-    private void generateWolfArmor(Item item) {
+    private void generateTwoLayerDyedItem(Item item) {
         ResourceLocation resourceLocation = TextureMapping.getItemTexture(item);
         ResourceLocation resourceLocation2 = TextureMapping.getItemTexture(item, "_overlay");
         ResourceLocation resourceLocation3 = ModelTemplates.FLAT_ITEM.create(item, TextureMapping.layer0(resourceLocation), this.modelOutput);
@@ -732,7 +732,23 @@ public class ItemModelGenerators {
         this.generateBundleModels(Items.ORANGE_BUNDLE);
         this.generateSpyglass(Items.SPYGLASS);
         this.generateTrident(Items.TRIDENT);
-        this.generateWolfArmor(Items.WOLF_ARMOR);
+        this.generateTwoLayerDyedItem(Items.WOLF_ARMOR);
+        this.generateFlatItem(Items.WHITE_HARNESS, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.ORANGE_HARNESS, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.MAGENTA_HARNESS, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.LIGHT_BLUE_HARNESS, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.YELLOW_HARNESS, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.LIME_HARNESS, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.PINK_HARNESS, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.GRAY_HARNESS, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.LIGHT_GRAY_HARNESS, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.CYAN_HARNESS, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.PURPLE_HARNESS, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.BLUE_HARNESS, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.BROWN_HARNESS, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.GREEN_HARNESS, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.RED_HARNESS, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.BLACK_HARNESS, ModelTemplates.FLAT_ITEM);
         this.generateBow(Items.BOW);
         this.generateCrossbow(Items.CROSSBOW);
         this.generateElytra(Items.ELYTRA);
@@ -773,6 +789,7 @@ public class ItemModelGenerators {
         this.generateFlatItem(Items.GLOW_SQUID_SPAWN_EGG, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.GOAT_SPAWN_EGG, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.GUARDIAN_SPAWN_EGG, ModelTemplates.FLAT_ITEM);
+        this.generateFlatItem(Items.HAPPY_GHAST_SPAWN_EGG, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.HOGLIN_SPAWN_EGG, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.HORSE_SPAWN_EGG, ModelTemplates.FLAT_ITEM);
         this.generateFlatItem(Items.HUSK_SPAWN_EGG, ModelTemplates.FLAT_ITEM);

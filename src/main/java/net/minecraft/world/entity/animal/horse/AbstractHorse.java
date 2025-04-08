@@ -182,10 +182,6 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
         this.owner = livingEntity != null ? new EntityReference<>(livingEntity) : null;
     }
 
-    public boolean isJumping() {
-        return this.isJumping;
-    }
-
     public void setTamed(boolean bl) {
         this.setFlag(2, bl);
     }

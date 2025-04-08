@@ -1,6 +1,5 @@
 package net.minecraft.world.entity.ai.goal;
 
-import com.google.common.annotations.VisibleForTesting;
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 import java.util.EnumMap;
 import java.util.EnumSet;
@@ -30,7 +29,6 @@ public class GoalSelector {
         this.availableGoals.add(new WrappedGoal(i, goal));
     }
 
-    @VisibleForTesting
     public void removeAllGoals(Predicate<Goal> predicate) {
         this.availableGoals.removeIf(wrappedGoal -> predicate.test(wrappedGoal.getGoal()));
     }

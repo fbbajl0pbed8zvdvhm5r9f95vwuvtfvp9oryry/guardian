@@ -58,6 +58,10 @@ public abstract class GpuTexture implements AutoCloseable {
     public void setTextureFilter(FilterMode filterMode, FilterMode filterMode2, boolean bl) {
         this.minFilter = filterMode;
         this.magFilter = filterMode2;
+        this.setUseMipmaps(bl);
+    }
+
+    public void setUseMipmaps(boolean bl) {
         this.useMipmaps = bl;
     }
 

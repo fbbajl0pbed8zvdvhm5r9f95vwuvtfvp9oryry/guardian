@@ -6,7 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -139,15 +139,15 @@ public class ClientBundleTooltip implements ClientTooltipComponent {
         boolean bl = m == this.contents.getSelectedItem();
         ItemStack itemStack = list.get(m);
         if (bl) {
-            guiGraphics.blitSprite(RenderType::guiTextured, SLOT_HIGHLIGHT_BACK_SPRITE, j, k, 24, 24);
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_HIGHLIGHT_BACK_SPRITE, j, k, 24, 24);
         } else {
-            guiGraphics.blitSprite(RenderType::guiTextured, SLOT_BACKGROUND_SPRITE, j, k, 24, 24);
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_BACKGROUND_SPRITE, j, k, 24, 24);
         }
 
         guiGraphics.renderItem(itemStack, j + 4, k + 4, l);
         guiGraphics.renderItemDecorations(font, itemStack, j + 4, k + 4);
         if (bl) {
-            guiGraphics.blitSprite(RenderType::guiTexturedOverlay, SLOT_HIGHLIGHT_FRONT_SPRITE, j, k, 24, 24);
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_HIGHLIGHT_FRONT_SPRITE, j, k, 24, 24);
         }
     }
 
@@ -166,8 +166,8 @@ public class ClientBundleTooltip implements ClientTooltipComponent {
     }
 
     private void drawProgressbar(int i, int j, Font font, GuiGraphics guiGraphics) {
-        guiGraphics.blitSprite(RenderType::guiTextured, this.getProgressBarTexture(), i + 1, j, this.getProgressBarFill(), 13);
-        guiGraphics.blitSprite(RenderType::guiTextured, PROGRESSBAR_BORDER_SPRITE, i, j, 96, 13);
+        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.getProgressBarTexture(), i + 1, j, this.getProgressBarFill(), 13);
+        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, PROGRESSBAR_BORDER_SPRITE, i, j, 96, 13);
         Component component = this.getProgressBarFillText();
         if (component != null) {
             guiGraphics.drawCenteredString(font, component, i + 48, j + 3, 16777215);

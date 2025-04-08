@@ -390,7 +390,7 @@ public class GameTestHelper {
         this.assertBlockState(
             blockPos,
             blockState -> blockState.is(tagKey),
-            blockState -> Component.translatable("test.error.expected_block_tag", tagKey.location(), blockState.getBlock().getName())
+            blockState -> Component.translatable("test.error.expected_block_tag", Component.translationArg(tagKey.location()), blockState.getBlock().getName())
         );
     }
 

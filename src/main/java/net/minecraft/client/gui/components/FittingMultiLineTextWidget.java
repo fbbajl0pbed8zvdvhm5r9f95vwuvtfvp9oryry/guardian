@@ -51,10 +51,10 @@ public class FittingMultiLineTextWidget extends AbstractTextAreaWidget {
 
     @Override
     protected void renderContents(GuiGraphics guiGraphics, int i, int j, float f) {
-        guiGraphics.pose().pushPose();
-        guiGraphics.pose().translate(this.getInnerLeft(), this.getInnerTop(), 0.0F);
+        guiGraphics.pose().pushMatrix();
+        guiGraphics.pose().translate(this.getInnerLeft(), this.getInnerTop());
         this.multilineWidget.render(guiGraphics, i, j, f);
-        guiGraphics.pose().popPose();
+        guiGraphics.pose().popMatrix();
     }
 
     @Override

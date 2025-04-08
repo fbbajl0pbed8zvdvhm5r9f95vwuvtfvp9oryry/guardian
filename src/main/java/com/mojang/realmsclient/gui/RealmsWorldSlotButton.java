@@ -12,7 +12,8 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.gui.render.GuiLayer;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -106,23 +107,25 @@ public class RealmsWorldSlotButton extends Button {
                 m = ARGB.colorFromFloat(1.0F, 0.56F, 0.56F, 0.56F);
             }
 
-            guiGraphics.blit(RenderType::guiTextured, resourceLocation, k + 3, l + 3, 0.0F, 0.0F, 74, 74, 74, 74, 74, 74, m);
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, resourceLocation, k + 3, l + 3, 0.0F, 0.0F, 74, 74, 74, 74, 74, 74, m);
             if (bl && this.state.action != RealmsWorldSlotButton.Action.NOTHING) {
-                guiGraphics.blitSprite(RenderType::guiTextured, SLOT_FRAME_SPRITE, k, l, 80, 80);
+                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_FRAME_SPRITE, k, l, 80, 80);
             } else if (this.state.isCurrentlyActiveSlot) {
-                guiGraphics.blitSprite(RenderType::guiTextured, SLOT_FRAME_SPRITE, k, l, 80, 80, ARGB.colorFromFloat(1.0F, 0.8F, 0.8F, 0.8F));
+                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_FRAME_SPRITE, k, l, 80, 80, ARGB.colorFromFloat(1.0F, 0.8F, 0.8F, 0.8F));
             } else {
-                guiGraphics.blitSprite(RenderType::guiTextured, SLOT_FRAME_SPRITE, k, l, 80, 80, ARGB.colorFromFloat(1.0F, 0.56F, 0.56F, 0.56F));
+                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_FRAME_SPRITE, k, l, 80, 80, ARGB.colorFromFloat(1.0F, 0.56F, 0.56F, 0.56F));
             }
 
+            guiGraphics.pushGuiLayer(GuiLayer.SCREEN_SLOT_ICON_ABOVE_HIGHLIGHT);
             if (this.state.isCurrentlyActiveSlot) {
-                guiGraphics.blitSprite(RenderType::guiTextured, CHECKMARK_SPRITE, k + 67, l + 4, 9, 8);
+                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, CHECKMARK_SPRITE, k + 67, l + 4, 9, 8);
             }
 
             if (this.state.hardcore) {
-                guiGraphics.blitSprite(RenderType::guiTextured, RealmsMainScreen.HARDCORE_MODE_SPRITE, k + 3, l + 4, 9, 8);
+                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, RealmsMainScreen.HARDCORE_MODE_SPRITE, k + 3, l + 4, 9, 8);
             }
 
+            guiGraphics.popGuiLayer();
             Font font = Minecraft.getInstance().font;
             String string = this.state.slotName;
             if (font.width(string) > 64) {

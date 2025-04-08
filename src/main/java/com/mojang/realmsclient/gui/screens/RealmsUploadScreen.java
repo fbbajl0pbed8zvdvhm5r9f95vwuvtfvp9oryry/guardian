@@ -203,7 +203,7 @@ public class RealmsUploadScreen extends RealmsScreen implements RealmsWorldUploa
         this.uploadStatus.refreshBytesPerSecond();
         if (this.narrationRateLimiter.tryAcquire(1)) {
             Component component = this.createProgressNarrationMessage();
-            this.minecraft.getNarrator().sayNow(component);
+            this.minecraft.getNarrator().saySystemNow(component);
         }
     }
 

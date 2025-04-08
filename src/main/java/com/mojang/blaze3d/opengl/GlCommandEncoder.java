@@ -102,14 +102,7 @@ public class GlCommandEncoder implements CommandEncoder {
             throw new IllegalStateException("Close the existing render pass before creating a new one!");
         }
 
-        if (!gpuTexture.getFormat().hasColorAspect()) {
-            throw new IllegalStateException("Trying to clear a non-color texture as color");
-        }
-
-        if (gpuTexture.isClosed()) {
-            throw new IllegalStateException("Color texture is closed");
-        }
-
+        this.verifyColorTexture(gpuTexture);
         this.device.directStateAccess().bindFrameBufferTextures(this.drawFbo, ((GlTexture)gpuTexture).id, 0, 0, 36160);
         GL11.glClearColor(ARGB.redFloat(i), ARGB.greenFloat(i), ARGB.blueFloat(i), ARGB.alphaFloat(i));
         GlStateManager._disableScissorTest();
@@ -125,22 +118,8 @@ public class GlCommandEncoder implements CommandEncoder {
             throw new IllegalStateException("Close the existing render pass before creating a new one!");
         }
 
-        if (!gpuTexture.getFormat().hasColorAspect()) {
-            throw new IllegalStateException("Trying to clear a non-color texture as color");
-        }
-
-        if (!gpuTexture2.getFormat().hasDepthAspect()) {
-            throw new IllegalStateException("Trying to clear a non-depth texture as depth");
-        }
-
-        if (gpuTexture.isClosed()) {
-            throw new IllegalStateException("Color texture is closed");
-        }
-
-        if (gpuTexture2.isClosed()) {
-            throw new IllegalStateException("Depth texture is closed");
-        }
-
+        this.verifyColorTexture(gpuTexture);
+        this.verifyDepthTexture(gpuTexture2);
         int j = ((GlTexture)gpuTexture).getFbo(this.device.directStateAccess(), gpuTexture2);
         GlStateManager._glBindFramebuffer(36160, j);
         GlStateManager._disableScissorTest();
@@ -153,19 +132,59 @@ public class GlCommandEncoder implements CommandEncoder {
     }
 
     @Override
+    public void clearColorAndDepthTextures(GpuTexture gpuTexture, int i, GpuTexture gpuTexture2, double d, int j, int k, int l, int m) {
+        if (this.inRenderPass) {
+            throw new IllegalStateException("Close the existing render pass before creating a new one!");
+        }
+
+        this.verifyColorTexture(gpuTexture);
+        this.verifyDepthTexture(gpuTexture2);
+        this.verifyRegion(gpuTexture, j, k, l, m);
+        int n = ((GlTexture)gpuTexture).getFbo(this.device.directStateAccess(), gpuTexture2);
+        GlStateManager._glBindFramebuffer(36160, n);
+        GlStateManager._scissorBox(j, k, l, m);
+        GlStateManager._enableScissorTest();
+        GL11.glClearDepth(d);
+        GL11.glClearColor(ARGB.redFloat(i), ARGB.greenFloat(i), ARGB.blueFloat(i), ARGB.alphaFloat(i));
+        GlStateManager._depthMask(true);
+        GlStateManager._colorMask(true, true, true, true);
+        GlStateManager._clear(16640);
+        GlStateManager._glBindFramebuffer(36160, 0);
+    }
+
+    private void verifyRegion(GpuTexture gpuTexture, int i, int j, int k, int l) {
+        if (i < 0 || i >= gpuTexture.getWidth(0)) {
+            throw new IllegalArgumentException("regionX should not be outside of the texture");
+        }
+
+        if (j < 0 || j >= gpuTexture.getHeight(0)) {
+            throw new IllegalArgumentException("regionY should not be outside of the texture");
+        }
+
+        if (k <= 0) {
+            throw new IllegalArgumentException("regionWidth should be greater than 0");
+        }
+
+        if (i + k > gpuTexture.getWidth(0)) {
+            throw new IllegalArgumentException("regionWidth + regionX should be less than the texture width");
+        }
+
+        if (l <= 0) {
+            throw new IllegalArgumentException("regionHeight should be greater than 0");
+        }
+
+        if (j + l > gpuTexture.getHeight(0)) {
+            throw new IllegalArgumentException("regionWidth + regionX should be less than the texture height");
+        }
+    }
+
+    @Override
     public void clearDepthTexture(GpuTexture gpuTexture, double d) {
         if (this.inRenderPass) {
             throw new IllegalStateException("Close the existing render pass before creating a new one!");
         }
 
-        if (!gpuTexture.getFormat().hasDepthAspect()) {
-            throw new IllegalStateException("Trying to clear a non-depth texture as depth");
-        }
-
-        if (gpuTexture.isClosed()) {
-            throw new IllegalStateException("Depth texture is closed");
-        }
-
+        this.verifyDepthTexture(gpuTexture);
         this.device.directStateAccess().bindFrameBufferTextures(this.drawFbo, 0, ((GlTexture)gpuTexture).id, 0, 36160);
         GL11.glDrawBuffer(0);
         GL11.glClearDepth(d);
@@ -175,6 +194,26 @@ public class GlCommandEncoder implements CommandEncoder {
         GL11.glDrawBuffer(36064);
         GlStateManager._glFramebufferTexture2D(36160, 36096, 3553, 0, 0);
         GlStateManager._glBindFramebuffer(36160, 0);
+    }
+
+    private void verifyColorTexture(GpuTexture gpuTexture) {
+        if (!gpuTexture.getFormat().hasColorAspect()) {
+            throw new IllegalStateException("Trying to clear a non-color texture as color");
+        }
+
+        if (gpuTexture.isClosed()) {
+            throw new IllegalStateException("Color texture is closed");
+        }
+    }
+
+    private void verifyDepthTexture(GpuTexture gpuTexture) {
+        if (!gpuTexture.getFormat().hasDepthAspect()) {
+            throw new IllegalStateException("Trying to clear a non-depth texture as depth");
+        }
+
+        if (gpuTexture.isClosed()) {
+            throw new IllegalStateException("Depth texture is closed");
+        }
     }
 
     @Override
@@ -723,11 +762,9 @@ public class GlCommandEncoder implements CommandEncoder {
             uniform2.upload();
         }
 
-        if (glRenderPass.scissorState.isEnabled()) {
+        if (glRenderPass.isScissorEnabled()) {
             GlStateManager._enableScissorTest();
-            GlStateManager._scissorBox(
-                glRenderPass.scissorState.getX(), glRenderPass.scissorState.getY(), glRenderPass.scissorState.getWidth(), glRenderPass.scissorState.getHeight()
-            );
+            GlStateManager._scissorBox(glRenderPass.getScissorX(), glRenderPass.getScissorY(), glRenderPass.getScissorWidth(), glRenderPass.getScissorHeight());
         } else {
             GlStateManager._disableScissorTest();
         }

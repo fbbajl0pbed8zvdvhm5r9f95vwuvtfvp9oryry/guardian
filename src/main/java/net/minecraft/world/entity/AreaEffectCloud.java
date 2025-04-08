@@ -49,6 +49,8 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
     private static final int DEFAULT_WAIT_TIME = 20;
     private static final int DEFAULT_REAPPLICATION_DELAY = 20;
     private static final ColorParticleOption DEFAULT_PARTICLE = ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, -1);
+    @Nullable
+    private ParticleOptions customParticle;
     private PotionContents potionContents = PotionContents.EMPTY;
     private float potionDurationScale = 1.0F;
     private final Map<Entity, Integer> victims = Maps.newHashMap();
@@ -101,18 +103,24 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
 
     public void setPotionContents(PotionContents potionContents) {
         this.potionContents = potionContents;
-        this.updateColor();
+        this.updateParticle();
+    }
+
+    public void setCustomParticle(@Nullable ParticleOptions particleOptions) {
+        this.customParticle = particleOptions;
+        this.updateParticle();
     }
 
     public void setPotionDurationScale(float f) {
         this.potionDurationScale = f;
     }
 
-    private void updateColor() {
-        ParticleOptions particleOptions = this.entityData.get(DATA_PARTICLE);
-        if (particleOptions instanceof ColorParticleOption colorParticleOption) {
-            int i = this.potionContents.equals(PotionContents.EMPTY) ? 0 : this.potionContents.getColor();
-            this.entityData.set(DATA_PARTICLE, ColorParticleOption.create(colorParticleOption.getType(), ARGB.opaque(i)));
+    private void updateParticle() {
+        if (this.customParticle != null) {
+            this.entityData.set(DATA_PARTICLE, this.customParticle);
+        } else {
+            int i = ARGB.opaque(this.potionContents.getColor());
+            this.entityData.set(DATA_PARTICLE, ColorParticleOption.create(DEFAULT_PARTICLE.getType(), i));
         }
     }
 
@@ -122,10 +130,6 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
 
     public ParticleOptions getParticle() {
         return this.getEntityData().get(DATA_PARTICLE);
-    }
-
-    public void setParticle(ParticleOptions particleOptions) {
-        this.getEntityData().set(DATA_PARTICLE, particleOptions);
     }
 
     protected void setWaiting(boolean bl) {
@@ -177,7 +181,7 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
                 double n = this.getZ() + Mth.sin(l) * m;
                 if (particleOptions.getType() == ParticleTypes.ENTITY_EFFECT) {
                     if (bl && this.random.nextBoolean()) {
-                        this.level().addAlwaysVisibleParticle(ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, -1), d, e, n, 0.0, 0.0, 0.0);
+                        this.level().addAlwaysVisibleParticle(DEFAULT_PARTICLE, d, e, n, 0.0, 0.0, 0.0);
                     } else {
                         this.level().addAlwaysVisibleParticle(particleOptions, d, e, n, 0.0, 0.0, 0.0);
                     }
@@ -335,7 +339,7 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
         this.setRadius(compoundTag.getFloatOr("Radius", 3.0F));
         this.ownerUUID = compoundTag.read("Owner", UUIDUtil.CODEC).orElse(null);
         RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        this.setParticle(compoundTag.read("Particle", ParticleTypes.CODEC, registryOps).orElse(DEFAULT_PARTICLE));
+        this.setCustomParticle(compoundTag.read("custom_particle", ParticleTypes.CODEC, registryOps).orElse(null));
         this.setPotionContents(compoundTag.read("potion_contents", PotionContents.CODEC, registryOps).orElse(PotionContents.EMPTY));
         this.potionDurationScale = compoundTag.getFloatOr("potion_duration_scale", 1.0F);
     }
@@ -351,7 +355,7 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
         compoundTag.putFloat("RadiusPerTick", this.radiusPerTick);
         compoundTag.putFloat("Radius", this.getRadius());
         RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        compoundTag.store("Particle", ParticleTypes.CODEC, registryOps, this.getParticle());
+        compoundTag.storeNullable("custom_particle", ParticleTypes.CODEC, registryOps, this.customParticle);
         compoundTag.storeNullable("Owner", UUIDUtil.CODEC, this.ownerUUID);
         if (!this.potionContents.equals(PotionContents.EMPTY)) {
             compoundTag.store("potion_contents", PotionContents.CODEC, registryOps, this.potionContents);

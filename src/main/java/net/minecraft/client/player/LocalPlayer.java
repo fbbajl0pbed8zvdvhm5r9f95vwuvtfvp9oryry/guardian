@@ -31,6 +31,7 @@ import net.minecraft.client.resources.sounds.AmbientSoundHandler;
 import net.minecraft.client.resources.sounds.BiomeAmbientSoundsHandler;
 import net.minecraft.client.resources.sounds.BubbleColumnAmbientSoundHandler;
 import net.minecraft.client.resources.sounds.ElytraOnPlayerSoundInstance;
+import net.minecraft.client.resources.sounds.RidingHappyGhastSoundInstance;
 import net.minecraft.client.resources.sounds.RidingMinecartSoundInstance;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.UnderwaterAmbientSoundHandler;
@@ -66,6 +67,7 @@ import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.PlayerRideableJumping;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.HappyGhast;
 import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.entity.vehicle.AbstractBoat;
@@ -124,6 +126,7 @@ public class LocalPlayer extends AbstractClientPlayer {
     private Input lastSentInput = Input.EMPTY;
     protected final Minecraft minecraft;
     protected int sprintTriggerTime;
+    public int experienceDisplayStartTick;
     public float yBob;
     public float xBob;
     public float yBobO;
@@ -177,6 +180,8 @@ public class LocalPlayer extends AbstractClientPlayer {
         if (entity instanceof AbstractMinecart) {
             this.minecraft.getSoundManager().play(new RidingMinecartSoundInstance(this, (AbstractMinecart)entity, true));
             this.minecraft.getSoundManager().play(new RidingMinecartSoundInstance(this, (AbstractMinecart)entity, false));
+        } else if (entity instanceof HappyGhast) {
+            this.minecraft.getSoundManager().play(new RidingHappyGhastSoundInstance(this, (HappyGhast)entity));
         }
 
         return true;
@@ -449,6 +454,7 @@ public class LocalPlayer extends AbstractClientPlayer {
         this.experienceProgress = f;
         this.totalExperience = i;
         this.experienceLevel = j;
+        this.experienceDisplayStartTick = this.tickCount;
     }
 
     @Override

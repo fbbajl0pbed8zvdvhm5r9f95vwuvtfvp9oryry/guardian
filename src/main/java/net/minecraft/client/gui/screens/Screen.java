@@ -34,11 +34,12 @@ import net.minecraft.client.gui.narration.ScreenNarrationCollector;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.navigation.ScreenDirection;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.gui.render.GuiLayer;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.client.renderer.CubeMap;
 import net.minecraft.client.renderer.PanoramaRenderer;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -105,17 +106,22 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     }
 
     public final void renderWithTooltip(GuiGraphics guiGraphics, int i, int j, float f) {
+        guiGraphics.pushGuiLayer(GuiLayer.SCREEN_BACKGROUND);
+        this.renderBackground(guiGraphics, i, j, f);
+        guiGraphics.popPushGuiLayer(GuiLayer.SCREEN);
         this.render(guiGraphics, i, j, f);
         if (this.deferredTooltipRendering != null) {
+            guiGraphics.pushGuiLayer(GuiLayer.SCREEN_TOOLTIP);
             guiGraphics.renderTooltip(this.font, this.deferredTooltipRendering.tooltip(), this.deferredTooltipRendering.positioner(), i, j);
             this.deferredTooltipRendering = null;
+            guiGraphics.popGuiLayer();
         }
+
+        guiGraphics.popGuiLayer();
     }
 
     @Override
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        this.renderBackground(guiGraphics, i, j, f);
-
         for (Renderable renderable : this.renderables) {
             renderable.render(guiGraphics, i, j, f);
         }
@@ -372,7 +378,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
 
     public static void renderMenuBackgroundTexture(GuiGraphics guiGraphics, ResourceLocation resourceLocation, int i, int j, float f, float g, int k, int l) {
         int m = 32;
-        guiGraphics.blit(RenderType::guiTextured, resourceLocation, i, j, f, g, k, l, 32, 32);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, resourceLocation, i, j, f, g, k, l, 32, 32);
     }
 
     public void renderTransparentBackground(GuiGraphics guiGraphics) {
@@ -497,7 +503,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         this.narrationState.update(this::updateNarrationState);
         String string = this.narrationState.collectNarrationText(!bl);
         if (!string.isEmpty()) {
-            this.minecraft.getNarrator().sayNow(string);
+            this.minecraft.getNarrator().saySystemNow(string);
         }
     }
 

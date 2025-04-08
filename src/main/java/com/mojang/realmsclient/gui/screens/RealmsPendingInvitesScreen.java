@@ -20,7 +20,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.realms.RealmsScreen;
@@ -65,7 +65,7 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
             List<RealmsPendingInvitesScreen.Entry> list2 = list.stream().map(pendingInvite -> new RealmsPendingInvitesScreen.Entry(pendingInvite)).toList();
             this.pendingInvitationSelectionList.replaceEntries(list2);
             if (list2.isEmpty()) {
-                this.minecraft.getNarrator().say(NO_PENDING_INVITES_TEXT);
+                this.minecraft.getNarrator().saySystemQueued(NO_PENDING_INVITES_TEXT);
             }
         }, this.screenExecutor);
         this.addRenderableWidget(this.pendingInvitationSelectionList);
@@ -189,7 +189,12 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
             @Override
             protected void draw(GuiGraphics guiGraphics, int i, int j, boolean bl) {
                 guiGraphics.blitSprite(
-                    RenderType::guiTextured, bl ? RealmsPendingInvitesScreen.ACCEPT_HIGHLIGHTED_SPRITE : RealmsPendingInvitesScreen.ACCEPT_SPRITE, i, j, 18, 18
+                    RenderPipelines.GUI_TEXTURED,
+                    bl ? RealmsPendingInvitesScreen.ACCEPT_HIGHLIGHTED_SPRITE : RealmsPendingInvitesScreen.ACCEPT_SPRITE,
+                    i,
+                    j,
+                    18,
+                    18
                 );
                 if (bl) {
                     RealmsPendingInvitesScreen.this.toolTip = RealmsPendingInvitesScreen.ACCEPT_INVITE;
@@ -211,7 +216,12 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
             @Override
             protected void draw(GuiGraphics guiGraphics, int i, int j, boolean bl) {
                 guiGraphics.blitSprite(
-                    RenderType::guiTextured, bl ? RealmsPendingInvitesScreen.REJECT_HIGHLIGHTED_SPRITE : RealmsPendingInvitesScreen.REJECT_SPRITE, i, j, 18, 18
+                    RenderPipelines.GUI_TEXTURED,
+                    bl ? RealmsPendingInvitesScreen.REJECT_HIGHLIGHTED_SPRITE : RealmsPendingInvitesScreen.REJECT_SPRITE,
+                    i,
+                    j,
+                    18,
+                    18
                 );
                 if (bl) {
                     RealmsPendingInvitesScreen.this.toolTip = RealmsPendingInvitesScreen.REJECT_INVITE;

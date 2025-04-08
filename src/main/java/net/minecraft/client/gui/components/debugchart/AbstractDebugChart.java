@@ -4,7 +4,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.debugchart.SampleStorage;
@@ -32,7 +31,7 @@ public abstract class AbstractDebugChart {
 
     public void drawChart(GuiGraphics guiGraphics, int i, int j) {
         int k = guiGraphics.guiHeight();
-        guiGraphics.fill(RenderType.guiOverlay(), i, k - 60, i + j, k, -1873784752);
+        guiGraphics.fill(i, k - 60, i + j, k, -1873784752);
         long l = 0L;
         long m = 2147483647L;
         long n = -2147483648L;
@@ -49,10 +48,10 @@ public abstract class AbstractDebugChart {
             this.drawDimensions(guiGraphics, k, r, s);
         }
 
-        guiGraphics.hLine(RenderType.guiOverlay(), i, i + j - 1, k - 60, -1);
-        guiGraphics.hLine(RenderType.guiOverlay(), i, i + j - 1, k - 1, -1);
-        guiGraphics.vLine(RenderType.guiOverlay(), i, k - 60, k, -1);
-        guiGraphics.vLine(RenderType.guiOverlay(), i + j - 1, k - 60, k, -1);
+        guiGraphics.hLine(i, i + j - 1, k - 60, -1);
+        guiGraphics.hLine(i, i + j - 1, k - 1, -1);
+        guiGraphics.vLine(i, k - 60, k, -1);
+        guiGraphics.vLine(i + j - 1, k - 60, k, -1);
         if (p > 0) {
             String string = this.toDisplayString(m) + " min";
             String string2 = this.toDisplayString((double)l / p) + " avg";
@@ -74,7 +73,7 @@ public abstract class AbstractDebugChart {
         long l = this.sampleStorage.get(k);
         int m = this.getSampleHeight(l);
         int n = this.getSampleColor(l);
-        guiGraphics.fill(RenderType.guiOverlay(), j, i - m, j + 1, i, n);
+        guiGraphics.fill(j, i - m, j + 1, i, n);
     }
 
     protected void drawAdditionalDimensions(GuiGraphics guiGraphics, int i, int j, int k) {
@@ -88,7 +87,7 @@ public abstract class AbstractDebugChart {
     }
 
     protected void drawStringWithShade(GuiGraphics guiGraphics, String string, int i, int j) {
-        guiGraphics.fill(RenderType.guiOverlay(), i, j, i + this.font.width(string) + 1, j + 9, -1873784752);
+        guiGraphics.fill(i, j, i + this.font.width(string) + 1, j + 9, -1873784752);
         guiGraphics.drawString(this.font, string, i + 1, j + 1, 14737632, false);
     }
 

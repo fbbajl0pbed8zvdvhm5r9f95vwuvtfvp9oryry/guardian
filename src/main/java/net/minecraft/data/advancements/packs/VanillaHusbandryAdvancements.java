@@ -57,6 +57,7 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
     public static final List<EntityType<?>> BREEDABLE_ANIMALS = List.of(
@@ -658,6 +659,23 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
                 )
             )
             .save(consumer, "husbandry/repair_wolf_armor");
+        Advancement.Builder.advancement()
+            .parent(advancementHolder)
+            .display(
+                Items.DRIED_GHAST,
+                Component.translatable("advancements.husbandry.place_dried_ghast_in_water.title"),
+                Component.translatable("advancements.husbandry.place_dried_ghast_in_water.description"),
+                null,
+                AdvancementType.TASK,
+                true,
+                true,
+                false
+            )
+            .addCriterion(
+                "place_dried_ghast_in_water",
+                ItemUsedOnLocationTrigger.TriggerInstance.placedBlockWithProperties(Blocks.DRIED_GHAST, BlockStateProperties.WATERLOGGED, true)
+            )
+            .save(consumer, "husbandry/place_dried_ghast_in_water");
     }
 
     public static AdvancementHolder createBreedAllAnimalsAdvancement(

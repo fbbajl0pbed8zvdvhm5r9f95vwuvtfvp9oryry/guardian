@@ -22,8 +22,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.GameRules;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
@@ -185,7 +185,10 @@ public class FillCommand {
             throw ERROR_AREA_TOO_LARGE.create(j, i);
         }
 
-        List<BlockPos> list = Lists.newArrayList();
+        record UpdatedPosition(BlockPos pos, BlockState oldState) {
+        }
+
+        List<UpdatedPosition> list = Lists.newArrayList();
         ServerLevel serverLevel = commandSourceStack.getLevel();
         if (serverLevel.isDebug()) {
             throw ERROR_FAILED.create();
@@ -197,6 +200,7 @@ public class FillCommand {
             boundingBox.minX(), boundingBox.minY(), boundingBox.minZ(), boundingBox.maxX(), boundingBox.maxY(), boundingBox.maxZ()
         )) {
             if (predicate == null || predicate.test(new BlockInWorld(serverLevel, blockPos, true))) {
+                BlockState blockState = serverLevel.getBlockState(blockPos);
                 boolean bl2 = false;
                 if (mode.affector.affect(serverLevel, blockPos)) {
                     bl2 = true;
@@ -213,7 +217,7 @@ public class FillCommand {
                     }
                 } else {
                     if (!bl) {
-                        list.add(blockPos.immutable());
+                        list.add(new UpdatedPosition(blockPos.immutable(), blockState));
                     }
 
                     k++;
@@ -221,9 +225,8 @@ public class FillCommand {
             }
         }
 
-        for (BlockPos blockPos2 : list) {
-            Block block = serverLevel.getBlockState(blockPos2).getBlock();
-            serverLevel.updateNeighborsAt(blockPos2, block);
+        for (UpdatedPosition updatedPosition : list) {
+            serverLevel.updateNeighboursOnBlockSet(updatedPosition.pos, updatedPosition.oldState);
         }
 
         if (k == 0) {

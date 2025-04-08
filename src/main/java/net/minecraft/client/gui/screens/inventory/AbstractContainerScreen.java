@@ -14,9 +14,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.BundleMouseActions;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.ItemSlotMouseAction;
+import net.minecraft.client.gui.render.GuiLayer;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -36,8 +37,6 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
     protected static final int BACKGROUND_TEXTURE_HEIGHT = 256;
     private static final float SNAPBACK_SPEED = 100.0F;
     private static final int QUICKDROP_DELAY = 500;
-    public static final int SLOT_ITEM_BLIT_OFFSET = 100;
-    private static final int HOVER_ITEM_BLIT_OFFSET = 200;
     protected int imageWidth = 176;
     protected int imageHeight = 166;
     protected int titleLabelX;
@@ -106,13 +105,17 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         int k = this.leftPos;
         int l = this.topPos;
         super.render(guiGraphics, i, j, f);
-        guiGraphics.pose().pushPose();
-        guiGraphics.pose().translate(k, l, 0.0F);
+        guiGraphics.pose().pushMatrix();
+        guiGraphics.pose().translate(k, l);
         Slot slot = this.hoveredSlot;
         this.hoveredSlot = this.getHoveredSlot(i, j);
+        guiGraphics.pushGuiLayer(GuiLayer.SCREEN_SLOT_HIGHLIGHT_BACK);
         this.renderSlotHighlightBack(guiGraphics);
+        guiGraphics.popPushGuiLayer(GuiLayer.SCREEN_SLOT);
         this.renderSlots(guiGraphics);
+        guiGraphics.popPushGuiLayer(GuiLayer.SCREEN_SLOT_HIGHLIGHT_FRONT);
         this.renderSlotHighlightFront(guiGraphics);
+        guiGraphics.popGuiLayer();
         if (slot != null && slot != this.hoveredSlot) {
             this.onStopHovering(slot);
         }
@@ -149,7 +152,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
             this.renderFloatingItem(guiGraphics, this.snapbackItem, q, r, null);
         }
 
-        guiGraphics.pose().popPose();
+        guiGraphics.pose().popMatrix();
     }
 
     protected void renderSlots(GuiGraphics guiGraphics) {
@@ -182,13 +185,13 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
 
     private void renderSlotHighlightBack(GuiGraphics guiGraphics) {
         if (this.hoveredSlot != null && this.hoveredSlot.isHighlightable()) {
-            guiGraphics.blitSprite(RenderType::guiTextured, SLOT_HIGHLIGHT_BACK_SPRITE, this.hoveredSlot.x - 4, this.hoveredSlot.y - 4, 24, 24);
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_HIGHLIGHT_BACK_SPRITE, this.hoveredSlot.x - 4, this.hoveredSlot.y - 4, 24, 24);
         }
     }
 
     private void renderSlotHighlightFront(GuiGraphics guiGraphics) {
         if (this.hoveredSlot != null && this.hoveredSlot.isHighlightable()) {
-            guiGraphics.blitSprite(RenderType::guiTexturedOverlay, SLOT_HIGHLIGHT_FRONT_SPRITE, this.hoveredSlot.x - 4, this.hoveredSlot.y - 4, 24, 24);
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_HIGHLIGHT_FRONT_SPRITE, this.hoveredSlot.x - 4, this.hoveredSlot.y - 4, 24, 24);
         }
     }
 
@@ -212,11 +215,8 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
     }
 
     private void renderFloatingItem(GuiGraphics guiGraphics, ItemStack itemStack, int i, int j, @Nullable String string) {
-        guiGraphics.pose().pushPose();
-        guiGraphics.pose().translate(0.0F, 0.0F, 232.0F);
         guiGraphics.renderItem(itemStack, i, j);
-        guiGraphics.renderItemDecorations(this.font, itemStack, i, j - (this.draggingItem.isEmpty() ? 0 : 8), string);
-        guiGraphics.pose().popPose();
+        guiGraphics.renderItemDecorations(GuiGraphics.ItemSlotContext.SCREEN, this.font, itemStack, i, j - (this.draggingItem.isEmpty() ? 0 : 8), string);
     }
 
     protected void renderLabels(GuiGraphics guiGraphics, int i, int j) {
@@ -258,12 +258,10 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
             }
         }
 
-        guiGraphics.pose().pushPose();
-        guiGraphics.pose().translate(0.0F, 0.0F, 100.0F);
         if (itemStack.isEmpty() && slot.isActive()) {
             ResourceLocation resourceLocation = slot.getNoItemIcon();
             if (resourceLocation != null) {
-                guiGraphics.blitSprite(RenderType::guiTextured, resourceLocation, i, j, 16, 16);
+                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, i, j, 16, 16);
                 bl2 = true;
             }
         }
@@ -280,10 +278,8 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
                 guiGraphics.renderItem(itemStack, i, j, n);
             }
 
-            guiGraphics.renderItemDecorations(this.font, itemStack, i, j, string);
+            guiGraphics.renderItemDecorations(GuiGraphics.ItemSlotContext.SCREEN, this.font, itemStack, i, j, string);
         }
-
-        guiGraphics.pose().popPose();
     }
 
     private void recalculateQuickCraftRemaining() {

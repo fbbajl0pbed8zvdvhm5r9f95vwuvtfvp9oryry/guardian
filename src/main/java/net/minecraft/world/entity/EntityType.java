@@ -40,6 +40,7 @@ import net.minecraft.world.entity.animal.Cod;
 import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.animal.Dolphin;
 import net.minecraft.world.entity.animal.Fox;
+import net.minecraft.world.entity.animal.HappyGhast;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.animal.MushroomCow;
 import net.minecraft.world.entity.animal.Ocelot;
@@ -496,6 +497,15 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
             .sized(4.0F, 4.0F)
             .eyeHeight(2.6F)
             .passengerAttachments(4.0625F)
+            .ridingOffset(0.5F)
+            .clientTrackingRange(10)
+    );
+    public static final EntityType<HappyGhast> HAPPY_GHAST = register(
+        "happy_ghast",
+        EntityType.Builder.of(HappyGhast::new, MobCategory.CREATURE)
+            .sized(4.0F, 4.0F)
+            .eyeHeight(2.6F)
+            .passengerAttachments(new Vec3(0.0, 4.0, 1.8), new Vec3(-1.8, 4.0, 0.0), new Vec3(0.0, 4.0, -1.8), new Vec3(1.8, 4.0, 0.0))
             .ridingOffset(0.5F)
             .clientTrackingRange(10)
     );

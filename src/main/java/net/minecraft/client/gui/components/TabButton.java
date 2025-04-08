@@ -10,7 +10,7 @@ import net.minecraft.client.gui.components.tabs.TabManager;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -40,15 +40,16 @@ public class TabButton extends AbstractWidget {
     @Override
     public void renderWidget(GuiGraphics guiGraphics, int i, int j, float f) {
         guiGraphics.blitSprite(
-            RenderType::guiTextured, SPRITES.get(this.isSelected(), this.isHoveredOrFocused()), this.getX(), this.getY(), this.width, this.height
+            RenderPipelines.GUI_TEXTURED, SPRITES.get(this.isSelected(), this.isHoveredOrFocused()), this.getX(), this.getY(), this.width, this.height
         );
         Font font = Minecraft.getInstance().font;
         int k = this.active ? -1 : -6250336;
-        this.renderString(guiGraphics, font, k);
         if (this.isSelected()) {
             this.renderMenuBackground(guiGraphics, this.getX() + 2, this.getY() + 2, this.getRight() - 2, this.getBottom());
             this.renderFocusUnderline(guiGraphics, font, k);
         }
+
+        this.renderString(guiGraphics, font, k);
     }
 
     protected void renderMenuBackground(GuiGraphics guiGraphics, int i, int j, int k, int l) {

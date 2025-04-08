@@ -64,7 +64,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -94,6 +93,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.Spawner;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
+import org.apache.commons.lang3.function.TriConsumer;
 import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.slf4j.Logger;
 
@@ -924,72 +924,18 @@ public final class ItemStack implements DataComponentHolder {
         if (tooltipDisplay.shows(DataComponents.ATTRIBUTE_MODIFIERS)) {
             for (EquipmentSlotGroup equipmentSlotGroup : EquipmentSlotGroup.values()) {
                 MutableBoolean mutableBoolean = new MutableBoolean(true);
-                this.forEachModifier(equipmentSlotGroup, (holder, attributeModifier) -> {
-                    if (mutableBoolean.isTrue()) {
-                        consumer.accept(CommonComponents.EMPTY);
-                        consumer.accept(Component.translatable("item.modifiers." + equipmentSlotGroup.getSerializedName()).withStyle(ChatFormatting.GRAY));
-                        mutableBoolean.setFalse();
-                    }
+                this.forEachModifier(equipmentSlotGroup, (holder, attributeModifier, display) -> {
+                    if (display != ItemAttributeModifiers.Display.hidden()) {
+                        if (mutableBoolean.isTrue()) {
+                            consumer.accept(CommonComponents.EMPTY);
+                            consumer.accept(Component.translatable("item.modifiers." + equipmentSlotGroup.getSerializedName()).withStyle(ChatFormatting.GRAY));
+                            mutableBoolean.setFalse();
+                        }
 
-                    this.addModifierTooltip(consumer, player, holder, attributeModifier);
+                        display.apply(consumer, player, holder, attributeModifier);
+                    }
                 });
             }
-        }
-    }
-
-    private void addModifierTooltip(Consumer<Component> consumer, @Nullable Player player, Holder<Attribute> holder, AttributeModifier attributeModifier) {
-        double d = attributeModifier.amount();
-        boolean bl = false;
-        if (player != null) {
-            if (attributeModifier.is(Item.BASE_ATTACK_DAMAGE_ID)) {
-                d += player.getAttributeBaseValue(Attributes.ATTACK_DAMAGE);
-                bl = true;
-            } else if (attributeModifier.is(Item.BASE_ATTACK_SPEED_ID)) {
-                d += player.getAttributeBaseValue(Attributes.ATTACK_SPEED);
-                bl = true;
-            }
-        }
-
-        double e;
-        if (attributeModifier.operation() == AttributeModifier.Operation.ADD_MULTIPLIED_BASE
-            || attributeModifier.operation() == AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL) {
-            e = d * 100.0;
-        } else if (holder.is(Attributes.KNOCKBACK_RESISTANCE)) {
-            e = d * 10.0;
-        } else {
-            e = d;
-        }
-
-        if (bl) {
-            consumer.accept(
-                CommonComponents.space()
-                    .append(
-                        Component.translatable(
-                            "attribute.modifier.equals." + attributeModifier.operation().id(),
-                            ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(e),
-                            Component.translatable(holder.value().getDescriptionId())
-                        )
-                    )
-                    .withStyle(ChatFormatting.DARK_GREEN)
-            );
-        } else if (d > 0.0) {
-            consumer.accept(
-                Component.translatable(
-                        "attribute.modifier.plus." + attributeModifier.operation().id(),
-                        ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(e),
-                        Component.translatable(holder.value().getDescriptionId())
-                    )
-                    .withStyle(holder.value().getStyle(true))
-            );
-        } else if (d < 0.0) {
-            consumer.accept(
-                Component.translatable(
-                        "attribute.modifier.take." + attributeModifier.operation().id(),
-                        ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(-e),
-                        Component.translatable(holder.value().getDescriptionId())
-                    )
-                    .withStyle(holder.value().getStyle(false))
-            );
         }
     }
 
@@ -1052,10 +998,16 @@ public final class ItemStack implements DataComponentHolder {
         return !this.isEmpty() ? this.entityRepresentation : null;
     }
 
-    public void forEachModifier(EquipmentSlotGroup equipmentSlotGroup, BiConsumer<Holder<Attribute>, AttributeModifier> biConsumer) {
+    public void forEachModifier(
+        EquipmentSlotGroup equipmentSlotGroup, TriConsumer<Holder<Attribute>, AttributeModifier, ItemAttributeModifiers.Display> triConsumer
+    ) {
         ItemAttributeModifiers itemAttributeModifiers = this.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
-        itemAttributeModifiers.forEach(equipmentSlotGroup, biConsumer);
-        EnchantmentHelper.forEachModifier(this, equipmentSlotGroup, biConsumer);
+        itemAttributeModifiers.forEach(equipmentSlotGroup, triConsumer);
+        EnchantmentHelper.forEachModifier(
+            this,
+            equipmentSlotGroup,
+            (holder, attributeModifier) -> triConsumer.accept(holder, attributeModifier, ItemAttributeModifiers.Display.attributeModifiers())
+        );
     }
 
     public void forEachModifier(EquipmentSlot equipmentSlot, BiConsumer<Holder<Attribute>, AttributeModifier> biConsumer) {

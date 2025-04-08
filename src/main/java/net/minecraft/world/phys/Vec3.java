@@ -248,6 +248,10 @@ public class Vec3 implements Position {
         return new Vec3(d, e, i);
     }
 
+    public Vec3 rotateClockwise90() {
+        return new Vec3(-this.z, this.y, this.x);
+    }
+
     public static Vec3 directionFromRotation(Vec2 vec2) {
         return directionFromRotation(vec2.x, vec2.y);
     }

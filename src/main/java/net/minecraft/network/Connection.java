@@ -293,7 +293,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
         this.disconnectListener = clientboundPacketListener;
         this.runOnceConnected(connection -> {
             this.setupInboundProtocol(protocolInfo2, clientboundPacketListener);
-            connection.sendPacket(new ClientIntentionPacket(SharedConstants.getCurrentVersion().getProtocolVersion(), string, i, clientIntent), null, true);
+            connection.sendPacket(new ClientIntentionPacket(SharedConstants.getCurrentVersion().protocolVersion(), string, i, clientIntent), null, true);
             this.setupOutboundProtocol(protocolInfo);
         });
     }

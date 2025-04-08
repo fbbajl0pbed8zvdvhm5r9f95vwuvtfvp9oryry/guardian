@@ -93,6 +93,7 @@ import net.minecraft.server.PlayerAdvancements;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.server.network.TextFilter;
 import net.minecraft.server.players.PlayerList;
+import net.minecraft.server.waypoints.ServerWaypointManager;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.ServerRecipeBook;
@@ -129,6 +130,7 @@ import net.minecraft.world.entity.Relative;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.HappyGhast;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -204,6 +206,9 @@ public class ServerPlayer extends Player {
         ResourceLocation.withDefaultNamespace("creative_mode_entity_range"), 2.0, AttributeModifier.Operation.ADD_VALUE
     );
     private static final Component SPAWN_SET_MESSAGE = Component.translatable("block.minecraft.set_spawn");
+    private static final AttributeModifier WAYPOINT_TRANSMIT_RANGE_CROUCH_MODIFIER = new AttributeModifier(
+        ResourceLocation.withDefaultNamespace("waypoint_transmit_range_crouch"), -1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
+    );
     private static final boolean DEFAULT_SEEN_CREDITS = false;
     private static final boolean DEFAULT_SPAWN_EXTRA_PARTICLES_ON_FALL = false;
     public ServerGamePacketListenerImpl connection;
@@ -661,6 +666,15 @@ public class ServerPlayer extends Player {
                 attributeInstance2.removeModifier(CREATIVE_ENTITY_INTERACTION_RANGE_MODIFIER);
             }
         }
+
+        AttributeInstance attributeInstance3 = this.getAttribute(Attributes.WAYPOINT_TRANSMIT_RANGE);
+        if (attributeInstance3 != null) {
+            if (this.isCrouching()) {
+                attributeInstance3.addOrUpdateTransientModifier(WAYPOINT_TRANSMIT_RANGE_CROUCH_MODIFIER);
+            } else {
+                attributeInstance3.removeModifier(WAYPOINT_TRANSMIT_RANGE_CROUCH_MODIFIER);
+            }
+        }
     }
 
     public void doTick() {
@@ -940,6 +954,23 @@ public class ServerPlayer extends Player {
         }
     }
 
+    public boolean isReceivingWaypoints() {
+        return this.getAttributeValue(Attributes.WAYPOINT_RECEIVE_RANGE) > 0.0;
+    }
+
+    @Override
+    public void onAttributeModified(AttributeInstance attributeInstance) {
+        super.onAttributeModified(attributeInstance);
+        if (this.level() instanceof ServerLevel serverLevel && !this.firstTick && attributeInstance.getAttribute() == Attributes.WAYPOINT_RECEIVE_RANGE) {
+            ServerWaypointManager serverWaypointManager = serverLevel.getWaypointManager();
+            if (attributeInstance.getValue() > 0.0) {
+                serverWaypointManager.addPlayer(this);
+            } else {
+                serverWaypointManager.removePlayer(this);
+            }
+        }
+    }
+
     private static Optional<ServerPlayer.RespawnPosAngle> findRespawnAndUseSpawnBlock(
         ServerLevel serverLevel, ServerPlayer.RespawnConfig respawnConfig, boolean bl
     ) {
@@ -1039,6 +1070,7 @@ public class ServerPlayer extends Player {
         this.lastSentExp = -1;
         this.lastSentHealth = -1.0F;
         this.lastSentFood = -1;
+        this.teleportSpectators(teleportTransition, serverLevel2);
         return this;
     }
 
@@ -1356,6 +1388,8 @@ public class ServerPlayer extends Player {
                 this.awardStat(Stats.HORSE_ONE_CM, i);
             } else if (entity instanceof Strider) {
                 this.awardStat(Stats.STRIDER_ONE_CM, i);
+            } else if (entity instanceof HappyGhast) {
+                this.awardStat(Stats.HAPPY_GHAST_ONE_CM, i);
             }
         }
     }

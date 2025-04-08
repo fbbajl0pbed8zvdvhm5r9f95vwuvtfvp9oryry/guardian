@@ -116,7 +116,7 @@ public class ServerStatsCounter extends StatsCounter {
     protected String toJson() {
         JsonObject jsonObject = new JsonObject();
         jsonObject.add("stats", STATS_CODEC.encodeStart(JsonOps.INSTANCE, this.stats).getOrThrow());
-        jsonObject.addProperty("DataVersion", SharedConstants.getCurrentVersion().getDataVersion().getVersion());
+        jsonObject.addProperty("DataVersion", SharedConstants.getCurrentVersion().dataVersion().version());
         return jsonObject.toString();
     }
 

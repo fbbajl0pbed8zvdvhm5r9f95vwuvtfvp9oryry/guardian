@@ -10,24 +10,24 @@ import net.minecraft.world.level.ChunkPos;
 
 public class SharedConstants {
     @Deprecated
-    public static final boolean SNAPSHOT = false;
+    public static final boolean SNAPSHOT = true;
     @Deprecated
-    public static final int WORLD_VERSION = 4325;
+    public static final int WORLD_VERSION = 4422;
     @Deprecated
     public static final String SERIES = "main";
     @Deprecated
-    public static final String VERSION_STRING = "1.21.5";
+    public static final String VERSION_STRING = "25w15a";
     @Deprecated
     public static final int RELEASE_NETWORK_PROTOCOL_VERSION = 770;
     @Deprecated
-    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 243;
-    public static final int SNBT_NAG_VERSION = 4292;
+    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 245;
+    public static final int SNBT_NAG_VERSION = 4420;
     private static final int SNAPSHOT_PROTOCOL_BIT = 30;
-    public static final boolean CRASH_EAGERLY = false;
+    public static final boolean CRASH_EAGERLY = true;
     @Deprecated
-    public static final int RESOURCE_PACK_FORMAT = 55;
+    public static final int RESOURCE_PACK_FORMAT = 56;
     @Deprecated
-    public static final int DATA_PACK_FORMAT = 71;
+    public static final int DATA_PACK_FORMAT = 72;
     @Deprecated
     public static final int LANGUAGE_FORMAT = 1;
     public static final int REPORT_FORMAT_VERSION = 1;
@@ -40,6 +40,7 @@ public class SharedConstants {
     public static final boolean DEBUG_HOTKEYS = false;
     public static final boolean DEBUG_UI_NARRATION = false;
     public static final boolean DEBUG_RENDER = false;
+    public static final boolean DEBUG_SHUFFLE_RENDER_PIPELINES = false;
     public static final boolean DEBUG_PATHFINDING = false;
     public static final boolean DEBUG_WATER = false;
     public static final boolean DEBUG_HEIGHTMAP = false;
@@ -161,7 +162,7 @@ public class SharedConstants {
     }
 
     public static int getProtocolVersion() {
-        return 770;
+        return 1073742069;
     }
 
     public static boolean debugVoidTerrain(ChunkPos chunkPos) {

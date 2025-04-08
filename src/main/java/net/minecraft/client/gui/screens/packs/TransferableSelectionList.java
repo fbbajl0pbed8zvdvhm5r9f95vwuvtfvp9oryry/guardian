@@ -7,9 +7,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.client.gui.components.ObjectSelectionList;
+import net.minecraft.client.gui.render.GuiLayer;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
@@ -144,14 +145,20 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
             PackCompatibility packCompatibility = this.pack.getCompatibility();
             if (!packCompatibility.isCompatible()) {
                 int p = k + l - 3 - (this.parent.scrollbarVisible() ? 7 : 0);
+                guiGraphics.pushGuiLayer(GuiLayer.SCREEN_SLOT_HIGHLIGHT_BACK);
                 guiGraphics.fill(k - 1, j - 1, p, j + m + 1, -8978432);
+                guiGraphics.popGuiLayer();
             }
 
-            guiGraphics.blit(RenderType::guiTextured, this.pack.getIconTexture(), k, j, 0.0F, 0.0F, 32, 32, 32, 32);
+            guiGraphics.pushGuiLayer(GuiLayer.SCREEN_SLOT);
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, this.pack.getIconTexture(), k, j, 0.0F, 0.0F, 32, 32, 32, 32);
+            guiGraphics.popGuiLayer();
             FormattedCharSequence formattedCharSequence = this.nameDisplayCache;
             MultiLineLabel multiLineLabel = this.descriptionDisplayCache;
             if (this.showHoverOverlay() && (this.minecraft.options.touchscreen().get() || bl || this.parent.getSelected() == this && this.parent.isFocused())) {
+                guiGraphics.pushGuiLayer(GuiLayer.SCREEN_SLOT_HIGHLIGHT_FRONT);
                 guiGraphics.fill(k, j, k + 32, j + 32, -1601138544);
+                guiGraphics.popGuiLayer();
                 int q = n - k;
                 int r = o - j;
                 if (!this.pack.getCompatibility().isCompatible()) {
@@ -159,37 +166,40 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
                     multiLineLabel = this.incompatibleDescriptionDisplayCache;
                 }
 
+                guiGraphics.pushGuiLayer(GuiLayer.SCREEN_SLOT_ICON_ABOVE_HIGHLIGHT);
                 if (this.pack.canSelect()) {
                     if (q < 32) {
-                        guiGraphics.blitSprite(RenderType::guiTextured, TransferableSelectionList.SELECT_HIGHLIGHTED_SPRITE, k, j, 32, 32);
+                        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, TransferableSelectionList.SELECT_HIGHLIGHTED_SPRITE, k, j, 32, 32);
                     } else {
-                        guiGraphics.blitSprite(RenderType::guiTextured, TransferableSelectionList.SELECT_SPRITE, k, j, 32, 32);
+                        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, TransferableSelectionList.SELECT_SPRITE, k, j, 32, 32);
                     }
                 } else {
                     if (this.pack.canUnselect()) {
                         if (q < 16) {
-                            guiGraphics.blitSprite(RenderType::guiTextured, TransferableSelectionList.UNSELECT_HIGHLIGHTED_SPRITE, k, j, 32, 32);
+                            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, TransferableSelectionList.UNSELECT_HIGHLIGHTED_SPRITE, k, j, 32, 32);
                         } else {
-                            guiGraphics.blitSprite(RenderType::guiTextured, TransferableSelectionList.UNSELECT_SPRITE, k, j, 32, 32);
+                            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, TransferableSelectionList.UNSELECT_SPRITE, k, j, 32, 32);
                         }
                     }
 
                     if (this.pack.canMoveUp()) {
                         if (q < 32 && q > 16 && r < 16) {
-                            guiGraphics.blitSprite(RenderType::guiTextured, TransferableSelectionList.MOVE_UP_HIGHLIGHTED_SPRITE, k, j, 32, 32);
+                            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, TransferableSelectionList.MOVE_UP_HIGHLIGHTED_SPRITE, k, j, 32, 32);
                         } else {
-                            guiGraphics.blitSprite(RenderType::guiTextured, TransferableSelectionList.MOVE_UP_SPRITE, k, j, 32, 32);
+                            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, TransferableSelectionList.MOVE_UP_SPRITE, k, j, 32, 32);
                         }
                     }
 
                     if (this.pack.canMoveDown()) {
                         if (q < 32 && q > 16 && r > 16) {
-                            guiGraphics.blitSprite(RenderType::guiTextured, TransferableSelectionList.MOVE_DOWN_HIGHLIGHTED_SPRITE, k, j, 32, 32);
+                            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, TransferableSelectionList.MOVE_DOWN_HIGHLIGHTED_SPRITE, k, j, 32, 32);
                         } else {
-                            guiGraphics.blitSprite(RenderType::guiTextured, TransferableSelectionList.MOVE_DOWN_SPRITE, k, j, 32, 32);
+                            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, TransferableSelectionList.MOVE_DOWN_SPRITE, k, j, 32, 32);
                         }
                     }
                 }
+
+                guiGraphics.popGuiLayer();
             }
 
             guiGraphics.drawString(this.minecraft.font, formattedCharSequence, k + 32 + 2, j + 1, 16777215);

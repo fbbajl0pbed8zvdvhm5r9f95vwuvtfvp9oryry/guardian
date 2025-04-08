@@ -101,7 +101,7 @@ public class RealmsInviteScreen extends RealmsScreen {
 
     private void showMessage(Component component) {
         this.message = component;
-        this.minecraft.getNarrator().sayNow(component);
+        this.minecraft.getNarrator().saySystemNow(component);
     }
 
     @Override

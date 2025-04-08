@@ -69,6 +69,9 @@ public final class ItemTags {
     public static final TagKey<Item> CAT_FOOD = bind("cat_food");
     public static final TagKey<Item> HORSE_FOOD = bind("horse_food");
     public static final TagKey<Item> HORSE_TEMPT_ITEMS = bind("horse_tempt_items");
+    public static final TagKey<Item> HARNESSES = bind("harnesses");
+    public static final TagKey<Item> HAPPY_GHAST_FOOD = bind("happy_ghast_food");
+    public static final TagKey<Item> HAPPY_GHAST_TEMPT_ITEMS = bind("happy_ghast_tempt_items");
     public static final TagKey<Item> CAMEL_FOOD = bind("camel_food");
     public static final TagKey<Item> ARMADILLO_FOOD = bind("armadillo_food");
     public static final TagKey<Item> BEE_FOOD = bind("bee_food");

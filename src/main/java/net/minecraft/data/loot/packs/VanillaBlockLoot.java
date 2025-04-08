@@ -1072,6 +1072,7 @@ public class VanillaBlockLoot extends BlockLootSubProvider {
             )
         );
         this.dropSelf(Blocks.SNIFFER_EGG);
+        this.dropSelf(Blocks.DRIED_GHAST);
         this.add(Blocks.PITCHER_CROP, block -> this.createPitcherCropLoot());
         this.dropSelf(Blocks.PITCHER_PLANT);
         this.add(

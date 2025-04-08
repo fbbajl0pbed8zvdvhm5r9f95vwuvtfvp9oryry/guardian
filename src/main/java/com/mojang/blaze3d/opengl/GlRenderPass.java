@@ -3,7 +3,6 @@ package com.mojang.blaze3d.opengl;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.ScissorState;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.Collection;
@@ -29,7 +28,7 @@ public class GlRenderPass implements RenderPass {
     @Nullable
     protected GpuBuffer indexBuffer;
     protected VertexFormat.IndexType indexType = VertexFormat.IndexType.INT;
-    protected final ScissorState scissorState = new ScissorState();
+    private final GlRenderPass.ScissorState scissorState = new GlRenderPass.ScissorState();
     protected final HashMap<String, Object> uniforms = new HashMap<>();
     protected final HashMap<String, GpuTexture> samplers = new HashMap<>();
     protected final Set<String> dirtyUniforms = new HashSet<>();
@@ -79,11 +78,6 @@ public class GlRenderPass implements RenderPass {
     }
 
     @Override
-    public void enableScissor(ScissorState scissorState) {
-        this.scissorState.copyFrom(scissorState);
-    }
-
-    @Override
     public void enableScissor(int i, int j, int k, int l) {
         this.scissorState.enable(i, j, k, l);
     }
@@ -91,6 +85,26 @@ public class GlRenderPass implements RenderPass {
     @Override
     public void disableScissor() {
         this.scissorState.disable();
+    }
+
+    public boolean isScissorEnabled() {
+        return this.scissorState.enabled;
+    }
+
+    public int getScissorX() {
+        return this.scissorState.x;
+    }
+
+    public int getScissorY() {
+        return this.scissorState.y;
+    }
+
+    public int getScissorWidth() {
+        return this.scissorState.width;
+    }
+
+    public int getScissorHeight() {
+        return this.scissorState.height;
     }
 
     @Override
@@ -140,6 +154,27 @@ public class GlRenderPass implements RenderPass {
         if (!this.closed) {
             this.closed = true;
             this.encoder.finishRenderPass();
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class ScissorState {
+        boolean enabled;
+        int x;
+        int y;
+        int width;
+        int height;
+
+        public void enable(int i, int j, int k, int l) {
+            this.enabled = true;
+            this.x = i;
+            this.y = j;
+            this.width = k;
+            this.height = l;
+        }
+
+        public void disable() {
+            this.enabled = false;
         }
     }
 }

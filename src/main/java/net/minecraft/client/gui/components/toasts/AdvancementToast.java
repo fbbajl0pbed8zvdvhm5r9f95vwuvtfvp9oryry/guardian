@@ -10,7 +10,7 @@ import net.minecraft.advancements.AdvancementType;
 import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -57,7 +57,7 @@ public class AdvancementToast implements Toast {
     @Override
     public void render(GuiGraphics guiGraphics, Font font, long l) {
         DisplayInfo displayInfo = this.advancement.value().display().orElse(null);
-        guiGraphics.blitSprite(RenderType::guiTextured, BACKGROUND_SPRITE, 0, 0, this.width(), this.height());
+        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND_SPRITE, 0, 0, this.width(), this.height());
         if (displayInfo != null) {
             List<FormattedCharSequence> list = font.split(displayInfo.getTitle(), 125);
             int i = displayInfo.getType() == AdvancementType.CHALLENGE ? -30465 : -256;

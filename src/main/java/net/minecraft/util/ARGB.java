@@ -129,5 +129,86 @@ public class ARGB {
     public static int fromABGR(int i) {
         return toABGR(i);
     }
+
+    public static int setBrightness(int i, float f) {
+        int j = red(i);
+        int k = green(i);
+        int l = blue(i);
+        int m = alpha(i);
+        int n = Math.max(Math.max(j, k), l);
+        int o = Math.min(Math.min(j, k), l);
+        float g = n - o;
+        float h;
+        if (n != 0) {
+            h = g / n;
+        } else {
+            h = 0.0F;
+        }
+
+        float q;
+        if (h == 0.0F) {
+            q = 0.0F;
+        } else {
+            float r = (n - j) / g;
+            float s = (n - k) / g;
+            float t = (n - l) / g;
+            if (j == n) {
+                q = t - s;
+            } else if (k == n) {
+                q = 2.0F + r - t;
+            } else {
+                q = 4.0F + s - r;
+            }
+
+            q /= 6.0F;
+            if (q < 0.0F) {
+                q++;
+            }
+        }
+
+        if (h == 0.0F) {
+            j = k = l = Math.round(f * 255.0F);
+            return color(m, j, k, l);
+        }
+
+        float x = (q - (float)Math.floor(q)) * 6.0F;
+        float y = x - (float)Math.floor(x);
+        float z = f * (1.0F - h);
+        float ab = f * (1.0F - h * y);
+        float bb = f * (1.0F - h * (1.0F - y));
+        switch ((int)x) {
+            case 0:
+                j = Math.round(f * 255.0F);
+                k = Math.round(bb * 255.0F);
+                l = Math.round(z * 255.0F);
+                break;
+            case 1:
+                j = Math.round(ab * 255.0F);
+                k = Math.round(f * 255.0F);
+                l = Math.round(z * 255.0F);
+                break;
+            case 2:
+                j = Math.round(z * 255.0F);
+                k = Math.round(f * 255.0F);
+                l = Math.round(bb * 255.0F);
+                break;
+            case 3:
+                j = Math.round(z * 255.0F);
+                k = Math.round(ab * 255.0F);
+                l = Math.round(f * 255.0F);
+                break;
+            case 4:
+                j = Math.round(bb * 255.0F);
+                k = Math.round(z * 255.0F);
+                l = Math.round(f * 255.0F);
+                break;
+            case 5:
+                j = Math.round(f * 255.0F);
+                k = Math.round(z * 255.0F);
+                l = Math.round(ab * 255.0F);
+        }
+
+        return color(m, j, k, l);
+    }
 }
 

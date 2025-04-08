@@ -154,6 +154,12 @@ public class Main {
                 packOutput, Component.translatable("dataPack.minecart_improvements.description"), FeatureFlagSet.of(FeatureFlags.MINECART_IMPROVEMENTS)
             )
         );
+        packGenerator2 = dataGenerator.getBuiltinDatapack(bl, "locator_bar");
+        packGenerator2.addProvider(
+            packOutput -> PackMetadataGenerator.forFeaturePack(
+                packOutput, Component.translatable("dataPack.locator_bar.description"), FeatureFlagSet.of(FeatureFlags.LOCATOR_BAR)
+            )
+        );
     }
 }
 

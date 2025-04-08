@@ -474,7 +474,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         GameLoadTimesEvent.INSTANCE.endStep(TelemetryProperty.LOAD_TIME_PRE_WINDOW_MS);
 
         try {
-            this.window.setIcon(this.vanillaPackResources, SharedConstants.getCurrentVersion().isStable() ? IconSet.RELEASE : IconSet.SNAPSHOT);
+            this.window.setIcon(this.vanillaPackResources, SharedConstants.getCurrentVersion().stable() ? IconSet.RELEASE : IconSet.SNAPSHOT);
         } catch (IOException iOException) {
             LOGGER.error("Couldn't set icon", iOException);
         }
@@ -580,7 +580,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.resourceManager.registerReloadListener(this.mobEffectTextures);
         this.guiSprites = new GuiSpriteManager(this.textureManager);
         this.resourceManager.registerReloadListener(this.guiSprites);
-        this.gameRenderer = new GameRenderer(this, this.entityRenderDispatcher.getItemInHandRenderer(), this.resourceManager, this.renderBuffers);
+        this.gameRenderer = new GameRenderer(this, this.entityRenderDispatcher.getItemInHandRenderer(), this.renderBuffers);
         this.levelRenderer = new LevelRenderer(this, this.entityRenderDispatcher, this.blockEntityRenderDispatcher, this.renderBuffers);
         this.resourceManager.registerReloadListener(this.levelRenderer);
         this.resourceManager.registerReloadListener(this.levelRenderer.getCloudRenderer());
@@ -753,7 +753,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         }
 
         stringBuilder.append(" ");
-        stringBuilder.append(SharedConstants.getCurrentVersion().getName());
+        stringBuilder.append(SharedConstants.getCurrentVersion().name());
         ClientPacketListener clientPacketListener = this.getConnection();
         if (clientPacketListener != null && clientPacketListener.getConnection().isConnected()) {
             stringBuilder.append(" - ");
@@ -1056,7 +1056,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             } else {
                 Component component = chatStatus.getMessage();
                 this.gui.setOverlayMessage(component, false);
-                this.narrator.sayNow(component);
+                this.narrator.saySystemNow(component);
                 this.gui.setChatDisabledByPlayerShown(chatStatus == Minecraft.ChatStatus.DISABLED_BY_PROFILE);
             }
         } else {
@@ -1483,7 +1483,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
         Path path;
         try {
-            String string3 = String.format(Locale.ROOT, "%s-%s-%s", Util.getFilenameFormattedDateTime(), string, SharedConstants.getCurrentVersion().getId());
+            String string3 = String.format(Locale.ROOT, "%s-%s-%s", Util.getFilenameFormattedDateTime(), string, SharedConstants.getCurrentVersion().id());
             String string4 = FileUtil.findAvailableName(MetricsPersister.PROFILING_RESULTS_DIR, string3, ".zip");
             path = MetricsPersister.PROFILING_RESULTS_DIR.resolve(string4);
         } catch (IOException iOException) {
@@ -1852,7 +1852,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         while (this.options.keySocialInteractions.consumeClick()) {
             if (!this.isMultiplayerServer()) {
                 this.player.displayClientMessage(SOCIAL_INTERACTIONS_NOT_AVAILABLE, true);
-                this.narrator.sayNow(SOCIAL_INTERACTIONS_NOT_AVAILABLE);
+                this.narrator.saySystemNow(SOCIAL_INTERACTIONS_NOT_AVAILABLE);
             } else {
                 if (this.socialInteractionsToast != null) {
                     this.socialInteractionsToast.hide();

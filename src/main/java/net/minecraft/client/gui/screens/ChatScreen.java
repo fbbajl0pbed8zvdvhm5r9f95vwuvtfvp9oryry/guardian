@@ -176,14 +176,11 @@ public class ChatScreen extends Screen {
 
     @Override
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        this.minecraft.gui.getChat().render(guiGraphics, this.minecraft.gui.getGuiTicks(), i, j, true);
         guiGraphics.fill(2, this.height - 14, this.width - 2, this.height - 2, this.minecraft.options.getBackgroundColor(Integer.MIN_VALUE));
+        this.minecraft.gui.getChat().render(guiGraphics, this.minecraft.gui.getGuiTicks(), i, j, true);
         this.input.render(guiGraphics, i, j, f);
         super.render(guiGraphics, i, j, f);
-        guiGraphics.pose().pushPose();
-        guiGraphics.pose().translate(0.0F, 0.0F, 200.0F);
         this.commandSuggestions.render(guiGraphics, i, j);
-        guiGraphics.pose().popPose();
         GuiMessageTag guiMessageTag = this.minecraft.gui.getChat().getMessageTagAt(i, j);
         if (guiMessageTag != null && guiMessageTag.text() != null) {
             guiGraphics.renderTooltip(this.font, this.font.split(guiMessageTag.text(), 210), i, j);

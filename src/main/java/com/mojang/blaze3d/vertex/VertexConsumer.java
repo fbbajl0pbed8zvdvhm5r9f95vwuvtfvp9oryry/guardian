@@ -7,7 +7,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.util.ARGB;
+import org.joml.Matrix3x2f;
 import org.joml.Matrix4f;
+import org.joml.Vector2f;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 import org.lwjgl.system.MemoryStack;
@@ -120,6 +122,11 @@ public interface VertexConsumer {
     default VertexConsumer addVertex(Matrix4f matrix4f, float f, float g, float h) {
         Vector3f vector3f = matrix4f.transformPosition(f, g, h, new Vector3f());
         return this.addVertex(vector3f.x(), vector3f.y(), vector3f.z());
+    }
+
+    default VertexConsumer addVertexWith2DPose(Matrix3x2f matrix3x2f, float f, float g, float h) {
+        Vector2f vector2f = matrix3x2f.transformPosition(f, g, new Vector2f());
+        return this.addVertex(vector2f.x(), vector2f.y(), h);
     }
 
     default VertexConsumer setNormal(PoseStack.Pose pose, float f, float g, float h) {

@@ -21,7 +21,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.realms.RealmsScreen;
@@ -45,8 +45,6 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     private static final Component SERVER_CLOSED_TOOLTIP = Component.translatable("mco.selectServer.closed");
     private static final int DEFAULT_BUTTON_WIDTH = 80;
     private static final int DEFAULT_BUTTON_OFFSET = 5;
-    @Nullable
-    private Component toolTip;
     private final RealmsMainScreen lastScreen;
     @Nullable
     private RealmsServer serverData;
@@ -216,7 +214,6 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     @Override
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
         super.render(guiGraphics, i, j, f);
-        this.toolTip = null;
         guiGraphics.drawCenteredString(this.font, WORLD_LIST_TITLE, this.width / 2, row(4), -1);
         if (this.serverData == null) {
             guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 17, -1);
@@ -373,7 +370,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     }
 
     private void drawRealmStatus(GuiGraphics guiGraphics, int i, int j, int k, int l, ResourceLocation resourceLocation, Supplier<Component> supplier) {
-        guiGraphics.blitSprite(RenderType::guiTextured, resourceLocation, i, j, 10, 28);
+        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, i, j, 10, 28);
         if (k >= i && k <= i + 9 && l >= j && l <= j + 27) {
             this.setTooltipForNextRenderPass(supplier.get());
         }

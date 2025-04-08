@@ -45,7 +45,7 @@ public class ChunkStorage implements AutoCloseable {
         Optional<ResourceKey<MapCodec<? extends ChunkGenerator>>> optional
     ) {
         int i = getVersion(compoundTag);
-        if (i == SharedConstants.getCurrentVersion().getDataVersion().getVersion()) {
+        if (i == SharedConstants.getCurrentVersion().dataVersion().version()) {
             return compoundTag;
         }
 

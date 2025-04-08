@@ -267,13 +267,13 @@ public class CloneCommands {
                                 CloneCommands.CloneBlockEntityInfo cloneBlockEntityInfo = new CloneCommands.CloneBlockEntityInfo(
                                     blockEntity.saveCustomOnly(commandSourceStack.registryAccess()), blockEntity.components()
                                 );
-                                list2.add(new CloneCommands.CloneBlockInfo(blockPos7, blockState, cloneBlockEntityInfo));
+                                list2.add(new CloneCommands.CloneBlockInfo(blockPos7, blockState, cloneBlockEntityInfo, serverLevel2.getBlockState(blockPos7)));
                                 deque.addLast(blockPos6);
                             } else if (!blockState.isSolidRender() && !blockState.isCollisionShapeFullBlock(serverLevel, blockPos6)) {
-                                list3.add(new CloneCommands.CloneBlockInfo(blockPos7, blockState, null));
+                                list3.add(new CloneCommands.CloneBlockInfo(blockPos7, blockState, null, serverLevel2.getBlockState(blockPos7)));
                                 deque.addFirst(blockPos6);
                             } else {
-                                list.add(new CloneCommands.CloneBlockInfo(blockPos7, blockState, null));
+                                list.add(new CloneCommands.CloneBlockInfo(blockPos7, blockState, null, serverLevel2.getBlockState(blockPos7)));
                                 deque.addLast(blockPos6);
                             }
                         }
@@ -325,7 +325,7 @@ public class CloneCommands {
 
             if (!bl) {
                 for (CloneCommands.CloneBlockInfo cloneBlockInfo4 : list5) {
-                    serverLevel2.updateNeighborsAt(cloneBlockInfo4.pos, cloneBlockInfo4.state.getBlock());
+                    serverLevel2.updateNeighboursOnBlockSet(cloneBlockInfo4.pos, cloneBlockInfo4.previousStateAtDestination);
                 }
             }
 
@@ -345,7 +345,7 @@ public class CloneCommands {
     record CloneBlockEntityInfo(CompoundTag tag, DataComponentMap components) {
     }
 
-    record CloneBlockInfo(BlockPos pos, BlockState state, @Nullable CloneCommands.CloneBlockEntityInfo blockEntityInfo) {
+    record CloneBlockInfo(BlockPos pos, BlockState state, @Nullable CloneCommands.CloneBlockEntityInfo blockEntityInfo, BlockState previousStateAtDestination) {
     }
 
     record DimensionAndPosition(ServerLevel dimension, BlockPos position) {

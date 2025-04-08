@@ -624,33 +624,14 @@ public class RenderPipelines {
             .build()
     );
     public static final RenderPipeline GUI = register(RenderPipeline.builder(GUI_SNIPPET).withLocation("pipeline/gui").build());
-    public static final RenderPipeline GUI_OVERLAY = register(
-        RenderPipeline.builder(GUI_SNIPPET)
-            .withLocation("pipeline/gui_overlay")
-            .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
-            .withDepthWrite(false)
-            .build()
-    );
     public static final RenderPipeline GUI_TEXT_HIGHLIGHT = register(
-        RenderPipeline.builder(GUI_SNIPPET)
-            .withLocation("pipeline/gui_text_highlight")
-            .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
-            .withColorLogic(LogicOp.OR_REVERSE)
-            .build()
-    );
-    public static final RenderPipeline GUI_GHOST_RECIPE_OVERLAY = register(
-        RenderPipeline.builder(GUI_SNIPPET)
-            .withLocation("pipeline/gui_ghost_recipe_overlay")
-            .withDepthTestFunction(DepthTestFunction.GREATER_DEPTH_TEST)
-            .withDepthWrite(false)
-            .build()
+        RenderPipeline.builder(GUI_SNIPPET).withLocation("pipeline/gui_text_highlight").withColorLogic(LogicOp.OR_REVERSE).build()
     );
     public static final RenderPipeline GUI_TEXTURED = register(RenderPipeline.builder(GUI_TEXTURED_SNIPPET).withLocation("pipeline/gui_textured").build());
-    public static final RenderPipeline GUI_TEXTURED_OVERLAY = register(
+    public static final RenderPipeline GUI_TEXTURED_PREMULTIPLIED_ALPHA = register(
         RenderPipeline.builder(GUI_TEXTURED_SNIPPET)
-            .withLocation("pipeline/gui_textured_overlay")
-            .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
-            .withDepthWrite(false)
+            .withLocation("pipeline/gui_textured_premultiplied_alpha")
+            .withBlend(BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA)
             .build()
     );
     public static final RenderPipeline BLOCK_SCREEN_EFFECT = register(
@@ -671,19 +652,12 @@ public class RenderPipelines {
         RenderPipeline.builder(GUI_TEXTURED_SNIPPET).withLocation("pipeline/gui_opaque_textured_background").withoutBlend().build()
     );
     public static final RenderPipeline GUI_NAUSEA_OVERLAY = register(
-        RenderPipeline.builder(GUI_TEXTURED_SNIPPET)
-            .withLocation("pipeline/gui_nausea_overlay")
-            .withBlend(BlendFunction.ADDITIVE)
-            .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
-            .withDepthWrite(false)
-            .build()
+        RenderPipeline.builder(GUI_TEXTURED_SNIPPET).withLocation("pipeline/gui_nausea_overlay").withBlend(BlendFunction.ADDITIVE).build()
     );
     public static final RenderPipeline VIGNETTE = register(
         RenderPipeline.builder(GUI_TEXTURED_SNIPPET)
             .withLocation("pipeline/vignette")
             .withBlend(new BlendFunction(SourceFactor.ZERO, DestFactor.ONE_MINUS_SRC_COLOR))
-            .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
-            .withDepthWrite(false)
             .build()
     );
     public static final RenderPipeline CROSSHAIR = register(
@@ -696,8 +670,6 @@ public class RenderPipelines {
         RenderPipeline.builder(GUI_TEXTURED_SNIPPET)
             .withLocation("pipeline/mojang_logo")
             .withBlend(new BlendFunction(SourceFactor.SRC_ALPHA, DestFactor.ONE))
-            .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
-            .withDepthWrite(false)
             .build()
     );
     public static final RenderPipeline ENTITY_OUTLINE_BLIT = register(

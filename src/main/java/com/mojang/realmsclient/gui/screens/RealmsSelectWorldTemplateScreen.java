@@ -30,7 +30,7 @@ import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -239,7 +239,9 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
 
             for (TextRenderingUtils.LineSegment lineSegment : line.segments) {
                 int o = lineSegment.isLink() ? 3368635 : -1;
-                int p = guiGraphics.drawString(this.font, lineSegment.renderedText(), n, l, o);
+                String string = lineSegment.renderedText();
+                guiGraphics.drawString(this.font, string, n, l, o);
+                int p = n + this.font.width(string);
                 if (lineSegment.isLink() && i > n && i < p && j > l - 3 && j < l + 8) {
                     this.setTooltipForNextRenderPass(Component.literal(lineSegment.getLinkUrl()));
                     this.currentLink = lineSegment.getLinkUrl();
@@ -319,7 +321,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
         @Override
         public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
             guiGraphics.blit(
-                RenderType::guiTextured,
+                RenderPipelines.GUI_TEXTURED,
                 RealmsTextureManager.worldTemplate(this.template.id, this.template.image),
                 k + 1,
                 j + 1 + 1,
@@ -330,7 +332,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
                 38,
                 38
             );
-            guiGraphics.blitSprite(RenderType::guiTextured, RealmsSelectWorldTemplateScreen.SLOT_FRAME_SPRITE, k, j + 1, 40, 40);
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, RealmsSelectWorldTemplateScreen.SLOT_FRAME_SPRITE, k, j + 1, 40, 40);
             int p = 5;
             int q = RealmsSelectWorldTemplateScreen.this.font.width(this.template.version);
             if (this.websiteButton != null) {

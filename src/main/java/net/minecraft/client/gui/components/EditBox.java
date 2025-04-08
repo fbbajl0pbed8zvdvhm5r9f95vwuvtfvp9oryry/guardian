@@ -13,8 +13,9 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.render.GuiLayer;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -371,7 +372,7 @@ public class EditBox extends AbstractWidget {
         if (this.isVisible()) {
             if (this.isBordered()) {
                 ResourceLocation resourceLocation = SPRITES.get(this.isActive(), this.isFocused());
-                guiGraphics.blitSprite(RenderType::guiTextured, resourceLocation, this.getX(), this.getY(), this.getWidth(), this.getHeight());
+                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, this.getX(), this.getY(), this.getWidth(), this.getHeight());
             }
 
             int k = this.isEditable ? this.textColor : this.textColorUneditable;
@@ -385,7 +386,9 @@ public class EditBox extends AbstractWidget {
             int p = Mth.clamp(this.highlightPos - this.displayPos, 0, string.length());
             if (!string.isEmpty()) {
                 String string2 = bl ? string.substring(0, l) : string;
-                o = guiGraphics.drawString(this.font, this.formatter.apply(string2, this.displayPos), o, n, k);
+                FormattedCharSequence formattedCharSequence = this.formatter.apply(string2, this.displayPos);
+                guiGraphics.drawString(this.font, formattedCharSequence, o, n, k);
+                o += this.font.width(formattedCharSequence);
             }
 
             boolean bl3 = this.cursorPos < this.value.length() || this.value.length() >= this.getMaxLength();
@@ -411,7 +414,7 @@ public class EditBox extends AbstractWidget {
 
             if (bl2) {
                 if (bl3) {
-                    guiGraphics.fill(RenderType.guiOverlay(), q, n - 1, q + 1, n + 1 + 9, -3092272);
+                    guiGraphics.fill(q, n - 1, q + 1, n + 1 + 9, -3092272);
                 } else {
                     guiGraphics.drawString(this.font, "_", q, n, k);
                 }
@@ -445,7 +448,9 @@ public class EditBox extends AbstractWidget {
             i = this.getX() + this.width;
         }
 
-        guiGraphics.fill(RenderType.guiTextHighlight(), i, j, k, l, -16776961);
+        guiGraphics.pushGuiLayer(GuiLayer.SCREEN_TEXT_HIGHLIGHT);
+        guiGraphics.fill(RenderPipelines.GUI_TEXT_HIGHLIGHT, i, j, k, l, -16776961);
+        guiGraphics.popGuiLayer();
     }
 
     public void setMaxLength(int i) {

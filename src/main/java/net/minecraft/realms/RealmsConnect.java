@@ -35,7 +35,7 @@ public class RealmsConnect {
     public void connect(final RealmsServer realmsServer, ServerAddress serverAddress) {
         final Minecraft minecraft = Minecraft.getInstance();
         minecraft.prepareForMultiplayer();
-        minecraft.getNarrator().sayNow(Component.translatable("mco.connect.success"));
+        minecraft.getNarrator().saySystemNow(Component.translatable("mco.connect.success"));
         final String string = serverAddress.getHost();
         final int i = serverAddress.getPort();
         (new Thread("Realms-connect-task") {
