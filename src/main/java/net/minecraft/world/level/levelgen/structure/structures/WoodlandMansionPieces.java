@@ -1164,7 +1164,7 @@ public class WoodlandMansionPieces {
     static class SecondFloorRoomCollection extends WoodlandMansionPieces.FloorRoomCollection {
         @Override
         public String get1x1(RandomSource randomSource) {
-            return "1x1_b" + (randomSource.nextInt(4) + 1);
+            return "1x1_b" + (randomSource.nextInt(5) + 1);
         }
 
         @Override

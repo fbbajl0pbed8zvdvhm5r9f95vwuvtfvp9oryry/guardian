@@ -138,6 +138,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.ScoreHolder;
 import net.minecraft.world.scores.Team;
+import net.minecraft.world.waypoints.WaypointTransmitter;
 import org.jetbrains.annotations.Contract;
 
 public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess, ScoreHolder, DataComponentGetter {
@@ -165,6 +166,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     public static final String UUID_TAG = "UUID";
     private static double viewScale = 1.0;
     private final EntityType<?> type;
+    private boolean requiresPrecisePosition;
     private int id = ENTITY_COUNTER.incrementAndGet();
     public boolean blocksBuilding;
     private ImmutableList<Entity> passengers = ImmutableList.of();
@@ -316,6 +318,14 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
 
     public EntityType<?> getType() {
         return this.type;
+    }
+
+    public boolean getRequiresPrecisePosition() {
+        return this.requiresPrecisePosition;
+    }
+
+    public void setRequiresPrecisePosition(boolean bl) {
+        this.requiresPrecisePosition = bl;
     }
 
     @Override
@@ -1344,6 +1354,21 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
 
     public boolean isUnderWater() {
         return this.wasEyeInWater && this.isInWater();
+    }
+
+    public boolean isInClouds() {
+        Optional<Integer> optional = this.level.dimensionType().cloudHeight();
+        if (optional.isEmpty()) {
+            return false;
+        }
+
+        int i = optional.get();
+        if (this.getY() + this.getBbHeight() < i) {
+            return false;
+        }
+
+        int j = i + 4;
+        return this.getY() <= j;
     }
 
     public void updateSwimming() {
@@ -2691,7 +2716,9 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
                 this.stopRiding();
             }
 
-            return bl ? this.teleportCrossDimension(serverLevel3, teleportTransition) : this.teleportSameDimension(serverLevel, teleportTransition);
+            return bl
+                ? this.teleportCrossDimension(serverLevel, serverLevel3, teleportTransition)
+                : this.teleportSameDimension(serverLevel, teleportTransition);
         } else {
             return null;
         }
@@ -2714,7 +2741,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         return this;
     }
 
-    private Entity teleportCrossDimension(ServerLevel serverLevel, TeleportTransition teleportTransition) {
+    private Entity teleportCrossDimension(ServerLevel serverLevel, ServerLevel serverLevel2, TeleportTransition teleportTransition) {
         List<Entity> list = this.getPassengers();
         List<Entity> list2 = new ArrayList<>(list.size());
         this.ejectPassengers();
@@ -2728,7 +2755,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
 
         ProfilerFiller profilerFiller = Profiler.get();
         profilerFiller.push("teleportCrossDimension");
-        Entity entity3 = this.getType().create(serverLevel, EntitySpawnReason.DIMENSION_TRAVEL);
+        Entity entity3 = this.getType().create(serverLevel2, EntitySpawnReason.DIMENSION_TRAVEL);
         if (entity3 == null) {
             profilerFiller.pop();
             return null;
@@ -2737,16 +2764,26 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         entity3.restoreFrom(this);
         this.removeAfterChangingDimensions();
         entity3.teleportSetPosition(PositionMoveRotation.of(teleportTransition), teleportTransition.relatives());
-        serverLevel.addDuringTeleport(entity3);
+        serverLevel2.addDuringTeleport(entity3);
 
         for (Entity entity4 : list2) {
             entity4.startRiding(entity3, true);
         }
 
-        serverLevel.resetEmptyTime();
+        serverLevel2.resetEmptyTime();
         teleportTransition.postTeleportTransition().onTransition(entity3);
+        this.teleportSpectators(teleportTransition, serverLevel);
         profilerFiller.pop();
         return entity3;
+    }
+
+    protected void teleportSpectators(TeleportTransition teleportTransition, ServerLevel serverLevel) {
+        for (ServerPlayer serverPlayer : List.copyOf(serverLevel.players())) {
+            if (serverPlayer.getCamera() == this) {
+                serverPlayer.teleport(teleportTransition);
+                serverPlayer.setCamera(null);
+            }
+        }
     }
 
     private TeleportTransition calculatePassengerTransition(TeleportTransition teleportTransition, Entity entity) {
@@ -2812,6 +2849,10 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         this.setRemoved(Entity.RemovalReason.CHANGED_DIMENSION);
         if (this instanceof Leashable leashable) {
             leashable.removeLeash();
+        }
+
+        if (this instanceof WaypointTransmitter waypointTransmitter && this.level instanceof ServerLevel serverLevel) {
+            serverLevel.getWaypointManager().untrackWaypoint(waypointTransmitter);
         }
     }
 
@@ -3504,6 +3545,15 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
             }
 
             this.levelCallback.onMove();
+            if (!this.firstTick && this.level instanceof ServerLevel serverLevel) {
+                if (this instanceof WaypointTransmitter waypointTransmitter && waypointTransmitter.isTransmittingWaypoint()) {
+                    serverLevel.getWaypointManager().updateWaypoint(waypointTransmitter);
+                }
+
+                if (this instanceof ServerPlayer serverPlayer && serverPlayer.isReceivingWaypoints() && serverPlayer.connection != null) {
+                    serverLevel.getWaypointManager().updatePlayer(serverPlayer);
+                }
+            }
         }
     }
 

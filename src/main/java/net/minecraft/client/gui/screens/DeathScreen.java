@@ -9,7 +9,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -97,10 +97,10 @@ public class DeathScreen extends Screen {
     @Override
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
         super.render(guiGraphics, i, j, f);
-        guiGraphics.pose().pushPose();
-        guiGraphics.pose().scale(2.0F, 2.0F, 2.0F);
+        guiGraphics.pose().pushMatrix();
+        guiGraphics.pose().scale(2.0F, 2.0F);
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2 / 2, 30, 16777215);
-        guiGraphics.pose().popPose();
+        guiGraphics.pose().popMatrix();
         if (this.causeOfDeath != null) {
             guiGraphics.drawCenteredString(this.font, this.causeOfDeath, this.width / 2, 85, 16777215);
         }
@@ -113,7 +113,7 @@ public class DeathScreen extends Screen {
 
         if (this.exitToTitleButton != null && this.minecraft.getReportingContext().hasDraftReport()) {
             guiGraphics.blitSprite(
-                RenderType::guiTextured,
+                RenderPipelines.GUI_TEXTURED,
                 DRAFT_REPORT_SPRITE,
                 this.exitToTitleButton.getX() + this.exitToTitleButton.getWidth() - 17,
                 this.exitToTitleButton.getY() + 3,

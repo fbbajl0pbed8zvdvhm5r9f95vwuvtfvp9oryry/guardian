@@ -6,6 +6,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -19,6 +20,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -160,48 +162,50 @@ public class PlaySoundCommand {
     ) throws CommandSyntaxException {
         Holder<SoundEvent> holder = Holder.direct(SoundEvent.createVariableRangeEvent(resourceLocation));
         double d = Mth.square(holder.value().getRange(f));
-        int i = 0;
-        long l = commandSourceStack.getLevel().getRandom().nextLong();
+        ServerLevel serverLevel = commandSourceStack.getLevel();
+        long l = serverLevel.getRandom().nextLong();
+        List<ServerPlayer> list = new ArrayList<>();
 
         for (ServerPlayer serverPlayer : collection) {
-            double e = vec3.x - serverPlayer.getX();
-            double j = vec3.y - serverPlayer.getY();
-            double k = vec3.z - serverPlayer.getZ();
-            double m = e * e + j * j + k * k;
-            Vec3 vec32 = vec3;
-            float n = f;
-            if (m > d) {
-                if (h <= 0.0F) {
-                    continue;
+            if (serverPlayer.level() == serverLevel) {
+                double e = vec3.x - serverPlayer.getX();
+                double i = vec3.y - serverPlayer.getY();
+                double j = vec3.z - serverPlayer.getZ();
+                double k = e * e + i * i + j * j;
+                Vec3 vec32 = vec3;
+                float m = f;
+                if (k > d) {
+                    if (h <= 0.0F) {
+                        continue;
+                    }
+
+                    double n = Math.sqrt(k);
+                    vec32 = new Vec3(serverPlayer.getX() + e / n * 2.0, serverPlayer.getY() + i / n * 2.0, serverPlayer.getZ() + j / n * 2.0);
+                    m = h;
                 }
 
-                double o = Math.sqrt(m);
-                vec32 = new Vec3(serverPlayer.getX() + e / o * 2.0, serverPlayer.getY() + j / o * 2.0, serverPlayer.getZ() + k / o * 2.0);
-                n = h;
+                serverPlayer.connection.send(new ClientboundSoundPacket(holder, soundSource, vec32.x(), vec32.y(), vec32.z(), m, g, l));
+                list.add(serverPlayer);
             }
-
-            serverPlayer.connection.send(new ClientboundSoundPacket(holder, soundSource, vec32.x(), vec32.y(), vec32.z(), n, g, l));
-            i++;
         }
 
-        if (i == 0) {
+        int o = list.size();
+        if (o == 0) {
             throw ERROR_TOO_FAR.create();
         }
 
-        if (collection.size() == 1) {
+        if (o == 1) {
             commandSourceStack.sendSuccess(
-                () -> Component.translatable(
-                    "commands.playsound.success.single", Component.translationArg(resourceLocation), collection.iterator().next().getDisplayName()
-                ),
+                () -> Component.translatable("commands.playsound.success.single", Component.translationArg(resourceLocation), list.getFirst().getDisplayName()),
                 true
             );
         } else {
             commandSourceStack.sendSuccess(
-                () -> Component.translatable("commands.playsound.success.multiple", Component.translationArg(resourceLocation), collection.size()), true
+                () -> Component.translatable("commands.playsound.success.multiple", Component.translationArg(resourceLocation), o), true
             );
         }
 
-        return i;
+        return o;
     }
 }
 

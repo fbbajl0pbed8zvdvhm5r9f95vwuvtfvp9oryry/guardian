@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.screens.inventory;
 
-import com.mojang.blaze3d.platform.Lighting;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -8,8 +7,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.navigation.ScreenPosition;
 import net.minecraft.client.gui.screens.recipebook.CraftingRecipeBookComponent;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -94,7 +95,7 @@ public class InventoryScreen extends AbstractRecipeBookScreen<InventoryMenu> {
     protected void renderBg(GuiGraphics guiGraphics, float f, int i, int j) {
         int k = this.leftPos;
         int l = this.topPos;
-        guiGraphics.blit(RenderType::guiTextured, INVENTORY_LOCATION, k, l, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, INVENTORY_LOCATION, k, l, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
         renderEntityInInventoryFollowsMouse(guiGraphics, k + 26, l + 8, k + 75, l + 78, 30, 0.0625F, this.xMouse, this.yMouse, this.minecraft.player);
     }
 
@@ -122,7 +123,7 @@ public class InventoryScreen extends AbstractRecipeBookScreen<InventoryMenu> {
         float w = livingEntity.getScale();
         Vector3f vector3f = new Vector3f(0.0F, livingEntity.getBbHeight() / 2.0F + f * w, 0.0F);
         float x = m / w;
-        renderEntityInInventory(guiGraphics, n, o, x, vector3f, quaternionf, quaternionf2, livingEntity);
+        renderEntityInInventory(guiGraphics, i, j, k, l, x, vector3f, quaternionf, quaternionf2, livingEntity);
         livingEntity.yBodyRot = r;
         livingEntity.setYRot(s);
         livingEntity.setXRot(t);
@@ -133,34 +134,20 @@ public class InventoryScreen extends AbstractRecipeBookScreen<InventoryMenu> {
 
     public static void renderEntityInInventory(
         GuiGraphics guiGraphics,
+        int i,
+        int j,
+        int k,
+        int l,
         float f,
-        float g,
-        float h,
         Vector3f vector3f,
         Quaternionf quaternionf,
         @Nullable Quaternionf quaternionf2,
         LivingEntity livingEntity
     ) {
-        guiGraphics.pose().pushPose();
-        guiGraphics.pose().translate(f, g, 50.0);
-        guiGraphics.pose().scale(h, h, -h);
-        guiGraphics.pose().translate(vector3f.x, vector3f.y, vector3f.z);
-        guiGraphics.pose().mulPose(quaternionf);
-        guiGraphics.flush();
-        Lighting.setupForEntityInInventory();
         EntityRenderDispatcher entityRenderDispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
-        if (quaternionf2 != null) {
-            entityRenderDispatcher.overrideCameraOrientation(quaternionf2.conjugate(new Quaternionf()).rotateY((float) Math.PI));
-        }
-
-        entityRenderDispatcher.setRenderShadow(false);
-        guiGraphics.drawSpecial(
-            multiBufferSource -> entityRenderDispatcher.render(livingEntity, 0.0, 0.0, 0.0, 1.0F, guiGraphics.pose(), multiBufferSource, 15728880)
-        );
-        guiGraphics.flush();
-        entityRenderDispatcher.setRenderShadow(true);
-        guiGraphics.pose().popPose();
-        Lighting.setupFor3DItems();
+        EntityRenderer<? super LivingEntity, ?> entityRenderer = entityRenderDispatcher.getRenderer(livingEntity);
+        EntityRenderState entityRenderState = entityRenderer.createRenderState(livingEntity, 1.0F);
+        guiGraphics.submitEntityRenderState(entityRenderState, f, vector3f, quaternionf, quaternionf2, i, j, k, l);
     }
 
     @Override

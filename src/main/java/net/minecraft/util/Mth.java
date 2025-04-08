@@ -272,6 +272,14 @@ public class Mth {
         return j + 1;
     }
 
+    public static int smallestSquareSide(int i) {
+        if (i < 0) {
+            throw new IllegalArgumentException("itemCount must be greater than or equal to zero");
+        } else {
+            return ceil(Math.sqrt(i));
+        }
+    }
+
     public static boolean isPowerOfTwo(int i) {
         return i != 0 && (i & i - 1) == 0;
     }

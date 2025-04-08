@@ -49,7 +49,7 @@ public class HashCache {
     }
 
     public HashCache(Path path, Collection<String> collection, WorldVersion worldVersion) throws IOException {
-        this.versionId = worldVersion.getName();
+        this.versionId = worldVersion.name();
         this.rootDir = path;
         this.cacheDir = path.resolve(".cache");
         Files.createDirectories(this.cacheDir);

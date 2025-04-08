@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementRequirements;
@@ -47,9 +48,11 @@ import net.minecraft.advancements.critereon.TradeTrigger;
 import net.minecraft.advancements.critereon.UsedTotemTrigger;
 import net.minecraft.advancements.critereon.UsingItemTrigger;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
+import net.minecraft.core.Vec3i;
 import net.minecraft.core.component.predicates.DataComponentPredicates;
 import net.minecraft.core.component.predicates.JukeboxPlayablePredicate;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -59,9 +62,11 @@ import net.minecraft.data.recipes.packs.VanillaRecipeProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.raid.Raid;
 import net.minecraft.world.item.Item;
@@ -75,10 +80,13 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ComparatorBlock;
 import net.minecraft.world.level.block.CopperBulbBlock;
+import net.minecraft.world.level.block.CreakingHeartBlock;
 import net.minecraft.world.level.block.VaultBlock;
 import net.minecraft.world.level.block.entity.BannerPattern;
 import net.minecraft.world.level.block.entity.DecoratedPotBlockEntity;
 import net.minecraft.world.level.block.entity.PotDecorations;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.CreakingHeartState;
 import net.minecraft.world.level.levelgen.structure.BuiltinStructures;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.predicates.AllOfCondition;
@@ -963,6 +971,33 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                 )
             )
             .save(consumer, "adventure/overoverkill");
+        Advancement.Builder.advancement()
+            .parent(advancementHolder)
+            .display(
+                Blocks.CREAKING_HEART,
+                Component.translatable("advancements.adventure.heart_transplanter.title"),
+                Component.translatable("advancements.adventure.heart_transplanter.description"),
+                null,
+                AdvancementType.TASK,
+                true,
+                true,
+                false
+            )
+            .requirements(AdvancementRequirements.Strategy.OR)
+            .addCriterion(
+                "place_creaking_heart_dormant",
+                ItemUsedOnLocationTrigger.TriggerInstance.placedBlockWithProperties(
+                    Blocks.CREAKING_HEART, BlockStateProperties.CREAKING_HEART_STATE, CreakingHeartState.DORMANT
+                )
+            )
+            .addCriterion(
+                "place_creaking_heart_awake",
+                ItemUsedOnLocationTrigger.TriggerInstance.placedBlockWithProperties(
+                    Blocks.CREAKING_HEART, BlockStateProperties.CREAKING_HEART_STATE, CreakingHeartState.AWAKE
+                )
+            )
+            .addCriterion("place_pale_oak_log", placedBlockActivatesCreakingHeart(holderGetter3, BlockTags.PALE_OAK_LOGS))
+            .save(consumer, "adventure/heart_transplanter");
     }
 
     public static AdvancementHolder createMonsterHunterAdvancement(
@@ -1024,6 +1059,32 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
                         new BlockPos(direction.getUnitVec3i())
                     );
                     return AllOfCondition.allOf(builder2, builder3);
+                }
+            )
+            .toArray(LootItemCondition.Builder[]::new);
+        return ItemUsedOnLocationTrigger.TriggerInstance.placedBlock(AnyOfCondition.anyOf(builders));
+    }
+
+    private static Criterion<ItemUsedOnLocationTrigger.TriggerInstance> placedBlockActivatesCreakingHeart(
+        HolderGetter<Block> holderGetter, TagKey<Block> tagKey
+    ) {
+        LootItemCondition.Builder[] builders = Stream.of(Direction.values())
+            .map(
+                direction -> {
+                    StatePropertiesPredicate.Builder builder = StatePropertiesPredicate.Builder.properties()
+                        .hasProperty(CreakingHeartBlock.AXIS, direction.getAxis());
+                    BlockPredicate.Builder builder2 = BlockPredicate.Builder.block().of(holderGetter, tagKey).setProperties(builder);
+                    Vec3i vec3i = direction.getUnitVec3i();
+                    LootItemCondition.Builder builder3 = LocationCheck.checkLocation(LocationPredicate.Builder.location().setBlock(builder2));
+                    LootItemCondition.Builder builder4 = LocationCheck.checkLocation(
+                        LocationPredicate.Builder.location()
+                            .setBlock(BlockPredicate.Builder.block().of(holderGetter, Blocks.CREAKING_HEART).setProperties(builder)),
+                        new BlockPos(vec3i)
+                    );
+                    LootItemCondition.Builder builder5 = LocationCheck.checkLocation(
+                        LocationPredicate.Builder.location().setBlock(builder2), new BlockPos(vec3i.multiply(2))
+                    );
+                    return AllOfCondition.allOf(builder3, builder4, builder5);
                 }
             )
             .toArray(LootItemCondition.Builder[]::new);

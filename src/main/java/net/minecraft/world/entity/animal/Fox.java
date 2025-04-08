@@ -597,10 +597,6 @@ public class Fox extends Animal {
         this.setFlag(16, bl);
     }
 
-    public boolean isJumping() {
-        return this.jumping;
-    }
-
     public boolean isFullyCrouched() {
         return this.crouchAmount == 3.0F;
     }

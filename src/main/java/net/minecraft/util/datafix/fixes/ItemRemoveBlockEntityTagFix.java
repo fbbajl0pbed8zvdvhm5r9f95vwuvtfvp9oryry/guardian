@@ -7,49 +7,50 @@ import com.mojang.datafixers.TypeRewriteRule;
 import com.mojang.datafixers.Typed;
 import com.mojang.datafixers.schemas.Schema;
 import com.mojang.datafixers.types.Type;
-import com.mojang.datafixers.util.Pair;
-import com.mojang.serialization.Dynamic;
 import java.util.Optional;
 import java.util.Set;
+import net.minecraft.Util;
 import net.minecraft.util.datafix.schemas.NamespacedSchema;
 
 public class ItemRemoveBlockEntityTagFix extends DataFix {
-    private final Set<String> items;
+    private final Set<String> blockEntityIdsToDrop;
 
-    public ItemRemoveBlockEntityTagFix(Schema schema, boolean bl, Set<String> set) {
-        super(schema, bl);
-        this.items = set;
+    public ItemRemoveBlockEntityTagFix(Schema schema, Set<String> set) {
+        super(schema, true);
+        this.blockEntityIdsToDrop = set;
     }
 
     @Override
     public TypeRewriteRule makeRule() {
         Type<?> type = this.getInputSchema().getType(References.ITEM_STACK);
-        OpticFinder<Pair<String, String>> opticFinder = DSL.fieldFinder("id", DSL.named(References.ITEM_NAME.typeName(), NamespacedSchema.namespacedString()));
-        OpticFinder<?> opticFinder2 = type.findField("tag");
-        OpticFinder<?> opticFinder3 = opticFinder2.type().findField("BlockEntityTag");
-        return this.fixTypeEverywhereTyped("ItemRemoveBlockEntityTagFix", type, typed -> {
-            Optional<Pair<String, String>> optional = typed.getOptional(opticFinder);
-            if (optional.isPresent() && this.items.contains(optional.get().getSecond())) {
-                Optional<? extends Typed<?>> optional2 = typed.getOptionalTyped(opticFinder2);
-                if (optional2.isPresent()) {
-                    Typed<?> typed2 = (Typed<?>)optional2.get();
-                    Optional<? extends Typed<?>> optional3 = typed2.getOptionalTyped(opticFinder3);
-                    if (optional3.isPresent()) {
-                        Optional<? extends Dynamic<?>> optional4 = typed2.write().result();
-                        Dynamic<?> dynamic = (Dynamic<?>)(optional4.isPresent() ? optional4.get() : typed2.get(DSL.remainderFinder()));
-                        Dynamic<?> dynamic2 = dynamic.remove("BlockEntityTag");
-                        Optional<? extends Pair<? extends Typed<?>, ?>> optional5 = opticFinder2.type().readTyped(dynamic2).result();
-                        if (optional5.isEmpty()) {
-                            return typed;
+        OpticFinder<?> opticFinder = type.findField("tag");
+        OpticFinder<?> opticFinder2 = opticFinder.type().findField("BlockEntityTag");
+        OpticFinder<String> opticFinder3 = DSL.fieldFinder("id", NamespacedSchema.namespacedString());
+        return TypeRewriteRule.seq(
+            this.fixTypeEverywhereTyped(
+                "ItemRemoveBlockEntityTagFix",
+                type,
+                typed -> typed.updateTyped(
+                    opticFinder,
+                    typedx -> {
+                        Optional<? extends Typed<?>> optional = typedx.getOptionalTyped(opticFinder2);
+                        if (optional.isEmpty()) {
+                            return typedx;
                         }
 
-                        return typed.set(opticFinder2, (Typed<?>)optional5.get().getFirst());
+                        String string = optional.get().getOptional(opticFinder3).orElse("");
+                        return !this.blockEntityIdsToDrop.contains(string)
+                            ? typedx
+                            : Util.writeAndReadTypedOrThrow(typedx, opticFinder.type(), dynamic -> dynamic.remove("BlockEntityTag"));
                     }
-                }
-            }
-
-            return typed;
-        });
+                )
+            ),
+            this.convertUnchecked(
+                "ItemRemoveBlockEntityTagFix - update block entity type",
+                this.getInputSchema().getType(References.BLOCK_ENTITY),
+                this.getOutputSchema().getType(References.BLOCK_ENTITY)
+            )
+        );
     }
 }
 

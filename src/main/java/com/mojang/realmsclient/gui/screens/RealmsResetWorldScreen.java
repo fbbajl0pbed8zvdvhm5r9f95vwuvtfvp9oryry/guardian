@@ -28,7 +28,7 @@ import net.minecraft.client.gui.layouts.LayoutSettings;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.layouts.SpacerElement;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.realms.RealmsScreen;
@@ -292,8 +292,8 @@ public class RealmsResetWorldScreen extends RealmsScreen {
 
             int l = this.getX();
             int m = this.getY();
-            guiGraphics.blit(RenderType::guiTextured, this.image, l + 2, m + 2, 0.0F, 0.0F, 56, 56, 56, 56, 56, 56, k);
-            guiGraphics.blitSprite(RenderType::guiTextured, SLOT_FRAME_SPRITE, l, m, 60, 60, k);
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, this.image, l + 2, m + 2, 0.0F, 0.0F, 56, 56, 56, 56, 56, 56, k);
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_FRAME_SPRITE, l, m, 60, 60, k);
             int n = bl ? -6250336 : -1;
             guiGraphics.drawCenteredString(RealmsResetWorldScreen.this.font, this.getMessage(), l + 28, m - 14, n);
         }

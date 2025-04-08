@@ -54,12 +54,12 @@ public class ServerHandshakePacketListenerImpl implements ServerHandshakePacketL
 
     private void beginLogin(ClientIntentionPacket clientIntentionPacket, boolean bl) {
         this.connection.setupOutboundProtocol(LoginProtocols.CLIENTBOUND);
-        if (clientIntentionPacket.protocolVersion() != SharedConstants.getCurrentVersion().getProtocolVersion()) {
+        if (clientIntentionPacket.protocolVersion() != SharedConstants.getCurrentVersion().protocolVersion()) {
             Component component;
             if (clientIntentionPacket.protocolVersion() < 754) {
-                component = Component.translatable("multiplayer.disconnect.outdated_client", SharedConstants.getCurrentVersion().getName());
+                component = Component.translatable("multiplayer.disconnect.outdated_client", SharedConstants.getCurrentVersion().name());
             } else {
-                component = Component.translatable("multiplayer.disconnect.incompatible", SharedConstants.getCurrentVersion().getName());
+                component = Component.translatable("multiplayer.disconnect.incompatible", SharedConstants.getCurrentVersion().name());
             }
 
             this.connection.send(new ClientboundLoginDisconnectPacket(component));

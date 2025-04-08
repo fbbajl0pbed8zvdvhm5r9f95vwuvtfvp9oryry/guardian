@@ -24,7 +24,7 @@ import net.minecraft.client.multiplayer.chat.ChatTrustLevel;
 import net.minecraft.client.multiplayer.chat.LoggedChatMessage;
 import net.minecraft.client.multiplayer.chat.report.ChatReport;
 import net.minecraft.client.multiplayer.chat.report.ReportingContext;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.CommonComponents;
@@ -354,7 +354,7 @@ public class ChatSelectionScreen extends Screen {
             private void renderSelectedCheckmark(GuiGraphics guiGraphics, int i, int j, int k) {
                 int l = j;
                 int m = i + (k - 8) / 2;
-                guiGraphics.blitSprite(RenderType::guiTextured, ChatSelectionScreen.CHECKMARK_SPRITE, l, m, 9, 8);
+                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ChatSelectionScreen.CHECKMARK_SPRITE, l, m, 9, 8);
             }
 
             private int getMaximumTextWidth() {

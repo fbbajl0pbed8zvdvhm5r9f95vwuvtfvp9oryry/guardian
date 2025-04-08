@@ -253,7 +253,9 @@ public abstract class Player extends LivingEntity {
             .add(Attributes.SUBMERGED_MINING_SPEED)
             .add(Attributes.SNEAKING_SPEED)
             .add(Attributes.MINING_EFFICIENCY)
-            .add(Attributes.SWEEPING_DAMAGE_RATIO);
+            .add(Attributes.SWEEPING_DAMAGE_RATIO)
+            .add(Attributes.WAYPOINT_TRANSMIT_RANGE, 6.0E7)
+            .add(Attributes.WAYPOINT_RECEIVE_RANGE, 6.0E7);
     }
 
     @Override

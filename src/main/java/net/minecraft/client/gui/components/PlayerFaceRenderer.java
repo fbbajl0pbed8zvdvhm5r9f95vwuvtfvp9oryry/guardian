@@ -3,7 +3,8 @@ package net.minecraft.client.gui.components;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.gui.render.GuiLayer;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.resources.ResourceLocation;
 
@@ -31,16 +32,19 @@ public class PlayerFaceRenderer {
     public static void draw(GuiGraphics guiGraphics, ResourceLocation resourceLocation, int i, int j, int k, boolean bl, boolean bl2, int l) {
         int m = 8 + (bl2 ? 8 : 0);
         int n = 8 * (bl2 ? -1 : 1);
-        guiGraphics.blit(RenderType::guiTextured, resourceLocation, i, j, 8.0F, m, k, k, 8, n, 64, 64, l);
+        guiGraphics.pushGuiLayer(GuiLayer.SCREEN);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, resourceLocation, i, j, 8.0F, m, k, k, 8, n, 64, 64, l);
         if (bl) {
             drawHat(guiGraphics, resourceLocation, i, j, k, bl2, l);
         }
+
+        guiGraphics.popGuiLayer();
     }
 
     private static void drawHat(GuiGraphics guiGraphics, ResourceLocation resourceLocation, int i, int j, int k, boolean bl, int l) {
         int m = 8 + (bl ? 8 : 0);
         int n = 8 * (bl ? -1 : 1);
-        guiGraphics.blit(RenderType::guiTextured, resourceLocation, i, j, 40.0F, m, k, k, 8, n, 64, 64, l);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, resourceLocation, i, j, 40.0F, m, k, k, 8, n, 64, 64, l);
     }
 }
 

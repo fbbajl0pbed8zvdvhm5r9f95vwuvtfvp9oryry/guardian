@@ -25,7 +25,7 @@ public class RepeatedNarrator {
                     : new RepeatedNarrator.Params(component, RateLimiter.create(this.permitsPerSecond))
             );
         if (params.rateLimiter.tryAcquire(1)) {
-            gameNarrator.sayNow(component);
+            gameNarrator.saySystemNow(component);
         }
     }
 

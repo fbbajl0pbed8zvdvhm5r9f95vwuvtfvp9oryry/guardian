@@ -424,5 +424,11 @@ public abstract class PathNavigation {
     public boolean isStuck() {
         return this.isStuck;
     }
+
+    public abstract boolean canNavigateGround();
+
+    public void setCanOpenDoors(boolean bl) {
+        this.nodeEvaluator.setCanOpenDoors(bl);
+    }
 }
 

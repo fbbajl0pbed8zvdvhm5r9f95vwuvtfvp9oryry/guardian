@@ -25,7 +25,6 @@ public abstract class ReloadableTexture extends AbstractTexture {
     public void apply(TextureContents textureContents) {
         boolean bl = textureContents.clamp();
         boolean bl2 = textureContents.blur();
-        this.defaultBlur = bl2;
 
         try (NativeImage nativeImage = textureContents.image()) {
             this.doLoad(nativeImage, bl2, bl);

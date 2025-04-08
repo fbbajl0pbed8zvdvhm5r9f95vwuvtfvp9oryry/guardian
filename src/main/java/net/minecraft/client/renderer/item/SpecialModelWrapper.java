@@ -48,13 +48,20 @@ public class SpecialModelWrapper<T> implements ItemModel {
         @Nullable LivingEntity livingEntity,
         int i
     ) {
+        itemStackRenderState.appendModelIdentityElement(this);
         ItemStackRenderState.LayerRenderState layerRenderState = itemStackRenderState.newLayer();
         if (itemStack.hasFoil()) {
             layerRenderState.setFoilType(ItemStackRenderState.FoilType.STANDARD);
+            itemStackRenderState.setAnimated();
         }
 
         layerRenderState.setExtents(() -> EXTENTS);
-        layerRenderState.setupSpecialModel(this.specialRenderer, this.specialRenderer.extractArgument(itemStack));
+        T object = this.specialRenderer.extractArgument(itemStack);
+        layerRenderState.setupSpecialModel(this.specialRenderer, object);
+        if (object != null) {
+            itemStackRenderState.appendModelIdentityElement(object);
+        }
+
         this.properties.applyToLayer(layerRenderState, itemDisplayContext);
     }
 

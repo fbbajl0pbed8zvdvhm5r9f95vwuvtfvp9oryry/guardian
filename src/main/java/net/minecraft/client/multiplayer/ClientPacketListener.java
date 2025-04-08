@@ -62,6 +62,7 @@ import net.minecraft.client.resources.sounds.BeeSoundInstance;
 import net.minecraft.client.resources.sounds.GuardianAttackSoundInstance;
 import net.minecraft.client.resources.sounds.MinecartSoundInstance;
 import net.minecraft.client.resources.sounds.SnifferSoundInstance;
+import net.minecraft.client.waypoints.ClientWaypointManager;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.ArgumentSignatures;
@@ -227,6 +228,7 @@ import net.minecraft.network.protocol.game.ClientboundTeleportEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundTestInstanceBlockStatus;
 import net.minecraft.network.protocol.game.ClientboundTickingStatePacket;
 import net.minecraft.network.protocol.game.ClientboundTickingStepPacket;
+import net.minecraft.network.protocol.game.ClientboundTrackedWaypointPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateAdvancementsPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateAttributesPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket;
@@ -378,6 +380,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     private boolean seenInsecureChatWarning = false;
     private volatile boolean closed;
     private final Scoreboard scoreboard = new Scoreboard();
+    private final ClientWaypointManager waypointManager = new ClientWaypointManager();
     private final SessionSearchTrees searchTrees = new SessionSearchTrees();
     private final List<WeakReference<CacheSlot<?, ?>>> cacheSlots = new ArrayList<>();
 
@@ -1110,7 +1113,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
                             Component component = Component.translatable("mount.onboard", this.minecraft.options.keyShift.getTranslatedKeyMessage());
                             this.minecraft.gui.setOverlayMessage(component, false);
-                            this.minecraft.getNarrator().sayNow(component);
+                            this.minecraft.getNarrator().saySystemNow(component);
                         }
                     }
                 }
@@ -1503,27 +1506,28 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
             }));
         } else if (type == ClientboundGameEventPacket.DEMO_EVENT) {
             Options options = this.minecraft.options;
+            Component component = null;
             if (f == 0.0F) {
                 this.minecraft.setScreen(new DemoIntroScreen());
             } else if (f == 101.0F) {
-                this.minecraft
-                    .gui
-                    .getChat()
-                    .addMessage(
-                        Component.translatable(
-                            "demo.help.movement",
-                            options.keyUp.getTranslatedKeyMessage(),
-                            options.keyLeft.getTranslatedKeyMessage(),
-                            options.keyDown.getTranslatedKeyMessage(),
-                            options.keyRight.getTranslatedKeyMessage()
-                        )
-                    );
+                component = Component.translatable(
+                    "demo.help.movement",
+                    options.keyUp.getTranslatedKeyMessage(),
+                    options.keyLeft.getTranslatedKeyMessage(),
+                    options.keyDown.getTranslatedKeyMessage(),
+                    options.keyRight.getTranslatedKeyMessage()
+                );
             } else if (f == 102.0F) {
-                this.minecraft.gui.getChat().addMessage(Component.translatable("demo.help.jump", options.keyJump.getTranslatedKeyMessage()));
+                component = Component.translatable("demo.help.jump", options.keyJump.getTranslatedKeyMessage());
             } else if (f == 103.0F) {
-                this.minecraft.gui.getChat().addMessage(Component.translatable("demo.help.inventory", options.keyInventory.getTranslatedKeyMessage()));
+                component = Component.translatable("demo.help.inventory", options.keyInventory.getTranslatedKeyMessage());
             } else if (f == 104.0F) {
-                this.minecraft.gui.getChat().addMessage(Component.translatable("demo.day.6", options.keyScreenshot.getTranslatedKeyMessage()));
+                component = Component.translatable("demo.day.6", options.keyScreenshot.getTranslatedKeyMessage());
+            }
+
+            if (component != null) {
+                this.minecraft.gui.getChat().addMessage(component);
+                this.minecraft.getNarrator().saySystemQueued(component);
             }
         } else if (type == ClientboundGameEventPacket.PLAY_ARROW_HIT_SOUND) {
             this.level.playSound(player, player.getX(), player.getEyeY(), player.getZ(), SoundEvents.ARROW_HIT_PLAYER, SoundSource.PLAYERS, 0.18F, 0.45F);
@@ -2501,6 +2505,11 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         }
     }
 
+    @Override
+    public void handleWaypoint(ClientboundTrackedWaypointPacket clientboundTrackedWaypointPacket) {
+        clientboundTrackedWaypointPacket.apply(this.waypointManager);
+    }
+
     private void readSectionList(
         int i, int j, LevelLightEngine levelLightEngine, LightLayer lightLayer, BitSet bitSet, BitSet bitSet2, Iterator<byte[]> iterator, boolean bl
     ) {
@@ -2727,6 +2736,10 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     public HashedPatchMap.HashGenerator decoratedHashOpsGenenerator() {
         return this.decoratedHashOpsGenerator;
+    }
+
+    public ClientWaypointManager getWaypointManager() {
+        return this.waypointManager;
     }
 }
 

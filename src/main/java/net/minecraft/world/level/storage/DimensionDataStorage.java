@@ -84,7 +84,7 @@ public class DimensionDataStorage implements AutoCloseable {
             Path path = this.getDataFile(savedDataType.id());
             if (Files.exists(path)) {
                 CompoundTag compoundTag = this.readTagFromDisk(
-                    savedDataType.id(), savedDataType.dataFixType(), SharedConstants.getCurrentVersion().getDataVersion().getVersion()
+                    savedDataType.id(), savedDataType.dataFixType(), SharedConstants.getCurrentVersion().dataVersion().version()
                 );
                 RegistryOps<Tag> registryOps = this.registries.createSerializationContext(NbtOps.INSTANCE);
                 return savedDataType.codec()

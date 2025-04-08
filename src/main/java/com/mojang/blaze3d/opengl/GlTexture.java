@@ -87,5 +87,11 @@ public class GlTexture extends GpuTexture {
         super.setTextureFilter(filterMode, filterMode2, bl);
         this.modesDirty = true;
     }
+
+    @Override
+    public void setUseMipmaps(boolean bl) {
+        super.setUseMipmaps(bl);
+        this.modesDirty = true;
+    }
 }
 

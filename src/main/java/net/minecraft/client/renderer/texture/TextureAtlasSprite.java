@@ -6,12 +6,14 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.SpriteCoordinateExpander;
+import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
 import net.minecraft.resources.ResourceLocation;
 
 @Environment(EnvType.CLIENT)
 public class TextureAtlasSprite {
     private final ResourceLocation atlasLocation;
     private final SpriteContents contents;
+    private final boolean animated;
     final int x;
     final int y;
     private final float u0;
@@ -22,6 +24,7 @@ public class TextureAtlasSprite {
     protected TextureAtlasSprite(ResourceLocation resourceLocation, SpriteContents spriteContents, int i, int j, int k, int l) {
         this.atlasLocation = resourceLocation;
         this.contents = spriteContents;
+        this.animated = spriteContents.metadata().getSection(AnimationMetadataSection.TYPE).isPresent();
         this.x = k;
         this.y = l;
         this.u0 = (float)k / i;
@@ -48,6 +51,10 @@ public class TextureAtlasSprite {
 
     public SpriteContents contents() {
         return this.contents;
+    }
+
+    public boolean isAnimated() {
+        return this.animated;
     }
 
     @Nullable

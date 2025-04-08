@@ -1,9 +1,6 @@
 package net.minecraft.client.gui.screens.inventory;
 
 import com.google.common.collect.Lists;
-import com.mojang.blaze3d.platform.Lighting;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
 import java.util.List;
 import java.util.Optional;
 import net.fabricmc.api.EnvType;
@@ -12,8 +9,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.model.BookModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.CommonComponents;
@@ -72,6 +68,7 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
     @Override
     public void containerTick() {
         super.containerTick();
+        this.minecraft.player.experienceDisplayStartTick = this.minecraft.player.tickCount;
         this.tickBook();
     }
 
@@ -96,8 +93,8 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
     protected void renderBg(GuiGraphics guiGraphics, float f, int i, int j) {
         int k = (this.width - this.imageWidth) / 2;
         int l = (this.height - this.imageHeight) / 2;
-        guiGraphics.blit(RenderType::guiTextured, ENCHANTING_TABLE_LOCATION, k, l, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
-        this.renderBook(guiGraphics, k, l, f);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, ENCHANTING_TABLE_LOCATION, k, l, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
+        this.renderBook(guiGraphics, k, l);
         EnchantmentNames.getInstance().initSeed(this.menu.getEnchantmentSeed());
         int m = this.menu.getGoldCount();
 
@@ -106,28 +103,28 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
             int p = o + 20;
             int q = this.menu.costs[n];
             if (q == 0) {
-                guiGraphics.blitSprite(RenderType::guiTextured, ENCHANTMENT_SLOT_DISABLED_SPRITE, o, l + 14 + 19 * n, 108, 19);
+                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ENCHANTMENT_SLOT_DISABLED_SPRITE, o, l + 14 + 19 * n, 108, 19);
             } else {
                 String string = q + "";
                 int r = 86 - this.font.width(string);
                 FormattedText formattedText = EnchantmentNames.getInstance().getRandomName(this.font, r);
                 int s = 6839882;
                 if ((m < n + 1 || this.minecraft.player.experienceLevel < q) && !this.minecraft.player.hasInfiniteMaterials()) {
-                    guiGraphics.blitSprite(RenderType::guiTextured, ENCHANTMENT_SLOT_DISABLED_SPRITE, o, l + 14 + 19 * n, 108, 19);
-                    guiGraphics.blitSprite(RenderType::guiTextured, DISABLED_LEVEL_SPRITES[n], o + 1, l + 15 + 19 * n, 16, 16);
+                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ENCHANTMENT_SLOT_DISABLED_SPRITE, o, l + 14 + 19 * n, 108, 19);
+                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, DISABLED_LEVEL_SPRITES[n], o + 1, l + 15 + 19 * n, 16, 16);
                     guiGraphics.drawWordWrap(this.font, formattedText, p, l + 16 + 19 * n, r, (s & 16711422) >> 1, false);
                     s = 4226832;
                 } else {
                     int t = i - (k + 60);
                     int u = j - (l + 14 + 19 * n);
                     if (t >= 0 && u >= 0 && t < 108 && u < 19) {
-                        guiGraphics.blitSprite(RenderType::guiTextured, ENCHANTMENT_SLOT_HIGHLIGHTED_SPRITE, o, l + 14 + 19 * n, 108, 19);
+                        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ENCHANTMENT_SLOT_HIGHLIGHTED_SPRITE, o, l + 14 + 19 * n, 108, 19);
                         s = 16777088;
                     } else {
-                        guiGraphics.blitSprite(RenderType::guiTextured, ENCHANTMENT_SLOT_SPRITE, o, l + 14 + 19 * n, 108, 19);
+                        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ENCHANTMENT_SLOT_SPRITE, o, l + 14 + 19 * n, 108, 19);
                     }
 
-                    guiGraphics.blitSprite(RenderType::guiTextured, ENABLED_LEVEL_SPRITES[n], o + 1, l + 15 + 19 * n, 16, 16);
+                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ENABLED_LEVEL_SPRITES[n], o + 1, l + 15 + 19 * n, 16, 16);
                     guiGraphics.drawWordWrap(this.font, formattedText, p, l + 16 + 19 * n, r, s, false);
                     s = 8453920;
                 }
@@ -137,30 +134,15 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
         }
     }
 
-    private void renderBook(GuiGraphics guiGraphics, int i, int j, float f) {
+    private void renderBook(GuiGraphics guiGraphics, int i, int j) {
+        float f = this.minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         float g = Mth.lerp(f, this.oOpen, this.open);
         float h = Mth.lerp(f, this.oFlip, this.flip);
-        guiGraphics.flush();
-        Lighting.setupForEntityInInventory();
-        guiGraphics.pose().pushPose();
-        guiGraphics.pose().translate(i + 33.0F, j + 31.0F, 100.0F);
-        float k = 40.0F;
-        guiGraphics.pose().scale(-40.0F, 40.0F, 40.0F);
-        guiGraphics.pose().mulPose(Axis.XP.rotationDegrees(25.0F));
-        guiGraphics.pose().translate((1.0F - g) * 0.2F, (1.0F - g) * 0.1F, (1.0F - g) * 0.25F);
-        float l = -(1.0F - g) * 90.0F - 90.0F;
-        guiGraphics.pose().mulPose(Axis.YP.rotationDegrees(l));
-        guiGraphics.pose().mulPose(Axis.XP.rotationDegrees(180.0F));
-        float m = Mth.clamp(Mth.frac(h + 0.25F) * 1.6F - 0.3F, 0.0F, 1.0F);
-        float n = Mth.clamp(Mth.frac(h + 0.75F) * 1.6F - 0.3F, 0.0F, 1.0F);
-        this.bookModel.setupAnim(0.0F, m, n, g);
-        guiGraphics.drawSpecial(multiBufferSource -> {
-            VertexConsumer vertexConsumer = multiBufferSource.getBuffer(this.bookModel.renderType(ENCHANTING_BOOK_LOCATION));
-            this.bookModel.renderToBuffer(guiGraphics.pose(), vertexConsumer, 15728880, OverlayTexture.NO_OVERLAY);
-        });
-        guiGraphics.flush();
-        guiGraphics.pose().popPose();
-        Lighting.setupFor3DItems();
+        int k = i + 14;
+        int l = j + 14;
+        int m = k + 38;
+        int n = l + 31;
+        guiGraphics.submitBookModelRenderState(this.bookModel, ENCHANTING_BOOK_LOCATION, 40.0F, g, h, k, l, m, n);
     }
 
     @Override

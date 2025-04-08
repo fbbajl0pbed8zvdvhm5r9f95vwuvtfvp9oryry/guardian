@@ -834,20 +834,24 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
     }
 
     public boolean isRainingAt(BlockPos blockPos) {
+        return this.precipitationAt(blockPos) == Biome.Precipitation.RAIN;
+    }
+
+    public Biome.Precipitation precipitationAt(BlockPos blockPos) {
         if (!this.isRaining()) {
-            return false;
+            return Biome.Precipitation.NONE;
         }
 
         if (!this.canSeeSky(blockPos)) {
-            return false;
+            return Biome.Precipitation.NONE;
         }
 
         if (this.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, blockPos).getY() > blockPos.getY()) {
-            return false;
+            return Biome.Precipitation.NONE;
         }
 
         Biome biome = this.getBiome(blockPos).value();
-        return biome.getPrecipitationAt(blockPos, this.getSeaLevel()) == Biome.Precipitation.RAIN;
+        return biome.getPrecipitationAt(blockPos, this.getSeaLevel());
     }
 
     @Nullable

@@ -150,14 +150,14 @@ public class ExperimentsScreen extends Screen {
         @Override
         protected void renderWidget(GuiGraphics guiGraphics, int i, int j, float f) {
             guiGraphics.enableScissor(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height);
-            guiGraphics.pose().pushPose();
-            guiGraphics.pose().translate(0.0, -this.scrollAmount(), 0.0);
+            guiGraphics.pose().pushMatrix();
+            guiGraphics.pose().translate(0.0F, (float)(-this.scrollAmount()));
 
             for (AbstractWidget abstractWidget : this.children) {
                 abstractWidget.render(guiGraphics, i, j, f);
             }
 
-            guiGraphics.pose().popPose();
+            guiGraphics.pose().popMatrix();
             guiGraphics.disableScissor();
             this.renderScrollbar(guiGraphics);
         }

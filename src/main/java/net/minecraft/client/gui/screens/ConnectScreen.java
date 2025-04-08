@@ -239,7 +239,7 @@ public class ConnectScreen extends Screen {
         long l = Util.getMillis();
         if (l - this.lastNarration > 2000L) {
             this.lastNarration = l;
-            this.minecraft.getNarrator().sayNow(Component.translatable("narrator.joining"));
+            this.minecraft.getNarrator().saySystemNow(Component.translatable("narrator.joining"));
         }
 
         guiGraphics.drawCenteredString(this.font, this.status, this.width / 2, this.height / 2 - 50, 16777215);

@@ -1,6 +1,9 @@
 package net.minecraft.server.commands;
 
 import com.google.common.collect.Lists;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.stream.JsonWriter;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -8,21 +11,41 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
+import com.mojang.logging.LogUtils;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.JsonOps;
+import com.mojang.serialization.DataResult.Error;
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
+import net.minecraft.FileUtil;
+import net.minecraft.SharedConstants;
+import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.ComponentArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.repository.PackSource;
+import net.minecraft.util.GsonHelper;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.level.storage.LevelResource;
+import org.slf4j.Logger;
 
 public class DataPackCommand {
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final DynamicCommandExceptionType ERROR_UNKNOWN_PACK = new DynamicCommandExceptionType(
         object -> Component.translatableEscape("commands.datapack.unknown", object)
     );
@@ -37,6 +60,18 @@ public class DataPackCommand {
     );
     private static final Dynamic2CommandExceptionType ERROR_PACK_FEATURES_NOT_ENABLED = new Dynamic2CommandExceptionType(
         (object, object2) -> Component.translatableEscape("commands.datapack.enable.failed.no_flags", object, object2)
+    );
+    private static final DynamicCommandExceptionType ERROR_PACK_INVALID_NAME = new DynamicCommandExceptionType(
+        object -> Component.translatableEscape("commands.datapack.create.invalid_name", object)
+    );
+    private static final DynamicCommandExceptionType ERROR_PACK_ALREADY_EXISTS = new DynamicCommandExceptionType(
+        object -> Component.translatableEscape("commands.datapack.create.already_exists", object)
+    );
+    private static final Dynamic2CommandExceptionType ERROR_PACK_METADATA_ENCODE_FAILURE = new Dynamic2CommandExceptionType(
+        (object, object2) -> Component.translatableEscape("commands.datapack.create.metadata_encode_failure", object, object2)
+    );
+    private static final DynamicCommandExceptionType ERROR_PACK_IO_FAILURE = new DynamicCommandExceptionType(
+        object -> Component.translatableEscape("commands.datapack.create.io_failure", object)
     );
     private static final SuggestionProvider<CommandSourceStack> SELECTED_PACKS = (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggest(
         commandContext.getSource().getServer().getPackRepository().getSelectedIds().stream().map(StringArgumentType::escapeIfRequired), suggestionsBuilder
@@ -56,7 +91,7 @@ public class DataPackCommand {
         );
     };
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
+    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher, CommandBuildContext commandBuildContext) {
         commandDispatcher.register(
             Commands.literal("datapack")
                 .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
@@ -128,7 +163,68 @@ public class DataPackCommand {
                         .then(Commands.literal("available").executes(commandContext -> listAvailablePacks(commandContext.getSource())))
                         .then(Commands.literal("enabled").executes(commandContext -> listEnabledPacks(commandContext.getSource())))
                 )
+                .then(
+                    Commands.literal("create")
+                        .requires(commandSourceStack -> commandSourceStack.hasPermission(4))
+                        .then(
+                            Commands.argument("id", StringArgumentType.string())
+                                .then(
+                                    Commands.argument("description", ComponentArgument.textComponent(commandBuildContext))
+                                        .executes(
+                                            commandContext -> createPack(
+                                                commandContext.getSource(),
+                                                StringArgumentType.getString(commandContext, "id"),
+                                                ComponentArgument.getResolvedComponent(commandContext, "description")
+                                            )
+                                        )
+                                )
+                        )
+                )
         );
+    }
+
+    private static int createPack(CommandSourceStack commandSourceStack, String string, Component component) throws CommandSyntaxException {
+        Path path = commandSourceStack.getServer().getWorldPath(LevelResource.DATAPACK_DIR);
+        if (!FileUtil.isValidStrictPathSegment(string)) {
+            throw ERROR_PACK_INVALID_NAME.create(string);
+        }
+
+        Path path2 = path.resolve(string);
+        if (Files.exists(path2)) {
+            throw ERROR_PACK_ALREADY_EXISTS.create(string);
+        }
+
+        PackMetadataSection packMetadataSection = new PackMetadataSection(
+            component, SharedConstants.getCurrentVersion().packVersion(PackType.SERVER_DATA), Optional.empty()
+        );
+        DataResult<JsonElement> dataResult = PackMetadataSection.CODEC.encodeStart(JsonOps.INSTANCE, packMetadataSection);
+        Optional<Error<JsonElement>> optional = dataResult.error();
+        if (optional.isPresent()) {
+            throw ERROR_PACK_METADATA_ENCODE_FAILURE.create(string, optional.get().message());
+        }
+
+        JsonObject jsonObject = new JsonObject();
+        jsonObject.add(PackMetadataSection.TYPE.name(), dataResult.getOrThrow());
+
+        try {
+            Files.createDirectory(path2);
+            Files.createDirectory(path2.resolve(PackType.SERVER_DATA.getDirectory()));
+
+            try (
+                BufferedWriter bufferedWriter = Files.newBufferedWriter(path2.resolve("pack.mcmeta"), StandardCharsets.UTF_8);
+                JsonWriter jsonWriter = new JsonWriter(bufferedWriter);
+            ) {
+                jsonWriter.setSerializeNulls(false);
+                jsonWriter.setIndent("  ");
+                GsonHelper.writeValue(jsonWriter, jsonObject, null);
+            }
+        } catch (IOException iOException) {
+            LOGGER.warn("Failed to create pack at {}", path.toAbsolutePath(), iOException);
+            throw ERROR_PACK_IO_FAILURE.create(string);
+        }
+
+        commandSourceStack.sendSuccess(() -> Component.translatable("commands.datapack.create.success", string), true);
+        return 1;
     }
 
     private static int enablePack(CommandSourceStack commandSourceStack, Pack pack, DataPackCommand.Inserter inserter) throws CommandSyntaxException {

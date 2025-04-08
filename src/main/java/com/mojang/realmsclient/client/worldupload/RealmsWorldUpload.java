@@ -63,7 +63,7 @@ public class RealmsWorldUpload {
                         this.slotId,
                         uploadInfo,
                         this.user,
-                        SharedConstants.getCurrentVersion().getName(),
+                        SharedConstants.getCurrentVersion().name(),
                         this.worldOptions.version,
                         this.statusCallback.getUploadStatus()
                     );

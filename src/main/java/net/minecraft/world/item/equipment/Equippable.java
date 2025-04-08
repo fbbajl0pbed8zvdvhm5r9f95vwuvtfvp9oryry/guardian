@@ -94,6 +94,16 @@ public record Equippable(
             .build();
     }
 
+    public static Equippable harness(DyeColor dyeColor) {
+        HolderGetter<EntityType<?>> holderGetter = BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.ENTITY_TYPE);
+        return builder(EquipmentSlot.BODY)
+            .setEquipSound(SoundEvents.HARNESS_EQUIP)
+            .setAsset(EquipmentAssets.HARNESSES.get(dyeColor))
+            .setAllowedEntities(holderGetter.getOrThrow(EntityTypeTags.CAN_EQUIP_HARNESS))
+            .setEquipOnInteract(true)
+            .build();
+    }
+
     public static Equippable.Builder builder(EquipmentSlot equipmentSlot) {
         return new Equippable.Builder(equipmentSlot);
     }

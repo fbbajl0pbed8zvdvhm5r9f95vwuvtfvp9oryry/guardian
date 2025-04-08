@@ -39,6 +39,7 @@ public record DimensionType(
     TagKey<Block> infiniburn,
     ResourceLocation effectsLocation,
     float ambientLight,
+    Optional<Integer> cloudHeight,
     DimensionType.MonsterSettings monsterSettings
 ) {
     public static final int BITS_FOR_Y = BlockPos.PACKED_Y_LENGTH;
@@ -65,6 +66,7 @@ public record DimensionType(
                     TagKey.hashedCodec(Registries.BLOCK).fieldOf("infiniburn").forGetter(DimensionType::infiniburn),
                     ResourceLocation.CODEC.fieldOf("effects").orElse(BuiltinDimensionTypes.OVERWORLD_EFFECTS).forGetter(DimensionType::effectsLocation),
                     Codec.FLOAT.fieldOf("ambient_light").forGetter(DimensionType::ambientLight),
+                    Codec.intRange(MIN_Y, MAX_Y).optionalFieldOf("cloud_height").forGetter(DimensionType::cloudHeight),
                     DimensionType.MonsterSettings.CODEC.forGetter(DimensionType::monsterSettings)
                 )
                 .apply(instance, DimensionType::new)

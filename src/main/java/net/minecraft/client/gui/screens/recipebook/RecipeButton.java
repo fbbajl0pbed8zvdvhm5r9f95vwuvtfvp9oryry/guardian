@@ -11,7 +11,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -96,24 +96,24 @@ public class RecipeButton extends AbstractWidget {
         boolean bl = this.animationTime > 0.0F;
         if (bl) {
             float g = 1.0F + 0.1F * (float)Math.sin(this.animationTime / 15.0F * (float) Math.PI);
-            guiGraphics.pose().pushPose();
-            guiGraphics.pose().translate(this.getX() + 8, this.getY() + 12, 0.0F);
-            guiGraphics.pose().scale(g, g, 1.0F);
-            guiGraphics.pose().translate(-(this.getX() + 8), -(this.getY() + 12), 0.0F);
+            guiGraphics.pose().pushMatrix();
+            guiGraphics.pose().translate(this.getX() + 8, this.getY() + 12);
+            guiGraphics.pose().scale(g, g);
+            guiGraphics.pose().translate(-(this.getX() + 8), -(this.getY() + 12));
             this.animationTime -= f;
         }
 
-        guiGraphics.blitSprite(RenderType::guiTextured, resourceLocation, this.getX(), this.getY(), this.width, this.height);
+        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, this.getX(), this.getY(), this.width, this.height);
         ItemStack itemStack = this.getDisplayStack();
         int k = 4;
         if (this.hasMultipleRecipes() && this.allRecipesHaveSameResultDisplay) {
-            guiGraphics.renderItem(itemStack, this.getX() + k + 1, this.getY() + k + 1, 0, 10);
+            guiGraphics.renderItem(itemStack, this.getX() + k + 1, this.getY() + k + 1, 0);
             k--;
         }
 
         guiGraphics.renderFakeItem(itemStack, this.getX() + k, this.getY() + k);
         if (bl) {
-            guiGraphics.pose().popPose();
+            guiGraphics.pose().popMatrix();
         }
     }
 

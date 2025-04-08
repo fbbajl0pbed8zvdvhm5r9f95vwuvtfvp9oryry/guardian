@@ -12,7 +12,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.gui.render.GuiLayer;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.ReloadableTexture;
 import net.minecraft.client.renderer.texture.TextureContents;
 import net.minecraft.client.renderer.texture.TextureManager;
@@ -65,6 +66,7 @@ public class LoadingOverlay extends Overlay {
 
     @Override
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
+        guiGraphics.pushGuiLayer(GuiLayer.LOADING_OVERLAY);
         int k = guiGraphics.guiWidth();
         int l = guiGraphics.guiHeight();
         long m = Util.getMillis();
@@ -77,19 +79,19 @@ public class LoadingOverlay extends Overlay {
         float o;
         if (g >= 1.0F) {
             if (this.minecraft.screen != null) {
-                this.minecraft.screen.render(guiGraphics, 0, 0, f);
+                this.minecraft.screen.renderWithTooltip(guiGraphics, 0, 0, f);
             }
 
             int n = Mth.ceil((1.0F - Mth.clamp(g - 1.0F, 0.0F, 1.0F)) * 255.0F);
-            guiGraphics.fill(RenderType.guiOverlay(), 0, 0, k, l, replaceAlpha(BRAND_BACKGROUND.getAsInt(), n));
+            guiGraphics.fill(0, 0, k, l, replaceAlpha(BRAND_BACKGROUND.getAsInt(), n));
             o = 1.0F - Mth.clamp(g - 1.0F, 0.0F, 1.0F);
         } else if (this.fadeIn) {
             if (this.minecraft.screen != null && h < 1.0F) {
-                this.minecraft.screen.render(guiGraphics, i, j, f);
+                this.minecraft.screen.renderWithTooltip(guiGraphics, i, j, f);
             }
 
             int p = Mth.ceil(Mth.clamp(h, 0.15, 1.0) * 255.0);
-            guiGraphics.fill(RenderType.guiOverlay(), 0, 0, k, l, replaceAlpha(BRAND_BACKGROUND.getAsInt(), p));
+            guiGraphics.fill(0, 0, k, l, replaceAlpha(BRAND_BACKGROUND.getAsInt(), p));
             o = Mth.clamp(h, 0.0F, 1.0F);
         } else {
             int r = BRAND_BACKGROUND.getAsInt();
@@ -104,10 +106,10 @@ public class LoadingOverlay extends Overlay {
         double e = d * 4.0;
         int w = (int)(e * 0.5);
         int x = ARGB.white(o);
-        guiGraphics.blit(
-            resourceLocation -> RenderType.mojangLogo(), MOJANG_STUDIOS_LOGO_LOCATION, t - w, u - v, -0.0625F, 0.0F, w, (int)d, 120, 60, 120, 120, x
-        );
-        guiGraphics.blit(resourceLocation -> RenderType.mojangLogo(), MOJANG_STUDIOS_LOGO_LOCATION, t, u - v, 0.0625F, 60.0F, w, (int)d, 120, 60, 120, 120, x);
+        guiGraphics.pushGuiLayer(GuiLayer.MOJANG_LOGO);
+        guiGraphics.blit(RenderPipelines.MOJANG_LOGO, MOJANG_STUDIOS_LOGO_LOCATION, t - w, u - v, -0.0625F, 0.0F, w, (int)d, 120, 60, 120, 120, x);
+        guiGraphics.blit(RenderPipelines.MOJANG_LOGO, MOJANG_STUDIOS_LOGO_LOCATION, t, u - v, 0.0625F, 60.0F, w, (int)d, 120, 60, 120, 120, x);
+        guiGraphics.popGuiLayer();
         int y = (int)(guiGraphics.guiHeight() * 0.8325);
         float z = this.reload.getActualProgress();
         this.currentProgress = Mth.clamp(this.currentProgress * 0.95F + z * 0.050000012F, 0.0F, 1.0F);
@@ -132,6 +134,8 @@ public class LoadingOverlay extends Overlay {
                 this.minecraft.screen.init(this.minecraft, guiGraphics.guiWidth(), guiGraphics.guiHeight());
             }
         }
+
+        guiGraphics.popGuiLayer();
     }
 
     private void drawProgressBar(GuiGraphics guiGraphics, int i, int j, int k, int l, float f) {

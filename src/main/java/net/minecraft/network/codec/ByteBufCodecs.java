@@ -39,6 +39,7 @@ import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -242,6 +243,17 @@ public interface ByteBufCodecs {
             UUIDUtil.STREAM_CODEC.encode(byteBuf, gameProfile.getId());
             Utf8String.write(byteBuf, gameProfile.getName(), 16);
             ByteBufCodecs.GAME_PROFILE_PROPERTIES.encode(byteBuf, gameProfile.getProperties());
+        }
+    };
+    StreamCodec<ByteBuf, Integer> RGB_COLOR = new StreamCodec<ByteBuf, Integer>() {
+        public Integer decode(ByteBuf byteBuf) {
+            return ARGB.color(byteBuf.readByte() & 0xFF, byteBuf.readByte() & 0xFF, byteBuf.readByte() & 0xFF);
+        }
+
+        public void encode(ByteBuf byteBuf, Integer integer) {
+            byteBuf.writeByte(ARGB.red(integer));
+            byteBuf.writeByte(ARGB.green(integer));
+            byteBuf.writeByte(ARGB.blue(integer));
         }
     };
 

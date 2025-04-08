@@ -33,6 +33,7 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.Set;
@@ -498,11 +499,11 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         this.addParticlesPass(frameGraphBuilder, camera, f, fogParameters);
         CloudStatus cloudStatus = this.minecraft.options.getCloudsType();
         if (cloudStatus != CloudStatus.OFF) {
-            float k = this.level.effects().getCloudHeight();
-            if (!Float.isNaN(k)) {
-                float l = this.ticks + f;
-                int m = this.level.getCloudColor(f);
-                this.addCloudsPass(frameGraphBuilder, cloudStatus, camera.getPosition(), l, m, k + 0.33F);
+            Optional<Integer> optional = this.level.dimensionType().cloudHeight();
+            if (optional.isPresent()) {
+                float k = this.ticks + f;
+                int l = this.level.getCloudColor(f);
+                this.addCloudsPass(frameGraphBuilder, cloudStatus, camera.getPosition(), k, l, optional.get().intValue() + 0.33F);
             }
         }
 

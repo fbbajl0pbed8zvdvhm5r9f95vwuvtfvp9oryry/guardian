@@ -23,6 +23,8 @@ public interface CommandEncoder {
 
     void clearColorAndDepthTextures(GpuTexture gpuTexture, int i, GpuTexture gpuTexture2, double d);
 
+    void clearColorAndDepthTextures(GpuTexture gpuTexture, int i, GpuTexture gpuTexture2, double d, int j, int k, int l, int m);
+
     void clearDepthTexture(GpuTexture gpuTexture, double d);
 
     void writeToBuffer(GpuBuffer gpuBuffer, ByteBuffer byteBuffer, int i);

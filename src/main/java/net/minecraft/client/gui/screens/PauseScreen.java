@@ -20,7 +20,7 @@ import net.minecraft.client.gui.screens.multiplayer.ServerLinksScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.social.SocialInteractionsScreen;
 import net.minecraft.client.multiplayer.ServerData;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -108,10 +108,10 @@ public class PauseScreen extends Screen {
 
     static void addFeedbackButtons(Screen screen, GridLayout.RowHelper rowHelper) {
         rowHelper.addChild(
-            openLinkButton(screen, SEND_FEEDBACK, SharedConstants.getCurrentVersion().isStable() ? CommonLinks.RELEASE_FEEDBACK : CommonLinks.SNAPSHOT_FEEDBACK)
+            openLinkButton(screen, SEND_FEEDBACK, SharedConstants.getCurrentVersion().stable() ? CommonLinks.RELEASE_FEEDBACK : CommonLinks.SNAPSHOT_FEEDBACK)
         );
         rowHelper.addChild(openLinkButton(screen, REPORT_BUGS, CommonLinks.SNAPSHOT_BUGS_FEEDBACK)).active = !SharedConstants.getCurrentVersion()
-            .getDataVersion()
+            .dataVersion()
             .isSideSeries();
     }
 
@@ -145,7 +145,7 @@ public class PauseScreen extends Screen {
         super.render(guiGraphics, i, j, f);
         if (this.showPauseMenu && this.minecraft != null && this.minecraft.getReportingContext().hasDraftReport() && this.disconnectButton != null) {
             guiGraphics.blitSprite(
-                RenderType::guiTextured,
+                RenderPipelines.GUI_TEXTURED,
                 DRAFT_REPORT_SPRITE,
                 this.disconnectButton.getX() + this.disconnectButton.getWidth() - 17,
                 this.disconnectButton.getY() + 3,

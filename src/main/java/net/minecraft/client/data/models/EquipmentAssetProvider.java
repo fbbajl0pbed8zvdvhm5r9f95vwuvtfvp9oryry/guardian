@@ -82,15 +82,29 @@ public class EquipmentAssetProvider implements DataProvider {
                 .build()
         );
 
-        for (Entry<DyeColor, ResourceKey<EquipmentAsset>> entry : EquipmentAssets.CARPETS.entrySet()) {
+        for (Entry<DyeColor, ResourceKey<EquipmentAsset>> entry : EquipmentAssets.HARNESSES.entrySet()) {
             DyeColor dyeColor = entry.getKey();
             ResourceKey<EquipmentAsset> resourceKey = entry.getValue();
             biConsumer.accept(
                 resourceKey,
                 EquipmentClientInfo.builder()
                     .addLayers(
+                        EquipmentClientInfo.LayerType.HAPPY_GHAST_BODY,
+                        EquipmentClientInfo.Layer.onlyIfDyed(ResourceLocation.withDefaultNamespace(dyeColor.getSerializedName() + "_harness"), false)
+                    )
+                    .build()
+            );
+        }
+
+        for (Entry<DyeColor, ResourceKey<EquipmentAsset>> entry2 : EquipmentAssets.CARPETS.entrySet()) {
+            DyeColor dyeColor2 = entry2.getKey();
+            ResourceKey<EquipmentAsset> resourceKey2 = entry2.getValue();
+            biConsumer.accept(
+                resourceKey2,
+                EquipmentClientInfo.builder()
+                    .addLayers(
                         EquipmentClientInfo.LayerType.LLAMA_BODY,
-                        new EquipmentClientInfo.Layer(ResourceLocation.withDefaultNamespace(dyeColor.getSerializedName()))
+                        new EquipmentClientInfo.Layer(ResourceLocation.withDefaultNamespace(dyeColor2.getSerializedName()))
                     )
                     .build()
             );

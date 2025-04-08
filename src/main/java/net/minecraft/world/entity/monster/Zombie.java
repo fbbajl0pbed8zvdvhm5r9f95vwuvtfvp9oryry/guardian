@@ -48,8 +48,6 @@ import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.ZombieAttackGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
-import net.minecraft.world.entity.ai.util.GoalUtils;
 import net.minecraft.world.entity.animal.Chicken;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.animal.Turtle;
@@ -149,10 +147,10 @@ public class Zombie extends Monster {
     }
 
     public void setCanBreakDoors(boolean bl) {
-        if (GoalUtils.hasGroundPathNavigation(this)) {
+        if (this.navigation.canNavigateGround()) {
             if (this.canBreakDoors != bl) {
                 this.canBreakDoors = bl;
-                ((GroundPathNavigation)this.getNavigation()).setCanOpenDoors(bl);
+                this.navigation.setCanOpenDoors(bl);
                 if (bl) {
                     this.goalSelector.addGoal(1, this.breakDoorGoal);
                 } else {

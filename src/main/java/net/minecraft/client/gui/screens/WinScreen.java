@@ -15,9 +15,13 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.GameNarrator;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.LogoRenderer;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.gui.render.TextureSetup;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.blockentity.TheEndPortalRenderer;
+import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.Music;
@@ -233,8 +237,8 @@ public class WinScreen extends Screen {
         int k = this.width / 2 - 128;
         int l = this.height + 50;
         float g = -this.scroll;
-        guiGraphics.pose().pushPose();
-        guiGraphics.pose().translate(0.0F, g, 0.0F);
+        guiGraphics.pose().pushMatrix();
+        guiGraphics.pose().translate(0.0F, g);
         this.logoRenderer.renderLogo(guiGraphics, this.width, 1.0F, l);
         int m = l + 100;
 
@@ -242,7 +246,7 @@ public class WinScreen extends Screen {
             if (n == this.lines.size() - 1) {
                 float h = m + g - (this.height / 2 - 6);
                 if (h < 0.0F) {
-                    guiGraphics.pose().translate(0.0F, -h, 0.0F);
+                    guiGraphics.pose().translate(0.0F, -h);
                 }
             }
 
@@ -258,17 +262,22 @@ public class WinScreen extends Screen {
             m += 12;
         }
 
-        guiGraphics.pose().popPose();
+        guiGraphics.pose().popMatrix();
     }
 
     private void renderVignette(GuiGraphics guiGraphics) {
-        guiGraphics.blit(RenderType::vignette, VIGNETTE_LOCATION, 0, 0, 0.0F, 0.0F, this.width, this.height, this.width, this.height);
+        guiGraphics.blit(RenderPipelines.VIGNETTE, VIGNETTE_LOCATION, 0, 0, 0.0F, 0.0F, this.width, this.height, this.width, this.height);
     }
 
     @Override
     public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
         if (this.poem) {
-            guiGraphics.fillRenderType(RenderType.endPortal(), 0, 0, this.width, this.height, 0);
+            TextureManager textureManager = Minecraft.getInstance().getTextureManager();
+            TextureSetup textureSetup = TextureSetup.doubleTexture(
+                textureManager.getTexture(TheEndPortalRenderer.END_SKY_LOCATION).getTexture(),
+                textureManager.getTexture(TheEndPortalRenderer.END_PORTAL_LOCATION).getTexture()
+            );
+            guiGraphics.fill(RenderPipelines.END_PORTAL, textureSetup, 0, 0, this.width, this.height);
         } else {
             super.renderBackground(guiGraphics, i, j, f);
         }

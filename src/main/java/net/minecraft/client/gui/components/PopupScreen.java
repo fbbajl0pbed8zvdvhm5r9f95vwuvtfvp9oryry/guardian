@@ -1,6 +1,5 @@
 package net.minecraft.client.gui.components;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -11,8 +10,9 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.layouts.FrameLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
+import net.minecraft.client.gui.render.GuiLayer;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -101,17 +101,17 @@ public class PopupScreen extends Screen {
     @Override
     public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
         this.backgroundScreen.render(guiGraphics, -1, -1, f);
-        guiGraphics.flush();
-        RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(this.minecraft.getMainRenderTarget().getDepthTexture(), 1.0);
+        guiGraphics.pushGuiLayer(GuiLayer.SCREEN_POPUP);
         this.renderTransparentBackground(guiGraphics);
         guiGraphics.blitSprite(
-            RenderType::guiTextured,
+            RenderPipelines.GUI_TEXTURED,
             BACKGROUND_SPRITE,
             this.layout.getX() - 18,
             this.layout.getY() - 18,
             this.layout.getWidth() + 36,
             this.layout.getHeight() + 36
         );
+        guiGraphics.popGuiLayer();
     }
 
     @Override

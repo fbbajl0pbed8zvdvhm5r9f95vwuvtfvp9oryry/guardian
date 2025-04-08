@@ -70,7 +70,7 @@ public class PerfCommand {
             "%s-%s-%s",
             Util.getFilenameFormattedDateTime(),
             minecraftServer.getWorldData().getLevelName(),
-            SharedConstants.getCurrentVersion().getId()
+            SharedConstants.getCurrentVersion().id()
         );
 
         String string2;

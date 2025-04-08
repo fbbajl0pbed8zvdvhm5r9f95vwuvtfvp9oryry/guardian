@@ -25,8 +25,6 @@ public interface RenderPass extends AutoCloseable {
 
     void setUniform(String string, Matrix4f matrix4f);
 
-    void enableScissor(ScissorState scissorState);
-
     void enableScissor(int i, int j, int k, int l);
 
     void disableScissor();

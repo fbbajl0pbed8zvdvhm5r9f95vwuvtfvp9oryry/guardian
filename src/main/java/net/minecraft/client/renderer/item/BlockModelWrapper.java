@@ -35,12 +35,23 @@ public class BlockModelWrapper implements ItemModel {
     private final List<BakedQuad> quads;
     private final Supplier<Vector3f[]> extents;
     private final ModelRenderProperties properties;
+    private final boolean animated;
 
     public BlockModelWrapper(List<ItemTintSource> list, List<BakedQuad> list2, ModelRenderProperties modelRenderProperties) {
         this.tints = list;
         this.quads = list2;
         this.properties = modelRenderProperties;
         this.extents = Suppliers.memoize(() -> computeExtents(this.quads));
+        boolean bl = false;
+
+        for (BakedQuad bakedQuad : list2) {
+            if (bakedQuad.sprite().isAnimated()) {
+                bl = true;
+                break;
+            }
+        }
+
+        this.animated = bl;
     }
 
     public static Vector3f[] computeExtents(List<BakedQuad> list) {
@@ -63,9 +74,11 @@ public class BlockModelWrapper implements ItemModel {
         @Nullable LivingEntity livingEntity,
         int i
     ) {
+        itemStackRenderState.appendModelIdentityElement(this);
         ItemStackRenderState.LayerRenderState layerRenderState = itemStackRenderState.newLayer();
         if (itemStack.hasFoil()) {
             layerRenderState.setFoilType(hasSpecialAnimatedTexture(itemStack) ? ItemStackRenderState.FoilType.SPECIAL : ItemStackRenderState.FoilType.STANDARD);
+            itemStackRenderState.setAnimated();
         }
 
         int j = this.tints.size();
@@ -79,6 +92,9 @@ public class BlockModelWrapper implements ItemModel {
         layerRenderState.setRenderType(ItemBlockRenderTypes.getRenderType(itemStack));
         this.properties.applyToLayer(layerRenderState, itemDisplayContext);
         layerRenderState.prepareQuadList().addAll(this.quads);
+        if (this.animated) {
+            itemStackRenderState.setAnimated();
+        }
     }
 
     private static boolean hasSpecialAnimatedTexture(ItemStack itemStack) {

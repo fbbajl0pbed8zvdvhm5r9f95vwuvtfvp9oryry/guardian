@@ -23,7 +23,7 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.screens.reporting.ReportPlayerScreen;
 import net.minecraft.client.multiplayer.chat.report.ReportingContext;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -198,7 +198,7 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
         }
 
         if (this.hasDraftReport && this.reportButton != null) {
-            guiGraphics.blitSprite(RenderType::guiTextured, DRAFT_REPORT_SPRITE, this.reportButton.getX() + 5, this.reportButton.getY() + 1, 15, 15);
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, DRAFT_REPORT_SPRITE, this.reportButton.getX() + 5, this.reportButton.getY() + 1, 15, 15);
         }
     }
 
@@ -247,7 +247,7 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
     private void onHiddenOrShown(boolean bl, Component component) {
         this.updateHideAndShowButton(bl);
         this.minecraft.gui.getChat().addMessage(component);
-        this.minecraft.getNarrator().sayNow(component);
+        this.minecraft.getNarrator().saySystemNow(component);
     }
 
     private void updateHideAndShowButton(boolean bl) {

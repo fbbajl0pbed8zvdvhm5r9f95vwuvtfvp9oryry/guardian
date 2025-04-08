@@ -6,13 +6,11 @@ import com.mojang.blaze3d.textures.GpuTexture;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.util.TriState;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractTexture implements AutoCloseable {
     @Nullable
     protected GpuTexture texture;
-    protected boolean defaultBlur;
 
     public void setClamp(boolean bl) {
         if (this.texture == null) {
@@ -22,16 +20,20 @@ public abstract class AbstractTexture implements AutoCloseable {
         this.texture.setAddressMode(bl ? AddressMode.CLAMP_TO_EDGE : AddressMode.REPEAT);
     }
 
-    public void setFilter(TriState triState, boolean bl) {
-        this.setFilter(triState.toBoolean(this.defaultBlur), bl);
-    }
-
     public void setFilter(boolean bl, boolean bl2) {
         if (this.texture == null) {
             throw new IllegalStateException("Texture does not exist, can't get change its filter before something initializes it");
         }
 
         this.texture.setTextureFilter(bl ? FilterMode.LINEAR : FilterMode.NEAREST, bl2);
+    }
+
+    public void setUseMipmaps(boolean bl) {
+        if (this.texture == null) {
+            throw new IllegalStateException("Texture does not exist, can't get change its filter before something initializes it");
+        }
+
+        this.texture.setUseMipmaps(bl);
     }
 
     @Override

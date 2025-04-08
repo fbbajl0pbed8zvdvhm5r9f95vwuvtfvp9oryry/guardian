@@ -9,7 +9,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringUtil;
 
@@ -98,18 +98,20 @@ public class MultiLineEditBox extends AbstractTextAreaWidget {
 
             for (MultilineTextField.StringView stringView : this.textField.iterateLines()) {
                 boolean bl3 = this.withinContentAreaTopBottom(n, n + 9);
+                int o = this.getInnerLeft();
                 if (bl && bl2 && k >= stringView.beginIndex() && k <= stringView.endIndex()) {
                     if (bl3) {
-                        l = guiGraphics.drawString(this.font, string.substring(stringView.beginIndex(), k), this.getInnerLeft(), n, -2039584) - 1;
+                        String string2 = string.substring(stringView.beginIndex(), k);
+                        guiGraphics.drawString(this.font, string2, o, n, -2039584);
+                        l = o + this.font.width(string2);
                         guiGraphics.fill(l, n - 1, l + 1, n + 1 + 9, -3092272);
                         guiGraphics.drawString(this.font, string.substring(k, stringView.endIndex()), l, n, -2039584);
                     }
                 } else {
                     if (bl3) {
-                        l = guiGraphics.drawString(
-                                this.font, string.substring(stringView.beginIndex(), stringView.endIndex()), this.getInnerLeft(), n, -2039584
-                            )
-                            - 1;
+                        String string3 = string.substring(stringView.beginIndex(), stringView.endIndex());
+                        guiGraphics.drawString(this.font, string3, o, n, -2039584);
+                        l = o + this.font.width(string3);
                     }
 
                     m = n;
@@ -124,7 +126,7 @@ public class MultiLineEditBox extends AbstractTextAreaWidget {
 
             if (this.textField.hasSelection()) {
                 MultilineTextField.StringView stringView2 = this.textField.getSelected();
-                int o = this.getInnerLeft();
+                int p = this.getInnerLeft();
                 n = this.getInnerTop();
 
                 for (MultilineTextField.StringView stringView3 : this.textField.iterateLines()) {
@@ -136,15 +138,15 @@ public class MultiLineEditBox extends AbstractTextAreaWidget {
                         }
 
                         if (this.withinContentAreaTopBottom(n, n + 9)) {
-                            int p = this.font.width(string.substring(stringView3.beginIndex(), Math.max(stringView2.beginIndex(), stringView3.beginIndex())));
-                            int q;
+                            int q = this.font.width(string.substring(stringView3.beginIndex(), Math.max(stringView2.beginIndex(), stringView3.beginIndex())));
+                            int r;
                             if (stringView2.endIndex() > stringView3.endIndex()) {
-                                q = this.width - this.innerPadding();
+                                r = this.width - this.innerPadding();
                             } else {
-                                q = this.font.width(string.substring(stringView3.beginIndex(), stringView2.endIndex()));
+                                r = this.font.width(string.substring(stringView3.beginIndex(), stringView2.endIndex()));
                             }
 
-                            this.renderHighlight(guiGraphics, o + p, n, o + q, n + 9);
+                            this.renderHighlight(guiGraphics, p + q, n, p + r, n + 9);
                         }
 
                         n += 9;
@@ -175,7 +177,7 @@ public class MultiLineEditBox extends AbstractTextAreaWidget {
     }
 
     private void renderHighlight(GuiGraphics guiGraphics, int i, int j, int k, int l) {
-        guiGraphics.fill(RenderType.guiTextHighlight(), i, j, k, l, -16776961);
+        guiGraphics.fill(RenderPipelines.GUI_TEXT_HIGHLIGHT, i, j, k, l, -16776961);
     }
 
     private void scrollToCursor() {

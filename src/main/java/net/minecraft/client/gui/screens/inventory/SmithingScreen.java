@@ -6,7 +6,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -44,11 +44,13 @@ public class SmithingScreen extends ItemCombinerScreen<SmithingMenu> {
     private static final int TOOLTIP_WIDTH = 115;
     private static final int ARMOR_STAND_Y_ROT = 210;
     private static final int ARMOR_STAND_X_ROT = 25;
-    private static final Vector3f ARMOR_STAND_TRANSLATION = new Vector3f();
+    private static final Vector3f ARMOR_STAND_TRANSLATION = new Vector3f(0.0F, 1.0F, 0.0F);
     private static final Quaternionf ARMOR_STAND_ANGLE = new Quaternionf().rotationXYZ(0.43633232F, 0.0F, (float) Math.PI);
     private static final int ARMOR_STAND_SCALE = 25;
-    private static final int ARMOR_STAND_OFFSET_Y = 75;
-    private static final int ARMOR_STAND_OFFSET_X = 141;
+    private static final int ARMOR_STAND_LEFT = 121;
+    private static final int ARMOR_STAND_TOP = 20;
+    private static final int ARMOR_STAND_RIGHT = 161;
+    private static final int ARMOR_STAND_BOTTOM = 80;
     private final CyclingSlotBackground templateIcon = new CyclingSlotBackground(0);
     private final CyclingSlotBackground baseIcon = new CyclingSlotBackground(1);
     private final CyclingSlotBackground additionalIcon = new CyclingSlotBackground(2);
@@ -101,9 +103,11 @@ public class SmithingScreen extends ItemCombinerScreen<SmithingMenu> {
         this.templateIcon.render(this.menu, guiGraphics, f, this.leftPos, this.topPos);
         this.baseIcon.render(this.menu, guiGraphics, f, this.leftPos, this.topPos);
         this.additionalIcon.render(this.menu, guiGraphics, f, this.leftPos, this.topPos);
-        InventoryScreen.renderEntityInInventory(
-            guiGraphics, this.leftPos + 141, this.topPos + 75, 25.0F, ARMOR_STAND_TRANSLATION, ARMOR_STAND_ANGLE, null, this.armorStandPreview
-        );
+        int k = this.leftPos + 121;
+        int l = this.topPos + 20;
+        int m = this.leftPos + 161;
+        int n = this.topPos + 80;
+        InventoryScreen.renderEntityInInventory(guiGraphics, k, l, m, n, 25.0F, ARMOR_STAND_TRANSLATION, ARMOR_STAND_ANGLE, null, this.armorStandPreview);
     }
 
     @Override
@@ -130,7 +134,7 @@ public class SmithingScreen extends ItemCombinerScreen<SmithingMenu> {
     @Override
     protected void renderErrorIcon(GuiGraphics guiGraphics, int i, int j) {
         if (this.hasRecipeError()) {
-            guiGraphics.blitSprite(RenderType::guiTextured, ERROR_SPRITE, i + 65, j + 46, 28, 21);
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ERROR_SPRITE, i + 65, j + 46, 28, 21);
         }
     }
 

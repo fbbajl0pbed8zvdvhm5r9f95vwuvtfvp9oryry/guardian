@@ -25,7 +25,6 @@ import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
-import net.minecraft.util.TriState;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -122,7 +121,7 @@ public class WorldBorderRenderer {
             RenderSystem.setModelOffset((float)(this.lastMinX - k), (float)(-vec3.y), (float)(this.lastMinZ - l));
             TextureManager textureManager = Minecraft.getInstance().getTextureManager();
             AbstractTexture abstractTexture = textureManager.getTexture(FORCEFIELD_LOCATION);
-            abstractTexture.setFilter(TriState.FALSE, false);
+            abstractTexture.setUseMipmaps(false);
             RenderPipeline renderPipeline = RenderPipelines.WORLD_BORDER;
             RenderTarget renderTarget = Minecraft.getInstance().getMainRenderTarget();
             RenderTarget renderTarget2 = Minecraft.getInstance().levelRenderer.getWeatherTarget();

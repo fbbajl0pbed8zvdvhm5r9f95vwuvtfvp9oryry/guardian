@@ -4,28 +4,29 @@ import com.google.common.collect.ImmutableSet;
 import java.util.Optional;
 import java.util.Set;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
 
-public class AdultSensor extends Sensor<AgeableMob> {
+public class AdultSensor extends Sensor<LivingEntity> {
     @Override
     public Set<MemoryModuleType<?>> requires() {
         return ImmutableSet.of(MemoryModuleType.NEAREST_VISIBLE_ADULT, MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES);
     }
 
-    protected void doTick(ServerLevel serverLevel, AgeableMob ageableMob) {
-        ageableMob.getBrain()
+    @Override
+    protected void doTick(ServerLevel serverLevel, LivingEntity livingEntity) {
+        livingEntity.getBrain()
             .getMemory(MemoryModuleType.NEAREST_VISIBLE_LIVING_ENTITIES)
-            .ifPresent(nearestVisibleLivingEntities -> this.setNearestVisibleAdult(ageableMob, nearestVisibleLivingEntities));
+            .ifPresent(nearestVisibleLivingEntities -> this.setNearestVisibleAdult(livingEntity, nearestVisibleLivingEntities));
     }
 
-    private void setNearestVisibleAdult(AgeableMob ageableMob, NearestVisibleLivingEntities nearestVisibleLivingEntities) {
-        Optional<AgeableMob> optional = nearestVisibleLivingEntities.findClosest(
-                livingEntity -> livingEntity.getType() == ageableMob.getType() && !livingEntity.isBaby()
+    protected void setNearestVisibleAdult(LivingEntity livingEntity, NearestVisibleLivingEntities nearestVisibleLivingEntities) {
+        Optional<LivingEntity> optional = nearestVisibleLivingEntities.findClosest(
+                livingEntity2 -> livingEntity2.getType() == livingEntity.getType() && !livingEntity2.isBaby()
             )
-            .map(AgeableMob.class::cast);
-        ageableMob.getBrain().setMemory(MemoryModuleType.NEAREST_VISIBLE_ADULT, optional);
+            .map(LivingEntity.class::cast);
+        livingEntity.getBrain().setMemory(MemoryModuleType.NEAREST_VISIBLE_ADULT, optional);
     }
 }
 

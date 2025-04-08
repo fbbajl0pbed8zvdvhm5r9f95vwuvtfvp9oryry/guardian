@@ -24,6 +24,7 @@ public class EmptyModel implements ItemModel {
         @Nullable LivingEntity livingEntity,
         int i
     ) {
+        itemStackRenderState.appendModelIdentityElement(this);
     }
 
     @Environment(EnvType.CLIENT)

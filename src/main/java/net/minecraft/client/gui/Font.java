@@ -16,6 +16,7 @@ import net.minecraft.client.StringSplitter;
 import net.minecraft.client.gui.font.FontSet;
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
 import net.minecraft.client.gui.font.glyphs.EmptyGlyph;
+import net.minecraft.client.gui.render.state.TextRenderState;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
@@ -33,8 +34,8 @@ import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class Font {
-    private static final float EFFECT_DEPTH = 0.01F;
-    public static final float SHADOW_DEPTH = 0.03F;
+    private static final float EFFECT_DEPTH = 0.001F;
+    public static final float SHADOW_DEPTH = 0.003F;
     public static final int NO_SHADOW = 0;
     public static final int ALPHA_CUTOFF = 8;
     public final int lineHeight = 9;
@@ -63,17 +64,25 @@ public class Font {
         }
     }
 
-    public int drawInBatch(
+    public void drawInBatch(
         String string, float f, float g, int i, boolean bl, Matrix4f matrix4f, MultiBufferSource multiBufferSource, Font.DisplayMode displayMode, int j, int k
     ) {
         if (this.isBidirectional()) {
             string = this.bidirectionalShaping(string);
         }
 
-        return this.drawInternal(string, f, g, i, bl, matrix4f, multiBufferSource, displayMode, j, k, true);
+        this.drawInternal(string, f, g, i, bl, matrix4f, multiBufferSource, displayMode, j, k, true);
     }
 
-    public int drawInBatch(
+    public TextRenderState extractTextRenderState(String string, float f, float g, int i, boolean bl, Font.DisplayMode displayMode, int j, int k) {
+        if (this.isBidirectional()) {
+            string = this.bidirectionalShaping(string);
+        }
+
+        return this.extractInternal(string, f, g, i, bl, displayMode, j, k, true);
+    }
+
+    public void drawInBatch(
         Component component,
         float f,
         float g,
@@ -85,10 +94,10 @@ public class Font {
         int j,
         int k
     ) {
-        return this.drawInBatch(component, f, g, i, bl, matrix4f, multiBufferSource, displayMode, j, k, true);
+        this.drawInBatch(component, f, g, i, bl, matrix4f, multiBufferSource, displayMode, j, k, true);
     }
 
-    public int drawInBatch(
+    public void drawInBatch(
         Component component,
         float f,
         float g,
@@ -101,10 +110,10 @@ public class Font {
         int k,
         boolean bl2
     ) {
-        return this.drawInternal(component.getVisualOrderText(), f, g, i, bl, matrix4f, multiBufferSource, displayMode, j, k, bl2);
+        this.drawInternal(component.getVisualOrderText(), f, g, i, bl, matrix4f, multiBufferSource, displayMode, j, k, bl2);
     }
 
-    public int drawInBatch(
+    public void drawInBatch(
         FormattedCharSequence formattedCharSequence,
         float f,
         float g,
@@ -116,14 +125,20 @@ public class Font {
         int j,
         int k
     ) {
-        return this.drawInternal(formattedCharSequence, f, g, i, bl, matrix4f, multiBufferSource, displayMode, j, k, true);
+        this.drawInternal(formattedCharSequence, f, g, i, bl, matrix4f, multiBufferSource, displayMode, j, k, true);
+    }
+
+    public TextRenderState extractTextRenderState(
+        FormattedCharSequence formattedCharSequence, float f, float g, int i, boolean bl, Font.DisplayMode displayMode, int j, int k
+    ) {
+        return this.extractInternal(formattedCharSequence, f, g, i, bl, displayMode, j, k, true);
     }
 
     public void drawInBatch8xOutline(
         FormattedCharSequence formattedCharSequence, float f, float g, int i, int j, Matrix4f matrix4f, MultiBufferSource multiBufferSource, int k
     ) {
         int l = adjustColor(j);
-        Font.StringRenderOutput stringRenderOutput = new Font.StringRenderOutput(multiBufferSource, 0.0F, 0.0F, l, false, matrix4f, Font.DisplayMode.NORMAL, k);
+        Font.StringRenderOutput stringRenderOutput = new Font.StringRenderOutput(0.0F, 0.0F, l, false, Font.DisplayMode.NORMAL, k);
 
         for (int m = -1; m <= 1; m++) {
             for (int n = -1; n <= 1; n++) {
@@ -144,19 +159,17 @@ public class Font {
             }
         }
 
-        stringRenderOutput.renderCharacters();
-        Font.StringRenderOutput stringRenderOutput2 = new Font.StringRenderOutput(
-            multiBufferSource, f, g, adjustColor(i), false, matrix4f, Font.DisplayMode.POLYGON_OFFSET, k
-        );
+        stringRenderOutput.renderCharacters(multiBufferSource, matrix4f);
+        Font.StringRenderOutput stringRenderOutput2 = new Font.StringRenderOutput(f, g, adjustColor(i), false, Font.DisplayMode.POLYGON_OFFSET, k);
         formattedCharSequence.accept(stringRenderOutput2);
-        stringRenderOutput2.finish(f);
+        stringRenderOutput2.finish(f, multiBufferSource, matrix4f);
     }
 
     private static int adjustColor(int i) {
         return (i & -67108864) == 0 ? ARGB.opaque(i) : i;
     }
 
-    private int drawInternal(
+    private void drawInternal(
         String string,
         float f,
         float g,
@@ -170,11 +183,15 @@ public class Font {
         boolean bl2
     ) {
         i = adjustColor(i);
-        f = this.renderText(string, f, g, i, bl, matrix4f, multiBufferSource, displayMode, j, k, bl2);
-        return (int)f + (bl ? 1 : 0);
+        this.renderText(string, f, g, i, bl, matrix4f, multiBufferSource, displayMode, j, k, bl2);
     }
 
-    private int drawInternal(
+    private TextRenderState extractInternal(String string, float f, float g, int i, boolean bl, Font.DisplayMode displayMode, int j, int k, boolean bl2) {
+        i = adjustColor(i);
+        return this.extractText(string, f, g, i, bl, displayMode, j, k, bl2);
+    }
+
+    private void drawInternal(
         FormattedCharSequence formattedCharSequence,
         float f,
         float g,
@@ -188,11 +205,17 @@ public class Font {
         boolean bl2
     ) {
         i = adjustColor(i);
-        f = this.renderText(formattedCharSequence, f, g, i, bl, matrix4f, multiBufferSource, displayMode, j, k, bl2);
-        return (int)f + (bl ? 1 : 0);
+        this.renderText(formattedCharSequence, f, g, i, bl, matrix4f, multiBufferSource, displayMode, j, k, bl2);
     }
 
-    private float renderText(
+    private TextRenderState extractInternal(
+        FormattedCharSequence formattedCharSequence, float f, float g, int i, boolean bl, Font.DisplayMode displayMode, int j, int k, boolean bl2
+    ) {
+        i = adjustColor(i);
+        return this.extractText(formattedCharSequence, f, g, i, bl, displayMode, j, k, bl2);
+    }
+
+    private void renderText(
         String string,
         float f,
         float g,
@@ -205,12 +228,18 @@ public class Font {
         int k,
         boolean bl2
     ) {
-        Font.StringRenderOutput stringRenderOutput = new Font.StringRenderOutput(multiBufferSource, f, g, i, j, bl, matrix4f, displayMode, k, bl2);
+        Font.StringRenderOutput stringRenderOutput = new Font.StringRenderOutput(f, g, i, j, bl, displayMode, k, bl2);
         StringDecomposer.iterateFormatted(string, Style.EMPTY, stringRenderOutput);
-        return stringRenderOutput.finish(f);
+        stringRenderOutput.finish(f, multiBufferSource, matrix4f);
     }
 
-    private float renderText(
+    private TextRenderState extractText(String string, float f, float g, int i, boolean bl, Font.DisplayMode displayMode, int j, int k, boolean bl2) {
+        Font.StringRenderOutput stringRenderOutput = new Font.StringRenderOutput(f, g, i, j, bl, displayMode, k, bl2);
+        StringDecomposer.iterateFormatted(string, Style.EMPTY, stringRenderOutput);
+        return stringRenderOutput.extract();
+    }
+
+    private void renderText(
         FormattedCharSequence formattedCharSequence,
         float f,
         float g,
@@ -223,9 +252,17 @@ public class Font {
         int k,
         boolean bl2
     ) {
-        Font.StringRenderOutput stringRenderOutput = new Font.StringRenderOutput(multiBufferSource, f, g, i, j, bl, matrix4f, displayMode, k, bl2);
+        Font.StringRenderOutput stringRenderOutput = new Font.StringRenderOutput(f, g, i, j, bl, displayMode, k, bl2);
         formattedCharSequence.accept(stringRenderOutput);
-        return stringRenderOutput.finish(f);
+        stringRenderOutput.finish(f, multiBufferSource, matrix4f);
+    }
+
+    private TextRenderState extractText(
+        FormattedCharSequence formattedCharSequence, float f, float g, int i, boolean bl, Font.DisplayMode displayMode, int j, int k, boolean bl2
+    ) {
+        Font.StringRenderOutput stringRenderOutput = new Font.StringRenderOutput(f, g, i, j, bl, displayMode, k, bl2);
+        formattedCharSequence.accept(stringRenderOutput);
+        return stringRenderOutput.extract();
     }
 
     public int width(String string) {
@@ -281,11 +318,9 @@ public class Font {
 
     @Environment(EnvType.CLIENT)
     class StringRenderOutput implements FormattedCharSink {
-        final MultiBufferSource bufferSource;
         private final boolean drawShadow;
         private final int color;
         private final int backgroundColor;
-        private final Matrix4f pose;
         private final Font.DisplayMode mode;
         private final int packedLightCoords;
         private final boolean inverseDepth;
@@ -303,38 +338,18 @@ public class Font {
             this.effects.add(effect);
         }
 
-        public StringRenderOutput(
-            final MultiBufferSource multiBufferSource,
-            final float f,
-            final float g,
-            final int i,
-            final boolean bl,
-            final Matrix4f matrix4f,
-            final Font.DisplayMode displayMode,
-            final int j
-        ) {
-            this(multiBufferSource, f, g, i, 0, bl, matrix4f, displayMode, j, true);
+        public StringRenderOutput(final float f, final float g, final int i, final boolean bl, final Font.DisplayMode displayMode, final int j) {
+            this(f, g, i, 0, bl, displayMode, j, true);
         }
 
         public StringRenderOutput(
-            final MultiBufferSource multiBufferSource,
-            final float f,
-            final float g,
-            final int i,
-            final int j,
-            final boolean bl,
-            final Matrix4f matrix4f,
-            final Font.DisplayMode displayMode,
-            final int k,
-            final boolean bl2
+            final float f, final float g, final int i, final int j, final boolean bl, final Font.DisplayMode displayMode, final int k, final boolean bl2
         ) {
-            this.bufferSource = multiBufferSource;
             this.x = f;
             this.y = g;
             this.drawShadow = bl;
             this.color = i;
             this.backgroundColor = j;
-            this.pose = matrix4f;
             this.mode = displayMode;
             this.packedLightCoords = k;
             this.inverseDepth = bl2;
@@ -358,42 +373,55 @@ public class Font {
             }
 
             if (style.isStrikethrough()) {
-                this.addEffect(new BakedGlyph.Effect(g, this.y + 4.5F, this.x + f, this.y + 4.5F - 1.0F, this.getOverTextEffectDepth(), k, l, h));
+                this.addEffect(new BakedGlyph.Effect(g, this.y + 4.5F - 1.0F, this.x + f, this.y + 4.5F, this.getOverTextEffectDepth(), k, l, h));
             }
 
             if (style.isUnderlined()) {
-                this.addEffect(new BakedGlyph.Effect(g, this.y + 9.0F, this.x + f, this.y + 9.0F - 1.0F, this.getOverTextEffectDepth(), k, l, h));
+                this.addEffect(new BakedGlyph.Effect(g, this.y + 9.0F - 1.0F, this.x + f, this.y + 9.0F, this.getOverTextEffectDepth(), k, l, h));
             }
 
             this.x += f;
             return true;
         }
 
-        float finish(float f) {
+        void finish(float f, MultiBufferSource multiBufferSource, Matrix4f matrix4f) {
             BakedGlyph bakedGlyph = null;
             if (this.backgroundColor != 0) {
                 BakedGlyph.Effect effect = new BakedGlyph.Effect(
-                    f - 1.0F, this.y + 9.0F, this.x, this.y - 1.0F, this.getUnderTextEffectDepth(), this.backgroundColor
+                    f - 1.0F, this.y - 1.0F, this.x, this.y + 9.0F, this.getUnderTextEffectDepth(), this.backgroundColor
                 );
                 bakedGlyph = Font.this.getFontSet(Style.DEFAULT_FONT).whiteGlyph();
-                VertexConsumer vertexConsumer = this.bufferSource.getBuffer(bakedGlyph.renderType(this.mode));
-                bakedGlyph.renderEffect(effect, this.pose, vertexConsumer, this.packedLightCoords);
+                VertexConsumer vertexConsumer = multiBufferSource.getBuffer(bakedGlyph.renderType(this.mode));
+                bakedGlyph.renderEffect(effect, matrix4f, vertexConsumer, this.packedLightCoords);
             }
 
-            this.renderCharacters();
+            this.renderCharacters(multiBufferSource, matrix4f);
             if (this.effects != null) {
                 if (bakedGlyph == null) {
                     bakedGlyph = Font.this.getFontSet(Style.DEFAULT_FONT).whiteGlyph();
                 }
 
-                VertexConsumer vertexConsumer2 = this.bufferSource.getBuffer(bakedGlyph.renderType(this.mode));
+                VertexConsumer vertexConsumer2 = multiBufferSource.getBuffer(bakedGlyph.renderType(this.mode));
 
                 for (BakedGlyph.Effect effect2 : this.effects) {
-                    bakedGlyph.renderEffect(effect2, this.pose, vertexConsumer2, this.packedLightCoords);
+                    bakedGlyph.renderEffect(effect2, matrix4f, vertexConsumer2, this.packedLightCoords);
                 }
             }
+        }
 
-            return this.x;
+        TextRenderState extract() {
+            return new TextRenderState(
+                this.drawShadow,
+                this.color,
+                this.backgroundColor,
+                this.mode,
+                this.packedLightCoords,
+                this.glyphInstances,
+                this.effects,
+                9,
+                Font.this.getFontSet(Style.DEFAULT_FONT).whiteGlyph(),
+                this.x
+            );
         }
 
         private int getTextColor(@Nullable TextColor textColor) {
@@ -417,20 +445,20 @@ public class Font {
             }
         }
 
-        void renderCharacters() {
+        void renderCharacters(MultiBufferSource multiBufferSource, Matrix4f matrix4f) {
             for (BakedGlyph.GlyphInstance glyphInstance : this.glyphInstances) {
                 BakedGlyph bakedGlyph = glyphInstance.glyph();
-                VertexConsumer vertexConsumer = this.bufferSource.getBuffer(bakedGlyph.renderType(this.mode));
-                bakedGlyph.renderChar(glyphInstance, this.pose, vertexConsumer, this.packedLightCoords);
+                VertexConsumer vertexConsumer = multiBufferSource.getBuffer(bakedGlyph.renderType(this.mode));
+                bakedGlyph.renderChar(glyphInstance, matrix4f, vertexConsumer, this.packedLightCoords);
             }
         }
 
         private float getOverTextEffectDepth() {
-            return this.inverseDepth ? 0.01F : -0.01F;
+            return this.inverseDepth ? 0.001F : -0.001F;
         }
 
         private float getUnderTextEffectDepth() {
-            return this.inverseDepth ? -0.01F : 0.01F;
+            return this.inverseDepth ? -0.001F : 0.001F;
         }
     }
 }

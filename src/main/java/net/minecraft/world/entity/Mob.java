@@ -81,6 +81,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.ticks.ContainerSingleItem;
 
 public abstract class Mob extends LivingEntity implements EquipmentUser, Leashable, Targeting {
@@ -413,6 +414,7 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         this.setXxa(0.0F);
         this.setYya(0.0F);
         this.setSpeed(0.0F);
+        this.setDeltaMovement(0.0, 0.0, 0.0);
     }
 
     @Override
@@ -1100,6 +1102,10 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
 
     public boolean isWithinRestriction(BlockPos blockPos) {
         return this.restrictRadius == -1.0F ? true : this.restrictCenter.distSqr(blockPos) < this.restrictRadius * this.restrictRadius;
+    }
+
+    public boolean isWithinRestriction(Vec3 vec3) {
+        return this.restrictRadius == -1.0F ? true : this.restrictCenter.distToCenterSqr(vec3) < this.restrictRadius * this.restrictRadius;
     }
 
     public void restrictTo(BlockPos blockPos, int i) {

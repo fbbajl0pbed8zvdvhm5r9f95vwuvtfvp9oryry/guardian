@@ -42,7 +42,7 @@ public enum DataFixTypes {
     }
 
     static int currentVersion() {
-        return SharedConstants.getCurrentVersion().getDataVersion().getVersion();
+        return SharedConstants.getCurrentVersion().dataVersion().version();
     }
 
     public <A> Codec<A> wrapCodec(final Codec<A> codec, final DataFixer dataFixer, final int i) {

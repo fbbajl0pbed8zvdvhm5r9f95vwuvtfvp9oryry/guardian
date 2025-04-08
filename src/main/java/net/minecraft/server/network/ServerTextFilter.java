@@ -192,7 +192,7 @@ public abstract class ServerTextFilter implements AutoCloseable {
         httpURLConnection.setRequestMethod("POST");
         httpURLConnection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
         httpURLConnection.setRequestProperty("Accept", "application/json");
-        httpURLConnection.setRequestProperty("User-Agent", "Minecraft server" + SharedConstants.getCurrentVersion().getName());
+        httpURLConnection.setRequestProperty("User-Agent", "Minecraft server" + SharedConstants.getCurrentVersion().name());
         return httpURLConnection;
     }
 

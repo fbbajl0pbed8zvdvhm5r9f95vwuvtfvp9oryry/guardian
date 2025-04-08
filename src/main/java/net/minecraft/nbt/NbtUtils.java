@@ -541,7 +541,7 @@ public final class NbtUtils {
     }
 
     public static CompoundTag addCurrentDataVersion(CompoundTag compoundTag) {
-        int i = SharedConstants.getCurrentVersion().getDataVersion().getVersion();
+        int i = SharedConstants.getCurrentVersion().dataVersion().version();
         return addDataVersion(compoundTag, i);
     }
 

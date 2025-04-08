@@ -65,6 +65,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerScoreboard;
 import net.minecraft.server.level.progress.ChunkProgressListener;
 import net.minecraft.server.players.SleepStatus;
+import net.minecraft.server.waypoints.ServerWaypointManager;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
@@ -102,6 +103,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.raid.Raid;
 import net.minecraft.world.entity.raid.Raids;
 import net.minecraft.world.flag.FeatureFlagSet;
+import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.alchemy.PotionBrewing;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.BlockEventData;
@@ -164,6 +166,7 @@ import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.ticks.LevelTicks;
+import net.minecraft.world.waypoints.WaypointTransmitter;
 import org.slf4j.Logger;
 
 public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLevel {
@@ -181,6 +184,7 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
     private final ServerLevelData serverLevelData;
     private int lastSpawnChunkRadius;
     final EntityTickList entityTickList = new EntityTickList();
+    private final ServerWaypointManager waypointManager;
     private final PersistentEntitySectionManager<Entity> entityManager;
     private final GameEventDispatcher gameEventDispatcher;
     public boolean noSave;
@@ -286,6 +290,11 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         this.sleepStatus = new SleepStatus();
         this.gameEventDispatcher = new GameEventDispatcher(this);
         this.randomSequences = Objects.requireNonNullElseGet(randomSequences, () -> this.getDataStorage().computeIfAbsent(RandomSequences.TYPE));
+        if (this.enabledFeatures().contains(FeatureFlags.LOCATOR_BAR)) {
+            this.waypointManager = new ServerWaypointManager();
+        } else {
+            this.waypointManager = ServerWaypointManager.DISABLED;
+        }
     }
 
     @Deprecated
@@ -632,6 +641,10 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         return this.server.getScoreboard();
     }
 
+    public ServerWaypointManager getWaypointManager() {
+        return this.waypointManager;
+    }
+
     private void advanceWeatherCycle() {
         boolean bl = this.isRaining();
         if (this.dimensionType().hasSkyLight()) {
@@ -774,6 +787,20 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
             for (Entity entity3 : entity2.getPassengers()) {
                 this.tickPassenger(entity2, entity3);
             }
+        }
+    }
+
+    public void updateNeighboursOnBlockSet(BlockPos blockPos, BlockState blockState) {
+        BlockState blockState2 = this.getBlockState(blockPos);
+        Block block = blockState2.getBlock();
+        boolean bl = !blockState.is(block);
+        if (bl) {
+            blockState.affectNeighborsAfterRemoval(this, blockPos, false);
+        }
+
+        this.updateNeighborsAt(blockPos, blockState2.getBlock());
+        if (blockState2.hasAnalogOutputSignal()) {
+            this.updateNeighbourForOutputSignal(blockPos, block);
         }
     }
 
@@ -1677,9 +1704,16 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
 
     final class EntityCallbacks implements LevelCallback<Entity> {
         public void onCreated(Entity entity) {
+            if (entity instanceof WaypointTransmitter waypointTransmitter && waypointTransmitter.isTransmittingWaypoint()) {
+                ServerLevel.this.getWaypointManager().trackWaypoint(waypointTransmitter);
+            }
         }
 
         public void onDestroyed(Entity entity) {
+            if (entity instanceof WaypointTransmitter waypointTransmitter) {
+                ServerLevel.this.getWaypointManager().untrackWaypoint(waypointTransmitter);
+            }
+
             ServerLevel.this.getScoreboard().entityRemoved(entity);
         }
 
@@ -1695,7 +1729,15 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
             ServerLevel.this.getChunkSource().addEntity(entity);
             if (entity instanceof ServerPlayer serverPlayer) {
                 ServerLevel.this.players.add(serverPlayer);
+                if (serverPlayer.isReceivingWaypoints()) {
+                    ServerLevel.this.getWaypointManager().addPlayer(serverPlayer);
+                }
+
                 ServerLevel.this.updateSleepingPlayerList();
+            }
+
+            if (entity instanceof WaypointTransmitter waypointTransmitter && waypointTransmitter.isTransmittingWaypoint()) {
+                ServerLevel.this.getWaypointManager().trackWaypoint(waypointTransmitter);
             }
 
             if (entity instanceof Mob mob) {
@@ -1722,6 +1764,7 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
             ServerLevel.this.getChunkSource().removeEntity(entity);
             if (entity instanceof ServerPlayer serverPlayer) {
                 ServerLevel.this.players.remove(serverPlayer);
+                ServerLevel.this.getWaypointManager().removePlayer(serverPlayer);
                 ServerLevel.this.updateSleepingPlayerList();
             }
 

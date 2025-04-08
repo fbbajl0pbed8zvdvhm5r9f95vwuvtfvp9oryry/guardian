@@ -299,7 +299,7 @@ public class TitleScreen extends Screen {
                 this.splash.render(guiGraphics, this.width, this.font, k);
             }
 
-            String string = "Minecraft " + SharedConstants.getCurrentVersion().getName();
+            String string = "Minecraft " + SharedConstants.getCurrentVersion().name();
             if (this.minecraft.isDemo()) {
                 string = string + " Demo";
             } else {

@@ -9,6 +9,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.vehicle.Minecart;
 import net.minecraft.world.entity.vehicle.NewMinecartBehavior;
 import net.minecraft.world.level.BlockGetter;
@@ -75,8 +76,21 @@ public class Camera {
                 this.setRotation(this.yRot + 180.0F, -this.xRot);
             }
 
-            float g = entity instanceof LivingEntity livingEntity ? livingEntity.getScale() : 1.0F;
-            this.move(-this.getMaxZoom(4.0F * g), 0.0F, 0.0F);
+            float g = 4.0F;
+            float h = 1.0F;
+            if (entity instanceof LivingEntity livingEntity) {
+                h = livingEntity.getScale();
+                g = (float)livingEntity.getAttributeValue(Attributes.CAMERA_DISTANCE);
+            }
+
+            float i = h;
+            float j = g;
+            if (entity.isPassenger() && entity.getVehicle() instanceof LivingEntity livingEntity2) {
+                i = livingEntity2.getScale();
+                j = (float)livingEntity2.getAttributeValue(Attributes.CAMERA_DISTANCE);
+            }
+
+            this.move(-this.getMaxZoom(Math.max(h * g, i * j)), 0.0F, 0.0F);
         } else if (entity instanceof LivingEntity && ((LivingEntity)entity).isSleeping()) {
             Direction direction = ((LivingEntity)entity).getBedOrientation();
             this.setRotation(direction != null ? direction.toYRot() - 180.0F : 0.0F, 0.0F);

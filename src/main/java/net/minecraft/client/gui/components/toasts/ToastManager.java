@@ -197,10 +197,10 @@ public class ToastManager {
         }
 
         public void render(GuiGraphics guiGraphics, int i) {
-            guiGraphics.pose().pushPose();
-            guiGraphics.pose().translate(i - this.toast.width() * this.visiblePortion, this.firstSlotIndex * 32, 800.0F);
+            guiGraphics.pose().pushMatrix();
+            guiGraphics.pose().translate(i - this.toast.width() * this.visiblePortion, this.firstSlotIndex * 32);
             this.toast.render(guiGraphics, ToastManager.this.minecraft.font, this.fullyVisibleFor);
-            guiGraphics.pose().popPose();
+            guiGraphics.pose().popMatrix();
         }
     }
 }

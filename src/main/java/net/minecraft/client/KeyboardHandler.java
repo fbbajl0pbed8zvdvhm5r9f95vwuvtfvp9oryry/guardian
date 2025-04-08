@@ -16,7 +16,6 @@ import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.Util;
-import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -35,6 +34,7 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.commands.VersionCommand;
 import net.minecraft.util.Mth;
 import net.minecraft.util.NativeModuleLister;
 import net.minecraft.world.entity.Entity;
@@ -65,11 +65,11 @@ public class KeyboardHandler {
         switch (i) {
             case 69:
                 this.minecraft.sectionPath = !this.minecraft.sectionPath;
-                this.debugFeedback("SectionPath: {0}", this.minecraft.sectionPath ? "shown" : "hidden");
+                this.debugFeedbackFormatted("SectionPath: {0}", this.minecraft.sectionPath ? "shown" : "hidden");
                 return true;
             case 70:
                 boolean bl2 = FogRenderer.toggleFog();
-                this.debugFeedback("Fog: {0}", bl2 ? "enabled" : "disabled");
+                this.debugFeedbackFormatted("Fog: {0}", bl2 ? "enabled" : "disabled");
                 return true;
             case 71:
             case 72:
@@ -87,58 +87,58 @@ public class KeyboardHandler {
                 return false;
             case 76:
                 this.minecraft.smartCull = !this.minecraft.smartCull;
-                this.debugFeedback("SmartCull: {0}", this.minecraft.smartCull ? "enabled" : "disabled");
+                this.debugFeedbackFormatted("SmartCull: {0}", this.minecraft.smartCull ? "enabled" : "disabled");
                 return true;
             case 79:
                 boolean bl = this.minecraft.debugRenderer.toggleRenderOctree();
-                this.debugFeedback("Frustum culling Octree: {0}", bl ? "enabled" : "disabled");
+                this.debugFeedbackFormatted("Frustum culling Octree: {0}", bl ? "enabled" : "disabled");
                 return true;
             case 85:
                 if (Screen.hasShiftDown()) {
                     this.minecraft.levelRenderer.killFrustum();
-                    this.debugFeedback("Killed frustum");
+                    this.debugFeedbackFormatted("Killed frustum");
                 } else {
                     this.minecraft.levelRenderer.captureFrustum();
-                    this.debugFeedback("Captured frustum");
+                    this.debugFeedbackFormatted("Captured frustum");
                 }
 
                 return true;
             case 86:
                 this.minecraft.sectionVisibility = !this.minecraft.sectionVisibility;
-                this.debugFeedback("SectionVisibility: {0}", this.minecraft.sectionVisibility ? "enabled" : "disabled");
+                this.debugFeedbackFormatted("SectionVisibility: {0}", this.minecraft.sectionVisibility ? "enabled" : "disabled");
                 return true;
             case 87:
                 this.minecraft.wireframe = !this.minecraft.wireframe;
-                this.debugFeedback("WireFrame: {0}", this.minecraft.wireframe ? "enabled" : "disabled");
+                this.debugFeedbackFormatted("WireFrame: {0}", this.minecraft.wireframe ? "enabled" : "disabled");
                 return true;
         }
     }
 
-    private void debugComponent(ChatFormatting chatFormatting, Component component) {
-        this.minecraft
-            .gui
-            .getChat()
-            .addMessage(
-                Component.empty()
-                    .append(Component.translatable("debug.prefix").withStyle(chatFormatting, ChatFormatting.BOLD))
-                    .append(CommonComponents.SPACE)
-                    .append(component)
-            );
+    private void showDebugChat(Component component) {
+        this.minecraft.gui.getChat().addMessage(component);
+        this.minecraft.getNarrator().saySystemQueued(component);
+    }
+
+    private static Component decorateDebugComponent(ChatFormatting chatFormatting, Component component) {
+        return Component.empty()
+            .append(Component.translatable("debug.prefix").withStyle(chatFormatting, ChatFormatting.BOLD))
+            .append(CommonComponents.SPACE)
+            .append(component);
+    }
+
+    private void debugWarningComponent(Component component) {
+        this.showDebugChat(decorateDebugComponent(ChatFormatting.RED, component));
     }
 
     private void debugFeedbackComponent(Component component) {
-        this.debugComponent(ChatFormatting.YELLOW, component);
+        this.showDebugChat(decorateDebugComponent(ChatFormatting.YELLOW, component));
     }
 
-    private void debugFeedbackTranslated(String string, Object... objects) {
-        this.debugFeedbackComponent(Component.translatableEscape(string, objects));
+    private void debugFeedbackTranslated(String string) {
+        this.debugFeedbackComponent(Component.translatable(string));
     }
 
-    private void debugWarningTranslated(String string, Object... objects) {
-        this.debugComponent(ChatFormatting.RED, Component.translatableEscape(string, objects));
-    }
-
-    private void debugFeedback(String string, Object... objects) {
+    private void debugFeedbackFormatted(String string, Object... objects) {
         this.debugFeedbackComponent(Component.literal(MessageFormat.format(string, objects)));
     }
 
@@ -213,7 +213,7 @@ public class KeyboardHandler {
                 return true;
             case 76:
                 if (this.minecraft.debugClientMetricsStart(this::debugFeedbackComponent)) {
-                    this.debugFeedbackTranslated("debug.profiling.start", 10);
+                    this.debugFeedbackComponent(Component.translatable("debug.profiling.start", 10));
                 }
 
                 return true;
@@ -239,22 +239,22 @@ public class KeyboardHandler {
                 return true;
             case 81:
                 this.debugFeedbackTranslated("debug.help.message");
-                ChatComponent chatComponent = this.minecraft.gui.getChat();
-                chatComponent.addMessage(Component.translatable("debug.reload_chunks.help"));
-                chatComponent.addMessage(Component.translatable("debug.show_hitboxes.help"));
-                chatComponent.addMessage(Component.translatable("debug.copy_location.help"));
-                chatComponent.addMessage(Component.translatable("debug.clear_chat.help"));
-                chatComponent.addMessage(Component.translatable("debug.chunk_boundaries.help"));
-                chatComponent.addMessage(Component.translatable("debug.advanced_tooltips.help"));
-                chatComponent.addMessage(Component.translatable("debug.inspect.help"));
-                chatComponent.addMessage(Component.translatable("debug.profiling.help"));
-                chatComponent.addMessage(Component.translatable("debug.creative_spectator.help"));
-                chatComponent.addMessage(Component.translatable("debug.pause_focus.help"));
-                chatComponent.addMessage(Component.translatable("debug.help.help"));
-                chatComponent.addMessage(Component.translatable("debug.dump_dynamic_textures.help"));
-                chatComponent.addMessage(Component.translatable("debug.reload_resourcepacks.help"));
-                chatComponent.addMessage(Component.translatable("debug.pause.help"));
-                chatComponent.addMessage(Component.translatable("debug.gamemodes.help"));
+                this.showDebugChat(Component.translatable("debug.reload_chunks.help"));
+                this.showDebugChat(Component.translatable("debug.show_hitboxes.help"));
+                this.showDebugChat(Component.translatable("debug.copy_location.help"));
+                this.showDebugChat(Component.translatable("debug.clear_chat.help"));
+                this.showDebugChat(Component.translatable("debug.chunk_boundaries.help"));
+                this.showDebugChat(Component.translatable("debug.advanced_tooltips.help"));
+                this.showDebugChat(Component.translatable("debug.inspect.help"));
+                this.showDebugChat(Component.translatable("debug.profiling.help"));
+                this.showDebugChat(Component.translatable("debug.creative_spectator.help"));
+                this.showDebugChat(Component.translatable("debug.pause_focus.help"));
+                this.showDebugChat(Component.translatable("debug.help.help"));
+                this.showDebugChat(Component.translatable("debug.dump_dynamic_textures.help"));
+                this.showDebugChat(Component.translatable("debug.reload_resourcepacks.help"));
+                this.showDebugChat(Component.translatable("debug.version.help"));
+                this.showDebugChat(Component.translatable("debug.pause.help"));
+                this.showDebugChat(Component.translatable("debug.gamemodes.help"));
                 return true;
             case 83:
                 Path path = this.minecraft.gameDirectory.toPath().toAbsolutePath();
@@ -263,11 +263,15 @@ public class KeyboardHandler {
                 Component component = Component.literal(path.relativize(path2).toString())
                     .withStyle(ChatFormatting.UNDERLINE)
                     .withStyle(style -> style.withClickEvent(new ClickEvent.OpenFile(path2)));
-                this.debugFeedbackTranslated("debug.dump_dynamic_textures", component);
+                this.debugFeedbackComponent(Component.translatable("debug.dump_dynamic_textures", component));
                 return true;
             case 84:
                 this.debugFeedbackTranslated("debug.reload_resourcepacks.message");
                 this.minecraft.reloadResourcePacks();
+                return true;
+            case 86:
+                this.debugFeedbackTranslated("debug.version.header");
+                VersionCommand.dumpVersion(this::showDebugChat);
                 return true;
             case 293:
                 if (!this.minecraft.player.hasPermissions(2)) {
@@ -407,7 +411,7 @@ public class KeyboardHandler {
                     Screenshot.grab(
                         this.minecraft.gameDirectory,
                         this.minecraft.getMainRenderTarget(),
-                        component -> this.minecraft.execute(() -> this.minecraft.gui.getChat().addMessage(component))
+                        component -> this.minecraft.execute(() -> this.showDebugChat(component))
                     );
                     return;
                 }
@@ -565,7 +569,7 @@ public class KeyboardHandler {
                 if (this.debugCrashKeyReportedCount == 0L) {
                     this.debugFeedbackTranslated("debug.crash.message");
                 } else {
-                    this.debugWarningTranslated("debug.crash.warning", Mth.ceil((float)m / 1000.0F));
+                    this.debugWarningComponent(Component.translatable("debug.crash.warning", Mth.ceil((float)m / 1000.0F)));
                 }
 
                 this.debugCrashKeyReportedTime = l;

@@ -1,12 +1,11 @@
 package net.minecraft.client.gui.navigation;
 
-import com.mojang.math.MatrixUtil;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.Mth;
-import org.joml.Matrix4f;
-import org.joml.Vector3f;
+import org.joml.Matrix3x2f;
+import org.joml.Vector2f;
 
 @Environment(EnvType.CLIENT)
 public record ScreenRectangle(ScreenPosition position, int width, int height) {
@@ -98,14 +97,10 @@ public record ScreenRectangle(ScreenPosition position, int width, int height) {
         return i >= this.left() && i < this.right() && j >= this.top() && j < this.bottom();
     }
 
-    public ScreenRectangle transformAxisAligned(Matrix4f matrix4f) {
-        if (MatrixUtil.isIdentity(matrix4f)) {
-            return this;
-        }
-
-        Vector3f vector3f = matrix4f.transformPosition(this.left(), this.top(), 0.0F, new Vector3f());
-        Vector3f vector3f2 = matrix4f.transformPosition(this.right(), this.bottom(), 0.0F, new Vector3f());
-        return new ScreenRectangle(Mth.floor(vector3f.x), Mth.floor(vector3f.y), Mth.floor(vector3f2.x - vector3f.x), Mth.floor(vector3f2.y - vector3f.y));
+    public ScreenRectangle transformAxisAligned(Matrix3x2f matrix3x2f) {
+        Vector2f vector2f = matrix3x2f.transformPosition(this.left(), this.top(), new Vector2f());
+        Vector2f vector2f2 = matrix3x2f.transformPosition(this.right(), this.bottom(), new Vector2f());
+        return new ScreenRectangle(Mth.floor(vector2f.x), Mth.floor(vector2f.y), Mth.floor(vector2f2.x - vector2f.x), Mth.floor(vector2f2.y - vector2f.y));
     }
 }
 

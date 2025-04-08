@@ -28,7 +28,7 @@ public class Pack {
     public static Pack readMetaAndCreate(
         PackLocationInfo packLocationInfo, Pack.ResourcesSupplier resourcesSupplier, PackType packType, PackSelectionConfig packSelectionConfig
     ) {
-        int i = SharedConstants.getCurrentVersion().getPackVersion(packType);
+        int i = SharedConstants.getCurrentVersion().packVersion(packType);
         Pack.Metadata metadata = readPackMetadata(packLocationInfo, resourcesSupplier, i);
         return metadata != null ? new Pack(packLocationInfo, resourcesSupplier, metadata, packSelectionConfig) : null;
     }

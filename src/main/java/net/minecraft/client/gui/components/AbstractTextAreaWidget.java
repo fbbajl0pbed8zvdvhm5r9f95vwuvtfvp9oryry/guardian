@@ -3,7 +3,7 @@ package net.minecraft.client.gui.components;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -45,10 +45,10 @@ public abstract class AbstractTextAreaWidget extends AbstractScrollArea {
         if (this.visible) {
             this.renderBackground(guiGraphics);
             guiGraphics.enableScissor(this.getX() + 1, this.getY() + 1, this.getX() + this.width - 1, this.getY() + this.height - 1);
-            guiGraphics.pose().pushPose();
-            guiGraphics.pose().translate(0.0, -this.scrollAmount(), 0.0);
+            guiGraphics.pose().pushMatrix();
+            guiGraphics.pose().translate(0.0F, (float)(-this.scrollAmount()));
             this.renderContents(guiGraphics, i, j, f);
-            guiGraphics.pose().popPose();
+            guiGraphics.pose().popMatrix();
             guiGraphics.disableScissor();
             this.renderDecorations(guiGraphics);
         }
@@ -87,7 +87,7 @@ public abstract class AbstractTextAreaWidget extends AbstractScrollArea {
 
     protected void renderBorder(GuiGraphics guiGraphics, int i, int j, int k, int l) {
         ResourceLocation resourceLocation = BACKGROUND_SPRITES.get(this.isActive(), this.isFocused());
-        guiGraphics.blitSprite(RenderType::guiTextured, resourceLocation, i, j, k, l);
+        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, i, j, k, l);
     }
 
     protected boolean withinContentAreaTopBottom(int i, int j) {

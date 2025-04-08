@@ -4,8 +4,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.MapRenderer;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.MapRenderState;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -43,7 +42,7 @@ public class CartographyTableScreen extends AbstractContainerScreen<CartographyT
     protected void renderBg(GuiGraphics guiGraphics, float f, int i, int j) {
         int k = this.leftPos;
         int l = this.topPos;
-        guiGraphics.blit(RenderType::guiTextured, BG_LOCATION, k, l, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BG_LOCATION, k, l, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
         ItemStack itemStack = this.menu.getSlot(1).getItem();
         boolean bl = itemStack.is(Items.MAP);
         boolean bl2 = itemStack.is(Items.PAPER);
@@ -58,13 +57,13 @@ public class CartographyTableScreen extends AbstractContainerScreen<CartographyT
                 if (mapItemSavedData.locked) {
                     bl4 = true;
                     if (bl2 || bl3) {
-                        guiGraphics.blitSprite(RenderType::guiTextured, ERROR_SPRITE, k + 35, l + 31, 28, 21);
+                        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ERROR_SPRITE, k + 35, l + 31, 28, 21);
                     }
                 }
 
                 if (bl2 && mapItemSavedData.scale >= 4) {
                     bl4 = true;
-                    guiGraphics.blitSprite(RenderType::guiTextured, ERROR_SPRITE, k + 35, l + 31, 28, 21);
+                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ERROR_SPRITE, k + 35, l + 31, 28, 21);
                 }
             }
         } else {
@@ -80,38 +79,31 @@ public class CartographyTableScreen extends AbstractContainerScreen<CartographyT
         int i = this.leftPos;
         int j = this.topPos;
         if (bl2 && !bl4) {
-            guiGraphics.blitSprite(RenderType::guiTextured, SCALED_MAP_SPRITE, i + 67, j + 13, 66, 66);
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SCALED_MAP_SPRITE, i + 67, j + 13, 66, 66);
             this.renderMap(guiGraphics, mapId, mapItemSavedData, i + 85, j + 31, 0.226F);
         } else if (bl) {
-            guiGraphics.blitSprite(RenderType::guiTextured, DUPLICATED_MAP_SPRITE, i + 67 + 16, j + 13, 50, 66);
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, DUPLICATED_MAP_SPRITE, i + 67 + 16, j + 13, 50, 66);
             this.renderMap(guiGraphics, mapId, mapItemSavedData, i + 86, j + 16, 0.34F);
-            guiGraphics.pose().pushPose();
-            guiGraphics.pose().translate(0.0F, 0.0F, 1.0F);
-            guiGraphics.blitSprite(RenderType::guiTextured, DUPLICATED_MAP_SPRITE, i + 67, j + 13 + 16, 50, 66);
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, DUPLICATED_MAP_SPRITE, i + 67, j + 13 + 16, 50, 66);
             this.renderMap(guiGraphics, mapId, mapItemSavedData, i + 70, j + 32, 0.34F);
-            guiGraphics.pose().popPose();
         } else if (bl3) {
-            guiGraphics.blitSprite(RenderType::guiTextured, MAP_SPRITE, i + 67, j + 13, 66, 66);
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, MAP_SPRITE, i + 67, j + 13, 66, 66);
             this.renderMap(guiGraphics, mapId, mapItemSavedData, i + 71, j + 17, 0.45F);
-            guiGraphics.pose().pushPose();
-            guiGraphics.pose().translate(0.0F, 0.0F, 1.0F);
-            guiGraphics.blitSprite(RenderType::guiTextured, LOCKED_SPRITE, i + 118, j + 60, 10, 14);
-            guiGraphics.pose().popPose();
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, LOCKED_SPRITE, i + 118, j + 60, 10, 14);
         } else {
-            guiGraphics.blitSprite(RenderType::guiTextured, MAP_SPRITE, i + 67, j + 13, 66, 66);
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, MAP_SPRITE, i + 67, j + 13, 66, 66);
             this.renderMap(guiGraphics, mapId, mapItemSavedData, i + 71, j + 17, 0.45F);
         }
     }
 
     private void renderMap(GuiGraphics guiGraphics, @Nullable MapId mapId, @Nullable MapItemSavedData mapItemSavedData, int i, int j, float f) {
         if (mapId != null && mapItemSavedData != null) {
-            guiGraphics.pose().pushPose();
-            guiGraphics.pose().translate(i, j, 1.0F);
-            guiGraphics.pose().scale(f, f, 1.0F);
-            MapRenderer mapRenderer = this.minecraft.getMapRenderer();
-            mapRenderer.extractRenderState(mapId, mapItemSavedData, this.mapRenderState);
-            guiGraphics.drawSpecial(multiBufferSource -> mapRenderer.render(this.mapRenderState, guiGraphics.pose(), multiBufferSource, true, 15728880));
-            guiGraphics.pose().popPose();
+            guiGraphics.pose().pushMatrix();
+            guiGraphics.pose().translate(i, j);
+            guiGraphics.pose().scale(f, f);
+            this.minecraft.getMapRenderer().extractRenderState(mapId, mapItemSavedData, this.mapRenderState);
+            guiGraphics.submitMapRenderState(this.mapRenderState);
+            guiGraphics.pose().popMatrix();
         }
     }
 }

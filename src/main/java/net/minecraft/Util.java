@@ -264,7 +264,7 @@ public class Util {
 
         try {
             type = DataFixers.getDataFixer()
-                .getSchema(DataFixUtils.makeKey(SharedConstants.getCurrentVersion().getDataVersion().getVersion()))
+                .getSchema(DataFixUtils.makeKey(SharedConstants.getCurrentVersion().dataVersion().version()))
                 .getChoiceType(typeReference, string);
         } catch (IllegalArgumentException illegalArgumentException) {
             LOGGER.error("No data fixer registered for {}", string);

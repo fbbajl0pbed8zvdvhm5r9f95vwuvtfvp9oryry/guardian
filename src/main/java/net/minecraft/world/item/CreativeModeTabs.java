@@ -889,6 +889,7 @@ public class CreativeModeTabs {
                     output.accept(Items.FROGSPAWN);
                     output.accept(Items.TURTLE_EGG);
                     output.accept(Items.SNIFFER_EGG);
+                    output.accept(Items.DRIED_GHAST);
                     output.accept(Items.WHEAT_SEEDS);
                     output.accept(Items.COCOA_BEANS);
                     output.accept(Items.PUMPKIN_SEEDS);
@@ -1353,6 +1354,22 @@ public class CreativeModeTabs {
                         output.accept(Items.ELYTRA);
                         generateFireworksAllDurations(output, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
                         output.accept(Items.SADDLE);
+                        output.accept(Items.WHITE_HARNESS);
+                        output.accept(Items.ORANGE_HARNESS);
+                        output.accept(Items.MAGENTA_HARNESS);
+                        output.accept(Items.LIGHT_BLUE_HARNESS);
+                        output.accept(Items.YELLOW_HARNESS);
+                        output.accept(Items.LIME_HARNESS);
+                        output.accept(Items.PINK_HARNESS);
+                        output.accept(Items.GRAY_HARNESS);
+                        output.accept(Items.LIGHT_GRAY_HARNESS);
+                        output.accept(Items.CYAN_HARNESS);
+                        output.accept(Items.PURPLE_HARNESS);
+                        output.accept(Items.BLUE_HARNESS);
+                        output.accept(Items.BROWN_HARNESS);
+                        output.accept(Items.GREEN_HARNESS);
+                        output.accept(Items.RED_HARNESS);
+                        output.accept(Items.BLACK_HARNESS);
                         output.accept(Items.CARROT_ON_A_STICK);
                         output.accept(Items.WARPED_FUNGUS_ON_A_STICK);
                         output.accept(Items.OAK_BOAT);
@@ -1780,6 +1797,7 @@ public class CreativeModeTabs {
                     output.accept(Items.GLOW_SQUID_SPAWN_EGG);
                     output.accept(Items.GOAT_SPAWN_EGG);
                     output.accept(Items.GUARDIAN_SPAWN_EGG);
+                    output.accept(Items.HAPPY_GHAST_SPAWN_EGG);
                     output.accept(Items.HOGLIN_SPAWN_EGG);
                     output.accept(Items.HORSE_SPAWN_EGG);
                     output.accept(Items.HUSK_SPAWN_EGG);

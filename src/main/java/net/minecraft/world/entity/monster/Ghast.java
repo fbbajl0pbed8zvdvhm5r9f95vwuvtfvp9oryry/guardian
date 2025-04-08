@@ -1,7 +1,9 @@
 package net.minecraft.world.entity.monster;
 
 import java.util.EnumSet;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -17,7 +19,6 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.FlyingMob;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -29,18 +30,21 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.LargeFireball;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-public class Ghast extends FlyingMob implements Enemy {
+public class Ghast extends Mob implements Enemy {
     private static final EntityDataAccessor<Boolean> DATA_IS_CHARGING = SynchedEntityData.defineId(Ghast.class, EntityDataSerializers.BOOLEAN);
     private static final byte DEFAULT_EXPLOSION_POWER = 1;
     private int explosionPower = 1;
+    private final float MOVEMENT_SPEED = 0.1F;
 
     public Ghast(EntityType<? extends Ghast> entityType, Level level) {
         super(entityType, level);
         this.xpReward = 5;
-        this.moveControl = new Ghast.GhastMoveControl(this);
+        this.moveControl = new Ghast.GhastMoveControl(this, false, 0.1F);
     }
 
     @Override
@@ -85,6 +89,20 @@ public class Ghast extends FlyingMob implements Enemy {
     }
 
     @Override
+    protected void checkFallDamage(double d, boolean bl, BlockState blockState, BlockPos blockPos) {
+    }
+
+    @Override
+    public boolean onClimbable() {
+        return false;
+    }
+
+    @Override
+    public void travel(Vec3 vec3) {
+        this.travelFlying(vec3, 0.02F);
+    }
+
+    @Override
     public boolean hurtServer(ServerLevel serverLevel, DamageSource damageSource, float f) {
         if (isReflectedFireball(damageSource)) {
             super.hurtServer(serverLevel, damageSource, 1000.0F);
@@ -101,7 +119,7 @@ public class Ghast extends FlyingMob implements Enemy {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 10.0).add(Attributes.FOLLOW_RANGE, 100.0);
+        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 10.0).add(Attributes.FOLLOW_RANGE, 100.0).add(Attributes.CAMERA_DISTANCE, 8.0);
     }
 
     @Override
@@ -154,11 +172,28 @@ public class Ghast extends FlyingMob implements Enemy {
         this.explosionPower = compoundTag.getByteOr("ExplosionPower", (byte)1);
     }
 
-    static class GhastLookGoal extends Goal {
-        private final Ghast ghast;
+    public static void faceMovementDirection(Mob mob) {
+        if (mob.getTarget() == null) {
+            Vec3 vec3 = mob.getDeltaMovement();
+            mob.setYRot(-((float)Mth.atan2(vec3.x, vec3.z)) * (180.0F / (float)Math.PI));
+            mob.yBodyRot = mob.getYRot();
+        } else {
+            LivingEntity livingEntity = mob.getTarget();
+            double d = 64.0;
+            if (livingEntity.distanceToSqr(mob) < 4096.0) {
+                double e = livingEntity.getX() - mob.getX();
+                double f = livingEntity.getZ() - mob.getZ();
+                mob.setYRot(-((float)Mth.atan2(e, f)) * (180.0F / (float)Math.PI));
+                mob.yBodyRot = mob.getYRot();
+            }
+        }
+    }
 
-        public GhastLookGoal(Ghast ghast) {
-            this.ghast = ghast;
+    public static class GhastLookGoal extends Goal {
+        private final Mob ghast;
+
+        public GhastLookGoal(Mob mob) {
+            this.ghast = mob;
             this.setFlags(EnumSet.of(Goal.Flag.LOOK));
         }
 
@@ -174,34 +209,31 @@ public class Ghast extends FlyingMob implements Enemy {
 
         @Override
         public void tick() {
-            if (this.ghast.getTarget() == null) {
-                Vec3 vec3 = this.ghast.getDeltaMovement();
-                this.ghast.setYRot(-((float)Mth.atan2(vec3.x, vec3.z)) * (180.0F / (float)Math.PI));
-                this.ghast.yBodyRot = this.ghast.getYRot();
-            } else {
-                LivingEntity livingEntity = this.ghast.getTarget();
-                double d = 64.0;
-                if (livingEntity.distanceToSqr(this.ghast) < 4096.0) {
-                    double e = livingEntity.getX() - this.ghast.getX();
-                    double f = livingEntity.getZ() - this.ghast.getZ();
-                    this.ghast.setYRot(-((float)Mth.atan2(e, f)) * (180.0F / (float)Math.PI));
-                    this.ghast.yBodyRot = this.ghast.getYRot();
-                }
-            }
+            Ghast.faceMovementDirection(this.ghast);
         }
     }
 
-    static class GhastMoveControl extends MoveControl {
-        private final Ghast ghast;
+    public static class GhastMoveControl extends MoveControl {
+        private final Mob ghast;
         private int floatDuration;
+        private final boolean careful;
+        private double speed;
 
-        public GhastMoveControl(Ghast ghast) {
-            super(ghast);
-            this.ghast = ghast;
+        public GhastMoveControl(Mob mob, boolean bl, float f) {
+            super(mob);
+            this.ghast = mob;
+            this.careful = bl;
+            this.speed = f;
         }
 
         @Override
         public void tick() {
+            if (this.ghast.canBeCollidedWith()) {
+                this.operation = MoveControl.Operation.WAIT;
+                this.ghast.stopInPlace();
+                this.ghast.setRequiresPrecisePosition(true);
+            }
+
             if (this.operation == MoveControl.Operation.MOVE_TO) {
                 if (this.floatDuration-- <= 0) {
                     this.floatDuration = this.floatDuration + this.ghast.getRandom().nextInt(5) + 2;
@@ -209,7 +241,7 @@ public class Ghast extends FlyingMob implements Enemy {
                     double d = vec3.length();
                     vec3 = vec3.normalize();
                     if (this.canReach(vec3, Mth.ceil(d))) {
-                        this.ghast.setDeltaMovement(this.ghast.getDeltaMovement().add(vec3.scale(0.1)));
+                        this.ghast.setDeltaMovement(this.ghast.getDeltaMovement().add(vec3.scale(this.speed)));
                     } else {
                         this.operation = MoveControl.Operation.WAIT;
                     }
@@ -222,7 +254,11 @@ public class Ghast extends FlyingMob implements Enemy {
 
             for (int j = 1; j < i; j++) {
                 aABB = aABB.move(vec3);
-                if (!this.ghast.level().noCollision(this.ghast, aABB)) {
+                if (j == i - 1 && this.careful) {
+                    aABB = aABB.inflate(1.0);
+                }
+
+                if (!this.ghast.level().noCollision(this.ghast, aABB, this.careful && !this.ghast.isInLiquid())) {
                     return false;
                 }
             }
@@ -296,11 +332,18 @@ public class Ghast extends FlyingMob implements Enemy {
         }
     }
 
-    static class RandomFloatAroundGoal extends Goal {
-        private final Ghast ghast;
+    public static class RandomFloatAroundGoal extends Goal {
+        private static final int MAX_ATTEMPTS = 64;
+        private final Mob ghast;
+        private final int distanceToBlocks;
 
-        public RandomFloatAroundGoal(Ghast ghast) {
-            this.ghast = ghast;
+        public RandomFloatAroundGoal(Mob mob) {
+            this(mob, 0);
+        }
+
+        public RandomFloatAroundGoal(Mob mob, int i) {
+            this.ghast = mob;
+            this.distanceToBlocks = i;
             this.setFlags(EnumSet.of(Goal.Flag.MOVE));
         }
 
@@ -325,11 +368,69 @@ public class Ghast extends FlyingMob implements Enemy {
 
         @Override
         public void start() {
-            RandomSource randomSource = this.ghast.getRandom();
-            double d = this.ghast.getX() + (randomSource.nextFloat() * 2.0F - 1.0F) * 16.0F;
-            double e = this.ghast.getY() + (randomSource.nextFloat() * 2.0F - 1.0F) * 16.0F;
-            double f = this.ghast.getZ() + (randomSource.nextFloat() * 2.0F - 1.0F) * 16.0F;
-            this.ghast.getMoveControl().setWantedPosition(d, e, f, 1.0);
+            Vec3 vec3 = getSuitableFlyToPosition(this.ghast, this.distanceToBlocks);
+            this.ghast.getMoveControl().setWantedPosition(vec3.x(), vec3.y(), vec3.z(), 1.0);
+        }
+
+        public static Vec3 getSuitableFlyToPosition(Mob mob, int i) {
+            Level level = mob.level();
+            RandomSource randomSource = mob.getRandom();
+            Vec3 vec3 = mob.position();
+            Vec3 vec32 = null;
+
+            for (int j = 0; j < 64; j++) {
+                vec32 = chooseRandomPositionWithRestriction(mob, vec3, randomSource);
+                if (vec32 != null && isGoodTarget(level, vec32, i)) {
+                    return vec32;
+                }
+            }
+
+            if (vec32 == null) {
+                vec32 = chooseRandomPosition(vec3, randomSource);
+            }
+
+            BlockPos blockPos = BlockPos.containing(vec32);
+            int k = level.getHeight(Heightmap.Types.MOTION_BLOCKING, blockPos.getX(), blockPos.getZ());
+            if (k < blockPos.getY() && k > level.getMinY()) {
+                vec32 = new Vec3(vec32.x(), mob.getY() - Math.abs(mob.getY() - vec32.y()), vec32.z());
+            }
+
+            return vec32;
+        }
+
+        private static boolean isGoodTarget(Level level, Vec3 vec3, int i) {
+            if (i <= 0) {
+                return true;
+            }
+
+            BlockPos blockPos = BlockPos.containing(vec3);
+            if (!level.getBlockState(blockPos).isAir()) {
+                return false;
+            }
+
+            for (Direction direction : Direction.values()) {
+                for (int j = 1; j < i; j++) {
+                    BlockPos blockPos2 = blockPos.relative(direction, j);
+                    if (!level.getBlockState(blockPos2).isAir()) {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        private static Vec3 chooseRandomPosition(Vec3 vec3, RandomSource randomSource) {
+            double d = vec3.x() + (randomSource.nextFloat() * 2.0F - 1.0F) * 16.0F;
+            double e = vec3.y() + (randomSource.nextFloat() * 2.0F - 1.0F) * 16.0F;
+            double f = vec3.z() + (randomSource.nextFloat() * 2.0F - 1.0F) * 16.0F;
+            return new Vec3(d, e, f);
+        }
+
+        @Nullable
+        private static Vec3 chooseRandomPositionWithRestriction(Mob mob, Vec3 vec3, RandomSource randomSource) {
+            Vec3 vec32 = chooseRandomPosition(vec3, randomSource);
+            return mob.hasRestriction() && !mob.isWithinRestriction(vec32) ? null : vec32;
         }
     }
 }
