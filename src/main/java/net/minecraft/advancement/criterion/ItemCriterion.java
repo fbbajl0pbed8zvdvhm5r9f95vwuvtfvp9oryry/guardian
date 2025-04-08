@@ -16,6 +16,7 @@ import net.minecraft.loot.context.LootContext;
 import net.minecraft.loot.context.LootContextParameters;
 import net.minecraft.loot.context.LootContextTypes;
 import net.minecraft.loot.context.LootWorldContext;
+import net.minecraft.predicate.StatePredicate;
 import net.minecraft.predicate.entity.EntityPredicate;
 import net.minecraft.predicate.entity.LocationPredicate;
 import net.minecraft.predicate.entity.LootContextPredicate;
@@ -23,6 +24,8 @@ import net.minecraft.predicate.entity.LootContextPredicateValidator;
 import net.minecraft.predicate.item.ItemPredicate;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.state.property.Property;
+import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.math.BlockPos;
 
 public class ItemCriterion extends AbstractCriterion<ItemCriterion.Conditions> {
@@ -63,6 +66,28 @@ public class ItemCriterion extends AbstractCriterion<ItemCriterion.Conditions> {
                 Arrays.stream(locationConditions).map(LootCondition.Builder::build).toArray(LootCondition[]::new)
             );
             return Criteria.PLACED_BLOCK.create(new ItemCriterion.Conditions(Optional.empty(), Optional.of(lootContextPredicate)));
+        }
+
+        public static <T extends Comparable<T>> AdvancementCriterion<ItemCriterion.Conditions> createPlacedWithState(
+            Block block, Property<T> property, String value
+        ) {
+            StatePredicate.Builder builder = StatePredicate.Builder.create().exactMatch(property, value);
+            LootContextPredicate lootContextPredicate = LootContextPredicate.create(BlockStatePropertyLootCondition.builder(block).properties(builder).build());
+            return Criteria.PLACED_BLOCK.create(new ItemCriterion.Conditions(Optional.empty(), Optional.of(lootContextPredicate)));
+        }
+
+        public static AdvancementCriterion<ItemCriterion.Conditions> createPlacedWithState(Block block, Property<Boolean> property, boolean value) {
+            return createPlacedWithState(block, property, String.valueOf(value));
+        }
+
+        public static AdvancementCriterion<ItemCriterion.Conditions> createPlacedWithState(Block block, Property<Integer> property, int value) {
+            return createPlacedWithState(block, property, String.valueOf(value));
+        }
+
+        public static <T extends Comparable<T> & StringIdentifiable> AdvancementCriterion<ItemCriterion.Conditions> createPlacedWithState(
+            Block block, Property<T> property, T value
+        ) {
+            return createPlacedWithState(block, property, value.asString());
         }
 
         private static ItemCriterion.Conditions create(LocationPredicate.Builder location, ItemPredicate.Builder item) {

@@ -149,7 +149,7 @@ public class StructureBlockScreen extends Screen {
         this.strictButton = this.addDrawableChild(
             CyclingButtonWidget.onOffBuilder(this.structureBlock.isStrict())
                 .omitKeyText()
-                .build(this.width / 2 + 4 + 100, 120, 50, 20, STRICT_TEXT, (cyclingButtonWidget, boolean_) -> this.structureBlock.setStrict(boolean_))
+                .build(this.width / 2 + 4 + 100, 120, 50, 20, STRICT_TEXT, (button, strict) -> this.structureBlock.setStrict(strict))
         );
         this.mirrorButton = this.addDrawableChild(
             CyclingButtonWidget.builder(BlockMirror::getName)

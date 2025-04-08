@@ -81,7 +81,7 @@ public class PersistentStateManager implements AutoCloseable {
         try {
             Path path = this.getFile(type.id());
             if (Files.exists(path)) {
-                NbtCompound nbtCompound = this.readNbt(type.id(), type.dataFixType(), SharedConstants.getGameVersion().getSaveVersion().getId());
+                NbtCompound nbtCompound = this.readNbt(type.id(), type.dataFixType(), SharedConstants.getGameVersion().dataVersion().id());
                 RegistryOps<NbtElement> registryOps = this.registries.getOps(NbtOps.INSTANCE);
                 return type.codec()
                     .apply(this.context)

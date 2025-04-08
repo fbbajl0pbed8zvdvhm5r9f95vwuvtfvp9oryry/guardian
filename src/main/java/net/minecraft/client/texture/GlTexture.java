@@ -94,5 +94,11 @@ public class GlTexture extends GpuTexture {
         super.setTextureFilter(minFilter, magFilter, useMipmaps);
         this.needsReinit = true;
     }
+
+    @Override
+    public void setUseMipmaps(boolean useMipmaps) {
+        super.setUseMipmaps(useMipmaps);
+        this.needsReinit = true;
+    }
 }
 

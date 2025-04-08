@@ -20,6 +20,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.PlayerSkinDrawer;
 import net.minecraft.client.gui.ScreenRect;
@@ -64,7 +65,6 @@ import net.minecraft.client.realms.util.PeriodicRunnerFactory;
 import net.minecraft.client.realms.util.RealmsPersistence;
 import net.minecraft.client.realms.util.RealmsServerFilterer;
 import net.minecraft.client.realms.util.RealmsUtil;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.sound.SoundEvents;
@@ -75,7 +75,6 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.Urls;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.RotationAxis;
 import net.minecraft.world.GameMode;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
@@ -129,7 +128,7 @@ public class RealmsMainScreen extends RealmsScreen {
     private static final int field_46671 = 20;
     private static final int field_46215 = 216;
     private static final int field_46216 = 36;
-    private static final boolean GAME_ON_SNAPSHOT = !SharedConstants.getGameVersion().isStable();
+    private static final boolean GAME_ON_SNAPSHOT = !SharedConstants.getGameVersion().stable();
     private static boolean showingSnapshotRealms = GAME_ON_SNAPSHOT;
     private final CompletableFuture<RealmsAvailability.Info> availabilityInfo = RealmsAvailability.check();
     @Nullable
@@ -406,7 +405,7 @@ public class RealmsMainScreen extends RealmsScreen {
             this.inviteButton.setNotificationCount(pendingInvitesCount);
             this.inviteButton.setTooltip(pendingInvitesCount == 0 ? Tooltip.of(NO_PENDING_TOOLTIP) : Tooltip.of(PENDING_TOOLTIP));
             if (pendingInvitesCount > 0 && this.rateLimiter.tryAcquire(1)) {
-                this.client.getNarratorManager().narrate(Text.translatable("mco.configure.world.invite.narration", pendingInvitesCount));
+                this.client.getNarratorManager().narrateSystemImmediately(Text.translatable("mco.configure.world.invite.narration", pendingInvitesCount));
             }
         });
         runnersManager.add(periodicCheckers.trialAvailability, trialAvailable -> this.trialAvailable = trialAvailable);
@@ -559,7 +558,7 @@ public class RealmsMainScreen extends RealmsScreen {
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
         if (isSnapshotRealmsEligible()) {
-            context.drawTextWithShadow(this.textRenderer, "Minecraft " + SharedConstants.getGameVersion().getName(), 2, this.height - 10, Colors.WHITE);
+            context.drawTextWithShadow(this.textRenderer, "Minecraft " + SharedConstants.getGameVersion().name(), 2, this.height - 10, -1);
         }
 
         if (this.trialAvailable && this.purchaseButton.active) {
@@ -611,7 +610,7 @@ public class RealmsMainScreen extends RealmsScreen {
                         Text.translatable(
                             "mco.compatibility.downgrade.description",
                             Text.literal(server.activeVersion).withColor(Colors.LIGHT_YELLOW),
-                            Text.literal(SharedConstants.getGameVersion().getName()).withColor(Colors.LIGHT_YELLOW)
+                            Text.literal(SharedConstants.getGameVersion().name()).withColor(Colors.LIGHT_YELLOW)
                         ),
                         Text.translatable("mco.compatibility.downgrade")
                     );
@@ -627,7 +626,7 @@ public class RealmsMainScreen extends RealmsScreen {
                                     Text.translatable(
                                         "mco.compatibility.incompatible.series.popup.message",
                                         Text.literal(server.activeVersion).withColor(Colors.LIGHT_YELLOW),
-                                        Text.literal(SharedConstants.getGameVersion().getName()).withColor(Colors.LIGHT_YELLOW)
+                                        Text.literal(SharedConstants.getGameVersion().name()).withColor(Colors.LIGHT_YELLOW)
                                     )
                                 )
                                 .button(ScreenTexts.BACK, PopupScreen::close)
@@ -657,7 +656,7 @@ public class RealmsMainScreen extends RealmsScreen {
         Text text = Text.translatable("mco.compatibility.upgrade.title").withColor(Colors.LIGHT_YELLOW);
         Text text2 = Text.translatable("mco.compatibility.upgrade");
         Text text3 = Text.literal(serverData.activeVersion).withColor(Colors.LIGHT_YELLOW);
-        Text text4 = Text.literal(SharedConstants.getGameVersion().getName()).withColor(Colors.LIGHT_YELLOW);
+        Text text4 = Text.literal(SharedConstants.getGameVersion().name()).withColor(Colors.LIGHT_YELLOW);
         Text text5 = isSelfOwnedServer(serverData)
             ? Text.translatable("mco.compatibility.upgrade.description", text3, text4)
             : Text.translatable("mco.compatibility.upgrade.friend.description", text3, text4);
@@ -685,12 +684,12 @@ public class RealmsMainScreen extends RealmsScreen {
     }
 
     private void drawEnvironmentText(DrawContext context, String text, int color) {
-        context.getMatrices().push();
-        context.getMatrices().translate(this.width / 2 - 25, 20.0F, 0.0F);
-        context.getMatrices().multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-20.0F));
-        context.getMatrices().scale(1.5F, 1.5F, 1.5F);
+        context.getMatrices().pushMatrix();
+        context.getMatrices().translate(this.width / 2 - 25, 20.0F);
+        context.getMatrices().rotate((float) (-Math.PI / 9));
+        context.getMatrices().scale(1.5F, 1.5F);
         context.drawTextWithShadow(this.textRenderer, text, 0, 0, color);
-        context.getMatrices().pop();
+        context.getMatrices().popMatrix();
     }
 
     @Environment(EnvType.CLIENT)
@@ -757,7 +756,7 @@ public class RealmsMainScreen extends RealmsScreen {
         }
 
         private void drawTextureWithTooltip(DrawContext context, int x, int y, int mouseX, int mouseY, Identifier texture, Supplier<Text> tooltip) {
-            context.drawGuiTexture(RenderLayer::getGuiTextured, texture, x, y, 10, 28);
+            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, texture, x, y, 10, 28);
             if (RealmsMainScreen.this.realmSelectionList.isMouseOver(mouseX, mouseY) && mouseX >= x && mouseX <= x + 10 && mouseY >= y && mouseY <= y + 28) {
                 RealmsMainScreen.this.setTooltip(tooltip.get());
             }
@@ -768,10 +767,10 @@ public class RealmsMainScreen extends RealmsScreen {
             int j = this.getNameY(y);
             int k = this.getStatusY(j);
             if (!RealmsMainScreen.isSelfOwnedServer(server)) {
-                context.drawTextWithShadow(RealmsMainScreen.this.textRenderer, server.owner, i, this.getStatusY(j), Colors.GRAY);
+                context.drawTextWithShadow(RealmsMainScreen.this.textRenderer, server.owner, i, this.getStatusY(j), -8355712);
             } else if (server.expired) {
                 Text text = server.expiredTrial ? RealmsMainScreen.EXPIRED_TRIAL_TEXT : RealmsMainScreen.EXPIRED_LIST_TEXT;
-                context.drawTextWithShadow(RealmsMainScreen.this.textRenderer, text, i, k, Colors.LIGHT_RED);
+                context.drawTextWithShadow(RealmsMainScreen.this.textRenderer, text, i, k, -2142128);
             }
         }
 
@@ -802,12 +801,12 @@ public class RealmsMainScreen extends RealmsScreen {
             if (GameMode.isValid(i)) {
                 Text text = RealmsMainScreen.getGameModeText(i, bl);
                 j = this.getGameModeRight(x, entryWidth, text);
-                context.drawTextWithShadow(RealmsMainScreen.this.textRenderer, text, j, this.getDescriptionY(y), Colors.GRAY);
+                context.drawTextWithShadow(RealmsMainScreen.this.textRenderer, text, j, this.getDescriptionY(y), -8355712);
             }
 
             if (bl) {
                 j -= 10;
-                context.drawGuiTexture(RenderLayer::getGuiTextured, RealmsMainScreen.HARDCORE_ICON_TEXTURE, j, this.getDescriptionY(y), 8, 8);
+                context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, RealmsMainScreen.HARDCORE_ICON_TEXTURE, j, this.getDescriptionY(y), 8, 8);
             }
 
             return j;
@@ -878,7 +877,7 @@ public class RealmsMainScreen extends RealmsScreen {
 
         private void render(DrawContext context) {
             context.drawGuiTexture(
-                RenderLayer::getGuiTextured, TEXTURES[Math.min(this.notificationCount, 6) - 1], this.getX() + this.getWidth() - 5, this.getY() - 3, 8, 8
+                RenderPipelines.GUI_TEXTURED, TEXTURES[Math.min(this.notificationCount, 6) - 1], this.getX() + this.getWidth() - 5, this.getY() - 3, 8, 8
             );
         }
     }
@@ -906,7 +905,7 @@ public class RealmsMainScreen extends RealmsScreen {
             int k = this.getVersionRight(x, entryWidth, text);
             this.drawTrimmedText(context, this.server.getName(), i, j, k, -8355712);
             if (text != ScreenTexts.EMPTY) {
-                context.drawTextWithShadow(RealmsMainScreen.this.textRenderer, text, k, j, Colors.GRAY);
+                context.drawTextWithShadow(RealmsMainScreen.this.textRenderer, text, k, j, -8355712);
             }
 
             int l = x;
@@ -1017,7 +1016,7 @@ public class RealmsMainScreen extends RealmsScreen {
             DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
         ) {
             if (this.server.state == RealmsServer.State.UNINITIALIZED) {
-                context.drawGuiTexture(RenderLayer::getGuiTextured, RealmsMainScreen.NEW_REALM_ICON_TEXTURE, x - 5, y + entryHeight / 2 - 10, 40, 20);
+                context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, RealmsMainScreen.NEW_REALM_ICON_TEXTURE, x - 5, y + entryHeight / 2 - 10, 40, 20);
                 int i = y + entryHeight / 2 - 9 / 2;
                 context.drawTextWithShadow(RealmsMainScreen.this.textRenderer, RealmsMainScreen.UNINITIALIZED_TEXT, x + 40 - 2, i, 8388479);
             } else {
@@ -1041,7 +1040,7 @@ public class RealmsMainScreen extends RealmsScreen {
             int k = this.getVersionRight(x, width, text);
             this.drawTrimmedText(context, this.server.getName(), i, j, k, -1);
             if (text != ScreenTexts.EMPTY && !this.server.isMinigame()) {
-                context.drawTextWithShadow(RealmsMainScreen.this.textRenderer, text, k, j, Colors.GRAY);
+                context.drawTextWithShadow(RealmsMainScreen.this.textRenderer, text, k, j, -8355712);
             }
         }
 
@@ -1054,11 +1053,7 @@ public class RealmsMainScreen extends RealmsScreen {
             if (bl && string != null) {
                 Text text = Text.literal(string).formatted(Formatting.GRAY);
                 context.drawTextWithShadow(
-                    RealmsMainScreen.this.textRenderer,
-                    Text.translatable("mco.selectServer.minigameName", text).withColor(Colors.LIGHT_YELLOW),
-                    i,
-                    k,
-                    Colors.WHITE
+                    RealmsMainScreen.this.textRenderer, Text.translatable("mco.selectServer.minigameName", text).withColor(Colors.LIGHT_YELLOW), i, k, -1
                 );
             } else {
                 int l = this.drawGameMode(this.server, context, x, entryWidth, j);
@@ -1169,7 +1164,7 @@ public class RealmsMainScreen extends RealmsScreen {
         public void render(
             DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
         ) {
-            context.drawGuiTexture(RenderLayer::getGuiTextured, RealmsMainScreen.NEW_REALM_ICON_TEXTURE, x - 5, y + entryHeight / 2 - 10, 40, 20);
+            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, RealmsMainScreen.NEW_REALM_ICON_TEXTURE, x - 5, y + entryHeight / 2 - 10, 40, 20);
             int i = y + entryHeight / 2 - 9 / 2;
             context.drawTextWithShadow(RealmsMainScreen.this.textRenderer, START_TEXT, x + 40 - 2, i - 5, 8388479);
             context.drawTextWithShadow(
@@ -1177,7 +1172,7 @@ public class RealmsMainScreen extends RealmsScreen {
                 Text.translatable("mco.snapshot.description", Objects.requireNonNullElse(this.server.name, "unknown server")),
                 x + 40 - 2,
                 i + 5,
-                Colors.GRAY
+                -8355712
             );
             this.tooltip.render(hovered, this.isFocused(), new ScreenRect(x, y, entryWidth, entryHeight));
         }

@@ -6,7 +6,6 @@ import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.RotationAxis;
 
 @Environment(EnvType.CLIENT)
 public class SplashTextRenderer {
@@ -25,14 +24,14 @@ public class SplashTextRenderer {
      * @param alpha a color with the appropriate alpha component bits set
      */
     public void render(DrawContext context, int screenWidth, TextRenderer textRenderer, int alpha) {
-        context.getMatrices().push();
-        context.getMatrices().translate(screenWidth / 2.0F + 123.0F, 69.0F, 0.0F);
-        context.getMatrices().multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-20.0F));
+        context.getMatrices().pushMatrix();
+        context.getMatrices().translate(screenWidth / 2.0F + 123.0F, 69.0F);
+        context.getMatrices().rotate((float) (-Math.PI / 9));
         float f = 1.8F - MathHelper.abs(MathHelper.sin((float)(Util.getMeasuringTimeMs() % 1000L) / 1000.0F * (float) (Math.PI * 2)) * 0.1F);
         f = f * 100.0F / (textRenderer.getWidth(this.text) + 32);
-        context.getMatrices().scale(f, f, f);
+        context.getMatrices().scale(f, f);
         context.drawCenteredTextWithShadow(textRenderer, this.text, 0, -8, 16776960 | alpha);
-        context.getMatrices().pop();
+        context.getMatrices().popMatrix();
     }
 }
 

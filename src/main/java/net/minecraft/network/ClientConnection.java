@@ -330,7 +330,7 @@ public class ClientConnection extends SimpleChannelInboundHandler<Packet<?>> {
         this.prePlayStateListener = prePlayStateListener;
         this.submit(connection -> {
             this.transitionInbound(inboundState, prePlayStateListener);
-            connection.sendImmediately(new HandshakeC2SPacket(SharedConstants.getGameVersion().getProtocolVersion(), address, port, intent), null, true);
+            connection.sendImmediately(new HandshakeC2SPacket(SharedConstants.getGameVersion().protocolVersion(), address, port, intent), null, true);
             this.transitionOutbound(outboundState);
         });
     }

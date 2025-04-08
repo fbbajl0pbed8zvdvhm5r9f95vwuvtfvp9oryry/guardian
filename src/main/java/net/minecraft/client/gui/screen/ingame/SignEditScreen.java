@@ -3,16 +3,11 @@ package net.minecraft.client.gui.screen.ingame;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.BlockState;
 import net.minecraft.block.SignBlock;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.model.Model;
-import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.TexturedRenderLayers;
-import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.block.entity.SignBlockEntityRenderer;
-import net.minecraft.client.util.SpriteIdentifier;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
@@ -35,24 +30,19 @@ public class SignEditScreen extends AbstractSignEditScreen {
     }
 
     @Override
-    protected void translateForRender(DrawContext context, BlockState state) {
-        super.translateForRender(context, state);
-        boolean bl = state.getBlock() instanceof SignBlock;
-        if (!bl) {
-            context.getMatrices().translate(0.0F, 35.0F, 0.0F);
-        }
+    protected float getYOffset() {
+        return 90.0F;
     }
 
     @Override
     protected void renderSignBackground(DrawContext context) {
         if (this.model != null) {
-            context.getMatrices().translate(0.0F, 31.0F, 0.0F);
-            context.getMatrices().scale(62.500004F, 62.500004F, -62.500004F);
-            context.draw(vertexConsumers -> {
-                SpriteIdentifier spriteIdentifier = TexturedRenderLayers.getSignTextureId(this.signType);
-                VertexConsumer vertexConsumer = spriteIdentifier.getVertexConsumer(vertexConsumers, this.model::getLayer);
-                this.model.render(context.getMatrices(), vertexConsumer, 15728880, OverlayTexture.DEFAULT_UV);
-            });
+            int i = this.width / 2;
+            int j = i - 48;
+            int k = 66;
+            int l = i + 48;
+            int m = 168;
+            context.addSign(this.model, 62.500004F, this.signType, j, 66, l, 168);
         }
     }
 

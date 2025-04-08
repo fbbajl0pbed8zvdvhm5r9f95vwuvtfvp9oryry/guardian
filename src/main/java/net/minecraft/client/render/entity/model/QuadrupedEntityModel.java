@@ -60,7 +60,7 @@ public class QuadrupedEntityModel<T extends LivingEntityRenderState> extends Ent
         this.leftFrontLeg = root.getChild(EntityModelPartNames.LEFT_FRONT_LEG);
     }
 
-    public static ModelData getModelData(int stanceWidth, Dilation dilation) {
+    public static ModelData getModelData(int stanceWidth, boolean leftMirrored, boolean rightMirrored, Dilation dilation) {
         ModelData modelData = new ModelData();
         ModelPartData modelPartData = modelData.getRoot();
         modelPartData.addChild(
@@ -73,12 +73,23 @@ public class QuadrupedEntityModel<T extends LivingEntityRenderState> extends Ent
             ModelPartBuilder.create().uv(28, 8).cuboid(-5.0F, -10.0F, -7.0F, 10.0F, 16.0F, 8.0F, dilation),
             ModelTransform.of(0.0F, 17 - stanceWidth, 2.0F, (float) (Math.PI / 2), 0.0F, 0.0F)
         );
-        ModelPartBuilder modelPartBuilder = ModelPartBuilder.create().uv(0, 16).cuboid(-2.0F, 0.0F, -2.0F, 4.0F, stanceWidth, 4.0F, dilation);
-        modelPartData.addChild(EntityModelPartNames.RIGHT_HIND_LEG, modelPartBuilder, ModelTransform.origin(-3.0F, 24 - stanceWidth, 7.0F));
-        modelPartData.addChild(EntityModelPartNames.LEFT_HIND_LEG, modelPartBuilder, ModelTransform.origin(3.0F, 24 - stanceWidth, 7.0F));
-        modelPartData.addChild(EntityModelPartNames.RIGHT_FRONT_LEG, modelPartBuilder, ModelTransform.origin(-3.0F, 24 - stanceWidth, -5.0F));
-        modelPartData.addChild(EntityModelPartNames.LEFT_FRONT_LEG, modelPartBuilder, ModelTransform.origin(3.0F, 24 - stanceWidth, -5.0F));
+        addLegs(modelPartData, leftMirrored, rightMirrored, stanceWidth, dilation);
         return modelData;
+    }
+
+    static void addLegs(ModelPartData root, boolean leftMirrored, boolean rightMirrored, int stanceWidth, Dilation dilation) {
+        ModelPartBuilder modelPartBuilder = ModelPartBuilder.create()
+            .mirrored(rightMirrored)
+            .uv(0, 16)
+            .cuboid(-2.0F, 0.0F, -2.0F, 4.0F, stanceWidth, 4.0F, dilation);
+        ModelPartBuilder modelPartBuilder2 = ModelPartBuilder.create()
+            .mirrored(leftMirrored)
+            .uv(0, 16)
+            .cuboid(-2.0F, 0.0F, -2.0F, 4.0F, stanceWidth, 4.0F, dilation);
+        root.addChild(EntityModelPartNames.RIGHT_HIND_LEG, modelPartBuilder, ModelTransform.origin(-3.0F, 24 - stanceWidth, 7.0F));
+        root.addChild(EntityModelPartNames.LEFT_HIND_LEG, modelPartBuilder2, ModelTransform.origin(3.0F, 24 - stanceWidth, 7.0F));
+        root.addChild(EntityModelPartNames.RIGHT_FRONT_LEG, modelPartBuilder, ModelTransform.origin(-3.0F, 24 - stanceWidth, -5.0F));
+        root.addChild(EntityModelPartNames.LEFT_FRONT_LEG, modelPartBuilder2, ModelTransform.origin(3.0F, 24 - stanceWidth, -5.0F));
     }
 
     public void setAngles(T livingEntityRenderState) {

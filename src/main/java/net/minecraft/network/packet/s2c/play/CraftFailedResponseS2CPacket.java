@@ -13,7 +13,7 @@ public record CraftFailedResponseS2CPacket(int syncId, RecipeDisplay recipeDispl
     public static final PacketCodec<RegistryByteBuf, CraftFailedResponseS2CPacket> CODEC = PacketCodec.tuple(
         PacketCodecs.SYNC_ID,
         CraftFailedResponseS2CPacket::syncId,
-        RecipeDisplay.STREAM_CODEC,
+        RecipeDisplay.PACKET_CODEC,
         CraftFailedResponseS2CPacket::recipeDisplay,
         CraftFailedResponseS2CPacket::new
     );

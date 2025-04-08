@@ -31,6 +31,9 @@ public class EntityAttributes {
         "burning_time",
         new ClampedEntityAttribute("attribute.name.burning_time", 1.0, 0.0, 1024.0).setTracked(true).setCategory(EntityAttribute.Category.NEGATIVE)
     );
+    public static final RegistryEntry<EntityAttribute> CAMERA_DISTANCE = register(
+        "camera_distance", new ClampedEntityAttribute("attribute.name.camera_distance", 4.0, 0.0, 32.0).setTracked(true)
+    );
     public static final RegistryEntry<EntityAttribute> EXPLOSION_KNOCKBACK_RESISTANCE = register(
         "explosion_knockback_resistance", new ClampedEntityAttribute("attribute.name.explosion_knockback_resistance", 0.0, 0.0, 1.0).setTracked(true)
     );
@@ -103,6 +106,14 @@ public class EntityAttributes {
     );
     public static final RegistryEntry<EntityAttribute> WATER_MOVEMENT_EFFICIENCY = register(
         "water_movement_efficiency", new ClampedEntityAttribute("attribute.name.water_movement_efficiency", 0.0, 0.0, 1.0).setTracked(true)
+    );
+    public static final RegistryEntry<EntityAttribute> WAYPOINT_TRANSMIT_RANGE = register(
+        "waypoint_transmit_range",
+        new ClampedEntityAttribute("attribute.name.waypoint_transmit_range", 0.0, 0.0, 6.0E7).setCategory(EntityAttribute.Category.NEUTRAL)
+    );
+    public static final RegistryEntry<EntityAttribute> WAYPOINT_RECEIVE_RANGE = register(
+        "waypoint_receive_range",
+        new ClampedEntityAttribute("attribute.name.waypoint_receive_range", 0.0, 0.0, 6.0E7).setCategory(EntityAttribute.Category.NEUTRAL)
     );
 
     private static RegistryEntry<EntityAttribute> register(String id, EntityAttribute attribute) {

@@ -2,7 +2,7 @@ package net.minecraft.client.gui;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.random.Random;
@@ -37,10 +37,12 @@ public class LogoDrawer {
         int i = screenWidth / 2 - 128;
         float f = this.ignoreAlpha ? 1.0F : alpha;
         int j = ColorHelper.getWhite(f);
-        context.drawTexture(RenderLayer::getGuiTextured, this.minceraft ? MINCERAFT_TEXTURE : LOGO_TEXTURE, i, y, 0.0F, 0.0F, 256, 44, 256, 64, j);
+        context.drawTexture(RenderPipelines.GUI_TEXTURED, this.minceraft ? MINCERAFT_TEXTURE : LOGO_TEXTURE, i, y, 0.0F, 0.0F, 256, 44, 256, 64, j);
         int k = screenWidth / 2 - 64;
         int l = y + 44 - 7;
-        context.drawTexture(RenderLayer::getGuiTextured, EDITION_TEXTURE, k, l, 0.0F, 0.0F, 128, 14, 128, 16, j);
+        context.pushGuiLayer(GuiLayer.TITLE_SCREEN_JAVA_EDITION);
+        context.drawTexture(RenderPipelines.GUI_TEXTURED, EDITION_TEXTURE, k, l, 0.0F, 0.0F, 128, 14, 128, 16, j);
+        context.popGuiLayer();
     }
 }
 

@@ -43,6 +43,7 @@ public class SelectItemModel<T> implements ItemModel {
         @Nullable LivingEntity user,
         int seed
     ) {
+        state.addModelKey(this);
         T object = this.property.getValue(stack, world, user, seed, displayContext);
         ItemModel itemModel = this.selector.get(object, world);
         if (itemModel != null) {

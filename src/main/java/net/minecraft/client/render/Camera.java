@@ -9,6 +9,7 @@ import net.minecraft.block.enums.CameraSubmersionType;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.vehicle.ExperimentalMinecartController;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.fluid.FluidState;
@@ -76,8 +77,21 @@ public class Camera {
                 this.setRotation(this.yaw + 180.0F, -this.pitch);
             }
 
-            float f = focusedEntity instanceof LivingEntity livingEntity ? livingEntity.getScale() : 1.0F;
-            this.moveBy(-this.clipToSpace(4.0F * f), 0.0F, 0.0F);
+            float f = 4.0F;
+            float g = 1.0F;
+            if (focusedEntity instanceof LivingEntity livingEntity) {
+                g = livingEntity.getScale();
+                f = (float)livingEntity.getAttributeValue(EntityAttributes.CAMERA_DISTANCE);
+            }
+
+            float h = g;
+            float i = f;
+            if (focusedEntity.hasVehicle() && focusedEntity.getVehicle() instanceof LivingEntity livingEntity2) {
+                h = livingEntity2.getScale();
+                i = (float)livingEntity2.getAttributeValue(EntityAttributes.CAMERA_DISTANCE);
+            }
+
+            this.moveBy(-this.clipToSpace(Math.max(g * f, h * i)), 0.0F, 0.0F);
         } else if (focusedEntity instanceof LivingEntity && ((LivingEntity)focusedEntity).isSleeping()) {
             Direction direction = ((LivingEntity)focusedEntity).getSleepingDirection();
             this.setRotation(direction != null ? direction.getPositiveHorizontalDegrees() - 180.0F : 0.0F, 0.0F);

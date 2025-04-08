@@ -5,8 +5,8 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.BundleContentsComponent;
 import net.minecraft.item.ItemStack;
@@ -139,15 +139,15 @@ public class BundleTooltipComponent implements TooltipComponent {
         boolean bl = i == this.bundleContents.getSelectedStackIndex();
         ItemStack itemStack = stacks.get(i);
         if (bl) {
-            drawContext.drawGuiTexture(RenderLayer::getGuiTextured, BUNDLE_SLOT_HIGHLIGHT_BACK_TEXTURE, x, y, 24, 24);
+            drawContext.drawGuiTexture(RenderPipelines.GUI_TEXTURED, BUNDLE_SLOT_HIGHLIGHT_BACK_TEXTURE, x, y, 24, 24);
         } else {
-            drawContext.drawGuiTexture(RenderLayer::getGuiTextured, BUNDLE_SLOT_BACKGROUND_TEXTURE, x, y, 24, 24);
+            drawContext.drawGuiTexture(RenderPipelines.GUI_TEXTURED, BUNDLE_SLOT_BACKGROUND_TEXTURE, x, y, 24, 24);
         }
 
         drawContext.drawItem(itemStack, x + 4, y + 4, seed);
         drawContext.drawStackOverlay(textRenderer, itemStack, x + 4, y + 4);
         if (bl) {
-            drawContext.drawGuiTexture(RenderLayer::getGuiTexturedOverlay, BUNDLE_SLOT_HIGHLIGHT_FRONT_TEXTURE, x, y, 24, 24);
+            drawContext.drawGuiTexture(RenderPipelines.GUI_TEXTURED, BUNDLE_SLOT_HIGHLIGHT_FRONT_TEXTURE, x, y, 24, 24);
         }
     }
 
@@ -166,8 +166,8 @@ public class BundleTooltipComponent implements TooltipComponent {
     }
 
     private void drawProgressBar(int x, int y, TextRenderer textRenderer, DrawContext drawContext) {
-        drawContext.drawGuiTexture(RenderLayer::getGuiTextured, this.getProgressBarFillTexture(), x + 1, y, this.getProgressBarFill(), 13);
-        drawContext.drawGuiTexture(RenderLayer::getGuiTextured, BUNDLE_PROGRESS_BAR_BORDER_TEXTURE, x, y, 96, 13);
+        drawContext.drawGuiTexture(RenderPipelines.GUI_TEXTURED, this.getProgressBarFillTexture(), x + 1, y, this.getProgressBarFill(), 13);
+        drawContext.drawGuiTexture(RenderPipelines.GUI_TEXTURED, BUNDLE_PROGRESS_BAR_BORDER_TEXTURE, x, y, 96, 13);
         Text text = this.getProgressBarLabel();
         if (text != null) {
             drawContext.drawCenteredTextWithShadow(textRenderer, text, x + 48, y + 3, 16777215);

@@ -27,6 +27,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CrafterBlock;
 import net.minecraft.block.CreakingHeartBlock;
+import net.minecraft.block.DriedGhastBlock;
 import net.minecraft.block.HangingMossBlock;
 import net.minecraft.block.LeveledCauldronBlock;
 import net.minecraft.block.LightBlock;
@@ -2263,9 +2264,7 @@ public class BlockStateModelGenerator {
                     .with(
                         BlockStateVariantMap.models(PropaguleBlock.HANGING, PropaguleBlock.AGE)
                             .generate(
-                                (boolean_, integer) -> boolean_
-                                    ? createWeightedVariant(ModelIds.getBlockSubModelId(block, "_hanging_" + integer))
-                                    : weightedVariant
+                                (hanging, age) -> hanging ? createWeightedVariant(ModelIds.getBlockSubModelId(block, "_hanging_" + age)) : weightedVariant
                             )
                     )
             );
@@ -2632,11 +2631,11 @@ public class BlockStateModelGenerator {
         this.blockStateCollector
             .accept(
                 VariantsBlockModelDefinitionCreator.of(block)
-                    .with(BlockStateVariantMap.models(Properties.TRIAL_SPAWNER_STATE, Properties.OMINOUS).generate((trialSpawnerState, boolean_) -> {
-                        return switch (trialSpawnerState) {
-                            case INACTIVE, COOLDOWN -> boolean_ ? weightedVariant4 : weightedVariant;
-                            case WAITING_FOR_PLAYERS, ACTIVE, WAITING_FOR_REWARD_EJECTION -> boolean_ ? weightedVariant5 : weightedVariant2;
-                            case EJECTING_REWARD -> boolean_ ? weightedVariant6 : weightedVariant3;
+                    .with(BlockStateVariantMap.models(Properties.TRIAL_SPAWNER_STATE, Properties.OMINOUS).generate((state, ominous) -> {
+                        return switch (state) {
+                            case INACTIVE, COOLDOWN -> ominous ? weightedVariant4 : weightedVariant;
+                            case WAITING_FOR_PLAYERS, ACTIVE, WAITING_FOR_REWARD_EJECTION -> ominous ? weightedVariant5 : weightedVariant2;
+                            case EJECTING_REWARD -> ominous ? weightedVariant6 : weightedVariant3;
                         };
                     }))
             );
@@ -2667,12 +2666,12 @@ public class BlockStateModelGenerator {
         this.blockStateCollector
             .accept(
                 VariantsBlockModelDefinitionCreator.of(block)
-                    .with(BlockStateVariantMap.models(VaultBlock.VAULT_STATE, VaultBlock.OMINOUS).generate((vaultState, boolean_) -> {
-                        return switch (vaultState) {
-                            case INACTIVE -> boolean_ ? weightedVariant5 : weightedVariant;
-                            case ACTIVE -> boolean_ ? weightedVariant6 : weightedVariant2;
-                            case UNLOCKING -> boolean_ ? weightedVariant7 : weightedVariant3;
-                            case EJECTING -> boolean_ ? weightedVariant8 : weightedVariant4;
+                    .with(BlockStateVariantMap.models(VaultBlock.VAULT_STATE, VaultBlock.OMINOUS).generate((state, ominous) -> {
+                        return switch (state) {
+                            case INACTIVE -> ominous ? weightedVariant5 : weightedVariant;
+                            case ACTIVE -> ominous ? weightedVariant6 : weightedVariant2;
+                            case UNLOCKING -> ominous ? weightedVariant7 : weightedVariant3;
+                            case EJECTING -> ominous ? weightedVariant8 : weightedVariant4;
                         };
                     }))
                     .coordinate(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
@@ -2689,11 +2688,7 @@ public class BlockStateModelGenerator {
                 VariantsBlockModelDefinitionCreator.of(Blocks.SCULK_SENSOR)
                     .with(
                         BlockStateVariantMap.models(Properties.SCULK_SENSOR_PHASE)
-                            .generate(
-                                sculkSensorPhase -> sculkSensorPhase != SculkSensorPhase.ACTIVE && sculkSensorPhase != SculkSensorPhase.COOLDOWN
-                                    ? weightedVariant
-                                    : weightedVariant2
-                            )
+                            .generate(phase -> phase != SculkSensorPhase.ACTIVE && phase != SculkSensorPhase.COOLDOWN ? weightedVariant : weightedVariant2)
                     )
             );
     }
@@ -2708,11 +2703,7 @@ public class BlockStateModelGenerator {
                 VariantsBlockModelDefinitionCreator.of(Blocks.CALIBRATED_SCULK_SENSOR)
                     .with(
                         BlockStateVariantMap.models(Properties.SCULK_SENSOR_PHASE)
-                            .generate(
-                                sculkSensorPhase -> sculkSensorPhase != SculkSensorPhase.ACTIVE && sculkSensorPhase != SculkSensorPhase.COOLDOWN
-                                    ? weightedVariant
-                                    : weightedVariant2
-                            )
+                            .generate(phase -> phase != SculkSensorPhase.ACTIVE && phase != SculkSensorPhase.COOLDOWN ? weightedVariant : weightedVariant2)
                     )
                     .coordinate(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
@@ -2856,8 +2847,8 @@ public class BlockStateModelGenerator {
                     .with(
                         BlockStateVariantMap.models(Properties.LAYERS)
                             .generate(
-                                integer -> integer < 8
-                                    ? createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.SNOW, "_height" + integer * 2))
+                                layers -> layers < 8
+                                    ? createWeightedVariant(ModelIds.getBlockSubModelId(Blocks.SNOW, "_height" + layers * 2))
                                     : weightedVariant
                             )
                     )
@@ -2901,7 +2892,7 @@ public class BlockStateModelGenerator {
         this.blockStateCollector
             .accept(
                 VariantsBlockModelDefinitionCreator.of(Blocks.TEST_BLOCK)
-                    .with(BlockStateVariantMap.models(Properties.TEST_BLOCK_MODE).generate(testBlockModex -> createWeightedVariant(map.get(testBlockModex))))
+                    .with(BlockStateVariantMap.models(Properties.TEST_BLOCK_MODE).generate(mode -> createWeightedVariant(map.get(mode))))
             );
         this.itemModelOutput
             .accept(
@@ -3076,8 +3067,8 @@ public class BlockStateModelGenerator {
                     .with(
                         BlockStateVariantMap.models(Properties.ATTACHED, Properties.POWERED)
                             .generate(
-                                (boolean_, boolean_2) -> createWeightedVariant(
-                                    ModelIds.getBlockSubModelId(Blocks.TRIPWIRE_HOOK, (boolean_ ? "_attached" : "") + (boolean_2 ? "_on" : ""))
+                                (attached, on) -> createWeightedVariant(
+                                    ModelIds.getBlockSubModelId(Blocks.TRIPWIRE_HOOK, (attached ? "_attached" : "") + (on ? "_on" : ""))
                                 )
                             )
                     )
@@ -3104,11 +3095,11 @@ public class BlockStateModelGenerator {
         };
     }
 
-    private ModelVariant getTurtleEggModel(int i, int j) {
-        return switch (j) {
-            case 0 -> this.getTurtleEggModel(i, "", TextureMap.all(TextureMap.getId(Blocks.TURTLE_EGG)));
-            case 1 -> this.getTurtleEggModel(i, "slightly_cracked_", TextureMap.all(TextureMap.getSubId(Blocks.TURTLE_EGG, "_slightly_cracked")));
-            case 2 -> this.getTurtleEggModel(i, "very_cracked_", TextureMap.all(TextureMap.getSubId(Blocks.TURTLE_EGG, "_very_cracked")));
+    private ModelVariant getTurtleEggModel(int eggs, int cracks) {
+        return switch (cracks) {
+            case 0 -> this.getTurtleEggModel(eggs, "", TextureMap.all(TextureMap.getId(Blocks.TURTLE_EGG)));
+            case 1 -> this.getTurtleEggModel(eggs, "slightly_cracked_", TextureMap.all(TextureMap.getSubId(Blocks.TURTLE_EGG, "_slightly_cracked")));
+            case 2 -> this.getTurtleEggModel(eggs, "very_cracked_", TextureMap.all(TextureMap.getSubId(Blocks.TURTLE_EGG, "_very_cracked")));
             default -> throw new UnsupportedOperationException();
         };
     }
@@ -3122,6 +3113,27 @@ public class BlockStateModelGenerator {
                         BlockStateVariantMap.models(Properties.EGGS, Properties.HATCH)
                             .generate((eggs, hatch) -> modelWithYRotation(this.getTurtleEggModel(eggs, hatch)))
                     )
+            );
+    }
+
+    private void registerDriedGhast() {
+        Identifier identifier = ModelIds.getBlockSubModelId(Blocks.DRIED_GHAST, "_hydration_0");
+        this.registerParentedItemModel(Blocks.DRIED_GHAST, identifier);
+        Function<Integer, Identifier> function = hydration -> {
+            String string = switch (hydration) {
+                case 1 -> "_hydration_1";
+                case 2 -> "_hydration_2";
+                case 3 -> "_hydration_3";
+                default -> "_hydration_0";
+            };
+            TextureMap textureMap = TextureMap.driedGhast(string);
+            return Models.DRIED_GHAST.upload(Blocks.DRIED_GHAST, string, textureMap, this.modelCollector);
+        };
+        this.blockStateCollector
+            .accept(
+                VariantsBlockModelDefinitionCreator.of(Blocks.DRIED_GHAST)
+                    .with(BlockStateVariantMap.models(DriedGhastBlock.HYDRATION).generate(hydration -> createWeightedVariant(function.apply(hydration))))
+                    .coordinate(NORTH_DEFAULT_HORIZONTAL_ROTATION_OPERATIONS)
             );
     }
 
@@ -3773,6 +3785,7 @@ public class BlockStateModelGenerator {
         this.registerTripwireHook();
         this.registerTurtleEgg();
         this.registerSnifferEgg();
+        this.registerDriedGhast();
         this.registerVine();
         this.registerMultifaceBlock(Blocks.GLOW_LICHEN);
         this.registerMultifaceBlock(Blocks.SCULK_VEIN);

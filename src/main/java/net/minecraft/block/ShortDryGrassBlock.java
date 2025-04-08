@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.AmbientDesertBlockSounds;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
@@ -25,6 +26,11 @@ public class ShortDryGrassBlock extends DryVegetationBlock implements Fertilizab
     @Override
     protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
         return SHAPE;
+    }
+
+    @Override
+    public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
+        AmbientDesertBlockSounds.tryPlayDryGrassSounds(world, pos, random);
     }
 
     @Override

@@ -12,6 +12,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ButtonTextures;
 import net.minecraft.client.gui.screen.ConfirmLinkScreen;
@@ -29,7 +30,6 @@ import net.minecraft.client.realms.dto.WorldTemplatePaginatedList;
 import net.minecraft.client.realms.exception.RealmsServiceException;
 import net.minecraft.client.realms.util.RealmsTextureManager;
 import net.minecraft.client.realms.util.TextRenderingUtils;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
@@ -235,8 +235,10 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
             int l = this.width / 2 - k / 2;
 
             for (TextRenderingUtils.LineSegment lineSegment : line.segments) {
-                int m = lineSegment.isLink() ? 3368635 : Colors.WHITE;
-                int n = context.drawTextWithShadow(this.textRenderer, lineSegment.renderedText(), l, j, m);
+                int m = lineSegment.isLink() ? 3368635 : -1;
+                String string = lineSegment.renderedText();
+                context.drawTextWithShadow(this.textRenderer, string, l, j, m);
+                int n = l + this.textRenderer.getWidth(string);
                 if (lineSegment.isLink() && x > l && x < n && y > j - 3 && y < j + 8) {
                     this.setTooltip(Text.literal(lineSegment.getLinkUrl()));
                     this.currentLink = lineSegment.getLinkUrl();
@@ -362,7 +364,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
             DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
         ) {
             context.drawTexture(
-                RenderLayer::getGuiTextured,
+                RenderPipelines.GUI_TEXTURED,
                 RealmsTextureManager.getTextureId(this.mTemplate.id, this.mTemplate.image),
                 x + 1,
                 y + 1 + 1,
@@ -373,7 +375,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
                 38,
                 38
             );
-            context.drawGuiTexture(RenderLayer::getGuiTextured, RealmsSelectWorldTemplateScreen.SLOT_FRAME_TEXTURE, x, y + 1, 40, 40);
+            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, RealmsSelectWorldTemplateScreen.SLOT_FRAME_TEXTURE, x, y + 1, 40, 40);
             int i = 5;
             int j = RealmsSelectWorldTemplateScreen.this.textRenderer.getWidth(this.mTemplate.version);
             if (this.infoButton != null) {
@@ -388,9 +390,9 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
 
             int k = x + 45 + 20;
             int l = y + 5;
-            context.drawTextWithShadow(RealmsSelectWorldTemplateScreen.this.textRenderer, this.mTemplate.name, k, l, Colors.WHITE);
+            context.drawTextWithShadow(RealmsSelectWorldTemplateScreen.this.textRenderer, this.mTemplate.name, k, l, -1);
             context.drawTextWithShadow(RealmsSelectWorldTemplateScreen.this.textRenderer, this.mTemplate.version, x + entryWidth - j - 5, l, 7105644);
-            context.drawTextWithShadow(RealmsSelectWorldTemplateScreen.this.textRenderer, this.mTemplate.author, k, l + 9 + 5, Colors.LIGHT_GRAY);
+            context.drawTextWithShadow(RealmsSelectWorldTemplateScreen.this.textRenderer, this.mTemplate.author, k, l + 9 + 5, -6250336);
             if (!this.mTemplate.recommendedPlayers.isBlank()) {
                 context.drawTextWithShadow(
                     RealmsSelectWorldTemplateScreen.this.textRenderer, this.mTemplate.recommendedPlayers, k, y + entryHeight - 9 / 2 - 5, 5000268

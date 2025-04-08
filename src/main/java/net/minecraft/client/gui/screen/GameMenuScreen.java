@@ -6,6 +6,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.advancement.AdvancementsScreen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
@@ -18,7 +19,6 @@ import net.minecraft.client.gui.widget.TextWidget;
 import net.minecraft.client.gui.widget.ThreePartsLayoutWidget;
 import net.minecraft.client.network.ServerInfo;
 import net.minecraft.client.realms.gui.screen.RealmsMainScreen;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.server.ServerLinks;
 import net.minecraft.text.Text;
@@ -106,10 +106,10 @@ public class GameMenuScreen extends Screen {
 
     static void addFeedbackAndBugsButtons(Screen parentScreen, GridWidget.Adder gridAdder) {
         gridAdder.add(
-            createUrlButton(parentScreen, SEND_FEEDBACK_TEXT, SharedConstants.getGameVersion().isStable() ? Urls.JAVA_FEEDBACK : Urls.SNAPSHOT_FEEDBACK)
+            createUrlButton(parentScreen, SEND_FEEDBACK_TEXT, SharedConstants.getGameVersion().stable() ? Urls.JAVA_FEEDBACK : Urls.SNAPSHOT_FEEDBACK)
         );
         gridAdder.add(createUrlButton(parentScreen, REPORT_BUGS_TEXT, Urls.SNAPSHOT_BUGS)).active = !SharedConstants.getGameVersion()
-            .getSaveVersion()
+            .dataVersion()
             .isNotMainSeries();
     }
 
@@ -143,7 +143,7 @@ public class GameMenuScreen extends Screen {
         super.render(context, mouseX, mouseY, deltaTicks);
         if (this.showMenu && this.client != null && this.client.getAbuseReportContext().hasDraft() && this.exitButton != null) {
             context.drawGuiTexture(
-                RenderLayer::getGuiTextured,
+                RenderPipelines.GUI_TEXTURED,
                 DRAFT_REPORT_ICON_TEXTURE,
                 this.exitButton.getX() + this.exitButton.getWidth() - 17,
                 this.exitButton.getY() + 3,

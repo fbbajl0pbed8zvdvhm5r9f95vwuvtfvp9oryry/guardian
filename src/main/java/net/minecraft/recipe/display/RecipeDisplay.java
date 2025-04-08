@@ -11,7 +11,7 @@ import net.minecraft.resource.featuretoggle.FeatureSet;
 
 public interface RecipeDisplay {
     Codec<RecipeDisplay> CODEC = Registries.RECIPE_DISPLAY.getCodec().dispatch(RecipeDisplay::serializer, RecipeDisplay.Serializer::codec);
-    PacketCodec<RegistryByteBuf, RecipeDisplay> STREAM_CODEC = PacketCodecs.registryValue(RegistryKeys.RECIPE_DISPLAY)
+    PacketCodec<RegistryByteBuf, RecipeDisplay> PACKET_CODEC = PacketCodecs.registryValue(RegistryKeys.RECIPE_DISPLAY)
         .dispatch(RecipeDisplay::serializer, RecipeDisplay.Serializer::streamCodec);
 
     SlotDisplay result();

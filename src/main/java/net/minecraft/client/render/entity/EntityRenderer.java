@@ -23,7 +23,6 @@ import net.minecraft.entity.vehicle.ExperimentalMinecartController;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
-import net.minecraft.util.Colors;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -238,16 +237,7 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
             );
             if (bl) {
                 textRenderer.draw(
-                    text,
-                    f,
-                    i,
-                    Colors.WHITE,
-                    false,
-                    matrix4f,
-                    vertexConsumers,
-                    TextRenderer.TextLayerType.NORMAL,
-                    0,
-                    LightmapTextureManager.applyEmission(light, 2)
+                    text, f, i, -1, false, matrix4f, vertexConsumers, TextRenderer.TextLayerType.NORMAL, 0, LightmapTextureManager.applyEmission(light, 2)
                 );
             }
 

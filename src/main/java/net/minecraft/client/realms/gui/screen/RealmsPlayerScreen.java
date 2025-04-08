@@ -25,7 +25,6 @@ import net.minecraft.client.realms.exception.RealmsServiceException;
 import net.minecraft.client.realms.util.RealmsUtil;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
-import net.minecraft.util.Colors;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import org.slf4j.Logger;
@@ -120,11 +119,7 @@ public class RealmsPlayerScreen extends RealmsScreen {
             String string = RealmsPlayerScreen.this.serverData.players != null ? Integer.toString(RealmsPlayerScreen.this.serverData.players.size()) : "0";
             Text text = Text.translatable("mco.configure.world.invited.number", string).formatted(Formatting.UNDERLINE);
             context.drawTextWithShadow(
-                RealmsPlayerScreen.this.textRenderer,
-                text,
-                x + this.getRowWidth() / 2 - RealmsPlayerScreen.this.textRenderer.getWidth(text) / 2,
-                y,
-                Colors.WHITE
+                RealmsPlayerScreen.this.textRenderer, text, x + this.getRowWidth() / 2 - RealmsPlayerScreen.this.textRenderer.getWidth(text) / 2, y, -1
             );
         }
 
@@ -269,7 +264,7 @@ public class RealmsPlayerScreen extends RealmsScreen {
             } else if (this.playerInfo.isOnline()) {
                 i = 8388479;
             } else {
-                i = Colors.WHITE;
+                i = -1;
             }
 
             int l = y + entryHeight / 2 - 16;

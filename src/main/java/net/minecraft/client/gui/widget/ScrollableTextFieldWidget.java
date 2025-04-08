@@ -2,9 +2,9 @@ package net.minecraft.client.gui.widget;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ButtonTextures;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.sound.SoundManager;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
@@ -47,10 +47,10 @@ public abstract class ScrollableTextFieldWidget extends ScrollableWidget {
         if (this.visible) {
             this.drawBox(context);
             context.enableScissor(this.getX() + 1, this.getY() + 1, this.getX() + this.width - 1, this.getY() + this.height - 1);
-            context.getMatrices().push();
-            context.getMatrices().translate(0.0, -this.getScrollY(), 0.0);
+            context.getMatrices().pushMatrix();
+            context.getMatrices().translate(0.0F, (float)(-this.getScrollY()));
             this.renderContents(context, mouseX, mouseY, deltaTicks);
-            context.getMatrices().pop();
+            context.getMatrices().popMatrix();
             context.disableScissor();
             this.renderOverlay(context);
         }
@@ -89,7 +89,7 @@ public abstract class ScrollableTextFieldWidget extends ScrollableWidget {
 
     protected void draw(DrawContext context, int x, int y, int width, int height) {
         Identifier identifier = TEXTURES.get(this.isNarratable(), this.isFocused());
-        context.drawGuiTexture(RenderLayer::getGuiTextured, identifier, x, y, width, height);
+        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, x, y, width, height);
     }
 
     protected boolean isVisible(int textTop, int textBottom) {

@@ -101,7 +101,7 @@ public class RealmsInviteScreen extends RealmsScreen {
 
     private void showError(Text errorMessage) {
         this.errorMessage = errorMessage;
-        this.client.getNarratorManager().narrate(errorMessage);
+        this.client.getNarratorManager().narrateSystemImmediately(errorMessage);
     }
 
     @Override

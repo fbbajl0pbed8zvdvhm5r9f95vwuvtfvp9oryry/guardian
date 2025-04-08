@@ -39,6 +39,7 @@ public class MissingItemModel implements ItemModel {
         @Nullable LivingEntity user,
         int seed
     ) {
+        state.addModelKey(this);
         ItemRenderState.LayerRenderState layerRenderState = state.newLayer();
         layerRenderState.setRenderLayer(TexturedRenderLayers.getEntityCutout());
         this.settings.addSettings(layerRenderState, displayContext);

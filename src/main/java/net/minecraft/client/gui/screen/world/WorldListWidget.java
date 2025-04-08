@@ -26,7 +26,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.GuiLayer;
 import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.FatalErrorScreen;
 import net.minecraft.client.gui.screen.LoadingDisplay;
@@ -36,7 +38,6 @@ import net.minecraft.client.gui.screen.ProgressScreen;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.widget.AlwaysSelectedEntryListWidget;
 import net.minecraft.client.input.KeyCodes;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.client.texture.NativeImage;
@@ -47,7 +48,6 @@ import net.minecraft.nbt.NbtException;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
-import net.minecraft.util.Colors;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
@@ -272,11 +272,11 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
         ) {
             int i = (this.client.currentScreen.width - this.client.textRenderer.getWidth(LOADING_LIST_TEXT)) / 2;
             int j = y + (entryHeight - 9) / 2;
-            context.drawTextWithShadow(this.client.textRenderer, LOADING_LIST_TEXT, i, j, Colors.WHITE);
+            context.drawTextWithShadow(this.client.textRenderer, LOADING_LIST_TEXT, i, j, -1);
             String string = LoadingDisplay.get(Util.getMeasuringTimeMs());
             int k = (this.client.currentScreen.width - this.client.textRenderer.getWidth(string)) / 2;
             int l = j + 9;
-            context.drawTextWithShadow(this.client.textRenderer, string, k, l, Colors.GRAY);
+            context.drawTextWithShadow(this.client.textRenderer, string, k, l, -8355712);
         }
 
         @Override
@@ -365,12 +365,14 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
             }
 
             Text text = this.level.getDetails();
-            context.drawTextWithShadow(this.client.textRenderer, string, x + 32 + 3, y + 1, Colors.WHITE);
-            context.drawTextWithShadow(this.client.textRenderer, string2, x + 32 + 3, y + 9 + 3, Colors.GRAY);
-            context.drawTextWithShadow(this.client.textRenderer, text, x + 32 + 3, y + 9 + 9 + 3, Colors.GRAY);
-            context.drawTexture(RenderLayer::getGuiTextured, this.icon.getTextureId(), x, y, 0.0F, 0.0F, 32, 32, 32, 32);
+            context.drawTextWithShadow(this.client.textRenderer, string, x + 32 + 3, y + 1, -1);
+            context.drawTextWithShadow(this.client.textRenderer, string2, x + 32 + 3, y + 9 + 3, -8355712);
+            context.drawTextWithShadow(this.client.textRenderer, text, x + 32 + 3, y + 9 + 9 + 3, -8355712);
+            context.drawTexture(RenderPipelines.GUI_TEXTURED, this.icon.getTextureId(), x, y, 0.0F, 0.0F, 32, 32, 32, 32);
             if (this.client.options.getTouchscreen().getValue() || hovered) {
+                context.pushGuiLayer(GuiLayer.SCREEN_SLOT_HIGHLIGHT_FRONT);
                 context.fill(x, y, x + 32, y + 32, -1601138544);
+                context.putGuiLayerLast(GuiLayer.SCREEN_SLOT_ICON_ABOVE_HIGHLIGHT);
                 int i = mouseX - x;
                 boolean bl = i < 32;
                 Identifier identifier = bl ? WorldListWidget.JOIN_HIGHLIGHTED_TEXTURE : WorldListWidget.JOIN_TEXTURE;
@@ -378,30 +380,30 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
                 Identifier identifier3 = bl ? WorldListWidget.ERROR_HIGHLIGHTED_TEXTURE : WorldListWidget.ERROR_TEXTURE;
                 Identifier identifier4 = bl ? WorldListWidget.MARKED_JOIN_HIGHLIGHTED_TEXTURE : WorldListWidget.MARKED_JOIN_TEXTURE;
                 if (this.level instanceof LevelSummary.SymlinkLevelSummary || this.level instanceof LevelSummary.RecoveryWarning) {
-                    context.drawGuiTexture(RenderLayer::getGuiTextured, identifier3, x, y, 32, 32);
-                    context.drawGuiTexture(RenderLayer::getGuiTextured, identifier4, x, y, 32, 32);
+                    context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier3, x, y, 32, 32);
+                    context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier4, x, y, 32, 32);
                     return;
                 }
 
                 if (this.level.isLocked()) {
-                    context.drawGuiTexture(RenderLayer::getGuiTextured, identifier3, x, y, 32, 32);
+                    context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier3, x, y, 32, 32);
                     if (bl) {
                         this.screen.setTooltip(this.client.textRenderer.wrapLines(WorldListWidget.LOCKED_TEXT, 175));
                     }
                 } else if (this.level.requiresConversion()) {
-                    context.drawGuiTexture(RenderLayer::getGuiTextured, identifier3, x, y, 32, 32);
+                    context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier3, x, y, 32, 32);
                     if (bl) {
                         this.screen.setTooltip(this.client.textRenderer.wrapLines(WorldListWidget.CONVERSION_TOOLTIP, 175));
                     }
                 } else if (!this.level.isVersionAvailable()) {
-                    context.drawGuiTexture(RenderLayer::getGuiTextured, identifier3, x, y, 32, 32);
+                    context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier3, x, y, 32, 32);
                     if (bl) {
                         this.screen.setTooltip(this.client.textRenderer.wrapLines(WorldListWidget.INCOMPATIBLE_TOOLTIP, 175));
                     }
                 } else if (this.level.shouldPromptBackup()) {
-                    context.drawGuiTexture(RenderLayer::getGuiTextured, identifier4, x, y, 32, 32);
+                    context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier4, x, y, 32, 32);
                     if (this.level.wouldBeDowngraded()) {
-                        context.drawGuiTexture(RenderLayer::getGuiTextured, identifier3, x, y, 32, 32);
+                        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier3, x, y, 32, 32);
                         if (bl) {
                             this.screen
                                 .setTooltip(
@@ -411,8 +413,8 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
                                     )
                                 );
                         }
-                    } else if (!SharedConstants.getGameVersion().isStable()) {
-                        context.drawGuiTexture(RenderLayer::getGuiTextured, identifier2, x, y, 32, 32);
+                    } else if (!SharedConstants.getGameVersion().stable()) {
+                        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier2, x, y, 32, 32);
                         if (bl) {
                             this.screen
                                 .setTooltip(
@@ -421,8 +423,10 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
                         }
                     }
                 } else {
-                    context.drawGuiTexture(RenderLayer::getGuiTextured, identifier, x, y, 32, 32);
+                    context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, x, y, 32, 32);
                 }
+
+                context.popGuiLayer();
             }
         }
 

@@ -81,7 +81,7 @@ public record ServerMetadata(
 
         public static ServerMetadata.Version create() {
             GameVersion gameVersion = SharedConstants.getGameVersion();
-            return new ServerMetadata.Version(gameVersion.getName(), gameVersion.getProtocolVersion());
+            return new ServerMetadata.Version(gameVersion.name(), gameVersion.protocolVersion());
         }
     }
 }

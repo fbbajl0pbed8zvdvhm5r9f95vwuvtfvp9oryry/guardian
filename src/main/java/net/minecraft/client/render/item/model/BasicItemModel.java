@@ -38,12 +38,23 @@ public class BasicItemModel implements ItemModel {
     private final List<BakedQuad> quads;
     private final Supplier<Vector3f[]> vector;
     private final ModelSettings settings;
+    private final boolean animated;
 
     public BasicItemModel(List<TintSource> tints, List<BakedQuad> quads, ModelSettings settings) {
         this.tints = tints;
         this.quads = quads;
         this.settings = settings;
         this.vector = Suppliers.memoize(() -> bakeQuads(this.quads));
+        boolean bl = false;
+
+        for (BakedQuad bakedQuad : quads) {
+            if (bakedQuad.sprite().isAnimated()) {
+                bl = true;
+                break;
+            }
+        }
+
+        this.animated = bl;
     }
 
     public static Vector3f[] bakeQuads(List<BakedQuad> quads) {
@@ -66,9 +77,11 @@ public class BasicItemModel implements ItemModel {
         @Nullable LivingEntity user,
         int seed
     ) {
+        state.addModelKey(this);
         ItemRenderState.LayerRenderState layerRenderState = state.newLayer();
         if (stack.hasGlint()) {
             layerRenderState.setGlint(shouldUseSpecialGlint(stack) ? ItemRenderState.Glint.SPECIAL : ItemRenderState.Glint.STANDARD);
+            state.markAnimated();
         }
 
         int i = this.tints.size();
@@ -82,6 +95,9 @@ public class BasicItemModel implements ItemModel {
         layerRenderState.setRenderLayer(RenderLayers.getItemLayer(stack));
         this.settings.addSettings(layerRenderState, displayContext);
         layerRenderState.getQuads().addAll(this.quads);
+        if (this.animated) {
+            state.markAnimated();
+        }
     }
 
     private static boolean shouldUseSpecialGlint(ItemStack stack) {

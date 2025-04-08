@@ -206,7 +206,12 @@ public class VegetationConfiguredFeatures {
             PATCH_LEAF_LITTER,
             Feature.RANDOM_PATCH,
             ConfiguredFeatures.createRandomPatchFeatureConfig(
-                32, PlacedFeatures.createEntry(Feature.SIMPLE_BLOCK, new SimpleBlockFeatureConfig(new WeightedBlockStateProvider(leafLitter(1, 3))))
+                32,
+                PlacedFeatures.createEntry(
+                    Feature.SIMPLE_BLOCK,
+                    new SimpleBlockFeatureConfig(new WeightedBlockStateProvider(leafLitter(1, 3))),
+                    BlockPredicate.bothOf(BlockPredicate.IS_AIR, BlockPredicate.matchingBlocks(Direction.DOWN.getVector(), Blocks.GRASS_BLOCK))
+                )
             )
         );
         ConfiguredFeatures.register(

@@ -23,7 +23,7 @@ public record RecipeDisplayEntry(
     public static final PacketCodec<RegistryByteBuf, RecipeDisplayEntry> PACKET_CODEC = PacketCodec.tuple(
         NetworkRecipeId.PACKET_CODEC,
         RecipeDisplayEntry::id,
-        RecipeDisplay.STREAM_CODEC,
+        RecipeDisplay.PACKET_CODEC,
         RecipeDisplayEntry::display,
         PacketCodecs.OPTIONAL_INT,
         RecipeDisplayEntry::group,

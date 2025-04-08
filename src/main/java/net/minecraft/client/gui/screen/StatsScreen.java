@@ -11,6 +11,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.widget.AlwaysSelectedEntryListWidget;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -18,7 +19,6 @@ import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.DirectionalLayoutWidget;
 import net.minecraft.client.gui.widget.LoadingWidget;
 import net.minecraft.client.gui.widget.ThreePartsLayoutWidget;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.component.DataComponentTypes;
@@ -35,7 +35,6 @@ import net.minecraft.stat.StatHandler;
 import net.minecraft.stat.StatType;
 import net.minecraft.stat.Stats;
 import net.minecraft.text.Text;
-import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
@@ -208,13 +207,9 @@ public class StatsScreen extends Screen {
             public void render(
                 DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
             ) {
-                context.drawTextWithShadow(StatsScreen.this.textRenderer, this.entityTypeName, x + 2, y + 1, Colors.WHITE);
-                context.drawTextWithShadow(
-                    StatsScreen.this.textRenderer, this.killedText, x + 2 + 10, y + 1 + 9, this.killedAny ? Colors.ALTERNATE_WHITE : Colors.GRAY
-                );
-                context.drawTextWithShadow(
-                    StatsScreen.this.textRenderer, this.killedByText, x + 2 + 10, y + 1 + 9 * 2, this.killedByAny ? Colors.ALTERNATE_WHITE : Colors.GRAY
-                );
+                context.drawTextWithShadow(StatsScreen.this.textRenderer, this.entityTypeName, x + 2, y + 1, -1);
+                context.drawTextWithShadow(StatsScreen.this.textRenderer, this.killedText, x + 2 + 10, y + 1 + 9, this.killedAny ? -4539718 : -8355712);
+                context.drawTextWithShadow(StatsScreen.this.textRenderer, this.killedByText, x + 2 + 10, y + 1 + 9 * 2, this.killedByAny ? -4539718 : -8355712);
             }
 
             @Override
@@ -260,7 +255,7 @@ public class StatsScreen extends Screen {
                 DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
             ) {
                 int i = y + entryHeight / 2 - 9 / 2;
-                int j = index % 2 == 0 ? Colors.WHITE : Colors.ALTERNATE_WHITE;
+                int j = index % 2 == 0 ? -1 : -4539718;
                 context.drawTextWithShadow(StatsScreen.this.textRenderer, this.displayName, x + 2, i, j);
                 String string = this.getFormatted();
                 context.drawTextWithShadow(StatsScreen.this.textRenderer, string, x + entryWidth - StatsScreen.this.textRenderer.getWidth(string) - 4, i, j);
@@ -351,18 +346,18 @@ public class StatsScreen extends Screen {
 
             for (int i = 0; i < this.headerIconTextures.length; i++) {
                 Identifier identifier = this.selectedHeaderColumn == i ? StatsScreen.SLOT_TEXTURE : StatsScreen.HEADER_TEXTURE;
-                context.drawGuiTexture(RenderLayer::getGuiTextured, identifier, x + this.getIconX(i) - 18, y + 1, 18, 18);
+                context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, x + this.getIconX(i) - 18, y + 1, 18, 18);
             }
 
             if (this.selectedStatType != null) {
                 int j = this.getIconX(this.getHeaderIndex(this.selectedStatType)) - 36;
                 Identifier identifier2 = this.listOrder == 1 ? StatsScreen.SORT_UP_TEXTURE : StatsScreen.SORT_DOWN_TEXTURE;
-                context.drawGuiTexture(RenderLayer::getGuiTextured, identifier2, x + j, y + 1, 18, 18);
+                context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier2, x + j, y + 1, 18, 18);
             }
 
             for (int k = 0; k < this.headerIconTextures.length; k++) {
                 int l = this.selectedHeaderColumn == k ? 1 : 0;
-                context.drawGuiTexture(RenderLayer::getGuiTextured, this.headerIconTextures[k], x + this.getIconX(k) - 18 + l, y + 1 + l, 18, 18);
+                context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, this.headerIconTextures[k], x + this.getIconX(k) - 18 + l, y + 1 + l, 18, 18);
             }
         }
 
@@ -481,7 +476,7 @@ public class StatsScreen extends Screen {
             public void render(
                 DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
             ) {
-                context.drawGuiTexture(RenderLayer::getGuiTextured, StatsScreen.SLOT_TEXTURE, x, y, 18, 18);
+                context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, StatsScreen.SLOT_TEXTURE, x, y, 18, 18);
                 context.drawItemWithoutEntity(this.item.getDefaultStack(), x + 1, y + 1);
                 if (StatsScreen.this.itemStats != null) {
                     for (int i = 0; i < StatsScreen.this.itemStats.blockStatTypes.size(); i++) {
@@ -509,9 +504,7 @@ public class StatsScreen extends Screen {
 
             protected void render(DrawContext context, @Nullable Stat<?> stat, int x, int y, boolean white) {
                 Text text = stat == null ? StatsScreen.NONE_TEXT : Text.literal(stat.format(StatsScreen.this.statHandler.getStat(stat)));
-                context.drawTextWithShadow(
-                    StatsScreen.this.textRenderer, text, x - StatsScreen.this.textRenderer.getWidth(text), y, white ? Colors.WHITE : Colors.ALTERNATE_WHITE
-                );
+                context.drawTextWithShadow(StatsScreen.this.textRenderer, text, x - StatsScreen.this.textRenderer.getWidth(text), y, white ? -1 : -4539718);
             }
 
             @Override

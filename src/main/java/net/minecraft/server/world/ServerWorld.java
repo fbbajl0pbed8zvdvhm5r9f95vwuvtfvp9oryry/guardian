@@ -81,12 +81,14 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.registry.tag.TagKey;
+import net.minecraft.resource.featuretoggle.FeatureFlags;
 import net.minecraft.resource.featuretoggle.FeatureSet;
 import net.minecraft.scoreboard.ServerScoreboard;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.WorldGenerationProgressListener;
 import net.minecraft.server.network.DebugInfoSender;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.network.ServerWaypointHandler;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.structure.StructureTemplateManager;
@@ -163,6 +165,7 @@ import net.minecraft.world.storage.EntityChunkDataAccess;
 import net.minecraft.world.storage.StorageKey;
 import net.minecraft.world.tick.TickManager;
 import net.minecraft.world.tick.WorldTickScheduler;
+import net.minecraft.world.waypoint.ServerWaypoint;
 import org.slf4j.Logger;
 
 public class ServerWorld extends World implements EntityLookupView, StructureWorldAccess {
@@ -184,6 +187,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
     private final ServerWorldProperties worldProperties;
     private int spawnChunkRadius;
     final EntityList entityList = new EntityList();
+    private final ServerWaypointHandler waypointHandler;
     private final ServerEntityManager<Entity> entityManager;
     private final GameEventDispatchManager gameEventDispatchManager;
     public boolean savingDisabled;
@@ -300,6 +304,11 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
         this.randomSequences = Objects.requireNonNullElseGet(
             randomSequencesState, () -> this.getPersistentStateManager().getOrCreate(RandomSequencesState.STATE_TYPE)
         );
+        if (this.getEnabledFeatures().contains(FeatureFlags.LOCATOR_BAR)) {
+            this.waypointHandler = new ServerWaypointHandler();
+        } else {
+            this.waypointHandler = ServerWaypointHandler.NOOP;
+        }
     }
 
     @Deprecated
@@ -680,6 +689,10 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
         return this.server.getScoreboard();
     }
 
+    public ServerWaypointHandler getWaypointHandler() {
+        return this.waypointHandler;
+    }
+
     private void tickWeather() {
         boolean bl = this.isRaining();
         if (this.getDimension().hasSkyLight()) {
@@ -826,6 +839,20 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
             for (Entity entity : passenger.getPassengerList()) {
                 this.tickPassenger(passenger, entity);
             }
+        }
+    }
+
+    public void onStateReplacedWithCommands(BlockPos pos, BlockState oldState) {
+        BlockState blockState = this.getBlockState(pos);
+        Block block = blockState.getBlock();
+        boolean bl = !oldState.isOf(block);
+        if (bl) {
+            oldState.onStateReplaced(this, pos, false);
+        }
+
+        this.updateNeighbors(pos, blockState.getBlock());
+        if (blockState.hasComparatorOutput()) {
+            this.updateComparators(pos, block);
         }
     }
 
@@ -1887,9 +1914,16 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
 
     final class ServerEntityHandler implements EntityHandler<Entity> {
         public void create(Entity entity) {
+            if (entity instanceof ServerWaypoint serverWaypoint && serverWaypoint.hasWaypoint()) {
+                ServerWorld.this.getWaypointHandler().onTrack(serverWaypoint);
+            }
         }
 
         public void destroy(Entity entity) {
+            if (entity instanceof ServerWaypoint serverWaypoint) {
+                ServerWorld.this.getWaypointHandler().onUntrack(serverWaypoint);
+            }
+
             ServerWorld.this.getScoreboard().clearDeadEntity(entity);
         }
 
@@ -1905,7 +1939,15 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
             ServerWorld.this.getChunkManager().loadEntity(entity);
             if (entity instanceof ServerPlayerEntity serverPlayerEntity) {
                 ServerWorld.this.players.add(serverPlayerEntity);
+                if (serverPlayerEntity.canReceiveWaypoints()) {
+                    ServerWorld.this.getWaypointHandler().addPlayer(serverPlayerEntity);
+                }
+
                 ServerWorld.this.updateSleepingPlayers();
+            }
+
+            if (entity instanceof ServerWaypoint serverWaypoint && serverWaypoint.hasWaypoint()) {
+                ServerWorld.this.getWaypointHandler().onTrack(serverWaypoint);
             }
 
             if (entity instanceof MobEntity mobEntity) {
@@ -1932,6 +1974,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
             ServerWorld.this.getChunkManager().unloadEntity(entity);
             if (entity instanceof ServerPlayerEntity serverPlayerEntity) {
                 ServerWorld.this.players.remove(serverPlayerEntity);
+                ServerWorld.this.getWaypointHandler().removePlayer(serverPlayerEntity);
                 ServerWorld.this.updateSleepingPlayers();
             }
 

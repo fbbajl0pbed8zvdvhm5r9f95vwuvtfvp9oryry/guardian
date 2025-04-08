@@ -25,6 +25,8 @@ import org.joml.Vector3fc;
 public class ItemRenderState {
     ItemDisplayContext displayContext = ItemDisplayContext.NONE;
     private int layerCount;
+    private boolean animated;
+    private final List<Object> modelKey = new ArrayList<>();
     private ItemRenderState.LayerRenderState[] layers = new ItemRenderState.LayerRenderState[]{new ItemRenderState.LayerRenderState()};
 
     public void addLayers(int add) {
@@ -52,6 +54,23 @@ public class ItemRenderState {
         }
 
         this.layerCount = 0;
+        this.animated = false;
+    }
+
+    public void markAnimated() {
+        this.animated = true;
+    }
+
+    public boolean isAnimated() {
+        return this.animated;
+    }
+
+    public void addModelKey(Object modelKey) {
+        this.modelKey.add(modelKey);
+    }
+
+    public Object getModelKey() {
+        return this.modelKey;
     }
 
     private ItemRenderState.LayerRenderState getFirstLayer() {

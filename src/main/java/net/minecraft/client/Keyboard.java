@@ -10,7 +10,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.client.gui.hud.ChatHud;
 import net.minecraft.client.gui.navigation.GuiNavigationType;
 import net.minecraft.client.gui.screen.GameMenuScreen;
 import net.minecraft.client.gui.screen.GameModeSwitcherScreen;
@@ -33,6 +32,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.registry.Registries;
 import net.minecraft.screen.ScreenTexts;
+import net.minecraft.server.command.VersionCommand;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
@@ -119,23 +119,25 @@ public class Keyboard {
         }
     }
 
-    private void addDebugMessage(Formatting formatting, Text text) {
-        this.client
-            .inGameHud
-            .getChatHud()
-            .addMessage(Text.empty().append(Text.translatable("debug.prefix").formatted(formatting, Formatting.BOLD)).append(ScreenTexts.SPACE).append(text));
+    private void sendMessage(Text message) {
+        this.client.inGameHud.getChatHud().addMessage(message);
+        this.client.getNarratorManager().narrateSystemMessage(message);
+    }
+
+    private static Text getDebugMessage(Formatting formatting, Text message) {
+        return Text.empty().append(Text.translatable("debug.prefix").formatted(formatting, Formatting.BOLD)).append(ScreenTexts.SPACE).append(message);
+    }
+
+    private void debugError(Text message) {
+        this.sendMessage(getDebugMessage(Formatting.RED, message));
     }
 
     private void debugLog(Text text) {
-        this.addDebugMessage(Formatting.YELLOW, text);
+        this.sendMessage(getDebugMessage(Formatting.YELLOW, text));
     }
 
-    private void debugLog(String key, Object... args) {
-        this.debugLog(Text.stringifiedTranslatable(key, args));
-    }
-
-    private void debugError(String key, Object... args) {
-        this.addDebugMessage(Formatting.RED, Text.stringifiedTranslatable(key, args));
+    private void debugLog(String key) {
+        this.debugLog(Text.translatable(key));
     }
 
     private void debugFormattedLog(String pattern, Object... args) {
@@ -213,7 +215,7 @@ public class Keyboard {
                 return true;
             case 76:
                 if (this.client.toggleDebugProfiler(this::debugLog)) {
-                    this.debugLog("debug.profiling.start", 10);
+                    this.debugLog(Text.translatable("debug.profiling.start", 10));
                 }
 
                 return true;
@@ -237,22 +239,22 @@ public class Keyboard {
                 return true;
             case 81:
                 this.debugLog("debug.help.message");
-                ChatHud chatHud = this.client.inGameHud.getChatHud();
-                chatHud.addMessage(Text.translatable("debug.reload_chunks.help"));
-                chatHud.addMessage(Text.translatable("debug.show_hitboxes.help"));
-                chatHud.addMessage(Text.translatable("debug.copy_location.help"));
-                chatHud.addMessage(Text.translatable("debug.clear_chat.help"));
-                chatHud.addMessage(Text.translatable("debug.chunk_boundaries.help"));
-                chatHud.addMessage(Text.translatable("debug.advanced_tooltips.help"));
-                chatHud.addMessage(Text.translatable("debug.inspect.help"));
-                chatHud.addMessage(Text.translatable("debug.profiling.help"));
-                chatHud.addMessage(Text.translatable("debug.creative_spectator.help"));
-                chatHud.addMessage(Text.translatable("debug.pause_focus.help"));
-                chatHud.addMessage(Text.translatable("debug.help.help"));
-                chatHud.addMessage(Text.translatable("debug.dump_dynamic_textures.help"));
-                chatHud.addMessage(Text.translatable("debug.reload_resourcepacks.help"));
-                chatHud.addMessage(Text.translatable("debug.pause.help"));
-                chatHud.addMessage(Text.translatable("debug.gamemodes.help"));
+                this.sendMessage(Text.translatable("debug.reload_chunks.help"));
+                this.sendMessage(Text.translatable("debug.show_hitboxes.help"));
+                this.sendMessage(Text.translatable("debug.copy_location.help"));
+                this.sendMessage(Text.translatable("debug.clear_chat.help"));
+                this.sendMessage(Text.translatable("debug.chunk_boundaries.help"));
+                this.sendMessage(Text.translatable("debug.advanced_tooltips.help"));
+                this.sendMessage(Text.translatable("debug.inspect.help"));
+                this.sendMessage(Text.translatable("debug.profiling.help"));
+                this.sendMessage(Text.translatable("debug.creative_spectator.help"));
+                this.sendMessage(Text.translatable("debug.pause_focus.help"));
+                this.sendMessage(Text.translatable("debug.help.help"));
+                this.sendMessage(Text.translatable("debug.dump_dynamic_textures.help"));
+                this.sendMessage(Text.translatable("debug.reload_resourcepacks.help"));
+                this.sendMessage(Text.translatable("debug.version.help"));
+                this.sendMessage(Text.translatable("debug.pause.help"));
+                this.sendMessage(Text.translatable("debug.gamemodes.help"));
                 return true;
             case 83:
                 Path path = this.client.runDirectory.toPath().toAbsolutePath();
@@ -261,11 +263,15 @@ public class Keyboard {
                 Text text = Text.literal(path.relativize(path2).toString())
                     .formatted(Formatting.UNDERLINE)
                     .styled(style -> style.withClickEvent(new ClickEvent.OpenFile(path2)));
-                this.debugLog("debug.dump_dynamic_textures", text);
+                this.debugLog(Text.translatable("debug.dump_dynamic_textures", text));
                 return true;
             case 84:
                 this.debugLog("debug.reload_resourcepacks.message");
                 this.client.reloadResources();
+                return true;
+            case 86:
+                this.debugLog("debug.version.header");
+                VersionCommand.acceptInfo(this::sendMessage);
                 return true;
             case 293:
                 if (!this.client.player.hasPermissionLevel(2)) {
@@ -406,9 +412,7 @@ public class Keyboard {
                     }
 
                     ScreenshotRecorder.saveScreenshot(
-                        this.client.runDirectory,
-                        this.client.getFramebuffer(),
-                        message -> this.client.execute(() -> this.client.inGameHud.getChatHud().addMessage(message))
+                        this.client.runDirectory, this.client.getFramebuffer(), message -> this.client.execute(() -> this.sendMessage(message))
                     );
                     return;
                 }
@@ -569,7 +573,7 @@ public class Keyboard {
                 if (this.debugCrashElapsedTime == 0L) {
                     this.debugLog("debug.crash.message");
                 } else {
-                    this.debugError("debug.crash.warning", MathHelper.ceil((float)m / 1000.0F));
+                    this.debugError(Text.translatable("debug.crash.warning", MathHelper.ceil((float)m / 1000.0F)));
                 }
 
                 this.debugCrashLastLogTime = l;

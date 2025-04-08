@@ -4,16 +4,16 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.MultilineText;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.GuiLayer;
 import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.AlwaysSelectedEntryListWidget;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.resource.ResourcePackCompatibility;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.StringVisitable;
 import net.minecraft.text.Text;
-import net.minecraft.util.Colors;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Language;
@@ -44,7 +44,7 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
     protected void renderHeader(DrawContext context, int x, int y) {
         Text text = Text.empty().append(this.title).formatted(Formatting.UNDERLINE, Formatting.BOLD);
         context.drawTextWithShadow(
-            this.client.textRenderer, text, x + this.width / 2 - this.client.textRenderer.getWidth(text) / 2, Math.min(this.getY() + 3, y), Colors.WHITE
+            this.client.textRenderer, text, x + this.width / 2 - this.client.textRenderer.getWidth(text) / 2, Math.min(this.getY() + 3, y), -1
         );
     }
 
@@ -149,15 +149,21 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
             ResourcePackCompatibility resourcePackCompatibility = this.pack.getCompatibility();
             if (!resourcePackCompatibility.isCompatible()) {
                 int i = x + entryWidth - 3 - (this.widget.overflows() ? 7 : 0);
+                context.pushGuiLayer(GuiLayer.SCREEN_SLOT_HIGHLIGHT_BACK);
                 context.fill(x - 1, y - 1, i, y + entryHeight + 1, -8978432);
+                context.popGuiLayer();
             }
 
-            context.drawTexture(RenderLayer::getGuiTextured, this.pack.getIconId(), x, y, 0.0F, 0.0F, 32, 32, 32, 32);
+            context.pushGuiLayer(GuiLayer.SCREEN_SLOT);
+            context.drawTexture(RenderPipelines.GUI_TEXTURED, this.pack.getIconId(), x, y, 0.0F, 0.0F, 32, 32, 32, 32);
+            context.popGuiLayer();
             OrderedText orderedText = this.displayName;
             MultilineText multilineText = this.description;
             if (this.isSelectable()
                 && (this.client.options.getTouchscreen().getValue() || hovered || this.widget.getSelectedOrNull() == this && this.widget.isFocused())) {
+                context.pushGuiLayer(GuiLayer.SCREEN_SLOT_HIGHLIGHT_FRONT);
                 context.fill(x, y, x + 32, y + 32, -1601138544);
+                context.popGuiLayer();
                 int j = mouseX - x;
                 int k = mouseY - y;
                 if (!this.pack.getCompatibility().isCompatible()) {
@@ -165,37 +171,40 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
                     multilineText = this.compatibilityNotificationText;
                 }
 
+                context.pushGuiLayer(GuiLayer.SCREEN_SLOT_ICON_ABOVE_HIGHLIGHT);
                 if (this.pack.canBeEnabled()) {
                     if (j < 32) {
-                        context.drawGuiTexture(RenderLayer::getGuiTextured, PackListWidget.SELECT_HIGHLIGHTED_TEXTURE, x, y, 32, 32);
+                        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, PackListWidget.SELECT_HIGHLIGHTED_TEXTURE, x, y, 32, 32);
                     } else {
-                        context.drawGuiTexture(RenderLayer::getGuiTextured, PackListWidget.SELECT_TEXTURE, x, y, 32, 32);
+                        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, PackListWidget.SELECT_TEXTURE, x, y, 32, 32);
                     }
                 } else {
                     if (this.pack.canBeDisabled()) {
                         if (j < 16) {
-                            context.drawGuiTexture(RenderLayer::getGuiTextured, PackListWidget.UNSELECT_HIGHLIGHTED_TEXTURE, x, y, 32, 32);
+                            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, PackListWidget.UNSELECT_HIGHLIGHTED_TEXTURE, x, y, 32, 32);
                         } else {
-                            context.drawGuiTexture(RenderLayer::getGuiTextured, PackListWidget.UNSELECT_TEXTURE, x, y, 32, 32);
+                            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, PackListWidget.UNSELECT_TEXTURE, x, y, 32, 32);
                         }
                     }
 
                     if (this.pack.canMoveTowardStart()) {
                         if (j < 32 && j > 16 && k < 16) {
-                            context.drawGuiTexture(RenderLayer::getGuiTextured, PackListWidget.MOVE_UP_HIGHLIGHTED_TEXTURE, x, y, 32, 32);
+                            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, PackListWidget.MOVE_UP_HIGHLIGHTED_TEXTURE, x, y, 32, 32);
                         } else {
-                            context.drawGuiTexture(RenderLayer::getGuiTextured, PackListWidget.MOVE_UP_TEXTURE, x, y, 32, 32);
+                            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, PackListWidget.MOVE_UP_TEXTURE, x, y, 32, 32);
                         }
                     }
 
                     if (this.pack.canMoveTowardEnd()) {
                         if (j < 32 && j > 16 && k > 16) {
-                            context.drawGuiTexture(RenderLayer::getGuiTextured, PackListWidget.MOVE_DOWN_HIGHLIGHTED_TEXTURE, x, y, 32, 32);
+                            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, PackListWidget.MOVE_DOWN_HIGHLIGHTED_TEXTURE, x, y, 32, 32);
                         } else {
-                            context.drawGuiTexture(RenderLayer::getGuiTextured, PackListWidget.MOVE_DOWN_TEXTURE, x, y, 32, 32);
+                            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, PackListWidget.MOVE_DOWN_TEXTURE, x, y, 32, 32);
                         }
                     }
                 }
+
+                context.popGuiLayer();
             }
 
             context.drawTextWithShadow(this.client.textRenderer, orderedText, x + 32 + 2, y + 1, 16777215);

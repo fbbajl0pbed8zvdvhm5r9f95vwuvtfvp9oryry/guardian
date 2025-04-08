@@ -162,6 +162,10 @@ public class MoveControl implements Control {
         return this.targetZ;
     }
 
+    public void setWaiting() {
+        this.state = MoveControl.State.WAIT;
+    }
+
     protected enum State {
         WAIT,
         MOVE_TO,

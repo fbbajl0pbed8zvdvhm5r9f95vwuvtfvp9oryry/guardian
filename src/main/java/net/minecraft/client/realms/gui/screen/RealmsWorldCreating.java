@@ -50,7 +50,7 @@ public class RealmsWorldCreating {
                 }
 
                 RealmsWorldOptions realmsWorldOptions = RealmsWorldOptions.create(
-                    levelProperties.getLevelInfo(), levelProperties.getLevelInfo().areCommandsAllowed(), SharedConstants.getGameVersion().getName()
+                    levelProperties.getLevelInfo(), levelProperties.getLevelInfo().areCommandsAllowed(), SharedConstants.getGameVersion().name()
                 );
                 RealmsUploader realmsUploader = new RealmsUploader(
                     path, realmsWorldOptions, client.getSession(), server.id, slotId, UploadProgressTracker.create()

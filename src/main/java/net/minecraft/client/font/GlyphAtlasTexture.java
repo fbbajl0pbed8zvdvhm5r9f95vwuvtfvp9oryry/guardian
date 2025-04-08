@@ -41,6 +41,7 @@ public class GlyphAtlasTexture extends AbstractTexture implements DynamicTexture
                 float h = 0.01F;
                 return new BakedGlyph(
                     this.textRenderLayers,
+                    this.glTexture,
                     (slot.x + 0.01F) / 256.0F,
                     (slot.x - 0.01F + glyph.getWidth()) / 256.0F,
                     (slot.y + 0.01F) / 256.0F,

@@ -38,7 +38,7 @@ public abstract class AbstractPiglinEntity extends HostileEntity {
 
     private void setCanPathThroughDoors() {
         if (NavigationConditions.hasMobNavigation(this)) {
-            ((MobNavigation)this.getNavigation()).setCanPathThroughDoors(true);
+            ((MobNavigation)this.getNavigation()).setCanOpenDoors(true);
         }
     }
 

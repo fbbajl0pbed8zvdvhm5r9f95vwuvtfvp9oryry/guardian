@@ -13,10 +13,10 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.PlayerSkinDrawer;
 import net.minecraft.client.network.PlayerListEntry;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.scoreboard.ReadableScoreboardScore;
@@ -31,7 +31,6 @@ import net.minecraft.text.MutableText;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
 import net.minecraft.text.Texts;
-import net.minecraft.util.Colors;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Nullables;
@@ -104,7 +103,7 @@ public class PlayerListHud {
             this.visible = visible;
             if (visible) {
                 Text text = Texts.join(this.collectPlayerEntries(), Text.literal(", "), this::getPlayerName);
-                this.client.getNarratorManager().narrate(Text.translatable("multiplayer.player.list.narration", text));
+                this.client.getNarratorManager().narrateSystemImmediately(Text.translatable("multiplayer.player.list.narration", text));
             }
         }
     }
@@ -224,7 +223,7 @@ public class PlayerListHud {
                 }
 
                 context.drawTextWithShadow(
-                    this.client.textRenderer, scoreDisplayEntry.name, cb, db, playerListEntry2.getGameMode() == GameMode.SPECTATOR ? -1862270977 : Colors.WHITE
+                    this.client.textRenderer, scoreDisplayEntry.name, cb, db, playerListEntry2.getGameMode() == GameMode.SPECTATOR ? -1862270977 : -1
                 );
                 if (objective != null && playerListEntry2.getGameMode() != GameMode.SPECTATOR) {
                     int eb = cb + j + 1;
@@ -266,10 +265,7 @@ public class PlayerListHud {
             identifier = PING_1_ICON_TEXTURE;
         }
 
-        context.getMatrices().push();
-        context.getMatrices().translate(0.0F, 0.0F, 100.0F);
-        context.drawGuiTexture(RenderLayer::getGuiTextured, identifier, x + width - 11, y, 10, 8);
-        context.getMatrices().pop();
+        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, x + width - 11, y, 10, 8);
     }
 
     private void renderScoreboardObjective(
@@ -307,30 +303,30 @@ public class PlayerListHud {
                 Identifier identifier = bl ? CONTAINER_HEART_BLINKING_TEXTURE : CONTAINER_HEART_TEXTURE;
 
                 for (int m = i; m < j; m++) {
-                    context.drawGuiTexture(RenderLayer::getGuiTextured, identifier, left + m * k, y, 9, 9);
+                    context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, left + m * k, y, 9, 9);
                 }
 
                 for (int n = 0; n < i; n++) {
-                    context.drawGuiTexture(RenderLayer::getGuiTextured, identifier, left + n * k, y, 9, 9);
+                    context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, left + n * k, y, 9, 9);
                     if (bl) {
                         if (n * 2 + 1 < heart.getLastScore()) {
-                            context.drawGuiTexture(RenderLayer::getGuiTextured, FULL_HEART_BLINKING_TEXTURE, left + n * k, y, 9, 9);
+                            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, FULL_HEART_BLINKING_TEXTURE, left + n * k, y, 9, 9);
                         }
 
                         if (n * 2 + 1 == heart.getLastScore()) {
-                            context.drawGuiTexture(RenderLayer::getGuiTextured, HALF_HEART_BLINKING_TEXTURE, left + n * k, y, 9, 9);
+                            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, HALF_HEART_BLINKING_TEXTURE, left + n * k, y, 9, 9);
                         }
                     }
 
                     if (n * 2 + 1 < score) {
                         context.drawGuiTexture(
-                            RenderLayer::getGuiTextured, n >= 10 ? ABSORBING_FULL_HEART_BLINKING_TEXTURE : FULL_HEART_TEXTURE, left + n * k, y, 9, 9
+                            RenderPipelines.GUI_TEXTURED, n >= 10 ? ABSORBING_FULL_HEART_BLINKING_TEXTURE : FULL_HEART_TEXTURE, left + n * k, y, 9, 9
                         );
                     }
 
                     if (n * 2 + 1 == score) {
                         context.drawGuiTexture(
-                            RenderLayer::getGuiTextured, n >= 10 ? ABSORBING_HALF_HEART_BLINKING_TEXTURE : HALF_HEART_TEXTURE, left + n * k, y, 9, 9
+                            RenderPipelines.GUI_TEXTURED, n >= 10 ? ABSORBING_HALF_HEART_BLINKING_TEXTURE : HALF_HEART_TEXTURE, left + n * k, y, 9, 9
                         );
                     }
                 }

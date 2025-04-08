@@ -28,7 +28,7 @@ public class PigEntityModel extends QuadrupedEntityModel<LivingEntityRenderState
     }
 
     protected static ModelData getModelData(Dilation dilation) {
-        ModelData modelData = QuadrupedEntityModel.getModelData(6, dilation);
+        ModelData modelData = QuadrupedEntityModel.getModelData(6, true, false, dilation);
         ModelPartData modelPartData = modelData.getRoot();
         modelPartData.addChild(
             EntityModelPartNames.HEAD,

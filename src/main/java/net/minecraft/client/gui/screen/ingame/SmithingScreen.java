@@ -5,8 +5,8 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.EquippableComponent;
 import net.minecraft.entity.EquipmentSlot;
@@ -42,11 +42,13 @@ public class SmithingScreen extends ForgingScreen<SmithingScreenHandler> {
     private static final int field_42063 = 115;
     private static final int field_42068 = 210;
     private static final int field_42047 = 25;
-    private static final Vector3f field_45497 = new Vector3f();
+    private static final Vector3f ARMOR_STAND_TRANSLATION = new Vector3f(0.0F, 1.0F, 0.0F);
     private static final Quaternionf ARMOR_STAND_ROTATION = new Quaternionf().rotationXYZ(0.43633232F, 0.0F, (float) Math.PI);
     private static final int field_42049 = 25;
-    private static final int field_42050 = 75;
-    private static final int field_42051 = 141;
+    private static final int field_59946 = 121;
+    private static final int field_59947 = 20;
+    private static final int field_59948 = 161;
+    private static final int field_59949 = 80;
     private final CyclingSlotIcon templateSlotIcon = new CyclingSlotIcon(0);
     private final CyclingSlotIcon baseSlotIcon = new CyclingSlotIcon(1);
     private final CyclingSlotIcon additionsSlotIcon = new CyclingSlotIcon(2);
@@ -99,7 +101,11 @@ public class SmithingScreen extends ForgingScreen<SmithingScreenHandler> {
         this.templateSlotIcon.render(this.handler, context, deltaTicks, this.x, this.y);
         this.baseSlotIcon.render(this.handler, context, deltaTicks, this.x, this.y);
         this.additionsSlotIcon.render(this.handler, context, deltaTicks, this.x, this.y);
-        InventoryScreen.drawEntity(context, this.x + 141, this.y + 75, 25.0F, field_45497, ARMOR_STAND_ROTATION, null, this.armorStand);
+        int i = this.x + 121;
+        int j = this.y + 20;
+        int k = this.x + 161;
+        int l = this.y + 80;
+        InventoryScreen.drawEntity(context, i, j, k, l, 25.0F, ARMOR_STAND_TRANSLATION, ARMOR_STAND_ROTATION, null, this.armorStand);
     }
 
     @Override
@@ -126,7 +132,7 @@ public class SmithingScreen extends ForgingScreen<SmithingScreenHandler> {
     @Override
     protected void drawInvalidRecipeArrow(DrawContext context, int x, int y) {
         if (this.hasInvalidRecipe()) {
-            context.drawGuiTexture(RenderLayer::getGuiTextured, ERROR_TEXTURE, x + 65, y + 46, 28, 21);
+            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, ERROR_TEXTURE, x + 65, y + 46, 28, 21);
         }
     }
 

@@ -10,6 +10,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.GuiLayer;
 import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.network.message.MessageHandler;
 import net.minecraft.client.util.ChatMessages;
@@ -70,12 +71,13 @@ public class ChatHud {
             if (j > 0) {
                 Profiler profiler = Profilers.get();
                 profiler.push("chat");
+                context.pushGuiLayer(GuiLayer.SCREEN_CHAT);
                 float f = (float)this.getChatScale();
                 int k = MathHelper.ceil(this.getWidth() / f);
                 int l = context.getScaledWindowHeight();
-                context.getMatrices().push();
-                context.getMatrices().scale(f, f, 1.0F);
-                context.getMatrices().translate(4.0F, 0.0F, 0.0F);
+                context.getMatrices().pushMatrix();
+                context.getMatrices().scale(f, f);
+                context.getMatrices().translate(4.0F, 0.0F);
                 int m = MathHelper.floor((l - 40) / f);
                 int n = this.getMessageIndex(this.toChatLineX(mouseX), this.toChatLineY(mouseY));
                 double d = this.client.options.getChatOpacity().getValue() * 0.9 + 0.1;
@@ -111,10 +113,9 @@ public class ChatHud {
                                     }
                                 }
 
-                                context.getMatrices().push();
-                                context.getMatrices().translate(0.0F, 0.0F, 50.0F);
+                                context.pushGuiLayer(GuiLayer.SCREEN_CHAT_TEXT);
                                 context.drawTextWithShadow(this.client.textRenderer, visible.content(), 0, y, ColorHelper.withAlpha(u, Colors.WHITE));
-                                context.getMatrices().pop();
+                                context.popGuiLayer();
                             }
                         }
                     }
@@ -124,12 +125,13 @@ public class ChatHud {
                 if (cb > 0L) {
                     int db = (int)(128.0 * d);
                     int eb = (int)(255.0 * e);
-                    context.getMatrices().push();
-                    context.getMatrices().translate(0.0F, m, 0.0F);
+                    context.getMatrices().pushMatrix();
+                    context.getMatrices().translate(0.0F, m);
                     context.fill(-2, 0, k + 4, 9, eb << 24);
-                    context.getMatrices().translate(0.0F, 0.0F, 50.0F);
+                    context.pushGuiLayer(GuiLayer.SCREEN_CHAT_TEXT);
                     context.drawTextWithShadow(this.client.textRenderer, Text.translatable("chat.queue", cb), 0, 1, 16777215 + (db << 24));
-                    context.getMatrices().pop();
+                    context.popGuiLayer();
+                    context.getMatrices().popMatrix();
                 }
 
                 if (focused) {
@@ -142,12 +144,13 @@ public class ChatHud {
                         int kb = ib > 0 ? 170 : 96;
                         int lb = this.hasUnreadNewMessages ? 13382451 : 3355562;
                         int mb = k + 4;
-                        context.fill(mb, -ib, mb + 2, -ib - jb, 100, lb + (kb << 24));
-                        context.fill(mb + 2, -ib, mb + 1, -ib - jb, 100, 13421772 + (kb << 24));
+                        context.fill(mb, -ib, mb + 2, -ib - jb, lb + (kb << 24));
+                        context.fill(mb + 2, -ib, mb + 1, -ib - jb, 13421772 + (kb << 24));
                     }
                 }
 
-                context.getMatrices().pop();
+                context.popGuiLayer();
+                context.getMatrices().popMatrix();
                 profiler.pop();
             }
         }

@@ -71,13 +71,26 @@ public class EquipmentAssetProvider implements DataProvider {
                 .build()
         );
 
-        for (Entry<DyeColor, RegistryKey<EquipmentAsset>> entry : EquipmentAssetKeys.CARPET_FROM_COLOR.entrySet()) {
+        for (Entry<DyeColor, RegistryKey<EquipmentAsset>> entry : EquipmentAssetKeys.HARNESS_FROM_COLOR.entrySet()) {
             DyeColor dyeColor = entry.getKey();
             RegistryKey<EquipmentAsset> registryKey = entry.getValue();
             equipmentBiConsumer.accept(
                 registryKey,
                 EquipmentModel.builder()
-                    .addLayers(EquipmentModel.LayerType.LLAMA_BODY, new EquipmentModel.Layer(Identifier.ofVanilla(dyeColor.asString())))
+                    .addLayers(
+                        EquipmentModel.LayerType.HAPPY_GHAST_BODY, EquipmentModel.Layer.create(Identifier.ofVanilla(dyeColor.asString() + "_harness"), false)
+                    )
+                    .build()
+            );
+        }
+
+        for (Entry<DyeColor, RegistryKey<EquipmentAsset>> entry2 : EquipmentAssetKeys.CARPET_FROM_COLOR.entrySet()) {
+            DyeColor dyeColor2 = entry2.getKey();
+            RegistryKey<EquipmentAsset> registryKey2 = entry2.getValue();
+            equipmentBiConsumer.accept(
+                registryKey2,
+                EquipmentModel.builder()
+                    .addLayers(EquipmentModel.LayerType.LLAMA_BODY, new EquipmentModel.Layer(Identifier.ofVanilla(dyeColor2.asString())))
                     .build()
             );
         }

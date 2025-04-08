@@ -140,6 +140,7 @@ import net.minecraft.world.entity.EntityLike;
 import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.event.listener.EntityGameEventHandler;
 import net.minecraft.world.explosion.Explosion;
+import net.minecraft.world.waypoint.ServerWaypoint;
 import org.jetbrains.annotations.Contract;
 
 /**
@@ -273,6 +274,7 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
     public static final String UUID_KEY = "UUID";
     private static double renderDistanceMultiplier = 1.0;
     private final EntityType<?> type;
+    private boolean alwaysSyncAbsolute;
     /**
      * The entity's network ID, used as a reference for synchronization over network.
      * This is not persistent across save and loads; use {@link #uuid} to identify
@@ -463,6 +465,14 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
 
     public EntityType<?> getType() {
         return this.type;
+    }
+
+    public boolean shouldAlwaysSyncAbsolute() {
+        return this.alwaysSyncAbsolute;
+    }
+
+    public void setAlwaysSyncAbsolute(boolean alwaysSyncAbsolute) {
+        this.alwaysSyncAbsolute = alwaysSyncAbsolute;
     }
 
     @Override
@@ -1803,6 +1813,21 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
      */
     public boolean isSubmergedInWater() {
         return this.submergedInWater && this.isTouchingWater();
+    }
+
+    public boolean isAtCloudHeight() {
+        Optional<Integer> optional = this.world.getDimension().cloudHeight();
+        if (optional.isEmpty()) {
+            return false;
+        }
+
+        int i = optional.get();
+        if (this.getY() + this.getHeight() < i) {
+            return false;
+        }
+
+        int j = i + 4;
+        return this.getY() <= j;
     }
 
     public void updateSwimming() {
@@ -3966,7 +3991,7 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
                 this.stopRiding();
             }
 
-            return bl ? this.teleportCrossDimension(serverWorld3, teleportTarget) : this.teleportSameDimension(serverWorld, teleportTarget);
+            return bl ? this.teleportCrossDimension(serverWorld, serverWorld3, teleportTarget) : this.teleportSameDimension(serverWorld, teleportTarget);
         } else {
             return null;
         }
@@ -3989,7 +4014,7 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
         return this;
     }
 
-    private Entity teleportCrossDimension(ServerWorld world, TeleportTarget teleportTarget) {
+    private Entity teleportCrossDimension(ServerWorld from, ServerWorld to, TeleportTarget teleportTarget) {
         List<Entity> list = this.getPassengerList();
         List<Entity> list2 = new ArrayList<>(list.size());
         this.removeAllPassengers();
@@ -4003,7 +4028,7 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
 
         Profiler profiler = Profilers.get();
         profiler.push("teleportCrossDimension");
-        Entity entity3 = this.getType().create(world, SpawnReason.DIMENSION_TRAVEL);
+        Entity entity3 = this.getType().create(to, SpawnReason.DIMENSION_TRAVEL);
         if (entity3 == null) {
             profiler.pop();
             return null;
@@ -4012,16 +4037,26 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
         entity3.copyFrom(this);
         this.removeFromDimension();
         entity3.setPosition(PlayerPosition.fromTeleportTarget(teleportTarget), teleportTarget.relatives());
-        world.onDimensionChanged(entity3);
+        to.onDimensionChanged(entity3);
 
         for (Entity entity4 : list2) {
             entity4.startRiding(entity3, true);
         }
 
-        world.resetIdleTimeout();
+        to.resetIdleTimeout();
         teleportTarget.postTeleportTransition().onTransition(entity3);
+        this.teleportSpectatingPlayers(teleportTarget, from);
         profiler.pop();
         return entity3;
+    }
+
+    protected void teleportSpectatingPlayers(TeleportTarget teleportTarget, ServerWorld from) {
+        for (ServerPlayerEntity serverPlayerEntity : List.copyOf(from.getPlayers())) {
+            if (serverPlayerEntity.getCameraEntity() == this) {
+                serverPlayerEntity.teleportTo(teleportTarget);
+                serverPlayerEntity.setCameraEntity(null);
+            }
+        }
     }
 
     private TeleportTarget getPassengerTeleportTarget(TeleportTarget teleportTarget, Entity passenger) {
@@ -4096,6 +4131,10 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
         this.setRemoved(Entity.RemovalReason.CHANGED_DIMENSION);
         if (this instanceof Leashable leashable) {
             leashable.detachLeashWithoutDrop();
+        }
+
+        if (this instanceof ServerWaypoint serverWaypoint && this.world instanceof ServerWorld serverWorld) {
+            serverWorld.getWaypointHandler().onUntrack(serverWaypoint);
         }
     }
 
@@ -5253,6 +5292,17 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
             }
 
             this.changeListener.updateEntityPosition();
+            if (!this.firstUpdate && this.world instanceof ServerWorld serverWorld) {
+                if (this instanceof ServerWaypoint serverWaypoint && serverWaypoint.hasWaypoint()) {
+                    serverWorld.getWaypointHandler().onUpdate(serverWaypoint);
+                }
+
+                if (this instanceof ServerPlayerEntity serverPlayerEntity
+                    && serverPlayerEntity.canReceiveWaypoints()
+                    && serverPlayerEntity.networkHandler != null) {
+                    serverWorld.getWaypointHandler().updatePlayerPos(serverPlayerEntity);
+                }
+            }
         }
     }
 

@@ -19,7 +19,6 @@ import net.minecraft.client.texture.TextureManager;
 import net.minecraft.client.util.BufferAllocator;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.TriState;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
@@ -278,7 +277,7 @@ public class SkyRendering implements AutoCloseable {
     public void renderEndSky() {
         TextureManager textureManager = MinecraftClient.getInstance().getTextureManager();
         AbstractTexture abstractTexture = textureManager.getTexture(END_SKY_TEXTURE);
-        abstractTexture.setFilter(TriState.FALSE, false);
+        abstractTexture.setUseMipmaps(false);
         RenderSystem.ShapeIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
         GpuBuffer gpuBuffer = shapeIndexBuffer.getIndexBuffer(36);
         GpuTexture gpuTexture = MinecraftClient.getInstance().getFramebuffer().getColorAttachment();

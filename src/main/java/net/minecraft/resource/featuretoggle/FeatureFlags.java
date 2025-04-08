@@ -10,6 +10,7 @@ public class FeatureFlags {
     public static final FeatureFlag TRADE_REBALANCE;
     public static final FeatureFlag REDSTONE_EXPERIMENTS;
     public static final FeatureFlag MINECART_IMPROVEMENTS;
+    public static final FeatureFlag LOCATOR_BAR;
     public static final FeatureManager FEATURE_MANAGER;
     public static final Codec<FeatureSet> CODEC;
     public static final FeatureSet VANILLA_FEATURES;
@@ -35,6 +36,7 @@ public class FeatureFlags {
         TRADE_REBALANCE = builder.addVanillaFlag("trade_rebalance");
         REDSTONE_EXPERIMENTS = builder.addVanillaFlag("redstone_experiments");
         MINECART_IMPROVEMENTS = builder.addVanillaFlag("minecart_improvements");
+        LOCATOR_BAR = builder.addVanillaFlag("locator_bar");
         FEATURE_MANAGER = builder.build();
         CODEC = FEATURE_MANAGER.getCodec();
         VANILLA_FEATURES = FeatureSet.of(VANILLA);

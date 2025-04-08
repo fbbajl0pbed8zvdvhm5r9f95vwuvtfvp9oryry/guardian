@@ -41,7 +41,7 @@ public enum DataFixTypes {
     }
 
     static int getSaveVersionId() {
-        return SharedConstants.getGameVersion().getSaveVersion().getId();
+        return SharedConstants.getGameVersion().dataVersion().id();
     }
 
     public <A> Codec<A> createDataFixingCodec(final Codec<A> baseCodec, final DataFixer dataFixer, final int currentDataVersion) {

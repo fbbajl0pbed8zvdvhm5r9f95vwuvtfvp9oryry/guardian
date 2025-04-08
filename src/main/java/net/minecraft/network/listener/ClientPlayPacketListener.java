@@ -109,6 +109,7 @@ import net.minecraft.network.packet.s2c.play.UnloadChunkS2CPacket;
 import net.minecraft.network.packet.s2c.play.UpdateSelectedSlotS2CPacket;
 import net.minecraft.network.packet.s2c.play.UpdateTickRateS2CPacket;
 import net.minecraft.network.packet.s2c.play.VehicleMoveS2CPacket;
+import net.minecraft.network.packet.s2c.play.WaypointS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldBorderCenterChangedS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldBorderInitializeS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldBorderInterpolateSizeS2CPacket;
@@ -361,5 +362,7 @@ public interface ClientPlayPacketListener extends ClientPingResultPacketListener
     void onSetPlayerInventory(SetPlayerInventoryS2CPacket packet);
 
     void onTestInstanceBlockStatus(TestInstanceBlockStatusS2CPacket packet);
+
+    void onWaypoint(WaypointS2CPacket packet);
 }
 

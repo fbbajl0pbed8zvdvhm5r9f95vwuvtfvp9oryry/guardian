@@ -24,7 +24,6 @@ public abstract class ReloadableTexture extends AbstractTexture {
     public void reload(TextureContents contents) {
         boolean bl = contents.clamp();
         boolean bl2 = contents.blur();
-        this.bilinear = bl2;
 
         try (NativeImage nativeImage = contents.image()) {
             this.load(nativeImage, bl2, bl);

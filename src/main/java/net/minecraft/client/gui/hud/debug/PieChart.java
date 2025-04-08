@@ -9,20 +9,14 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.Colors;
-import net.minecraft.util.math.ColorHelper;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.profiler.ProfileResult;
 import net.minecraft.util.profiler.ProfilerTiming;
 
 @Environment(EnvType.CLIENT)
 public class PieChart {
-    private static final int field_52773 = 105;
+    public static final int field_52773 = 105;
+    public static final int field_59836 = 10;
     private static final int field_52774 = 5;
-    private static final int field_52775 = 10;
     private final TextRenderer textRenderer;
     @Nullable
     private ProfileResult profileResult;
@@ -54,44 +48,7 @@ public class PieChart {
             int o = 62;
             int p = n - 62 - 5;
             context.fill(j - 5, p - 62 - 5, k + 5, m + 5, -1873784752);
-            context.draw(vertexConsumers -> {
-                double d = 0.0;
-
-                for (ProfilerTiming profilerTimingx : list) {
-                    int kx = MathHelper.floor(profilerTimingx.parentSectionUsagePercentage / 4.0) + 1;
-                    VertexConsumer vertexConsumer = vertexConsumers.getBuffer(RenderLayer.getDebugTriangleFan());
-                    int lx = ColorHelper.fullAlpha(profilerTimingx.getColor());
-                    int mx = ColorHelper.mix(lx, Colors.GRAY);
-                    MatrixStack.Entry entry = context.getMatrices().peek();
-                    vertexConsumer.vertex(entry, i, p, 10.0F).color(lx);
-
-                    for (int nx = kx; nx >= 0; nx--) {
-                        float f = (float)((d + profilerTimingx.parentSectionUsagePercentage * nx / kx) * (float) (Math.PI * 2) / 100.0);
-                        float g = MathHelper.sin(f) * 105.0F;
-                        float h = MathHelper.cos(f) * 105.0F * 0.5F;
-                        vertexConsumer.vertex(entry, i + g, p - h, 10.0F).color(lx);
-                    }
-
-                    vertexConsumer = vertexConsumers.getBuffer(RenderLayer.getDebugQuads());
-
-                    for (int ox = kx; ox > 0; ox--) {
-                        float px = (float)((d + profilerTimingx.parentSectionUsagePercentage * ox / kx) * (float) (Math.PI * 2) / 100.0);
-                        float qx = MathHelper.sin(px) * 105.0F;
-                        float rx = MathHelper.cos(px) * 105.0F * 0.5F;
-                        float sx = (float)((d + profilerTimingx.parentSectionUsagePercentage * (ox - 1) / kx) * (float) (Math.PI * 2) / 100.0);
-                        float tx = MathHelper.sin(sx) * 105.0F;
-                        float u = MathHelper.cos(sx) * 105.0F * 0.5F;
-                        if (!((rx + u) / 2.0F > 0.0F)) {
-                            vertexConsumer.vertex(entry, i + qx, p - rx, 10.0F).color(mx);
-                            vertexConsumer.vertex(entry, i + qx, p - rx + 10.0F, 10.0F).color(mx);
-                            vertexConsumer.vertex(entry, i + tx, p - u + 10.0F, 10.0F).color(mx);
-                            vertexConsumer.vertex(entry, i + tx, p - u, 10.0F).color(mx);
-                        }
-                    }
-
-                    d += profilerTimingx.parentSectionUsagePercentage;
-                }
-            });
+            context.addProfilerChart(list, j, p - 62 + 10, k, p + 62);
             DecimalFormat decimalFormat = new DecimalFormat("##0.00");
             decimalFormat.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT));
             String string = ProfileResult.getHumanReadableName(profilerTiming.name);

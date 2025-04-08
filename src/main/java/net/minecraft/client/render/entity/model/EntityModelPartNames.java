@@ -216,7 +216,10 @@ public class EntityModelPartNames {
      * The key of a mouth model part, whose value is {@value}.
      */
     public static final String MOUTH = "mouth";
-    public static final String field_56091 = "upper_mouth";
+    /**
+     * The key of an upper mouth model part, whose value is {@value}.
+     */
+    public static final String UPPER_MOUTH = "upper_mouth";
     /**
      * The key of a head model part, whose value is {@value}.
      */
@@ -234,13 +237,25 @@ public class EntityModelPartNames {
      */
     public static final String UPPER_BODY = "upper_body";
     /**
+     * The key of an inner body model part, whose value is {@value}.
+     */
+    public static final String INNER_BODY = "inner_body";
+    /**
      * The key of a hat rim model part, whose value is {@value}.
      */
     public static final String HAT_RIM = "hat_rim";
     /**
+     * The key of a goggles model part, whose value is {@value}.
+     */
+    public static final String GOGGLES = "goggles";
+    /**
      * The key of a jacket model part, whose value is {@value}.
      */
     public static final String JACKET = "jacket";
+    /**
+     * The key of a harness model part, whose value is {@value}.
+     */
+    public static final String HARNESS = "harness";
     /**
      * The key of a top gills model part, whose value is {@value}.
      */
@@ -357,5 +372,12 @@ public class EntityModelPartNames {
      * The key of a chest lock model part, whose value is {@value}.
      */
     public static final String CHEST_LOCK = "chest_lock";
+
+    /**
+     * @return The key of a tentacle model part, suffixed with {@code index}.
+     */
+    public static String getTentacleName(int index) {
+        return "tentacle" + index;
+    }
 }
 

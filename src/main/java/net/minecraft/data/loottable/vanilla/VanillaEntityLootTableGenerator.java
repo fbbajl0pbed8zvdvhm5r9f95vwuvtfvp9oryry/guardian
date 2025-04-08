@@ -335,6 +335,7 @@ public class VanillaEntityLootTableGenerator extends EntityLootTableGenerator {
                         )
                 )
         );
+        this.register(EntityType.HAPPY_GHAST, LootTable.builder());
         this.register(EntityType.GIANT, LootTable.builder());
         this.register(
             EntityType.GLOW_SQUID,

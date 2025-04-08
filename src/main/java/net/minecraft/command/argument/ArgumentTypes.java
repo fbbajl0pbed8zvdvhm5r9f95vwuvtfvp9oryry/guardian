@@ -50,6 +50,7 @@ public class ArgumentTypes {
         register(registry, "item_stack", ItemStackArgumentType.class, ConstantArgumentSerializer.of(ItemStackArgumentType::itemStack));
         register(registry, "item_predicate", ItemPredicateArgumentType.class, ConstantArgumentSerializer.of(ItemPredicateArgumentType::itemPredicate));
         register(registry, "color", ColorArgumentType.class, ConstantArgumentSerializer.of(ColorArgumentType::color));
+        register(registry, "hex_color", HexColorArgumentType.class, ConstantArgumentSerializer.of(HexColorArgumentType::hexColor));
         register(registry, "component", TextArgumentType.class, ConstantArgumentSerializer.of(TextArgumentType::text));
         register(registry, "style", StyleArgumentType.class, ConstantArgumentSerializer.of(StyleArgumentType::style));
         register(registry, "message", MessageArgumentType.class, ConstantArgumentSerializer.of(MessageArgumentType::message));

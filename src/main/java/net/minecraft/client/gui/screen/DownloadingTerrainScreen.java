@@ -5,9 +5,13 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.block.entity.EndPortalBlockEntityRenderer;
 import net.minecraft.client.texture.Sprite;
+import net.minecraft.client.texture.TextureManager;
+import net.minecraft.client.texture.TextureSetup;
 import net.minecraft.client.util.NarratorManager;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
@@ -51,16 +55,16 @@ public class DownloadingTerrainScreen extends Screen {
         switch (this.worldEntryReason) {
             case NETHER_PORTAL:
                 context.drawSpriteStretched(
-                    RenderLayer::getGuiOpaqueTexturedBackground,
-                    this.getBackgroundSprite(),
-                    0,
-                    0,
-                    context.getScaledWindowWidth(),
-                    context.getScaledWindowHeight()
+                    RenderPipelines.GUI_OPAQUE_TEX_BG, this.getBackgroundSprite(), 0, 0, context.getScaledWindowWidth(), context.getScaledWindowHeight()
                 );
                 break;
             case END_PORTAL:
-                context.fillWithLayer(RenderLayer.getEndPortal(), 0, 0, this.width, this.height, 0);
+                TextureManager textureManager = MinecraftClient.getInstance().getTextureManager();
+                TextureSetup textureSetup = TextureSetup.of(
+                    textureManager.getTexture(EndPortalBlockEntityRenderer.SKY_TEXTURE).getGlTexture(),
+                    textureManager.getTexture(EndPortalBlockEntityRenderer.PORTAL_TEXTURE).getGlTexture()
+                );
+                context.fill(RenderPipelines.END_PORTAL, textureSetup, 0, 0, this.width, this.height);
                 break;
             case OTHER:
                 this.renderPanoramaBackground(context, deltaTicks);
@@ -87,7 +91,7 @@ public class DownloadingTerrainScreen extends Screen {
 
     @Override
     public void close() {
-        this.client.getNarratorManager().narrate(Text.translatable("narrator.ready_to_play"));
+        this.client.getNarratorManager().narrateSystemImmediately(Text.translatable("narrator.ready_to_play"));
         super.close();
     }
 

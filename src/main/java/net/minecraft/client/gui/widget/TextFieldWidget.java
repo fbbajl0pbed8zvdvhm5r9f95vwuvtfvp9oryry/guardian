@@ -9,18 +9,18 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.GuiLayer;
 import net.minecraft.client.gui.screen.ButtonTextures;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.screen.narration.NarrationPart;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.sound.SoundManager;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
-import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.StringHelper;
 import net.minecraft.util.Util;
@@ -378,7 +378,7 @@ public class TextFieldWidget extends ClickableWidget {
         if (this.isVisible()) {
             if (this.drawsBackground()) {
                 Identifier identifier = TEXTURES.get(this.isNarratable(), this.isFocused());
-                context.drawGuiTexture(RenderLayer::getGuiTextured, identifier, this.getX(), this.getY(), this.getWidth(), this.getHeight());
+                context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, this.getX(), this.getY(), this.getWidth(), this.getHeight());
             }
 
             int i = this.editable ? this.editableColor : this.uneditableColor;
@@ -392,7 +392,9 @@ public class TextFieldWidget extends ClickableWidget {
             int n = MathHelper.clamp(this.selectionEnd - this.firstCharacterIndex, 0, string.length());
             if (!string.isEmpty()) {
                 String string2 = bl ? string.substring(0, j) : string;
-                m = context.drawTextWithShadow(this.textRenderer, this.renderTextProvider.apply(string2, this.firstCharacterIndex), m, l, i);
+                OrderedText orderedText = this.renderTextProvider.apply(string2, this.firstCharacterIndex);
+                context.drawTextWithShadow(this.textRenderer, orderedText, m, l, i);
+                m += this.textRenderer.getWidth(orderedText);
             }
 
             boolean bl3 = this.selectionStart < this.text.length() || this.text.length() >= this.getMaxLength();
@@ -413,12 +415,12 @@ public class TextFieldWidget extends ClickableWidget {
             }
 
             if (!bl3 && this.suggestion != null) {
-                context.drawTextWithShadow(this.textRenderer, this.suggestion, o - 1, l, Colors.GRAY);
+                context.drawTextWithShadow(this.textRenderer, this.suggestion, o - 1, l, -8355712);
             }
 
             if (bl2) {
                 if (bl3) {
-                    context.fill(RenderLayer.getGuiOverlay(), o, l - 1, o + 1, l + 1 + 9, -3092272);
+                    context.fill(o, l - 1, o + 1, l + 1 + 9, -3092272);
                 } else {
                     context.drawTextWithShadow(this.textRenderer, "_", o, l, i);
                 }
@@ -452,7 +454,9 @@ public class TextFieldWidget extends ClickableWidget {
             x1 = this.getX() + this.width;
         }
 
-        context.fill(RenderLayer.getGuiTextHighlight(), x1, y1, x2, y2, Colors.BLUE);
+        context.pushGuiLayer(GuiLayer.SCREEN_TEXT_HIGHLIGHT);
+        context.fill(RenderPipelines.GUI_TEXT_HIGHLIGHT, x1, y1, x2, y2, -16776961);
+        context.popGuiLayer();
     }
 
     public void setMaxLength(int maxLength) {

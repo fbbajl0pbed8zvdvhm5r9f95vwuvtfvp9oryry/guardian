@@ -194,6 +194,7 @@ import net.minecraft.network.packet.s2c.play.UnloadChunkS2CPacket;
 import net.minecraft.network.packet.s2c.play.UpdateSelectedSlotS2CPacket;
 import net.minecraft.network.packet.s2c.play.UpdateTickRateS2CPacket;
 import net.minecraft.network.packet.s2c.play.VehicleMoveS2CPacket;
+import net.minecraft.network.packet.s2c.play.WaypointS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldBorderCenterChangedS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldBorderInitializeS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldBorderInterpolateSizeS2CPacket;
@@ -424,6 +425,7 @@ public class PlayStateFactories {
             .add(PlayPackets.PROJECTILE_POWER, ProjectilePowerS2CPacket.CODEC)
             .add(CommonPackets.CUSTOM_REPORT_DETAILS, CustomReportDetailsS2CPacket.CODEC)
             .add(CommonPackets.SERVER_LINKS, ServerLinksS2CPacket.CODEC)
+            .add(PlayPackets.WAYPOINT, WaypointS2CPacket.CODEC)
     );
 
     public interface PacketCodecModifierContext {

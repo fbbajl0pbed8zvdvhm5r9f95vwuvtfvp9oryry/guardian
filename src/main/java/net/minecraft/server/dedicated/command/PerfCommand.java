@@ -66,7 +66,7 @@ public class PerfCommand {
 
     private static void saveReport(ServerCommandSource source, Path tempProfilingDirectory, MinecraftServer server) {
         String string = String.format(
-            Locale.ROOT, "%s-%s-%s", Util.getFormattedCurrentTime(), server.getSaveProperties().getLevelName(), SharedConstants.getGameVersion().getId()
+            Locale.ROOT, "%s-%s-%s", Util.getFormattedCurrentTime(), server.getSaveProperties().getLevelName(), SharedConstants.getGameVersion().id()
         );
 
         String string2;

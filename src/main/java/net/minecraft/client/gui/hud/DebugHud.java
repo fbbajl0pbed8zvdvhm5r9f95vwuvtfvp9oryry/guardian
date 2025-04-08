@@ -42,6 +42,7 @@ import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.GuiLayer;
 import net.minecraft.client.gui.hud.debug.PacketSizeChart;
 import net.minecraft.client.gui.hud.debug.PieChart;
 import net.minecraft.client.gui.hud.debug.PingChart;
@@ -50,6 +51,7 @@ import net.minecraft.client.gui.hud.debug.TickChart;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.BuiltBuffer;
+import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.util.BufferAllocator;
 import net.minecraft.entity.Entity;
@@ -93,10 +95,11 @@ import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.chunk.ChunkGenerator;
 import net.minecraft.world.gen.noise.NoiseConfig;
 import net.minecraft.world.tick.TickManager;
+import org.joml.Matrix4fStack;
 
 @Environment(EnvType.CLIENT)
 public class DebugHud {
-    private static final float field_56577 = 10.0F;
+    private static final float field_59832 = 0.007F;
     private static final int field_57920 = 18;
     private static final int TEXT_COLOR = 14737632;
     private static final int field_32188 = 2;
@@ -159,11 +162,11 @@ public class DebugHud {
         try (BufferAllocator bufferAllocator = new BufferAllocator(VertexFormats.POSITION_COLOR_NORMAL.getVertexSize() * 12)) {
             BufferBuilder bufferBuilder = new BufferBuilder(bufferAllocator, VertexFormat.DrawMode.LINES, VertexFormats.POSITION_COLOR_NORMAL);
             bufferBuilder.vertex(0.0F, 0.0F, 0.0F).color(Colors.RED).normal(1.0F, 0.0F, 0.0F);
-            bufferBuilder.vertex(10.0F, 0.0F, 0.0F).color(Colors.RED).normal(1.0F, 0.0F, 0.0F);
+            bufferBuilder.vertex(1.0F, 0.0F, 0.0F).color(Colors.RED).normal(1.0F, 0.0F, 0.0F);
             bufferBuilder.vertex(0.0F, 0.0F, 0.0F).color(Colors.GREEN).normal(0.0F, 1.0F, 0.0F);
-            bufferBuilder.vertex(0.0F, 10.0F, 0.0F).color(Colors.GREEN).normal(0.0F, 1.0F, 0.0F);
+            bufferBuilder.vertex(0.0F, 1.0F, 0.0F).color(Colors.GREEN).normal(0.0F, 1.0F, 0.0F);
             bufferBuilder.vertex(0.0F, 0.0F, 0.0F).color(-8421377).normal(0.0F, 0.0F, 1.0F);
-            bufferBuilder.vertex(0.0F, 0.0F, 10.0F).color(-8421377).normal(0.0F, 0.0F, 1.0F);
+            bufferBuilder.vertex(0.0F, 0.0F, 1.0F).color(-8421377).normal(0.0F, 0.0F, 1.0F);
 
             try (BuiltBuffer builtBuffer = bufferBuilder.end()) {
                 this.debugCrosshairBuffer = RenderSystem.getDevice()
@@ -211,7 +214,9 @@ public class DebugHud {
         }
 
         try (ScopedProfiler scopedProfiler = profiler.scoped("profilerPie")) {
+            context.pushGuiLayer(GuiLayer.DEBUG_OVERLAY_PROFILER_CHART);
             this.pieChart.render(context);
+            context.popGuiLayer();
         }
 
         profiler.pop();
@@ -300,7 +305,7 @@ public class DebugHud {
         if (this.client.hasReducedDebugInfo()) {
             return Lists.newArrayList(
                 "Minecraft "
-                    + SharedConstants.getGameVersion().getName()
+                    + SharedConstants.getGameVersion().name()
                     + " ("
                     + this.client.getGameVersion()
                     + "/"
@@ -337,7 +342,7 @@ public class DebugHud {
         LongSet longSet = world instanceof ServerWorld ? ((ServerWorld)world).getForcedChunks() : LongSets.EMPTY_SET;
         List<String> list = Lists.newArrayList(
             "Minecraft "
-                + SharedConstants.getGameVersion().getName()
+                + SharedConstants.getGameVersion().name()
                 + " ("
                 + this.client.getGameVersion()
                 + "/"
@@ -708,7 +713,14 @@ public class DebugHud {
         this.packetSizeLog.clear();
     }
 
-    public void renderDebugCrosshair() {
+    public void renderDebugCrosshair(Camera camera) {
+        Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
+        matrix4fStack.pushMatrix();
+        matrix4fStack.translate(0.0F, 0.0F, -1.0F);
+        matrix4fStack.rotateX(camera.getPitch() * (float) (Math.PI / 180.0));
+        matrix4fStack.rotateY(camera.getYaw() * (float) (Math.PI / 180.0));
+        float f = 0.007F * this.client.getWindow().getScaleFactor();
+        matrix4fStack.scale(-f, f, -f);
         RenderPipeline renderPipeline = RenderPipelines.LINES;
         RenderSystem.setShaderColor(0.0F, 0.0F, 0.0F, 1.0F);
         Framebuffer framebuffer = MinecraftClient.getInstance().getFramebuffer();
@@ -730,6 +742,8 @@ public class DebugHud {
             renderPass.drawIndexed(0, 18);
             RenderSystem.lineWidth(1.0F);
         }
+
+        matrix4fStack.popMatrix();
     }
 
     @Environment(EnvType.CLIENT)

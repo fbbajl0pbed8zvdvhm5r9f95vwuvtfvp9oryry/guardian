@@ -20,7 +20,7 @@ public class GoToWalkTargetGoal extends Goal {
 
     @Override
     public boolean canStart() {
-        if (this.mob.isInWalkTargetRange()) {
+        if (this.mob.isInPositionTargetRange()) {
             return false;
         }
 

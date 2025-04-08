@@ -9,6 +9,7 @@ import net.minecraft.entity.passive.AxolotlBrain;
 import net.minecraft.entity.passive.CamelBrain;
 import net.minecraft.entity.passive.FrogBrain;
 import net.minecraft.entity.passive.GoatBrain;
+import net.minecraft.entity.passive.HappyGhastEntity;
 import net.minecraft.entity.passive.SnifferBrain;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
@@ -39,6 +40,9 @@ public class SensorType<U extends Sensor<?>> {
     );
     public static final SensorType<HoglinSpecificSensor> HOGLIN_SPECIFIC_SENSOR = register("hoglin_specific_sensor", HoglinSpecificSensor::new);
     public static final SensorType<NearestVisibleAdultSensor> NEAREST_ADULT = register("nearest_adult", NearestVisibleAdultSensor::new);
+    public static final SensorType<NearestVisibleAdultSensor> NEAREST_ADULT_ANY_TYPE = register(
+        "nearest_adult_any_type", NearestFollowableFriendlyMobSensor::new
+    );
     public static final SensorType<AxolotlAttackablesSensor> AXOLOTL_ATTACKABLES = register("axolotl_attackables", AxolotlAttackablesSensor::new);
     public static final SensorType<TemptationsSensor> AXOLOTL_TEMPTATIONS = register(
         "axolotl_temptations", () -> new TemptationsSensor(AxolotlBrain.getTemptItemPredicate())
@@ -54,6 +58,9 @@ public class SensorType<U extends Sensor<?>> {
     );
     public static final SensorType<TemptationsSensor> ARMADILLO_TEMPTATIONS = register(
         "armadillo_temptations", () -> new TemptationsSensor(ArmadilloBrain.getTemptItemPredicate())
+    );
+    public static final SensorType<TemptationsSensor> HAPPY_GHAST_TEMPTATIONS = register(
+        "happy_ghast_temptations", () -> new TemptationsSensor(HappyGhastEntity.FOOD_PREDICATE)
     );
     public static final SensorType<FrogAttackablesSensor> FROG_ATTACKABLES = register("frog_attackables", FrogAttackablesSensor::new);
     public static final SensorType<IsInWaterSensor> IS_IN_WATER = register("is_in_water", IsInWaterSensor::new);

@@ -4,11 +4,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.item.tooltip.BundleTooltipData;
 import net.minecraft.item.tooltip.TooltipData;
 import net.minecraft.text.OrderedText;
-import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public interface TooltipComponent {
@@ -37,7 +35,7 @@ public interface TooltipComponent {
         return false;
     }
 
-    default void drawText(TextRenderer textRenderer, int x, int y, Matrix4f matrix, VertexConsumerProvider.Immediate vertexConsumers) {
+    default void drawText(DrawContext context, TextRenderer textRenderer, int x, int y) {
     }
 
     default void drawItems(TextRenderer textRenderer, int x, int y, int width, int height, DrawContext context) {

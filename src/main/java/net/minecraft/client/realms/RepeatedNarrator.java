@@ -25,7 +25,7 @@ public class RepeatedNarrator {
                     : new RepeatedNarrator.Parameters(text, RateLimiter.create(this.permitsPerSecond))
             );
         if (parameters.rateLimiter.tryAcquire(1)) {
-            narratorManager.narrate(text);
+            narratorManager.narrateSystemImmediately(text);
         }
     }
 

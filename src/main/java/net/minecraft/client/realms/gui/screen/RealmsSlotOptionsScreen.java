@@ -222,7 +222,7 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
         super.render(context, mouseX, mouseY, deltaTicks);
         context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 17, Colors.WHITE);
         context.drawTextWithShadow(
-            this.textRenderer, EDIT_SLOT_NAME, this.column1_x + this.column2_x / 2 - this.textRenderer.getWidth(EDIT_SLOT_NAME) / 2, row(0) - 5, Colors.WHITE
+            this.textRenderer, EDIT_SLOT_NAME, this.column1_x + this.column2_x / 2 - this.textRenderer.getWidth(EDIT_SLOT_NAME) / 2, row(0) - 5, -1
         );
         this.nameEdit.render(context, mouseX, mouseY, deltaTicks);
     }

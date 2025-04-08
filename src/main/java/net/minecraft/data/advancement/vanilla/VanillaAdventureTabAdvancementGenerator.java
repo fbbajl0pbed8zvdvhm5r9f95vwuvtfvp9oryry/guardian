@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 import net.minecraft.advancement.Advancement;
 import net.minecraft.advancement.AdvancementCriterion;
 import net.minecraft.advancement.AdvancementEntry;
@@ -36,10 +37,12 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.BulbBlock;
 import net.minecraft.block.ComparatorBlock;
+import net.minecraft.block.CreakingHeartBlock;
 import net.minecraft.block.VaultBlock;
 import net.minecraft.block.entity.BannerPattern;
 import net.minecraft.block.entity.DecoratedPotBlockEntity;
 import net.minecraft.block.entity.Sherds;
+import net.minecraft.block.enums.CreakingHeartState;
 import net.minecraft.data.advancement.AdvancementTabGenerator;
 import net.minecraft.data.recipe.VanillaRecipeGenerator;
 import net.minecraft.entity.EntityType;
@@ -75,12 +78,17 @@ import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.entry.RegistryEntryList;
+import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.registry.tag.EntityTypeTags;
 import net.minecraft.registry.tag.ItemTags;
+import net.minecraft.registry.tag.TagKey;
+import net.minecraft.state.property.Properties;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3i;
 import net.minecraft.village.raid.Raid;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeKeys;
@@ -975,6 +983,29 @@ public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGe
                 )
             )
             .build(exporter, "adventure/overoverkill");
+        Advancement.Builder.create()
+            .parent(advancementEntry)
+            .display(
+                Blocks.CREAKING_HEART,
+                Text.translatable("advancements.adventure.heart_transplanter.title"),
+                Text.translatable("advancements.adventure.heart_transplanter.description"),
+                null,
+                AdvancementFrame.TASK,
+                true,
+                true,
+                false
+            )
+            .criteriaMerger(AdvancementRequirements.CriterionMerger.OR)
+            .criterion(
+                "place_creaking_heart_dormant",
+                ItemCriterion.Conditions.createPlacedWithState(Blocks.CREAKING_HEART, Properties.CREAKING_HEART_STATE, CreakingHeartState.DORMANT)
+            )
+            .criterion(
+                "place_creaking_heart_awake",
+                ItemCriterion.Conditions.createPlacedWithState(Blocks.CREAKING_HEART, Properties.CREAKING_HEART_STATE, CreakingHeartState.AWAKE)
+            )
+            .criterion("place_pale_oak_log", requirePlacedPaleOakLog(registryEntryLookup3, BlockTags.PALE_OAK_LOGS))
+            .build(exporter, "adventure/heart_transplanter");
     }
 
     public static AdvancementEntry createKillMobAdvancements(
@@ -1033,6 +1064,30 @@ public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGe
                         new BlockPos(facing.getVector())
                     );
                     return AllOfLootCondition.builder(builder2, builder3);
+                }
+            )
+            .toArray(LootCondition.Builder[]::new);
+        return ItemCriterion.Conditions.createPlacedBlock(AnyOfLootCondition.builder(builders));
+    }
+
+    private static AdvancementCriterion<ItemCriterion.Conditions> requirePlacedPaleOakLog(
+        RegistryEntryLookup<Block> blockRegistry, TagKey<Block> paleOakLogBlocks
+    ) {
+        LootCondition.Builder[] builders = Stream.of(Direction.values())
+            .map(
+                direction -> {
+                    StatePredicate.Builder builder = StatePredicate.Builder.create().exactMatch(CreakingHeartBlock.AXIS, direction.getAxis());
+                    BlockPredicate.Builder builder2 = BlockPredicate.Builder.create().tag(blockRegistry, paleOakLogBlocks).state(builder);
+                    Vec3i vec3i = direction.getVector();
+                    LootCondition.Builder builder3 = LocationCheckLootCondition.builder(LocationPredicate.Builder.create().block(builder2));
+                    LootCondition.Builder builder4 = LocationCheckLootCondition.builder(
+                        LocationPredicate.Builder.create().block(BlockPredicate.Builder.create().blocks(blockRegistry, Blocks.CREAKING_HEART).state(builder)),
+                        new BlockPos(vec3i)
+                    );
+                    LootCondition.Builder builder5 = LocationCheckLootCondition.builder(
+                        LocationPredicate.Builder.create().block(builder2), new BlockPos(vec3i.multiply(2))
+                    );
+                    return AllOfLootCondition.builder(builder3, builder4, builder5);
                 }
             )
             .toArray(LootCondition.Builder[]::new);

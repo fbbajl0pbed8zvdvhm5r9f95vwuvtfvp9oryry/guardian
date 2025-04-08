@@ -434,6 +434,10 @@ public class Properties {
      */
     public static final IntProperty CHARGES = IntProperty.of("charges", 0, 4);
     /**
+     * A property that specifies the hydration of a dried ghast.
+     */
+    public static final IntProperty HYDRATION = IntProperty.of("hydration", 0, 3);
+    /**
      * A property that specifies the rotation of a block on a 0 to 15 scale.
      * 
      * <p>Each rotation is 22.5 degrees.

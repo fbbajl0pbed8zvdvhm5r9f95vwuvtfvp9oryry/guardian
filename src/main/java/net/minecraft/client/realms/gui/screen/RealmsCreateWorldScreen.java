@@ -7,6 +7,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -26,7 +27,6 @@ import net.minecraft.client.realms.task.LongRunningTask;
 import net.minecraft.client.realms.task.ResettingWorldTemplateTask;
 import net.minecraft.client.realms.task.SwitchSlotTask;
 import net.minecraft.client.realms.task.WorldCreationTask;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
@@ -280,8 +280,8 @@ public class RealmsCreateWorldScreen extends RealmsScreen {
 
             int j = this.getX();
             int k = this.getY();
-            context.drawTexture(RenderLayer::getGuiTextured, this.image, j + 2, k + 2, 0.0F, 0.0F, 56, 56, 56, 56, 56, 56, i);
-            context.drawGuiTexture(RenderLayer::getGuiTextured, TEXTURE, j, k, 60, 60, i);
+            context.drawTexture(RenderPipelines.GUI_TEXTURED, this.image, j + 2, k + 2, 0.0F, 0.0F, 56, 56, 56, 56, 56, 56, i);
+            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, TEXTURE, j, k, 60, 60, i);
             int l = bl ? Colors.LIGHT_GRAY : Colors.WHITE;
             context.drawCenteredTextWithShadow(RealmsCreateWorldScreen.this.textRenderer, this.getMessage(), j + 28, k - 14, l);
         }

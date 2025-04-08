@@ -114,7 +114,7 @@ public class ServerStatHandler extends StatHandler {
     protected String asString() {
         JsonObject jsonObject = new JsonObject();
         jsonObject.add("stats", CODEC.encodeStart(JsonOps.INSTANCE, this.statMap).getOrThrow());
-        jsonObject.addProperty("DataVersion", SharedConstants.getGameVersion().getSaveVersion().getId());
+        jsonObject.addProperty("DataVersion", SharedConstants.getGameVersion().dataVersion().id());
         return jsonObject.toString();
     }
 

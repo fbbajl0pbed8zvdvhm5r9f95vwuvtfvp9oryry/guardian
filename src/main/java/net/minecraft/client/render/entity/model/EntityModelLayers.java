@@ -127,6 +127,10 @@ public class EntityModelLayers {
     public static final EntityModelLayer GOAT = registerMain("goat");
     public static final EntityModelLayer GOAT_BABY = registerMain("goat_baby");
     public static final EntityModelLayer GUARDIAN = registerMain("guardian");
+    public static final EntityModelLayer HAPPY_GHAST = registerMain("happy_ghast");
+    public static final EntityModelLayer HAPPY_GHAST_BABY = registerMain("happy_ghast_baby");
+    public static final EntityModelLayer HAPPY_GHAST_HARNESS = registerMain("happy_ghast_harness");
+    public static final EntityModelLayer HAPPY_GHAST_BABY_HARNESS = registerMain("happy_ghast_baby_harness");
     public static final EntityModelLayer HOGLIN = registerMain("hoglin");
     public static final EntityModelLayer HOGLIN_BABY = registerMain("hoglin_baby");
     public static final EntityModelLayer HOPPER_MINECART = registerMain("hopper_minecart");

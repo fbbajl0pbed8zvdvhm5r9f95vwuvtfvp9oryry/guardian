@@ -2,7 +2,6 @@ package net.minecraft.entity.ai;
 
 import net.minecraft.entity.ai.pathing.EntityNavigation;
 import net.minecraft.entity.ai.pathing.LandPathNodeMaker;
-import net.minecraft.entity.ai.pathing.MobNavigation;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.registry.tag.FluidTags;
@@ -10,7 +9,7 @@ import net.minecraft.util.math.BlockPos;
 
 public class NavigationConditions {
     public static boolean hasMobNavigation(MobEntity entity) {
-        return entity.getNavigation() instanceof MobNavigation;
+        return entity.getNavigation().canControlOpeningDoors();
     }
 
     public static boolean isPositionTargetInRange(PathAwareEntity entity, int extraDistance) {
@@ -23,7 +22,7 @@ public class NavigationConditions {
     }
 
     public static boolean isPositionTargetOutOfWalkRange(boolean posTargetInRange, PathAwareEntity entity, BlockPos pos) {
-        return posTargetInRange && !entity.isInWalkTargetRange(pos);
+        return posTargetInRange && !entity.isInPositionTargetRange(pos);
     }
 
     public static boolean isInvalidPosition(EntityNavigation navigation, BlockPos pos) {

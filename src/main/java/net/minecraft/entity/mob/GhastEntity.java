@@ -1,6 +1,8 @@
 package net.minecraft.entity.mob;
 
 import java.util.EnumSet;
+import javax.annotation.Nullable;
+import net.minecraft.block.BlockState;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
@@ -23,23 +25,26 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldEvents;
 
-public class GhastEntity extends FlyingEntity implements Monster {
+public class GhastEntity extends MobEntity implements Monster {
     private static final TrackedData<Boolean> SHOOTING = DataTracker.registerData(GhastEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final byte DEFAULT_FIREBALL_STRENGTH = 1;
     private int fireballStrength = 1;
+    private final float field_59702 = 0.1F;
 
     public GhastEntity(EntityType<? extends GhastEntity> entityType, World world) {
         super(entityType, world);
         this.experiencePoints = 5;
-        this.moveControl = new GhastEntity.GhastMoveControl(this);
+        this.moveControl = new GhastEntity.GhastMoveControl(this, false, 0.1F);
     }
 
     @Override
@@ -85,6 +90,20 @@ public class GhastEntity extends FlyingEntity implements Monster {
     }
 
     @Override
+    protected void fall(double heightDifference, boolean onGround, BlockState state, BlockPos landedPosition) {
+    }
+
+    @Override
+    public boolean isClimbing() {
+        return false;
+    }
+
+    @Override
+    public void travel(Vec3d movementInput) {
+        this.travelFlying(movementInput, 0.02F);
+    }
+
+    @Override
     public boolean damage(ServerWorld world, DamageSource source, float amount) {
         if (isFireballFromPlayer(source)) {
             super.damage(world, source, 1000.0F);
@@ -101,7 +120,10 @@ public class GhastEntity extends FlyingEntity implements Monster {
     }
 
     public static DefaultAttributeContainer.Builder createGhastAttributes() {
-        return MobEntity.createMobAttributes().add(EntityAttributes.MAX_HEALTH, 10.0).add(EntityAttributes.FOLLOW_RANGE, 100.0);
+        return MobEntity.createMobAttributes()
+            .add(EntityAttributes.MAX_HEALTH, 10.0)
+            .add(EntityAttributes.FOLLOW_RANGE, 100.0)
+            .add(EntityAttributes.CAMERA_DISTANCE, 8.0);
     }
 
     @Override
@@ -150,11 +172,35 @@ public class GhastEntity extends FlyingEntity implements Monster {
         this.fireballStrength = nbt.getByte("ExplosionPower", (byte)1);
     }
 
-    static class FlyRandomlyGoal extends Goal {
-        private final GhastEntity ghast;
+    public static void updateYaw(MobEntity ghast) {
+        if (ghast.getTarget() == null) {
+            Vec3d vec3d = ghast.getVelocity();
+            ghast.setYaw(-((float)MathHelper.atan2(vec3d.x, vec3d.z)) * (180.0F / (float)Math.PI));
+            ghast.bodyYaw = ghast.getYaw();
+        } else {
+            LivingEntity livingEntity = ghast.getTarget();
+            double d = 64.0;
+            if (livingEntity.squaredDistanceTo(ghast) < 4096.0) {
+                double e = livingEntity.getX() - ghast.getX();
+                double f = livingEntity.getZ() - ghast.getZ();
+                ghast.setYaw(-((float)MathHelper.atan2(e, f)) * (180.0F / (float)Math.PI));
+                ghast.bodyYaw = ghast.getYaw();
+            }
+        }
+    }
 
-        public FlyRandomlyGoal(GhastEntity ghast) {
+    public static class FlyRandomlyGoal extends Goal {
+        private static final int field_59707 = 64;
+        private final MobEntity ghast;
+        private final int blockCheckDistance;
+
+        public FlyRandomlyGoal(MobEntity ghast) {
+            this(ghast, 0);
+        }
+
+        public FlyRandomlyGoal(MobEntity ghast, int blockCheckDistance) {
             this.ghast = ghast;
+            this.blockCheckDistance = blockCheckDistance;
             this.setControls(EnumSet.of(Goal.Control.MOVE));
         }
 
@@ -179,25 +225,93 @@ public class GhastEntity extends FlyingEntity implements Monster {
 
         @Override
         public void start() {
-            Random random = this.ghast.getRandom();
-            double d = this.ghast.getX() + (random.nextFloat() * 2.0F - 1.0F) * 16.0F;
-            double e = this.ghast.getY() + (random.nextFloat() * 2.0F - 1.0F) * 16.0F;
-            double f = this.ghast.getZ() + (random.nextFloat() * 2.0F - 1.0F) * 16.0F;
-            this.ghast.getMoveControl().moveTo(d, e, f, 1.0);
+            Vec3d vec3d = locateTarget(this.ghast, this.blockCheckDistance);
+            this.ghast.getMoveControl().moveTo(vec3d.getX(), vec3d.getY(), vec3d.getZ(), 1.0);
+        }
+
+        public static Vec3d locateTarget(MobEntity ghast, int blockCheckDistance) {
+            World world = ghast.getWorld();
+            Random random = ghast.getRandom();
+            Vec3d vec3d = ghast.getPos();
+            Vec3d vec3d2 = null;
+
+            for (int i = 0; i < 64; i++) {
+                vec3d2 = getTargetPos(ghast, vec3d, random);
+                if (vec3d2 != null && isTargetValid(world, vec3d2, blockCheckDistance)) {
+                    return vec3d2;
+                }
+            }
+
+            if (vec3d2 == null) {
+                vec3d2 = addRandom(vec3d, random);
+            }
+
+            BlockPos blockPos = BlockPos.ofFloored(vec3d2);
+            int j = world.getTopY(Heightmap.Type.MOTION_BLOCKING, blockPos.getX(), blockPos.getZ());
+            if (j < blockPos.getY() && j > world.getBottomY()) {
+                vec3d2 = new Vec3d(vec3d2.getX(), ghast.getY() - Math.abs(ghast.getY() - vec3d2.getY()), vec3d2.getZ());
+            }
+
+            return vec3d2;
+        }
+
+        private static boolean isTargetValid(World world, Vec3d pos, int blockCheckDistance) {
+            if (blockCheckDistance <= 0) {
+                return true;
+            }
+
+            BlockPos blockPos = BlockPos.ofFloored(pos);
+            if (!world.getBlockState(blockPos).isAir()) {
+                return false;
+            }
+
+            for (Direction direction : Direction.values()) {
+                for (int i = 1; i < blockCheckDistance; i++) {
+                    BlockPos blockPos2 = blockPos.offset(direction, i);
+                    if (!world.getBlockState(blockPos2).isAir()) {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        private static Vec3d addRandom(Vec3d pos, Random random) {
+            double d = pos.getX() + (random.nextFloat() * 2.0F - 1.0F) * 16.0F;
+            double e = pos.getY() + (random.nextFloat() * 2.0F - 1.0F) * 16.0F;
+            double f = pos.getZ() + (random.nextFloat() * 2.0F - 1.0F) * 16.0F;
+            return new Vec3d(d, e, f);
+        }
+
+        @Nullable
+        private static Vec3d getTargetPos(MobEntity ghast, Vec3d pos, Random random) {
+            Vec3d vec3d = addRandom(pos, random);
+            return ghast.hasPositionTarget() && !ghast.isInPositionTargetRange(vec3d) ? null : vec3d;
         }
     }
 
-    static class GhastMoveControl extends MoveControl {
-        private final GhastEntity ghast;
+    public static class GhastMoveControl extends MoveControl {
+        private final MobEntity ghast;
         private int collisionCheckCooldown;
+        private final boolean happy;
+        private double addedVelocityMultiplier;
 
-        public GhastMoveControl(GhastEntity ghast) {
+        public GhastMoveControl(MobEntity ghast, boolean happy, float addedVelocityMultiplier) {
             super(ghast);
             this.ghast = ghast;
+            this.happy = happy;
+            this.addedVelocityMultiplier = addedVelocityMultiplier;
         }
 
         @Override
         public void tick() {
+            if (this.ghast.isCollidable()) {
+                this.state = MoveControl.State.WAIT;
+                this.ghast.stopMovement();
+                this.ghast.setAlwaysSyncAbsolute(true);
+            }
+
             if (this.state == MoveControl.State.MOVE_TO) {
                 if (this.collisionCheckCooldown-- <= 0) {
                     this.collisionCheckCooldown = this.collisionCheckCooldown + this.ghast.getRandom().nextInt(5) + 2;
@@ -205,7 +319,7 @@ public class GhastEntity extends FlyingEntity implements Monster {
                     double d = vec3d.length();
                     vec3d = vec3d.normalize();
                     if (this.willCollide(vec3d, MathHelper.ceil(d))) {
-                        this.ghast.setVelocity(this.ghast.getVelocity().add(vec3d.multiply(0.1)));
+                        this.ghast.setVelocity(this.ghast.getVelocity().add(vec3d.multiply(this.addedVelocityMultiplier)));
                     } else {
                         this.state = MoveControl.State.WAIT;
                     }
@@ -218,7 +332,11 @@ public class GhastEntity extends FlyingEntity implements Monster {
 
             for (int i = 1; i < steps; i++) {
                 box = box.offset(direction);
-                if (!this.ghast.getWorld().isSpaceEmpty(this.ghast, box)) {
+                if (i == steps - 1 && this.happy) {
+                    box = box.expand(1.0);
+                }
+
+                if (!this.ghast.getWorld().isSpaceEmpty(this.ghast, box, this.happy && !this.ghast.isInFluid())) {
                     return false;
                 }
             }
@@ -227,10 +345,10 @@ public class GhastEntity extends FlyingEntity implements Monster {
         }
     }
 
-    static class LookAtTargetGoal extends Goal {
-        private final GhastEntity ghast;
+    public static class LookAtTargetGoal extends Goal {
+        private final MobEntity ghast;
 
-        public LookAtTargetGoal(GhastEntity ghast) {
+        public LookAtTargetGoal(MobEntity ghast) {
             this.ghast = ghast;
             this.setControls(EnumSet.of(Goal.Control.LOOK));
         }
@@ -247,20 +365,7 @@ public class GhastEntity extends FlyingEntity implements Monster {
 
         @Override
         public void tick() {
-            if (this.ghast.getTarget() == null) {
-                Vec3d vec3d = this.ghast.getVelocity();
-                this.ghast.setYaw(-((float)MathHelper.atan2(vec3d.x, vec3d.z)) * (180.0F / (float)Math.PI));
-                this.ghast.bodyYaw = this.ghast.getYaw();
-            } else {
-                LivingEntity livingEntity = this.ghast.getTarget();
-                double d = 64.0;
-                if (livingEntity.squaredDistanceTo(this.ghast) < 4096.0) {
-                    double e = livingEntity.getX() - this.ghast.getX();
-                    double f = livingEntity.getZ() - this.ghast.getZ();
-                    this.ghast.setYaw(-((float)MathHelper.atan2(e, f)) * (180.0F / (float)Math.PI));
-                    this.ghast.bodyYaw = this.ghast.getYaw();
-                }
-            }
+            GhastEntity.updateYaw(this.ghast);
         }
     }
 

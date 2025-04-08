@@ -24,7 +24,6 @@ import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.text.Texts;
-import net.minecraft.util.Colors;
 
 @Environment(EnvType.CLIENT)
 public class ExperimentalWarningScreen extends Screen {
@@ -156,7 +155,7 @@ public class ExperimentalWarningScreen extends Screen {
             public void render(
                 DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
             ) {
-                context.drawTextWithShadow(DetailsScreen.this.client.textRenderer, this.displayName, x, y, Colors.WHITE);
+                context.drawTextWithShadow(DetailsScreen.this.client.textRenderer, this.displayName, x, y, -1);
                 this.multilineDetails.drawWithShadow(context, x, y + 12, 9, -1);
             }
 

@@ -66,13 +66,14 @@ public class BirdNavigation extends EntityNavigation {
         }
     }
 
-    public void setCanPathThroughDoors(boolean canPathThroughDoors) {
-        this.nodeMaker.setCanOpenDoors(canPathThroughDoors);
-    }
-
     @Override
     public boolean isValidPosition(BlockPos pos) {
         return this.world.getBlockState(pos).hasSolidTopSurface(this.world, pos, this.entity);
+    }
+
+    @Override
+    public boolean canControlOpeningDoors() {
+        return false;
     }
 }
 

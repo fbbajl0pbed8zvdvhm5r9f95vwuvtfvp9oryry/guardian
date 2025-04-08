@@ -30,9 +30,7 @@ import net.minecraft.util.path.SymlinkFinder;
 @Environment(EnvType.CLIENT)
 public class DefaultClientResourcePackProvider extends VanillaResourcePackProvider {
     private static final PackResourceMetadata METADATA = new PackResourceMetadata(
-        Text.translatable("resourcePack.vanilla.description"),
-        SharedConstants.getGameVersion().getResourceVersion(ResourceType.CLIENT_RESOURCES),
-        Optional.empty()
+        Text.translatable("resourcePack.vanilla.description"), SharedConstants.getGameVersion().packVersion(ResourceType.CLIENT_RESOURCES), Optional.empty()
     );
     private static final ResourceMetadataMap METADATA_MAP = ResourceMetadataMap.of(PackResourceMetadata.SERIALIZER, METADATA);
     public static final String HIGH_CONTRAST_ID = "high_contrast";

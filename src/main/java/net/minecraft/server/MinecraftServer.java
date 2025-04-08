@@ -1202,7 +1202,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
 
     @Override
     public String getVersion() {
-        return SharedConstants.getGameVersion().getName();
+        return SharedConstants.getGameVersion().name();
     }
 
     @Override

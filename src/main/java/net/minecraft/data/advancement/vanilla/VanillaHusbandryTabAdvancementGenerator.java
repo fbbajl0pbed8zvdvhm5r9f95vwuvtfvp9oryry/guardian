@@ -55,6 +55,7 @@ import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.EntityTypeTags;
 import net.minecraft.registry.tag.ItemTags;
+import net.minecraft.state.property.Properties;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
@@ -663,6 +664,20 @@ public class VanillaHusbandryTabAdvancementGenerator implements AdvancementTabGe
                 )
             )
             .build(exporter, "husbandry/repair_wolf_armor");
+        Advancement.Builder.create()
+            .parent(advancementEntry)
+            .display(
+                Items.DRIED_GHAST,
+                Text.translatable("advancements.husbandry.place_dried_ghast_in_water.title"),
+                Text.translatable("advancements.husbandry.place_dried_ghast_in_water.description"),
+                null,
+                AdvancementFrame.TASK,
+                true,
+                true,
+                false
+            )
+            .criterion("place_dried_ghast_in_water", ItemCriterion.Conditions.createPlacedWithState(Blocks.DRIED_GHAST, Properties.WATERLOGGED, true))
+            .build(exporter, "husbandry/place_dried_ghast_in_water");
     }
 
     public static AdvancementEntry createBreedAllAnimalsAdvancement(

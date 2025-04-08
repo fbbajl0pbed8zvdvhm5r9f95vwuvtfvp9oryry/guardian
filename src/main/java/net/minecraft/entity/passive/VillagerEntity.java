@@ -195,7 +195,7 @@ public class VillagerEntity extends MerchantEntity implements InteractionObserve
 
     public VillagerEntity(EntityType<? extends VillagerEntity> entityType, World world, RegistryEntry<VillagerType> type) {
         super(entityType, world);
-        ((MobNavigation)this.getNavigation()).setCanPathThroughDoors(true);
+        ((MobNavigation)this.getNavigation()).setCanOpenDoors(true);
         this.getNavigation().setCanSwim(true);
         this.getNavigation().setMaxFollowRange(48.0F);
         this.setCanPickUpLoot(true);

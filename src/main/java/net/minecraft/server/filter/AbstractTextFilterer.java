@@ -190,7 +190,7 @@ public abstract class AbstractTextFilterer implements AutoCloseable {
         httpURLConnection.setRequestMethod("POST");
         httpURLConnection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
         httpURLConnection.setRequestProperty("Accept", "application/json");
-        httpURLConnection.setRequestProperty("User-Agent", "Minecraft server" + SharedConstants.getGameVersion().getName());
+        httpURLConnection.setRequestProperty("User-Agent", "Minecraft server" + SharedConstants.getGameVersion().name());
         return httpURLConnection;
     }
 

@@ -7,11 +7,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
-import net.minecraft.util.Colors;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.ChunkPos;
@@ -98,11 +97,11 @@ public class SystemToast implements Toast {
 
     @Override
     public void draw(DrawContext context, TextRenderer textRenderer, long startTime) {
-        context.drawGuiTexture(RenderLayer::getGuiTextured, TEXTURE, 0, 0, this.getWidth(), this.getHeight());
+        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, TEXTURE, 0, 0, this.getWidth(), this.getHeight());
         if (this.lines.isEmpty()) {
-            context.drawText(textRenderer, this.title, 18, 12, Colors.YELLOW, false);
+            context.drawText(textRenderer, this.title, 18, 12, -256, false);
         } else {
-            context.drawText(textRenderer, this.title, 18, 7, Colors.YELLOW, false);
+            context.drawText(textRenderer, this.title, 18, 7, -256, false);
 
             for (int i = 0; i < this.lines.size(); i++) {
                 context.drawText(textRenderer, this.lines.get(i), 18, 18 + i * 12, -1, false);

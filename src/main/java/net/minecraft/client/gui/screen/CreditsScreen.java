@@ -13,9 +13,13 @@ import java.io.Reader;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.LogoDrawer;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.block.entity.EndPortalBlockEntityRenderer;
+import net.minecraft.client.texture.TextureManager;
+import net.minecraft.client.texture.TextureSetup;
 import net.minecraft.client.util.NarratorManager;
 import net.minecraft.sound.MusicSound;
 import net.minecraft.sound.MusicType;
@@ -235,8 +239,8 @@ public class CreditsScreen extends Screen {
         int i = this.width / 2 - 128;
         int j = this.height + 50;
         float f = -this.time;
-        context.getMatrices().push();
-        context.getMatrices().translate(0.0F, f, 0.0F);
+        context.getMatrices().pushMatrix();
+        context.getMatrices().translate(0.0F, f);
         this.logoDrawer.draw(context, this.width, 1.0F, j);
         int k = j + 100;
 
@@ -244,7 +248,7 @@ public class CreditsScreen extends Screen {
             if (l == this.credits.size() - 1) {
                 float g = k + f - (this.height / 2 - 6);
                 if (g < 0.0F) {
-                    context.getMatrices().translate(0.0F, -g, 0.0F);
+                    context.getMatrices().translate(0.0F, -g);
                 }
             }
 
@@ -260,17 +264,22 @@ public class CreditsScreen extends Screen {
             k += 12;
         }
 
-        context.getMatrices().pop();
+        context.getMatrices().popMatrix();
     }
 
     private void renderVignette(DrawContext context) {
-        context.drawTexture(RenderLayer::getVignette, VIGNETTE_TEXTURE, 0, 0, 0.0F, 0.0F, this.width, this.height, this.width, this.height);
+        context.drawTexture(RenderPipelines.VIGNETTE, VIGNETTE_TEXTURE, 0, 0, 0.0F, 0.0F, this.width, this.height, this.width, this.height);
     }
 
     @Override
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         if (this.endCredits) {
-            context.fillWithLayer(RenderLayer.getEndPortal(), 0, 0, this.width, this.height, 0);
+            TextureManager textureManager = MinecraftClient.getInstance().getTextureManager();
+            TextureSetup textureSetup = TextureSetup.of(
+                textureManager.getTexture(EndPortalBlockEntityRenderer.SKY_TEXTURE).getGlTexture(),
+                textureManager.getTexture(EndPortalBlockEntityRenderer.PORTAL_TEXTURE).getGlTexture()
+            );
+            context.fill(RenderPipelines.END_PORTAL, textureSetup, 0, 0, this.width, this.height);
         } else {
             super.renderBackground(context, mouseX, mouseY, deltaTicks);
         }

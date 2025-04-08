@@ -8,8 +8,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.GuiLayer;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.recipe.display.SlotDisplay;
@@ -48,6 +48,7 @@ public class GhostRecipe {
         this.items.forEach((slot, item) -> {
             int i = slot.x;
             int j = slot.y;
+            context.pushGuiLayer(GuiLayer.SCREEN_SLOT_HIGHLIGHT_BACK_GHOST);
             if (item.isResultSlot && resultHasPadding) {
                 context.fill(i - 4, j - 4, i + 20, j + 20, 822018048);
             } else {
@@ -55,8 +56,11 @@ public class GhostRecipe {
             }
 
             ItemStack itemStack = item.get(this.currentIndexProvider.currentIndex());
+            context.putGuiLayerLast(GuiLayer.SCREEN_SLOT);
             context.drawItemWithoutEntity(itemStack, i, j);
-            context.fill(RenderLayer.getGuiGhostRecipeOverlay(), i, j, i + 16, j + 16, 822083583);
+            context.putGuiLayerLast(GuiLayer.SCREEN_SLOT_HIGHLIGHT_FRONT_GHOST);
+            context.fill(i, j, i + 16, j + 16, 822083583);
+            context.popGuiLayer();
             if (item.isResultSlot) {
                 context.drawStackOverlay(client.textRenderer, itemStack, i, j);
             }

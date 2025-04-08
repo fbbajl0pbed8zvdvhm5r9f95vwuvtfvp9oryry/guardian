@@ -53,6 +53,7 @@ import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.DefaultAttributeRegistry;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
+import net.minecraft.entity.attribute.EntityAttributeModifiedCallback;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.boss.WitherEntity;
@@ -108,6 +109,7 @@ import net.minecraft.registry.tag.TagKey;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.Team;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.network.ServerWaypointHandler;
 import net.minecraft.server.world.ServerChunkManager;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.BlockSoundGroup;
@@ -135,13 +137,15 @@ import net.minecraft.world.GameRules;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
+import net.minecraft.world.waypoint.ServerWaypoint;
+import net.minecraft.world.waypoint.Waypoint;
 import org.jetbrains.annotations.Contract;
 import org.slf4j.Logger;
 
 /**
  * Represents an entity which has a health value and can receive damage.
  */
-public abstract class LivingEntity extends Entity implements Attackable {
+public abstract class LivingEntity extends Entity implements Attackable, EntityAttributeModifiedCallback, ServerWaypoint {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String ACTIVE_EFFECTS_NBT_KEY = "active_effects";
     private static final Identifier POWDER_SNOW_SPEED_MODIFIER_ID = Identifier.ofVanilla("powder_snow");
@@ -257,10 +261,11 @@ public abstract class LivingEntity extends Entity implements Attackable {
         EquipmentSlot.class
     );
     protected final EntityEquipment equipment;
+    private Waypoint.Config waypointConfig = new Waypoint.Config();
 
     protected LivingEntity(EntityType<? extends LivingEntity> entityType, World world) {
         super(entityType, world);
-        this.attributes = new AttributeContainer(DefaultAttributeRegistry.get(entityType));
+        this.attributes = new AttributeContainer(DefaultAttributeRegistry.get(entityType), this);
         this.setHealth(this.getMaxHealth());
         this.equipment = this.createEquipment();
         this.intersectionChecked = true;
@@ -327,7 +332,9 @@ public abstract class LivingEntity extends Entity implements Attackable {
             .add(EntityAttributes.EXPLOSION_KNOCKBACK_RESISTANCE)
             .add(EntityAttributes.WATER_MOVEMENT_EFFICIENCY)
             .add(EntityAttributes.MOVEMENT_EFFICIENCY)
-            .add(EntityAttributes.ATTACK_KNOCKBACK);
+            .add(EntityAttributes.ATTACK_KNOCKBACK)
+            .add(EntityAttributes.CAMERA_DISTANCE)
+            .add(EntityAttributes.WAYPOINT_TRANSMIT_RANGE);
     }
 
     @Override
@@ -364,7 +371,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
         }
     }
 
-    public final boolean canBreatheInWater() {
+    public boolean canBreatheInWater() {
         return this.getType().isIn(EntityTypeTags.CAN_BREATHE_UNDER_WATER);
     }
 
@@ -724,6 +731,14 @@ public abstract class LivingEntity extends Entity implements Attackable {
         this.brain.forgetAll();
     }
 
+    @Override
+    public void onRemove(Entity.RemovalReason reason) {
+        super.onRemove(reason);
+        if (this.getWorld() instanceof ServerWorld serverWorld) {
+            serverWorld.getWaypointHandler().onUntrack(this);
+        }
+    }
+
     protected void onRemoval(ServerWorld world, Entity.RemovalReason reason) {
         for (StatusEffectInstance statusEffectInstance : this.getStatusEffects()) {
             statusEffectInstance.onEntityRemoval(world, this, reason);
@@ -762,6 +777,8 @@ public abstract class LivingEntity extends Entity implements Attackable {
         if (!this.equipment.isEmpty()) {
             nbt.put("equipment", EntityEquipment.CODEC, registryOps, this.equipment);
         }
+
+        nbt.put("locator_bar_icon", Waypoint.Config.CODEC, registryOps, this.waypointConfig);
     }
 
     @Nullable
@@ -824,6 +841,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
         this.attackerReference = LazyEntityReference.fromNbt(nbt, "last_hurt_by_mob");
         this.lastAttackedTime = nbt.getInt("ticks_since_last_hurt_by_mob", 0) + this.age;
         this.equipment.copyFrom(nbt.get("equipment", EntityEquipment.CODEC, registryOps).orElseGet(EntityEquipment::new));
+        this.waypointConfig = nbt.get("locator_bar_icon", Waypoint.Config.CODEC, registryOps).orElseGet(Waypoint.Config::new);
     }
 
     protected void tickStatusEffects() {
@@ -2387,6 +2405,26 @@ public abstract class LivingEntity extends Entity implements Attackable {
         }
     }
 
+    protected void travelFlying(Vec3d movementInput, float speed) {
+        this.travelFlying(movementInput, 0.02F, 0.02F, speed);
+    }
+
+    protected void travelFlying(Vec3d movementInput, float inWaterSpeed, float inLavaSpeed, float regularSpeed) {
+        if (this.isTouchingWater()) {
+            this.updateVelocity(inWaterSpeed, movementInput);
+            this.move(MovementType.SELF, this.getVelocity());
+            this.setVelocity(this.getVelocity().multiply(0.8F));
+        } else if (this.isInLava()) {
+            this.updateVelocity(inLavaSpeed, movementInput);
+            this.move(MovementType.SELF, this.getVelocity());
+            this.setVelocity(this.getVelocity().multiply(0.5));
+        } else {
+            this.updateVelocity(regularSpeed, movementInput);
+            this.move(MovementType.SELF, this.getVelocity());
+            this.setVelocity(this.getVelocity().multiply(0.91F));
+        }
+    }
+
     private void travelMidAir(Vec3d movementInput) {
         BlockPos blockPos = this.getVelocityAffectingPos();
         float f = this.isOnGround() ? this.getWorld().getBlockState(blockPos).getBlock().getSlipperiness() : 1.0F;
@@ -2994,6 +3032,10 @@ public abstract class LivingEntity extends Entity implements Attackable {
 
     public boolean hurtByWater() {
         return false;
+    }
+
+    public boolean isJumping() {
+        return this.jumping;
     }
 
     protected void tickGliding() {
@@ -3843,6 +3885,43 @@ public abstract class LivingEntity extends Entity implements Attackable {
     @VisibleForTesting
     public int getPlayerHitTimer() {
         return this.playerHitTimer;
+    }
+
+    @Override
+    public boolean hasWaypoint() {
+        return this.getAttributeValue(EntityAttributes.WAYPOINT_TRANSMIT_RANGE) > 0.0;
+    }
+
+    @Override
+    public Optional<ServerWaypoint.WaypointTracker> createTracker(ServerPlayerEntity receiver) {
+        if (this.firstUpdate || receiver == this) {
+            return Optional.empty();
+        } else if (ServerWaypoint.canReceive(this, receiver)) {
+            return Optional.empty();
+        } else if (ServerWaypoint.isFar(this, receiver)) {
+            return Optional.of(new ServerWaypoint.AzimuthWaypointTracker(this, this.waypointConfig, receiver));
+        } else {
+            return !ServerWaypoint.canReceive(this.getChunkPos(), receiver)
+                ? Optional.of(new ServerWaypoint.ChunkWaypointTracker(this, this.waypointConfig, receiver))
+                : Optional.of(new ServerWaypoint.PositionalWaypointTracker(this, this.waypointConfig, receiver));
+        }
+    }
+
+    @Override
+    public Waypoint.Config getWaypointConfig() {
+        return this.waypointConfig;
+    }
+
+    @Override
+    public void onAttributeModified(EntityAttributeInstance attribute) {
+        if (this.getWorld() instanceof ServerWorld serverWorld && !this.firstUpdate && attribute.getAttribute() == EntityAttributes.WAYPOINT_TRANSMIT_RANGE) {
+            ServerWaypointHandler serverWaypointHandler = serverWorld.getWaypointHandler();
+            if (attribute.getValue() > 0.0) {
+                serverWaypointHandler.onTrack(this);
+            } else {
+                serverWaypointHandler.onUntrack(this);
+            }
+        }
     }
 
     public record FallSounds(SoundEvent small, SoundEvent big) {

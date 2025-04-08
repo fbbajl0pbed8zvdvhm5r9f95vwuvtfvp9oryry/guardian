@@ -28,7 +28,7 @@ import net.minecraft.entity.ai.brain.task.TaskTriggerer;
 import net.minecraft.entity.ai.brain.task.UpdateAttackTargetTask;
 import net.minecraft.entity.ai.brain.task.UpdateLookControlTask;
 import net.minecraft.entity.ai.brain.task.WaitTask;
-import net.minecraft.entity.ai.brain.task.WalkTowardsClosestAdultTask;
+import net.minecraft.entity.ai.brain.task.WalkTowardsEntityTask;
 import net.minecraft.entity.passive.PassiveEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
@@ -82,7 +82,7 @@ public class HoglinBrain {
                     HoglinEntity::isAdult, GoToRememberedPositionTask.createEntityBased(MemoryModuleType.NEAREST_VISIBLE_ADULT_PIGLIN, 0.4F, 8, false)
                 ),
                 LookAtMobWithIntervalTask.follow(8.0F, UniformIntProvider.create(30, 60)),
-                WalkTowardsClosestAdultTask.create(WALK_TOWARD_CLOSEST_ADULT_RANGE, 0.6F),
+                WalkTowardsEntityTask.createNearestVisibleAdult(WALK_TOWARD_CLOSEST_ADULT_RANGE, 0.6F),
                 makeRandomWalkTask()
             )
         );

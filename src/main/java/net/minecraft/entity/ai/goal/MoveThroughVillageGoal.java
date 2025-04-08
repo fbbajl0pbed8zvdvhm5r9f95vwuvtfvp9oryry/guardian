@@ -99,18 +99,18 @@ public class MoveThroughVillageGoal extends Goal {
 
         this.target = optional.get().toImmutable();
         MobNavigation mobNavigation = (MobNavigation)this.mob.getNavigation();
-        mobNavigation.setCanPathThroughDoors(this.doorPassingThroughGetter.getAsBoolean());
+        mobNavigation.setCanOpenDoors(this.doorPassingThroughGetter.getAsBoolean());
         this.targetPath = mobNavigation.findPathTo(this.target, 0);
-        mobNavigation.setCanPathThroughDoors(true);
+        mobNavigation.setCanOpenDoors(true);
         if (this.targetPath == null) {
             Vec3d vec3d2 = NoPenaltyTargeting.findTo(this.mob, 10, 7, Vec3d.ofBottomCenter(this.target), (float) (Math.PI / 2));
             if (vec3d2 == null) {
                 return false;
             }
 
-            mobNavigation.setCanPathThroughDoors(this.doorPassingThroughGetter.getAsBoolean());
+            mobNavigation.setCanOpenDoors(this.doorPassingThroughGetter.getAsBoolean());
             this.targetPath = this.mob.getNavigation().findPathTo(vec3d2.x, vec3d2.y, vec3d2.z, 0);
-            mobNavigation.setCanPathThroughDoors(true);
+            mobNavigation.setCanOpenDoors(true);
             if (this.targetPath == null) {
                 return false;
             }

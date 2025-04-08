@@ -36,7 +36,7 @@ public class RealmsConnection {
     public void connect(final RealmsServer server, ServerAddress address) {
         final MinecraftClient minecraftClient = MinecraftClient.getInstance();
         minecraftClient.loadBlockList();
-        minecraftClient.getNarratorManager().narrate(Text.translatable("mco.connect.success"));
+        minecraftClient.getNarratorManager().narrateSystemImmediately(Text.translatable("mco.connect.success"));
         final String string = address.getAddress();
         final int i = address.getPort();
         (new Thread("Realms-connect-task") {

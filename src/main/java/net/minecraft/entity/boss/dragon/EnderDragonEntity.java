@@ -127,7 +127,7 @@ public class EnderDragonEntity extends MobEntity implements Monster {
     }
 
     public static DefaultAttributeContainer.Builder createEnderDragonAttributes() {
-        return MobEntity.createMobAttributes().add(EntityAttributes.MAX_HEALTH, 200.0);
+        return MobEntity.createMobAttributes().add(EntityAttributes.MAX_HEALTH, 200.0).add(EntityAttributes.CAMERA_DISTANCE, 16.0);
     }
 
     @Override

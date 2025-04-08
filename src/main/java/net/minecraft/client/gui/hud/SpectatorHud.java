@@ -4,12 +4,12 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.hud.spectator.SpectatorMenu;
 import net.minecraft.client.gui.hud.spectator.SpectatorMenuCloseCallback;
 import net.minecraft.client.gui.hud.spectator.SpectatorMenuCommand;
 import net.minecraft.client.gui.hud.spectator.SpectatorMenuState;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
@@ -53,21 +53,18 @@ public class SpectatorHud implements SpectatorMenuCloseCallback {
                 this.spectatorMenu.close();
             } else {
                 int i = context.getScaledWindowWidth() / 2;
-                context.getMatrices().push();
-                context.getMatrices().translate(0.0F, 0.0F, -90.0F);
                 int j = MathHelper.floor(context.getScaledWindowHeight() - 22.0F * f);
                 SpectatorMenuState spectatorMenuState = this.spectatorMenu.getCurrentState();
                 this.renderSpectatorMenu(context, f, i, j, spectatorMenuState);
-                context.getMatrices().pop();
             }
         }
     }
 
     protected void renderSpectatorMenu(DrawContext context, float height, int x, int y, SpectatorMenuState state) {
         int i = ColorHelper.getWhite(height);
-        context.drawGuiTexture(RenderLayer::getGuiTextured, HOTBAR_TEXTURE, x - 91, y, 182, 22, i);
+        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, HOTBAR_TEXTURE, x - 91, y, 182, 22, i);
         if (state.getSelectedSlot() >= 0) {
-            context.drawGuiTexture(RenderLayer::getGuiTextured, HOTBAR_SELECTION_TEXTURE, x - 91 - 1 + state.getSelectedSlot() * 20, y - 1, 24, 23, i);
+            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, HOTBAR_SELECTION_TEXTURE, x - 91 - 1 + state.getSelectedSlot() * 20, y - 1, 24, 23, i);
         }
 
         for (int j = 0; j < 9; j++) {
@@ -77,11 +74,11 @@ public class SpectatorHud implements SpectatorMenuCloseCallback {
 
     private void renderSpectatorCommand(DrawContext drawContext, int slot, int x, float y, float height, SpectatorMenuCommand spectatorMenuCommand) {
         if (spectatorMenuCommand != SpectatorMenu.BLANK_COMMAND) {
-            drawContext.getMatrices().push();
-            drawContext.getMatrices().translate(x, y, 0.0F);
+            drawContext.getMatrices().pushMatrix();
+            drawContext.getMatrices().translate(x, y);
             float f = spectatorMenuCommand.isEnabled() ? 1.0F : 0.25F;
             spectatorMenuCommand.renderIcon(drawContext, f, height);
-            drawContext.getMatrices().pop();
+            drawContext.getMatrices().popMatrix();
             int i = (int)(height * 255.0F);
             if (i > 3 && spectatorMenuCommand.isEnabled()) {
                 Text text = this.client.options.hotbarKeys[slot].getBoundKeyLocalizedText();

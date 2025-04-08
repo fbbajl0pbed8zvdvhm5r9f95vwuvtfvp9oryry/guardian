@@ -2,9 +2,9 @@ package net.minecraft.client.gui.screen.ingame;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.c2s.play.SelectMerchantTradeC2SPacket;
@@ -105,7 +105,7 @@ public class MerchantScreen extends HandledScreen<MerchantScreenHandler> {
     protected void drawBackground(DrawContext context, float deltaTicks, int mouseX, int mouseY) {
         int i = (this.width - this.backgroundWidth) / 2;
         int j = (this.height - this.backgroundHeight) / 2;
-        context.drawTexture(RenderLayer::getGuiTextured, TEXTURE, i, j, 0.0F, 0.0F, this.backgroundWidth, this.backgroundHeight, 512, 256);
+        context.drawTexture(RenderPipelines.GUI_TEXTURED, TEXTURE, i, j, 0.0F, 0.0F, this.backgroundWidth, this.backgroundHeight, 512, 256);
         TradeOfferList tradeOfferList = this.handler.getRecipes();
         if (!tradeOfferList.isEmpty()) {
             int k = this.selectedIndex;
@@ -115,7 +115,7 @@ public class MerchantScreen extends HandledScreen<MerchantScreenHandler> {
 
             TradeOffer tradeOffer = tradeOfferList.get(k);
             if (tradeOffer.isDisabled()) {
-                context.drawGuiTexture(RenderLayer::getGuiTextured, OUT_OF_STOCK_TEXTURE, this.x + 83 + 99, this.y + 35, 28, 21);
+                context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, OUT_OF_STOCK_TEXTURE, this.x + 83 + 99, this.y + 35, 28, 21);
             }
         }
     }
@@ -124,17 +124,17 @@ public class MerchantScreen extends HandledScreen<MerchantScreenHandler> {
         int i = this.handler.getLevelProgress();
         int j = this.handler.getExperience();
         if (i < 5) {
-            context.drawGuiTexture(RenderLayer::getGuiTextured, EXPERIENCE_BAR_BACKGROUND_TEXTURE, x + 136, y + 16, 102, 5);
+            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, EXPERIENCE_BAR_BACKGROUND_TEXTURE, x + 136, y + 16, 102, 5);
             int k = VillagerData.getLowerLevelExperience(i);
             if (j >= k && VillagerData.canLevelUp(i)) {
                 int l = 102;
                 float f = 102.0F / (VillagerData.getUpperLevelExperience(i) - k);
                 int m = Math.min(MathHelper.floor(f * (j - k)), 102);
-                context.drawGuiTexture(RenderLayer::getGuiTextured, EXPERIENCE_BAR_CURRENT_TEXTURE, 102, 5, 0, 0, x + 136, y + 16, m, 5);
+                context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, EXPERIENCE_BAR_CURRENT_TEXTURE, 102, 5, 0, 0, x + 136, y + 16, m, 5);
                 int n = this.handler.getMerchantRewardedExperience();
                 if (n > 0) {
                     int o = Math.min(MathHelper.floor(n * f), 102 - m);
-                    context.drawGuiTexture(RenderLayer::getGuiTextured, EXPERIENCE_BAR_RESULT_TEXTURE, 102, 5, m, 0, x + 136 + m, y + 16, o, 5);
+                    context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, EXPERIENCE_BAR_RESULT_TEXTURE, 102, 5, m, 0, x + 136 + m, y + 16, o, 5);
                 }
             }
         }
@@ -151,9 +151,9 @@ public class MerchantScreen extends HandledScreen<MerchantScreenHandler> {
                 m = 113;
             }
 
-            context.drawGuiTexture(RenderLayer::getGuiTextured, SCROLLER_TEXTURE, x + 94, y + 18 + m, 6, 27);
+            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, SCROLLER_TEXTURE, x + 94, y + 18 + m, 6, 27);
         } else {
-            context.drawGuiTexture(RenderLayer::getGuiTextured, SCROLLER_DISABLED_TEXTURE, x + 94, y + 18, 6, 27);
+            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, SCROLLER_DISABLED_TEXTURE, x + 94, y + 18, 6, 27);
         }
     }
 
@@ -175,8 +175,6 @@ public class MerchantScreen extends HandledScreen<MerchantScreenHandler> {
                     ItemStack itemStack2 = tradeOffer.getDisplayedFirstBuyItem();
                     ItemStack itemStack3 = tradeOffer.getDisplayedSecondBuyItem();
                     ItemStack itemStack4 = tradeOffer.getSellItem();
-                    context.getMatrices().push();
-                    context.getMatrices().translate(0.0F, 0.0F, 100.0F);
                     int n = k + 2;
                     this.renderFirstBuyItem(context, itemStack2, itemStack, l, n);
                     if (!itemStack3.isEmpty()) {
@@ -187,7 +185,6 @@ public class MerchantScreen extends HandledScreen<MerchantScreenHandler> {
                     this.renderArrow(context, tradeOffer, i, n);
                     context.drawItemWithoutEntity(itemStack4, i + 5 + 68, n);
                     context.drawStackOverlay(this.textRenderer, itemStack4, i + 5 + 68, n);
-                    context.getMatrices().pop();
                     k += 20;
                     m++;
                 } else {
@@ -219,9 +216,9 @@ public class MerchantScreen extends HandledScreen<MerchantScreenHandler> {
 
     private void renderArrow(DrawContext context, TradeOffer tradeOffer, int x, int y) {
         if (tradeOffer.isDisabled()) {
-            context.drawGuiTexture(RenderLayer::getGuiTextured, TRADE_ARROW_OUT_OF_STOCK_TEXTURE, x + 5 + 35 + 20, y + 3, 10, 9);
+            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, TRADE_ARROW_OUT_OF_STOCK_TEXTURE, x + 5 + 35 + 20, y + 3, 10, 9);
         } else {
-            context.drawGuiTexture(RenderLayer::getGuiTextured, TRADE_ARROW_TEXTURE, x + 5 + 35 + 20, y + 3, 10, 9);
+            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, TRADE_ARROW_TEXTURE, x + 5 + 35 + 20, y + 3, 10, 9);
         }
     }
 
@@ -230,12 +227,13 @@ public class MerchantScreen extends HandledScreen<MerchantScreenHandler> {
         if (originalFirstBuyItem.getCount() == adjustedFirstBuyItem.getCount()) {
             context.drawStackOverlay(this.textRenderer, adjustedFirstBuyItem, x, y);
         } else {
-            context.drawStackOverlay(this.textRenderer, originalFirstBuyItem, x, y, originalFirstBuyItem.getCount() == 1 ? "1" : null);
-            context.drawStackOverlay(this.textRenderer, adjustedFirstBuyItem, x + 14, y, adjustedFirstBuyItem.getCount() == 1 ? "1" : null);
-            context.getMatrices().push();
-            context.getMatrices().translate(0.0F, 0.0F, 300.0F);
-            context.drawGuiTexture(RenderLayer::getGuiTextured, DISCOUNT_STRIKETHROUGH_TEXTURE, x + 7, y + 12, 9, 2);
-            context.getMatrices().pop();
+            context.drawStackOverlay(
+                DrawContext.GuiType.SCREEN, this.textRenderer, originalFirstBuyItem, x, y, originalFirstBuyItem.getCount() == 1 ? "1" : null
+            );
+            context.drawStackOverlay(
+                DrawContext.GuiType.SCREEN, this.textRenderer, adjustedFirstBuyItem, x + 14, y, adjustedFirstBuyItem.getCount() == 1 ? "1" : null
+            );
+            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, DISCOUNT_STRIKETHROUGH_TEXTURE, x + 7, y + 12, 9, 2);
         }
     }
 

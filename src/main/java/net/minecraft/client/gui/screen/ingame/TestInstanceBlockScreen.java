@@ -92,7 +92,7 @@ public class TestInstanceBlockScreen extends Screen {
                 .values(BlockRotation.values())
                 .initially(this.testInstanceBlockEntity.getRotation())
                 .omitKeyText()
-                .build(this.getX(l++, 5), 160, getRoundedWidth(5), 20, ROTATION_TEXT, (cyclingButtonWidget, blockRotation) -> this.refresh())
+                .build(this.getX(l++, 5), 160, getRoundedWidth(5), 20, ROTATION_TEXT, (button, rotation) -> this.refresh())
         );
         this.entitiesButton = this.addDrawableChild(
             CyclingButtonWidget.onOffBuilder(!this.testInstanceBlockEntity.shouldIgnoreEntities())
@@ -100,22 +100,22 @@ public class TestInstanceBlockScreen extends Screen {
                 .build(this.getX(l++, 5), 160, getRoundedWidth(5), 20, ENTITIES_TEXT)
         );
         l = 0;
-        this.addDrawableChild(ButtonWidget.builder(Text.translatable("test_instance.action.reset"), buttonWidget -> {
+        this.addDrawableChild(ButtonWidget.builder(Text.translatable("test_instance.action.reset"), button -> {
             this.executeAction(TestInstanceBlockActionC2SPacket.Action.RESET);
             this.client.setScreen(null);
         }).dimensions(this.getX(l++, j), 185, k, 20).build());
-        this.saveButton = this.addDrawableChild(ButtonWidget.builder(Text.translatable("test_instance.action.save"), buttonWidget -> {
+        this.saveButton = this.addDrawableChild(ButtonWidget.builder(Text.translatable("test_instance.action.save"), button -> {
             this.executeAction(TestInstanceBlockActionC2SPacket.Action.SAVE);
             this.client.setScreen(null);
         }).dimensions(this.getX(l++, j), 185, k, 20).build());
         if (bl) {
-            this.exportButton = this.addDrawableChild(ButtonWidget.builder(Text.literal("Export Structure"), buttonWidget -> {
+            this.exportButton = this.addDrawableChild(ButtonWidget.builder(Text.literal("Export Structure"), button -> {
                 this.executeAction(TestInstanceBlockActionC2SPacket.Action.EXPORT);
                 this.client.setScreen(null);
             }).dimensions(this.getX(l++, j), 185, k, 20).build());
         }
 
-        this.addDrawableChild(ButtonWidget.builder(Text.translatable("test_instance.action.run"), buttonWidget -> {
+        this.addDrawableChild(ButtonWidget.builder(Text.translatable("test_instance.action.run"), button -> {
             this.executeAction(TestInstanceBlockActionC2SPacket.Action.RUN);
             this.client.setScreen(null);
         }).dimensions(this.getX(0, 3), 210, getRoundedWidth(3), 20).build());

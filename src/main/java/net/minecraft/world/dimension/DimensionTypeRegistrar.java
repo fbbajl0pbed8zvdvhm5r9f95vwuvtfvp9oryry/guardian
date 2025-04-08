@@ -1,5 +1,6 @@
 package net.minecraft.world.dimension;
 
+import java.util.Optional;
 import java.util.OptionalLong;
 import net.minecraft.registry.Registerable;
 import net.minecraft.registry.tag.BlockTags;
@@ -25,6 +26,7 @@ public class DimensionTypeRegistrar {
                 BlockTags.INFINIBURN_OVERWORLD,
                 DimensionTypes.OVERWORLD_ID,
                 0.0F,
+                Optional.of(192),
                 new DimensionType.MonsterSettings(false, true, UniformIntProvider.create(0, 7), 0)
             )
         );
@@ -45,6 +47,7 @@ public class DimensionTypeRegistrar {
                 BlockTags.INFINIBURN_NETHER,
                 DimensionTypes.THE_NETHER_ID,
                 0.1F,
+                Optional.empty(),
                 new DimensionType.MonsterSettings(true, false, ConstantIntProvider.create(7), 15)
             )
         );
@@ -65,6 +68,7 @@ public class DimensionTypeRegistrar {
                 BlockTags.INFINIBURN_END,
                 DimensionTypes.THE_END_ID,
                 0.0F,
+                Optional.empty(),
                 new DimensionType.MonsterSettings(false, true, UniformIntProvider.create(0, 7), 0)
             )
         );
@@ -85,6 +89,7 @@ public class DimensionTypeRegistrar {
                 BlockTags.INFINIBURN_OVERWORLD,
                 DimensionTypes.OVERWORLD_ID,
                 0.0F,
+                Optional.of(192),
                 new DimensionType.MonsterSettings(false, true, UniformIntProvider.create(0, 7), 0)
             )
         );

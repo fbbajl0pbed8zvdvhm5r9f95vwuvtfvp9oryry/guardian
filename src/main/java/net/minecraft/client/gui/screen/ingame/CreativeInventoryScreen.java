@@ -13,13 +13,13 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.option.HotbarStorage;
 import net.minecraft.client.option.HotbarStorageEntry;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.search.SearchManager;
 import net.minecraft.client.search.SearchProvider;
 import net.minecraft.client.util.InputUtil;
@@ -746,7 +746,7 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
         }
 
         context.drawTexture(
-            RenderLayer::getGuiTextured, selectedTab.getTexture(), this.x, this.y, 0.0F, 0.0F, this.backgroundWidth, this.backgroundHeight, 256, 256
+            RenderPipelines.GUI_TEXTURED, selectedTab.getTexture(), this.x, this.y, 0.0F, 0.0F, this.backgroundWidth, this.backgroundHeight, 256, 256
         );
         this.searchBox.render(context, mouseX, mouseY, deltaTicks);
         int i = this.x + 175;
@@ -754,7 +754,7 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
         int k = j + 112;
         if (selectedTab.hasScrollbar()) {
             Identifier identifier = this.hasScrollbar() ? SCROLLER_TEXTURE : SCROLLER_DISABLED_TEXTURE;
-            context.drawGuiTexture(RenderLayer::getGuiTextured, identifier, i, j + (int)((k - j - 17) * this.scrollPosition), 12, 15);
+            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, i, j + (int)((k - j - 17) * this.scrollPosition), 12, 15);
         }
 
         this.renderTabIcon(context, selectedTab);
@@ -815,15 +815,12 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
             identifiers = bl ? TAB_BOTTOM_SELECTED_TEXTURES : TAB_BOTTOM_UNSELECTED_TEXTURES;
         }
 
-        context.drawGuiTexture(RenderLayer::getGuiTextured, identifiers[MathHelper.clamp(i, 0, identifiers.length)], j, k, 26, 32);
-        context.getMatrices().push();
-        context.getMatrices().translate(0.0F, 0.0F, 100.0F);
+        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifiers[MathHelper.clamp(i, 0, identifiers.length)], j, k, 26, 32);
         j += 5;
         k += 8 + (bl2 ? 1 : -1);
         ItemStack itemStack = group.getIcon();
         context.drawItem(itemStack, j, k);
         context.drawStackOverlay(this.textRenderer, itemStack, j, k);
-        context.getMatrices().pop();
     }
 
     public boolean isInventoryTabSelected() {
@@ -851,7 +848,7 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
             Text text2 = client.options.loadToolbarActivatorKey.getBoundKeyLocalizedText();
             Text text3 = Text.translatable("inventory.hotbarSaved", text2, text);
             client.inGameHud.setOverlayMessage(text3, false);
-            client.getNarratorManager().narrate(text3);
+            client.getNarratorManager().narrateSystemImmediately(text3);
             hotbarStorage.save();
         }
     }

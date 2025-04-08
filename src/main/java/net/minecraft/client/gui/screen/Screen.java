@@ -14,11 +14,13 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.AbstractParentElement;
 import net.minecraft.client.gui.CubeMapRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.Drawable;
 import net.minecraft.client.gui.Element;
+import net.minecraft.client.gui.GuiLayer;
 import net.minecraft.client.gui.RotatingCubeMapRenderer;
 import net.minecraft.client.gui.ScreenRect;
 import net.minecraft.client.gui.Selectable;
@@ -34,7 +36,6 @@ import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.tooltip.TooltipPositioner;
 import net.minecraft.client.gui.widget.CyclingButtonWidget;
 import net.minecraft.client.option.NarratorMode;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -106,17 +107,22 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
     }
 
     public final void renderWithTooltip(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        context.pushGuiLayer(GuiLayer.SCREEN_BACKGROUND);
+        this.renderBackground(context, mouseX, mouseY, deltaTicks);
+        context.putGuiLayerLast(GuiLayer.SCREEN);
         this.render(context, mouseX, mouseY, deltaTicks);
         if (this.tooltip != null) {
+            context.pushGuiLayer(GuiLayer.SCREEN_TOOLTIP);
             context.drawTooltip(this.textRenderer, this.tooltip.tooltip(), this.tooltip.positioner(), mouseX, mouseY);
             this.tooltip = null;
+            context.popGuiLayer();
         }
+
+        context.popGuiLayer();
     }
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-        this.renderBackground(context, mouseX, mouseY, deltaTicks);
-
         for (Drawable drawable : this.drawables) {
             drawable.render(context, mouseX, mouseY, deltaTicks);
         }
@@ -402,7 +408,7 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
 
     public static void renderBackgroundTexture(DrawContext context, Identifier texture, int x, int y, float u, float v, int width, int height) {
         int i = 32;
-        context.drawTexture(RenderLayer::getGuiTextured, texture, x, y, u, v, width, height, 32, 32);
+        context.drawTexture(RenderPipelines.GUI_TEXTURED, texture, x, y, u, v, width, height, 32, 32);
     }
 
     /**
@@ -538,7 +544,7 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
         this.narrator.buildNarrations(this::addScreenNarrations);
         String string = this.narrator.buildNarratorText(!onlyChangedNarrations);
         if (!string.isEmpty()) {
-            this.client.getNarratorManager().narrate(string);
+            this.client.getNarratorManager().narrateSystemImmediately(string);
         }
     }
 

@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.pattern.CachedBlockPosition;
 import net.minecraft.command.ArgumentGetter;
@@ -184,7 +185,10 @@ public class FillCommand {
             throw TOO_BIG_EXCEPTION.create(j, i);
         }
 
-        List<BlockPos> list = Lists.newArrayList();
+        record Replaced(BlockPos pos, BlockState oldState) {
+        }
+
+        List<Replaced> list = Lists.newArrayList();
         ServerWorld serverWorld = source.getWorld();
         if (serverWorld.isDebugWorld()) {
             throw FAILED_EXCEPTION.create();
@@ -194,6 +198,7 @@ public class FillCommand {
 
         for (BlockPos blockPos : BlockPos.iterate(range.getMinX(), range.getMinY(), range.getMinZ(), range.getMaxX(), range.getMaxY(), range.getMaxZ())) {
             if (filter == null || filter.test(new CachedBlockPosition(serverWorld, blockPos, true))) {
+                BlockState blockState = serverWorld.getBlockState(blockPos);
                 boolean bl = false;
                 if (mode.postProcessor.affect(serverWorld, blockPos)) {
                     bl = true;
@@ -214,7 +219,7 @@ public class FillCommand {
                     }
                 } else {
                     if (!strict) {
-                        list.add(blockPos.toImmutable());
+                        list.add(new Replaced(blockPos.toImmutable(), blockState));
                     }
 
                     k++;
@@ -222,9 +227,8 @@ public class FillCommand {
             }
         }
 
-        for (BlockPos blockPos2 : list) {
-            Block block2 = serverWorld.getBlockState(blockPos2).getBlock();
-            serverWorld.updateNeighbors(blockPos2, block2);
+        for (Replaced replaced : list) {
+            serverWorld.onStateReplacedWithCommands(replaced.pos, replaced.oldState);
         }
 
         if (k == 0) {

@@ -11,6 +11,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.Drawable;
 import net.minecraft.client.gui.Element;
@@ -28,7 +29,6 @@ import net.minecraft.client.input.KeyCodes;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.client.recipebook.ClientRecipeBook;
 import net.minecraft.client.recipebook.RecipeBookType;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.resource.language.LanguageDefinition;
 import net.minecraft.client.resource.language.LanguageManager;
 import net.minecraft.item.Item;
@@ -307,11 +307,9 @@ public abstract class RecipeBookWidget<T extends AbstractRecipeScreenHandler> im
                 this.displayTime += deltaTicks;
             }
 
-            context.getMatrices().push();
-            context.getMatrices().translate(0.0F, 0.0F, 100.0F);
             int i = this.getLeft();
             int j = this.getTop();
-            context.drawTexture(RenderLayer::getGuiTextured, TEXTURE, i, j, 1.0F, 1.0F, 147, 166, 256, 256);
+            context.drawTexture(RenderPipelines.GUI_TEXTURED, TEXTURE, i, j, 1.0F, 1.0F, 147, 166, 256, 256);
             this.searchField.render(context, mouseX, mouseY, deltaTicks);
 
             for (RecipeGroupButtonWidget recipeGroupButtonWidget : this.tabButtons) {
@@ -320,7 +318,6 @@ public abstract class RecipeBookWidget<T extends AbstractRecipeScreenHandler> im
 
             this.toggleCraftableButton.render(context, mouseX, mouseY, deltaTicks);
             this.recipesArea.draw(context, i, j, mouseX, mouseY, deltaTicks);
-            context.getMatrices().pop();
         }
     }
 

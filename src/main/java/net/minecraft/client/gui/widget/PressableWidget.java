@@ -4,10 +4,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.GuiLayer;
 import net.minecraft.client.gui.screen.ButtonTextures;
 import net.minecraft.client.input.KeyCodes;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.ColorHelper;
@@ -34,7 +35,7 @@ public abstract class PressableWidget extends ClickableWidget {
     protected void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         MinecraftClient minecraftClient = MinecraftClient.getInstance();
         context.drawGuiTexture(
-            RenderLayer::getGuiTextured,
+            RenderPipelines.GUI_TEXTURED,
             TEXTURES.get(this.active, this.isSelected()),
             this.getX(),
             this.getY(),
@@ -42,8 +43,10 @@ public abstract class PressableWidget extends ClickableWidget {
             this.getHeight(),
             ColorHelper.getWhite(this.alpha)
         );
+        context.pushGuiLayer(GuiLayer.SCREEN_WIDGET_TEXT);
         int i = this.active ? 16777215 : 10526880;
         this.drawMessage(context, minecraftClient.textRenderer, i | MathHelper.ceil(this.alpha * 255.0F) << 24);
+        context.popGuiLayer();
     }
 
     public void drawMessage(DrawContext context, TextRenderer textRenderer, int color) {

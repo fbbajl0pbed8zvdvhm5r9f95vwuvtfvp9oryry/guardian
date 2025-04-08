@@ -14,13 +14,13 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.AlwaysSelectedEntryListWidget;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.input.KeyCodes;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.world.GeneratorOptionsHolder;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -34,7 +34,6 @@ import net.minecraft.resource.featuretoggle.FeatureSet;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.structure.StructureSet;
 import net.minecraft.text.Text;
-import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeKeys;
@@ -247,12 +246,9 @@ public class PresetsScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
-        context.getMatrices().push();
-        context.getMatrices().translate(0.0F, 0.0F, 400.0F);
         context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 8, 16777215);
         context.drawTextWithShadow(this.textRenderer, this.shareText, 51, 30, 10526880);
         context.drawTextWithShadow(this.textRenderer, this.listText, 51, 68, 10526880);
-        context.getMatrices().pop();
         this.customPresetField.render(context, mouseX, mouseY, deltaTicks);
     }
 
@@ -323,7 +319,7 @@ public class PresetsScreen extends Screen {
                 DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
             ) {
                 this.renderIcon(context, x, y, this.preset.displayItem().value());
-                context.drawTextWithShadow(PresetsScreen.this.textRenderer, this.text, x + 18 + 5, y + 6, Colors.WHITE);
+                context.drawTextWithShadow(PresetsScreen.this.textRenderer, this.text, x + 18 + 5, y + 6, -1);
             }
 
             @Override
@@ -345,7 +341,7 @@ public class PresetsScreen extends Screen {
             }
 
             private void drawIconBackground(DrawContext context, int x, int y) {
-                context.drawGuiTexture(RenderLayer::getGuiTextured, PresetsScreen.SLOT_TEXTURE, x, y, 18, 18);
+                context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, PresetsScreen.SLOT_TEXTURE, x, y, 18, 18);
             }
 
             @Override

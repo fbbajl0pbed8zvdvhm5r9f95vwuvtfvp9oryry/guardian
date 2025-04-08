@@ -62,6 +62,7 @@ import net.minecraft.entity.passive.FoxEntity;
 import net.minecraft.entity.passive.FrogEntity;
 import net.minecraft.entity.passive.GlowSquidEntity;
 import net.minecraft.entity.passive.GoatEntity;
+import net.minecraft.entity.passive.HappyGhastEntity;
 import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.entity.passive.LlamaEntity;
 import net.minecraft.entity.passive.OcelotEntity;
@@ -115,6 +116,7 @@ public class DefaultAttributeRegistry {
         .put(EntityType.FOX, FoxEntity.createFoxAttributes().build())
         .put(EntityType.FROG, FrogEntity.createFrogAttributes().build())
         .put(EntityType.GHAST, GhastEntity.createGhastAttributes().build())
+        .put(EntityType.HAPPY_GHAST, HappyGhastEntity.createHappyGhastAttributes().build())
         .put(EntityType.GIANT, GiantEntity.createGiantAttributes().build())
         .put(EntityType.GLOW_SQUID, GlowSquidEntity.createSquidAttributes().build())
         .put(EntityType.GOAT, GoatEntity.createGoatAttributes().build())

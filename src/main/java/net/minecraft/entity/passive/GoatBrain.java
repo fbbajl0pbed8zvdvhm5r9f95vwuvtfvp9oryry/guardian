@@ -26,7 +26,7 @@ import net.minecraft.entity.ai.brain.task.TemptTask;
 import net.minecraft.entity.ai.brain.task.TickCooldownTask;
 import net.minecraft.entity.ai.brain.task.UpdateLookControlTask;
 import net.minecraft.entity.ai.brain.task.WaitTask;
-import net.minecraft.entity.ai.brain.task.WalkTowardsClosestAdultTask;
+import net.minecraft.entity.ai.brain.task.WalkTowardsEntityTask;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.sound.SoundEvents;
@@ -99,7 +99,7 @@ public class GoatBrain {
                 Pair.of(0, LookAtMobWithIntervalTask.follow(EntityType.PLAYER, 6.0F, UniformIntProvider.create(30, 60))),
                 Pair.of(0, new BreedTask(EntityType.GOAT)),
                 Pair.of(1, new TemptTask(goat -> 1.25F)),
-                Pair.of(2, WalkTowardsClosestAdultTask.create(WALKING_SPEED, 1.25F)),
+                Pair.of(2, WalkTowardsEntityTask.createNearestVisibleAdult(WALKING_SPEED, 1.25F)),
                 Pair.of(
                     3,
                     new RandomTask<>(

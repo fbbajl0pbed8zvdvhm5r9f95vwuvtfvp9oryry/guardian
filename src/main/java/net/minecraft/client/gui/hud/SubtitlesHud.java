@@ -94,10 +94,10 @@ public class SubtitlesHud implements SoundInstanceListener {
                         int p = MathHelper.floor(
                             MathHelper.clampedLerp(255.0F, 75.0F, (float)(Util.getMeasuringTimeMs() - soundEntry.time) / (float)(3000.0 * d))
                         );
-                        context.getMatrices().push();
+                        context.getMatrices().pushMatrix();
                         context.getMatrices()
-                            .translate(context.getScaledWindowWidth() - l * 1.0F - 2.0F, context.getScaledWindowHeight() - 35 - i * (m + 1) * 1.0F, 0.0F);
-                        context.getMatrices().scale(1.0F, 1.0F, 1.0F);
+                            .translate(context.getScaledWindowWidth() - l * 1.0F - 2.0F, context.getScaledWindowHeight() - 35 - i * (m + 1) * 1.0F);
+                        context.getMatrices().scale(1.0F, 1.0F);
                         context.fill(-l - 1, -n - 1, l + 1, n + 1, this.client.options.getTextBackgroundColor(0.8F));
                         int q = ColorHelper.getArgb(255, p, p, p);
                         if (!bl) {
@@ -109,7 +109,7 @@ public class SubtitlesHud implements SoundInstanceListener {
                         }
 
                         context.drawTextWithShadow(this.client.textRenderer, text, -o / 2, -n, q);
-                        context.getMatrices().pop();
+                        context.getMatrices().popMatrix();
                         i++;
                     }
                 }

@@ -62,7 +62,7 @@ public class RealmsUploader {
                         this.slotId,
                         uploadInfo,
                         this.session,
-                        SharedConstants.getGameVersion().getName(),
+                        SharedConstants.getGameVersion().name(),
                         this.options.version,
                         this.progressTracker.getUploadProgress()
                     );

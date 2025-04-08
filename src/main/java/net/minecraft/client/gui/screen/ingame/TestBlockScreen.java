@@ -48,7 +48,7 @@ public class TestBlockScreen extends Screen {
                 .values(MODES)
                 .omitKeyText()
                 .initially(this.mode)
-                .build(this.width / 2 - 4 - 150, 185, 50, 20, TITLE_TEXT, (cyclingButtonWidget, testBlockMode) -> this.setMode(testBlockMode))
+                .build(this.width / 2 - 4 - 150, 185, 50, 20, TITLE_TEXT, (button, mode) -> this.setMode(mode))
         );
         this.addDrawableChild(ButtonWidget.builder(ScreenTexts.DONE, button -> this.onDone()).dimensions(this.width / 2 - 4 - 150, 210, 150, 20).build());
         this.addDrawableChild(ButtonWidget.builder(ScreenTexts.CANCEL, button -> this.onCancel()).dimensions(this.width / 2 + 4, 210, 150, 20).build());

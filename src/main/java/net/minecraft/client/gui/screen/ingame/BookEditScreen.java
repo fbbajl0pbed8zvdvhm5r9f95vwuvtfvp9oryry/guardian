@@ -13,11 +13,11 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextHandler;
 import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.PageTurnWidget;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.util.NarratorManager;
 import net.minecraft.client.util.SelectionManager;
 import net.minecraft.client.util.math.Rect2i;
@@ -31,7 +31,6 @@ import net.minecraft.text.OrderedText;
 import net.minecraft.text.RawFilteredPair;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
-import net.minecraft.util.Colors;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.StringHelper;
@@ -403,7 +402,7 @@ public class BookEditScreen extends Screen {
             BookEditScreen.PageContent pageContent = this.getPageContent();
 
             for (BookEditScreen.Line line : pageContent.lines) {
-                context.drawText(this.textRenderer, line.text, line.x, line.y, Colors.BLACK, false);
+                context.drawText(this.textRenderer, line.text, line.x, line.y, -16777216, false);
             }
 
             this.drawSelection(context, pageContent.selectionRectangles);
@@ -414,7 +413,7 @@ public class BookEditScreen extends Screen {
     @Override
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         this.renderInGameBackground(context);
-        context.drawTexture(RenderLayer::getGuiTextured, BookScreen.BOOK_TEXTURE, (this.width - 192) / 2, 2, 0.0F, 0.0F, 192, 192, 256, 256);
+        context.drawTexture(RenderPipelines.GUI_TEXTURED, BookScreen.BOOK_TEXTURE, (this.width - 192) / 2, 2, 0.0F, 0.0F, 192, 192, 256, 256);
     }
 
     private void drawCursor(DrawContext context, BookEditScreen.Position position, boolean atEnd) {
@@ -434,7 +433,7 @@ public class BookEditScreen extends Screen {
             int j = rect2i.getY();
             int k = i + rect2i.getWidth();
             int l = j + rect2i.getHeight();
-            context.fill(RenderLayer.getGuiTextHighlight(), i, j, k, l, Colors.BLUE);
+            context.fill(RenderPipelines.GUI_TEXT_HIGHLIGHT, i, j, k, l, -16776961);
         }
     }
 

@@ -3,9 +3,9 @@ package net.minecraft.client.gui.screen.ingame;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
@@ -48,6 +48,12 @@ public class AnvilScreen extends ForgingScreen<AnvilScreenHandler> {
         this.nameField.setText("");
         this.addSelectableChild(this.nameField);
         this.nameField.setEditable(this.handler.getSlot(0).hasStack());
+    }
+
+    @Override
+    protected void handledScreenTick() {
+        super.handledScreenTick();
+        this.client.player.experienceBarDisplayStartTime = this.client.player.age;
     }
 
     @Override
@@ -117,7 +123,7 @@ public class AnvilScreen extends ForgingScreen<AnvilScreenHandler> {
     protected void drawBackground(DrawContext context, float deltaTicks, int mouseX, int mouseY) {
         super.drawBackground(context, deltaTicks, mouseX, mouseY);
         context.drawGuiTexture(
-            RenderLayer::getGuiTextured,
+            RenderPipelines.GUI_TEXTURED,
             this.handler.getSlot(0).hasStack() ? TEXT_FIELD_TEXTURE : TEXT_FIELD_DISABLED_TEXTURE,
             this.x + 59,
             this.y + 20,
@@ -134,7 +140,7 @@ public class AnvilScreen extends ForgingScreen<AnvilScreenHandler> {
     @Override
     protected void drawInvalidRecipeArrow(DrawContext context, int x, int y) {
         if ((this.handler.getSlot(0).hasStack() || this.handler.getSlot(1).hasStack()) && !this.handler.getSlot(this.handler.getResultSlotIndex()).hasStack()) {
-            context.drawGuiTexture(RenderLayer::getGuiTextured, ERROR_TEXTURE, x + 99, y + 45, 28, 21);
+            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, ERROR_TEXTURE, x + 99, y + 45, 28, 21);
         }
     }
 

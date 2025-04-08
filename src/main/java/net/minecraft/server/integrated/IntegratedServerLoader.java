@@ -331,7 +331,7 @@ public class IntegratedServerLoader {
                     mutableText.withColor(Colors.LIGHT_RED);
                 }
 
-                Text text = Text.translatable(string2, summary.getVersion(), SharedConstants.getGameVersion().getName());
+                Text text = Text.translatable(string2, summary.getVersion(), SharedConstants.getGameVersion().name());
                 this.client.setScreen(new BackupPromptScreen(() -> {
                     session.tryClose();
                     onCancel.run();

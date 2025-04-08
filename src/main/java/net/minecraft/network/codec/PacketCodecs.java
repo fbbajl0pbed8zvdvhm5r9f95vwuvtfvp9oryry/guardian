@@ -39,6 +39,7 @@ import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Uuids;
 import net.minecraft.util.collection.IndexedIterable;
+import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -374,6 +375,17 @@ public interface PacketCodecs {
             Uuids.PACKET_CODEC.encode(byteBuf, gameProfile.getId());
             StringEncoding.encode(byteBuf, gameProfile.getName(), 16);
             PacketCodecs.PROPERTY_MAP.encode(byteBuf, gameProfile.getProperties());
+        }
+    };
+    PacketCodec<ByteBuf, Integer> RGB = new PacketCodec<ByteBuf, Integer>() {
+        public Integer decode(ByteBuf byteBuf) {
+            return ColorHelper.getArgb(byteBuf.readByte() & 0xFF, byteBuf.readByte() & 0xFF, byteBuf.readByte() & 0xFF);
+        }
+
+        public void encode(ByteBuf byteBuf, Integer integer) {
+            byteBuf.writeByte(ColorHelper.getRed(integer));
+            byteBuf.writeByte(ColorHelper.getGreen(integer));
+            byteBuf.writeByte(ColorHelper.getBlue(integer));
         }
     };
 

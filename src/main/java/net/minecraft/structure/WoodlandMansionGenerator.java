@@ -1295,7 +1295,7 @@ public class WoodlandMansionGenerator {
     static class SecondFloorRoomPool extends WoodlandMansionGenerator.RoomPool {
         @Override
         public String getSmallRoom(Random random) {
-            return "1x1_b" + (random.nextInt(4) + 1);
+            return "1x1_b" + (random.nextInt(5) + 1);
         }
 
         @Override

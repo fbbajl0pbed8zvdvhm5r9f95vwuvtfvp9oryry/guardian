@@ -82,6 +82,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.util.profiler.Profiler;
@@ -460,6 +461,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         this.setSidewaysSpeed(0.0F);
         this.setUpwardSpeed(0.0F);
         this.setMovementSpeed(0.0F);
+        this.setVelocity(0.0, 0.0, 0.0);
     }
 
     @Override
@@ -1166,11 +1168,15 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         return ActionResult.PASS;
     }
 
-    public boolean isInWalkTargetRange() {
-        return this.isInWalkTargetRange(this.getBlockPos());
+    public boolean isInPositionTargetRange() {
+        return this.isInPositionTargetRange(this.getBlockPos());
     }
 
-    public boolean isInWalkTargetRange(BlockPos pos) {
+    public boolean isInPositionTargetRange(BlockPos pos) {
+        return this.positionTargetRange == -1.0F ? true : this.positionTarget.getSquaredDistance(pos) < this.positionTargetRange * this.positionTargetRange;
+    }
+
+    public boolean isInPositionTargetRange(Vec3d pos) {
         return this.positionTargetRange == -1.0F ? true : this.positionTarget.getSquaredDistance(pos) < this.positionTargetRange * this.positionTargetRange;
     }
 

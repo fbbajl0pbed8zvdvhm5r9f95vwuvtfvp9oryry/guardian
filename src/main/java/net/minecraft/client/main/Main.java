@@ -118,7 +118,7 @@ public class Main {
             GameLoadTimeEvent.INSTANCE.addTimer(TelemetryEventProperty.LOAD_TIME_TOTAL_TIME_MS, stopwatch);
             GameLoadTimeEvent.INSTANCE.addTimer(TelemetryEventProperty.LOAD_TIME_PRE_WINDOW_MS, stopwatch2);
             SharedConstants.createGameVersion();
-            TracyClient.reportAppInfo("Minecraft Java Edition " + SharedConstants.getGameVersion().getName());
+            TracyClient.reportAppInfo("Minecraft Java Edition " + SharedConstants.getGameVersion().name());
             CompletableFuture<?> completableFuture = Schemas.optimize(DataFixTypes.REQUIRED_TYPES);
             CrashReport.initCrashReport();
             logger = LogUtils.getLogger();

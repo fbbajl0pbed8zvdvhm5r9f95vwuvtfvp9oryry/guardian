@@ -268,7 +268,7 @@ public class SerializingRegionBasedStorage<R, P> implements AutoCloseable {
                     ops.createString("Sections"),
                     ops.createMap(map),
                     ops.createString("DataVersion"),
-                    ops.createInt(SharedConstants.getGameVersion().getSaveVersion().getId())
+                    ops.createInt(SharedConstants.getGameVersion().dataVersion().id())
                 )
             )
         );
@@ -311,7 +311,7 @@ public class SerializingRegionBasedStorage<R, P> implements AutoCloseable {
         ) {
             Dynamic<NbtElement> dynamic = new Dynamic<>(ops, nbt);
             int i = SerializingRegionBasedStorage.getDataVersion(dynamic);
-            int j = SharedConstants.getGameVersion().getSaveVersion().getId();
+            int j = SharedConstants.getGameVersion().dataVersion().id();
             boolean bl = i != j;
             Dynamic<NbtElement> dynamic2 = storage.update(dynamic, i);
             OptionalDynamic<NbtElement> optionalDynamic = dynamic2.get("Sections");

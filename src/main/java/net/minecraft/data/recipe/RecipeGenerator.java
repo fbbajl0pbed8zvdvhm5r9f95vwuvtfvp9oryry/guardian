@@ -361,6 +361,30 @@ public abstract class RecipeGenerator {
             .offerTo(this.exporter);
     }
 
+    protected void offerDriedGhast(ItemConvertible output) {
+        this.createShaped(RecipeCategory.BUILDING_BLOCKS, output, 1)
+            .input('#', Items.GHAST_TEAR)
+            .input('X', Items.BONE_BLOCK)
+            .pattern("###")
+            .pattern("#X#")
+            .pattern("###")
+            .group("dry_ghast")
+            .criterion(hasItem(Items.GHAST_TEAR), this.conditionsFromItem(Items.GHAST_TEAR))
+            .offerTo(this.exporter);
+    }
+
+    protected void offerHarness(ItemConvertible output, ItemConvertible wool) {
+        this.createShaped(RecipeCategory.TRANSPORTATION, output)
+            .input('#', wool)
+            .input('G', Items.GLASS)
+            .input('L', Items.LEATHER)
+            .pattern("LLL")
+            .pattern("G#G")
+            .group("harness")
+            .criterion("has_dried_ghast", this.conditionsFromItem(Blocks.DRIED_GHAST))
+            .offerTo(this.exporter);
+    }
+
     protected void offerStainedGlassPaneRecipe(ItemConvertible output, ItemConvertible input) {
         this.createShaped(RecipeCategory.DECORATIONS, output, 16)
             .input('#', input)
@@ -749,7 +773,7 @@ public abstract class RecipeGenerator {
     }
 
     protected Ingredient ingredientFromTag(TagKey<Item> tag) {
-        return Ingredient.fromTag(this.itemLookup.getOrThrow(tag));
+        return Ingredient.ofTag(this.itemLookup.getOrThrow(tag));
     }
 
     protected ShapedRecipeJsonBuilder createShaped(RecipeCategory category, ItemConvertible output) {

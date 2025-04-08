@@ -68,7 +68,7 @@ public class GlBackend implements GpuDevice {
         this.framebufferManager = FramebufferManager.createFramebuffer(gLCapabilities, this.usedGlCapabilities);
         this.maxTextureSize = i;
         this.defaultShaderSourceGetter = shaderSourceGetter;
-        this.commandEncoder = new GlResourceManager(this);
+        this.commandEncoder = new GlCommandEncoder(this);
     }
 
     public DebugLabelManager getDebugLabelManager() {

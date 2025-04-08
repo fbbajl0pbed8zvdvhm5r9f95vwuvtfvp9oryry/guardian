@@ -182,13 +182,13 @@ public class ServerResourcePackLoader implements AutoCloseable {
                     "X-Minecraft-UUID",
                     UndashedUuid.toString(session.getUuidOrNull()),
                     "X-Minecraft-Version",
-                    gameVersion.getName(),
+                    gameVersion.name(),
                     "X-Minecraft-Version-ID",
-                    gameVersion.getId(),
+                    gameVersion.id(),
                     "X-Minecraft-Pack-Format",
-                    String.valueOf(gameVersion.getResourceVersion(ResourceType.CLIENT_RESOURCES)),
+                    String.valueOf(gameVersion.packVersion(ResourceType.CLIENT_RESOURCES)),
                     "User-Agent",
-                    "Minecraft Java/" + gameVersion.getName()
+                    "Minecraft Java/" + gameVersion.name()
                 );
             }
 
@@ -240,7 +240,7 @@ public class ServerResourcePackLoader implements AutoCloseable {
             Path path = packInfo.path();
             ResourcePackInfo resourcePackInfo = new ResourcePackInfo(string, SERVER_NAME_TEXT, this.packSource, Optional.empty());
             ResourcePackProfile.PackFactory packFactory = new ZipResourcePack.ZipBackedFactory(path);
-            int i = SharedConstants.getGameVersion().getResourceVersion(ResourceType.CLIENT_RESOURCES);
+            int i = SharedConstants.getGameVersion().packVersion(ResourceType.CLIENT_RESOURCES);
             ResourcePackProfile.Metadata metadata = ResourcePackProfile.loadMetadata(resourcePackInfo, packFactory, i);
             if (metadata == null) {
                 LOGGER.warn("Invalid pack metadata in {}, ignoring all", path);

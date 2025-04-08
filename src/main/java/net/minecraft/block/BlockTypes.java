@@ -82,6 +82,7 @@ public class BlockTypes {
         Registry.register(registry, "door", DoorBlock.CODEC);
         Registry.register(registry, "double_plant", TallPlantBlock.CODEC);
         Registry.register(registry, "dragon_egg", DragonEggBlock.CODEC);
+        Registry.register(registry, "dried_ghast", DriedGhastBlock.CODEC);
         Registry.register(registry, "drop_experience", ExperienceDroppingBlock.CODEC);
         Registry.register(registry, "dropper", DropperBlock.CODEC);
         Registry.register(registry, "enchantment_table", EnchantingTableBlock.CODEC);
@@ -220,7 +221,6 @@ public class BlockTypes {
         Registry.register(registry, "tall_grass", ShortPlantBlock.CODEC);
         Registry.register(registry, "tall_seagrass", TallSeagrassBlock.CODEC);
         Registry.register(registry, "target", TargetBlock.CODEC);
-        Registry.register(registry, "terracotta", TerracottaBlock.CODEC);
         Registry.register(registry, "test", TestBlock.CODEC);
         Registry.register(registry, "test_instance", TestInstanceBlock.CODEC);
         Registry.register(registry, "tinted_glass", TintedGlassBlock.CODEC);

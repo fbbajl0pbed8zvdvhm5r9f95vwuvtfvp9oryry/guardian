@@ -6,7 +6,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.client.render.LightmapTextureManager;
+import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
@@ -14,36 +16,107 @@ import net.minecraft.client.render.model.ModelBaker;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemDisplayContext;
+import net.minecraft.item.ItemStack;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
+import net.minecraft.util.math.random.Random;
 import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class InGameOverlayRenderer {
     private static final Identifier UNDERWATER_TEXTURE = Identifier.ofVanilla("textures/misc/underwater.png");
+    private final MinecraftClient client;
+    private final VertexConsumerProvider vertexConsumers;
+    public static final int field_59969 = 40;
+    @Nullable
+    private ItemStack floatingItem;
+    private int floatingItemTimer;
+    private float floatingItemOffsetX;
+    private float floatingItemOffsetY;
 
-    public static void renderOverlays(MinecraftClient client, MatrixStack matrices, VertexConsumerProvider vertexConsumers) {
-        PlayerEntity playerEntity = client.player;
-        if (!playerEntity.noClip) {
-            BlockState blockState = getInWallBlockState(playerEntity);
-            if (blockState != null) {
-                renderInWallOverlay(client.getBlockRenderManager().getModels().getModelParticleSprite(blockState), matrices, vertexConsumers);
+    public InGameOverlayRenderer(MinecraftClient client, VertexConsumerProvider vertexConsumers) {
+        this.client = client;
+        this.vertexConsumers = vertexConsumers;
+    }
+
+    public void tickFloatingItemTimer() {
+        if (this.floatingItemTimer > 0) {
+            this.floatingItemTimer--;
+            if (this.floatingItemTimer == 0) {
+                this.floatingItem = null;
+            }
+        }
+    }
+
+    public void renderOverlays(boolean sleeping, float tickProgress) {
+        MatrixStack matrixStack = new MatrixStack();
+        PlayerEntity playerEntity = this.client.player;
+        if (this.client.options.getPerspective().isFirstPerson() && !sleeping) {
+            if (!playerEntity.noClip) {
+                BlockState blockState = getInWallBlockState(playerEntity);
+                if (blockState != null) {
+                    renderInWallOverlay(this.client.getBlockRenderManager().getModels().getModelParticleSprite(blockState), matrixStack, this.vertexConsumers);
+                }
+            }
+
+            if (!this.client.player.isSpectator()) {
+                if (this.client.player.isSubmergedIn(FluidTags.WATER)) {
+                    renderUnderwaterOverlay(this.client, matrixStack, this.vertexConsumers);
+                }
+
+                if (this.client.player.isOnFire()) {
+                    renderFireOverlay(matrixStack, this.vertexConsumers);
+                }
             }
         }
 
-        if (!client.player.isSpectator()) {
-            if (client.player.isSubmergedIn(FluidTags.WATER)) {
-                renderUnderwaterOverlay(client, matrices, vertexConsumers);
-            }
-
-            if (client.player.isOnFire()) {
-                renderFireOverlay(matrices, vertexConsumers);
-            }
+        if (!this.client.options.hudHidden) {
+            this.renderFloatingItem(matrixStack, tickProgress);
         }
+    }
+
+    private void renderFloatingItem(MatrixStack matrices, float tickProgress) {
+        if (this.floatingItem != null && this.floatingItemTimer > 0) {
+            int i = 40 - this.floatingItemTimer;
+            float f = (i + tickProgress) / 40.0F;
+            float g = f * f;
+            float h = f * g;
+            float j = 10.25F * h * g - 24.95F * g * g + 25.5F * h - 13.8F * g + 4.0F * f;
+            float k = j * (float) Math.PI;
+            float l = (float)this.client.getWindow().getFramebufferWidth() / this.client.getWindow().getFramebufferHeight();
+            float m = this.floatingItemOffsetX * 15.0F * l;
+            float n = this.floatingItemOffsetY * 15.0F;
+            matrices.push();
+            matrices.translate(m * MathHelper.abs(MathHelper.sin(k * 2.0F)), n * MathHelper.abs(MathHelper.sin(k * 2.0F)), -50.0F);
+            float o = 11.0F + 38.5F * MathHelper.sin(k);
+            matrices.scale(o, o, o);
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(900.0F * MathHelper.abs(MathHelper.sin(k))));
+            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(6.0F * MathHelper.cos(f * 8.0F)));
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(6.0F * MathHelper.cos(f * 8.0F)));
+            DiffuseLighting.enableGuiDepthLighting();
+            this.client
+                .getItemRenderer()
+                .renderItem(
+                    this.floatingItem, ItemDisplayContext.FIXED, 15728880, OverlayTexture.DEFAULT_UV, matrices, this.vertexConsumers, this.client.world, 0
+                );
+            matrices.pop();
+        }
+    }
+
+    public void clearFloatingItem() {
+        this.floatingItem = null;
+    }
+
+    public void setFloatingItem(ItemStack stack, Random random) {
+        this.floatingItem = stack;
+        this.floatingItemTimer = 40;
+        this.floatingItemOffsetX = random.nextFloat() * 2.0F - 1.0F;
+        this.floatingItemOffsetY = random.nextFloat() * 2.0F - 1.0F;
     }
 
     @Nullable

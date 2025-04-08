@@ -210,10 +210,10 @@ public abstract class PlayerEntity extends LivingEntity {
     private boolean ignoreFallDamageFromCurrentExplosion = false;
     private int currentExplosionResetGraceTime = 0;
 
-    public PlayerEntity(World world, BlockPos pos, float yaw, GameProfile gameProfile) {
+    public PlayerEntity(World world, BlockPos pos, float yaw, GameProfile profile) {
         super(EntityType.PLAYER, world);
-        this.setUuid(gameProfile.getId());
-        this.gameProfile = gameProfile;
+        this.setUuid(profile.getId());
+        this.gameProfile = profile;
         this.inventory = new PlayerInventory(this, this.equipment);
         this.playerScreenHandler = new PlayerScreenHandler(this.inventory, !world.isClient, this);
         this.currentScreenHandler = this.playerScreenHandler;
@@ -254,7 +254,9 @@ public abstract class PlayerEntity extends LivingEntity {
             .add(EntityAttributes.SUBMERGED_MINING_SPEED)
             .add(EntityAttributes.SNEAKING_SPEED)
             .add(EntityAttributes.MINING_EFFICIENCY)
-            .add(EntityAttributes.SWEEPING_DAMAGE_RATIO);
+            .add(EntityAttributes.SWEEPING_DAMAGE_RATIO)
+            .add(EntityAttributes.WAYPOINT_TRANSMIT_RANGE, 6.0E7)
+            .add(EntityAttributes.WAYPOINT_RECEIVE_RANGE, 6.0E7);
     }
 
     @Override

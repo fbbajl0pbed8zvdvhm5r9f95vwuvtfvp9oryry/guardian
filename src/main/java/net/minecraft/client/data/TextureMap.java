@@ -337,6 +337,18 @@ public class TextureMap {
             .put(TextureKey.WEST, getSubId(Blocks.SNIFFER_EGG, age + "_west"));
     }
 
+    public static TextureMap driedGhast(String hydration) {
+        return new TextureMap()
+            .put(TextureKey.PARTICLE, getSubId(Blocks.DRIED_GHAST, hydration + "_north"))
+            .put(TextureKey.BOTTOM, getSubId(Blocks.DRIED_GHAST, hydration + "_bottom"))
+            .put(TextureKey.TOP, getSubId(Blocks.DRIED_GHAST, hydration + "_top"))
+            .put(TextureKey.NORTH, getSubId(Blocks.DRIED_GHAST, hydration + "_north"))
+            .put(TextureKey.SOUTH, getSubId(Blocks.DRIED_GHAST, hydration + "_south"))
+            .put(TextureKey.EAST, getSubId(Blocks.DRIED_GHAST, hydration + "_east"))
+            .put(TextureKey.WEST, getSubId(Blocks.DRIED_GHAST, hydration + "_west"))
+            .put(TextureKey.TENTACLES, getSubId(Blocks.DRIED_GHAST, hydration + "_tentacles"));
+    }
+
     public static TextureMap campfire(Block block) {
         return new TextureMap().put(TextureKey.LIT_LOG, getSubId(block, "_log_lit")).put(TextureKey.FIRE, getSubId(block, "_fire"));
     }

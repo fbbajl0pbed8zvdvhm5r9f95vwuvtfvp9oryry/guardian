@@ -69,6 +69,9 @@ public final class ItemTags {
     public static final TagKey<Item> CAT_FOOD = of("cat_food");
     public static final TagKey<Item> HORSE_FOOD = of("horse_food");
     public static final TagKey<Item> HORSE_TEMPT_ITEMS = of("horse_tempt_items");
+    public static final TagKey<Item> HARNESSES = of("harnesses");
+    public static final TagKey<Item> HAPPY_GHAST_FOOD = of("happy_ghast_food");
+    public static final TagKey<Item> HAPPY_GHAST_TEMPT_ITEMS = of("happy_ghast_tempt_items");
     public static final TagKey<Item> CAMEL_FOOD = of("camel_food");
     public static final TagKey<Item> ARMADILLO_FOOD = of("armadillo_food");
     public static final TagKey<Item> BEE_FOOD = of("bee_food");

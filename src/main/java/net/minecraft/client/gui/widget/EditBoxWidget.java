@@ -4,14 +4,13 @@ import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.EditBox;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.screen.narration.NarrationPart;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.text.Text;
-import net.minecraft.util.Colors;
 import net.minecraft.util.StringHelper;
 import net.minecraft.util.Util;
 
@@ -129,18 +128,20 @@ public class EditBoxWidget extends ScrollableTextFieldWidget {
 
             for (EditBox.Substring substring : this.editBox.getLines()) {
                 boolean bl3 = this.isVisible(l, l + 9);
+                int m = this.getTextX();
                 if (bl && bl2 && i >= substring.beginIndex() && i <= substring.endIndex()) {
                     if (bl3) {
-                        j = context.drawTextWithShadow(this.textRenderer, string.substring(substring.beginIndex(), i), this.getTextX(), l, -2039584) - 1;
+                        String string2 = string.substring(substring.beginIndex(), i);
+                        context.drawTextWithShadow(this.textRenderer, string2, m, l, -2039584);
+                        j = m + this.textRenderer.getWidth(string2);
                         context.fill(j, l - 1, j + 1, l + 1 + 9, -3092272);
                         context.drawTextWithShadow(this.textRenderer, string.substring(i, substring.endIndex()), j, l, -2039584);
                     }
                 } else {
                     if (bl3) {
-                        j = context.drawTextWithShadow(
-                                this.textRenderer, string.substring(substring.beginIndex(), substring.endIndex()), this.getTextX(), l, -2039584
-                            )
-                            - 1;
+                        String string3 = string.substring(substring.beginIndex(), substring.endIndex());
+                        context.drawTextWithShadow(this.textRenderer, string3, m, l, -2039584);
+                        j = m + this.textRenderer.getWidth(string3);
                     }
 
                     k = l;
@@ -155,7 +156,7 @@ public class EditBoxWidget extends ScrollableTextFieldWidget {
 
             if (this.editBox.hasSelection()) {
                 EditBox.Substring substring2 = this.editBox.getSelection();
-                int m = this.getTextX();
+                int n = this.getTextX();
                 l = this.getTextY();
 
                 for (EditBox.Substring substring3 : this.editBox.getLines()) {
@@ -167,16 +168,16 @@ public class EditBoxWidget extends ScrollableTextFieldWidget {
                         }
 
                         if (this.isVisible(l, l + 9)) {
-                            int n = this.textRenderer
+                            int o = this.textRenderer
                                 .getWidth(string.substring(substring3.beginIndex(), Math.max(substring2.beginIndex(), substring3.beginIndex())));
-                            int o;
+                            int p;
                             if (substring2.endIndex() > substring3.endIndex()) {
-                                o = this.width - this.getTextMargin();
+                                p = this.width - this.getTextMargin();
                             } else {
-                                o = this.textRenderer.getWidth(string.substring(substring3.beginIndex(), substring2.endIndex()));
+                                p = this.textRenderer.getWidth(string.substring(substring3.beginIndex(), substring2.endIndex()));
                             }
 
-                            this.drawSelection(context, m + n, l, m + o, l + 9);
+                            this.drawSelection(context, n + o, l, n + p, l + 9);
                         }
 
                         l += 9;
@@ -209,7 +210,7 @@ public class EditBoxWidget extends ScrollableTextFieldWidget {
     }
 
     private void drawSelection(DrawContext context, int left, int top, int right, int bottom) {
-        context.fill(RenderLayer.getGuiTextHighlight(), left, top, right, bottom, Colors.BLUE);
+        context.fill(RenderPipelines.GUI_TEXT_HIGHLIGHT, left, top, right, bottom, -16776961);
     }
 
     private void onCursorChange() {

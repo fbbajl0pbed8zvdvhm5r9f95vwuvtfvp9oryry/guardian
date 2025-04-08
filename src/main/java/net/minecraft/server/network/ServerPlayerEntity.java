@@ -58,6 +58,7 @@ import net.minecraft.entity.mob.Angerable;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.AbstractHorseEntity;
+import net.minecraft.entity.passive.HappyGhastEntity;
 import net.minecraft.entity.passive.PigEntity;
 import net.minecraft.entity.passive.StriderEntity;
 import net.minecraft.entity.player.ItemCooldownManager;
@@ -206,6 +207,9 @@ public class ServerPlayerEntity extends PlayerEntity {
         Identifier.ofVanilla("creative_mode_entity_range"), 2.0, EntityAttributeModifier.Operation.ADD_VALUE
     );
     private static final Text SET_SPAWN_TEXT = Text.translatable("block.minecraft.set_spawn");
+    private static final EntityAttributeModifier WAYPOINT_TRANSMIT_RANGE_CROUCH_MODIFIER = new EntityAttributeModifier(
+        Identifier.ofVanilla("waypoint_transmit_range_crouch"), -1.0, EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
+    );
     private static final boolean DEFAULT_SEEN_CREDITS = false;
     private static final boolean DEFAULT_SPAWN_EXTRA_PARTICLES_ON_FALL = false;
     public ServerPlayNetworkHandler networkHandler;
@@ -667,6 +671,15 @@ public class ServerPlayerEntity extends PlayerEntity {
                 entityAttributeInstance2.removeModifier(CREATIVE_ENTITY_INTERACTION_RANGE_MODIFIER);
             }
         }
+
+        EntityAttributeInstance entityAttributeInstance3 = this.getAttributeInstance(EntityAttributes.WAYPOINT_TRANSMIT_RANGE);
+        if (entityAttributeInstance3 != null) {
+            if (this.isInSneakingPose()) {
+                entityAttributeInstance3.updateModifier(WAYPOINT_TRANSMIT_RANGE_CROUCH_MODIFIER);
+            } else {
+                entityAttributeInstance3.removeModifier(WAYPOINT_TRANSMIT_RANGE_CROUCH_MODIFIER);
+            }
+        }
     }
 
     public void playerTick() {
@@ -947,6 +960,23 @@ public class ServerPlayerEntity extends PlayerEntity {
         }
     }
 
+    public boolean canReceiveWaypoints() {
+        return this.getAttributeValue(EntityAttributes.WAYPOINT_RECEIVE_RANGE) > 0.0;
+    }
+
+    @Override
+    public void onAttributeModified(EntityAttributeInstance attribute) {
+        super.onAttributeModified(attribute);
+        if (this.getWorld() instanceof ServerWorld serverWorld && !this.firstUpdate && attribute.getAttribute() == EntityAttributes.WAYPOINT_RECEIVE_RANGE) {
+            ServerWaypointHandler serverWaypointHandler = serverWorld.getWaypointHandler();
+            if (attribute.getValue() > 0.0) {
+                serverWaypointHandler.addPlayer(this);
+            } else {
+                serverWaypointHandler.removePlayer(this);
+            }
+        }
+    }
+
     private static Optional<ServerPlayerEntity.RespawnPos> findRespawnPosition(ServerWorld world, ServerPlayerEntity.Respawn respawn, boolean bl) {
         BlockPos blockPos = respawn.pos;
         float f = respawn.angle;
@@ -1044,6 +1074,7 @@ public class ServerPlayerEntity extends PlayerEntity {
         this.syncedExperience = -1;
         this.syncedHealth = -1.0F;
         this.syncedFoodLevel = -1;
+        this.teleportSpectatingPlayers(teleportTarget, serverWorld2);
         return this;
     }
 
@@ -1359,6 +1390,8 @@ public class ServerPlayerEntity extends PlayerEntity {
                 this.increaseStat(Stats.HORSE_ONE_CM, i);
             } else if (entity instanceof StriderEntity) {
                 this.increaseStat(Stats.STRIDER_ONE_CM, i);
+            } else if (entity instanceof HappyGhastEntity) {
+                this.increaseStat(Stats.HAPPY_GHAST_ONE_CM, i);
             }
         }
     }

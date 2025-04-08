@@ -11,7 +11,7 @@ public class EmptyBakedGlyph extends BakedGlyph {
     public static final EmptyBakedGlyph INSTANCE = new EmptyBakedGlyph();
 
     public EmptyBakedGlyph() {
-        super(TextRenderLayerSet.of(Identifier.ofVanilla("")), 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
+        super(TextRenderLayerSet.of(Identifier.ofVanilla("")), null, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
     }
 
     @Override

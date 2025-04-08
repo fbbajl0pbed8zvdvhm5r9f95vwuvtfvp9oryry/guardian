@@ -197,10 +197,10 @@ public class ToastManager {
         }
 
         public void draw(DrawContext context, int scaledWindowWidth) {
-            context.getMatrices().push();
-            context.getMatrices().translate(scaledWindowWidth - this.instance.getWidth() * this.visibleWidthPortion, this.topIndex * 32, 800.0F);
+            context.getMatrices().pushMatrix();
+            context.getMatrices().translate(scaledWindowWidth - this.instance.getWidth() * this.visibleWidthPortion, this.topIndex * 32);
             this.instance.draw(context, ToastManager.this.client.textRenderer, this.showTime);
-            context.getMatrices().pop();
+            context.getMatrices().popMatrix();
         }
     }
 }

@@ -588,10 +588,6 @@ public class FoxEntity extends AnimalEntity {
         this.setFoxFlag(CHASING_FLAG, chasing);
     }
 
-    public boolean isJumping() {
-        return this.jumping;
-    }
-
     public boolean isFullyCrouched() {
         return this.extraRollingHeight == 3.0F;
     }

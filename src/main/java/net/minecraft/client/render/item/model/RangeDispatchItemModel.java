@@ -68,6 +68,7 @@ public class RangeDispatchItemModel implements ItemModel {
         @Nullable LivingEntity user,
         int seed
     ) {
+        state.addModelKey(this);
         float f = this.property.getValue(stack, world, user, seed) * this.scale;
         ItemModel itemModel;
         if (Float.isNaN(f)) {

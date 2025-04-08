@@ -122,16 +122,17 @@ public class MobNavigation extends EntityNavigation {
         }
     }
 
+    @Override
+    public boolean canControlOpeningDoors() {
+        return true;
+    }
+
     protected boolean canWalkOnPath(PathNodeType pathType) {
         if (pathType == PathNodeType.WATER) {
             return false;
         } else {
             return pathType == PathNodeType.LAVA ? false : pathType != PathNodeType.OPEN;
         }
-    }
-
-    public void setCanPathThroughDoors(boolean canPathThroughDoors) {
-        this.nodeMaker.setCanOpenDoors(canPathThroughDoors);
     }
 
     public void setAvoidSunlight(boolean avoidSunlight) {

@@ -3,11 +3,11 @@ package net.minecraft.client.gui.screen.recipebook;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ButtonTextures;
 import net.minecraft.client.gui.widget.ToggleButtonWidget;
 import net.minecraft.client.recipebook.ClientRecipeBook;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.recipe.RecipeDisplayEntry;
 import net.minecraft.recipe.book.RecipeBookGroup;
 import net.minecraft.util.Identifier;
@@ -45,10 +45,10 @@ public class RecipeGroupButtonWidget extends ToggleButtonWidget {
         if (this.textures != null) {
             if (this.bounce > 0.0F) {
                 float f = 1.0F + 0.1F * (float)Math.sin(this.bounce / 15.0F * (float) Math.PI);
-                context.getMatrices().push();
-                context.getMatrices().translate(this.getX() + 8, this.getY() + 12, 0.0F);
-                context.getMatrices().scale(1.0F, f, 1.0F);
-                context.getMatrices().translate(-(this.getX() + 8), -(this.getY() + 12), 0.0F);
+                context.getMatrices().pushMatrix();
+                context.getMatrices().translate(this.getX() + 8, this.getY() + 12);
+                context.getMatrices().scale(1.0F, f);
+                context.getMatrices().translate(-(this.getX() + 8), -(this.getY() + 12));
             }
 
             Identifier identifier = this.textures.get(true, this.toggled);
@@ -57,10 +57,10 @@ public class RecipeGroupButtonWidget extends ToggleButtonWidget {
                 i -= 2;
             }
 
-            context.drawGuiTexture(RenderLayer::getGuiTextured, identifier, i, this.getY(), this.width, this.height);
+            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, i, this.getY(), this.width, this.height);
             this.renderIcons(context);
             if (this.bounce > 0.0F) {
-                context.getMatrices().pop();
+                context.getMatrices().popMatrix();
                 this.bounce -= deltaTicks;
             }
         }

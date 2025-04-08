@@ -30,7 +30,7 @@ import net.minecraft.entity.ai.brain.task.TemptTask;
 import net.minecraft.entity.ai.brain.task.TickCooldownTask;
 import net.minecraft.entity.ai.brain.task.UpdateLookControlTask;
 import net.minecraft.entity.ai.brain.task.WaitTask;
-import net.minecraft.entity.ai.brain.task.WalkTowardsClosestAdultTask;
+import net.minecraft.entity.ai.brain.task.WalkTowardsEntityTask;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.tag.DamageTypeTags;
@@ -123,7 +123,7 @@ public class ArmadilloBrain {
                     new RandomTask<>(
                         ImmutableList.of(
                             Pair.of(new TemptTask(armadillo -> 1.25F, armadillo -> armadillo.isBaby() ? 1.0 : 2.0), 1),
-                            Pair.of(WalkTowardsClosestAdultTask.create(WALK_TOWARDS_CLOSEST_ADULT_RANGE, 1.25F), 1)
+                            Pair.of(WalkTowardsEntityTask.createNearestVisibleAdult(WALK_TOWARDS_CLOSEST_ADULT_RANGE, 1.25F), 1)
                         )
                     )
                 ),

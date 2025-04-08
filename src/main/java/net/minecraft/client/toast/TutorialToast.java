@@ -6,8 +6,8 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
@@ -83,7 +83,7 @@ public class TutorialToast implements Toast {
     @Override
     public void draw(DrawContext context, TextRenderer textRenderer, long startTime) {
         int i = this.getHeight();
-        context.drawGuiTexture(RenderLayer::getGuiTextured, TEXTURE, 0, 0, this.getWidth(), i);
+        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, TEXTURE, 0, 0, this.getWidth(), i);
         this.type.drawIcon(context, 6, 6);
         int j = this.text.size() * 11;
         int k = 7 + (this.getTextHeight() - j) / 2;
@@ -131,7 +131,7 @@ public class TutorialToast implements Toast {
         }
 
         public void drawIcon(DrawContext context, int x, int y) {
-            context.drawGuiTexture(RenderLayer::getGuiTextured, this.texture, x, y, 20, 20);
+            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, this.texture, x, y, 20, 20);
         }
     }
 }

@@ -90,7 +90,7 @@ public class RealmsTermsScreen extends RealmsScreen {
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
         context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 17, Colors.WHITE);
-        context.drawTextWithShadow(this.textRenderer, SENTENCE_ONE_TEXT, this.width / 2 - 120, row(5), Colors.WHITE);
+        context.drawTextWithShadow(this.textRenderer, SENTENCE_ONE_TEXT, this.width / 2 - 120, row(5), -1);
         int i = this.textRenderer.getWidth(SENTENCE_ONE_TEXT);
         int j = this.width / 2 - 121 + i;
         int k = row(5);

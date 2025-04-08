@@ -27,6 +27,7 @@ public class BundleSelectedItemModel implements ItemModel {
         @Nullable LivingEntity user,
         int seed
     ) {
+        state.addModelKey(this);
         ItemStack itemStack = BundleItem.getSelectedStack(stack);
         if (!itemStack.isEmpty()) {
             resolver.update(state, itemStack, displayContext, world, user, seed);

@@ -7,6 +7,7 @@ import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.FuzzyTargeting;
+import net.minecraft.entity.ai.NoPenaltySolidTargeting;
 import net.minecraft.entity.ai.brain.Brain;
 import net.minecraft.entity.ai.brain.MemoryModuleState;
 import net.minecraft.entity.ai.brain.MemoryModuleType;
@@ -29,15 +30,31 @@ public class FleeTask<E extends PathAwareEntity> extends MultiTickTask<E> {
     private static final int VERTICAL_RANGE = 4;
     private final float speed;
     private final Function<PathAwareEntity, TagKey<DamageType>> entityToDangerousDamageTypes;
+    private final Function<E, Vec3d> pathFinder;
 
     public FleeTask(float speed) {
-        this(speed, entity -> DamageTypeTags.PANIC_CAUSES);
+        this(speed, entity -> DamageTypeTags.PANIC_CAUSES, entity -> FuzzyTargeting.find(entity, 5, 4));
+    }
+
+    public FleeTask(float speed, int startHeight) {
+        this(
+            speed,
+            entity -> DamageTypeTags.PANIC_CAUSES,
+            entity -> NoPenaltySolidTargeting.find(
+                entity, 5, 4, startHeight, entity.getRotationVec(0.0F).x, entity.getRotationVec(0.0F).z, (float) (Math.PI / 2)
+            )
+        );
     }
 
     public FleeTask(float speed, Function<PathAwareEntity, TagKey<DamageType>> entityToDangerousDamageTypes) {
+        this(speed, entityToDangerousDamageTypes, entity -> FuzzyTargeting.find(entity, 5, 4));
+    }
+
+    public FleeTask(float speed, Function<PathAwareEntity, TagKey<DamageType>> entityToDangerousDamageTypes, Function<E, Vec3d> pathFinder) {
         super(Map.of(MemoryModuleType.IS_PANICKING, MemoryModuleState.REGISTERED, MemoryModuleType.HURT_BY, MemoryModuleState.REGISTERED), 100, 120);
         this.speed = speed;
         this.entityToDangerousDamageTypes = entityToDangerousDamageTypes;
+        this.pathFinder = pathFinder;
     }
 
     protected boolean shouldRun(ServerWorld serverWorld, E pathAwareEntity) {
@@ -55,6 +72,7 @@ public class FleeTask<E extends PathAwareEntity> extends MultiTickTask<E> {
     protected void run(ServerWorld serverWorld, E pathAwareEntity, long l) {
         pathAwareEntity.getBrain().remember(MemoryModuleType.IS_PANICKING, true);
         pathAwareEntity.getBrain().forget(MemoryModuleType.WALK_TARGET);
+        pathAwareEntity.getNavigation().stop();
     }
 
     protected void finishRunning(ServerWorld serverWorld, E pathAwareEntity, long l) {
@@ -80,7 +98,7 @@ public class FleeTask<E extends PathAwareEntity> extends MultiTickTask<E> {
             }
         }
 
-        return FuzzyTargeting.find(entity, 5, 4);
+        return this.pathFinder.apply(entity);
     }
 
     private Optional<BlockPos> findClosestWater(BlockView world, Entity entity) {

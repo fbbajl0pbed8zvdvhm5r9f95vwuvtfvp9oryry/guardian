@@ -6,6 +6,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -16,6 +17,7 @@ import net.minecraft.command.suggestion.SuggestionProviders;
 import net.minecraft.network.packet.s2c.play.PlaySoundS2CPacket;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.text.Text;
@@ -156,42 +158,46 @@ public class PlaySoundCommand {
     ) throws CommandSyntaxException {
         RegistryEntry<SoundEvent> registryEntry = RegistryEntry.of(SoundEvent.of(sound));
         double d = MathHelper.square(registryEntry.value().getDistanceToTravel(volume));
-        int i = 0;
-        long l = source.getWorld().getRandom().nextLong();
+        ServerWorld serverWorld = source.getWorld();
+        long l = serverWorld.getRandom().nextLong();
+        List<ServerPlayerEntity> list = new ArrayList<>();
 
         for (ServerPlayerEntity serverPlayerEntity : targets) {
-            double e = pos.x - serverPlayerEntity.getX();
-            double f = pos.y - serverPlayerEntity.getY();
-            double g = pos.z - serverPlayerEntity.getZ();
-            double h = e * e + f * f + g * g;
-            Vec3d vec3d = pos;
-            float j = volume;
-            if (h > d) {
-                if (minVolume <= 0.0F) {
-                    continue;
+            if (serverPlayerEntity.getWorld() == serverWorld) {
+                double e = pos.x - serverPlayerEntity.getX();
+                double f = pos.y - serverPlayerEntity.getY();
+                double g = pos.z - serverPlayerEntity.getZ();
+                double h = e * e + f * f + g * g;
+                Vec3d vec3d = pos;
+                float i = volume;
+                if (h > d) {
+                    if (minVolume <= 0.0F) {
+                        continue;
+                    }
+
+                    double j = Math.sqrt(h);
+                    vec3d = new Vec3d(serverPlayerEntity.getX() + e / j * 2.0, serverPlayerEntity.getY() + f / j * 2.0, serverPlayerEntity.getZ() + g / j * 2.0);
+                    i = minVolume;
                 }
 
-                double k = Math.sqrt(h);
-                vec3d = new Vec3d(serverPlayerEntity.getX() + e / k * 2.0, serverPlayerEntity.getY() + f / k * 2.0, serverPlayerEntity.getZ() + g / k * 2.0);
-                j = minVolume;
+                serverPlayerEntity.networkHandler
+                    .sendPacket(new PlaySoundS2CPacket(registryEntry, category, vec3d.getX(), vec3d.getY(), vec3d.getZ(), i, pitch, l));
+                list.add(serverPlayerEntity);
             }
-
-            serverPlayerEntity.networkHandler
-                .sendPacket(new PlaySoundS2CPacket(registryEntry, category, vec3d.getX(), vec3d.getY(), vec3d.getZ(), j, pitch, l));
-            i++;
         }
 
-        if (i == 0) {
+        int k = list.size();
+        if (k == 0) {
             throw FAILED_EXCEPTION.create();
         }
 
-        if (targets.size() == 1) {
-            source.sendFeedback(() -> Text.translatable("commands.playsound.success.single", Text.of(sound), targets.iterator().next().getDisplayName()), true);
+        if (k == 1) {
+            source.sendFeedback(() -> Text.translatable("commands.playsound.success.single", Text.of(sound), list.getFirst().getDisplayName()), true);
         } else {
-            source.sendFeedback(() -> Text.translatable("commands.playsound.success.multiple", Text.of(sound), targets.size()), true);
+            source.sendFeedback(() -> Text.translatable("commands.playsound.success.multiple", Text.of(sound), k), true);
         }
 
-        return i;
+        return k;
     }
 }
 

@@ -22,18 +22,23 @@ public class TemptTask extends MultiTickTask<PathAwareEntity> {
     public static final double LARGE_ENTITY_STOP_DISTANCE = 3.5;
     private final Function<LivingEntity, Float> speed;
     private final Function<LivingEntity, Double> stopDistanceGetter;
+    private final boolean useEyeHeight;
 
     public TemptTask(Function<LivingEntity, Float> speed) {
         this(speed, entity -> 2.5);
     }
 
     public TemptTask(Function<LivingEntity, Float> speed, Function<LivingEntity, Double> stopDistanceGetter) {
+        this(speed, stopDistanceGetter, false);
+    }
+
+    public TemptTask(Function<LivingEntity, Float> speed, Function<LivingEntity, Double> stopDistanceGetter, boolean useEyeHeight) {
         super(Util.make(() -> {
             Builder<MemoryModuleType<?>, MemoryModuleState> builder = ImmutableMap.builder();
             builder.put(MemoryModuleType.LOOK_TARGET, MemoryModuleState.REGISTERED);
             builder.put(MemoryModuleType.WALK_TARGET, MemoryModuleState.REGISTERED);
             builder.put(MemoryModuleType.TEMPTATION_COOLDOWN_TICKS, MemoryModuleState.VALUE_ABSENT);
-            builder.put(MemoryModuleType.IS_TEMPTED, MemoryModuleState.REGISTERED);
+            builder.put(MemoryModuleType.IS_TEMPTED, MemoryModuleState.VALUE_ABSENT);
             builder.put(MemoryModuleType.TEMPTING_PLAYER, MemoryModuleState.VALUE_PRESENT);
             builder.put(MemoryModuleType.BREED_TARGET, MemoryModuleState.VALUE_ABSENT);
             builder.put(MemoryModuleType.IS_PANICKING, MemoryModuleState.VALUE_ABSENT);
@@ -41,6 +46,7 @@ public class TemptTask extends MultiTickTask<PathAwareEntity> {
         }));
         this.speed = speed;
         this.stopDistanceGetter = stopDistanceGetter;
+        this.useEyeHeight = useEyeHeight;
     }
 
     protected float getSpeed(PathAwareEntity entity) {
@@ -69,7 +75,7 @@ public class TemptTask extends MultiTickTask<PathAwareEntity> {
     protected void finishRunning(ServerWorld serverWorld, PathAwareEntity pathAwareEntity, long l) {
         Brain<?> brain = pathAwareEntity.getBrain();
         brain.remember(MemoryModuleType.TEMPTATION_COOLDOWN_TICKS, 100);
-        brain.remember(MemoryModuleType.IS_TEMPTED, false);
+        brain.forget(MemoryModuleType.IS_TEMPTED);
         brain.forget(MemoryModuleType.WALK_TARGET);
         brain.forget(MemoryModuleType.LOOK_TARGET);
     }
@@ -82,7 +88,9 @@ public class TemptTask extends MultiTickTask<PathAwareEntity> {
         if (pathAwareEntity.squaredDistanceTo(playerEntity) < MathHelper.square(d)) {
             brain.forget(MemoryModuleType.WALK_TARGET);
         } else {
-            brain.remember(MemoryModuleType.WALK_TARGET, new WalkTarget(new EntityLookTarget(playerEntity, false), this.getSpeed(pathAwareEntity), 2));
+            brain.remember(
+                MemoryModuleType.WALK_TARGET, new WalkTarget(new EntityLookTarget(playerEntity, this.useEyeHeight), this.getSpeed(pathAwareEntity), 2)
+            );
         }
     }
 }

@@ -3,7 +3,6 @@ package net.minecraft.client.gl;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.ScissorState;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.Collection;
@@ -20,7 +19,7 @@ import org.joml.Matrix4f;
 public class RenderPassImpl implements RenderPass {
     protected static final int field_57866 = 1;
     public static final boolean IS_DEVELOPMENT = SharedConstants.isDevelopment;
-    private final GlResourceManager resourceManager;
+    private final GlCommandEncoder resourceManager;
     private final boolean hasDepth;
     private boolean closed;
     @Nullable
@@ -29,13 +28,13 @@ public class RenderPassImpl implements RenderPass {
     @Nullable
     protected GpuBuffer indexBuffer;
     protected VertexFormat.IndexType indexType = VertexFormat.IndexType.INT;
-    protected final ScissorState scissorState = new ScissorState();
+    private final RenderPassImpl.ScissorState scissorState = new RenderPassImpl.ScissorState();
     protected final HashMap<String, Object> simpleUniforms = new HashMap<>();
     protected final HashMap<String, GpuTexture> samplerUniforms = new HashMap<>();
     protected final Set<String> setSimpleUniforms = new HashSet<>();
     protected final Set<String> setSamplers = new HashSet<>();
 
-    public RenderPassImpl(GlResourceManager resourceManager, boolean hasDepth) {
+    public RenderPassImpl(GlCommandEncoder resourceManager, boolean hasDepth) {
         this.resourceManager = resourceManager;
         this.hasDepth = hasDepth;
     }
@@ -79,11 +78,6 @@ public class RenderPassImpl implements RenderPass {
     }
 
     @Override
-    public void enableScissor(ScissorState scissor) {
-        this.scissorState.copyFrom(scissor);
-    }
-
-    @Override
     public void enableScissor(int x, int y, int width, int height) {
         this.scissorState.enable(x, y, width, height);
     }
@@ -91,6 +85,26 @@ public class RenderPassImpl implements RenderPass {
     @Override
     public void disableScissor() {
         this.scissorState.disable();
+    }
+
+    public boolean isScissorEnabled() {
+        return this.scissorState.enabled;
+    }
+
+    public int getScissorX() {
+        return this.scissorState.x;
+    }
+
+    public int getScissorY() {
+        return this.scissorState.y;
+    }
+
+    public int getScissorWidth() {
+        return this.scissorState.width;
+    }
+
+    public int getScissorHeight() {
+        return this.scissorState.height;
     }
 
     @Override
@@ -140,6 +154,27 @@ public class RenderPassImpl implements RenderPass {
         if (!this.closed) {
             this.closed = true;
             this.resourceManager.closePass();
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class ScissorState {
+        boolean enabled;
+        int x;
+        int y;
+        int width;
+        int height;
+
+        public void enable(int x, int y, int width, int height) {
+            this.enabled = true;
+            this.x = x;
+            this.y = y;
+            this.width = width;
+            this.height = height;
+        }
+
+        public void disable() {
+            this.enabled = false;
         }
     }
 }

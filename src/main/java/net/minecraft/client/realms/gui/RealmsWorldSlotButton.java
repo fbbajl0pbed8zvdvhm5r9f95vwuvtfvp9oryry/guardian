@@ -5,14 +5,15 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.GuiLayer;
 import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.realms.dto.RealmsServer;
 import net.minecraft.client.realms.dto.RealmsWorldOptions;
 import net.minecraft.client.realms.gui.screen.RealmsMainScreen;
 import net.minecraft.client.realms.util.RealmsTextureManager;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
@@ -107,23 +108,25 @@ public class RealmsWorldSlotButton extends ButtonWidget {
                 k = ColorHelper.fromFloats(1.0F, 0.56F, 0.56F, 0.56F);
             }
 
-            context.drawTexture(RenderLayer::getGuiTextured, identifier, i + 3, j + 3, 0.0F, 0.0F, 74, 74, 74, 74, 74, 74, k);
+            context.drawTexture(RenderPipelines.GUI_TEXTURED, identifier, i + 3, j + 3, 0.0F, 0.0F, 74, 74, 74, 74, 74, 74, k);
             if (bl && this.state.action != RealmsWorldSlotButton.Action.NOTHING) {
-                context.drawGuiTexture(RenderLayer::getGuiTextured, SLOT_FRAME, i, j, 80, 80);
+                context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, SLOT_FRAME, i, j, 80, 80);
             } else if (this.state.isCurrentlyActiveSlot) {
-                context.drawGuiTexture(RenderLayer::getGuiTextured, SLOT_FRAME, i, j, 80, 80, ColorHelper.fromFloats(1.0F, 0.8F, 0.8F, 0.8F));
+                context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, SLOT_FRAME, i, j, 80, 80, ColorHelper.fromFloats(1.0F, 0.8F, 0.8F, 0.8F));
             } else {
-                context.drawGuiTexture(RenderLayer::getGuiTextured, SLOT_FRAME, i, j, 80, 80, ColorHelper.fromFloats(1.0F, 0.56F, 0.56F, 0.56F));
+                context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, SLOT_FRAME, i, j, 80, 80, ColorHelper.fromFloats(1.0F, 0.56F, 0.56F, 0.56F));
             }
 
+            context.pushGuiLayer(GuiLayer.SCREEN_SLOT_ICON_ABOVE_HIGHLIGHT);
             if (this.state.isCurrentlyActiveSlot) {
-                context.drawGuiTexture(RenderLayer::getGuiTextured, CHECKMARK, i + 67, j + 4, 9, 8);
+                context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, CHECKMARK, i + 67, j + 4, 9, 8);
             }
 
             if (this.state.hardcore) {
-                context.drawGuiTexture(RenderLayer::getGuiTextured, RealmsMainScreen.HARDCORE_ICON_TEXTURE, i + 3, j + 4, 9, 8);
+                context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, RealmsMainScreen.HARDCORE_ICON_TEXTURE, i + 3, j + 4, 9, 8);
             }
 
+            context.popGuiLayer();
             TextRenderer textRenderer = MinecraftClient.getInstance().textRenderer;
             String string = this.state.slotName;
             if (textRenderer.getWidth(string) > 64) {

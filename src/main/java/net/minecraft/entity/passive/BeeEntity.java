@@ -584,7 +584,7 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
                 }
             }
         };
-        birdNavigation.setCanPathThroughDoors(false);
+        birdNavigation.setCanOpenDoors(false);
         birdNavigation.setCanSwim(false);
         birdNavigation.setMaxFollowRange(48.0F);
         return birdNavigation;
@@ -914,7 +914,7 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
 
     public class MoveToFlowerGoal extends BeeEntity.NotAngryGoal {
         private static final int MAX_FLOWER_NAVIGATION_TICKS = 2400;
-        int ticks = BeeEntity.this.getWorld().random.nextInt(10);
+        int ticks;
 
         MoveToFlowerGoal() {
             this.setControls(EnumSet.of(Goal.Control.MOVE));
@@ -970,7 +970,7 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
     @Debug
     public class MoveToHiveGoal extends BeeEntity.NotAngryGoal {
         public static final int field_30295 = 2400;
-        int ticks = BeeEntity.this.getWorld().random.nextInt(10);
+        int ticks;
         private static final int field_30296 = 3;
         final List<BlockPos> possibleHives = Lists.newArrayList();
         @Nullable

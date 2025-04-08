@@ -16,11 +16,10 @@ public class Schema3439 extends IdentifierNormalizingSchema {
     public Map<String, Supplier<TypeTemplate>> registerBlockEntities(Schema schema) {
         Map<String, Supplier<TypeTemplate>> map = super.registerBlockEntities(schema);
         this.register(map, "minecraft:sign", () -> method_66179(schema));
-        this.register(map, "minecraft:hanging_sign", () -> method_66179(schema));
         return map;
     }
 
-    private static TypeTemplate method_66179(Schema schema) {
+    public static TypeTemplate method_66179(Schema schema) {
         return DSL.optionalFields(
             "front_text",
             DSL.optionalFields(

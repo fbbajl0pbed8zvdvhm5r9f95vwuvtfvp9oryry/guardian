@@ -23,9 +23,9 @@ public class StructureValidatorProvider implements SnbtProvider.Tweaker {
     public static NbtCompound update(String name, NbtCompound nbt) {
         StructureTemplate structureTemplate = new StructureTemplate();
         int i = NbtHelper.getDataVersion(nbt, 500);
-        int j = 4292;
-        if (i < 4292) {
-            LOGGER.warn("SNBT Too old, do not forget to update: {} < {}: {}", i, 4292, name);
+        int j = 4420;
+        if (i < 4420) {
+            LOGGER.warn("SNBT Too old, do not forget to update: {} < {}: {}", i, 4420, name);
         }
 
         NbtCompound nbtCompound = DataFixTypes.STRUCTURE.update(Schemas.getFixer(), nbt, i);

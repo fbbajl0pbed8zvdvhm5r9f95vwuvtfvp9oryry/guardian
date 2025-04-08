@@ -254,13 +254,13 @@ public class CloneCommand {
                                 CloneCommand.BlockEntityInfo blockEntityInfo = new CloneCommand.BlockEntityInfo(
                                     blockEntity.createComponentlessNbt(source.getRegistryManager()), blockEntity.getComponents()
                                 );
-                                list2.add(new CloneCommand.BlockInfo(blockPos7, blockState, blockEntityInfo));
+                                list2.add(new CloneCommand.BlockInfo(blockPos7, blockState, blockEntityInfo, serverWorld2.getBlockState(blockPos7)));
                                 deque.addLast(blockPos6);
                             } else if (!blockState.isOpaqueFullCube() && !blockState.isFullCube(serverWorld, blockPos6)) {
-                                list3.add(new CloneCommand.BlockInfo(blockPos7, blockState, null));
+                                list3.add(new CloneCommand.BlockInfo(blockPos7, blockState, null, serverWorld2.getBlockState(blockPos7)));
                                 deque.addFirst(blockPos6);
                             } else {
-                                list.add(new CloneCommand.BlockInfo(blockPos7, blockState, null));
+                                list.add(new CloneCommand.BlockInfo(blockPos7, blockState, null, serverWorld2.getBlockState(blockPos7)));
                                 deque.addLast(blockPos6);
                             }
                         }
@@ -312,7 +312,7 @@ public class CloneCommand {
 
             if (!strict) {
                 for (CloneCommand.BlockInfo blockInfo4 : list5) {
-                    serverWorld2.updateNeighbors(blockInfo4.pos, blockInfo4.state.getBlock());
+                    serverWorld2.onStateReplacedWithCommands(blockInfo4.pos, blockInfo4.previousStateAtDestination);
                 }
             }
 
@@ -332,7 +332,7 @@ public class CloneCommand {
     record BlockEntityInfo(NbtCompound nbt, ComponentMap components) {
     }
 
-    record BlockInfo(BlockPos pos, BlockState state, @Nullable CloneCommand.BlockEntityInfo blockEntityInfo) {
+    record BlockInfo(BlockPos pos, BlockState state, @Nullable CloneCommand.BlockEntityInfo blockEntityInfo, BlockState previousStateAtDestination) {
     }
 
     record DimensionalPos(ServerWorld dimension, BlockPos position) {

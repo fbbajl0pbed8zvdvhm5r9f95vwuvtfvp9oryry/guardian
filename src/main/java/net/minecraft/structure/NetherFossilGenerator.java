@@ -1,5 +1,7 @@
 package net.minecraft.structure;
 
+import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.structure.processor.BlockIgnoreStructureProcessor;
 import net.minecraft.util.BlockMirror;
@@ -74,8 +76,23 @@ public class NetherFossilGenerator {
             ChunkPos chunkPos,
             BlockPos pivot
         ) {
-            chunkBox.encompass(this.template.calculateBoundingBox(this.placementData, this.pos));
+            BlockBox blockBox = this.template.calculateBoundingBox(this.placementData, this.pos);
+            chunkBox.encompass(blockBox);
             super.generate(world, structureAccessor, chunkGenerator, random, chunkBox, chunkPos, pivot);
+            this.generateDriedGhast(world, random, blockBox, chunkBox);
+        }
+
+        private void generateDriedGhast(StructureWorldAccess world, Random random, BlockBox box, BlockBox chunkBox) {
+            Random random2 = Random.create(world.getSeed()).nextSplitter().split(box.getCenter());
+            if (random2.nextFloat() < 0.5F) {
+                int i = box.getMinX() + random2.nextInt(box.getBlockCountX());
+                int j = box.getMinY();
+                int k = box.getMinZ() + random2.nextInt(box.getBlockCountZ());
+                BlockPos blockPos = new BlockPos(i, j, k);
+                if (world.getBlockState(blockPos).isAir() && chunkBox.contains(blockPos)) {
+                    world.setBlockState(blockPos, Blocks.DRIED_GHAST.getDefaultState(), Block.NOTIFY_LISTENERS);
+                }
+            }
         }
     }
 }

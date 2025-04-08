@@ -38,6 +38,8 @@ public class RenderPipeline {
     private final VertexFormat.DrawMode vertexFormatMode;
     private final float depthBiasScaleFactor;
     private final float depthBiasConstant;
+    private final int sortKey;
+    private static int sortKeySeed;
 
     protected RenderPipeline(
         Identifier location,
@@ -57,7 +59,8 @@ public class RenderPipeline {
         VertexFormat vertexFormat,
         VertexFormat.DrawMode vertexFormatMode,
         float depthBiasScaleFactor,
-        float depthBiasConstant
+        float depthBiasConstant,
+        int sortKey
     ) {
         this.location = location;
         this.vertexShader = vertexShader;
@@ -77,6 +80,15 @@ public class RenderPipeline {
         this.vertexFormatMode = vertexFormatMode;
         this.depthBiasScaleFactor = depthBiasScaleFactor;
         this.depthBiasConstant = depthBiasConstant;
+        this.sortKey = sortKey;
+    }
+
+    public int getSortKey() {
+        return this.sortKey;
+    }
+
+    public static void updateSortKeySeed() {
+        sortKeySeed = Math.round(100000.0F * (float)Math.random());
     }
 
     @Override
@@ -176,6 +188,7 @@ public class RenderPipeline {
     @Environment(EnvType.CLIENT)
     @DeobfuscateClass
     public static class Builder {
+        private static int nextPipelineSortKey;
         private Optional<Identifier> location = Optional.empty();
         private Optional<Identifier> fragmentShader = Optional.empty();
         private Optional<Identifier> vertexShader = Optional.empty();
@@ -458,7 +471,8 @@ public class RenderPipeline {
                     this.vertexFormat.get(),
                     this.vertexFormatMode.get(),
                     this.depthBiasScaleFactor,
-                    this.depthBiasConstant
+                    this.depthBiasConstant,
+                    nextPipelineSortKey++
                 );
             }
         }

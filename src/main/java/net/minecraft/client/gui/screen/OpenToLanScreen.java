@@ -64,6 +64,7 @@ public class OpenToLanScreen extends Screen {
             }
 
             this.client.inGameHud.getChatHud().addMessage(text);
+            this.client.getNarratorManager().narrateSystemMessage(text);
             this.client.updateWindowTitle();
         }).dimensions(this.width / 2 - 155, this.height - 28, 150, 20).build();
         this.portField = new TextFieldWidget(this.textRenderer, this.width / 2 - 75, 160, 150, 20, Text.translatable("lanServer.port"));

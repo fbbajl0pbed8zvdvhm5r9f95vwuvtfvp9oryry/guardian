@@ -9,6 +9,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ConfirmLinkScreen;
 import net.minecraft.client.gui.screen.Screen;
@@ -19,7 +20,6 @@ import net.minecraft.client.gui.widget.ThreePartsLayoutWidget;
 import net.minecraft.client.network.PlayerListEntry;
 import net.minecraft.client.network.ServerInfo;
 import net.minecraft.client.network.SocialInteractionsManager;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.util.NarratorManager;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.MutableText;
@@ -204,12 +204,12 @@ public class SocialInteractionsScreen extends Screen {
 
         NarratorManager narratorManager = this.client.getNarratorManager();
         if (!this.searchBox.getText().isEmpty() && this.playerList.isEmpty() && !this.searchBox.isFocused()) {
-            narratorManager.narrate(EMPTY_SEARCH_TEXT);
+            narratorManager.narrateSystemImmediately(EMPTY_SEARCH_TEXT);
         } else if (bl) {
             if (currentTab == SocialInteractionsScreen.Tab.HIDDEN) {
-                narratorManager.narrate(EMPTY_HIDDEN_TEXT);
+                narratorManager.narrateSystemImmediately(EMPTY_HIDDEN_TEXT);
             } else if (currentTab == SocialInteractionsScreen.Tab.BLOCKED) {
-                narratorManager.narrate(EMPTY_BLOCKED_TEXT);
+                narratorManager.narrateSystemImmediately(EMPTY_BLOCKED_TEXT);
             }
         }
     }
@@ -218,8 +218,8 @@ public class SocialInteractionsScreen extends Screen {
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.renderBackground(context, mouseX, mouseY, deltaTicks);
         int i = this.getSearchBoxX() + 3;
-        context.drawGuiTexture(RenderLayer::getGuiTextured, BACKGROUND_TEXTURE, i, 64, 236, this.getScreenHeight() + 16);
-        context.drawGuiTexture(RenderLayer::getGuiTextured, SEARCH_ICON_TEXTURE, i + 10, 76, 12, 12);
+        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, BACKGROUND_TEXTURE, i, 64, 236, this.getScreenHeight() + 16);
+        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, SEARCH_ICON_TEXTURE, i + 10, 76, 12, 12);
     }
 
     @Override
@@ -227,7 +227,7 @@ public class SocialInteractionsScreen extends Screen {
         super.render(context, mouseX, mouseY, deltaTicks);
         this.updateServerLabel(this.client);
         if (this.serverLabel != null) {
-            context.drawTextWithShadow(this.client.textRenderer, this.serverLabel, this.getSearchBoxX() + 8, 35, Colors.WHITE);
+            context.drawTextWithShadow(this.client.textRenderer, this.serverLabel, this.getSearchBoxX() + 8, 35, -1);
         }
 
         if (!this.playerList.isEmpty()) {

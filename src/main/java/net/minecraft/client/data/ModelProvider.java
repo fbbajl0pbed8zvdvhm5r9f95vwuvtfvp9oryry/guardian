@@ -82,10 +82,10 @@ public class ModelProvider implements DataProvider {
             }
         }
 
-        public CompletableFuture<?> writeAllToPath(DataWriter dataWriter, DataOutput.PathResolver pathResolver) {
+        public CompletableFuture<?> writeAllToPath(DataWriter writer, DataOutput.PathResolver pathResolver) {
             Map<Block, BlockModelDefinition> map = Maps.transformValues(this.blockStateSuppliers, BlockModelDefinitionCreator::createBlockModelDefinition);
             Function<Block, Path> function = block -> pathResolver.resolveJson(block.getRegistryEntry().registryKey().getValue());
-            return DataProvider.writeAllToPath(dataWriter, BlockModelDefinition.CODEC, function, map);
+            return DataProvider.writeAllToPath(writer, BlockModelDefinition.CODEC, function, map);
         }
     }
 

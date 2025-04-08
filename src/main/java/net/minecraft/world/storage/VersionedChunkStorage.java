@@ -45,7 +45,7 @@ public class VersionedChunkStorage implements AutoCloseable {
         Optional<RegistryKey<MapCodec<? extends ChunkGenerator>>> generatorCodecKey
     ) {
         int i = getDataVersion(nbt);
-        if (i == SharedConstants.getGameVersion().getSaveVersion().getId()) {
+        if (i == SharedConstants.getGameVersion().dataVersion().id()) {
             return nbt;
         }
 

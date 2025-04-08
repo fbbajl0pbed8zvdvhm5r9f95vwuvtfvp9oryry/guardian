@@ -178,5 +178,86 @@ public class ColorHelper {
     public static int fromAbgr(int abgr) {
         return toAbgr(abgr);
     }
+
+    public static int withBrightness(int argb, float brightness) {
+        int i = getRed(argb);
+        int j = getGreen(argb);
+        int k = getBlue(argb);
+        int l = getAlpha(argb);
+        int m = Math.max(Math.max(i, j), k);
+        int n = Math.min(Math.min(i, j), k);
+        float f = m - n;
+        float g;
+        if (m != 0) {
+            g = f / m;
+        } else {
+            g = 0.0F;
+        }
+
+        float o;
+        if (g == 0.0F) {
+            o = 0.0F;
+        } else {
+            float p = (m - i) / f;
+            float q = (m - j) / f;
+            float r = (m - k) / f;
+            if (i == m) {
+                o = r - q;
+            } else if (j == m) {
+                o = 2.0F + p - r;
+            } else {
+                o = 4.0F + q - p;
+            }
+
+            o /= 6.0F;
+            if (o < 0.0F) {
+                o++;
+            }
+        }
+
+        if (g == 0.0F) {
+            i = j = k = Math.round(brightness * 255.0F);
+            return getArgb(l, i, j, k);
+        }
+
+        float v = (o - (float)Math.floor(o)) * 6.0F;
+        float w = v - (float)Math.floor(v);
+        float x = brightness * (1.0F - g);
+        float y = brightness * (1.0F - g * w);
+        float z = brightness * (1.0F - g * (1.0F - w));
+        switch ((int)v) {
+            case 0:
+                i = Math.round(brightness * 255.0F);
+                j = Math.round(z * 255.0F);
+                k = Math.round(x * 255.0F);
+                break;
+            case 1:
+                i = Math.round(y * 255.0F);
+                j = Math.round(brightness * 255.0F);
+                k = Math.round(x * 255.0F);
+                break;
+            case 2:
+                i = Math.round(x * 255.0F);
+                j = Math.round(brightness * 255.0F);
+                k = Math.round(z * 255.0F);
+                break;
+            case 3:
+                i = Math.round(x * 255.0F);
+                j = Math.round(y * 255.0F);
+                k = Math.round(brightness * 255.0F);
+                break;
+            case 4:
+                i = Math.round(z * 255.0F);
+                j = Math.round(x * 255.0F);
+                k = Math.round(brightness * 255.0F);
+                break;
+            case 5:
+                i = Math.round(brightness * 255.0F);
+                j = Math.round(x * 255.0F);
+                k = Math.round(y * 255.0F);
+        }
+
+        return getArgb(l, i, j, k);
+    }
 }
 

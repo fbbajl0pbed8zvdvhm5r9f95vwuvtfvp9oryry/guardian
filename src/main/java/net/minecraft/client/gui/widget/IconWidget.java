@@ -3,11 +3,11 @@ package net.minecraft.client.gui.widget;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.navigation.GuiNavigation;
 import net.minecraft.client.gui.navigation.GuiNavigationPath;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.sound.SoundManager;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.util.Identifier;
@@ -56,7 +56,7 @@ public abstract class IconWidget extends ClickableWidget {
 
         @Override
         public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-            context.drawGuiTexture(RenderLayer::getGuiTextured, this.texture, this.getX(), this.getY(), this.getWidth(), this.getHeight());
+            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, this.texture, this.getX(), this.getY(), this.getWidth(), this.getHeight());
         }
     }
 
@@ -76,7 +76,7 @@ public abstract class IconWidget extends ClickableWidget {
         @Override
         protected void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
             context.drawTexture(
-                RenderLayer::getGuiTextured,
+                RenderPipelines.GUI_TEXTURED,
                 this.texture,
                 this.getX(),
                 this.getY(),

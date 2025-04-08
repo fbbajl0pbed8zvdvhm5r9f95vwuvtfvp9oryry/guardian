@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
+import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.DynamicOps;
@@ -537,6 +538,22 @@ public class PacketByteBuf extends ByteBuf {
      */
     public <T> Optional<T> readOptional(PacketDecoder<? super PacketByteBuf, T> reader) {
         return this.readBoolean() ? Optional.of(reader.decode(this)) : Optional.empty();
+    }
+
+    public <L, R> void writeEither(
+        Either<L, R> either, PacketEncoder<? super PacketByteBuf, L> leftEncoder, PacketEncoder<? super PacketByteBuf, R> rightEncoder
+    ) {
+        either.ifLeft(object -> {
+            this.writeBoolean(true);
+            leftEncoder.encode(this, (L)object);
+        }).ifRight(object -> {
+            this.writeBoolean(false);
+            rightEncoder.encode(this, (R)object);
+        });
+    }
+
+    public <L, R> Either<L, R> readEither(PacketDecoder<? super PacketByteBuf, L> leftDecoder, PacketDecoder<? super PacketByteBuf, R> rightDecoder) {
+        return this.readBoolean() ? Either.left(leftDecoder.decode(this)) : Either.right(rightDecoder.decode(this));
     }
 
     /**

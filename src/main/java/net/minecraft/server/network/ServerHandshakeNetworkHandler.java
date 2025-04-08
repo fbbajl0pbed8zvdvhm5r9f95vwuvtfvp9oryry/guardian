@@ -54,12 +54,12 @@ public class ServerHandshakeNetworkHandler implements ServerHandshakePacketListe
 
     private void login(HandshakeC2SPacket packet, boolean transfer) {
         this.connection.transitionOutbound(LoginStates.S2C);
-        if (packet.protocolVersion() != SharedConstants.getGameVersion().getProtocolVersion()) {
+        if (packet.protocolVersion() != SharedConstants.getGameVersion().protocolVersion()) {
             Text text;
             if (packet.protocolVersion() < 754) {
-                text = Text.translatable("multiplayer.disconnect.outdated_client", SharedConstants.getGameVersion().getName());
+                text = Text.translatable("multiplayer.disconnect.outdated_client", SharedConstants.getGameVersion().name());
             } else {
-                text = Text.translatable("multiplayer.disconnect.incompatible", SharedConstants.getGameVersion().getName());
+                text = Text.translatable("multiplayer.disconnect.incompatible", SharedConstants.getGameVersion().name());
             }
 
             this.connection.send(new LoginDisconnectS2CPacket(text));

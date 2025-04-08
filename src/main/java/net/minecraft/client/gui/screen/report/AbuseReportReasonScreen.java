@@ -87,7 +87,7 @@ public class AbuseReportReasonScreen extends Screen {
         super.render(context, mouseX, mouseY, deltaTicks);
         context.fill(this.getLeft(), this.getTop(), this.getRight(), this.getBottom(), -16777216);
         context.drawBorder(this.getLeft(), this.getTop(), this.getWidth(), this.getHeight(), Colors.WHITE);
-        context.drawTextWithShadow(this.textRenderer, DESCRIPTION_TEXT, this.getLeft() + 4, this.getTop() + 4, Colors.WHITE);
+        context.drawTextWithShadow(this.textRenderer, DESCRIPTION_TEXT, this.getLeft() + 4, this.getTop() + 4, -1);
         AbuseReportReasonScreen.ReasonListWidget.ReasonEntry reasonEntry = this.reasonList.getSelectedOrNull();
         if (reasonEntry != null) {
             int i = this.getLeft() + 4 + 16;
@@ -181,7 +181,7 @@ public class AbuseReportReasonScreen extends Screen {
             ) {
                 int i = x + 1;
                 int j = y + (entryHeight - 9) / 2 + 1;
-                context.drawTextWithShadow(AbuseReportReasonScreen.this.textRenderer, this.reason.getText(), i, j, Colors.WHITE);
+                context.drawTextWithShadow(AbuseReportReasonScreen.this.textRenderer, this.reason.getText(), i, j, -1);
             }
 
             @Override

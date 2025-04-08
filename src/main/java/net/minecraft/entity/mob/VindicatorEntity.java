@@ -77,7 +77,7 @@ public class VindicatorEntity extends IllagerEntity {
     protected void mobTick(ServerWorld world) {
         if (!this.isAiDisabled() && NavigationConditions.hasMobNavigation(this)) {
             boolean bl = world.hasRaidAt(this.getBlockPos());
-            ((MobNavigation)this.getNavigation()).setCanPathThroughDoors(bl);
+            ((MobNavigation)this.getNavigation()).setCanOpenDoors(bl);
         }
 
         super.mobTick(world);
@@ -123,7 +123,7 @@ public class VindicatorEntity extends IllagerEntity {
     @Override
     public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
         EntityData entityData2 = super.initialize(world, difficulty, spawnReason, entityData);
-        ((MobNavigation)this.getNavigation()).setCanPathThroughDoors(true);
+        ((MobNavigation)this.getNavigation()).setCanOpenDoors(true);
         Random random = world.getRandom();
         this.initEquipment(random, difficulty);
         this.updateEnchantments(world, random, difficulty);

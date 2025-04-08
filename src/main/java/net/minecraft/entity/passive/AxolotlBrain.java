@@ -34,7 +34,7 @@ import net.minecraft.entity.ai.brain.task.TemptTask;
 import net.minecraft.entity.ai.brain.task.TickCooldownTask;
 import net.minecraft.entity.ai.brain.task.UpdateAttackTargetTask;
 import net.minecraft.entity.ai.brain.task.UpdateLookControlTask;
-import net.minecraft.entity.ai.brain.task.WalkTowardsClosestAdultTask;
+import net.minecraft.entity.ai.brain.task.WalkTowardsEntityTask;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.world.ServerWorld;
@@ -157,7 +157,12 @@ public class AxolotlBrain {
                     new RandomTask<>(
                         ImmutableList.of(
                             Pair.of(new TemptTask(AxolotlBrain::getTemptedSpeed), 1),
-                            Pair.of(WalkTowardsClosestAdultTask.create(WALK_TOWARD_ADULT_RANGE, AxolotlBrain::getAdultFollowingSpeed), 1)
+                            Pair.of(
+                                WalkTowardsEntityTask.create(
+                                    WALK_TOWARD_ADULT_RANGE, AxolotlBrain::getAdultFollowingSpeed, MemoryModuleType.NEAREST_VISIBLE_ADULT
+                                ),
+                                1
+                            )
                         )
                     )
                 ),

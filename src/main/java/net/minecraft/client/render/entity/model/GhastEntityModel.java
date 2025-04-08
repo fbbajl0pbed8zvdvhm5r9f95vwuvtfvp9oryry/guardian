@@ -8,6 +8,7 @@ import net.minecraft.client.model.ModelPartBuilder;
 import net.minecraft.client.model.ModelPartData;
 import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
+import net.minecraft.client.render.entity.state.EntityRenderState;
 import net.minecraft.client.render.entity.state.GhastEntityRenderState;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
@@ -62,12 +63,8 @@ public class GhastEntityModel extends EntityModel<GhastEntityRenderState> {
         super(modelPart);
 
         for (int i = 0; i < this.tentacles.length; i++) {
-            this.tentacles[i] = modelPart.getChild(getTentacleName(i));
+            this.tentacles[i] = modelPart.getChild(EntityModelPartNames.getTentacleName(i));
         }
-    }
-
-    private static String getTentacleName(int index) {
-        return "tentacle" + index;
     }
 
     public static TexturedModelData getTexturedModelData() {
@@ -85,7 +82,9 @@ public class GhastEntityModel extends EntityModel<GhastEntityRenderState> {
             float g = (i / 3 / 2.0F * 2.0F - 1.0F) * 5.0F;
             int j = random.nextInt(7) + 8;
             modelPartData.addChild(
-                getTentacleName(i), ModelPartBuilder.create().uv(0, 0).cuboid(-1.0F, 0.0F, -1.0F, 2.0F, j, 2.0F), ModelTransform.origin(f, 24.6F, g)
+                EntityModelPartNames.getTentacleName(i),
+                ModelPartBuilder.create().uv(0, 0).cuboid(-1.0F, 0.0F, -1.0F, 2.0F, j, 2.0F),
+                ModelTransform.origin(f, 24.6F, g)
             );
         }
 
@@ -94,9 +93,12 @@ public class GhastEntityModel extends EntityModel<GhastEntityRenderState> {
 
     public void setAngles(GhastEntityRenderState ghastEntityRenderState) {
         super.setAngles(ghastEntityRenderState);
+        setTentacleAngles(ghastEntityRenderState, this.tentacles);
+    }
 
-        for (int i = 0; i < this.tentacles.length; i++) {
-            this.tentacles[i].pitch = 0.2F * MathHelper.sin(ghastEntityRenderState.age * 0.3F + i) + 0.4F;
+    public static void setTentacleAngles(EntityRenderState state, ModelPart[] tentacles) {
+        for (int i = 0; i < tentacles.length; i++) {
+            tentacles[i].pitch = 0.2F * MathHelper.sin(state.age * 0.3F + i) + 0.4F;
         }
     }
 }

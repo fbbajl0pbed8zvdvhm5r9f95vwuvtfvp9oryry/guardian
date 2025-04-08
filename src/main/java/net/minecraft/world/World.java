@@ -1033,20 +1033,24 @@ public abstract class World implements WorldAccess, EntityQueriable<Entity>, Aut
      * @see #isRaining
      */
     public boolean hasRain(BlockPos pos) {
+        return this.getPrecipitation(pos) == Biome.Precipitation.RAIN;
+    }
+
+    public Biome.Precipitation getPrecipitation(BlockPos pos) {
         if (!this.isRaining()) {
-            return false;
+            return Biome.Precipitation.NONE;
         }
 
         if (!this.isSkyVisible(pos)) {
-            return false;
+            return Biome.Precipitation.NONE;
         }
 
         if (this.getTopPosition(Heightmap.Type.MOTION_BLOCKING, pos).getY() > pos.getY()) {
-            return false;
+            return Biome.Precipitation.NONE;
         }
 
         Biome biome = this.getBiome(pos).value();
-        return biome.getPrecipitation(pos, this.getSeaLevel()) == Biome.Precipitation.RAIN;
+        return biome.getPrecipitation(pos, this.getSeaLevel());
     }
 
     @Nullable

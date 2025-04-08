@@ -20,7 +20,6 @@ import net.minecraft.client.texture.AbstractTexture;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.client.util.BufferAllocator;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.TriState;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
@@ -125,7 +124,7 @@ public class WorldBorderRendering {
             RenderSystem.setModelOffset((float)(this.lastUploadedBoundWest - i), (float)(-cameraPos.y), (float)(this.lastUploadedBoundNorth - j));
             TextureManager textureManager = MinecraftClient.getInstance().getTextureManager();
             AbstractTexture abstractTexture = textureManager.getTexture(FORCEFIELD);
-            abstractTexture.setFilter(TriState.FALSE, false);
+            abstractTexture.setUseMipmaps(false);
             RenderPipeline renderPipeline = RenderPipelines.RENDERTYPE_WORLD_BORDER;
             Framebuffer framebuffer = MinecraftClient.getInstance().getFramebuffer();
             Framebuffer framebuffer2 = MinecraftClient.getInstance().worldRenderer.getWeatherFramebuffer();

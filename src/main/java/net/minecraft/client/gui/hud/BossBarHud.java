@@ -6,8 +6,8 @@ import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.entity.boss.BossBar;
 import net.minecraft.network.packet.s2c.play.BossBarS2CPacket;
 import net.minecraft.text.Text;
@@ -92,9 +92,9 @@ public class BossBarHud {
     }
 
     private void renderBossBar(DrawContext context, int x, int y, BossBar bossBar, int width, Identifier[] textures, Identifier[] notchedTextures) {
-        context.drawGuiTexture(RenderLayer::getGuiTextured, textures[bossBar.getColor().ordinal()], 182, 5, 0, 0, x, y, width, 5);
+        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, textures[bossBar.getColor().ordinal()], 182, 5, 0, 0, x, y, width, 5);
         if (bossBar.getStyle() != BossBar.Style.PROGRESS) {
-            context.drawGuiTexture(RenderLayer::getGuiTextured, notchedTextures[bossBar.getStyle().ordinal() - 1], 182, 5, 0, 0, x, y, width, 5);
+            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, notchedTextures[bossBar.getStyle().ordinal() - 1], 182, 5, 0, 0, x, y, width, 5);
         }
     }
 

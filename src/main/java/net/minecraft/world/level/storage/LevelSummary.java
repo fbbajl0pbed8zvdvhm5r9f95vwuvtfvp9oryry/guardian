@@ -106,9 +106,9 @@ public class LevelSummary implements Comparable<LevelSummary> {
 
     public LevelSummary.ConversionWarning getConversionWarning() {
         GameVersion gameVersion = SharedConstants.getGameVersion();
-        int i = gameVersion.getSaveVersion().getId();
-        int j = this.versionInfo.getVersion().getId();
-        if (!gameVersion.isStable() && j < i) {
+        int i = gameVersion.dataVersion().id();
+        int j = this.versionInfo.getVersion().id();
+        if (!gameVersion.stable() && j < i) {
             return LevelSummary.ConversionWarning.UPGRADE_TO_SNAPSHOT;
         } else {
             return j > i ? LevelSummary.ConversionWarning.DOWNGRADE : LevelSummary.ConversionWarning.NONE;
@@ -124,7 +124,7 @@ public class LevelSummary implements Comparable<LevelSummary> {
     }
 
     public boolean isVersionAvailable() {
-        return SharedConstants.getGameVersion().getSaveVersion().isAvailableTo(this.versionInfo.getVersion());
+        return SharedConstants.getGameVersion().dataVersion().isAvailableTo(this.versionInfo.getVersion());
     }
 
     public Text getDetails() {

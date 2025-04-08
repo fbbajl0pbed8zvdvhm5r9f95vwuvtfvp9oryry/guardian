@@ -17,10 +17,16 @@ public class AttributeContainer {
     private final Map<RegistryEntry<EntityAttribute>, EntityAttributeInstance> custom = new Object2ObjectOpenHashMap<>();
     private final Set<EntityAttributeInstance> tracked = new ObjectOpenHashSet<>();
     private final Set<EntityAttributeInstance> pendingUpdate = new ObjectOpenHashSet<>();
-    private final DefaultAttributeContainer fallback;
+    private final DefaultAttributeContainer defaultAttributes;
+    private final EntityAttributeModifiedCallback callback;
 
     public AttributeContainer(DefaultAttributeContainer defaultAttributes) {
-        this.fallback = defaultAttributes;
+        this(defaultAttributes, EntityAttributeModifiedCallback.EMPTY);
+    }
+
+    public AttributeContainer(DefaultAttributeContainer defaultAttributes, EntityAttributeModifiedCallback callback) {
+        this.defaultAttributes = defaultAttributes;
+        this.callback = callback;
     }
 
     private void updateTrackedStatus(EntityAttributeInstance instance) {
@@ -28,6 +34,8 @@ public class AttributeContainer {
         if (instance.getAttribute().value().isTracked()) {
             this.tracked.add(instance);
         }
+
+        this.callback.onAttributeModified(instance);
     }
 
     public Set<EntityAttributeInstance> getTracked() {
@@ -44,31 +52,31 @@ public class AttributeContainer {
 
     @Nullable
     public EntityAttributeInstance getCustomInstance(RegistryEntry<EntityAttribute> attribute) {
-        return this.custom.computeIfAbsent(attribute, attributex -> this.fallback.createOverride(this::updateTrackedStatus, attributex));
+        return this.custom.computeIfAbsent(attribute, attributex -> this.defaultAttributes.createOverride(this::updateTrackedStatus, attributex));
     }
 
     public boolean hasAttribute(RegistryEntry<EntityAttribute> attribute) {
-        return this.custom.get(attribute) != null || this.fallback.has(attribute);
+        return this.custom.get(attribute) != null || this.defaultAttributes.has(attribute);
     }
 
     public boolean hasModifierForAttribute(RegistryEntry<EntityAttribute> attribute, Identifier id) {
         EntityAttributeInstance entityAttributeInstance = this.custom.get(attribute);
-        return entityAttributeInstance != null ? entityAttributeInstance.getModifier(id) != null : this.fallback.hasModifier(attribute, id);
+        return entityAttributeInstance != null ? entityAttributeInstance.getModifier(id) != null : this.defaultAttributes.hasModifier(attribute, id);
     }
 
     public double getValue(RegistryEntry<EntityAttribute> attribute) {
         EntityAttributeInstance entityAttributeInstance = this.custom.get(attribute);
-        return entityAttributeInstance != null ? entityAttributeInstance.getValue() : this.fallback.getValue(attribute);
+        return entityAttributeInstance != null ? entityAttributeInstance.getValue() : this.defaultAttributes.getValue(attribute);
     }
 
     public double getBaseValue(RegistryEntry<EntityAttribute> attribute) {
         EntityAttributeInstance entityAttributeInstance = this.custom.get(attribute);
-        return entityAttributeInstance != null ? entityAttributeInstance.getBaseValue() : this.fallback.getBaseValue(attribute);
+        return entityAttributeInstance != null ? entityAttributeInstance.getBaseValue() : this.defaultAttributes.getBaseValue(attribute);
     }
 
     public double getModifierValue(RegistryEntry<EntityAttribute> attribute, Identifier id) {
         EntityAttributeInstance entityAttributeInstance = this.custom.get(attribute);
-        return entityAttributeInstance != null ? entityAttributeInstance.getModifier(id).value() : this.fallback.getModifierValue(attribute, id);
+        return entityAttributeInstance != null ? entityAttributeInstance.getModifier(id).value() : this.defaultAttributes.getModifierValue(attribute, id);
     }
 
     public void addTemporaryModifiers(Multimap<RegistryEntry<EntityAttribute>, EntityAttributeModifier> modifiersMap) {
@@ -118,13 +126,13 @@ public class AttributeContainer {
     }
 
     public boolean resetToBaseValue(RegistryEntry<EntityAttribute> attribute) {
-        if (!this.fallback.has(attribute)) {
+        if (!this.defaultAttributes.has(attribute)) {
             return false;
         }
 
         EntityAttributeInstance entityAttributeInstance = this.custom.get(attribute);
         if (entityAttributeInstance != null) {
-            entityAttributeInstance.setBaseValue(this.fallback.getBaseValue(attribute));
+            entityAttributeInstance.setBaseValue(this.defaultAttributes.getBaseValue(attribute));
         }
 
         return true;

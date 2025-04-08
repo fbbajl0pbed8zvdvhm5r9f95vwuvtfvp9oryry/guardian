@@ -9,6 +9,7 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.AbstractParentElement;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.Drawable;
@@ -22,7 +23,6 @@ import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.screen.narration.NarrationPart;
 import net.minecraft.client.gui.tab.Tab;
 import net.minecraft.client.gui.tab.TabManager;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
 
@@ -136,7 +136,7 @@ public class TabNavigationWidget extends AbstractParentElement implements Drawab
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         context.drawTexture(
-            RenderLayer::getGuiTextured,
+            RenderPipelines.GUI_TEXTURED,
             Screen.HEADER_SEPARATOR_TEXTURE,
             0,
             this.grid.getY() + this.grid.getHeight() - 2,
@@ -149,7 +149,7 @@ public class TabNavigationWidget extends AbstractParentElement implements Drawab
         );
         int i = this.tabButtons.get(this.tabButtons.size() - 1).getRight();
         context.drawTexture(
-            RenderLayer::getGuiTextured,
+            RenderPipelines.GUI_TEXTURED,
             Screen.HEADER_SEPARATOR_TEXTURE,
             i,
             this.grid.getY() + this.grid.getHeight() - 2,

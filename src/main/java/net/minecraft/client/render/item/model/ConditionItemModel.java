@@ -40,6 +40,7 @@ public class ConditionItemModel implements ItemModel {
         @Nullable LivingEntity user,
         int seed
     ) {
+        state.addModelKey(this);
         (this.property.test(stack, world, user, seed, displayContext) ? this.onTrue : this.onFalse)
             .update(state, stack, resolver, displayContext, world, user, seed);
     }

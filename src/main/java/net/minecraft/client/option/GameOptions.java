@@ -1500,7 +1500,7 @@ public class GameOptions {
 
     public void write() {
         try (final PrintWriter printWriter = new PrintWriter(new OutputStreamWriter(new FileOutputStream(this.optionsFile), StandardCharsets.UTF_8))) {
-            printWriter.println("version:" + SharedConstants.getGameVersion().getSaveVersion().getId());
+            printWriter.println("version:" + SharedConstants.getGameVersion().dataVersion().id());
             this.accept(
                 new GameOptions.Visitor() {
                     public void print(String key) {

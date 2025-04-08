@@ -6,9 +6,9 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.Style;
@@ -97,10 +97,10 @@ public class DeathScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
-        context.getMatrices().push();
-        context.getMatrices().scale(2.0F, 2.0F, 2.0F);
+        context.getMatrices().pushMatrix();
+        context.getMatrices().scale(2.0F, 2.0F);
         context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2 / 2, 30, 16777215);
-        context.getMatrices().pop();
+        context.getMatrices().popMatrix();
         if (this.message != null) {
             context.drawCenteredTextWithShadow(this.textRenderer, this.message, this.width / 2, 85, 16777215);
         }
@@ -113,7 +113,7 @@ public class DeathScreen extends Screen {
 
         if (this.titleScreenButton != null && this.client.getAbuseReportContext().hasDraft()) {
             context.drawGuiTexture(
-                RenderLayer::getGuiTextured,
+                RenderPipelines.GUI_TEXTURED,
                 DRAFT_REPORT_ICON_TEXTURE,
                 this.titleScreenButton.getX() + this.titleScreenButton.getWidth() - 17,
                 this.titleScreenButton.getY() + 3,

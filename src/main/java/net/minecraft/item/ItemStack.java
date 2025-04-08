@@ -52,7 +52,6 @@ import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
-import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -95,6 +94,7 @@ import net.minecraft.util.dynamic.NullOps;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import org.apache.commons.lang3.function.TriConsumer;
 import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.slf4j.Logger;
 
@@ -1224,74 +1224,18 @@ public final class ItemStack implements ComponentHolder {
         if (displayComponent.shouldDisplay(DataComponentTypes.ATTRIBUTE_MODIFIERS)) {
             for (AttributeModifierSlot attributeModifierSlot : AttributeModifierSlot.values()) {
                 MutableBoolean mutableBoolean = new MutableBoolean(true);
-                this.applyAttributeModifier(attributeModifierSlot, (attribute, modifier) -> {
-                    if (mutableBoolean.isTrue()) {
-                        textConsumer.accept(ScreenTexts.EMPTY);
-                        textConsumer.accept(Text.translatable("item.modifiers." + attributeModifierSlot.asString()).formatted(Formatting.GRAY));
-                        mutableBoolean.setFalse();
-                    }
+                this.applyAttributeModifier(attributeModifierSlot, (attribute, modifier, display) -> {
+                    if (display != AttributeModifiersComponent.Display.getHidden()) {
+                        if (mutableBoolean.isTrue()) {
+                            textConsumer.accept(ScreenTexts.EMPTY);
+                            textConsumer.accept(Text.translatable("item.modifiers." + attributeModifierSlot.asString()).formatted(Formatting.GRAY));
+                            mutableBoolean.setFalse();
+                        }
 
-                    this.appendAttributeModifierTooltip(textConsumer, player, attribute, modifier);
+                        display.addTooltip(textConsumer, player, attribute, modifier);
+                    }
                 });
             }
-        }
-    }
-
-    private void appendAttributeModifierTooltip(
-        Consumer<Text> textConsumer, @Nullable PlayerEntity player, RegistryEntry<EntityAttribute> attribute, EntityAttributeModifier modifier
-    ) {
-        double d = modifier.value();
-        boolean bl = false;
-        if (player != null) {
-            if (modifier.idMatches(Item.BASE_ATTACK_DAMAGE_MODIFIER_ID)) {
-                d += player.getAttributeBaseValue(EntityAttributes.ATTACK_DAMAGE);
-                bl = true;
-            } else if (modifier.idMatches(Item.BASE_ATTACK_SPEED_MODIFIER_ID)) {
-                d += player.getAttributeBaseValue(EntityAttributes.ATTACK_SPEED);
-                bl = true;
-            }
-        }
-
-        double e;
-        if (modifier.operation() == EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE
-            || modifier.operation() == EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL) {
-            e = d * 100.0;
-        } else if (attribute.matches(EntityAttributes.KNOCKBACK_RESISTANCE)) {
-            e = d * 10.0;
-        } else {
-            e = d;
-        }
-
-        if (bl) {
-            textConsumer.accept(
-                ScreenTexts.space()
-                    .append(
-                        Text.translatable(
-                            "attribute.modifier.equals." + modifier.operation().getId(),
-                            AttributeModifiersComponent.DECIMAL_FORMAT.format(e),
-                            Text.translatable(attribute.value().getTranslationKey())
-                        )
-                    )
-                    .formatted(Formatting.DARK_GREEN)
-            );
-        } else if (d > 0.0) {
-            textConsumer.accept(
-                Text.translatable(
-                        "attribute.modifier.plus." + modifier.operation().getId(),
-                        AttributeModifiersComponent.DECIMAL_FORMAT.format(e),
-                        Text.translatable(attribute.value().getTranslationKey())
-                    )
-                    .formatted(attribute.value().getFormatting(true))
-            );
-        } else if (d < 0.0) {
-            textConsumer.accept(
-                Text.translatable(
-                        "attribute.modifier.take." + modifier.operation().getId(),
-                        AttributeModifiersComponent.DECIMAL_FORMAT.format(-e),
-                        Text.translatable(attribute.value().getTranslationKey())
-                    )
-                    .formatted(attribute.value().getFormatting(false))
-            );
         }
     }
 
@@ -1409,11 +1353,14 @@ public final class ItemStack implements ComponentHolder {
     }
 
     public void applyAttributeModifier(
-        AttributeModifierSlot slot, BiConsumer<RegistryEntry<EntityAttribute>, EntityAttributeModifier> attributeModifierConsumer
+        AttributeModifierSlot slot,
+        TriConsumer<RegistryEntry<EntityAttribute>, EntityAttributeModifier, AttributeModifiersComponent.Display> attributeModifierConsumer
     ) {
         AttributeModifiersComponent attributeModifiersComponent = this.getOrDefault(DataComponentTypes.ATTRIBUTE_MODIFIERS, AttributeModifiersComponent.DEFAULT);
         attributeModifiersComponent.applyModifiers(slot, attributeModifierConsumer);
-        EnchantmentHelper.applyAttributeModifiers(this, slot, attributeModifierConsumer);
+        EnchantmentHelper.applyAttributeModifiers(
+            this, slot, (attribute, modifier) -> attributeModifierConsumer.accept(attribute, modifier, AttributeModifiersComponent.Display.getDefault())
+        );
     }
 
     public void applyAttributeModifiers(EquipmentSlot slot, BiConsumer<RegistryEntry<EntityAttribute>, EntityAttributeModifier> attributeModifierConsumer) {

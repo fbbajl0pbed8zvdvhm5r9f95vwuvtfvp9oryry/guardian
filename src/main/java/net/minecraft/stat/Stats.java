@@ -35,6 +35,7 @@ public class Stats {
     public static final Identifier MINECART_ONE_CM = register("minecart_one_cm", StatFormatter.DISTANCE);
     public static final Identifier BOAT_ONE_CM = register("boat_one_cm", StatFormatter.DISTANCE);
     public static final Identifier PIG_ONE_CM = register("pig_one_cm", StatFormatter.DISTANCE);
+    public static final Identifier HAPPY_GHAST_ONE_CM = register("happy_ghast_one_cm", StatFormatter.DISTANCE);
     public static final Identifier HORSE_ONE_CM = register("horse_one_cm", StatFormatter.DISTANCE);
     public static final Identifier AVIATE_ONE_CM = register("aviate_one_cm", StatFormatter.DISTANCE);
     public static final Identifier SWIM_ONE_CM = register("swim_one_cm", StatFormatter.DISTANCE);

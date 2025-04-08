@@ -4,6 +4,7 @@ import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
 import javax.annotation.Nullable;
+import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityDimensions;
@@ -39,7 +40,7 @@ import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldEvents;
 
-public class PhantomEntity extends FlyingEntity implements Monster {
+public class PhantomEntity extends MobEntity implements Monster {
     public static final float field_30475 = 7.448451F;
     public static final int WING_FLAP_TICKS = MathHelper.ceil(24.166098F);
     private static final TrackedData<Integer> SIZE = DataTracker.registerData(PhantomEntity.class, TrackedDataHandlerRegistry.INTEGER);
@@ -146,6 +147,20 @@ public class PhantomEntity extends FlyingEntity implements Monster {
         }
 
         super.tickMovement();
+    }
+
+    @Override
+    protected void fall(double heightDifference, boolean onGround, BlockState state, BlockPos landedPosition) {
+    }
+
+    @Override
+    public boolean isClimbing() {
+        return false;
+    }
+
+    @Override
+    public void travel(Vec3d movementInput) {
+        this.travelFlying(movementInput, 0.2F);
     }
 
     @Override

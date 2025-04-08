@@ -20,8 +20,8 @@ import org.joml.Matrix4f;
 public class MapRenderer {
     private static final float field_53102 = -0.01F;
     private static final float field_53103 = -0.001F;
-    private static final int DEFAULT_IMAGE_WIDTH = 128;
-    private static final int DEFAULT_IMAGE_HEIGHT = 128;
+    public static final int DEFAULT_IMAGE_WIDTH = 128;
+    public static final int DEFAULT_IMAGE_HEIGHT = 128;
     private final MapTextureManager textureManager;
     private final MapDecorationsAtlasManager decorationsAtlasManager;
 

@@ -8,6 +8,7 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.realms.RealmsClient;
@@ -21,7 +22,6 @@ import net.minecraft.client.realms.task.CloseServerTask;
 import net.minecraft.client.realms.task.OpenServerTask;
 import net.minecraft.client.realms.task.SwitchMinigameTask;
 import net.minecraft.client.realms.task.SwitchSlotTask;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
@@ -45,8 +45,6 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     private static final Text CLOSED_TEXT = Text.translatable("mco.selectServer.closed");
     private static final int field_32121 = 80;
     private static final int field_32122 = 5;
-    @Nullable
-    private Text tooltip;
     private final RealmsMainScreen parent;
     @Nullable
     private RealmsServer server;
@@ -215,7 +213,6 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
-        this.tooltip = null;
         context.drawCenteredTextWithShadow(this.textRenderer, WORLDS_TITLE, this.width / 2, row(4), Colors.WHITE);
         if (this.server == null) {
             context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 17, Colors.WHITE);
@@ -232,7 +229,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
                 String string2 = this.server.getMinigameName();
                 if (string2 != null) {
                     context.drawTextWithShadow(
-                        this.textRenderer, Text.translatable("mco.configure.world.minigame", string2), this.left_x + 80 + 20 + 10, row(13), Colors.WHITE
+                        this.textRenderer, Text.translatable("mco.configure.world.minigame", string2), this.left_x + 80 + 20 + 10, row(13), -1
                     );
                 }
             }
@@ -362,7 +359,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     }
 
     private void drawServerState(DrawContext context, int x, int y, int mouseX, int mouseY, Identifier texture, Supplier<Text> tooltipGetter) {
-        context.drawGuiTexture(RenderLayer::getGuiTextured, texture, x, y, 10, 28);
+        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, texture, x, y, 10, 28);
         if (mouseX >= x && mouseX <= x + 9 && mouseY >= y && mouseY <= y + 27) {
             this.setTooltip(tooltipGetter.get());
         }

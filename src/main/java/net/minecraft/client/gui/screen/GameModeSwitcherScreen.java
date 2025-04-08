@@ -6,11 +6,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.network.ClientPlayerInteractionManager;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.client.util.NarratorManager;
 import net.minecraft.item.ItemStack;
@@ -74,11 +74,9 @@ public class GameModeSwitcherScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         if (!this.checkForClose()) {
-            context.getMatrices().push();
             int i = this.width / 2 - 62;
             int j = this.height / 2 - 31 - 27;
-            context.drawTexture(RenderLayer::getGuiTextured, TEXTURE, i, j, 0.0F, 0.0F, 125, 75, 128, 128);
-            context.getMatrices().pop();
+            context.drawTexture(RenderPipelines.GUI_TEXTURED, TEXTURE, i, j, 0.0F, 0.0F, 125, 75, 128, 128);
             super.render(context, mouseX, mouseY, deltaTicks);
             context.drawCenteredTextWithShadow(this.textRenderer, this.gameMode.getText(), this.width / 2, this.height / 2 - 31 - 20, Colors.WHITE);
             context.drawCenteredTextWithShadow(this.textRenderer, SELECT_NEXT_TEXT, this.width / 2, this.height / 2 + 5, 16777215);
@@ -180,11 +178,11 @@ public class GameModeSwitcherScreen extends Screen {
         }
 
         private void drawBackground(DrawContext context) {
-            context.drawGuiTexture(RenderLayer::getGuiTextured, GameModeSwitcherScreen.SLOT_TEXTURE, this.getX(), this.getY(), 26, 26);
+            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, GameModeSwitcherScreen.SLOT_TEXTURE, this.getX(), this.getY(), 26, 26);
         }
 
         private void drawSelectionBox(DrawContext context) {
-            context.drawGuiTexture(RenderLayer::getGuiTextured, GameModeSwitcherScreen.SELECTION_TEXTURE, this.getX(), this.getY(), 26, 26);
+            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, GameModeSwitcherScreen.SELECTION_TEXTURE, this.getX(), this.getY(), 26, 26);
         }
     }
 

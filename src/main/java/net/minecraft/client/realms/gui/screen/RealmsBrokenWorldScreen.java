@@ -9,6 +9,7 @@ import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -22,7 +23,6 @@ import net.minecraft.client.realms.gui.RealmsWorldSlotButton;
 import net.minecraft.client.realms.task.OpenServerTask;
 import net.minecraft.client.realms.task.SwitchSlotTask;
 import net.minecraft.client.realms.util.RealmsTextureManager;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.text.Texts;
@@ -258,13 +258,13 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
         if (activeSlot) {
             float f = 0.9F + 0.1F * MathHelper.cos(this.animTick * 0.2F);
             context.drawTexture(
-                RenderLayer::getGuiTextured, identifier, x + 3, y + 3, 0.0F, 0.0F, 74, 74, 74, 74, 74, 74, ColorHelper.fromFloats(1.0F, f, f, f)
+                RenderPipelines.GUI_TEXTURED, identifier, x + 3, y + 3, 0.0F, 0.0F, 74, 74, 74, 74, 74, 74, ColorHelper.fromFloats(1.0F, f, f, f)
             );
-            context.drawGuiTexture(RenderLayer::getGuiTextured, SLOT_FRAME_TEXTURE, x, y, 80, 80);
+            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, SLOT_FRAME_TEXTURE, x, y, 80, 80);
         } else {
             int i = ColorHelper.fromFloats(1.0F, 0.56F, 0.56F, 0.56F);
-            context.drawTexture(RenderLayer::getGuiTextured, identifier, x + 3, y + 3, 0.0F, 0.0F, 74, 74, 74, 74, 74, 74, i);
-            context.drawGuiTexture(RenderLayer::getGuiTextured, SLOT_FRAME_TEXTURE, x, y, 80, 80, i);
+            context.drawTexture(RenderPipelines.GUI_TEXTURED, identifier, x + 3, y + 3, 0.0F, 0.0F, 74, 74, 74, 74, 74, 74, i);
+            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, SLOT_FRAME_TEXTURE, x, y, 80, 80, i);
         }
 
         context.drawCenteredTextWithShadow(this.textRenderer, slotName, x + 40, y + 66, Colors.WHITE);

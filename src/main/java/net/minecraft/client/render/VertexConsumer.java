@@ -8,7 +8,9 @@ import net.minecraft.client.render.model.BakedQuad;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Colors;
 import net.minecraft.util.math.ColorHelper;
+import org.joml.Matrix3x2f;
 import org.joml.Matrix4f;
+import org.joml.Vector2f;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 import org.lwjgl.system.MemoryStack;
@@ -277,6 +279,11 @@ public interface VertexConsumer {
     default VertexConsumer vertex(Matrix4f matrix, float x, float y, float z) {
         Vector3f vector3f = matrix.transformPosition(x, y, z, new Vector3f());
         return this.vertex(vector3f.x(), vector3f.y(), vector3f.z());
+    }
+
+    default VertexConsumer vertex(Matrix3x2f matrix, float x, float y, float z) {
+        Vector2f vector2f = matrix.transformPosition(x, y, new Vector2f());
+        return this.vertex(vector2f.x(), vector2f.y(), z);
     }
 
     default VertexConsumer normal(MatrixStack.Entry matrix, float x, float y, float z) {

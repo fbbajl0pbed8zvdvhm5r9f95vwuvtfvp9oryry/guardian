@@ -43,7 +43,6 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 @DeobfuscateClass
 public class RenderSystem {
-    public static final ScissorState SCISSOR_STATE = new ScissorState();
     static final Logger LOGGER = LogUtils.getLogger();
     public static final int MINIMUM_ATLAS_TEXTURE_SIZE = 1024;
     @Nullable
@@ -89,6 +88,10 @@ public class RenderSystem {
     @Nullable
     private static GpuBuffer QUAD_VERTEX_BUFFER;
     private static final ArrayListDeque<RenderSystem.Task> PENDING_FENCES = new ArrayListDeque<>();
+    @Nullable
+    public static GpuTexture outputColorTextureOverride;
+    @Nullable
+    public static GpuTexture outputDepthTextureOverride;
 
     public static void initRenderThread() {
         if (renderThread != null) {
@@ -143,14 +146,6 @@ public class RenderSystem {
         }
 
         lastDrawTime = e;
-    }
-
-    public static void enableScissor(int x, int y, int width, int height) {
-        SCISSOR_STATE.enable(x, y, width, height);
-    }
-
-    public static void disableScissor() {
-        SCISSOR_STATE.disable();
     }
 
     public static void setShaderFog(Fog shaderFog) {

@@ -89,7 +89,7 @@ public class CommandManager {
         CloneCommand.register(this.dispatcher, commandRegistryAccess);
         DamageCommand.register(this.dispatcher, commandRegistryAccess);
         DataCommand.register(this.dispatcher);
-        DatapackCommand.register(this.dispatcher);
+        DatapackCommand.register(this.dispatcher, commandRegistryAccess);
         DebugCommand.register(this.dispatcher);
         DefaultGameModeCommand.register(this.dispatcher);
         DifficultyCommand.register(this.dispatcher);
@@ -125,6 +125,7 @@ public class CommandManager {
         ScheduleCommand.register(this.dispatcher);
         ScoreboardCommand.register(this.dispatcher, commandRegistryAccess);
         SeedCommand.register(this.dispatcher, environment != CommandManager.RegistrationEnvironment.INTEGRATED);
+        VersionCommand.register(this.dispatcher, environment != CommandManager.RegistrationEnvironment.INTEGRATED);
         SetBlockCommand.register(this.dispatcher, commandRegistryAccess);
         SpawnPointCommand.register(this.dispatcher);
         SetWorldSpawnCommand.register(this.dispatcher);
@@ -142,6 +143,10 @@ public class CommandManager {
         TimeCommand.register(this.dispatcher);
         TitleCommand.register(this.dispatcher, commandRegistryAccess);
         TriggerCommand.register(this.dispatcher);
+        if (commandRegistryAccess.getEnabledFeatures().contains(FeatureFlags.LOCATOR_BAR)) {
+            WaypointCommand.register(this.dispatcher, commandRegistryAccess);
+        }
+
         WeatherCommand.register(this.dispatcher);
         WorldBorderCommand.register(this.dispatcher);
         if (FlightProfiler.INSTANCE.isAvailable()) {

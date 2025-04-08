@@ -21,7 +21,6 @@ import net.minecraft.client.gui.widget.ElementListWidget;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
-import net.minecraft.util.Colors;
 import net.minecraft.util.Formatting;
 import org.apache.commons.lang3.ArrayUtils;
 
@@ -84,11 +83,7 @@ public class ControlsListWidget extends ElementListWidget<ControlsListWidget.Ent
             DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
         ) {
             context.drawTextWithShadow(
-                ControlsListWidget.this.client.textRenderer,
-                this.text,
-                ControlsListWidget.this.width / 2 - this.textWidth / 2,
-                y + entryHeight - 9 - 1,
-                Colors.WHITE
+                ControlsListWidget.this.client.textRenderer, this.text, ControlsListWidget.this.width / 2 - this.textWidth / 2, y + entryHeight - 9 - 1, -1
             );
         }
 
@@ -170,7 +165,7 @@ public class ControlsListWidget extends ElementListWidget<ControlsListWidget.Ent
             int k = i - 5 - this.editButton.getWidth();
             this.editButton.setPosition(k, j);
             this.editButton.render(context, mouseX, mouseY, tickProgress);
-            context.drawTextWithShadow(ControlsListWidget.this.client.textRenderer, this.bindingName, x, y + entryHeight / 2 - 9 / 2, Colors.WHITE);
+            context.drawTextWithShadow(ControlsListWidget.this.client.textRenderer, this.bindingName, x, y + entryHeight / 2 - 9 / 2, -1);
             if (this.duplicate) {
                 int l = 3;
                 int m = this.editButton.getX() - 6;

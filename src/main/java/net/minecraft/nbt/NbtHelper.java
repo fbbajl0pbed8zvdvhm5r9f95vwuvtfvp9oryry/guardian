@@ -640,7 +640,7 @@ public final class NbtHelper {
     }
 
     public static NbtCompound putDataVersion(NbtCompound nbt) {
-        int i = SharedConstants.getGameVersion().getSaveVersion().getId();
+        int i = SharedConstants.getGameVersion().dataVersion().id();
         return putDataVersion(nbt, i);
     }
 

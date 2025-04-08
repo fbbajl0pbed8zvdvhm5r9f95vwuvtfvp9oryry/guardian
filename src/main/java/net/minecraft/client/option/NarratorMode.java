@@ -82,5 +82,9 @@ public enum NarratorMode {
     public boolean shouldNarrateSystem() {
         return this == ALL || this == SYSTEM;
     }
+
+    public boolean shouldNarrate() {
+        return this == ALL || this == SYSTEM || this == CHAT;
+    }
 }
 

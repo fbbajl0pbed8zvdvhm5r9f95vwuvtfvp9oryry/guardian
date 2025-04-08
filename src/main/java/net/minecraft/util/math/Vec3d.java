@@ -456,6 +456,10 @@ public class Vec3d implements Position {
         return new Vec3d(d, e, h);
     }
 
+    public Vec3d rotateYClockwise() {
+        return new Vec3d(-this.z, this.y, this.x);
+    }
+
     /**
      * Converts pitch and yaw into a direction vector.
      * 

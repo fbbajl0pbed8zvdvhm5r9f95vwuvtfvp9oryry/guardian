@@ -90,6 +90,7 @@ public class VanillaEntityTypeTagProvider extends ValueLookupTagProvider<EntityT
                 EntityType.CAT,
                 EntityType.CHICKEN,
                 EntityType.GHAST,
+                EntityType.HAPPY_GHAST,
                 EntityType.PHANTOM,
                 EntityType.MAGMA_CUBE,
                 EntityType.OCELOT,
@@ -102,6 +103,7 @@ public class VanillaEntityTypeTagProvider extends ValueLookupTagProvider<EntityT
                 EntityType.CAMEL,
                 EntityType.CHICKEN,
                 EntityType.DONKEY,
+                EntityType.HAPPY_GHAST,
                 EntityType.HORSE,
                 EntityType.LLAMA,
                 EntityType.MULE,
@@ -197,7 +199,35 @@ public class VanillaEntityTypeTagProvider extends ValueLookupTagProvider<EntityT
                 EntityType.STRIDER,
                 EntityType.CAMEL
             );
+        this.getOrCreateTagBuilder(EntityTypeTags.CAN_EQUIP_HARNESS).add(EntityType.HAPPY_GHAST);
         this.getOrCreateTagBuilder(EntityTypeTags.CAN_WEAR_HORSE_ARMOR).add(EntityType.HORSE);
+        this.getOrCreateTagBuilder(EntityTypeTags.FOLLOWABLE_FRIENDLY_MOBS)
+            .add(
+                EntityType.ARMADILLO,
+                EntityType.BEE,
+                EntityType.CAMEL,
+                EntityType.CAT,
+                EntityType.CHICKEN,
+                EntityType.COW,
+                EntityType.DONKEY,
+                EntityType.FOX,
+                EntityType.GOAT,
+                EntityType.HORSE,
+                EntityType.SKELETON_HORSE,
+                EntityType.LLAMA,
+                EntityType.MULE,
+                EntityType.OCELOT,
+                EntityType.PANDA,
+                EntityType.PARROT,
+                EntityType.PIG,
+                EntityType.POLAR_BEAR,
+                EntityType.RABBIT,
+                EntityType.SHEEP,
+                EntityType.SNIFFER,
+                EntityType.STRIDER,
+                EntityType.VILLAGER,
+                EntityType.WOLF
+            );
     }
 }
 

@@ -1,51 +1,105 @@
 package net.minecraft.sound;
 
 import net.minecraft.block.BlockState;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.registry.tag.BiomeTags;
+import net.minecraft.block.Blocks;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
-import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.BiomeKeys;
 
 public class AmbientDesertBlockSounds {
-    private static final int IDLE_SOUND_CHANCE = 1600;
-    private static final int WIND_SOUND_CHANCE = 10000;
-    private static final int REQUIRED_CHECK_DIRECTIONS = 3;
-    private static final int DISTANCE_TO_CHECK = 8;
+    private static final int SAND_SOUND_CHANCE = 2100;
+    private static final int DRY_GRASS_SOUND_CHANCE = 200;
+    private static final int DEAD_BUSH_SOUND_CHANCE = 130;
+    private static final int DEAD_BUSH_BADLANDS_PENALTY_CHANCE = 3;
+    private static final int REQUIRED_SAND_CHECK_DIRECTIONS = 3;
+    private static final int SAND_CHECK_HORIZONTAL_DISTANCE = 8;
+    private static final int field_59764 = 5;
+    private static final int field_59765 = 4;
 
-    public static void tryPlayAmbientSounds(BlockState state, World world, BlockPos pos, Random random) {
-        if (state.isIn(BlockTags.PLAYS_AMBIENT_DESERT_BLOCK_SOUNDS) && world.isSkyVisible(pos.up())) {
-            if (random.nextInt(1600) == 0 && shouldPlayAmbientSoundAt(world, pos)) {
+    public static void tryPlaySandSounds(World world, BlockPos pos, Random random) {
+        if (world.getBlockState(pos.up()).isOf(Blocks.AIR)) {
+            if (random.nextInt(2100) == 0 && canPlaySandSoundsAt(world, pos)) {
                 world.playSoundClient(pos.getX(), pos.getY(), pos.getZ(), SoundEvents.BLOCK_SAND_IDLE, SoundCategory.AMBIENT, 1.0F, 1.0F, false);
-            }
-
-            if (random.nextInt(10000) == 0 && shouldPlayWindSoundIn(world.getBiome(pos)) && shouldPlayAmbientSoundAt(world, pos)) {
-                world.playSoundClient(SoundEvents.BLOCK_SAND_WIND, SoundCategory.AMBIENT, 1.0F, 1.0F);
             }
         }
     }
 
-    private static boolean shouldPlayWindSoundIn(RegistryEntry<Biome> biome) {
-        return biome.matchesKey(BiomeKeys.DESERT) || biome.isIn(BiomeTags.IS_BADLANDS);
+    public static void tryPlayDryGrassSounds(World world, BlockPos pos, Random random) {
+        if (random.nextInt(200) == 0 && triggersDryVegetationSounds(world, pos.down())) {
+            world.playSoundClient(SoundEvents.BLOCK_DRY_GRASS_AMBIENT, SoundCategory.AMBIENT, 1.0F, 1.0F);
+        }
     }
 
-    private static boolean shouldPlayAmbientSoundAt(World world, BlockPos pos) {
+    public static void tryPlayDeadBushSounds(World world, BlockPos pos, Random random) {
+        if (random.nextInt(130) == 0) {
+            BlockState blockState = world.getBlockState(pos.down());
+            if ((blockState.isOf(Blocks.RED_SAND) || blockState.isIn(BlockTags.TERRACOTTA)) && random.nextInt(3) != 0) {
+                return;
+            }
+
+            if (triggersDryVegetationSounds(world, pos.down())) {
+                world.playSoundClient(pos.getX(), pos.getY(), pos.getZ(), SoundEvents.BLOCK_DEADBUSH_IDLE, SoundCategory.AMBIENT, 1.0F, 1.0F, false);
+            }
+        }
+    }
+
+    public static boolean triggersDryVegetationSounds(World world, BlockPos pos) {
+        return world.getBlockState(pos).isIn(BlockTags.TRIGGERS_AMBIENT_DESERT_DRY_VEGETATION_BLOCK_SOUNDS)
+            && world.getBlockState(pos.down()).isIn(BlockTags.TRIGGERS_AMBIENT_DESERT_DRY_VEGETATION_BLOCK_SOUNDS);
+    }
+
+    private static boolean canPlaySandSoundsAt(World world, BlockPos pos) {
         int i = 0;
+        int j = 0;
+        BlockPos.Mutable mutable = pos.mutableCopy();
 
         for (Direction direction : Direction.Type.HORIZONTAL) {
-            BlockPos blockPos = pos.offset(direction, 8);
-            BlockState blockState = world.getBlockState(blockPos.withY(world.getTopY(Heightmap.Type.WORLD_SURFACE, blockPos) - 1));
-            if (blockState.isIn(BlockTags.PLAYS_AMBIENT_DESERT_BLOCK_SOUNDS) && ++i >= 3) {
+            mutable.set(pos).move(direction, 8);
+            if (checkForSandSoundTriggers(world, mutable) && i++ >= 3) {
                 return true;
+            }
+
+            j++;
+            int k = 4 - j;
+            int l = k + i;
+            boolean bl = l >= 3;
+            if (!bl) {
+                return false;
             }
         }
 
         return false;
+    }
+
+    private static boolean checkForSandSoundTriggers(World world, BlockPos.Mutable pos) {
+        int i = world.getTopY(Heightmap.Type.WORLD_SURFACE, pos) - 1;
+        if (Math.abs(i - pos.getY()) > 5) {
+            pos.move(Direction.UP, 6);
+            BlockState blockState = world.getBlockState(pos);
+            pos.move(Direction.DOWN);
+
+            for (int j = 0; j < 10; j++) {
+                BlockState blockState2 = world.getBlockState(pos);
+                if (blockState.isAir() && triggersSandSounds(blockState2)) {
+                    return true;
+                }
+
+                blockState = blockState2;
+                pos.move(Direction.DOWN);
+            }
+
+            return false;
+        } else {
+            boolean bl = world.getBlockState(pos.setY(i + 1)).isAir();
+            return bl && triggersSandSounds(world.getBlockState(pos.setY(i)));
+        }
+    }
+
+    private static boolean triggersSandSounds(BlockState state) {
+        return state.isIn(BlockTags.TRIGGERS_AMBIENT_DESERT_SAND_BLOCK_SOUNDS);
     }
 }
 

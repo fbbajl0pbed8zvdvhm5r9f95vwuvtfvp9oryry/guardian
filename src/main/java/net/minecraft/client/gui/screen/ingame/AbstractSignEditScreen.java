@@ -5,22 +5,19 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.AbstractSignBlock;
-import net.minecraft.block.BlockState;
 import net.minecraft.block.WoodType;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.entity.SignText;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
-import net.minecraft.client.render.DiffuseLighting;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.block.entity.AbstractSignBlockEntityRenderer;
 import net.minecraft.client.util.SelectionManager;
 import net.minecraft.network.packet.c2s.play.UpdateSignC2SPacket;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
-import net.minecraft.util.Colors;
 import net.minecraft.util.math.ColorHelper;
 import org.joml.Vector3f;
 import org.lwjgl.glfw.GLFW;
@@ -60,7 +57,7 @@ public abstract class AbstractSignEditScreen extends Screen {
             this::setCurrentRowMessage,
             SelectionManager.makeClipboardGetter(this.client),
             SelectionManager.makeClipboardSetter(this.client),
-            string -> this.client.textRenderer.getWidth(string) <= this.blockEntity.getMaxTextWidth()
+            textLine -> this.client.textRenderer.getWidth(textLine) <= this.blockEntity.getMaxTextWidth()
         );
     }
 
@@ -103,12 +100,8 @@ public abstract class AbstractSignEditScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
-        context.draw();
-        DiffuseLighting.disableGuiDepthLighting();
         context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 40, 16777215);
         this.renderSign(context);
-        context.draw();
-        DiffuseLighting.enableGuiDepthLighting();
     }
 
     @Override
@@ -140,24 +133,21 @@ public abstract class AbstractSignEditScreen extends Screen {
 
     protected abstract Vector3f getTextScale();
 
-    protected void translateForRender(DrawContext context, BlockState state) {
-        context.getMatrices().translate(this.width / 2.0F, 90.0F, 50.0F);
-    }
+    protected abstract float getYOffset();
 
     private void renderSign(DrawContext context) {
-        context.getMatrices().push();
-        this.translateForRender(context, this.blockEntity.getCachedState());
-        context.getMatrices().push();
+        context.getMatrices().pushMatrix();
+        context.getMatrices().translate(this.width / 2.0F, this.getYOffset());
+        context.getMatrices().pushMatrix();
         this.renderSignBackground(context);
-        context.getMatrices().pop();
+        context.getMatrices().popMatrix();
         this.renderSignText(context);
-        context.getMatrices().pop();
+        context.getMatrices().popMatrix();
     }
 
     private void renderSignText(DrawContext context) {
-        context.getMatrices().translate(0.0F, 0.0F, 4.0F);
         Vector3f vector3f = this.getTextScale();
-        context.getMatrices().scale(vector3f.x(), vector3f.y(), vector3f.z());
+        context.getMatrices().scale(vector3f.x(), vector3f.y());
         int i = this.text.isGlowing() ? this.text.getColor().getSignColor() : AbstractSignBlockEntityRenderer.getTextColor(this.text);
         boolean bl = this.ticksSinceOpened / 6 % 2 == 0;
         int j = this.selectionManager.getSelectionStart();
@@ -200,7 +190,7 @@ public abstract class AbstractSignEditScreen extends Screen {
                     int x = this.textRenderer.getWidth(string2.substring(0, v)) - this.textRenderer.getWidth(string2) / 2;
                     int y = Math.min(w, x);
                     int z = Math.max(w, x);
-                    context.fill(RenderLayer.getGuiTextHighlight(), y, m, z, m + this.blockEntity.getTextLineHeight(), Colors.BLUE);
+                    context.fill(RenderPipelines.GUI_TEXT_HIGHLIGHT, y, m, z, m + this.blockEntity.getTextLineHeight(), -16776961);
                 }
             }
         }

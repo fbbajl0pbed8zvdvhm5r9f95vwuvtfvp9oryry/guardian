@@ -51,13 +51,20 @@ public class SpecialItemModel<T> implements ItemModel {
         @Nullable LivingEntity user,
         int seed
     ) {
+        state.addModelKey(this);
         ItemRenderState.LayerRenderState layerRenderState = state.newLayer();
         if (stack.hasGlint()) {
             layerRenderState.setGlint(ItemRenderState.Glint.STANDARD);
+            state.markAnimated();
         }
 
         layerRenderState.setVector(() -> EMPTY);
-        layerRenderState.setSpecialModel(this.specialModelType, this.specialModelType.getData(stack));
+        T object = this.specialModelType.getData(stack);
+        layerRenderState.setSpecialModel(this.specialModelType, object);
+        if (object != null) {
+            state.addModelKey(object);
+        }
+
         this.settings.addSettings(layerRenderState, displayContext);
     }
 

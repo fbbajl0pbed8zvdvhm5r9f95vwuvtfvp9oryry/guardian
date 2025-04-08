@@ -194,6 +194,10 @@ public class EntityModels {
         builder.put(EntityModelLayers.GOAT, texturedModelData37);
         builder.put(EntityModelLayers.GOAT_BABY, texturedModelData37.transform(GoatEntityModel.BABY_TRANSFORMER));
         builder.put(EntityModelLayers.GUARDIAN, GuardianEntityModel.getTexturedModelData());
+        builder.put(EntityModelLayers.HAPPY_GHAST, HappyGhastEntityModel.getTexturedModelData(false));
+        builder.put(EntityModelLayers.HAPPY_GHAST_BABY, HappyGhastEntityModel.getTexturedModelData(true).transform(HappyGhastEntityModel.BABY_TRANSFORMER));
+        builder.put(EntityModelLayers.HAPPY_GHAST_HARNESS, HappyGhastHarnessEntityModel.getTexturedModelData(false));
+        builder.put(EntityModelLayers.HAPPY_GHAST_BABY_HARNESS, HappyGhastHarnessEntityModel.getTexturedModelData(true));
         builder.put(EntityModelLayers.HOGLIN, texturedModelData28);
         builder.put(EntityModelLayers.HOGLIN_BABY, texturedModelData29);
         builder.put(EntityModelLayers.HOPPER_MINECART, texturedModelData5);

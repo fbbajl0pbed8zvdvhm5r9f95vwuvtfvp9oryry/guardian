@@ -181,10 +181,6 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
         this.ownerReference = entity != null ? new LazyEntityReference<>(entity) : null;
     }
 
-    public boolean isInAir() {
-        return this.inAir;
-    }
-
     public void setTame(boolean tame) {
         this.setHorseFlag(TAMED_FLAG, tame);
     }
@@ -731,7 +727,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
 
             if (this.isOnGround()) {
                 this.setInAir(false);
-                if (this.jumpStrength > 0.0F && !this.isInAir()) {
+                if (this.jumpStrength > 0.0F && !this.isJumping()) {
                     this.jump(this.jumpStrength, movementInput);
                 }
 

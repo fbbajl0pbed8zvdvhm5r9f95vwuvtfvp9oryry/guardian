@@ -41,6 +41,7 @@ import net.minecraft.client.sound.AmbientSoundPlayer;
 import net.minecraft.client.sound.BiomeEffectSoundPlayer;
 import net.minecraft.client.sound.BubbleColumnSoundPlayer;
 import net.minecraft.client.sound.ElytraSoundInstance;
+import net.minecraft.client.sound.HappyGhastRidingSoundInstance;
 import net.minecraft.client.sound.MinecartInsideSoundInstance;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.client.util.ClientPlayerTickable;
@@ -55,6 +56,7 @@ import net.minecraft.entity.MovementType;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.passive.HappyGhastEntity;
 import net.minecraft.entity.player.PlayerAbilities;
 import net.minecraft.entity.vehicle.AbstractBoatEntity;
 import net.minecraft.entity.vehicle.AbstractMinecartEntity;
@@ -128,6 +130,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     private PlayerInput lastPlayerInput = PlayerInput.DEFAULT;
     protected final MinecraftClient client;
     protected int ticksLeftToDoubleTapSprint;
+    public int experienceBarDisplayStartTime;
     public float renderYaw;
     public float renderPitch;
     public float lastRenderYaw;
@@ -181,6 +184,8 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
         if (entity instanceof AbstractMinecartEntity) {
             this.client.getSoundManager().play(new MinecartInsideSoundInstance(this, (AbstractMinecartEntity)entity, true));
             this.client.getSoundManager().play(new MinecartInsideSoundInstance(this, (AbstractMinecartEntity)entity, false));
+        } else if (entity instanceof HappyGhastEntity) {
+            this.client.getSoundManager().play(new HappyGhastRidingSoundInstance(this, (HappyGhastEntity)entity));
         }
 
         return true;
@@ -453,6 +458,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
         this.experienceProgress = progress;
         this.totalExperience = total;
         this.experienceLevel = level;
+        this.experienceBarDisplayStartTime = this.age;
     }
 
     @Override

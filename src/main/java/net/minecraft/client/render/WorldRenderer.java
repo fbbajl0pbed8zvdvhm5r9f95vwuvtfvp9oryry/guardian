@@ -21,6 +21,7 @@ import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.Set;
@@ -497,11 +498,11 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         this.renderParticles(frameGraphBuilder, camera, f, fog);
         CloudRenderMode cloudRenderMode = this.client.options.getCloudRenderModeValue();
         if (cloudRenderMode != CloudRenderMode.OFF) {
-            float k = this.world.getDimensionEffects().getCloudsHeight();
-            if (!Float.isNaN(k)) {
-                float l = this.ticks + f;
-                int m = this.world.getCloudsColor(f);
-                this.renderClouds(frameGraphBuilder, cloudRenderMode, camera.getPos(), l, m, k + 0.33F);
+            Optional<Integer> optional = this.world.getDimension().cloudHeight();
+            if (optional.isPresent()) {
+                float k = this.ticks + f;
+                int l = this.world.getCloudsColor(f);
+                this.renderClouds(frameGraphBuilder, cloudRenderMode, camera.getPos(), k, l, optional.get().intValue() + 0.33F);
             }
         }
 

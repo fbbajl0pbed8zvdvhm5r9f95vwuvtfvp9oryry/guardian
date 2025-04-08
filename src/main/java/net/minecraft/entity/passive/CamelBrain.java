@@ -27,7 +27,7 @@ import net.minecraft.entity.ai.brain.task.TemptTask;
 import net.minecraft.entity.ai.brain.task.TickCooldownTask;
 import net.minecraft.entity.ai.brain.task.UpdateLookControlTask;
 import net.minecraft.entity.ai.brain.task.WaitTask;
-import net.minecraft.entity.ai.brain.task.WalkTowardsClosestAdultTask;
+import net.minecraft.entity.ai.brain.task.WalkTowardsEntityTask;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.world.ServerWorld;
@@ -104,7 +104,9 @@ public class CamelBrain {
                         ImmutableList.of(
                             Pair.of(new TemptTask(entity -> 2.5F, entity -> entity.isBaby() ? 2.5 : 3.5), 1),
                             Pair.of(
-                                TaskTriggerer.runIf(Predicate.not(CamelEntity::isStationary), WalkTowardsClosestAdultTask.create(WALK_TOWARD_ADULT_RANGE, 2.5F)),
+                                TaskTriggerer.runIf(
+                                    Predicate.not(CamelEntity::isStationary), WalkTowardsEntityTask.createNearestVisibleAdult(WALK_TOWARD_ADULT_RANGE, 2.5F)
+                                ),
                                 1
                             )
                         )

@@ -116,7 +116,7 @@ public class MinecraftDedicatedServer extends MinecraftServer implements Dedicat
         thread.setDaemon(true);
         thread.setUncaughtExceptionHandler(new UncaughtExceptionLogger(LOGGER));
         thread.start();
-        LOGGER.info("Starting minecraft server version {}", SharedConstants.getGameVersion().getName());
+        LOGGER.info("Starting minecraft server version {}", SharedConstants.getGameVersion().name());
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }

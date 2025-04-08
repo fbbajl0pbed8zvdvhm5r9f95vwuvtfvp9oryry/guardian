@@ -520,6 +520,9 @@ public class ServerChunkManager extends ChunkManager {
     public void updatePosition(ServerPlayerEntity player) {
         if (!player.isRemoved()) {
             this.chunkLoadingManager.updatePosition(player);
+            if (player.canReceiveWaypoints()) {
+                this.world.getWaypointHandler().updatePlayerPos(player);
+            }
         }
     }
 

@@ -1,6 +1,5 @@
 package net.minecraft.entity.ai.goal;
 
-import com.google.common.annotations.VisibleForTesting;
 import it.unimi.dsi.fastutil.objects.ObjectLinkedOpenHashSet;
 import java.util.EnumMap;
 import java.util.EnumSet;
@@ -47,7 +46,6 @@ public class GoalSelector {
         this.goals.add(new PrioritizedGoal(priority, goal));
     }
 
-    @VisibleForTesting
     public void clear(Predicate<Goal> predicate) {
         this.goals.removeIf(goal -> predicate.test(goal.getGoal()));
     }

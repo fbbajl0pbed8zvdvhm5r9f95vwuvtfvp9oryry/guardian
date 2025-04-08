@@ -18,7 +18,7 @@ import net.minecraft.world.level.storage.LevelStorage;
 
 public class VanillaDataPackProvider extends VanillaResourcePackProvider {
     private static final PackResourceMetadata METADATA = new PackResourceMetadata(
-        Text.translatable("dataPack.vanilla.description"), SharedConstants.getGameVersion().getResourceVersion(ResourceType.SERVER_DATA), Optional.empty()
+        Text.translatable("dataPack.vanilla.description"), SharedConstants.getGameVersion().packVersion(ResourceType.SERVER_DATA), Optional.empty()
     );
     private static final PackFeatureSetMetadata FEATURE_FLAGS = new PackFeatureSetMetadata(FeatureFlags.DEFAULT_ENABLED_FEATURES);
     private static final ResourceMetadataMap METADATA_MAP = ResourceMetadataMap.of(

@@ -8,21 +8,30 @@ import net.minecraft.resource.ResourceType;
  * one's occurrences in Minecraft code.
  */
 public interface GameVersion {
-    /**
-     * {@return the save version information for this game version}
-     */
-    SaveVersion getSaveVersion();
+    SaveVersion dataVersion();
 
-    String getId();
+    String id();
 
-    String getName();
+    String name();
 
-    int getProtocolVersion();
+    int protocolVersion();
 
-    int getResourceVersion(ResourceType type);
+    int packVersion(ResourceType type);
 
-    Date getBuildTime();
+    Date buildTime();
 
-    boolean isStable();
+    boolean stable();
+
+    record Impl(
+        String id, String name, SaveVersion dataVersion, int protocolVersion, int resourcePackVersion, int datapackVersion, Date buildTime, boolean stable
+    ) implements GameVersion {
+        @Override
+        public int packVersion(ResourceType type) {
+            return switch (type) {
+                case CLIENT_RESOURCES -> this.resourcePackVersion;
+                case SERVER_DATA -> this.datapackVersion;
+            };
+        }
+    }
 }
 

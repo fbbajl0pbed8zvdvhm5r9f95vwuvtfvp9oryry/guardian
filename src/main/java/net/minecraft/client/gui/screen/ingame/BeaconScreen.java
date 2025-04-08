@@ -8,12 +8,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.PressableWidget;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.player.PlayerInventory;
@@ -131,15 +131,12 @@ public class BeaconScreen extends HandledScreen<BeaconScreenHandler> {
     protected void drawBackground(DrawContext context, float deltaTicks, int mouseX, int mouseY) {
         int i = (this.width - this.backgroundWidth) / 2;
         int j = (this.height - this.backgroundHeight) / 2;
-        context.drawTexture(RenderLayer::getGuiTextured, TEXTURE, i, j, 0.0F, 0.0F, this.backgroundWidth, this.backgroundHeight, 256, 256);
-        context.getMatrices().push();
-        context.getMatrices().translate(0.0F, 0.0F, 100.0F);
+        context.drawTexture(RenderPipelines.GUI_TEXTURED, TEXTURE, i, j, 0.0F, 0.0F, this.backgroundWidth, this.backgroundHeight, 256, 256);
         context.drawItem(new ItemStack(Items.NETHERITE_INGOT), i + 20, j + 109);
         context.drawItem(new ItemStack(Items.EMERALD), i + 41, j + 109);
         context.drawItem(new ItemStack(Items.DIAMOND), i + 41 + 22, j + 109);
         context.drawItem(new ItemStack(Items.GOLD_INGOT), i + 42 + 44, j + 109);
         context.drawItem(new ItemStack(Items.IRON_INGOT), i + 42 + 66, j + 109);
-        context.getMatrices().pop();
     }
 
     @Override
@@ -173,7 +170,7 @@ public class BeaconScreen extends HandledScreen<BeaconScreenHandler> {
                 identifier = BeaconScreen.BUTTON_TEXTURE;
             }
 
-            context.drawGuiTexture(RenderLayer::getGuiTextured, identifier, this.getX(), this.getY(), this.width, this.height);
+            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, this.getX(), this.getY(), this.width, this.height);
             this.renderExtra(context);
         }
 
@@ -275,7 +272,7 @@ public class BeaconScreen extends HandledScreen<BeaconScreenHandler> {
 
         @Override
         protected void renderExtra(DrawContext context) {
-            context.drawSpriteStretched(RenderLayer::getGuiTextured, this.sprite, this.getX() + 2, this.getY() + 2, 18, 18);
+            context.drawSpriteStretched(RenderPipelines.GUI_TEXTURED, this.sprite, this.getX() + 2, this.getY() + 2, 18, 18);
         }
 
         @Override
@@ -301,7 +298,7 @@ public class BeaconScreen extends HandledScreen<BeaconScreenHandler> {
 
         @Override
         protected void renderExtra(DrawContext context) {
-            context.drawGuiTexture(RenderLayer::getGuiTextured, this.texture, this.getX() + 2, this.getY() + 2, 18, 18);
+            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, this.texture, this.getX() + 2, this.getY() + 2, 18, 18);
         }
     }
 

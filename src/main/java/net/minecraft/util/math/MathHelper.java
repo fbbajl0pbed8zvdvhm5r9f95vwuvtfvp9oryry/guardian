@@ -349,6 +349,14 @@ public class MathHelper {
         return i + 1;
     }
 
+    public static int smallestEncompassingSquareSideLength(int value) {
+        if (value < 0) {
+            throw new IllegalArgumentException("itemCount must be greater than or equal to zero");
+        } else {
+            return ceil(Math.sqrt(value));
+        }
+    }
+
     public static boolean isPowerOfTwo(int value) {
         return value != 0 && (value & value - 1) == 0;
     }

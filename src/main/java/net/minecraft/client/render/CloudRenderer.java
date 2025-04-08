@@ -37,7 +37,6 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Identifier CLOUD_TEXTURE = Identifier.ofVanilla("textures/environment/clouds.png");
     private static final float field_53043 = 12.0F;
-    private static final float field_53044 = 4.0F;
     private static final float field_53045 = 0.6F;
     private static final long field_53046 = 0L;
     private static final int field_53047 = 4;

@@ -155,7 +155,11 @@ public class EntityTrackerEntry {
                 long m = this.trackedPos.getDeltaY(vec3d);
                 long n = this.trackedPos.getDeltaZ(vec3d);
                 boolean bl6 = l < -32768L || l > 32767L || m < -32768L || m > 32767L || n < -32768L || n > 32767L;
-                if (bl6 || this.updatesWithoutVehicle > 400 || this.hadVehicle || this.lastOnGround != this.entity.isOnGround()) {
+                if (this.entity.shouldAlwaysSyncAbsolute()
+                    || bl6
+                    || this.updatesWithoutVehicle > 400
+                    || this.hadVehicle
+                    || this.lastOnGround != this.entity.isOnGround()) {
                     this.lastOnGround = this.entity.isOnGround();
                     this.updatesWithoutVehicle = 0;
                     packet2 = EntityPositionSyncS2CPacket.create(this.entity);
@@ -173,6 +177,7 @@ public class EntityTrackerEntry {
                     packet2 = new EntityS2CPacket.RotateAndMoveRelative(this.entity.getId(), (short)l, (short)m, (short)n, b, c, this.entity.isOnGround());
                     bl4 = true;
                     bl5 = true;
+                    this.entity.setAlwaysSyncAbsolute(false);
                 }
 
                 if (this.entity.velocityDirty || this.alwaysUpdateVelocity || this.entity instanceof LivingEntity && ((LivingEntity)this.entity).isGliding()) {

@@ -37,11 +37,15 @@ public class NarratorManager {
      * 
      * @see NarratorMode#shouldNarrateChat
      */
-    public void narrateChatMessage(Text text) {
+    public void narrateChatMessage(Text message) {
         if (this.getNarratorMode().shouldNarrateChat()) {
-            String string = text.getString();
-            this.debugPrintMessage(string);
-            this.say(string, false);
+            this.narrateText(message);
+        }
+    }
+
+    public void narrate(Text message) {
+        if (this.getNarratorMode().shouldNarrate()) {
+            this.narrateText(message);
         }
     }
 
@@ -50,9 +54,15 @@ public class NarratorManager {
      * 
      * @see NarratorMode#shouldNarrateSystem
      */
-    public void narrateSystemMessage(Text text) {
-        String string = text.getString();
-        if (this.getNarratorMode().shouldNarrateSystem() && !string.isEmpty()) {
+    public void narrateSystemMessage(Text message) {
+        if (this.getNarratorMode().shouldNarrateSystem()) {
+            this.narrateText(message);
+        }
+    }
+
+    private void narrateText(Text message) {
+        String string = message.getString();
+        if (!string.isEmpty()) {
             this.debugPrintMessage(string);
             this.say(string, false);
         }
@@ -65,8 +75,8 @@ public class NarratorManager {
      * 
      * @param text the text to narrate
      */
-    public void narrate(Text text) {
-        this.narrate(text.getString());
+    public void narrateSystemImmediately(Text text) {
+        this.narrateSystemImmediately(text.getString());
     }
 
     /**
@@ -76,7 +86,7 @@ public class NarratorManager {
      * 
      * @param text the text to narrate
      */
-    public void narrate(String text) {
+    public void narrateSystemImmediately(String text) {
         if (this.getNarratorMode().shouldNarrateSystem() && !text.isEmpty()) {
             this.debugPrintMessage(text);
             if (this.narrator.active()) {

@@ -450,7 +450,7 @@ public class RealmsClient {
     private String execute(Request<?> r) throws RealmsServiceException {
         r.cookie("sid", this.sessionId);
         r.cookie("user", this.username);
-        r.cookie("version", SharedConstants.getGameVersion().getName());
+        r.cookie("version", SharedConstants.getGameVersion().name());
         r.prerelease(RealmsMainScreen.isSnapshotRealmsEligible());
 
         try {

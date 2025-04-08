@@ -10,6 +10,7 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.render.state.TextRenderState;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.text.CharacterVisitor;
@@ -36,8 +37,8 @@ import org.joml.Matrix4f;
  */
 @Environment(EnvType.CLIENT)
 public class TextRenderer {
-    private static final float Z_INDEX = 0.01F;
-    public static final float FORWARD_SHIFT = 0.03F;
+    private static final float Z_INDEX = 0.001F;
+    public static final float FORWARD_SHIFT = 0.003F;
     public static final int field_55090 = 0;
     public static final int ARABIC_SHAPING_LETTERS_SHAPE = 8;
     /**
@@ -74,7 +75,7 @@ public class TextRenderer {
     /**
      * @param color the text color in the 0xAARRGGBB format
      */
-    public int draw(
+    public void draw(
         String text,
         float x,
         float y,
@@ -90,13 +91,23 @@ public class TextRenderer {
             text = this.mirror(text);
         }
 
-        return this.drawInternal(text, x, y, color, shadow, matrix, vertexConsumers, layerType, backgroundColor, light, true);
+        this.drawInternal(text, x, y, color, shadow, matrix, vertexConsumers, layerType, backgroundColor, light, true);
+    }
+
+    public TextRenderState buildState(
+        String text, float x, float y, int color, boolean shadow, TextRenderer.TextLayerType layerType, int backgroundColor, int light
+    ) {
+        if (this.isRightToLeft()) {
+            text = this.mirror(text);
+        }
+
+        return this.buildStateInternal(text, x, y, color, shadow, layerType, backgroundColor, light, true);
     }
 
     /**
      * @param color the text color in the 0xAARRGGBB format
      */
-    public int draw(
+    public void draw(
         Text text,
         float x,
         float y,
@@ -108,13 +119,13 @@ public class TextRenderer {
         int backgroundColor,
         int light
     ) {
-        return this.draw(text, x, y, color, shadow, matrix, vertexConsumers, layerType, backgroundColor, light, true);
+        this.draw(text, x, y, color, shadow, matrix, vertexConsumers, layerType, backgroundColor, light, true);
     }
 
     /**
      * @param color the text color in the 0xAARRGGBB format
      */
-    public int draw(
+    public void draw(
         Text text,
         float x,
         float y,
@@ -127,13 +138,13 @@ public class TextRenderer {
         int light,
         boolean swapZIndex
     ) {
-        return this.drawInternal(text.asOrderedText(), x, y, color, shadow, matrix, vertexConsumers, layerType, backgroundColor, light, swapZIndex);
+        this.drawInternal(text.asOrderedText(), x, y, color, shadow, matrix, vertexConsumers, layerType, backgroundColor, light, swapZIndex);
     }
 
     /**
      * @param color the text color in the 0xAARRGGBB format
      */
-    public int draw(
+    public void draw(
         OrderedText text,
         float x,
         float y,
@@ -145,7 +156,13 @@ public class TextRenderer {
         int backgroundColor,
         int light
     ) {
-        return this.drawInternal(text, x, y, color, shadow, matrix, vertexConsumers, layerType, backgroundColor, light, true);
+        this.drawInternal(text, x, y, color, shadow, matrix, vertexConsumers, layerType, backgroundColor, light, true);
+    }
+
+    public TextRenderState buildState(
+        OrderedText text, float x, float y, int color, boolean shadow, TextRenderer.TextLayerType layerType, int backgroundColor, int light
+    ) {
+        return this.buildStateInternal(text, x, y, color, shadow, layerType, backgroundColor, light, true);
     }
 
     /**
@@ -156,7 +173,7 @@ public class TextRenderer {
         OrderedText text, float x, float y, int color, int outlineColor, Matrix4f matrix, VertexConsumerProvider vertexConsumers, int light
     ) {
         int i = tweakTransparency(outlineColor);
-        TextRenderer.Drawer drawer = new TextRenderer.Drawer(vertexConsumers, 0.0F, 0.0F, i, false, matrix, TextRenderer.TextLayerType.NORMAL, light);
+        TextRenderer.Drawer drawer = new TextRenderer.Drawer(0.0F, 0.0F, i, false, TextRenderer.TextLayerType.NORMAL, light);
 
         for (int j = -1; j <= 1; j++) {
             for (int k = -1; k <= 1; k++) {
@@ -177,19 +194,17 @@ public class TextRenderer {
             }
         }
 
-        drawer.drawGlyphs();
-        TextRenderer.Drawer drawer2 = new TextRenderer.Drawer(
-            vertexConsumers, x, y, tweakTransparency(color), false, matrix, TextRenderer.TextLayerType.POLYGON_OFFSET, light
-        );
+        drawer.drawGlyphs(vertexConsumers, matrix);
+        TextRenderer.Drawer drawer2 = new TextRenderer.Drawer(x, y, tweakTransparency(color), false, TextRenderer.TextLayerType.POLYGON_OFFSET, light);
         text.accept(drawer2);
-        drawer2.drawLayer(x);
+        drawer2.drawLayer(x, vertexConsumers, matrix);
     }
 
     private static int tweakTransparency(int argb) {
         return (argb & -67108864) == 0 ? ColorHelper.fullAlpha(argb) : argb;
     }
 
-    private int drawInternal(
+    private void drawInternal(
         String text,
         float x,
         float y,
@@ -203,11 +218,17 @@ public class TextRenderer {
         boolean mirror
     ) {
         color = tweakTransparency(color);
-        x = this.drawLayer(text, x, y, color, shadow, matrix, vertexConsumers, layerType, backgroundColor, light, mirror);
-        return (int)x + (shadow ? 1 : 0);
+        this.drawLayer(text, x, y, color, shadow, matrix, vertexConsumers, layerType, backgroundColor, light, mirror);
     }
 
-    private int drawInternal(
+    private TextRenderState buildStateInternal(
+        String text, float x, float y, int color, boolean shadow, TextRenderer.TextLayerType layerType, int backgroundColor, int light, boolean swapZIndex
+    ) {
+        color = tweakTransparency(color);
+        return this.buildLayerState(text, x, y, color, shadow, layerType, backgroundColor, light, swapZIndex);
+    }
+
+    private void drawInternal(
         OrderedText text,
         float x,
         float y,
@@ -221,11 +242,17 @@ public class TextRenderer {
         boolean swapZIndex
     ) {
         color = tweakTransparency(color);
-        x = this.drawLayer(text, x, y, color, shadow, matrix, vertexConsumerProvider, layerType, backgroundColor, light, swapZIndex);
-        return (int)x + (shadow ? 1 : 0);
+        this.drawLayer(text, x, y, color, shadow, matrix, vertexConsumerProvider, layerType, backgroundColor, light, swapZIndex);
     }
 
-    private float drawLayer(
+    private TextRenderState buildStateInternal(
+        OrderedText text, float x, float y, int color, boolean shadow, TextRenderer.TextLayerType layerType, int backgroundColor, int light, boolean swapZIndex
+    ) {
+        color = tweakTransparency(color);
+        return this.buildLayerState(text, x, y, color, shadow, layerType, backgroundColor, light, swapZIndex);
+    }
+
+    private void drawLayer(
         String text,
         float x,
         float y,
@@ -238,12 +265,20 @@ public class TextRenderer {
         int light,
         boolean swapZIndex
     ) {
-        TextRenderer.Drawer drawer = new TextRenderer.Drawer(vertexConsumerProvider, x, y, color, backgroundColor, shadow, matrix, layerType, light, swapZIndex);
+        TextRenderer.Drawer drawer = new TextRenderer.Drawer(x, y, color, backgroundColor, shadow, layerType, light, swapZIndex);
         TextVisitFactory.visitFormatted(text, Style.EMPTY, drawer);
-        return drawer.drawLayer(x);
+        drawer.drawLayer(x, vertexConsumerProvider, matrix);
     }
 
-    private float drawLayer(
+    private TextRenderState buildLayerState(
+        String text, float x, float y, int color, boolean shadow, TextRenderer.TextLayerType layerType, int backgroundColor, int light, boolean swapZIndex
+    ) {
+        TextRenderer.Drawer drawer = new TextRenderer.Drawer(x, y, color, backgroundColor, shadow, layerType, light, swapZIndex);
+        TextVisitFactory.visitFormatted(text, Style.EMPTY, drawer);
+        return drawer.buildState();
+    }
+
+    private void drawLayer(
         OrderedText text,
         float x,
         float y,
@@ -256,9 +291,17 @@ public class TextRenderer {
         int light,
         boolean swapZIndex
     ) {
-        TextRenderer.Drawer drawer = new TextRenderer.Drawer(vertexConsumerProvider, x, y, color, backgroundColor, shadow, matrix, layerType, light, swapZIndex);
+        TextRenderer.Drawer drawer = new TextRenderer.Drawer(x, y, color, backgroundColor, shadow, layerType, light, swapZIndex);
         text.accept(drawer);
-        return drawer.drawLayer(x);
+        drawer.drawLayer(x, vertexConsumerProvider, matrix);
+    }
+
+    private TextRenderState buildLayerState(
+        OrderedText text, float x, float y, int color, boolean shadow, TextRenderer.TextLayerType layerType, int backgroundColor, int light, boolean swapZIndex
+    ) {
+        TextRenderer.Drawer drawer = new TextRenderer.Drawer(x, y, color, backgroundColor, shadow, layerType, light, swapZIndex);
+        text.accept(drawer);
+        return drawer.buildState();
     }
 
     /**
@@ -357,11 +400,9 @@ public class TextRenderer {
 
     @Environment(EnvType.CLIENT)
     class Drawer implements CharacterVisitor {
-        final VertexConsumerProvider vertexConsumers;
         private final boolean shadow;
         private final int color;
         private final int backgroundColor;
-        private final Matrix4f matrix;
         private final TextRenderer.TextLayerType layerType;
         private final int light;
         private final boolean swapZIndex;
@@ -379,38 +420,25 @@ public class TextRenderer {
             this.rectangles.add(rectangle);
         }
 
-        public Drawer(
-            final VertexConsumerProvider vertexConsumers,
-            final float x,
-            final float y,
-            final int color,
-            final boolean shadow,
-            final Matrix4f matrix,
-            final TextRenderer.TextLayerType layerType,
-            final int light
-        ) {
-            this(vertexConsumers, x, y, color, 0, shadow, matrix, layerType, light, true);
+        public Drawer(final float x, final float y, final int color, final boolean shadow, final TextRenderer.TextLayerType layerType, final int light) {
+            this(x, y, color, 0, shadow, layerType, light, true);
         }
 
         public Drawer(
-            final VertexConsumerProvider vertexConsumers,
             final float x,
             final float y,
             final int color,
             final int backgroundColor,
             final boolean shadow,
-            final Matrix4f matrix,
             final TextRenderer.TextLayerType layerType,
             final int light,
             final boolean swapZIndex
         ) {
-            this.vertexConsumers = vertexConsumers;
             this.x = x;
             this.y = y;
             this.shadow = shadow;
             this.color = color;
             this.backgroundColor = backgroundColor;
-            this.matrix = matrix;
             this.layerType = layerType;
             this.light = light;
             this.swapZIndex = swapZIndex;
@@ -434,42 +462,55 @@ public class TextRenderer {
             }
 
             if (style.isStrikethrough()) {
-                this.addRectangle(new BakedGlyph.Rectangle(g, this.y + 4.5F, this.x + f, this.y + 4.5F - 1.0F, this.getForegroundZIndex(), i, j, h));
+                this.addRectangle(new BakedGlyph.Rectangle(g, this.y + 4.5F - 1.0F, this.x + f, this.y + 4.5F, this.getForegroundZIndex(), i, j, h));
             }
 
             if (style.isUnderlined()) {
-                this.addRectangle(new BakedGlyph.Rectangle(g, this.y + 9.0F, this.x + f, this.y + 9.0F - 1.0F, this.getForegroundZIndex(), i, j, h));
+                this.addRectangle(new BakedGlyph.Rectangle(g, this.y + 9.0F - 1.0F, this.x + f, this.y + 9.0F, this.getForegroundZIndex(), i, j, h));
             }
 
             this.x += f;
             return true;
         }
 
-        float drawLayer(float x) {
+        void drawLayer(float x, VertexConsumerProvider vertexConsumers, Matrix4f matrix) {
             BakedGlyph bakedGlyph = null;
             if (this.backgroundColor != 0) {
                 BakedGlyph.Rectangle rectangle = new BakedGlyph.Rectangle(
-                    x - 1.0F, this.y + 9.0F, this.x, this.y - 1.0F, this.getBackgroundZIndex(), this.backgroundColor
+                    x - 1.0F, this.y - 1.0F, this.x, this.y + 9.0F, this.getBackgroundZIndex(), this.backgroundColor
                 );
                 bakedGlyph = TextRenderer.this.getFontStorage(Style.DEFAULT_FONT_ID).getRectangleBakedGlyph();
-                VertexConsumer vertexConsumer = this.vertexConsumers.getBuffer(bakedGlyph.getLayer(this.layerType));
-                bakedGlyph.drawRectangle(rectangle, this.matrix, vertexConsumer, this.light);
+                VertexConsumer vertexConsumer = vertexConsumers.getBuffer(bakedGlyph.getLayer(this.layerType));
+                bakedGlyph.drawRectangle(rectangle, matrix, vertexConsumer, this.light);
             }
 
-            this.drawGlyphs();
+            this.drawGlyphs(vertexConsumers, matrix);
             if (this.rectangles != null) {
                 if (bakedGlyph == null) {
                     bakedGlyph = TextRenderer.this.getFontStorage(Style.DEFAULT_FONT_ID).getRectangleBakedGlyph();
                 }
 
-                VertexConsumer vertexConsumer2 = this.vertexConsumers.getBuffer(bakedGlyph.getLayer(this.layerType));
+                VertexConsumer vertexConsumer2 = vertexConsumers.getBuffer(bakedGlyph.getLayer(this.layerType));
 
                 for (BakedGlyph.Rectangle rectangle2 : this.rectangles) {
-                    bakedGlyph.drawRectangle(rectangle2, this.matrix, vertexConsumer2, this.light);
+                    bakedGlyph.drawRectangle(rectangle2, matrix, vertexConsumer2, this.light);
                 }
             }
+        }
 
-            return this.x;
+        TextRenderState buildState() {
+            return new TextRenderState(
+                this.shadow,
+                this.color,
+                this.backgroundColor,
+                this.layerType,
+                this.light,
+                this.glyphs,
+                this.rectangles,
+                9,
+                TextRenderer.this.getFontStorage(Style.DEFAULT_FONT_ID).getRectangleBakedGlyph(),
+                this.x
+            );
         }
 
         private int getRenderColor(@Nullable TextColor override) {
@@ -493,20 +534,20 @@ public class TextRenderer {
             }
         }
 
-        void drawGlyphs() {
+        void drawGlyphs(VertexConsumerProvider vertexConsumers, Matrix4f matrix) {
             for (BakedGlyph.DrawnGlyph drawnGlyph : this.glyphs) {
                 BakedGlyph bakedGlyph = drawnGlyph.glyph();
-                VertexConsumer vertexConsumer = this.vertexConsumers.getBuffer(bakedGlyph.getLayer(this.layerType));
-                bakedGlyph.draw(drawnGlyph, this.matrix, vertexConsumer, this.light);
+                VertexConsumer vertexConsumer = vertexConsumers.getBuffer(bakedGlyph.getLayer(this.layerType));
+                bakedGlyph.draw(drawnGlyph, matrix, vertexConsumer, this.light);
             }
         }
 
         private float getForegroundZIndex() {
-            return this.swapZIndex ? 0.01F : -0.01F;
+            return this.swapZIndex ? 0.001F : -0.001F;
         }
 
         private float getBackgroundZIndex() {
-            return this.swapZIndex ? -0.01F : 0.01F;
+            return this.swapZIndex ? -0.001F : 0.001F;
         }
     }
 

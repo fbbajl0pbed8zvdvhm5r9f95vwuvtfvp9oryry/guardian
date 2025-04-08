@@ -28,12 +28,12 @@ public class SaveVersionInfo {
             ? new SaveVersionInfo(
                 i,
                 l,
-                optionalDynamic.get("Name").asString(SharedConstants.getGameVersion().getName()),
-                optionalDynamic.get("Id").asInt(SharedConstants.getGameVersion().getSaveVersion().getId()),
-                optionalDynamic.get("Series").asString(SaveVersion.MAIN_SERIES),
-                optionalDynamic.get("Snapshot").asBoolean(!SharedConstants.getGameVersion().isStable())
+                optionalDynamic.get("Name").asString(SharedConstants.getGameVersion().name()),
+                optionalDynamic.get("Id").asInt(SharedConstants.getGameVersion().dataVersion().id()),
+                optionalDynamic.get("Series").asString("main"),
+                optionalDynamic.get("Snapshot").asBoolean(!SharedConstants.getGameVersion().stable())
             )
-            : new SaveVersionInfo(i, l, "", 0, SaveVersion.MAIN_SERIES, false);
+            : new SaveVersionInfo(i, l, "", 0, "main", false);
     }
 
     public int getLevelFormatVersion() {

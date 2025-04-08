@@ -1,0 +1,52 @@
+package net.minecraft.client.gui.render;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.render.state.special.EntityGuiElementRenderState;
+import net.minecraft.client.render.DiffuseLighting;
+import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.EntityRenderDispatcher;
+import net.minecraft.client.util.math.MatrixStack;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+@Environment(EnvType.CLIENT)
+public class EntityGuiElementRenderer extends SpecialGuiElementRenderer<EntityGuiElementRenderState> {
+    private final EntityRenderDispatcher entityRenderDispatcher;
+
+    public EntityGuiElementRenderer(VertexConsumerProvider.Immediate vertexConsumers, EntityRenderDispatcher entityRenderDispatcher) {
+        super(vertexConsumers);
+        this.entityRenderDispatcher = entityRenderDispatcher;
+    }
+
+    @Override
+    public Class<EntityGuiElementRenderState> getClass() {
+        return EntityGuiElementRenderState.class;
+    }
+
+    protected void render(EntityGuiElementRenderState entityGuiElementRenderState, MatrixStack matrixStack) {
+        DiffuseLighting.enableGuiShaderLighting();
+        Vector3f vector3f = entityGuiElementRenderState.translation();
+        matrixStack.translate(vector3f.x, vector3f.y, vector3f.z);
+        matrixStack.multiply(entityGuiElementRenderState.rotation());
+        Quaternionf quaternionf = entityGuiElementRenderState.overrideCameraAngle();
+        if (quaternionf != null) {
+            this.entityRenderDispatcher.setRotation(quaternionf.conjugate(new Quaternionf()).rotateY((float) Math.PI));
+        }
+
+        this.entityRenderDispatcher.setRenderShadows(false);
+        this.entityRenderDispatcher.render(entityGuiElementRenderState.renderState(), 0.0, 0.0, 0.0, matrixStack, this.vertexConsumers, 15728880);
+        this.entityRenderDispatcher.setRenderShadows(true);
+    }
+
+    @Override
+    protected float getYOffset(int height, int windowScaleFactor) {
+        return height / 2.0F;
+    }
+
+    @Override
+    protected String getName() {
+        return "entity";
+    }
+}
+

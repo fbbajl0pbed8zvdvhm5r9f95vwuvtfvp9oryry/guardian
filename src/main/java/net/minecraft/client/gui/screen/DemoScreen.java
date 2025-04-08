@@ -3,10 +3,10 @@ package net.minecraft.client.gui.screen;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.font.MultilineText;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.option.GameOptions;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Urls;
@@ -57,7 +57,7 @@ public class DemoScreen extends Screen {
         super.renderBackground(context, mouseX, mouseY, deltaTicks);
         int i = (this.width - 248) / 2;
         int j = (this.height - 166) / 2;
-        context.drawTexture(RenderLayer::getGuiTextured, DEMO_BG, i, j, 0.0F, 0.0F, 248, 166, 256, 256);
+        context.drawTexture(RenderPipelines.GUI_TEXTURED, DEMO_BG, i, j, 0.0F, 0.0F, 248, 166, 256, 256);
     }
 
     @Override

@@ -96,6 +96,16 @@ public record EquippableComponent(
             .build();
     }
 
+    public static EquippableComponent ofHarness(DyeColor color) {
+        RegistryEntryLookup<EntityType<?>> registryEntryLookup = Registries.createEntryLookup(Registries.ENTITY_TYPE);
+        return builder(EquipmentSlot.BODY)
+            .equipSound(SoundEvents.ENTITY_HAPPY_GHAST_EQUIP)
+            .model(EquipmentAssetKeys.HARNESS_FROM_COLOR.get(color))
+            .allowedEntities(registryEntryLookup.getOrThrow(EntityTypeTags.CAN_EQUIP_HARNESS))
+            .equipOnInteract(true)
+            .build();
+    }
+
     public static EquippableComponent.Builder builder(EquipmentSlot slot) {
         return new EquippableComponent.Builder(slot);
     }

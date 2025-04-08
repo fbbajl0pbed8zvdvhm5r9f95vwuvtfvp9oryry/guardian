@@ -4,7 +4,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.util.Colors;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
@@ -33,7 +32,7 @@ public abstract class DebugChart {
 
     public void render(DrawContext context, int x, int width) {
         int i = context.getScaledWindowHeight();
-        context.fill(RenderLayer.getGuiOverlay(), x, i - 60, x + width, i, -1873784752);
+        context.fill(x, i - 60, x + width, i, -1873784752);
         long l = 0L;
         long m = 2147483647L;
         long n = -2147483648L;
@@ -50,10 +49,10 @@ public abstract class DebugChart {
             this.drawBar(context, i, p, q);
         }
 
-        context.drawHorizontalLine(RenderLayer.getGuiOverlay(), x, x + width - 1, i - 60, Colors.WHITE);
-        context.drawHorizontalLine(RenderLayer.getGuiOverlay(), x, x + width - 1, i - 1, Colors.WHITE);
-        context.drawVerticalLine(RenderLayer.getGuiOverlay(), x, i - 60, i, Colors.WHITE);
-        context.drawVerticalLine(RenderLayer.getGuiOverlay(), x + width - 1, i - 60, i, Colors.WHITE);
+        context.drawHorizontalLine(x, x + width - 1, i - 60, Colors.WHITE);
+        context.drawHorizontalLine(x, x + width - 1, i - 1, Colors.WHITE);
+        context.drawVerticalLine(x, i - 60, i, Colors.WHITE);
+        context.drawVerticalLine(x + width - 1, i - 60, i, Colors.WHITE);
         if (k > 0) {
             String string = this.format(m) + " min";
             String string2 = this.format((double)l / k) + " avg";
@@ -75,7 +74,7 @@ public abstract class DebugChart {
         long l = this.log.get(index);
         int i = this.getHeight(l);
         int j = this.getColor(l);
-        context.fill(RenderLayer.getGuiOverlay(), x, y - i, x + 1, y, j);
+        context.fill(x, y - i, x + 1, y, j);
     }
 
     protected void drawOverlayBar(DrawContext context, int y, int x, int index) {
@@ -89,7 +88,7 @@ public abstract class DebugChart {
     }
 
     protected void drawBorderedText(DrawContext context, String string, int x, int y) {
-        context.fill(RenderLayer.getGuiOverlay(), x, y, x + this.textRenderer.getWidth(string) + 1, y + 9, -1873784752);
+        context.fill(x, y, x + this.textRenderer.getWidth(string) + 1, y + 9, -1873784752);
         context.drawText(this.textRenderer, string, x + 1, y + 1, 14737632, false);
     }
 

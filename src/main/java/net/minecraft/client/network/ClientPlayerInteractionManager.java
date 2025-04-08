@@ -436,11 +436,11 @@ public class ClientPlayerInteractionManager {
                 ItemStack itemStack = list.get(j);
                 ItemStack itemStack2 = defaultedList.get(j).getStack();
                 if (!ItemStack.areEqual(itemStack, itemStack2)) {
-                    int2ObjectMap.put(j, ItemStackHash.fromItemStack(itemStack2, this.networkHandler.method_68823()));
+                    int2ObjectMap.put(j, ItemStackHash.fromItemStack(itemStack2, this.networkHandler.getComponentHasher()));
                 }
             }
 
-            ItemStackHash itemStackHash = ItemStackHash.fromItemStack(screenHandler.getCursorStack(), this.networkHandler.method_68823());
+            ItemStackHash itemStackHash = ItemStackHash.fromItemStack(screenHandler.getCursorStack(), this.networkHandler.getComponentHasher());
             this.networkHandler
                 .sendPacket(
                     new ClickSlotC2SPacket(

@@ -5,8 +5,8 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
@@ -140,9 +140,9 @@ public class SpectatorMenu {
         public void renderIcon(DrawContext context, float brightness, float alpha) {
             int i = ColorHelper.fromFloats(alpha, brightness, brightness, brightness);
             if (this.direction < 0) {
-                context.drawGuiTexture(RenderLayer::getGuiTextured, SpectatorMenu.SCROLL_LEFT_TEXTURE, 0, 0, 16, 16, i);
+                context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, SpectatorMenu.SCROLL_LEFT_TEXTURE, 0, 0, 16, 16, i);
             } else {
-                context.drawGuiTexture(RenderLayer::getGuiTextured, SpectatorMenu.SCROLL_RIGHT_TEXTURE, 0, 0, 16, 16, i);
+                context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, SpectatorMenu.SCROLL_RIGHT_TEXTURE, 0, 0, 16, 16, i);
             }
         }
 
@@ -167,7 +167,7 @@ public class SpectatorMenu {
         @Override
         public void renderIcon(DrawContext context, float brightness, float alpha) {
             context.drawGuiTexture(
-                RenderLayer::getGuiTextured, SpectatorMenu.CLOSE_TEXTURE, 0, 0, 16, 16, ColorHelper.fromFloats(alpha, brightness, brightness, brightness)
+                RenderPipelines.GUI_TEXTURED, SpectatorMenu.CLOSE_TEXTURE, 0, 0, 16, 16, ColorHelper.fromFloats(alpha, brightness, brightness, brightness)
             );
         }
 

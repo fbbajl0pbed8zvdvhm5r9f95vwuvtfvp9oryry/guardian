@@ -6,6 +6,7 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.pattern.CachedBlockPosition;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.command.argument.BlockPosArgumentType;
@@ -119,6 +120,7 @@ public class SetBlockCommand {
             bl = true;
         }
 
+        BlockState blockState = serverWorld.getBlockState(pos);
         if (bl
             && !block.setBlockState(
                 serverWorld,
@@ -129,7 +131,7 @@ public class SetBlockCommand {
         }
 
         if (!strict) {
-            serverWorld.updateNeighbors(pos, block.getBlockState().getBlock());
+            serverWorld.onStateReplacedWithCommands(pos, blockState);
         }
 
         source.sendFeedback(() -> Text.translatable("commands.setblock.success", pos.getX(), pos.getY(), pos.getZ()), true);

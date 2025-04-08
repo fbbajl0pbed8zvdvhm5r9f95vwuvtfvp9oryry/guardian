@@ -39,8 +39,8 @@ public class ServerInfo {
     @Nullable
     public ServerMetadata.Players players;
     public long ping;
-    public int protocolVersion = SharedConstants.getGameVersion().getProtocolVersion();
-    public Text version = Text.literal(SharedConstants.getGameVersion().getName());
+    public int protocolVersion = SharedConstants.getGameVersion().protocolVersion();
+    public Text version = Text.literal(SharedConstants.getGameVersion().name());
     public List<Text> playerListSummary = Collections.emptyList();
     private ServerInfo.ResourcePackPolicy resourcePackPolicy = ServerInfo.ResourcePackPolicy.PROMPT;
     @Nullable

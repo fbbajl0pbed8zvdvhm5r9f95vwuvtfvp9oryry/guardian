@@ -65,7 +65,16 @@ public class StatusEffects {
     public static final RegistryEntry<StatusEffect> RESISTANCE = register("resistance", new StatusEffect(StatusEffectCategory.BENEFICIAL, 9520880));
     public static final RegistryEntry<StatusEffect> FIRE_RESISTANCE = register("fire_resistance", new StatusEffect(StatusEffectCategory.BENEFICIAL, 16750848));
     public static final RegistryEntry<StatusEffect> WATER_BREATHING = register("water_breathing", new StatusEffect(StatusEffectCategory.BENEFICIAL, 10017472));
-    public static final RegistryEntry<StatusEffect> INVISIBILITY = register("invisibility", new StatusEffect(StatusEffectCategory.BENEFICIAL, 16185078));
+    public static final RegistryEntry<StatusEffect> INVISIBILITY = register(
+        "invisibility",
+        new StatusEffect(StatusEffectCategory.BENEFICIAL, 16185078)
+            .addAttributeModifier(
+                EntityAttributes.WAYPOINT_TRANSMIT_RANGE,
+                Identifier.ofVanilla("effect.waypoint_transmit_range_hide"),
+                -1.0,
+                EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
+            )
+    );
     public static final RegistryEntry<StatusEffect> BLINDNESS = register("blindness", new StatusEffect(StatusEffectCategory.HARMFUL, 2039587));
     public static final RegistryEntry<StatusEffect> NIGHT_VISION = register("night_vision", new StatusEffect(StatusEffectCategory.BENEFICIAL, 12779366));
     public static final RegistryEntry<StatusEffect> HUNGER = register("hunger", new HungerStatusEffect(StatusEffectCategory.HARMFUL, 5797459));

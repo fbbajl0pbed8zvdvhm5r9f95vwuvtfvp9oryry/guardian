@@ -1067,6 +1067,7 @@ public class VanillaBlockLootTableGenerator extends BlockLootTableGenerator {
             this.applyExplosionDecay(Blocks.TORCHFLOWER_CROP, LootTable.builder().pool(LootPool.builder().with(ItemEntry.builder(Items.TORCHFLOWER_SEEDS))))
         );
         this.addDrop(Blocks.SNIFFER_EGG);
+        this.addDrop(Blocks.DRIED_GHAST);
         this.addDrop(Blocks.PITCHER_CROP, block -> this.pitcherCropDrops());
         this.addDrop(Blocks.PITCHER_PLANT);
         this.addDrop(

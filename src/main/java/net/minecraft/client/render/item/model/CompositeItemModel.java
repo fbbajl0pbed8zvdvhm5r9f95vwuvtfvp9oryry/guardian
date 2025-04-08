@@ -32,6 +32,7 @@ public class CompositeItemModel implements ItemModel {
         @Nullable LivingEntity user,
         int seed
     ) {
+        state.addModelKey(this);
         state.addLayers(this.models.size());
 
         for (ItemModel itemModel : this.models) {

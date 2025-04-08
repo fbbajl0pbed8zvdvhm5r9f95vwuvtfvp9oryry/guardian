@@ -179,9 +179,28 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
             Items.YELLOW_CARPET,
             Items.WHITE_CARPET
         );
+        List<Item> list5 = List.of(
+            Items.BLACK_HARNESS,
+            Items.BLUE_HARNESS,
+            Items.BROWN_HARNESS,
+            Items.CYAN_HARNESS,
+            Items.GRAY_HARNESS,
+            Items.GREEN_HARNESS,
+            Items.LIGHT_BLUE_HARNESS,
+            Items.LIGHT_GRAY_HARNESS,
+            Items.LIME_HARNESS,
+            Items.MAGENTA_HARNESS,
+            Items.ORANGE_HARNESS,
+            Items.PINK_HARNESS,
+            Items.PURPLE_HARNESS,
+            Items.RED_HARNESS,
+            Items.YELLOW_HARNESS,
+            Items.WHITE_HARNESS
+        );
         this.offerDyeableRecipes(list, list2, "wool");
         this.offerDyeableRecipes(list, list3, "bed");
         this.offerDyeableRecipes(list, list4, "carpet");
+        this.offerDyeableRecipes(list, list5, "harness");
         this.offerCarpetRecipe(Blocks.BLACK_CARPET, Blocks.BLACK_WOOL);
         this.offerBedRecipe(Items.BLACK_BED, Blocks.BLACK_WOOL);
         this.offerBannerRecipe(Items.BLACK_BANNER, Blocks.BLACK_WOOL);
@@ -232,6 +251,22 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
         this.offerBannerRecipe(Items.YELLOW_BANNER, Blocks.YELLOW_WOOL);
         this.offerCarpetRecipe(Blocks.MOSS_CARPET, Blocks.MOSS_BLOCK);
         this.offerCarpetRecipe(Blocks.PALE_MOSS_CARPET, Blocks.PALE_MOSS_BLOCK);
+        this.offerHarness(Items.WHITE_HARNESS, Blocks.WHITE_WOOL);
+        this.offerHarness(Items.ORANGE_HARNESS, Blocks.ORANGE_WOOL);
+        this.offerHarness(Items.MAGENTA_HARNESS, Blocks.MAGENTA_WOOL);
+        this.offerHarness(Items.LIGHT_BLUE_HARNESS, Blocks.LIGHT_BLUE_WOOL);
+        this.offerHarness(Items.YELLOW_HARNESS, Blocks.YELLOW_WOOL);
+        this.offerHarness(Items.LIME_HARNESS, Blocks.LIME_WOOL);
+        this.offerHarness(Items.PINK_HARNESS, Blocks.PINK_WOOL);
+        this.offerHarness(Items.GRAY_HARNESS, Blocks.GRAY_WOOL);
+        this.offerHarness(Items.LIGHT_GRAY_HARNESS, Blocks.LIGHT_GRAY_WOOL);
+        this.offerHarness(Items.CYAN_HARNESS, Blocks.CYAN_WOOL);
+        this.offerHarness(Items.PURPLE_HARNESS, Blocks.PURPLE_WOOL);
+        this.offerHarness(Items.BLUE_HARNESS, Blocks.BLUE_WOOL);
+        this.offerHarness(Items.BROWN_HARNESS, Blocks.BROWN_WOOL);
+        this.offerHarness(Items.GREEN_HARNESS, Blocks.GREEN_WOOL);
+        this.offerHarness(Items.RED_HARNESS, Blocks.RED_WOOL);
+        this.offerHarness(Items.BLACK_HARNESS, Blocks.BLACK_WOOL);
         this.offerStainedGlassDyeingRecipe(Blocks.BLACK_STAINED_GLASS, Items.BLACK_DYE);
         this.offerStainedGlassPaneRecipe(Blocks.BLACK_STAINED_GLASS_PANE, Blocks.BLACK_STAINED_GLASS);
         this.offerStainedGlassPaneDyeingRecipe(Blocks.BLACK_STAINED_GLASS_PANE, Items.BLACK_DYE);
@@ -312,6 +347,7 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
         this.offerConcretePowderDyeingRecipe(Blocks.RED_CONCRETE_POWDER, Items.RED_DYE);
         this.offerConcretePowderDyeingRecipe(Blocks.WHITE_CONCRETE_POWDER, Items.WHITE_DYE);
         this.offerConcretePowderDyeingRecipe(Blocks.YELLOW_CONCRETE_POWDER, Items.YELLOW_DYE);
+        this.offerDriedGhast(Blocks.DRIED_GHAST);
         this.createShaped(RecipeCategory.DECORATIONS, Items.CANDLE)
             .input('S', Items.STRING)
             .input('H', Items.HONEYCOMB)

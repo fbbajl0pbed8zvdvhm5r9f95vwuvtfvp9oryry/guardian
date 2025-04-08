@@ -2,7 +2,7 @@ package net.minecraft.client.gui;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.util.SkinTextures;
 import net.minecraft.util.Identifier;
 
@@ -39,16 +39,19 @@ public class PlayerSkinDrawer {
     public static void draw(DrawContext context, Identifier texture, int x, int y, int size, boolean hatVisible, boolean upsideDown, int color) {
         int i = 8 + (upsideDown ? 8 : 0);
         int j = 8 * (upsideDown ? -1 : 1);
-        context.drawTexture(RenderLayer::getGuiTextured, texture, x, y, 8.0F, i, size, size, 8, j, 64, 64, color);
+        context.pushGuiLayer(GuiLayer.SCREEN);
+        context.drawTexture(RenderPipelines.GUI_TEXTURED, texture, x, y, 8.0F, i, size, size, 8, j, 64, 64, color);
         if (hatVisible) {
             drawHat(context, texture, x, y, size, upsideDown, color);
         }
+
+        context.popGuiLayer();
     }
 
     private static void drawHat(DrawContext context, Identifier texture, int x, int y, int size, boolean upsideDown, int color) {
         int i = 8 + (upsideDown ? 8 : 0);
         int j = 8 * (upsideDown ? -1 : 1);
-        context.drawTexture(RenderLayer::getGuiTextured, texture, x, y, 40.0F, i, size, size, 8, j, 64, 64, color);
+        context.drawTexture(RenderPipelines.GUI_TEXTURED, texture, x, y, 40.0F, i, size, size, 8, j, 64, 64, color);
     }
 }
 

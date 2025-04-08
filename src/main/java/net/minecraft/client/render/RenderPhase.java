@@ -15,7 +15,6 @@ import net.minecraft.client.texture.AbstractTexture;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.TriState;
 import net.minecraft.util.Util;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
@@ -26,10 +25,8 @@ public abstract class RenderPhase {
     protected final String name;
     private final Runnable beginAction;
     private final Runnable endAction;
-    protected static final RenderPhase.Texture MIPMAP_BLOCK_ATLAS_TEXTURE = new RenderPhase.Texture(
-        SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, TriState.FALSE, true
-    );
-    protected static final RenderPhase.Texture BLOCK_ATLAS_TEXTURE = new RenderPhase.Texture(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, TriState.FALSE, false);
+    protected static final RenderPhase.Texture MIPMAP_BLOCK_ATLAS_TEXTURE = new RenderPhase.Texture(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, true);
+    protected static final RenderPhase.Texture BLOCK_ATLAS_TEXTURE = new RenderPhase.Texture(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE, false);
     protected static final RenderPhase.TextureBase NO_TEXTURE = new RenderPhase.TextureBase();
     protected static final RenderPhase.Texturing DEFAULT_TEXTURING = new RenderPhase.Texturing("default_texturing", () -> {}, () -> {});
     protected static final RenderPhase.Texturing GLINT_TEXTURING = new RenderPhase.Texturing(
@@ -205,24 +202,22 @@ public abstract class RenderPhase {
     @Environment(EnvType.CLIENT)
     protected static class Texture extends RenderPhase.TextureBase {
         private final Optional<Identifier> id;
-        private final TriState blur;
         private final boolean mipmap;
 
-        public Texture(Identifier id, TriState bilinear, boolean mipmap) {
+        public Texture(Identifier id, boolean mipmap) {
             super(() -> {
                 TextureManager textureManager = MinecraftClient.getInstance().getTextureManager();
                 AbstractTexture abstractTexture = textureManager.getTexture(id);
-                abstractTexture.setFilter(bilinear, mipmap);
+                abstractTexture.setUseMipmaps(mipmap);
                 RenderSystem.setShaderTexture(0, abstractTexture.getGlTexture());
             }, () -> {});
             this.id = Optional.of(id);
-            this.blur = bilinear;
             this.mipmap = mipmap;
         }
 
         @Override
         public String toString() {
-            return this.name + "[" + this.id + "(blur=" + this.blur + ", mipmap=" + this.mipmap + ")]";
+            return this.name + "[" + this.id + "(mipmap=" + this.mipmap + ")]";
         }
 
         @Override
@@ -256,7 +251,7 @@ public abstract class RenderPhase {
                     RenderPhase.Textures.TextureEntry textureEntry = textures.get(i);
                     TextureManager textureManager = MinecraftClient.getInstance().getTextureManager();
                     AbstractTexture abstractTexture = textureManager.getTexture(textureEntry.id);
-                    abstractTexture.setFilter(textureEntry.blur, textureEntry.mipmap);
+                    abstractTexture.setUseMipmaps(textureEntry.mipmap);
                     RenderSystem.setShaderTexture(i, abstractTexture.getGlTexture());
                 }
             }, () -> {});
@@ -276,8 +271,8 @@ public abstract class RenderPhase {
         public static final class Builder {
             private final ImmutableList.Builder<RenderPhase.Textures.TextureEntry> textures = new ImmutableList.Builder<>();
 
-            public RenderPhase.Textures.Builder add(Identifier id, boolean blur, boolean mipmap) {
-                this.textures.add(new RenderPhase.Textures.TextureEntry(id, blur, mipmap));
+            public RenderPhase.Textures.Builder add(Identifier id, boolean blur) {
+                this.textures.add(new RenderPhase.Textures.TextureEntry(id, blur));
                 return this;
             }
 
@@ -287,7 +282,7 @@ public abstract class RenderPhase {
         }
 
         @Environment(EnvType.CLIENT)
-        record TextureEntry(Identifier id, boolean blur, boolean mipmap) {
+        record TextureEntry(Identifier id, boolean mipmap) {
         }
     }
 

@@ -6,9 +6,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.navigation.NavigationAxis;
 import net.minecraft.client.gui.navigation.NavigationDirection;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.MatrixUtil;
-import org.joml.Matrix4f;
-import org.joml.Vector3f;
+import org.joml.Matrix3x2f;
+import org.joml.Vector2f;
 
 /**
  * A rectangle on the screen.
@@ -141,15 +140,11 @@ public record ScreenRect(ScreenPos position, int width, int height) {
         return x >= this.getLeft() && x < this.getRight() && y >= this.getTop() && y < this.getBottom();
     }
 
-    public ScreenRect transform(Matrix4f positionMatrix) {
-        if (MatrixUtil.isIdentity(positionMatrix)) {
-            return this;
-        }
-
-        Vector3f vector3f = positionMatrix.transformPosition(this.getLeft(), this.getTop(), 0.0F, new Vector3f());
-        Vector3f vector3f2 = positionMatrix.transformPosition(this.getRight(), this.getBottom(), 0.0F, new Vector3f());
+    public ScreenRect transform(Matrix3x2f transformation) {
+        Vector2f vector2f = transformation.transformPosition(this.getLeft(), this.getTop(), new Vector2f());
+        Vector2f vector2f2 = transformation.transformPosition(this.getRight(), this.getBottom(), new Vector2f());
         return new ScreenRect(
-            MathHelper.floor(vector3f.x), MathHelper.floor(vector3f.y), MathHelper.floor(vector3f2.x - vector3f.x), MathHelper.floor(vector3f2.y - vector3f.y)
+            MathHelper.floor(vector2f.x), MathHelper.floor(vector2f.y), MathHelper.floor(vector2f2.x - vector2f.x), MathHelper.floor(vector2f2.y - vector2f.y)
         );
     }
 }

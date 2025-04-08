@@ -107,7 +107,7 @@ public abstract class TrackTargetGoal extends Goal {
             return false;
         }
 
-        if (!this.mob.isInWalkTargetRange(target.getBlockPos())) {
+        if (!this.mob.isInPositionTargetRange(target.getBlockPos())) {
             return false;
         }
 

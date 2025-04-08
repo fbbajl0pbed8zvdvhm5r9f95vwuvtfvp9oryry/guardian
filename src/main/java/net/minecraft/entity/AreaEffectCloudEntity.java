@@ -49,6 +49,8 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
     private static final int DEFAULT_WAIT_TIME = 20;
     private static final int DEFAULT_REAPPLICATION_DELAY = 20;
     private static final EntityEffectParticleEffect DEFAULT_PARTICLE_EFFECT = EntityEffectParticleEffect.create(ParticleTypes.ENTITY_EFFECT, -1);
+    @Nullable
+    private ParticleEffect customParticle;
     private PotionContentsComponent potionContentsComponent = PotionContentsComponent.DEFAULT;
     private float potionDurationScale = 1.0F;
     private final Map<Entity, Integer> affectedEntities = Maps.newHashMap();
@@ -101,18 +103,24 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
 
     public void setPotionContents(PotionContentsComponent potionContentsComponent) {
         this.potionContentsComponent = potionContentsComponent;
-        this.updateColor();
+        this.updateParticle();
+    }
+
+    public void setParticleType(@Nullable ParticleEffect customParticle) {
+        this.customParticle = customParticle;
+        this.updateParticle();
     }
 
     public void setPotionDurationScale(float potionDurationScale) {
         this.potionDurationScale = potionDurationScale;
     }
 
-    private void updateColor() {
-        ParticleEffect particleEffect = this.dataTracker.get(PARTICLE);
-        if (particleEffect instanceof EntityEffectParticleEffect entityEffectParticleEffect) {
-            int i = this.potionContentsComponent.equals(PotionContentsComponent.DEFAULT) ? 0 : this.potionContentsComponent.getColor();
-            this.dataTracker.set(PARTICLE, EntityEffectParticleEffect.create(entityEffectParticleEffect.getType(), ColorHelper.fullAlpha(i)));
+    private void updateParticle() {
+        if (this.customParticle != null) {
+            this.dataTracker.set(PARTICLE, this.customParticle);
+        } else {
+            int i = ColorHelper.fullAlpha(this.potionContentsComponent.getColor());
+            this.dataTracker.set(PARTICLE, EntityEffectParticleEffect.create(DEFAULT_PARTICLE_EFFECT.getType(), i));
         }
     }
 
@@ -122,10 +130,6 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
 
     public ParticleEffect getParticleType() {
         return this.getDataTracker().get(PARTICLE);
-    }
-
-    public void setParticleType(ParticleEffect particle) {
-        this.getDataTracker().set(PARTICLE, particle);
     }
 
     protected void setWaiting(boolean waiting) {
@@ -177,7 +181,7 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
                 double n = this.getZ() + MathHelper.sin(l) * m;
                 if (particleEffect.getType() == ParticleTypes.ENTITY_EFFECT) {
                     if (bl && this.random.nextBoolean()) {
-                        this.getWorld().addImportantParticleClient(EntityEffectParticleEffect.create(ParticleTypes.ENTITY_EFFECT, -1), d, e, n, 0.0, 0.0, 0.0);
+                        this.getWorld().addImportantParticleClient(DEFAULT_PARTICLE_EFFECT, d, e, n, 0.0, 0.0, 0.0);
                     } else {
                         this.getWorld().addImportantParticleClient(particleEffect, d, e, n, 0.0, 0.0, 0.0);
                     }
@@ -333,7 +337,7 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
         this.setRadius(nbt.getFloat("Radius", 3.0F));
         this.ownerUuid = nbt.get("Owner", Uuids.INT_STREAM_CODEC).orElse(null);
         RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
-        this.setParticleType(nbt.get("Particle", ParticleTypes.TYPE_CODEC, registryOps).orElse(DEFAULT_PARTICLE_EFFECT));
+        this.setParticleType(nbt.get("custom_particle", ParticleTypes.TYPE_CODEC, registryOps).orElse(null));
         this.setPotionContents(nbt.get("potion_contents", PotionContentsComponent.CODEC, registryOps).orElse(PotionContentsComponent.DEFAULT));
         this.potionDurationScale = nbt.getFloat("potion_duration_scale", 1.0F);
     }
@@ -349,7 +353,7 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
         nbt.putFloat("RadiusPerTick", this.radiusGrowth);
         nbt.putFloat("Radius", this.getRadius());
         RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
-        nbt.put("Particle", ParticleTypes.TYPE_CODEC, registryOps, this.getParticleType());
+        nbt.putNullable("custom_particle", ParticleTypes.TYPE_CODEC, registryOps, this.customParticle);
         nbt.putNullable("Owner", Uuids.INT_STREAM_CODEC, this.ownerUuid);
         if (!this.potionContentsComponent.equals(PotionContentsComponent.DEFAULT)) {
             nbt.put("potion_contents", PotionContentsComponent.CODEC, registryOps, this.potionContentsComponent);

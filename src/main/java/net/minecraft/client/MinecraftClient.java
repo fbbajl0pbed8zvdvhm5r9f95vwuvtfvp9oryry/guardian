@@ -561,7 +561,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         GameLoadTimeEvent.INSTANCE.stopTimer(TelemetryEventProperty.LOAD_TIME_PRE_WINDOW_MS);
 
         try {
-            this.window.setIcon(this.defaultResourcePack, SharedConstants.getGameVersion().isStable() ? Icons.RELEASE : Icons.SNAPSHOT);
+            this.window.setIcon(this.defaultResourcePack, SharedConstants.getGameVersion().stable() ? Icons.RELEASE : Icons.SNAPSHOT);
         } catch (IOException iOException) {
             LOGGER.error("Couldn't set icon", iOException);
         }
@@ -674,7 +674,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.resourceManager.registerReloader(this.statusEffectSpriteManager);
         this.guiAtlasManager = new GuiAtlasManager(this.textureManager);
         this.resourceManager.registerReloader(this.guiAtlasManager);
-        this.gameRenderer = new GameRenderer(this, this.entityRenderDispatcher.getHeldItemRenderer(), this.resourceManager, this.bufferBuilders);
+        this.gameRenderer = new GameRenderer(this, this.entityRenderDispatcher.getHeldItemRenderer(), this.bufferBuilders);
         this.worldRenderer = new WorldRenderer(this, this.entityRenderDispatcher, this.blockEntityRenderDispatcher, this.bufferBuilders);
         this.resourceManager.registerReloader(this.worldRenderer);
         this.resourceManager.registerReloader(this.worldRenderer.getCloudRenderer());
@@ -846,7 +846,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         }
 
         stringBuilder.append(" ");
-        stringBuilder.append(SharedConstants.getGameVersion().getName());
+        stringBuilder.append(SharedConstants.getGameVersion().name());
         ClientPlayNetworkHandler clientPlayNetworkHandler = this.getNetworkHandler();
         if (clientPlayNetworkHandler != null && clientPlayNetworkHandler.getConnection().isOpen()) {
             stringBuilder.append(" - ");
@@ -1149,7 +1149,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             } else {
                 Text text2 = chatRestriction.getDescription();
                 this.inGameHud.setOverlayMessage(text2, false);
-                this.narratorManager.narrate(text2);
+                this.narratorManager.narrateSystemImmediately(text2);
                 this.inGameHud.setCanShowChatDisabledScreen(chatRestriction == MinecraftClient.ChatRestriction.DISABLED_BY_PROFILE);
             }
         } else {
@@ -1590,7 +1590,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
         Path path;
         try {
-            String string3 = String.format(Locale.ROOT, "%s-%s-%s", Util.getFormattedCurrentTime(), string, SharedConstants.getGameVersion().getId());
+            String string3 = String.format(Locale.ROOT, "%s-%s-%s", Util.getFormattedCurrentTime(), string, SharedConstants.getGameVersion().id());
             String string4 = PathUtil.getNextUniqueName(RecordDumper.DEBUG_PROFILING_DIRECTORY, string3, ".zip");
             path = RecordDumper.DEBUG_PROFILING_DIRECTORY.resolve(string4);
         } catch (IOException iOException) {
@@ -1970,7 +1970,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         while (this.options.socialInteractionsKey.wasPressed()) {
             if (!this.isConnectedToServer()) {
                 this.player.sendMessage(SOCIAL_INTERACTIONS_NOT_AVAILABLE, true);
-                this.narratorManager.narrate(SOCIAL_INTERACTIONS_NOT_AVAILABLE);
+                this.narratorManager.narrateSystemImmediately(SOCIAL_INTERACTIONS_NOT_AVAILABLE);
             } else {
                 if (this.socialInteractionsToast != null) {
                     this.socialInteractionsToast.hide();

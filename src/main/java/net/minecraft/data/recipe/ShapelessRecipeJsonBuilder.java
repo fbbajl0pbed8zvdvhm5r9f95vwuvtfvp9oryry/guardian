@@ -50,7 +50,7 @@ public class ShapelessRecipeJsonBuilder implements CraftingRecipeJsonBuilder {
     }
 
     public ShapelessRecipeJsonBuilder input(TagKey<Item> tag) {
-        return this.input(Ingredient.fromTag(this.registryLookup.getOrThrow(tag)));
+        return this.input(Ingredient.ofTag(this.registryLookup.getOrThrow(tag)));
     }
 
     public ShapelessRecipeJsonBuilder input(ItemConvertible item) {

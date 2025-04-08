@@ -9,12 +9,11 @@ import net.minecraft.advancement.AdvancementDisplay;
 import net.minecraft.advancement.AdvancementEntry;
 import net.minecraft.advancement.AdvancementFrame;
 import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.OrderedText;
-import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 
@@ -58,10 +57,10 @@ public class AdvancementToast implements Toast {
     @Override
     public void draw(DrawContext context, TextRenderer textRenderer, long startTime) {
         AdvancementDisplay advancementDisplay = this.advancement.value().display().orElse(null);
-        context.drawGuiTexture(RenderLayer::getGuiTextured, TEXTURE, 0, 0, this.getWidth(), this.getHeight());
+        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, TEXTURE, 0, 0, this.getWidth(), this.getHeight());
         if (advancementDisplay != null) {
             List<OrderedText> list = textRenderer.wrapLines(advancementDisplay.getTitle(), 125);
-            int i = advancementDisplay.getFrame() == AdvancementFrame.CHALLENGE ? -30465 : Colors.YELLOW;
+            int i = advancementDisplay.getFrame() == AdvancementFrame.CHALLENGE ? -30465 : -256;
             if (list.size() == 1) {
                 context.drawText(textRenderer, advancementDisplay.getFrame().getToastText(), 30, 7, i, false);
                 context.drawText(textRenderer, list.get(0), 30, 18, -1, false);

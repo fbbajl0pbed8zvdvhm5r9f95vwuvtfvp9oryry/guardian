@@ -21,7 +21,7 @@ public class SheepEntityModel extends QuadrupedEntityModel<SheepEntityRenderStat
     }
 
     public static TexturedModelData getTexturedModelData() {
-        ModelData modelData = QuadrupedEntityModel.getModelData(12, Dilation.NONE);
+        ModelData modelData = QuadrupedEntityModel.getModelData(12, false, true, Dilation.NONE);
         ModelPartData modelPartData = modelData.getRoot();
         modelPartData.addChild(
             EntityModelPartNames.HEAD,

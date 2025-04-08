@@ -1,13 +1,13 @@
 package net.minecraft.client.realms.gui.screen;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.Collection;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gl.Framebuffer;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.GuiLayer;
 import net.minecraft.client.gui.screen.ButtonTextures;
 import net.minecraft.client.gui.screen.ConfirmLinkScreen;
 import net.minecraft.client.gui.screen.Screen;
@@ -15,7 +15,6 @@ import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ScrollableTextWidget;
 import net.minecraft.client.gui.widget.TexturedButtonWidget;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
@@ -30,11 +29,9 @@ public class BuyRealmsScreen extends RealmsScreen {
     private static final ButtonTextures CROSS_BUTTON_TEXTURES = new ButtonTextures(
         Identifier.ofVanilla("widget/cross_button"), Identifier.ofVanilla("widget/cross_button_highlighted")
     );
-    private static final int field_45255 = 236;
-    private static final int field_45256 = 34;
-    private static final int field_45257 = 6;
     private static final int field_45258 = 195;
     private static final int field_45259 = 152;
+    private static final int field_45257 = 6;
     private static final int field_45260 = 4;
     private static final int field_45261 = 10;
     private static final int field_45262 = 320;
@@ -111,28 +108,24 @@ public class BuyRealmsScreen extends RealmsScreen {
 
     public static void drawTrialAvailableTexture(DrawContext context, ButtonWidget button) {
         int i = 8;
-        context.getMatrices().push();
-        context.getMatrices().translate(0.0F, 0.0F, 110.0F);
         context.drawGuiTexture(
-            RenderLayer::getGuiTextured, TRIAL_AVAILABLE_TEXTURE, button.getX() + button.getWidth() - 8 - 4, button.getY() + button.getHeight() / 2 - 4, 8, 8
+            RenderPipelines.GUI_TEXTURED, TRIAL_AVAILABLE_TEXTURE, button.getX() + button.getWidth() - 8 - 4, button.getY() + button.getHeight() / 2 - 4, 8, 8
         );
-        context.getMatrices().pop();
     }
 
     @Override
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         this.parent.render(context, -1, -1, deltaTicks);
-        context.draw();
-        Framebuffer framebuffer = this.client.getFramebuffer();
-        RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(framebuffer.getDepthAttachment(), 1.0);
-        this.clearTooltip();
+        context.pushGuiLayer(GuiLayer.SCREEN_POPUP);
         this.renderInGameBackground(context);
-        context.drawGuiTexture(RenderLayer::getGuiTextured, POPUP_BACKGROUND_TEXTURE, this.getLeft(), this.getTop(), 320, 172);
+        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, POPUP_BACKGROUND_TEXTURE, this.getLeft(), this.getTop(), 320, 172);
         if (!realmsImages.isEmpty()) {
             context.drawTexture(
-                RenderLayer::getGuiTextured, realmsImages.get(this.realmsImageIndex), this.getLeft() + 10, this.getTop() + 10, 0.0F, 0.0F, 195, 152, 195, 152
+                RenderPipelines.GUI_TEXTURED, realmsImages.get(this.realmsImageIndex), this.getLeft() + 10, this.getTop() + 10, 0.0F, 0.0F, 195, 152, 195, 152
             );
         }
+
+        context.popGuiLayer();
     }
 
     private int getLeft() {

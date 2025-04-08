@@ -90,6 +90,7 @@ public class ParrotEntity extends TameableShoulderEntity implements Flutterer {
         map.put(EntityType.ENDERMITE, SoundEvents.ENTITY_PARROT_IMITATE_ENDERMITE);
         map.put(EntityType.EVOKER, SoundEvents.ENTITY_PARROT_IMITATE_EVOKER);
         map.put(EntityType.GHAST, SoundEvents.ENTITY_PARROT_IMITATE_GHAST);
+        map.put(EntityType.HAPPY_GHAST, SoundEvents.INTENTIONALLY_EMPTY);
         map.put(EntityType.GUARDIAN, SoundEvents.ENTITY_PARROT_IMITATE_GUARDIAN);
         map.put(EntityType.HOGLIN, SoundEvents.ENTITY_PARROT_IMITATE_HOGLIN);
         map.put(EntityType.HUSK, SoundEvents.ENTITY_PARROT_IMITATE_HUSK);
@@ -173,7 +174,7 @@ public class ParrotEntity extends TameableShoulderEntity implements Flutterer {
     @Override
     protected EntityNavigation createNavigation(World world) {
         BirdNavigation birdNavigation = new BirdNavigation(this, world);
-        birdNavigation.setCanPathThroughDoors(false);
+        birdNavigation.setCanOpenDoors(false);
         birdNavigation.setCanSwim(true);
         return birdNavigation;
     }

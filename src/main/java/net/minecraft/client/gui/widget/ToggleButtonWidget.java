@@ -3,10 +3,10 @@ package net.minecraft.client.gui.widget;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ButtonTextures;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.screen.ScreenTexts;
 
 @Environment(EnvType.CLIENT)
@@ -41,7 +41,7 @@ public class ToggleButtonWidget extends ClickableWidget {
     public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         if (this.textures != null) {
             context.drawGuiTexture(
-                RenderLayer::getGuiTextured, this.textures.get(this.toggled, this.isSelected()), this.getX(), this.getY(), this.width, this.height
+                RenderPipelines.GUI_TEXTURED, this.textures.get(this.toggled, this.isSelected()), this.getX(), this.getY(), this.width, this.height
             );
         }
     }

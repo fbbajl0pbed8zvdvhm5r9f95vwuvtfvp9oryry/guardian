@@ -3,10 +3,8 @@ package net.minecraft.client.gui.tooltip;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.font.TextRenderer;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.gui.DrawContext;
 import net.minecraft.text.OrderedText;
-import net.minecraft.util.Colors;
-import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class OrderedTextTooltipComponent implements TooltipComponent {
@@ -27,8 +25,8 @@ public class OrderedTextTooltipComponent implements TooltipComponent {
     }
 
     @Override
-    public void drawText(TextRenderer textRenderer, int x, int y, Matrix4f matrix, VertexConsumerProvider.Immediate vertexConsumers) {
-        textRenderer.draw(this.text, x, y, Colors.WHITE, true, matrix, vertexConsumers, TextRenderer.TextLayerType.NORMAL, 0, 15728880);
+    public void drawText(DrawContext context, TextRenderer textRenderer, int x, int y) {
+        context.drawText(textRenderer, this.text, x, y, -1, true);
     }
 }
 

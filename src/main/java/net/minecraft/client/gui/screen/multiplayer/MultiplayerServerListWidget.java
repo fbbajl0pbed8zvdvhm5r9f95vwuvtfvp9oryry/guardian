@@ -13,7 +13,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.GuiLayer;
 import net.minecraft.client.gui.screen.LoadingDisplay;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.world.WorldIcon;
@@ -21,7 +23,6 @@ import net.minecraft.client.gui.widget.AlwaysSelectedEntryListWidget;
 import net.minecraft.client.network.LanServerInfo;
 import net.minecraft.client.network.ServerInfo;
 import net.minecraft.client.option.ServerList;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.MutableText;
@@ -162,8 +163,8 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
         public void render(
             DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
         ) {
-            context.drawTextWithShadow(this.client.textRenderer, TITLE_TEXT, x + 32 + 3, y + 1, Colors.WHITE);
-            context.drawTextWithShadow(this.client.textRenderer, this.server.getMotd(), x + 32 + 3, y + 12, Colors.GRAY);
+            context.drawTextWithShadow(this.client.textRenderer, TITLE_TEXT, x + 32 + 3, y + 1, -1);
+            context.drawTextWithShadow(this.client.textRenderer, this.server.getMotd(), x + 32 + 3, y + 12, -8355712);
             if (this.client.options.hideServerAddress) {
                 context.drawTextWithShadow(this.client.textRenderer, HIDDEN_ADDRESS_TEXT, x + 32 + 3, y + 12 + 11, 3158064);
             } else {
@@ -210,11 +211,11 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
                 MultiplayerServerListWidget.LAN_SCANNING_TEXT,
                 this.client.currentScreen.width / 2 - this.client.textRenderer.getWidth(MultiplayerServerListWidget.LAN_SCANNING_TEXT) / 2,
                 i,
-                Colors.WHITE
+                -1
             );
             String string = LoadingDisplay.get(Util.getMeasuringTimeMs());
             context.drawTextWithShadow(
-                this.client.textRenderer, string, this.client.currentScreen.width / 2 - this.client.textRenderer.getWidth(string) / 2, i + 9, Colors.GRAY
+                this.client.textRenderer, string, this.client.currentScreen.width / 2 - this.client.textRenderer.getWidth(string) / 2, i + 9, -8355712
             );
         }
 
@@ -273,7 +274,7 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
                                         () -> {
                                             this.server
                                                 .setStatus(
-                                                    this.server.protocolVersion == SharedConstants.getGameVersion().getProtocolVersion()
+                                                    this.server.protocolVersion == SharedConstants.getGameVersion().protocolVersion()
                                                         ? ServerInfo.Status.SUCCESSFUL
                                                         : ServerInfo.Status.INCOMPATIBLE
                                                 );
@@ -293,14 +294,16 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
                     );
             }
 
-            context.drawTextWithShadow(this.client.textRenderer, this.server.name, x + 32 + 3, y + 1, Colors.WHITE);
+            context.drawTextWithShadow(this.client.textRenderer, this.server.name, x + 32 + 3, y + 1, -1);
             List<OrderedText> list = this.client.textRenderer.wrapLines(this.server.label, entryWidth - 32 - 2);
 
             for (int i = 0; i < Math.min(list.size(), 2); i++) {
                 context.drawTextWithShadow(this.client.textRenderer, list.get(i), x + 32 + 3, y + 12 + 9 * i, -8355712);
             }
 
+            context.pushGuiLayer(GuiLayer.SCREEN_SLOT);
             this.draw(context, x, y, this.icon.getTextureId());
+            context.popGuiLayer();
             if (this.server.getStatus() == ServerInfo.Status.PINGING) {
                 int j = (int)(Util.getMeasuringTimeMs() / 100L + index * 2 & 7L);
                 if (j > 4) {
@@ -317,7 +320,7 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
 
             int k = x + entryWidth - 10 - 5;
             if (this.statusIconTexture != null) {
-                context.drawGuiTexture(RenderLayer::getGuiTextured, this.statusIconTexture, k, y, 10, 8);
+                context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, this.statusIconTexture, k, y, 10, 8);
             }
 
             byte[] bs = this.server.getFavicon();
@@ -335,7 +338,7 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
                 : this.server.playerCountLabel;
             int l = this.client.textRenderer.getWidth(text);
             int m = k - l - 5;
-            context.drawTextWithShadow(this.client.textRenderer, text, m, y + 1, Colors.GRAY);
+            context.drawTextWithShadow(this.client.textRenderer, text, m, y + 1, -8355712);
             if (this.statusTooltipText != null && mouseX >= k && mouseX <= k + 10 && mouseY >= y && mouseY <= y + 8) {
                 this.screen.setTooltip(this.statusTooltipText);
             } else if (this.playerListSummary != null && mouseX >= m && mouseX <= m + l && mouseY >= y && mouseY <= y - 1 + 9) {
@@ -343,32 +346,36 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
             }
 
             if (this.client.options.getTouchscreen().getValue() || hovered) {
+                context.pushGuiLayer(GuiLayer.SCREEN_SLOT_HIGHLIGHT_FRONT);
                 context.fill(x, y, x + 32, y + 32, -1601138544);
                 int n = mouseX - x;
                 int o = mouseY - y;
+                context.putGuiLayerLast(GuiLayer.SCREEN_SLOT_ICON_ABOVE_HIGHLIGHT);
                 if (this.canConnect()) {
                     if (n < 32 && n > 16) {
-                        context.drawGuiTexture(RenderLayer::getGuiTextured, MultiplayerServerListWidget.JOIN_HIGHLIGHTED_TEXTURE, x, y, 32, 32);
+                        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, MultiplayerServerListWidget.JOIN_HIGHLIGHTED_TEXTURE, x, y, 32, 32);
                     } else {
-                        context.drawGuiTexture(RenderLayer::getGuiTextured, MultiplayerServerListWidget.JOIN_TEXTURE, x, y, 32, 32);
+                        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, MultiplayerServerListWidget.JOIN_TEXTURE, x, y, 32, 32);
                     }
                 }
 
                 if (index > 0) {
                     if (n < 16 && o < 16) {
-                        context.drawGuiTexture(RenderLayer::getGuiTextured, MultiplayerServerListWidget.MOVE_UP_HIGHLIGHTED_TEXTURE, x, y, 32, 32);
+                        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, MultiplayerServerListWidget.MOVE_UP_HIGHLIGHTED_TEXTURE, x, y, 32, 32);
                     } else {
-                        context.drawGuiTexture(RenderLayer::getGuiTextured, MultiplayerServerListWidget.MOVE_UP_TEXTURE, x, y, 32, 32);
+                        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, MultiplayerServerListWidget.MOVE_UP_TEXTURE, x, y, 32, 32);
                     }
                 }
 
                 if (index < this.screen.getServerList().size() - 1) {
                     if (n < 16 && o > 16) {
-                        context.drawGuiTexture(RenderLayer::getGuiTextured, MultiplayerServerListWidget.MOVE_DOWN_HIGHLIGHTED_TEXTURE, x, y, 32, 32);
+                        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, MultiplayerServerListWidget.MOVE_DOWN_HIGHLIGHTED_TEXTURE, x, y, 32, 32);
                     } else {
-                        context.drawGuiTexture(RenderLayer::getGuiTextured, MultiplayerServerListWidget.MOVE_DOWN_TEXTURE, x, y, 32, 32);
+                        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, MultiplayerServerListWidget.MOVE_DOWN_TEXTURE, x, y, 32, 32);
                     }
                 }
+
+                context.popGuiLayer();
             }
         }
 
@@ -412,7 +419,7 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
         }
 
         protected void draw(DrawContext context, int x, int y, Identifier textureId) {
-            context.drawTexture(RenderLayer::getGuiTextured, textureId, x, y, 0.0F, 0.0F, 32, 32, 32, 32);
+            context.drawTexture(RenderPipelines.GUI_TEXTURED, textureId, x, y, 0.0F, 0.0F, 32, 32, 32, 32);
         }
 
         private boolean canConnect() {

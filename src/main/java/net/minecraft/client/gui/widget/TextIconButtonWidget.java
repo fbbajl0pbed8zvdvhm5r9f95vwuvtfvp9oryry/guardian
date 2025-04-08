@@ -4,8 +4,8 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
@@ -118,7 +118,7 @@ public abstract class TextIconButtonWidget extends ButtonWidget {
             super.renderWidget(context, mouseX, mouseY, deltaTicks);
             int i = this.getX() + this.getWidth() / 2 - this.textureWidth / 2;
             int j = this.getY() + this.getHeight() / 2 - this.textureHeight / 2;
-            context.drawGuiTexture(RenderLayer::getGuiTextured, this.texture, i, j, this.textureWidth, this.textureHeight);
+            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, this.texture, i, j, this.textureWidth, this.textureHeight);
         }
 
         @Override
@@ -146,7 +146,7 @@ public abstract class TextIconButtonWidget extends ButtonWidget {
             super.renderWidget(context, mouseX, mouseY, deltaTicks);
             int i = this.getX() + this.getWidth() - this.textureWidth - 2;
             int j = this.getY() + this.getHeight() / 2 - this.textureHeight / 2;
-            context.drawGuiTexture(RenderLayer::getGuiTextured, this.texture, i, j, this.textureWidth, this.textureHeight);
+            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, this.texture, i, j, this.textureWidth, this.textureHeight);
         }
 
         @Override

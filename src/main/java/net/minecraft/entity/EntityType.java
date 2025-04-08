@@ -86,6 +86,7 @@ import net.minecraft.entity.passive.FoxEntity;
 import net.minecraft.entity.passive.FrogEntity;
 import net.minecraft.entity.passive.GlowSquidEntity;
 import net.minecraft.entity.passive.GoatEntity;
+import net.minecraft.entity.passive.HappyGhastEntity;
 import net.minecraft.entity.passive.HorseEntity;
 import net.minecraft.entity.passive.IronGolemEntity;
 import net.minecraft.entity.passive.LlamaEntity;
@@ -569,6 +570,15 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
             .dimensions(4.0F, 4.0F)
             .eyeHeight(2.6F)
             .passengerAttachments(4.0625F)
+            .vehicleAttachment(0.5F)
+            .maxTrackingRange(10)
+    );
+    public static final EntityType<HappyGhastEntity> HAPPY_GHAST = register(
+        "happy_ghast",
+        EntityType.Builder.create(HappyGhastEntity::new, SpawnGroup.CREATURE)
+            .dimensions(4.0F, 4.0F)
+            .eyeHeight(2.6F)
+            .passengerAttachments(new Vec3d(0.0, 4.0, 1.8), new Vec3d(-1.8, 4.0, 0.0), new Vec3d(0.0, 4.0, -1.8), new Vec3d(1.8, 4.0, 0.0))
             .vehicleAttachment(0.5F)
             .maxTrackingRange(10)
     );

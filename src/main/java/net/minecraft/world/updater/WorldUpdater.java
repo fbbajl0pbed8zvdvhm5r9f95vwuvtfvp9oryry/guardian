@@ -193,7 +193,7 @@ public class WorldUpdater implements AutoCloseable {
             if (nbtCompound != null) {
                 int i = VersionedChunkStorage.getDataVersion(nbtCompound);
                 NbtCompound nbtCompound2 = this.updateNbt(chunkPosKeyedStorage, nbtCompound);
-                boolean bl = i < SharedConstants.getGameVersion().getSaveVersion().getId();
+                boolean bl = i < SharedConstants.getGameVersion().dataVersion().id();
                 if (bl || WorldUpdater.this.recreateRegionFiles) {
                     if (this.pendingUpdateFuture != null) {
                         this.pendingUpdateFuture.join();
@@ -255,7 +255,7 @@ public class WorldUpdater implements AutoCloseable {
                     WorldUpdater.LOGGER.warn("Chunk {} has invalid position {}", chunkPos, chunkPos2);
                 }
 
-                boolean bl = i < SharedConstants.getGameVersion().getSaveVersion().getId();
+                boolean bl = i < SharedConstants.getGameVersion().dataVersion().id();
                 if (WorldUpdater.this.eraseCache) {
                     bl = bl || nbtCompound2.contains("Heightmaps");
                     nbtCompound2.remove("Heightmaps");

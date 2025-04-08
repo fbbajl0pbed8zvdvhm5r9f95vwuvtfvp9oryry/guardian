@@ -65,6 +65,7 @@ import net.minecraft.client.sound.PassiveBeeSoundInstance;
 import net.minecraft.client.sound.SnifferDigSoundInstance;
 import net.minecraft.client.toast.RecipeToast;
 import net.minecraft.client.toast.SystemToast;
+import net.minecraft.client.world.ClientWaypointHandler;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.client.world.DataCache;
 import net.minecraft.command.CommandRegistryAccess;
@@ -269,6 +270,7 @@ import net.minecraft.network.packet.s2c.play.UnloadChunkS2CPacket;
 import net.minecraft.network.packet.s2c.play.UpdateSelectedSlotS2CPacket;
 import net.minecraft.network.packet.s2c.play.UpdateTickRateS2CPacket;
 import net.minecraft.network.packet.s2c.play.VehicleMoveS2CPacket;
+import net.minecraft.network.packet.s2c.play.WaypointS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldBorderCenterChangedS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldBorderInitializeS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldBorderInterpolateSizeS2CPacket;
@@ -381,6 +383,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     private boolean displayedUnsecureChatWarning = false;
     private volatile boolean worldCleared;
     private final Scoreboard scoreboard = new Scoreboard();
+    private final ClientWaypointHandler waypointHandler = new ClientWaypointHandler();
     private final SearchManager searchManager = new SearchManager();
     private final List<WeakReference<DataCache<?, ?>>> cachedData = new ArrayList<>();
 
@@ -1094,7 +1097,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
                             Text text = Text.translatable("mount.onboard", this.client.options.sneakKey.getBoundKeyLocalizedText());
                             this.client.inGameHud.setOverlayMessage(text, false);
-                            this.client.getNarratorManager().narrate(text);
+                            this.client.getNarratorManager().narrateSystemImmediately(text);
                         }
                     }
                 }
@@ -1466,27 +1469,28 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
             }));
         } else if (reason == GameStateChangeS2CPacket.DEMO_MESSAGE_SHOWN) {
             GameOptions gameOptions = this.client.options;
+            Text text = null;
             if (f == GameStateChangeS2CPacket.DEMO_OPEN_SCREEN) {
                 this.client.setScreen(new DemoScreen());
             } else if (f == GameStateChangeS2CPacket.DEMO_MOVEMENT_HELP) {
-                this.client
-                    .inGameHud
-                    .getChatHud()
-                    .addMessage(
-                        Text.translatable(
-                            "demo.help.movement",
-                            gameOptions.forwardKey.getBoundKeyLocalizedText(),
-                            gameOptions.leftKey.getBoundKeyLocalizedText(),
-                            gameOptions.backKey.getBoundKeyLocalizedText(),
-                            gameOptions.rightKey.getBoundKeyLocalizedText()
-                        )
-                    );
+                text = Text.translatable(
+                    "demo.help.movement",
+                    gameOptions.forwardKey.getBoundKeyLocalizedText(),
+                    gameOptions.leftKey.getBoundKeyLocalizedText(),
+                    gameOptions.backKey.getBoundKeyLocalizedText(),
+                    gameOptions.rightKey.getBoundKeyLocalizedText()
+                );
             } else if (f == GameStateChangeS2CPacket.DEMO_JUMP_HELP) {
-                this.client.inGameHud.getChatHud().addMessage(Text.translatable("demo.help.jump", gameOptions.jumpKey.getBoundKeyLocalizedText()));
+                text = Text.translatable("demo.help.jump", gameOptions.jumpKey.getBoundKeyLocalizedText());
             } else if (f == GameStateChangeS2CPacket.DEMO_INVENTORY_HELP) {
-                this.client.inGameHud.getChatHud().addMessage(Text.translatable("demo.help.inventory", gameOptions.inventoryKey.getBoundKeyLocalizedText()));
+                text = Text.translatable("demo.help.inventory", gameOptions.inventoryKey.getBoundKeyLocalizedText());
             } else if (f == GameStateChangeS2CPacket.DEMO_EXPIRY_NOTICE) {
-                this.client.inGameHud.getChatHud().addMessage(Text.translatable("demo.day.6", gameOptions.screenshotKey.getBoundKeyLocalizedText()));
+                text = Text.translatable("demo.day.6", gameOptions.screenshotKey.getBoundKeyLocalizedText());
+            }
+
+            if (text != null) {
+                this.client.inGameHud.getChatHud().addMessage(text);
+                this.client.getNarratorManager().narrateSystemMessage(text);
             }
         } else if (reason == GameStateChangeS2CPacket.PROJECTILE_HIT_PLAYER) {
             this.world
@@ -2458,6 +2462,11 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         }
     }
 
+    @Override
+    public void onWaypoint(WaypointS2CPacket packet) {
+        packet.apply(this.waypointHandler);
+    }
+
     private void updateLighting(
         int chunkX, int chunkZ, LightingProvider provider, LightType type, BitSet inited, BitSet uninited, Iterator<byte[]> nibbles, boolean bl
     ) {
@@ -2684,8 +2693,12 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         this.cachedData.add(new WeakReference<>(dataCache));
     }
 
-    public ComponentChangesHash.ComponentHasher method_68823() {
+    public ComponentChangesHash.ComponentHasher getComponentHasher() {
         return this.componentHasher;
+    }
+
+    public ClientWaypointHandler getWaypointHandler() {
+        return this.waypointHandler;
     }
 }
 

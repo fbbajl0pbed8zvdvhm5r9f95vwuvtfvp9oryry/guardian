@@ -221,10 +221,10 @@ public class LevelProperties implements ServerWorldProperties, SaveProperties {
         }
 
         NbtCompound nbtCompound = new NbtCompound();
-        nbtCompound.putString("Name", SharedConstants.getGameVersion().getName());
-        nbtCompound.putInt("Id", SharedConstants.getGameVersion().getSaveVersion().getId());
-        nbtCompound.putBoolean("Snapshot", !SharedConstants.getGameVersion().isStable());
-        nbtCompound.putString("Series", SharedConstants.getGameVersion().getSaveVersion().getSeries());
+        nbtCompound.putString("Name", SharedConstants.getGameVersion().name());
+        nbtCompound.putInt("Id", SharedConstants.getGameVersion().dataVersion().id());
+        nbtCompound.putBoolean("Snapshot", !SharedConstants.getGameVersion().stable());
+        nbtCompound.putString("Series", SharedConstants.getGameVersion().dataVersion().series());
         levelNbt.put("Version", nbtCompound);
         NbtHelper.putDataVersion(levelNbt);
         DynamicOps<NbtElement> dynamicOps = registryManager.getOps(NbtOps.INSTANCE);

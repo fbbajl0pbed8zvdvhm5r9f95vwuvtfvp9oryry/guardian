@@ -8,12 +8,13 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.GuiLayer;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.tooltip.BundleTooltipSubmenuHandler;
 import net.minecraft.client.gui.tooltip.TooltipComponent;
 import net.minecraft.client.gui.tooltip.TooltipSubmenuHandler;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.player.PlayerInventory;
@@ -37,8 +38,6 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
     protected static final int field_52803 = 256;
     private static final float field_32318 = 100.0F;
     private static final int field_32319 = 500;
-    public static final int field_32322 = 100;
-    private static final int field_32321 = 200;
     protected int backgroundWidth = 176;
     protected int backgroundHeight = 166;
     protected int titleX;
@@ -107,13 +106,17 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
         int i = this.x;
         int j = this.y;
         super.render(context, mouseX, mouseY, deltaTicks);
-        context.getMatrices().push();
-        context.getMatrices().translate(i, j, 0.0F);
+        context.getMatrices().pushMatrix();
+        context.getMatrices().translate(i, j);
         Slot slot = this.focusedSlot;
         this.focusedSlot = this.getSlotAt(mouseX, mouseY);
+        context.pushGuiLayer(GuiLayer.SCREEN_SLOT_HIGHLIGHT_BACK);
         this.drawSlotHighlightBack(context);
+        context.putGuiLayerLast(GuiLayer.SCREEN_SLOT);
         this.drawSlots(context);
+        context.putGuiLayerLast(GuiLayer.SCREEN_SLOT_HIGHLIGHT_FRONT);
         this.drawSlotHighlightFront(context);
+        context.popGuiLayer();
         if (slot != null && slot != this.focusedSlot) {
             this.resetTooltipSubmenus(slot);
         }
@@ -150,7 +153,7 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
             this.drawItem(context, this.touchDropReturningStack, o, p, null);
         }
 
-        context.getMatrices().pop();
+        context.getMatrices().popMatrix();
     }
 
     protected void drawSlots(DrawContext context) {
@@ -183,21 +186,21 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
 
     private void drawSlotHighlightBack(DrawContext context) {
         if (this.focusedSlot != null && this.focusedSlot.canBeHighlighted()) {
-            context.drawGuiTexture(RenderLayer::getGuiTextured, SLOT_HIGHLIGHT_BACK_TEXTURE, this.focusedSlot.x - 4, this.focusedSlot.y - 4, 24, 24);
+            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, SLOT_HIGHLIGHT_BACK_TEXTURE, this.focusedSlot.x - 4, this.focusedSlot.y - 4, 24, 24);
         }
     }
 
     private void drawSlotHighlightFront(DrawContext context) {
         if (this.focusedSlot != null && this.focusedSlot.canBeHighlighted()) {
-            context.drawGuiTexture(RenderLayer::getGuiTexturedOverlay, SLOT_HIGHLIGHT_FRONT_TEXTURE, this.focusedSlot.x - 4, this.focusedSlot.y - 4, 24, 24);
+            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, SLOT_HIGHLIGHT_FRONT_TEXTURE, this.focusedSlot.x - 4, this.focusedSlot.y - 4, 24, 24);
         }
     }
 
-    protected void drawMouseoverTooltip(DrawContext drawContext, int x, int y) {
+    protected void drawMouseoverTooltip(DrawContext context, int x, int y) {
         if (this.focusedSlot != null && this.focusedSlot.hasStack()) {
             ItemStack itemStack = this.focusedSlot.getStack();
             if (this.handler.getCursorStack().isEmpty() || this.isItemTooltipSticky(itemStack)) {
-                drawContext.drawTooltip(
+                context.drawTooltip(
                     this.textRenderer, this.getTooltipFromItem(itemStack), itemStack.getTooltipData(), x, y, itemStack.get(DataComponentTypes.TOOLTIP_STYLE)
                 );
             }
@@ -213,11 +216,8 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
     }
 
     private void drawItem(DrawContext context, ItemStack stack, int x, int y, @Nullable String amountText) {
-        context.getMatrices().push();
-        context.getMatrices().translate(0.0F, 0.0F, 232.0F);
         context.drawItem(stack, x, y);
-        context.drawStackOverlay(this.textRenderer, stack, x, y - (this.touchDragStack.isEmpty() ? 0 : 8), amountText);
-        context.getMatrices().pop();
+        context.drawStackOverlay(DrawContext.GuiType.SCREEN, this.textRenderer, stack, x, y - (this.touchDragStack.isEmpty() ? 0 : 8), amountText);
     }
 
     protected void drawForeground(DrawContext context, int mouseX, int mouseY) {
@@ -259,12 +259,10 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
             }
         }
 
-        context.getMatrices().push();
-        context.getMatrices().translate(0.0F, 0.0F, 100.0F);
         if (itemStack.isEmpty() && slot.isEnabled()) {
             Identifier identifier = slot.getBackgroundSprite();
             if (identifier != null) {
-                context.drawGuiTexture(RenderLayer::getGuiTextured, identifier, i, j, 16, 16);
+                context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, i, j, 16, 16);
                 bl2 = true;
             }
         }
@@ -281,10 +279,8 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
                 context.drawItem(itemStack, i, j, n);
             }
 
-            context.drawStackOverlay(this.textRenderer, itemStack, i, j, string);
+            context.drawStackOverlay(DrawContext.GuiType.SCREEN, this.textRenderer, itemStack, i, j, string);
         }
-
-        context.getMatrices().pop();
     }
 
     private void calculateOffset() {

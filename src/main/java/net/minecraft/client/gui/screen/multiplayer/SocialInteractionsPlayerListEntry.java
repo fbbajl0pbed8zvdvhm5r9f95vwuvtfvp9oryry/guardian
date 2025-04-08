@@ -10,6 +10,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.Element;
 import net.minecraft.client.gui.PlayerSkinDrawer;
@@ -22,7 +23,6 @@ import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.ElementListWidget;
 import net.minecraft.client.gui.widget.TexturedButtonWidget;
 import net.minecraft.client.network.SocialInteractionsManager;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.session.report.AbuseReportContext;
 import net.minecraft.client.util.SkinTextures;
 import net.minecraft.screen.ScreenTexts;
@@ -196,7 +196,7 @@ public class SocialInteractionsPlayerListEntry extends ElementListWidget.Entry<S
         }
 
         if (this.hasDraftReport && this.reportButton != null) {
-            context.drawGuiTexture(RenderLayer::getGuiTextured, DRAFT_REPORT_ICON_TEXTURE, this.reportButton.getX() + 5, this.reportButton.getY() + 1, 15, 15);
+            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, DRAFT_REPORT_ICON_TEXTURE, this.reportButton.getX() + 5, this.reportButton.getY() + 1, 15, 15);
         }
     }
 
@@ -245,7 +245,7 @@ public class SocialInteractionsPlayerListEntry extends ElementListWidget.Entry<S
     private void onButtonClick(boolean showButtonVisible, Text chatMessage) {
         this.setShowButtonVisible(showButtonVisible);
         this.client.inGameHud.getChatHud().addMessage(chatMessage);
-        this.client.getNarratorManager().narrate(chatMessage);
+        this.client.getNarratorManager().narrateSystemImmediately(chatMessage);
     }
 
     private void setShowButtonVisible(boolean showButtonVisible) {

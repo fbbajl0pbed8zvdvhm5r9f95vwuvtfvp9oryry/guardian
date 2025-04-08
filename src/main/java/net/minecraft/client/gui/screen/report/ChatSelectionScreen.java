@@ -11,6 +11,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.MultilineText;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.PlayerSkinDrawer;
 import net.minecraft.client.gui.hud.MessageIndicator;
@@ -20,7 +21,6 @@ import net.minecraft.client.gui.widget.AlwaysSelectedEntryListWidget;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.input.KeyCodes;
 import net.minecraft.client.network.message.MessageTrustStatus;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.session.report.AbuseReportContext;
 import net.minecraft.client.session.report.ChatAbuseReport;
 import net.minecraft.client.session.report.MessagesListAdder;
@@ -341,7 +341,7 @@ public class ChatSelectionScreen extends Screen {
             private void drawCheckmark(DrawContext context, int y, int x, int entryHeight) {
                 int i = x;
                 int j = y + (entryHeight - 8) / 2;
-                context.drawGuiTexture(RenderLayer::getGuiTextured, ChatSelectionScreen.CHECKMARK_ICON_TEXTURE, i, j, 9, 8);
+                context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, ChatSelectionScreen.CHECKMARK_ICON_TEXTURE, i, j, 9, 8);
             }
 
             private int getTextWidth() {
@@ -417,9 +417,7 @@ public class ChatSelectionScreen extends Screen {
                 int j = y + (entryHeight - 12) / 2;
                 PlayerSkinDrawer.draw(context, this.skinTexturesSupplier.get(), i, j, 12);
                 int k = y + 1 + (entryHeight - 9) / 2;
-                context.drawTextWithShadow(
-                    ChatSelectionScreen.this.textRenderer, this.headingText, i + 12 + 4, k, this.fromReportedPlayer ? Colors.WHITE : -1593835521
-                );
+                context.drawTextWithShadow(ChatSelectionScreen.this.textRenderer, this.headingText, i + 12 + 4, k, this.fromReportedPlayer ? -1 : -1593835521);
             }
         }
 
@@ -456,7 +454,7 @@ public class ChatSelectionScreen extends Screen {
                 int k = ChatSelectionScreen.this.textRenderer.getWidth(this.text);
                 int l = (x + j - k) / 2;
                 int m = i - 9 / 2;
-                context.drawTextWithShadow(ChatSelectionScreen.this.textRenderer, this.text, l, m, Colors.LIGHT_GRAY);
+                context.drawTextWithShadow(ChatSelectionScreen.this.textRenderer, this.text, l, m, -6250336);
             }
 
             @Override

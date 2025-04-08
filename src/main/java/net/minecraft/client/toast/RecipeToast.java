@@ -5,13 +5,12 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.recipe.display.RecipeDisplay;
 import net.minecraft.recipe.display.SlotDisplayContexts;
 import net.minecraft.text.Text;
-import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.context.ContextParameterMap;
 
@@ -55,14 +54,14 @@ public class RecipeToast implements Toast {
 
     @Override
     public void draw(DrawContext context, TextRenderer textRenderer, long startTime) {
-        context.drawGuiTexture(RenderLayer::getGuiTextured, TEXTURE, 0, 0, this.getWidth(), this.getHeight());
-        context.drawText(textRenderer, TITLE, 30, 7, Colors.PURPLE, false);
-        context.drawText(textRenderer, DESCRIPTION, 30, 18, Colors.BLACK, false);
+        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, TEXTURE, 0, 0, this.getWidth(), this.getHeight());
+        context.drawText(textRenderer, TITLE, 30, 7, -11534256, false);
+        context.drawText(textRenderer, DESCRIPTION, 30, 18, -16777216, false);
         RecipeToast.DisplayItems displayItems = this.displayItems.get(this.currentItemsDisplayed);
-        context.getMatrices().push();
-        context.getMatrices().scale(0.6F, 0.6F, 1.0F);
+        context.getMatrices().pushMatrix();
+        context.getMatrices().scale(0.6F, 0.6F);
         context.drawItemWithoutEntity(displayItems.categoryItem(), 3, 3);
-        context.getMatrices().pop();
+        context.getMatrices().popMatrix();
         context.drawItemWithoutEntity(displayItems.unlockedItem(), 8, 8);
     }
 

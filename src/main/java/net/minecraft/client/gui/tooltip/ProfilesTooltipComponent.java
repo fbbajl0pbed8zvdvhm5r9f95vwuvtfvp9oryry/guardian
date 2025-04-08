@@ -9,7 +9,6 @@ import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.PlayerSkinDrawer;
 import net.minecraft.item.tooltip.TooltipData;
-import net.minecraft.util.Colors;
 
 @Environment(EnvType.CLIENT)
 public class ProfilesTooltipComponent implements TooltipComponent {
@@ -46,7 +45,7 @@ public class ProfilesTooltipComponent implements TooltipComponent {
             ProfileResult profileResult = this.profiles.get(i);
             int j = y + 2 + i * 12;
             PlayerSkinDrawer.draw(context, MinecraftClient.getInstance().getSkinProvider().getSkinTextures(profileResult.profile()), x + 2, j, 10);
-            context.drawTextWithShadow(textRenderer, profileResult.profile().getName(), x + 10 + 4, j + 2, Colors.WHITE);
+            context.drawTextWithShadow(textRenderer, profileResult.profile().getName(), x + 10 + 4, j + 2, -1);
         }
     }
 

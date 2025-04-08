@@ -94,10 +94,10 @@ public class TelemetryEventWidget extends ScrollableTextFieldWidget {
     protected void renderContents(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         int i = this.getTextY();
         int j = this.getTextX();
-        context.getMatrices().push();
-        context.getMatrices().translate(j, i, 0.0);
+        context.getMatrices().pushMatrix();
+        context.getMatrices().translate(j, i);
         this.contents.grid().forEachChild(widget -> widget.render(context, mouseX, mouseY, deltaTicks));
-        context.getMatrices().pop();
+        context.getMatrices().popMatrix();
     }
 
     @Override
