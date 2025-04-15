@@ -1,8 +1,7 @@
 package net.minecraft.client.renderer;
 
-import com.mojang.blaze3d.buffers.BufferType;
-import com.mojang.blaze3d.buffers.BufferUsage;
 import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderPass;
@@ -14,6 +13,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import net.fabricmc.api.EnvType;
@@ -28,6 +28,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
+import org.joml.Vector4f;
 
 @Environment(EnvType.CLIENT)
 public class WorldBorderRenderer {
@@ -40,7 +42,7 @@ public class WorldBorderRenderer {
     private double lastBorderMinZ;
     private double lastBorderMaxZ;
     private final GpuBuffer worldBorderBuffer = RenderSystem.getDevice()
-        .createBuffer(() -> "World border vertex buffer", BufferType.VERTICES, BufferUsage.DYNAMIC_WRITE, 16 * DefaultVertexFormat.POSITION_TEX.getVertexSize());
+        .createBuffer(() -> "World border vertex buffer", 40, 16 * DefaultVertexFormat.POSITION_TEX.getVertexSize());
     private final RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
 
     private void rebuildWorldBorderBuffer(WorldBorder worldBorder, double d, double e, double f, float g, float h, float i) {
@@ -76,7 +78,7 @@ public class WorldBorderRenderer {
             bufferBuilder.addVertex((float)(k - r), g, (float)(o - n)).setUv(p, i);
 
             try (MeshData meshData = bufferBuilder.buildOrThrow()) {
-                RenderSystem.getDevice().createCommandEncoder().writeToBuffer(this.worldBorderBuffer, meshData.vertexBuffer(), 0);
+                RenderSystem.getDevice().createCommandEncoder().writeToBuffer(this.worldBorderBuffer.slice(), meshData.vertexBuffer());
             }
 
             this.lastBorderMinX = j;
@@ -109,16 +111,13 @@ public class WorldBorderRenderer {
             float o = ARGB.red(n) / 255.0F;
             float p = ARGB.green(n) / 255.0F;
             float q = ARGB.blue(n) / 255.0F;
-            RenderSystem.setShaderColor(o, p, q, (float)j);
             float r = (float)(Util.getMillis() % 3000L) / 3000.0F;
-            RenderSystem.setTextureMatrix(new Matrix4f().translation(r, r, 0.0F));
             float s = (float)(-Mth.frac(vec3.y * 0.5));
             float t = s + m;
             if (this.shouldRebuildWorldBorderBuffer(worldBorder)) {
                 this.rebuildWorldBorderBuffer(worldBorder, d, l, k, m, t, s);
             }
 
-            RenderSystem.setModelOffset((float)(this.lastMinX - k), (float)(-vec3.y), (float)(this.lastMinZ - l));
             TextureManager textureManager = Minecraft.getInstance().getTextureManager();
             AbstractTexture abstractTexture = textureManager.getTexture(FORCEFIELD_LOCATION);
             abstractTexture.setUseMipmaps(false);
@@ -136,11 +135,21 @@ public class WorldBorderRenderer {
             }
 
             GpuBuffer gpuBuffer = this.indices.getBuffer(6);
+            GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
+                .writeTransform(
+                    RenderSystem.getModelViewMatrix(),
+                    new Vector4f(o, p, q, (float)j),
+                    new Vector3f((float)(this.lastMinX - k), (float)(-vec3.y), (float)(this.lastMinZ - l)),
+                    new Matrix4f().translation(r, r, 0.0F),
+                    0.0F
+                );
 
             try (RenderPass renderPass = RenderSystem.getDevice()
                     .createCommandEncoder()
                     .createRenderPass(gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
                 renderPass.setPipeline(renderPipeline);
+                RenderSystem.bindDefaultUniforms(renderPass);
+                renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
                 renderPass.setIndexBuffer(gpuBuffer, this.indices.type());
                 renderPass.bindSampler("Sampler0", abstractTexture.getTexture());
                 renderPass.setVertexBuffer(0, this.worldBorderBuffer);
@@ -153,12 +162,8 @@ public class WorldBorderRenderer {
                     }
                 }
 
-                renderPass.drawMultipleIndexed(arrayList, null, null);
+                renderPass.drawMultipleIndexed(arrayList, null, null, Collections.emptyList());
             }
-
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            RenderSystem.resetTextureMatrix();
-            RenderSystem.resetModelOffset();
         }
     }
 

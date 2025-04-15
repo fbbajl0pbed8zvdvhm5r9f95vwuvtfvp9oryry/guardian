@@ -15,19 +15,17 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
-import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
-import org.joml.Vector4f;
 
 @Environment(EnvType.CLIENT)
 public class FaceBakery {
     public static final int VERTEX_INT_SIZE = 8;
-    private static final float RESCALE_22_5 = 1.0F / (float)Math.cos((float) (Math.PI / 8)) - 1.0F;
-    private static final float RESCALE_45 = 1.0F / (float)Math.cos((float) (Math.PI / 4)) - 1.0F;
     public static final int VERTEX_COUNT = 4;
     private static final int COLOR_INDEX = 3;
     public static final int UV_INDEX = 4;
+    private static final Vector3fc NO_RESCALE = new Vector3f(1.0F, 1.0F, 1.0F);
+    private static final Vector3fc BLOCK_MIDDLE = new Vector3f(0.5F, 0.5F, 0.5F);
 
     @VisibleForTesting
     static BlockElementFace.UVs defaultFaceUV(Vector3fc vector3fc, Vector3fc vector3fc2, Direction direction) {
@@ -171,52 +169,39 @@ public class FaceBakery {
 
     private static void applyElementRotation(Vector3f vector3f, @Nullable BlockElementRotation blockElementRotation) {
         if (blockElementRotation != null) {
-            Vector3f vector3f2;
-            Vector3f vector3f3;
-            switch (blockElementRotation.axis()) {
-                case X:
-                    vector3f2 = new Vector3f(1.0F, 0.0F, 0.0F);
-                    vector3f3 = new Vector3f(0.0F, 1.0F, 1.0F);
-                    break;
-                case Y:
-                    vector3f2 = new Vector3f(0.0F, 1.0F, 0.0F);
-                    vector3f3 = new Vector3f(1.0F, 0.0F, 1.0F);
-                    break;
-                case Z:
-                    vector3f2 = new Vector3f(0.0F, 0.0F, 1.0F);
-                    vector3f3 = new Vector3f(1.0F, 1.0F, 0.0F);
-                    break;
-                default:
-                    throw new IllegalArgumentException("There are only 3 axes");
-            }
-
-            Quaternionf quaternionf = new Quaternionf().rotationAxis(blockElementRotation.angle() * (float) (Math.PI / 180.0), vector3f2);
-            if (blockElementRotation.rescale()) {
-                if (Math.abs(blockElementRotation.angle()) == 22.5F) {
-                    vector3f3.mul(RESCALE_22_5);
-                } else {
-                    vector3f3.mul(RESCALE_45);
-                }
-
-                vector3f3.add(1.0F, 1.0F, 1.0F);
-            } else {
-                vector3f3.set(1.0F, 1.0F, 1.0F);
-            }
-
-            rotateVertexBy(vector3f, new Vector3f(blockElementRotation.origin()), new Matrix4f().rotation(quaternionf), vector3f3);
+            Vector3fc vector3fc = blockElementRotation.axis().getPositive().getUnitVec3f();
+            Matrix4fc matrix4fc = new Matrix4f().rotation(blockElementRotation.angle() * (float) (Math.PI / 180.0), vector3fc);
+            Vector3fc vector3fc2 = blockElementRotation.rescale() ? computeRescale(blockElementRotation) : NO_RESCALE;
+            rotateVertexBy(vector3f, blockElementRotation.origin(), matrix4fc, vector3fc2);
         }
+    }
+
+    private static Vector3fc computeRescale(BlockElementRotation blockElementRotation) {
+        if (blockElementRotation.angle() == 0.0F) {
+            return NO_RESCALE;
+        }
+
+        float f = Math.abs(blockElementRotation.angle());
+        float g = 1.0F / Mth.cos(f * (float) (Math.PI / 180.0));
+
+        return switch (blockElementRotation.axis()) {
+            case X -> new Vector3f(1.0F, g, g);
+            case Y -> new Vector3f(g, 1.0F, g);
+            case Z -> new Vector3f(g, g, 1.0F);
+        };
     }
 
     private static void applyModelRotation(Vector3f vector3f, Transformation transformation) {
         if (transformation != Transformation.identity()) {
-            rotateVertexBy(vector3f, new Vector3f(0.5F, 0.5F, 0.5F), transformation.getMatrix(), new Vector3f(1.0F, 1.0F, 1.0F));
+            rotateVertexBy(vector3f, BLOCK_MIDDLE, transformation.getMatrix(), NO_RESCALE);
         }
     }
 
     private static void rotateVertexBy(Vector3f vector3f, Vector3fc vector3fc, Matrix4fc matrix4fc, Vector3fc vector3fc2) {
-        Vector4f vector4f = matrix4fc.transform(new Vector4f(vector3f.x() - vector3fc.x(), vector3f.y() - vector3fc.y(), vector3f.z() - vector3fc.z(), 1.0F));
-        vector4f.mul(new Vector4f(vector3fc2, 1.0F));
-        vector3f.set(vector4f.x() + vector3fc.x(), vector4f.y() + vector3fc.y(), vector4f.z() + vector3fc.z());
+        vector3f.sub(vector3fc);
+        matrix4fc.transformPosition(vector3f);
+        vector3f.mul(vector3fc2);
+        vector3f.add(vector3fc);
     }
 
     private static Direction calculateFacing(int[] is) {

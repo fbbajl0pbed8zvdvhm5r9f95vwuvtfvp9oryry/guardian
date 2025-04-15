@@ -52,6 +52,7 @@ public class ShaderManager extends SimplePreparableReloadListener<ShaderManager.
     final TextureManager textureManager;
     private final Consumer<Exception> recoveryHandler;
     private ShaderManager.CompilationCache compilationCache = new ShaderManager.CompilationCache(ShaderManager.Configs.EMPTY);
+    final CachedOrthoProjectionMatrixBuffer postChainProjectionMatrixBuffer = new CachedOrthoProjectionMatrixBuffer("post", 0.1F, 1000.0F, false);
 
     public ShaderManager(TextureManager textureManager, Consumer<Exception> consumer) {
         this.textureManager = textureManager;
@@ -198,6 +199,7 @@ public class ShaderManager extends SimplePreparableReloadListener<ShaderManager.
     @Override
     public void close() {
         this.compilationCache.close();
+        this.postChainProjectionMatrixBuffer.close();
     }
 
     public String getShader(ResourceLocation resourceLocation, ShaderType shaderType) {
@@ -231,12 +233,15 @@ public class ShaderManager extends SimplePreparableReloadListener<ShaderManager.
             if (postChainConfig == null) {
                 throw new ShaderManager.CompilationException("Could not find post chain with id: " + resourceLocation);
             } else {
-                return PostChain.load(postChainConfig, ShaderManager.this.textureManager, set, resourceLocation);
+                return PostChain.load(
+                    postChainConfig, ShaderManager.this.textureManager, set, resourceLocation, ShaderManager.this.postChainProjectionMatrixBuffer
+                );
             }
         }
 
         @Override
         public void close() {
+            this.postChains.values().forEach(optional -> optional.ifPresent(PostChain::close));
             this.postChains.clear();
         }
 

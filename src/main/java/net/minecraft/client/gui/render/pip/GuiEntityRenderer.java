@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.render.state.pip.GuiEntityRenderState;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
@@ -25,7 +26,7 @@ public class GuiEntityRenderer extends PictureInPictureRenderer<GuiEntityRenderS
     }
 
     protected void renderToTexture(GuiEntityRenderState guiEntityRenderState, PoseStack poseStack) {
-        Lighting.setupForEntityInInventory();
+        Minecraft.getInstance().gameRenderer.getLighting().setupFor(Lighting.Entry.ENTITY_IN_UI);
         Vector3f vector3f = guiEntityRenderState.translation();
         poseStack.translate(vector3f.x, vector3f.y, vector3f.z);
         poseStack.mulPose(guiEntityRenderState.rotation());

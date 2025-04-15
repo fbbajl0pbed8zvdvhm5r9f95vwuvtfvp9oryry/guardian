@@ -2,6 +2,7 @@ package net.minecraft.client.renderer.texture;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
@@ -21,18 +22,28 @@ public class DynamicTexture extends AbstractTexture implements Dumpable {
 
     public DynamicTexture(Supplier<String> supplier, NativeImage nativeImage) {
         this.pixels = nativeImage;
-        this.texture = RenderSystem.getDevice().createTexture(supplier, TextureFormat.RGBA8, this.pixels.getWidth(), this.pixels.getHeight(), 1);
+        this.createTexture(supplier);
         this.upload();
     }
 
     public DynamicTexture(String string, int i, int j, boolean bl) {
         this.pixels = new NativeImage(i, j, bl);
-        this.texture = RenderSystem.getDevice().createTexture(string, TextureFormat.RGBA8, this.pixels.getWidth(), this.pixels.getHeight(), 1);
+        this.createTexture(string);
     }
 
     public DynamicTexture(Supplier<String> supplier, int i, int j, boolean bl) {
         this.pixels = new NativeImage(i, j, bl);
+        this.createTexture(supplier);
+    }
+
+    private void createTexture(Supplier<String> supplier) {
         this.texture = RenderSystem.getDevice().createTexture(supplier, TextureFormat.RGBA8, this.pixels.getWidth(), this.pixels.getHeight(), 1);
+        this.texture.setTextureFilter(FilterMode.NEAREST, false);
+    }
+
+    private void createTexture(String string) {
+        this.texture = RenderSystem.getDevice().createTexture(string, TextureFormat.RGBA8, this.pixels.getWidth(), this.pixels.getHeight(), 1);
+        this.texture.setTextureFilter(FilterMode.NEAREST, false);
     }
 
     public void upload() {

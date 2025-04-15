@@ -2014,13 +2014,42 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     }
 
     public InteractionResult interact(Player player, InteractionHand interactionHand) {
-        if (this.isAlive() && this instanceof Leashable leashable) {
-            if (leashable.getLeashHolder() == player) {
+        if (this.isAlive()
+            && player.isSecondaryUseActive()
+            && this instanceof Leashable leashable
+            && leashable.canBeLeashed()
+            && !(this instanceof LivingEntity livingEntity && livingEntity.isBaby())) {
+            List<Leashable> list = Leashable.leashableInArea(this, leashablex -> leashablex.getLeashHolder() == player);
+            if (!list.isEmpty()) {
+                boolean bl = false;
+
+                for (Leashable leashable2 : list) {
+                    if (leashable2.canHaveALeashAttachedTo(this)) {
+                        leashable2.setLeashedTo(this, true);
+                        bl = true;
+                    }
+                }
+
+                if (bl) {
+                    this.level().gameEvent(GameEvent.ENTITY_ACTION, this.blockPosition(), GameEvent.Context.of(player));
+                    return InteractionResult.SUCCESS.withoutItem();
+                }
+            }
+        }
+
+        ItemStack itemStack = player.getItemInHand(interactionHand);
+        if (itemStack.is(Items.SHEARS) && this.shearOffAllLeashConnections(player)) {
+            itemStack.hurtAndBreak(1, player, interactionHand);
+            return InteractionResult.SUCCESS;
+        }
+
+        if (this.isAlive() && this instanceof Leashable leashable3) {
+            if (leashable3.getLeashHolder() == player) {
                 if (!this.level().isClientSide()) {
                     if (player.hasInfiniteMaterials()) {
-                        leashable.removeLeash();
+                        leashable3.removeLeash();
                     } else {
-                        leashable.dropLeash();
+                        leashable3.dropLeash();
                     }
 
                     this.gameEvent(GameEvent.ENTITY_INTERACT, player);
@@ -2029,18 +2058,51 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
                 return InteractionResult.SUCCESS.withoutItem();
             }
 
-            ItemStack itemStack = player.getItemInHand(interactionHand);
-            if (itemStack.is(Items.LEAD) && leashable.canHaveALeashAttachedToIt()) {
+            ItemStack itemStack2 = player.getItemInHand(interactionHand);
+            if (itemStack2.is(Items.LEAD) && leashable3.canHaveALeashAttachedTo(player) && !(leashable3.getLeashHolder() instanceof Player)) {
                 if (!this.level().isClientSide()) {
-                    leashable.setLeashedTo(player, true);
+                    if (leashable3.isLeashed()) {
+                        leashable3.dropLeash();
+                    }
+
+                    leashable3.setLeashedTo(player, true);
                 }
 
-                itemStack.shrink(1);
+                itemStack2.shrink(1);
                 return InteractionResult.SUCCESS;
             }
         }
 
         return InteractionResult.PASS;
+    }
+
+    public boolean shearOffAllLeashConnections(@Nullable Player player) {
+        boolean bl = this.dropAllLeashConnections(player);
+        if (bl && this.level() instanceof ServerLevel serverLevel) {
+            serverLevel.playSound(null, this.blockPosition(), SoundEvents.SHEARS_SNIP, player != null ? player.getSoundSource() : this.getSoundSource());
+        }
+
+        return bl;
+    }
+
+    public boolean dropAllLeashConnections(@Nullable Player player) {
+        List<Leashable> list = Leashable.leashableLeashedTo(this);
+        boolean bl = !list.isEmpty();
+        if (this instanceof Leashable leashable && leashable.isLeashed()) {
+            leashable.dropLeash();
+            bl = true;
+        }
+
+        for (Leashable leashable2 : list) {
+            leashable2.dropLeash();
+        }
+
+        if (bl) {
+            this.gameEvent(GameEvent.BLOCK_ATTACH, player);
+            return true;
+        } else {
+            return false;
+        }
     }
 
     public boolean canCollideWith(Entity entity) {
@@ -2563,7 +2625,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         return true;
     }
 
-    public void checkSlowFallDistance() {
+    public void checkFallDistanceAccumulation() {
         if (this.getDeltaMovement().y() > -0.5 && this.fallDistance > 1.0) {
             this.fallDistance = 1.0;
         }
@@ -3100,14 +3162,6 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         return this.eyeHeight;
     }
 
-    public Vec3 getLeashOffset(float f) {
-        return this.getLeashOffset();
-    }
-
-    protected Vec3 getLeashOffset() {
-        return new Vec3(0.0, this.getEyeHeight(), this.getBbWidth() * 0.4F);
-    }
-
     public SlotAccess getSlot(int i) {
         return SlotAccess.NULL;
     }
@@ -3560,6 +3614,20 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     public void checkDespawn() {
     }
 
+    public Vec3[] getQuadLeashHolderOffsets() {
+        return Leashable.createQuadLeashOffsets(this, 0.0, 0.5, 0.5, 0.0);
+    }
+
+    public boolean supportQuadLeashAsHolder() {
+        return false;
+    }
+
+    public void notifyLeashHolder(Leashable leashable) {
+    }
+
+    public void notifyLeasheeRemoved(Leashable leashable) {
+    }
+
     public Vec3 getRopeHoldPosition(float f) {
         return this.getPosition(f).add(0.0, this.eyeHeight * 0.7, 0.0);
     }
@@ -3683,6 +3751,10 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
 
     public boolean mayInteract(ServerLevel serverLevel, BlockPos blockPos) {
         return true;
+    }
+
+    public boolean isFlyingVehicle() {
+        return false;
     }
 
     public Level level() {

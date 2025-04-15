@@ -158,14 +158,12 @@ public class BakedGlyph {
                 l + o,
                 m,
                 n,
-                bl2 ? guiTextRenderState.textShadowZ() : guiTextRenderState.textZ(),
                 this.u0,
                 this.u1,
                 this.v0,
                 this.v1,
                 i,
                 guiTextRenderState.textRenderState().packedLightCoords(),
-                guiTextRenderState.layer(),
                 guiTextRenderState.scissorArea()
             )
         );
@@ -184,14 +182,12 @@ public class BakedGlyph {
                 effect.y1 + f,
                 0.0F,
                 0.0F,
-                bl ? guiTextRenderState.effectShadowZ() : guiTextRenderState.effectZ(),
                 this.u0,
                 this.u1,
                 this.v0,
                 this.v1,
                 bl ? effect.shadowColor() : effect.color(),
                 guiTextRenderState.textRenderState().packedLightCoords(),
-                guiTextRenderState.layer(),
                 guiTextRenderState.scissorArea()
             )
         );
@@ -209,14 +205,12 @@ public class BakedGlyph {
                 effect.y1,
                 0.0F,
                 0.0F,
-                guiTextRenderState.backgroundZ(),
                 this.u0,
                 this.u1,
                 this.v0,
                 this.v1,
                 effect.color,
                 guiTextRenderState.textRenderState().packedLightCoords(),
-                guiTextRenderState.layer(),
                 guiTextRenderState.scissorArea()
             )
         );

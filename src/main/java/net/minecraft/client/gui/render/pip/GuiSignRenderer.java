@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.render.state.pip.GuiSignRenderState;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -24,7 +25,7 @@ public class GuiSignRenderer extends PictureInPictureRenderer<GuiSignRenderState
     }
 
     protected void renderToTexture(GuiSignRenderState guiSignRenderState, PoseStack poseStack) {
-        Lighting.setupForFlatItems();
+        Minecraft.getInstance().gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_FLAT);
         poseStack.translate(0.0F, -0.75F, 0.0F);
         Material material = Sheets.getSignMaterial(guiSignRenderState.woodType());
         Model model = guiSignRenderState.signModel();

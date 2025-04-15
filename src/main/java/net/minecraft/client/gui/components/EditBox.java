@@ -13,7 +13,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.gui.render.GuiLayer;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.sounds.SoundManager;
@@ -387,8 +386,10 @@ public class EditBox extends AbstractWidget {
             if (!string.isEmpty()) {
                 String string2 = bl ? string.substring(0, l) : string;
                 FormattedCharSequence formattedCharSequence = this.formatter.apply(string2, this.displayPos);
+                guiGraphics.depthTreeUp();
                 guiGraphics.drawString(this.font, formattedCharSequence, o, n, k);
-                o += this.font.width(formattedCharSequence);
+                guiGraphics.depthTreeBack();
+                o += this.font.width(formattedCharSequence) + 1;
             }
 
             boolean bl3 = this.cursorPos < this.value.length() || this.value.length() >= this.getMaxLength();
@@ -401,18 +402,32 @@ public class EditBox extends AbstractWidget {
             }
 
             if (!string.isEmpty() && bl && l < string.length()) {
+                guiGraphics.depthTreeUp();
                 guiGraphics.drawString(this.font, this.formatter.apply(string.substring(l), this.cursorPos), o, n, k);
+                guiGraphics.depthTreeBack();
             }
 
             if (this.hint != null && string.isEmpty() && !this.isFocused()) {
+                guiGraphics.depthTreeUp();
                 guiGraphics.drawString(this.font, this.hint, o, n, k);
+                guiGraphics.depthTreeBack();
             }
 
             if (!bl3 && this.suggestion != null) {
+                guiGraphics.depthTreeUp();
                 guiGraphics.drawString(this.font, this.suggestion, q - 1, n, -8355712);
+                guiGraphics.depthTreeBack();
+            }
+
+            guiGraphics.depthTreePushCheckpoint();
+            if (p != l) {
+                int r = m + this.font.width(string.substring(0, p));
+                guiGraphics.depthTreeUp();
+                this.renderHighlight(guiGraphics, q, n - 1, r - 1, n + 1 + 9);
             }
 
             if (bl2) {
+                guiGraphics.depthTreeUp();
                 if (bl3) {
                     guiGraphics.fill(q, n - 1, q + 1, n + 1 + 9, -3092272);
                 } else {
@@ -420,10 +435,7 @@ public class EditBox extends AbstractWidget {
                 }
             }
 
-            if (p != l) {
-                int r = m + this.font.width(string.substring(0, p));
-                this.renderHighlight(guiGraphics, q, n - 1, r - 1, n + 1 + 9);
-            }
+            guiGraphics.depthTreeBackToCheckpoint();
         }
     }
 
@@ -448,9 +460,7 @@ public class EditBox extends AbstractWidget {
             i = this.getX() + this.width;
         }
 
-        guiGraphics.pushGuiLayer(GuiLayer.SCREEN_TEXT_HIGHLIGHT);
         guiGraphics.fill(RenderPipelines.GUI_TEXT_HIGHLIGHT, i, j, k, l, -16776961);
-        guiGraphics.popGuiLayer();
     }
 
     public void setMaxLength(int i) {

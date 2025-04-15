@@ -2814,7 +2814,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Attribu
 
         if (this.getControllingPassenger() instanceof Player player && this.isAlive()) {
             this.travelRidden(player, vec32);
-        } else if (this.canSimulateMovement()) {
+        } else if (this.canSimulateMovement() && this.isEffectiveAi()) {
             this.travel(vec32);
         }
 
@@ -2869,7 +2869,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Attribu
     }
 
     protected void updateFallFlying() {
-        this.checkSlowFallDistance();
+        this.checkFallDistanceAccumulation();
         if (!this.level().isClientSide) {
             if (!this.canGlide()) {
                 this.setSharedFlag(7, false);

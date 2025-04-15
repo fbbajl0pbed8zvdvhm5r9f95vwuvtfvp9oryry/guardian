@@ -1,6 +1,8 @@
 package net.minecraft.client.renderer;
 
 import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.buffers.Std140Builder;
+import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -27,11 +29,13 @@ public class LightTexture implements AutoCloseable {
     public static final int FULL_SKY = 15728640;
     public static final int FULL_BLOCK = 240;
     private static final int TEXTURE_SIZE = 16;
+    private static final int LIGHTMAP_UBO_SIZE = 48;
     private final GpuTexture texture;
     private boolean updateLightTexture;
     private float blockLightRedFlicker;
     private final GameRenderer renderer;
     private final Minecraft minecraft;
+    private final MappableRingBuffer ubo;
 
     public LightTexture(GameRenderer gameRenderer, Minecraft minecraft) {
         this.renderer = gameRenderer;
@@ -40,6 +44,7 @@ public class LightTexture implements AutoCloseable {
         this.texture = gpuDevice.createTexture("Light Texture", TextureFormat.RGBA8, 16, 16, 1);
         this.texture.setTextureFilter(FilterMode.LINEAR, false);
         gpuDevice.createCommandEncoder().clearColorTexture(this.texture, -1);
+        this.ubo = new MappableRingBuffer("Lightmap UBO", 130, 48);
     }
 
     public GpuTexture getTexture() {
@@ -49,6 +54,7 @@ public class LightTexture implements AutoCloseable {
     @Override
     public void close() {
         this.texture.close();
+        this.ubo.close();
     }
 
     public void tick() {
@@ -105,23 +111,31 @@ public class LightTexture implements AutoCloseable {
                 float s = this.minecraft.options.gamma().get().floatValue();
                 RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
                 GpuBuffer gpuBuffer = autoStorageIndexBuffer.getBuffer(6);
+                CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
 
-                try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(this.texture, OptionalInt.empty())) {
+                try (GpuBuffer.MappedView mappedView = commandEncoder.mapBuffer(this.ubo.currentBuffer(), false, true)) {
+                    Std140Builder.intoBuffer(mappedView.data())
+                        .putFloat(r)
+                        .putFloat(h)
+                        .putFloat(q)
+                        .putInt(bl ? 1 : 0)
+                        .putFloat(n)
+                        .putFloat(l)
+                        .putFloat(this.renderer.getDarkenWorldAmount(f))
+                        .putFloat(Math.max(0.0F, s - k))
+                        .putVec3(vector3f);
+                }
+
+                try (RenderPass renderPass = commandEncoder.createRenderPass(this.texture, OptionalInt.empty())) {
                     renderPass.setPipeline(RenderPipelines.LIGHTMAP);
-                    renderPass.setUniform("AmbientLightFactor", r);
-                    renderPass.setUniform("SkyFactor", h);
-                    renderPass.setUniform("BlockFactor", q);
-                    renderPass.setUniform("UseBrightLightmap", bl ? 1 : 0);
-                    renderPass.setUniform("SkyLightColor", vector3f.x, vector3f.y, vector3f.z);
-                    renderPass.setUniform("NightVisionFactor", n);
-                    renderPass.setUniform("DarknessScale", l);
-                    renderPass.setUniform("DarkenWorldFactor", this.renderer.getDarkenWorldAmount(f));
-                    renderPass.setUniform("BrightnessFactor", Math.max(0.0F, s - k));
+                    RenderSystem.bindDefaultUniforms(renderPass);
+                    renderPass.setUniform("LightmapInfo", this.ubo.currentBuffer());
                     renderPass.setVertexBuffer(0, RenderSystem.getQuadVertexBuffer());
                     renderPass.setIndexBuffer(gpuBuffer, autoStorageIndexBuffer.type());
                     renderPass.drawIndexed(0, 6);
                 }
 
+                this.ubo.rotate();
                 profilerFiller.pop();
             }
         }

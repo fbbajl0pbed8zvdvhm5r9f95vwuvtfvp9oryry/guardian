@@ -39,6 +39,7 @@ public class BrewingStandScreen extends AbstractContainerScreen<BrewingStandMenu
         int k = (this.width - this.imageWidth) / 2;
         int l = (this.height - this.imageHeight) / 2;
         guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BREWING_STAND_LOCATION, k, l, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
+        guiGraphics.depthTreeUp();
         int m = this.menu.getFuel();
         int n = Mth.clamp((18 * m + 20 - 1) / 20, 0, 18);
         if (n > 0) {
@@ -57,6 +58,8 @@ public class BrewingStandScreen extends AbstractContainerScreen<BrewingStandMenu
                 guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, BUBBLES_SPRITE, 12, 29, 0, 29 - p, k + 63, l + 14 + 29 - p, 12, p);
             }
         }
+
+        guiGraphics.depthTreeBack();
     }
 }
 

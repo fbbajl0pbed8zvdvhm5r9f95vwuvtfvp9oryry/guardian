@@ -4,6 +4,7 @@ import com.google.common.collect.Ordering;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -26,14 +27,12 @@ public class EffectsInInventory {
     private static final ResourceLocation EFFECT_BACKGROUND_SMALL_SPRITE = ResourceLocation.withDefaultNamespace("container/inventory/effect_background_small");
     private final AbstractContainerScreen<?> screen;
     private final Minecraft minecraft;
+    @Nullable
+    private MobEffectInstance hoveredEffect;
 
     public EffectsInInventory(AbstractContainerScreen<?> abstractContainerScreen) {
         this.screen = abstractContainerScreen;
         this.minecraft = Minecraft.getInstance();
-    }
-
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        this.renderEffects(guiGraphics, i, j);
     }
 
     public boolean canSeeEffects() {
@@ -42,7 +41,8 @@ public class EffectsInInventory {
         return j >= 32;
     }
 
-    private void renderEffects(GuiGraphics guiGraphics, int i, int j) {
+    public void renderEffects(GuiGraphics guiGraphics, int i, int j) {
+        this.hoveredEffect = null;
         int k = this.screen.leftPos + this.screen.imageWidth + 2;
         int l = this.screen.width - k;
         Collection<MobEffectInstance> collection = this.minecraft.player.getActiveEffects();
@@ -55,29 +55,31 @@ public class EffectsInInventory {
 
             Iterable<MobEffectInstance> iterable = Ordering.natural().sortedCopy(collection);
             this.renderBackgrounds(guiGraphics, k, m, iterable, bl);
+            guiGraphics.depthTreeUp();
             this.renderIcons(guiGraphics, k, m, iterable, bl);
             if (bl) {
                 this.renderLabels(guiGraphics, k, m, iterable);
             } else if (i >= k && i <= k + 33) {
                 int n = this.screen.topPos;
-                MobEffectInstance mobEffectInstance = null;
 
-                for (MobEffectInstance mobEffectInstance2 : iterable) {
+                for (MobEffectInstance mobEffectInstance : iterable) {
                     if (j >= n && j <= n + m) {
-                        mobEffectInstance = mobEffectInstance2;
+                        this.hoveredEffect = mobEffectInstance;
                     }
 
                     n += m;
                 }
-
-                if (mobEffectInstance != null) {
-                    List<Component> list = List.of(
-                        this.getEffectName(mobEffectInstance),
-                        MobEffectUtil.formatDuration(mobEffectInstance, 1.0F, this.minecraft.level.tickRateManager().tickrate())
-                    );
-                    guiGraphics.renderTooltip(this.screen.getFont(), list, Optional.empty(), i, j);
-                }
             }
+        }
+    }
+
+    public void renderTooltip(GuiGraphics guiGraphics, int i, int j) {
+        if (this.hoveredEffect != null) {
+            List<Component> list = List.of(
+                this.getEffectName(this.hoveredEffect),
+                MobEffectUtil.formatDuration(this.hoveredEffect, 1.0F, this.minecraft.level.tickRateManager().tickrate())
+            );
+            guiGraphics.renderTooltip(this.screen.getFont(), list, Optional.empty(), i, j);
         }
     }
 

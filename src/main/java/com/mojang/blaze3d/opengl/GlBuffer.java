@@ -1,7 +1,5 @@
 package com.mojang.blaze3d.opengl;
 
-import com.mojang.blaze3d.buffers.BufferType;
-import com.mojang.blaze3d.buffers.BufferUsage;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.jtracy.MemoryPool;
 import com.mojang.jtracy.TracyClient;
@@ -15,29 +13,20 @@ import net.fabricmc.api.Environment;
 public class GlBuffer extends GpuBuffer {
     protected static final MemoryPool MEMORY_POOl = TracyClient.createMemoryPool("GPU Buffers");
     protected boolean closed;
-    protected boolean initialized = false;
     @Nullable
     protected final Supplier<String> label;
+    private final DirectStateAccess dsa;
     protected final int handle;
+    @Nullable
+    protected ByteBuffer persistentBuffer;
 
-    protected GlBuffer(GlDebugLabel glDebugLabel, @Nullable Supplier<String> supplier, BufferType bufferType, BufferUsage bufferUsage, int i, int j) {
-        super(bufferType, bufferUsage, i);
+    protected GlBuffer(@Nullable Supplier<String> supplier, DirectStateAccess directStateAccess, int i, int j, int k, @Nullable ByteBuffer byteBuffer) {
+        super(i, j);
         this.label = supplier;
-        this.handle = j;
-        if (bufferUsage.isReadable()) {
-            GlStateManager._glBindBuffer(GlConst.toGl(bufferType), j);
-            GlStateManager._glBufferData(GlConst.toGl(bufferType), i, GlConst.toGl(bufferUsage));
-            MEMORY_POOl.malloc(j, i);
-            this.initialized = true;
-            glDebugLabel.applyLabel(this);
-        }
-    }
-
-    protected void ensureBufferExists() {
-        if (!this.initialized) {
-            GlStateManager._glBindBuffer(GlConst.toGl(this.type()), this.handle);
-            GlStateManager._glBindBuffer(GlConst.toGl(this.type()), 0);
-        }
+        this.dsa = directStateAccess;
+        this.handle = k;
+        this.persistentBuffer = byteBuffer;
+        MEMORY_POOl.malloc(k, j);
     }
 
     @Override
@@ -49,20 +38,26 @@ public class GlBuffer extends GpuBuffer {
     public void close() {
         if (!this.closed) {
             this.closed = true;
-            GlStateManager._glDeleteBuffers(this.handle);
-            if (this.initialized) {
-                MEMORY_POOl.free(this.handle);
+            if (this.persistentBuffer != null) {
+                this.dsa.unmapBuffer(this.handle);
+                this.persistentBuffer = null;
             }
+
+            GlStateManager._glDeleteBuffers(this.handle);
+            MEMORY_POOl.free(this.handle);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static class ReadView implements GpuBuffer.ReadView {
-        private final int target;
+    public static class GlMappedView implements GpuBuffer.MappedView {
+        private final Runnable unmap;
+        private final GlBuffer buffer;
         private final ByteBuffer data;
+        private boolean closed;
 
-        protected ReadView(int i, ByteBuffer byteBuffer) {
-            this.target = i;
+        protected GlMappedView(Runnable runnable, GlBuffer glBuffer, ByteBuffer byteBuffer) {
+            this.unmap = runnable;
+            this.buffer = glBuffer;
             this.data = byteBuffer;
         }
 
@@ -73,7 +68,10 @@ public class GlBuffer extends GpuBuffer {
 
         @Override
         public void close() {
-            GlStateManager._glUnmapBuffer(this.target);
+            if (!this.closed) {
+                this.closed = true;
+                this.unmap.run();
+            }
         }
     }
 }

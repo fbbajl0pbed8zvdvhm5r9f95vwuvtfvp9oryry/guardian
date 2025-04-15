@@ -3,8 +3,6 @@ package net.minecraft.client.renderer.chunk;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Queues;
 import com.google.common.collect.Sets;
-import com.mojang.blaze3d.buffers.BufferType;
-import com.mojang.blaze3d.buffers.BufferUsage;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -246,6 +244,7 @@ public class SectionRenderDispatcher {
         volatile long sectionNode = SectionPos.asLong(-1, -1, -1);
         final BlockPos.MutableBlockPos renderOrigin = new BlockPos.MutableBlockPos(-1, -1, -1);
         private boolean playerChanged;
+        private int dynamicTransformIndex;
 
         public RenderSection(final int i, final long l) {
             this.index = i;
@@ -304,19 +303,18 @@ public class SectionRenderDispatcher {
                                                     + SectionPos.y(this.sectionNode)
                                                     + ", "
                                                     + SectionPos.z(this.sectionNode),
-                                                BufferType.VERTICES,
-                                                BufferUsage.STATIC_WRITE,
+                                                40,
                                                 meshData.vertexBuffer()
                                             )
                                     );
                                 } else if (!sectionBuffers.vertexBuffer.isClosed()) {
-                                    commandEncoder.writeToBuffer(sectionBuffers.vertexBuffer, meshData.vertexBuffer(), 0);
+                                    commandEncoder.writeToBuffer(sectionBuffers.vertexBuffer.slice(), meshData.vertexBuffer());
                                 }
 
                                 if (meshData.indexBuffer() != null) {
                                     if (sectionBuffers.indexBuffer != null && sectionBuffers.indexBuffer.size() >= meshData.indexBuffer().remaining()) {
                                         if (!sectionBuffers.indexBuffer.isClosed()) {
-                                            commandEncoder.writeToBuffer(sectionBuffers.indexBuffer, meshData.indexBuffer(), 0);
+                                            commandEncoder.writeToBuffer(sectionBuffers.indexBuffer.slice(), meshData.indexBuffer());
                                         }
                                     } else {
                                         if (sectionBuffers.indexBuffer != null) {
@@ -334,8 +332,7 @@ public class SectionRenderDispatcher {
                                                         + SectionPos.y(this.sectionNode)
                                                         + ", "
                                                         + SectionPos.z(this.sectionNode),
-                                                    BufferType.INDICES,
-                                                    BufferUsage.STATIC_WRITE,
+                                                    72,
                                                     meshData.indexBuffer()
                                                 )
                                         );
@@ -358,8 +355,7 @@ public class SectionRenderDispatcher {
                                             + SectionPos.y(this.sectionNode)
                                             + ", "
                                             + SectionPos.z(this.sectionNode),
-                                        BufferType.VERTICES,
-                                        BufferUsage.STATIC_WRITE,
+                                        40,
                                         meshData.vertexBuffer()
                                     );
                                 GpuBuffer gpuBuffer2 = meshData.indexBuffer() != null
@@ -373,8 +369,7 @@ public class SectionRenderDispatcher {
                                                 + SectionPos.y(this.sectionNode)
                                                 + ", "
                                                 + SectionPos.z(this.sectionNode),
-                                            BufferType.INDICES,
-                                            BufferUsage.STATIC_WRITE,
+                                            72,
                                             meshData.indexBuffer()
                                         )
                                     : null;
@@ -414,15 +409,14 @@ public class SectionRenderDispatcher {
                                                     + SectionPos.y(this.sectionNode)
                                                     + ", "
                                                     + SectionPos.z(this.sectionNode),
-                                                BufferType.INDICES,
-                                                BufferUsage.STATIC_WRITE,
+                                                72,
                                                 result.byteBuffer()
                                             )
                                     );
                                 } else {
                                     CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
                                     if (!sectionBuffers.indexBuffer.isClosed()) {
-                                        commandEncoder.writeToBuffer(sectionBuffers.indexBuffer, result.byteBuffer(), 0);
+                                        commandEncoder.writeToBuffer(sectionBuffers.indexBuffer.slice(), result.byteBuffer());
                                     }
                                 }
 
@@ -458,6 +452,14 @@ public class SectionRenderDispatcher {
 
         public SectionRenderDispatcher.CompiledSection getCompiled() {
             return this.compiled.get();
+        }
+
+        public void setDynamicTransformIndex(int i) {
+            this.dynamicTransformIndex = i;
+        }
+
+        public int getDynamicTransformIndex() {
+            return this.dynamicTransformIndex;
         }
 
         public void reset() {

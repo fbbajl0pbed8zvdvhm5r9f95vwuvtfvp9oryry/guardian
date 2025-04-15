@@ -34,7 +34,6 @@ import net.minecraft.client.gui.narration.ScreenNarrationCollector;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.navigation.ScreenDirection;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.client.gui.render.GuiLayer;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.client.renderer.CubeMap;
@@ -106,18 +105,13 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     }
 
     public final void renderWithTooltip(GuiGraphics guiGraphics, int i, int j, float f) {
-        guiGraphics.pushGuiLayer(GuiLayer.SCREEN_BACKGROUND);
         this.renderBackground(guiGraphics, i, j, f);
-        guiGraphics.popPushGuiLayer(GuiLayer.SCREEN);
+        guiGraphics.nextStratum();
         this.render(guiGraphics, i, j, f);
         if (this.deferredTooltipRendering != null) {
-            guiGraphics.pushGuiLayer(GuiLayer.SCREEN_TOOLTIP);
             guiGraphics.renderTooltip(this.font, this.deferredTooltipRendering.tooltip(), this.deferredTooltipRendering.positioner(), i, j);
             this.deferredTooltipRendering = null;
-            guiGraphics.popGuiLayer();
         }
-
-        guiGraphics.popGuiLayer();
     }
 
     @Override
@@ -357,7 +351,9 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         }
 
         this.renderBlurredBackground();
+        guiGraphics.depthTreeUp();
         this.renderMenuBackground(guiGraphics);
+        guiGraphics.depthTreeBack();
     }
 
     protected void renderBlurredBackground() {
@@ -365,7 +361,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     }
 
     protected void renderPanorama(GuiGraphics guiGraphics, float f) {
-        PANORAMA.render(guiGraphics, this.width, this.height, 1.0F, f);
+        PANORAMA.render(guiGraphics, this.width, this.height, true);
     }
 
     protected void renderMenuBackground(GuiGraphics guiGraphics) {

@@ -59,7 +59,6 @@ public abstract class GlDebugLabel {
 
         @Override
         public void applyLabel(GlBuffer glBuffer) {
-            glBuffer.ensureBufferExists();
             Supplier<String> supplier = glBuffer.label;
             if (supplier != null) {
                 KHRDebug.glObjectLabel(33504, glBuffer.handle, StringUtil.truncateStringIfNecessary(supplier.get(), this.maxLabelLength, true));
@@ -102,7 +101,6 @@ public abstract class GlDebugLabel {
     static class Ext extends GlDebugLabel {
         @Override
         public void applyLabel(GlBuffer glBuffer) {
-            glBuffer.ensureBufferExists();
             Supplier<String> supplier = glBuffer.label;
             if (supplier != null) {
                 EXTDebugLabel.glLabelObjectEXT(37201, glBuffer.handle, StringUtil.truncateStringIfNecessary(supplier.get(), 256, true));

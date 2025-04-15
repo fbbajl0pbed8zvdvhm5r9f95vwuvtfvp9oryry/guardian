@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.render.state.pip.GuiBookModelRenderState;
 import net.minecraft.client.model.BookModel;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -25,7 +26,7 @@ public class GuiBookModelRenderer extends PictureInPictureRenderer<GuiBookModelR
     }
 
     protected void renderToTexture(GuiBookModelRenderState guiBookModelRenderState, PoseStack poseStack) {
-        Lighting.setupForEntityInInventory();
+        Minecraft.getInstance().gameRenderer.getLighting().setupFor(Lighting.Entry.ENTITY_IN_UI);
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
         poseStack.mulPose(Axis.XP.rotationDegrees(25.0F));
         float f = guiBookModelRenderState.open();

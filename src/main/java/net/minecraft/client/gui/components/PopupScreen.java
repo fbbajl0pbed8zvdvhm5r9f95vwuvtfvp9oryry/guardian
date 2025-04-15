@@ -10,7 +10,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.layouts.FrameLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
-import net.minecraft.client.gui.render.GuiLayer;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
@@ -100,9 +99,12 @@ public class PopupScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
+        this.backgroundScreen.renderBackground(guiGraphics, i, j, f);
+        guiGraphics.nextStratum();
         this.backgroundScreen.render(guiGraphics, -1, -1, f);
-        guiGraphics.pushGuiLayer(GuiLayer.SCREEN_POPUP);
+        guiGraphics.nextStratum();
         this.renderTransparentBackground(guiGraphics);
+        guiGraphics.depthTreeUp();
         guiGraphics.blitSprite(
             RenderPipelines.GUI_TEXTURED,
             BACKGROUND_SPRITE,
@@ -111,7 +113,6 @@ public class PopupScreen extends Screen {
             this.layout.getWidth() + 36,
             this.layout.getHeight() + 36
         );
-        guiGraphics.popGuiLayer();
     }
 
     @Override

@@ -380,7 +380,9 @@ public class CommandSuggestions {
         for (FormattedCharSequence formattedCharSequence : this.commandUsage) {
             int j = this.anchorToBottom ? this.screen.height - 14 - 13 - 12 * i : 72 + 12 * i;
             guiGraphics.fill(this.commandUsagePosition - 1, j, this.commandUsagePosition + this.commandUsageWidth + 1, j + 12, this.fillColor);
+            guiGraphics.depthTreeUp();
             guiGraphics.drawString(this.font, formattedCharSequence, this.commandUsagePosition, j + 2, -1);
+            guiGraphics.depthTreeBack();
             i++;
         }
     }
@@ -423,10 +425,12 @@ public class CommandSuggestions {
                 this.lastMouse = new Vec2(i, j);
             }
 
+            guiGraphics.depthTreePushCheckpoint();
             if (bl3) {
                 guiGraphics.fill(
                     this.rect.getX(), this.rect.getY() - 1, this.rect.getX() + this.rect.getWidth(), this.rect.getY(), CommandSuggestions.this.fillColor
                 );
+                guiGraphics.depthTreeUp();
                 guiGraphics.fill(
                     this.rect.getX(),
                     this.rect.getY() + this.rect.getHeight(),
@@ -434,6 +438,7 @@ public class CommandSuggestions {
                     this.rect.getY() + this.rect.getHeight() + 1,
                     CommandSuggestions.this.fillColor
                 );
+                guiGraphics.depthTreeUp();
                 if (bl) {
                     for (int m = 0; m < this.rect.getWidth(); m++) {
                         if (m % 2 == 0) {
@@ -476,6 +481,7 @@ public class CommandSuggestions {
                     bl5 = true;
                 }
 
+                guiGraphics.depthTreeUp();
                 guiGraphics.drawString(
                     CommandSuggestions.this.font,
                     suggestion.getText(),
@@ -485,6 +491,7 @@ public class CommandSuggestions {
                 );
             }
 
+            guiGraphics.depthTreeBackToCheckpoint();
             if (bl5) {
                 Message message = this.suggestionList.get(this.current).getTooltip();
                 if (message != null) {

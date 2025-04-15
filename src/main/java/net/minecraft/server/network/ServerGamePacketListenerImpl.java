@@ -388,6 +388,10 @@ public class ServerGamePacketListenerImpl
     public void handlePlayerInput(ServerboundPlayerInputPacket serverboundPlayerInputPacket) {
         PacketUtils.ensureRunningOnSameThread(serverboundPlayerInputPacket, this, this.player.serverLevel());
         this.player.setLastClientInput(serverboundPlayerInputPacket.input());
+        if (this.player.hasClientLoaded()) {
+            this.player.resetLastActionTime();
+            this.player.setShiftKeyDown(serverboundPlayerInputPacket.input().shift());
+        }
     }
 
     private static boolean containsInvalidValues(double d, double e, double f, float g, float h) {
@@ -476,7 +480,12 @@ public class ServerGamePacketListenerImpl
                 entity.setOnGroundWithMovement(serverboundMoveVehiclePacket.onGround(), vec3);
                 entity.doCheckFallDamage(vec3.x, vec3.y, vec3.z, serverboundMoveVehiclePacket.onGround());
                 this.player.checkMovementStatistics(vec3.x, vec3.y, vec3.z);
-                this.clientVehicleIsFloating = q >= -0.03125 && !bl2 && !this.server.isFlightAllowed() && !entity.isNoGravity() && this.noBlocksAround(entity);
+                this.clientVehicleIsFloating = q >= -0.03125
+                    && !bl2
+                    && !this.server.isFlightAllowed()
+                    && !entity.isFlyingVehicle()
+                    && !entity.isNoGravity()
+                    && this.noBlocksAround(entity);
                 this.vehicleLastGoodX = entity.getX();
                 this.vehicleLastGoodY = entity.getY();
                 this.vehicleLastGoodZ = entity.getZ();
@@ -1629,12 +1638,6 @@ public class ServerGamePacketListenerImpl
         if (this.player.hasClientLoaded()) {
             this.player.resetLastActionTime();
             switch (serverboundPlayerCommandPacket.getAction()) {
-                case PRESS_SHIFT_KEY:
-                    this.player.setShiftKeyDown(true);
-                    break;
-                case RELEASE_SHIFT_KEY:
-                    this.player.setShiftKeyDown(false);
-                    break;
                 case START_SPRINTING:
                     this.player.setSprinting(true);
                     break;

@@ -1,6 +1,7 @@
 package com.mojang.blaze3d.opengl;
 
 import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.textures.GpuTexture;
@@ -13,7 +14,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
-import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class GlRenderPass implements RenderPass {
@@ -29,10 +29,9 @@ public class GlRenderPass implements RenderPass {
     protected GpuBuffer indexBuffer;
     protected VertexFormat.IndexType indexType = VertexFormat.IndexType.INT;
     private final GlRenderPass.ScissorState scissorState = new GlRenderPass.ScissorState();
-    protected final HashMap<String, Object> uniforms = new HashMap<>();
+    protected final HashMap<String, GpuBufferSlice> uniforms = new HashMap<>();
     protected final HashMap<String, GpuTexture> samplers = new HashMap<>();
     protected final Set<String> dirtyUniforms = new HashSet<>();
-    protected final Set<String> dirtySamplers = new HashSet<>();
 
     public GlRenderPass(GlCommandEncoder glCommandEncoder, boolean bl) {
         this.encoder = glCommandEncoder;
@@ -47,33 +46,37 @@ public class GlRenderPass implements RenderPass {
     public void setPipeline(RenderPipeline renderPipeline) {
         if (this.pipeline == null || this.pipeline.info() != renderPipeline) {
             this.dirtyUniforms.addAll(this.uniforms.keySet());
-            this.dirtySamplers.addAll(this.samplers.keySet());
+            this.dirtyUniforms.addAll(this.samplers.keySet());
         }
 
         this.pipeline = this.encoder.getDevice().getOrCompilePipeline(renderPipeline);
     }
 
     @Override
-    public void bindSampler(String string, GpuTexture gpuTexture) {
-        this.samplers.put(string, gpuTexture);
-        this.dirtySamplers.add(string);
-    }
+    public void bindSampler(String string, @Nullable GpuTexture gpuTexture) {
+        if (gpuTexture == null) {
+            this.samplers.remove(string);
+        } else {
+            this.samplers.put(string, gpuTexture);
+        }
 
-    @Override
-    public void setUniform(String string, int... is) {
-        this.uniforms.put(string, is);
         this.dirtyUniforms.add(string);
     }
 
     @Override
-    public void setUniform(String string, float... fs) {
-        this.uniforms.put(string, fs);
+    public void setUniform(String string, GpuBuffer gpuBuffer) {
+        this.uniforms.put(string, gpuBuffer.slice());
         this.dirtyUniforms.add(string);
     }
 
     @Override
-    public void setUniform(String string, Matrix4f matrix4f) {
-        this.uniforms.put(string, matrix4f.get(new float[16]));
+    public void setUniform(String string, GpuBufferSlice gpuBufferSlice) {
+        int i = this.encoder.getDevice().getUniformOffsetAlignment();
+        if (gpuBufferSlice.offset() % i > 0) {
+            throw new IllegalArgumentException("Uniform buffer offset must be aligned to " + i);
+        }
+
+        this.uniforms.put(string, gpuBufferSlice);
         this.dirtyUniforms.add(string);
     }
 
@@ -128,16 +131,27 @@ public class GlRenderPass implements RenderPass {
             throw new IllegalStateException("Can't use a closed render pass");
         }
 
-        this.encoder.executeDraw(this, i, j, this.indexType);
+        this.encoder.executeDraw(this, i, j, this.indexType, 1);
     }
 
     @Override
-    public void drawMultipleIndexed(Collection<RenderPass.Draw> collection, @Nullable GpuBuffer gpuBuffer, @Nullable VertexFormat.IndexType indexType) {
+    public void drawIndexed(int i, int j, int k) {
         if (this.closed) {
             throw new IllegalStateException("Can't use a closed render pass");
         }
 
-        this.encoder.executeDrawMultiple(this, collection, gpuBuffer, indexType);
+        this.encoder.executeDraw(this, i, j, this.indexType, k);
+    }
+
+    @Override
+    public void drawMultipleIndexed(
+        Collection<RenderPass.Draw> collection, @Nullable GpuBuffer gpuBuffer, @Nullable VertexFormat.IndexType indexType, Collection<String> collection2
+    ) {
+        if (this.closed) {
+            throw new IllegalStateException("Can't use a closed render pass");
+        }
+
+        this.encoder.executeDrawMultiple(this, collection, gpuBuffer, indexType, collection2);
     }
 
     @Override
@@ -146,7 +160,7 @@ public class GlRenderPass implements RenderPass {
             throw new IllegalStateException("Can't use a closed render pass");
         }
 
-        this.encoder.executeDraw(this, i, j, null);
+        this.encoder.executeDraw(this, i, j, null, 1);
     }
 
     @Override

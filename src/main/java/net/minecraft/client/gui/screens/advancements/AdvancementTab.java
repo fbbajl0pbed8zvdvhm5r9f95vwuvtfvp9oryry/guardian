@@ -110,8 +110,11 @@ public class AdvancementTab {
             }
         }
 
+        guiGraphics.depthTreeUp();
         this.root.drawConnectivity(guiGraphics, k, l, true);
+        guiGraphics.depthTreeUp();
         this.root.drawConnectivity(guiGraphics, k, l, false);
+        guiGraphics.depthTreeUp();
         this.root.draw(guiGraphics, k, l);
         guiGraphics.pose().popMatrix();
         guiGraphics.disableScissor();
@@ -123,6 +126,8 @@ public class AdvancementTab {
         int m = Mth.floor(this.scrollX);
         int n = Mth.floor(this.scrollY);
         if (i > 0 && i < 234 && j > 0 && j < 113) {
+            guiGraphics.depthTreeUp();
+
             for (AdvancementWidget advancementWidget : this.widgets.values()) {
                 if (advancementWidget.isMouseOver(m, n, i, j)) {
                     bl = true;
@@ -130,6 +135,8 @@ public class AdvancementTab {
                     break;
                 }
             }
+
+            guiGraphics.depthTreeBack();
         }
 
         if (bl) {

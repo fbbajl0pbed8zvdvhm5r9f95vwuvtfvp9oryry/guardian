@@ -75,8 +75,9 @@ public class InventoryScreen extends AbstractRecipeBookScreen<InventoryMenu> {
 
     @Override
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
+        this.effects.renderEffects(guiGraphics, i, j);
         super.render(guiGraphics, i, j, f);
-        this.effects.render(guiGraphics, i, j, f);
+        this.effects.renderTooltip(guiGraphics, i, j);
         this.xMouse = i;
         this.yMouse = j;
     }
@@ -147,6 +148,7 @@ public class InventoryScreen extends AbstractRecipeBookScreen<InventoryMenu> {
         EntityRenderDispatcher entityRenderDispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
         EntityRenderer<? super LivingEntity, ?> entityRenderer = entityRenderDispatcher.getRenderer(livingEntity);
         EntityRenderState entityRenderState = entityRenderer.createRenderState(livingEntity, 1.0F);
+        entityRenderState.hitboxesRenderState = null;
         guiGraphics.submitEntityRenderState(entityRenderState, f, vector3f, quaternionf, quaternionf2, i, j, k, l);
     }
 

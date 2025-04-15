@@ -40,17 +40,15 @@ public abstract class ItemCombinerScreen<T extends ItemCombinerMenu> extends Abs
     @Override
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
         super.render(guiGraphics, i, j, f);
-        this.renderFg(guiGraphics, i, j, f);
         this.renderTooltip(guiGraphics, i, j);
-    }
-
-    protected void renderFg(GuiGraphics guiGraphics, int i, int j, float f) {
     }
 
     @Override
     protected void renderBg(GuiGraphics guiGraphics, float f, int i, int j) {
         guiGraphics.blit(RenderPipelines.GUI_TEXTURED, this.menuResource, this.leftPos, this.topPos, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
+        guiGraphics.depthTreeUp();
         this.renderErrorIcon(guiGraphics, this.leftPos, this.topPos);
+        guiGraphics.depthTreeBack();
     }
 
     protected abstract void renderErrorIcon(GuiGraphics guiGraphics, int i, int j);

@@ -371,15 +371,17 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
 
     @Override
     public Vec3 getLeashOffset() {
-        return new Vec3(0.0, 0.88F * this.getEyeHeight(), this.getBbWidth() * 0.64F);
+        return new Vec3(0.0, 0.88F * this.getBbHeight(), 0.64F * this.getBbWidth());
     }
 
     @Override
-    public void elasticRangeLeashBehaviour(Entity entity, float f) {
-        Vec3 vec3 = entity.position().subtract(this.position()).normalize().scale(f - 6.0);
-        Vec3 vec32 = this.getDeltaMovement();
-        boolean bl = vec32.dot(vec3) > 0.0;
-        this.setDeltaMovement(vec32.add(vec3.scale(bl ? 0.15F : 0.2F)));
+    public boolean supportQuadLeash() {
+        return true;
+    }
+
+    @Override
+    public Vec3[] getQuadLeashOffsets() {
+        return Leashable.createQuadLeashOffsets(this, 0.0, 0.64, 0.382, 0.88);
     }
 
     private AbstractBoat.Status getStatus() {

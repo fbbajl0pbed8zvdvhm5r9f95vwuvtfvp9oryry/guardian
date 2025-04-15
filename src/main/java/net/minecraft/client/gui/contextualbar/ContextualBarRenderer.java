@@ -43,6 +43,7 @@ public interface ContextualBarRenderer {
         guiGraphics.drawString(font, component, j - 1, k, 0, false);
         guiGraphics.drawString(font, component, j, k + 1, 0, false);
         guiGraphics.drawString(font, component, j, k - 1, 0, false);
+        guiGraphics.depthTreeUp();
         guiGraphics.drawString(font, component, j, k, 8453920, false);
     }
 }

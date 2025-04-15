@@ -667,8 +667,9 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
 
     @Override
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
+        this.effects.renderEffects(guiGraphics, i, j);
         super.render(guiGraphics, i, j, f);
-        this.effects.render(guiGraphics, i, j, f);
+        this.effects.renderTooltip(guiGraphics, i, j);
 
         for (CreativeModeTab creativeModeTab : CreativeModeTabs.tabs()) {
             if (this.checkTabHovering(guiGraphics, creativeModeTab, i, j)) {
@@ -734,6 +735,8 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
             }
         }
 
+        guiGraphics.depthTreePushCheckpoint();
+        guiGraphics.depthTreeUp();
         guiGraphics.blit(
             RenderPipelines.GUI_TEXTURED,
             selectedTab.getBackgroundTexture(),
@@ -746,21 +749,27 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
             256,
             256
         );
+        guiGraphics.depthTreeUp();
         this.searchBox.render(guiGraphics, i, j, f);
         int k = this.leftPos + 175;
         int l = this.topPos + 18;
         int m = l + 112;
         if (selectedTab.canScroll()) {
             ResourceLocation resourceLocation = this.canScroll() ? SCROLLER_SPRITE : SCROLLER_DISABLED_SPRITE;
+            guiGraphics.depthTreeUp();
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, k, l + (int)((m - l - 17) * this.scrollOffs), 12, 15);
         }
 
+        guiGraphics.depthTreeUp();
         this.renderTabButton(guiGraphics, selectedTab);
         if (selectedTab.getType() == CreativeModeTab.Type.INVENTORY) {
+            guiGraphics.depthTreeUp();
             InventoryScreen.renderEntityInInventoryFollowsMouse(
                 guiGraphics, this.leftPos + 73, this.topPos + 6, this.leftPos + 105, this.topPos + 49, 20, 0.0625F, i, j, this.minecraft.player
             );
         }
+
+        guiGraphics.depthTreeBackToCheckpoint();
     }
 
     private int getTabX(CreativeModeTab creativeModeTab) {
@@ -819,8 +828,11 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
         j += 5;
         k += 8 + (bl2 ? 1 : -1);
         ItemStack itemStack = creativeModeTab.getIconItem();
+        guiGraphics.depthTreeUp();
         guiGraphics.renderItem(itemStack, j, k);
+        guiGraphics.depthTreeUp();
         guiGraphics.renderItemDecorations(this.font, itemStack, j, k);
+        guiGraphics.depthTreeBack(2);
     }
 
     public boolean isInventoryOpen() {

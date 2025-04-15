@@ -229,8 +229,8 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
         if (itemStack2.getCount() == itemStack.getCount()) {
             guiGraphics.renderItemDecorations(this.font, itemStack, i, j);
         } else {
-            guiGraphics.renderItemDecorations(GuiGraphics.ItemSlotContext.SCREEN, this.font, itemStack2, i, j, itemStack2.getCount() == 1 ? "1" : null);
-            guiGraphics.renderItemDecorations(GuiGraphics.ItemSlotContext.SCREEN, this.font, itemStack, i + 14, j, itemStack.getCount() == 1 ? "1" : null);
+            guiGraphics.renderItemDecorations(this.font, itemStack2, i, j, itemStack2.getCount() == 1 ? "1" : null);
+            guiGraphics.renderItemDecorations(this.font, itemStack, i + 14, j, itemStack.getCount() == 1 ? "1" : null);
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, DISCOUNT_STRIKETHRUOGH_SPRITE, i + 7, j + 12, 9, 2);
         }
     }

@@ -55,10 +55,14 @@ public abstract class AbstractRecipeBookScreen<T extends RecipeBookMenu> extends
         if (this.recipeBookComponent.isVisible() && this.widthTooNarrow) {
             this.renderBackground(guiGraphics, i, j, f);
         } else {
-            super.render(guiGraphics, i, j, f);
+            super.renderContents(guiGraphics, i, j, f);
         }
 
+        guiGraphics.nextStratum();
         this.recipeBookComponent.render(guiGraphics, i, j, f);
+        guiGraphics.nextStratum();
+        this.renderCarriedItem(guiGraphics, i, j);
+        this.renderSnapbackItem(guiGraphics);
         this.renderTooltip(guiGraphics, i, j);
         this.recipeBookComponent.renderTooltip(guiGraphics, i, j, this.hoveredSlot);
     }

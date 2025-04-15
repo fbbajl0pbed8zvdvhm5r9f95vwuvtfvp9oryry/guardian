@@ -121,6 +121,7 @@ public abstract class RenderTarget {
 
         try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(gpuTexture, OptionalInt.empty())) {
             renderPass.setPipeline(RenderPipelines.ENTITY_OUTLINE_BLIT);
+            RenderSystem.bindDefaultUniforms(renderPass);
             renderPass.setVertexBuffer(0, gpuBuffer2);
             renderPass.setIndexBuffer(gpuBuffer, autoStorageIndexBuffer.type());
             renderPass.bindSampler("InSampler", this.colorTexture);

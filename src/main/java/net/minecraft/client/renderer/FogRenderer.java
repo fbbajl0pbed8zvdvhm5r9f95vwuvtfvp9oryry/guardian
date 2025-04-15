@@ -1,7 +1,13 @@
 package net.minecraft.client.renderer;
 
 import com.google.common.collect.Lists;
+import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import com.mojang.blaze3d.buffers.Std140Builder;
 import com.mojang.blaze3d.shaders.FogShape;
+import com.mojang.blaze3d.systems.GpuDevice;
+import com.mojang.blaze3d.systems.RenderSystem;
+import java.nio.ByteBuffer;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -27,9 +33,11 @@ import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
+import org.lwjgl.system.MemoryStack;
 
 @Environment(EnvType.CLIENT)
-public class FogRenderer {
+public class FogRenderer implements AutoCloseable {
+    public static final int FOG_UBO_SIZE = 36;
     private static final int WATER_FOG_DISTANCE = 96;
     private static final List<FogRenderer.MobEffectFogFunction> MOB_EFFECT_FOG = Lists.newArrayList(
         new FogRenderer.BlindnessFogFunction(), new FogRenderer.DarknessFogFunction()
@@ -39,6 +47,42 @@ public class FogRenderer {
     private static int previousBiomeFog = -1;
     private static long biomeChangedTime = -1L;
     private static boolean fogEnabled = true;
+    private final GpuBuffer emptyBuffer;
+    private final MappableRingBuffer regularBuffer;
+
+    public FogRenderer() {
+        GpuDevice gpuDevice = RenderSystem.getDevice();
+        this.regularBuffer = new MappableRingBuffer("Fog UBO", 130, 36);
+
+        try (MemoryStack memoryStack = MemoryStack.stackPush()) {
+            ByteBuffer byteBuffer = memoryStack.malloc(36);
+            this.updateBuffer(byteBuffer, 0, new Vector4f(0.0F), FogShape.SPHERE, Float.MAX_VALUE, 0.0F, 0.0F, 0.0F);
+            this.emptyBuffer = gpuDevice.createBuffer(() -> "Empty fog", 128, byteBuffer.flip());
+        }
+
+        RenderSystem.setShaderFog(this.getBuffer(FogRenderer.FogMode.NONE));
+    }
+
+    @Override
+    public void close() {
+        this.emptyBuffer.close();
+        this.regularBuffer.close();
+    }
+
+    public void endFrame() {
+        this.regularBuffer.rotate();
+    }
+
+    public GpuBufferSlice getBuffer(FogRenderer.FogMode fogMode) {
+        if (!fogEnabled) {
+            return this.emptyBuffer.slice(0, 36);
+        }
+
+        return switch (fogMode) {
+            case NONE -> this.emptyBuffer.slice(0, 36);
+            case WORLD -> this.regularBuffer.currentBuffer().slice(0, 36);
+        };
+    }
 
     public static Vector4f computeFogColor(Camera camera, float f, ClientLevel clientLevel, int i, float g) {
         FogType fogType = camera.getFluidInCamera();
@@ -201,14 +245,10 @@ public class FogRenderer {
             : null;
     }
 
-    public static FogParameters setupFog(Camera camera, FogRenderer.FogMode fogMode, Vector4f vector4f, float f, boolean bl, float g) {
-        if (!fogEnabled) {
-            return FogParameters.NO_FOG;
-        }
-
+    public void setupFog(Camera camera, Vector4f vector4f, float f, boolean bl, float g) {
         FogType fogType = camera.getFluidInCamera();
         Entity entity = camera.getEntity();
-        FogRenderer.FogData fogData = new FogRenderer.FogData(fogMode);
+        FogRenderer.FogData fogData = new FogRenderer.FogData();
         FogRenderer.MobEffectFogFunction mobEffectFogFunction = getPriorityFogFunction(entity, g);
         if (fogType == FogType.LAVA) {
             if (entity.isSpectator()) {
@@ -221,6 +261,9 @@ public class FogRenderer {
                 fogData.start = 0.25F;
                 fogData.end = 1.0F;
             }
+
+            fogData.skyEnd = fogData.end;
+            fogData.cloudEnd = fogData.end;
         } else if (fogType == FogType.POWDER_SNOW) {
             if (entity.isSpectator()) {
                 fogData.start = -8.0F;
@@ -229,6 +272,9 @@ public class FogRenderer {
                 fogData.start = 0.0F;
                 fogData.end = 2.0F;
             }
+
+            fogData.skyEnd = fogData.end;
+            fogData.cloudEnd = fogData.end;
         } else if (mobEffectFogFunction != null) {
             LivingEntity livingEntity = (LivingEntity)entity;
             MobEffectInstance mobEffectInstance = livingEntity.getEffect(mobEffectFogFunction.getMobEffect());
@@ -250,21 +296,31 @@ public class FogRenderer {
                 fogData.end = f;
                 fogData.shape = FogShape.CYLINDER;
             }
+
+            fogData.skyEnd = fogData.end;
+            fogData.cloudEnd = fogData.end;
         } else if (bl) {
             fogData.start = f * 0.05F;
             fogData.end = Math.min(f, 192.0F) * 0.5F;
-        } else if (fogMode == FogRenderer.FogMode.FOG_SKY) {
-            fogData.start = 0.0F;
-            fogData.end = f;
-            fogData.shape = FogShape.CYLINDER;
-        } else if (fogMode == FogRenderer.FogMode.FOG_TERRAIN) {
+            fogData.skyEnd = fogData.end;
+            fogData.cloudEnd = fogData.end;
+        } else {
             float h = Mth.clamp(f / 10.0F, 4.0F, 64.0F);
             fogData.start = f - h;
             fogData.end = f;
             fogData.shape = FogShape.CYLINDER;
+            fogData.skyEnd = fogData.end;
+            fogData.cloudEnd = 2048.0F;
         }
 
-        return new FogParameters(fogData.start, fogData.end, fogData.shape, vector4f.x, vector4f.y, vector4f.z, vector4f.w);
+        try (GpuBuffer.MappedView mappedView = RenderSystem.getDevice().createCommandEncoder().mapBuffer(this.regularBuffer.currentBuffer(), false, true)) {
+            this.updateBuffer(mappedView.data(), 0, vector4f, fogData.shape, fogData.start, fogData.end, fogData.skyEnd, fogData.cloudEnd);
+        }
+    }
+
+    private void updateBuffer(ByteBuffer byteBuffer, int i, Vector4f vector4f, FogShape fogShape, float f, float g, float h, float j) {
+        byteBuffer.position(i);
+        Std140Builder.intoBuffer(byteBuffer).putVec4(vector4f).putInt(fogShape.getIndex()).putFloat(f).putFloat(g).putFloat(h).putFloat(j);
     }
 
     @Environment(EnvType.CLIENT)
@@ -277,13 +333,10 @@ public class FogRenderer {
         @Override
         public void setupFog(FogRenderer.FogData fogData, LivingEntity livingEntity, MobEffectInstance mobEffectInstance, float f, float g) {
             float h = mobEffectInstance.isInfiniteDuration() ? 5.0F : Mth.lerp(Math.min(1.0F, mobEffectInstance.getDuration() / 20.0F), f, 5.0F);
-            if (fogData.mode == FogRenderer.FogMode.FOG_SKY) {
-                fogData.start = 0.0F;
-                fogData.end = h * 0.8F;
-            } else if (fogData.mode == FogRenderer.FogMode.FOG_TERRAIN) {
-                fogData.start = h * 0.25F;
-                fogData.end = h;
-            }
+            fogData.start = h * 0.25F;
+            fogData.end = h;
+            fogData.skyEnd = h * 0.8F;
+            fogData.cloudEnd = h * 0.8F;
         }
     }
 
@@ -297,12 +350,10 @@ public class FogRenderer {
         @Override
         public void setupFog(FogRenderer.FogData fogData, LivingEntity livingEntity, MobEffectInstance mobEffectInstance, float f, float g) {
             float h = Mth.lerp(mobEffectInstance.getBlendFactor(livingEntity, g), f, 15.0F);
-
-            fogData.start = switch (fogData.mode) {
-                case FOG_SKY -> 0.0F;
-                case FOG_TERRAIN -> h * 0.75F;
-            };
+            fogData.start = h * 0.75F;
             fogData.end = h;
+            fogData.skyEnd = h;
+            fogData.cloudEnd = h;
         }
 
         @Override
@@ -313,20 +364,17 @@ public class FogRenderer {
 
     @Environment(EnvType.CLIENT)
     static class FogData {
-        public final FogRenderer.FogMode mode;
         public float start;
         public float end;
+        public float skyEnd;
+        public float cloudEnd;
         public FogShape shape = FogShape.SPHERE;
-
-        public FogData(FogRenderer.FogMode fogMode) {
-            this.mode = fogMode;
-        }
     }
 
     @Environment(EnvType.CLIENT)
     public enum FogMode {
-        FOG_SKY,
-        FOG_TERRAIN;
+        NONE,
+        WORLD;
     }
 
     @Environment(EnvType.CLIENT)

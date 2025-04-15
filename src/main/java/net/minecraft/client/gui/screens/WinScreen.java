@@ -239,6 +239,7 @@ public class WinScreen extends Screen {
         float g = -this.scroll;
         guiGraphics.pose().pushMatrix();
         guiGraphics.pose().translate(0.0F, g);
+        guiGraphics.nextStratum();
         this.logoRenderer.renderLogo(guiGraphics, this.width, 1.0F, l);
         int m = l + 100;
 

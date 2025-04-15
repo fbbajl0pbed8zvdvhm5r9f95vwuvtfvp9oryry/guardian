@@ -77,15 +77,21 @@ public class BlockModelWrapper implements ItemModel {
         itemStackRenderState.appendModelIdentityElement(this);
         ItemStackRenderState.LayerRenderState layerRenderState = itemStackRenderState.newLayer();
         if (itemStack.hasFoil()) {
-            layerRenderState.setFoilType(hasSpecialAnimatedTexture(itemStack) ? ItemStackRenderState.FoilType.SPECIAL : ItemStackRenderState.FoilType.STANDARD);
+            ItemStackRenderState.FoilType foilType = hasSpecialAnimatedTexture(itemStack)
+                ? ItemStackRenderState.FoilType.SPECIAL
+                : ItemStackRenderState.FoilType.STANDARD;
+            layerRenderState.setFoilType(foilType);
             itemStackRenderState.setAnimated();
+            itemStackRenderState.appendModelIdentityElement(foilType);
         }
 
         int j = this.tints.size();
         int[] is = layerRenderState.prepareTintLayers(j);
 
         for (int k = 0; k < j; k++) {
-            is[k] = this.tints.get(k).calculate(itemStack, clientLevel, livingEntity);
+            int l = this.tints.get(k).calculate(itemStack, clientLevel, livingEntity);
+            is[k] = l;
+            itemStackRenderState.appendModelIdentityElement(l);
         }
 
         layerRenderState.setExtents(this.extents);

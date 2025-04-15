@@ -150,14 +150,11 @@ public class ExperimentsScreen extends Screen {
         @Override
         protected void renderWidget(GuiGraphics guiGraphics, int i, int j, float f) {
             guiGraphics.enableScissor(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height);
-            guiGraphics.pose().pushMatrix();
-            guiGraphics.pose().translate(0.0F, (float)(-this.scrollAmount()));
 
             for (AbstractWidget abstractWidget : this.children) {
                 abstractWidget.render(guiGraphics, i, j, f);
             }
 
-            guiGraphics.pose().popMatrix();
             guiGraphics.disableScissor();
             this.renderScrollbar(guiGraphics);
         }
@@ -174,17 +171,24 @@ public class ExperimentsScreen extends Screen {
         @Override
         public void setFocused(@Nullable GuiEventListener guiEventListener) {
             super.setFocused(guiEventListener);
-            if (guiEventListener != null) {
+            if (guiEventListener != null && ExperimentsScreen.this.minecraft.getLastInputType().isKeyboard()) {
                 ScreenRectangle screenRectangle = this.getRectangle();
                 ScreenRectangle screenRectangle2 = guiEventListener.getRectangle();
-                int i = (int)(screenRectangle2.top() - this.scrollAmount() - screenRectangle.top());
-                int j = (int)(screenRectangle2.bottom() - this.scrollAmount() - screenRectangle.bottom());
+                int i = screenRectangle2.top() - screenRectangle.top();
+                int j = screenRectangle2.bottom() - screenRectangle.bottom();
                 if (i < 0) {
                     this.setScrollAmount(this.scrollAmount() + i - 14.0);
                 } else if (j > 0) {
                     this.setScrollAmount(this.scrollAmount() + j + 14.0);
                 }
             }
+        }
+
+        @Override
+        public void setScrollAmount(double d) {
+            super.setScrollAmount(d);
+            this.layout.setY(this.getRectangle().top() - (int)this.scrollAmount());
+            this.layout.arrangeElements();
         }
 
         @Override

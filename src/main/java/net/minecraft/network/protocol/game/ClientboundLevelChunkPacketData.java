@@ -86,6 +86,10 @@ public class ClientboundLevelChunkPacketData {
         for (LevelChunkSection levelChunkSection : levelChunk.getSections()) {
             levelChunkSection.write(friendlyByteBuf);
         }
+
+        if (friendlyByteBuf.writerIndex() != friendlyByteBuf.capacity()) {
+            throw new IllegalStateException("Didn't fill chunk buffer: expected " + friendlyByteBuf.capacity() + " bytes, got " + friendlyByteBuf.writerIndex());
+        }
     }
 
     public Consumer<ClientboundLevelChunkPacketData.BlockEntityTagOutput> getBlockEntitiesTagsConsumer(int i, int j) {

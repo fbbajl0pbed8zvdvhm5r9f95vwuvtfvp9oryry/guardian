@@ -156,11 +156,6 @@ public class Pufferfish extends AbstractFish {
     }
 
     @Override
-    protected SoundEvent getAmbientSound() {
-        return SoundEvents.PUFFER_FISH_AMBIENT;
-    }
-
-    @Override
     protected SoundEvent getDeathSound() {
         return SoundEvents.PUFFER_FISH_DEATH;
     }

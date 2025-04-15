@@ -72,6 +72,12 @@ public record ClientboundChunksBiomesPacket(List<ClientboundChunksBiomesPacket.C
             for (LevelChunkSection levelChunkSection : levelChunk.getSections()) {
                 levelChunkSection.getBiomes().write(friendlyByteBuf);
             }
+
+            if (friendlyByteBuf.writerIndex() != friendlyByteBuf.capacity()) {
+                throw new IllegalStateException(
+                    "Didn't fill biome buffer: expected " + friendlyByteBuf.capacity() + " bytes, got " + friendlyByteBuf.writerIndex()
+                );
+            }
         }
 
         public void write(FriendlyByteBuf friendlyByteBuf) {

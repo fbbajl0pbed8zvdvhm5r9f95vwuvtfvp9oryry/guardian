@@ -177,9 +177,10 @@ public class ChatScreen extends Screen {
     @Override
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
         guiGraphics.fill(2, this.height - 14, this.width - 2, this.height - 2, this.minecraft.options.getBackgroundColor(Integer.MIN_VALUE));
+        guiGraphics.depthTreeUp();
         this.minecraft.gui.getChat().render(guiGraphics, this.minecraft.gui.getGuiTicks(), i, j, true);
         this.input.render(guiGraphics, i, j, f);
-        super.render(guiGraphics, i, j, f);
+        guiGraphics.nextStratum();
         this.commandSuggestions.render(guiGraphics, i, j);
         GuiMessageTag guiMessageTag = this.minecraft.gui.getChat().getMessageTagAt(i, j);
         if (guiMessageTag != null && guiMessageTag.text() != null) {
@@ -187,6 +188,7 @@ public class ChatScreen extends Screen {
         } else {
             Style style = this.getComponentStyleAt(i, j);
             if (style != null && style.getHoverEvent() != null) {
+                guiGraphics.nextStratum();
                 guiGraphics.renderComponentHoverEffect(this.font, style, i, j);
             }
         }

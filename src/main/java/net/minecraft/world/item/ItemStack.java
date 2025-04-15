@@ -511,6 +511,10 @@ public final class ItemStack implements DataComponentHolder {
         }
     }
 
+    public void hurtAndBreak(int i, LivingEntity livingEntity, InteractionHand interactionHand) {
+        this.hurtAndBreak(i, livingEntity, LivingEntity.getSlotForHand(interactionHand));
+    }
+
     public void hurtAndBreak(int i, LivingEntity livingEntity, EquipmentSlot equipmentSlot) {
         if (livingEntity.level() instanceof ServerLevel serverLevel) {
             this.hurtAndBreak(

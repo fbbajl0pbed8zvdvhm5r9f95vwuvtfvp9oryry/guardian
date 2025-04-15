@@ -2,54 +2,77 @@ package net.minecraft.client.renderer;
 
 import com.mojang.blaze3d.ProjectionType;
 import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import com.mojang.blaze3d.buffers.Std140Builder;
+import com.mojang.blaze3d.buffers.Std140SizeCalculator;
 import com.mojang.blaze3d.framegraph.FrameGraphBuilder;
 import com.mojang.blaze3d.framegraph.FramePass;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.resource.ResourceHandle;
+import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import java.util.ArrayList;
+import com.mojang.datafixers.util.Pair;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
-import java.util.function.Consumer;
-import javax.annotation.Nullable;
+import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.resources.ResourceLocation;
-import org.joml.Matrix4f;
+import org.lwjgl.system.MemoryStack;
 
 @Environment(EnvType.CLIENT)
-public class PostPass {
+public class PostPass implements AutoCloseable {
+    private static final int UBO_SIZE_PER_SAMPLER = 8;
     private final String name;
     private final RenderPipeline pipeline;
     private final ResourceLocation outputTargetId;
-    private final List<PostChainConfig.Uniform> uniforms;
-    private final List<PostPass.Input> inputs = new ArrayList<>();
+    private final Map<String, GpuBuffer> customUniforms = new HashMap<>();
+    private final MappableRingBuffer infoUbo;
+    private final List<PostPass.Input> inputs;
 
-    public PostPass(RenderPipeline renderPipeline, ResourceLocation resourceLocation, List<PostChainConfig.Uniform> list) {
+    public PostPass(RenderPipeline renderPipeline, ResourceLocation resourceLocation, Map<String, List<UniformValue>> map, List<PostPass.Input> list) {
         this.pipeline = renderPipeline;
         this.name = renderPipeline.getLocation().toString();
         this.outputTargetId = resourceLocation;
-        this.uniforms = list;
+        this.inputs = list;
+
+        for (Entry<String, List<UniformValue>> entry : map.entrySet()) {
+            List<UniformValue> list2 = entry.getValue();
+            if (!list2.isEmpty()) {
+                Std140SizeCalculator std140SizeCalculator = new Std140SizeCalculator();
+
+                for (UniformValue uniformValue : list2) {
+                    uniformValue.addSize(std140SizeCalculator);
+                }
+
+                int i = std140SizeCalculator.get();
+
+                try (MemoryStack memoryStack = MemoryStack.stackPush()) {
+                    Std140Builder std140Builder = Std140Builder.onStack(memoryStack, i);
+
+                    for (UniformValue uniformValue2 : list2) {
+                        uniformValue2.writeTo(std140Builder);
+                    }
+
+                    this.customUniforms
+                        .put(entry.getKey(), RenderSystem.getDevice().createBuffer(() -> this.name + " / " + entry.getKey(), 128, std140Builder.get()));
+                }
+            }
+        }
+
+        this.infoUbo = new MappableRingBuffer(this.name + " SamplerInfo", 130, (list.size() + 1) * 8);
     }
 
-    public void addInput(PostPass.Input input) {
-        this.inputs.add(input);
-    }
-
-    public void addToFrame(
-        FrameGraphBuilder frameGraphBuilder,
-        Map<ResourceLocation, ResourceHandle<RenderTarget>> map,
-        Matrix4f matrix4f,
-        @Nullable Consumer<RenderPass> consumer
-    ) {
+    public void addToFrame(FrameGraphBuilder frameGraphBuilder, Map<ResourceLocation, ResourceHandle<RenderTarget>> map, GpuBufferSlice gpuBufferSlice) {
         FramePass framePass = frameGraphBuilder.addPass(this.name);
 
         for (PostPass.Input input : this.inputs) {
@@ -67,56 +90,76 @@ public class PostPass {
             () -> {
                 RenderTarget renderTarget = resourceHandle.get();
                 RenderSystem.backupProjectionMatrix();
-                RenderSystem.setProjectionMatrix(matrix4f, ProjectionType.ORTHOGRAPHIC);
+                RenderSystem.setProjectionMatrix(gpuBufferSlice, ProjectionType.ORTHOGRAPHIC);
+                CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
+                List<Pair<String, GpuTexture>> list = this.inputs.stream().map(inputxx -> Pair.of(inputxx.samplerName(), inputxx.texture(map))).toList();
+
+                try (GpuBuffer.MappedView mappedView = commandEncoder.mapBuffer(this.infoUbo.currentBuffer(), false, true)) {
+                    Std140Builder std140Builder = Std140Builder.intoBuffer(mappedView.data());
+                    std140Builder.putVec2(renderTarget.width, renderTarget.height);
+
+                    for (Pair<String, GpuTexture> pair : list) {
+                        std140Builder.putVec2(pair.getSecond().getWidth(0), pair.getSecond().getHeight(0));
+                    }
+                }
+
                 GpuBuffer gpuBuffer = RenderSystem.getQuadVertexBuffer();
                 RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
                 GpuBuffer gpuBuffer2 = autoStorageIndexBuffer.getBuffer(6);
 
-                try (RenderPass renderPass = RenderSystem.getDevice()
-                        .createCommandEncoder()
-                        .createRenderPass(
-                            renderTarget.getColorTexture(),
-                            OptionalInt.empty(),
-                            renderTarget.useDepth ? renderTarget.getDepthTexture() : null,
-                            OptionalDouble.empty()
-                        )) {
+                try (RenderPass renderPass = commandEncoder.createRenderPass(
+                        renderTarget.getColorTexture(),
+                        OptionalInt.empty(),
+                        renderTarget.useDepth ? renderTarget.getDepthTexture() : null,
+                        OptionalDouble.empty()
+                    )) {
                     renderPass.setPipeline(this.pipeline);
-                    renderPass.setUniform("OutSize", renderTarget.width, renderTarget.height);
+                    RenderSystem.bindDefaultUniforms(renderPass);
+                    renderPass.setUniform("SamplerInfo", this.infoUbo.currentBuffer());
+
+                    for (Entry<String, GpuBuffer> entry : this.customUniforms.entrySet()) {
+                        renderPass.setUniform(entry.getKey(), entry.getValue());
+                    }
+
                     renderPass.setVertexBuffer(0, gpuBuffer);
                     renderPass.setIndexBuffer(gpuBuffer2, autoStorageIndexBuffer.type());
 
-                    for (PostPass.Input inputx : this.inputs) {
-                        inputx.bindTo(renderPass, map);
-                    }
-
-                    if (consumer != null) {
-                        consumer.accept(renderPass);
-                    }
-
-                    for (PostChainConfig.Uniform uniform : this.uniforms) {
-                        uniform.setOnRenderPass(renderPass);
+                    for (Pair<String, GpuTexture> pair2 : list) {
+                        renderPass.bindSampler(pair2.getFirst() + "Sampler", pair2.getSecond());
                     }
 
                     renderPass.drawIndexed(0, 6);
                 }
 
+                this.infoUbo.rotate();
                 RenderSystem.restoreProjectionMatrix();
 
-                for (PostPass.Input input2 : this.inputs) {
-                    input2.cleanup(map);
+                for (PostPass.Input inputx : this.inputs) {
+                    inputx.cleanup(map);
                 }
             }
         );
+    }
+
+    @Override
+    public void close() {
+        for (GpuBuffer gpuBuffer : this.customUniforms.values()) {
+            gpuBuffer.close();
+        }
+
+        this.infoUbo.close();
     }
 
     @Environment(EnvType.CLIENT)
     public interface Input {
         void addToPass(FramePass framePass, Map<ResourceLocation, ResourceHandle<RenderTarget>> map);
 
-        void bindTo(RenderPass renderPass, Map<ResourceLocation, ResourceHandle<RenderTarget>> map);
-
         default void cleanup(Map<ResourceLocation, ResourceHandle<RenderTarget>> map) {
         }
+
+        GpuTexture texture(Map<ResourceLocation, ResourceHandle<RenderTarget>> map);
+
+        String samplerName();
     }
 
     @Environment(EnvType.CLIENT)
@@ -136,23 +179,22 @@ public class PostPass {
         }
 
         @Override
-        public void bindTo(RenderPass renderPass, Map<ResourceLocation, ResourceHandle<RenderTarget>> map) {
+        public void cleanup(Map<ResourceLocation, ResourceHandle<RenderTarget>> map) {
+            if (this.bilinear) {
+                this.getHandle(map).get().setFilterMode(FilterMode.NEAREST);
+            }
+        }
+
+        @Override
+        public GpuTexture texture(Map<ResourceLocation, ResourceHandle<RenderTarget>> map) {
             ResourceHandle<RenderTarget> resourceHandle = this.getHandle(map);
             RenderTarget renderTarget = resourceHandle.get();
             renderTarget.setFilterMode(this.bilinear ? FilterMode.LINEAR : FilterMode.NEAREST);
             GpuTexture gpuTexture = this.depthBuffer ? renderTarget.getDepthTexture() : renderTarget.getColorTexture();
             if (gpuTexture == null) {
                 throw new IllegalStateException("Missing " + (this.depthBuffer ? "depth" : "color") + "texture for target " + this.targetId);
-            }
-
-            renderPass.bindSampler(this.samplerName + "Sampler", gpuTexture);
-            renderPass.setUniform(this.samplerName + "Size", renderTarget.width, renderTarget.height);
-        }
-
-        @Override
-        public void cleanup(Map<ResourceLocation, ResourceHandle<RenderTarget>> map) {
-            if (this.bilinear) {
-                this.getHandle(map).get().setFilterMode(FilterMode.NEAREST);
+            } else {
+                return gpuTexture;
             }
         }
     }
@@ -164,9 +206,8 @@ public class PostPass {
         }
 
         @Override
-        public void bindTo(RenderPass renderPass, Map<ResourceLocation, ResourceHandle<RenderTarget>> map) {
-            renderPass.bindSampler(this.samplerName + "Sampler", this.texture.getTexture());
-            renderPass.setUniform(this.samplerName + "Size", this.width, this.height);
+        public GpuTexture texture(Map<ResourceLocation, ResourceHandle<RenderTarget>> map) {
+            return this.texture.getTexture();
         }
     }
 }

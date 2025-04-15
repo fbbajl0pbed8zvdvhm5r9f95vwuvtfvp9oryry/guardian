@@ -118,12 +118,11 @@ public class LocalPlayer extends AbstractClientPlayer {
     private boolean lastOnGround;
     private boolean lastHorizontalCollision;
     private boolean crouching;
-    private boolean wasShiftKeyDown;
     private boolean wasSprinting;
     private int positionReminder;
     private boolean flashOnSetHealth;
     public ClientInput input = new ClientInput();
-    private Input lastSentInput = Input.EMPTY;
+    private Input lastSentInput;
     protected final Minecraft minecraft;
     protected int sprintTriggerTime;
     public int experienceDisplayStartTick;
@@ -152,16 +151,16 @@ public class LocalPlayer extends AbstractClientPlayer {
         ClientPacketListener clientPacketListener,
         StatsCounter statsCounter,
         ClientRecipeBook clientRecipeBook,
-        boolean bl,
-        boolean bl2
+        Input input,
+        boolean bl
     ) {
         super(clientLevel, clientPacketListener.getLocalGameProfile());
         this.minecraft = minecraft;
         this.connection = clientPacketListener;
         this.stats = statsCounter;
         this.recipeBook = clientRecipeBook;
-        this.wasShiftKeyDown = bl;
-        this.wasSprinting = bl2;
+        this.lastSentInput = input;
+        this.wasSprinting = bl;
         this.ambientSoundHandlers.add(new UnderwaterAmbientSoundHandler(this, minecraft.getSoundManager()));
         this.ambientSoundHandlers.add(new BubbleColumnAmbientSoundHandler(this));
         this.ambientSoundHandlers.add(new BiomeAmbientSoundsHandler(this, minecraft.getSoundManager(), clientLevel.getBiomeManager()));
@@ -209,7 +208,6 @@ public class LocalPlayer extends AbstractClientPlayer {
         if (this.hasClientLoaded()) {
             this.dropSpamThrottler.tick();
             super.tick();
-            this.sendShiftKeyState();
             if (!this.lastSentInput.equals(this.input.keyPresses)) {
                 this.connection.send(new ServerboundPlayerInputPacket(this.input.keyPresses));
                 this.lastSentInput = this.input.keyPresses;
@@ -279,17 +277,6 @@ public class LocalPlayer extends AbstractClientPlayer {
             this.lastOnGround = this.onGround();
             this.lastHorizontalCollision = this.horizontalCollision;
             this.autoJumpEnabled = this.minecraft.options.autoJump().get();
-        }
-    }
-
-    private void sendShiftKeyState() {
-        boolean bl = this.isShiftKeyDown();
-        if (bl != this.wasShiftKeyDown) {
-            ServerboundPlayerCommandPacket.Action action = bl
-                ? ServerboundPlayerCommandPacket.Action.PRESS_SHIFT_KEY
-                : ServerboundPlayerCommandPacket.Action.RELEASE_SHIFT_KEY;
-            this.connection.send(new ServerboundPlayerCommandPacket(this, action));
-            this.wasShiftKeyDown = bl;
         }
     }
 
@@ -1187,6 +1174,10 @@ public class LocalPlayer extends AbstractClientPlayer {
 
     public TickThrottler getDropSpamThrottler() {
         return this.dropSpamThrottler;
+    }
+
+    public Input getLastSentInput() {
+        return this.lastSentInput;
     }
 }
 

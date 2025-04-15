@@ -237,8 +237,11 @@ public class V99 extends Schema {
         schema.registerType(
             false,
             References.LEVEL,
-            () -> DSL.optionalFields("CustomBossEvents", DSL.compoundList(DSL.optionalFields("Name", References.TEXT_COMPONENT.in(schema))))
+            () -> DSL.optionalFields(
+                "CustomBossEvents", DSL.compoundList(DSL.optionalFields("Name", References.TEXT_COMPONENT.in(schema))), References.LIGHTWEIGHT_LEVEL.in(schema)
+            )
         );
+        schema.registerType(false, References.LIGHTWEIGHT_LEVEL, DSL::remainder);
         schema.registerType(
             false,
             References.PLAYER,

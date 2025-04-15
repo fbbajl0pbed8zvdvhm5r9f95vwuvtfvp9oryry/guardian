@@ -94,9 +94,12 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
         int k = (this.width - this.imageWidth) / 2;
         int l = (this.height - this.imageHeight) / 2;
         guiGraphics.blit(RenderPipelines.GUI_TEXTURED, ENCHANTING_TABLE_LOCATION, k, l, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
+        guiGraphics.depthTreeUp();
         this.renderBook(guiGraphics, k, l);
+        guiGraphics.depthTreeBack();
         EnchantmentNames.getInstance().initSeed(this.menu.getEnchantmentSeed());
         int m = this.menu.getGoldCount();
+        guiGraphics.depthTreeUp();
 
         for (int n = 0; n < 3; n++) {
             int o = k + 60;
@@ -111,6 +114,7 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
                 int s = 6839882;
                 if ((m < n + 1 || this.minecraft.player.experienceLevel < q) && !this.minecraft.player.hasInfiniteMaterials()) {
                     guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ENCHANTMENT_SLOT_DISABLED_SPRITE, o, l + 14 + 19 * n, 108, 19);
+                    guiGraphics.depthTreeUp();
                     guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, DISABLED_LEVEL_SPRITES[n], o + 1, l + 15 + 19 * n, 16, 16);
                     guiGraphics.drawWordWrap(this.font, formattedText, p, l + 16 + 19 * n, r, (s & 16711422) >> 1, false);
                     s = 4226832;
@@ -124,14 +128,18 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
                         guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ENCHANTMENT_SLOT_SPRITE, o, l + 14 + 19 * n, 108, 19);
                     }
 
+                    guiGraphics.depthTreeUp();
                     guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ENABLED_LEVEL_SPRITES[n], o + 1, l + 15 + 19 * n, 16, 16);
                     guiGraphics.drawWordWrap(this.font, formattedText, p, l + 16 + 19 * n, r, s, false);
                     s = 8453920;
                 }
 
                 guiGraphics.drawString(this.font, string, p + 86 - this.font.width(string), l + 16 + 19 * n + 7, s);
+                guiGraphics.depthTreeBack();
             }
         }
+
+        guiGraphics.depthTreeBack();
     }
 
     private void renderBook(GuiGraphics guiGraphics, int i, int j) {

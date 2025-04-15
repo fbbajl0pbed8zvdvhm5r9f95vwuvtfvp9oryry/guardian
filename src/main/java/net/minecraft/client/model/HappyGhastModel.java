@@ -29,48 +29,66 @@ public class HappyGhastModel extends EntityModel<HappyGhastRenderState> {
         }
     }
 
-    public static LayerDefinition createBodyLayer(boolean bl) {
+    public static LayerDefinition createBodyLayer(boolean bl, CubeDeformation cubeDeformation) {
         MeshDefinition meshDefinition = new MeshDefinition();
         PartDefinition partDefinition = meshDefinition.getRoot();
         PartDefinition partDefinition2 = partDefinition.addOrReplaceChild(
             "body",
-            CubeListBuilder.create().texOffs(0, 0).addBox(-8.0F, -8.0F, -8.0F, 16.0F, 16.0F, 16.0F, new CubeDeformation(0.0F)),
+            CubeListBuilder.create().texOffs(0, 0).addBox(-8.0F, -8.0F, -8.0F, 16.0F, 16.0F, 16.0F, cubeDeformation),
             PartPose.offset(0.0F, 16.0F, 0.0F)
         );
         if (bl) {
             partDefinition2.addOrReplaceChild(
                 "inner_body",
-                CubeListBuilder.create().texOffs(0, 32).addBox(-8.0F, -16.0F, -8.0F, 16.0F, 16.0F, 16.0F, new CubeDeformation(-0.5F)),
+                CubeListBuilder.create().texOffs(0, 32).addBox(-8.0F, -16.0F, -8.0F, 16.0F, 16.0F, 16.0F, cubeDeformation.extend(-0.5F)),
                 PartPose.offset(0.0F, 8.0F, 0.0F)
             );
         }
 
         partDefinition2.addOrReplaceChild(
-            PartNames.tentacle(0), CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 5.0F, 2.0F), PartPose.offset(-3.75F, 7.0F, -5.0F)
+            PartNames.tentacle(0),
+            CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 5.0F, 2.0F, cubeDeformation),
+            PartPose.offset(-3.75F, 7.0F, -5.0F)
         );
         partDefinition2.addOrReplaceChild(
-            PartNames.tentacle(1), CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 7.0F, 2.0F), PartPose.offset(1.25F, 7.0F, -5.0F)
+            PartNames.tentacle(1),
+            CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 7.0F, 2.0F, cubeDeformation),
+            PartPose.offset(1.25F, 7.0F, -5.0F)
         );
         partDefinition2.addOrReplaceChild(
-            PartNames.tentacle(2), CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 4.0F, 2.0F), PartPose.offset(6.25F, 7.0F, -5.0F)
+            PartNames.tentacle(2),
+            CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 4.0F, 2.0F, cubeDeformation),
+            PartPose.offset(6.25F, 7.0F, -5.0F)
         );
         partDefinition2.addOrReplaceChild(
-            PartNames.tentacle(3), CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 5.0F, 2.0F), PartPose.offset(-6.25F, 7.0F, 0.0F)
+            PartNames.tentacle(3),
+            CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 5.0F, 2.0F, cubeDeformation),
+            PartPose.offset(-6.25F, 7.0F, 0.0F)
         );
         partDefinition2.addOrReplaceChild(
-            PartNames.tentacle(4), CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 5.0F, 2.0F), PartPose.offset(-1.25F, 7.0F, 0.0F)
+            PartNames.tentacle(4),
+            CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 5.0F, 2.0F, cubeDeformation),
+            PartPose.offset(-1.25F, 7.0F, 0.0F)
         );
         partDefinition2.addOrReplaceChild(
-            PartNames.tentacle(5), CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 7.0F, 2.0F), PartPose.offset(3.75F, 7.0F, 0.0F)
+            PartNames.tentacle(5),
+            CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 7.0F, 2.0F, cubeDeformation),
+            PartPose.offset(3.75F, 7.0F, 0.0F)
         );
         partDefinition2.addOrReplaceChild(
-            PartNames.tentacle(6), CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 8.0F, 2.0F), PartPose.offset(-3.75F, 7.0F, 5.0F)
+            PartNames.tentacle(6),
+            CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 8.0F, 2.0F, cubeDeformation),
+            PartPose.offset(-3.75F, 7.0F, 5.0F)
         );
         partDefinition2.addOrReplaceChild(
-            PartNames.tentacle(7), CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 8.0F, 2.0F), PartPose.offset(1.25F, 7.0F, 5.0F)
+            PartNames.tentacle(7),
+            CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 8.0F, 2.0F, cubeDeformation),
+            PartPose.offset(1.25F, 7.0F, 5.0F)
         );
         partDefinition2.addOrReplaceChild(
-            PartNames.tentacle(8), CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 5.0F, 2.0F), PartPose.offset(6.25F, 7.0F, 5.0F)
+            PartNames.tentacle(8),
+            CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 5.0F, 2.0F, cubeDeformation),
+            PartPose.offset(6.25F, 7.0F, 5.0F)
         );
         return LayerDefinition.create(meshDefinition, 64, 64).apply(MeshTransformer.scaling(4.0F));
     }

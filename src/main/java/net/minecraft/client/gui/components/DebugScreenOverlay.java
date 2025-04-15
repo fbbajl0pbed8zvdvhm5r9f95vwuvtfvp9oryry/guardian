@@ -3,9 +3,8 @@ package net.minecraft.client.gui.components;
 import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import com.mojang.blaze3d.buffers.BufferType;
-import com.mojang.blaze3d.buffers.BufferUsage;
 import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.GLX;
@@ -52,8 +51,8 @@ import net.minecraft.client.gui.components.debugchart.FpsDebugChart;
 import net.minecraft.client.gui.components.debugchart.PingDebugChart;
 import net.minecraft.client.gui.components.debugchart.ProfilerPieChart;
 import net.minecraft.client.gui.components.debugchart.TpsDebugChart;
-import net.minecraft.client.gui.render.GuiLayer;
 import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.client.renderer.DynamicUniforms;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
@@ -94,7 +93,10 @@ import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
+import org.joml.Vector3f;
+import org.joml.Vector4f;
 
 @Environment(EnvType.CLIENT)
 public class DebugScreenOverlay {
@@ -168,8 +170,7 @@ public class DebugScreenOverlay {
             bufferBuilder.addVertex(0.0F, 0.0F, 1.0F).setColor(-8421377).setNormal(0.0F, 0.0F, 1.0F);
 
             try (MeshData meshData = bufferBuilder.buildOrThrow()) {
-                this.crosshairBuffer = RenderSystem.getDevice()
-                    .createBuffer(() -> "Crosshair vertex buffer", BufferType.VERTICES, BufferUsage.STATIC_WRITE, meshData.vertexBuffer());
+                this.crosshairBuffer = RenderSystem.getDevice().createBuffer(() -> "Crosshair vertex buffer", 32, meshData.vertexBuffer());
             }
         }
     }
@@ -187,6 +188,7 @@ public class DebugScreenOverlay {
         this.liquid = entity.pick(20.0, 0.0F, true);
         this.drawGameInformation(guiGraphics);
         this.drawSystemInformation(guiGraphics);
+        guiGraphics.nextStratum();
         this.profilerPieChart.setBottomOffset(10);
         if (this.renderFpsCharts) {
             int i = guiGraphics.guiWidth();
@@ -213,9 +215,7 @@ public class DebugScreenOverlay {
         }
 
         try (Zone zone = profilerFiller.zone("profilerPie")) {
-            guiGraphics.pushGuiLayer(GuiLayer.DEBUG_OVERLAY_PROFILER_CHART);
             this.profilerPieChart.render(guiGraphics);
-            guiGraphics.popGuiLayer();
         }
 
         profilerFiller.pop();
@@ -257,6 +257,8 @@ public class DebugScreenOverlay {
             }
         }
 
+        guiGraphics.depthTreeUp();
+
         for (int n = 0; n < list.size(); n++) {
             String string2 = list.get(n);
             if (!Strings.isNullOrEmpty(string2)) {
@@ -266,6 +268,8 @@ public class DebugScreenOverlay {
                 guiGraphics.drawString(this.font, string2, p, q, 14737632, false);
             }
         }
+
+        guiGraphics.depthTreeBack();
     }
 
     protected List<String> getGameInformation() {
@@ -717,25 +721,27 @@ public class DebugScreenOverlay {
         float f = 0.007F * this.minecraft.getWindow().getGuiScale();
         matrix4fStack.scale(-f, f, -f);
         RenderPipeline renderPipeline = RenderPipelines.LINES;
-        RenderSystem.setShaderColor(0.0F, 0.0F, 0.0F, 1.0F);
         RenderTarget renderTarget = Minecraft.getInstance().getMainRenderTarget();
         GpuTexture gpuTexture = renderTarget.getColorTexture();
         GpuTexture gpuTexture2 = renderTarget.getDepthTexture();
         GpuBuffer gpuBuffer = this.crosshairIndicies.getBuffer(18);
+        GpuBufferSlice[] gpuBufferSlices = RenderSystem.getDynamicUniforms()
+            .writeTransforms(
+                new DynamicUniforms.Transform(new Matrix4f(matrix4fStack), new Vector4f(0.0F, 0.0F, 0.0F, 1.0F), new Vector3f(), new Matrix4f(), 4.0F),
+                new DynamicUniforms.Transform(new Matrix4f(matrix4fStack), new Vector4f(1.0F, 1.0F, 1.0F, 1.0F), new Vector3f(), new Matrix4f(), 2.0F)
+            );
 
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .createCommandEncoder()
                 .createRenderPass(gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
             renderPass.setPipeline(renderPipeline);
-            RenderSystem.setShaderColor(0.0F, 0.0F, 0.0F, 1.0F);
-            RenderSystem.lineWidth(4.0F);
+            RenderSystem.bindDefaultUniforms(renderPass);
             renderPass.setVertexBuffer(0, this.crosshairBuffer);
             renderPass.setIndexBuffer(gpuBuffer, this.crosshairIndicies.type());
+            renderPass.setUniform("DynamicTransforms", gpuBufferSlices[0]);
             renderPass.drawIndexed(0, 18);
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            RenderSystem.lineWidth(2.0F);
+            renderPass.setUniform("DynamicTransforms", gpuBufferSlices[1]);
             renderPass.drawIndexed(0, 18);
-            RenderSystem.lineWidth(1.0F);
         }
 
         matrix4fStack.popMatrix();
