@@ -203,8 +203,13 @@ public class Schema1460 extends IdentifierNormalizingSchema {
         schema.registerType(
             false,
             TypeReferences.LEVEL,
-            () -> DSL.optionalFields("CustomBossEvents", DSL.compoundList(DSL.optionalFields("Name", TypeReferences.TEXT_COMPONENT.in(schema))))
+            () -> DSL.optionalFields(
+                "CustomBossEvents",
+                DSL.compoundList(DSL.optionalFields("Name", TypeReferences.TEXT_COMPONENT.in(schema))),
+                TypeReferences.LIGHTWEIGHT_LEVEL.in(schema)
+            )
         );
+        schema.registerType(false, TypeReferences.LIGHTWEIGHT_LEVEL, DSL::remainder);
         schema.registerType(false, TypeReferences.RECIPE, () -> DSL.constType(getIdentifierType()));
         schema.registerType(
             false,

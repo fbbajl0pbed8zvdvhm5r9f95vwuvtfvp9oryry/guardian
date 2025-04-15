@@ -28,7 +28,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.Vec3i;
-import net.minecraft.world.Heightmap;
+import net.minecraft.world.poi.PointOfInterestStorage;
+import net.minecraft.world.poi.PointOfInterestTypes;
 
 public class TestInstanceUtil {
     public static final int field_51468 = 10;
@@ -115,13 +116,11 @@ public class TestInstanceUtil {
     }
 
     public static Stream<BlockPos> findTestInstanceBlocks(BlockPos pos, int radius, ServerWorld world) {
-        BlockBox blockBox = createBox(pos, radius, world);
-        return BlockPos.stream(blockBox).filter(blockPos -> world.getBlockState(blockPos).isOf(Blocks.TEST_INSTANCE_BLOCK)).map(BlockPos::toImmutable);
-    }
-
-    private static BlockBox createBox(BlockPos pos, int radius, ServerWorld world) {
-        BlockPos blockPos = BlockPos.ofFloored(pos.getX(), world.getTopPosition(Heightmap.Type.WORLD_SURFACE, pos).getY(), pos.getZ());
-        return new BlockBox(blockPos).expand(radius, 10, radius);
+        return world.getPointOfInterestStorage()
+            .getPositions(
+                poiType -> poiType.matchesKey(PointOfInterestTypes.TEST_INSTANCE), poiPos -> true, pos, radius, PointOfInterestStorage.OccupationStatus.ANY
+            )
+            .map(BlockPos::toImmutable);
     }
 
     public static Stream<BlockPos> findTargetedTestInstanceBlock(BlockPos pos, Entity entity, ServerWorld world) {

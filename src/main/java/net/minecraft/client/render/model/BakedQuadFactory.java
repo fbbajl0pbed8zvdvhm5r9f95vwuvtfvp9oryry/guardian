@@ -14,19 +14,17 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.MatrixUtil;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
-import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
-import org.joml.Vector4f;
 
 @Environment(EnvType.CLIENT)
 public class BakedQuadFactory {
     public static final int field_32796 = 8;
-    private static final float MIN_SCALE = 1.0F / (float)Math.cos((float) (Math.PI / 8)) - 1.0F;
-    private static final float MAX_SCALE = 1.0F / (float)Math.cos((float) (Math.PI / 4)) - 1.0F;
     public static final int field_32797 = 4;
     private static final int field_32799 = 3;
     public static final int field_32798 = 4;
+    private static final Vector3fc field_60149 = new Vector3f(1.0F, 1.0F, 1.0F);
+    private static final Vector3fc field_60150 = new Vector3f(0.5F, 0.5F, 0.5F);
 
     @VisibleForTesting
     static ModelElementFace.UV setDefaultUV(Vector3fc from, Vector3fc to, Direction facing) {
@@ -161,52 +159,39 @@ public class BakedQuadFactory {
 
     private static void rotateVertex(Vector3f vertex, @Nullable net.minecraft.client.render.model.json.ModelRotation rotation) {
         if (rotation != null) {
-            Vector3f vector3f;
-            Vector3f vector3f2;
-            switch (rotation.axis()) {
-                case X:
-                    vector3f = new Vector3f(1.0F, 0.0F, 0.0F);
-                    vector3f2 = new Vector3f(0.0F, 1.0F, 1.0F);
-                    break;
-                case Y:
-                    vector3f = new Vector3f(0.0F, 1.0F, 0.0F);
-                    vector3f2 = new Vector3f(1.0F, 0.0F, 1.0F);
-                    break;
-                case Z:
-                    vector3f = new Vector3f(0.0F, 0.0F, 1.0F);
-                    vector3f2 = new Vector3f(1.0F, 1.0F, 0.0F);
-                    break;
-                default:
-                    throw new IllegalArgumentException("There are only 3 axes");
-            }
-
-            Quaternionf quaternionf = new Quaternionf().rotationAxis(rotation.angle() * (float) (Math.PI / 180.0), vector3f);
-            if (rotation.rescale()) {
-                if (Math.abs(rotation.angle()) == 22.5F) {
-                    vector3f2.mul(MIN_SCALE);
-                } else {
-                    vector3f2.mul(MAX_SCALE);
-                }
-
-                vector3f2.add(1.0F, 1.0F, 1.0F);
-            } else {
-                vector3f2.set(1.0F, 1.0F, 1.0F);
-            }
-
-            transformVertex(vertex, new Vector3f(rotation.origin()), new Matrix4f().rotation(quaternionf), vector3f2);
+            Vector3fc vector3fc = rotation.axis().getPositiveDirection().getFloatVector();
+            Matrix4fc matrix4fc = new Matrix4f().rotation(rotation.angle() * (float) (Math.PI / 180.0), vector3fc);
+            Vector3fc vector3fc2 = rotation.rescale() ? method_71135(rotation) : field_60149;
+            transformVertex(vertex, rotation.origin(), matrix4fc, vector3fc2);
         }
+    }
+
+    private static Vector3fc method_71135(net.minecraft.client.render.model.json.ModelRotation modelRotation) {
+        if (modelRotation.angle() == 0.0F) {
+            return field_60149;
+        }
+
+        float f = Math.abs(modelRotation.angle());
+        float g = 1.0F / MathHelper.cos(f * (float) (Math.PI / 180.0));
+
+        return switch (modelRotation.axis()) {
+            case X -> new Vector3f(1.0F, g, g);
+            case Y -> new Vector3f(g, 1.0F, g);
+            case Z -> new Vector3f(g, g, 1.0F);
+        };
     }
 
     private static void transformVertex(Vector3f vertex, AffineTransformation transformation) {
         if (transformation != AffineTransformation.identity()) {
-            transformVertex(vertex, new Vector3f(0.5F, 0.5F, 0.5F), transformation.getMatrix(), new Vector3f(1.0F, 1.0F, 1.0F));
+            transformVertex(vertex, field_60150, transformation.getMatrix(), field_60149);
         }
     }
 
     private static void transformVertex(Vector3f vertex, Vector3fc vector3fc, Matrix4fc matrix4fc, Vector3fc vector3fc2) {
-        Vector4f vector4f = matrix4fc.transform(new Vector4f(vertex.x() - vector3fc.x(), vertex.y() - vector3fc.y(), vertex.z() - vector3fc.z(), 1.0F));
-        vector4f.mul(new Vector4f(vector3fc2, 1.0F));
-        vertex.set(vector4f.x() + vector3fc.x(), vector4f.y() + vector3fc.y(), vector4f.z() + vector3fc.z());
+        vertex.sub(vector3fc);
+        matrix4fc.transformPosition(vertex);
+        vertex.mul(vector3fc2);
+        vertex.add(vector3fc);
     }
 
     private static Direction decodeDirection(int[] rotationMatrix) {

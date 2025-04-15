@@ -1210,7 +1210,6 @@ public class SoundEvents {
     public static final SoundEvent BLOCK_POWDER_SNOW_HIT = register("block.powder_snow.hit");
     public static final SoundEvent BLOCK_POWDER_SNOW_PLACE = register("block.powder_snow.place");
     public static final SoundEvent BLOCK_POWDER_SNOW_STEP = register("block.powder_snow.step");
-    public static final SoundEvent ENTITY_PUFFER_FISH_AMBIENT = register("entity.puffer_fish.ambient");
     public static final SoundEvent ENTITY_PUFFER_FISH_BLOW_OUT = register("entity.puffer_fish.blow_out");
     public static final SoundEvent ENTITY_PUFFER_FISH_BLOW_UP = register("entity.puffer_fish.blow_up");
     public static final SoundEvent ENTITY_PUFFER_FISH_DEATH = register("entity.puffer_fish.death");
@@ -1303,6 +1302,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_SHEEP_HURT = register("entity.sheep.hurt");
     public static final SoundEvent ENTITY_SHEEP_SHEAR = register("entity.sheep.shear");
     public static final SoundEvent ENTITY_SHEEP_STEP = register("entity.sheep.step");
+    public static final SoundEvent ITEM_SHEARS_SNIP = register("item.shears.snip");
     public static final RegistryEntry.Reference<SoundEvent> ITEM_SHIELD_BLOCK = registerReference("item.shield.block");
     public static final RegistryEntry.Reference<SoundEvent> ITEM_SHIELD_BREAK = registerReference("item.shield.break");
     public static final SoundEvent BLOCK_SHROOMLIGHT_BREAK = register("block.shroomlight.break");

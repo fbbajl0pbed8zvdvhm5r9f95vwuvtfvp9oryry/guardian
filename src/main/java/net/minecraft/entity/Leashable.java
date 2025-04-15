@@ -1,10 +1,14 @@
 package net.minecraft.entity;
 
+import com.google.common.collect.ImmutableList;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.entity.decoration.LeashKnotEntity;
 import net.minecraft.item.Items;
@@ -13,12 +17,25 @@ import net.minecraft.network.packet.s2c.play.EntityAttachS2CPacket;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Uuids;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameRules;
+import net.minecraft.world.World;
 
 public interface Leashable {
     String LEASH_NBT_KEY = "leash";
-    double MAX_LEASH_LENGTH = 10.0;
-    double SHORT_LEASH_LENGTH = 6.0;
+    double DEFAULT_SNAPPING_DISTANCE = 12.0;
+    double DEFAULT_ELASTIC_DISTANCE = 6.0;
+    double field_60003 = 16.0;
+    Vec3d ELASTICITY_MULTIPLIER = new Vec3d(0.8, 0.2, 0.8);
+    float field_59997 = 0.7F;
+    double field_59998 = 10.0;
+    double field_59999 = 0.11;
+    List<Vec3d> HELD_ENTITY_ATTACHMENT_POINT = ImmutableList.of(new Vec3d(0.0, 0.5, 0.5));
+    List<Vec3d> LEASH_HOLDER_ATTACHMENT_POINT = ImmutableList.of(new Vec3d(0.0, 0.5, 0.0));
+    List<Vec3d> QUAD_LEASH_ATTACHMENT_POINTS = ImmutableList.of(
+        new Vec3d(-0.5, 0.5, 0.5), new Vec3d(-0.5, 0.5, -0.5), new Vec3d(0.5, 0.5, -0.5), new Vec3d(0.5, 0.5, 0.5)
+    );
 
     @Nullable
     Leashable.LeashData getLeashData();
@@ -33,8 +50,16 @@ public interface Leashable {
         return this.getLeashData() != null;
     }
 
-    default boolean canLeashAttachTo() {
-        return this.canBeLeashed() && !this.isLeashed();
+    default boolean canBeLeashedTo(Entity entity) {
+        if (this == entity) {
+            return false;
+        } else {
+            return this.getDistanceToCenter(entity) > this.getLeashSnappingDistance() ? false : this.canBeLeashed();
+        }
+    }
+
+    default double getDistanceToCenter(Entity entity) {
+        return entity.getBoundingBox().getCenter().distanceTo(((Entity)this).getBoundingBox().getCenter());
     }
 
     default boolean canBeLeashed() {
@@ -105,6 +130,8 @@ public interface Leashable {
                 if (sendPacket) {
                     serverWorld.getChunkManager().sendToOtherNearbyPlayers(entity, new EntityAttachS2CPacket(entity, null));
                 }
+
+                leashData.leashHolder.onHeldLeashUpdate(entity);
             }
         }
     }
@@ -126,55 +153,143 @@ public interface Leashable {
 
             Entity entity2 = entity.getLeashHolder();
             if (entity2 != null && entity2.getWorld() == entity.getWorld()) {
-                float f = entity.distanceTo(entity2);
-                if (!entity.beforeLeashTick(entity2, f)) {
-                    return;
-                }
-
-                if (f > 10.0) {
-                    entity.breakLongLeash();
-                } else if (f > 6.0) {
-                    entity.applyLeashElasticity(entity2, f);
-                    entity.limitFallDistance();
+                double d = entity.getDistanceToCenter(entity2);
+                entity.beforeLeashTick(entity2);
+                if (d > entity.getLeashSnappingDistance()) {
+                    entity.snapLongLeash();
+                } else if (d > entity.getElasticLeashDistance() - entity2.getWidth() - entity.getWidth() && entity.applyElasticity(entity2, leashData)) {
+                    entity.onLongLeashTick();
                 } else {
                     entity.onShortLeashTick(entity2);
                 }
+
+                entity.setYaw((float)(entity.getYaw() - leashData.momentum));
+                leashData.momentum = leashData.momentum * getSlipperiness(entity);
             }
         }
     }
 
-    /**
-     * Called before the default leash-ticking logic.
-     * Subclasses can override this to add their own logic to it.
-     * 
-     * @return whether the default logic should run after this
-     * 
-     * @see Leashable#tickLeash
-     */
-    default boolean beforeLeashTick(Entity leashHolder, float distance) {
-        return true;
+    default void onLongLeashTick() {
+        Entity entity = (Entity)this;
+        entity.limitFallDistance();
     }
 
-    default void breakLongLeash() {
+    default double getLeashSnappingDistance() {
+        return 12.0;
+    }
+
+    default double getElasticLeashDistance() {
+        return 6.0;
+    }
+
+    static <E extends Entity & Leashable> float getSlipperiness(E entity) {
+        if (entity.isOnGround()) {
+            return entity.getWorld().getBlockState(entity.getVelocityAffectingPos()).getBlock().getSlipperiness() * 0.91F;
+        } else {
+            return entity.isInFluid() ? 0.8F : 0.91F;
+        }
+    }
+
+    default void beforeLeashTick(Entity leashHolder) {
+        leashHolder.tickHeldLeash(this);
+    }
+
+    default void snapLongLeash() {
         this.detachLeash();
     }
 
     default void onShortLeashTick(Entity entity) {
     }
 
-    default void applyLeashElasticity(Entity leashHolder, float distance) {
-        applyLeashElasticity((Entity & Leashable)this, leashHolder, distance);
+    default boolean applyElasticity(Entity leashHolder, Leashable.LeashData leashData) {
+        boolean bl = leashHolder.hasQuadLeashAttachmentPoints() && this.canUseQuadLeashAttachmentPoint();
+        List<Leashable.Elasticity> list = calculateLeashElasticities(
+            (Entity & Leashable)this,
+            leashHolder,
+            bl ? QUAD_LEASH_ATTACHMENT_POINTS : HELD_ENTITY_ATTACHMENT_POINT,
+            bl ? QUAD_LEASH_ATTACHMENT_POINTS : LEASH_HOLDER_ATTACHMENT_POINT
+        );
+        if (list.isEmpty()) {
+            return false;
+        }
+
+        Leashable.Elasticity elasticity = Leashable.Elasticity.sumOf(list).multiply(bl ? 0.25 : 1.0);
+        leashData.momentum = leashData.momentum + 10.0 * elasticity.torque();
+        Vec3d vec3d = leashHolder.getMovement().subtract(((Entity)this).getMovement());
+        ((Entity)this).addVelocityInternal(elasticity.force().multiply(ELASTICITY_MULTIPLIER).add(vec3d.multiply(0.11)));
+        return true;
     }
 
-    private static <E extends Entity & Leashable> void applyLeashElasticity(E entity, Entity leashHolder, float distance) {
-        double d = (leashHolder.getX() - entity.getX()) / distance;
-        double e = (leashHolder.getY() - entity.getY()) / distance;
-        double f = (leashHolder.getZ() - entity.getZ()) / distance;
-        entity.setVelocity(entity.getVelocity().add(Math.copySign(d * d * 0.4, d), Math.copySign(e * e * 0.4, e), Math.copySign(f * f * 0.4, f)));
+    private static <E extends Entity & Leashable> List<Leashable.Elasticity> calculateLeashElasticities(
+        E heldEntity, Entity leashHolder, List<Vec3d> heldEntityAttachmentPoints, List<Vec3d> leashHolderAttachmentPoints
+    ) {
+        double d = heldEntity.getElasticLeashDistance();
+        Vec3d vec3d = heldEntity.getMovement();
+        float f = heldEntity.getYaw() * (float) (Math.PI / 180.0);
+        Vec3d vec3d2 = new Vec3d(heldEntity.getWidth(), heldEntity.getHeight(), heldEntity.getWidth());
+        float g = leashHolder.getYaw() * (float) (Math.PI / 180.0);
+        Vec3d vec3d3 = new Vec3d(leashHolder.getWidth(), leashHolder.getHeight(), leashHolder.getWidth());
+        List<Leashable.Elasticity> list = new ArrayList<>();
+
+        for (int i = 0; i < heldEntityAttachmentPoints.size(); i++) {
+            Vec3d vec3d4 = heldEntityAttachmentPoints.get(i).multiply(vec3d2).rotateY(-f);
+            Vec3d vec3d5 = heldEntity.getPos().add(vec3d4);
+            Vec3d vec3d6 = leashHolderAttachmentPoints.get(i).multiply(vec3d3).rotateY(-g);
+            Vec3d vec3d7 = leashHolder.getPos().add(vec3d6);
+            calculateLeashElasticity(vec3d7, vec3d5, d, vec3d, vec3d4).ifPresent(list::add);
+        }
+
+        return list;
+    }
+
+    private static Optional<Leashable.Elasticity> calculateLeashElasticity(
+        Vec3d leashHolderAttachmentPos, Vec3d heldEntityAttachmentPos, double elasticDistance, Vec3d heldEntityMovement, Vec3d heldEntityAttachmentPoint
+    ) {
+        double d = heldEntityAttachmentPos.distanceTo(leashHolderAttachmentPos);
+        if (d < elasticDistance) {
+            return Optional.empty();
+        }
+
+        Vec3d vec3d = leashHolderAttachmentPos.subtract(heldEntityAttachmentPos).normalize().multiply(d - elasticDistance);
+        double e = Leashable.Elasticity.calculateTorque(heldEntityAttachmentPoint, vec3d);
+        boolean bl = heldEntityMovement.dotProduct(vec3d) >= 0.0;
+        if (bl) {
+            vec3d = vec3d.multiply(0.3F);
+        }
+
+        return Optional.of(new Leashable.Elasticity(vec3d, e));
+    }
+
+    default boolean canUseQuadLeashAttachmentPoint() {
+        return false;
+    }
+
+    default Vec3d[] getQuadLeashOffsets() {
+        return createQuadLeashOffsets((Entity)this, 0.0, 0.5, 0.5, 0.5);
+    }
+
+    static Vec3d[] createQuadLeashOffsets(Entity leashedEntity, double addedZOffset, double zOffset, double xOffset, double yOffset) {
+        float f = leashedEntity.getWidth();
+        double d = addedZOffset * f;
+        double e = zOffset * f;
+        double g = xOffset * f;
+        double h = yOffset * leashedEntity.getHeight();
+        return new Vec3d[]{new Vec3d(-g, h, e + d), new Vec3d(-g, h, -e + d), new Vec3d(g, h, -e + d), new Vec3d(g, h, e + d)};
+    }
+
+    default Vec3d getLeashOffset(float tickProgress) {
+        return this.getLeashOffset();
+    }
+
+    default Vec3d getLeashOffset() {
+        Entity entity = (Entity)this;
+        return new Vec3d(0.0, entity.getStandingEyeHeight(), entity.getWidth() * 0.4F);
     }
 
     default void attachLeash(Entity leashHolder, boolean sendPacket) {
-        attachLeash((Entity & Leashable)this, leashHolder, sendPacket);
+        if (this != leashHolder) {
+            attachLeash((Entity & Leashable)this, leashHolder, sendPacket);
+        }
     }
 
     private static <E extends Entity & Leashable> void attachLeash(E entity, Entity leashHolder, boolean sendPacket) {
@@ -183,7 +298,11 @@ public interface Leashable {
             leashData = new Leashable.LeashData(leashHolder);
             entity.setLeashData(leashData);
         } else {
+            Entity entity2 = leashData.leashHolder;
             leashData.setLeashHolder(leashHolder);
+            if (entity2 != null && entity2 != leashHolder) {
+                entity2.onHeldLeashUpdate(entity);
+            }
         }
 
         if (sendPacket && entity.getWorld() instanceof ServerWorld serverWorld) {
@@ -216,6 +335,56 @@ public interface Leashable {
         return leashData.leashHolder;
     }
 
+    static List<Leashable> collectLeashablesHeldBy(Entity leashHolder) {
+        return collectLeashablesAround(leashHolder, leashable -> leashable.getLeashHolder() == leashHolder);
+    }
+
+    static List<Leashable> collectLeashablesAround(Entity entity, Predicate<Leashable> leashablePredicate) {
+        return collectLeashablesAround(entity.getWorld(), entity.getBoundingBox().getCenter(), leashablePredicate);
+    }
+
+    static List<Leashable> collectLeashablesAround(World world, Vec3d pos, Predicate<Leashable> leashablePredicate) {
+        double d = 32.0;
+        Box box = Box.of(pos, 32.0, 32.0, 32.0);
+        return world.getEntitiesByClass(Entity.class, box, entity -> entity instanceof Leashable leashable && leashablePredicate.test(leashable))
+            .stream()
+            .map(Leashable.class::cast)
+            .toList();
+    }
+
+    record Elasticity(Vec3d force, double torque) {
+        static Leashable.Elasticity ZERO = new Leashable.Elasticity(Vec3d.ZERO, 0.0);
+
+        static double calculateTorque(Vec3d force, Vec3d force2) {
+            return force.z * force2.x - force.x * force2.z;
+        }
+
+        static Leashable.Elasticity sumOf(List<Leashable.Elasticity> elasticities) {
+            if (elasticities.isEmpty()) {
+                return ZERO;
+            }
+
+            double d = 0.0;
+            double e = 0.0;
+            double f = 0.0;
+            double g = 0.0;
+
+            for (Leashable.Elasticity elasticity : elasticities) {
+                Vec3d vec3d = elasticity.force;
+                d += vec3d.x;
+                e += vec3d.y;
+                f += vec3d.z;
+                g += elasticity.torque;
+            }
+
+            return new Leashable.Elasticity(new Vec3d(d, e, f), g);
+        }
+
+        public Leashable.Elasticity multiply(double value) {
+            return new Leashable.Elasticity(this.force.multiply(value), this.torque * value);
+        }
+    }
+
     final class LeashData {
         public static final Codec<Leashable.LeashData> CODEC = Codec.xor(Uuids.INT_STREAM_CODEC.fieldOf("UUID").codec(), BlockPos.CODEC)
             .xmap(
@@ -235,6 +404,7 @@ public interface Leashable {
         public Entity leashHolder;
         @Nullable
         public Either<UUID, BlockPos> unresolvedLeashData;
+        public double momentum;
 
         private LeashData(Either<UUID, BlockPos> unresolvedLeashData) {
             this.unresolvedLeashData = unresolvedLeashData;

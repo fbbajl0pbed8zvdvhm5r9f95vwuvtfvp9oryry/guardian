@@ -50,10 +50,8 @@ public class TitleScreen extends Screen {
     private static final float field_49900 = 2000.0F;
     @Nullable
     private SplashTextRenderer splashText;
-    private ButtonWidget buttonResetDemo;
     @Nullable
     private RealmsNotificationsScreen realmsNotificationGui;
-    private float backgroundAlpha = 1.0F;
     private boolean doBackgroundFade;
     private long backgroundFadeStart;
     private final LogoDrawer logoDrawer;
@@ -227,8 +225,8 @@ public class TitleScreen extends Screen {
                 .dimensions(this.width / 2 - 100, y, 200, 20)
                 .build()
         );
-        int var4;
-        this.buttonResetDemo = this.addDrawableChild(
+        int var5;
+        ButtonWidget buttonWidget = this.addDrawableChild(
             ButtonWidget.builder(
                     Text.translatable("menu.resetdemo"),
                     button -> {
@@ -253,11 +251,11 @@ public class TitleScreen extends Screen {
                         }
                     }
                 )
-                .dimensions(this.width / 2 - 100, var4 = y + spacingY, 200, 20)
+                .dimensions(this.width / 2 - 100, var5 = y + spacingY, 200, 20)
                 .build()
         );
-        this.buttonResetDemo.active = bl;
-        return var4;
+        buttonWidget.active = bl;
+        return var5;
     }
 
     private boolean canReadDemoWorldData() {
@@ -281,11 +279,9 @@ public class TitleScreen extends Screen {
             float g = (float)(Util.getMeasuringTimeMs() - this.backgroundFadeStart) / 2000.0F;
             if (g > 1.0F) {
                 this.doBackgroundFade = false;
-                this.backgroundAlpha = 1.0F;
             } else {
                 g = MathHelper.clamp(g, 0.0F, 1.0F);
                 f = MathHelper.clampedMap(g, 0.5F, 1.0F, 0.0F, 1.0F);
-                this.backgroundAlpha = MathHelper.clampedMap(g, 0.0F, 0.5F, 0.0F, 1.0F);
             }
 
             this.setWidgetAlpha(f);
@@ -293,11 +289,19 @@ public class TitleScreen extends Screen {
 
         this.renderPanoramaBackground(context, deltaTicks);
         int i = MathHelper.ceil(f * 255.0F) << 24;
-        if ((i & -67108864) != 0) {
+        if ((i & -67108864) == 0) {
+            if (this.logoDrawer.shouldIgnoreAlpha()) {
+                this.logoDrawer.draw(context, this.width, 1.0F);
+            }
+        } else {
             super.render(context, mouseX, mouseY, deltaTicks);
+            context.goDownLayer();
             this.logoDrawer.draw(context, this.width, f);
+            context.popLayer();
             if (this.splashText != null && !this.client.options.getHideSplashTexts().getValue()) {
+                context.goUpLayer();
                 this.splashText.render(context, this.width, this.textRenderer, i);
+                context.popLayer();
             }
 
             String string = "Minecraft " + SharedConstants.getGameVersion().name();
@@ -328,11 +332,6 @@ public class TitleScreen extends Screen {
 
     @Override
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-    }
-
-    @Override
-    protected void renderPanoramaBackground(DrawContext context, float deltaTicks) {
-        ROTATING_PANORAMA_RENDERER.render(context, this.width, this.height, this.backgroundAlpha, deltaTicks);
     }
 
     @Override

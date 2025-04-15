@@ -162,11 +162,6 @@ public class PufferfishEntity extends FishEntity {
     }
 
     @Override
-    protected SoundEvent getAmbientSound() {
-        return SoundEvents.ENTITY_PUFFER_FISH_AMBIENT;
-    }
-
-    @Override
     protected SoundEvent getDeathSound() {
         return SoundEvents.ENTITY_PUFFER_FISH_DEATH;
     }

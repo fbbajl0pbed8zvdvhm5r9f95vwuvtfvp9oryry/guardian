@@ -49,6 +49,7 @@ public class CartographyTableScreen extends HandledScreen<CartographyTableScreen
         boolean bl3 = itemStack.isOf(Items.GLASS_PANE);
         ItemStack itemStack2 = this.handler.getSlot(0).getStack();
         MapIdComponent mapIdComponent = itemStack2.get(DataComponentTypes.MAP_ID);
+        context.goUpLayer();
         boolean bl4 = false;
         MapState mapState;
         if (mapIdComponent != null) {
@@ -90,6 +91,7 @@ public class CartographyTableScreen extends HandledScreen<CartographyTableScreen
         } else if (cloneMode) {
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, DUPLICATED_MAP_TEXTURE, i + 67 + 16, j + 13, 50, 66);
             this.drawMap(context, mapId, mapState, i + 86, j + 16, 0.34F);
+            context.createNewRootLayer();
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, DUPLICATED_MAP_TEXTURE, i + 67, j + 13 + 16, 50, 66);
             this.drawMap(context, mapId, mapState, i + 70, j + 32, 0.34F);
         } else if (lockMode) {

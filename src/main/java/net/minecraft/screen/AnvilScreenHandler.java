@@ -17,6 +17,7 @@ import net.minecraft.item.Items;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.screen.slot.ForgingSlotsManager;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.util.StringHelper;
 import net.minecraft.util.math.MathHelper;
@@ -89,6 +90,12 @@ public class AnvilScreenHandler extends ForgingScreenHandler {
         }
 
         this.levelCost.set(0);
+        if (player instanceof ServerPlayerEntity serverPlayerEntity
+            && !StringHelper.isBlank(this.newItemName)
+            && !this.input.getStack(0).getName().getString().equals(this.newItemName)) {
+            serverPlayerEntity.getTextStream().filterText(this.newItemName);
+        }
+
         this.input.setStack(0, ItemStack.EMPTY);
         this.context.run((world, pos) -> {
             BlockState blockState = world.getBlockState(pos);

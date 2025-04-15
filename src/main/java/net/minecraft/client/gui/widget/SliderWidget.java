@@ -65,6 +65,7 @@ public abstract class SliderWidget extends ClickableWidget {
         context.drawGuiTexture(
             RenderPipelines.GUI_TEXTURED, this.getTexture(), this.getX(), this.getY(), this.getWidth(), this.getHeight(), ColorHelper.getWhite(this.alpha)
         );
+        context.goUpLayer();
         context.drawGuiTexture(
             RenderPipelines.GUI_TEXTURED,
             this.getHandleTexture(),
@@ -75,7 +76,9 @@ public abstract class SliderWidget extends ClickableWidget {
             ColorHelper.getWhite(this.alpha)
         );
         int i = this.active ? 16777215 : 10526880;
+        context.goUpLayer();
         this.drawScrollableText(context, minecraftClient.textRenderer, 2, i | MathHelper.ceil(this.alpha * 255.0F) << 24);
+        context.popLayers(2);
     }
 
     @Override

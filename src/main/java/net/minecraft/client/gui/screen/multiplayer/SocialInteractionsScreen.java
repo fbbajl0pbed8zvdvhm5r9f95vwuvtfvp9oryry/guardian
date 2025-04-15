@@ -57,6 +57,7 @@ public class SocialInteractionsScreen extends Screen {
     private final ThreePartsLayoutWidget layout = new ThreePartsLayoutWidget(this);
     @Nullable
     private final Screen parent;
+    @Nullable
     SocialInteractionsPlayerListWidget playerList;
     TextFieldWidget searchBox;
     private String currentSearch = "";
@@ -139,11 +140,18 @@ public class SocialInteractionsScreen extends Screen {
                 .build()
         );
         this.setCurrentTab(this.currentTab);
-        this.layout.addFooter(ButtonWidget.builder(ScreenTexts.DONE, buttonWidget -> this.close()).width(200).build());
-        this.layout.forEachChild(element -> {
-            ClickableWidget var10000 = this.addDrawableChild(element);
+        this.layout.addFooter(ButtonWidget.builder(ScreenTexts.DONE, button -> this.close()).width(200).build());
+        this.layout.forEachChild(child -> {
+            ClickableWidget var10000 = this.addDrawableChild(child);
         });
         this.refreshWidgetPositions();
+    }
+
+    @Override
+    public void onDisplayed() {
+        if (this.playerList != null) {
+            this.playerList.updateHasDraftReport();
+        }
     }
 
     @Override
@@ -219,7 +227,9 @@ public class SocialInteractionsScreen extends Screen {
         super.renderBackground(context, mouseX, mouseY, deltaTicks);
         int i = this.getSearchBoxX() + 3;
         context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, BACKGROUND_TEXTURE, i, 64, 236, this.getScreenHeight() + 16);
+        context.goUpLayer();
         context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, SEARCH_ICON_TEXTURE, i + 10, 76, 12, 12);
+        context.popLayer();
     }
 
     @Override

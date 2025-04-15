@@ -19,6 +19,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.JumpingMount;
 import net.minecraft.entity.LazyEntityReference;
+import net.minecraft.entity.Leashable;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.RideableInventory;
 import net.minecraft.entity.SpawnReason;
@@ -190,12 +191,21 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
     }
 
     @Override
-    public boolean beforeLeashTick(Entity leashHolder, float distance) {
-        if (distance > 6.0F && this.isEatingGrass()) {
+    public void onLongLeashTick() {
+        super.onLongLeashTick();
+        if (this.isEatingGrass()) {
             this.setEatingGrass(false);
         }
+    }
 
+    @Override
+    public boolean canUseQuadLeashAttachmentPoint() {
         return true;
+    }
+
+    @Override
+    public Vec3d[] getQuadLeashOffsets() {
+        return Leashable.createQuadLeashOffsets(this, 0.04, 0.52, 0.23, 0.87);
     }
 
     public boolean isEatingGrass() {

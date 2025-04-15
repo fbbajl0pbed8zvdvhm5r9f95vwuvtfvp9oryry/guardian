@@ -15,7 +15,6 @@ import net.minecraft.SharedConstants;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.GuiLayer;
 import net.minecraft.client.gui.screen.LoadingDisplay;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.world.WorldIcon;
@@ -294,6 +293,7 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
                     );
             }
 
+            context.pushCheckpoint();
             context.drawTextWithShadow(this.client.textRenderer, this.server.name, x + 32 + 3, y + 1, -1);
             List<OrderedText> list = this.client.textRenderer.wrapLines(this.server.label, entryWidth - 32 - 2);
 
@@ -301,9 +301,8 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
                 context.drawTextWithShadow(this.client.textRenderer, list.get(i), x + 32 + 3, y + 12 + 9 * i, -8355712);
             }
 
-            context.pushGuiLayer(GuiLayer.SCREEN_SLOT);
+            context.goUpLayer();
             this.draw(context, x, y, this.icon.getTextureId());
-            context.popGuiLayer();
             if (this.server.getStatus() == ServerInfo.Status.PINGING) {
                 int j = (int)(Util.getMeasuringTimeMs() / 100L + index * 2 & 7L);
                 if (j > 4) {
@@ -320,6 +319,7 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
 
             int k = x + entryWidth - 10 - 5;
             if (this.statusIconTexture != null) {
+                context.goUpLayer();
                 context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, this.statusIconTexture, k, y, 10, 8);
             }
 
@@ -346,11 +346,11 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
             }
 
             if (this.client.options.getTouchscreen().getValue() || hovered) {
-                context.pushGuiLayer(GuiLayer.SCREEN_SLOT_HIGHLIGHT_FRONT);
+                context.goUpLayer();
                 context.fill(x, y, x + 32, y + 32, -1601138544);
                 int n = mouseX - x;
                 int o = mouseY - y;
-                context.putGuiLayerLast(GuiLayer.SCREEN_SLOT_ICON_ABOVE_HIGHLIGHT);
+                context.goUpLayer();
                 if (this.canConnect()) {
                     if (n < 32 && n > 16) {
                         context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, MultiplayerServerListWidget.JOIN_HIGHLIGHTED_TEXTURE, x, y, 32, 32);
@@ -374,9 +374,9 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
                         context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, MultiplayerServerListWidget.MOVE_DOWN_TEXTURE, x, y, 32, 32);
                     }
                 }
-
-                context.popGuiLayer();
             }
+
+            context.popCheckpoint();
         }
 
         private void update() {

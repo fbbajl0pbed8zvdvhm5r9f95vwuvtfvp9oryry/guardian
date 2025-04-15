@@ -118,7 +118,9 @@ public abstract class TextIconButtonWidget extends ButtonWidget {
             super.renderWidget(context, mouseX, mouseY, deltaTicks);
             int i = this.getX() + this.getWidth() / 2 - this.textureWidth / 2;
             int j = this.getY() + this.getHeight() / 2 - this.textureHeight / 2;
+            context.goUpLayer();
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, this.texture, i, j, this.textureWidth, this.textureHeight);
+            context.popLayer();
         }
 
         @Override
@@ -146,7 +148,9 @@ public abstract class TextIconButtonWidget extends ButtonWidget {
             super.renderWidget(context, mouseX, mouseY, deltaTicks);
             int i = this.getX() + this.getWidth() - this.textureWidth - 2;
             int j = this.getY() + this.getHeight() / 2 - this.textureHeight / 2;
+            context.goUpLayer();
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, this.texture, i, j, this.textureWidth, this.textureHeight);
+            context.popLayer();
         }
 
         @Override

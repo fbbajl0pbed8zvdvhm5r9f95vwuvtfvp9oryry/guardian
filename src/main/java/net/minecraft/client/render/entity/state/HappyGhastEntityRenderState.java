@@ -8,5 +8,6 @@ import net.minecraft.item.ItemStack;
 public class HappyGhastEntityRenderState extends LivingEntityRenderState {
     public ItemStack harnessStack = ItemStack.EMPTY;
     public boolean hasPassengers;
+    public boolean hasRopes;
 }
 

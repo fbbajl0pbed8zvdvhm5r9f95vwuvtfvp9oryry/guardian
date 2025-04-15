@@ -1,6 +1,8 @@
 package com.mojang.blaze3d.systems;
 
 import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import com.mojang.blaze3d.buffers.GpuFence;
 import com.mojang.blaze3d.textures.GpuTexture;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
@@ -29,11 +31,11 @@ public interface CommandEncoder {
 
     void clearDepthTexture(GpuTexture texture, double depth);
 
-    void writeToBuffer(GpuBuffer target, ByteBuffer source, int offset);
+    void writeToBuffer(GpuBufferSlice slice, ByteBuffer source);
 
-    GpuBuffer.ReadView readBuffer(GpuBuffer source);
+    GpuBuffer.MappedView mapBuffer(GpuBuffer buffer, boolean read, boolean write);
 
-    GpuBuffer.ReadView readBuffer(GpuBuffer source, int offset, int count);
+    GpuBuffer.MappedView mapBuffer(GpuBufferSlice slice, boolean read, boolean write);
 
     void writeToTexture(GpuTexture target, NativeImage source);
 
@@ -50,5 +52,7 @@ public interface CommandEncoder {
     void copyTextureToTexture(GpuTexture target, GpuTexture source, int mipLevel, int intoX, int intoY, int sourceX, int sourceY, int width, int height);
 
     void presentTexture(GpuTexture texture);
+
+    GpuFence createFence();
 }
 

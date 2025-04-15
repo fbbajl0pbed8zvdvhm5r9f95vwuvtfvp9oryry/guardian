@@ -28,7 +28,6 @@ import net.minecraft.SharedConstants;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.GuiLayer;
 import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.FatalErrorScreen;
 import net.minecraft.client.gui.screen.LoadingDisplay;
@@ -370,9 +369,9 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
             context.drawTextWithShadow(this.client.textRenderer, text, x + 32 + 3, y + 9 + 9 + 3, -8355712);
             context.drawTexture(RenderPipelines.GUI_TEXTURED, this.icon.getTextureId(), x, y, 0.0F, 0.0F, 32, 32, 32, 32);
             if (this.client.options.getTouchscreen().getValue() || hovered) {
-                context.pushGuiLayer(GuiLayer.SCREEN_SLOT_HIGHLIGHT_FRONT);
+                context.goUpLayer();
                 context.fill(x, y, x + 32, y + 32, -1601138544);
-                context.putGuiLayerLast(GuiLayer.SCREEN_SLOT_ICON_ABOVE_HIGHLIGHT);
+                context.goUpLayer();
                 int i = mouseX - x;
                 boolean bl = i < 32;
                 Identifier identifier = bl ? WorldListWidget.JOIN_HIGHLIGHTED_TEXTURE : WorldListWidget.JOIN_TEXTURE;
@@ -426,7 +425,7 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
                     context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, x, y, 32, 32);
                 }
 
-                context.popGuiLayer();
+                context.popLayers(2);
             }
         }
 

@@ -59,6 +59,7 @@ public class BossBarHud {
 
     public void render(DrawContext context) {
         if (!this.bossBars.isEmpty()) {
+            context.createNewRootLayer();
             Profiler profiler = Profilers.get();
             profiler.push("bossHealth");
             int i = context.getScaledWindowWidth();
@@ -67,7 +68,9 @@ public class BossBarHud {
             for (ClientBossBar clientBossBar : this.bossBars.values()) {
                 int k = i / 2 - 91;
                 int l = j;
+                context.pushCheckpoint();
                 this.renderBossBar(context, k, l, clientBossBar);
+                context.popCheckpoint();
                 Text text = clientBossBar.getName();
                 int m = this.client.textRenderer.getWidth(text);
                 int n = i / 2 - m / 2;
@@ -87,6 +90,7 @@ public class BossBarHud {
         this.renderBossBar(context, x, y, bossBar, 182, BACKGROUND_TEXTURES, NOTCHED_BACKGROUND_TEXTURES);
         int i = MathHelper.lerpPositive(bossBar.getPercent(), 0, 182);
         if (i > 0) {
+            context.goUpLayer();
             this.renderBossBar(context, x, y, bossBar, i, PROGRESS_TEXTURES, NOTCHED_PROGRESS_TEXTURES);
         }
     }
@@ -94,6 +98,7 @@ public class BossBarHud {
     private void renderBossBar(DrawContext context, int x, int y, BossBar bossBar, int width, Identifier[] textures, Identifier[] notchedTextures) {
         context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, textures[bossBar.getColor().ordinal()], 182, 5, 0, 0, x, y, width, 5);
         if (bossBar.getStyle() != BossBar.Style.PROGRESS) {
+            context.goUpLayer();
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, notchedTextures[bossBar.getStyle().ordinal() - 1], 182, 5, 0, 0, x, y, width, 5);
         }
     }

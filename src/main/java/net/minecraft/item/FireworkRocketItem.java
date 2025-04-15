@@ -24,6 +24,11 @@ public class FireworkRocketItem extends Item implements ProjectileItem {
     @Override
     public ActionResult useOnBlock(ItemUsageContext context) {
         World world = context.getWorld();
+        PlayerEntity playerEntity = context.getPlayer();
+        if (playerEntity != null && playerEntity.isGliding()) {
+            return ActionResult.PASS;
+        }
+
         if (world instanceof ServerWorld serverWorld) {
             ItemStack itemStack = context.getStack();
             Vec3d vec3d = context.getHitPos();
@@ -51,6 +56,7 @@ public class FireworkRocketItem extends Item implements ProjectileItem {
         if (user.isGliding()) {
             ItemStack itemStack = user.getStackInHand(hand);
             if (world instanceof ServerWorld serverWorld) {
+                user.detachAllHeldLeashes(null);
                 ProjectileEntity.spawn(new FireworkRocketEntity(world, itemStack, user), serverWorld, itemStack);
                 itemStack.decrementUnlessCreative(1, user);
                 user.incrementStat(Stats.USED.getOrCreateStat(this));

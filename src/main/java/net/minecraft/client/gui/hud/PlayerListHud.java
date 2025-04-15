@@ -192,6 +192,7 @@ public class PlayerListHud {
 
         if (list3 != null) {
             context.fill(scaledWindowWidth / 2 - w / 2 - 1, v - 1, scaledWindowWidth / 2 + w / 2 + 1, v + list3.size() * 9, Integer.MIN_VALUE);
+            context.goUpLayer();
 
             for (OrderedText orderedText3 : list3) {
                 int x = this.client.textRenderer.getWidth(orderedText3);
@@ -199,10 +200,12 @@ public class PlayerListHud {
                 v += 9;
             }
 
+            context.popLayer();
             v++;
         }
 
         context.fill(scaledWindowWidth / 2 - w / 2 - 1, v - 1, scaledWindowWidth / 2 + w / 2 + 1, v + o * 9, Integer.MIN_VALUE);
+        context.goUpLayer();
         int y = this.client.options.getTextBackgroundColor(553648127);
 
         for (int z = 0; z < n; z++) {
@@ -214,6 +217,7 @@ public class PlayerListHud {
             if (z < list.size()) {
                 PlayerListEntry playerListEntry2 = list.get(z);
                 PlayerListHud.ScoreDisplayEntry scoreDisplayEntry = list2.get(z);
+                context.goUpLayer();
                 GameProfile gameProfile = playerListEntry2.getProfile();
                 if (bl) {
                     PlayerEntity playerEntity = this.client.world.getPlayerByUuid(gameProfile.getId());
@@ -234,18 +238,23 @@ public class PlayerListHud {
                 }
 
                 this.renderLatencyIcon(context, t, cb - (bl ? 9 : 0), db, playerListEntry2);
+                context.popLayer();
             }
         }
 
+        context.popLayer();
         if (list4 != null) {
             v += o * 9 + 1;
             context.fill(scaledWindowWidth / 2 - w / 2 - 1, v - 1, scaledWindowWidth / 2 + w / 2 + 1, v + list4.size() * 9, Integer.MIN_VALUE);
+            context.goUpLayer();
 
             for (OrderedText orderedText4 : list4) {
                 int gb = this.client.textRenderer.getWidth(orderedText4);
                 context.drawTextWithShadow(this.client.textRenderer, orderedText4, scaledWindowWidth / 2 - gb / 2, v, -1);
                 v += 9;
             }
+
+            context.popLayer();
         }
     }
 

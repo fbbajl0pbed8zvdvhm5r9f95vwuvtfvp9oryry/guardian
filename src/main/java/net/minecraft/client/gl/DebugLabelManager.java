@@ -29,7 +29,7 @@ public abstract class DebugLabelManager {
     public void labelShaderProgram(ShaderProgram program) {
     }
 
-    public void labelAllocatedBuffer(BufferManager.AllocatedBuffer buffer) {
+    public void labelAllocatedBuffer(VertexBufferManager.AllocatedBuffer buffer) {
     }
 
     public static DebugLabelManager create(GLCapabilities capabilities, boolean debugEnabled, Set<String> usedCapabilities) {
@@ -58,7 +58,6 @@ public abstract class DebugLabelManager {
     static class EXTDebugLabelManager extends DebugLabelManager {
         @Override
         public void labelGlGpuBuffer(GlGpuBuffer buffer) {
-            buffer.ensureAllocated();
             Supplier<String> supplier = buffer.debugLabelSupplier;
             if (supplier != null) {
                 EXTDebugLabel.glLabelObjectEXT(EXTDebugLabel.GL_BUFFER_OBJECT_EXT, buffer.id, StringHelper.truncate(supplier.get(), 256, true));
@@ -81,7 +80,7 @@ public abstract class DebugLabelManager {
         }
 
         @Override
-        public void labelAllocatedBuffer(BufferManager.AllocatedBuffer buffer) {
+        public void labelAllocatedBuffer(VertexBufferManager.AllocatedBuffer buffer) {
             EXTDebugLabel.glLabelObjectEXT(GL11.GL_VERTEX_ARRAY, buffer.glId, StringHelper.truncate(buffer.vertexFormat.toString(), 256, true));
         }
 
@@ -97,7 +96,6 @@ public abstract class DebugLabelManager {
 
         @Override
         public void labelGlGpuBuffer(GlGpuBuffer buffer) {
-            buffer.ensureAllocated();
             Supplier<String> supplier = buffer.debugLabelSupplier;
             if (supplier != null) {
                 KHRDebug.glObjectLabel(KHRDebug.GL_BUFFER, buffer.id, StringHelper.truncate(supplier.get(), this.maxLabelLength, true));
@@ -120,7 +118,7 @@ public abstract class DebugLabelManager {
         }
 
         @Override
-        public void labelAllocatedBuffer(BufferManager.AllocatedBuffer buffer) {
+        public void labelAllocatedBuffer(VertexBufferManager.AllocatedBuffer buffer) {
             KHRDebug.glObjectLabel(GL11.GL_VERTEX_ARRAY, buffer.glId, StringHelper.truncate(buffer.vertexFormat.toString(), this.maxLabelLength, true));
         }
 

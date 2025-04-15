@@ -1,12 +1,10 @@
 package net.minecraft.client.gl;
 
-import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArraySet;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -31,17 +29,6 @@ public record PostEffectPipeline(Map<Identifier, PostEffectPipeline.Targets> int
     );
 
     @Environment(EnvType.CLIENT)
-    public record CustomSized(int width, int height) implements PostEffectPipeline.Targets {
-        public static final Codec<PostEffectPipeline.CustomSized> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
-                    Codecs.POSITIVE_INT.fieldOf("width").forGetter(PostEffectPipeline.CustomSized::width),
-                    Codecs.POSITIVE_INT.fieldOf("height").forGetter(PostEffectPipeline.CustomSized::height)
-                )
-                .apply(instance, PostEffectPipeline.CustomSized::new)
-        );
-    }
-
-    @Environment(EnvType.CLIENT)
     public sealed interface Input permits PostEffectPipeline.TextureSampler, PostEffectPipeline.TargetSampler {
         Codec<PostEffectPipeline.Input> CODEC = Codec.xor(PostEffectPipeline.TextureSampler.CODEC, PostEffectPipeline.TargetSampler.CODEC)
             .xmap(either -> either.map(Function.identity(), Function.identity()), sampler -> {
@@ -63,7 +50,7 @@ public record PostEffectPipeline(Map<Identifier, PostEffectPipeline.Targets> int
         Identifier fragmentShaderId,
         List<PostEffectPipeline.Input> inputs,
         Identifier outputTarget,
-        List<PostEffectPipeline.Uniform> uniforms
+        Map<String, List<UniformValue>> uniforms
     ) {
         private static final Codec<List<PostEffectPipeline.Input>> INPUTS_CODEC = PostEffectPipeline.Input.CODEC.listOf().validate(inputs -> {
             Set<String> set = new ObjectArraySet<>(inputs.size());
@@ -76,13 +63,14 @@ public record PostEffectPipeline(Map<Identifier, PostEffectPipeline.Targets> int
 
             return DataResult.success(inputs);
         });
+        private static final Codec<Map<String, List<UniformValue>>> UNIFORMS_CODEC = Codec.unboundedMap(Codec.STRING, UniformValue.CODEC.listOf());
         public static final Codec<PostEffectPipeline.Pass> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
                     Identifier.CODEC.fieldOf("vertex_shader").forGetter(PostEffectPipeline.Pass::vertexShaderId),
                     Identifier.CODEC.fieldOf("fragment_shader").forGetter(PostEffectPipeline.Pass::fragmentShaderId),
                     INPUTS_CODEC.optionalFieldOf("inputs", List.of()).forGetter(PostEffectPipeline.Pass::inputs),
                     Identifier.CODEC.fieldOf("output").forGetter(PostEffectPipeline.Pass::outputTarget),
-                    PostEffectPipeline.Uniform.CODEC.listOf().optionalFieldOf("uniforms", List.of()).forGetter(PostEffectPipeline.Pass::uniforms)
+                    UNIFORMS_CODEC.optionalFieldOf("uniforms", Map.of()).forGetter(PostEffectPipeline.Pass::uniforms)
                 )
                 .apply(instance, PostEffectPipeline.Pass::new)
         );
@@ -91,11 +79,6 @@ public record PostEffectPipeline(Map<Identifier, PostEffectPipeline.Targets> int
             Stream<Identifier> stream = this.inputs.stream().flatMap(input -> input.getTargetId().stream());
             return Stream.concat(stream, Stream.of(this.outputTarget));
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public record ScreenSized() implements PostEffectPipeline.Targets {
-        public static final Codec<PostEffectPipeline.ScreenSized> CODEC = Codec.unit(PostEffectPipeline.ScreenSized::new);
     }
 
     @Environment(EnvType.CLIENT)
@@ -117,15 +100,16 @@ public record PostEffectPipeline(Map<Identifier, PostEffectPipeline.Targets> int
     }
 
     @Environment(EnvType.CLIENT)
-    public sealed interface Targets permits PostEffectPipeline.ScreenSized, PostEffectPipeline.CustomSized {
-        Codec<PostEffectPipeline.Targets> CODEC = Codec.either(PostEffectPipeline.CustomSized.CODEC, PostEffectPipeline.ScreenSized.CODEC)
-            .xmap(either -> either.map(Function.identity(), Function.identity()), targets -> {
-                return switch (targets) {
-                    case PostEffectPipeline.CustomSized customSized -> Either.left(customSized);
-                    case PostEffectPipeline.ScreenSized screenSized -> Either.right(screenSized);
-                    default -> throw new MatchException(null, null);
-                };
-            });
+    public record Targets(Optional<Integer> width, Optional<Integer> height, boolean persistent, int clearColor) {
+        public static final Codec<PostEffectPipeline.Targets> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                    Codecs.POSITIVE_INT.optionalFieldOf("width").forGetter(PostEffectPipeline.Targets::width),
+                    Codecs.POSITIVE_INT.optionalFieldOf("height").forGetter(PostEffectPipeline.Targets::height),
+                    Codec.BOOL.optionalFieldOf("persistent", false).forGetter(PostEffectPipeline.Targets::persistent),
+                    Codecs.ARGB.optionalFieldOf("clear_color", 0).forGetter(PostEffectPipeline.Targets::clearColor)
+                )
+                .apply(instance, PostEffectPipeline.Targets::new)
+        );
     }
 
     @Environment(EnvType.CLIENT)
@@ -144,39 +128,6 @@ public record PostEffectPipeline(Map<Identifier, PostEffectPipeline.Targets> int
         @Override
         public Set<Identifier> getTargetId() {
             return Set.of();
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public record Uniform(String name, String type, Optional<List<Float>> values) {
-        public static final Codec<PostEffectPipeline.Uniform> CODEC = RecordCodecBuilder.create(
-            instance -> instance.group(
-                    Codec.STRING.fieldOf("name").forGetter(PostEffectPipeline.Uniform::name),
-                    Codec.STRING.fieldOf("type").forGetter(PostEffectPipeline.Uniform::type),
-                    Codec.FLOAT.sizeLimitedListOf(4).optionalFieldOf("values").forGetter(PostEffectPipeline.Uniform::values)
-                )
-                .apply(instance, PostEffectPipeline.Uniform::new)
-        );
-
-        public void apply(RenderPass pass) {
-            UniformType uniformType = UniformType.CODEC.byId(this.type);
-            if (!this.values.isEmpty() && uniformType != null && !this.values.get().isEmpty()) {
-                List<Float> list = this.values.get();
-                if (uniformType.isIntegerData()) {
-                    pass.setUniform(this.name, (int)list.getFirst().floatValue());
-                } else {
-                    float[] fs = new float[uniformType.count()];
-                    if (list.size() == 1) {
-                        Arrays.fill(fs, list.getFirst().floatValue());
-                    } else {
-                        for (int i = 0; i < Math.min(list.size(), uniformType.count()); i++) {
-                            fs[i] = list.get(i);
-                        }
-                    }
-
-                    pass.setUniform(this.name, fs);
-                }
-            }
         }
     }
 }

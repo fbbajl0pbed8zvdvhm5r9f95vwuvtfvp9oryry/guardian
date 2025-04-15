@@ -39,6 +39,7 @@ public class BrewingStandScreen extends HandledScreen<BrewingStandScreenHandler>
         int i = (this.width - this.backgroundWidth) / 2;
         int j = (this.height - this.backgroundHeight) / 2;
         context.drawTexture(RenderPipelines.GUI_TEXTURED, TEXTURE, i, j, 0.0F, 0.0F, this.backgroundWidth, this.backgroundHeight, 256, 256);
+        context.goUpLayer();
         int k = this.handler.getFuel();
         int l = MathHelper.clamp((18 * k + 20 - 1) / 20, 0, 18);
         if (l > 0) {
@@ -57,6 +58,8 @@ public class BrewingStandScreen extends HandledScreen<BrewingStandScreenHandler>
                 context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, BUBBLES_TEXTURE, 12, 29, 0, 29 - n, i + 63, j + 14 + 29 - n, 12, n);
             }
         }
+
+        context.popLayer();
     }
 }
 

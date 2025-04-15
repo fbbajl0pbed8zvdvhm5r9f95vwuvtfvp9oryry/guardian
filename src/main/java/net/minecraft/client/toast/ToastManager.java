@@ -74,6 +74,9 @@ public class ToastManager {
     public void draw(DrawContext context) {
         if (!this.client.options.hudHidden) {
             int i = context.getScaledWindowWidth();
+            if (!this.visibleEntries.isEmpty()) {
+                context.createNewRootLayer();
+            }
 
             for (ToastManager.Entry<?> entry : this.visibleEntries) {
                 entry.draw(context, i);

@@ -105,8 +105,11 @@ public class AdvancementTab {
             }
         }
 
+        context.goUpLayer();
         this.rootWidget.renderLines(context, i, j, true);
+        context.goUpLayer();
         this.rootWidget.renderLines(context, i, j, false);
+        context.goUpLayer();
         this.rootWidget.renderWidgets(context, i, j);
         context.getMatrices().popMatrix();
         context.disableScissor();
@@ -118,6 +121,8 @@ public class AdvancementTab {
         int i = MathHelper.floor(this.originX);
         int j = MathHelper.floor(this.originY);
         if (mouseX > 0 && mouseX < 234 && mouseY > 0 && mouseY < 113) {
+            context.goUpLayer();
+
             for (AdvancementWidget advancementWidget : this.widgets.values()) {
                 if (advancementWidget.shouldRender(i, j, mouseX, mouseY)) {
                     bl = true;
@@ -125,6 +130,8 @@ public class AdvancementTab {
                     break;
                 }
             }
+
+            context.popLayer();
         }
 
         if (bl) {

@@ -11,7 +11,7 @@ import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gl.FramebufferManager;
+import net.minecraft.client.gl.BufferManager;
 
 @Environment(EnvType.CLIENT)
 public class GlTexture extends GpuTexture {
@@ -42,7 +42,7 @@ public class GlTexture extends GpuTexture {
         return this.closed;
     }
 
-    public int getOrCreateFramebuffer(FramebufferManager manager, @Nullable GpuTexture depthTexture) {
+    public int getOrCreateFramebuffer(BufferManager manager, @Nullable GpuTexture depthTexture) {
         int i = depthTexture == null ? 0 : ((GlTexture)depthTexture).glId;
         return this.depthTexToFramebufferIdCache.computeIfAbsent(i, unused -> {
             int j = manager.createFramebuffer();

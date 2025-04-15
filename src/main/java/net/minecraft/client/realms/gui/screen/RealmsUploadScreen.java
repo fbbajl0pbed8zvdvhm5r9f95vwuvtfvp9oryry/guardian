@@ -161,8 +161,11 @@ public class RealmsUploadScreen extends RealmsScreen implements UploadProgressTr
         }
 
         if (this.uploadProgress.hasWrittenBytes() && !this.cancelled) {
+            context.pushCheckpoint();
             this.drawProgressBar(context);
+            context.goUpLayer();
             this.drawUploadSpeed(context);
+            context.popCheckpoint();
         }
 
         Text[] texts = this.statusTexts;
@@ -179,7 +182,9 @@ public class RealmsUploadScreen extends RealmsScreen implements UploadProgressTr
         int i = (this.width - 200) / 2;
         int j = i + (int)Math.round(200.0 * d);
         context.fill(i - 1, 79, j + 1, 96, -1);
+        context.goUpLayer();
         context.fill(i, 80, j, 95, -8355712);
+        context.goUpLayer();
         context.drawCenteredTextWithShadow(this.textRenderer, Text.translatable("mco.upload.percent", this.progress), this.width / 2, 84, Colors.WHITE);
     }
 

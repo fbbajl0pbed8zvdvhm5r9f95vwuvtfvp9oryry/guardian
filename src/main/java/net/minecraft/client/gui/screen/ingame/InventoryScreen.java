@@ -80,8 +80,9 @@ public class InventoryScreen extends RecipeBookScreen<PlayerScreenHandler> {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        this.statusEffectsDisplay.drawStatusEffects(context, mouseX, mouseY);
         super.render(context, mouseX, mouseY, deltaTicks);
-        this.statusEffectsDisplay.drawStatusEffects(context, mouseX, mouseY, deltaTicks);
+        this.statusEffectsDisplay.drawStatusEffectTooltip(context, mouseX, mouseY);
         this.mouseX = mouseX;
         this.mouseY = mouseY;
     }
@@ -150,6 +151,7 @@ public class InventoryScreen extends RecipeBookScreen<PlayerScreenHandler> {
         EntityRenderDispatcher entityRenderDispatcher = MinecraftClient.getInstance().getEntityRenderDispatcher();
         EntityRenderer<? super LivingEntity, ?> entityRenderer = entityRenderDispatcher.getRenderer(entity);
         EntityRenderState entityRenderState = entityRenderer.getAndUpdateRenderState(entity, 1.0F);
+        entityRenderState.hitbox = null;
         drawer.addEntity(entityRenderState, scale, translation, rotation, overrideCameraAngle, x1, y1, x2, y2);
     }
 

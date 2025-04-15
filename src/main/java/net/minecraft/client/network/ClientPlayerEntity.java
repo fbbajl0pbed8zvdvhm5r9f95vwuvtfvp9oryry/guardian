@@ -122,12 +122,11 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     private boolean lastOnGround;
     private boolean lastHorizontalCollision;
     private boolean inSneakingPose;
-    private boolean lastSneaking;
     private boolean lastSprinting;
     private int ticksSinceLastPositionPacketSent;
     private boolean healthInitialized;
     public Input input = new Input();
-    private PlayerInput lastPlayerInput = PlayerInput.DEFAULT;
+    private PlayerInput lastPlayerInput;
     protected final MinecraftClient client;
     protected int ticksLeftToDoubleTapSprint;
     public int experienceBarDisplayStartTime;
@@ -156,7 +155,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
         ClientPlayNetworkHandler networkHandler,
         StatHandler stats,
         ClientRecipeBook recipeBook,
-        boolean lastSneaking,
+        PlayerInput lastPlayerInput,
         boolean lastSprinting
     ) {
         super(world, networkHandler.getProfile());
@@ -164,7 +163,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
         this.networkHandler = networkHandler;
         this.statHandler = stats;
         this.recipeBook = recipeBook;
-        this.lastSneaking = lastSneaking;
+        this.lastPlayerInput = lastPlayerInput;
         this.lastSprinting = lastSprinting;
         this.tickables.add(new AmbientSoundPlayer(this, client.getSoundManager()));
         this.tickables.add(new BubbleColumnSoundPlayer(this));
@@ -213,7 +212,6 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
         if (this.isLoaded()) {
             this.itemDropCooldown.tick();
             super.tick();
-            this.sendSneakingPacket();
             if (!this.lastPlayerInput.equals(this.input.playerInput)) {
                 this.networkHandler.sendPacket(new PlayerInputC2SPacket(this.input.playerInput));
                 this.lastPlayerInput = this.input.playerInput;
@@ -289,15 +287,6 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
             this.lastOnGround = this.isOnGround();
             this.lastHorizontalCollision = this.horizontalCollision;
             this.autoJumpEnabled = this.client.options.getAutoJump().getValue();
-        }
-    }
-
-    private void sendSneakingPacket() {
-        boolean bl = this.isSneaking();
-        if (bl != this.lastSneaking) {
-            ClientCommandC2SPacket.Mode mode = bl ? ClientCommandC2SPacket.Mode.PRESS_SHIFT_KEY : ClientCommandC2SPacket.Mode.RELEASE_SHIFT_KEY;
-            this.networkHandler.sendPacket(new ClientCommandC2SPacket(this, mode));
-            this.lastSneaking = bl;
         }
     }
 
@@ -1198,6 +1187,10 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
 
     public Cooldown getItemDropCooldown() {
         return this.itemDropCooldown;
+    }
+
+    public PlayerInput getLastPlayerInput() {
+        return this.lastPlayerInput;
     }
 }
 

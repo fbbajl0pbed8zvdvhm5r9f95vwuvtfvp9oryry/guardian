@@ -2,6 +2,7 @@ package net.minecraft.client.gui.render;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.render.state.special.SignGuiElementRenderState;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.render.DiffuseLighting;
@@ -19,12 +20,12 @@ public class SignGuiElementRenderer extends SpecialGuiElementRenderer<SignGuiEle
     }
 
     @Override
-    public Class<SignGuiElementRenderState> getClass() {
+    public Class<SignGuiElementRenderState> getElementClass() {
         return SignGuiElementRenderState.class;
     }
 
     protected void render(SignGuiElementRenderState signGuiElementRenderState, MatrixStack matrixStack) {
-        DiffuseLighting.disableGuiDepthLighting();
+        MinecraftClient.getInstance().gameRenderer.getDiffuseLighting().setShaderLights(DiffuseLighting.Type.ITEMS_FLAT);
         matrixStack.translate(0.0F, -0.75F, 0.0F);
         SpriteIdentifier spriteIdentifier = TexturedRenderLayers.getSignTextureId(signGuiElementRenderState.woodType());
         Model model = signGuiElementRenderState.signModel();

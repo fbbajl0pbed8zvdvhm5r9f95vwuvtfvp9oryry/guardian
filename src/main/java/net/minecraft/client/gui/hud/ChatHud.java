@@ -10,7 +10,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.GuiLayer;
 import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.network.message.MessageHandler;
 import net.minecraft.client.util.ChatMessages;
@@ -71,7 +70,6 @@ public class ChatHud {
             if (j > 0) {
                 Profiler profiler = Profilers.get();
                 profiler.push("chat");
-                context.pushGuiLayer(GuiLayer.SCREEN_CHAT);
                 float f = (float)this.getChatScale();
                 int k = MathHelper.ceil(this.getWidth() / f);
                 int l = context.getScaledWindowHeight();
@@ -92,6 +90,7 @@ public class ChatHud {
                     ChatHudLine.Visible visible = this.visibleMessages.get(s);
                     if (visible != null) {
                         int t = currentTick - visible.addedTime();
+                        context.pushCheckpoint();
                         if (t < 200 || focused) {
                             double h = focused ? 1.0 : getMessageOpacityMultiplier(t);
                             int u = (int)(255.0 * h * d);
@@ -105,19 +104,22 @@ public class ChatHud {
                                 MessageIndicator messageIndicator = visible.indicator();
                                 if (messageIndicator != null) {
                                     int z = messageIndicator.indicatorColor() | u << 24;
+                                    context.goUpLayer();
                                     context.fill(-4, x - o, -2, x, z);
                                     if (s == n && messageIndicator.icon() != null) {
                                         int ab = this.getIndicatorX(visible);
                                         int bb = y + 9;
+                                        context.goUpLayer();
                                         this.drawIndicatorIcon(context, ab, bb, messageIndicator.icon());
                                     }
                                 }
 
-                                context.pushGuiLayer(GuiLayer.SCREEN_CHAT_TEXT);
+                                context.goUpLayer();
                                 context.drawTextWithShadow(this.client.textRenderer, visible.content(), 0, y, ColorHelper.withAlpha(u, Colors.WHITE));
-                                context.popGuiLayer();
                             }
                         }
+
+                        context.popCheckpoint();
                     }
                 }
 
@@ -128,9 +130,9 @@ public class ChatHud {
                     context.getMatrices().pushMatrix();
                     context.getMatrices().translate(0.0F, m);
                     context.fill(-2, 0, k + 4, 9, eb << 24);
-                    context.pushGuiLayer(GuiLayer.SCREEN_CHAT_TEXT);
+                    context.goUpLayer();
                     context.drawTextWithShadow(this.client.textRenderer, Text.translatable("chat.queue", cb), 0, 1, 16777215 + (db << 24));
-                    context.popGuiLayer();
+                    context.popLayer();
                     context.getMatrices().popMatrix();
                 }
 
@@ -149,7 +151,6 @@ public class ChatHud {
                     }
                 }
 
-                context.popGuiLayer();
                 context.getMatrices().popMatrix();
                 profiler.pop();
             }

@@ -61,6 +61,7 @@ public class AdvancementToast implements Toast {
         if (advancementDisplay != null) {
             List<OrderedText> list = textRenderer.wrapLines(advancementDisplay.getTitle(), 125);
             int i = advancementDisplay.getFrame() == AdvancementFrame.CHALLENGE ? -30465 : -256;
+            context.goUpLayer();
             if (list.size() == 1) {
                 context.drawText(textRenderer, advancementDisplay.getFrame().getToastText(), 30, 7, i, false);
                 context.drawText(textRenderer, list.get(0), 30, 18, -1, false);
@@ -82,6 +83,7 @@ public class AdvancementToast implements Toast {
             }
 
             context.drawItemWithoutEntity(advancementDisplay.getIcon(), 8, 8);
+            context.popLayer();
         }
     }
 }

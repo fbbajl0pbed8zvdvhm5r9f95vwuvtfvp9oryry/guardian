@@ -210,7 +210,9 @@ public class EditBoxWidget extends ScrollableTextFieldWidget {
     }
 
     private void drawSelection(DrawContext context, int left, int top, int right, int bottom) {
+        context.goUpLayer();
         context.fill(RenderPipelines.GUI_TEXT_HIGHLIGHT, left, top, right, bottom, -16776961);
+        context.popLayer();
     }
 
     private void onCursorChange() {

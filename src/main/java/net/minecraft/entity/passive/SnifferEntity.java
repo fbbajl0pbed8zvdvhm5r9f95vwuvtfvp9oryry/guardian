@@ -19,6 +19,7 @@ import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityStatuses;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.Leashable;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.ai.FuzzyTargeting;
 import net.minecraft.entity.ai.brain.Brain;
@@ -141,6 +142,16 @@ public class SnifferEntity extends AnimalEntity {
 
     private Vec3d getDigLocation() {
         return this.getPos().add(this.getRotationVecClient().multiply(2.25));
+    }
+
+    @Override
+    public boolean canUseQuadLeashAttachmentPoint() {
+        return true;
+    }
+
+    @Override
+    public Vec3d[] getQuadLeashOffsets() {
+        return Leashable.createQuadLeashOffsets(this, -0.01, 0.63, 0.38, 1.15);
     }
 
     private SnifferEntity.State getState() {

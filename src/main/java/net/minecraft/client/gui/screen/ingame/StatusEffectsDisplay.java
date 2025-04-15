@@ -4,6 +4,7 @@ import com.google.common.collect.Ordering;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -26,14 +27,12 @@ public class StatusEffectsDisplay {
     private static final Identifier EFFECT_BACKGROUND_SMALL_TEXTURE = Identifier.ofVanilla("container/inventory/effect_background_small");
     private final HandledScreen<?> parent;
     private final MinecraftClient client;
+    @Nullable
+    private StatusEffectInstance hoveredStatusEffect;
 
     public StatusEffectsDisplay(HandledScreen<?> parent) {
         this.parent = parent;
         this.client = MinecraftClient.getInstance();
-    }
-
-    public void drawStatusEffects(DrawContext context, int mouseX, int mouseY, float tickProgress) {
-        this.drawStatusEffects(context, mouseX, mouseY);
     }
 
     public boolean shouldHideStatusEffectHud() {
@@ -42,7 +41,8 @@ public class StatusEffectsDisplay {
         return j >= 32;
     }
 
-    private void drawStatusEffects(DrawContext context, int mouseX, int mouseY) {
+    public void drawStatusEffects(DrawContext context, int mouseX, int mouseY) {
+        this.hoveredStatusEffect = null;
         int i = this.parent.x + this.parent.backgroundWidth + 2;
         int j = this.parent.width - i;
         Collection<StatusEffectInstance> collection = this.client.player.getStatusEffects();
@@ -55,29 +55,31 @@ public class StatusEffectsDisplay {
 
             Iterable<StatusEffectInstance> iterable = Ordering.natural().sortedCopy(collection);
             this.drawStatusEffectBackgrounds(context, i, k, iterable, bl);
+            context.goUpLayer();
             this.drawStatusEffectSprites(context, i, k, iterable, bl);
             if (bl) {
                 this.drawStatusEffectDescriptions(context, i, k, iterable);
             } else if (mouseX >= i && mouseX <= i + 33) {
                 int l = this.parent.y;
-                StatusEffectInstance statusEffectInstance = null;
 
-                for (StatusEffectInstance statusEffectInstance2 : iterable) {
+                for (StatusEffectInstance statusEffectInstance : iterable) {
                     if (mouseY >= l && mouseY <= l + k) {
-                        statusEffectInstance = statusEffectInstance2;
+                        this.hoveredStatusEffect = statusEffectInstance;
                     }
 
                     l += k;
                 }
-
-                if (statusEffectInstance != null) {
-                    List<Text> list = List.of(
-                        this.getStatusEffectDescription(statusEffectInstance),
-                        StatusEffectUtil.getDurationText(statusEffectInstance, 1.0F, this.client.world.getTickManager().getTickRate())
-                    );
-                    context.drawTooltip(this.parent.getTextRenderer(), list, Optional.empty(), mouseX, mouseY);
-                }
             }
+        }
+    }
+
+    public void drawStatusEffectTooltip(DrawContext context, int mouseX, int mouseY) {
+        if (this.hoveredStatusEffect != null) {
+            List<Text> list = List.of(
+                this.getStatusEffectDescription(this.hoveredStatusEffect),
+                StatusEffectUtil.getDurationText(this.hoveredStatusEffect, 1.0F, this.client.world.getTickManager().getTickRate())
+            );
+            context.drawTooltip(this.parent.getTextRenderer(), list, Optional.empty(), mouseX, mouseY);
         }
     }
 

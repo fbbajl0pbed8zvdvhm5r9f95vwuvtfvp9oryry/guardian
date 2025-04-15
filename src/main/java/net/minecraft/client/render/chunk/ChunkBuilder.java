@@ -3,8 +3,6 @@ package net.minecraft.client.render.chunk;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Queues;
 import com.google.common.collect.Sets;
-import com.mojang.blaze3d.buffers.BufferType;
-import com.mojang.blaze3d.buffers.BufferUsage;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -264,6 +262,7 @@ public class ChunkBuilder {
         volatile long sectionPos = ChunkSectionPos.asLong(-1, -1, -1);
         final BlockPos.Mutable origin = new BlockPos.Mutable(-1, -1, -1);
         private boolean needsImportantRebuild;
+        private int field_60151;
 
         public BuiltChunk(final int index, final long sectionPos) {
             this.index = index;
@@ -322,19 +321,18 @@ public class ChunkBuilder {
                                                     + ChunkSectionPos.unpackY(this.sectionPos)
                                                     + ", "
                                                     + ChunkSectionPos.unpackZ(this.sectionPos),
-                                                BufferType.VERTICES,
-                                                BufferUsage.STATIC_WRITE,
+                                                40,
                                                 buffer.getBuffer()
                                             )
                                     );
                                 } else if (!buffers.vertexBuffer.isClosed()) {
-                                    commandEncoder.writeToBuffer(buffers.vertexBuffer, buffer.getBuffer(), 0);
+                                    commandEncoder.writeToBuffer(buffers.vertexBuffer.slice(), buffer.getBuffer());
                                 }
 
                                 if (buffer.getSortedBuffer() != null) {
                                     if (buffers.indexBuffer != null && buffers.indexBuffer.size() >= buffer.getSortedBuffer().remaining()) {
                                         if (!buffers.indexBuffer.isClosed()) {
-                                            commandEncoder.writeToBuffer(buffers.indexBuffer, buffer.getSortedBuffer(), 0);
+                                            commandEncoder.writeToBuffer(buffers.indexBuffer.slice(), buffer.getSortedBuffer());
                                         }
                                     } else {
                                         if (buffers.indexBuffer != null) {
@@ -352,8 +350,7 @@ public class ChunkBuilder {
                                                         + ChunkSectionPos.unpackY(this.sectionPos)
                                                         + ", "
                                                         + ChunkSectionPos.unpackZ(this.sectionPos),
-                                                    BufferType.INDICES,
-                                                    BufferUsage.STATIC_WRITE,
+                                                    72,
                                                     buffer.getSortedBuffer()
                                                 )
                                         );
@@ -376,8 +373,7 @@ public class ChunkBuilder {
                                             + ChunkSectionPos.unpackY(this.sectionPos)
                                             + ", "
                                             + ChunkSectionPos.unpackZ(this.sectionPos),
-                                        BufferType.VERTICES,
-                                        BufferUsage.STATIC_WRITE,
+                                        40,
                                         buffer.getBuffer()
                                     );
                                 GpuBuffer gpuBuffer2 = buffer.getSortedBuffer() != null
@@ -391,8 +387,7 @@ public class ChunkBuilder {
                                                 + ChunkSectionPos.unpackY(this.sectionPos)
                                                 + ", "
                                                 + ChunkSectionPos.unpackZ(this.sectionPos),
-                                            BufferType.INDICES,
-                                            BufferUsage.STATIC_WRITE,
+                                            72,
                                             buffer.getSortedBuffer()
                                         )
                                     : null;
@@ -432,15 +427,14 @@ public class ChunkBuilder {
                                                     + ChunkSectionPos.unpackY(this.sectionPos)
                                                     + ", "
                                                     + ChunkSectionPos.unpackZ(this.sectionPos),
-                                                BufferType.INDICES,
-                                                BufferUsage.STATIC_WRITE,
+                                                72,
                                                 buffer.getBuffer()
                                             )
                                     );
                                 } else {
                                     CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
                                     if (!buffers.indexBuffer.isClosed()) {
-                                        commandEncoder.writeToBuffer(buffers.indexBuffer, buffer.getBuffer(), 0);
+                                        commandEncoder.writeToBuffer(buffers.indexBuffer.slice(), buffer.getBuffer());
                                     }
                                 }
 
@@ -476,6 +470,14 @@ public class ChunkBuilder {
 
         public ChunkBuilder.ChunkData getData() {
             return this.data.get();
+        }
+
+        public void method_71136(int i) {
+            this.field_60151 = i;
+        }
+
+        public int method_71137() {
+            return this.field_60151;
         }
 
         public void clear() {

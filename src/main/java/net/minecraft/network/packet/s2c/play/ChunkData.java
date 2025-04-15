@@ -86,6 +86,10 @@ public class ChunkData {
         for (ChunkSection chunkSection : chunk.getSectionArray()) {
             chunkSection.toPacket(buf);
         }
+
+        if (buf.writerIndex() != buf.capacity()) {
+            throw new IllegalStateException("Didn't fill chunk buffer: expected " + buf.capacity() + " bytes, got " + buf.writerIndex());
+        }
     }
 
     public Consumer<ChunkData.BlockEntityVisitor> getBlockEntities(int x, int z) {

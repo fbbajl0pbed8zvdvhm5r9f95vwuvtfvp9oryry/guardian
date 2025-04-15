@@ -1,7 +1,5 @@
 package com.mojang.blaze3d.opengl;
 
-import com.mojang.blaze3d.buffers.BufferType;
-import com.mojang.blaze3d.buffers.BufferUsage;
 import com.mojang.blaze3d.platform.DepthTestFunction;
 import com.mojang.blaze3d.platform.DestFactor;
 import com.mojang.blaze3d.platform.PolygonMode;
@@ -33,7 +31,9 @@ public class GlConst {
     public static final int GL_TRIANGLES = 4;
     public static final int GL_WRITE_ONLY = 35001;
     public static final int GL_READ_ONLY = 35000;
+    public static final int GL_READ_WRITE = 35002;
     public static final int GL_MAP_READ_BIT = 1;
+    public static final int GL_MAP_WRITE_BIT = 2;
     public static final int GL_EQUAL = 514;
     public static final int GL_LEQUAL = 515;
     public static final int GL_LESS = 513;
@@ -198,18 +198,6 @@ public class GlConst {
         };
     }
 
-    public static int toGl(BufferType type) {
-        return switch (type) {
-            case VERTICES -> GL_ARRAY_BUFFER;
-            case INDICES -> GL_ELEMENT_ARRAY_BUFFER;
-            case PIXEL_PACK -> GL_PIXEL_PACK_BUFFER;
-            case COPY_READ -> GL_COPY_READ_BUFFER;
-            case COPY_WRITE -> GL_COPY_WRITE_BUFFER;
-            case PIXEL_UNPACK -> GL_PIXEL_UNPACK_BUFFER;
-            case UNIFORM -> GL_UNIFORM_BUFFER;
-        };
-    }
-
     public static int toGl(VertexFormat.DrawMode drawMode) {
         return switch (drawMode) {
             case LINES -> GL_TRIANGLES;
@@ -239,20 +227,6 @@ public class GlConst {
         };
     }
 
-    public static int toGl(BufferUsage usage) {
-        return switch (usage) {
-            case DYNAMIC_WRITE -> GL_DYNAMIC_DRAW;
-            case STATIC_WRITE -> GL_STATIC_DRAW;
-            case STREAM_WRITE -> GL_STREAM_DRAW;
-            case STATIC_READ -> GL_STATIC_READ;
-            case DYNAMIC_READ -> GL_DYNAMIC_READ;
-            case STREAM_READ -> GL_STREAM_READ;
-            case DYNAMIC_COPY -> GL_DYNAMIC_COPY;
-            case STATIC_COPY -> GL_STATIC_COPY;
-            case STREAM_COPY -> GL_STREAM_COPY;
-        };
-    }
-
     public static int toGl(AddressMode addressMode) {
         return switch (addressMode) {
             case REPEAT -> GL_REPEAT;
@@ -276,6 +250,7 @@ public class GlConst {
         return switch (format) {
             case RGBA8 -> GL_RGBA8;
             case RED8 -> GL_R8;
+            case RED8I -> 33329;
             case DEPTH32 -> GL_DEPTH_COMPONENT32;
         };
     }
@@ -284,6 +259,7 @@ public class GlConst {
         return switch (format) {
             case RGBA8 -> GL_RGBA;
             case RED8 -> GL_RED;
+            case RED8I -> GL_RED;
             case DEPTH32 -> GL_DEPTH_COMPONENT;
         };
     }
@@ -292,6 +268,7 @@ public class GlConst {
         return switch (format) {
             case RGBA8 -> GL_UNSIGNED_BYTE;
             case RED8 -> GL_UNSIGNED_BYTE;
+            case RED8I -> GL_UNSIGNED_BYTE;
             case DEPTH32 -> GL_FLOAT;
         };
     }
@@ -301,6 +278,38 @@ public class GlConst {
             case VERTEX -> GL_VERTEX_SHADER;
             case FRAGMENT -> GL_FRAGMENT_SHADER;
         };
+    }
+
+    public static int bufferUsageToGlFlag(int usage) {
+        int i = 0;
+        if ((usage & 1) != 0) {
+            i |= 65;
+        }
+
+        if ((usage & 2) != 0) {
+            i |= 66;
+        }
+
+        if ((usage & 8) != 0) {
+            i |= 256;
+        }
+
+        if ((usage & 4) != 0) {
+            i |= 512;
+        }
+
+        return i;
+    }
+
+    public static int bufferUsageToGlEnum(int usage) {
+        boolean bl = (usage & 4) != 0;
+        if ((usage & 2) != 0) {
+            return bl ? 35040 : 35044;
+        } else if ((usage & 1) != 0) {
+            return bl ? 35041 : 35045;
+        } else {
+            return 35044;
+        }
     }
 }
 

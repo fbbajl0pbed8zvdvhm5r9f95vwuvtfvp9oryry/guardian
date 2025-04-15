@@ -95,19 +95,6 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
         return true;
     }
 
-    @Override
-    public boolean beforeLeashTick(Entity leashHolder, float distance) {
-        if (this.isInSittingPose()) {
-            if (distance > 10.0F) {
-                this.detachLeash();
-            }
-
-            return false;
-        } else {
-            return super.beforeLeashTick(leashHolder, distance);
-        }
-    }
-
     protected void showEmoteParticle(boolean positive) {
         ParticleEffect particleEffect = ParticleTypes.HEART;
         if (!positive) {

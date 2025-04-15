@@ -12,11 +12,11 @@ import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.render.state.GuiRenderState;
 import net.minecraft.client.gui.render.state.TexturedQuadGuiElementRenderState;
 import net.minecraft.client.gui.render.state.special.SpecialGuiElementRenderState;
+import net.minecraft.client.render.ProjectionMatrix2;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.texture.TextureSetup;
 import net.minecraft.client.util.math.MatrixStack;
 import org.joml.Matrix3x2f;
-import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public abstract class SpecialGuiElementRenderer<T extends SpecialGuiElementRenderState> implements AutoCloseable {
@@ -26,7 +26,7 @@ public abstract class SpecialGuiElementRenderer<T extends SpecialGuiElementRende
     private GpuTexture outputColorTextureOverride;
     @Nullable
     private GpuTexture outputDepthTextureOverride;
-    private final Matrix4f projectionMatrix = new Matrix4f();
+    private final ProjectionMatrix2 projectionMatrix = new ProjectionMatrix2("PIP - " + this.getClass().getSimpleName(), -1000.0F, 1000.0F, true);
 
     protected SpecialGuiElementRenderer(VertexConsumerProvider.Immediate vertexConsumers) {
         this.vertexConsumers = vertexConsumers;
@@ -55,13 +55,11 @@ public abstract class SpecialGuiElementRenderer<T extends SpecialGuiElementRende
                 elementState.y1(),
                 elementState.x2(),
                 elementState.y2(),
-                elementState.z(),
                 0.0F,
                 1.0F,
                 1.0F,
                 0.0F,
                 -1,
-                elementState.layer(),
                 elementState.scissorArea()
             )
         );
@@ -82,11 +80,10 @@ public abstract class SpecialGuiElementRenderer<T extends SpecialGuiElementRende
             this.outputColorTextureOverride.setTextureFilter(FilterMode.NEAREST, false);
             this.outputDepthTextureOverride = RenderSystem.getDevice()
                 .createTexture(() -> "UI " + this.getName() + " depth texture", TextureFormat.DEPTH32, width, height, 1);
-            this.projectionMatrix.setOrtho(0.0F, width, height, 0.0F, -1000.0F, 1000.0F);
         }
 
         RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(this.outputColorTextureOverride, 0, this.outputDepthTextureOverride, 1.0);
-        RenderSystem.setProjectionMatrix(this.projectionMatrix, ProjectionType.ORTHOGRAPHIC);
+        RenderSystem.setProjectionMatrix(this.projectionMatrix.set(width, height), ProjectionType.ORTHOGRAPHIC);
     }
 
     protected float getYOffset(int height, int windowScaleFactor) {
@@ -102,10 +99,11 @@ public abstract class SpecialGuiElementRenderer<T extends SpecialGuiElementRende
         if (this.outputDepthTextureOverride != null) {
             this.outputDepthTextureOverride.close();
         }
+
+        this.projectionMatrix.close();
     }
 
-    @Override
-    public abstract Class<T> getClass();
+    public abstract Class<T> getElementClass();
 
     protected abstract void render(T state, MatrixStack matrices);
 

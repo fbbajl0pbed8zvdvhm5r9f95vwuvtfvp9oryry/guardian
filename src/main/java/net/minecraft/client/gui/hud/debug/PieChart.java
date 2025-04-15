@@ -48,6 +48,8 @@ public class PieChart {
             int o = 62;
             int p = n - 62 - 5;
             context.fill(j - 5, p - 62 - 5, k + 5, m + 5, -1873784752);
+            context.pushCheckpoint();
+            context.goUpLayer();
             context.addProfilerChart(list, j, p - 62 + 10, k, p + 62);
             DecimalFormat decimalFormat = new DecimalFormat("##0.00");
             decimalFormat.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT));
@@ -65,6 +67,7 @@ public class PieChart {
 
             int q = 16777215;
             int r = p - 62;
+            context.goUpLayer();
             context.drawTextWithShadow(this.textRenderer, string2, j, r, 16777215);
             string2 = decimalFormat.format(profilerTiming.totalUsagePercentage) + "%";
             context.drawTextWithShadow(this.textRenderer, string2, k - this.textRenderer.getWidth(string2), r, 16777215);
@@ -86,6 +89,8 @@ public class PieChart {
                 string3 = decimalFormat.format(profilerTiming2.totalUsagePercentage) + "%";
                 context.drawTextWithShadow(this.textRenderer, string3, k - this.textRenderer.getWidth(string3), t, profilerTiming2.getColor());
             }
+
+            context.popCheckpoint();
         }
     }
 

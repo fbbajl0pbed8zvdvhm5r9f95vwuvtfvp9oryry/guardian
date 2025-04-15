@@ -44,6 +44,7 @@ public class NarratedMultilineTextWidget extends MultilineTextWidget {
 
     @Override
     public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        context.pushCheckpoint();
         if (this.isFocused() || this.alwaysShowBorders) {
             int i = this.getX() - this.margin;
             int j = this.getY() - this.margin;
@@ -51,10 +52,13 @@ public class NarratedMultilineTextWidget extends MultilineTextWidget {
             int l = this.getHeight() + this.margin * 2;
             int m = this.alwaysShowBorders ? (this.isFocused() ? Colors.WHITE : Colors.LIGHT_GRAY) : Colors.WHITE;
             context.fill(i + 1, j, i + k, j + l, -16777216);
+            context.goUpLayer();
             context.drawBorder(i, j, k, l, m);
         }
 
+        context.goUpLayer();
         super.renderWidget(context, mouseX, mouseY, deltaTicks);
+        context.popCheckpoint();
     }
 
     @Override

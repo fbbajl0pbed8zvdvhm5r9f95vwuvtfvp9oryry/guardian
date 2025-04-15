@@ -1,6 +1,7 @@
 package com.mojang.blaze3d.systems;
 
 import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.vertex.VertexFormat;
@@ -10,20 +11,17 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.util.annotation.DeobfuscateClass;
-import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 @DeobfuscateClass
 public interface RenderPass extends AutoCloseable {
     void setPipeline(RenderPipeline pipeline);
 
-    void bindSampler(String name, GpuTexture texture);
+    void bindSampler(String name, @Nullable GpuTexture texture);
 
-    void setUniform(String name, int... values);
+    void setUniform(String name, GpuBuffer buffer);
 
-    void setUniform(String name, float... values);
-
-    void setUniform(String name, Matrix4f matrix);
+    void setUniform(String name, GpuBufferSlice slice);
 
     void enableScissor(int x, int y, int width, int height);
 
@@ -35,7 +33,14 @@ public interface RenderPass extends AutoCloseable {
 
     void drawIndexed(int offset, int count);
 
-    void drawMultipleIndexed(Collection<RenderPass.RenderObject> objects, @Nullable GpuBuffer buffer, @Nullable VertexFormat.IndexType indexType);
+    void drawIndexed(int offset, int count, int primcount);
+
+    void drawMultipleIndexed(
+        Collection<RenderPass.RenderObject> objects,
+        @Nullable GpuBuffer buffer,
+        @Nullable VertexFormat.IndexType indexType,
+        Collection<String> validationSkippedUniforms
+    );
 
     void draw(int offset, int count);
 
@@ -59,7 +64,7 @@ public interface RenderPass extends AutoCloseable {
 
     @Environment(EnvType.CLIENT)
     interface UniformUploader {
-        void upload(String name, float... values);
+        void upload(String name, GpuBufferSlice slice);
     }
 }
 

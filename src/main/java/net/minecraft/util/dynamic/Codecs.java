@@ -66,7 +66,9 @@ import org.joml.AxisAngle4f;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 import org.joml.Quaternionf;
+import org.joml.Vector2f;
 import org.joml.Vector3f;
+import org.joml.Vector3i;
 import org.joml.Vector4f;
 
 /**
@@ -85,11 +87,23 @@ public class Codecs {
      * @see RuntimeOps
      */
     public static final Codec<Object> BASIC_OBJECT = fromOps(JavaOps.INSTANCE);
+    public static final Codec<Vector2f> VECTOR_2F = Codec.FLOAT
+        .listOf()
+        .comapFlatMap(
+            list -> Util.decodeFixedLengthList((List<Float>)list, 2).map(listx -> new Vector2f(listx.get(0), listx.get(1))),
+            vec2f -> List.of(vec2f.x(), vec2f.y())
+        );
     public static final Codec<Vector3f> VECTOR_3F = Codec.FLOAT
         .listOf()
         .comapFlatMap(
             list -> Util.decodeFixedLengthList((List<Float>)list, 3).map(listx -> new Vector3f(listx.get(0), listx.get(1), listx.get(2))),
             vec3f -> List.of(vec3f.x(), vec3f.y(), vec3f.z())
+        );
+    public static final Codec<Vector3i> VECTOR_3I = Codec.INT
+        .listOf()
+        .comapFlatMap(
+            list -> Util.decodeFixedLengthList((List<Integer>)list, 3).map(listx -> new Vector3i(listx.get(0), listx.get(1), listx.get(2))),
+            vec3i -> List.of(vec3i.x(), vec3i.y(), vec3i.z())
         );
     public static final Codec<Vector4f> VECTOR_4F = Codec.FLOAT
         .listOf()

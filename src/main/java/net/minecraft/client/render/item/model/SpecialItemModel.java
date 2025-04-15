@@ -54,8 +54,10 @@ public class SpecialItemModel<T> implements ItemModel {
         state.addModelKey(this);
         ItemRenderState.LayerRenderState layerRenderState = state.newLayer();
         if (stack.hasGlint()) {
-            layerRenderState.setGlint(ItemRenderState.Glint.STANDARD);
+            ItemRenderState.Glint glint = ItemRenderState.Glint.STANDARD;
+            layerRenderState.setGlint(glint);
             state.markAnimated();
+            state.addModelKey(glint);
         }
 
         layerRenderState.setVector(() -> EMPTY);

@@ -20,7 +20,6 @@ import net.minecraft.client.gui.CubeMapRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.Drawable;
 import net.minecraft.client.gui.Element;
-import net.minecraft.client.gui.GuiLayer;
 import net.minecraft.client.gui.RotatingCubeMapRenderer;
 import net.minecraft.client.gui.ScreenRect;
 import net.minecraft.client.gui.Selectable;
@@ -107,18 +106,13 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
     }
 
     public final void renderWithTooltip(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-        context.pushGuiLayer(GuiLayer.SCREEN_BACKGROUND);
         this.renderBackground(context, mouseX, mouseY, deltaTicks);
-        context.putGuiLayerLast(GuiLayer.SCREEN);
+        context.createNewRootLayer();
         this.render(context, mouseX, mouseY, deltaTicks);
         if (this.tooltip != null) {
-            context.pushGuiLayer(GuiLayer.SCREEN_TOOLTIP);
             context.drawTooltip(this.textRenderer, this.tooltip.tooltip(), this.tooltip.positioner(), mouseX, mouseY);
             this.tooltip = null;
-            context.popGuiLayer();
         }
-
-        context.popGuiLayer();
     }
 
     @Override
@@ -387,7 +381,9 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
         }
 
         this.applyBlur();
+        context.goUpLayer();
         this.renderDarkening(context);
+        context.popLayer();
     }
 
     protected void applyBlur() {
@@ -395,7 +391,7 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
     }
 
     protected void renderPanoramaBackground(DrawContext context, float deltaTicks) {
-        ROTATING_PANORAMA_RENDERER.render(context, this.width, this.height, 1.0F, deltaTicks);
+        ROTATING_PANORAMA_RENDERER.render(context, this.width, this.height, true);
     }
 
     protected void renderDarkening(DrawContext context) {

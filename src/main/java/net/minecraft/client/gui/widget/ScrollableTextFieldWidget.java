@@ -49,7 +49,9 @@ public abstract class ScrollableTextFieldWidget extends ScrollableWidget {
             context.enableScissor(this.getX() + 1, this.getY() + 1, this.getX() + this.width - 1, this.getY() + this.height - 1);
             context.getMatrices().pushMatrix();
             context.getMatrices().translate(0.0F, (float)(-this.getScrollY()));
+            context.goUpLayer();
             this.renderContents(context, mouseX, mouseY, deltaTicks);
+            context.popLayer();
             context.getMatrices().popMatrix();
             context.disableScissor();
             this.renderOverlay(context);

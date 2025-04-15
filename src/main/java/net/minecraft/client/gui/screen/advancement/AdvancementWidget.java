@@ -166,7 +166,9 @@ public class AdvancementWidget {
             context.drawGuiTexture(
                 RenderPipelines.GUI_TEXTURED, advancementObtainedStatus.getFrameTexture(this.display.getFrame()), x + this.x + 3, y + this.y, 26, 26
             );
+            context.goUpLayer();
             context.drawItemWithoutEntity(this.display.getIcon(), x + this.x + 8, y + this.y + 5);
+            context.popLayer();
         }
 
         for (AdvancementWidget advancementWidget : this.children) {
@@ -231,6 +233,7 @@ public class AdvancementWidget {
             q = originX + this.x;
         }
 
+        context.pushCheckpoint();
         int s = i + m;
         if (!this.description.isEmpty()) {
             if (bl2) {
@@ -240,6 +243,7 @@ public class AdvancementWidget {
             }
         }
 
+        context.goUpLayer();
         if (advancementObtainedStatus != advancementObtainedStatus2) {
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, advancementObtainedStatus.getBoxTexture(), 200, i, 0, 0, q, j, o, i);
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, advancementObtainedStatus2.getBoxTexture(), 200, i, 200 - p, 0, q + o, j, p, i);
@@ -247,10 +251,12 @@ public class AdvancementWidget {
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, advancementObtainedStatus.getBoxTexture(), q, j, this.width, i);
         }
 
+        context.goUpLayer();
         context.drawGuiTexture(
             RenderPipelines.GUI_TEXTURED, advancementObtainedStatus3.getFrameTexture(this.display.getFrame()), originX + this.x + 3, originY + this.y, 26, 26
         );
         int t = q + 5;
+        context.goUpLayer();
         if (bl) {
             this.drawText(context, this.title, t, j + 9, -1);
             if (text != null) {
@@ -269,7 +275,9 @@ public class AdvancementWidget {
             this.drawText(context, this.description, t, k, -16711936);
         }
 
+        context.goUpLayer();
         context.drawItemWithoutEntity(this.display.getIcon(), originX + this.x + 8, originY + this.y + 5);
+        context.popCheckpoint();
     }
 
     private void drawText(DrawContext context, List<OrderedText> text, int x, int y, int color) {

@@ -8,7 +8,6 @@ import net.minecraft.block.entity.BannerPattern;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.GuiLayer;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.client.render.TexturedRenderLayers;
@@ -95,6 +94,7 @@ public class LoomScreen extends HandledScreen<LoomScreenHandler> {
         Slot slot2 = this.handler.getDyeSlot();
         Slot slot3 = this.handler.getPatternSlot();
         Slot slot4 = this.handler.getOutputSlot();
+        context.goUpLayer();
         if (!slot.hasStack()) {
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, BANNER_SLOT_TEXTURE, i + slot.x, j + slot.y, 16, 16);
         }
@@ -152,7 +152,8 @@ public class LoomScreen extends HandledScreen<LoomScreenHandler> {
             }
         }
 
-        DiffuseLighting.enableGuiDepthLighting();
+        context.popLayer();
+        MinecraftClient.getInstance().gameRenderer.getDiffuseLighting().setShaderLights(DiffuseLighting.Type.ITEMS_3D);
     }
 
     private void drawBanner(DrawContext context, int x, int y, Sprite sprite) {
@@ -165,10 +166,11 @@ public class LoomScreen extends HandledScreen<LoomScreenHandler> {
         float j = i + h * 40.0F / 64.0F;
         int k = 5;
         int l = 10;
+        context.goUpLayer();
         context.fill(0, 0, 5, 10, DyeColor.GRAY.getEntityColor());
-        context.pushGuiLayer(GuiLayer.SCREEN_SLOT_DECORATION);
+        context.goUpLayer();
         context.drawTexturedQuad(sprite.getAtlasId(), 0, 0, 5, 10, f, g, i, j);
-        context.popGuiLayer();
+        context.popLayers(2);
         context.getMatrices().popMatrix();
     }
 

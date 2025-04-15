@@ -64,7 +64,9 @@ public class SpectatorHud implements SpectatorMenuCloseCallback {
         int i = ColorHelper.getWhite(height);
         context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, HOTBAR_TEXTURE, x - 91, y, 182, 22, i);
         if (state.getSelectedSlot() >= 0) {
+            context.goUpLayer();
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, HOTBAR_SELECTION_TEXTURE, x - 91 - 1 + state.getSelectedSlot() * 20, y - 1, 24, 23, i);
+            context.popLayer();
         }
 
         for (int j = 0; j < 9; j++) {
@@ -72,20 +74,25 @@ public class SpectatorHud implements SpectatorMenuCloseCallback {
         }
     }
 
-    private void renderSpectatorCommand(DrawContext drawContext, int slot, int x, float y, float height, SpectatorMenuCommand spectatorMenuCommand) {
-        if (spectatorMenuCommand != SpectatorMenu.BLANK_COMMAND) {
-            drawContext.getMatrices().pushMatrix();
-            drawContext.getMatrices().translate(x, y);
-            float f = spectatorMenuCommand.isEnabled() ? 1.0F : 0.25F;
-            spectatorMenuCommand.renderIcon(drawContext, f, height);
-            drawContext.getMatrices().popMatrix();
+    private void renderSpectatorCommand(DrawContext context, int slot, int x, float y, float height, SpectatorMenuCommand command) {
+        if (command != SpectatorMenu.BLANK_COMMAND) {
+            context.getMatrices().pushMatrix();
+            context.getMatrices().translate(x, y);
+            float f = command.isEnabled() ? 1.0F : 0.25F;
+            context.goUpLayer();
+            command.renderIcon(context, f, height);
+            context.getMatrices().popMatrix();
             int i = (int)(height * 255.0F);
-            if (i > 3 && spectatorMenuCommand.isEnabled()) {
+            if (i > 3 && command.isEnabled()) {
                 Text text = this.client.options.hotbarKeys[slot].getBoundKeyLocalizedText();
-                drawContext.drawTextWithShadow(
+                context.goUpLayer();
+                context.drawTextWithShadow(
                     this.client.textRenderer, text, x + 19 - 2 - this.client.textRenderer.getWidth(text), (int)y + 6 + 3, 16777215 + (i << 24)
                 );
+                context.popLayer();
             }
+
+            context.popLayer();
         }
     }
 

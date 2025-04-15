@@ -23,7 +23,6 @@ import org.lwjgl.opengl.GL20;
 import org.lwjgl.opengl.GL20C;
 import org.lwjgl.opengl.GL30;
 import org.lwjgl.opengl.GL32;
-import org.lwjgl.opengl.GL32C;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.system.MemoryUtil;
 
@@ -281,12 +280,6 @@ public class GlStateManager {
 
     public static void _glDeleteBuffers(int buffer) {
         RenderSystem.assertOnRenderThread();
-        if (ON_LINUX) {
-            GL32C.glBindBuffer(GlConst.GL_ARRAY_BUFFER, buffer);
-            GL32C.glBufferData(GlConst.GL_ARRAY_BUFFER, 0L, GlConst.GL_DYNAMIC_DRAW);
-            GL32C.glBindBuffer(GlConst.GL_ARRAY_BUFFER, 0);
-        }
-
         numBuffers--;
         PLOT_BUFFERS.setValue(numBuffers);
         GL15.glDeleteBuffers(buffer);

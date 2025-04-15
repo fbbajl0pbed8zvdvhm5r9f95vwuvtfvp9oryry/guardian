@@ -146,10 +146,13 @@ public class RecipeAlternativesWidget implements Drawable, Element {
             int k = MathHelper.ceil((float)this.alternativeButtons.size() / i);
             int l = 4;
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, OVERLAY_RECIPE_TEXTURE, this.buttonX, this.buttonY, j * 25 + 8, k * 25 + 8);
+            context.goUpLayer();
 
             for (RecipeAlternativesWidget.AlternativeButtonWidget alternativeButtonWidget : this.alternativeButtons) {
                 alternativeButtonWidget.render(context, mouseX, mouseY, deltaTicks);
             }
+
+            context.popLayer();
         }
     }
 
@@ -205,6 +208,7 @@ public class RecipeAlternativesWidget implements Drawable, Element {
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, this.getOverlayTexture(this.craftable), this.getX(), this.getY(), this.width, this.height);
             float f = this.getX() + 2;
             float g = this.getY() + 2;
+            context.goUpLayer();
 
             for (RecipeAlternativesWidget.AlternativeButtonWidget.InputSlot inputSlot : this.inputSlots) {
                 context.getMatrices().pushMatrix();
@@ -214,6 +218,8 @@ public class RecipeAlternativesWidget implements Drawable, Element {
                 context.drawItem(inputSlot.get(RecipeAlternativesWidget.this.currentIndexProvider.currentIndex()), 0, 0);
                 context.getMatrices().popMatrix();
             }
+
+            context.popLayer();
         }
 
         @Environment(EnvType.CLIENT)

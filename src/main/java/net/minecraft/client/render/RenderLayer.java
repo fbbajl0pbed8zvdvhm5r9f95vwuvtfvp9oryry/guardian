@@ -2,6 +2,7 @@ package net.minecraft.client.render;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -21,6 +22,7 @@ import net.minecraft.client.render.block.entity.EndPortalBlockEntityRenderer;
 import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
+import org.joml.Vector4f;
 
 /**
  * Defines settings that should be used when rendering something.
@@ -994,6 +996,14 @@ public abstract class RenderLayer extends RenderPhase {
         public void draw(BuiltBuffer buffer) {
             RenderPipeline renderPipeline = this.getPipeline();
             this.startDrawing();
+            GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
+                .write(
+                    RenderSystem.getModelViewMatrix(),
+                    new Vector4f(1.0F, 1.0F, 1.0F, 1.0F),
+                    RenderSystem.getModelOffset(),
+                    RenderSystem.getTextureMatrix(),
+                    RenderSystem.getShaderLineWidth()
+                );
 
             try (buffer) {
                 GpuBuffer gpuBuffer = renderPipeline.getVertexFormat().uploadImmediateVertexBuffer(buffer.getBuffer());
@@ -1020,6 +1030,8 @@ public abstract class RenderLayer extends RenderPhase {
                         .createCommandEncoder()
                         .createRenderPass(gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
                     renderPass.setPipeline(renderPipeline);
+                    RenderSystem.bindDefaultUniforms(renderPass);
+                    renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
                     renderPass.setVertexBuffer(0, gpuBuffer);
 
                     for (int i = 0; i < 12; i++) {

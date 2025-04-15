@@ -2,6 +2,7 @@ package net.minecraft.client.gui.render;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.render.state.special.BannerResultGuiElementRenderState;
 import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.client.render.OverlayTexture;
@@ -17,12 +18,12 @@ public class BannerResultGuiElementRenderer extends SpecialGuiElementRenderer<Ba
     }
 
     @Override
-    public Class<BannerResultGuiElementRenderState> getClass() {
+    public Class<BannerResultGuiElementRenderState> getElementClass() {
         return BannerResultGuiElementRenderState.class;
     }
 
     protected void render(BannerResultGuiElementRenderState bannerResultGuiElementRenderState, MatrixStack matrixStack) {
-        DiffuseLighting.disableGuiDepthLighting();
+        MinecraftClient.getInstance().gameRenderer.getDiffuseLighting().setShaderLights(DiffuseLighting.Type.ITEMS_FLAT);
         matrixStack.translate(0.0F, 0.25F, 0.0F);
         BannerBlockEntityRenderer.renderCanvas(
             matrixStack,

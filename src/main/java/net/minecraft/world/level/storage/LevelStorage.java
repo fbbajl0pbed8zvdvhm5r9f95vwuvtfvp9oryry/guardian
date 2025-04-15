@@ -239,7 +239,7 @@ public class LevelStorage {
                 if (loadCompactLevelData(path) instanceof NbtCompound nbtCompound) {
                     NbtCompound nbtCompound2 = nbtCompound.getCompoundOrEmpty("Data");
                     int i = NbtHelper.getDataVersion(nbtCompound2, -1);
-                    Dynamic<?> dynamic = DataFixTypes.LEVEL.update(this.dataFixer, new Dynamic<>(NbtOps.INSTANCE, nbtCompound2), i);
+                    Dynamic<?> dynamic = DataFixTypes.LEVEL_SUMMARY.update(this.dataFixer, new Dynamic<>(NbtOps.INSTANCE, nbtCompound2), i);
                     return this.parseSummary(dynamic, save, locked);
                 }
 

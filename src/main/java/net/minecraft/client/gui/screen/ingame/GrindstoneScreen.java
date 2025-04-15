@@ -30,7 +30,9 @@ public class GrindstoneScreen extends HandledScreen<GrindstoneScreenHandler> {
         int j = (this.height - this.backgroundHeight) / 2;
         context.drawTexture(RenderPipelines.GUI_TEXTURED, TEXTURE, i, j, 0.0F, 0.0F, this.backgroundWidth, this.backgroundHeight, 256, 256);
         if ((this.handler.getSlot(0).hasStack() || this.handler.getSlot(1).hasStack()) && !this.handler.getSlot(2).hasStack()) {
+            context.goUpLayer();
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, ERROR_TEXTURE, i + 92, j + 31, 28, 21);
+            context.popLayer();
         }
     }
 }

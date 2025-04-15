@@ -310,13 +310,18 @@ public abstract class RecipeBookWidget<T extends AbstractRecipeScreenHandler> im
             int i = this.getLeft();
             int j = this.getTop();
             context.drawTexture(RenderPipelines.GUI_TEXTURED, TEXTURE, i, j, 1.0F, 1.0F, 147, 166, 256, 256);
+            context.goUpLayer();
             this.searchField.render(context, mouseX, mouseY, deltaTicks);
+            context.popLayer();
 
             for (RecipeGroupButtonWidget recipeGroupButtonWidget : this.tabButtons) {
                 recipeGroupButtonWidget.render(context, mouseX, mouseY, deltaTicks);
             }
 
+            context.goUpLayer();
             this.toggleCraftableButton.render(context, mouseX, mouseY, deltaTicks);
+            context.popLayer();
+            context.goUpLayer();
             this.recipesArea.draw(context, i, j, mouseX, mouseY, deltaTicks);
         }
     }

@@ -55,7 +55,7 @@ public class SocialInteractionsPlayerListEntry extends ElementListWidget.Entry<S
     private boolean offline;
     private boolean sentMessage;
     private final boolean canSendReports;
-    private final boolean hasDraftReport;
+    private boolean hasDraftReport;
     private final boolean reportable;
     @Nullable
     private ButtonWidget hideButton;
@@ -92,7 +92,7 @@ public class SocialInteractionsPlayerListEntry extends ElementListWidget.Entry<S
         AbuseReportContext abuseReportContext = client.getAbuseReportContext();
         this.canSendReports = abuseReportContext.getSender().canSendReports();
         this.reportable = reportable;
-        this.hasDraftReport = abuseReportContext.draftPlayerUuidEquals(uuid);
+        this.updateHasDraftReport(abuseReportContext);
         Text text = Text.translatable("gui.socialInteractions.narration.hide", name);
         Text text2 = Text.translatable("gui.socialInteractions.narration.show", name);
         SocialInteractionsManager socialInteractionsManager = client.getSocialInteractionsManager();
@@ -149,6 +149,10 @@ public class SocialInteractionsPlayerListEntry extends ElementListWidget.Entry<S
         }
     }
 
+    public void updateHasDraftReport(AbuseReportContext context) {
+        this.hasDraftReport = context.draftPlayerUuidEquals(this.uuid);
+    }
+
     private Tooltip getReportButtonTooltip() {
         return !this.canSendReports
             ? Tooltip.of(REPORT_DISABLED_TEXT)
@@ -166,10 +170,12 @@ public class SocialInteractionsPlayerListEntry extends ElementListWidget.Entry<S
         int l;
         if (text == ScreenTexts.EMPTY) {
             context.fill(x, y, x + entryWidth, y + entryHeight, GRAY_COLOR);
+            context.goUpLayer();
             l = y + (entryHeight - 9) / 2;
         } else {
             context.fill(x, y, x + entryWidth, y + entryHeight, DARK_GRAY_COLOR);
             l = y + (entryHeight - (9 + 9)) / 2;
+            context.goUpLayer();
             context.drawTextWithShadow(this.client.textRenderer, text, k, l + 12, LIGHT_GRAY_COLOR);
         }
 
@@ -196,8 +202,12 @@ public class SocialInteractionsPlayerListEntry extends ElementListWidget.Entry<S
         }
 
         if (this.hasDraftReport && this.reportButton != null) {
+            context.goUpLayer();
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, DRAFT_REPORT_ICON_TEXTURE, this.reportButton.getX() + 5, this.reportButton.getY() + 1, 15, 15);
+            context.popLayer();
         }
+
+        context.popLayer();
     }
 
     @Override

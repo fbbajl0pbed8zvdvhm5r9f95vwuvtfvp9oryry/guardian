@@ -2984,7 +2984,7 @@ public abstract class LivingEntity extends Entity implements Attackable, EntityA
 
         if (this.getControllingPassenger() instanceof PlayerEntity playerEntity && this.isAlive()) {
             this.travelControlled(playerEntity, vec3d2);
-        } else if (this.canMoveVoluntarily()) {
+        } else if (this.canMoveVoluntarily() && this.canActVoluntarily()) {
             this.travel(vec3d2);
         }
 

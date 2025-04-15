@@ -3,7 +3,6 @@ package net.minecraft.client.gui;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.textures.GpuTexture;
 import java.util.ArrayDeque;
-import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import java.util.Objects;
@@ -75,16 +74,12 @@ import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class DrawContext {
-    private static final float field_59824 = 0.0F;
-    private static final float field_59825 = 0.01F;
     private static final int field_44655 = 2;
     private final MinecraftClient client;
     private final Matrix3x2fStack matrices;
     private final DrawContext.ScissorStack scissorStack = new DrawContext.ScissorStack();
     private final GuiAtlasManager guiAtlasManager;
     private final GuiRenderState state;
-    private final List<GuiLayer> guiLayerStack = new ArrayList<>(5);
-    private float zIndex = 0.0F;
 
     private DrawContext(MinecraftClient client, Matrix3x2fStack matrices, GuiRenderState state) {
         this.client = client;
@@ -105,26 +100,38 @@ public class DrawContext {
         return this.client.getWindow().getScaledHeight();
     }
 
-    public void pushGuiLayer(GuiLayer layer) {
-        this.guiLayerStack.add(layer);
+    public void goUpLayer() {
+        this.state.goUpLayer();
     }
 
-    public void putGuiLayerLast(GuiLayer layer) {
-        this.popGuiLayer();
-        this.pushGuiLayer(layer);
+    public void goTopLayer() {
+        this.state.goTopLayer();
     }
 
-    public void popGuiLayer() {
-        if (this.guiLayerStack.isEmpty()) {
-            throw new IllegalStateException("Trying to pop empty GuiLayer stack");
+    public void createNewRootLayer() {
+        this.state.createNewRootLayer();
+    }
+
+    public void goDownLayer() {
+        this.state.goDownLayer();
+    }
+
+    public void popLayer() {
+        this.state.popLayer();
+    }
+
+    public void popLayers(int count) {
+        for (int i = 0; i < count; i++) {
+            this.state.popLayer();
         }
-
-        this.guiLayerStack.removeLast();
     }
 
-    private float nextZIndex() {
-        this.zIndex += 0.01F;
-        return this.zIndex;
+    public void pushCheckpoint() {
+        this.state.pushCheckpoint();
+    }
+
+    public void popCheckpoint() {
+        this.state.popCheckpoint();
     }
 
     public Matrix3x2fStack getMatrices() {
@@ -196,18 +203,7 @@ public class DrawContext {
         this.state
             .addSimpleElement(
                 new ColoredQuadGuiElementRenderState(
-                    pipeline,
-                    textureSetup,
-                    new Matrix3x2f(this.matrices),
-                    x1,
-                    y1,
-                    x2,
-                    y2,
-                    this.nextZIndex(),
-                    color,
-                    color2 != null ? color2 : color,
-                    this.guiLayerStack.getLast(),
-                    this.scissorStack.peekLast()
+                    pipeline, textureSetup, new Matrix3x2f(this.matrices), x1, y1, x2, y2, color, color2 != null ? color2 : color, this.scissorStack.peekLast()
                 )
             );
     }
@@ -246,26 +242,7 @@ public class DrawContext {
     }
 
     private void drawText(TextRenderState state, int x, int y) {
-        if (this.guiLayerStack.isEmpty()) {
-            throw new IllegalStateException("Trying to submit text with an empty GuiLayer stack");
-        }
-
-        this.state
-            .addText(
-                new TextGuiElementRenderState(
-                    state,
-                    new Matrix3x2f(this.matrices),
-                    x,
-                    y,
-                    this.nextZIndex(),
-                    this.nextZIndex(),
-                    this.nextZIndex(),
-                    this.nextZIndex(),
-                    this.nextZIndex(),
-                    this.guiLayerStack.getLast(),
-                    this.scissorStack.peekLast()
-                )
-            );
+        this.state.addText(new TextGuiElementRenderState(state, new Matrix3x2f(this.matrices), x, y, this.scissorStack.peekLast()));
     }
 
     public void drawTextWithShadow(TextRenderer textRenderer, Text text, int x, int y, int color) {
@@ -294,7 +271,9 @@ public class DrawContext {
             this.fill(x - 2, y - 2, x + width + 2, y + 9 + 2, ColorHelper.mix(i, color));
         }
 
+        this.goUpLayer();
         this.drawText(textRenderer, text, x, y, color, true);
+        this.popLayer();
     }
 
     public void drawBorder(int x, int y, int width, int height, int color) {
@@ -666,10 +645,6 @@ public class DrawContext {
     private void drawTexturedQuad(
         RenderPipeline pipeline, GpuTexture texture, int x1, int y1, int x2, int y2, float u1, float u2, float v1, float v2, int color
     ) {
-        if (this.guiLayerStack.isEmpty()) {
-            throw new IllegalStateException("Trying to submit a blit with an empty GuiLayer stack");
-        }
-
         this.state
             .addSimpleElement(
                 new TexturedQuadGuiElementRenderState(
@@ -680,13 +655,11 @@ public class DrawContext {
                     y1,
                     x2,
                     y2,
-                    this.nextZIndex(),
                     u1,
                     u2,
                     v1,
                     v2,
                     color,
-                    this.guiLayerStack.getLast(),
                     this.scissorStack.peekLast()
                 )
             );
@@ -718,21 +691,10 @@ public class DrawContext {
             this.client.getItemModelManager().clearAndUpdate(itemRenderState, stack, ItemDisplayContext.GUI, world, entity, seed);
 
             try {
-                if (this.guiLayerStack.isEmpty()) {
-                    throw new IllegalStateException("Trying to submit an item with an empty GuiLayer stack");
-                }
-
                 this.state
                     .addItem(
                         new ItemGuiElementRenderState(
-                            stack.getItem().getName().toString(),
-                            new Matrix3x2f(this.matrices),
-                            itemRenderState,
-                            x,
-                            y,
-                            this.nextZIndex(),
-                            this.guiLayerStack.getLast(),
-                            this.scissorStack.peekLast()
+                            stack.getItem().getName().toString(), new Matrix3x2f(this.matrices), itemRenderState, x, y, this.scissorStack.peekLast()
                         )
                     );
             } catch (Throwable throwable) {
@@ -747,36 +709,20 @@ public class DrawContext {
     }
 
     public void drawStackOverlay(TextRenderer textRenderer, ItemStack stack, int x, int y) {
-        this.drawStackOverlay(DrawContext.GuiType.SCREEN, textRenderer, stack, x, y, null);
+        this.drawStackOverlay(textRenderer, stack, x, y, null);
     }
 
-    public void drawStackOverlay(DrawContext.GuiType guiType, TextRenderer textRenderer, ItemStack stack, int x, int y) {
-        this.drawStackOverlay(guiType, textRenderer, stack, x, y, null);
-    }
-
-    public void drawStackOverlay(DrawContext.GuiType guiType, TextRenderer textRenderer, ItemStack stack, int x, int y, @Nullable String stackCountText) {
+    public void drawStackOverlay(TextRenderer textRenderer, ItemStack stack, int x, int y, @Nullable String stackCountText) {
         if (!stack.isEmpty()) {
             this.matrices.pushMatrix();
-            switch (guiType) {
-                case HUD:
-                    this.pushGuiLayer(GuiLayer.HUD_ITEM_DECORATION);
-                    break;
-                case SCREEN:
-                    this.pushGuiLayer(GuiLayer.SCREEN_SLOT_DECORATION);
-            }
-
+            this.pushCheckpoint();
+            this.goUpLayer();
             this.drawItemBar(stack, x, y);
+            this.goUpLayer();
             this.drawCooldownProgress(stack, x, y);
-            switch (guiType) {
-                case HUD:
-                    this.putGuiLayerLast(GuiLayer.HUD_ITEM_COUNT);
-                    break;
-                case SCREEN:
-                    this.putGuiLayerLast(GuiLayer.SCREEN_SLOT_COUNT);
-            }
-
+            this.goUpLayer();
             this.drawStackCount(textRenderer, stack, x, y, stackCountText);
-            this.popGuiLayer();
+            this.popCheckpoint();
             this.matrices.popMatrix();
         }
     }
@@ -829,6 +775,7 @@ public class DrawContext {
         TextRenderer textRenderer, List<TooltipComponent> components, int x, int y, TooltipPositioner positioner, @Nullable Identifier texture
     ) {
         if (!components.isEmpty()) {
+            this.createNewRootLayer();
             int i = 0;
             int j = components.size() == 1 ? -2 : 0;
 
@@ -848,6 +795,7 @@ public class DrawContext {
             int o = vector2ic.y();
             this.matrices.pushMatrix();
             TooltipBackgroundRenderer.render(this, n, o, l, m, texture);
+            this.goUpLayer();
             int p = o;
 
             for (int q = 0; q < components.size(); q++) {
@@ -873,6 +821,7 @@ public class DrawContext {
             int i = x + 2;
             int j = y + 13;
             this.fill(RenderPipelines.GUI, i, j, i + 13, j + 2, -16777216);
+            this.goUpLayer();
             this.fill(RenderPipelines.GUI, i, j, i + stack.getItemBarStep(), j + 1, ColorHelper.fullAlpha(stack.getItemBarColor()));
         }
     }
@@ -919,8 +868,8 @@ public class DrawContext {
         MinecraftClient minecraftClient = MinecraftClient.getInstance();
         TextureManager textureManager = minecraftClient.getTextureManager();
         GpuTexture gpuTexture = textureManager.getTexture(mapState.texture).getGlTexture();
+        this.goUpLayer();
         this.drawTexturedQuad(RenderPipelines.GUI_TEXTURED, gpuTexture, 0, 0, 128, 128, 0.0F, 1.0F, 0.0F, 1.0F, -1);
-        this.pushGuiLayer(GuiLayer.SCREEN_MAP_DECORATION);
 
         for (MapRenderState.Decoration decoration : mapState.decorations) {
             if (decoration.alwaysRendered) {
@@ -929,9 +878,11 @@ public class DrawContext {
                 this.matrices.rotate((float) (Math.PI / 180.0) * decoration.rotation * 360.0F / 16.0F);
                 this.matrices.scale(4.0F, 4.0F);
                 this.matrices.translate(-0.125F, 0.125F);
+                this.pushCheckpoint();
                 Sprite sprite = decoration.sprite;
                 if (sprite != null) {
                     GpuTexture gpuTexture2 = textureManager.getTexture(sprite.getAtlasId()).getGlTexture();
+                    this.goUpLayer();
                     this.drawTexturedQuad(
                         RenderPipelines.GUI_TEXTURED, gpuTexture2, -1, -1, 1, 1, sprite.getMinU(), sprite.getMaxU(), sprite.getMaxV(), sprite.getMinV(), -1
                     );
@@ -948,13 +899,16 @@ public class DrawContext {
                     TextRenderState textRenderState = textRenderer.buildState(
                         decoration.name.asOrderedText(), 0.0F, 0.0F, -1, false, TextRenderer.TextLayerType.NORMAL, Integer.MIN_VALUE, 15728880
                     );
+                    this.goUpLayer();
                     this.drawText(textRenderState, 0, 0);
                     this.matrices.popMatrix();
                 }
+
+                this.popCheckpoint();
             }
         }
 
-        this.popGuiLayer();
+        this.popLayer();
     }
 
     public void addEntity(
@@ -968,110 +922,36 @@ public class DrawContext {
         int x2,
         int y2
     ) {
-        if (this.guiLayerStack.isEmpty()) {
-            throw new IllegalStateException("Trying to submit an entity with an empty GuiLayer stack");
-        }
-
         this.state
             .addSpecialElement(
-                new EntityGuiElementRenderState(
-                    entityState,
-                    translation,
-                    rotation,
-                    overrideCameraAngle,
-                    x1,
-                    y1,
-                    x2,
-                    y2,
-                    this.nextZIndex(),
-                    scale,
-                    this.guiLayerStack.getLast(),
-                    this.scissorStack.peekLast()
-                )
+                new EntityGuiElementRenderState(entityState, translation, rotation, overrideCameraAngle, x1, y1, x2, y2, scale, this.scissorStack.peekLast())
             );
     }
 
     public void addPlayerSkin(
         PlayerEntityModel playerModel, Identifier texture, float scale, float xRotation, float yRotation, float yPivot, int x1, int y1, int x2, int y2
     ) {
-        if (this.guiLayerStack.isEmpty()) {
-            throw new IllegalStateException("Trying to submit a skin with an empty GuiLayer stack");
-        }
-
         this.state
             .addSpecialElement(
-                new PlayerSkinGuiElementRenderState(
-                    playerModel,
-                    texture,
-                    xRotation,
-                    yRotation,
-                    yPivot,
-                    x1,
-                    y1,
-                    x2,
-                    y2,
-                    this.nextZIndex(),
-                    scale,
-                    this.guiLayerStack.getLast(),
-                    this.scissorStack.peekLast()
-                )
+                new PlayerSkinGuiElementRenderState(playerModel, texture, xRotation, yRotation, yPivot, x1, y1, x2, y2, scale, this.scissorStack.peekLast())
             );
     }
 
     public void addBookModel(BookModel bookModel, Identifier texture, float scale, float open, float flip, int x1, int y1, int x2, int y2) {
-        if (this.guiLayerStack.isEmpty()) {
-            throw new IllegalStateException("Trying to submit a book model with an empty GuiLayer stack");
-        }
-
-        this.state
-            .addSpecialElement(
-                new BookModelGuiElementRenderState(
-                    bookModel, texture, open, flip, x1, y1, x2, y2, this.nextZIndex(), scale, this.guiLayerStack.getLast(), this.scissorStack.peekLast()
-                )
-            );
+        this.state.addSpecialElement(new BookModelGuiElementRenderState(bookModel, texture, open, flip, x1, y1, x2, y2, scale, this.scissorStack.peekLast()));
     }
 
     public void addBannerResult(ModelPart flag, DyeColor baseColor, BannerPatternsComponent resultBannerPatterns, int x1, int y1, int x2, int y2) {
-        if (this.guiLayerStack.isEmpty()) {
-            throw new IllegalStateException("Trying to submit a banner result with an empty GuiLayer stack");
-        }
-
         this.state
-            .addSpecialElement(
-                new BannerResultGuiElementRenderState(
-                    flag, baseColor, resultBannerPatterns, x1, y1, x2, y2, this.nextZIndex(), this.guiLayerStack.getLast(), this.scissorStack.peekLast()
-                )
-            );
+            .addSpecialElement(new BannerResultGuiElementRenderState(flag, baseColor, resultBannerPatterns, x1, y1, x2, y2, this.scissorStack.peekLast()));
     }
 
     public void addSign(Model signModel, float scale, WoodType woodType, int x1, int y1, int x2, int y2) {
-        if (this.guiLayerStack.isEmpty()) {
-            throw new IllegalStateException("Trying to submit a sign result with an empty GuiLayer stack");
-        }
-
-        this.state
-            .addSpecialElement(
-                new SignGuiElementRenderState(
-                    signModel, woodType, x1, y1, x2, y2, this.nextZIndex(), scale, this.guiLayerStack.getLast(), this.scissorStack.peekLast()
-                )
-            );
+        this.state.addSpecialElement(new SignGuiElementRenderState(signModel, woodType, x1, y1, x2, y2, scale, this.scissorStack.peekLast()));
     }
 
     public void addProfilerChart(List<ProfilerTiming> chartData, int x1, int y1, int x2, int y2) {
-        if (this.guiLayerStack.isEmpty()) {
-            throw new IllegalStateException("Trying to submit a profiler chart with an empty GuiLayer stack");
-        }
-
-        this.state
-            .addSpecialElement(
-                new ProfilerChartGuiElementRenderState(chartData, x1, y1, x2, y2, this.nextZIndex(), this.guiLayerStack.getLast(), this.scissorStack.peekLast())
-            );
-    }
-
-    @Environment(EnvType.CLIENT)
-    public enum GuiType {
-        HUD,
-        SCREEN;
+        this.state.addSpecialElement(new ProfilerChartGuiElementRenderState(chartData, x1, y1, x2, y2, this.scissorStack.peekLast()));
     }
 
     @Environment(EnvType.CLIENT)

@@ -1259,8 +1259,8 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
     }
 
     @Override
-    public void breakLongLeash() {
-        Leashable.super.breakLongLeash();
+    public void snapLongLeash() {
+        Leashable.super.snapLongLeash();
         this.goalSelector.disableControl(Goal.Control.MOVE);
     }
 
@@ -1277,11 +1277,6 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         }
 
         return bl;
-    }
-
-    @Override
-    public boolean canMoveVoluntarily() {
-        return super.canMoveVoluntarily() && !this.isAiDisabled();
     }
 
     @Override

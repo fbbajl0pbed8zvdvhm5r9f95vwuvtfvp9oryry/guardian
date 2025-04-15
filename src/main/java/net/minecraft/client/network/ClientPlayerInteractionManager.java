@@ -51,6 +51,7 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.stat.StatHandler;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
+import net.minecraft.util.PlayerInput;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.EntityHitResult;
@@ -384,11 +385,13 @@ public class ClientPlayerInteractionManager {
     }
 
     public ClientPlayerEntity createPlayer(ClientWorld world, StatHandler statHandler, ClientRecipeBook recipeBook) {
-        return this.createPlayer(world, statHandler, recipeBook, false, false);
+        return this.createPlayer(world, statHandler, recipeBook, PlayerInput.DEFAULT, false);
     }
 
-    public ClientPlayerEntity createPlayer(ClientWorld world, StatHandler statHandler, ClientRecipeBook recipeBook, boolean lastSneaking, boolean lastSprinting) {
-        return new ClientPlayerEntity(this.client, world, this.networkHandler, statHandler, recipeBook, lastSneaking, lastSprinting);
+    public ClientPlayerEntity createPlayer(
+        ClientWorld world, StatHandler statHandler, ClientRecipeBook recipeBook, PlayerInput lastPlayerInput, boolean lastSprinting
+    ) {
+        return new ClientPlayerEntity(this.client, world, this.networkHandler, statHandler, recipeBook, lastPlayerInput, lastSprinting);
     }
 
     public void attackEntity(PlayerEntity player, Entity target) {

@@ -98,6 +98,7 @@ public class SystemToast implements Toast {
     @Override
     public void draw(DrawContext context, TextRenderer textRenderer, long startTime) {
         context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, TEXTURE, 0, 0, this.getWidth(), this.getHeight());
+        context.goUpLayer();
         if (this.lines.isEmpty()) {
             context.drawText(textRenderer, this.title, 18, 12, -256, false);
         } else {
@@ -107,6 +108,8 @@ public class SystemToast implements Toast {
                 context.drawText(textRenderer, this.lines.get(i), 18, 18 + i * 12, -1, false);
             }
         }
+
+        context.popLayer();
     }
 
     public void setContent(Text title, @Nullable Text description) {

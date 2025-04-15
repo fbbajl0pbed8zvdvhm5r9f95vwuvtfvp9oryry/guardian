@@ -2,6 +2,7 @@ package net.minecraft.client.gui.render;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.render.state.special.EntityGuiElementRenderState;
 import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.client.render.VertexConsumerProvider;
@@ -20,12 +21,12 @@ public class EntityGuiElementRenderer extends SpecialGuiElementRenderer<EntityGu
     }
 
     @Override
-    public Class<EntityGuiElementRenderState> getClass() {
+    public Class<EntityGuiElementRenderState> getElementClass() {
         return EntityGuiElementRenderState.class;
     }
 
     protected void render(EntityGuiElementRenderState entityGuiElementRenderState, MatrixStack matrixStack) {
-        DiffuseLighting.enableGuiShaderLighting();
+        MinecraftClient.getInstance().gameRenderer.getDiffuseLighting().setShaderLights(DiffuseLighting.Type.ENTITY_IN_UI);
         Vector3f vector3f = entityGuiElementRenderState.translation();
         matrixStack.translate(vector3f.x, vector3f.y, vector3f.z);
         matrixStack.multiply(entityGuiElementRenderState.rotation());

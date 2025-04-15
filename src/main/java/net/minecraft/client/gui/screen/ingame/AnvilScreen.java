@@ -46,7 +46,7 @@ public class AnvilScreen extends ForgingScreen<AnvilScreenHandler> {
         this.nameField.setMaxLength(50);
         this.nameField.setChangedListener(this::onRenamed);
         this.nameField.setText("");
-        this.addSelectableChild(this.nameField);
+        this.addDrawableChild(this.nameField);
         this.nameField.setEditable(this.handler.getSlot(0).hasStack());
     }
 
@@ -114,7 +114,9 @@ public class AnvilScreen extends ForgingScreen<AnvilScreenHandler> {
                 int k = this.backgroundWidth - 8 - this.textRenderer.getWidth(text) - 2;
                 int l = 69;
                 context.fill(k - 2, 67, this.backgroundWidth - 8, 79, 1325400064);
+                context.goUpLayer();
                 context.drawTextWithShadow(this.textRenderer, text, k, 69, j);
+                context.popLayer();
             }
         }
     }
@@ -122,6 +124,7 @@ public class AnvilScreen extends ForgingScreen<AnvilScreenHandler> {
     @Override
     protected void drawBackground(DrawContext context, float deltaTicks, int mouseX, int mouseY) {
         super.drawBackground(context, deltaTicks, mouseX, mouseY);
+        context.goUpLayer();
         context.drawGuiTexture(
             RenderPipelines.GUI_TEXTURED,
             this.handler.getSlot(0).hasStack() ? TEXT_FIELD_TEXTURE : TEXT_FIELD_DISABLED_TEXTURE,
@@ -130,11 +133,7 @@ public class AnvilScreen extends ForgingScreen<AnvilScreenHandler> {
             110,
             16
         );
-    }
-
-    @Override
-    public void renderForeground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-        this.nameField.render(context, mouseX, mouseY, deltaTicks);
+        context.popLayer();
     }
 
     @Override

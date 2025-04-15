@@ -2668,13 +2668,42 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
      * @param hand the hand the player used to interact with this entity
      */
     public ActionResult interact(PlayerEntity player, Hand hand) {
-        if (this.isAlive() && this instanceof Leashable leashable) {
-            if (leashable.getLeashHolder() == player) {
+        if (this.isAlive()
+            && player.shouldCancelInteraction()
+            && this instanceof Leashable leashable
+            && leashable.canBeLeashed()
+            && !(this instanceof LivingEntity livingEntity && livingEntity.isBaby())) {
+            List<Leashable> list = Leashable.collectLeashablesAround(this, leashablex -> leashablex.getLeashHolder() == player);
+            if (!list.isEmpty()) {
+                boolean bl = false;
+
+                for (Leashable leashable2 : list) {
+                    if (leashable2.canBeLeashedTo(this)) {
+                        leashable2.attachLeash(this, true);
+                        bl = true;
+                    }
+                }
+
+                if (bl) {
+                    this.getWorld().emitGameEvent(GameEvent.ENTITY_ACTION, this.getBlockPos(), GameEvent.Emitter.of(player));
+                    return ActionResult.SUCCESS.noIncrementStat();
+                }
+            }
+        }
+
+        ItemStack itemStack = player.getStackInHand(hand);
+        if (itemStack.isOf(Items.SHEARS) && this.snipAllHeldLeashes(player)) {
+            itemStack.damage(1, player, hand);
+            return ActionResult.SUCCESS;
+        }
+
+        if (this.isAlive() && this instanceof Leashable leashable3) {
+            if (leashable3.getLeashHolder() == player) {
                 if (!this.getWorld().isClient()) {
                     if (player.isInCreativeMode()) {
-                        leashable.detachLeashWithoutDrop();
+                        leashable3.detachLeashWithoutDrop();
                     } else {
-                        leashable.detachLeash();
+                        leashable3.detachLeash();
                     }
 
                     this.emitGameEvent(GameEvent.ENTITY_INTERACT, player);
@@ -2683,18 +2712,51 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
                 return ActionResult.SUCCESS.noIncrementStat();
             }
 
-            ItemStack itemStack = player.getStackInHand(hand);
-            if (itemStack.isOf(Items.LEAD) && leashable.canLeashAttachTo()) {
+            ItemStack itemStack2 = player.getStackInHand(hand);
+            if (itemStack2.isOf(Items.LEAD) && leashable3.canBeLeashedTo(player) && !(leashable3.getLeashHolder() instanceof PlayerEntity)) {
                 if (!this.getWorld().isClient()) {
-                    leashable.attachLeash(player, true);
+                    if (leashable3.isLeashed()) {
+                        leashable3.detachLeash();
+                    }
+
+                    leashable3.attachLeash(player, true);
                 }
 
-                itemStack.decrement(1);
+                itemStack2.decrement(1);
                 return ActionResult.SUCCESS;
             }
         }
 
         return ActionResult.PASS;
+    }
+
+    public boolean snipAllHeldLeashes(@Nullable PlayerEntity player) {
+        boolean bl = this.detachAllHeldLeashes(player);
+        if (bl && this.getWorld() instanceof ServerWorld serverWorld) {
+            serverWorld.playSound(null, this.getBlockPos(), SoundEvents.ITEM_SHEARS_SNIP, player != null ? player.getSoundCategory() : this.getSoundCategory());
+        }
+
+        return bl;
+    }
+
+    public boolean detachAllHeldLeashes(@Nullable PlayerEntity player) {
+        List<Leashable> list = Leashable.collectLeashablesHeldBy(this);
+        boolean bl = !list.isEmpty();
+        if (this instanceof Leashable leashable && leashable.isLeashed()) {
+            leashable.detachLeash();
+            bl = true;
+        }
+
+        for (Leashable leashable2 : list) {
+            leashable2.detachLeash();
+        }
+
+        if (bl) {
+            this.emitGameEvent(GameEvent.BLOCK_ATTACH, player);
+            return true;
+        } else {
+            return false;
+        }
     }
 
     /**
@@ -3721,12 +3783,6 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
         return true;
     }
 
-    /**
-     * Called when this entity is fall flying or on a lead.
-     * 
-     * <p>Limits this entity's {@code fallDistance} if its downward velocity isn't fast enough
-     * in order to prevent unwarranted fall damage.
-     */
     public void limitFallDistance() {
         if (this.getVelocity().getY() > -0.5 && this.fallDistance > 1.0) {
             this.fallDistance = 1.0;
@@ -4553,23 +4609,6 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
         return this.standingEyeHeight;
     }
 
-    public Vec3d getLeashOffset(float tickProgress) {
-        return this.getLeashOffset();
-    }
-
-    /**
-     * {@return the offset from the entity's position where the leash is attached to}
-     * 
-     * <p>This is different from {@link #getLeashPos}; this method is called on the entity
-     * which a leash is attached to.
-     * 
-     * @see #getLeashPos
-     * @see #getStandingEyeHeight
-     */
-    protected Vec3d getLeashOffset() {
-        return new Vec3d(0.0, this.getStandingEyeHeight(), this.getWidth() * 0.4F);
-    }
-
     /**
      * Obtains a stack reference to be modified. Used by commands like
      * {@code /loot} or {@code /item}.
@@ -5316,6 +5355,20 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
     public void checkDespawn() {
     }
 
+    public Vec3d[] getHeldQuadLeashOffsets() {
+        return Leashable.createQuadLeashOffsets(this, 0.0, 0.5, 0.5, 0.0);
+    }
+
+    public boolean hasQuadLeashAttachmentPoints() {
+        return false;
+    }
+
+    public void tickHeldLeash(Leashable leashedEntity) {
+    }
+
+    public void onHeldLeashUpdate(Leashable heldLeashable) {
+    }
+
     /**
      * {@return the position of the leash this entity holds}
      * 
@@ -5507,6 +5560,10 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
      */
     public boolean canModifyAt(ServerWorld world, BlockPos pos) {
         return true;
+    }
+
+    public boolean isFlyingVehicle() {
+        return false;
     }
 
     public World getWorld() {

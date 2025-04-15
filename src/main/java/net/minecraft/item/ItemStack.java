@@ -670,6 +670,10 @@ public final class ItemStack implements ComponentHolder {
         }
     }
 
+    public void damage(int amount, LivingEntity entity, Hand hand) {
+        this.damage(amount, entity, LivingEntity.getSlotForHand(hand));
+    }
+
     /**
      * Damages this item stack. This method should be used when an entity, including a player,
      * damages the stack. This does not damage {@linkplain #isDamageable non-damageable}

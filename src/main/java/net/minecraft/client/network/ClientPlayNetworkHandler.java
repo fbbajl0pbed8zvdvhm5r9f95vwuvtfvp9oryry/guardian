@@ -493,6 +493,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         this.client.interactionManager.setGameModes(commonPlayerSpawnInfo.gameMode(), commonPlayerSpawnInfo.lastGameMode());
         this.client.options.setServerViewDistance(packet.viewDistance());
         this.session = null;
+        this.messagePacker = MessageChain.Packer.NONE;
         this.globalChatMessageIndex = 0;
         this.lastSeenMessagesCollector = new LastSeenMessagesCollector(20);
         this.signatureStorage = MessageSignatureStorage.create();
@@ -1220,7 +1221,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
                     this.world,
                     clientPlayerEntity.getStatHandler(),
                     clientPlayerEntity.getRecipeBook(),
-                    clientPlayerEntity.isSneaking(),
+                    clientPlayerEntity.getLastPlayerInput(),
                     clientPlayerEntity.isSprinting()
                 );
         } else {

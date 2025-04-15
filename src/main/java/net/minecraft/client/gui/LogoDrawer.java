@@ -40,9 +40,13 @@ public class LogoDrawer {
         context.drawTexture(RenderPipelines.GUI_TEXTURED, this.minceraft ? MINCERAFT_TEXTURE : LOGO_TEXTURE, i, y, 0.0F, 0.0F, 256, 44, 256, 64, j);
         int k = screenWidth / 2 - 64;
         int l = y + 44 - 7;
-        context.pushGuiLayer(GuiLayer.TITLE_SCREEN_JAVA_EDITION);
+        context.goUpLayer();
         context.drawTexture(RenderPipelines.GUI_TEXTURED, EDITION_TEXTURE, k, l, 0.0F, 0.0F, 128, 14, 128, 16, j);
-        context.popGuiLayer();
+        context.popLayer();
+    }
+
+    public boolean shouldIgnoreAlpha() {
+        return this.ignoreAlpha;
     }
 }
 

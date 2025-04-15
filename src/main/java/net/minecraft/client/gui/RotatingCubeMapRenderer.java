@@ -5,7 +5,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.math.ColorHelper;
 
 @Environment(EnvType.CLIENT)
 public class RotatingCubeMapRenderer {
@@ -19,14 +18,15 @@ public class RotatingCubeMapRenderer {
         this.client = MinecraftClient.getInstance();
     }
 
-    public void render(DrawContext context, int width, int height, float alpha, float tickProgress) {
-        context.pushGuiLayer(GuiLayer.PANORAMA);
-        float f = this.client.getRenderTickCounter().getFixedDeltaTicks();
-        float g = (float)(f * this.client.options.getPanoramaSpeed().getValue());
-        this.pitch = wrapOnce(this.pitch + g * 0.1F, 360.0F);
-        this.cubeMap.draw(this.client, 10.0F, -this.pitch, alpha);
-        context.drawTexture(RenderPipelines.GUI_TEXTURED, OVERLAY_TEXTURE, 0, 0, 0.0F, 0.0F, width, height, 16, 128, 16, 128, ColorHelper.getWhite(alpha));
-        context.popGuiLayer();
+    public void render(DrawContext context, int width, int height, boolean rotate) {
+        if (rotate) {
+            float f = this.client.getRenderTickCounter().getFixedDeltaTicks();
+            float g = (float)(f * this.client.options.getPanoramaSpeed().getValue());
+            this.pitch = wrapOnce(this.pitch + g * 0.1F, 360.0F);
+        }
+
+        this.cubeMap.draw(this.client, 10.0F, -this.pitch);
+        context.drawTexture(RenderPipelines.GUI_TEXTURED, OVERLAY_TEXTURE, 0, 0, 0.0F, 0.0F, width, height, 16, 128, 16, 128);
     }
 
     private static float wrapOnce(float a, float b) {

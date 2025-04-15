@@ -45,12 +45,16 @@ public class TabButtonWidget extends ClickableWidget {
         );
         TextRenderer textRenderer = MinecraftClient.getInstance().textRenderer;
         int i = this.active ? -1 : -6250336;
+        context.goUpLayer();
         if (this.isCurrentTab()) {
             this.renderBackgroundTexture(context, this.getX() + 2, this.getY() + 2, this.getRight() - 2, this.getBottom());
+            context.goUpLayer();
             this.drawCurrentTabLine(context, textRenderer, i);
+            context.popLayer();
         }
 
         this.drawMessage(context, textRenderer, i);
+        context.popLayer();
     }
 
     protected void renderBackgroundTexture(DrawContext context, int left, int top, int right, int bottom) {

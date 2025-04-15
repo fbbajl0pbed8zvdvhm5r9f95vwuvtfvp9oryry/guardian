@@ -7,7 +7,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.GuiLayer;
 import net.minecraft.client.gui.screen.ButtonTextures;
 import net.minecraft.client.gui.screen.ConfirmLinkScreen;
 import net.minecraft.client.gui.screen.Screen;
@@ -108,24 +107,31 @@ public class BuyRealmsScreen extends RealmsScreen {
 
     public static void drawTrialAvailableTexture(DrawContext context, ButtonWidget button) {
         int i = 8;
+        context.goUpLayer();
         context.drawGuiTexture(
             RenderPipelines.GUI_TEXTURED, TRIAL_AVAILABLE_TEXTURE, button.getX() + button.getWidth() - 8 - 4, button.getY() + button.getHeight() / 2 - 4, 8, 8
         );
+        context.popLayer();
     }
 
     @Override
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        this.parent.renderBackground(context, -1, -1, deltaTicks);
+        context.createNewRootLayer();
         this.parent.render(context, -1, -1, deltaTicks);
-        context.pushGuiLayer(GuiLayer.SCREEN_POPUP);
+        context.createNewRootLayer();
         this.renderInGameBackground(context);
+        context.goUpLayer();
         context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, POPUP_BACKGROUND_TEXTURE, this.getLeft(), this.getTop(), 320, 172);
         if (!realmsImages.isEmpty()) {
+            context.goUpLayer();
             context.drawTexture(
                 RenderPipelines.GUI_TEXTURED, realmsImages.get(this.realmsImageIndex), this.getLeft() + 10, this.getTop() + 10, 0.0F, 0.0F, 195, 152, 195, 152
             );
+            context.popLayer();
         }
 
-        context.popGuiLayer();
+        context.popLayer();
     }
 
     private int getLeft() {

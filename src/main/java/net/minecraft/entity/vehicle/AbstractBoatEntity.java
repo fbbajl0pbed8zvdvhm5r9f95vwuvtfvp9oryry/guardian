@@ -377,15 +377,17 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
 
     @Override
     public Vec3d getLeashOffset() {
-        return new Vec3d(0.0, 0.88F * this.getStandingEyeHeight(), this.getWidth() * 0.64F);
+        return new Vec3d(0.0, 0.88F * this.getHeight(), 0.64F * this.getWidth());
     }
 
     @Override
-    public void applyLeashElasticity(Entity leashHolder, float distance) {
-        Vec3d vec3d = leashHolder.getPos().subtract(this.getPos()).normalize().multiply(distance - 6.0);
-        Vec3d vec3d2 = this.getVelocity();
-        boolean bl = vec3d2.dotProduct(vec3d) > 0.0;
-        this.setVelocity(vec3d2.add(vec3d.multiply(bl ? 0.15F : 0.2F)));
+    public boolean canUseQuadLeashAttachmentPoint() {
+        return true;
+    }
+
+    @Override
+    public Vec3d[] getQuadLeashOffsets() {
+        return Leashable.createQuadLeashOffsets(this, 0.0, 0.64, 0.382, 0.88);
     }
 
     private AbstractBoatEntity.Location checkLocation() {

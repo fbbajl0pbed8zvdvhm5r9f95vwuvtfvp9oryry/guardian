@@ -62,6 +62,7 @@ import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.GlTimer;
 import net.minecraft.client.gl.ShaderLoader;
 import net.minecraft.client.gl.WindowFramebuffer;
+import net.minecraft.client.gui.LogoDrawer;
 import net.minecraft.client.gui.hud.DebugHud;
 import net.minecraft.client.gui.hud.InGameHud;
 import net.minecraft.client.gui.hud.debug.PieChart;
@@ -106,7 +107,6 @@ import net.minecraft.client.particle.ParticleManager;
 import net.minecraft.client.realms.RealmsClient;
 import net.minecraft.client.realms.RealmsPeriodicCheckers;
 import net.minecraft.client.render.BufferBuilderStorage;
-import net.minecraft.client.render.Fog;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.MapRenderer;
 import net.minecraft.client.render.RenderTickCounter;
@@ -527,7 +527,6 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         boolean bl = this.options.startedCleanly;
         this.options.startedCleanly = false;
         this.options.write();
-        RenderSystem.setShaderGlintAlpha(this.options.getGlintStrength().getValue());
         this.running = true;
         this.tutorialManager = new TutorialManager(this, this.options);
         this.creativeHotbarStorage = new HotbarStorage(path, this.dataFixer);
@@ -780,12 +779,12 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
     private Runnable onInitFinished(@Nullable MinecraftClient.LoadingContext loadingContext) {
         List<Function<Runnable, Screen>> list = new ArrayList<>();
-        this.createInitScreens(list);
+        boolean bl = this.createInitScreens(list);
         Runnable runnable = () -> {
             if (loadingContext != null && loadingContext.quickPlayData().isEnabled()) {
                 QuickPlay.startQuickPlay(this, loadingContext.quickPlayData(), loadingContext.realmsClient());
             } else {
-                this.setScreen(new TitleScreen(true));
+                this.setScreen(new TitleScreen(true, new LogoDrawer(bl)));
             }
         };
 
@@ -797,9 +796,11 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         return runnable;
     }
 
-    private void createInitScreens(List<Function<Runnable, Screen>> list) {
+    private boolean createInitScreens(List<Function<Runnable, Screen>> list) {
+        boolean bl = false;
         if (this.options.onboardAccessibility) {
             list.add(onClose -> new AccessibilityOnboardingScreen(this.options, onClose));
+            bl = true;
         }
 
         BanDetails banDetails = this.getMultiplayerBanDetails();
@@ -825,6 +826,8 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                 list.add(Bans::createSkinBanScreen);
             }
         }
+
+        return bl;
     }
 
     private static boolean isCountrySetTo(Object country) {
@@ -1343,7 +1346,6 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
         Framebuffer framebuffer = this.getFramebuffer();
         RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(framebuffer.getColorAttachment(), 0, framebuffer.getDepthAttachment(), 1.0);
-        RenderSystem.setShaderFog(Fog.DUMMY);
         profiler.push("mouse");
         this.mouse.tick();
         profiler.pop();
@@ -2250,6 +2252,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.worldRenderer.setWorld(world);
         this.particleManager.setWorld(world);
         this.blockEntityRenderDispatcher.setWorld(world);
+        this.gameRenderer.setWorld(world);
         this.updateWindowTitle();
     }
 

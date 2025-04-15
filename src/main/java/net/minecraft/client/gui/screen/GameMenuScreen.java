@@ -142,6 +142,7 @@ public class GameMenuScreen extends Screen {
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
         if (this.showMenu && this.client != null && this.client.getAbuseReportContext().hasDraft() && this.exitButton != null) {
+            context.goUpLayer();
             context.drawGuiTexture(
                 RenderPipelines.GUI_TEXTURED,
                 DRAFT_REPORT_ICON_TEXTURE,
@@ -150,6 +151,7 @@ public class GameMenuScreen extends Screen {
                 15,
                 15
             );
+            context.popLayer();
         }
     }
 

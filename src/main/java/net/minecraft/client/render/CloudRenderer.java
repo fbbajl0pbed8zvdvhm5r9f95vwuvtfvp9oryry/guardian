@@ -1,10 +1,9 @@
 package net.minecraft.client.render;
 
-import com.mojang.blaze3d.buffers.BufferType;
-import com.mojang.blaze3d.buffers.BufferUsage;
 import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import com.mojang.blaze3d.buffers.Std140Builder;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTexture;
@@ -12,6 +11,7 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.ByteBuffer;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
@@ -20,6 +20,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.Framebuffer;
+import net.minecraft.client.gl.MappableRingBuffer;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.option.CloudRenderMode;
 import net.minecraft.client.texture.NativeImage;
@@ -27,16 +28,28 @@ import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.SinglePreparationResourceReloader;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.ColorHelper;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.profiler.Profiler;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+import org.joml.Vector4f;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class CloudRenderer extends SinglePreparationResourceReloader<Optional<CloudRenderer.CloudCells>> implements AutoCloseable {
+    public static final int field_60075 = 16;
+    public static final int field_60076 = 32;
+    private static final float field_53043 = 12.0F;
+    public static final int field_60077 = 2048;
+    private static final int field_60082 = MathHelper.ceil(170.66667F);
+    public static final int field_60078 = 4;
+    public static final int field_60079 = (field_60082 + 1) * 2 * (field_60082 + 1) * 2 / 2;
+    public static final int field_60080 = field_60079 * 4 + 54;
+    public static final int field_60081 = 48;
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Identifier CLOUD_TEXTURE = Identifier.ofVanilla("textures/environment/clouds.png");
-    private static final float field_53043 = 12.0F;
     private static final float field_53045 = 0.6F;
     private static final long field_53046 = 0L;
     private static final int field_53047 = 4;
@@ -52,10 +65,10 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
     private CloudRenderMode renderMode;
     @Nullable
     private CloudRenderer.CloudCells cells;
-    @Nullable
-    private GpuBuffer vertexBuffer = null;
-    private int indexCount = 0;
+    private int field_60083 = 0;
     private final RenderSystem.ShapeIndexBuffer indexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
+    private final MappableRingBuffer field_60073 = new MappableRingBuffer("Cloud UBO", 130, 48);
+    private final MappableRingBuffer field_60074 = new MappableRingBuffer("Cloud UTB", 258, field_60080 * 3);
 
     protected Optional<CloudRenderer.CloudCells> prepare(ResourceManager resourceManager, Profiler profiler) {
         try (
@@ -99,10 +112,6 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
 
     private static long packCloudCell(int color, boolean borderNorth, boolean borderEast, boolean borderSouth, boolean borderWest) {
         return (long)color << 4 | (borderNorth ? 1 : 0) << 3 | (borderEast ? 1 : 0) << 2 | (borderSouth ? 1 : 0) << 1 | (borderWest ? 1 : 0) << 0;
-    }
-
-    private static int unpackColor(long packed) {
-        return (int)(packed >> 4 & 4294967295L);
     }
 
     private static boolean hasBorderNorth(long packed) {
@@ -152,120 +161,76 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
                 this.centerZ = k;
                 this.viewMode = viewMode;
                 this.renderMode = cloudRenderMode;
+                this.field_60074.rotate();
 
-                try (BuiltBuffer builtBuffer = this.tessellateClouds(Tessellator.getInstance(), j, k, cloudRenderMode, viewMode, renderPipeline)) {
-                    if (builtBuffer == null) {
-                        this.indexCount = 0;
-                    } else {
-                        if (this.vertexBuffer != null && this.vertexBuffer.size >= builtBuffer.getBuffer().remaining()) {
-                            CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
-                            commandEncoder.writeToBuffer(this.vertexBuffer, builtBuffer.getBuffer(), 0);
-                        } else {
-                            if (this.vertexBuffer != null) {
-                                this.vertexBuffer.close();
-                            }
+                try (GpuBuffer.MappedView mappedView = RenderSystem.getDevice().createCommandEncoder().mapBuffer(this.field_60074.getBlocking(), false, true)) {
+                    this.buildCloudCells(viewMode, mappedView.data(), j, k, bl);
+                    this.field_60083 = mappedView.data().position() / 3;
+                }
+            }
 
-                            this.vertexBuffer = RenderSystem.getDevice()
-                                .createBuffer(() -> "Cloud vertex buffer", BufferType.VERTICES, BufferUsage.DYNAMIC_WRITE, builtBuffer.getBuffer());
-                        }
+            if (this.field_60083 != 0) {
+                try (GpuBuffer.MappedView mappedView2 = RenderSystem.getDevice().createCommandEncoder().mapBuffer(this.field_60073.getBlocking(), false, true)) {
+                    Std140Builder.intoBuffer(mappedView2.data())
+                        .putVec4(ColorHelper.getRedFloat(color), ColorHelper.getGreenFloat(color), ColorHelper.getBlueFloat(color), 1.0F)
+                        .putVec3(-l, f, -m)
+                        .putVec3(12.0F, 4.0F, 12.0F);
+                }
 
-                        this.indexCount = builtBuffer.getDrawParameters().indexCount();
+                GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
+                    .write(RenderSystem.getModelViewMatrix(), new Vector4f(1.0F, 1.0F, 1.0F, 1.0F), new Vector3f(), new Matrix4f(), 0.0F);
+                Framebuffer framebuffer = MinecraftClient.getInstance().getFramebuffer();
+                Framebuffer framebuffer2 = MinecraftClient.getInstance().worldRenderer.getCloudsFramebuffer();
+                GpuTexture gpuTexture;
+                GpuTexture gpuTexture2;
+                if (framebuffer2 != null) {
+                    gpuTexture = framebuffer2.getColorAttachment();
+                    gpuTexture2 = framebuffer2.getDepthAttachment();
+                } else {
+                    gpuTexture = framebuffer.getColorAttachment();
+                    gpuTexture2 = framebuffer.getDepthAttachment();
+                }
+
+                GpuBuffer gpuBuffer = this.indexBuffer.getIndexBuffer(6);
+
+                try (RenderPass renderPass = RenderSystem.getDevice()
+                        .createCommandEncoder()
+                        .createRenderPass(gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
+                    renderPass.setPipeline(renderPipeline);
+                    RenderSystem.bindDefaultUniforms(renderPass);
+                    renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
+                    renderPass.setIndexBuffer(gpuBuffer, this.indexBuffer.getIndexType());
+                    renderPass.setVertexBuffer(0, RenderSystem.getQuadVertexBuffer());
+                    renderPass.setUniform("CloudInfo", this.field_60073.getBlocking());
+                    renderPass.setUniform("CloudFaces", this.field_60074.getBlocking());
+                    if (bl) {
+                        renderPass.setPipeline(RenderPipelines.CLOUDS_DEPTH_ONLY);
+                        renderPass.drawIndexed(0, 6, this.field_60083);
                     }
+
+                    renderPass.setPipeline(renderPipeline);
+                    renderPass.drawIndexed(0, 6, this.field_60083);
                 }
             }
-
-            if (this.indexCount != 0) {
-                RenderSystem.setShaderColor(ColorHelper.getRedFloat(color), ColorHelper.getGreenFloat(color), ColorHelper.getBlueFloat(color), 1.0F);
-                if (bl) {
-                    this.drawClouds(RenderPipelines.CLOUDS_DEPTH_ONLY, l, f, m);
-                }
-
-                this.drawClouds(renderPipeline, l, f, m);
-                RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-            }
         }
     }
 
-    private void drawClouds(RenderPipeline pipeline, float f, float g, float h) {
-        RenderSystem.setModelOffset(-f, g, -h);
-        Framebuffer framebuffer = MinecraftClient.getInstance().getFramebuffer();
-        Framebuffer framebuffer2 = MinecraftClient.getInstance().worldRenderer.getCloudsFramebuffer();
-        GpuTexture gpuTexture;
-        GpuTexture gpuTexture2;
-        if (framebuffer2 != null) {
-            gpuTexture = framebuffer2.getColorAttachment();
-            gpuTexture2 = framebuffer2.getDepthAttachment();
-        } else {
-            gpuTexture = framebuffer.getColorAttachment();
-            gpuTexture2 = framebuffer.getDepthAttachment();
-        }
-
-        GpuBuffer gpuBuffer = this.indexBuffer.getIndexBuffer(this.indexCount);
-
-        try (RenderPass renderPass = RenderSystem.getDevice()
-                .createCommandEncoder()
-                .createRenderPass(gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
-            renderPass.setPipeline(pipeline);
-            renderPass.setIndexBuffer(gpuBuffer, this.indexBuffer.getIndexType());
-            renderPass.setVertexBuffer(0, this.vertexBuffer);
-            renderPass.drawIndexed(0, this.indexCount);
-        }
-
-        RenderSystem.resetModelOffset();
-    }
-
-    @Nullable
-    private BuiltBuffer tessellateClouds(
-        Tessellator tessellator, int x, int z, CloudRenderMode renderMode, CloudRenderer.ViewMode viewMode, RenderPipeline pipeline
-    ) {
-        float f = 0.8F;
-        int i = ColorHelper.fromFloats(0.8F, 1.0F, 1.0F, 1.0F);
-        int j = ColorHelper.fromFloats(0.8F, 0.9F, 0.9F, 0.9F);
-        int k = ColorHelper.fromFloats(0.8F, 0.7F, 0.7F, 0.7F);
-        int l = ColorHelper.fromFloats(0.8F, 0.8F, 0.8F, 0.8F);
-        BufferBuilder bufferBuilder = tessellator.begin(pipeline.getVertexFormatMode(), pipeline.getVertexFormat());
-        this.buildCloudCells(viewMode, bufferBuilder, x, z, k, i, j, l, renderMode == CloudRenderMode.FANCY);
-        return bufferBuilder.endNullable();
-    }
-
-    private void buildCloudCells(
-        CloudRenderer.ViewMode viewMode,
-        BufferBuilder builder,
-        int x,
-        int z,
-        int bottomColor,
-        int topColor,
-        int northSouthColor,
-        int eastWestColor,
-        boolean fancy
-    ) {
+    private void buildCloudCells(CloudRenderer.ViewMode viewMode, ByteBuffer byteBuffer, int x, int z, boolean bl) {
         if (this.cells != null) {
-            int i = 32;
             long[] ls = this.cells.cells;
-            int j = this.cells.width;
-            int k = this.cells.height;
+            int i = this.cells.width;
+            int j = this.cells.height;
 
-            for (int l = -32; l <= 32; l++) {
-                for (int m = -32; m <= 32; m++) {
-                    int n = Math.floorMod(x + m, j);
-                    int o = Math.floorMod(z + l, k);
-                    long p = ls[n + o * j];
-                    if (p != 0L) {
-                        int q = unpackColor(p);
-                        if (fancy) {
-                            this.buildCloudCellFancy(
-                                viewMode,
-                                builder,
-                                ColorHelper.mix(bottomColor, q),
-                                ColorHelper.mix(topColor, q),
-                                ColorHelper.mix(northSouthColor, q),
-                                ColorHelper.mix(eastWestColor, q),
-                                m,
-                                l,
-                                p
-                            );
+            for (int k = -field_60082; k <= field_60082; k++) {
+                for (int l = -field_60082; l <= field_60082; l++) {
+                    int m = Math.floorMod(x + l, i);
+                    int n = Math.floorMod(z + k, j);
+                    long o = ls[m + n * i];
+                    if (o != 0L) {
+                        if (bl) {
+                            this.buildCloudCellFancy(viewMode, byteBuffer, l, k, o);
                         } else {
-                            this.buildCloudCellFast(builder, ColorHelper.mix(topColor, q), m, l);
+                            this.buildCloudCellFast(byteBuffer, l, k);
                         }
                     }
                 }
@@ -273,94 +238,47 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
         }
     }
 
-    private void buildCloudCellFast(BufferBuilder builder, int color, int x, int z) {
-        float f = x * 12.0F;
-        float g = f + 12.0F;
-        float h = z * 12.0F;
-        float i = h + 12.0F;
-        builder.vertex(f, 0.0F, h).color(color);
-        builder.vertex(f, 0.0F, i).color(color);
-        builder.vertex(g, 0.0F, i).color(color);
-        builder.vertex(g, 0.0F, h).color(color);
+    private void buildCloudCellFast(ByteBuffer byteBuffer, int color, int x) {
+        this.method_71098(byteBuffer, color, x, Direction.DOWN, 32);
     }
 
-    private void buildCloudCellFancy(
-        CloudRenderer.ViewMode viewMode, BufferBuilder builder, int bottomColor, int topColor, int northSouthColor, int eastWestColor, int x, int z, long cell
-    ) {
-        float f = x * 12.0F;
-        float g = f + 12.0F;
-        float h = 0.0F;
-        float i = 4.0F;
-        float j = z * 12.0F;
-        float k = j + 12.0F;
+    private void method_71098(ByteBuffer byteBuffer, int i, int j, Direction direction, int k) {
+        int l = direction.getIndex() | k;
+        l |= (i & 1) << 7;
+        l |= (j & 1) << 6;
+        byteBuffer.put((byte)(i >> 1)).put((byte)(j >> 1)).put((byte)l);
+    }
+
+    private void buildCloudCellFancy(CloudRenderer.ViewMode viewMode, ByteBuffer byteBuffer, int i, int j, long l) {
         if (viewMode != CloudRenderer.ViewMode.BELOW_CLOUDS) {
-            builder.vertex(f, 4.0F, j).color(topColor);
-            builder.vertex(f, 4.0F, k).color(topColor);
-            builder.vertex(g, 4.0F, k).color(topColor);
-            builder.vertex(g, 4.0F, j).color(topColor);
+            this.method_71098(byteBuffer, i, j, Direction.UP, 0);
         }
 
         if (viewMode != CloudRenderer.ViewMode.ABOVE_CLOUDS) {
-            builder.vertex(g, 0.0F, j).color(bottomColor);
-            builder.vertex(g, 0.0F, k).color(bottomColor);
-            builder.vertex(f, 0.0F, k).color(bottomColor);
-            builder.vertex(f, 0.0F, j).color(bottomColor);
+            this.method_71098(byteBuffer, i, j, Direction.DOWN, 0);
         }
 
-        if (hasBorderNorth(cell) && z > 0) {
-            builder.vertex(f, 0.0F, j).color(eastWestColor);
-            builder.vertex(f, 4.0F, j).color(eastWestColor);
-            builder.vertex(g, 4.0F, j).color(eastWestColor);
-            builder.vertex(g, 0.0F, j).color(eastWestColor);
+        if (hasBorderNorth(l) && j > 0) {
+            this.method_71098(byteBuffer, i, j, Direction.NORTH, 0);
         }
 
-        if (hasBorderSouth(cell) && z < 0) {
-            builder.vertex(g, 0.0F, k).color(eastWestColor);
-            builder.vertex(g, 4.0F, k).color(eastWestColor);
-            builder.vertex(f, 4.0F, k).color(eastWestColor);
-            builder.vertex(f, 0.0F, k).color(eastWestColor);
+        if (hasBorderSouth(l) && j < 0) {
+            this.method_71098(byteBuffer, i, j, Direction.SOUTH, 0);
         }
 
-        if (hasBorderWest(cell) && x > 0) {
-            builder.vertex(f, 0.0F, k).color(northSouthColor);
-            builder.vertex(f, 4.0F, k).color(northSouthColor);
-            builder.vertex(f, 4.0F, j).color(northSouthColor);
-            builder.vertex(f, 0.0F, j).color(northSouthColor);
+        if (hasBorderWest(l) && i > 0) {
+            this.method_71098(byteBuffer, i, j, Direction.WEST, 0);
         }
 
-        if (hasBorderEast(cell) && x < 0) {
-            builder.vertex(g, 0.0F, j).color(northSouthColor);
-            builder.vertex(g, 4.0F, j).color(northSouthColor);
-            builder.vertex(g, 4.0F, k).color(northSouthColor);
-            builder.vertex(g, 0.0F, k).color(northSouthColor);
+        if (hasBorderEast(l) && i < 0) {
+            this.method_71098(byteBuffer, i, j, Direction.EAST, 0);
         }
 
-        boolean bl = Math.abs(x) <= 1 && Math.abs(z) <= 1;
+        boolean bl = Math.abs(i) <= 1 && Math.abs(j) <= 1;
         if (bl) {
-            builder.vertex(g, 4.0F, j).color(topColor);
-            builder.vertex(g, 4.0F, k).color(topColor);
-            builder.vertex(f, 4.0F, k).color(topColor);
-            builder.vertex(f, 4.0F, j).color(topColor);
-            builder.vertex(f, 0.0F, j).color(bottomColor);
-            builder.vertex(f, 0.0F, k).color(bottomColor);
-            builder.vertex(g, 0.0F, k).color(bottomColor);
-            builder.vertex(g, 0.0F, j).color(bottomColor);
-            builder.vertex(g, 0.0F, j).color(eastWestColor);
-            builder.vertex(g, 4.0F, j).color(eastWestColor);
-            builder.vertex(f, 4.0F, j).color(eastWestColor);
-            builder.vertex(f, 0.0F, j).color(eastWestColor);
-            builder.vertex(f, 0.0F, k).color(eastWestColor);
-            builder.vertex(f, 4.0F, k).color(eastWestColor);
-            builder.vertex(g, 4.0F, k).color(eastWestColor);
-            builder.vertex(g, 0.0F, k).color(eastWestColor);
-            builder.vertex(f, 0.0F, j).color(northSouthColor);
-            builder.vertex(f, 4.0F, j).color(northSouthColor);
-            builder.vertex(f, 4.0F, k).color(northSouthColor);
-            builder.vertex(f, 0.0F, k).color(northSouthColor);
-            builder.vertex(g, 0.0F, k).color(northSouthColor);
-            builder.vertex(g, 4.0F, k).color(northSouthColor);
-            builder.vertex(g, 4.0F, j).color(northSouthColor);
-            builder.vertex(g, 0.0F, j).color(northSouthColor);
+            for (Direction direction : Direction.values()) {
+                this.method_71098(byteBuffer, i, j, direction, 16);
+            }
         }
     }
 
@@ -368,11 +286,14 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
         this.rebuild = true;
     }
 
+    public void method_71099() {
+        this.field_60073.rotate();
+    }
+
     @Override
     public void close() {
-        if (this.vertexBuffer != null) {
-            this.vertexBuffer.close();
-        }
+        this.field_60073.close();
+        this.field_60074.close();
     }
 
     @Environment(EnvType.CLIENT)

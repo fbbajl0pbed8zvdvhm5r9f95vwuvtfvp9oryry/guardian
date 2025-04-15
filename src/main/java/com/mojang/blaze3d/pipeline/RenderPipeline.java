@@ -3,6 +3,7 @@ package com.mojang.blaze3d.pipeline;
 import com.mojang.blaze3d.platform.DepthTestFunction;
 import com.mojang.blaze3d.platform.LogicOp;
 import com.mojang.blaze3d.platform.PolygonMode;
+import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -10,6 +11,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.Map.Entry;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gl.Defines;
@@ -282,7 +284,24 @@ public class RenderPipeline {
                 this.uniforms = Optional.of(new ArrayList<>());
             }
 
+            if (type == UniformType.TEXEL_BUFFER) {
+                throw new IllegalArgumentException("Cannot use texel buffer without specifying texture format");
+            }
+
             this.uniforms.get().add(new RenderPipeline.UniformDescription(name, type));
+            return this;
+        }
+
+        public RenderPipeline.Builder withUniform(String name, UniformType type, TextureFormat format) {
+            if (this.uniforms.isEmpty()) {
+                this.uniforms = Optional.of(new ArrayList<>());
+            }
+
+            if (type != UniformType.TEXEL_BUFFER) {
+                throw new IllegalArgumentException("Only texel buffer can specify texture format");
+            }
+
+            this.uniforms.get().add(new RenderPipeline.UniformDescription(name, format));
             return this;
         }
 
@@ -501,7 +520,17 @@ public class RenderPipeline {
 
     @Environment(EnvType.CLIENT)
     @DeobfuscateClass
-    public record UniformDescription(String name, UniformType type) {
+    public record UniformDescription(String name, UniformType type, @Nullable TextureFormat textureFormat) {
+        public UniformDescription(String name, UniformType type) {
+            this(name, type, null);
+            if (type == UniformType.TEXEL_BUFFER) {
+                throw new IllegalArgumentException("Texel buffer needs a texture format");
+            }
+        }
+
+        public UniformDescription(String name, TextureFormat format) {
+            this(name, UniformType.TEXEL_BUFFER, format);
+        }
     }
 }
 

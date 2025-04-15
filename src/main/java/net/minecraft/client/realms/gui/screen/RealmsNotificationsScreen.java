@@ -114,7 +114,9 @@ public class RealmsNotificationsScreen extends RealmsScreen {
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
         if (this.validClient.getNow(false)) {
+            context.goUpLayer();
             this.drawIcons(context);
+            context.popLayer();
         }
     }
 

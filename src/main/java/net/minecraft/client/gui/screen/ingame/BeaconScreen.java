@@ -132,11 +132,13 @@ public class BeaconScreen extends HandledScreen<BeaconScreenHandler> {
         int i = (this.width - this.backgroundWidth) / 2;
         int j = (this.height - this.backgroundHeight) / 2;
         context.drawTexture(RenderPipelines.GUI_TEXTURED, TEXTURE, i, j, 0.0F, 0.0F, this.backgroundWidth, this.backgroundHeight, 256, 256);
+        context.goUpLayer();
         context.drawItem(new ItemStack(Items.NETHERITE_INGOT), i + 20, j + 109);
         context.drawItem(new ItemStack(Items.EMERALD), i + 41, j + 109);
         context.drawItem(new ItemStack(Items.DIAMOND), i + 41 + 22, j + 109);
         context.drawItem(new ItemStack(Items.GOLD_INGOT), i + 42 + 44, j + 109);
         context.drawItem(new ItemStack(Items.IRON_INGOT), i + 42 + 66, j + 109);
+        context.popLayer();
     }
 
     @Override
@@ -171,7 +173,9 @@ public class BeaconScreen extends HandledScreen<BeaconScreenHandler> {
             }
 
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, this.getX(), this.getY(), this.width, this.height);
+            context.goUpLayer();
             this.renderExtra(context);
+            context.popLayer();
         }
 
         protected abstract void renderExtra(DrawContext context);

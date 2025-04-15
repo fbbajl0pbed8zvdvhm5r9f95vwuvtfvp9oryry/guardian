@@ -190,5 +190,9 @@ public class SocialInteractionsPlayerListWidget extends ElementListWidget<Social
             }
         }
     }
+
+    public void updateHasDraftReport() {
+        this.players.forEach(player -> player.updateHasDraftReport(this.client.getAbuseReportContext()));
+    }
 }
 

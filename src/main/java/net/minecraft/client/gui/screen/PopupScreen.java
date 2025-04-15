@@ -8,7 +8,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.GuiLayer;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.DirectionalLayoutWidget;
@@ -97,9 +96,12 @@ public class PopupScreen extends Screen {
 
     @Override
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        this.backgroundScreen.renderBackground(context, mouseX, mouseY, deltaTicks);
+        context.createNewRootLayer();
         this.backgroundScreen.render(context, -1, -1, deltaTicks);
-        context.pushGuiLayer(GuiLayer.SCREEN_POPUP);
+        context.createNewRootLayer();
         this.renderInGameBackground(context);
+        context.goUpLayer();
         context.drawGuiTexture(
             RenderPipelines.GUI_TEXTURED,
             BACKGROUND_TEXTURE,
@@ -108,7 +110,6 @@ public class PopupScreen extends Screen {
             this.layout.getWidth() + 36,
             this.layout.getHeight() + 36
         );
-        context.popGuiLayer();
     }
 
     @Override

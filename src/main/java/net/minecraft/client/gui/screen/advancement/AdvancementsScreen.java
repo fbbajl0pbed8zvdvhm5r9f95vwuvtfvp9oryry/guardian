@@ -10,7 +10,6 @@ import net.minecraft.advancement.AdvancementProgress;
 import net.minecraft.advancement.PlacedAdvancement;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.GuiLayer;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ClickableWidget;
@@ -135,7 +134,9 @@ public class AdvancementsScreen extends Screen implements ClientAdvancementManag
         super.render(context, mouseX, mouseY, deltaTicks);
         int i = (this.width - 252) / 2;
         int j = (this.height - 140) / 2;
+        context.createNewRootLayer();
         this.drawAdvancementTree(context, i, j);
+        context.createNewRootLayer();
         this.drawWindow(context, i, j);
         this.drawWidgetTooltip(context, mouseX, mouseY, i, j);
     }
@@ -168,38 +169,45 @@ public class AdvancementsScreen extends Screen implements ClientAdvancementManag
 
     private void drawAdvancementTree(DrawContext context, int x, int y) {
         AdvancementTab advancementTab = this.selectedTab;
-        context.pushGuiLayer(GuiLayer.SCREEN_ADVANCEMENT_CONTENT);
         if (advancementTab == null) {
             context.fill(x + 9, y + 18, x + 9 + 234, y + 18 + 113, -16777216);
             int i = x + 9 + 117;
+            context.goUpLayer();
             context.drawCenteredTextWithShadow(this.textRenderer, EMPTY_TEXT, i, y + 18 + 56 - 9 / 2, Colors.WHITE);
             context.drawCenteredTextWithShadow(this.textRenderer, SAD_LABEL_TEXT, i, y + 18 + 113 - 9, Colors.WHITE);
+            context.popLayer();
         } else {
             advancementTab.render(context, x + 9, y + 18);
-            context.popGuiLayer();
         }
     }
 
     public void drawWindow(DrawContext context, int x, int y) {
         context.drawTexture(RenderPipelines.GUI_TEXTURED, WINDOW_TEXTURE, x, y, 0.0F, 0.0F, 252, 140, 256, 256);
+        context.pushCheckpoint();
         if (this.tabs.size() > 1) {
+            context.goUpLayer();
+
             for (AdvancementTab advancementTab : this.tabs.values()) {
                 advancementTab.drawBackground(context, x, y, advancementTab == this.selectedTab);
             }
+
+            context.goUpLayer();
 
             for (AdvancementTab advancementTab2 : this.tabs.values()) {
                 advancementTab2.drawIcon(context, x, y);
             }
         }
 
+        context.goUpLayer();
         context.drawText(this.textRenderer, this.selectedTab != null ? this.selectedTab.getTitle() : ADVANCEMENTS_TEXT, x + 8, y + 6, 4210752, false);
+        context.popCheckpoint();
     }
 
     private void drawWidgetTooltip(DrawContext context, int mouseX, int mouseY, int x, int y) {
-        context.pushGuiLayer(GuiLayer.SCREEN_TOOLTIP);
         if (this.selectedTab != null) {
             context.getMatrices().pushMatrix();
             context.getMatrices().translate(x + 9, y + 18);
+            context.createNewRootLayer();
             this.selectedTab.drawWidgetTooltip(context, mouseX - x - 9, mouseY - y - 18, x, y);
             context.getMatrices().popMatrix();
         }
@@ -211,8 +219,6 @@ public class AdvancementsScreen extends Screen implements ClientAdvancementManag
                 }
             }
         }
-
-        context.popGuiLayer();
     }
 
     @Override

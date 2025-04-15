@@ -150,14 +150,11 @@ public class ExperimentsScreen extends Screen {
         @Override
         protected void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
             context.enableScissor(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height);
-            context.getMatrices().pushMatrix();
-            context.getMatrices().translate(0.0F, (float)(-this.getScrollY()));
 
             for (ClickableWidget clickableWidget : this.children) {
                 clickableWidget.render(context, mouseX, mouseY, deltaTicks);
             }
 
-            context.getMatrices().popMatrix();
             context.disableScissor();
             this.drawScrollbar(context);
         }
@@ -174,17 +171,24 @@ public class ExperimentsScreen extends Screen {
         @Override
         public void setFocused(@Nullable Element focused) {
             super.setFocused(focused);
-            if (focused != null) {
+            if (focused != null && ExperimentsScreen.this.client.getNavigationType().isKeyboard()) {
                 ScreenRect screenRect = this.getNavigationFocus();
                 ScreenRect screenRect2 = focused.getNavigationFocus();
-                int i = (int)(screenRect2.getTop() - this.getScrollY() - screenRect.getTop());
-                int j = (int)(screenRect2.getBottom() - this.getScrollY() - screenRect.getBottom());
+                int i = screenRect2.getTop() - screenRect.getTop();
+                int j = screenRect2.getBottom() - screenRect.getBottom();
                 if (i < 0) {
                     this.setScrollY(this.getScrollY() + i - 14.0);
                 } else if (j > 0) {
                     this.setScrollY(this.getScrollY() + j + 14.0);
                 }
             }
+        }
+
+        @Override
+        public void setScrollY(double scrollY) {
+            super.setScrollY(scrollY);
+            this.layout.setY(this.getNavigationFocus().getTop() - (int)this.getScrollY());
+            this.layout.refreshPositions();
         }
 
         @Override

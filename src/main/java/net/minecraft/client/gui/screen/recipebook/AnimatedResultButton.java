@@ -106,15 +106,19 @@ public class AnimatedResultButton extends ClickableWidget {
         context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, this.getX(), this.getY(), this.width, this.height);
         ItemStack itemStack = this.getDisplayStack();
         int i = 4;
+        context.goUpLayer();
         if (this.hasMultipleResults() && this.allResultsEqual) {
             context.drawItem(itemStack, this.getX() + i + 1, this.getY() + i + 1, 0);
             i--;
         }
 
+        context.goDownLayer();
         context.drawItemWithoutEntity(itemStack, this.getX() + i, this.getY() + i);
         if (bl) {
             context.getMatrices().popMatrix();
         }
+
+        context.popLayers(2);
     }
 
     private boolean hasMultipleResults() {

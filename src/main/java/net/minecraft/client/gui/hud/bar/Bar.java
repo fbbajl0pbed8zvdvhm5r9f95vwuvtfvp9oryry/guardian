@@ -43,6 +43,7 @@ public interface Bar {
         context.drawText(textRenderer, text, i - 1, j, 0, false);
         context.drawText(textRenderer, text, i, j + 1, 0, false);
         context.drawText(textRenderer, text, i, j - 1, 0, false);
+        context.goUpLayer();
         context.drawText(textRenderer, text, i, j, 8453920, false);
     }
 }

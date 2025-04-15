@@ -12,6 +12,7 @@ import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.Leashable;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.ai.brain.Brain;
@@ -374,12 +375,16 @@ public class CamelEntity extends AbstractHorseEntity {
     }
 
     @Override
-    public boolean beforeLeashTick(Entity leashHolder, float distance) {
-        if (distance > 6.0F && this.isSitting() && !this.isChangingPose() && this.canChangePose()) {
+    public void onLongLeashTick() {
+        super.onLongLeashTick();
+        if (this.isSitting() && !this.isChangingPose() && this.canChangePose()) {
             this.startStanding();
         }
+    }
 
-        return true;
+    @Override
+    public Vec3d[] getQuadLeashOffsets() {
+        return Leashable.createQuadLeashOffsets(this, 0.02, 0.48, 0.25, 0.82);
     }
 
     public boolean canChangePose() {

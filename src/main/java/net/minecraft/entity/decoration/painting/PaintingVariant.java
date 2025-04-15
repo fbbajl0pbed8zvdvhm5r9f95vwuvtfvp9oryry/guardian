@@ -7,8 +7,8 @@ import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.entry.RegistryElementCodec;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.registry.entry.RegistryFixedCodec;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextCodecs;
 import net.minecraft.util.Identifier;
@@ -38,7 +38,7 @@ public record PaintingVariant(int width, int height, Identifier assetId, Optiona
         PaintingVariant::author,
         PaintingVariant::new
     );
-    public static final Codec<RegistryEntry<PaintingVariant>> ENTRY_CODEC = RegistryElementCodec.of(RegistryKeys.PAINTING_VARIANT, CODEC);
+    public static final Codec<RegistryEntry<PaintingVariant>> ENTRY_CODEC = RegistryFixedCodec.of(RegistryKeys.PAINTING_VARIANT);
     public static final PacketCodec<RegistryByteBuf, RegistryEntry<PaintingVariant>> ENTRY_PACKET_CODEC = PacketCodecs.registryEntry(
         RegistryKeys.PAINTING_VARIANT, PACKET_CODEC
     );

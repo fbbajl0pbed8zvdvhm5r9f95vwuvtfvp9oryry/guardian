@@ -40,6 +40,7 @@ public class PointOfInterestTypes {
     public static final RegistryKey<PointOfInterestType> NETHER_PORTAL = of("nether_portal");
     public static final RegistryKey<PointOfInterestType> LODESTONE = of("lodestone");
     public static final RegistryKey<PointOfInterestType> LIGHTNING_ROD = of("lightning_rod");
+    public static final RegistryKey<PointOfInterestType> TEST_INSTANCE = of("test_instance");
     private static final Set<BlockState> BED_HEADS = ImmutableList.of(
             Blocks.RED_BED,
             Blocks.BLACK_BED,
@@ -126,6 +127,7 @@ public class PointOfInterestTypes {
         register(registry, BEE_NEST, getStatesOfBlock(Blocks.BEE_NEST), 0, 1);
         register(registry, NETHER_PORTAL, getStatesOfBlock(Blocks.NETHER_PORTAL), 0, 1);
         register(registry, LODESTONE, getStatesOfBlock(Blocks.LODESTONE), 0, 1);
+        register(registry, TEST_INSTANCE, getStatesOfBlock(Blocks.TEST_INSTANCE_BLOCK), 0, 1);
         return register(registry, LIGHTNING_ROD, getStatesOfBlock(Blocks.LIGHTNING_ROD), 0, 1);
     }
 }

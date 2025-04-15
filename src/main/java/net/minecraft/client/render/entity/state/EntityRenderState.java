@@ -1,5 +1,6 @@
 package net.minecraft.client.render.entity.state;
 
+import java.util.List;
 import java.util.Locale;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -30,7 +31,7 @@ public class EntityRenderState {
     @Nullable
     public Vec3d nameLabelPos;
     @Nullable
-    public EntityRenderState.LeashData leashData;
+    public List<EntityRenderState.LeashData> leashDatas;
     @Nullable
     public EntityHitboxAndView hitbox;
     @Nullable
@@ -50,6 +51,7 @@ public class EntityRenderState {
         public int leashHolderBlockLight = 0;
         public int leashedEntitySkyLight = 15;
         public int leashHolderSkyLight = 15;
+        public boolean field_60161 = true;
     }
 }
 

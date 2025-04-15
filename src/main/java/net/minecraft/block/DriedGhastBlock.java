@@ -11,6 +11,7 @@ import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ItemPlacementContext;
+import net.minecraft.item.ItemStack;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.server.world.ServerWorld;
@@ -178,30 +179,35 @@ public class DriedGhastBlock extends HorizontalFacingBlock implements Waterlogga
 
     @Override
     public boolean tryFillWithFluid(WorldAccess world, BlockPos pos, BlockState state, FluidState fluidState) {
-        if (!state.get(Properties.WATERLOGGED) && fluidState.getFluid() == Fluids.FLOWING_WATER) {
+        if (!state.get(Properties.WATERLOGGED) && fluidState.isIn(FluidTags.WATER)) {
             if (!world.isClient()) {
-                Block.dropStacks(state, world, pos, null);
-                world.setBlockState(pos, fluidState.getBlockState(), Block.NOTIFY_ALL);
+                if (fluidState.getFluid() == Fluids.FLOWING_WATER) {
+                    Block.dropStacks(state, world, pos, null);
+                    world.setBlockState(pos, fluidState.getBlockState(), Block.NOTIFY_ALL);
+                } else {
+                    world.setBlockState(pos, state.with(Properties.WATERLOGGED, true), Block.NOTIFY_ALL);
+                    world.scheduleFluidTick(pos, fluidState.getFluid(), fluidState.getFluid().getTickRate(world));
+                    world.playSound(null, pos, SoundEvents.BLOCK_DRIED_GHAST_PLACE_IN_WATER, SoundCategory.BLOCKS, 1.0F, 1.0F);
+                }
             }
 
             return true;
         } else {
-            return Waterloggable.super.tryFillWithFluid(world, pos, state, fluidState);
+            return false;
         }
     }
 
     @Override
-    public void onBlockAdded(BlockState state, World world, BlockPos pos, BlockState oldState, boolean notify) {
-        if (state.get(HYDRATION) == 0) {
-            world.playSound(
-                null,
-                pos,
-                state.get(WATERLOGGED) ? SoundEvents.BLOCK_DRIED_GHAST_PLACE_IN_WATER : SoundEvents.BLOCK_DRIED_GHAST_PLACE,
-                SoundCategory.BLOCKS,
-                1.0F,
-                1.0F
-            );
-        }
+    public void onPlaced(World world, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack itemStack) {
+        super.onPlaced(world, pos, state, placer, itemStack);
+        world.playSound(
+            null,
+            pos,
+            state.get(WATERLOGGED) ? SoundEvents.BLOCK_DRIED_GHAST_PLACE_IN_WATER : SoundEvents.BLOCK_DRIED_GHAST_PLACE,
+            SoundCategory.BLOCKS,
+            1.0F,
+            1.0F
+        );
     }
 
     @Override

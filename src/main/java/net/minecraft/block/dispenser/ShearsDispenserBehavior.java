@@ -4,7 +4,7 @@ import net.minecraft.block.BeehiveBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DispenserBlock;
 import net.minecraft.block.entity.BeehiveBlockEntity;
-import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.Shearable;
 import net.minecraft.item.ItemStack;
 import net.minecraft.predicate.entity.EntityPredicates;
@@ -49,8 +49,12 @@ public class ShearsDispenserBehavior extends FallibleItemDispenserBehavior {
     }
 
     private static boolean tryShearEntity(ServerWorld world, BlockPos pos, ItemStack shears) {
-        for (LivingEntity livingEntity : world.getEntitiesByClass(LivingEntity.class, new Box(pos), EntityPredicates.EXCEPT_SPECTATOR)) {
-            if (livingEntity instanceof Shearable shearable && shearable.isShearable()) {
+        for (Entity entity : world.getEntitiesByClass(Entity.class, new Box(pos), EntityPredicates.EXCEPT_SPECTATOR)) {
+            if (entity.snipAllHeldLeashes(null)) {
+                return true;
+            }
+
+            if (entity instanceof Shearable shearable && shearable.isShearable()) {
                 shearable.sheared(world, SoundCategory.BLOCKS, shears);
                 world.emitGameEvent(null, GameEvent.SHEAR, pos);
                 return true;

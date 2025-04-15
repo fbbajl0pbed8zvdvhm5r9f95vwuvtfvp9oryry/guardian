@@ -7,6 +7,7 @@ import com.mojang.datafixers.DSL.TypeReference;
  */
 public class TypeReferences {
     public static final TypeReference LEVEL = create("level");
+    public static final TypeReference LIGHTWEIGHT_LEVEL = create("lightweight_level");
     /**
      * A type reference which refers to a player.
      */

@@ -2,6 +2,7 @@ package net.minecraft.client.gui.render;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.render.state.special.BookModelGuiElementRenderState;
 import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.client.render.OverlayTexture;
@@ -20,12 +21,12 @@ public class BookModelGuiElementRenderer extends SpecialGuiElementRenderer<BookM
     }
 
     @Override
-    public Class<BookModelGuiElementRenderState> getClass() {
+    public Class<BookModelGuiElementRenderState> getElementClass() {
         return BookModelGuiElementRenderState.class;
     }
 
     protected void render(BookModelGuiElementRenderState bookModelGuiElementRenderState, MatrixStack matrixStack) {
-        DiffuseLighting.enableGuiShaderLighting();
+        MinecraftClient.getInstance().gameRenderer.getDiffuseLighting().setShaderLights(DiffuseLighting.Type.ENTITY_IN_UI);
         matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180.0F));
         matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(25.0F));
         float f = bookModelGuiElementRenderState.open();

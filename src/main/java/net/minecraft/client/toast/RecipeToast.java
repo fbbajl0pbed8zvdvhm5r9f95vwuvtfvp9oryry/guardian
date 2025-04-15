@@ -55,6 +55,7 @@ public class RecipeToast implements Toast {
     @Override
     public void draw(DrawContext context, TextRenderer textRenderer, long startTime) {
         context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, TEXTURE, 0, 0, this.getWidth(), this.getHeight());
+        context.goUpLayer();
         context.drawText(textRenderer, TITLE, 30, 7, -11534256, false);
         context.drawText(textRenderer, DESCRIPTION, 30, 18, -16777216, false);
         RecipeToast.DisplayItems displayItems = this.displayItems.get(this.currentItemsDisplayed);
@@ -63,6 +64,7 @@ public class RecipeToast implements Toast {
         context.drawItemWithoutEntity(displayItems.categoryItem(), 3, 3);
         context.getMatrices().popMatrix();
         context.drawItemWithoutEntity(displayItems.unlockedItem(), 8, 8);
+        context.popLayer();
     }
 
     private void addRecipes(ItemStack categoryItem, ItemStack unlockedItem) {

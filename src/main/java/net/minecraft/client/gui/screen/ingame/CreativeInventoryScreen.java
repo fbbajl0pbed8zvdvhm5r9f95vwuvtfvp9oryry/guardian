@@ -678,8 +678,9 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        this.statusEffectsDisplay.drawStatusEffects(context, mouseX, mouseY);
         super.render(context, mouseX, mouseY, deltaTicks);
-        this.statusEffectsDisplay.drawStatusEffects(context, mouseX, mouseY, deltaTicks);
+        this.statusEffectsDisplay.drawStatusEffectTooltip(context, mouseX, mouseY);
 
         for (ItemGroup itemGroup : ItemGroups.getGroupsToDisplay()) {
             if (this.renderTabTooltipIfHovered(context, itemGroup, mouseX, mouseY)) {
@@ -745,22 +746,30 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
             }
         }
 
+        context.pushCheckpoint();
+        context.goUpLayer();
         context.drawTexture(
             RenderPipelines.GUI_TEXTURED, selectedTab.getTexture(), this.x, this.y, 0.0F, 0.0F, this.backgroundWidth, this.backgroundHeight, 256, 256
         );
+        context.goUpLayer();
         this.searchBox.render(context, mouseX, mouseY, deltaTicks);
         int i = this.x + 175;
         int j = this.y + 18;
         int k = j + 112;
         if (selectedTab.hasScrollbar()) {
             Identifier identifier = this.hasScrollbar() ? SCROLLER_TEXTURE : SCROLLER_DISABLED_TEXTURE;
+            context.goUpLayer();
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, i, j + (int)((k - j - 17) * this.scrollPosition), 12, 15);
         }
 
+        context.goUpLayer();
         this.renderTabIcon(context, selectedTab);
         if (selectedTab.getType() == ItemGroup.Type.INVENTORY) {
+            context.goUpLayer();
             InventoryScreen.drawEntity(context, this.x + 73, this.y + 6, this.x + 105, this.y + 49, 20, 0.0625F, mouseX, mouseY, this.client.player);
         }
+
+        context.popCheckpoint();
     }
 
     private int getTabX(ItemGroup group) {
@@ -819,8 +828,11 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
         j += 5;
         k += 8 + (bl2 ? 1 : -1);
         ItemStack itemStack = group.getIcon();
+        context.goUpLayer();
         context.drawItem(itemStack, j, k);
+        context.goUpLayer();
         context.drawStackOverlay(this.textRenderer, itemStack, j, k);
+        context.popLayers(2);
     }
 
     public boolean isInventoryTabSelected() {

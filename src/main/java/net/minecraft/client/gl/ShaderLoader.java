@@ -29,6 +29,7 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.ProjectionMatrix2;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.resource.Resource;
 import net.minecraft.resource.ResourceFinder;
@@ -51,6 +52,7 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
     final TextureManager textureManager;
     private final Consumer<Exception> onError;
     private ShaderLoader.Cache cache = new ShaderLoader.Cache(ShaderLoader.Definitions.EMPTY);
+    final ProjectionMatrix2 projectionMatrix = new ProjectionMatrix2("post", 0.1F, 1000.0F, false);
 
     public ShaderLoader(TextureManager textureManager, Consumer<Exception> onError) {
         this.textureManager = textureManager;
@@ -192,6 +194,7 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
     @Override
     public void close() {
         this.cache.close();
+        this.projectionMatrix.close();
     }
 
     public String getSource(Identifier id, ShaderType type) {
@@ -225,12 +228,15 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
             if (postEffectPipeline == null) {
                 throw new ShaderLoader.LoadException("Could not find post chain with id: " + id);
             } else {
-                return PostEffectProcessor.parseEffect(postEffectPipeline, ShaderLoader.this.textureManager, availableExternalTargets, id);
+                return PostEffectProcessor.parseEffect(
+                    postEffectPipeline, ShaderLoader.this.textureManager, availableExternalTargets, id, ShaderLoader.this.projectionMatrix
+                );
             }
         }
 
         @Override
         public void close() {
+            this.postEffectProcessors.values().forEach(processor -> processor.ifPresent(PostEffectProcessor::close));
             this.postEffectProcessors.clear();
         }
 

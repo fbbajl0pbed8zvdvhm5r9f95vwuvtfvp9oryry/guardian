@@ -10,7 +10,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.GuiLayer;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.tooltip.BundleTooltipSubmenuHandler;
 import net.minecraft.client.gui.tooltip.TooltipComponent;
@@ -27,6 +26,7 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
+import org.joml.Vector2i;
 import org.lwjgl.glfw.GLFW;
 
 @Environment(EnvType.CLIENT)
@@ -52,19 +52,15 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
     @Nullable
     private Slot touchDragSlotStart;
     @Nullable
-    private Slot touchDropOriginSlot;
-    @Nullable
     private Slot touchHoveredSlot;
     @Nullable
     private Slot lastClickedSlot;
+    @Nullable
+    private HandledScreen.LetGoTouchStack letGoTouchStack;
     protected int x;
     protected int y;
     private boolean touchIsRightClickDrag;
     private ItemStack touchDragStack = ItemStack.EMPTY;
-    private int touchDropX;
-    private int touchDropY;
-    private long touchDropTime;
-    private ItemStack touchDropReturningStack = ItemStack.EMPTY;
     private long touchDropTimer;
     protected final Set<Slot> cursorDragSlots = Sets.newHashSet();
     protected boolean cursorDragging;
@@ -103,6 +99,12 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        this.renderMain(context, mouseX, mouseY, deltaTicks);
+        this.renderCursorStack(context, mouseX, mouseY);
+        this.renderLetGoTouchStack(context);
+    }
+
+    public void renderMain(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         int i = this.x;
         int j = this.y;
         super.render(context, mouseX, mouseY, deltaTicks);
@@ -110,22 +112,28 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
         context.getMatrices().translate(i, j);
         Slot slot = this.focusedSlot;
         this.focusedSlot = this.getSlotAt(mouseX, mouseY);
-        context.pushGuiLayer(GuiLayer.SCREEN_SLOT_HIGHLIGHT_BACK);
+        context.pushCheckpoint();
+        context.goUpLayer();
         this.drawSlotHighlightBack(context);
-        context.putGuiLayerLast(GuiLayer.SCREEN_SLOT);
+        context.goUpLayer();
         this.drawSlots(context);
-        context.putGuiLayerLast(GuiLayer.SCREEN_SLOT_HIGHLIGHT_FRONT);
+        context.goTopLayer();
         this.drawSlotHighlightFront(context);
-        context.popGuiLayer();
         if (slot != null && slot != this.focusedSlot) {
             this.resetTooltipSubmenus(slot);
         }
 
+        context.goUpLayer();
         this.drawForeground(context, mouseX, mouseY);
+        context.popCheckpoint();
+        context.getMatrices().popMatrix();
+    }
+
+    public void renderCursorStack(DrawContext context, int mouseX, int mouseY) {
         ItemStack itemStack = this.touchDragStack.isEmpty() ? this.handler.getCursorStack() : this.touchDragStack;
         if (!itemStack.isEmpty()) {
-            int k = 8;
-            int l = this.touchDragStack.isEmpty() ? 8 : 16;
+            int i = 8;
+            int j = this.touchDragStack.isEmpty() ? 8 : 16;
             String string = null;
             if (!this.touchDragStack.isEmpty() && this.touchIsRightClickDrag) {
                 itemStack = itemStack.copyWithCount(MathHelper.ceil(itemStack.getCount() / 2.0F));
@@ -136,24 +144,24 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
                 }
             }
 
-            this.drawItem(context, itemStack, mouseX - i - 8, mouseY - j - l, string);
+            context.createNewRootLayer();
+            this.drawItem(context, itemStack, mouseX - 8, mouseY - j, string);
         }
+    }
 
-        if (!this.touchDropReturningStack.isEmpty()) {
-            float f = (float)(Util.getMeasuringTimeMs() - this.touchDropTime) / 100.0F;
+    public void renderLetGoTouchStack(DrawContext context) {
+        if (this.letGoTouchStack != null) {
+            float f = MathHelper.clamp((float)(Util.getMeasuringTimeMs() - this.letGoTouchStack.time) / 100.0F, 0.0F, 1.0F);
+            int i = this.letGoTouchStack.end.x - this.letGoTouchStack.start.x;
+            int j = this.letGoTouchStack.end.y - this.letGoTouchStack.start.y;
+            int k = this.letGoTouchStack.start.x + (int)(i * f);
+            int l = this.letGoTouchStack.start.y + (int)(j * f);
+            context.createNewRootLayer();
+            this.drawItem(context, this.letGoTouchStack.item, k, l, null);
             if (f >= 1.0F) {
-                f = 1.0F;
-                this.touchDropReturningStack = ItemStack.EMPTY;
+                this.letGoTouchStack = null;
             }
-
-            int m = this.touchDropOriginSlot.x - this.touchDropX;
-            int n = this.touchDropOriginSlot.y - this.touchDropY;
-            int o = this.touchDropX + (int)(m * f);
-            int p = this.touchDropY + (int)(n * f);
-            this.drawItem(context, this.touchDropReturningStack, o, p, null);
         }
-
-        context.getMatrices().popMatrix();
     }
 
     protected void drawSlots(DrawContext context) {
@@ -166,7 +174,9 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
 
     @Override
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        context.goDownLayer();
         this.renderInGameBackground(context);
+        context.popLayer();
         this.drawBackground(context, deltaTicks, mouseX, mouseY);
     }
 
@@ -217,7 +227,9 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
 
     private void drawItem(DrawContext context, ItemStack stack, int x, int y, @Nullable String amountText) {
         context.drawItem(stack, x, y);
-        context.drawStackOverlay(DrawContext.GuiType.SCREEN, this.textRenderer, stack, x, y - (this.touchDragStack.isEmpty() ? 0 : 8), amountText);
+        context.goUpLayer();
+        context.drawStackOverlay(this.textRenderer, stack, x, y - (this.touchDragStack.isEmpty() ? 0 : 8), amountText);
+        context.popLayer();
     }
 
     protected void drawForeground(DrawContext context, int mouseX, int mouseY) {
@@ -267,20 +279,25 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
             }
         }
 
+        context.pushCheckpoint();
         if (!bl2) {
             if (bl) {
+                context.goUpLayer();
                 context.fill(i, j, i + 16, j + 16, -2130706433);
             }
 
             int n = slot.x + slot.y * this.backgroundWidth;
+            context.goUpLayer();
             if (slot.disablesDynamicDisplay()) {
                 context.drawItemWithoutEntity(itemStack, i, j, n);
             } else {
                 context.drawItem(itemStack, i, j, n);
             }
 
-            context.drawStackOverlay(DrawContext.GuiType.SCREEN, this.textRenderer, itemStack, i, j, string);
+            context.drawStackOverlay(this.textRenderer, itemStack, i, j, string);
         }
+
+        context.popCheckpoint();
     }
 
     private void calculateOffset() {
@@ -514,21 +531,23 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
                         this.onMouseClick(this.touchDragSlotStart, this.touchDragSlotStart.id, button, SlotActionType.PICKUP);
                         this.onMouseClick(slot, k, 0, SlotActionType.PICKUP);
                         if (this.handler.getCursorStack().isEmpty()) {
-                            this.touchDropReturningStack = ItemStack.EMPTY;
+                            this.letGoTouchStack = null;
                         } else {
                             this.onMouseClick(this.touchDragSlotStart, this.touchDragSlotStart.id, button, SlotActionType.PICKUP);
-                            this.touchDropX = MathHelper.floor(mouseX - i);
-                            this.touchDropY = MathHelper.floor(mouseY - j);
-                            this.touchDropOriginSlot = this.touchDragSlotStart;
-                            this.touchDropReturningStack = this.touchDragStack;
-                            this.touchDropTime = Util.getMeasuringTimeMs();
+                            this.letGoTouchStack = new HandledScreen.LetGoTouchStack(
+                                this.touchDragStack,
+                                new Vector2i((int)mouseX, (int)mouseY),
+                                new Vector2i(this.touchDragSlotStart.x + i, this.touchDragSlotStart.y + j),
+                                Util.getMeasuringTimeMs()
+                            );
                         }
                     } else if (!this.touchDragStack.isEmpty()) {
-                        this.touchDropX = MathHelper.floor(mouseX - i);
-                        this.touchDropY = MathHelper.floor(mouseY - j);
-                        this.touchDropOriginSlot = this.touchDragSlotStart;
-                        this.touchDropReturningStack = this.touchDragStack;
-                        this.touchDropTime = Util.getMeasuringTimeMs();
+                        this.letGoTouchStack = new HandledScreen.LetGoTouchStack(
+                            this.touchDragStack,
+                            new Vector2i((int)mouseX, (int)mouseY),
+                            new Vector2i(this.touchDragSlotStart.x + i, this.touchDragSlotStart.y + j),
+                            Util.getMeasuringTimeMs()
+                        );
                     }
 
                     this.endTouchDrag();
@@ -699,6 +718,10 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
         }
 
         super.close();
+    }
+
+    @Environment(EnvType.CLIENT)
+    record LetGoTouchStack(ItemStack item, Vector2i start, Vector2i end, long time) {
     }
 }
 

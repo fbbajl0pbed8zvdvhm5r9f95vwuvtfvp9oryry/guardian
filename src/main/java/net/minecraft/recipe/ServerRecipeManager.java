@@ -208,7 +208,8 @@ public class ServerRecipeManager extends SinglePreparationResourceReloader<Prepa
 
     @Nullable
     public ServerRecipeManager.ServerRecipe get(NetworkRecipeId id) {
-        return this.recipes.get(id.index());
+        int i = id.index();
+        return i >= 0 && i < this.recipes.size() ? this.recipes.get(i) : null;
     }
 
     public void forEachRecipeDisplay(RegistryKey<Recipe<?>> key, Consumer<RecipeDisplayEntry> action) {

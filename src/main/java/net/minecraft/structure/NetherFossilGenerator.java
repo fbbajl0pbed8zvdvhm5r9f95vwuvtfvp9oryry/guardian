@@ -90,7 +90,7 @@ public class NetherFossilGenerator {
                 int k = box.getMinZ() + random2.nextInt(box.getBlockCountZ());
                 BlockPos blockPos = new BlockPos(i, j, k);
                 if (world.getBlockState(blockPos).isAir() && chunkBox.contains(blockPos)) {
-                    world.setBlockState(blockPos, Blocks.DRIED_GHAST.getDefaultState(), Block.NOTIFY_LISTENERS);
+                    world.setBlockState(blockPos, Blocks.DRIED_GHAST.getDefaultState().rotate(BlockRotation.random(random2)), Block.NOTIFY_LISTENERS);
                 }
             }
         }

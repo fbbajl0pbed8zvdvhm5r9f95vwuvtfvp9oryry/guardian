@@ -28,6 +28,7 @@ public class ExperienceBar implements Bar {
         if (k > 0) {
             int l = (int)(clientPlayerEntity.experienceProgress * 183.0F);
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, BACKGROUND, i, j, 182, 5);
+            context.goUpLayer();
             if (l > 0) {
                 context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, PROGRESS, 182, 5, 0, 0, i, j, l, 5);
             }

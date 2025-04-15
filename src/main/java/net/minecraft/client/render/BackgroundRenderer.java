@@ -1,11 +1,18 @@
 package net.minecraft.client.render;
 
 import com.google.common.collect.Lists;
+import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
+import com.mojang.blaze3d.buffers.Std140Builder;
+import com.mojang.blaze3d.systems.GpuDevice;
+import com.mojang.blaze3d.systems.RenderSystem;
+import java.nio.ByteBuffer;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.enums.CameraSubmersionType;
+import net.minecraft.client.gl.MappableRingBuffer;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
@@ -25,9 +32,11 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeAccess;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
+import org.lwjgl.system.MemoryStack;
 
 @Environment(EnvType.CLIENT)
-public class BackgroundRenderer {
+public class BackgroundRenderer implements AutoCloseable {
+    public static final int field_60096 = 36;
     private static final int WATER_FOG_LENGTH = 96;
     private static final List<BackgroundRenderer.StatusEffectFogModifier> FOG_MODIFIERS = Lists.newArrayList(
         new BackgroundRenderer.BlindnessFogModifier(), new BackgroundRenderer.DarknessFogModifier()
@@ -37,6 +46,42 @@ public class BackgroundRenderer {
     private static int nextWaterFogColor = -1;
     private static long lastWaterFogColorUpdateTime = -1L;
     private static boolean fogEnabled = true;
+    private final GpuBuffer emptyBuffer;
+    private final MappableRingBuffer fogBuffer;
+
+    public BackgroundRenderer() {
+        GpuDevice gpuDevice = RenderSystem.getDevice();
+        this.fogBuffer = new MappableRingBuffer("Fog UBO", 130, 36);
+
+        try (MemoryStack memoryStack = MemoryStack.stackPush()) {
+            ByteBuffer byteBuffer = memoryStack.malloc(36);
+            this.applyFog(byteBuffer, 0, new Vector4f(0.0F), FogShape.SPHERE, Float.MAX_VALUE, 0.0F, 0.0F, 0.0F);
+            this.emptyBuffer = gpuDevice.createBuffer(() -> "Empty fog", 128, byteBuffer.flip());
+        }
+
+        RenderSystem.setShaderFog(this.getFogBuffer(BackgroundRenderer.FogType.NONE));
+    }
+
+    @Override
+    public void close() {
+        this.emptyBuffer.close();
+        this.fogBuffer.close();
+    }
+
+    public void method_71108() {
+        this.fogBuffer.rotate();
+    }
+
+    public GpuBufferSlice getFogBuffer(BackgroundRenderer.FogType fogType) {
+        if (!fogEnabled) {
+            return this.emptyBuffer.slice(0, 36);
+        }
+
+        return switch (fogType) {
+            case NONE -> this.emptyBuffer.slice(0, 36);
+            case WORLD -> this.fogBuffer.getBlocking().slice(0, 36);
+        };
+    }
 
     public static Vector4f getFogColor(Camera camera, float tickProgress, ClientWorld world, int clampedViewDistance, float skyDarkness) {
         CameraSubmersionType cameraSubmersionType = camera.getSubmersionType();
@@ -93,7 +138,8 @@ public class BackgroundRenderer {
             Vec3d vec3d = camera.getPos().subtract(2.0, 2.0, 2.0).multiply(0.25);
             Vec3d vec3d2 = CubicSampler.sampleColor(
                 vec3d,
-                (i, j, k) -> world.getDimensionEffects().adjustFogColor(Vec3d.unpackRgb(biomeAccess.getBiomeForNoiseGen(i, j, k).value().getFogColor()), fb)
+                (biomeX, biomeY, biomeZ) -> world.getDimensionEffects()
+                    .adjustFogColor(Vec3d.unpackRgb(biomeAccess.getBiomeForNoiseGen(biomeX, biomeY, biomeZ).value().getFogColor()), fb)
             );
             r = (float)vec3d2.getX();
             s = (float)vec3d2.getY();
@@ -200,14 +246,10 @@ public class BackgroundRenderer {
             : null;
     }
 
-    public static Fog applyFog(Camera camera, BackgroundRenderer.FogType fogType, Vector4f color, float viewDistance, boolean thickenFog, float tickProgress) {
-        if (!fogEnabled) {
-            return Fog.DUMMY;
-        }
-
+    public void applyFog(Camera camera, Vector4f fogColor, float viewDistance, boolean thickenFog, float tickProgress) {
         CameraSubmersionType cameraSubmersionType = camera.getSubmersionType();
         Entity entity = camera.getFocusedEntity();
-        BackgroundRenderer.FogData fogData = new BackgroundRenderer.FogData(fogType);
+        BackgroundRenderer.FogData fogData = new BackgroundRenderer.FogData();
         BackgroundRenderer.StatusEffectFogModifier statusEffectFogModifier = getFogModifier(entity, tickProgress);
         if (cameraSubmersionType == CameraSubmersionType.LAVA) {
             if (entity.isSpectator()) {
@@ -220,6 +262,9 @@ public class BackgroundRenderer {
                 fogData.fogStart = 0.25F;
                 fogData.fogEnd = 1.0F;
             }
+
+            fogData.skyEnd = fogData.fogEnd;
+            fogData.cloudEnd = fogData.fogEnd;
         } else if (cameraSubmersionType == CameraSubmersionType.POWDER_SNOW) {
             if (entity.isSpectator()) {
                 fogData.fogStart = -8.0F;
@@ -228,6 +273,9 @@ public class BackgroundRenderer {
                 fogData.fogStart = 0.0F;
                 fogData.fogEnd = 2.0F;
             }
+
+            fogData.skyEnd = fogData.fogEnd;
+            fogData.cloudEnd = fogData.fogEnd;
         } else if (statusEffectFogModifier != null) {
             LivingEntity livingEntity = (LivingEntity)entity;
             StatusEffectInstance statusEffectInstance = livingEntity.getStatusEffect(statusEffectFogModifier.getStatusEffect());
@@ -249,21 +297,31 @@ public class BackgroundRenderer {
                 fogData.fogEnd = viewDistance;
                 fogData.fogShape = FogShape.CYLINDER;
             }
+
+            fogData.skyEnd = fogData.fogEnd;
+            fogData.cloudEnd = fogData.fogEnd;
         } else if (thickenFog) {
             fogData.fogStart = viewDistance * 0.05F;
             fogData.fogEnd = Math.min(viewDistance, 192.0F) * 0.5F;
-        } else if (fogType == BackgroundRenderer.FogType.FOG_SKY) {
-            fogData.fogStart = 0.0F;
-            fogData.fogEnd = viewDistance;
-            fogData.fogShape = FogShape.CYLINDER;
-        } else if (fogType == BackgroundRenderer.FogType.FOG_TERRAIN) {
+            fogData.skyEnd = fogData.fogEnd;
+            fogData.cloudEnd = fogData.fogEnd;
+        } else {
             float f = MathHelper.clamp(viewDistance / 10.0F, 4.0F, 64.0F);
             fogData.fogStart = viewDistance - f;
             fogData.fogEnd = viewDistance;
             fogData.fogShape = FogShape.CYLINDER;
+            fogData.skyEnd = fogData.fogEnd;
+            fogData.cloudEnd = 2048.0F;
         }
 
-        return new Fog(fogData.fogStart, fogData.fogEnd, fogData.fogShape, color.x, color.y, color.z, color.w);
+        try (GpuBuffer.MappedView mappedView = RenderSystem.getDevice().createCommandEncoder().mapBuffer(this.fogBuffer.getBlocking(), false, true)) {
+            this.applyFog(mappedView.data(), 0, fogColor, fogData.fogShape, fogData.fogStart, fogData.fogEnd, fogData.skyEnd, fogData.cloudEnd);
+        }
+    }
+
+    private void applyFog(ByteBuffer buffer, int i, Vector4f fogColor, FogShape fogShape, float fogStart, float fogEnd, float skyEnd, float cloudEnd) {
+        buffer.position(i);
+        Std140Builder.intoBuffer(buffer).putVec4(fogColor).putInt(fogShape.getId()).putFloat(fogStart).putFloat(fogEnd).putFloat(skyEnd).putFloat(cloudEnd);
     }
 
     @Environment(EnvType.CLIENT)
@@ -278,13 +336,10 @@ public class BackgroundRenderer {
             BackgroundRenderer.FogData fogData, LivingEntity entity, StatusEffectInstance effect, float viewDistance, float tickProgress
         ) {
             float f = effect.isInfinite() ? 5.0F : MathHelper.lerp(Math.min(1.0F, effect.getDuration() / 20.0F), viewDistance, 5.0F);
-            if (fogData.fogType == BackgroundRenderer.FogType.FOG_SKY) {
-                fogData.fogStart = 0.0F;
-                fogData.fogEnd = f * 0.8F;
-            } else if (fogData.fogType == BackgroundRenderer.FogType.FOG_TERRAIN) {
-                fogData.fogStart = f * 0.25F;
-                fogData.fogEnd = f;
-            }
+            fogData.fogStart = f * 0.25F;
+            fogData.fogEnd = f;
+            fogData.skyEnd = f * 0.8F;
+            fogData.cloudEnd = f * 0.8F;
         }
     }
 
@@ -300,12 +355,10 @@ public class BackgroundRenderer {
             BackgroundRenderer.FogData fogData, LivingEntity entity, StatusEffectInstance effect, float viewDistance, float tickProgress
         ) {
             float f = MathHelper.lerp(effect.getFadeFactor(entity, tickProgress), viewDistance, 15.0F);
-
-            fogData.fogStart = switch (fogData.fogType) {
-                case FOG_SKY -> 0.0F;
-                case FOG_TERRAIN -> f * 0.75F;
-            };
+            fogData.fogStart = f * 0.75F;
             fogData.fogEnd = f;
+            fogData.skyEnd = f;
+            fogData.cloudEnd = f;
         }
 
         @Override
@@ -316,20 +369,17 @@ public class BackgroundRenderer {
 
     @Environment(EnvType.CLIENT)
     static class FogData {
-        public final BackgroundRenderer.FogType fogType;
         public float fogStart;
         public float fogEnd;
+        public float skyEnd;
+        public float cloudEnd;
         public FogShape fogShape = FogShape.SPHERE;
-
-        public FogData(BackgroundRenderer.FogType fogType) {
-            this.fogType = fogType;
-        }
     }
 
     @Environment(EnvType.CLIENT)
     public enum FogType {
-        FOG_SKY,
-        FOG_TERRAIN;
+        NONE,
+        WORLD;
     }
 
     @Environment(EnvType.CLIENT)

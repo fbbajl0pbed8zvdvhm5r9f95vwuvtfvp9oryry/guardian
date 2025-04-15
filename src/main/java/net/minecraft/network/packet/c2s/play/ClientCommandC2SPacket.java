@@ -60,8 +60,6 @@ public class ClientCommandC2SPacket implements Packet<ServerPlayPacketListener> 
     }
 
     public enum Mode {
-        PRESS_SHIFT_KEY,
-        RELEASE_SHIFT_KEY,
         STOP_SLEEPING,
         START_SPRINTING,
         STOP_SPRINTING,

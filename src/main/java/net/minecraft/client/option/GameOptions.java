@@ -12,7 +12,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.google.gson.reflect.TypeToken;
 import com.google.gson.stream.JsonReader;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
@@ -763,7 +762,7 @@ public class GameOptions {
         GameOptions::getPercentValueOrOffText,
         SimpleOption.DoubleSliderCallbacks.INSTANCE,
         0.75,
-        RenderSystem::setShaderGlintAlpha
+        value -> {}
     );
     private static final Text DAMAGE_TILT_STRENGTH_TOOLTIP = Text.translatable("options.damageTiltStrength.tooltip");
     private final SimpleOption<Double> damageTiltStrength = new SimpleOption<>(

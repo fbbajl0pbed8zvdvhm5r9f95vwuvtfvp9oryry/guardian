@@ -227,12 +227,8 @@ public class MerchantScreen extends HandledScreen<MerchantScreenHandler> {
         if (originalFirstBuyItem.getCount() == adjustedFirstBuyItem.getCount()) {
             context.drawStackOverlay(this.textRenderer, adjustedFirstBuyItem, x, y);
         } else {
-            context.drawStackOverlay(
-                DrawContext.GuiType.SCREEN, this.textRenderer, originalFirstBuyItem, x, y, originalFirstBuyItem.getCount() == 1 ? "1" : null
-            );
-            context.drawStackOverlay(
-                DrawContext.GuiType.SCREEN, this.textRenderer, adjustedFirstBuyItem, x + 14, y, adjustedFirstBuyItem.getCount() == 1 ? "1" : null
-            );
+            context.drawStackOverlay(this.textRenderer, originalFirstBuyItem, x, y, originalFirstBuyItem.getCount() == 1 ? "1" : null);
+            context.drawStackOverlay(this.textRenderer, adjustedFirstBuyItem, x + 14, y, adjustedFirstBuyItem.getCount() == 1 ? "1" : null);
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, DISCOUNT_STRIKETHROUGH_TEXTURE, x + 7, y + 12, 9, 2);
         }
     }

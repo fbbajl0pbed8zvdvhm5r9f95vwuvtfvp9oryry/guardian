@@ -7,7 +7,6 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.GuiLayer;
 import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.realms.dto.RealmsServer;
@@ -117,7 +116,7 @@ public class RealmsWorldSlotButton extends ButtonWidget {
                 context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, SLOT_FRAME, i, j, 80, 80, ColorHelper.fromFloats(1.0F, 0.56F, 0.56F, 0.56F));
             }
 
-            context.pushGuiLayer(GuiLayer.SCREEN_SLOT_ICON_ABOVE_HIGHLIGHT);
+            context.goUpLayer();
             if (this.state.isCurrentlyActiveSlot) {
                 context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, CHECKMARK, i + 67, j + 4, 9, 8);
             }
@@ -126,7 +125,7 @@ public class RealmsWorldSlotButton extends ButtonWidget {
                 context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, RealmsMainScreen.HARDCORE_ICON_TEXTURE, i + 3, j + 4, 9, 8);
             }
 
-            context.popGuiLayer();
+            context.popLayer();
             TextRenderer textRenderer = MinecraftClient.getInstance().textRenderer;
             String string = this.state.slotName;
             if (textRenderer.getWidth(string) > 64) {

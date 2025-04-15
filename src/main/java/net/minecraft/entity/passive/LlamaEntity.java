@@ -418,6 +418,11 @@ public class LlamaEntity extends AbstractDonkeyEntity implements RangedAttackMob
     }
 
     @Override
+    public boolean canUseQuadLeashAttachmentPoint() {
+        return false;
+    }
+
+    @Override
     protected void walkToParent(ServerWorld world) {
         if (!this.isFollowing() && this.isBaby()) {
             super.walkToParent(world);

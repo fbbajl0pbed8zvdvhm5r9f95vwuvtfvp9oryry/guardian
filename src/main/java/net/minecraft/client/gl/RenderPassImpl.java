@@ -1,6 +1,7 @@
 package net.minecraft.client.gl;
 
 import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.textures.GpuTexture;
@@ -13,7 +14,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
-import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class RenderPassImpl implements RenderPass {
@@ -29,10 +29,9 @@ public class RenderPassImpl implements RenderPass {
     protected GpuBuffer indexBuffer;
     protected VertexFormat.IndexType indexType = VertexFormat.IndexType.INT;
     private final RenderPassImpl.ScissorState scissorState = new RenderPassImpl.ScissorState();
-    protected final HashMap<String, Object> simpleUniforms = new HashMap<>();
+    protected final HashMap<String, GpuBufferSlice> simpleUniforms = new HashMap<>();
     protected final HashMap<String, GpuTexture> samplerUniforms = new HashMap<>();
     protected final Set<String> setSimpleUniforms = new HashSet<>();
-    protected final Set<String> setSamplers = new HashSet<>();
 
     public RenderPassImpl(GlCommandEncoder resourceManager, boolean hasDepth) {
         this.resourceManager = resourceManager;
@@ -47,33 +46,37 @@ public class RenderPassImpl implements RenderPass {
     public void setPipeline(RenderPipeline pipeline) {
         if (this.pipeline == null || this.pipeline.info() != pipeline) {
             this.setSimpleUniforms.addAll(this.simpleUniforms.keySet());
-            this.setSamplers.addAll(this.samplerUniforms.keySet());
+            this.setSimpleUniforms.addAll(this.samplerUniforms.keySet());
         }
 
         this.pipeline = this.resourceManager.getBackend().compilePipelineCached(pipeline);
     }
 
     @Override
-    public void bindSampler(String name, GpuTexture texture) {
-        this.samplerUniforms.put(name, texture);
-        this.setSamplers.add(name);
-    }
+    public void bindSampler(String name, @Nullable GpuTexture texture) {
+        if (texture == null) {
+            this.samplerUniforms.remove(name);
+        } else {
+            this.samplerUniforms.put(name, texture);
+        }
 
-    @Override
-    public void setUniform(String name, int... values) {
-        this.simpleUniforms.put(name, values);
         this.setSimpleUniforms.add(name);
     }
 
     @Override
-    public void setUniform(String name, float... values) {
-        this.simpleUniforms.put(name, values);
+    public void setUniform(String name, GpuBuffer buffer) {
+        this.simpleUniforms.put(name, buffer.slice());
         this.setSimpleUniforms.add(name);
     }
 
     @Override
-    public void setUniform(String name, Matrix4f matrix) {
-        this.simpleUniforms.put(name, matrix.get(new float[16]));
+    public void setUniform(String name, GpuBufferSlice slice) {
+        int i = this.resourceManager.getBackend().getUniformOffsetAlignment();
+        if (slice.offset() % i > 0) {
+            throw new IllegalArgumentException("Uniform buffer offset must be aligned to " + i);
+        }
+
+        this.simpleUniforms.put(name, slice);
         this.setSimpleUniforms.add(name);
     }
 
@@ -128,16 +131,30 @@ public class RenderPassImpl implements RenderPass {
             throw new IllegalStateException("Can't use a closed render pass");
         }
 
-        this.resourceManager.drawBoundObjectWithRenderPass(this, offset, count, this.indexType);
+        this.resourceManager.drawBoundObjectWithRenderPass(this, offset, count, this.indexType, 1);
     }
 
     @Override
-    public void drawMultipleIndexed(Collection<RenderPass.RenderObject> objects, @Nullable GpuBuffer buffer, @Nullable VertexFormat.IndexType indexType) {
+    public void drawIndexed(int offset, int count, int primcount) {
         if (this.closed) {
             throw new IllegalStateException("Can't use a closed render pass");
         }
 
-        this.resourceManager.drawObjectsWithRenderPass(this, objects, buffer, indexType);
+        this.resourceManager.drawBoundObjectWithRenderPass(this, offset, count, this.indexType, primcount);
+    }
+
+    @Override
+    public void drawMultipleIndexed(
+        Collection<RenderPass.RenderObject> objects,
+        @Nullable GpuBuffer buffer,
+        @Nullable VertexFormat.IndexType indexType,
+        Collection<String> validationSkippedUniforms
+    ) {
+        if (this.closed) {
+            throw new IllegalStateException("Can't use a closed render pass");
+        }
+
+        this.resourceManager.drawObjectsWithRenderPass(this, objects, buffer, indexType, validationSkippedUniforms);
     }
 
     @Override
@@ -146,7 +163,7 @@ public class RenderPassImpl implements RenderPass {
             throw new IllegalStateException("Can't use a closed render pass");
         }
 
-        this.resourceManager.drawBoundObjectWithRenderPass(this, offset, count, null);
+        this.resourceManager.drawBoundObjectWithRenderPass(this, offset, count, null, 1);
     }
 
     @Override

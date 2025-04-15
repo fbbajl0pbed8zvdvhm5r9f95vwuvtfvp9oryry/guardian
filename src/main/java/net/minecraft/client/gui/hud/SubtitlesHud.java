@@ -76,6 +76,9 @@ public class SubtitlesHud implements SoundInstanceListener {
                     + this.client.textRenderer.getWidth(" ")
                     + this.client.textRenderer.getWidth(">")
                     + this.client.textRenderer.getWidth(" ");
+                if (!this.audibleEntries.isEmpty()) {
+                    context.createNewRootLayer();
+                }
 
                 for (SubtitlesHud.SubtitleEntry subtitleEntry3 : this.audibleEntries) {
                     int k = 255;
@@ -99,6 +102,7 @@ public class SubtitlesHud implements SoundInstanceListener {
                             .translate(context.getScaledWindowWidth() - l * 1.0F - 2.0F, context.getScaledWindowHeight() - 35 - i * (m + 1) * 1.0F);
                         context.getMatrices().scale(1.0F, 1.0F);
                         context.fill(-l - 1, -n - 1, l + 1, n + 1, this.client.options.getTextBackgroundColor(0.8F));
+                        context.goUpLayer();
                         int q = ColorHelper.getArgb(255, p, p, p);
                         if (!bl) {
                             if (e > 0.0) {
@@ -109,6 +113,7 @@ public class SubtitlesHud implements SoundInstanceListener {
                         }
 
                         context.drawTextWithShadow(this.client.textRenderer, text, -o / 2, -n, q);
+                        context.popLayer();
                         context.getMatrices().popMatrix();
                         i++;
                     }

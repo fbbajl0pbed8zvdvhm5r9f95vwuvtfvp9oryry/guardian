@@ -3,45 +3,50 @@ package net.minecraft.client.gl;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Sets;
 import com.google.common.collect.ImmutableList.Builder;
-import com.mojang.blaze3d.pipeline.CompiledRenderPipeline;
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.systems.RenderSystem;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.Map.Entry;
-import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.FrameGraphBuilder;
+import net.minecraft.client.render.ProjectionMatrix2;
 import net.minecraft.client.texture.AbstractTexture;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.client.util.Handle;
 import net.minecraft.client.util.ObjectAllocator;
 import net.minecraft.util.Identifier;
-import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
-public class PostEffectProcessor {
+public class PostEffectProcessor implements AutoCloseable {
     public static final Identifier MAIN = Identifier.ofVanilla("main");
     private final List<PostEffectPass> passes;
     private final Map<Identifier, PostEffectPipeline.Targets> internalTargets;
     private final Set<Identifier> externalTargets;
+    private final Map<Identifier, Framebuffer> framebuffers = new HashMap<>();
+    private final ProjectionMatrix2 projectionMatrix;
 
-    private PostEffectProcessor(List<PostEffectPass> passes, Map<Identifier, PostEffectPipeline.Targets> internalTargets, Set<Identifier> externalTargets) {
+    private PostEffectProcessor(
+        List<PostEffectPass> passes,
+        Map<Identifier, PostEffectPipeline.Targets> internalTargets,
+        Set<Identifier> externalTargets,
+        ProjectionMatrix2 projectionMatrix
+    ) {
         this.passes = passes;
         this.internalTargets = internalTargets;
         this.externalTargets = externalTargets;
+        this.projectionMatrix = projectionMatrix;
     }
 
     public static PostEffectProcessor parseEffect(
-        PostEffectPipeline pipeline, TextureManager textureManager, Set<Identifier> availableExternalTargets, Identifier id
+        PostEffectPipeline pipeline, TextureManager textureManager, Set<Identifier> availableExternalTargets, Identifier id, ProjectionMatrix2 projectionMatrix
     ) throws ShaderLoader.LoadException {
         Stream<Identifier> stream = pipeline.passes().stream().flatMap(PostEffectPipeline.Pass::streamTargets);
         Set<Identifier> set = stream.filter(target -> !pipeline.internalTargets().containsKey(target)).collect(Collectors.toSet());
@@ -57,7 +62,7 @@ public class PostEffectProcessor {
             builder.add(parsePass(textureManager, pass, id.withSuffixedPath("/" + i)));
         }
 
-        return new PostEffectProcessor(builder.build(), pipeline.internalTargets(), set);
+        return new PostEffectProcessor(builder.build(), pipeline.internalTargets(), set, projectionMatrix);
     }
 
     private static PostEffectPass parsePass(TextureManager textureManager, PostEffectPipeline.Pass pass, Identifier id) throws ShaderLoader.LoadException {
@@ -68,51 +73,37 @@ public class PostEffectProcessor {
 
         for (PostEffectPipeline.Input input : pass.inputs()) {
             builder.withSampler(input.samplerName() + "Sampler");
-            builder.withUniform(input.samplerName() + "Size", UniformType.VEC2);
         }
 
-        for (PostEffectPipeline.Uniform uniform : pass.uniforms()) {
-            builder.withUniform(uniform.name(), Objects.requireNonNull(UniformType.CODEC.byId(uniform.type())));
+        builder.withUniform("SamplerInfo", UniformType.UNIFORM_BUFFER);
+
+        for (String string : pass.uniforms().keySet()) {
+            builder.withUniform(string, UniformType.UNIFORM_BUFFER);
         }
 
         RenderPipeline renderPipeline = builder.build();
-        CompiledRenderPipeline compiledRenderPipeline = RenderSystem.getDevice().precompilePipeline(renderPipeline);
-
-        for (PostEffectPipeline.Uniform uniform2 : pass.uniforms()) {
-            String string = uniform2.name();
-            if (!compiledRenderPipeline.containsUniform(string)) {
-                throw new ShaderLoader.LoadException("Uniform '" + string + "' does not exist for " + id);
-            }
-        }
-
-        PostEffectPass postEffectPass = new PostEffectPass(renderPipeline, pass.outputTarget(), pass.uniforms());
+        List<PostEffectPass.Sampler> list = new ArrayList<>();
 
         for (PostEffectPipeline.Input input2 : pass.inputs()) {
             switch (input2) {
                 case PostEffectPipeline.TextureSampler(String string2, Identifier identifier, int i, int j, boolean bl):
                     AbstractTexture abstractTexture = textureManager.getTexture(identifier.withPath(name -> "textures/effect/" + name + ".png"));
                     abstractTexture.setFilter(bl, false);
-                    postEffectPass.addSampler(new PostEffectPass.TextureSampler(string2, abstractTexture, i, j));
+                    list.add(new PostEffectPass.TextureSampler(string2, abstractTexture, i, j));
                     break;
                 case PostEffectPipeline.TargetSampler(String string3, Identifier identifier2, boolean bl2, boolean bl3):
-                    postEffectPass.addSampler(new PostEffectPass.TargetSampler(string3, identifier2, bl2, bl3));
+                    list.add(new PostEffectPass.TargetSampler(string3, identifier2, bl2, bl3));
                     break;
                 default:
                     throw new MatchException(null, null);
             }
         }
 
-        return postEffectPass;
+        return new PostEffectPass(renderPipeline, pass.outputTarget(), pass.uniforms(), list);
     }
 
-    public void render(
-        FrameGraphBuilder builder,
-        int textureWidth,
-        int textureHeight,
-        PostEffectProcessor.FramebufferSet framebufferSet,
-        @Nullable Consumer<RenderPass> additionalUniformsSetter
-    ) {
-        Matrix4f matrix4f = new Matrix4f().setOrtho(0.0F, textureWidth, 0.0F, textureHeight, 0.1F, 1000.0F);
+    public void render(FrameGraphBuilder builder, int textureWidth, int textureHeight, PostEffectProcessor.FramebufferSet framebufferSet) {
+        GpuBufferSlice gpuBufferSlice = this.projectionMatrix.set(textureWidth, textureHeight);
         Map<Identifier, Handle<Framebuffer>> map = new HashMap<>(this.internalTargets.size() + this.externalTargets.size());
 
         for (Identifier identifier : this.externalTargets) {
@@ -121,17 +112,20 @@ public class PostEffectProcessor {
 
         for (Entry<Identifier, PostEffectPipeline.Targets> entry : this.internalTargets.entrySet()) {
             Identifier identifier2 = entry.getKey();
-
-            SimpleFramebufferFactory simpleFramebufferFactory = switch ((PostEffectPipeline.Targets)entry.getValue()) {
-                case PostEffectPipeline.CustomSized(int i, int j) -> new SimpleFramebufferFactory(i, j, true, 0);
-                case PostEffectPipeline.ScreenSized var17 -> new SimpleFramebufferFactory(textureWidth, textureHeight, true, 0);
-                default -> throw new MatchException(null, null);
-            };
-            map.put(identifier2, builder.createResourceHandle(identifier2.toString(), simpleFramebufferFactory));
+            PostEffectPipeline.Targets targets = entry.getValue();
+            SimpleFramebufferFactory simpleFramebufferFactory = new SimpleFramebufferFactory(
+                targets.width().orElse(textureWidth), targets.height().orElse(textureHeight), true, targets.clearColor()
+            );
+            if (targets.persistent()) {
+                Framebuffer framebuffer = this.createFramebuffer(identifier2, simpleFramebufferFactory);
+                map.put(identifier2, builder.createObjectNode(identifier2.toString(), framebuffer));
+            } else {
+                map.put(identifier2, builder.createResourceHandle(identifier2.toString(), simpleFramebufferFactory));
+            }
         }
 
         for (PostEffectPass postEffectPass : this.passes) {
-            postEffectPass.render(builder, map, matrix4f, additionalUniformsSetter);
+            postEffectPass.render(builder, map, gpuBufferSlice);
         }
 
         for (Identifier identifier3 : this.externalTargets) {
@@ -140,13 +134,38 @@ public class PostEffectProcessor {
     }
 
     @Deprecated
-    public void render(Framebuffer framebuffer, ObjectAllocator objectAllocator, @Nullable Consumer<RenderPass> additionalUniformsSetter) {
+    public void render(Framebuffer framebuffer, ObjectAllocator objectAllocator) {
         FrameGraphBuilder frameGraphBuilder = new FrameGraphBuilder();
         PostEffectProcessor.FramebufferSet framebufferSet = PostEffectProcessor.FramebufferSet.singleton(
             MAIN, frameGraphBuilder.createObjectNode("main", framebuffer)
         );
-        this.render(frameGraphBuilder, framebuffer.textureWidth, framebuffer.textureHeight, framebufferSet, additionalUniformsSetter);
+        this.render(frameGraphBuilder, framebuffer.textureWidth, framebuffer.textureHeight, framebufferSet);
         frameGraphBuilder.run(objectAllocator);
+    }
+
+    private Framebuffer createFramebuffer(Identifier id, SimpleFramebufferFactory factory) {
+        Framebuffer framebuffer = this.framebuffers.get(id);
+        if (framebuffer == null || framebuffer.textureWidth != factory.width() || framebuffer.textureHeight != factory.height()) {
+            if (framebuffer != null) {
+                framebuffer.delete();
+            }
+
+            framebuffer = factory.create();
+            factory.prepare(framebuffer);
+            this.framebuffers.put(id, framebuffer);
+        }
+
+        return framebuffer;
+    }
+
+    @Override
+    public void close() {
+        this.framebuffers.values().forEach(Framebuffer::delete);
+        this.framebuffers.clear();
+
+        for (PostEffectPass postEffectPass : this.passes) {
+            postEffectPass.close();
+        }
     }
 
     @Environment(EnvType.CLIENT)

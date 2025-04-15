@@ -58,7 +58,9 @@ public class RecipeGroupButtonWidget extends ToggleButtonWidget {
             }
 
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, i, this.getY(), this.width, this.height);
+            context.goUpLayer();
             this.renderIcons(context);
+            context.popLayer();
             if (this.bounce > 0.0F) {
                 context.getMatrices().popMatrix();
                 this.bounce -= deltaTicks;
@@ -70,7 +72,9 @@ public class RecipeGroupButtonWidget extends ToggleButtonWidget {
         int i = this.toggled ? -2 : 0;
         if (this.tab.secondaryIcon().isPresent()) {
             context.drawItemWithoutEntity(this.tab.primaryIcon(), this.getX() + 3 + i, this.getY() + 5);
+            context.goUpLayer();
             context.drawItemWithoutEntity(this.tab.secondaryIcon().get(), this.getX() + 14 + i, this.getY() + 5);
+            context.popLayer();
         } else {
             context.drawItemWithoutEntity(this.tab.primaryIcon(), this.getX() + 9 + i, this.getY() + 5);
         }

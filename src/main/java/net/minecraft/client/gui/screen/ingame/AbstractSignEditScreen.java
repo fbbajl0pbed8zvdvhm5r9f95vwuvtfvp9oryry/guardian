@@ -141,7 +141,9 @@ public abstract class AbstractSignEditScreen extends Screen {
         context.getMatrices().pushMatrix();
         this.renderSignBackground(context);
         context.getMatrices().popMatrix();
+        context.goUpLayer();
         this.renderSignText(context);
+        context.popLayer();
         context.getMatrices().popMatrix();
     }
 
@@ -190,7 +192,9 @@ public abstract class AbstractSignEditScreen extends Screen {
                     int x = this.textRenderer.getWidth(string2.substring(0, v)) - this.textRenderer.getWidth(string2) / 2;
                     int y = Math.min(w, x);
                     int z = Math.max(w, x);
+                    context.goUpLayer();
                     context.fill(RenderPipelines.GUI_TEXT_HIGHLIGHT, y, m, z, m + this.blockEntity.getTextLineHeight(), -16776961);
+                    context.popLayer();
                 }
             }
         }

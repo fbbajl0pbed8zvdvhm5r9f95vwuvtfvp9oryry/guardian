@@ -20,7 +20,7 @@ public class ProfilerChartGuiElementRenderer extends SpecialGuiElementRenderer<P
     }
 
     @Override
-    public Class<ProfilerChartGuiElementRenderState> getClass() {
+    public Class<ProfilerChartGuiElementRenderState> getElementClass() {
         return ProfilerChartGuiElementRenderState.class;
     }
 

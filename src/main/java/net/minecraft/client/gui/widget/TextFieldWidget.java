@@ -11,7 +11,6 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.GuiLayer;
 import net.minecraft.client.gui.screen.ButtonTextures;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
@@ -393,8 +392,10 @@ public class TextFieldWidget extends ClickableWidget {
             if (!string.isEmpty()) {
                 String string2 = bl ? string.substring(0, j) : string;
                 OrderedText orderedText = this.renderTextProvider.apply(string2, this.firstCharacterIndex);
+                context.goUpLayer();
                 context.drawTextWithShadow(this.textRenderer, orderedText, m, l, i);
-                m += this.textRenderer.getWidth(orderedText);
+                context.popLayer();
+                m += this.textRenderer.getWidth(orderedText) + 1;
             }
 
             boolean bl3 = this.selectionStart < this.text.length() || this.text.length() >= this.getMaxLength();
@@ -407,18 +408,32 @@ public class TextFieldWidget extends ClickableWidget {
             }
 
             if (!string.isEmpty() && bl && j < string.length()) {
+                context.goUpLayer();
                 context.drawTextWithShadow(this.textRenderer, this.renderTextProvider.apply(string.substring(j), this.selectionStart), m, l, i);
+                context.popLayer();
             }
 
             if (this.placeholder != null && string.isEmpty() && !this.isFocused()) {
+                context.goUpLayer();
                 context.drawTextWithShadow(this.textRenderer, this.placeholder, m, l, i);
+                context.popLayer();
             }
 
             if (!bl3 && this.suggestion != null) {
+                context.goUpLayer();
                 context.drawTextWithShadow(this.textRenderer, this.suggestion, o - 1, l, -8355712);
+                context.popLayer();
+            }
+
+            context.pushCheckpoint();
+            if (n != j) {
+                int p = k + this.textRenderer.getWidth(string.substring(0, n));
+                context.goUpLayer();
+                this.drawSelectionHighlight(context, o, l - 1, p - 1, l + 1 + 9);
             }
 
             if (bl2) {
+                context.goUpLayer();
                 if (bl3) {
                     context.fill(o, l - 1, o + 1, l + 1 + 9, -3092272);
                 } else {
@@ -426,10 +441,7 @@ public class TextFieldWidget extends ClickableWidget {
                 }
             }
 
-            if (n != j) {
-                int p = k + this.textRenderer.getWidth(string.substring(0, n));
-                this.drawSelectionHighlight(context, o, l - 1, p - 1, l + 1 + 9);
-            }
+            context.popCheckpoint();
         }
     }
 
@@ -454,9 +466,7 @@ public class TextFieldWidget extends ClickableWidget {
             x1 = this.getX() + this.width;
         }
 
-        context.pushGuiLayer(GuiLayer.SCREEN_TEXT_HIGHLIGHT);
         context.fill(RenderPipelines.GUI_TEXT_HIGHLIGHT, x1, y1, x2, y2, -16776961);
-        context.popGuiLayer();
     }
 
     public void setMaxLength(int maxLength) {

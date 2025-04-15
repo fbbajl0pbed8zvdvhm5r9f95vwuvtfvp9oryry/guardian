@@ -172,6 +172,21 @@ public class GhastEntity extends MobEntity implements Monster {
         this.fireballStrength = nbt.getByte("ExplosionPower", (byte)1);
     }
 
+    @Override
+    public boolean hasQuadLeashAttachmentPoints() {
+        return true;
+    }
+
+    @Override
+    public double getElasticLeashDistance() {
+        return 10.0;
+    }
+
+    @Override
+    public double getLeashSnappingDistance() {
+        return 16.0;
+    }
+
     public static void updateYaw(MobEntity ghast) {
         if (ghast.getTarget() == null) {
             Vec3d vec3d = ghast.getVelocity();
@@ -328,12 +343,15 @@ public class GhastEntity extends MobEntity implements Monster {
         }
 
         private boolean willCollide(Vec3d direction, int steps) {
+            boolean bl = !this.ghast.getWorld().isBlockSpaceEmpty(this.ghast, this.ghast.getBoundingBox());
             Box box = this.ghast.getBoundingBox();
 
             for (int i = 1; i < steps; i++) {
                 box = box.offset(direction);
                 if (i == steps - 1 && this.happy) {
                     box = box.expand(1.0);
+                } else if (bl && i < steps - 1) {
+                    continue;
                 }
 
                 if (!this.ghast.getWorld().isSpaceEmpty(this.ghast, box, this.happy && !this.ghast.isInFluid())) {

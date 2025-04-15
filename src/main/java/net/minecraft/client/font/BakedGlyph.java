@@ -169,14 +169,12 @@ public class BakedGlyph {
                 i + l,
                 j,
                 k,
-                shadow ? textElementState.textShadowZ() : textElementState.textZ(),
                 this.minU,
                 this.maxU,
                 this.minV,
                 this.maxV,
                 color,
                 textElementState.textRenderState().packedLightCoords(),
-                textElementState.layer(),
                 textElementState.scissorArea()
             )
         );
@@ -197,14 +195,12 @@ public class BakedGlyph {
                 rect.maxY + f,
                 0.0F,
                 0.0F,
-                shadow ? textElementState.effectShadowZ() : textElementState.effectZ(),
                 this.minU,
                 this.maxU,
                 this.minV,
                 this.maxV,
                 shadow ? rect.shadowColor() : rect.color(),
                 textElementState.textRenderState().packedLightCoords(),
-                textElementState.layer(),
                 textElementState.scissorArea()
             )
         );
@@ -222,14 +218,12 @@ public class BakedGlyph {
                 rect.maxY,
                 0.0F,
                 0.0F,
-                textElementState.backgroundZ(),
                 this.minU,
                 this.maxU,
                 this.minV,
                 this.maxV,
                 rect.color,
                 textElementState.textRenderState().packedLightCoords(),
-                textElementState.layer(),
                 textElementState.scissorArea()
             )
         );

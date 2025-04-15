@@ -26,12 +26,9 @@ import net.minecraft.world.World;
 public class ItemRenderer {
     public static final Identifier ENTITY_ENCHANTMENT_GLINT = Identifier.ofVanilla("textures/misc/enchanted_glint_armor.png");
     public static final Identifier ITEM_ENCHANTMENT_GLINT = Identifier.ofVanilla("textures/misc/enchanted_glint_item.png");
-    public static final int field_32937 = 8;
-    public static final int field_32938 = 8;
-    public static final int field_32934 = 200;
-    public static final float COMPASS_WITH_GLINT_GUI_MODEL_MULTIPLIER = 0.5F;
-    public static final float COMPASS_WITH_GLINT_FIRST_PERSON_MODEL_MULTIPLIER = 0.75F;
-    public static final float field_41120 = 0.0078125F;
+    public static final float field_60154 = 0.5F;
+    public static final float field_60155 = 0.75F;
+    public static final float field_60156 = 0.0078125F;
     public static final int field_55295 = -1;
     private final ItemModelManager itemModelManager;
     private final ItemRenderState itemRenderState = new ItemRenderState();
@@ -60,7 +57,7 @@ public class ItemRenderer {
                 MatrixUtil.scale(entry.getPositionMatrix(), 0.75F);
             }
 
-            vertexConsumer = getDynamicDisplayGlintConsumer(vertexConsumers, layer, entry);
+            vertexConsumer = method_71138(vertexConsumers, layer, entry);
         } else {
             vertexConsumer = getItemGlintConsumer(vertexConsumers, layer, true, glint != ItemRenderState.Glint.NONE);
         }
@@ -72,13 +69,18 @@ public class ItemRenderer {
         return glint ? VertexConsumers.union(provider.getBuffer(RenderLayer.getArmorEntityGlint()), provider.getBuffer(layer)) : provider.getBuffer(layer);
     }
 
-    private static VertexConsumer getDynamicDisplayGlintConsumer(VertexConsumerProvider provider, RenderLayer layer, MatrixStack.Entry entry) {
-        return VertexConsumers.union(new OverlayVertexConsumer(provider.getBuffer(RenderLayer.getGlint()), entry, 0.0078125F), provider.getBuffer(layer));
+    private static VertexConsumer method_71138(VertexConsumerProvider vertexConsumerProvider, RenderLayer renderLayer, MatrixStack.Entry entry) {
+        return VertexConsumers.union(
+            new OverlayVertexConsumer(
+                vertexConsumerProvider.getBuffer(method_71139(renderLayer) ? RenderLayer.getGlintTranslucent() : RenderLayer.getGlint()), entry, 0.0078125F
+            ),
+            vertexConsumerProvider.getBuffer(renderLayer)
+        );
     }
 
     public static VertexConsumer getItemGlintConsumer(VertexConsumerProvider vertexConsumers, RenderLayer layer, boolean solid, boolean glint) {
         if (glint) {
-            return MinecraftClient.isFabulousGraphicsOrBetter() && layer == TexturedRenderLayers.getItemEntityTranslucentCull()
+            return method_71139(layer)
                 ? VertexConsumers.union(vertexConsumers.getBuffer(RenderLayer.getGlintTranslucent()), vertexConsumers.getBuffer(layer))
                 : VertexConsumers.union(
                     vertexConsumers.getBuffer(solid ? RenderLayer.getGlint() : RenderLayer.getEntityGlint()), vertexConsumers.getBuffer(layer)
@@ -86,6 +88,10 @@ public class ItemRenderer {
         } else {
             return vertexConsumers.getBuffer(layer);
         }
+    }
+
+    private static boolean method_71139(RenderLayer renderLayer) {
+        return MinecraftClient.isFabulousGraphicsOrBetter() && renderLayer == TexturedRenderLayers.getItemEntityTranslucentCull();
     }
 
     private static int getTint(int[] tints, int index) {

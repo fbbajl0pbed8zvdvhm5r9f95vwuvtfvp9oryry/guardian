@@ -1,6 +1,5 @@
 package net.minecraft.entity.decoration;
 
-import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -9,7 +8,6 @@ import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.LeadItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
@@ -74,37 +72,45 @@ public class LeashKnotEntity extends BlockAttachedEntity {
             return ActionResult.SUCCESS;
         }
 
-        boolean bl = false;
-        List<Leashable> list = LeadItem.collectLeashablesAround(this.getWorld(), this.getAttachedBlockPos(), entity -> {
-            Entity entity2 = entity.getLeashHolder();
-            return entity2 == player || entity2 == this;
-        });
+        if (player.getStackInHand(hand).isOf(Items.SHEARS)) {
+            ActionResult actionResult = super.interact(player, hand);
+            if (actionResult instanceof ActionResult.Success success && success.shouldIncrementStat()) {
+                return actionResult;
+            }
+        }
 
-        for (Leashable leashable : list) {
-            if (leashable.getLeashHolder() == player) {
+        boolean bl = false;
+
+        for (Leashable leashable : Leashable.collectLeashablesHeldBy(player)) {
+            if (leashable.canBeLeashedTo(this)) {
                 leashable.attachLeash(this, true);
                 bl = true;
             }
         }
 
         boolean bl2 = false;
-        if (!bl) {
-            this.discard();
-            if (player.getAbilities().creativeMode) {
-                for (Leashable leashable2 : list) {
-                    if (leashable2.isLeashed() && leashable2.getLeashHolder() == this) {
-                        leashable2.detachLeashWithoutDrop();
-                        bl2 = true;
-                    }
+        if (!bl && !player.shouldCancelInteraction()) {
+            for (Leashable leashable2 : Leashable.collectLeashablesHeldBy(this)) {
+                if (leashable2.canBeLeashedTo(player)) {
+                    leashable2.attachLeash(player, true);
+                    bl2 = true;
                 }
             }
         }
 
-        if (bl || bl2) {
-            this.emitGameEvent(GameEvent.BLOCK_ATTACH, player);
+        if (!bl && !bl2) {
+            return super.interact(player, hand);
         }
 
+        this.emitGameEvent(GameEvent.BLOCK_ATTACH, player);
         return ActionResult.SUCCESS;
+    }
+
+    @Override
+    public void onHeldLeashUpdate(Leashable heldLeashable) {
+        if (Leashable.collectLeashablesHeldBy(this).isEmpty()) {
+            this.discard();
+        }
     }
 
     @Override

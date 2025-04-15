@@ -11,7 +11,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.GuiLayer;
 import net.minecraft.client.resource.metadata.TextureResourceMetadata;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.ReloadableTexture;
@@ -64,7 +63,6 @@ public class SplashOverlay extends Overlay {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-        context.pushGuiLayer(GuiLayer.LOADING_OVERLAY);
         int i = context.getScaledWindowWidth();
         int j = context.getScaledWindowHeight();
         long l = Util.getMeasuringTimeMs();
@@ -81,6 +79,7 @@ public class SplashOverlay extends Overlay {
             }
 
             int k = MathHelper.ceil((1.0F - MathHelper.clamp(f - 1.0F, 0.0F, 1.0F)) * 255.0F);
+            context.createNewRootLayer();
             context.fill(0, 0, i, j, withAlpha(BRAND_ARGB.getAsInt(), k));
             h = 1.0F - MathHelper.clamp(f - 1.0F, 0.0F, 1.0F);
         } else if (this.reloading) {
@@ -89,6 +88,7 @@ public class SplashOverlay extends Overlay {
             }
 
             int m = MathHelper.ceil(MathHelper.clamp(g, 0.15, 1.0) * 255.0);
+            context.createNewRootLayer();
             context.fill(0, 0, i, j, withAlpha(BRAND_ARGB.getAsInt(), m));
             h = MathHelper.clamp(g, 0.0F, 1.0F);
         } else {
@@ -104,10 +104,10 @@ public class SplashOverlay extends Overlay {
         double e = d * 4.0;
         int t = (int)(e * 0.5);
         int u = ColorHelper.getWhite(h);
-        context.pushGuiLayer(GuiLayer.MOJANG_LOGO);
+        context.goUpLayer();
         context.drawTexture(RenderPipelines.MOJANG_LOGO, LOGO, q - t, r - s, -0.0625F, 0.0F, t, (int)d, 120, 60, 120, 120, u);
         context.drawTexture(RenderPipelines.MOJANG_LOGO, LOGO, q, r - s, 0.0625F, 60.0F, t, (int)d, 120, 60, 120, 120, u);
-        context.popGuiLayer();
+        context.popLayer();
         int v = (int)(context.getScaledWindowHeight() * 0.8325);
         float w = this.reload.getProgress();
         this.progress = MathHelper.clamp(this.progress * 0.95F + w * 0.050000012F, 0.0F, 1.0F);
@@ -132,19 +132,19 @@ public class SplashOverlay extends Overlay {
                 this.client.currentScreen.init(this.client, context.getScaledWindowWidth(), context.getScaledWindowHeight());
             }
         }
-
-        context.popGuiLayer();
     }
 
     private void renderProgressBar(DrawContext context, int minX, int minY, int maxX, int maxY, float opacity) {
         int i = MathHelper.ceil((maxX - minX - 2) * this.progress);
         int j = Math.round(opacity * 255.0F);
         int k = ColorHelper.getArgb(j, 255, 255, 255);
+        context.goUpLayer();
         context.fill(minX + 2, minY + 2, minX + i, maxY - 2, k);
         context.fill(minX + 1, minY, maxX - 1, minY + 1, k);
         context.fill(minX + 1, maxY, maxX - 1, maxY - 1, k);
         context.fill(minX, minY, minX + 1, maxY, k);
         context.fill(maxX, minY, maxX - 1, maxY, k);
+        context.popLayer();
     }
 
     @Override

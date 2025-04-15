@@ -1,7 +1,5 @@
 package net.minecraft.client.gl;
 
-import com.mojang.blaze3d.buffers.BufferType;
-import com.mojang.blaze3d.buffers.BufferUsage;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.opengl.GlConst;
 import com.mojang.blaze3d.opengl.GlStateManager;
@@ -45,17 +43,20 @@ public class GlBackend implements GpuDevice {
     protected static boolean allowExtDebugLabel = true;
     protected static boolean allowGlArbDebugOutput = true;
     protected static boolean allowGlArbDirectAccess = true;
+    protected static boolean allowGlBufferStorage = true;
     private final CommandEncoder commandEncoder;
     @Nullable
     private final GlDebug glDebug;
     private final DebugLabelManager debugLabelManager;
     private final int maxTextureSize;
-    private final FramebufferManager framebufferManager;
+    private final BufferManager bufferManager;
     private final BiFunction<Identifier, ShaderType, String> defaultShaderSourceGetter;
     private final Map<RenderPipeline, CompiledShaderPipeline> pipelineCompileCache = new IdentityHashMap<>();
     private final Map<GlBackend.ShaderKey, CompiledShader> shaderCompileCache = new HashMap<>();
-    private final BufferManager bufferManager;
+    private final VertexBufferManager vertexBufferManager;
+    private final GpuBufferManager gpuBufferManager;
     private final Set<String> usedGlCapabilities = new HashSet<>();
+    private final int uniformOffsetAlignment;
 
     public GlBackend(long contextId, int debugVerbosity, boolean sync, BiFunction<Identifier, ShaderType, String> shaderSourceGetter, boolean renderDebugLabels) {
         GLFW.glfwMakeContextCurrent(contextId);
@@ -64,11 +65,13 @@ public class GlBackend implements GpuDevice {
         GLFW.glfwSetWindowSizeLimits(contextId, -1, -1, i, i);
         this.glDebug = GlDebug.enableDebug(debugVerbosity, sync, this.usedGlCapabilities);
         this.debugLabelManager = DebugLabelManager.create(gLCapabilities, renderDebugLabels, this.usedGlCapabilities);
-        this.bufferManager = BufferManager.create(gLCapabilities, this.debugLabelManager, this.usedGlCapabilities);
-        this.framebufferManager = FramebufferManager.createFramebuffer(gLCapabilities, this.usedGlCapabilities);
+        this.vertexBufferManager = VertexBufferManager.create(gLCapabilities, this.debugLabelManager, this.usedGlCapabilities);
+        this.gpuBufferManager = GpuBufferManager.create(gLCapabilities, this.usedGlCapabilities);
+        this.bufferManager = BufferManager.create(gLCapabilities, this.usedGlCapabilities);
         this.maxTextureSize = i;
         this.defaultShaderSourceGetter = shaderSourceGetter;
         this.commandEncoder = new GlCommandEncoder(this);
+        this.uniformOffsetAlignment = GL11.glGetInteger(35380);
     }
 
     public DebugLabelManager getDebugLabelManager() {
@@ -134,22 +137,24 @@ public class GlBackend implements GpuDevice {
     }
 
     @Override
-    public GpuBuffer createBuffer(@Nullable Supplier<String> labelGetter, BufferType type, BufferUsage usage, int size) {
+    public GpuBuffer createBuffer(@Nullable Supplier<String> labelGetter, int usage, int size) {
         if (size <= 0) {
             throw new IllegalArgumentException("Buffer size must be greater than zero");
-        } else {
-            return new GlGpuBuffer(this.debugLabelManager, labelGetter, type, usage, size, GlStateManager._glGenBuffers());
         }
+
+        GlGpuBuffer glGpuBuffer = this.gpuBufferManager.createBuffer(this.bufferManager, labelGetter, usage, size);
+        this.debugLabelManager.labelGlGpuBuffer(glGpuBuffer);
+        return glGpuBuffer;
     }
 
     @Override
-    public GpuBuffer createBuffer(@Nullable Supplier<String> labelGetter, BufferType type, BufferUsage usage, ByteBuffer source) {
-        if (!source.hasRemaining()) {
+    public GpuBuffer createBuffer(@Nullable Supplier<String> labelGetter, int usage, ByteBuffer data) {
+        if (!data.hasRemaining()) {
             throw new IllegalArgumentException("Buffer source must not be empty");
         }
 
-        GlGpuBuffer glGpuBuffer = new GlGpuBuffer(this.debugLabelManager, labelGetter, type, usage, source.remaining(), GlStateManager._glGenBuffers());
-        this.commandEncoder.writeToBuffer(glGpuBuffer, source, 0);
+        GlGpuBuffer glGpuBuffer = this.gpuBufferManager.createBuffer(this.bufferManager, labelGetter, usage, data);
+        this.debugLabelManager.labelGlGpuBuffer(glGpuBuffer);
         return glGpuBuffer;
     }
 
@@ -216,6 +221,11 @@ public class GlBackend implements GpuDevice {
     }
 
     @Override
+    public int getUniformOffsetAlignment() {
+        return this.uniformOffsetAlignment;
+    }
+
+    @Override
     public void clearPipelineCache() {
         for (CompiledShaderPipeline compiledShaderPipeline : this.pipelineCompileCache.values()) {
             if (compiledShaderPipeline.program() != ShaderProgram.INVALID) {
@@ -244,8 +254,8 @@ public class GlBackend implements GpuDevice {
         this.clearPipelineCache();
     }
 
-    public FramebufferManager getFramebufferManager() {
-        return this.framebufferManager;
+    public BufferManager getBufferManager() {
+        return this.bufferManager;
     }
 
     protected CompiledShaderPipeline compilePipelineCached(RenderPipeline pipeline) {
@@ -310,8 +320,12 @@ public class GlBackend implements GpuDevice {
         return new CompiledShaderPipeline(pipeline, shaderProgram);
     }
 
-    public BufferManager getBufferManager() {
-        return this.bufferManager;
+    public VertexBufferManager getVertexBufferManager() {
+        return this.vertexBufferManager;
+    }
+
+    public GpuBufferManager getGpuBufferManager() {
+        return this.gpuBufferManager;
     }
 
     @Environment(EnvType.CLIENT)

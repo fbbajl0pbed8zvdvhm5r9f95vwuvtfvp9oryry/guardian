@@ -389,6 +389,10 @@ public class ServerPlayNetworkHandler
     public void onPlayerInput(PlayerInputC2SPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.player.getServerWorld());
         this.player.setPlayerInput(packet.input());
+        if (this.player.isLoaded()) {
+            this.player.updateLastActionTime();
+            this.player.setSneaking(packet.input().sneak());
+        }
     }
 
     /**
@@ -479,7 +483,12 @@ public class ServerPlayNetworkHandler
                 entity.setMovement(packet.onGround(), vec3d);
                 entity.handleFall(vec3d.x, vec3d.y, vec3d.z, packet.onGround());
                 this.player.increaseTravelMotionStats(vec3d.x, vec3d.y, vec3d.z);
-                this.vehicleFloating = q >= -0.03125 && !bl2 && !this.server.isFlightEnabled() && !entity.hasNoGravity() && this.isEntityOnAir(entity);
+                this.vehicleFloating = q >= -0.03125
+                    && !bl2
+                    && !this.server.isFlightEnabled()
+                    && !entity.isFlyingVehicle()
+                    && !entity.hasNoGravity()
+                    && this.isEntityOnAir(entity);
                 this.updatedRiddenX = entity.getX();
                 this.updatedRiddenY = entity.getY();
                 this.updatedRiddenZ = entity.getZ();
@@ -1611,12 +1620,6 @@ public class ServerPlayNetworkHandler
         if (this.player.isLoaded()) {
             this.player.updateLastActionTime();
             switch (packet.getMode()) {
-                case PRESS_SHIFT_KEY:
-                    this.player.setSneaking(true);
-                    break;
-                case RELEASE_SHIFT_KEY:
-                    this.player.setSneaking(false);
-                    break;
                 case START_SPRINTING:
                     this.player.setSprinting(true);
                     break;

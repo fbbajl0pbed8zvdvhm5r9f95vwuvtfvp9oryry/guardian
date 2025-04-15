@@ -355,10 +355,14 @@ public class StatsScreen extends Screen {
                 context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier2, x + j, y + 1, 18, 18);
             }
 
+            context.goUpLayer();
+
             for (int k = 0; k < this.headerIconTextures.length; k++) {
                 int l = this.selectedHeaderColumn == k ? 1 : 0;
                 context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, this.headerIconTextures[k], x + this.getIconX(k) - 18 + l, y + 1 + l, 18, 18);
             }
+
+            context.popLayer();
         }
 
         @Override
@@ -477,6 +481,7 @@ public class StatsScreen extends Screen {
                 DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
             ) {
                 context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, StatsScreen.SLOT_TEXTURE, x, y, 18, 18);
+                context.goUpLayer();
                 context.drawItemWithoutEntity(this.item.getDefaultStack(), x + 1, y + 1);
                 if (StatsScreen.this.itemStats != null) {
                     for (int i = 0; i < StatsScreen.this.itemStats.blockStatTypes.size(); i++) {
@@ -500,6 +505,8 @@ public class StatsScreen extends Screen {
                         );
                     }
                 }
+
+                context.popLayer();
             }
 
             protected void render(DrawContext context, @Nullable Stat<?> stat, int x, int y, boolean white) {

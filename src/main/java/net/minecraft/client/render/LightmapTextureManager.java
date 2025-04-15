@@ -1,6 +1,8 @@
 package net.minecraft.client.render;
 
 import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.buffers.Std140Builder;
+import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -12,6 +14,7 @@ import java.util.OptionalInt;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gl.MappableRingBuffer;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.LivingEntity;
@@ -46,11 +49,13 @@ public class LightmapTextureManager implements AutoCloseable {
      */
     public static final int MAX_BLOCK_LIGHT_COORDINATE = 240;
     private static final int field_53098 = 16;
+    private static final int field_60111 = 48;
     private final GpuTexture glTexture;
     private boolean dirty;
     private float flickerIntensity;
     private final GameRenderer renderer;
     private final MinecraftClient client;
+    private final MappableRingBuffer field_60112;
 
     public LightmapTextureManager(GameRenderer renderer, MinecraftClient client) {
         this.renderer = renderer;
@@ -59,6 +64,7 @@ public class LightmapTextureManager implements AutoCloseable {
         this.glTexture = gpuDevice.createTexture("Light Texture", TextureFormat.RGBA8, 16, 16, 1);
         this.glTexture.setTextureFilter(FilterMode.LINEAR, false);
         gpuDevice.createCommandEncoder().clearColorTexture(this.glTexture, -1);
+        this.field_60112 = new MappableRingBuffer("Lightmap UBO", 130, 48);
     }
 
     public GpuTexture getGlTexture() {
@@ -68,6 +74,7 @@ public class LightmapTextureManager implements AutoCloseable {
     @Override
     public void close() {
         this.glTexture.close();
+        this.field_60112.close();
     }
 
     public void tick() {
@@ -124,23 +131,31 @@ public class LightmapTextureManager implements AutoCloseable {
                 float r = this.client.options.getGamma().getValue().floatValue();
                 RenderSystem.ShapeIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
                 GpuBuffer gpuBuffer = shapeIndexBuffer.getIndexBuffer(6);
+                CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
 
-                try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(this.glTexture, OptionalInt.empty())) {
+                try (GpuBuffer.MappedView mappedView = commandEncoder.mapBuffer(this.field_60112.getBlocking(), false, true)) {
+                    Std140Builder.intoBuffer(mappedView.data())
+                        .putFloat(q)
+                        .putFloat(g)
+                        .putFloat(p)
+                        .putInt(bl ? 1 : 0)
+                        .putFloat(m)
+                        .putFloat(k)
+                        .putFloat(this.renderer.getSkyDarkness(tickProgress))
+                        .putFloat(Math.max(0.0F, r - j))
+                        .putVec3(vector3f);
+                }
+
+                try (RenderPass renderPass = commandEncoder.createRenderPass(this.glTexture, OptionalInt.empty())) {
                     renderPass.setPipeline(RenderPipelines.BILT_SCREEN_LIGHTMAP);
-                    renderPass.setUniform("AmbientLightFactor", q);
-                    renderPass.setUniform("SkyFactor", g);
-                    renderPass.setUniform("BlockFactor", p);
-                    renderPass.setUniform("UseBrightLightmap", bl ? 1 : 0);
-                    renderPass.setUniform("SkyLightColor", vector3f.x, vector3f.y, vector3f.z);
-                    renderPass.setUniform("NightVisionFactor", m);
-                    renderPass.setUniform("DarknessScale", k);
-                    renderPass.setUniform("DarkenWorldFactor", this.renderer.getSkyDarkness(tickProgress));
-                    renderPass.setUniform("BrightnessFactor", Math.max(0.0F, r - j));
+                    RenderSystem.bindDefaultUniforms(renderPass);
+                    renderPass.setUniform("LightmapInfo", this.field_60112.getBlocking());
                     renderPass.setVertexBuffer(0, RenderSystem.getQuadVertexBuffer());
                     renderPass.setIndexBuffer(gpuBuffer, shapeIndexBuffer.getIndexType());
                     renderPass.drawIndexed(0, 6);
                 }
 
+                this.field_60112.rotate();
                 profiler.pop();
             }
         }

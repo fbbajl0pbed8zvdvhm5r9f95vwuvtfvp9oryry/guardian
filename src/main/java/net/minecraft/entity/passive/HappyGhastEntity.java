@@ -8,6 +8,7 @@ import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.Leashable;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.ai.brain.Brain;
@@ -21,6 +22,9 @@ import net.minecraft.entity.ai.pathing.EntityNavigation;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.DataTracker;
+import net.minecraft.entity.data.TrackedData;
+import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.GhastEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -57,6 +61,8 @@ public class HappyGhastEntity extends AnimalEntity {
     private static final float field_59691 = 0.09F;
     public static final float field_59689 = 2.0F;
     public static final Predicate<ItemStack> FOOD_PREDICATE = stack -> stack.isIn(ItemTags.HAPPY_GHAST_FOOD);
+    private int ropeRemovalTimer = 0;
+    private static final TrackedData<Boolean> HAS_ROPES = DataTracker.registerData(HappyGhastEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
 
     public HappyGhastEntity(EntityType<? extends HappyGhastEntity> entityType, World world) {
         super(entityType, world);
@@ -159,6 +165,10 @@ public class HappyGhastEntity extends AnimalEntity {
     }
 
     @Override
+    protected void playStepSound(BlockPos pos, BlockState state) {
+    }
+
+    @Override
     public float getSoundPitch() {
         return 1.0F;
     }
@@ -187,11 +197,6 @@ public class HappyGhastEntity extends AnimalEntity {
     @Override
     protected SoundEvent getDeathSound() {
         return this.isBaby() ? SoundEvents.ENTITY_GHASTLING_DEATH : SoundEvents.ENTITY_HAPPY_GHAST_DEATH;
-    }
-
-    @Override
-    protected float getSoundVolume() {
-        return 5.0F;
     }
 
     @Override
@@ -365,6 +370,11 @@ public class HappyGhastEntity extends AnimalEntity {
         }
 
         this.updatePositionTarget();
+        if (this.ropeRemovalTimer > 0) {
+            this.ropeRemovalTimer--;
+        }
+
+        this.setHasRopes(this.ropeRemovalTimer > 0);
         super.mobTick(world);
     }
 
@@ -403,12 +413,59 @@ public class HappyGhastEntity extends AnimalEntity {
         DebugInfoSender.sendBrainDebugData(this);
     }
 
+    @Override
+    protected void initDataTracker(DataTracker.Builder builder) {
+        super.initDataTracker(builder);
+        builder.add(HAS_ROPES, false);
+    }
+
+    private void setHasRopes(boolean hasRopes) {
+        this.dataTracker.set(HAS_ROPES, hasRopes);
+    }
+
+    public boolean hasRopes() {
+        return this.dataTracker.get(HAS_ROPES);
+    }
+
+    @Override
+    public boolean hasQuadLeashAttachmentPoints() {
+        return true;
+    }
+
+    @Override
+    public Vec3d[] getHeldQuadLeashOffsets() {
+        return Leashable.createQuadLeashOffsets(this, -0.03125, 0.4375, 0.46875, 0.03125);
+    }
+
+    @Override
+    public double getElasticLeashDistance() {
+        return 10.0;
+    }
+
+    @Override
+    public double getLeashSnappingDistance() {
+        return 16.0;
+    }
+
+    @Override
+    public void onLongLeashTick() {
+        super.onLongLeashTick();
+        this.getMoveControl().setWaiting();
+    }
+
+    @Override
+    public void tickHeldLeash(Leashable leashedEntity) {
+        if (leashedEntity.canUseQuadLeashAttachmentPoint()) {
+            this.ropeRemovalTimer = 5;
+        }
+    }
+
     public boolean hasPlayerOnTop() {
         Box box = this.getBoundingBox();
         Box box2 = new Box(box.minX - 1.0, box.maxY, box.minZ - 1.0, box.maxX + 1.0, box.maxY + box.getLengthY() / 2.0, box.maxZ + 1.0);
 
         for (PlayerEntity playerEntity : this.getWorld().getPlayers()) {
-            if (box2.contains(playerEntity.getX(), playerEntity.getY(), playerEntity.getZ())) {
+            if (!playerEntity.isSpectator() && box2.contains(playerEntity.getX(), playerEntity.getY(), playerEntity.getZ())) {
                 return true;
             }
         }
@@ -424,6 +481,11 @@ public class HappyGhastEntity extends AnimalEntity {
     @Override
     public boolean isCollidable() {
         return !this.isBaby() && this.hasPlayerOnTop();
+    }
+
+    @Override
+    public boolean isFlyingVehicle() {
+        return !this.isBaby();
     }
 
     static class GhastlingNavigation extends BirdNavigation {

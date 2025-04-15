@@ -144,11 +144,16 @@ public class BundleTooltipComponent implements TooltipComponent {
             drawContext.drawGuiTexture(RenderPipelines.GUI_TEXTURED, BUNDLE_SLOT_BACKGROUND_TEXTURE, x, y, 24, 24);
         }
 
+        drawContext.goUpLayer();
         drawContext.drawItem(itemStack, x + 4, y + 4, seed);
         drawContext.drawStackOverlay(textRenderer, itemStack, x + 4, y + 4);
         if (bl) {
+            drawContext.goUpLayer();
             drawContext.drawGuiTexture(RenderPipelines.GUI_TEXTURED, BUNDLE_SLOT_HIGHLIGHT_FRONT_TEXTURE, x, y, 24, 24);
+            drawContext.popLayer();
         }
+
+        drawContext.popLayer();
     }
 
     private static void drawExtraItemsCount(int x, int y, int numExtra, TextRenderer textRenderer, DrawContext drawContext) {
@@ -167,11 +172,16 @@ public class BundleTooltipComponent implements TooltipComponent {
 
     private void drawProgressBar(int x, int y, TextRenderer textRenderer, DrawContext drawContext) {
         drawContext.drawGuiTexture(RenderPipelines.GUI_TEXTURED, this.getProgressBarFillTexture(), x + 1, y, this.getProgressBarFill(), 13);
+        drawContext.goUpLayer();
         drawContext.drawGuiTexture(RenderPipelines.GUI_TEXTURED, BUNDLE_PROGRESS_BAR_BORDER_TEXTURE, x, y, 96, 13);
         Text text = this.getProgressBarLabel();
         if (text != null) {
+            drawContext.goUpLayer();
             drawContext.drawCenteredTextWithShadow(textRenderer, text, x + 48, y + 3, 16777215);
+            drawContext.popLayer();
         }
+
+        drawContext.popLayer();
     }
 
     private static void drawEmptyDescription(int x, int y, TextRenderer textRenderer, DrawContext drawContext) {

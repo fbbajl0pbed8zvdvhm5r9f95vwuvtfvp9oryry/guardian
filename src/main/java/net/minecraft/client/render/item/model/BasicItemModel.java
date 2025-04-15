@@ -80,15 +80,19 @@ public class BasicItemModel implements ItemModel {
         state.addModelKey(this);
         ItemRenderState.LayerRenderState layerRenderState = state.newLayer();
         if (stack.hasGlint()) {
-            layerRenderState.setGlint(shouldUseSpecialGlint(stack) ? ItemRenderState.Glint.SPECIAL : ItemRenderState.Glint.STANDARD);
+            ItemRenderState.Glint glint = shouldUseSpecialGlint(stack) ? ItemRenderState.Glint.SPECIAL : ItemRenderState.Glint.STANDARD;
+            layerRenderState.setGlint(glint);
             state.markAnimated();
+            state.addModelKey(glint);
         }
 
         int i = this.tints.size();
         int[] is = layerRenderState.initTints(i);
 
         for (int j = 0; j < i; j++) {
-            is[j] = this.tints.get(j).getTint(stack, world, user);
+            int k = this.tints.get(j).getTint(stack, world, user);
+            is[j] = k;
+            state.addModelKey(k);
         }
 
         layerRenderState.setVector(this.vector);

@@ -241,6 +241,7 @@ public class CreditsScreen extends Screen {
         float f = -this.time;
         context.getMatrices().pushMatrix();
         context.getMatrices().translate(0.0F, f);
+        context.createNewRootLayer();
         this.logoDrawer.draw(context, this.width, 1.0F, j);
         int k = j + 100;
 

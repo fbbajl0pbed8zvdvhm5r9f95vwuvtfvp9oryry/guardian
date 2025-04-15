@@ -90,9 +90,12 @@ public class EnchantmentScreen extends HandledScreen<EnchantmentScreenHandler> {
         int i = (this.width - this.backgroundWidth) / 2;
         int j = (this.height - this.backgroundHeight) / 2;
         context.drawTexture(RenderPipelines.GUI_TEXTURED, TEXTURE, i, j, 0.0F, 0.0F, this.backgroundWidth, this.backgroundHeight, 256, 256);
+        context.goUpLayer();
         this.drawBook(context, i, j);
+        context.popLayer();
         EnchantingPhrases.getInstance().setSeed(this.handler.getSeed());
         int k = this.handler.getLapisCount();
+        context.goUpLayer();
 
         for (int l = 0; l < 3; l++) {
             int m = i + 60;
@@ -107,6 +110,7 @@ public class EnchantmentScreen extends HandledScreen<EnchantmentScreenHandler> {
                 int q = 6839882;
                 if ((k < l + 1 || this.client.player.experienceLevel < o) && !this.client.player.isInCreativeMode()) {
                     context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, ENCHANTMENT_SLOT_DISABLED_TEXTURE, m, j + 14 + 19 * l, 108, 19);
+                    context.goUpLayer();
                     context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, LEVEL_DISABLED_TEXTURES[l], m + 1, j + 15 + 19 * l, 16, 16);
                     context.drawWrappedText(this.textRenderer, stringVisitable, n, j + 16 + 19 * l, p, (q & 16711422) >> 1, false);
                     q = 4226832;
@@ -120,14 +124,18 @@ public class EnchantmentScreen extends HandledScreen<EnchantmentScreenHandler> {
                         context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, ENCHANTMENT_SLOT_TEXTURE, m, j + 14 + 19 * l, 108, 19);
                     }
 
+                    context.goUpLayer();
                     context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, LEVEL_TEXTURES[l], m + 1, j + 15 + 19 * l, 16, 16);
                     context.drawWrappedText(this.textRenderer, stringVisitable, n, j + 16 + 19 * l, p, q, false);
                     q = 8453920;
                 }
 
                 context.drawTextWithShadow(this.textRenderer, string, n + 86 - this.textRenderer.getWidth(string), j + 16 + 19 * l + 7, q);
+                context.popLayer();
             }
         }
+
+        context.popLayer();
     }
 
     private void drawBook(DrawContext context, int x, int y) {

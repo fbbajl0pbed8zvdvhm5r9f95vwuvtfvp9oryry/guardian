@@ -14,6 +14,7 @@ import net.minecraft.nbt.NbtOps;
 
 public enum DataFixTypes {
     LEVEL(TypeReferences.LEVEL),
+    LEVEL_SUMMARY(TypeReferences.LIGHTWEIGHT_LEVEL),
     PLAYER(TypeReferences.PLAYER),
     CHUNK(TypeReferences.CHUNK),
     HOTBAR(TypeReferences.HOTBAR),
@@ -95,7 +96,7 @@ public enum DataFixTypes {
     }
 
     static {
-        REQUIRED_TYPES = Set.of(LEVEL.typeReference);
+        REQUIRED_TYPES = Set.of(LEVEL_SUMMARY.typeReference);
     }
 }
 
