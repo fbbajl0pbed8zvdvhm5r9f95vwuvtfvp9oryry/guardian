@@ -100,6 +100,7 @@ public class SmithingScreen extends ItemCombinerScreen<SmithingMenu> {
     @Override
     protected void renderBg(GuiGraphics guiGraphics, float f, int i, int j) {
         super.renderBg(guiGraphics, f, i, j);
+        guiGraphics.depthTreeUp();
         this.templateIcon.render(this.menu, guiGraphics, f, this.leftPos, this.topPos);
         this.baseIcon.render(this.menu, guiGraphics, f, this.leftPos, this.topPos);
         this.additionalIcon.render(this.menu, guiGraphics, f, this.leftPos, this.topPos);
@@ -108,6 +109,7 @@ public class SmithingScreen extends ItemCombinerScreen<SmithingMenu> {
         int m = this.leftPos + 161;
         int n = this.topPos + 80;
         InventoryScreen.renderEntityInInventory(guiGraphics, k, l, m, n, 25.0F, ARMOR_STAND_TRANSLATION, ARMOR_STAND_ANGLE, null, this.armorStandPreview);
+        guiGraphics.depthTreeBack();
     }
 
     @Override

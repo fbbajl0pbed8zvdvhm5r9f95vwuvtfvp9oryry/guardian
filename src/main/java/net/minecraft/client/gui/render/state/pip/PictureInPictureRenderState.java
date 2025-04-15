@@ -4,7 +4,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.client.gui.render.GuiLayer;
 
 @Environment(EnvType.CLIENT)
 public interface PictureInPictureRenderState {
@@ -16,13 +15,9 @@ public interface PictureInPictureRenderState {
 
     int y1();
 
-    float z();
-
     float scale();
 
     @Nullable
     ScreenRectangle scissorArea();
-
-    GuiLayer layer();
 }
 

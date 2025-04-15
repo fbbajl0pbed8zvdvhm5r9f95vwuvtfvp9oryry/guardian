@@ -57,6 +57,7 @@ public class RecipeToast implements Toast {
     @Override
     public void render(GuiGraphics guiGraphics, Font font, long l) {
         guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND_SPRITE, 0, 0, this.width(), this.height());
+        guiGraphics.depthTreeUp();
         guiGraphics.drawString(font, TITLE_TEXT, 30, 7, -11534256, false);
         guiGraphics.drawString(font, DESCRIPTION_TEXT, 30, 18, -16777216, false);
         RecipeToast.Entry entry = this.recipeItems.get(this.displayedRecipeIndex);
@@ -65,6 +66,7 @@ public class RecipeToast implements Toast {
         guiGraphics.renderFakeItem(entry.categoryItem(), 3, 3);
         guiGraphics.pose().popMatrix();
         guiGraphics.renderFakeItem(entry.unlockedItem(), 8, 8);
+        guiGraphics.depthTreeBack();
     }
 
     private void addItem(ItemStack itemStack, ItemStack itemStack2) {

@@ -74,6 +74,9 @@ public class ToastManager {
     public void render(GuiGraphics guiGraphics) {
         if (!this.minecraft.options.hideGui) {
             int i = guiGraphics.guiWidth();
+            if (!this.visibleToasts.isEmpty()) {
+                guiGraphics.nextStratum();
+            }
 
             for (ToastManager.ToastInstance<?> toastInstance : this.visibleToasts) {
                 toastInstance.render(guiGraphics, i);

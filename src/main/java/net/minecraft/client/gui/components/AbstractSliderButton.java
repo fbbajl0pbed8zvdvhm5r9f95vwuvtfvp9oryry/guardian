@@ -64,6 +64,7 @@ public abstract class AbstractSliderButton extends AbstractWidget {
         guiGraphics.blitSprite(
             RenderPipelines.GUI_TEXTURED, this.getSprite(), this.getX(), this.getY(), this.getWidth(), this.getHeight(), ARGB.white(this.alpha)
         );
+        guiGraphics.depthTreeUp();
         guiGraphics.blitSprite(
             RenderPipelines.GUI_TEXTURED,
             this.getHandleSprite(),
@@ -74,7 +75,9 @@ public abstract class AbstractSliderButton extends AbstractWidget {
             ARGB.white(this.alpha)
         );
         int k = this.active ? 16777215 : 10526880;
+        guiGraphics.depthTreeUp();
         this.renderScrollingString(guiGraphics, minecraft.font, 2, k | Mth.ceil(this.alpha * 255.0F) << 24);
+        guiGraphics.depthTreeBack(2);
     }
 
     @Override

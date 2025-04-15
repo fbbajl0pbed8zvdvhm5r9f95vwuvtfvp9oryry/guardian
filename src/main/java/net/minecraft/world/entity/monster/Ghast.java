@@ -172,6 +172,21 @@ public class Ghast extends Mob implements Enemy {
         this.explosionPower = compoundTag.getByteOr("ExplosionPower", (byte)1);
     }
 
+    @Override
+    public boolean supportQuadLeashAsHolder() {
+        return true;
+    }
+
+    @Override
+    public double leashElasticDistance() {
+        return 10.0;
+    }
+
+    @Override
+    public double leashSnapDistance() {
+        return 16.0;
+    }
+
     public static void faceMovementDirection(Mob mob) {
         if (mob.getTarget() == null) {
             Vec3 vec3 = mob.getDeltaMovement();
@@ -250,12 +265,15 @@ public class Ghast extends Mob implements Enemy {
         }
 
         private boolean canReach(Vec3 vec3, int i) {
+            boolean bl = !this.ghast.level().noBlockCollision(this.ghast, this.ghast.getBoundingBox());
             AABB aABB = this.ghast.getBoundingBox();
 
             for (int j = 1; j < i; j++) {
                 aABB = aABB.move(vec3);
                 if (j == i - 1 && this.careful) {
                     aABB = aABB.inflate(1.0);
+                } else if (bl && j < i - 1) {
+                    continue;
                 }
 
                 if (!this.ghast.level().noCollision(this.ghast, aABB, this.careful && !this.ghast.isInLiquid())) {

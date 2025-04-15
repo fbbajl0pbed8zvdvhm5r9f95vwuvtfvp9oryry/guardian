@@ -13,10 +13,10 @@ import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.render.state.BlitRenderState;
 import net.minecraft.client.gui.render.state.GuiRenderState;
 import net.minecraft.client.gui.render.state.pip.PictureInPictureRenderState;
+import net.minecraft.client.renderer.CachedOrthoProjectionMatrixBuffer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderPipelines;
 import org.joml.Matrix3x2f;
-import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public abstract class PictureInPictureRenderer<T extends PictureInPictureRenderState> implements AutoCloseable {
@@ -26,7 +26,9 @@ public abstract class PictureInPictureRenderer<T extends PictureInPictureRenderS
     private GpuTexture texture;
     @Nullable
     private GpuTexture depthTexture;
-    private final Matrix4f projectionMatrix = new Matrix4f();
+    private final CachedOrthoProjectionMatrixBuffer projectionMatrixBuffer = new CachedOrthoProjectionMatrixBuffer(
+        "PIP - " + this.getClass().getSimpleName(), -1000.0F, 1000.0F, true
+    );
 
     protected PictureInPictureRenderer(MultiBufferSource.BufferSource bufferSource) {
         this.bufferSource = bufferSource;
@@ -55,13 +57,11 @@ public abstract class PictureInPictureRenderer<T extends PictureInPictureRenderS
                 pictureInPictureRenderState.y0(),
                 pictureInPictureRenderState.x1(),
                 pictureInPictureRenderState.y1(),
-                pictureInPictureRenderState.z(),
                 0.0F,
                 1.0F,
                 1.0F,
                 0.0F,
                 -1,
-                pictureInPictureRenderState.layer(),
                 pictureInPictureRenderState.scissorArea()
             )
         );
@@ -79,11 +79,10 @@ public abstract class PictureInPictureRenderer<T extends PictureInPictureRenderS
             this.texture = RenderSystem.getDevice().createTexture(() -> "UI " + this.getTextureLabel() + " texture", TextureFormat.RGBA8, i, j, 1);
             this.texture.setTextureFilter(FilterMode.NEAREST, false);
             this.depthTexture = RenderSystem.getDevice().createTexture(() -> "UI " + this.getTextureLabel() + " depth texture", TextureFormat.DEPTH32, i, j, 1);
-            this.projectionMatrix.setOrtho(0.0F, i, j, 0.0F, -1000.0F, 1000.0F);
         }
 
         RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(this.texture, 0, this.depthTexture, 1.0);
-        RenderSystem.setProjectionMatrix(this.projectionMatrix, ProjectionType.ORTHOGRAPHIC);
+        RenderSystem.setProjectionMatrix(this.projectionMatrixBuffer.getBuffer(i, j), ProjectionType.ORTHOGRAPHIC);
     }
 
     protected float getTranslateY(int i, int j) {
@@ -99,6 +98,8 @@ public abstract class PictureInPictureRenderer<T extends PictureInPictureRenderS
         if (this.depthTexture != null) {
             this.depthTexture.close();
         }
+
+        this.projectionMatrixBuffer.close();
     }
 
     public abstract Class<T> getRenderStateClass();

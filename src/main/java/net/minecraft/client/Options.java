@@ -14,7 +14,6 @@ import com.google.gson.reflect.TypeToken;
 import com.google.gson.stream.JsonReader;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
@@ -649,7 +648,7 @@ public class Options {
         Options::percentValueOrOffLabel,
         OptionInstance.UnitDouble.INSTANCE,
         0.75,
-        RenderSystem::setShaderGlintAlpha
+        double_ -> {}
     );
     private static final Component ACCESSIBILITY_TOOLTIP_DAMAGE_TILT_STRENGTH = Component.translatable("options.damageTiltStrength.tooltip");
     private final OptionInstance<Double> damageTiltStrength = new OptionInstance<>(

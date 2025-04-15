@@ -85,19 +85,6 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
         return true;
     }
 
-    @Override
-    public boolean handleLeashAtDistance(Entity entity, float f) {
-        if (this.isInSittingPose()) {
-            if (f > 10.0F) {
-                this.dropLeash();
-            }
-
-            return false;
-        } else {
-            return super.handleLeashAtDistance(entity, f);
-        }
-    }
-
     protected void spawnTamingParticles(boolean bl) {
         ParticleOptions particleOptions = ParticleTypes.HEART;
         if (!bl) {

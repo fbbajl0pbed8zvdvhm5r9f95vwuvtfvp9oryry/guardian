@@ -49,6 +49,7 @@ public class CartographyTableScreen extends AbstractContainerScreen<CartographyT
         boolean bl3 = itemStack.is(Items.GLASS_PANE);
         ItemStack itemStack2 = this.menu.getSlot(0).getItem();
         MapId mapId = itemStack2.get(DataComponents.MAP_ID);
+        guiGraphics.depthTreeUp();
         boolean bl4 = false;
         MapItemSavedData mapItemSavedData;
         if (mapId != null) {
@@ -84,6 +85,7 @@ public class CartographyTableScreen extends AbstractContainerScreen<CartographyT
         } else if (bl) {
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, DUPLICATED_MAP_SPRITE, i + 67 + 16, j + 13, 50, 66);
             this.renderMap(guiGraphics, mapId, mapItemSavedData, i + 86, j + 16, 0.34F);
+            guiGraphics.nextStratum();
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, DUPLICATED_MAP_SPRITE, i + 67, j + 13 + 16, 50, 66);
             this.renderMap(guiGraphics, mapId, mapItemSavedData, i + 70, j + 32, 0.34F);
         } else if (bl3) {

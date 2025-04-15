@@ -6,7 +6,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.client.gui.render.GuiLayer;
 import net.minecraft.client.gui.render.TextureSetup;
 import org.joml.Matrix3x2f;
 
@@ -21,31 +20,29 @@ public record GlyphRenderState(
     float y1,
     float shearY0,
     float shearY1,
-    float z,
     float u0,
     float u1,
     float v0,
     float v1,
     int color,
     int packedLightCoords,
-    GuiLayer layer,
     @Nullable ScreenRectangle scissorArea
 ) implements GuiElementRenderState {
     @Override
-    public void buildVertices(VertexConsumer vertexConsumer) {
-        vertexConsumer.addVertexWith2DPose(this.pose(), this.x0() + this.shearY0(), this.y0(), this.z())
+    public void buildVertices(VertexConsumer vertexConsumer, float f) {
+        vertexConsumer.addVertexWith2DPose(this.pose(), this.x0() + this.shearY0(), this.y0(), f)
             .setUv(this.u0(), this.v0())
             .setLight(this.packedLightCoords())
             .setColor(this.color());
-        vertexConsumer.addVertexWith2DPose(this.pose(), this.x0() + this.shearY1(), this.y1(), this.z())
+        vertexConsumer.addVertexWith2DPose(this.pose(), this.x0() + this.shearY1(), this.y1(), f)
             .setUv(this.u0(), this.v1())
             .setLight(this.packedLightCoords())
             .setColor(this.color());
-        vertexConsumer.addVertexWith2DPose(this.pose(), this.x1() + this.shearY1(), this.y1(), this.z())
+        vertexConsumer.addVertexWith2DPose(this.pose(), this.x1() + this.shearY1(), this.y1(), f)
             .setUv(this.u1(), this.v1())
             .setLight(this.packedLightCoords())
             .setColor(this.color());
-        vertexConsumer.addVertexWith2DPose(this.pose(), this.x1() + this.shearY0(), this.y0(), this.z())
+        vertexConsumer.addVertexWith2DPose(this.pose(), this.x1() + this.shearY0(), this.y0(), f)
             .setUv(this.u1(), this.v0())
             .setLight(this.packedLightCoords())
             .setColor(this.color());

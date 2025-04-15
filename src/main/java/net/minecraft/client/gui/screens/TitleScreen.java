@@ -51,10 +51,8 @@ public class TitleScreen extends Screen {
     private static final float FADE_IN_TIME = 2000.0F;
     @Nullable
     private SplashRenderer splash;
-    private Button resetDemoButton;
     @Nullable
     private RealmsNotificationsScreen realmsNotificationsScreen;
-    private float panoramaFade = 1.0F;
     private boolean fading;
     private long fadeInStart;
     private final LogoRenderer logoRenderer;
@@ -211,7 +209,7 @@ public class TitleScreen extends Screen {
         this.addRenderableWidget(
             Button.builder(
                     Component.translatable("menu.playdemo"),
-                    button -> {
+                    buttonx -> {
                         if (bl) {
                             this.minecraft.createWorldOpenFlows().openWorld("Demo_World", () -> this.minecraft.setScreen(this));
                         } else {
@@ -226,11 +224,11 @@ public class TitleScreen extends Screen {
                 .bounds(this.width / 2 - 100, i, 200, 20)
                 .build()
         );
-        int var4;
-        this.resetDemoButton = this.addRenderableWidget(
+        int var5;
+        Button button = this.addRenderableWidget(
             Button.builder(
                     Component.translatable("menu.resetdemo"),
-                    button -> {
+                    buttonx -> {
                         LevelStorageSource levelStorageSource = this.minecraft.getLevelSource();
 
                         try (LevelStorageSource.LevelStorageAccess levelStorageAccess = levelStorageSource.createAccess("Demo_World")) {
@@ -252,11 +250,11 @@ public class TitleScreen extends Screen {
                         }
                     }
                 )
-                .bounds(this.width / 2 - 100, var4 = i + j, 200, 20)
+                .bounds(this.width / 2 - 100, var5 = i + j, 200, 20)
                 .build()
         );
-        this.resetDemoButton.active = bl;
-        return var4;
+        button.active = bl;
+        return var5;
     }
 
     private boolean checkDemoWorldPresence() {
@@ -280,11 +278,9 @@ public class TitleScreen extends Screen {
             float h = (float)(Util.getMillis() - this.fadeInStart) / 2000.0F;
             if (h > 1.0F) {
                 this.fading = false;
-                this.panoramaFade = 1.0F;
             } else {
                 h = Mth.clamp(h, 0.0F, 1.0F);
                 g = Mth.clampedMap(h, 0.5F, 1.0F, 0.0F, 1.0F);
-                this.panoramaFade = Mth.clampedMap(h, 0.0F, 0.5F, 0.0F, 1.0F);
             }
 
             this.fadeWidgets(g);
@@ -292,11 +288,19 @@ public class TitleScreen extends Screen {
 
         this.renderPanorama(guiGraphics, f);
         int k = Mth.ceil(g * 255.0F) << 24;
-        if ((k & -67108864) != 0) {
+        if ((k & -67108864) == 0) {
+            if (this.logoRenderer.keepLogoThroughFade()) {
+                this.logoRenderer.renderLogo(guiGraphics, this.width, 1.0F);
+            }
+        } else {
             super.render(guiGraphics, i, j, f);
+            guiGraphics.depthTreeDown();
             this.logoRenderer.renderLogo(guiGraphics, this.width, g);
+            guiGraphics.depthTreeBack();
             if (this.splash != null && !this.minecraft.options.hideSplashTexts().get()) {
+                guiGraphics.depthTreeUp();
                 this.splash.render(guiGraphics, this.width, this.font, k);
+                guiGraphics.depthTreeBack();
             }
 
             String string = "Minecraft " + SharedConstants.getCurrentVersion().name();
@@ -327,11 +331,6 @@ public class TitleScreen extends Screen {
 
     @Override
     public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
-    }
-
-    @Override
-    protected void renderPanorama(GuiGraphics guiGraphics, float f) {
-        PANORAMA.render(guiGraphics, this.width, this.height, this.panoramaFade, f);
     }
 
     @Override

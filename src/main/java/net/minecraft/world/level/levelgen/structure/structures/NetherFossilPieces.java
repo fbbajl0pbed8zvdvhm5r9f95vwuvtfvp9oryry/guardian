@@ -105,7 +105,7 @@ public class NetherFossilPieces {
                 int k = boundingBox.minZ() + randomSource2.nextInt(boundingBox.getZSpan());
                 BlockPos blockPos = new BlockPos(i, j, k);
                 if (worldGenLevel.getBlockState(blockPos).isAir() && boundingBox2.isInside(blockPos)) {
-                    worldGenLevel.setBlock(blockPos, Blocks.DRIED_GHAST.defaultBlockState(), 2);
+                    worldGenLevel.setBlock(blockPos, Blocks.DRIED_GHAST.defaultBlockState().rotate(Rotation.getRandom(randomSource2)), 2);
                 }
             }
         }

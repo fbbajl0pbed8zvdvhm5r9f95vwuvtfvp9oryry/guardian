@@ -3,7 +3,6 @@ package net.minecraft.client.gui.components;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.render.GuiLayer;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
@@ -42,9 +41,13 @@ public class LogoRenderer {
         guiGraphics.blit(RenderPipelines.GUI_TEXTURED, this.showEasterEgg ? EASTER_EGG_LOGO : MINECRAFT_LOGO, k, j, 0.0F, 0.0F, 256, 44, 256, 64, l);
         int m = i / 2 - 64;
         int n = j + 44 - 7;
-        guiGraphics.pushGuiLayer(GuiLayer.TITLE_SCREEN_JAVA_EDITION);
+        guiGraphics.depthTreeUp();
         guiGraphics.blit(RenderPipelines.GUI_TEXTURED, MINECRAFT_EDITION, m, n, 0.0F, 0.0F, 128, 14, 128, 16, l);
-        guiGraphics.popGuiLayer();
+        guiGraphics.depthTreeBack();
+    }
+
+    public boolean keepLogoThroughFade() {
+        return this.keepLogoThroughFade;
     }
 }
 

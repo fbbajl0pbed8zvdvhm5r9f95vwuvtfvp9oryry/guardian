@@ -14,7 +14,6 @@ import net.minecraft.client.GuiMessage;
 import net.minecraft.client.GuiMessageTag;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.render.GuiLayer;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.multiplayer.chat.ChatListener;
 import net.minecraft.network.chat.Component;
@@ -65,7 +64,6 @@ public class ChatComponent {
             if (m > 0) {
                 ProfilerFiller profilerFiller = Profiler.get();
                 profilerFiller.push("chat");
-                guiGraphics.pushGuiLayer(GuiLayer.SCREEN_CHAT);
                 float f = (float)this.getScale();
                 int n = Mth.ceil(this.getWidth() / f);
                 int o = guiGraphics.guiHeight();
@@ -86,6 +84,7 @@ public class ChatComponent {
                     GuiMessage.Line line = this.trimmedMessages.get(v);
                     if (line != null) {
                         int w = i - line.addedTime();
+                        guiGraphics.depthTreePushCheckpoint();
                         if (w < 200 || bl) {
                             double h = bl ? 1.0 : getTimeFactor(w);
                             int x = (int)(255.0 * h * d);
@@ -99,19 +98,22 @@ public class ChatComponent {
                                 GuiMessageTag guiMessageTag = line.tag();
                                 if (guiMessageTag != null) {
                                     int cb = guiMessageTag.indicatorColor() | x << 24;
+                                    guiGraphics.depthTreeUp();
                                     guiGraphics.fill(-4, ab - r, -2, ab, cb);
                                     if (v == q && guiMessageTag.icon() != null) {
                                         int db = this.getTagIconLeft(line);
                                         int eb = bb + 9;
+                                        guiGraphics.depthTreeUp();
                                         this.drawTagIcon(guiGraphics, db, eb, guiMessageTag.icon());
                                     }
                                 }
 
-                                guiGraphics.pushGuiLayer(GuiLayer.SCREEN_CHAT_TEXT);
+                                guiGraphics.depthTreeUp();
                                 guiGraphics.drawString(this.minecraft.font, line.content(), 0, bb, ARGB.color(x, -1));
-                                guiGraphics.popGuiLayer();
                             }
                         }
+
+                        guiGraphics.depthTreeBackToCheckpoint();
                     }
                 }
 
@@ -122,9 +124,9 @@ public class ChatComponent {
                     guiGraphics.pose().pushMatrix();
                     guiGraphics.pose().translate(0.0F, p);
                     guiGraphics.fill(-2, 0, n + 4, 9, hb << 24);
-                    guiGraphics.pushGuiLayer(GuiLayer.SCREEN_CHAT_TEXT);
+                    guiGraphics.depthTreeUp();
                     guiGraphics.drawString(this.minecraft.font, Component.translatable("chat.queue", fb), 0, 1, 16777215 + (gb << 24));
-                    guiGraphics.popGuiLayer();
+                    guiGraphics.depthTreeBack();
                     guiGraphics.pose().popMatrix();
                 }
 
@@ -143,7 +145,6 @@ public class ChatComponent {
                     }
                 }
 
-                guiGraphics.popGuiLayer();
                 guiGraphics.pose().popMatrix();
                 profilerFiller.pop();
             }

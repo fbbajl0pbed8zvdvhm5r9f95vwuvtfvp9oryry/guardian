@@ -12,7 +12,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.render.GuiLayer;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.ReloadableTexture;
 import net.minecraft.client.renderer.texture.TextureContents;
@@ -66,7 +65,6 @@ public class LoadingOverlay extends Overlay {
 
     @Override
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        guiGraphics.pushGuiLayer(GuiLayer.LOADING_OVERLAY);
         int k = guiGraphics.guiWidth();
         int l = guiGraphics.guiHeight();
         long m = Util.getMillis();
@@ -83,6 +81,7 @@ public class LoadingOverlay extends Overlay {
             }
 
             int n = Mth.ceil((1.0F - Mth.clamp(g - 1.0F, 0.0F, 1.0F)) * 255.0F);
+            guiGraphics.nextStratum();
             guiGraphics.fill(0, 0, k, l, replaceAlpha(BRAND_BACKGROUND.getAsInt(), n));
             o = 1.0F - Mth.clamp(g - 1.0F, 0.0F, 1.0F);
         } else if (this.fadeIn) {
@@ -91,6 +90,7 @@ public class LoadingOverlay extends Overlay {
             }
 
             int p = Mth.ceil(Mth.clamp(h, 0.15, 1.0) * 255.0);
+            guiGraphics.nextStratum();
             guiGraphics.fill(0, 0, k, l, replaceAlpha(BRAND_BACKGROUND.getAsInt(), p));
             o = Mth.clamp(h, 0.0F, 1.0F);
         } else {
@@ -106,10 +106,10 @@ public class LoadingOverlay extends Overlay {
         double e = d * 4.0;
         int w = (int)(e * 0.5);
         int x = ARGB.white(o);
-        guiGraphics.pushGuiLayer(GuiLayer.MOJANG_LOGO);
+        guiGraphics.depthTreeUp();
         guiGraphics.blit(RenderPipelines.MOJANG_LOGO, MOJANG_STUDIOS_LOGO_LOCATION, t - w, u - v, -0.0625F, 0.0F, w, (int)d, 120, 60, 120, 120, x);
         guiGraphics.blit(RenderPipelines.MOJANG_LOGO, MOJANG_STUDIOS_LOGO_LOCATION, t, u - v, 0.0625F, 60.0F, w, (int)d, 120, 60, 120, 120, x);
-        guiGraphics.popGuiLayer();
+        guiGraphics.depthTreeBack();
         int y = (int)(guiGraphics.guiHeight() * 0.8325);
         float z = this.reload.getActualProgress();
         this.currentProgress = Mth.clamp(this.currentProgress * 0.95F + z * 0.050000012F, 0.0F, 1.0F);
@@ -134,19 +134,19 @@ public class LoadingOverlay extends Overlay {
                 this.minecraft.screen.init(this.minecraft, guiGraphics.guiWidth(), guiGraphics.guiHeight());
             }
         }
-
-        guiGraphics.popGuiLayer();
     }
 
     private void drawProgressBar(GuiGraphics guiGraphics, int i, int j, int k, int l, float f) {
         int m = Mth.ceil((k - i - 2) * this.currentProgress);
         int n = Math.round(f * 255.0F);
         int o = ARGB.color(n, 255, 255, 255);
+        guiGraphics.depthTreeUp();
         guiGraphics.fill(i + 2, j + 2, i + m, l - 2, o);
         guiGraphics.fill(i + 1, j, k - 1, j + 1, o);
         guiGraphics.fill(i + 1, l, k - 1, l - 1, o);
         guiGraphics.fill(i, j, i + 1, l, o);
         guiGraphics.fill(k, j, k - 1, l, o);
+        guiGraphics.depthTreeBack();
     }
 
     @Override

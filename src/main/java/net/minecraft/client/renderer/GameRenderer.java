@@ -31,7 +31,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.render.GuiLayer;
 import net.minecraft.client.gui.render.GuiRenderer;
 import net.minecraft.client.gui.render.pip.GuiBannerResultRenderer;
 import net.minecraft.client.gui.render.pip.GuiBookModelRenderer;
@@ -40,6 +39,7 @@ import net.minecraft.client.gui.render.pip.GuiProfilerChartRenderer;
 import net.minecraft.client.gui.render.pip.GuiSignRenderer;
 import net.minecraft.client.gui.render.pip.GuiSkinRenderer;
 import net.minecraft.client.gui.render.state.GuiRenderState;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -90,6 +90,7 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
     public static final int MAX_BLUR_RADIUS = 10;
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final float PROJECTION_Z_NEAR = 0.05F;
+    public static final float PROJECTION_3D_HUD_Z_FAR = 100.0F;
     private static final float PORTAL_SPINNING_SPEED = 20.0F;
     private static final float NAUSEA_SPINNING_SPEED = 7.0F;
     private final Minecraft minecraft;
@@ -118,6 +119,10 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
     private ResourceLocation postEffectId;
     private boolean effectActive;
     private final Camera mainCamera = new Camera();
+    private final Lighting lighting = new Lighting();
+    private final GlobalSettingsUniform globalSettingsUniform = new GlobalSettingsUniform();
+    private final PerspectiveProjectionMatrixBuffer levelProjectionMatrixBuffer = new PerspectiveProjectionMatrixBuffer("level");
+    private final CachedPerspectiveProjectionMatrixBuffer hud3dProjectionMatrixBuffer = new CachedPerspectiveProjectionMatrixBuffer("3d hud", 0.05F, 100.0F);
 
     public GameRenderer(Minecraft minecraft, ItemInHandRenderer itemInHandRenderer, RenderBuffers renderBuffers) {
         this.minecraft = minecraft;
@@ -143,10 +148,14 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
 
     @Override
     public void close() {
+        this.globalSettingsUniform.close();
         this.lightTexture.close();
         this.overlayTexture.close();
         this.resourcePool.close();
         this.guiRenderer.close();
+        this.levelProjectionMatrixBuffer.close();
+        this.hud3dProjectionMatrixBuffer.close();
+        this.lighting.close();
     }
 
     public void setRenderBlockOutline(boolean bl) {
@@ -190,7 +199,7 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
         if (!(f < 1.0F)) {
             PostChain postChain = this.minecraft.getShaderManager().getPostChain(BLUR_POST_CHAIN_ID, LevelTargetBundle.MAIN_TARGETS);
             if (postChain != null) {
-                postChain.process(this.minecraft.getMainRenderTarget(), this.resourcePool, renderPass -> renderPass.setUniform("Radius", f));
+                postChain.process(this.minecraft.getMainRenderTarget(), this.resourcePool);
             }
         }
     }
@@ -421,7 +430,7 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
     }
 
     public float getDepthFar() {
-        return this.renderDistance * 4.0F;
+        return Math.max(this.renderDistance * 4.0F, 2048.0F);
     }
 
     public static float getNightVisionScale(LivingEntity livingEntity, float f) {
@@ -441,6 +450,15 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
         }
 
         if (!this.minecraft.noRender) {
+            this.globalSettingsUniform
+                .update(
+                    this.minecraft.getWindow().getWidth(),
+                    this.minecraft.getWindow().getHeight(),
+                    this.minecraft.options.glintStrength().get(),
+                    this.minecraft.level == null ? 0L : this.minecraft.level.getGameTime(),
+                    deltaTracker,
+                    this.minecraft.options.getMenuBackgroundBlurriness()
+                );
             ProfilerFiller profilerFiller = Profiler.get();
             boolean bl2 = this.minecraft.isGameLoadFinished();
             int i = (int)this.minecraft.mouseHandler.getScaledXPos(this.minecraft.getWindow());
@@ -454,19 +472,19 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
                     RenderSystem.resetTextureMatrix();
                     PostChain postChain = this.minecraft.getShaderManager().getPostChain(this.postEffectId, LevelTargetBundle.MAIN_TARGETS);
                     if (postChain != null) {
-                        postChain.process(this.minecraft.getMainRenderTarget(), this.resourcePool, null);
+                        postChain.process(this.minecraft.getMainRenderTarget(), this.resourcePool);
                     }
                 }
             }
 
             RenderTarget renderTarget = this.minecraft.getMainRenderTarget();
             RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(renderTarget.getDepthTexture(), 1.0);
-            Lighting.setupFor3DItems();
+            this.minecraft.gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_3D);
             GuiGraphics guiGraphics = new GuiGraphics(this.minecraft, this.guiRenderState);
             if (bl2 && bl && this.minecraft.level != null) {
                 profilerFiller.popPush("gui");
                 this.minecraft.gui.render(guiGraphics, deltaTracker);
-                this.guiRenderer.render();
+                this.guiRenderer.render(this.minecraft.levelRenderer.getFogRenderer().getBuffer(FogRenderer.FogMode.NONE));
                 RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(renderTarget.getDepthTexture(), 1.0);
                 profilerFiller.pop();
             }
@@ -509,13 +527,11 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
 
             if (bl2) {
                 try (Zone zone = profilerFiller.zone("toasts")) {
-                    guiGraphics.pushGuiLayer(GuiLayer.SCREEN);
                     this.minecraft.getToastManager().render(guiGraphics);
-                    guiGraphics.popGuiLayer();
                 }
             }
 
-            this.guiRenderer.render();
+            this.guiRenderer.render(this.minecraft.levelRenderer.getFogRenderer().getBuffer(FogRenderer.FogMode.NONE));
             this.guiRenderer.incrementFrameNumber();
             this.resourcePool.endFrame();
         }
@@ -639,13 +655,17 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
 
         float o = Math.max(h, this.minecraft.options.fov().get().intValue());
         Matrix4f matrix4f2 = this.getProjectionMatrix(o);
-        RenderSystem.setProjectionMatrix(matrix4f, ProjectionType.PERSPECTIVE);
+        RenderSystem.setProjectionMatrix(this.levelProjectionMatrixBuffer.getBuffer(matrix4f), ProjectionType.PERSPECTIVE);
         Quaternionf quaternionf = camera.rotation().conjugate(new Quaternionf());
         Matrix4f matrix4f3 = new Matrix4f().rotation(quaternionf);
         this.minecraft.levelRenderer.prepareCullFrustum(camera.getPosition(), matrix4f3, matrix4f2);
         this.minecraft.levelRenderer.renderLevel(this.resourcePool, deltaTracker, bl, camera, this, matrix4f3, matrix4f);
         boolean bl2 = this.minecraft.getCameraEntity() instanceof LivingEntity && ((LivingEntity)this.minecraft.getCameraEntity()).isSleeping();
-        RenderSystem.setProjectionMatrix(this.getProjectionMatrix(this.getFov(camera, f, false)), ProjectionType.PERSPECTIVE);
+        RenderSystem.setProjectionMatrix(
+            this.hud3dProjectionMatrixBuffer
+                .getBuffer(this.minecraft.getWindow().getWidth(), this.minecraft.getWindow().getHeight(), this.getFov(camera, f, false)),
+            ProjectionType.PERSPECTIVE
+        );
         profilerFiller.popPush("hand");
         RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(this.minecraft.getMainRenderTarget().getDepthTexture(), 1.0);
         this.renderItemInHand(f, bl2, matrix4f3);
@@ -719,6 +739,20 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
 
         float g = this.getFov(this.mainCamera, 0.0F, true);
         return Math.tan(f * (float) (Math.PI / 180.0)) / Math.tan(g / 2.0F * (float) (Math.PI / 180.0));
+    }
+
+    public GlobalSettingsUniform getGlobalSettingsUniform() {
+        return this.globalSettingsUniform;
+    }
+
+    public Lighting getLighting() {
+        return this.lighting;
+    }
+
+    public void setLevel(@Nullable ClientLevel clientLevel) {
+        if (clientLevel != null) {
+            this.lighting.updateLevel(clientLevel.effects().constantAmbientLight());
+        }
     }
 }
 

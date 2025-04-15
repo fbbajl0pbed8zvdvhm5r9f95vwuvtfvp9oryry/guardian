@@ -68,16 +68,6 @@ public abstract class VertexArrayCache {
                 switch (vertexFormatElement.usage()) {
                     case POSITION:
                     case GENERIC:
-                        GlStateManager._vertexAttribPointer(
-                            j, vertexFormatElement.count(), GlConst.toGl(vertexFormatElement.type()), false, i, vertexFormat.getOffset(vertexFormatElement)
-                        );
-                        break;
-                    case NORMAL:
-                    case COLOR:
-                        GlStateManager._vertexAttribPointer(
-                            j, vertexFormatElement.count(), GlConst.toGl(vertexFormatElement.type()), true, i, vertexFormat.getOffset(vertexFormatElement)
-                        );
-                        break;
                     case UV:
                         if (vertexFormatElement.type() == VertexFormatElement.Type.FLOAT) {
                             GlStateManager._vertexAttribPointer(
@@ -88,6 +78,12 @@ public abstract class VertexArrayCache {
                                 j, vertexFormatElement.count(), GlConst.toGl(vertexFormatElement.type()), i, vertexFormat.getOffset(vertexFormatElement)
                             );
                         }
+                        break;
+                    case NORMAL:
+                    case COLOR:
+                        GlStateManager._vertexAttribPointer(
+                            j, vertexFormatElement.count(), GlConst.toGl(vertexFormatElement.type()), true, i, vertexFormat.getOffset(vertexFormatElement)
+                        );
                 }
             }
         }
@@ -97,9 +93,16 @@ public abstract class VertexArrayCache {
     static class Separate extends VertexArrayCache {
         private final Map<VertexFormat, VertexArrayCache.VertexArray> cache = new HashMap<>();
         private final GlDebugLabel debugLabels;
+        private final boolean needsMesaWorkaround;
 
         public Separate(GlDebugLabel glDebugLabel) {
             this.debugLabels = glDebugLabel;
+            if ("Mesa".equals(GlStateManager._getString(7936))) {
+                String string = GlStateManager._getString(7938);
+                this.needsMesaWorkaround = string.contains("25.0.0") || string.contains("25.0.1") || string.contains("25.0.2");
+            } else {
+                this.needsMesaWorkaround = false;
+            }
         }
 
         @Override
@@ -117,16 +120,6 @@ public abstract class VertexArrayCache {
                     switch (vertexFormatElement.usage()) {
                         case POSITION:
                         case GENERIC:
-                            ARBVertexAttribBinding.glVertexAttribFormat(
-                                j, vertexFormatElement.count(), GlConst.toGl(vertexFormatElement.type()), false, vertexFormat.getOffset(vertexFormatElement)
-                            );
-                            break;
-                        case NORMAL:
-                        case COLOR:
-                            ARBVertexAttribBinding.glVertexAttribFormat(
-                                j, vertexFormatElement.count(), GlConst.toGl(vertexFormatElement.type()), true, vertexFormat.getOffset(vertexFormatElement)
-                            );
-                            break;
                         case UV:
                             if (vertexFormatElement.type() == VertexFormatElement.Type.FLOAT) {
                                 ARBVertexAttribBinding.glVertexAttribFormat(
@@ -141,6 +134,12 @@ public abstract class VertexArrayCache {
                                     j, vertexFormatElement.count(), GlConst.toGl(vertexFormatElement.type()), vertexFormat.getOffset(vertexFormatElement)
                                 );
                             }
+                            break;
+                        case NORMAL:
+                        case COLOR:
+                            ARBVertexAttribBinding.glVertexAttribFormat(
+                                j, vertexFormatElement.count(), GlConst.toGl(vertexFormatElement.type()), true, vertexFormat.getOffset(vertexFormatElement)
+                            );
                     }
 
                     ARBVertexAttribBinding.glVertexAttribBinding(j, 0);
@@ -152,7 +151,7 @@ public abstract class VertexArrayCache {
             } else {
                 GlStateManager._glBindVertexArray(vertexArray.id);
                 if (vertexArray.lastVertexBuffer != glBuffer) {
-                    if (vertexArray.lastVertexBuffer != null && vertexArray.lastVertexBuffer.handle == glBuffer.handle) {
+                    if (this.needsMesaWorkaround && vertexArray.lastVertexBuffer != null && vertexArray.lastVertexBuffer.handle == glBuffer.handle) {
                         ARBVertexAttribBinding.glBindVertexBuffer(0, 0, 0L, 0);
                     }
 

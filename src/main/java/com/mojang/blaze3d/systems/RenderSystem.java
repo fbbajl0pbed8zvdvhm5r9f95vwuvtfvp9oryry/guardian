@@ -3,9 +3,8 @@ package com.mojang.blaze3d.systems;
 import com.mojang.blaze3d.DontObfuscate;
 import com.mojang.blaze3d.ProjectionType;
 import com.mojang.blaze3d.TracyFrameCapture;
-import com.mojang.blaze3d.buffers.BufferType;
-import com.mojang.blaze3d.buffers.BufferUsage;
 import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.buffers.GpuFence;
 import com.mojang.blaze3d.opengl.GlDevice;
 import com.mojang.blaze3d.platform.GLX;
@@ -28,7 +27,8 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
-import net.minecraft.client.renderer.FogParameters;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.DynamicUniforms;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ArrayListDeque;
 import net.minecraft.util.Mth;
@@ -46,6 +46,7 @@ import org.slf4j.Logger;
 public class RenderSystem {
     static final Logger LOGGER = LogUtils.getLogger();
     public static final int MINIMUM_ATLAS_TEXTURE_SIZE = 1024;
+    public static final int PROJECTION_MATRIX_UBO_SIZE = 64;
     @Nullable
     private static Thread renderThread;
     @Nullable
@@ -68,19 +69,20 @@ public class RenderSystem {
         intConsumer.accept(i + 2);
         intConsumer.accept(i + 1);
     });
-    private static Matrix4f projectionMatrix = new Matrix4f();
-    private static Matrix4f savedProjectionMatrix = new Matrix4f();
     private static ProjectionType projectionType = ProjectionType.PERSPECTIVE;
     private static ProjectionType savedProjectionType = ProjectionType.PERSPECTIVE;
     private static final Matrix4fStack modelViewStack = new Matrix4fStack(16);
     private static Matrix4f textureMatrix = new Matrix4f();
     public static final int TEXTURE_COUNT = 12;
     private static final GpuTexture[] shaderTextures = new GpuTexture[12];
-    private static final float[] shaderColor = new float[]{1.0F, 1.0F, 1.0F, 1.0F};
-    private static float shaderGlintAlpha = 1.0F;
-    private static FogParameters shaderFog = FogParameters.NO_FOG;
-    private static final Vector3f[] shaderLightDirections = new Vector3f[2];
-    private static float shaderGameTime;
+    @Nullable
+    private static GpuBufferSlice shaderFog = null;
+    @Nullable
+    private static GpuBufferSlice shaderLightDirections;
+    @Nullable
+    private static GpuBufferSlice projectionMatrixBuffer;
+    @Nullable
+    private static GpuBufferSlice savedProjectionMatrixBuffer;
     private static final Vector3f modelOffset = new Vector3f();
     private static float shaderLineWidth = 1.0F;
     private static String apiDescription = "Unknown";
@@ -93,6 +95,10 @@ public class RenderSystem {
     public static GpuTexture outputColorTextureOverride;
     @Nullable
     public static GpuTexture outputDepthTextureOverride;
+    @Nullable
+    private static GpuBuffer globalSettingsUniform;
+    @Nullable
+    private static DynamicUniforms dynamicUniforms;
 
     public static void initRenderThread() {
         if (renderThread != null) {
@@ -135,6 +141,8 @@ public class RenderSystem {
             tracyFrameCapture.endFrame();
         }
 
+        dynamicUniforms.reset();
+        Minecraft.getInstance().levelRenderer.endFrame();
         pollEvents();
     }
 
@@ -149,51 +157,22 @@ public class RenderSystem {
         lastDrawTime = e;
     }
 
-    public static void setShaderFog(FogParameters fogParameters) {
-        assertOnRenderThread();
-        shaderFog = fogParameters;
+    public static void setShaderFog(GpuBufferSlice gpuBufferSlice) {
+        shaderFog = gpuBufferSlice;
     }
 
-    public static FogParameters getShaderFog() {
-        assertOnRenderThread();
+    @Nullable
+    public static GpuBufferSlice getShaderFog() {
         return shaderFog;
     }
 
-    public static void setShaderGlintAlpha(double d) {
-        setShaderGlintAlpha((float)d);
+    public static void setShaderLights(GpuBufferSlice gpuBufferSlice) {
+        shaderLightDirections = gpuBufferSlice;
     }
 
-    public static void setShaderGlintAlpha(float f) {
-        assertOnRenderThread();
-        shaderGlintAlpha = f;
-    }
-
-    public static float getShaderGlintAlpha() {
-        assertOnRenderThread();
-        return shaderGlintAlpha;
-    }
-
-    public static void setShaderLights(Vector3f vector3f, Vector3f vector3f2) {
-        assertOnRenderThread();
-        shaderLightDirections[0] = vector3f;
-        shaderLightDirections[1] = vector3f2;
-    }
-
-    public static Vector3f[] getShaderLights() {
+    @Nullable
+    public static GpuBufferSlice getShaderLights() {
         return shaderLightDirections;
-    }
-
-    public static void setShaderColor(float f, float g, float h, float i) {
-        assertOnRenderThread();
-        shaderColor[0] = f;
-        shaderColor[1] = g;
-        shaderColor[2] = h;
-        shaderColor[3] = i;
-    }
-
-    public static float[] getShaderColor() {
-        assertOnRenderThread();
-        return shaderColor;
     }
 
     public static void lineWidth(float f) {
@@ -221,6 +200,7 @@ public class RenderSystem {
     public static void initRenderer(long l, int i, boolean bl, BiFunction<ResourceLocation, ShaderType, String> biFunction, boolean bl2) {
         DEVICE = new GlDevice(l, i, bl, biFunction, bl2);
         apiDescription = getDevice().getImplementationInformation();
+        dynamicUniforms = new DynamicUniforms();
 
         try (ByteBufferBuilder byteBufferBuilder = new ByteBufferBuilder(DefaultVertexFormat.POSITION.getVertexSize() * 4)) {
             BufferBuilder bufferBuilder = new BufferBuilder(byteBufferBuilder, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
@@ -230,7 +210,7 @@ public class RenderSystem {
             bufferBuilder.addVertex(0.0F, 1.0F, 0.0F);
 
             try (MeshData meshData = bufferBuilder.buildOrThrow()) {
-                QUAD_VERTEX_BUFFER = getDevice().createBuffer(() -> "Quad", BufferType.VERTICES, BufferUsage.STATIC_WRITE, meshData.vertexBuffer());
+                QUAD_VERTEX_BUFFER = getDevice().createBuffer(() -> "Quad", 32, meshData.vertexBuffer());
             }
         }
     }
@@ -240,8 +220,6 @@ public class RenderSystem {
     }
 
     public static void setupDefaultState() {
-        projectionMatrix.identity();
-        savedProjectionMatrix.identity();
         modelViewStack.clear();
         textureMatrix.identity();
     }
@@ -254,26 +232,6 @@ public class RenderSystem {
     public static void teardownOverlayColor() {
         assertOnRenderThread();
         setShaderTexture(1, null);
-    }
-
-    public static void setupLevelDiffuseLighting(Vector3f vector3f, Vector3f vector3f2) {
-        assertOnRenderThread();
-        setShaderLights(vector3f, vector3f2);
-    }
-
-    public static void setupGuiFlatDiffuseLighting(Vector3f vector3f, Vector3f vector3f2) {
-        assertOnRenderThread();
-        Matrix4f matrix4f = new Matrix4f().rotationY((float) (-Math.PI / 8)).rotateX((float) (Math.PI * 3.0 / 4.0));
-        setShaderLights(matrix4f.transformDirection(vector3f, new Vector3f()), matrix4f.transformDirection(vector3f2, new Vector3f()));
-    }
-
-    public static void setupGui3DDiffuseLighting(Vector3f vector3f, Vector3f vector3f2) {
-        assertOnRenderThread();
-        Matrix4f matrix4f = new Matrix4f()
-            .scaling(1.0F, -1.0F, 1.0F)
-            .rotateYXZ(1.0821041F, 3.2375858F, 0.0F)
-            .rotateYXZ((float) (-Math.PI / 8), (float) (Math.PI * 3.0 / 4.0), 0.0F);
-        setShaderLights(matrix4f.transformDirection(vector3f, new Vector3f()), matrix4f.transformDirection(vector3f2, new Vector3f()));
     }
 
     public static void setShaderTexture(int i, @Nullable GpuTexture gpuTexture) {
@@ -289,9 +247,9 @@ public class RenderSystem {
         return i >= 0 && i < shaderTextures.length ? shaderTextures[i] : null;
     }
 
-    public static void setProjectionMatrix(Matrix4f matrix4f, ProjectionType projectionType) {
+    public static void setProjectionMatrix(GpuBufferSlice gpuBufferSlice, ProjectionType projectionType) {
         assertOnRenderThread();
-        projectionMatrix = new Matrix4f(matrix4f);
+        projectionMatrixBuffer = gpuBufferSlice;
         RenderSystem.projectionType = projectionType;
     }
 
@@ -307,19 +265,20 @@ public class RenderSystem {
 
     public static void backupProjectionMatrix() {
         assertOnRenderThread();
-        savedProjectionMatrix = projectionMatrix;
+        savedProjectionMatrixBuffer = projectionMatrixBuffer;
         savedProjectionType = projectionType;
     }
 
     public static void restoreProjectionMatrix() {
         assertOnRenderThread();
-        projectionMatrix = savedProjectionMatrix;
+        projectionMatrixBuffer = savedProjectionMatrixBuffer;
         projectionType = savedProjectionType;
     }
 
-    public static Matrix4f getProjectionMatrix() {
+    @Nullable
+    public static GpuBufferSlice getProjectionMatrixBuffer() {
         assertOnRenderThread();
-        return projectionMatrix;
+        return projectionMatrixBuffer;
     }
 
     public static Matrix4f getModelViewMatrix() {
@@ -347,14 +306,13 @@ public class RenderSystem {
         };
     }
 
-    public static void setShaderGameTime(long l, float f) {
-        assertOnRenderThread();
-        shaderGameTime = ((float)(l % 24000L) + f) / 24000.0F;
+    public static void setGlobalSettingsUniform(GpuBuffer gpuBuffer) {
+        globalSettingsUniform = gpuBuffer;
     }
 
-    public static float getShaderGameTime() {
-        assertOnRenderThread();
-        return shaderGameTime;
+    @Nullable
+    public static GpuBuffer getGlobalSettingsUniform() {
+        return globalSettingsUniform;
     }
 
     public static ProjectionType getProjectionType() {
@@ -386,7 +344,7 @@ public class RenderSystem {
     }
 
     public static void queueFencedTask(Runnable runnable) {
-        PENDING_FENCES.addLast(new RenderSystem.GpuAsyncTask(runnable, new GpuFence()));
+        PENDING_FENCES.addLast(new RenderSystem.GpuAsyncTask(runnable, getDevice().createCommandEncoder().createFence()));
     }
 
     public static void executePendingTasks() {
@@ -416,6 +374,36 @@ public class RenderSystem {
     @Nullable
     public static GpuDevice tryGetDevice() {
         return DEVICE;
+    }
+
+    public static DynamicUniforms getDynamicUniforms() {
+        if (dynamicUniforms == null) {
+            throw new IllegalStateException("Can't getDynamicUniforms() before device was initialized");
+        } else {
+            return dynamicUniforms;
+        }
+    }
+
+    public static void bindDefaultUniforms(RenderPass renderPass) {
+        GpuBufferSlice gpuBufferSlice = getProjectionMatrixBuffer();
+        if (gpuBufferSlice != null) {
+            renderPass.setUniform("Projection", gpuBufferSlice);
+        }
+
+        GpuBufferSlice gpuBufferSlice2 = getShaderFog();
+        if (gpuBufferSlice2 != null) {
+            renderPass.setUniform("Fog", gpuBufferSlice2);
+        }
+
+        GpuBuffer gpuBuffer = getGlobalSettingsUniform();
+        if (gpuBuffer != null) {
+            renderPass.setUniform("Globals", gpuBuffer);
+        }
+
+        GpuBufferSlice gpuBufferSlice3 = getShaderLights();
+        if (gpuBufferSlice3 != null) {
+            renderPass.setUniform("Lighting", gpuBufferSlice3);
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -466,8 +454,7 @@ public class RenderSystem {
                         this.buffer.close();
                     }
 
-                    this.buffer = RenderSystem.getDevice()
-                        .createBuffer(() -> "Auto Storage index buffer", BufferType.INDICES, BufferUsage.DYNAMIC_WRITE, byteBuffer);
+                    this.buffer = RenderSystem.getDevice().createBuffer(() -> "Auto Storage index buffer", 64, byteBuffer);
                 } finally {
                     MemoryUtil.memFree(byteBuffer);
                 }

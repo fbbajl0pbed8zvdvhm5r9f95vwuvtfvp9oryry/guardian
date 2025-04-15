@@ -25,6 +25,11 @@ public class FireworkRocketItem extends Item implements ProjectileItem {
     @Override
     public InteractionResult useOn(UseOnContext useOnContext) {
         Level level = useOnContext.getLevel();
+        Player player = useOnContext.getPlayer();
+        if (player != null && player.isFallFlying()) {
+            return InteractionResult.PASS;
+        }
+
         if (level instanceof ServerLevel serverLevel) {
             ItemStack itemStack = useOnContext.getItemInHand();
             Vec3 vec3 = useOnContext.getClickLocation();
@@ -52,6 +57,7 @@ public class FireworkRocketItem extends Item implements ProjectileItem {
         if (player.isFallFlying()) {
             ItemStack itemStack = player.getItemInHand(interactionHand);
             if (level instanceof ServerLevel serverLevel) {
+                player.dropAllLeashConnections(null);
                 Projectile.spawnProjectile(new FireworkRocketEntity(level, itemStack, player), serverLevel, itemStack);
                 itemStack.consume(1, player);
                 player.awardStat(Stats.ITEM_USED.get(this));

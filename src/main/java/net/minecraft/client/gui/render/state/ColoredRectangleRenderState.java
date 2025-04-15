@@ -6,7 +6,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.client.gui.render.GuiLayer;
 import net.minecraft.client.gui.render.TextureSetup;
 import org.joml.Matrix3x2f;
 
@@ -19,18 +18,16 @@ public record ColoredRectangleRenderState(
     int y0,
     int x1,
     int y1,
-    float z,
     int col1,
     int col2,
-    GuiLayer layer,
     @Nullable ScreenRectangle scissorArea
 ) implements GuiElementRenderState {
     @Override
-    public void buildVertices(VertexConsumer vertexConsumer) {
-        vertexConsumer.addVertexWith2DPose(this.pose(), this.x0(), this.y0(), this.z()).setColor(this.col1());
-        vertexConsumer.addVertexWith2DPose(this.pose(), this.x0(), this.y1(), this.z()).setColor(this.col2());
-        vertexConsumer.addVertexWith2DPose(this.pose(), this.x1(), this.y1(), this.z()).setColor(this.col2());
-        vertexConsumer.addVertexWith2DPose(this.pose(), this.x1(), this.y0(), this.z()).setColor(this.col1());
+    public void buildVertices(VertexConsumer vertexConsumer, float f) {
+        vertexConsumer.addVertexWith2DPose(this.pose(), this.x0(), this.y0(), f).setColor(this.col1());
+        vertexConsumer.addVertexWith2DPose(this.pose(), this.x0(), this.y1(), f).setColor(this.col2());
+        vertexConsumer.addVertexWith2DPose(this.pose(), this.x1(), this.y1(), f).setColor(this.col2());
+        vertexConsumer.addVertexWith2DPose(this.pose(), this.x1(), this.y0(), f).setColor(this.col1());
     }
 }
 

@@ -177,7 +177,9 @@ public class MultiLineEditBox extends AbstractTextAreaWidget {
     }
 
     private void renderHighlight(GuiGraphics guiGraphics, int i, int j, int k, int l) {
+        guiGraphics.depthTreeUp();
         guiGraphics.fill(RenderPipelines.GUI_TEXT_HIGHLIGHT, i, j, k, l, -16776961);
+        guiGraphics.depthTreeBack();
     }
 
     private void scrollToCursor() {

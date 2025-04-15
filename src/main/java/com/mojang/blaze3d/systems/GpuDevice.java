@@ -1,8 +1,6 @@
 package com.mojang.blaze3d.systems;
 
 import com.mojang.blaze3d.DontObfuscate;
-import com.mojang.blaze3d.buffers.BufferType;
-import com.mojang.blaze3d.buffers.BufferUsage;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.pipeline.CompiledRenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
@@ -27,9 +25,9 @@ public interface GpuDevice {
 
     GpuTexture createTexture(@Nullable String string, TextureFormat textureFormat, int i, int j, int k);
 
-    GpuBuffer createBuffer(@Nullable Supplier<String> supplier, BufferType bufferType, BufferUsage bufferUsage, int i);
+    GpuBuffer createBuffer(@Nullable Supplier<String> supplier, int i, int j);
 
-    GpuBuffer createBuffer(@Nullable Supplier<String> supplier, BufferType bufferType, BufferUsage bufferUsage, ByteBuffer byteBuffer);
+    GpuBuffer createBuffer(@Nullable Supplier<String> supplier, int i, ByteBuffer byteBuffer);
 
     String getImplementationInformation();
 
@@ -46,6 +44,8 @@ public interface GpuDevice {
     String getRenderer();
 
     int getMaxTextureSize();
+
+    int getUniformOffsetAlignment();
 
     default CompiledRenderPipeline precompilePipeline(RenderPipeline renderPipeline) {
         return this.precompilePipeline(renderPipeline, null);

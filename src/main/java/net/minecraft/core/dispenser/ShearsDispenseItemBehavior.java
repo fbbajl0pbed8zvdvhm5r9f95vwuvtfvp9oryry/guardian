@@ -5,8 +5,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Shearable;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.BeehiveBlock;
@@ -22,7 +22,7 @@ public class ShearsDispenseItemBehavior extends OptionalDispenseItemBehavior {
         ServerLevel serverLevel = blockSource.level();
         if (!serverLevel.isClientSide()) {
             BlockPos blockPos = blockSource.pos().relative(blockSource.state().getValue(DispenserBlock.FACING));
-            this.setSuccess(tryShearBeehive(serverLevel, blockPos) || tryShearLivingEntity(serverLevel, blockPos, itemStack));
+            this.setSuccess(tryShearBeehive(serverLevel, blockPos) || tryShearEntity(serverLevel, blockPos, itemStack));
             if (this.isSuccess()) {
                 itemStack.hurtAndBreak(1, serverLevel, null, item -> {});
             }
@@ -50,9 +50,13 @@ public class ShearsDispenseItemBehavior extends OptionalDispenseItemBehavior {
         return false;
     }
 
-    private static boolean tryShearLivingEntity(ServerLevel serverLevel, BlockPos blockPos, ItemStack itemStack) {
-        for (LivingEntity livingEntity : serverLevel.getEntitiesOfClass(LivingEntity.class, new AABB(blockPos), EntitySelector.NO_SPECTATORS)) {
-            if (livingEntity instanceof Shearable shearable && shearable.readyForShearing()) {
+    private static boolean tryShearEntity(ServerLevel serverLevel, BlockPos blockPos, ItemStack itemStack) {
+        for (Entity entity : serverLevel.getEntitiesOfClass(Entity.class, new AABB(blockPos), EntitySelector.NO_SPECTATORS)) {
+            if (entity.shearOffAllLeashConnections(null)) {
+                return true;
+            }
+
+            if (entity instanceof Shearable shearable && shearable.readyForShearing()) {
                 shearable.shear(serverLevel, SoundSource.BLOCKS, itemStack);
                 serverLevel.gameEvent(null, GameEvent.SHEAR, blockPos);
                 return true;

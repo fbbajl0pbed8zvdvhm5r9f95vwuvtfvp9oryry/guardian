@@ -95,7 +95,7 @@ public class ScreenEffectRenderer {
             poseStack.mulPose(Axis.YP.rotationDegrees(900.0F * Mth.abs(Mth.sin(l))));
             poseStack.mulPose(Axis.XP.rotationDegrees(6.0F * Mth.cos(g * 8.0F)));
             poseStack.mulPose(Axis.ZP.rotationDegrees(6.0F * Mth.cos(g * 8.0F)));
-            Lighting.setupFor3DItems();
+            this.minecraft.gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_3D);
             this.minecraft
                 .getItemRenderer()
                 .renderStatic(

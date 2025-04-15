@@ -1,7 +1,5 @@
 package net.minecraft.client;
 
-import com.mojang.blaze3d.buffers.BufferType;
-import com.mojang.blaze3d.buffers.BufferUsage;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.NativeImage;
@@ -69,16 +67,15 @@ public class Screenshot {
             throw new IllegalStateException("Tried to capture screenshot of an incomplete framebuffer");
         }
 
-        GpuBuffer gpuBuffer = RenderSystem.getDevice()
-            .createBuffer(() -> "Screenshot buffer", BufferType.PIXEL_PACK, BufferUsage.STATIC_READ, i * j * gpuTexture.getFormat().pixelSize());
+        GpuBuffer gpuBuffer = RenderSystem.getDevice().createBuffer(() -> "Screenshot buffer", 9, i * j * gpuTexture.getFormat().pixelSize());
         CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
         RenderSystem.getDevice().createCommandEncoder().copyTextureToBuffer(gpuTexture, gpuBuffer, 0, () -> {
-            try (GpuBuffer.ReadView readView = commandEncoder.readBuffer(gpuBuffer)) {
+            try (GpuBuffer.MappedView mappedView = commandEncoder.mapBuffer(gpuBuffer, true, false)) {
                 NativeImage nativeImage = new NativeImage(i, j, false);
 
                 for (int k = 0; k < j; k++) {
                     for (int l = 0; l < i; l++) {
-                        int m = readView.data().getInt((l + k * i) * gpuTexture.getFormat().pixelSize());
+                        int m = mappedView.data().getInt((l + k * i) * gpuTexture.getFormat().pixelSize());
                         nativeImage.setPixelABGR(l, j - k - 1, m | 0xFF000000);
                     }
                 }

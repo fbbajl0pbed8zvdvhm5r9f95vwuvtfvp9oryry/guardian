@@ -427,6 +427,11 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
     }
 
     @Override
+    public boolean supportQuadLeash() {
+        return false;
+    }
+
+    @Override
     protected void followMommy(ServerLevel serverLevel) {
         if (!this.inCaravan() && this.isBaby()) {
             super.followMommy(serverLevel);

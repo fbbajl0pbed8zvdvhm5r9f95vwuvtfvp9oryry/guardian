@@ -35,7 +35,6 @@ import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.navigation.CommonInputs;
-import net.minecraft.client.gui.render.GuiLayer;
 import net.minecraft.client.gui.screens.AlertScreen;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.ErrorScreen;
@@ -370,9 +369,9 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
             guiGraphics.drawString(this.minecraft.font, component, k + 32 + 3, j + 9 + 9 + 3, -8355712);
             guiGraphics.blit(RenderPipelines.GUI_TEXTURED, this.icon.textureLocation(), k, j, 0.0F, 0.0F, 32, 32, 32, 32);
             if (this.minecraft.options.touchscreen().get() || bl) {
-                guiGraphics.pushGuiLayer(GuiLayer.SCREEN_SLOT_HIGHLIGHT_FRONT);
+                guiGraphics.depthTreeUp();
                 guiGraphics.fill(k, j, k + 32, j + 32, -1601138544);
-                guiGraphics.popPushGuiLayer(GuiLayer.SCREEN_SLOT_ICON_ABOVE_HIGHLIGHT);
+                guiGraphics.depthTreeUp();
                 int q = n - k;
                 boolean bl2 = q < 32;
                 ResourceLocation resourceLocation = bl2 ? WorldSelectionList.JOIN_HIGHLIGHTED_SPRITE : WorldSelectionList.JOIN_SPRITE;
@@ -428,7 +427,7 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
                     guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, k, j, 32, 32);
                 }
 
-                guiGraphics.popGuiLayer();
+                guiGraphics.depthTreeBack(2);
             }
         }
 

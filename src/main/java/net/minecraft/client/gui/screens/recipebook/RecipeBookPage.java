@@ -123,6 +123,7 @@ public class RecipeBookPage {
 
         this.backButton.render(guiGraphics, k, l, f);
         this.forwardButton.render(guiGraphics, k, l, f);
+        guiGraphics.nextStratum();
         this.overlay.render(guiGraphics, k, l, f);
     }
 

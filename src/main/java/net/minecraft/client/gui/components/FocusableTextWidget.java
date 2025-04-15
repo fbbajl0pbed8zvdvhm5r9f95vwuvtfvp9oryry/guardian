@@ -43,6 +43,7 @@ public class FocusableTextWidget extends MultiLineTextWidget {
 
     @Override
     public void renderWidget(GuiGraphics guiGraphics, int i, int j, float f) {
+        guiGraphics.depthTreePushCheckpoint();
         if (this.isFocused() || this.alwaysShowBorder) {
             int k = this.getX() - this.padding;
             int l = this.getY() - this.padding;
@@ -50,10 +51,13 @@ public class FocusableTextWidget extends MultiLineTextWidget {
             int n = this.getHeight() + this.padding * 2;
             int o = this.alwaysShowBorder ? (this.isFocused() ? -1 : -6250336) : -1;
             guiGraphics.fill(k + 1, l, k + m, l + n, -16777216);
+            guiGraphics.depthTreeUp();
             guiGraphics.renderOutline(k, l, m, n, o);
         }
 
+        guiGraphics.depthTreeUp();
         super.renderWidget(guiGraphics, i, j, f);
+        guiGraphics.depthTreeBackToCheckpoint();
     }
 
     @Override

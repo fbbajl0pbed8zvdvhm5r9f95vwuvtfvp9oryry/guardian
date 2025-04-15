@@ -11,7 +11,6 @@ import net.minecraft.client.gui.components.FittingMultiLineTextWidget;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
-import net.minecraft.client.gui.render.GuiLayer;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -112,24 +111,31 @@ public class AddRealmPopupScreen extends RealmsScreen {
 
     public static void renderDiamond(GuiGraphics guiGraphics, Button button) {
         int i = 8;
+        guiGraphics.depthTreeUp();
         guiGraphics.blitSprite(
             RenderPipelines.GUI_TEXTURED, TRIAL_AVAILABLE_SPRITE, button.getX() + button.getWidth() - 8 - 4, button.getY() + button.getHeight() / 2 - 4, 8, 8
         );
+        guiGraphics.depthTreeBack();
     }
 
     @Override
     public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
+        this.backgroundScreen.renderBackground(guiGraphics, -1, -1, f);
+        guiGraphics.nextStratum();
         this.backgroundScreen.render(guiGraphics, -1, -1, f);
-        guiGraphics.pushGuiLayer(GuiLayer.SCREEN_POPUP);
+        guiGraphics.nextStratum();
         this.renderTransparentBackground(guiGraphics);
+        guiGraphics.depthTreeUp();
         guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND_SPRITE, this.left(), this.top(), 320, 172);
         if (!carouselImages.isEmpty()) {
+            guiGraphics.depthTreeUp();
             guiGraphics.blit(
                 RenderPipelines.GUI_TEXTURED, carouselImages.get(this.carouselIndex), this.left() + 10, this.top() + 10, 0.0F, 0.0F, 195, 152, 195, 152
             );
+            guiGraphics.depthTreeBack();
         }
 
-        guiGraphics.popGuiLayer();
+        guiGraphics.depthTreeBack();
     }
 
     private int left() {

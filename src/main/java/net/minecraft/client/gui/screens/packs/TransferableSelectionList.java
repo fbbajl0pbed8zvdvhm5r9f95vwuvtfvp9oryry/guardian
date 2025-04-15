@@ -7,7 +7,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.MultiLineLabel;
 import net.minecraft.client.gui.components.ObjectSelectionList;
-import net.minecraft.client.gui.render.GuiLayer;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -144,21 +143,19 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
         public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
             PackCompatibility packCompatibility = this.pack.getCompatibility();
             if (!packCompatibility.isCompatible()) {
+                guiGraphics.depthTreeDown();
                 int p = k + l - 3 - (this.parent.scrollbarVisible() ? 7 : 0);
-                guiGraphics.pushGuiLayer(GuiLayer.SCREEN_SLOT_HIGHLIGHT_BACK);
                 guiGraphics.fill(k - 1, j - 1, p, j + m + 1, -8978432);
-                guiGraphics.popGuiLayer();
+                guiGraphics.depthTreeBack();
             }
 
-            guiGraphics.pushGuiLayer(GuiLayer.SCREEN_SLOT);
+            guiGraphics.depthTreePushCheckpoint();
             guiGraphics.blit(RenderPipelines.GUI_TEXTURED, this.pack.getIconTexture(), k, j, 0.0F, 0.0F, 32, 32, 32, 32);
-            guiGraphics.popGuiLayer();
             FormattedCharSequence formattedCharSequence = this.nameDisplayCache;
             MultiLineLabel multiLineLabel = this.descriptionDisplayCache;
             if (this.showHoverOverlay() && (this.minecraft.options.touchscreen().get() || bl || this.parent.getSelected() == this && this.parent.isFocused())) {
-                guiGraphics.pushGuiLayer(GuiLayer.SCREEN_SLOT_HIGHLIGHT_FRONT);
+                guiGraphics.depthTreeUp();
                 guiGraphics.fill(k, j, k + 32, j + 32, -1601138544);
-                guiGraphics.popGuiLayer();
                 int q = n - k;
                 int r = o - j;
                 if (!this.pack.getCompatibility().isCompatible()) {
@@ -166,7 +163,7 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
                     multiLineLabel = this.incompatibleDescriptionDisplayCache;
                 }
 
-                guiGraphics.pushGuiLayer(GuiLayer.SCREEN_SLOT_ICON_ABOVE_HIGHLIGHT);
+                guiGraphics.depthTreeUp();
                 if (this.pack.canSelect()) {
                     if (q < 32) {
                         guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, TransferableSelectionList.SELECT_HIGHLIGHTED_SPRITE, k, j, 32, 32);
@@ -198,10 +195,9 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
                         }
                     }
                 }
-
-                guiGraphics.popGuiLayer();
             }
 
+            guiGraphics.depthTreeBackToCheckpoint();
             guiGraphics.drawString(this.minecraft.font, formattedCharSequence, k + 32 + 2, j + 1, 16777215);
             multiLineLabel.renderLeftAligned(guiGraphics, k + 32 + 2, j + 12, 10, -8355712);
         }

@@ -293,10 +293,14 @@ public class LayerDefinitions {
         builder.put(ModelLayers.GOAT, layerDefinition37);
         builder.put(ModelLayers.GOAT_BABY, layerDefinition37.apply(GoatModel.BABY_TRANSFORMER));
         builder.put(ModelLayers.GUARDIAN, GuardianModel.createBodyLayer());
-        builder.put(ModelLayers.HAPPY_GHAST, HappyGhastModel.createBodyLayer(false));
-        builder.put(ModelLayers.HAPPY_GHAST_BABY, HappyGhastModel.createBodyLayer(true).apply(HappyGhastModel.BABY_TRANSFORMER));
+        builder.put(ModelLayers.HAPPY_GHAST, HappyGhastModel.createBodyLayer(false, CubeDeformation.NONE));
+        builder.put(ModelLayers.HAPPY_GHAST_BABY, HappyGhastModel.createBodyLayer(true, CubeDeformation.NONE).apply(HappyGhastModel.BABY_TRANSFORMER));
         builder.put(ModelLayers.HAPPY_GHAST_HARNESS, HappyGhastHarnessModel.createHarnessLayer(false));
-        builder.put(ModelLayers.HAPPY_GHAST_BABY_HARNESS, HappyGhastHarnessModel.createHarnessLayer(true));
+        builder.put(ModelLayers.HAPPY_GHAST_BABY_HARNESS, HappyGhastHarnessModel.createHarnessLayer(true).apply(HappyGhastModel.BABY_TRANSFORMER));
+        builder.put(ModelLayers.HAPPY_GHAST_ROPES, HappyGhastModel.createBodyLayer(false, new CubeDeformation(0.2F)));
+        builder.put(
+            ModelLayers.HAPPY_GHAST_BABY_ROPES, HappyGhastModel.createBodyLayer(true, new CubeDeformation(0.2F)).apply(HappyGhastModel.BABY_TRANSFORMER)
+        );
         builder.put(ModelLayers.HOGLIN, layerDefinition28);
         builder.put(ModelLayers.HOGLIN_BABY, layerDefinition29);
         builder.put(ModelLayers.HOPPER_MINECART, layerDefinition5);

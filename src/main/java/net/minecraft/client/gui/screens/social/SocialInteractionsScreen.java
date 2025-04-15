@@ -57,6 +57,7 @@ public class SocialInteractionsScreen extends Screen {
     private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
     @Nullable
     private final Screen lastScreen;
+    @Nullable
     SocialInteractionsPlayerList socialInteractionsPlayerList;
     EditBox searchBox;
     private String lastSearch = "";
@@ -143,6 +144,13 @@ public class SocialInteractionsScreen extends Screen {
     }
 
     @Override
+    public void added() {
+        if (this.socialInteractionsPlayerList != null) {
+            this.socialInteractionsPlayerList.refreshHasDraftReport();
+        }
+    }
+
+    @Override
     protected void repositionElements() {
         this.layout.arrangeElements();
         this.socialInteractionsPlayerList.updateSizeAndPosition(this.width, this.listEnd() - 88, 88);
@@ -215,7 +223,9 @@ public class SocialInteractionsScreen extends Screen {
         super.renderBackground(guiGraphics, i, j, f);
         int k = this.marginX() + 3;
         guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND_SPRITE, k, 64, 236, this.windowHeight() + 16);
+        guiGraphics.depthTreeUp();
         guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SEARCH_SPRITE, k + 10, 76, 12, 12);
+        guiGraphics.depthTreeBack();
     }
 
     @Override

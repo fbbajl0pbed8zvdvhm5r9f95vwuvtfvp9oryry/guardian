@@ -165,7 +165,9 @@ public class AdvancementWidget {
             }
 
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, advancementWidgetType.frameSprite(this.display.getType()), i + this.x + 3, j + this.y, 26, 26);
+            guiGraphics.depthTreeUp();
             guiGraphics.renderFakeItem(this.display.getIcon(), i + this.x + 8, j + this.y + 5);
+            guiGraphics.depthTreeBack();
         }
 
         for (AdvancementWidget advancementWidget : this.children) {
@@ -230,6 +232,7 @@ public class AdvancementWidget {
             u = i + this.x;
         }
 
+        guiGraphics.depthTreePushCheckpoint();
         int w = m + q;
         if (!this.description.isEmpty()) {
             if (bl2) {
@@ -239,6 +242,7 @@ public class AdvancementWidget {
             }
         }
 
+        guiGraphics.depthTreeUp();
         if (advancementWidgetType != advancementWidgetType2) {
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, advancementWidgetType.boxSprite(), 200, m, 0, 0, u, n, s, m);
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, advancementWidgetType2.boxSprite(), 200, m, 200 - t, 0, u + s, n, t, m);
@@ -246,8 +250,10 @@ public class AdvancementWidget {
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, advancementWidgetType.boxSprite(), u, n, this.width, m);
         }
 
+        guiGraphics.depthTreeUp();
         guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, advancementWidgetType3.frameSprite(this.display.getType()), i + this.x + 3, j + this.y, 26, 26);
         int x = u + 5;
+        guiGraphics.depthTreeUp();
         if (bl) {
             this.drawMultilineText(guiGraphics, this.titleLines, x, n + 9, -1);
             if (component != null) {
@@ -266,7 +272,9 @@ public class AdvancementWidget {
             this.drawMultilineText(guiGraphics, this.description, x, o, -16711936);
         }
 
+        guiGraphics.depthTreeUp();
         guiGraphics.renderFakeItem(this.display.getIcon(), i + this.x + 8, j + this.y + 5);
+        guiGraphics.depthTreeBackToCheckpoint();
     }
 
     private void drawMultilineText(GuiGraphics guiGraphics, List<FormattedCharSequence> list, int i, int j, int k) {

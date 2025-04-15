@@ -3,7 +3,6 @@ package net.minecraft.client.gui;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.textures.GpuTexture;
 import java.util.ArrayDeque;
-import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import java.util.Objects;
@@ -18,7 +17,6 @@ import net.minecraft.ReportedException;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.client.gui.render.GuiLayer;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.gui.render.state.BlitRenderState;
 import net.minecraft.client.gui.render.state.ColoredRectangleRenderState;
@@ -75,16 +73,12 @@ import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class GuiGraphics {
-    private static final float START_DEPTH = 0.0F;
-    private static final float DEPTH_STEP = 0.01F;
     private static final int EXTRA_SPACE_AFTER_FIRST_TOOLTIP_LINE = 2;
     private final Minecraft minecraft;
     private final Matrix3x2fStack pose;
     private final GuiGraphics.ScissorStack scissorStack = new GuiGraphics.ScissorStack();
     private final GuiSpriteManager sprites;
     private final GuiRenderState guiRenderState;
-    private final List<GuiLayer> layerStack = new ArrayList<>(5);
-    private float currentDepth = 0.0F;
 
     private GuiGraphics(Minecraft minecraft, Matrix3x2fStack matrix3x2fStack, GuiRenderState guiRenderState) {
         this.minecraft = minecraft;
@@ -105,26 +99,38 @@ public class GuiGraphics {
         return this.minecraft.getWindow().getGuiScaledHeight();
     }
 
-    public void pushGuiLayer(GuiLayer guiLayer) {
-        this.layerStack.add(guiLayer);
+    public void depthTreeUp() {
+        this.guiRenderState.up();
     }
 
-    public void popPushGuiLayer(GuiLayer guiLayer) {
-        this.popGuiLayer();
-        this.pushGuiLayer(guiLayer);
+    public void depthTreeUpToTop() {
+        this.guiRenderState.upToTop();
     }
 
-    public void popGuiLayer() {
-        if (this.layerStack.isEmpty()) {
-            throw new IllegalStateException("Trying to pop empty GuiLayer stack");
+    public void nextStratum() {
+        this.guiRenderState.nextStratum();
+    }
+
+    public void depthTreeDown() {
+        this.guiRenderState.down();
+    }
+
+    public void depthTreeBack() {
+        this.guiRenderState.back();
+    }
+
+    public void depthTreeBack(int i) {
+        for (int j = 0; j < i; j++) {
+            this.guiRenderState.back();
         }
-
-        this.layerStack.removeLast();
     }
 
-    private float getNextDepth() {
-        this.currentDepth += 0.01F;
-        return this.currentDepth;
+    public void depthTreePushCheckpoint() {
+        this.guiRenderState.pushCheckpoint();
+    }
+
+    public void depthTreeBackToCheckpoint() {
+        this.guiRenderState.backToCheckpoint();
     }
 
     public Matrix3x2fStack pose() {
@@ -196,18 +202,7 @@ public class GuiGraphics {
         this.guiRenderState
             .submitGuiElement(
                 new ColoredRectangleRenderState(
-                    renderPipeline,
-                    textureSetup,
-                    new Matrix3x2f(this.pose),
-                    i,
-                    j,
-                    k,
-                    l,
-                    this.getNextDepth(),
-                    m,
-                    integer != null ? integer : m,
-                    this.layerStack.getLast(),
-                    this.scissorStack.peek()
+                    renderPipeline, textureSetup, new Matrix3x2f(this.pose), i, j, k, l, m, integer != null ? integer : m, this.scissorStack.peek()
                 )
             );
     }
@@ -246,26 +241,7 @@ public class GuiGraphics {
     }
 
     private void submitText(TextRenderState textRenderState, int i, int j) {
-        if (this.layerStack.isEmpty()) {
-            throw new IllegalStateException("Trying to submit text with an empty GuiLayer stack");
-        }
-
-        this.guiRenderState
-            .submitText(
-                new GuiTextRenderState(
-                    textRenderState,
-                    new Matrix3x2f(this.pose),
-                    i,
-                    j,
-                    this.getNextDepth(),
-                    this.getNextDepth(),
-                    this.getNextDepth(),
-                    this.getNextDepth(),
-                    this.getNextDepth(),
-                    this.layerStack.getLast(),
-                    this.scissorStack.peek()
-                )
-            );
+        this.guiRenderState.submitText(new GuiTextRenderState(textRenderState, new Matrix3x2f(this.pose), i, j, this.scissorStack.peek()));
     }
 
     public void drawString(Font font, Component component, int i, int j, int k) {
@@ -294,7 +270,9 @@ public class GuiGraphics {
             this.fill(i - 2, j - 2, i + k + 2, j + 9 + 2, ARGB.multiply(m, l));
         }
 
+        this.depthTreeUp();
         this.drawString(font, component, i, j, l, true);
+        this.depthTreeBack();
     }
 
     public void renderOutline(int i, int j, int k, int l, int m) {
@@ -610,28 +588,10 @@ public class GuiGraphics {
     }
 
     private void submitBlit(RenderPipeline renderPipeline, GpuTexture gpuTexture, int i, int j, int k, int l, float f, float g, float h, float m, int n) {
-        if (this.layerStack.isEmpty()) {
-            throw new IllegalStateException("Trying to submit a blit with an empty GuiLayer stack");
-        }
-
         this.guiRenderState
             .submitGuiElement(
                 new BlitRenderState(
-                    renderPipeline,
-                    TextureSetup.singleTexture(gpuTexture),
-                    new Matrix3x2f(this.pose),
-                    i,
-                    j,
-                    k,
-                    l,
-                    this.getNextDepth(),
-                    f,
-                    g,
-                    h,
-                    m,
-                    n,
-                    this.layerStack.getLast(),
-                    this.scissorStack.peek()
+                    renderPipeline, TextureSetup.singleTexture(gpuTexture), new Matrix3x2f(this.pose), i, j, k, l, f, g, h, m, n, this.scissorStack.peek()
                 )
             );
     }
@@ -662,21 +622,10 @@ public class GuiGraphics {
             this.minecraft.getItemModelResolver().updateForTopItem(itemStackRenderState, itemStack, ItemDisplayContext.GUI, level, livingEntity, k);
 
             try {
-                if (this.layerStack.isEmpty()) {
-                    throw new IllegalStateException("Trying to submit an item with an empty GuiLayer stack");
-                }
-
                 this.guiRenderState
                     .submitItem(
                         new GuiItemRenderState(
-                            itemStack.getItem().getName().toString(),
-                            new Matrix3x2f(this.pose),
-                            itemStackRenderState,
-                            i,
-                            j,
-                            this.getNextDepth(),
-                            this.layerStack.getLast(),
-                            this.scissorStack.peek()
+                            itemStack.getItem().getName().toString(), new Matrix3x2f(this.pose), itemStackRenderState, i, j, this.scissorStack.peek()
                         )
                     );
             } catch (Throwable throwable) {
@@ -691,36 +640,20 @@ public class GuiGraphics {
     }
 
     public void renderItemDecorations(Font font, ItemStack itemStack, int i, int j) {
-        this.renderItemDecorations(GuiGraphics.ItemSlotContext.SCREEN, font, itemStack, i, j, null);
+        this.renderItemDecorations(font, itemStack, i, j, null);
     }
 
-    public void renderItemDecorations(GuiGraphics.ItemSlotContext itemSlotContext, Font font, ItemStack itemStack, int i, int j) {
-        this.renderItemDecorations(itemSlotContext, font, itemStack, i, j, null);
-    }
-
-    public void renderItemDecorations(GuiGraphics.ItemSlotContext itemSlotContext, Font font, ItemStack itemStack, int i, int j, @Nullable String string) {
+    public void renderItemDecorations(Font font, ItemStack itemStack, int i, int j, @Nullable String string) {
         if (!itemStack.isEmpty()) {
             this.pose.pushMatrix();
-            switch (itemSlotContext) {
-                case HUD:
-                    this.pushGuiLayer(GuiLayer.HUD_ITEM_DECORATION);
-                    break;
-                case SCREEN:
-                    this.pushGuiLayer(GuiLayer.SCREEN_SLOT_DECORATION);
-            }
-
+            this.depthTreePushCheckpoint();
+            this.depthTreeUp();
             this.renderItemBar(itemStack, i, j);
+            this.depthTreeUp();
             this.renderItemCooldown(itemStack, i, j);
-            switch (itemSlotContext) {
-                case HUD:
-                    this.popPushGuiLayer(GuiLayer.HUD_ITEM_COUNT);
-                    break;
-                case SCREEN:
-                    this.popPushGuiLayer(GuiLayer.SCREEN_SLOT_COUNT);
-            }
-
+            this.depthTreeUp();
             this.renderItemCount(font, itemStack, i, j, string);
-            this.popGuiLayer();
+            this.depthTreeBackToCheckpoint();
             this.pose.popMatrix();
         }
     }
@@ -787,6 +720,7 @@ public class GuiGraphics {
         @Nullable ResourceLocation resourceLocation
     ) {
         if (!list.isEmpty()) {
+            this.nextStratum();
             int k = 0;
             int l = list.size() == 1 ? -2 : 0;
 
@@ -806,6 +740,7 @@ public class GuiGraphics {
             int q = vector2ic.y();
             this.pose.pushMatrix();
             TooltipRenderUtil.renderTooltipBackground(this, p, q, n, o, resourceLocation);
+            this.depthTreeUp();
             int r = q;
 
             for (int s = 0; s < list.size(); s++) {
@@ -831,6 +766,7 @@ public class GuiGraphics {
             int k = i + 2;
             int l = j + 13;
             this.fill(RenderPipelines.GUI, k, l, k + 13, l + 2, -16777216);
+            this.depthTreeUp();
             this.fill(RenderPipelines.GUI, k, l, k + itemStack.getBarWidth(), l + 1, ARGB.opaque(itemStack.getBarColor()));
         }
     }
@@ -877,8 +813,8 @@ public class GuiGraphics {
         Minecraft minecraft = Minecraft.getInstance();
         TextureManager textureManager = minecraft.getTextureManager();
         GpuTexture gpuTexture = textureManager.getTexture(mapRenderState.texture).getTexture();
+        this.depthTreeUp();
         this.submitBlit(RenderPipelines.GUI_TEXTURED, gpuTexture, 0, 0, 128, 128, 0.0F, 1.0F, 0.0F, 1.0F, -1);
-        this.pushGuiLayer(GuiLayer.SCREEN_MAP_DECORATION);
 
         for (MapRenderState.MapDecorationRenderState mapDecorationRenderState : mapRenderState.decorations) {
             if (mapDecorationRenderState.renderOnFrame) {
@@ -887,9 +823,11 @@ public class GuiGraphics {
                 this.pose.rotate((float) (Math.PI / 180.0) * mapDecorationRenderState.rot * 360.0F / 16.0F);
                 this.pose.scale(4.0F, 4.0F);
                 this.pose.translate(-0.125F, 0.125F);
+                this.depthTreePushCheckpoint();
                 TextureAtlasSprite textureAtlasSprite = mapDecorationRenderState.atlasSprite;
                 if (textureAtlasSprite != null) {
                     GpuTexture gpuTexture2 = textureManager.getTexture(textureAtlasSprite.atlasLocation()).getTexture();
+                    this.depthTreeUp();
                     this.submitBlit(
                         RenderPipelines.GUI_TEXTURED,
                         gpuTexture2,
@@ -916,13 +854,16 @@ public class GuiGraphics {
                     TextRenderState textRenderState = font.extractTextRenderState(
                         mapDecorationRenderState.name.getVisualOrderText(), 0.0F, 0.0F, -1, false, Font.DisplayMode.NORMAL, Integer.MIN_VALUE, 15728880
                     );
+                    this.depthTreeUp();
                     this.submitText(textRenderState, 0, 0);
                     this.pose.popMatrix();
                 }
+
+                this.depthTreeBackToCheckpoint();
             }
         }
 
-        this.popGuiLayer();
+        this.depthTreeBack();
     }
 
     public void submitEntityRenderState(
@@ -936,96 +877,35 @@ public class GuiGraphics {
         int k,
         int l
     ) {
-        if (this.layerStack.isEmpty()) {
-            throw new IllegalStateException("Trying to submit an entity with an empty GuiLayer stack");
-        }
-
         this.guiRenderState
             .submitPicturesInPictureState(
-                new GuiEntityRenderState(
-                    entityRenderState,
-                    vector3f,
-                    quaternionf,
-                    quaternionf2,
-                    i,
-                    j,
-                    k,
-                    l,
-                    this.getNextDepth(),
-                    f,
-                    this.layerStack.getLast(),
-                    this.scissorStack.peek()
-                )
+                new GuiEntityRenderState(entityRenderState, vector3f, quaternionf, quaternionf2, i, j, k, l, f, this.scissorStack.peek())
             );
     }
 
     public void submitSkinRenderState(
         PlayerModel playerModel, ResourceLocation resourceLocation, float f, float g, float h, float i, int j, int k, int l, int m
     ) {
-        if (this.layerStack.isEmpty()) {
-            throw new IllegalStateException("Trying to submit a skin with an empty GuiLayer stack");
-        }
-
         this.guiRenderState
-            .submitPicturesInPictureState(
-                new GuiSkinRenderState(
-                    playerModel, resourceLocation, g, h, i, j, k, l, m, this.getNextDepth(), f, this.layerStack.getLast(), this.scissorStack.peek()
-                )
-            );
+            .submitPicturesInPictureState(new GuiSkinRenderState(playerModel, resourceLocation, g, h, i, j, k, l, m, f, this.scissorStack.peek()));
     }
 
     public void submitBookModelRenderState(BookModel bookModel, ResourceLocation resourceLocation, float f, float g, float h, int i, int j, int k, int l) {
-        if (this.layerStack.isEmpty()) {
-            throw new IllegalStateException("Trying to submit a book model with an empty GuiLayer stack");
-        }
-
         this.guiRenderState
-            .submitPicturesInPictureState(
-                new GuiBookModelRenderState(
-                    bookModel, resourceLocation, g, h, i, j, k, l, this.getNextDepth(), f, this.layerStack.getLast(), this.scissorStack.peek()
-                )
-            );
+            .submitPicturesInPictureState(new GuiBookModelRenderState(bookModel, resourceLocation, g, h, i, j, k, l, f, this.scissorStack.peek()));
     }
 
     public void submitBannerPatternRenderState(ModelPart modelPart, DyeColor dyeColor, BannerPatternLayers bannerPatternLayers, int i, int j, int k, int l) {
-        if (this.layerStack.isEmpty()) {
-            throw new IllegalStateException("Trying to submit a banner result with an empty GuiLayer stack");
-        }
-
         this.guiRenderState
-            .submitPicturesInPictureState(
-                new GuiBannerResultRenderState(
-                    modelPart, dyeColor, bannerPatternLayers, i, j, k, l, this.getNextDepth(), this.layerStack.getLast(), this.scissorStack.peek()
-                )
-            );
+            .submitPicturesInPictureState(new GuiBannerResultRenderState(modelPart, dyeColor, bannerPatternLayers, i, j, k, l, this.scissorStack.peek()));
     }
 
     public void submitSignRenderState(Model model, float f, WoodType woodType, int i, int j, int k, int l) {
-        if (this.layerStack.isEmpty()) {
-            throw new IllegalStateException("Trying to submit a sign result with an empty GuiLayer stack");
-        }
-
-        this.guiRenderState
-            .submitPicturesInPictureState(
-                new GuiSignRenderState(model, woodType, i, j, k, l, this.getNextDepth(), f, this.layerStack.getLast(), this.scissorStack.peek())
-            );
+        this.guiRenderState.submitPicturesInPictureState(new GuiSignRenderState(model, woodType, i, j, k, l, f, this.scissorStack.peek()));
     }
 
     public void submitProfilerChartRenderState(List<ResultField> list, int i, int j, int k, int l) {
-        if (this.layerStack.isEmpty()) {
-            throw new IllegalStateException("Trying to submit a profiler chart with an empty GuiLayer stack");
-        }
-
-        this.guiRenderState
-            .submitPicturesInPictureState(
-                new GuiProfilerChartRenderState(list, i, j, k, l, this.getNextDepth(), this.layerStack.getLast(), this.scissorStack.peek())
-            );
-    }
-
-    @Environment(EnvType.CLIENT)
-    public enum ItemSlotContext {
-        HUD,
-        SCREEN;
+        this.guiRenderState.submitPicturesInPictureState(new GuiProfilerChartRenderState(list, i, j, k, l, this.scissorStack.peek()));
     }
 
     @Environment(EnvType.CLIENT)

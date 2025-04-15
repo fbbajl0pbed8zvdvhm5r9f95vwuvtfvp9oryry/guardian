@@ -201,8 +201,11 @@ public class V1460 extends NamespacedSchema {
         schema.registerType(
             false,
             References.LEVEL,
-            () -> DSL.optionalFields("CustomBossEvents", DSL.compoundList(DSL.optionalFields("Name", References.TEXT_COMPONENT.in(schema))))
+            () -> DSL.optionalFields(
+                "CustomBossEvents", DSL.compoundList(DSL.optionalFields("Name", References.TEXT_COMPONENT.in(schema))), References.LIGHTWEIGHT_LEVEL.in(schema)
+            )
         );
+        schema.registerType(false, References.LIGHTWEIGHT_LEVEL, DSL::remainder);
         schema.registerType(false, References.RECIPE, () -> DSL.constType(namespacedString()));
         schema.registerType(
             false,

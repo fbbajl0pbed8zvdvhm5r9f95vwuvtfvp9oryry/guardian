@@ -103,7 +103,9 @@ public abstract class AbstractScrollArea extends AbstractWidget {
             int j = this.scrollerHeight();
             int k = this.scrollBarY();
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SCROLLER_BACKGROUND_SPRITE, i, this.getY(), 6, this.getHeight());
+            guiGraphics.depthTreeUp();
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SCROLLER_SPRITE, i, k, 6, j);
+            guiGraphics.depthTreeBack();
         }
     }
 

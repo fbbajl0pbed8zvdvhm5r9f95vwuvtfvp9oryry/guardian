@@ -240,7 +240,7 @@ public class LevelStorageSource {
                 if (readLightweightData(path) instanceof CompoundTag compoundTag) {
                     CompoundTag compoundTag2 = compoundTag.getCompoundOrEmpty("Data");
                     int i = NbtUtils.getDataVersion(compoundTag2, -1);
-                    Dynamic<?> dynamic = DataFixTypes.LEVEL.updateToCurrentVersion(this.fixerUpper, new Dynamic<>(NbtOps.INSTANCE, compoundTag2), i);
+                    Dynamic<?> dynamic = DataFixTypes.LEVEL_SUMMARY.updateToCurrentVersion(this.fixerUpper, new Dynamic<>(NbtOps.INSTANCE, compoundTag2), i);
                     return this.makeLevelSummary(dynamic, levelDirectory, bl);
                 }
 

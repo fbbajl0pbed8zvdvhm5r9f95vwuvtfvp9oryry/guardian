@@ -1200,11 +1200,6 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     }
 
     @Override
-    public boolean canSimulateMovement() {
-        return super.canSimulateMovement() && !this.isNoAi();
-    }
-
-    @Override
     public boolean isEffectiveAi() {
         return super.isEffectiveAi() && !this.isNoAi();
     }

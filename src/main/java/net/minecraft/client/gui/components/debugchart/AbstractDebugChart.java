@@ -30,6 +30,7 @@ public abstract class AbstractDebugChart {
     }
 
     public void drawChart(GuiGraphics guiGraphics, int i, int j) {
+        guiGraphics.depthTreePushCheckpoint();
         int k = guiGraphics.guiHeight();
         guiGraphics.fill(i, k - 60, i + j, k, -1873784752);
         long l = 0L;
@@ -37,6 +38,7 @@ public abstract class AbstractDebugChart {
         long n = -2147483648L;
         int o = Math.max(0, this.sampleStorage.capacity() - (j - 2));
         int p = this.sampleStorage.size() - o;
+        guiGraphics.depthTreeUp();
 
         for (int q = 0; q < p; q++) {
             int r = i + q + 1;
@@ -48,6 +50,7 @@ public abstract class AbstractDebugChart {
             this.drawDimensions(guiGraphics, k, r, s);
         }
 
+        guiGraphics.depthTreeUp();
         guiGraphics.hLine(i, i + j - 1, k - 60, -1);
         guiGraphics.hLine(i, i + j - 1, k - 1, -1);
         guiGraphics.vLine(i, k - 60, k, -1);
@@ -56,12 +59,15 @@ public abstract class AbstractDebugChart {
             String string = this.toDisplayString(m) + " min";
             String string2 = this.toDisplayString((double)l / p) + " avg";
             String string3 = this.toDisplayString(n) + " max";
+            guiGraphics.depthTreeUp();
             guiGraphics.drawString(this.font, string, i + 2, k - 60 - 9, 14737632);
             guiGraphics.drawCenteredString(this.font, string2, i + j / 2, k - 60 - 9, 14737632);
             guiGraphics.drawString(this.font, string3, i + j - this.font.width(string3) - 2, k - 60 - 9, 14737632);
         }
 
+        guiGraphics.depthTreeUp();
         this.renderAdditionalLinesAndLabels(guiGraphics, i, j, k);
+        guiGraphics.depthTreeBackToCheckpoint();
     }
 
     protected void drawDimensions(GuiGraphics guiGraphics, int i, int j, int k) {
@@ -88,7 +94,9 @@ public abstract class AbstractDebugChart {
 
     protected void drawStringWithShade(GuiGraphics guiGraphics, String string, int i, int j) {
         guiGraphics.fill(i, j, i + this.font.width(string) + 1, j + 9, -1873784752);
+        guiGraphics.depthTreeUp();
         guiGraphics.drawString(this.font, string, i + 1, j + 1, 14737632, false);
+        guiGraphics.depthTreeBack();
     }
 
     protected abstract String toDisplayString(double d);

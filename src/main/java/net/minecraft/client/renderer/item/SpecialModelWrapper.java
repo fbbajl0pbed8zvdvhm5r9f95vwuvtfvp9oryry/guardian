@@ -51,8 +51,10 @@ public class SpecialModelWrapper<T> implements ItemModel {
         itemStackRenderState.appendModelIdentityElement(this);
         ItemStackRenderState.LayerRenderState layerRenderState = itemStackRenderState.newLayer();
         if (itemStack.hasFoil()) {
-            layerRenderState.setFoilType(ItemStackRenderState.FoilType.STANDARD);
+            ItemStackRenderState.FoilType foilType = ItemStackRenderState.FoilType.STANDARD;
+            layerRenderState.setFoilType(foilType);
             itemStackRenderState.setAnimated();
+            itemStackRenderState.appendModelIdentityElement(foilType);
         }
 
         layerRenderState.setExtents(() -> EXTENTS);

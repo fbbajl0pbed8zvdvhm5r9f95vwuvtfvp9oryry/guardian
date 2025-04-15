@@ -77,6 +77,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiSpriteManager;
 import net.minecraft.client.gui.components.DebugScreenOverlay;
+import net.minecraft.client.gui.components.LogoRenderer;
 import net.minecraft.client.gui.components.debugchart.ProfilerPieChart;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.components.toasts.ToastManager;
@@ -123,7 +124,6 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.profiling.ClientMetricsSamplersProvider;
 import net.minecraft.client.quickplay.QuickPlay;
 import net.minecraft.client.quickplay.QuickPlayLog;
-import net.minecraft.client.renderer.FogParameters;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.GpuWarnlistManager;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -440,7 +440,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         boolean bl = this.options.startedCleanly;
         this.options.startedCleanly = false;
         this.options.save();
-        RenderSystem.setShaderGlintAlpha(this.options.glintStrength().get());
         this.running = true;
         this.tutorial = new Tutorial(this, this.options);
         this.hotbarManager = new HotbarManager(path, this.fixerUpper);
@@ -687,12 +686,12 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
     private Runnable buildInitialScreens(@Nullable Minecraft.GameLoadCookie gameLoadCookie) {
         List<Function<Runnable, Screen>> list = new ArrayList<>();
-        this.addInitialScreens(list);
+        boolean bl = this.addInitialScreens(list);
         Runnable runnable = () -> {
             if (gameLoadCookie != null && gameLoadCookie.quickPlayData().isEnabled()) {
                 QuickPlay.connect(this, gameLoadCookie.quickPlayData(), gameLoadCookie.realmsClient());
             } else {
-                this.setScreen(new TitleScreen(true));
+                this.setScreen(new TitleScreen(true, new LogoRenderer(bl)));
             }
         };
 
@@ -704,15 +703,17 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         return runnable;
     }
 
-    private void addInitialScreens(List<Function<Runnable, Screen>> list) {
+    private boolean addInitialScreens(List<Function<Runnable, Screen>> list) {
+        boolean bl = false;
         if (this.options.onboardAccessibility) {
             list.add(runnable -> new AccessibilityOnboardingScreen(this.options, runnable));
+            bl = true;
         }
 
         BanDetails banDetails = this.multiplayerBan();
         if (banDetails != null) {
-            list.add(runnable -> BanNoticeScreens.create(bl -> {
-                if (bl) {
+            list.add(runnable -> BanNoticeScreens.create(blx -> {
+                if (blx) {
                     Util.getPlatform().openUri(CommonLinks.SUSPENSION_HELP);
                 }
 
@@ -732,6 +733,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 list.add(BanNoticeScreens::createSkinBan);
             }
         }
+
+        return bl;
     }
 
     private static boolean countryEqualsISO3(Object object) {
@@ -1236,7 +1239,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
         RenderTarget renderTarget = this.getMainRenderTarget();
         RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(renderTarget.getColorTexture(), 0, renderTarget.getDepthTexture(), 1.0);
-        RenderSystem.setShaderFog(FogParameters.NO_FOG);
         profilerFiller.push("mouse");
         this.mouseHandler.handleAccumulatedMovement();
         profilerFiller.pop();
@@ -2132,6 +2134,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.levelRenderer.setLevel(clientLevel);
         this.particleEngine.setLevel(clientLevel);
         this.blockEntityRenderDispatcher.setLevel(clientLevel);
+        this.gameRenderer.setLevel(clientLevel);
         this.updateTitle();
     }
 

@@ -185,5 +185,9 @@ public class SocialInteractionsPlayerList extends ContainerObjectSelectionList<P
             }
         }
     }
+
+    public void refreshHasDraftReport() {
+        this.players.forEach(playerEntry -> playerEntry.refreshHasDraftReport(this.minecraft.getReportingContext()));
+    }
 }
 

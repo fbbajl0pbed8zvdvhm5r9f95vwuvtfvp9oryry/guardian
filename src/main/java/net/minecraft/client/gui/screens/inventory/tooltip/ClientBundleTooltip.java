@@ -144,11 +144,16 @@ public class ClientBundleTooltip implements ClientTooltipComponent {
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_BACKGROUND_SPRITE, j, k, 24, 24);
         }
 
+        guiGraphics.depthTreeUp();
         guiGraphics.renderItem(itemStack, j + 4, k + 4, l);
         guiGraphics.renderItemDecorations(font, itemStack, j + 4, k + 4);
         if (bl) {
+            guiGraphics.depthTreeUp();
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_HIGHLIGHT_FRONT_SPRITE, j, k, 24, 24);
+            guiGraphics.depthTreeBack();
         }
+
+        guiGraphics.depthTreeBack();
     }
 
     private static void renderCount(int i, int j, int k, Font font, GuiGraphics guiGraphics) {
@@ -167,11 +172,16 @@ public class ClientBundleTooltip implements ClientTooltipComponent {
 
     private void drawProgressbar(int i, int j, Font font, GuiGraphics guiGraphics) {
         guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.getProgressBarTexture(), i + 1, j, this.getProgressBarFill(), 13);
+        guiGraphics.depthTreeUp();
         guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, PROGRESSBAR_BORDER_SPRITE, i, j, 96, 13);
         Component component = this.getProgressBarFillText();
         if (component != null) {
+            guiGraphics.depthTreeUp();
             guiGraphics.drawCenteredString(font, component, i + 48, j + 3, 16777215);
+            guiGraphics.depthTreeBack();
         }
+
+        guiGraphics.depthTreeBack();
     }
 
     private static void drawEmptyBundleDescriptionText(int i, int j, Font font, GuiGraphics guiGraphics) {

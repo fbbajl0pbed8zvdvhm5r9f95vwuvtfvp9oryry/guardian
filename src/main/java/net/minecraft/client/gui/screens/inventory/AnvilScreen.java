@@ -45,7 +45,7 @@ public class AnvilScreen extends ItemCombinerScreen<AnvilMenu> {
         this.name.setMaxLength(50);
         this.name.setResponder(this::onNameChanged);
         this.name.setValue("");
-        this.addWidget(this.name);
+        this.addRenderableWidget(this.name);
         this.name.setEditable(this.menu.getSlot(0).hasItem());
     }
 
@@ -113,7 +113,9 @@ public class AnvilScreen extends ItemCombinerScreen<AnvilMenu> {
                 int m = this.imageWidth - 8 - this.font.width(component) - 2;
                 int n = 69;
                 guiGraphics.fill(m - 2, 67, this.imageWidth - 8, 79, 1325400064);
+                guiGraphics.depthTreeUp();
                 guiGraphics.drawString(this.font, component, m, 69, l);
+                guiGraphics.depthTreeBack();
             }
         }
     }
@@ -121,6 +123,7 @@ public class AnvilScreen extends ItemCombinerScreen<AnvilMenu> {
     @Override
     protected void renderBg(GuiGraphics guiGraphics, float f, int i, int j) {
         super.renderBg(guiGraphics, f, i, j);
+        guiGraphics.depthTreeUp();
         guiGraphics.blitSprite(
             RenderPipelines.GUI_TEXTURED,
             this.menu.getSlot(0).hasItem() ? TEXT_FIELD_SPRITE : TEXT_FIELD_DISABLED_SPRITE,
@@ -129,11 +132,7 @@ public class AnvilScreen extends ItemCombinerScreen<AnvilMenu> {
             110,
             16
         );
-    }
-
-    @Override
-    public void renderFg(GuiGraphics guiGraphics, int i, int j, float f) {
-        this.name.render(guiGraphics, i, j, f);
+        guiGraphics.depthTreeBack();
     }
 
     @Override

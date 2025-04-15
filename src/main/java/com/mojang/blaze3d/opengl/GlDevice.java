@@ -1,8 +1,6 @@
 package com.mojang.blaze3d.opengl;
 
 import com.mojang.blaze3d.GpuOutOfMemoryException;
-import com.mojang.blaze3d.buffers.BufferType;
-import com.mojang.blaze3d.buffers.BufferUsage;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.preprocessor.GlslPreprocessor;
@@ -32,6 +30,7 @@ import net.minecraft.resources.ResourceLocation;
 import org.apache.commons.lang3.StringUtils;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.opengl.GL;
+import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GLCapabilities;
 import org.slf4j.Logger;
 
@@ -43,6 +42,7 @@ public class GlDevice implements GpuDevice {
     protected static boolean USE_GL_EXT_debug_label = true;
     protected static boolean USE_GL_ARB_debug_output = true;
     protected static boolean USE_GL_ARB_direct_state_access = true;
+    protected static boolean USE_GL_ARB_buffer_storage = true;
     private final CommandEncoder encoder;
     @Nullable
     private final GlDebug debugLog;
@@ -53,7 +53,9 @@ public class GlDevice implements GpuDevice {
     private final Map<RenderPipeline, GlRenderPipeline> pipelineCache = new IdentityHashMap<>();
     private final Map<GlDevice.ShaderCompilationKey, GlShaderModule> shaderCache = new HashMap<>();
     private final VertexArrayCache vertexArrayCache;
+    private final BufferStorage bufferStorage;
     private final Set<String> enabledExtensions = new HashSet<>();
+    private final int uniformOffsetAlignment;
 
     public GlDevice(long l, int i, boolean bl, BiFunction<ResourceLocation, ShaderType, String> biFunction, boolean bl2) {
         GLFW.glfwMakeContextCurrent(l);
@@ -63,10 +65,12 @@ public class GlDevice implements GpuDevice {
         this.debugLog = GlDebug.enableDebugCallback(i, bl, this.enabledExtensions);
         this.debugLabels = GlDebugLabel.create(gLCapabilities, bl2, this.enabledExtensions);
         this.vertexArrayCache = VertexArrayCache.create(gLCapabilities, this.debugLabels, this.enabledExtensions);
+        this.bufferStorage = BufferStorage.create(gLCapabilities, this.enabledExtensions);
         this.directStateAccess = DirectStateAccess.create(gLCapabilities, this.enabledExtensions);
         this.maxSupportedTextureSize = j;
         this.defaultShaderSource = biFunction;
         this.encoder = new GlCommandEncoder(this);
+        this.uniformOffsetAlignment = GL11.glGetInteger(35380);
     }
 
     public GlDebugLabel debugLabels() {
@@ -124,22 +128,24 @@ public class GlDevice implements GpuDevice {
     }
 
     @Override
-    public GpuBuffer createBuffer(@Nullable Supplier<String> supplier, BufferType bufferType, BufferUsage bufferUsage, int i) {
-        if (i <= 0) {
+    public GpuBuffer createBuffer(@Nullable Supplier<String> supplier, int i, int j) {
+        if (j <= 0) {
             throw new IllegalArgumentException("Buffer size must be greater than zero");
-        } else {
-            return new GlBuffer(this.debugLabels, supplier, bufferType, bufferUsage, i, GlStateManager._glGenBuffers());
         }
+
+        GlBuffer glBuffer = this.bufferStorage.createBuffer(this.directStateAccess, supplier, i, j);
+        this.debugLabels.applyLabel(glBuffer);
+        return glBuffer;
     }
 
     @Override
-    public GpuBuffer createBuffer(@Nullable Supplier<String> supplier, BufferType bufferType, BufferUsage bufferUsage, ByteBuffer byteBuffer) {
+    public GpuBuffer createBuffer(@Nullable Supplier<String> supplier, int i, ByteBuffer byteBuffer) {
         if (!byteBuffer.hasRemaining()) {
             throw new IllegalArgumentException("Buffer source must not be empty");
         }
 
-        GlBuffer glBuffer = new GlBuffer(this.debugLabels, supplier, bufferType, bufferUsage, byteBuffer.remaining(), GlStateManager._glGenBuffers());
-        this.encoder.writeToBuffer(glBuffer, byteBuffer, 0);
+        GlBuffer glBuffer = this.bufferStorage.createBuffer(this.directStateAccess, supplier, i, byteBuffer);
+        this.debugLabels.applyLabel(glBuffer);
         return glBuffer;
     }
 
@@ -199,6 +205,11 @@ public class GlDevice implements GpuDevice {
     @Override
     public int getMaxTextureSize() {
         return this.maxSupportedTextureSize;
+    }
+
+    @Override
+    public int getUniformOffsetAlignment() {
+        return this.uniformOffsetAlignment;
     }
 
     @Override
@@ -304,6 +315,10 @@ public class GlDevice implements GpuDevice {
 
     public VertexArrayCache vertexArrayCache() {
         return this.vertexArrayCache;
+    }
+
+    public BufferStorage getBufferStorage() {
+        return this.bufferStorage;
     }
 
     @Environment(EnvType.CLIENT)

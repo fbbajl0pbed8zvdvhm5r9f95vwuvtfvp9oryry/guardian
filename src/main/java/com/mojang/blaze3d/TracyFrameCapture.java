@@ -1,7 +1,5 @@
 package com.mojang.blaze3d;
 
-import com.mojang.blaze3d.buffers.BufferType;
-import com.mojang.blaze3d.buffers.BufferUsage;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.CommandEncoder;
@@ -12,7 +10,6 @@ import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.jtracy.TracyClient;
 import java.util.OptionalInt;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -26,13 +23,18 @@ public class TracyFrameCapture implements AutoCloseable {
     private int targetHeight;
     private int width;
     private int height;
-    @Nullable
     private GpuTexture frameBuffer;
-    @Nullable
     private GpuBuffer pixelbuffer;
     private int lastCaptureDelay;
     private boolean capturedThisFrame;
     private TracyFrameCapture.Status status = TracyFrameCapture.Status.WAITING_FOR_CAPTURE;
+
+    public TracyFrameCapture() {
+        this.width = 320;
+        this.height = 180;
+        this.frameBuffer = RenderSystem.getDevice().createTexture("Tracy Frame Capture", TextureFormat.RGBA8, this.width, this.height, 1);
+        this.pixelbuffer = RenderSystem.getDevice().createBuffer(() -> "Tracy Frame Capture buffer", 9, this.width * this.height * 4);
+    }
 
     private void resize(int i, int j) {
         float f = (float)i / j;
@@ -51,26 +53,15 @@ public class TracyFrameCapture implements AutoCloseable {
         if (this.width != i || this.height != j) {
             this.width = i;
             this.height = j;
-            if (this.frameBuffer != null) {
-                this.frameBuffer.close();
-            }
-
+            this.frameBuffer.close();
             this.frameBuffer = RenderSystem.getDevice().createTexture("Tracy Frame Capture", TextureFormat.RGBA8, i, j, 1);
-            if (this.pixelbuffer != null) {
-                this.pixelbuffer.close();
-            }
-
-            this.pixelbuffer = RenderSystem.getDevice()
-                .createBuffer(() -> "Tracy Frame Capture buffer", BufferType.PIXEL_PACK, BufferUsage.STREAM_READ, i * j * 4);
+            this.pixelbuffer.close();
+            this.pixelbuffer = RenderSystem.getDevice().createBuffer(() -> "Tracy Frame Capture buffer", 9, i * j * 4);
         }
     }
 
     public void capture(RenderTarget renderTarget) {
-        if (this.status == TracyFrameCapture.Status.WAITING_FOR_CAPTURE
-            && !this.capturedThisFrame
-            && renderTarget.getColorTexture() != null
-            && this.pixelbuffer != null
-            && this.frameBuffer != null) {
+        if (this.status == TracyFrameCapture.Status.WAITING_FOR_CAPTURE && !this.capturedThisFrame && renderTarget.getColorTexture() != null) {
             this.capturedThisFrame = true;
             if (renderTarget.width != this.targetWidth || renderTarget.height != this.targetHeight) {
                 this.targetWidth = renderTarget.width;
@@ -97,11 +88,11 @@ public class TracyFrameCapture implements AutoCloseable {
     }
 
     public void upload() {
-        if (this.status == TracyFrameCapture.Status.WAITING_FOR_UPLOAD && this.pixelbuffer != null) {
+        if (this.status == TracyFrameCapture.Status.WAITING_FOR_UPLOAD) {
             this.status = TracyFrameCapture.Status.WAITING_FOR_CAPTURE;
 
-            try (GpuBuffer.ReadView readView = RenderSystem.getDevice().createCommandEncoder().readBuffer(this.pixelbuffer)) {
-                TracyClient.frameImage(readView.data(), this.width, this.height, this.lastCaptureDelay, true);
+            try (GpuBuffer.MappedView mappedView = RenderSystem.getDevice().createCommandEncoder().mapBuffer(this.pixelbuffer, true, false)) {
+                TracyClient.frameImage(mappedView.data(), this.width, this.height, this.lastCaptureDelay, true);
             }
         }
     }
@@ -114,13 +105,8 @@ public class TracyFrameCapture implements AutoCloseable {
 
     @Override
     public void close() {
-        if (this.frameBuffer != null) {
-            this.frameBuffer.close();
-        }
-
-        if (this.pixelbuffer != null) {
-            this.pixelbuffer.close();
-        }
+        this.frameBuffer.close();
+        this.pixelbuffer.close();
     }
 
     @Environment(EnvType.CLIENT)

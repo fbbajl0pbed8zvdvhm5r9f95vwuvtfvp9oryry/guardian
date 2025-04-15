@@ -10,7 +10,6 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -72,9 +71,6 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
 
     public ZombieVillager(EntityType<? extends ZombieVillager> entityType, Level level) {
         super(entityType, level);
-        BuiltInRegistries.VILLAGER_PROFESSION
-            .getRandom(this.random)
-            .ifPresent(reference -> this.setVillagerData(this.getVillagerData().withProfession(reference)));
     }
 
     @Override

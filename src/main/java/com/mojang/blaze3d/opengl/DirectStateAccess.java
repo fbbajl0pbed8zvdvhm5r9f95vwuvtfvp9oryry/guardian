@@ -1,9 +1,13 @@
 package com.mojang.blaze3d.opengl;
 
+import java.nio.ByteBuffer;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.lwjgl.opengl.ARBBufferStorage;
 import org.lwjgl.opengl.ARBDirectStateAccess;
+import org.lwjgl.opengl.GL30;
 import org.lwjgl.opengl.GLCapabilities;
 
 @Environment(EnvType.CLIENT)
@@ -17,14 +21,74 @@ public abstract class DirectStateAccess {
         }
     }
 
+    abstract int createBuffer();
+
+    abstract void bufferData(int i, long l, int j);
+
+    abstract void bufferData(int i, ByteBuffer byteBuffer, int j);
+
+    abstract void bufferSubData(int i, int j, ByteBuffer byteBuffer);
+
+    abstract void bufferStorage(int i, long l, int j);
+
+    abstract void bufferStorage(int i, ByteBuffer byteBuffer, int j);
+
+    @Nullable
+    abstract ByteBuffer mapBufferRange(int i, int j, int k, int l);
+
+    abstract void unmapBuffer(int i);
+
     abstract int createFrameBufferObject();
 
     abstract void bindFrameBufferTextures(int i, int j, int k, int l, int m);
 
     abstract void blitFrameBuffers(int i, int j, int k, int l, int m, int n, int o, int p, int q, int r, int s, int t);
 
+    abstract void flushMappedBufferRange(int i, int j, int k);
+
     @Environment(EnvType.CLIENT)
     static class Core extends DirectStateAccess {
+        @Override
+        int createBuffer() {
+            return ARBDirectStateAccess.glCreateBuffers();
+        }
+
+        @Override
+        void bufferData(int i, long l, int j) {
+            ARBDirectStateAccess.glNamedBufferData(i, l, j);
+        }
+
+        @Override
+        void bufferData(int i, ByteBuffer byteBuffer, int j) {
+            ARBDirectStateAccess.glNamedBufferData(i, byteBuffer, j);
+        }
+
+        @Override
+        void bufferSubData(int i, int j, ByteBuffer byteBuffer) {
+            ARBDirectStateAccess.glNamedBufferSubData(i, j, byteBuffer);
+        }
+
+        @Override
+        void bufferStorage(int i, long l, int j) {
+            ARBDirectStateAccess.glNamedBufferStorage(i, l, j);
+        }
+
+        @Override
+        void bufferStorage(int i, ByteBuffer byteBuffer, int j) {
+            ARBDirectStateAccess.glNamedBufferStorage(i, byteBuffer, j);
+        }
+
+        @Nullable
+        @Override
+        ByteBuffer mapBufferRange(int i, int j, int k, int l) {
+            return ARBDirectStateAccess.glMapNamedBufferRange(i, j, k, l);
+        }
+
+        @Override
+        void unmapBuffer(int i) {
+            ARBDirectStateAccess.glUnmapNamedBuffer(i);
+        }
+
         @Override
         public int createFrameBufferObject() {
             return ARBDirectStateAccess.glCreateFramebuffers();
@@ -43,10 +107,78 @@ public abstract class DirectStateAccess {
         public void blitFrameBuffers(int i, int j, int k, int l, int m, int n, int o, int p, int q, int r, int s, int t) {
             ARBDirectStateAccess.glBlitNamedFramebuffer(i, j, k, l, m, n, o, p, q, r, s, t);
         }
+
+        @Override
+        void flushMappedBufferRange(int i, int j, int k) {
+            ARBDirectStateAccess.glFlushMappedNamedBufferRange(i, j, k);
+        }
     }
 
     @Environment(EnvType.CLIENT)
     static class Emulated extends DirectStateAccess {
+        @Override
+        int createBuffer() {
+            return GlStateManager._glGenBuffers();
+        }
+
+        @Override
+        void bufferData(int i, long l, int j) {
+            GlStateManager._glBindBuffer(36663, i);
+            GlStateManager._glBufferData(36663, l, GlConst.bufferUsageToGlEnum(j));
+            GlStateManager._glBindBuffer(36663, 0);
+        }
+
+        @Override
+        void bufferData(int i, ByteBuffer byteBuffer, int j) {
+            GlStateManager._glBindBuffer(36663, i);
+            GlStateManager._glBufferData(36663, byteBuffer, GlConst.bufferUsageToGlEnum(j));
+            GlStateManager._glBindBuffer(36663, 0);
+        }
+
+        @Override
+        void bufferSubData(int i, int j, ByteBuffer byteBuffer) {
+            GlStateManager._glBindBuffer(36663, i);
+            GlStateManager._glBufferSubData(36663, j, byteBuffer);
+            GlStateManager._glBindBuffer(36663, 0);
+        }
+
+        @Override
+        void bufferStorage(int i, long l, int j) {
+            GlStateManager._glBindBuffer(36663, i);
+            ARBBufferStorage.glBufferStorage(36663, l, j);
+            GlStateManager._glBindBuffer(36663, 0);
+        }
+
+        @Override
+        void bufferStorage(int i, ByteBuffer byteBuffer, int j) {
+            GlStateManager._glBindBuffer(36663, i);
+            ARBBufferStorage.glBufferStorage(36663, byteBuffer, j);
+            GlStateManager._glBindBuffer(36663, 0);
+        }
+
+        @Nullable
+        @Override
+        ByteBuffer mapBufferRange(int i, int j, int k, int l) {
+            GlStateManager._glBindBuffer(36663, i);
+            ByteBuffer byteBuffer = GlStateManager._glMapBufferRange(36663, j, k, l);
+            GlStateManager._glBindBuffer(36663, 0);
+            return byteBuffer;
+        }
+
+        @Override
+        void unmapBuffer(int i) {
+            GlStateManager._glBindBuffer(36663, i);
+            GlStateManager._glUnmapBuffer(36663);
+            GlStateManager._glBindBuffer(36663, 0);
+        }
+
+        @Override
+        void flushMappedBufferRange(int i, int j, int k) {
+            GlStateManager._glBindBuffer(36663, i);
+            GL30.glFlushMappedBufferRange(36663, j, k);
+            GlStateManager._glBindBuffer(36663, 0);
+        }
+
         @Override
         public int createFrameBufferObject() {
             return GlStateManager.glGenFramebuffers();

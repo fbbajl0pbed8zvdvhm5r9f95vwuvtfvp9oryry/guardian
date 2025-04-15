@@ -14,7 +14,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.BundleMouseActions;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.ItemSlotMouseAction;
-import net.minecraft.client.gui.render.GuiLayer;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -27,6 +26,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import org.joml.Vector2i;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> extends Screen implements MenuAccess<T> {
@@ -51,19 +51,15 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
     @Nullable
     private Slot clickedSlot;
     @Nullable
-    private Slot snapbackEnd;
-    @Nullable
     private Slot quickdropSlot;
     @Nullable
     private Slot lastClickSlot;
+    @Nullable
+    private AbstractContainerScreen.SnapbackData snapbackData;
     protected int leftPos;
     protected int topPos;
     private boolean isSplittingStack;
     private ItemStack draggingItem = ItemStack.EMPTY;
-    private int snapbackStartX;
-    private int snapbackStartY;
-    private long snapbackTime;
-    private ItemStack snapbackItem = ItemStack.EMPTY;
     private long quickdropTime;
     protected final Set<Slot> quickCraftSlots = Sets.newHashSet();
     protected boolean isQuickCrafting;
@@ -102,6 +98,12 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
 
     @Override
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
+        this.renderContents(guiGraphics, i, j, f);
+        this.renderCarriedItem(guiGraphics, i, j);
+        this.renderSnapbackItem(guiGraphics);
+    }
+
+    public void renderContents(GuiGraphics guiGraphics, int i, int j, float f) {
         int k = this.leftPos;
         int l = this.topPos;
         super.render(guiGraphics, i, j, f);
@@ -109,22 +111,28 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         guiGraphics.pose().translate(k, l);
         Slot slot = this.hoveredSlot;
         this.hoveredSlot = this.getHoveredSlot(i, j);
-        guiGraphics.pushGuiLayer(GuiLayer.SCREEN_SLOT_HIGHLIGHT_BACK);
+        guiGraphics.depthTreePushCheckpoint();
+        guiGraphics.depthTreeUp();
         this.renderSlotHighlightBack(guiGraphics);
-        guiGraphics.popPushGuiLayer(GuiLayer.SCREEN_SLOT);
+        guiGraphics.depthTreeUp();
         this.renderSlots(guiGraphics);
-        guiGraphics.popPushGuiLayer(GuiLayer.SCREEN_SLOT_HIGHLIGHT_FRONT);
+        guiGraphics.depthTreeUpToTop();
         this.renderSlotHighlightFront(guiGraphics);
-        guiGraphics.popGuiLayer();
         if (slot != null && slot != this.hoveredSlot) {
             this.onStopHovering(slot);
         }
 
+        guiGraphics.depthTreeUp();
         this.renderLabels(guiGraphics, i, j);
+        guiGraphics.depthTreeBackToCheckpoint();
+        guiGraphics.pose().popMatrix();
+    }
+
+    public void renderCarriedItem(GuiGraphics guiGraphics, int i, int j) {
         ItemStack itemStack = this.draggingItem.isEmpty() ? this.menu.getCarried() : this.draggingItem;
         if (!itemStack.isEmpty()) {
-            int m = 8;
-            int n = this.draggingItem.isEmpty() ? 8 : 16;
+            int k = 8;
+            int l = this.draggingItem.isEmpty() ? 8 : 16;
             String string = null;
             if (!this.draggingItem.isEmpty() && this.isSplittingStack) {
                 itemStack = itemStack.copyWithCount(Mth.ceil(itemStack.getCount() / 2.0F));
@@ -135,24 +143,24 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
                 }
             }
 
-            this.renderFloatingItem(guiGraphics, itemStack, i - k - 8, j - l - n, string);
+            guiGraphics.nextStratum();
+            this.renderFloatingItem(guiGraphics, itemStack, i - 8, j - l, string);
         }
+    }
 
-        if (!this.snapbackItem.isEmpty()) {
-            float g = (float)(Util.getMillis() - this.snapbackTime) / 100.0F;
-            if (g >= 1.0F) {
-                g = 1.0F;
-                this.snapbackItem = ItemStack.EMPTY;
+    public void renderSnapbackItem(GuiGraphics guiGraphics) {
+        if (this.snapbackData != null) {
+            float f = Mth.clamp((float)(Util.getMillis() - this.snapbackData.time) / 100.0F, 0.0F, 1.0F);
+            int i = this.snapbackData.end.x - this.snapbackData.start.x;
+            int j = this.snapbackData.end.y - this.snapbackData.start.y;
+            int k = this.snapbackData.start.x + (int)(i * f);
+            int l = this.snapbackData.start.y + (int)(j * f);
+            guiGraphics.nextStratum();
+            this.renderFloatingItem(guiGraphics, this.snapbackData.item, k, l, null);
+            if (f >= 1.0F) {
+                this.snapbackData = null;
             }
-
-            int o = this.snapbackEnd.x - this.snapbackStartX;
-            int p = this.snapbackEnd.y - this.snapbackStartY;
-            int q = this.snapbackStartX + (int)(o * g);
-            int r = this.snapbackStartY + (int)(p * g);
-            this.renderFloatingItem(guiGraphics, this.snapbackItem, q, r, null);
         }
-
-        guiGraphics.pose().popMatrix();
     }
 
     protected void renderSlots(GuiGraphics guiGraphics) {
@@ -165,7 +173,9 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
 
     @Override
     public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
+        guiGraphics.depthTreeDown();
         this.renderTransparentBackground(guiGraphics);
+        guiGraphics.depthTreeBack();
         this.renderBg(guiGraphics, f, i, j);
     }
 
@@ -216,7 +226,9 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
 
     private void renderFloatingItem(GuiGraphics guiGraphics, ItemStack itemStack, int i, int j, @Nullable String string) {
         guiGraphics.renderItem(itemStack, i, j);
-        guiGraphics.renderItemDecorations(GuiGraphics.ItemSlotContext.SCREEN, this.font, itemStack, i, j - (this.draggingItem.isEmpty() ? 0 : 8), string);
+        guiGraphics.depthTreeUp();
+        guiGraphics.renderItemDecorations(this.font, itemStack, i, j - (this.draggingItem.isEmpty() ? 0 : 8), string);
+        guiGraphics.depthTreeBack();
     }
 
     protected void renderLabels(GuiGraphics guiGraphics, int i, int j) {
@@ -266,20 +278,25 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
             }
         }
 
+        guiGraphics.depthTreePushCheckpoint();
         if (!bl2) {
             if (bl) {
+                guiGraphics.depthTreeUp();
                 guiGraphics.fill(i, j, i + 16, j + 16, -2130706433);
             }
 
             int n = slot.x + slot.y * this.imageWidth;
+            guiGraphics.depthTreeUp();
             if (slot.isFake()) {
                 guiGraphics.renderFakeItem(itemStack, i, j, n);
             } else {
                 guiGraphics.renderItem(itemStack, i, j, n);
             }
 
-            guiGraphics.renderItemDecorations(GuiGraphics.ItemSlotContext.SCREEN, this.font, itemStack, i, j, string);
+            guiGraphics.renderItemDecorations(this.font, itemStack, i, j, string);
         }
+
+        guiGraphics.depthTreeBackToCheckpoint();
     }
 
     private void recalculateQuickCraftRemaining() {
@@ -513,21 +530,17 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
                         this.slotClicked(this.clickedSlot, this.clickedSlot.index, i, ClickType.PICKUP);
                         this.slotClicked(slot, l, 0, ClickType.PICKUP);
                         if (this.menu.getCarried().isEmpty()) {
-                            this.snapbackItem = ItemStack.EMPTY;
+                            this.snapbackData = null;
                         } else {
                             this.slotClicked(this.clickedSlot, this.clickedSlot.index, i, ClickType.PICKUP);
-                            this.snapbackStartX = Mth.floor(d - j);
-                            this.snapbackStartY = Mth.floor(e - k);
-                            this.snapbackEnd = this.clickedSlot;
-                            this.snapbackItem = this.draggingItem;
-                            this.snapbackTime = Util.getMillis();
+                            this.snapbackData = new AbstractContainerScreen.SnapbackData(
+                                this.draggingItem, new Vector2i((int)d, (int)e), new Vector2i(this.clickedSlot.x + j, this.clickedSlot.y + k), Util.getMillis()
+                            );
                         }
                     } else if (!this.draggingItem.isEmpty()) {
-                        this.snapbackStartX = Mth.floor(d - j);
-                        this.snapbackStartY = Mth.floor(e - k);
-                        this.snapbackEnd = this.clickedSlot;
-                        this.snapbackItem = this.draggingItem;
-                        this.snapbackTime = Util.getMillis();
+                        this.snapbackData = new AbstractContainerScreen.SnapbackData(
+                            this.draggingItem, new Vector2i((int)d, (int)e), new Vector2i(this.clickedSlot.x + j, this.clickedSlot.y + k), Util.getMillis()
+                        );
                     }
 
                     this.clearDraggingState();
@@ -695,6 +708,10 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         }
 
         super.onClose();
+    }
+
+    @Environment(EnvType.CLIENT)
+    record SnapbackData(ItemStack item, Vector2i start, Vector2i end, long time) {
     }
 }
 

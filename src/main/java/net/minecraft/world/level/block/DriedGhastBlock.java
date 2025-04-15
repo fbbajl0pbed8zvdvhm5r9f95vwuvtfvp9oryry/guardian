@@ -14,6 +14,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.HappyGhast;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -183,30 +184,35 @@ public class DriedGhastBlock extends HorizontalDirectionalBlock implements Simpl
 
     @Override
     public boolean placeLiquid(LevelAccessor levelAccessor, BlockPos blockPos, BlockState blockState, FluidState fluidState) {
-        if (!blockState.getValue(BlockStateProperties.WATERLOGGED) && fluidState.getType() == Fluids.FLOWING_WATER) {
+        if (!blockState.getValue(BlockStateProperties.WATERLOGGED) && fluidState.is(FluidTags.WATER)) {
             if (!levelAccessor.isClientSide()) {
-                Block.dropResources(blockState, levelAccessor, blockPos, null);
-                levelAccessor.setBlock(blockPos, fluidState.createLegacyBlock(), 3);
+                if (fluidState.getType() == Fluids.FLOWING_WATER) {
+                    Block.dropResources(blockState, levelAccessor, blockPos, null);
+                    levelAccessor.setBlock(blockPos, fluidState.createLegacyBlock(), 3);
+                } else {
+                    levelAccessor.setBlock(blockPos, blockState.setValue(BlockStateProperties.WATERLOGGED, true), 3);
+                    levelAccessor.scheduleTick(blockPos, fluidState.getType(), fluidState.getType().getTickDelay(levelAccessor));
+                    levelAccessor.playSound(null, blockPos, SoundEvents.DRIED_GHAST_PLACE_IN_WATER, SoundSource.BLOCKS, 1.0F, 1.0F);
+                }
             }
 
             return true;
         } else {
-            return SimpleWaterloggedBlock.super.placeLiquid(levelAccessor, blockPos, blockState, fluidState);
+            return false;
         }
     }
 
     @Override
-    public void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (blockState.getValue(HYDRATION_LEVEL) == 0) {
-            level.playSound(
-                null,
-                blockPos,
-                blockState.getValue(WATERLOGGED) ? SoundEvents.DRIED_GHAST_PLACE_IN_WATER : SoundEvents.DRIED_GHAST_PLACE,
-                SoundSource.BLOCKS,
-                1.0F,
-                1.0F
-            );
-        }
+    public void setPlacedBy(Level level, BlockPos blockPos, BlockState blockState, @Nullable LivingEntity livingEntity, ItemStack itemStack) {
+        super.setPlacedBy(level, blockPos, blockState, livingEntity, itemStack);
+        level.playSound(
+            null,
+            blockPos,
+            blockState.getValue(WATERLOGGED) ? SoundEvents.DRIED_GHAST_PLACE_IN_WATER : SoundEvents.DRIED_GHAST_PLACE,
+            SoundSource.BLOCKS,
+            1.0F,
+            1.0F
+        );
     }
 
     @Override

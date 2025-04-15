@@ -8,7 +8,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.render.GuiLayer;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.context.ContextMap;
@@ -46,9 +45,9 @@ public class GhostSlots {
 
     public void render(GuiGraphics guiGraphics, Minecraft minecraft, boolean bl) {
         this.ingredients.forEach((slot, ghostSlot) -> {
+            guiGraphics.depthTreePushCheckpoint();
             int i = slot.x;
             int j = slot.y;
-            guiGraphics.pushGuiLayer(GuiLayer.SCREEN_SLOT_HIGHLIGHT_BACK_GHOST);
             if (ghostSlot.isResultSlot && bl) {
                 guiGraphics.fill(i - 4, j - 4, i + 20, j + 20, 822018048);
             } else {
@@ -56,14 +55,16 @@ public class GhostSlots {
             }
 
             ItemStack itemStack = ghostSlot.getItem(this.slotSelectTime.currentIndex());
-            guiGraphics.popPushGuiLayer(GuiLayer.SCREEN_SLOT);
+            guiGraphics.depthTreeUp();
             guiGraphics.renderFakeItem(itemStack, i, j);
-            guiGraphics.popPushGuiLayer(GuiLayer.SCREEN_SLOT_HIGHLIGHT_FRONT_GHOST);
+            guiGraphics.depthTreeUp();
             guiGraphics.fill(i, j, i + 16, j + 16, 822083583);
-            guiGraphics.popGuiLayer();
             if (ghostSlot.isResultSlot) {
+                guiGraphics.depthTreeUp();
                 guiGraphics.renderItemDecorations(minecraft.font, itemStack, i, j);
             }
+
+            guiGraphics.depthTreeBackToCheckpoint();
         });
     }
 

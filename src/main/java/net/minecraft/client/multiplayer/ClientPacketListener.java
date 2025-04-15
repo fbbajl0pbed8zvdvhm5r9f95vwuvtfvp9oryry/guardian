@@ -490,6 +490,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         this.minecraft.gameMode.setLocalMode(commonPlayerSpawnInfo.gameType(), commonPlayerSpawnInfo.previousGameType());
         this.minecraft.options.setServerRenderDistance(clientboundLoginPacket.chunkRadius());
         this.chatSession = null;
+        this.signedMessageEncoder = SignedMessageChain.Encoder.UNSIGNED;
         this.nextChatIndex = 0;
         this.lastSeenMessages = new LastSeenMessagesTracker(20);
         this.messageSignatureCache = MessageSignatureCache.createDefault();
@@ -1237,7 +1238,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         if (clientboundRespawnPacket.shouldKeep((byte)2)) {
             localPlayer2 = this.minecraft
                 .gameMode
-                .createPlayer(this.level, localPlayer.getStats(), localPlayer.getRecipeBook(), localPlayer.isShiftKeyDown(), localPlayer.isSprinting());
+                .createPlayer(this.level, localPlayer.getStats(), localPlayer.getRecipeBook(), localPlayer.getLastSentInput(), localPlayer.isSprinting());
         } else {
             localPlayer2 = this.minecraft.gameMode.createPlayer(this.level, localPlayer.getStats(), localPlayer.getRecipeBook());
         }

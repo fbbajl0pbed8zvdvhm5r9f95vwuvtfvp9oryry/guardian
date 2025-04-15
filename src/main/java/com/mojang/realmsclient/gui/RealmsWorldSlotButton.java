@@ -12,7 +12,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.render.GuiLayer;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -116,7 +115,7 @@ public class RealmsWorldSlotButton extends Button {
                 guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_FRAME_SPRITE, k, l, 80, 80, ARGB.colorFromFloat(1.0F, 0.56F, 0.56F, 0.56F));
             }
 
-            guiGraphics.pushGuiLayer(GuiLayer.SCREEN_SLOT_ICON_ABOVE_HIGHLIGHT);
+            guiGraphics.depthTreeUp();
             if (this.state.isCurrentlyActiveSlot) {
                 guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, CHECKMARK_SPRITE, k + 67, l + 4, 9, 8);
             }
@@ -125,7 +124,7 @@ public class RealmsWorldSlotButton extends Button {
                 guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, RealmsMainScreen.HARDCORE_MODE_SPRITE, k + 3, l + 4, 9, 8);
             }
 
-            guiGraphics.popGuiLayer();
+            guiGraphics.depthTreeBack();
             Font font = Minecraft.getInstance().font;
             String string = this.state.slotName;
             if (font.width(string) > 64) {

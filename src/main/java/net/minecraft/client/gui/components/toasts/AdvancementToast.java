@@ -61,6 +61,7 @@ public class AdvancementToast implements Toast {
         if (displayInfo != null) {
             List<FormattedCharSequence> list = font.split(displayInfo.getTitle(), 125);
             int i = displayInfo.getType() == AdvancementType.CHALLENGE ? -30465 : -256;
+            guiGraphics.depthTreeUp();
             if (list.size() == 1) {
                 guiGraphics.drawString(font, displayInfo.getType().getDisplayName(), 30, 7, i, false);
                 guiGraphics.drawString(font, list.get(0), 30, 18, -1, false);
@@ -82,6 +83,7 @@ public class AdvancementToast implements Toast {
             }
 
             guiGraphics.renderFakeItem(displayInfo.getIcon(), 8, 8);
+            guiGraphics.depthTreeBack();
         }
     }
 }

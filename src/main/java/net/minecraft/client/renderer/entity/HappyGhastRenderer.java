@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.HappyGhastHarnessModel;
 import net.minecraft.client.model.HappyGhastModel;
 import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.renderer.entity.layers.RopesLayer;
 import net.minecraft.client.renderer.entity.layers.SimpleEquipmentLayer;
 import net.minecraft.client.renderer.entity.state.HappyGhastRenderState;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
@@ -17,6 +18,7 @@ import net.minecraft.world.phys.AABB;
 public class HappyGhastRenderer extends AgeableMobRenderer<HappyGhast, HappyGhastRenderState, HappyGhastModel> {
     private static final ResourceLocation GHAST_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/ghast/happy_ghast.png");
     private static final ResourceLocation GHAST_BABY_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/ghast/happy_ghast_baby.png");
+    private static final ResourceLocation GHAST_ROPES = ResourceLocation.withDefaultNamespace("textures/entity/ghast/happy_ghast_ropes.png");
 
     public HappyGhastRenderer(EntityRendererProvider.Context context) {
         super(
@@ -35,6 +37,7 @@ public class HappyGhastRenderer extends AgeableMobRenderer<HappyGhast, HappyGhas
                 new HappyGhastHarnessModel(context.bakeLayer(ModelLayers.HAPPY_GHAST_BABY_HARNESS))
             )
         );
+        this.addLayer(new RopesLayer<>(this, context.getModelSet(), GHAST_ROPES));
     }
 
     public ResourceLocation getTextureLocation(HappyGhastRenderState happyGhastRenderState) {
@@ -55,6 +58,7 @@ public class HappyGhastRenderer extends AgeableMobRenderer<HappyGhast, HappyGhas
         super.extractRenderState(happyGhast, happyGhastRenderState, f);
         happyGhastRenderState.bodyItem = happyGhast.getItemBySlot(EquipmentSlot.BODY).copy();
         happyGhastRenderState.isRidden = happyGhast.isVehicle();
+        happyGhastRenderState.isLeashHolder = happyGhast.isLeashHolder();
     }
 }
 
