@@ -733,15 +733,15 @@ public class DebugScreenOverlay {
 
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .createCommandEncoder()
-                .createRenderPass(gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
+                .createRenderPass(() -> "3d crosshair", gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
             renderPass.setPipeline(renderPipeline);
             RenderSystem.bindDefaultUniforms(renderPass);
             renderPass.setVertexBuffer(0, this.crosshairBuffer);
             renderPass.setIndexBuffer(gpuBuffer, this.crosshairIndicies.type());
             renderPass.setUniform("DynamicTransforms", gpuBufferSlices[0]);
-            renderPass.drawIndexed(0, 18);
+            renderPass.drawIndexed(0, 0, 18, 1);
             renderPass.setUniform("DynamicTransforms", gpuBufferSlices[1]);
-            renderPass.drawIndexed(0, 18);
+            renderPass.drawIndexed(0, 0, 18, 1);
         }
 
         matrix4fStack.popMatrix();

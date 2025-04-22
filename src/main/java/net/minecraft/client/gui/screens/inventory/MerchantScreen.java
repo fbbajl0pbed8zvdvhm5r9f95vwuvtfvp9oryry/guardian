@@ -178,6 +178,7 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
                     ItemStack itemStack3 = merchantOffer.getCostB();
                     ItemStack itemStack4 = merchantOffer.getResult();
                     int p = m + 2;
+                    guiGraphics.depthTreeUp();
                     this.renderAndDecorateCostA(guiGraphics, itemStack2, itemStack, n, p);
                     if (!itemStack3.isEmpty()) {
                         guiGraphics.renderFakeItem(itemStack3, k + 5 + 35, p);
@@ -187,6 +188,7 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
                     this.renderButtonArrows(guiGraphics, merchantOffer, k, p);
                     guiGraphics.renderFakeItem(itemStack4, k + 5 + 68, p);
                     guiGraphics.renderItemDecorations(this.font, itemStack4, k + 5 + 68, p);
+                    guiGraphics.depthTreeBack();
                     m += 20;
                     o++;
                 } else {
@@ -201,7 +203,7 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
             }
 
             if (merchantOffer2.isOutOfStock() && this.isHovering(186, 35, 22, 21, i, j) && this.menu.canRestock()) {
-                guiGraphics.renderTooltip(this.font, DEPRECATED_TOOLTIP, i, j);
+                guiGraphics.setTooltipForNextFrame(this.font, DEPRECATED_TOOLTIP, i, j);
             }
 
             for (MerchantScreen.TradeOfferButton tradeOfferButton : this.tradeOfferButtons) {
@@ -231,7 +233,10 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
         } else {
             guiGraphics.renderItemDecorations(this.font, itemStack2, i, j, itemStack2.getCount() == 1 ? "1" : null);
             guiGraphics.renderItemDecorations(this.font, itemStack, i + 14, j, itemStack.getCount() == 1 ? "1" : null);
+            guiGraphics.depthTreePushCheckpoint();
+            guiGraphics.depthTreeUpToTop();
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, DISCOUNT_STRIKETHRUOGH_SPRITE, i + 7, j + 12, 9, 2);
+            guiGraphics.depthTreeBackToCheckpoint();
         }
     }
 
@@ -300,15 +305,15 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
             if (this.isHovered && MerchantScreen.this.menu.getOffers().size() > this.index + MerchantScreen.this.scrollOff) {
                 if (i < this.getX() + 20) {
                     ItemStack itemStack = MerchantScreen.this.menu.getOffers().get(this.index + MerchantScreen.this.scrollOff).getCostA();
-                    guiGraphics.renderTooltip(MerchantScreen.this.font, itemStack, i, j);
+                    guiGraphics.setTooltipForNextFrame(MerchantScreen.this.font, itemStack, i, j);
                 } else if (i < this.getX() + 50 && i > this.getX() + 30) {
                     ItemStack itemStack2 = MerchantScreen.this.menu.getOffers().get(this.index + MerchantScreen.this.scrollOff).getCostB();
                     if (!itemStack2.isEmpty()) {
-                        guiGraphics.renderTooltip(MerchantScreen.this.font, itemStack2, i, j);
+                        guiGraphics.setTooltipForNextFrame(MerchantScreen.this.font, itemStack2, i, j);
                     }
                 } else if (i > this.getX() + 65) {
                     ItemStack itemStack3 = MerchantScreen.this.menu.getOffers().get(this.index + MerchantScreen.this.scrollOff).getResult();
-                    guiGraphics.renderTooltip(MerchantScreen.this.font, itemStack3, i, j);
+                    guiGraphics.setTooltipForNextFrame(MerchantScreen.this.font, itemStack3, i, j);
                 }
             }
         }

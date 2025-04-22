@@ -119,7 +119,7 @@ public class SkyRenderer implements AutoCloseable {
 
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .createCommandEncoder()
-                .createRenderPass(gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
+                .createRenderPass(() -> "Sky disc", gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
             renderPass.setPipeline(RenderPipelines.SKY);
             RenderSystem.bindDefaultUniforms(renderPass);
             renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
@@ -139,7 +139,7 @@ public class SkyRenderer implements AutoCloseable {
 
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .createCommandEncoder()
-                .createRenderPass(gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
+                .createRenderPass(() -> "Sky dark", gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
             renderPass.setPipeline(RenderPipelines.SKY);
             RenderSystem.bindDefaultUniforms(renderPass);
             renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
@@ -207,13 +207,13 @@ public class SkyRenderer implements AutoCloseable {
 
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .createCommandEncoder()
-                .createRenderPass(gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
+                .createRenderPass(() -> "Stars", gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
             renderPass.setPipeline(renderPipeline);
             RenderSystem.bindDefaultUniforms(renderPass);
             renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
             renderPass.setVertexBuffer(0, this.starBuffer);
             renderPass.setIndexBuffer(gpuBuffer, this.starIndices.type());
-            renderPass.drawIndexed(0, this.starIndexCount);
+            renderPass.drawIndexed(0, 0, this.starIndexCount, 1);
         }
 
         matrix4fStack.popMatrix();
@@ -293,14 +293,14 @@ public class SkyRenderer implements AutoCloseable {
 
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .createCommandEncoder()
-                .createRenderPass(gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
+                .createRenderPass(() -> "End sky", gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
             renderPass.setPipeline(RenderPipelines.END_SKY);
             RenderSystem.bindDefaultUniforms(renderPass);
             renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
             renderPass.bindSampler("Sampler0", abstractTexture.getTexture());
             renderPass.setVertexBuffer(0, this.endSkyBuffer);
             renderPass.setIndexBuffer(gpuBuffer, autoStorageIndexBuffer.type());
-            renderPass.drawIndexed(0, 36);
+            renderPass.drawIndexed(0, 0, 36, 1);
         }
     }
 

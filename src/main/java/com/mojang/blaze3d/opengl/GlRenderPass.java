@@ -10,6 +10,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -32,6 +33,7 @@ public class GlRenderPass implements RenderPass {
     protected final HashMap<String, GpuBufferSlice> uniforms = new HashMap<>();
     protected final HashMap<String, GpuTexture> samplers = new HashMap<>();
     protected final Set<String> dirtyUniforms = new HashSet<>();
+    protected int pushedDebugGroups;
 
     public GlRenderPass(GlCommandEncoder glCommandEncoder, boolean bl) {
         this.encoder = glCommandEncoder;
@@ -40,6 +42,30 @@ public class GlRenderPass implements RenderPass {
 
     public boolean hasDepthTexture() {
         return this.hasDepthTexture;
+    }
+
+    @Override
+    public void pushDebugGroup(Supplier<String> supplier) {
+        if (this.closed) {
+            throw new IllegalStateException("Can't use a closed render pass");
+        }
+
+        this.pushedDebugGroups++;
+        this.encoder.getDevice().debugLabels().pushDebugGroup(supplier);
+    }
+
+    @Override
+    public void popDebugGroup() {
+        if (this.closed) {
+            throw new IllegalStateException("Can't use a closed render pass");
+        }
+
+        if (this.pushedDebugGroups == 0) {
+            throw new IllegalStateException("Can't pop more debug groups than was pushed!");
+        }
+
+        this.pushedDebugGroups--;
+        this.encoder.getDevice().debugLabels().popDebugGroup();
     }
 
     @Override
@@ -126,21 +152,12 @@ public class GlRenderPass implements RenderPass {
     }
 
     @Override
-    public void drawIndexed(int i, int j) {
+    public void drawIndexed(int i, int j, int k, int l) {
         if (this.closed) {
             throw new IllegalStateException("Can't use a closed render pass");
         }
 
-        this.encoder.executeDraw(this, i, j, this.indexType, 1);
-    }
-
-    @Override
-    public void drawIndexed(int i, int j, int k) {
-        if (this.closed) {
-            throw new IllegalStateException("Can't use a closed render pass");
-        }
-
-        this.encoder.executeDraw(this, i, j, this.indexType, k);
+        this.encoder.executeDraw(this, i, j, k, this.indexType, l);
     }
 
     @Override
@@ -160,12 +177,16 @@ public class GlRenderPass implements RenderPass {
             throw new IllegalStateException("Can't use a closed render pass");
         }
 
-        this.encoder.executeDraw(this, i, j, null, 1);
+        this.encoder.executeDraw(this, i, 0, j, null, 1);
     }
 
     @Override
     public void close() {
         if (!this.closed) {
+            if (this.pushedDebugGroups > 0) {
+                throw new IllegalStateException("Render pass had debug groups left open!");
+            }
+
             this.closed = true;
             this.encoder.finishRenderPass();
         }

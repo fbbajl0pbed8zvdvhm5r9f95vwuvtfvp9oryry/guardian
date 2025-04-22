@@ -360,7 +360,7 @@ public class StatsScreen extends Screen {
                     }
 
                     Item item = itemRow.getItem();
-                    guiGraphics.renderTooltip(StatsScreen.this.font, item.getName(), i, j, item.components().get(DataComponents.TOOLTIP_STYLE));
+                    guiGraphics.setTooltipForNextFrame(StatsScreen.this.font, item.getName(), i, j, item.components().get(DataComponents.TOOLTIP_STYLE));
                 } else {
                     Component component = null;
                     int l = i - k;
@@ -374,7 +374,7 @@ public class StatsScreen extends Screen {
                     }
 
                     if (component != null) {
-                        guiGraphics.renderTooltip(StatsScreen.this.font, component, i, j);
+                        guiGraphics.setTooltipForNextFrame(StatsScreen.this.font, component, i, j);
                     }
                 }
             }

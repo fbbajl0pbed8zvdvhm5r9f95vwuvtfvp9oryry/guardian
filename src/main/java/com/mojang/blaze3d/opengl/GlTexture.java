@@ -17,9 +17,9 @@ public class GlTexture extends GpuTexture {
     protected boolean closed;
     protected boolean modesDirty = true;
 
-    protected GlTexture(String string, TextureFormat textureFormat, int i, int j, int k, int l) {
-        super(string, textureFormat, i, j, k);
-        this.id = l;
+    protected GlTexture(int i, String string, TextureFormat textureFormat, int j, int k, int l, int m) {
+        super(i, string, textureFormat, j, k, l);
+        this.id = m;
     }
 
     @Override

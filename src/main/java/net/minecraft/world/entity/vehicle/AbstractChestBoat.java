@@ -75,11 +75,9 @@ public abstract class AbstractChestBoat extends AbstractBoat implements HasCusto
 
     @Override
     public InteractionResult interact(Player player, InteractionHand interactionHand) {
-        if (!player.isSecondaryUseActive()) {
-            InteractionResult interactionResult = super.interact(player, interactionHand);
-            if (interactionResult != InteractionResult.PASS) {
-                return interactionResult;
-            }
+        InteractionResult interactionResult = super.interact(player, interactionHand);
+        if (interactionResult != InteractionResult.PASS) {
+            return interactionResult;
         }
 
         if (this.canAddPassenger(player) && !player.isSecondaryUseActive()) {

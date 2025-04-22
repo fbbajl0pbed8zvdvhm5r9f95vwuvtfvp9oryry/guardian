@@ -290,17 +290,18 @@ public class TitleScreen extends Screen {
         int k = Mth.ceil(g * 255.0F) << 24;
         if ((k & -67108864) == 0) {
             if (this.logoRenderer.keepLogoThroughFade()) {
+                guiGraphics.depthTreeUp();
                 this.logoRenderer.renderLogo(guiGraphics, this.width, 1.0F);
+                guiGraphics.depthTreeBack();
             }
         } else {
+            guiGraphics.depthTreePushCheckpoint();
+            guiGraphics.depthTreeUp();
             super.render(guiGraphics, i, j, f);
-            guiGraphics.depthTreeDown();
             this.logoRenderer.renderLogo(guiGraphics, this.width, g);
-            guiGraphics.depthTreeBack();
             if (this.splash != null && !this.minecraft.options.hideSplashTexts().get()) {
                 guiGraphics.depthTreeUp();
                 this.splash.render(guiGraphics, this.width, this.font, k);
-                guiGraphics.depthTreeBack();
             }
 
             String string = "Minecraft " + SharedConstants.getCurrentVersion().name();
@@ -318,6 +319,8 @@ public class TitleScreen extends Screen {
             if (this.realmsNotificationsEnabled() && g >= 1.0F) {
                 this.realmsNotificationsScreen.render(guiGraphics, i, j, f);
             }
+
+            guiGraphics.depthTreeBackToCheckpoint();
         }
     }
 

@@ -221,11 +221,13 @@ public class SocialInteractionsScreen extends Screen {
     @Override
     public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
         super.renderBackground(guiGraphics, i, j, f);
+        guiGraphics.depthTreePushCheckpoint();
+        guiGraphics.depthTreeUpToTop();
         int k = this.marginX() + 3;
         guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND_SPRITE, k, 64, 236, this.windowHeight() + 16);
         guiGraphics.depthTreeUp();
         guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, SEARCH_SPRITE, k + 10, 76, 12, 12);
-        guiGraphics.depthTreeBack();
+        guiGraphics.depthTreeBackToCheckpoint();
     }
 
     @Override

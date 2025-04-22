@@ -9,11 +9,11 @@ import net.minecraft.world.entity.ai.memory.WalkTarget;
 
 public class BabyFollowAdult {
     public static OneShot<LivingEntity> create(UniformInt uniformInt, float f) {
-        return create(uniformInt, livingEntity -> f, MemoryModuleType.NEAREST_VISIBLE_ADULT);
+        return create(uniformInt, livingEntity -> f, MemoryModuleType.NEAREST_VISIBLE_ADULT, false);
     }
 
     public static OneShot<LivingEntity> create(
-        UniformInt uniformInt, Function<LivingEntity, Float> function, MemoryModuleType<? extends LivingEntity> memoryModuleType
+        UniformInt uniformInt, Function<LivingEntity, Float> function, MemoryModuleType<? extends LivingEntity> memoryModuleType, boolean bl
     ) {
         return BehaviorBuilder.create(
             instance -> instance.group(
@@ -29,9 +29,9 @@ public class BabyFollowAdult {
                             if (livingEntity.closerThan(livingEntity2, uniformInt.getMaxValue() + 1)
                                 && !livingEntity.closerThan(livingEntity2, uniformInt.getMinValue())) {
                                 WalkTarget walkTarget = new WalkTarget(
-                                    new EntityTracker(livingEntity2, false), function.apply(livingEntity), uniformInt.getMinValue() - 1
+                                    new EntityTracker(livingEntity2, bl, bl), function.apply(livingEntity), uniformInt.getMinValue() - 1
                                 );
-                                memoryAccessor2.set(new EntityTracker(livingEntity2, true));
+                                memoryAccessor2.set(new EntityTracker(livingEntity2, true, bl));
                                 memoryAccessor3.set(walkTarget);
                                 return true;
                             } else {

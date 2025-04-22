@@ -73,7 +73,7 @@ public class GhostSlots {
             GhostSlots.GhostSlot ghostSlot = this.ingredients.get(slot);
             if (ghostSlot != null) {
                 ItemStack itemStack = ghostSlot.getItem(this.slotSelectTime.currentIndex());
-                guiGraphics.renderComponentTooltip(
+                guiGraphics.setComponentTooltipForNextFrame(
                     minecraft.font, Screen.getTooltipFromItem(minecraft, itemStack), i, j, itemStack.get(DataComponents.TOOLTIP_STYLE)
                 );
             }

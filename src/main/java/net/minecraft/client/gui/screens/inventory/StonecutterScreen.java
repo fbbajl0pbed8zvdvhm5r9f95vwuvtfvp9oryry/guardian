@@ -87,7 +87,7 @@ public class StonecutterScreen extends AbstractContainerScreen<StonecutterMenu> 
                 if (i >= p && i < p + 16 && j >= q && j < q + 18) {
                     ContextMap contextMap = SlotDisplayContext.fromLevel(this.minecraft.level);
                     SlotDisplay slotDisplay = singleInputSet.entries().get(n).recipe().optionDisplay();
-                    guiGraphics.renderTooltip(this.font, slotDisplay.resolveForFirstStack(contextMap), i, j);
+                    guiGraphics.setTooltipForNextFrame(this.font, slotDisplay.resolveForFirstStack(contextMap), i, j);
                 }
             }
         }

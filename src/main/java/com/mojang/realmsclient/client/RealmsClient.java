@@ -12,15 +12,22 @@ import com.mojang.realmsclient.dto.PendingInvite;
 import com.mojang.realmsclient.dto.PendingInvitesList;
 import com.mojang.realmsclient.dto.PingResult;
 import com.mojang.realmsclient.dto.PlayerInfo;
+import com.mojang.realmsclient.dto.PreferredRegionsDto;
+import com.mojang.realmsclient.dto.RealmsConfigurationDto;
 import com.mojang.realmsclient.dto.RealmsDescriptionDto;
 import com.mojang.realmsclient.dto.RealmsNews;
 import com.mojang.realmsclient.dto.RealmsNotification;
+import com.mojang.realmsclient.dto.RealmsRegion;
 import com.mojang.realmsclient.dto.RealmsServer;
 import com.mojang.realmsclient.dto.RealmsServerAddress;
 import com.mojang.realmsclient.dto.RealmsServerList;
 import com.mojang.realmsclient.dto.RealmsServerPlayerLists;
+import com.mojang.realmsclient.dto.RealmsSetting;
+import com.mojang.realmsclient.dto.RealmsSlotUpdateDto;
 import com.mojang.realmsclient.dto.RealmsWorldOptions;
 import com.mojang.realmsclient.dto.RealmsWorldResetDto;
+import com.mojang.realmsclient.dto.RegionDataDto;
+import com.mojang.realmsclient.dto.RegionSelectionPreferenceDto;
 import com.mojang.realmsclient.dto.ServerActivityList;
 import com.mojang.realmsclient.dto.Subscription;
 import com.mojang.realmsclient.dto.UploadInfo;
@@ -67,6 +74,7 @@ public class RealmsClient {
     private static final String ACTIVITIES_RESOURCE = "activities";
     private static final String OPS_RESOURCE = "ops";
     private static final String REGIONS_RESOURCE = "regions/ping/stat";
+    private static final String PREFERRED_REGION_RESOURCE = "regions/preferredRegions";
     private static final String TRIALS_RESOURCE = "trial";
     private static final String NOTIFICATIONS_RESOURCE = "notifications";
     private static final String FEATURE_FLAGS_RESOURCE = "feature/v1";
@@ -90,7 +98,7 @@ public class RealmsClient {
     private static final String PATH_ACCEPT_INVITE = "/accept/$INVITATION_ID";
     private static final String PATH_REJECT_INVITE = "/reject/$INVITATION_ID";
     private static final String PATH_UNINVITE_MYSELF = "/$WORLD_ID";
-    private static final String PATH_WORLD_UPDATE = "/$WORLD_ID";
+    private static final String PATH_WORLD_CONFIGURE = "/$WORLD_ID/configuration";
     private static final String PATH_SLOT = "/$WORLD_ID/slot/$SLOT_ID";
     private static final String PATH_WORLD_OPEN = "/$WORLD_ID/open";
     private static final String PATH_WORLD_CLOSE = "/$WORLD_ID/close";
@@ -168,19 +176,19 @@ public class RealmsClient {
         }
 
         String string2 = this.execute(Request.get(string));
-        return RealmsServerList.parse(string2);
+        return RealmsServerList.parse(GSON, string2);
     }
 
     public List<RealmsServer> listSnapshotEligibleRealms() throws RealmsServiceException {
         String string = this.url("worlds/listPrereleaseEligibleWorlds");
         String string2 = this.execute(Request.get(string));
-        return RealmsServerList.parse(string2).servers;
+        return RealmsServerList.parse(GSON, string2).servers;
     }
 
     public RealmsServer createSnapshotRealm(Long long_) throws RealmsServiceException {
         String string = String.valueOf(long_);
         String string2 = this.url("worlds" + "/$PARENT_WORLD_ID/createPrereleaseRealm".replace("$PARENT_WORLD_ID", string));
-        return RealmsServer.parse(this.execute(Request.post(string2, string)));
+        return RealmsServer.parse(GSON, this.execute(Request.post(string2, string)));
     }
 
     public List<RealmsNotification> getNotifications() throws RealmsServiceException {
@@ -214,7 +222,32 @@ public class RealmsClient {
     public RealmsServer getOwnRealm(long l) throws RealmsServiceException {
         String string = this.url("worlds" + "/$ID".replace("$ID", String.valueOf(l)));
         String string2 = this.execute(Request.get(string));
-        return RealmsServer.parse(string2);
+        return RealmsServer.parse(GSON, string2);
+    }
+
+    public PreferredRegionsDto getPreferredRegionSelections() throws RealmsServiceException {
+        String string = this.url("regions/preferredRegions");
+        String string2 = this.execute(Request.get(string));
+
+        try {
+            PreferredRegionsDto preferredRegionsDto = GSON.fromJson(string2, PreferredRegionsDto.class);
+            if (preferredRegionsDto == null) {
+                return PreferredRegionsDto.empty();
+            }
+
+            Set<RealmsRegion> set = preferredRegionsDto.regionData().stream().map(RegionDataDto::region).collect(Collectors.toSet());
+
+            for (RealmsRegion realmsRegion : RealmsRegion.values()) {
+                if (realmsRegion != RealmsRegion.INVALID_REGION && !set.contains(realmsRegion)) {
+                    LOGGER.debug("No realms region matching {} in server response", realmsRegion);
+                }
+            }
+
+            return preferredRegionsDto;
+        } catch (Exception exception) {
+            LOGGER.error("Could not parse PreferredRegionSelections: {}", exception.getMessage());
+            return PreferredRegionsDto.empty();
+        }
     }
 
     public ServerActivityList getActivity(long l) throws RealmsServiceException {
@@ -274,7 +307,7 @@ public class RealmsClient {
         playerInfo.setName(string);
         String string2 = this.url("invites" + "/$WORLD_ID".replace("$WORLD_ID", String.valueOf(l)));
         String string3 = this.execute(Request.post(string2, GSON.toJson(playerInfo)));
-        return RealmsServer.parse(string3);
+        return RealmsServer.parse(GSON, string3);
     }
 
     public BackupList backupsFor(long l) throws RealmsServiceException {
@@ -283,15 +316,30 @@ public class RealmsClient {
         return BackupList.parse(string2);
     }
 
-    public void update(long l, String string, String string2) throws RealmsServiceException {
+    public void updateConfiguration(
+        long l,
+        String string,
+        String string2,
+        @Nullable RegionSelectionPreferenceDto regionSelectionPreferenceDto,
+        int i,
+        RealmsWorldOptions realmsWorldOptions,
+        List<RealmsSetting> list
+    ) throws RealmsServiceException {
+        RegionSelectionPreferenceDto regionSelectionPreferenceDto2 = regionSelectionPreferenceDto != null
+            ? regionSelectionPreferenceDto
+            : new RegionSelectionPreferenceDto(RegionSelectionPreferenceDto.RegionSelectionPreference.DEFAULT_SELECTION, null);
         RealmsDescriptionDto realmsDescriptionDto = new RealmsDescriptionDto(string, string2);
-        String string3 = this.url("worlds" + "/$WORLD_ID".replace("$WORLD_ID", String.valueOf(l)));
-        this.execute(Request.post(string3, GSON.toJson(realmsDescriptionDto)));
+        RealmsSlotUpdateDto realmsSlotUpdateDto = new RealmsSlotUpdateDto(i, realmsWorldOptions, RealmsSetting.isHardcore(list));
+        RealmsConfigurationDto realmsConfigurationDto = new RealmsConfigurationDto(
+            realmsSlotUpdateDto, list, regionSelectionPreferenceDto2, realmsDescriptionDto
+        );
+        String string3 = this.url("worlds" + "/$WORLD_ID/configuration".replace("$WORLD_ID", String.valueOf(l)));
+        this.execute(Request.post(string3, GSON.toJson(realmsConfigurationDto)));
     }
 
-    public void updateSlot(long l, int i, RealmsWorldOptions realmsWorldOptions) throws RealmsServiceException {
+    public void updateSlot(long l, int i, RealmsWorldOptions realmsWorldOptions, List<RealmsSetting> list) throws RealmsServiceException {
         String string = this.url("worlds" + "/$WORLD_ID/slot/$SLOT_ID".replace("$WORLD_ID", String.valueOf(l)).replace("$SLOT_ID", String.valueOf(i)));
-        String string2 = realmsWorldOptions.toJson();
+        String string2 = GSON.toJson(new RealmsSlotUpdateDto(i, realmsWorldOptions, RealmsSetting.isHardcore(list)));
         this.execute(Request.post(string, string2));
     }
 

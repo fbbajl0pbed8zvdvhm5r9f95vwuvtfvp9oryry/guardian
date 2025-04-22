@@ -104,6 +104,10 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
         return this.tabButtons;
     }
 
+    public List<Tab> getTabs() {
+        return this.tabs;
+    }
+
     @Override
     public NarratableEntry.NarrationPriority narrationPriority() {
         return this.tabButtons.stream().map(AbstractWidget::narrationPriority).max(Comparator.naturalOrder()).orElse(NarratableEntry.NarrationPriority.NONE);

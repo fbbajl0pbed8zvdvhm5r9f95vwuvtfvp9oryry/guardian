@@ -334,9 +334,9 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
             int t = r - s - 5;
             guiGraphics.drawString(this.minecraft.font, component, t, j + 1, -8355712);
             if (this.statusIconTooltip != null && n >= r && n <= r + 10 && o >= j && o <= j + 8) {
-                this.screen.setTooltipForNextRenderPass(this.statusIconTooltip);
+                guiGraphics.setTooltipForNextFrame(this.statusIconTooltip, n, o);
             } else if (this.onlinePlayersTooltip != null && n >= t && n <= t + s && o >= j && o <= j - 1 + 9) {
-                this.screen.setTooltipForNextRenderPass(Lists.transform(this.onlinePlayersTooltip, Component::getVisualOrderText));
+                guiGraphics.setTooltipForNextFrame(Lists.transform(this.onlinePlayersTooltip, Component::getVisualOrderText), n, o);
             }
 
             if (this.minecraft.options.touchscreen().get() || bl) {

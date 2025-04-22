@@ -15,6 +15,7 @@ import org.apache.commons.lang3.mutable.MutableInt;
 @Environment(EnvType.CLIENT)
 public class GuiRenderState {
     private final List<GuiRenderState.Node> strata = new ArrayList<>();
+    private int firstStratumAfterBlur = Integer.MAX_VALUE;
     private GuiRenderState.Node current;
     private final List<GuiRenderState.Node> checkpointStack = new ArrayList<>();
     private final Set<Object> itemModelIdentities = new HashSet<>();
@@ -30,6 +31,14 @@ public class GuiRenderState {
 
         this.current = new GuiRenderState.Node(null);
         this.strata.add(this.current);
+    }
+
+    public void blurBeforeThisStratum() {
+        if (this.firstStratumAfterBlur != Integer.MAX_VALUE) {
+            throw new IllegalStateException("Can only blur once per frame");
+        }
+
+        this.firstStratumAfterBlur = this.strata.size() - 1;
     }
 
     public void up() {
@@ -98,7 +107,7 @@ public class GuiRenderState {
         return this.itemModelIdentities;
     }
 
-    public void forEachElement(GuiRenderState.LayeredElementConsumer layeredElementConsumer) {
+    public void forEachElement(GuiRenderState.LayeredElementConsumer layeredElementConsumer, GuiRenderState.TraverseRange traverseRange) {
         if (!this.checkpointStack.isEmpty()) {
             throw new IllegalStateException("Unused checkpoints in checkpoint stack. The GUI tree is most likely corrupted.");
         }
@@ -113,7 +122,7 @@ public class GuiRenderState {
                     layeredElementConsumer.accept(guiElementRenderState, i);
                 }
             }
-        });
+        }, traverseRange);
     }
 
     public void forEachItem(Consumer<GuiItemRenderState> consumer) {
@@ -126,7 +135,7 @@ public class GuiRenderState {
                     consumer.accept(guiItemRenderState);
                 }
             }
-        });
+        }, GuiRenderState.TraverseRange.ALL);
         this.current = node;
     }
 
@@ -140,7 +149,7 @@ public class GuiRenderState {
                     consumer.accept(guiTextRenderState);
                 }
             }
-        });
+        }, GuiRenderState.TraverseRange.ALL);
         this.current = node;
     }
 
@@ -154,7 +163,7 @@ public class GuiRenderState {
                     consumer.accept(pictureInPictureRenderState);
                 }
             }
-        });
+        }, GuiRenderState.TraverseRange.ALL);
         this.current = node;
     }
 
@@ -163,11 +172,20 @@ public class GuiRenderState {
             if (node.elementStates != null) {
                 node.elementStates.sort(comparator);
             }
-        });
+        }, GuiRenderState.TraverseRange.ALL);
     }
 
-    private void traverse(Consumer<GuiRenderState.Node> consumer) {
-        for (GuiRenderState.Node node : this.strata) {
+    private void traverse(Consumer<GuiRenderState.Node> consumer, GuiRenderState.TraverseRange traverseRange) {
+        int i = 0;
+        int j = this.strata.size();
+        if (traverseRange == GuiRenderState.TraverseRange.BEFORE_BLUR) {
+            j = Math.min(this.firstStratumAfterBlur, this.strata.size());
+        } else if (traverseRange == GuiRenderState.TraverseRange.AFTER_BLUR) {
+            i = this.firstStratumAfterBlur;
+        }
+
+        for (int k = i; k < j; k++) {
+            GuiRenderState.Node node = this.strata.get(k);
             this.traverse(node, consumer);
         }
     }
@@ -186,6 +204,7 @@ public class GuiRenderState {
     public void reset() {
         this.itemModelIdentities.clear();
         this.strata.clear();
+        this.firstStratumAfterBlur = Integer.MAX_VALUE;
         this.nextStratum();
     }
 
@@ -246,6 +265,13 @@ public class GuiRenderState {
 
             this.elementStates.add(guiElementRenderState);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum TraverseRange {
+        ALL,
+        BEFORE_BLUR,
+        AFTER_BLUR;
     }
 }
 

@@ -70,9 +70,9 @@ public abstract class TrackedWaypoint implements Waypoint {
         return new TrackedWaypoint.EmptyWaypoint(uUID);
     }
 
-    public abstract double yawAngleToEntity(Entity entity);
+    public abstract double yawAngleToCamera(Level level, TrackedWaypoint.Camera camera);
 
-    public abstract int pitchDirectionToEntity(Entity entity, TrackedWaypoint.Projector projector);
+    public abstract int pitchDirectionToCamera(Level level, TrackedWaypoint.Projector projector);
 
     public abstract double distanceSquared(Entity entity);
 
@@ -108,12 +108,12 @@ public abstract class TrackedWaypoint implements Waypoint {
         }
 
         @Override
-        public double yawAngleToEntity(Entity entity) {
-            return Mth.degreesDifference(Mth.wrapDegrees(entity.getYRot()), this.angle * (180.0F / (float)Math.PI));
+        public double yawAngleToCamera(Level level, TrackedWaypoint.Camera camera) {
+            return Mth.degreesDifference(camera.yaw(), this.angle * (180.0F / (float)Math.PI));
         }
 
         @Override
-        public int pitchDirectionToEntity(Entity entity, TrackedWaypoint.Projector projector) {
+        public int pitchDirectionToCamera(Level level, TrackedWaypoint.Projector projector) {
             double d = projector.projectHorizonToScreen();
             if (d < -1.0) {
                 return -1;
@@ -126,6 +126,12 @@ public abstract class TrackedWaypoint implements Waypoint {
         public double distanceSquared(Entity entity) {
             return Double.POSITIVE_INFINITY;
         }
+    }
+
+    public interface Camera {
+        float yaw();
+
+        Vec3 position();
     }
 
     static class ChunkWaypoint extends TrackedWaypoint {
@@ -156,20 +162,20 @@ public abstract class TrackedWaypoint implements Waypoint {
             VarInt.write(byteBuf, this.chunkPos.z);
         }
 
-        private Vec3 position(Entity entity) {
-            return Vec3.atCenterOf(this.chunkPos.getMiddleBlockPosition(entity.getBlockY()));
+        private Vec3 position(double d) {
+            return Vec3.atCenterOf(this.chunkPos.getMiddleBlockPosition((int)d));
         }
 
         @Override
-        public double yawAngleToEntity(Entity entity) {
-            Vec3 vec3 = entity.getEyePosition().subtract(this.position(entity)).rotateClockwise90();
-            float f = Mth.wrapDegrees(entity.getYRot());
-            float g = (float)Mth.atan2(vec3.z(), vec3.x()) * (180.0F / (float)Math.PI);
-            return Mth.degreesDifference(f, g);
+        public double yawAngleToCamera(Level level, TrackedWaypoint.Camera camera) {
+            Vec3 vec3 = camera.position();
+            Vec3 vec32 = vec3.subtract(this.position(vec3.y())).rotateClockwise90();
+            float f = (float)Mth.atan2(vec32.z(), vec32.x()) * (180.0F / (float)Math.PI);
+            return Mth.degreesDifference(camera.yaw(), f);
         }
 
         @Override
-        public int pitchDirectionToEntity(Entity entity, TrackedWaypoint.Projector projector) {
+        public int pitchDirectionToCamera(Level level, TrackedWaypoint.Projector projector) {
             double d = projector.projectHorizonToScreen();
             if (d < -1.0) {
                 return -1;
@@ -202,12 +208,12 @@ public abstract class TrackedWaypoint implements Waypoint {
         }
 
         @Override
-        public double yawAngleToEntity(Entity entity) {
+        public double yawAngleToCamera(Level level, TrackedWaypoint.Camera camera) {
             return Double.NaN;
         }
 
         @Override
-        public int pitchDirectionToEntity(Entity entity, TrackedWaypoint.Projector projector) {
+        public int pitchDirectionToCamera(Level level, TrackedWaypoint.Projector projector) {
             return 0;
         }
 
@@ -274,16 +280,15 @@ public abstract class TrackedWaypoint implements Waypoint {
         }
 
         @Override
-        public double yawAngleToEntity(Entity entity) {
-            Vec3 vec3 = entity.getEyePosition().subtract(this.position(entity.level())).rotateClockwise90();
-            float f = Mth.wrapDegrees(entity.getYRot());
-            float g = (float)Mth.atan2(vec3.z(), vec3.x()) * (180.0F / (float)Math.PI);
-            return Mth.degreesDifference(f, g);
+        public double yawAngleToCamera(Level level, TrackedWaypoint.Camera camera) {
+            Vec3 vec3 = camera.position().subtract(this.position(level)).rotateClockwise90();
+            float f = (float)Mth.atan2(vec3.z(), vec3.x()) * (180.0F / (float)Math.PI);
+            return Mth.degreesDifference(camera.yaw(), f);
         }
 
         @Override
-        public int pitchDirectionToEntity(Entity entity, TrackedWaypoint.Projector projector) {
-            Vec3 vec3 = projector.projectPointToScreen(this.position(entity.level()));
+        public int pitchDirectionToCamera(Level level, TrackedWaypoint.Projector projector) {
+            Vec3 vec3 = projector.projectPointToScreen(this.position(level));
             boolean bl = vec3.z > 1.0;
             double d = bl ? -vec3.y : vec3.y;
             if (d < -1.0) {

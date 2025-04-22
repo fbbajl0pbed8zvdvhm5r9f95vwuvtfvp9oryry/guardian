@@ -63,17 +63,12 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
                 && i < this.getX() + this.width
                 && j < this.getY() + this.height;
             this.renderWidget(guiGraphics, i, j, f);
-            this.tooltip.refreshTooltipForNextRenderPass(this.isHovered(), this.isFocused(), this.getRectangle());
+            this.tooltip.refreshTooltipForNextRenderPass(guiGraphics, i, j, this.isHovered(), this.isFocused(), this.getRectangle());
         }
     }
 
     public void setTooltip(@Nullable Tooltip tooltip) {
         this.tooltip.set(tooltip);
-    }
-
-    @Nullable
-    public Tooltip getTooltip() {
-        return this.tooltip.get();
     }
 
     public void setTooltipDelay(Duration duration) {

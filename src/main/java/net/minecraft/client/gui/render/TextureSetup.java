@@ -9,6 +9,7 @@ import net.minecraft.client.Minecraft;
 @Environment(EnvType.CLIENT)
 public record TextureSetup(@Nullable GpuTexture texure0, @Nullable GpuTexture texure1, @Nullable GpuTexture texure2) {
     private static final TextureSetup NO_TEXTURE_SETUP = new TextureSetup(null, null, null);
+    private static int sortKeySeed;
 
     public static TextureSetup singleTexture(GpuTexture gpuTexture) {
         return new TextureSetup(gpuTexture, null, null);
@@ -24,6 +25,14 @@ public record TextureSetup(@Nullable GpuTexture texure0, @Nullable GpuTexture te
 
     public static TextureSetup noTexture() {
         return NO_TEXTURE_SETUP;
+    }
+
+    public int getSortKey() {
+        return this.hashCode();
+    }
+
+    public static void updateSortKeySeed() {
+        sortKeySeed = Math.round(100000.0F * (float)Math.random());
     }
 }
 

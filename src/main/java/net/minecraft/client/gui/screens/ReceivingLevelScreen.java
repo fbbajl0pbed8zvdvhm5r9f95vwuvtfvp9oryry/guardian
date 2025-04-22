@@ -67,7 +67,7 @@ public class ReceivingLevelScreen extends Screen {
                 break;
             case OTHER:
                 this.renderPanorama(guiGraphics, f);
-                this.renderBlurredBackground();
+                this.renderBlurredBackground(guiGraphics);
                 this.renderMenuBackground(guiGraphics);
         }
     }

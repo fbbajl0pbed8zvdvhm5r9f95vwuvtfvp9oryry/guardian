@@ -8,6 +8,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -130,7 +131,7 @@ public class DriedGhastBlock extends HorizontalDirectionalBlock implements Simpl
         double e = blockPos.getY() + 0.5;
         double f = blockPos.getZ() + 0.5;
         if (!blockState.getValue(WATERLOGGED)) {
-            if (randomSource.nextInt(40) == 0) {
+            if (randomSource.nextInt(40) == 0 && level.getBlockState(blockPos.below()).is(BlockTags.TRIGGERS_AMBIENT_DRIED_GHAST_BLOCK_SOUNDS)) {
                 level.playLocalSound(d, e, f, SoundEvents.DRIED_GHAST_AMBIENT, SoundSource.AMBIENT, 1.0F, 1.0F, false);
             }
 

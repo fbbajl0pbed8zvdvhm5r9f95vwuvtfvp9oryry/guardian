@@ -83,46 +83,46 @@ public class GlDevice implements GpuDevice {
     }
 
     @Override
-    public GpuTexture createTexture(@Nullable Supplier<String> supplier, TextureFormat textureFormat, int i, int j, int k) {
-        return this.createTexture(this.debugLabels.exists() && supplier != null ? supplier.get() : null, textureFormat, i, j, k);
+    public GpuTexture createTexture(@Nullable Supplier<String> supplier, int i, TextureFormat textureFormat, int j, int k, int l) {
+        return this.createTexture(this.debugLabels.exists() && supplier != null ? supplier.get() : null, i, textureFormat, j, k, l);
     }
 
     @Override
-    public GpuTexture createTexture(@Nullable String string, TextureFormat textureFormat, int i, int j, int k) {
-        if (k < 1) {
+    public GpuTexture createTexture(@Nullable String string, int i, TextureFormat textureFormat, int j, int k, int l) {
+        if (l < 1) {
             throw new IllegalArgumentException("mipLevels must be at least 1");
         }
 
         GlStateManager.clearGlErrors();
-        int l = GlStateManager._genTexture();
+        int m = GlStateManager._genTexture();
         if (string == null) {
-            string = String.valueOf(l);
+            string = String.valueOf(m);
         }
 
-        GlStateManager._bindTexture(l);
-        GlStateManager._texParameter(3553, 33085, k - 1);
+        GlStateManager._bindTexture(m);
+        GlStateManager._texParameter(3553, 33085, l - 1);
         GlStateManager._texParameter(3553, 33082, 0);
-        GlStateManager._texParameter(3553, 33083, k - 1);
+        GlStateManager._texParameter(3553, 33083, l - 1);
         if (textureFormat.hasDepthAspect()) {
             GlStateManager._texParameter(3553, 34892, 0);
         }
 
-        for (int m = 0; m < k; m++) {
+        for (int n = 0; n < l; n++) {
             GlStateManager._texImage2D(
-                3553, m, GlConst.toGlInternalId(textureFormat), i >> m, j >> m, 0, GlConst.toGlExternalId(textureFormat), GlConst.toGlType(textureFormat), null
+                3553, n, GlConst.toGlInternalId(textureFormat), j >> n, k >> n, 0, GlConst.toGlExternalId(textureFormat), GlConst.toGlType(textureFormat), null
             );
         }
 
-        int n = GlStateManager._getError();
-        if (n == 1285) {
-            throw new GpuOutOfMemoryException("Could not allocate texture of " + i + "x" + j + " for " + string);
+        int o = GlStateManager._getError();
+        if (o == 1285) {
+            throw new GpuOutOfMemoryException("Could not allocate texture of " + j + "x" + k + " for " + string);
         }
 
-        if (n != 0) {
-            throw new IllegalStateException("OpenGL error " + n);
+        if (o != 0) {
+            throw new IllegalStateException("OpenGL error " + o);
         }
 
-        GlTexture glTexture = new GlTexture(string, textureFormat, i, j, k, l);
+        GlTexture glTexture = new GlTexture(i, string, textureFormat, j, k, l, m);
         this.debugLabels.applyLabel(glTexture);
         return glTexture;
     }

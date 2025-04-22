@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -28,8 +29,10 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.LargeFireball;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
@@ -253,10 +256,8 @@ public class Ghast extends Mob implements Enemy {
                 if (this.floatDuration-- <= 0) {
                     this.floatDuration = this.floatDuration + this.ghast.getRandom().nextInt(5) + 2;
                     Vec3 vec3 = new Vec3(this.wantedX - this.ghast.getX(), this.wantedY - this.ghast.getY(), this.wantedZ - this.ghast.getZ());
-                    double d = vec3.length();
-                    vec3 = vec3.normalize();
-                    if (this.canReach(vec3, Mth.ceil(d))) {
-                        this.ghast.setDeltaMovement(this.ghast.getDeltaMovement().add(vec3.scale(this.speed)));
+                    if (this.canReach(vec3)) {
+                        this.ghast.setDeltaMovement(this.ghast.getDeltaMovement().add(vec3.normalize().scale(this.speed)));
                     } else {
                         this.operation = MoveControl.Operation.WAIT;
                     }
@@ -264,24 +265,39 @@ public class Ghast extends Mob implements Enemy {
             }
         }
 
-        private boolean canReach(Vec3 vec3, int i) {
-            boolean bl = !this.ghast.level().noBlockCollision(this.ghast, this.ghast.getBoundingBox());
+        private boolean canReach(Vec3 vec3) {
             AABB aABB = this.ghast.getBoundingBox();
-
-            for (int j = 1; j < i; j++) {
-                aABB = aABB.move(vec3);
-                if (j == i - 1 && this.careful) {
-                    aABB = aABB.inflate(1.0);
-                } else if (bl && j < i - 1) {
-                    continue;
-                }
-
-                if (!this.ghast.level().noCollision(this.ghast, aABB, this.careful && !this.ghast.isInLiquid())) {
-                    return false;
+            AABB aABB2 = aABB.move(vec3);
+            if (this.careful) {
+                for (BlockPos blockPos : BlockPos.betweenClosed(aABB2.inflate(1.0))) {
+                    if (!this.blockTraversalPossible(this.ghast.level(), blockPos, false, false)) {
+                        return false;
+                    }
                 }
             }
 
-            return true;
+            boolean bl = this.ghast.isInWater();
+            boolean bl2 = this.ghast.isInLava();
+            Vec3 vec32 = this.ghast.position();
+            Vec3 vec33 = vec32.add(vec3);
+            return BlockGetter.forEachBlockIntersectedBetween(
+                vec32, vec33, aABB2, (blockPosx, i) -> aABB.intersects(blockPosx) ? true : this.blockTraversalPossible(this.ghast.level(), blockPosx, bl, bl2)
+            );
+        }
+
+        private boolean blockTraversalPossible(BlockGetter blockGetter, BlockPos blockPos, boolean bl, boolean bl2) {
+            BlockState blockState = blockGetter.getBlockState(blockPos);
+            if (blockState.isAir()) {
+                return true;
+            } else if (!this.careful) {
+                return blockState.getCollisionShape(blockGetter, blockPos).isEmpty();
+            } else if (blockState.is(Blocks.WATER)) {
+                return bl;
+            } else if (blockState.is(Blocks.LAVA)) {
+                return bl2;
+            } else {
+                return blockState.is(BlockTags.HAPPY_GHAST_AVOIDS) ? false : blockState.getCollisionShape(blockGetter, blockPos).isEmpty();
+            }
         }
     }
 

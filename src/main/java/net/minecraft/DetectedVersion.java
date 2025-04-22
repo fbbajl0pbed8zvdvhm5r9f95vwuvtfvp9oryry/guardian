@@ -20,11 +20,11 @@ public class DetectedVersion {
     private static WorldVersion createFromConstants() {
         return new WorldVersion.Simple(
             UUID.randomUUID().toString().replaceAll("-", ""),
-            "25w16a",
-            new DataVersion(4423, "main"),
+            "25w17a",
+            new DataVersion(4425, "main"),
             SharedConstants.getProtocolVersion(),
-            57,
-            73,
+            58,
+            74,
             new Date(),
             false
         );

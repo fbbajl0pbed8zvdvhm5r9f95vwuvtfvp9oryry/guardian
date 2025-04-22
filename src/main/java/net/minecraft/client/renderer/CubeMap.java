@@ -84,7 +84,7 @@ public class CubeMap {
 
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .createCommandEncoder()
-                .createRenderPass(gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
+                .createRenderPass(() -> "Cubemap", gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
             renderPass.setPipeline(renderPipeline);
             RenderSystem.bindDefaultUniforms(renderPass);
             renderPass.setVertexBuffer(0, this.cubeMapBuffer);
@@ -95,7 +95,7 @@ public class CubeMap {
 
                 for (int n = 0; n < 6; n++) {
                     renderPass.bindSampler("Sampler0", minecraft.getTextureManager().getTexture(this.sides.get(n)).getTexture());
-                    renderPass.drawIndexed(6 * n, 6);
+                    renderPass.drawIndexed(0, 6 * n, 6, 1);
                 }
             }
         }

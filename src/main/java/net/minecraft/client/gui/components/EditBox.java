@@ -383,12 +383,12 @@ public class EditBox extends AbstractWidget {
             int n = this.bordered ? this.getY() + (this.height - 8) / 2 : this.getY();
             int o = m;
             int p = Mth.clamp(this.highlightPos - this.displayPos, 0, string.length());
+            guiGraphics.depthTreePushCheckpoint();
             if (!string.isEmpty()) {
                 String string2 = bl ? string.substring(0, l) : string;
                 FormattedCharSequence formattedCharSequence = this.formatter.apply(string2, this.displayPos);
                 guiGraphics.depthTreeUp();
                 guiGraphics.drawString(this.font, formattedCharSequence, o, n, k);
-                guiGraphics.depthTreeBack();
                 o += this.font.width(formattedCharSequence) + 1;
             }
 
@@ -404,22 +404,18 @@ public class EditBox extends AbstractWidget {
             if (!string.isEmpty() && bl && l < string.length()) {
                 guiGraphics.depthTreeUp();
                 guiGraphics.drawString(this.font, this.formatter.apply(string.substring(l), this.cursorPos), o, n, k);
-                guiGraphics.depthTreeBack();
             }
 
             if (this.hint != null && string.isEmpty() && !this.isFocused()) {
                 guiGraphics.depthTreeUp();
                 guiGraphics.drawString(this.font, this.hint, o, n, k);
-                guiGraphics.depthTreeBack();
             }
 
             if (!bl3 && this.suggestion != null) {
                 guiGraphics.depthTreeUp();
                 guiGraphics.drawString(this.font, this.suggestion, q - 1, n, -8355712);
-                guiGraphics.depthTreeBack();
             }
 
-            guiGraphics.depthTreePushCheckpoint();
             if (p != l) {
                 int r = m + this.font.width(string.substring(0, p));
                 guiGraphics.depthTreeUp();

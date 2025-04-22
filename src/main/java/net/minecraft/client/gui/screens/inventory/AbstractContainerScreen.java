@@ -209,7 +209,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         if (this.hoveredSlot != null && this.hoveredSlot.hasItem()) {
             ItemStack itemStack = this.hoveredSlot.getItem();
             if (this.menu.getCarried().isEmpty() || this.showTooltipWithItemInHand(itemStack)) {
-                guiGraphics.renderTooltip(
+                guiGraphics.setTooltipForNextFrame(
                     this.font, this.getTooltipFromContainerItem(itemStack), itemStack.getTooltipImage(), i, j, itemStack.get(DataComponents.TOOLTIP_STYLE)
                 );
             }

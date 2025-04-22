@@ -1,10 +1,12 @@
-package com.mojang.realmsclient.gui.screens;
+package com.mojang.realmsclient.gui.screens.configuration;
 
 import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.client.RealmsClient;
 import com.mojang.realmsclient.dto.Backup;
 import com.mojang.realmsclient.dto.RealmsServer;
 import com.mojang.realmsclient.exception.RealmsServiceException;
+import com.mojang.realmsclient.gui.screens.RealmsLongRunningMcoTaskScreen;
+import com.mojang.realmsclient.gui.screens.RealmsPopups;
 import com.mojang.realmsclient.util.RealmsUtil;
 import com.mojang.realmsclient.util.task.DownloadTask;
 import com.mojang.realmsclient.util.task.RestoreTask;
@@ -149,7 +151,7 @@ public class RealmsBackupScreen extends RealmsScreen {
                                     this.slotId,
                                     Objects.requireNonNullElse(this.serverData.name, "")
                                         + " ("
-                                        + this.serverData.slots.get(this.serverData.activeSlot).getSlotName(this.serverData.activeSlot)
+                                        + this.serverData.slots.get(this.serverData.activeSlot).options.getSlotName(this.serverData.activeSlot)
                                         + ")",
                                     this
                                 )

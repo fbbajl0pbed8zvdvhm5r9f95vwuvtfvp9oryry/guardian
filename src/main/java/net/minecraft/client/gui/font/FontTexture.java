@@ -25,7 +25,7 @@ public class FontTexture extends AbstractTexture implements Dumpable {
     public FontTexture(Supplier<String> supplier, GlyphRenderTypes glyphRenderTypes, boolean bl) {
         this.colored = bl;
         this.root = new FontTexture.Node(0, 0, 256, 256);
-        this.texture = RenderSystem.getDevice().createTexture(supplier, bl ? TextureFormat.RGBA8 : TextureFormat.RED8, 256, 256, 1);
+        this.texture = RenderSystem.getDevice().createTexture(supplier, 7, bl ? TextureFormat.RGBA8 : TextureFormat.RED8, 256, 256, 1);
         this.texture.setTextureFilter(FilterMode.NEAREST, false);
         this.renderTypes = glyphRenderTypes;
     }

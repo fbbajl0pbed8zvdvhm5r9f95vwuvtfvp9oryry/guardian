@@ -44,16 +44,17 @@ public class TabButton extends AbstractWidget {
         );
         Font font = Minecraft.getInstance().font;
         int k = this.active ? -1 : -6250336;
-        guiGraphics.depthTreeUp();
+        guiGraphics.depthTreePushCheckpoint();
         if (this.isSelected()) {
+            guiGraphics.depthTreeUp();
             this.renderMenuBackground(guiGraphics, this.getX() + 2, this.getY() + 2, this.getRight() - 2, this.getBottom());
             guiGraphics.depthTreeUp();
             this.renderFocusUnderline(guiGraphics, font, k);
-            guiGraphics.depthTreeBack();
         }
 
+        guiGraphics.depthTreeUp();
         this.renderString(guiGraphics, font, k);
-        guiGraphics.depthTreeBack();
+        guiGraphics.depthTreeBackToCheckpoint();
     }
 
     protected void renderMenuBackground(GuiGraphics guiGraphics, int i, int j, int k, int l) {
@@ -78,6 +79,7 @@ public class TabButton extends AbstractWidget {
     @Override
     protected void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
         narrationElementOutput.add(NarratedElementType.TITLE, Component.translatable("gui.narrate.tab", this.tab.getTabTitle()));
+        narrationElementOutput.add(NarratedElementType.HINT, this.tab.getTabExtraNarration());
     }
 
     @Override

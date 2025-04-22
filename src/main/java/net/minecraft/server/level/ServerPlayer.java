@@ -34,6 +34,7 @@ import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponents;
@@ -127,6 +128,7 @@ import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.PositionMoveRotation;
 import net.minecraft.world.entity.Relative;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -959,16 +961,17 @@ public class ServerPlayer extends Player {
     }
 
     @Override
-    public void onAttributeModified(AttributeInstance attributeInstance) {
-        super.onAttributeModified(attributeInstance);
-        if (this.level() instanceof ServerLevel serverLevel && !this.firstTick && attributeInstance.getAttribute() == Attributes.WAYPOINT_RECEIVE_RANGE) {
-            ServerWaypointManager serverWaypointManager = serverLevel.getWaypointManager();
-            if (attributeInstance.getValue() > 0.0) {
+    protected void onAttributeUpdated(Holder<Attribute> holder) {
+        if (holder.is(Attributes.WAYPOINT_RECEIVE_RANGE)) {
+            ServerWaypointManager serverWaypointManager = this.serverLevel().getWaypointManager();
+            if (this.getAttributes().getValue(holder) > 0.0) {
                 serverWaypointManager.addPlayer(this);
             } else {
                 serverWaypointManager.removePlayer(this);
             }
         }
+
+        super.onAttributeUpdated(holder);
     }
 
     private static Optional<ServerPlayer.RespawnPosAngle> findRespawnAndUseSpawnBlock(

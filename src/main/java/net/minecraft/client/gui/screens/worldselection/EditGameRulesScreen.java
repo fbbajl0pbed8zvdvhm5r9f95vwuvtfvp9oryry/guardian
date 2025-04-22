@@ -313,7 +313,7 @@ public class EditGameRulesScreen extends Screen {
             super.renderWidget(guiGraphics, i, j, f);
             EditGameRulesScreen.RuleEntry ruleEntry = this.getHovered();
             if (ruleEntry != null && ruleEntry.tooltip != null) {
-                EditGameRulesScreen.this.setTooltipForNextRenderPass(ruleEntry.tooltip);
+                guiGraphics.setTooltipForNextFrame(ruleEntry.tooltip, i, j);
             }
         }
     }

@@ -232,6 +232,11 @@ public class HappyGhast extends Animal {
     }
 
     @Override
+    protected boolean canDispenserEquipIntoSlot(EquipmentSlot equipmentSlot) {
+        return equipmentSlot == EquipmentSlot.BODY;
+    }
+
+    @Override
     public InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
         if (this.isBaby()) {
             return super.mobInteract(player, interactionHand);
@@ -249,7 +254,7 @@ public class HappyGhast extends Animal {
             || this.isVehicle()
             || !this.isWearingBodyArmor()
             || EnchantmentHelper.has(this.getBodyArmorItem(), EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE) && !player.isCreative()) {
-            if (this.isWearingBodyArmor()) {
+            if (this.isWearingBodyArmor() && !player.isSecondaryUseActive()) {
                 this.doPlayerRide(player);
                 return InteractionResult.SUCCESS;
             } else {

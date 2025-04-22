@@ -258,6 +258,10 @@ public class AABB {
         );
     }
 
+    public boolean intersects(BlockPos blockPos) {
+        return this.intersects(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos.getX() + 1, blockPos.getY() + 1, blockPos.getZ() + 1);
+    }
+
     public boolean contains(Vec3 vec3) {
         return this.contains(vec3.x, vec3.y, vec3.z);
     }

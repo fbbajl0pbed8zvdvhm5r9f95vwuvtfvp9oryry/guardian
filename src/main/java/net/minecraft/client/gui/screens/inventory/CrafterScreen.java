@@ -95,7 +95,7 @@ public class CrafterScreen extends AbstractContainerScreen<CrafterMenu> {
             && this.menu.getCarried().isEmpty()
             && !this.hoveredSlot.hasItem()
             && !this.player.isSpectator()) {
-            guiGraphics.renderTooltip(this.font, DISABLED_SLOT_TOOLTIP, i, j);
+            guiGraphics.setTooltipForNextFrame(this.font, DISABLED_SLOT_TOOLTIP, i, j);
         }
     }
 

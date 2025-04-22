@@ -25,8 +25,8 @@ public class CachedPerspectiveProjectionMatrixBuffer implements AutoCloseable {
         this.zNear = f;
         this.zFar = g;
         GpuDevice gpuDevice = RenderSystem.getDevice();
-        this.buffer = gpuDevice.createBuffer(() -> "Projection matrix UBO " + string, 136, 64);
-        this.bufferSlice = this.buffer.slice(0, 64);
+        this.buffer = gpuDevice.createBuffer(() -> "Projection matrix UBO " + string, 136, RenderSystem.PROJECTION_MATRIX_UBO_SIZE);
+        this.bufferSlice = this.buffer.slice(0, RenderSystem.PROJECTION_MATRIX_UBO_SIZE);
     }
 
     public GpuBufferSlice getBuffer(int i, int j, float f) {
@@ -34,7 +34,7 @@ public class CachedPerspectiveProjectionMatrixBuffer implements AutoCloseable {
             Matrix4f matrix4f = this.createProjectionMatrix(i, j, f);
 
             try (MemoryStack memoryStack = MemoryStack.stackPush()) {
-                ByteBuffer byteBuffer = Std140Builder.onStack(memoryStack, 64).putMat4f(matrix4f).get();
+                ByteBuffer byteBuffer = Std140Builder.onStack(memoryStack, RenderSystem.PROJECTION_MATRIX_UBO_SIZE).putMat4f(matrix4f).get();
                 RenderSystem.getDevice().createCommandEncoder().writeToBuffer(this.buffer.slice(), byteBuffer);
             }
 

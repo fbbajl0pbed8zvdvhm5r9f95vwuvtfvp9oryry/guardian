@@ -21,9 +21,9 @@ import net.minecraft.resources.ResourceLocation;
 public interface GpuDevice {
     CommandEncoder createCommandEncoder();
 
-    GpuTexture createTexture(@Nullable Supplier<String> supplier, TextureFormat textureFormat, int i, int j, int k);
+    GpuTexture createTexture(@Nullable Supplier<String> supplier, int i, TextureFormat textureFormat, int j, int k, int l);
 
-    GpuTexture createTexture(@Nullable String string, TextureFormat textureFormat, int i, int j, int k);
+    GpuTexture createTexture(@Nullable String string, int i, TextureFormat textureFormat, int j, int k, int l);
 
     GpuBuffer createBuffer(@Nullable Supplier<String> supplier, int i, int j);
 

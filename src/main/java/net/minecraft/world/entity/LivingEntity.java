@@ -88,7 +88,6 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeMap;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.AttributeReceiver;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
@@ -139,7 +138,7 @@ import net.minecraft.world.waypoints.WaypointTransmitter;
 import org.jetbrains.annotations.Contract;
 import org.slf4j.Logger;
 
-public abstract class LivingEntity extends Entity implements Attackable, AttributeReceiver, WaypointTransmitter {
+public abstract class LivingEntity extends Entity implements Attackable, WaypointTransmitter {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String TAG_ACTIVE_EFFECTS = "active_effects";
     private static final ResourceLocation SPEED_MODIFIER_POWDER_SNOW_ID = ResourceLocation.withDefaultNamespace("powder_snow");
@@ -259,7 +258,7 @@ public abstract class LivingEntity extends Entity implements Attackable, Attribu
 
     protected LivingEntity(EntityType<? extends LivingEntity> entityType, Level level) {
         super(entityType, level);
-        this.attributes = new AttributeMap(DefaultAttributes.getSupplier(entityType), this);
+        this.attributes = new AttributeMap(DefaultAttributes.getSupplier(entityType));
         this.setHealth(this.getMaxHealth());
         this.equipment = this.createEquipment();
         this.blocksBuilding = true;
@@ -742,7 +741,9 @@ public abstract class LivingEntity extends Entity implements Attackable, Attribu
             compoundTag.store("equipment", EntityEquipment.CODEC, registryOps, this.equipment);
         }
 
-        compoundTag.store("locator_bar_icon", Waypoint.Icon.CODEC, registryOps, this.locatorBarIcon);
+        if (this.locatorBarIcon.hasData()) {
+            compoundTag.store("locator_bar_icon", Waypoint.Icon.CODEC, registryOps, this.locatorBarIcon);
+        }
     }
 
     @Nullable
@@ -1108,6 +1109,13 @@ public abstract class LivingEntity extends Entity implements Attackable, Attribu
             }
         } else if (holder.is(Attributes.SCALE)) {
             this.refreshDimensions();
+        } else if (holder.is(Attributes.WAYPOINT_TRANSMIT_RANGE) && this.level() instanceof ServerLevel serverLevel) {
+            ServerWaypointManager serverWaypointManager = serverLevel.getWaypointManager();
+            if (this.attributes.getValue(holder) > 0.0) {
+                serverWaypointManager.trackWaypoint(this);
+            } else {
+                serverWaypointManager.untrackWaypoint(this);
+            }
         }
     }
 
@@ -3712,30 +3720,21 @@ public abstract class LivingEntity extends Entity implements Attackable, Attribu
             return Optional.empty();
         } else if (WaypointTransmitter.doesSourceIgnoreReceiver(this, serverPlayer)) {
             return Optional.empty();
-        } else if (WaypointTransmitter.isReallyFar(this, serverPlayer)) {
-            return Optional.of(new WaypointTransmitter.EntityAzimuthConnection(this, this.locatorBarIcon, serverPlayer));
         } else {
-            return !WaypointTransmitter.isChunkVisible(this.chunkPosition(), serverPlayer)
-                ? Optional.of(new WaypointTransmitter.EntityChunkConnection(this, this.locatorBarIcon, serverPlayer))
-                : Optional.of(new WaypointTransmitter.EntityBlockConnection(this, this.locatorBarIcon, serverPlayer));
+            Waypoint.Icon icon = this.locatorBarIcon.cloneAndAssignStyle(this);
+            if (WaypointTransmitter.isReallyFar(this, serverPlayer)) {
+                return Optional.of(new WaypointTransmitter.EntityAzimuthConnection(this, icon, serverPlayer));
+            } else {
+                return !WaypointTransmitter.isChunkVisible(this.chunkPosition(), serverPlayer)
+                    ? Optional.of(new WaypointTransmitter.EntityChunkConnection(this, icon, serverPlayer))
+                    : Optional.of(new WaypointTransmitter.EntityBlockConnection(this, icon, serverPlayer));
+            }
         }
     }
 
     @Override
     public Waypoint.Icon waypointIcon() {
         return this.locatorBarIcon;
-    }
-
-    @Override
-    public void onAttributeModified(AttributeInstance attributeInstance) {
-        if (this.level() instanceof ServerLevel serverLevel && !this.firstTick && attributeInstance.getAttribute() == Attributes.WAYPOINT_TRANSMIT_RANGE) {
-            ServerWaypointManager serverWaypointManager = serverLevel.getWaypointManager();
-            if (attributeInstance.getValue() > 0.0) {
-                serverWaypointManager.trackWaypoint(this);
-            } else {
-                serverWaypointManager.untrackWaypoint(this);
-            }
-        }
     }
 
     public record Fallsounds(SoundEvent small, SoundEvent big) {

@@ -767,7 +767,7 @@ public class Items {
     public static final Item BLACK_CONCRETE_POWDER = registerBlock(Blocks.BLACK_CONCRETE_POWDER);
     public static final Item TURTLE_EGG = registerBlock(Blocks.TURTLE_EGG);
     public static final Item SNIFFER_EGG = registerBlock(Blocks.SNIFFER_EGG, properties -> properties.rarity(Rarity.UNCOMMON));
-    public static final Item DRIED_GHAST = registerBlock(Blocks.DRIED_GHAST, properties -> properties.rarity(Rarity.UNCOMMON));
+    public static final Item DRIED_GHAST = registerBlock(Blocks.DRIED_GHAST);
     public static final Item DEAD_TUBE_CORAL_BLOCK = registerBlock(Blocks.DEAD_TUBE_CORAL_BLOCK);
     public static final Item DEAD_BRAIN_CORAL_BLOCK = registerBlock(Blocks.DEAD_BRAIN_CORAL_BLOCK);
     public static final Item DEAD_BUBBLE_CORAL_BLOCK = registerBlock(Blocks.DEAD_BUBBLE_CORAL_BLOCK);

@@ -122,13 +122,15 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
         this.toolTip = null;
         super.render(guiGraphics, i, j, f);
+        guiGraphics.depthTreeUp();
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 12, -1);
-        if (this.toolTip != null) {
-            guiGraphics.renderTooltip(this.font, this.toolTip, i, j);
-        }
-
         if (this.pendingInvites.isDone() && this.pendingInvitationSelectionList.hasPendingInvites()) {
             guiGraphics.drawCenteredString(this.font, NO_PENDING_INVITES_TEXT, this.width / 2, this.height / 2 - 20, -1);
+        }
+
+        guiGraphics.depthTreeBack();
+        if (this.toolTip != null) {
+            guiGraphics.setTooltipForNextFrame(this.font, this.toolTip, i, j);
         }
     }
 

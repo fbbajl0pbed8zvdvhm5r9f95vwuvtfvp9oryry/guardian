@@ -3,6 +3,7 @@ package net.minecraft.client.renderer;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.buffers.Std140Builder;
+import com.mojang.blaze3d.buffers.Std140SizeCalculator;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.NativeImage;
@@ -37,15 +38,11 @@ import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class CloudRenderer extends SimplePreparableReloadListener<Optional<CloudRenderer.TextureData>> implements AutoCloseable {
-    public static final int FLAG_INSIDE_FACE = 16;
-    public static final int FLAG_USE_TOP_COLOR = 32;
+    private static final int FLAG_INSIDE_FACE = 16;
+    private static final int FLAG_USE_TOP_COLOR = 32;
+    private static final int MAX_RADIUS_CHUNKS = 128;
     private static final float CELL_SIZE_IN_BLOCKS = 12.0F;
-    public static final int RADIUS_BLOCKS = 2048;
-    private static final int CELL_RADIUS = Mth.ceil(170.66667F);
-    public static final int MAX_FACES_PER_CELL = 4;
-    public static final int MAX_CELLS = (CELL_RADIUS + 1) * 2 * (CELL_RADIUS + 1) * 2 / 2;
-    public static final int MAX_FACES = MAX_CELLS * 4 + 54;
-    public static final int UBO_SIZE = 48;
+    private static final int UBO_SIZE = new Std140SizeCalculator().putVec4().putVec3().putVec3().get();
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final ResourceLocation TEXTURE_LOCATION = ResourceLocation.withDefaultNamespace("textures/environment/clouds.png");
     private static final float BLOCKS_PER_SECOND = 0.6F;
@@ -65,8 +62,9 @@ public class CloudRenderer extends SimplePreparableReloadListener<Optional<Cloud
     private CloudRenderer.TextureData texture;
     private int instanceCount = 0;
     private final RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
-    private final MappableRingBuffer ubo = new MappableRingBuffer("Cloud UBO", 130, 48);
-    private final MappableRingBuffer utb = new MappableRingBuffer("Cloud UTB", 258, MAX_FACES * 3);
+    private final MappableRingBuffer ubo = new MappableRingBuffer(() -> "Cloud UBO", 130, UBO_SIZE);
+    @Nullable
+    private MappableRingBuffer utb;
 
     protected Optional<CloudRenderer.TextureData> prepare(ResourceManager resourceManager, ProfilerFiller profilerFiller) {
         try (
@@ -97,6 +95,13 @@ public class CloudRenderer extends SimplePreparableReloadListener<Optional<Cloud
             LOGGER.error("Failed to load cloud texture", iOException);
             return Optional.empty();
         }
+    }
+
+    private static int getSizeForCloudDistance(int i) {
+        int j = 4;
+        int k = (i + 1) * 2 * (i + 1) * 2 / 2;
+        int l = k * 4 + 54;
+        return l * 3;
     }
 
     protected void apply(Optional<CloudRenderer.TextureData> optional, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
@@ -130,10 +135,21 @@ public class CloudRenderer extends SimplePreparableReloadListener<Optional<Cloud
 
     public void render(int i, CloudStatus cloudStatus, float f, Vec3 vec3, float g) {
         if (this.texture != null) {
+            int j = Math.min(Minecraft.getInstance().options.cloudRange().get(), 128) * 16;
+            int k = Mth.ceil(j / 12.0F);
+            int l = getSizeForCloudDistance(k);
+            if (this.utb == null || this.utb.currentBuffer().size() != l) {
+                if (this.utb != null) {
+                    this.utb.close();
+                }
+
+                this.utb = new MappableRingBuffer(() -> "Cloud UTB", 258, l);
+            }
+
             float h = (float)(f - vec3.y);
-            float j = h + 4.0F;
+            float m = h + 4.0F;
             CloudRenderer.RelativeCameraPos relativeCameraPos;
-            if (j < 0.0F) {
+            if (m < 0.0F) {
                 relativeCameraPos = CloudRenderer.RelativeCameraPos.ABOVE_CLOUDS;
             } else if (h > 0.0F) {
                 relativeCameraPos = CloudRenderer.RelativeCameraPos.BELOW_CLOUDS;
@@ -143,30 +159,30 @@ public class CloudRenderer extends SimplePreparableReloadListener<Optional<Cloud
 
             double d = vec3.x + g * 0.030000001F;
             double e = vec3.z + 3.96F;
-            double k = this.texture.width * 12.0;
-            double l = this.texture.height * 12.0;
-            d -= Mth.floor(d / k) * k;
-            e -= Mth.floor(e / l) * l;
-            int m = Mth.floor(d / 12.0);
-            int n = Mth.floor(e / 12.0);
-            float o = (float)(d - m * 12.0F);
-            float p = (float)(e - n * 12.0F);
+            double n = this.texture.width * 12.0;
+            double o = this.texture.height * 12.0;
+            d -= Mth.floor(d / n) * n;
+            e -= Mth.floor(e / o) * o;
+            int p = Mth.floor(d / 12.0);
+            int q = Mth.floor(e / 12.0);
+            float r = (float)(d - p * 12.0F);
+            float s = (float)(e - q * 12.0F);
             boolean bl = cloudStatus == CloudStatus.FANCY;
             RenderPipeline renderPipeline = bl ? RenderPipelines.CLOUDS : RenderPipelines.FLAT_CLOUDS;
             if (this.needsRebuild
-                || m != this.prevCellX
-                || n != this.prevCellZ
+                || p != this.prevCellX
+                || q != this.prevCellZ
                 || relativeCameraPos != this.prevRelativeCameraPos
                 || cloudStatus != this.prevType) {
                 this.needsRebuild = false;
-                this.prevCellX = m;
-                this.prevCellZ = n;
+                this.prevCellX = p;
+                this.prevCellZ = q;
                 this.prevRelativeCameraPos = relativeCameraPos;
                 this.prevType = cloudStatus;
                 this.utb.rotate();
 
                 try (GpuBuffer.MappedView mappedView = RenderSystem.getDevice().createCommandEncoder().mapBuffer(this.utb.currentBuffer(), false, true)) {
-                    this.buildMesh(relativeCameraPos, mappedView.data(), m, n, bl);
+                    this.buildMesh(relativeCameraPos, mappedView.data(), p, q, bl, k);
                     this.instanceCount = mappedView.data().position() / 3;
                 }
             }
@@ -175,7 +191,7 @@ public class CloudRenderer extends SimplePreparableReloadListener<Optional<Cloud
                 try (GpuBuffer.MappedView mappedView2 = RenderSystem.getDevice().createCommandEncoder().mapBuffer(this.ubo.currentBuffer(), false, true)) {
                     Std140Builder.intoBuffer(mappedView2.data())
                         .putVec4(ARGB.redFloat(i), ARGB.greenFloat(i), ARGB.blueFloat(i), 1.0F)
-                        .putVec3(-o, h, -p)
+                        .putVec3(-r, h, -s)
                         .putVec3(12.0F, 4.0F, 12.0F);
                 }
 
@@ -197,7 +213,7 @@ public class CloudRenderer extends SimplePreparableReloadListener<Optional<Cloud
 
                 try (RenderPass renderPass = RenderSystem.getDevice()
                         .createCommandEncoder()
-                        .createRenderPass(gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
+                        .createRenderPass(() -> "Clouds", gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
                     renderPass.setPipeline(renderPipeline);
                     RenderSystem.bindDefaultUniforms(renderPass);
                     renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
@@ -207,32 +223,32 @@ public class CloudRenderer extends SimplePreparableReloadListener<Optional<Cloud
                     renderPass.setUniform("CloudFaces", this.utb.currentBuffer());
                     if (bl) {
                         renderPass.setPipeline(RenderPipelines.CLOUDS_DEPTH_ONLY);
-                        renderPass.drawIndexed(0, 6, this.instanceCount);
+                        renderPass.drawIndexed(0, 0, 6, this.instanceCount);
                     }
 
                     renderPass.setPipeline(renderPipeline);
-                    renderPass.drawIndexed(0, 6, this.instanceCount);
+                    renderPass.drawIndexed(0, 0, 6, this.instanceCount);
                 }
             }
         }
     }
 
-    private void buildMesh(CloudRenderer.RelativeCameraPos relativeCameraPos, ByteBuffer byteBuffer, int i, int j, boolean bl) {
+    private void buildMesh(CloudRenderer.RelativeCameraPos relativeCameraPos, ByteBuffer byteBuffer, int i, int j, boolean bl, int k) {
         if (this.texture != null) {
             long[] ls = this.texture.cells;
-            int k = this.texture.width;
-            int l = this.texture.height;
+            int l = this.texture.width;
+            int m = this.texture.height;
 
-            for (int m = -CELL_RADIUS; m <= CELL_RADIUS; m++) {
-                for (int n = -CELL_RADIUS; n <= CELL_RADIUS; n++) {
-                    int o = Math.floorMod(i + n, k);
-                    int p = Math.floorMod(j + m, l);
-                    long q = ls[o + p * k];
-                    if (q != 0L) {
+            for (int n = -k; n <= k; n++) {
+                for (int o = -k; o <= k; o++) {
+                    int p = Math.floorMod(i + o, l);
+                    int q = Math.floorMod(j + n, m);
+                    long r = ls[p + q * l];
+                    if (r != 0L) {
                         if (bl) {
-                            this.buildExtrudedCell(relativeCameraPos, byteBuffer, n, m, q);
+                            this.buildExtrudedCell(relativeCameraPos, byteBuffer, o, n, r);
                         } else {
-                            this.buildFlatCell(byteBuffer, n, m);
+                            this.buildFlatCell(byteBuffer, o, n);
                         }
                     }
                 }
@@ -295,7 +311,9 @@ public class CloudRenderer extends SimplePreparableReloadListener<Optional<Cloud
     @Override
     public void close() {
         this.ubo.close();
-        this.utb.close();
+        if (this.utb != null) {
+            this.utb.close();
+        }
     }
 
     @Environment(EnvType.CLIENT)

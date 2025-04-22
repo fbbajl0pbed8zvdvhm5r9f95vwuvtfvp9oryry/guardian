@@ -131,7 +131,7 @@ public class RecipeBookPage {
         if (this.minecraft.screen != null && this.hoveredButton != null && !this.overlay.isVisible()) {
             ItemStack itemStack = this.hoveredButton.getDisplayStack();
             ResourceLocation resourceLocation = itemStack.get(DataComponents.TOOLTIP_STYLE);
-            guiGraphics.renderComponentTooltip(this.minecraft.font, this.hoveredButton.getTooltipText(itemStack), i, j, resourceLocation);
+            guiGraphics.setComponentTooltipForNextFrame(this.minecraft.font, this.hoveredButton.getTooltipText(itemStack), i, j, resourceLocation);
         }
     }
 

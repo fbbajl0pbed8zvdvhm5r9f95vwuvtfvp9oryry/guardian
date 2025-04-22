@@ -73,7 +73,7 @@ public class MainTarget extends RenderTarget {
     @Nullable
     private GpuTexture allocateColorAttachment(MainTarget.Dimension dimension) {
         try {
-            return RenderSystem.getDevice().createTexture(() -> this.label + " / Color", TextureFormat.RGBA8, dimension.width, dimension.height, 1);
+            return RenderSystem.getDevice().createTexture(() -> this.label + " / Color", 15, TextureFormat.RGBA8, dimension.width, dimension.height, 1);
         } catch (GpuOutOfMemoryException gpuOutOfMemoryException) {
             return null;
         }
@@ -82,7 +82,7 @@ public class MainTarget extends RenderTarget {
     @Nullable
     private GpuTexture allocateDepthAttachment(MainTarget.Dimension dimension) {
         try {
-            return RenderSystem.getDevice().createTexture(() -> this.label + " / Depth", TextureFormat.DEPTH32, dimension.width, dimension.height, 1);
+            return RenderSystem.getDevice().createTexture(() -> this.label + " / Depth", 15, TextureFormat.DEPTH32, dimension.width, dimension.height, 1);
         } catch (GpuOutOfMemoryException gpuOutOfMemoryException) {
             return null;
         }

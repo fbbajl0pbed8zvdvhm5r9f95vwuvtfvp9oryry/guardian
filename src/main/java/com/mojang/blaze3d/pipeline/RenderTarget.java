@@ -77,12 +77,12 @@ public abstract class RenderTarget {
             this.width = i;
             this.height = j;
             if (this.useDepth) {
-                this.depthTexture = RenderSystem.getDevice().createTexture(() -> this.label + " / Depth", TextureFormat.DEPTH32, i, j, 1);
+                this.depthTexture = RenderSystem.getDevice().createTexture(() -> this.label + " / Depth", 15, TextureFormat.DEPTH32, i, j, 1);
                 this.depthTexture.setTextureFilter(FilterMode.NEAREST, false);
                 this.depthTexture.setAddressMode(AddressMode.CLAMP_TO_EDGE);
             }
 
-            this.colorTexture = RenderSystem.getDevice().createTexture(() -> this.label + " / Color", TextureFormat.RGBA8, i, j, 1);
+            this.colorTexture = RenderSystem.getDevice().createTexture(() -> this.label + " / Color", 15, TextureFormat.RGBA8, i, j, 1);
             this.colorTexture.setAddressMode(AddressMode.CLAMP_TO_EDGE);
             this.setFilterMode(FilterMode.NEAREST, true);
         } else {
@@ -119,13 +119,15 @@ public abstract class RenderTarget {
         GpuBuffer gpuBuffer = autoStorageIndexBuffer.getBuffer(6);
         GpuBuffer gpuBuffer2 = RenderSystem.getQuadVertexBuffer();
 
-        try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(gpuTexture, OptionalInt.empty())) {
+        try (RenderPass renderPass = RenderSystem.getDevice()
+                .createCommandEncoder()
+                .createRenderPass(() -> "Blit render target", gpuTexture, OptionalInt.empty())) {
             renderPass.setPipeline(RenderPipelines.ENTITY_OUTLINE_BLIT);
             RenderSystem.bindDefaultUniforms(renderPass);
             renderPass.setVertexBuffer(0, gpuBuffer2);
             renderPass.setIndexBuffer(gpuBuffer, autoStorageIndexBuffer.type());
             renderPass.bindSampler("InSampler", this.colorTexture);
-            renderPass.drawIndexed(0, 6);
+            renderPass.drawIndexed(0, 0, 6, 1);
         }
     }
 

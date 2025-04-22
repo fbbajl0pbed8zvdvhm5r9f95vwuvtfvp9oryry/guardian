@@ -166,7 +166,10 @@ public class ClientBundleTooltip implements ClientTooltipComponent {
             Component component = itemStack.getStyledHoverName();
             int l = font.width(component.getVisualOrderText());
             int m = i + k / 2 - 12;
-            guiGraphics.renderTooltip(font, component, m - l / 2, j - 15, itemStack.get(DataComponents.TOOLTIP_STYLE));
+            ClientTooltipComponent clientTooltipComponent = ClientTooltipComponent.create(component.getVisualOrderText());
+            guiGraphics.renderTooltip(
+                font, List.of(clientTooltipComponent), m - l / 2, j - 15, DefaultTooltipPositioner.INSTANCE, itemStack.get(DataComponents.TOOLTIP_STYLE)
+            );
         }
     }
 

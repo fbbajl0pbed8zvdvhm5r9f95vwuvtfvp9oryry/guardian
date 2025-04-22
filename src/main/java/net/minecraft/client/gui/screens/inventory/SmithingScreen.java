@@ -162,7 +162,7 @@ public class SmithingScreen extends ItemCombinerScreen<SmithingMenu> {
             }
         }
 
-        optional.ifPresent(component -> guiGraphics.renderTooltip(this.font, this.font.split(component, 115), i, j));
+        optional.ifPresent(component -> guiGraphics.setTooltipForNextFrame(this.font, this.font.split(component, 115), i, j));
     }
 
     private boolean hasRecipeError() {
