@@ -198,7 +198,7 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
                         }
                     }
 
-                    guiGraphics.renderComponentTooltip(this.font, list, i, j);
+                    guiGraphics.setComponentTooltipForNextFrame(this.font, list, i, j);
                     break;
                 }
             }

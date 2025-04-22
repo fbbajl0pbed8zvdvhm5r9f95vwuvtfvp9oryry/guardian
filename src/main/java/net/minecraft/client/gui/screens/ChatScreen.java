@@ -180,15 +180,13 @@ public class ChatScreen extends Screen {
         guiGraphics.depthTreeUp();
         this.minecraft.gui.getChat().render(guiGraphics, this.minecraft.gui.getGuiTicks(), i, j, true);
         this.input.render(guiGraphics, i, j, f);
-        guiGraphics.nextStratum();
         this.commandSuggestions.render(guiGraphics, i, j);
         GuiMessageTag guiMessageTag = this.minecraft.gui.getChat().getMessageTagAt(i, j);
         if (guiMessageTag != null && guiMessageTag.text() != null) {
-            guiGraphics.renderTooltip(this.font, this.font.split(guiMessageTag.text(), 210), i, j);
+            guiGraphics.setTooltipForNextFrame(this.font, this.font.split(guiMessageTag.text(), 210), i, j);
         } else {
             Style style = this.getComponentStyleAt(i, j);
             if (style != null && style.getHoverEvent() != null) {
-                guiGraphics.nextStratum();
                 guiGraphics.renderComponentHoverEffect(this.font, style, i, j);
             }
         }

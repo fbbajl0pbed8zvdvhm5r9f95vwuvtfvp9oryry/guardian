@@ -31,6 +31,12 @@ public abstract class GlDebugLabel {
     public void applyLabel(VertexArrayCache.VertexArray vertexArray) {
     }
 
+    public void pushDebugGroup(Supplier<String> supplier) {
+    }
+
+    public void popDebugGroup() {
+    }
+
     public static GlDebugLabel create(GLCapabilities gLCapabilities, boolean bl, Set<String> set) {
         if (bl) {
             if (gLCapabilities.GL_KHR_debug && GlDevice.USE_GL_KHR_debug) {
@@ -85,6 +91,16 @@ public abstract class GlDebugLabel {
         @Override
         public void applyLabel(VertexArrayCache.VertexArray vertexArray) {
             KHRDebug.glObjectLabel(32884, vertexArray.id, StringUtil.truncateStringIfNecessary(vertexArray.format.toString(), this.maxLabelLength, true));
+        }
+
+        @Override
+        public void pushDebugGroup(Supplier<String> supplier) {
+            KHRDebug.glPushDebugGroup(33354, 0, supplier.get());
+        }
+
+        @Override
+        public void popDebugGroup() {
+            KHRDebug.glPopDebugGroup();
         }
 
         @Override

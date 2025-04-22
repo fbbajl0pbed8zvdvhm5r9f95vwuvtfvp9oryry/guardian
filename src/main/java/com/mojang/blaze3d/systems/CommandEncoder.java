@@ -10,6 +10,7 @@ import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -17,9 +18,11 @@ import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
 @DontObfuscate
 public interface CommandEncoder {
-    RenderPass createRenderPass(GpuTexture gpuTexture, OptionalInt optionalInt);
+    RenderPass createRenderPass(Supplier<String> supplier, GpuTexture gpuTexture, OptionalInt optionalInt);
 
-    RenderPass createRenderPass(GpuTexture gpuTexture, OptionalInt optionalInt, @Nullable GpuTexture gpuTexture2, OptionalDouble optionalDouble);
+    RenderPass createRenderPass(
+        Supplier<String> supplier, GpuTexture gpuTexture, OptionalInt optionalInt, @Nullable GpuTexture gpuTexture2, OptionalDouble optionalDouble
+    );
 
     void clearColorTexture(GpuTexture gpuTexture, int i);
 

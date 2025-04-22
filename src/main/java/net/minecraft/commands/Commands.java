@@ -214,10 +214,7 @@ public class Commands {
         TimeCommand.register(this.dispatcher);
         TitleCommand.register(this.dispatcher, commandBuildContext);
         TriggerCommand.register(this.dispatcher);
-        if (commandBuildContext.enabledFeatures().contains(FeatureFlags.LOCATOR_BAR)) {
-            WaypointCommand.register(this.dispatcher, commandBuildContext);
-        }
-
+        WaypointCommand.register(this.dispatcher, commandBuildContext);
         WeatherCommand.register(this.dispatcher);
         WorldBorderCommand.register(this.dispatcher);
         if (JvmProfiler.INSTANCE.isAvailable()) {

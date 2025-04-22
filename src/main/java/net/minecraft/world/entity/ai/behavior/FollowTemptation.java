@@ -88,7 +88,8 @@ public class FollowTemptation extends Behavior<PathfinderMob> {
             brain.eraseMemory(MemoryModuleType.WALK_TARGET);
         } else {
             brain.setMemory(
-                MemoryModuleType.WALK_TARGET, new WalkTarget(new EntityTracker(player, this.lookInTheEyes), this.getSpeedModifier(pathfinderMob), 2)
+                MemoryModuleType.WALK_TARGET,
+                new WalkTarget(new EntityTracker(player, this.lookInTheEyes, this.lookInTheEyes), this.getSpeedModifier(pathfinderMob), 2)
             );
         }
     }

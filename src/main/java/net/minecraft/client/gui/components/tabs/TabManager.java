@@ -15,14 +15,22 @@ import net.minecraft.sounds.SoundEvents;
 public class TabManager {
     private final Consumer<AbstractWidget> addWidget;
     private final Consumer<AbstractWidget> removeWidget;
+    private final Consumer<Tab> onSelected;
+    private final Consumer<Tab> onDeselected;
     @Nullable
     private Tab currentTab;
     @Nullable
     private ScreenRectangle tabArea;
 
     public TabManager(Consumer<AbstractWidget> consumer, Consumer<AbstractWidget> consumer2) {
+        this(consumer, consumer2, tab -> {}, tab -> {});
+    }
+
+    public TabManager(Consumer<AbstractWidget> consumer, Consumer<AbstractWidget> consumer2, Consumer<Tab> consumer3, Consumer<Tab> consumer4) {
         this.addWidget = consumer;
         this.removeWidget = consumer2;
+        this.onSelected = consumer3;
+        this.onDeselected = consumer4;
     }
 
     public void setTabArea(ScreenRectangle screenRectangle) {
@@ -39,6 +47,7 @@ public class TabManager {
                 this.currentTab.visitChildren(this.removeWidget);
             }
 
+            Tab tab2 = this.currentTab;
             this.currentTab = tab;
             tab.visitChildren(this.addWidget);
             if (this.tabArea != null) {
@@ -48,6 +57,9 @@ public class TabManager {
             if (bl) {
                 Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
             }
+
+            this.onDeselected.accept(tab2);
+            this.onSelected.accept(this.currentTab);
         }
     }
 

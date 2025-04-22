@@ -495,7 +495,7 @@ public class CommandSuggestions {
             if (bl5) {
                 Message message = this.suggestionList.get(this.current).getTooltip();
                 if (message != null) {
-                    guiGraphics.renderTooltip(CommandSuggestions.this.font, ComponentUtils.fromMessage(message), i, j);
+                    guiGraphics.setTooltipForNextFrame(CommandSuggestions.this.font, ComponentUtils.fromMessage(message), i, j);
                 }
             }
         }

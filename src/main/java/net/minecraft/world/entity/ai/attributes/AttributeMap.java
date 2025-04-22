@@ -18,15 +18,9 @@ public class AttributeMap {
     private final Set<AttributeInstance> attributesToSync = new ObjectOpenHashSet<>();
     private final Set<AttributeInstance> attributesToUpdate = new ObjectOpenHashSet<>();
     private final AttributeSupplier supplier;
-    private final AttributeReceiver receiver;
 
     public AttributeMap(AttributeSupplier attributeSupplier) {
-        this(attributeSupplier, AttributeReceiver.EMPTY);
-    }
-
-    public AttributeMap(AttributeSupplier attributeSupplier, AttributeReceiver attributeReceiver) {
         this.supplier = attributeSupplier;
-        this.receiver = attributeReceiver;
     }
 
     private void onAttributeModified(AttributeInstance attributeInstance) {
@@ -34,8 +28,6 @@ public class AttributeMap {
         if (attributeInstance.getAttribute().value().isClientSyncable()) {
             this.attributesToSync.add(attributeInstance);
         }
-
-        this.receiver.onAttributeModified(attributeInstance);
     }
 
     public Set<AttributeInstance> getAttributesToSync() {

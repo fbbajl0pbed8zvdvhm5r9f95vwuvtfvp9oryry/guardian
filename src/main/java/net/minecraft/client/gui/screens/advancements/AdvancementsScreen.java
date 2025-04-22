@@ -214,7 +214,7 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
         if (this.tabs.size() > 1) {
             for (AdvancementTab advancementTab : this.tabs.values()) {
                 if (advancementTab.isMouseOver(k, l, i, j)) {
-                    guiGraphics.renderTooltip(this.font, advancementTab.getTitle(), i, j);
+                    guiGraphics.setTooltipForNextFrame(this.font, advancementTab.getTitle(), i, j);
                 }
             }
         }

@@ -2,6 +2,7 @@ package net.minecraft.client.renderer;
 
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.Std140Builder;
+import com.mojang.blaze3d.buffers.Std140SizeCalculator;
 import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderPass;
@@ -29,7 +30,17 @@ public class LightTexture implements AutoCloseable {
     public static final int FULL_SKY = 15728640;
     public static final int FULL_BLOCK = 240;
     private static final int TEXTURE_SIZE = 16;
-    private static final int LIGHTMAP_UBO_SIZE = 48;
+    private static final int LIGHTMAP_UBO_SIZE = new Std140SizeCalculator()
+        .putFloat()
+        .putFloat()
+        .putFloat()
+        .putInt()
+        .putFloat()
+        .putFloat()
+        .putFloat()
+        .putFloat()
+        .putVec3()
+        .get();
     private final GpuTexture texture;
     private boolean updateLightTexture;
     private float blockLightRedFlicker;
@@ -41,10 +52,10 @@ public class LightTexture implements AutoCloseable {
         this.renderer = gameRenderer;
         this.minecraft = minecraft;
         GpuDevice gpuDevice = RenderSystem.getDevice();
-        this.texture = gpuDevice.createTexture("Light Texture", TextureFormat.RGBA8, 16, 16, 1);
+        this.texture = gpuDevice.createTexture("Light Texture", 12, TextureFormat.RGBA8, 16, 16, 1);
         this.texture.setTextureFilter(FilterMode.LINEAR, false);
         gpuDevice.createCommandEncoder().clearColorTexture(this.texture, -1);
-        this.ubo = new MappableRingBuffer("Lightmap UBO", 130, 48);
+        this.ubo = new MappableRingBuffer(() -> "Lightmap UBO", 130, LIGHTMAP_UBO_SIZE);
     }
 
     public GpuTexture getTexture() {
@@ -126,13 +137,13 @@ public class LightTexture implements AutoCloseable {
                         .putVec3(vector3f);
                 }
 
-                try (RenderPass renderPass = commandEncoder.createRenderPass(this.texture, OptionalInt.empty())) {
+                try (RenderPass renderPass = commandEncoder.createRenderPass(() -> "Update light", this.texture, OptionalInt.empty())) {
                     renderPass.setPipeline(RenderPipelines.LIGHTMAP);
                     RenderSystem.bindDefaultUniforms(renderPass);
                     renderPass.setUniform("LightmapInfo", this.ubo.currentBuffer());
                     renderPass.setVertexBuffer(0, RenderSystem.getQuadVertexBuffer());
                     renderPass.setIndexBuffer(gpuBuffer, autoStorageIndexBuffer.type());
-                    renderPass.drawIndexed(0, 6);
+                    renderPass.drawIndexed(0, 0, 6, 1);
                 }
 
                 this.ubo.rotate();

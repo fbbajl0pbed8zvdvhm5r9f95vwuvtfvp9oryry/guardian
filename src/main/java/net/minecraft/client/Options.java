@@ -165,6 +165,14 @@ public class Options {
         CloudStatus.FANCY,
         cloudStatus -> {}
     );
+    private final OptionInstance<Integer> cloudRange = new OptionInstance<>(
+        "options.renderCloudsDistance",
+        OptionInstance.noTooltip(),
+        (component, integer) -> genericValueLabel(component, Component.translatable("options.chunks", integer)),
+        new OptionInstance.IntRange(2, 128, true),
+        128,
+        integer -> Minecraft.getInstance().levelRenderer.getCloudRenderer().markForRebuild()
+    );
     private static final Component GRAPHICS_TOOLTIP_FAST = Component.translatable("options.graphics.fast.tooltip");
     private static final Component GRAPHICS_TOOLTIP_FABULOUS = Component.translatable(
         "options.graphics.fabulous.tooltip", Component.translatable("options.graphics.fabulous").withStyle(ChatFormatting.ITALIC)
@@ -773,6 +781,10 @@ public class Options {
         return this.cloudStatus;
     }
 
+    public OptionInstance<Integer> cloudRange() {
+        return this.cloudRange;
+    }
+
     public OptionInstance<GraphicsStatus> graphicsMode() {
         return this.graphicsMode;
     }
@@ -1159,6 +1171,7 @@ public class Options {
         optionAccess.process("particles", this.particles);
         optionAccess.process("reducedDebugInfo", this.reducedDebugInfo);
         optionAccess.process("renderClouds", this.cloudStatus);
+        optionAccess.process("cloudRange", this.cloudRange);
         optionAccess.process("renderDistance", this.renderDistance);
         optionAccess.process("simulationDistance", this.simulationDistance);
         optionAccess.process("screenEffectScale", this.screenEffectScale);
@@ -1506,7 +1519,7 @@ public class Options {
     }
 
     public CloudStatus getCloudsType() {
-        return this.getEffectiveRenderDistance() >= 4 ? this.cloudStatus.get() : CloudStatus.OFF;
+        return this.cloudStatus.get();
     }
 
     public boolean useNativeTransport() {

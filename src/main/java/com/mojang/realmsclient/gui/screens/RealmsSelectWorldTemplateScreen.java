@@ -243,7 +243,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
                 guiGraphics.drawString(this.font, string, n, l, o);
                 int p = n + this.font.width(string);
                 if (lineSegment.isLink() && i > n && i < p && j > l - 3 && j < l + 8) {
-                    this.setTooltipForNextRenderPass(Component.literal(lineSegment.getLinkUrl()));
+                    guiGraphics.setTooltipForNextFrame(Component.literal(lineSegment.getLinkUrl()), i, j);
                     this.currentLink = lineSegment.getLinkUrl();
                 }
 

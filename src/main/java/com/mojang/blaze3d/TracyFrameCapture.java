@@ -32,7 +32,7 @@ public class TracyFrameCapture implements AutoCloseable {
     public TracyFrameCapture() {
         this.width = 320;
         this.height = 180;
-        this.frameBuffer = RenderSystem.getDevice().createTexture("Tracy Frame Capture", TextureFormat.RGBA8, this.width, this.height, 1);
+        this.frameBuffer = RenderSystem.getDevice().createTexture("Tracy Frame Capture", 10, TextureFormat.RGBA8, this.width, this.height, 1);
         this.pixelbuffer = RenderSystem.getDevice().createBuffer(() -> "Tracy Frame Capture buffer", 9, this.width * this.height * 4);
     }
 
@@ -54,7 +54,7 @@ public class TracyFrameCapture implements AutoCloseable {
             this.width = i;
             this.height = j;
             this.frameBuffer.close();
-            this.frameBuffer = RenderSystem.getDevice().createTexture("Tracy Frame Capture", TextureFormat.RGBA8, i, j, 1);
+            this.frameBuffer = RenderSystem.getDevice().createTexture("Tracy Frame Capture", 10, TextureFormat.RGBA8, i, j, 1);
             this.pixelbuffer.close();
             this.pixelbuffer = RenderSystem.getDevice().createBuffer(() -> "Tracy Frame Capture buffer", 9, i * j * 4);
         }
@@ -74,12 +74,14 @@ public class TracyFrameCapture implements AutoCloseable {
             RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
             GpuBuffer gpuBuffer = autoStorageIndexBuffer.getBuffer(6);
 
-            try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(this.frameBuffer, OptionalInt.empty())) {
+            try (RenderPass renderPass = RenderSystem.getDevice()
+                    .createCommandEncoder()
+                    .createRenderPass(() -> "Tracy blit", this.frameBuffer, OptionalInt.empty())) {
                 renderPass.setPipeline(RenderPipelines.TRACY_BLIT);
                 renderPass.setVertexBuffer(0, RenderSystem.getQuadVertexBuffer());
                 renderPass.setIndexBuffer(gpuBuffer, autoStorageIndexBuffer.type());
                 renderPass.bindSampler("InSampler", renderTarget.getColorTexture());
-                renderPass.drawIndexed(0, 6);
+                renderPass.drawIndexed(0, 0, 6, 1);
             }
 
             commandEncoder.copyTextureToBuffer(this.frameBuffer, this.pixelbuffer, 0, () -> this.status = TracyFrameCapture.Status.WAITING_FOR_UPLOAD, 0);

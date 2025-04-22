@@ -555,11 +555,10 @@ public class RenderPipelines {
     public static final RenderPipeline SKY = register(
         RenderPipeline.builder(MATRICES_FOG_SNIPPET)
             .withLocation("pipeline/sky")
-            .withVertexShader("core/position")
-            .withFragmentShader("core/position")
+            .withVertexShader("core/sky")
+            .withFragmentShader("core/sky")
             .withDepthWrite(false)
             .withVertexFormat(DefaultVertexFormat.POSITION, VertexFormat.Mode.TRIANGLE_FAN)
-            .withShaderDefine("FOG_IS_SKY")
             .build()
     );
     public static final RenderPipeline END_SKY = register(
@@ -584,10 +583,10 @@ public class RenderPipelines {
             .build()
     );
     public static final RenderPipeline STARS = register(
-        RenderPipeline.builder(MATRICES_FOG_SNIPPET)
+        RenderPipeline.builder(MATRICES_PROJECTION_SNIPPET)
             .withLocation("pipeline/stars")
-            .withVertexShader("core/position")
-            .withFragmentShader("core/position")
+            .withVertexShader("core/stars")
+            .withFragmentShader("core/stars")
             .withBlend(BlendFunction.OVERLAY)
             .withDepthWrite(false)
             .withVertexFormat(DefaultVertexFormat.POSITION, VertexFormat.Mode.QUADS)

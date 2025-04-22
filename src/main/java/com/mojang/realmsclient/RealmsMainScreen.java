@@ -15,12 +15,12 @@ import com.mojang.realmsclient.exception.RealmsServiceException;
 import com.mojang.realmsclient.gui.RealmsDataFetcher;
 import com.mojang.realmsclient.gui.RealmsServerList;
 import com.mojang.realmsclient.gui.screens.AddRealmPopupScreen;
-import com.mojang.realmsclient.gui.screens.RealmsConfigureWorldScreen;
 import com.mojang.realmsclient.gui.screens.RealmsCreateRealmScreen;
 import com.mojang.realmsclient.gui.screens.RealmsGenericErrorScreen;
 import com.mojang.realmsclient.gui.screens.RealmsLongRunningMcoTaskScreen;
 import com.mojang.realmsclient.gui.screens.RealmsPendingInvitesScreen;
 import com.mojang.realmsclient.gui.screens.RealmsPopups;
+import com.mojang.realmsclient.gui.screens.configuration.RealmsConfigureWorldScreen;
 import com.mojang.realmsclient.gui.task.DataFetcher;
 import com.mojang.realmsclient.util.RealmsPersistence;
 import com.mojang.realmsclient.util.RealmsUtil;
@@ -317,7 +317,7 @@ public class RealmsMainScreen extends RealmsScreen {
         LinearLayout linearLayout = LinearLayout.vertical().spacing(8);
         linearLayout.defaultCellSetting().alignHorizontallyCenter();
         linearLayout.addChild(ImageWidget.texture(130, 64, NO_REALMS_LOCATION, 130, 64));
-        FocusableTextWidget focusableTextWidget = new FocusableTextWidget(308, NO_REALMS_TEXT, this.font, false, 4);
+        FocusableTextWidget focusableTextWidget = new FocusableTextWidget(308, NO_REALMS_TEXT, this.font, false, true, 4);
         linearLayout.addChild(focusableTextWidget);
         return linearLayout;
     }
@@ -725,7 +725,7 @@ public class RealmsMainScreen extends RealmsScreen {
                 p + 5,
                 -8355712
             );
-            this.tooltip.refreshTooltipForNextRenderPass(bl, this.isFocused(), new ScreenRectangle(k, j, l, m));
+            this.tooltip.refreshTooltipForNextRenderPass(guiGraphics, n, o, bl, this.isFocused(), new ScreenRectangle(k, j, l, m));
         }
 
         @Override
@@ -871,7 +871,7 @@ public class RealmsMainScreen extends RealmsScreen {
         private void drawRealmStatus(GuiGraphics guiGraphics, int i, int j, int k, int l, ResourceLocation resourceLocation, Supplier<Component> supplier) {
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, i, j, 10, 28);
             if (RealmsMainScreen.this.realmSelectionList.isMouseOver(k, l) && k >= i && k <= i + 10 && l >= j && l <= j + 28) {
-                RealmsMainScreen.this.setTooltipForNextRenderPass(supplier.get());
+                guiGraphics.setTooltipForNextFrame(supplier.get(), k, l);
             }
         }
 
@@ -1141,7 +1141,7 @@ public class RealmsMainScreen extends RealmsScreen {
             this.renderFirstLine(guiGraphics, j, k, l, -8355712, this.server);
             this.renderSecondLine(guiGraphics, j, k, l, this.server);
             this.renderThirdLine(guiGraphics, j, k, this.server);
-            this.tooltip.refreshTooltipForNextRenderPass(bl, this.isFocused(), new ScreenRectangle(k, j, l, m));
+            this.tooltip.refreshTooltipForNextRenderPass(guiGraphics, n, o, bl, this.isFocused(), new ScreenRectangle(k, j, l, m));
         }
 
         @Override
@@ -1252,15 +1252,15 @@ public class RealmsMainScreen extends RealmsScreen {
                 this.renderFirstLine(guiGraphics, j, k, l, -1, this.serverData);
                 this.renderSecondLine(guiGraphics, j, k, l, this.serverData);
                 this.renderThirdLine(guiGraphics, j, k, this.serverData);
-                boolean bl2 = this.renderOnlinePlayers(guiGraphics, j, k, l, m, n, o);
                 this.renderStatusLights(this.serverData, guiGraphics, k + l, j, n, o);
+                boolean bl2 = this.renderOnlinePlayers(guiGraphics, j, k, l, m, n, o, f);
                 if (!bl2) {
-                    this.tooltip.refreshTooltipForNextRenderPass(bl, this.isFocused(), new ScreenRectangle(k, j, l, m));
+                    this.tooltip.refreshTooltipForNextRenderPass(guiGraphics, n, o, bl, this.isFocused(), new ScreenRectangle(k, j, l, m));
                 }
             }
         }
 
-        private boolean renderOnlinePlayers(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n) {
+        private boolean renderOnlinePlayers(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, float f) {
             List<ProfileResult> list = RealmsMainScreen.this.onlinePlayersPerRealm.getProfileResultsFor(this.serverData.id);
             if (!list.isEmpty()) {
                 int o = j + k - 21;
@@ -1273,7 +1273,7 @@ public class RealmsMainScreen extends RealmsScreen {
                 }
 
                 if (m >= q && m <= o && n >= p && n <= p + 9) {
-                    guiGraphics.renderTooltip(
+                    guiGraphics.setTooltipForNextFrame(
                         RealmsMainScreen.this.font,
                         List.of(ONLINE_PLAYERS_TOOLTIP_HEADER),
                         Optional.of(new ClientActivePlayersTooltip.ActivePlayersTooltip(list)),

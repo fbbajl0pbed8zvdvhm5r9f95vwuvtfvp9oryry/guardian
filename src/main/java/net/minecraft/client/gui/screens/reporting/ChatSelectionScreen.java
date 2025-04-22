@@ -334,7 +334,7 @@ public class ChatSelectionScreen extends Screen {
                 int q = j + 1 + (m - 9) / 2;
                 guiGraphics.drawString(ChatSelectionScreen.this.font, Language.getInstance().getVisualOrder(this.text), p, q, this.canReport ? -1 : -1593835521);
                 if (this.hoverText != null && bl) {
-                    ChatSelectionScreen.this.setTooltipForNextRenderPass(this.hoverText);
+                    guiGraphics.setTooltipForNextFrame(this.hoverText, n, o);
                 }
 
                 int r = ChatSelectionScreen.this.font.width(this.text);
@@ -346,7 +346,7 @@ public class ChatSelectionScreen extends Screen {
                     int n = j + (k - this.tagIcon.height) / 2;
                     this.tagIcon.draw(guiGraphics, i, n);
                     if (this.tagHoverText != null && l >= i && l <= i + this.tagIcon.width && m >= n && m <= n + this.tagIcon.height) {
-                        ChatSelectionScreen.this.setTooltipForNextRenderPass(this.tagHoverText);
+                        guiGraphics.setTooltipForNextFrame(this.tagHoverText, l, m);
                     }
                 }
             }

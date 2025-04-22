@@ -222,8 +222,8 @@ public class GameRules {
     public static final GameRules.Key<GameRules.BooleanValue> RULE_TNT_EXPLODES = register(
         "tntExplodes", GameRules.Category.MISC, GameRules.BooleanValue.create(true)
     );
-    public static final GameRules.Key<GameRules.BooleanValue> RULE_USE_LOCATOR_BAR = register(
-        "useLocatorBar",
+    public static final GameRules.Key<GameRules.BooleanValue> RULE_LOCATOR_BAR = register(
+        "locatorBar",
         GameRules.Category.PLAYER,
         GameRules.BooleanValue.create(true, (minecraftServer, booleanValue) -> minecraftServer.getAllLevels().forEach(serverLevel -> {
             ServerWaypointManager serverWaypointManager = serverLevel.getWaypointManager();
@@ -232,7 +232,7 @@ public class GameRules {
             } else {
                 serverWaypointManager.breakAllConnections();
             }
-        }), FeatureFlagSet.of(FeatureFlags.LOCATOR_BAR))
+        }))
     );
     private final Map<GameRules.Key<?>, GameRules.Value<?>> rules;
     private final FeatureFlagSet enabledFeatures;
@@ -349,7 +349,7 @@ public class GameRules {
     public static class BooleanValue extends GameRules.Value<GameRules.BooleanValue> {
         private boolean value;
 
-        static GameRules.Type<GameRules.BooleanValue> create(
+        private static GameRules.Type<GameRules.BooleanValue> create(
             boolean bl, BiConsumer<MinecraftServer, GameRules.BooleanValue> biConsumer, FeatureFlagSet featureFlagSet
         ) {
             return new GameRules.Type<>(

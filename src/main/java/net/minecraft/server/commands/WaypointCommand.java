@@ -1,8 +1,6 @@
 package net.minecraft.server.commands;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.FloatArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -14,16 +12,20 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.ColorArgument;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.HexColorArgument;
+import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.commands.arguments.WaypointArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.waypoints.Waypoint;
+import net.minecraft.world.waypoints.WaypointStyleAsset;
+import net.minecraft.world.waypoints.WaypointStyleAssets;
 import net.minecraft.world.waypoints.WaypointTransmitter;
 
 public class WaypointCommand {
@@ -71,38 +73,29 @@ public class WaypointCommand {
                                         )
                                 )
                                 .then(
-                                    Commands.literal("fade")
+                                    Commands.literal("style")
                                         .then(
                                             Commands.literal("reset")
                                                 .executes(
-                                                    commandContext -> setWaypointAlphaFade(
+                                                    commandContext -> setWaypointStyle(
                                                         commandContext.getSource(),
                                                         WaypointArgument.getWaypoint(commandContext, "waypoint"),
-                                                        Waypoint.Icon.Fade.DEFAULT
+                                                        WaypointStyleAssets.DEFAULT
                                                     )
                                                 )
                                         )
                                         .then(
-                                            Commands.argument("fade_start", IntegerArgumentType.integer(0, 60000000))
+                                            Commands.literal("set")
                                                 .then(
-                                                    Commands.argument("alpha_start", FloatArgumentType.floatArg(0.0F, 1.0F))
-                                                        .then(
-                                                            Commands.argument("fade_end", IntegerArgumentType.integer(0, 60000000))
-                                                                .then(
-                                                                    Commands.argument("alpha_end", FloatArgumentType.floatArg(0.0F, 1.0F))
-                                                                        .executes(
-                                                                            commandContext -> setWaypointAlphaFade(
-                                                                                commandContext.getSource(),
-                                                                                WaypointArgument.getWaypoint(commandContext, "waypoint"),
-                                                                                new Waypoint.Icon.Fade(
-                                                                                    IntegerArgumentType.getInteger(commandContext, "fade_start"),
-                                                                                    IntegerArgumentType.getInteger(commandContext, "fade_end"),
-                                                                                    FloatArgumentType.getFloat(commandContext, "alpha_start"),
-                                                                                    FloatArgumentType.getFloat(commandContext, "alpha_end")
-                                                                                )
-                                                                            )
-                                                                        )
+                                                    Commands.argument("style", ResourceLocationArgument.id())
+                                                        .executes(
+                                                            commandContext -> setWaypointStyle(
+                                                                commandContext.getSource(),
+                                                                WaypointArgument.getWaypoint(commandContext, "waypoint"),
+                                                                ResourceKey.create(
+                                                                    WaypointStyleAssets.ROOT_ID, ResourceLocationArgument.getId(commandContext, "style")
                                                                 )
+                                                            )
                                                         )
                                                 )
                                         )
@@ -112,9 +105,11 @@ public class WaypointCommand {
         );
     }
 
-    private static int setWaypointAlphaFade(CommandSourceStack commandSourceStack, WaypointTransmitter waypointTransmitter, Waypoint.Icon.Fade fade) {
-        mutateIcon(commandSourceStack, waypointTransmitter, icon -> icon.alphaFade = fade);
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.waypoint.modify.fade"), false);
+    private static int setWaypointStyle(
+        CommandSourceStack commandSourceStack, WaypointTransmitter waypointTransmitter, ResourceKey<WaypointStyleAsset> resourceKey
+    ) {
+        mutateIcon(commandSourceStack, waypointTransmitter, icon -> icon.style = resourceKey);
+        commandSourceStack.sendSuccess(() -> Component.translatable("commands.waypoint.modify.style"), false);
         return 0;
     }
 

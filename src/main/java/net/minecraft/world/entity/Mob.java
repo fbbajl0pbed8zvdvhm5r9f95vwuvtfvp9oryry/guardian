@@ -754,11 +754,15 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     }
 
     public boolean isSaddled() {
-        return this.hasItemInSlot(EquipmentSlot.SADDLE);
+        return this.hasValidEquippableItemForSlot(EquipmentSlot.SADDLE);
     }
 
     public boolean isWearingBodyArmor() {
-        return this.hasItemInSlot(EquipmentSlot.BODY);
+        return this.hasValidEquippableItemForSlot(EquipmentSlot.BODY);
+    }
+
+    private boolean hasValidEquippableItemForSlot(EquipmentSlot equipmentSlot) {
+        return this.hasItemInSlot(equipmentSlot) && this.isEquippableInSlot(this.getItemBySlot(equipmentSlot), equipmentSlot);
     }
 
     public void setBodyArmorItem(ItemStack itemStack) {

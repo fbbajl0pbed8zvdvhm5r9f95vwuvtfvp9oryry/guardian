@@ -20,11 +20,12 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.waypoints.TrackedWaypoint;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
-public class Camera {
+public class Camera implements TrackedWaypoint.Camera {
     private static final float DEFAULT_CAMERA_DISTANCE = 4.0F;
     private static final Vector3f FORWARDS = new Vector3f(0.0F, 0.0F, -1.0F);
     private static final Vector3f UP = new Vector3f(0.0F, 1.0F, 0.0F);
@@ -245,6 +246,16 @@ public class Camera {
 
     public float getPartialTickTime() {
         return this.partialTickTime;
+    }
+
+    @Override
+    public float yaw() {
+        return Mth.wrapDegrees(this.getYRot());
+    }
+
+    @Override
+    public Vec3 position() {
+        return this.getPosition();
     }
 
     @Environment(EnvType.CLIENT)

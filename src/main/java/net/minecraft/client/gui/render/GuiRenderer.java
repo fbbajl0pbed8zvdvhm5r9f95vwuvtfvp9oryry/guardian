@@ -9,6 +9,7 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.platform.Window;
+import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
@@ -20,7 +21,11 @@ import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
+import it.unimi.dsi.fastutil.objects.Object2IntMap;
+import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.Object2IntMap.Entry;
+import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -28,6 +33,7 @@ import java.util.Map;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.Set;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -42,6 +48,7 @@ import net.minecraft.client.gui.render.state.GuiRenderState;
 import net.minecraft.client.gui.render.state.TextRenderState;
 import net.minecraft.client.gui.render.state.pip.PictureInPictureRenderState;
 import net.minecraft.client.renderer.CachedOrthoProjectionMatrixBuffer;
+import net.minecraft.client.renderer.MappableRingBuffer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.RenderType;
@@ -52,6 +59,7 @@ import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
+import org.lwjgl.system.MemoryUtil;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -72,7 +80,7 @@ public class GuiRenderer implements AutoCloseable {
             .thenComparing(ScreenRectangle::left)
             .thenComparing(ScreenRectangle::right)
     );
-    private static final Comparator<TextureSetup> TEXTURE_COMPARATOR = Comparator.nullsFirst(Comparator.comparing(TextureSetup::hashCode));
+    private static final Comparator<TextureSetup> TEXTURE_COMPARATOR = Comparator.nullsFirst(Comparator.comparing(TextureSetup::getSortKey));
     private static final Comparator<GuiElementRenderState> ELEMENT_SORT_COMPARATOR = Comparator.comparing(
             GuiElementRenderState::scissorArea, SCISSOR_COMPARATOR
         )
@@ -81,7 +89,10 @@ public class GuiRenderer implements AutoCloseable {
     private final Map<Object, GuiRenderer.AtlasPosition> atlasPositions = new Object2ObjectOpenHashMap<>();
     private final GuiRenderState renderState;
     private final List<GuiRenderer.Draw> draws = new ArrayList<>();
+    private final List<GuiRenderer.MeshToDraw> meshesToDraw = new ArrayList<>();
     private final ByteBufferBuilder byteBufferBuilder = new ByteBufferBuilder(786432);
+    private final Map<VertexFormat, MappableRingBuffer> vertexBuffers = new Object2ObjectOpenHashMap<>();
+    private int firstDrawIndexAfterBlur = Integer.MAX_VALUE;
     private final CachedOrthoProjectionMatrixBuffer guiProjectionMatrixBuffer = new CachedOrthoProjectionMatrixBuffer("gui", 1000.0F, 11000.0F, true);
     private final CachedOrthoProjectionMatrixBuffer itemsProjectionMatrixBuffer = new CachedOrthoProjectionMatrixBuffer("items", -1000.0F, 1000.0F, true);
     private final MultiBufferSource.BufferSource bufferSource;
@@ -120,77 +131,144 @@ public class GuiRenderer implements AutoCloseable {
     }
 
     public void render(GpuBufferSlice gpuBufferSlice) {
+        this.prepare();
+        this.draw(gpuBufferSlice);
+
+        for (MappableRingBuffer mappableRingBuffer : this.vertexBuffers.values()) {
+            mappableRingBuffer.rotate();
+        }
+
+        this.draws.clear();
+        this.meshesToDraw.clear();
+        this.renderState.reset();
+        this.firstDrawIndexAfterBlur = Integer.MAX_VALUE;
+    }
+
+    private void prepare() {
         this.bufferSource.endBatch();
         this.preparePictureInPicture();
         this.prepareItemElements();
         this.prepareText();
         this.renderState.sortElements(ELEMENT_SORT_COMPARATOR);
+        this.addElementsToMeshes(GuiRenderState.TraverseRange.BEFORE_BLUR);
+        this.firstDrawIndexAfterBlur = this.meshesToDraw.size();
+        this.addElementsToMeshes(GuiRenderState.TraverseRange.AFTER_BLUR);
+        this.recordDraws();
+    }
+
+    private void addElementsToMeshes(GuiRenderState.TraverseRange traverseRange) {
         this.previousScissorArea = null;
         this.previousPipeline = null;
         this.previousTextureSetup = null;
         this.bufferBuilder = null;
-        this.renderState
-            .forEachElement(
-                (guiElementRenderState, ix) -> {
-                    RenderPipeline renderPipeline = guiElementRenderState.pipeline();
-                    TextureSetup textureSetup = guiElementRenderState.textureSetup();
-                    ScreenRectangle screenRectangle = guiElementRenderState.scissorArea();
-                    if (renderPipeline != this.previousPipeline
-                        || this.scissorChanged(screenRectangle, this.previousScissorArea)
-                        || !textureSetup.equals(this.previousTextureSetup)) {
-                        if (this.bufferBuilder != null) {
-                            this.recordDraw(this.bufferBuilder, this.previousPipeline, this.previousTextureSetup, this.previousScissorArea);
-                        }
-
-                        this.bufferBuilder = this.getBufferBuilder(renderPipeline);
-                        this.previousPipeline = renderPipeline;
-                        this.previousTextureSetup = textureSetup;
-                        this.previousScissorArea = screenRectangle;
-                    }
-
-                    guiElementRenderState.buildVertices(this.bufferBuilder, 0.0F + ix * 0.01F);
-                }
-            );
+        this.renderState.forEachElement(this::addElementToMesh, traverseRange);
         if (this.bufferBuilder != null) {
-            this.recordDraw(this.bufferBuilder, this.previousPipeline, this.previousTextureSetup, this.previousScissorArea);
+            this.recordMesh(this.bufferBuilder, this.previousPipeline, this.previousTextureSetup, this.previousScissorArea);
         }
+    }
 
-        Window window = Minecraft.getInstance().getWindow();
-        RenderSystem.setProjectionMatrix(
-            this.guiProjectionMatrixBuffer.getBuffer((float)window.getWidth() / window.getGuiScale(), (float)window.getHeight() / window.getGuiScale()),
-            ProjectionType.ORTHOGRAPHIC
-        );
-        RenderTarget renderTarget = Minecraft.getInstance().getMainRenderTarget();
-        int i = 0;
+    private void draw(GpuBufferSlice gpuBufferSlice) {
+        if (!this.draws.isEmpty()) {
+            Minecraft minecraft = Minecraft.getInstance();
+            Window window = minecraft.getWindow();
+            RenderSystem.setProjectionMatrix(
+                this.guiProjectionMatrixBuffer.getBuffer((float)window.getWidth() / window.getGuiScale(), (float)window.getHeight() / window.getGuiScale()),
+                ProjectionType.ORTHOGRAPHIC
+            );
+            RenderTarget renderTarget = minecraft.getMainRenderTarget();
+            int i = 0;
 
-        for (GuiRenderer.Draw draw : this.draws) {
-            if (draw.indexBuffer == null && draw.indexCount > i) {
-                i = draw.indexCount;
+            for (GuiRenderer.Draw draw : this.draws) {
+                if (draw.indexCount > i) {
+                    i = draw.indexCount;
+                }
+            }
+
+            RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
+            GpuBuffer gpuBuffer = autoStorageIndexBuffer.getBuffer(i);
+            VertexFormat.IndexType indexType = autoStorageIndexBuffer.type();
+            GpuBufferSlice gpuBufferSlice2 = RenderSystem.getDynamicUniforms()
+                .writeTransform(
+                    new Matrix4f().setTranslation(0.0F, 0.0F, -11000.0F), new Vector4f(1.0F, 1.0F, 1.0F, 1.0F), new Vector3f(), new Matrix4f(), 0.0F
+                );
+            if (this.firstDrawIndexAfterBlur > 0) {
+                this.executeDrawRange(
+                    () -> "GUI before blur",
+                    renderTarget,
+                    gpuBufferSlice,
+                    gpuBufferSlice2,
+                    gpuBuffer,
+                    indexType,
+                    0,
+                    Math.min(this.firstDrawIndexAfterBlur, this.draws.size())
+                );
+            }
+
+            if (this.draws.size() > this.firstDrawIndexAfterBlur) {
+                RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(renderTarget.getDepthTexture(), 1.0);
+                minecraft.gameRenderer.processBlurEffect();
+                this.executeDrawRange(
+                    () -> "GUI after blur",
+                    renderTarget,
+                    gpuBufferSlice,
+                    gpuBufferSlice2,
+                    gpuBuffer,
+                    indexType,
+                    this.firstDrawIndexAfterBlur,
+                    this.draws.size()
+                );
             }
         }
+    }
 
-        RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
-        GpuBuffer gpuBuffer = autoStorageIndexBuffer.getBuffer(i);
-        VertexFormat.IndexType indexType = autoStorageIndexBuffer.type();
-        GpuBufferSlice gpuBufferSlice2 = RenderSystem.getDynamicUniforms()
-            .writeTransform(new Matrix4f().setTranslation(0.0F, 0.0F, -11000.0F), new Vector4f(1.0F, 1.0F, 1.0F, 1.0F), new Vector3f(), new Matrix4f(), 0.0F);
-
+    private void executeDrawRange(
+        Supplier<String> supplier,
+        RenderTarget renderTarget,
+        GpuBufferSlice gpuBufferSlice,
+        GpuBufferSlice gpuBufferSlice2,
+        GpuBuffer gpuBuffer,
+        VertexFormat.IndexType indexType,
+        int i,
+        int j
+    ) {
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .createCommandEncoder()
                 .createRenderPass(
-                    renderTarget.getColorTexture(), OptionalInt.empty(), renderTarget.useDepth ? renderTarget.getDepthTexture() : null, OptionalDouble.empty()
+                    supplier,
+                    renderTarget.getColorTexture(),
+                    OptionalInt.empty(),
+                    renderTarget.useDepth ? renderTarget.getDepthTexture() : null,
+                    OptionalDouble.empty()
                 )) {
             RenderSystem.bindDefaultUniforms(renderPass);
             renderPass.setUniform("Fog", gpuBufferSlice);
             renderPass.setUniform("DynamicTransforms", gpuBufferSlice2);
 
-            for (GuiRenderer.Draw draw2 : this.draws) {
-                this.executeDraw(draw2, renderPass, gpuBuffer, indexType);
+            for (int k = i; k < j; k++) {
+                GuiRenderer.Draw draw = this.draws.get(k);
+                this.executeDraw(draw, renderPass, gpuBuffer, indexType);
             }
         }
+    }
 
-        this.draws.clear();
-        this.renderState.reset();
+    private void addElementToMesh(GuiElementRenderState guiElementRenderState, int i) {
+        RenderPipeline renderPipeline = guiElementRenderState.pipeline();
+        TextureSetup textureSetup = guiElementRenderState.textureSetup();
+        ScreenRectangle screenRectangle = guiElementRenderState.scissorArea();
+        if (renderPipeline != this.previousPipeline
+            || this.scissorChanged(screenRectangle, this.previousScissorArea)
+            || !textureSetup.equals(this.previousTextureSetup)) {
+            if (this.bufferBuilder != null) {
+                this.recordMesh(this.bufferBuilder, this.previousPipeline, this.previousTextureSetup, this.previousScissorArea);
+            }
+
+            this.bufferBuilder = this.getBufferBuilder(renderPipeline);
+            this.previousPipeline = renderPipeline;
+            this.previousTextureSetup = textureSetup;
+            this.previousScissorArea = screenRectangle;
+        }
+
+        guiElementRenderState.buildVertices(this.bufferBuilder, 0.0F + i * 0.01F);
     }
 
     private void prepareText() {
@@ -371,9 +449,9 @@ public class GuiRenderer implements AutoCloseable {
     }
 
     private void createAtlasTextures(int i) {
-        this.itemsAtlas = RenderSystem.getDevice().createTexture("UI items atlas", TextureFormat.RGBA8, i, i, 1);
+        this.itemsAtlas = RenderSystem.getDevice().createTexture("UI items atlas", 12, TextureFormat.RGBA8, i, i, 1);
         this.itemsAtlas.setTextureFilter(FilterMode.NEAREST, false);
-        this.itemsAtlasDepth = RenderSystem.getDevice().createTexture("UI items atlas depth", TextureFormat.DEPTH32, i, i, 1);
+        this.itemsAtlasDepth = RenderSystem.getDevice().createTexture("UI items atlas depth", 8, TextureFormat.DEPTH32, i, i, 1);
         RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(this.itemsAtlas, 0, this.itemsAtlasDepth, 1.0);
     }
 
@@ -435,67 +513,108 @@ public class GuiRenderer implements AutoCloseable {
         }
     }
 
-    private void recordDraw(BufferBuilder bufferBuilder, RenderPipeline renderPipeline, TextureSetup textureSetup, @Nullable ScreenRectangle screenRectangle) {
-        try (MeshData meshData = bufferBuilder.buildOrThrow()) {
-            GpuBuffer gpuBuffer = RenderSystem.getDevice().createBuffer(() -> "TODO GUI vertex buffer", 32, meshData.vertexBuffer());
-            GpuBuffer gpuBuffer2;
-            VertexFormat.IndexType indexType;
-            if (meshData.indexBuffer() != null) {
-                gpuBuffer2 = RenderSystem.getDevice().createBuffer(() -> "TODO GUI index buffer", 64, meshData.indexBuffer());
-                indexType = meshData.drawState().indexType();
-            } else {
-                gpuBuffer2 = null;
-                indexType = null;
+    private void recordMesh(BufferBuilder bufferBuilder, RenderPipeline renderPipeline, TextureSetup textureSetup, @Nullable ScreenRectangle screenRectangle) {
+        MeshData meshData = bufferBuilder.buildOrThrow();
+        this.meshesToDraw.add(new GuiRenderer.MeshToDraw(meshData, renderPipeline, textureSetup, screenRectangle));
+    }
+
+    private void recordDraws() {
+        this.ensureVertexBufferSizes();
+        CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
+        Object2IntMap<VertexFormat> object2IntMap = new Object2IntOpenHashMap<>();
+
+        for (GuiRenderer.MeshToDraw meshToDraw : this.meshesToDraw) {
+            MeshData meshData = meshToDraw.mesh;
+            MeshData.DrawState drawState = meshData.drawState();
+            VertexFormat vertexFormat = drawState.format();
+            MappableRingBuffer mappableRingBuffer = this.vertexBuffers.get(vertexFormat);
+            if (!object2IntMap.containsKey(vertexFormat)) {
+                object2IntMap.put(vertexFormat, 0);
             }
 
+            ByteBuffer byteBuffer = meshData.vertexBuffer();
+            int i = byteBuffer.remaining();
+            int j = object2IntMap.getInt(vertexFormat);
+
+            try (GpuBuffer.MappedView mappedView = commandEncoder.mapBuffer(mappableRingBuffer.currentBuffer().slice(j, i), false, true)) {
+                MemoryUtil.memCopy(byteBuffer, mappedView.data());
+            }
+
+            object2IntMap.put(vertexFormat, j + i);
             this.draws
                 .add(
                     new GuiRenderer.Draw(
-                        gpuBuffer,
-                        meshData.drawState().mode(),
-                        gpuBuffer2,
-                        indexType,
-                        meshData.drawState().indexCount(),
-                        renderPipeline,
-                        textureSetup,
-                        screenRectangle
+                        mappableRingBuffer.currentBuffer(),
+                        j / vertexFormat.getVertexSize(),
+                        drawState.mode(),
+                        drawState.indexCount(),
+                        meshToDraw.pipeline,
+                        meshToDraw.textureSetup,
+                        meshToDraw.scissorArea
                     )
                 );
+            meshToDraw.close();
         }
     }
 
-    private void executeDraw(GuiRenderer.Draw draw, RenderPass renderPass, GpuBuffer gpuBuffer, VertexFormat.IndexType indexType) {
-        try (draw) {
-            RenderPipeline renderPipeline = draw.pipeline();
-            renderPass.setPipeline(renderPipeline);
-            renderPass.setVertexBuffer(0, draw.vertexBuffer);
-            ScreenRectangle screenRectangle = draw.scissorArea();
-            if (screenRectangle != null) {
-                this.enableScissor(screenRectangle, renderPass);
-            } else {
-                renderPass.disableScissor();
-            }
+    private void ensureVertexBufferSizes() {
+        Object2IntMap<VertexFormat> object2IntMap = this.calculatedRequiredVertexBufferSizes();
 
-            if (draw.textureSetup.texure0() != null) {
-                renderPass.bindSampler("Sampler0", draw.textureSetup.texure0());
-            }
+        for (Entry<VertexFormat> entry : object2IntMap.object2IntEntrySet()) {
+            VertexFormat vertexFormat = entry.getKey();
+            int i = entry.getIntValue();
+            MappableRingBuffer mappableRingBuffer = this.vertexBuffers.get(vertexFormat);
+            if (mappableRingBuffer == null || mappableRingBuffer.size() < i) {
+                if (mappableRingBuffer != null) {
+                    mappableRingBuffer.close();
+                }
 
-            if (draw.textureSetup.texure1() != null) {
-                renderPass.bindSampler("Sampler1", draw.textureSetup.texure1());
+                this.vertexBuffers.put(vertexFormat, new MappableRingBuffer(() -> "GUI vertex buffer for " + vertexFormat, 34, i));
             }
-
-            if (draw.textureSetup.texure2() != null) {
-                renderPass.bindSampler("Sampler2", draw.textureSetup.texure2());
-            }
-
-            if (draw.indexBuffer() != null) {
-                renderPass.setIndexBuffer(draw.indexBuffer(), draw.indexType);
-            } else {
-                renderPass.setIndexBuffer(gpuBuffer, indexType);
-            }
-
-            renderPass.drawIndexed(0, draw.indexCount);
         }
+    }
+
+    private Object2IntMap<VertexFormat> calculatedRequiredVertexBufferSizes() {
+        Object2IntMap<VertexFormat> object2IntMap = new Object2IntOpenHashMap<>();
+
+        for (GuiRenderer.MeshToDraw meshToDraw : this.meshesToDraw) {
+            MeshData.DrawState drawState = meshToDraw.mesh.drawState();
+            VertexFormat vertexFormat = drawState.format();
+            if (!object2IntMap.containsKey(vertexFormat)) {
+                object2IntMap.put(vertexFormat, 0);
+            }
+
+            object2IntMap.put(vertexFormat, object2IntMap.getInt(vertexFormat) + drawState.vertexCount() * vertexFormat.getVertexSize());
+        }
+
+        return object2IntMap;
+    }
+
+    private void executeDraw(GuiRenderer.Draw draw, RenderPass renderPass, GpuBuffer gpuBuffer, VertexFormat.IndexType indexType) {
+        RenderPipeline renderPipeline = draw.pipeline();
+        renderPass.setPipeline(renderPipeline);
+        renderPass.setVertexBuffer(0, draw.vertexBuffer);
+        ScreenRectangle screenRectangle = draw.scissorArea();
+        if (screenRectangle != null) {
+            this.enableScissor(screenRectangle, renderPass);
+        } else {
+            renderPass.disableScissor();
+        }
+
+        if (draw.textureSetup.texure0() != null) {
+            renderPass.bindSampler("Sampler0", draw.textureSetup.texure0());
+        }
+
+        if (draw.textureSetup.texure1() != null) {
+            renderPass.bindSampler("Sampler1", draw.textureSetup.texure1());
+        }
+
+        if (draw.textureSetup.texure2() != null) {
+            renderPass.bindSampler("Sampler2", draw.textureSetup.texure2());
+        }
+
+        renderPass.setIndexBuffer(gpuBuffer, indexType);
+        renderPass.drawIndexed(draw.baseVertex, 0, draw.indexCount, 1);
     }
 
     private BufferBuilder getBufferBuilder(RenderPipeline renderPipeline) {
@@ -535,6 +654,10 @@ public class GuiRenderer implements AutoCloseable {
         this.pictureInPictureRenderers.values().forEach(PictureInPictureRenderer::close);
         this.guiProjectionMatrixBuffer.close();
         this.itemsProjectionMatrixBuffer.close();
+
+        for (MappableRingBuffer mappableRingBuffer : this.vertexBuffers.values()) {
+            mappableRingBuffer.close();
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -557,20 +680,20 @@ public class GuiRenderer implements AutoCloseable {
     @Environment(EnvType.CLIENT)
     record Draw(
         GpuBuffer vertexBuffer,
+        int baseVertex,
         VertexFormat.Mode mode,
-        @Nullable GpuBuffer indexBuffer,
-        @Nullable VertexFormat.IndexType indexType,
         int indexCount,
         RenderPipeline pipeline,
         TextureSetup textureSetup,
         @Nullable ScreenRectangle scissorArea
-    ) implements AutoCloseable {
+    ) {
+    }
+
+    @Environment(EnvType.CLIENT)
+    record MeshToDraw(MeshData mesh, RenderPipeline pipeline, TextureSetup textureSetup, @Nullable ScreenRectangle scissorArea) implements AutoCloseable {
         @Override
         public void close() {
-            this.vertexBuffer.close();
-            if (this.indexBuffer != null) {
-                this.indexBuffer.close();
-            }
+            this.mesh.close();
         }
     }
 }

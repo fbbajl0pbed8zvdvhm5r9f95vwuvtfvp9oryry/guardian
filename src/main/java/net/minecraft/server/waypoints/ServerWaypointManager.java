@@ -15,7 +15,6 @@ import net.minecraft.world.waypoints.WaypointManager;
 import net.minecraft.world.waypoints.WaypointTransmitter;
 
 public class ServerWaypointManager implements WaypointManager<WaypointTransmitter> {
-    public static final ServerWaypointManager DISABLED = new ServerWaypointManager.NullWaypointManager();
     private final Set<WaypointTransmitter> waypoints = Sets.newHashSet();
     private final Set<ServerPlayer> players = Sets.newHashSet();
     private final Table<ServerPlayer, WaypointTransmitter, WaypointTransmitter.Connection> connections = HashBasedTable.create();
@@ -101,7 +100,7 @@ public class ServerWaypointManager implements WaypointManager<WaypointTransmitte
 
     private void createConnection(ServerPlayer serverPlayer, WaypointTransmitter waypointTransmitter) {
         if (serverPlayer != waypointTransmitter) {
-            boolean bl = serverPlayer.server.getGameRules().getBoolean(GameRules.RULE_USE_LOCATOR_BAR);
+            boolean bl = serverPlayer.server.getGameRules().getBoolean(GameRules.RULE_LOCATOR_BAR);
             if (bl) {
                 waypointTransmitter.makeWaypointConnectionWith(serverPlayer).ifPresentOrElse(connection -> {
                     this.connections.put(serverPlayer, waypointTransmitter, connection);
@@ -118,7 +117,7 @@ public class ServerWaypointManager implements WaypointManager<WaypointTransmitte
 
     private void updateConnection(ServerPlayer serverPlayer, WaypointTransmitter waypointTransmitter, WaypointTransmitter.Connection connection) {
         if (serverPlayer != waypointTransmitter) {
-            boolean bl = serverPlayer.server.getGameRules().getBoolean(GameRules.RULE_USE_LOCATOR_BAR);
+            boolean bl = serverPlayer.server.getGameRules().getBoolean(GameRules.RULE_LOCATOR_BAR);
             if (bl) {
                 if (!connection.isBroken()) {
                     connection.update();
@@ -136,6 +135,9 @@ public class ServerWaypointManager implements WaypointManager<WaypointTransmitte
     }
 
     static final class NullWaypointManager extends ServerWaypointManager {
+        private NullWaypointManager() {
+        }
+
         @Override
         public void trackWaypoint(WaypointTransmitter waypointTransmitter) {
         }

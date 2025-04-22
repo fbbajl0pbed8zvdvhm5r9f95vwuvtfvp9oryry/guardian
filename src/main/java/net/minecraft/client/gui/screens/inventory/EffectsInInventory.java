@@ -79,7 +79,7 @@ public class EffectsInInventory {
                 this.getEffectName(this.hoveredEffect),
                 MobEffectUtil.formatDuration(this.hoveredEffect, 1.0F, this.minecraft.level.tickRateManager().tickrate())
             );
-            guiGraphics.renderTooltip(this.screen.getFont(), list, Optional.empty(), i, j);
+            guiGraphics.setTooltipForNextFrame(this.screen.getFont(), list, Optional.empty(), i, j);
         }
     }
 

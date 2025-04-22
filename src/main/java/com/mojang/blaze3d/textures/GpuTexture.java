@@ -7,10 +7,15 @@ import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
 @DontObfuscate
 public abstract class GpuTexture implements AutoCloseable {
+    public static final int USAGE_COPY_DST = 1;
+    public static final int USAGE_COPY_SRC = 2;
+    public static final int USAGE_TEXTURE_BINDING = 4;
+    public static final int USAGE_RENDER_ATTACHMENT = 8;
     private final TextureFormat format;
     private final int width;
     private final int height;
     private final int mipLevels;
+    private final int usage;
     private final String label;
     protected AddressMode addressModeU = AddressMode.REPEAT;
     protected AddressMode addressModeV = AddressMode.REPEAT;
@@ -18,12 +23,13 @@ public abstract class GpuTexture implements AutoCloseable {
     protected FilterMode magFilter = FilterMode.LINEAR;
     protected boolean useMipmaps = true;
 
-    public GpuTexture(String string, TextureFormat textureFormat, int i, int j, int k) {
+    public GpuTexture(int i, String string, TextureFormat textureFormat, int j, int k, int l) {
+        this.usage = i;
         this.label = string;
         this.format = textureFormat;
-        this.width = i;
-        this.height = j;
-        this.mipLevels = k;
+        this.width = j;
+        this.height = k;
+        this.mipLevels = l;
     }
 
     public int getWidth(int i) {
@@ -40,6 +46,10 @@ public abstract class GpuTexture implements AutoCloseable {
 
     public TextureFormat getFormat() {
         return this.format;
+    }
+
+    public int usage() {
+        return this.usage;
     }
 
     public void setAddressMode(AddressMode addressMode) {

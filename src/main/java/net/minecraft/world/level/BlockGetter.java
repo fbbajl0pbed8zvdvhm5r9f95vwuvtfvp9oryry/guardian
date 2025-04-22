@@ -186,23 +186,32 @@ public interface BlockGetter extends LevelHeightAccessor {
         return function.apply(object);
     }
 
-    static void forEachBlockIntersectedBetween(Vec3 vec3, Vec3 vec32, AABB aABB, BlockGetter.BlockStepVisitor blockStepVisitor) {
+    static boolean forEachBlockIntersectedBetween(Vec3 vec3, Vec3 vec32, AABB aABB, BlockGetter.BlockStepVisitor blockStepVisitor) {
         Vec3 vec33 = vec32.subtract(vec3);
-        if (!(vec33.lengthSqr() < Mth.square(0.99999F))) {
+        if (vec33.lengthSqr() < Mth.square(0.99999F)) {
+            for (BlockPos blockPos : BlockPos.betweenClosed(aABB)) {
+                if (!blockStepVisitor.visit(blockPos, 0)) {
+                    return false;
+                }
+            }
+
+            return true;
+        } else {
             LongSet longSet = new LongOpenHashSet();
             Vec3 vec34 = aABB.getMinPosition();
             Vec3 vec35 = vec34.subtract(vec33);
             int i = addCollisionsAlongTravel(longSet, vec35, vec34, aABB, blockStepVisitor);
+            if (i < 0) {
+                return false;
+            }
 
             for (BlockPos blockPos2 : BlockPos.betweenClosed(aABB)) {
-                if (!longSet.contains(blockPos2.asLong())) {
-                    blockStepVisitor.visit(blockPos2, i + 1);
+                if (!longSet.contains(blockPos2.asLong()) && !blockStepVisitor.visit(blockPos2, i + 1)) {
+                    return false;
                 }
             }
-        } else {
-            for (BlockPos blockPos : BlockPos.betweenClosed(aABB)) {
-                blockStepVisitor.visit(blockPos, 0);
-            }
+
+            return true;
         }
     }
 
@@ -257,8 +266,8 @@ public interface BlockGetter extends LevelHeightAccessor {
                 for (int w = i; w <= t; w++) {
                     for (int x = j; x <= u; x++) {
                         for (int y = k; y <= v; y++) {
-                            if (longSet.add(BlockPos.asLong(w, x, y))) {
-                                blockStepVisitor.visit(mutableBlockPos.set(w, x, y), p);
+                            if (longSet.add(BlockPos.asLong(w, x, y)) && !blockStepVisitor.visit(mutableBlockPos.set(w, x, y), p)) {
+                                return -1;
                             }
                         }
                     }
@@ -271,7 +280,7 @@ public interface BlockGetter extends LevelHeightAccessor {
 
     @FunctionalInterface
     interface BlockStepVisitor {
-        void visit(BlockPos blockPos, int i);
+        boolean visit(BlockPos blockPos, int i);
     }
 }
 

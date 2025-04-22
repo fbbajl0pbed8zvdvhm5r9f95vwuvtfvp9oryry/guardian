@@ -1010,7 +1010,11 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .createCommandEncoder()
                 .createRenderPass(
-                    renderType.getRenderTarget().getColorTexture(), OptionalInt.empty(), renderType.getRenderTarget().getDepthTexture(), OptionalDouble.empty()
+                    () -> "Section layers for " + renderType.getName(),
+                    renderType.getRenderTarget().getColorTexture(),
+                    OptionalInt.empty(),
+                    renderType.getRenderTarget().getDepthTexture(),
+                    OptionalDouble.empty()
                 )) {
             renderPass.setPipeline(renderPipeline);
             RenderSystem.bindDefaultUniforms(renderPass);

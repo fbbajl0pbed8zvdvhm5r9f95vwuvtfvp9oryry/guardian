@@ -1098,43 +1098,45 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
                 Vec3 vec3 = movement.from();
                 Vec3 vec32 = movement.to();
                 AABB aABB = this.makeBoundingBox(vec32).deflate(1.0E-5F);
-                BlockGetter.forEachBlockIntersectedBetween(
-                    vec3,
-                    vec32,
-                    aABB,
-                    (blockPos, i) -> {
-                        if (this.isAlive()) {
-                            BlockState blockState = this.level().getBlockState(blockPos);
-                            if (!blockState.isAir()) {
-                                if (longSet.add(blockPos.asLong())) {
-                                    VoxelShape voxelShape = blockState.getEntityInsideCollisionShape(this.level(), blockPos, this);
-                                    boolean bl = voxelShape == Shapes.block()
-                                        || this.collidedWithShapeMovingFrom(vec3, vec32, voxelShape.move(new Vec3(blockPos)).toAabbs());
-                                    if (bl) {
-                                        try {
-                                            stepBasedCollector.advanceStep(i);
-                                            blockState.entityInside(this.level(), blockPos, this, stepBasedCollector);
-                                            this.onInsideBlock(blockState);
-                                        } catch (Throwable throwable) {
-                                            CrashReport crashReport = CrashReport.forThrowable(throwable, "Colliding entity with block");
-                                            CrashReportCategory crashReportCategory = crashReport.addCategory("Block being collided with");
-                                            CrashReportCategory.populateBlockDetails(crashReportCategory, this.level(), blockPos, blockState);
-                                            CrashReportCategory crashReportCategory2 = crashReport.addCategory("Entity being checked for collision");
-                                            this.fillCrashReportCategory(crashReportCategory2);
-                                            throw new ReportedException(crashReport);
-                                        }
-                                    }
+                BlockGetter.forEachBlockIntersectedBetween(vec3, vec32, aABB, (blockPos, i) -> {
+                    if (!this.isAlive()) {
+                        return false;
+                    }
 
-                                    boolean bl2 = this.collidedWithFluid(blockState.getFluidState(), blockPos, vec3, vec32);
-                                    if (bl2) {
-                                        stepBasedCollector.advanceStep(i);
-                                        blockState.getFluidState().entityInside(this.level(), blockPos, this, stepBasedCollector);
-                                    }
-                                }
-                            }
+                    BlockState blockState = this.level().getBlockState(blockPos);
+                    if (blockState.isAir()) {
+                        return true;
+                    }
+
+                    if (!longSet.add(blockPos.asLong())) {
+                        return true;
+                    }
+
+                    VoxelShape voxelShape = blockState.getEntityInsideCollisionShape(this.level(), blockPos, this);
+                    boolean bl = voxelShape == Shapes.block() || this.collidedWithShapeMovingFrom(vec3, vec32, voxelShape.move(new Vec3(blockPos)).toAabbs());
+                    if (bl) {
+                        try {
+                            stepBasedCollector.advanceStep(i);
+                            blockState.entityInside(this.level(), blockPos, this, stepBasedCollector);
+                            this.onInsideBlock(blockState);
+                        } catch (Throwable throwable) {
+                            CrashReport crashReport = CrashReport.forThrowable(throwable, "Colliding entity with block");
+                            CrashReportCategory crashReportCategory = crashReport.addCategory("Block being collided with");
+                            CrashReportCategory.populateBlockDetails(crashReportCategory, this.level(), blockPos, blockState);
+                            CrashReportCategory crashReportCategory2 = crashReport.addCategory("Entity being checked for collision");
+                            this.fillCrashReportCategory(crashReportCategory2);
+                            throw new ReportedException(crashReport);
                         }
                     }
-                );
+
+                    boolean bl2 = this.collidedWithFluid(blockState.getFluidState(), blockPos, vec3, vec32);
+                    if (bl2) {
+                        stepBasedCollector.advanceStep(i);
+                        blockState.getFluidState().entityInside(this.level(), blockPos, this, stepBasedCollector);
+                    }
+
+                    return true;
+                });
             }
 
             longSet.clear();
@@ -2098,7 +2100,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         }
 
         if (bl) {
-            this.gameEvent(GameEvent.BLOCK_ATTACH, player);
+            this.gameEvent(GameEvent.SHEAR, player);
             return true;
         } else {
             return false;

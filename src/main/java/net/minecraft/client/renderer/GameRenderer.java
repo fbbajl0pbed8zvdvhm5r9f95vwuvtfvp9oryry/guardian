@@ -195,12 +195,9 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
     }
 
     public void processBlurEffect() {
-        float f = this.minecraft.options.getMenuBackgroundBlurriness();
-        if (!(f < 1.0F)) {
-            PostChain postChain = this.minecraft.getShaderManager().getPostChain(BLUR_POST_CHAIN_ID, LevelTargetBundle.MAIN_TARGETS);
-            if (postChain != null) {
-                postChain.process(this.minecraft.getMainRenderTarget(), this.resourcePool);
-            }
+        PostChain postChain = this.minecraft.getShaderManager().getPostChain(BLUR_POST_CHAIN_ID, LevelTargetBundle.MAIN_TARGETS);
+        if (postChain != null) {
+            postChain.process(this.minecraft.getMainRenderTarget(), this.resourcePool);
         }
     }
 
@@ -430,7 +427,7 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
     }
 
     public float getDepthFar() {
-        return Math.max(this.renderDistance * 4.0F, 2048.0F);
+        return Math.max(this.renderDistance * 4.0F, this.minecraft.options.cloudRange().get() * 16);
     }
 
     public static float getNightVisionScale(LivingEntity livingEntity, float f) {
@@ -484,8 +481,6 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
             if (bl2 && bl && this.minecraft.level != null) {
                 profilerFiller.popPush("gui");
                 this.minecraft.gui.render(guiGraphics, deltaTracker);
-                this.guiRenderer.render(this.minecraft.levelRenderer.getFogRenderer().getBuffer(FogRenderer.FogMode.NONE));
-                RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(renderTarget.getDepthTexture(), 1.0);
                 profilerFiller.pop();
             }
 

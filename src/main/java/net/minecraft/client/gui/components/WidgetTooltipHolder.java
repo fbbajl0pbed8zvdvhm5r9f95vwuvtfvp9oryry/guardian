@@ -6,9 +6,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.BelowOrAboveWidgetTooltipPositioner;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import net.minecraft.client.gui.screens.inventory.tooltip.MenuTooltipPositioner;
@@ -34,11 +34,12 @@ public class WidgetTooltipHolder {
         return this.tooltip;
     }
 
-    public void refreshTooltipForNextRenderPass(boolean bl, boolean bl2, ScreenRectangle screenRectangle) {
+    public void refreshTooltipForNextRenderPass(GuiGraphics guiGraphics, int i, int j, boolean bl, boolean bl2, ScreenRectangle screenRectangle) {
         if (this.tooltip == null) {
             this.wasDisplayed = false;
         } else {
-            boolean bl3 = bl || bl2 && Minecraft.getInstance().getLastInputType().isKeyboard();
+            Minecraft minecraft = Minecraft.getInstance();
+            boolean bl3 = bl || bl2 && minecraft.getLastInputType().isKeyboard();
             if (bl3 != this.wasDisplayed) {
                 if (bl3) {
                     this.displayStartTime = Util.getMillis();
@@ -48,10 +49,9 @@ public class WidgetTooltipHolder {
             }
 
             if (bl3 && Util.getMillis() - this.displayStartTime > this.delay.toMillis()) {
-                Screen screen = Minecraft.getInstance().screen;
-                if (screen != null) {
-                    screen.setTooltipForNextRenderPass(this.tooltip, this.createTooltipPositioner(screenRectangle, bl, bl2), bl2);
-                }
+                guiGraphics.setTooltipForNextFrame(
+                    minecraft.font, this.tooltip.toCharSequence(minecraft), this.createTooltipPositioner(screenRectangle, bl, bl2), i, j, bl2
+                );
             }
         }
     }

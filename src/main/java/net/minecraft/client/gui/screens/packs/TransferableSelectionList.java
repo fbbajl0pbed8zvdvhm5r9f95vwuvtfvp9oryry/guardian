@@ -63,8 +63,11 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
             int p = this.getRight() - 6 - 1;
             int q = i - 2;
             int r = i + k + 2;
+            guiGraphics.depthTreeDown();
             guiGraphics.fill(o, q, p, r, l);
+            guiGraphics.depthTreeUp();
             guiGraphics.fill(o + 1, q + 1, p - 1, r - 1, m);
+            guiGraphics.depthTreeBack(2);
         } else {
             super.renderSelection(guiGraphics, i, j, k, l, m);
         }

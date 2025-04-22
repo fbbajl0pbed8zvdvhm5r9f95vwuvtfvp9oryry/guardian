@@ -304,7 +304,9 @@ public record ItemAttributeModifiers(List<ItemAttributeModifiers.Entry> modifier
                     Attribute.CODEC.fieldOf("type").forGetter(ItemAttributeModifiers.Entry::attribute),
                     AttributeModifier.MAP_CODEC.forGetter(ItemAttributeModifiers.Entry::modifier),
                     EquipmentSlotGroup.CODEC.optionalFieldOf("slot", EquipmentSlotGroup.ANY).forGetter(ItemAttributeModifiers.Entry::slot),
-                    ItemAttributeModifiers.Display.CODEC.fieldOf("display").forGetter(ItemAttributeModifiers.Entry::display)
+                    ItemAttributeModifiers.Display.CODEC
+                        .optionalFieldOf("display", ItemAttributeModifiers.Display.Default.INSTANCE)
+                        .forGetter(ItemAttributeModifiers.Entry::display)
                 )
                 .apply(instance, ItemAttributeModifiers.Entry::new)
         );

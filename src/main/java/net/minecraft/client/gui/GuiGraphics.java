@@ -79,6 +79,8 @@ public class GuiGraphics {
     private final GuiGraphics.ScissorStack scissorStack = new GuiGraphics.ScissorStack();
     private final GuiSpriteManager sprites;
     private final GuiRenderState guiRenderState;
+    @Nullable
+    private Runnable deferredTooltip;
 
     private GuiGraphics(Minecraft minecraft, Matrix3x2fStack matrix3x2fStack, GuiRenderState guiRenderState) {
         this.minecraft = minecraft;
@@ -109,6 +111,10 @@ public class GuiGraphics {
 
     public void nextStratum() {
         this.guiRenderState.nextStratum();
+    }
+
+    public void blurBeforeThisStratum() {
+        this.guiRenderState.blurBeforeThisStratum();
     }
 
     public void depthTreeDown() {
@@ -658,60 +664,95 @@ public class GuiGraphics {
         }
     }
 
-    public void renderTooltip(Font font, ItemStack itemStack, int i, int j) {
-        this.renderTooltip(
+    public void setTooltipForNextFrame(Component component, int i, int j) {
+        this.setTooltipForNextFrame(List.of(component.getVisualOrderText()), i, j);
+    }
+
+    public void setTooltipForNextFrame(List<FormattedCharSequence> list, int i, int j) {
+        this.setTooltipForNextFrame(this.minecraft.font, list, DefaultTooltipPositioner.INSTANCE, i, j, false);
+    }
+
+    public void setTooltipForNextFrame(Font font, ItemStack itemStack, int i, int j) {
+        this.setTooltipForNextFrame(
             font, Screen.getTooltipFromItem(this.minecraft, itemStack), itemStack.getTooltipImage(), i, j, itemStack.get(DataComponents.TOOLTIP_STYLE)
         );
     }
 
-    public void renderTooltip(Font font, List<Component> list, Optional<TooltipComponent> optional, int i, int j) {
-        this.renderTooltip(font, list, optional, i, j, null);
+    public void setTooltipForNextFrame(Font font, List<Component> list, Optional<TooltipComponent> optional, int i, int j) {
+        this.setTooltipForNextFrame(font, list, optional, i, j, null);
     }
 
-    public void renderTooltip(Font font, List<Component> list, Optional<TooltipComponent> optional, int i, int j, @Nullable ResourceLocation resourceLocation) {
+    public void setTooltipForNextFrame(
+        Font font, List<Component> list, Optional<TooltipComponent> optional, int i, int j, @Nullable ResourceLocation resourceLocation
+    ) {
         List<ClientTooltipComponent> list2 = list.stream().map(Component::getVisualOrderText).map(ClientTooltipComponent::create).collect(Util.toMutableList());
         optional.ifPresent(tooltipComponent -> list2.add(list2.isEmpty() ? 0 : 1, ClientTooltipComponent.create(tooltipComponent)));
-        this.renderTooltipInternal(font, list2, i, j, DefaultTooltipPositioner.INSTANCE, resourceLocation);
+        this.setTooltipForNextFrameInternal(font, list2, i, j, DefaultTooltipPositioner.INSTANCE, resourceLocation, false);
     }
 
-    public void renderTooltip(Font font, Component component, int i, int j) {
-        this.renderTooltip(font, component, i, j, null);
+    public void setTooltipForNextFrame(Font font, Component component, int i, int j) {
+        this.setTooltipForNextFrame(font, component, i, j, null);
     }
 
-    public void renderTooltip(Font font, Component component, int i, int j, @Nullable ResourceLocation resourceLocation) {
-        this.renderTooltip(font, List.of(component.getVisualOrderText()), i, j, resourceLocation);
+    public void setTooltipForNextFrame(Font font, Component component, int i, int j, @Nullable ResourceLocation resourceLocation) {
+        this.setTooltipForNextFrame(font, List.of(component.getVisualOrderText()), i, j, resourceLocation);
     }
 
-    public void renderComponentTooltip(Font font, List<Component> list, int i, int j) {
-        this.renderComponentTooltip(font, list, i, j, null);
+    public void setComponentTooltipForNextFrame(Font font, List<Component> list, int i, int j) {
+        this.setComponentTooltipForNextFrame(font, list, i, j, null);
     }
 
-    public void renderComponentTooltip(Font font, List<Component> list, int i, int j, @Nullable ResourceLocation resourceLocation) {
-        this.renderTooltipInternal(
+    public void setComponentTooltipForNextFrame(Font font, List<Component> list, int i, int j, @Nullable ResourceLocation resourceLocation) {
+        this.setTooltipForNextFrameInternal(
             font,
             list.stream().map(Component::getVisualOrderText).map(ClientTooltipComponent::create).toList(),
             i,
             j,
             DefaultTooltipPositioner.INSTANCE,
-            resourceLocation
+            resourceLocation,
+            false
         );
     }
 
-    public void renderTooltip(Font font, List<? extends FormattedCharSequence> list, int i, int j) {
-        this.renderTooltip(font, list, i, j, null);
+    public void setTooltipForNextFrame(Font font, List<? extends FormattedCharSequence> list, int i, int j) {
+        this.setTooltipForNextFrame(font, list, i, j, null);
     }
 
-    public void renderTooltip(Font font, List<? extends FormattedCharSequence> list, int i, int j, @Nullable ResourceLocation resourceLocation) {
-        this.renderTooltipInternal(
-            font, list.stream().map(ClientTooltipComponent::create).collect(Collectors.toList()), i, j, DefaultTooltipPositioner.INSTANCE, resourceLocation
+    public void setTooltipForNextFrame(Font font, List<? extends FormattedCharSequence> list, int i, int j, @Nullable ResourceLocation resourceLocation) {
+        this.setTooltipForNextFrameInternal(
+            font,
+            list.stream().map(ClientTooltipComponent::create).collect(Collectors.toList()),
+            i,
+            j,
+            DefaultTooltipPositioner.INSTANCE,
+            resourceLocation,
+            false
         );
     }
 
-    public void renderTooltip(Font font, List<FormattedCharSequence> list, ClientTooltipPositioner clientTooltipPositioner, int i, int j) {
-        this.renderTooltipInternal(font, list.stream().map(ClientTooltipComponent::create).collect(Collectors.toList()), i, j, clientTooltipPositioner, null);
+    public void setTooltipForNextFrame(Font font, List<FormattedCharSequence> list, ClientTooltipPositioner clientTooltipPositioner, int i, int j, boolean bl) {
+        this.setTooltipForNextFrameInternal(
+            font, list.stream().map(ClientTooltipComponent::create).collect(Collectors.toList()), i, j, clientTooltipPositioner, null, bl
+        );
     }
 
-    private void renderTooltipInternal(
+    private void setTooltipForNextFrameInternal(
+        Font font,
+        List<ClientTooltipComponent> list,
+        int i,
+        int j,
+        ClientTooltipPositioner clientTooltipPositioner,
+        @Nullable ResourceLocation resourceLocation,
+        boolean bl
+    ) {
+        if (!list.isEmpty()) {
+            if (this.deferredTooltip == null || bl) {
+                this.deferredTooltip = () -> this.renderTooltip(font, list, i, j, clientTooltipPositioner, resourceLocation);
+            }
+        }
+    }
+
+    public void renderTooltip(
         Font font,
         List<ClientTooltipComponent> list,
         int i,
@@ -719,45 +760,50 @@ public class GuiGraphics {
         ClientTooltipPositioner clientTooltipPositioner,
         @Nullable ResourceLocation resourceLocation
     ) {
-        if (!list.isEmpty()) {
+        int k = 0;
+        int l = list.size() == 1 ? -2 : 0;
+
+        for (ClientTooltipComponent clientTooltipComponent : list) {
+            int m = clientTooltipComponent.getWidth(font);
+            if (m > k) {
+                k = m;
+            }
+
+            l += clientTooltipComponent.getHeight(font);
+        }
+
+        int n = k;
+        int o = l;
+        Vector2ic vector2ic = clientTooltipPositioner.positionTooltip(this.guiWidth(), this.guiHeight(), i, j, n, o);
+        int p = vector2ic.x();
+        int q = vector2ic.y();
+        this.pose.pushMatrix();
+        TooltipRenderUtil.renderTooltipBackground(this, p, q, n, o, resourceLocation);
+        this.depthTreeUp();
+        int r = q;
+
+        for (int s = 0; s < list.size(); s++) {
+            ClientTooltipComponent clientTooltipComponent2 = list.get(s);
+            clientTooltipComponent2.renderText(this, font, p, r);
+            r += clientTooltipComponent2.getHeight(font) + (s == 0 ? 2 : 0);
+        }
+
+        r = q;
+
+        for (int t = 0; t < list.size(); t++) {
+            ClientTooltipComponent clientTooltipComponent3 = list.get(t);
+            clientTooltipComponent3.renderImage(font, p, r, n, o, this);
+            r += clientTooltipComponent3.getHeight(font) + (t == 0 ? 2 : 0);
+        }
+
+        this.pose.popMatrix();
+    }
+
+    public void renderDeferredTooltip() {
+        if (this.deferredTooltip != null) {
             this.nextStratum();
-            int k = 0;
-            int l = list.size() == 1 ? -2 : 0;
-
-            for (ClientTooltipComponent clientTooltipComponent : list) {
-                int m = clientTooltipComponent.getWidth(font);
-                if (m > k) {
-                    k = m;
-                }
-
-                l += clientTooltipComponent.getHeight(font);
-            }
-
-            int n = k;
-            int o = l;
-            Vector2ic vector2ic = clientTooltipPositioner.positionTooltip(this.guiWidth(), this.guiHeight(), i, j, n, o);
-            int p = vector2ic.x();
-            int q = vector2ic.y();
-            this.pose.pushMatrix();
-            TooltipRenderUtil.renderTooltipBackground(this, p, q, n, o, resourceLocation);
-            this.depthTreeUp();
-            int r = q;
-
-            for (int s = 0; s < list.size(); s++) {
-                ClientTooltipComponent clientTooltipComponent2 = list.get(s);
-                clientTooltipComponent2.renderText(this, font, p, r);
-                r += clientTooltipComponent2.getHeight(font) + (s == 0 ? 2 : 0);
-            }
-
-            r = q;
-
-            for (int t = 0; t < list.size(); t++) {
-                ClientTooltipComponent clientTooltipComponent3 = list.get(t);
-                clientTooltipComponent3.renderImage(font, p, r, n, o, this);
-                r += clientTooltipComponent3.getHeight(font) + (t == 0 ? 2 : 0);
-            }
-
-            this.pose.popMatrix();
+            this.deferredTooltip.run();
+            this.deferredTooltip = null;
         }
     }
 
@@ -794,15 +840,15 @@ public class GuiGraphics {
         if (style != null && style.getHoverEvent() != null) {
             switch (style.getHoverEvent()) {
                 case HoverEvent.ShowItem(ItemStack itemStack):
-                    this.renderTooltip(font, itemStack, i, j);
+                    this.setTooltipForNextFrame(font, itemStack, i, j);
                     break;
                 case HoverEvent.ShowEntity(HoverEvent.EntityTooltipInfo entityTooltipInfo):
                     if (this.minecraft.options.advancedItemTooltips) {
-                        this.renderComponentTooltip(font, entityTooltipInfo.getTooltipLines(), i, j);
+                        this.setComponentTooltipForNextFrame(font, entityTooltipInfo.getTooltipLines(), i, j);
                     }
                     break;
                 case HoverEvent.ShowText(Component component):
-                    this.renderTooltip(font, font.split(component, Math.max(this.guiWidth() / 2, 200)), i, j);
+                    this.setTooltipForNextFrame(font, font.split(component, Math.max(this.guiWidth() / 2, 200)), i, j);
                     break;
                 default:
             }

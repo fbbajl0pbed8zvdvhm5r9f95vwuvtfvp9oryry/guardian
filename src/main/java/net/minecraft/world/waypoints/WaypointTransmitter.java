@@ -11,6 +11,8 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
 
 public interface WaypointTransmitter extends Waypoint {
+    int REALLY_FAR_DISTANCE = 332;
+
     boolean isTransmittingWaypoint();
 
     Optional<WaypointTransmitter.Connection> makeWaypointConnectionWith(ServerPlayer serverPlayer);
@@ -35,7 +37,7 @@ public interface WaypointTransmitter extends Waypoint {
     }
 
     static boolean isReallyFar(LivingEntity livingEntity, ServerPlayer serverPlayer) {
-        return livingEntity.distanceTo(serverPlayer) > livingEntity.waypointIcon().alphaFade.farDist();
+        return livingEntity.distanceTo(serverPlayer) > 332.0F;
     }
 
     interface BlockConnection extends WaypointTransmitter.Connection {

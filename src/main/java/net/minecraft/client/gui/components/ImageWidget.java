@@ -39,6 +39,8 @@ public abstract class ImageWidget extends AbstractWidget {
         return false;
     }
 
+    public abstract void updateResource(ResourceLocation resourceLocation);
+
     @Nullable
     @Override
     public ComponentPath nextFocusPath(FocusNavigationEvent focusNavigationEvent) {
@@ -47,7 +49,7 @@ public abstract class ImageWidget extends AbstractWidget {
 
     @Environment(EnvType.CLIENT)
     static class Sprite extends ImageWidget {
-        private final ResourceLocation sprite;
+        private ResourceLocation sprite;
 
         public Sprite(int i, int j, int k, int l, ResourceLocation resourceLocation) {
             super(i, j, k, l);
@@ -58,11 +60,16 @@ public abstract class ImageWidget extends AbstractWidget {
         public void renderWidget(GuiGraphics guiGraphics, int i, int j, float f) {
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.sprite, this.getX(), this.getY(), this.getWidth(), this.getHeight());
         }
+
+        @Override
+        public void updateResource(ResourceLocation resourceLocation) {
+            this.sprite = resourceLocation;
+        }
     }
 
     @Environment(EnvType.CLIENT)
     static class Texture extends ImageWidget {
-        private final ResourceLocation texture;
+        private ResourceLocation texture;
         private final int textureWidth;
         private final int textureHeight;
 
@@ -87,6 +94,11 @@ public abstract class ImageWidget extends AbstractWidget {
                 this.textureWidth,
                 this.textureHeight
             );
+        }
+
+        @Override
+        public void updateResource(ResourceLocation resourceLocation) {
+            this.texture = resourceLocation;
         }
     }
 }

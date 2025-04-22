@@ -1549,6 +1549,8 @@ public class DataFixers {
         );
         Schema schema267 = dataFixerBuilder.addSchema(4421, V4421::new);
         dataFixerBuilder.addFixer(new AddNewChoices(schema267, "Added Happy Ghast", References.ENTITY));
+        Schema schema268 = dataFixerBuilder.addSchema(4424, SAME_NAMESPACED);
+        dataFixerBuilder.addFixer(new FeatureFlagRemoveFix(schema268, "Remove Locator Bar experimental feature flag", Set.of("minecraft:locator_bar")));
     }
 
     private static UnaryOperator<String> createRenamerNoNamespace(Map<String, String> map) {

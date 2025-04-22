@@ -48,7 +48,7 @@ public class TextureAtlas extends AbstractTexture implements Dumpable, Tickable 
     public void upload(SpriteLoader.Preparations preparations) {
         LOGGER.info("Created: {}x{}x{} {}-atlas", preparations.width(), preparations.height(), preparations.mipLevel(), this.location);
         this.texture = RenderSystem.getDevice()
-            .createTexture(this.location::toString, TextureFormat.RGBA8, preparations.width(), preparations.height(), preparations.mipLevel() + 1);
+            .createTexture(this.location::toString, 7, TextureFormat.RGBA8, preparations.width(), preparations.height(), preparations.mipLevel() + 1);
         this.width = preparations.width();
         this.height = preparations.height();
         this.mipLevel = preparations.mipLevel();

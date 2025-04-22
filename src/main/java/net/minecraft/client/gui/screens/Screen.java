@@ -24,7 +24,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.TabOrderedElement;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
@@ -34,8 +33,6 @@ import net.minecraft.client.gui.narration.ScreenNarrationCollector;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.navigation.ScreenDirection;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
-import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.client.renderer.CubeMap;
 import net.minecraft.client.renderer.PanoramaRenderer;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -44,7 +41,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.Music;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -84,8 +80,6 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     protected CycleButton<NarratorStatus> narratorButton;
     @Nullable
     private NarratableEntry lastNarratable;
-    @Nullable
-    private Screen.DeferredTooltipRendering deferredTooltipRendering;
     protected final Executor screenExecutor = runnable -> this.minecraft.execute(() -> {
         if (this.minecraft.screen == this) {
             runnable.run();
@@ -105,13 +99,11 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     }
 
     public final void renderWithTooltip(GuiGraphics guiGraphics, int i, int j, float f) {
+        guiGraphics.nextStratum();
         this.renderBackground(guiGraphics, i, j, f);
         guiGraphics.nextStratum();
         this.render(guiGraphics, i, j, f);
-        if (this.deferredTooltipRendering != null) {
-            guiGraphics.renderTooltip(this.font, this.deferredTooltipRendering.tooltip(), this.deferredTooltipRendering.positioner(), i, j);
-            this.deferredTooltipRendering = null;
-        }
+        guiGraphics.renderDeferredTooltip();
     }
 
     @Override
@@ -350,14 +342,17 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
             this.renderPanorama(guiGraphics, f);
         }
 
-        this.renderBlurredBackground();
+        this.renderBlurredBackground(guiGraphics);
         guiGraphics.depthTreeUp();
         this.renderMenuBackground(guiGraphics);
         guiGraphics.depthTreeBack();
     }
 
-    protected void renderBlurredBackground() {
-        this.minecraft.gameRenderer.processBlurEffect();
+    protected void renderBlurredBackground(GuiGraphics guiGraphics) {
+        float f = this.minecraft.options.getMenuBackgroundBlurriness();
+        if (f >= 1.0F) {
+            guiGraphics.blurBeforeThisStratum();
+        }
     }
 
     protected void renderPanorama(GuiGraphics guiGraphics, float f) {
@@ -580,28 +575,6 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         }
     }
 
-    protected void clearTooltipForNextRenderPass() {
-        this.deferredTooltipRendering = null;
-    }
-
-    public void setTooltipForNextRenderPass(List<FormattedCharSequence> list) {
-        this.setTooltipForNextRenderPass(list, DefaultTooltipPositioner.INSTANCE, true);
-    }
-
-    public void setTooltipForNextRenderPass(List<FormattedCharSequence> list, ClientTooltipPositioner clientTooltipPositioner, boolean bl) {
-        if (this.deferredTooltipRendering == null || bl) {
-            this.deferredTooltipRendering = new Screen.DeferredTooltipRendering(list, clientTooltipPositioner);
-        }
-    }
-
-    public void setTooltipForNextRenderPass(Component component) {
-        this.setTooltipForNextRenderPass(Tooltip.splitTooltip(this.minecraft, component));
-    }
-
-    public void setTooltipForNextRenderPass(Tooltip tooltip, ClientTooltipPositioner clientTooltipPositioner, boolean bl) {
-        this.setTooltipForNextRenderPass(tooltip.toCharSequence(this.minecraft), clientTooltipPositioner, bl);
-    }
-
     public Font getFont() {
         return this.font;
     }
@@ -618,10 +591,6 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     @Nullable
     public Music getBackgroundMusic() {
         return null;
-    }
-
-    @Environment(EnvType.CLIENT)
-    record DeferredTooltipRendering(List<FormattedCharSequence> tooltip, ClientTooltipPositioner positioner) {
     }
 
     @Environment(EnvType.CLIENT)

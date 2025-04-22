@@ -680,7 +680,7 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
         if (this.destroyItemSlot != null
             && selectedTab.getType() == CreativeModeTab.Type.INVENTORY
             && this.isHovering(this.destroyItemSlot.x, this.destroyItemSlot.y, 16, 16, i, j)) {
-            guiGraphics.renderTooltip(this.font, TRASH_SLOT_TOOLTIP, i, j);
+            guiGraphics.setTooltipForNextFrame(this.font, TRASH_SLOT_TOOLTIP, i, j);
         }
 
         this.renderTooltip(guiGraphics, i, j);
@@ -804,7 +804,7 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
         int k = this.getTabX(creativeModeTab);
         int l = this.getTabY(creativeModeTab);
         if (this.isHovering(k + 3, l + 3, 21, 27, i, j)) {
-            guiGraphics.renderTooltip(this.font, creativeModeTab.getDisplayName(), i, j);
+            guiGraphics.setTooltipForNextFrame(this.font, creativeModeTab.getDisplayName(), i, j);
             return true;
         } else {
             return false;

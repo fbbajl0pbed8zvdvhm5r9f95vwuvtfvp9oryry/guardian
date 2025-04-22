@@ -387,40 +387,41 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
                 if (this.summary.isLocked()) {
                     guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation3, k, j, 32, 32);
                     if (bl2) {
-                        this.screen.setTooltipForNextRenderPass(this.minecraft.font.split(WorldSelectionList.WORLD_LOCKED_TOOLTIP, 175));
+                        guiGraphics.setTooltipForNextFrame(this.minecraft.font.split(WorldSelectionList.WORLD_LOCKED_TOOLTIP, 175), n, o);
                     }
                 } else if (this.summary.requiresManualConversion()) {
                     guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation3, k, j, 32, 32);
                     if (bl2) {
-                        this.screen.setTooltipForNextRenderPass(this.minecraft.font.split(WorldSelectionList.WORLD_REQUIRES_CONVERSION, 175));
+                        guiGraphics.setTooltipForNextFrame(this.minecraft.font.split(WorldSelectionList.WORLD_REQUIRES_CONVERSION, 175), n, o);
                     }
                 } else if (!this.summary.isCompatible()) {
                     guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation3, k, j, 32, 32);
                     if (bl2) {
-                        this.screen.setTooltipForNextRenderPass(this.minecraft.font.split(WorldSelectionList.INCOMPATIBLE_VERSION_TOOLTIP, 175));
+                        guiGraphics.setTooltipForNextFrame(this.minecraft.font.split(WorldSelectionList.INCOMPATIBLE_VERSION_TOOLTIP, 175), n, o);
                     }
                 } else if (this.summary.shouldBackup()) {
                     guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation4, k, j, 32, 32);
                     if (this.summary.isDowngrade()) {
                         guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation3, k, j, 32, 32);
                         if (bl2) {
-                            this.screen
-                                .setTooltipForNextRenderPass(
-                                    ImmutableList.of(
-                                        WorldSelectionList.FROM_NEWER_TOOLTIP_1.getVisualOrderText(),
-                                        WorldSelectionList.FROM_NEWER_TOOLTIP_2.getVisualOrderText()
-                                    )
-                                );
+                            guiGraphics.setTooltipForNextFrame(
+                                ImmutableList.of(
+                                    WorldSelectionList.FROM_NEWER_TOOLTIP_1.getVisualOrderText(), WorldSelectionList.FROM_NEWER_TOOLTIP_2.getVisualOrderText()
+                                ),
+                                n,
+                                o
+                            );
                         }
                     } else if (!SharedConstants.getCurrentVersion().stable()) {
                         guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation2, k, j, 32, 32);
                         if (bl2) {
-                            this.screen
-                                .setTooltipForNextRenderPass(
-                                    ImmutableList.of(
-                                        WorldSelectionList.SNAPSHOT_TOOLTIP_1.getVisualOrderText(), WorldSelectionList.SNAPSHOT_TOOLTIP_2.getVisualOrderText()
-                                    )
-                                );
+                            guiGraphics.setTooltipForNextFrame(
+                                ImmutableList.of(
+                                    WorldSelectionList.SNAPSHOT_TOOLTIP_1.getVisualOrderText(), WorldSelectionList.SNAPSHOT_TOOLTIP_2.getVisualOrderText()
+                                ),
+                                n,
+                                o
+                            );
                         }
                     }
                 } else {

@@ -78,6 +78,10 @@ public interface RealmsError {
             return new RealmsError.CustomError(500, Component.translatable("mco.errorMessage.realmsService.unknownCompatibility", string));
         }
 
+        public static RealmsError.CustomError configurationError() {
+            return new RealmsError.CustomError(500, Component.translatable("mco.errorMessage.realmsService.configurationError"));
+        }
+
         public static RealmsError.CustomError connectivityError(RealmsHttpException realmsHttpException) {
             return new RealmsError.CustomError(500, Component.translatable("mco.errorMessage.realmsService.connectivity", realmsHttpException.getMessage()));
         }
