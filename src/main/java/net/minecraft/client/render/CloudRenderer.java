@@ -3,6 +3,7 @@ package net.minecraft.client.render;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.buffers.Std140Builder;
+import com.mojang.blaze3d.buffers.Std140SizeCalculator;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -39,15 +40,11 @@ import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class CloudRenderer extends SinglePreparationResourceReloader<Optional<CloudRenderer.CloudCells>> implements AutoCloseable {
-    public static final int field_60075 = 16;
-    public static final int field_60076 = 32;
+    private static final int field_60075 = 16;
+    private static final int field_60076 = 32;
+    private static final int field_60319 = 128;
     private static final float field_53043 = 12.0F;
-    public static final int field_60077 = 2048;
-    private static final int field_60082 = MathHelper.ceil(170.66667F);
-    public static final int field_60078 = 4;
-    public static final int field_60079 = (field_60082 + 1) * 2 * (field_60082 + 1) * 2 / 2;
-    public static final int field_60080 = field_60079 * 4 + 54;
-    public static final int field_60081 = 48;
+    private static final int UBO_SIZE = new Std140SizeCalculator().putVec4().putVec3().putVec3().get();
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Identifier CLOUD_TEXTURE = Identifier.ofVanilla("textures/environment/clouds.png");
     private static final float field_53045 = 0.6F;
@@ -65,10 +62,11 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
     private CloudRenderMode renderMode;
     @Nullable
     private CloudRenderer.CloudCells cells;
-    private int field_60083 = 0;
+    private int instanceCount = 0;
     private final RenderSystem.ShapeIndexBuffer indexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
-    private final MappableRingBuffer field_60073 = new MappableRingBuffer("Cloud UBO", 130, 48);
-    private final MappableRingBuffer field_60074 = new MappableRingBuffer("Cloud UTB", 258, field_60080 * 3);
+    private final MappableRingBuffer cloudInfoBuffer = new MappableRingBuffer(() -> "Cloud UBO", 130, UBO_SIZE);
+    @Nullable
+    private MappableRingBuffer cloudFacesBuffer;
 
     protected Optional<CloudRenderer.CloudCells> prepare(ResourceManager resourceManager, Profiler profiler) {
         try (
@@ -101,6 +99,13 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
         }
     }
 
+    private static int calcCloudBufferSize(int cloudRange) {
+        int i = 4;
+        int j = (cloudRange + 1) * 2 * (cloudRange + 1) * 2 / 2;
+        int k = j * 4 + 54;
+        return k * 3;
+    }
+
     protected void apply(Optional<CloudRenderer.CloudCells> optional, ResourceManager resourceManager, Profiler profiler) {
         this.cells = optional.orElse(null);
         this.rebuild = true;
@@ -130,8 +135,19 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
         return (packed >> 0 & 1L) != 0L;
     }
 
-    public void renderClouds(int color, CloudRenderMode cloudRenderMode, float cloudHeight, Vec3d cameraPos, float cloudsHeight) {
+    public void renderClouds(int color, CloudRenderMode mode, float cloudHeight, Vec3d cameraPos, float cloudsHeight) {
         if (this.cells != null) {
+            int i = Math.min(MinecraftClient.getInstance().options.getCloudRenderDistance().getValue(), 128) * 16;
+            int j = MathHelper.ceil(i / 12.0F);
+            int k = calcCloudBufferSize(j);
+            if (this.cloudFacesBuffer == null || this.cloudFacesBuffer.getBlocking().size() != k) {
+                if (this.cloudFacesBuffer != null) {
+                    this.cloudFacesBuffer.close();
+                }
+
+                this.cloudFacesBuffer = new MappableRingBuffer(() -> "Cloud UTB", 258, k);
+            }
+
             float f = (float)(cloudHeight - cameraPos.y);
             float g = f + 4.0F;
             CloudRenderer.ViewMode viewMode;
@@ -146,34 +162,38 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
             double d = cameraPos.x + cloudsHeight * 0.030000001F;
             double e = cameraPos.z + 3.96F;
             double h = this.cells.width * 12.0;
-            double i = this.cells.height * 12.0;
+            double l = this.cells.height * 12.0;
             d -= MathHelper.floor(d / h) * h;
-            e -= MathHelper.floor(e / i) * i;
-            int j = MathHelper.floor(d / 12.0);
-            int k = MathHelper.floor(e / 12.0);
-            float l = (float)(d - j * 12.0F);
-            float m = (float)(e - k * 12.0F);
-            boolean bl = cloudRenderMode == CloudRenderMode.FANCY;
+            e -= MathHelper.floor(e / l) * l;
+            int m = MathHelper.floor(d / 12.0);
+            int n = MathHelper.floor(e / 12.0);
+            float o = (float)(d - m * 12.0F);
+            float p = (float)(e - n * 12.0F);
+            boolean bl = mode == CloudRenderMode.FANCY;
             RenderPipeline renderPipeline = bl ? RenderPipelines.CLOUDS : RenderPipelines.FLAT_CLOUDS;
-            if (this.rebuild || j != this.centerX || k != this.centerZ || viewMode != this.viewMode || cloudRenderMode != this.renderMode) {
+            if (this.rebuild || m != this.centerX || n != this.centerZ || viewMode != this.viewMode || mode != this.renderMode) {
                 this.rebuild = false;
-                this.centerX = j;
-                this.centerZ = k;
+                this.centerX = m;
+                this.centerZ = n;
                 this.viewMode = viewMode;
-                this.renderMode = cloudRenderMode;
-                this.field_60074.rotate();
+                this.renderMode = mode;
+                this.cloudFacesBuffer.rotate();
 
-                try (GpuBuffer.MappedView mappedView = RenderSystem.getDevice().createCommandEncoder().mapBuffer(this.field_60074.getBlocking(), false, true)) {
-                    this.buildCloudCells(viewMode, mappedView.data(), j, k, bl);
-                    this.field_60083 = mappedView.data().position() / 3;
+                try (GpuBuffer.MappedView mappedView = RenderSystem.getDevice()
+                        .createCommandEncoder()
+                        .mapBuffer(this.cloudFacesBuffer.getBlocking(), false, true)) {
+                    this.buildCloudCells(viewMode, mappedView.data(), m, n, bl, j);
+                    this.instanceCount = mappedView.data().position() / 3;
                 }
             }
 
-            if (this.field_60083 != 0) {
-                try (GpuBuffer.MappedView mappedView2 = RenderSystem.getDevice().createCommandEncoder().mapBuffer(this.field_60073.getBlocking(), false, true)) {
+            if (this.instanceCount != 0) {
+                try (GpuBuffer.MappedView mappedView2 = RenderSystem.getDevice()
+                        .createCommandEncoder()
+                        .mapBuffer(this.cloudInfoBuffer.getBlocking(), false, true)) {
                     Std140Builder.intoBuffer(mappedView2.data())
                         .putVec4(ColorHelper.getRedFloat(color), ColorHelper.getGreenFloat(color), ColorHelper.getBlueFloat(color), 1.0F)
-                        .putVec3(-l, f, -m)
+                        .putVec3(-o, f, -p)
                         .putVec3(12.0F, 4.0F, 12.0F);
                 }
 
@@ -195,42 +215,42 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
 
                 try (RenderPass renderPass = RenderSystem.getDevice()
                         .createCommandEncoder()
-                        .createRenderPass(gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
+                        .createRenderPass(() -> "Clouds", gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
                     renderPass.setPipeline(renderPipeline);
                     RenderSystem.bindDefaultUniforms(renderPass);
                     renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
                     renderPass.setIndexBuffer(gpuBuffer, this.indexBuffer.getIndexType());
                     renderPass.setVertexBuffer(0, RenderSystem.getQuadVertexBuffer());
-                    renderPass.setUniform("CloudInfo", this.field_60073.getBlocking());
-                    renderPass.setUniform("CloudFaces", this.field_60074.getBlocking());
+                    renderPass.setUniform("CloudInfo", this.cloudInfoBuffer.getBlocking());
+                    renderPass.setUniform("CloudFaces", this.cloudFacesBuffer.getBlocking());
                     if (bl) {
                         renderPass.setPipeline(RenderPipelines.CLOUDS_DEPTH_ONLY);
-                        renderPass.drawIndexed(0, 6, this.field_60083);
+                        renderPass.drawIndexed(0, 0, 6, this.instanceCount);
                     }
 
                     renderPass.setPipeline(renderPipeline);
-                    renderPass.drawIndexed(0, 6, this.field_60083);
+                    renderPass.drawIndexed(0, 0, 6, this.instanceCount);
                 }
             }
         }
     }
 
-    private void buildCloudCells(CloudRenderer.ViewMode viewMode, ByteBuffer byteBuffer, int x, int z, boolean bl) {
+    private void buildCloudCells(CloudRenderer.ViewMode viewMode, ByteBuffer byteBuffer, int x, int z, boolean bl, int i) {
         if (this.cells != null) {
             long[] ls = this.cells.cells;
-            int i = this.cells.width;
-            int j = this.cells.height;
+            int j = this.cells.width;
+            int k = this.cells.height;
 
-            for (int k = -field_60082; k <= field_60082; k++) {
-                for (int l = -field_60082; l <= field_60082; l++) {
-                    int m = Math.floorMod(x + l, i);
-                    int n = Math.floorMod(z + k, j);
-                    long o = ls[m + n * i];
-                    if (o != 0L) {
+            for (int l = -i; l <= i; l++) {
+                for (int m = -i; m <= i; m++) {
+                    int n = Math.floorMod(x + m, j);
+                    int o = Math.floorMod(z + l, k);
+                    long p = ls[n + o * j];
+                    if (p != 0L) {
                         if (bl) {
-                            this.buildCloudCellFancy(viewMode, byteBuffer, l, k, o);
+                            this.buildCloudCellFancy(viewMode, byteBuffer, m, l, p);
                         } else {
-                            this.buildCloudCellFast(byteBuffer, l, k);
+                            this.buildCloudCellFast(byteBuffer, m, l);
                         }
                     }
                 }
@@ -287,13 +307,15 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
     }
 
     public void method_71099() {
-        this.field_60073.rotate();
+        this.cloudInfoBuffer.rotate();
     }
 
     @Override
     public void close() {
-        this.field_60073.close();
-        this.field_60074.close();
+        this.cloudInfoBuffer.close();
+        if (this.cloudFacesBuffer != null) {
+            this.cloudFacesBuffer.close();
+        }
     }
 
     @Environment(EnvType.CLIENT)

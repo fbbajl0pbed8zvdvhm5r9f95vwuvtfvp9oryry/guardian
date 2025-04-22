@@ -389,12 +389,12 @@ public class TextFieldWidget extends ClickableWidget {
             int l = this.drawsBackground ? this.getY() + (this.height - 8) / 2 : this.getY();
             int m = k;
             int n = MathHelper.clamp(this.selectionEnd - this.firstCharacterIndex, 0, string.length());
+            context.pushCheckpoint();
             if (!string.isEmpty()) {
                 String string2 = bl ? string.substring(0, j) : string;
                 OrderedText orderedText = this.renderTextProvider.apply(string2, this.firstCharacterIndex);
                 context.goUpLayer();
                 context.drawTextWithShadow(this.textRenderer, orderedText, m, l, i);
-                context.popLayer();
                 m += this.textRenderer.getWidth(orderedText) + 1;
             }
 
@@ -410,22 +410,18 @@ public class TextFieldWidget extends ClickableWidget {
             if (!string.isEmpty() && bl && j < string.length()) {
                 context.goUpLayer();
                 context.drawTextWithShadow(this.textRenderer, this.renderTextProvider.apply(string.substring(j), this.selectionStart), m, l, i);
-                context.popLayer();
             }
 
             if (this.placeholder != null && string.isEmpty() && !this.isFocused()) {
                 context.goUpLayer();
                 context.drawTextWithShadow(this.textRenderer, this.placeholder, m, l, i);
-                context.popLayer();
             }
 
             if (!bl3 && this.suggestion != null) {
                 context.goUpLayer();
                 context.drawTextWithShadow(this.textRenderer, this.suggestion, o - 1, l, -8355712);
-                context.popLayer();
             }
 
-            context.pushCheckpoint();
             if (n != j) {
                 int p = k + this.textRenderer.getWidth(string.substring(0, n));
                 context.goUpLayer();

@@ -345,6 +345,10 @@ public class Box {
         );
     }
 
+    public boolean contains(BlockPos pos) {
+        return this.intersects(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1);
+    }
+
     /**
      * Checks if the given position is in this box.
      */

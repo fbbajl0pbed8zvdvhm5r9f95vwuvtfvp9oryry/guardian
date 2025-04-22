@@ -152,7 +152,7 @@ public class RealmsBackupScreen extends RealmsScreen {
                                     this.slotId,
                                     Objects.requireNonNullElse(this.serverData.name, "")
                                         + " ("
-                                        + this.serverData.slots.get(this.serverData.activeSlot).getSlotName(this.serverData.activeSlot)
+                                        + this.serverData.slots.get(this.serverData.activeSlot).options.getSlotName(this.serverData.activeSlot)
                                         + ")",
                                     this
                                 )

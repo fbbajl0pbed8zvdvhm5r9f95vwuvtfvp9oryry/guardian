@@ -14,7 +14,6 @@ import net.minecraft.world.waypoint.ServerWaypoint;
 import net.minecraft.world.waypoint.WaypointHandler;
 
 public class ServerWaypointHandler implements WaypointHandler<ServerWaypoint> {
-    public static final ServerWaypointHandler NOOP = new ServerWaypointHandler.Noop();
     private final Set<ServerWaypoint> waypoints = Sets.newHashSet();
     private final Set<ServerPlayerEntity> players = Sets.newHashSet();
     private final Table<ServerPlayerEntity, ServerWaypoint, ServerWaypoint.WaypointTracker> trackers = HashBasedTable.create();
@@ -100,7 +99,7 @@ public class ServerWaypointHandler implements WaypointHandler<ServerWaypoint> {
 
     private void refreshTracking(ServerPlayerEntity player, ServerWaypoint waypoint) {
         if (player != waypoint) {
-            boolean bl = player.server.getGameRules().getBoolean(GameRules.USE_LOCATOR_BAR);
+            boolean bl = player.server.getGameRules().getBoolean(GameRules.LOCATOR_BAR);
             if (bl) {
                 waypoint.createTracker(player).ifPresentOrElse(tracker -> {
                     this.trackers.put(player, waypoint, tracker);
@@ -117,7 +116,7 @@ public class ServerWaypointHandler implements WaypointHandler<ServerWaypoint> {
 
     private void refreshTracking(ServerPlayerEntity player, ServerWaypoint waypoint, ServerWaypoint.WaypointTracker tracker) {
         if (player != waypoint) {
-            boolean bl = player.server.getGameRules().getBoolean(GameRules.USE_LOCATOR_BAR);
+            boolean bl = player.server.getGameRules().getBoolean(GameRules.LOCATOR_BAR);
             if (bl) {
                 if (!tracker.isInvalid()) {
                     tracker.update();
@@ -135,6 +134,9 @@ public class ServerWaypointHandler implements WaypointHandler<ServerWaypoint> {
     }
 
     static final class Noop extends ServerWaypointHandler {
+        private Noop() {
+        }
+
         @Override
         public void onTrack(ServerWaypoint serverWaypoint) {
         }

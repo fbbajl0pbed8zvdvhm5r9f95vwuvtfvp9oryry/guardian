@@ -163,6 +163,7 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         this.hoveredEntry = this.isMouseOver(mouseX, mouseY) ? this.getEntryAtPosition(mouseX, mouseY) : null;
         this.drawMenuListBackground(context);
         this.enableScissor(context);
+        context.goUpLayer();
         if (this.renderHeader) {
             int i = this.getRowLeft();
             int j = this.getY() + 4 - (int)this.getScrollY();
@@ -174,6 +175,7 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         this.drawHeaderAndFooterSeparators(context);
         this.drawScrollbar(context);
         this.renderDecorations(context, mouseX, mouseY);
+        context.popLayer();
     }
 
     protected void drawHeaderAndFooterSeparators(DrawContext context) {
@@ -330,6 +332,7 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         context.fill(i, y - 2, j, y + entryHeight + 2, borderColor);
         context.goUpLayer();
         context.fill(i + 1, y - 1, j - 1, y + entryHeight + 1, fillColor);
+        context.popLayers(2);
     }
 
     public int getRowLeft() {

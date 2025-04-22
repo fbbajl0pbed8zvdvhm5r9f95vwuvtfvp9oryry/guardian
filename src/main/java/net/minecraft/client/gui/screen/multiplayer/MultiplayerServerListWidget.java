@@ -340,9 +340,9 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
             int m = k - l - 5;
             context.drawTextWithShadow(this.client.textRenderer, text, m, y + 1, -8355712);
             if (this.statusTooltipText != null && mouseX >= k && mouseX <= k + 10 && mouseY >= y && mouseY <= y + 8) {
-                this.screen.setTooltip(this.statusTooltipText);
+                context.drawTooltip(this.statusTooltipText, mouseX, mouseY);
             } else if (this.playerListSummary != null && mouseX >= m && mouseX <= m + l && mouseY >= y && mouseY <= y - 1 + 9) {
-                this.screen.setTooltip(Lists.transform(this.playerListSummary, Text::asOrderedText));
+                context.drawTooltip(Lists.transform(this.playerListSummary, Text::asOrderedText), mouseX, mouseY);
             }
 
             if (this.client.options.getTouchscreen().getValue() || hovered) {

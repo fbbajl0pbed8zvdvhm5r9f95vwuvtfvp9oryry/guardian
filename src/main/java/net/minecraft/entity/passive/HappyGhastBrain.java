@@ -25,8 +25,8 @@ public class HappyGhastBrain {
     private static final float field_59695 = 1.0F;
     private static final float TEMPT_SPEED = 1.25F;
     private static final float MOVE_TOWARDS_FRIENDLY_ENTITY_SPEED = 1.1F;
-    private static final double field_59698 = 5.0;
-    private static final UniformIntProvider MOVE_TOWARDS_FRIENDLY_ENTITY_RANGE = UniformIntProvider.create(5, 16);
+    private static final double field_59698 = 3.0;
+    private static final UniformIntProvider MOVE_TOWARDS_FRIENDLY_ENTITY_RANGE = UniformIntProvider.create(3, 16);
     private static final ImmutableList<SensorType<? extends Sensor<? super HappyGhastEntity>>> SENSORS = ImmutableList.of(
         SensorType.NEAREST_LIVING_ENTITIES,
         SensorType.HURT_BY,
@@ -85,9 +85,9 @@ public class HappyGhastBrain {
         brain.setTaskList(
             Activity.IDLE,
             ImmutableList.of(
-                Pair.of(1, new TemptTask(entity -> 1.25F, entity -> 5.0, true)),
-                Pair.of(2, WalkTowardsEntityTask.create(MOVE_TOWARDS_FRIENDLY_ENTITY_RANGE, player -> 1.1F, MemoryModuleType.NEAREST_VISIBLE_PLAYER)),
-                Pair.of(3, WalkTowardsEntityTask.create(MOVE_TOWARDS_FRIENDLY_ENTITY_RANGE, adult -> 1.1F, MemoryModuleType.NEAREST_VISIBLE_ADULT)),
+                Pair.of(1, new TemptTask(entity -> 1.25F, entity -> 3.0, true)),
+                Pair.of(2, WalkTowardsEntityTask.create(MOVE_TOWARDS_FRIENDLY_ENTITY_RANGE, player -> 1.1F, MemoryModuleType.NEAREST_VISIBLE_PLAYER, true)),
+                Pair.of(3, WalkTowardsEntityTask.create(MOVE_TOWARDS_FRIENDLY_ENTITY_RANGE, adult -> 1.1F, MemoryModuleType.NEAREST_VISIBLE_ADULT, true)),
                 Pair.of(
                     4, new RandomTask<>(ImmutableList.of(Pair.of(StrollTask.createSolidTargeting(1.0F), 1), Pair.of(GoToLookTargetTask.create(1.0F, 3), 1)))
                 )

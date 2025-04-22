@@ -413,7 +413,9 @@ public class BookEditScreen extends Screen {
     @Override
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         this.renderInGameBackground(context);
+        context.goUpLayer();
         context.drawTexture(RenderPipelines.GUI_TEXTURED, BookScreen.BOOK_TEXTURE, (this.width - 192) / 2, 2, 0.0F, 0.0F, 192, 192, 256, 256);
+        context.popLayer();
     }
 
     private void drawCursor(DrawContext context, BookEditScreen.Position position, boolean atEnd) {

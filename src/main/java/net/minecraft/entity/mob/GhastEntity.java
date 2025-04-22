@@ -3,6 +3,7 @@ package net.minecraft.entity.mob;
 import java.util.EnumSet;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
@@ -18,6 +19,7 @@ import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.FireballEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -29,6 +31,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
@@ -331,10 +334,8 @@ public class GhastEntity extends MobEntity implements Monster {
                 if (this.collisionCheckCooldown-- <= 0) {
                     this.collisionCheckCooldown = this.collisionCheckCooldown + this.ghast.getRandom().nextInt(5) + 2;
                     Vec3d vec3d = new Vec3d(this.targetX - this.ghast.getX(), this.targetY - this.ghast.getY(), this.targetZ - this.ghast.getZ());
-                    double d = vec3d.length();
-                    vec3d = vec3d.normalize();
-                    if (this.willCollide(vec3d, MathHelper.ceil(d))) {
-                        this.ghast.setVelocity(this.ghast.getVelocity().add(vec3d.multiply(this.addedVelocityMultiplier)));
+                    if (this.willCollide(vec3d)) {
+                        this.ghast.setVelocity(this.ghast.getVelocity().add(vec3d.normalize().multiply(this.addedVelocityMultiplier)));
                     } else {
                         this.state = MoveControl.State.WAIT;
                     }
@@ -342,24 +343,39 @@ public class GhastEntity extends MobEntity implements Monster {
             }
         }
 
-        private boolean willCollide(Vec3d direction, int steps) {
-            boolean bl = !this.ghast.getWorld().isBlockSpaceEmpty(this.ghast, this.ghast.getBoundingBox());
+        private boolean willCollide(Vec3d movement) {
             Box box = this.ghast.getBoundingBox();
-
-            for (int i = 1; i < steps; i++) {
-                box = box.offset(direction);
-                if (i == steps - 1 && this.happy) {
-                    box = box.expand(1.0);
-                } else if (bl && i < steps - 1) {
-                    continue;
-                }
-
-                if (!this.ghast.getWorld().isSpaceEmpty(this.ghast, box, this.happy && !this.ghast.isInFluid())) {
-                    return false;
+            Box box2 = box.offset(movement);
+            if (this.happy) {
+                for (BlockPos blockPos : BlockPos.iterate(box2.expand(1.0))) {
+                    if (!this.canPassThrough(this.ghast.getWorld(), blockPos, false, false)) {
+                        return false;
+                    }
                 }
             }
 
-            return true;
+            boolean bl = this.ghast.isTouchingWater();
+            boolean bl2 = this.ghast.isInLava();
+            Vec3d vec3d = this.ghast.getPos();
+            Vec3d vec3d2 = vec3d.add(movement);
+            return BlockView.collectCollisionsBetween(
+                vec3d, vec3d2, box2, (pos, version) -> box.contains(pos) ? true : this.canPassThrough(this.ghast.getWorld(), pos, bl, bl2)
+            );
+        }
+
+        private boolean canPassThrough(BlockView world, BlockPos pos, boolean waterAllowed, boolean lavaAllowed) {
+            BlockState blockState = world.getBlockState(pos);
+            if (blockState.isAir()) {
+                return true;
+            } else if (!this.happy) {
+                return blockState.getCollisionShape(world, pos).isEmpty();
+            } else if (blockState.isOf(Blocks.WATER)) {
+                return waterAllowed;
+            } else if (blockState.isOf(Blocks.LAVA)) {
+                return lavaAllowed;
+            } else {
+                return blockState.isIn(BlockTags.HAPPY_GHAST_AVOIDS) ? false : blockState.getCollisionShape(world, pos).isEmpty();
+            }
         }
     }
 

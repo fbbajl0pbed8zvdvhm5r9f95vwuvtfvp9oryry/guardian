@@ -7,6 +7,7 @@ import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.Collection;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -15,6 +16,10 @@ import net.minecraft.util.annotation.DeobfuscateClass;
 @Environment(EnvType.CLIENT)
 @DeobfuscateClass
 public interface RenderPass extends AutoCloseable {
+    void pushDebugGroup(Supplier<String> labelGetter);
+
+    void popDebugGroup();
+
     void setPipeline(RenderPipeline pipeline);
 
     void bindSampler(String name, @Nullable GpuTexture texture);
@@ -31,9 +36,7 @@ public interface RenderPass extends AutoCloseable {
 
     void setIndexBuffer(GpuBuffer indexBuffer, VertexFormat.IndexType indexType);
 
-    void drawIndexed(int offset, int count);
-
-    void drawIndexed(int offset, int count, int primcount);
+    void drawIndexed(int baseVertex, int firstIndex, int count, int instanceCount);
 
     void drawMultipleIndexed(
         Collection<RenderPass.RenderObject> objects,

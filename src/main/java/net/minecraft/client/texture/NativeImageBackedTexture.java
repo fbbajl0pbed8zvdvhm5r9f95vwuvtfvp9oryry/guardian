@@ -36,12 +36,12 @@ public class NativeImageBackedTexture extends AbstractTexture implements Dynamic
     }
 
     private void createTexture(Supplier<String> nameSupplier) {
-        this.glTexture = RenderSystem.getDevice().createTexture(nameSupplier, TextureFormat.RGBA8, this.image.getWidth(), this.image.getHeight(), 1);
+        this.glTexture = RenderSystem.getDevice().createTexture(nameSupplier, 5, TextureFormat.RGBA8, this.image.getWidth(), this.image.getHeight(), 1);
         this.glTexture.setTextureFilter(FilterMode.NEAREST, false);
     }
 
     private void createTexture(String name) {
-        this.glTexture = RenderSystem.getDevice().createTexture(name, TextureFormat.RGBA8, this.image.getWidth(), this.image.getHeight(), 1);
+        this.glTexture = RenderSystem.getDevice().createTexture(name, 5, TextureFormat.RGBA8, this.image.getWidth(), this.image.getHeight(), 1);
         this.glTexture.setTextureFilter(FilterMode.NEAREST, false);
     }
 

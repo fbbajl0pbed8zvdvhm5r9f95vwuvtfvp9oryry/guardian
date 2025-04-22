@@ -18,6 +18,8 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.ThreePartsLayoutWidget;
 import net.minecraft.client.realms.SizeUnit;
+import net.minecraft.client.realms.dto.RealmsSettingDto;
+import net.minecraft.client.realms.dto.RealmsSlot;
 import net.minecraft.client.realms.dto.RealmsWorldOptions;
 import net.minecraft.client.realms.exception.RealmsUploadException;
 import net.minecraft.client.realms.task.LongRunningTask;
@@ -232,7 +234,10 @@ public class RealmsUploadScreen extends RealmsScreen implements UploadProgressTr
         RealmsWorldOptions realmsWorldOptions = RealmsWorldOptions.create(
             this.selectedLevel.getLevelInfo(), true, this.selectedLevel.getVersionInfo().getVersionName()
         );
-        RealmsUploader realmsUploader = new RealmsUploader(path, realmsWorldOptions, this.client.getSession(), this.worldId, this.slotId, this);
+        RealmsSlot realmsSlot = new RealmsSlot(
+            this.slotId, realmsWorldOptions, List.of(RealmsSettingDto.ofHardcore(this.selectedLevel.getLevelInfo().isHardcore()))
+        );
+        RealmsUploader realmsUploader = new RealmsUploader(path, realmsSlot, this.client.getSession(), this.worldId, this);
         if (!this.uploader.compareAndSet(null, realmsUploader)) {
             throw new IllegalStateException("Tried to start uploading but was already uploading");
         }

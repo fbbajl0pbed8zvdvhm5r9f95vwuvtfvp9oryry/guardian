@@ -26,8 +26,8 @@ public class ProjectionMatrix2 implements AutoCloseable {
         this.farZ = farZ;
         this.invertY = invertY;
         GpuDevice gpuDevice = RenderSystem.getDevice();
-        this.buffer = gpuDevice.createBuffer(() -> "Projection matrix UBO " + name, 136, 64);
-        this.slice = this.buffer.slice(0, 64);
+        this.buffer = gpuDevice.createBuffer(() -> "Projection matrix UBO " + name, 136, RenderSystem.PROJECTION_MATRIX_UBO_SIZE);
+        this.slice = this.buffer.slice(0, RenderSystem.PROJECTION_MATRIX_UBO_SIZE);
     }
 
     public GpuBufferSlice set(float width, float height) {
@@ -35,7 +35,7 @@ public class ProjectionMatrix2 implements AutoCloseable {
             Matrix4f matrix4f = this.getMatrix(width, height);
 
             try (MemoryStack memoryStack = MemoryStack.stackPush()) {
-                ByteBuffer byteBuffer = Std140Builder.onStack(memoryStack, 64).putMat4f(matrix4f).get();
+                ByteBuffer byteBuffer = Std140Builder.onStack(memoryStack, RenderSystem.PROJECTION_MATRIX_UBO_SIZE).putMat4f(matrix4f).get();
                 RenderSystem.getDevice().createCommandEncoder().writeToBuffer(this.buffer.slice(), byteBuffer);
             }
 

@@ -30,9 +30,6 @@ import net.minecraft.client.gui.navigation.NavigationDirection;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.screen.narration.NarrationPart;
 import net.minecraft.client.gui.screen.narration.ScreenNarrator;
-import net.minecraft.client.gui.tooltip.HoveredTooltipPositioner;
-import net.minecraft.client.gui.tooltip.Tooltip;
-import net.minecraft.client.gui.tooltip.TooltipPositioner;
 import net.minecraft.client.gui.widget.CyclingButtonWidget;
 import net.minecraft.client.option.NarratorMode;
 import net.minecraft.client.util.InputUtil;
@@ -41,7 +38,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.sound.MusicSound;
 import net.minecraft.text.ClickEvent;
-import net.minecraft.text.OrderedText;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
@@ -85,8 +81,6 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
     protected CyclingButtonWidget<NarratorMode> narratorToggleButton;
     @Nullable
     private Selectable selected;
-    @Nullable
-    private Screen.PositionedTooltip tooltip;
     protected final Executor executor = runnable -> this.client.execute(() -> {
         if (this.client.currentScreen == this) {
             runnable.run();
@@ -106,13 +100,11 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
     }
 
     public final void renderWithTooltip(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        context.createNewRootLayer();
         this.renderBackground(context, mouseX, mouseY, deltaTicks);
         context.createNewRootLayer();
         this.render(context, mouseX, mouseY, deltaTicks);
-        if (this.tooltip != null) {
-            context.drawTooltip(this.textRenderer, this.tooltip.tooltip(), this.tooltip.positioner(), mouseX, mouseY);
-            this.tooltip = null;
-        }
+        context.renderTooltip();
     }
 
     @Override
@@ -380,14 +372,17 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
             this.renderPanoramaBackground(context, deltaTicks);
         }
 
-        this.applyBlur();
+        this.applyBlur(context);
         context.goUpLayer();
         this.renderDarkening(context);
         context.popLayer();
     }
 
-    protected void applyBlur() {
-        this.client.gameRenderer.renderBlur();
+    protected void applyBlur(DrawContext context) {
+        float f = this.client.options.getMenuBackgroundBlurrinessValue();
+        if (f >= 1.0F) {
+            context.applyBlur();
+        }
     }
 
     protected void renderPanoramaBackground(DrawContext context, float deltaTicks) {
@@ -619,28 +614,6 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
         }
     }
 
-    protected void clearTooltip() {
-        this.tooltip = null;
-    }
-
-    public void setTooltip(List<OrderedText> tooltip) {
-        this.setTooltip(tooltip, HoveredTooltipPositioner.INSTANCE, true);
-    }
-
-    public void setTooltip(List<OrderedText> tooltip, TooltipPositioner positioner, boolean focused) {
-        if (this.tooltip == null || focused) {
-            this.tooltip = new Screen.PositionedTooltip(tooltip, positioner);
-        }
-    }
-
-    public void setTooltip(Text tooltip) {
-        this.setTooltip(Tooltip.wrapLines(this.client, tooltip));
-    }
-
-    public void setTooltip(Tooltip tooltip, TooltipPositioner positioner, boolean focused) {
-        this.setTooltip(tooltip.getLines(this.client), positioner, focused);
-    }
-
     public TextRenderer getTextRenderer() {
         return this.textRenderer;
     }
@@ -657,10 +630,6 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
     @Nullable
     public MusicSound getMusic() {
         return null;
-    }
-
-    @Environment(EnvType.CLIENT)
-    record PositionedTooltip(List<OrderedText> tooltip, TooltipPositioner positioner) {
     }
 
     @Environment(EnvType.CLIENT)

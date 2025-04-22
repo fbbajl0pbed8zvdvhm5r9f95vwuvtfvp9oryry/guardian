@@ -103,6 +103,10 @@ public class TabNavigationWidget extends AbstractParentElement implements Drawab
         return this.tabButtons;
     }
 
+    public List<Tab> getTabs() {
+        return this.tabs;
+    }
+
     @Override
     public Selectable.SelectionType getType() {
         return this.tabButtons.stream().map(ClickableWidget::getType).max(Comparator.naturalOrder()).orElse(Selectable.SelectionType.NONE);

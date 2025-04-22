@@ -126,13 +126,15 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         this.tooltip = null;
         super.render(context, mouseX, mouseY, deltaTicks);
+        context.goUpLayer();
         context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 12, Colors.WHITE);
-        if (this.tooltip != null) {
-            context.drawTooltip(this.textRenderer, this.tooltip, mouseX, mouseY);
-        }
-
         if (this.pendingInvites.isDone() && this.pendingInvitationSelectionList.isEmpty()) {
             context.drawCenteredTextWithShadow(this.textRenderer, NO_PENDING_TEXT, this.width / 2, this.height / 2 - 20, Colors.WHITE);
+        }
+
+        context.popLayer();
+        if (this.tooltip != null) {
+            context.drawTooltip(this.textRenderer, this.tooltip, mouseX, mouseY);
         }
     }
 

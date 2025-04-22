@@ -86,7 +86,7 @@ public class CubeMapRenderer {
 
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .createCommandEncoder()
-                .createRenderPass(gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
+                .createRenderPass(() -> "Cubemap", gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
             renderPass.setPipeline(renderPipeline);
             RenderSystem.bindDefaultUniforms(renderPass);
             renderPass.setVertexBuffer(0, this.buffer);
@@ -97,7 +97,7 @@ public class CubeMapRenderer {
 
                 for (int l = 0; l < 6; l++) {
                     renderPass.bindSampler("Sampler0", client.getTextureManager().getTexture(this.faces.get(l)).getGlTexture());
-                    renderPass.drawIndexed(6 * l, 6);
+                    renderPass.drawIndexed(0, 6 * l, 6, 1);
                 }
             }
         }

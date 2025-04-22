@@ -39,6 +39,8 @@ public abstract class IconWidget extends ClickableWidget {
         return false;
     }
 
+    public abstract void setTexture(Identifier texture);
+
     @Nullable
     @Override
     public GuiNavigationPath getNavigationPath(GuiNavigation navigation) {
@@ -47,7 +49,7 @@ public abstract class IconWidget extends ClickableWidget {
 
     @Environment(EnvType.CLIENT)
     static class Simple extends IconWidget {
-        private final Identifier texture;
+        private Identifier texture;
 
         public Simple(int x, int y, int width, int height, Identifier texture) {
             super(x, y, width, height);
@@ -58,11 +60,16 @@ public abstract class IconWidget extends ClickableWidget {
         public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, this.texture, this.getX(), this.getY(), this.getWidth(), this.getHeight());
         }
+
+        @Override
+        public void setTexture(Identifier texture) {
+            this.texture = texture;
+        }
     }
 
     @Environment(EnvType.CLIENT)
     static class Texture extends IconWidget {
-        private final Identifier texture;
+        private Identifier texture;
         private final int textureWidth;
         private final int textureHeight;
 
@@ -87,6 +94,11 @@ public abstract class IconWidget extends ClickableWidget {
                 this.textureWidth,
                 this.textureHeight
             );
+        }
+
+        @Override
+        public void setTexture(Identifier texture) {
+            this.texture = texture;
         }
     }
 }

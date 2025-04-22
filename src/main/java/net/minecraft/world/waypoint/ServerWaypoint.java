@@ -11,13 +11,15 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
 public interface ServerWaypoint extends Waypoint {
+    int AZIMUTH_THRESHOLD = 332;
+
     boolean hasWaypoint();
 
     Optional<ServerWaypoint.WaypointTracker> createTracker(ServerPlayerEntity receiver);
 
     Waypoint.Config getWaypointConfig();
 
-    static boolean canReceive(LivingEntity source, ServerPlayerEntity receiver) {
+    static boolean cannotReceive(LivingEntity source, ServerPlayerEntity receiver) {
         if (receiver.isSpectator()) {
             return false;
         } else if (!source.isSpectator() && !source.hasPassengerDeep(receiver)) {
@@ -34,8 +36,8 @@ public interface ServerWaypoint extends Waypoint {
         return receiver.getChunkFilter().isWithinDistanceExcludingEdge(source.x, source.z);
     }
 
-    static boolean isFar(LivingEntity source, ServerPlayerEntity receiver) {
-        return source.distanceTo(receiver) > source.getWaypointConfig().alphaFade.farDist();
+    static boolean shouldUseAzimuth(LivingEntity source, ServerPlayerEntity receiver) {
+        return source.distanceTo(receiver) > 332.0F;
     }
 
     class AzimuthWaypointTracker implements ServerWaypoint.WaypointTracker {
@@ -54,9 +56,9 @@ public interface ServerWaypoint extends Waypoint {
 
         @Override
         public boolean isInvalid() {
-            return ServerWaypoint.canReceive(this.source, this.receiver)
+            return ServerWaypoint.cannotReceive(this.source, this.receiver)
                 || ServerWaypoint.canReceive(this.source.getChunkPos(), this.receiver)
-                || !ServerWaypoint.isFar(this.source, this.receiver);
+                || !ServerWaypoint.shouldUseAzimuth(this.source, this.receiver);
         }
 
         @Override
@@ -128,7 +130,7 @@ public interface ServerWaypoint extends Waypoint {
 
         @Override
         public boolean isInvalid() {
-            return !ServerWaypoint.ChebyshevDistanceValidatedTracker.super.isInvalid() && !ServerWaypoint.canReceive(this.source, this.receiver)
+            return !ServerWaypoint.ChebyshevDistanceValidatedTracker.super.isInvalid() && !ServerWaypoint.cannotReceive(this.source, this.receiver)
                 ? ServerWaypoint.canReceive(this.chunkPos, this.receiver)
                 : true;
         }
@@ -182,7 +184,7 @@ public interface ServerWaypoint extends Waypoint {
 
         @Override
         public boolean isInvalid() {
-            return ServerWaypoint.ManhattanDistanceValidatedTracker.super.isInvalid() || ServerWaypoint.canReceive(this.source, this.receiver);
+            return ServerWaypoint.ManhattanDistanceValidatedTracker.super.isInvalid() || ServerWaypoint.cannotReceive(this.source, this.receiver);
         }
     }
 

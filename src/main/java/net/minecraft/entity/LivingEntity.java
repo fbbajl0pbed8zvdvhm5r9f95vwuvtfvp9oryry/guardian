@@ -53,7 +53,6 @@ import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.DefaultAttributeRegistry;
 import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
-import net.minecraft.entity.attribute.EntityAttributeModifiedCallback;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.boss.WitherEntity;
@@ -145,7 +144,7 @@ import org.slf4j.Logger;
 /**
  * Represents an entity which has a health value and can receive damage.
  */
-public abstract class LivingEntity extends Entity implements Attackable, EntityAttributeModifiedCallback, ServerWaypoint {
+public abstract class LivingEntity extends Entity implements Attackable, ServerWaypoint {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String ACTIVE_EFFECTS_NBT_KEY = "active_effects";
     private static final Identifier POWDER_SNOW_SPEED_MODIFIER_ID = Identifier.ofVanilla("powder_snow");
@@ -265,7 +264,7 @@ public abstract class LivingEntity extends Entity implements Attackable, EntityA
 
     protected LivingEntity(EntityType<? extends LivingEntity> entityType, World world) {
         super(entityType, world);
-        this.attributes = new AttributeContainer(DefaultAttributeRegistry.get(entityType), this);
+        this.attributes = new AttributeContainer(DefaultAttributeRegistry.get(entityType));
         this.setHealth(this.getMaxHealth());
         this.equipment = this.createEquipment();
         this.intersectionChecked = true;
@@ -778,7 +777,9 @@ public abstract class LivingEntity extends Entity implements Attackable, EntityA
             nbt.put("equipment", EntityEquipment.CODEC, registryOps, this.equipment);
         }
 
-        nbt.put("locator_bar_icon", Waypoint.Config.CODEC, registryOps, this.waypointConfig);
+        if (this.waypointConfig.hasCustomStyle()) {
+            nbt.put("locator_bar_icon", Waypoint.Config.CODEC, registryOps, this.waypointConfig);
+        }
     }
 
     @Nullable
@@ -1201,6 +1202,13 @@ public abstract class LivingEntity extends Entity implements Attackable, EntityA
             }
         } else if (attribute.matches(EntityAttributes.SCALE)) {
             this.calculateDimensions();
+        } else if (attribute.matches(EntityAttributes.WAYPOINT_TRANSMIT_RANGE) && this.getWorld() instanceof ServerWorld serverWorld) {
+            ServerWaypointHandler serverWaypointHandler = serverWorld.getWaypointHandler();
+            if (this.attributes.getValue(attribute) > 0.0) {
+                serverWaypointHandler.onTrack(this);
+            } else {
+                serverWaypointHandler.onUntrack(this);
+            }
         }
     }
 
@@ -3896,32 +3904,23 @@ public abstract class LivingEntity extends Entity implements Attackable, EntityA
     public Optional<ServerWaypoint.WaypointTracker> createTracker(ServerPlayerEntity receiver) {
         if (this.firstUpdate || receiver == this) {
             return Optional.empty();
-        } else if (ServerWaypoint.canReceive(this, receiver)) {
+        } else if (ServerWaypoint.cannotReceive(this, receiver)) {
             return Optional.empty();
-        } else if (ServerWaypoint.isFar(this, receiver)) {
-            return Optional.of(new ServerWaypoint.AzimuthWaypointTracker(this, this.waypointConfig, receiver));
         } else {
-            return !ServerWaypoint.canReceive(this.getChunkPos(), receiver)
-                ? Optional.of(new ServerWaypoint.ChunkWaypointTracker(this, this.waypointConfig, receiver))
-                : Optional.of(new ServerWaypoint.PositionalWaypointTracker(this, this.waypointConfig, receiver));
+            Waypoint.Config config = this.waypointConfig.withTeamColorOf(this);
+            if (ServerWaypoint.shouldUseAzimuth(this, receiver)) {
+                return Optional.of(new ServerWaypoint.AzimuthWaypointTracker(this, config, receiver));
+            } else {
+                return !ServerWaypoint.canReceive(this.getChunkPos(), receiver)
+                    ? Optional.of(new ServerWaypoint.ChunkWaypointTracker(this, config, receiver))
+                    : Optional.of(new ServerWaypoint.PositionalWaypointTracker(this, config, receiver));
+            }
         }
     }
 
     @Override
     public Waypoint.Config getWaypointConfig() {
         return this.waypointConfig;
-    }
-
-    @Override
-    public void onAttributeModified(EntityAttributeInstance attribute) {
-        if (this.getWorld() instanceof ServerWorld serverWorld && !this.firstUpdate && attribute.getAttribute() == EntityAttributes.WAYPOINT_TRANSMIT_RANGE) {
-            ServerWaypointHandler serverWaypointHandler = serverWorld.getWaypointHandler();
-            if (attribute.getValue() > 0.0) {
-                serverWaypointHandler.onTrack(this);
-            } else {
-                serverWaypointHandler.onUntrack(this);
-            }
-        }
     }
 
     public record FallSounds(SoundEvent small, SoundEvent big) {

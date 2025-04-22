@@ -21,11 +21,12 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.RaycastContext;
+import net.minecraft.world.waypoint.TrackedWaypoint;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
-public class Camera {
+public class Camera implements TrackedWaypoint.YawProvider {
     private static final float BASE_CAMERA_DISTANCE = 4.0F;
     private static final Vector3f HORIZONTAL = new Vector3f(0.0F, 0.0F, -1.0F);
     private static final Vector3f VERTICAL = new Vector3f(0.0F, 1.0F, 0.0F);
@@ -252,6 +253,16 @@ public class Camera {
 
     public float getLastTickProgress() {
         return this.lastTickProgress;
+    }
+
+    @Override
+    public float getCameraYaw() {
+        return MathHelper.wrapDegrees(this.getYaw());
+    }
+
+    @Override
+    public Vec3d getCameraPos() {
+        return this.getPos();
     }
 
     /**

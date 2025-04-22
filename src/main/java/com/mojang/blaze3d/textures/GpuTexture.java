@@ -7,10 +7,15 @@ import net.minecraft.util.annotation.DeobfuscateClass;
 @Environment(EnvType.CLIENT)
 @DeobfuscateClass
 public abstract class GpuTexture implements AutoCloseable {
+    public static final int USAGE_COPY_DST = 1;
+    public static final int USAGE_COPY_SRC = 2;
+    public static final int USAGE_TEXTURE_BINDING = 4;
+    public static final int USAGE_RENDER_ATTACHMENT = 8;
     private final TextureFormat format;
     private final int width;
     private final int height;
     private final int mipLevels;
+    private final int usage;
     private final String label;
     protected AddressMode addressModeU = AddressMode.REPEAT;
     protected AddressMode addressModeV = AddressMode.REPEAT;
@@ -18,7 +23,8 @@ public abstract class GpuTexture implements AutoCloseable {
     protected FilterMode magFilter = FilterMode.LINEAR;
     protected boolean useMipmaps = true;
 
-    public GpuTexture(String label, TextureFormat format, int width, int height, int mipLevels) {
+    public GpuTexture(int usage, String label, TextureFormat format, int width, int height, int mipLevels) {
+        this.usage = usage;
         this.label = label;
         this.format = format;
         this.width = width;
@@ -40,6 +46,10 @@ public abstract class GpuTexture implements AutoCloseable {
 
     public TextureFormat getFormat() {
         return this.format;
+    }
+
+    public int usage() {
+        return this.usage;
     }
 
     public void setAddressMode(AddressMode addressMode) {

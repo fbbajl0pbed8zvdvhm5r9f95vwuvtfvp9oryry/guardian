@@ -1,68 +1,69 @@
 package net.minecraft.client.realms.gui.screen;
 
-import com.google.common.collect.Lists;
 import com.mojang.logging.LogUtils;
-import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Objects;
-import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.ScreenRect;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.screen.world.CreateWorldScreen;
+import net.minecraft.client.gui.tab.GridScreenTab;
+import net.minecraft.client.gui.tab.Tab;
+import net.minecraft.client.gui.tab.TabManager;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.ClickableWidget;
+import net.minecraft.client.gui.widget.DirectionalLayoutWidget;
+import net.minecraft.client.gui.widget.TabNavigationWidget;
+import net.minecraft.client.gui.widget.ThreePartsLayoutWidget;
 import net.minecraft.client.realms.RealmsClient;
+import net.minecraft.client.realms.RealmsError;
+import net.minecraft.client.realms.ServiceQuality;
+import net.minecraft.client.realms.dto.RealmsRegion;
+import net.minecraft.client.realms.dto.RealmsRegionDataList;
+import net.minecraft.client.realms.dto.RealmsRegionSelectionPreference;
 import net.minecraft.client.realms.dto.RealmsServer;
-import net.minecraft.client.realms.dto.RealmsWorldOptions;
-import net.minecraft.client.realms.dto.WorldTemplate;
+import net.minecraft.client.realms.dto.RealmsSlot;
+import net.minecraft.client.realms.dto.RegionData;
 import net.minecraft.client.realms.exception.RealmsServiceException;
-import net.minecraft.client.realms.gui.RealmsPopups;
-import net.minecraft.client.realms.gui.RealmsWorldSlotButton;
+import net.minecraft.client.realms.gui.screen.tab.RealmsPlayerTab;
+import net.minecraft.client.realms.gui.screen.tab.RealmsSettingsTab;
+import net.minecraft.client.realms.gui.screen.tab.RealmsSubscriptionInfoTab;
+import net.minecraft.client.realms.gui.screen.tab.RealmsUpdatableTab;
+import net.minecraft.client.realms.gui.screen.tab.RealmsWorldsTab;
 import net.minecraft.client.realms.task.CloseServerTask;
 import net.minecraft.client.realms.task.OpenServerTask;
-import net.minecraft.client.realms.task.SwitchMinigameTask;
-import net.minecraft.client.realms.task.SwitchSlotTask;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
-import net.minecraft.util.Colors;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.StringHelper;
+import net.minecraft.util.Util;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class RealmsConfigureWorldScreen extends RealmsScreen {
-    private static final Identifier EXPIRED_STATUS_TEXTURE = Identifier.ofVanilla("realm_status/expired");
-    private static final Identifier EXPIRES_SOON_STATUS_TEXTURE = Identifier.ofVanilla("realm_status/expires_soon");
-    private static final Identifier OPEN_STATUS_TEXTURE = Identifier.ofVanilla("realm_status/open");
-    private static final Identifier CLOSED_STATUS_TEXTURE = Identifier.ofVanilla("realm_status/closed");
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final Text WORLDS_TITLE = Text.translatable("mco.configure.worlds.title");
-    private static final Text CONFIGURE_REALM_TITLE = Text.translatable("mco.configure.world.title");
-    private static final Text EXPIRED_TEXT = Text.translatable("mco.selectServer.expired");
-    private static final Text EXPIRES_SOON_TEXT = Text.translatable("mco.selectServer.expires.soon");
-    private static final Text EXPIRES_IN_A_DAY_TEXT = Text.translatable("mco.selectServer.expires.day");
-    private static final Text OPEN_TEXT = Text.translatable("mco.selectServer.open");
-    private static final Text CLOSED_TEXT = Text.translatable("mco.selectServer.closed");
-    private static final int field_32121 = 80;
-    private static final int field_32122 = 5;
+    private static final Text PLAY_BUTTON_TEXT = Text.translatable("mco.selectServer.play");
     private final RealmsMainScreen parent;
     @Nullable
     private RealmsServer server;
+    @Nullable
+    private RealmsRegionDataList regionDataList;
+    private final Map<RealmsRegion, ServiceQuality> regions = new LinkedHashMap<>();
     private final long serverId;
-    private int left_x;
-    private int right_x;
-    private ButtonWidget playersButton;
-    private ButtonWidget settingsButton;
-    private ButtonWidget subscriptionButton;
-    private ButtonWidget optionsButton;
-    private ButtonWidget backupButton;
-    private ButtonWidget resetWorldButton;
-    private ButtonWidget switchMinigameButton;
     private boolean stateChanged;
-    private final List<RealmsWorldSlotButton> slotButtons = Lists.newArrayList();
+    private final TabManager tabManager = new TabManager(loadedWidget -> {
+        ClickableWidget var10000 = this.addDrawableChild(loadedWidget);
+    }, unloadedWidget -> this.remove(unloadedWidget), this::onTabLoaded, this::onTabUnloaded);
+    @Nullable
+    private TabNavigationWidget tabNavigation;
+    private final ThreePartsLayoutWidget layout = new ThreePartsLayoutWidget(this);
 
     public RealmsConfigureWorldScreen(RealmsMainScreen parent, long serverId) {
-        super(CONFIGURE_REALM_TITLE);
+        super(Text.empty());
         this.parent = parent;
         this.serverId = serverId;
     }
@@ -73,332 +74,171 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
             this.fetchServerData(this.serverId);
         }
 
-        this.left_x = this.width / 2 - 187;
-        this.right_x = this.width / 2 + 190;
-        this.playersButton = this.addDrawableChild(
-            ButtonWidget.builder(
-                    Text.translatable("mco.configure.world.buttons.players"), button -> this.client.setScreen(new RealmsPlayerScreen(this, this.server))
-                )
-                .dimensions(this.buttonCenter(0, 3), row(0), 100, 20)
-                .build()
-        );
-        this.settingsButton = this.addDrawableChild(
-            ButtonWidget.builder(
-                    Text.translatable("mco.configure.world.buttons.settings"),
-                    button -> this.client.setScreen(new RealmsSettingsScreen(this, this.server.clone()))
-                )
-                .dimensions(this.buttonCenter(1, 3), row(0), 100, 20)
-                .build()
-        );
-        this.subscriptionButton = this.addDrawableChild(
-            ButtonWidget.builder(
-                    Text.translatable("mco.configure.world.buttons.subscription"),
-                    button -> this.client.setScreen(new RealmsSubscriptionInfoScreen(this, this.server.clone(), this.parent))
-                )
-                .dimensions(this.buttonCenter(2, 3), row(0), 100, 20)
-                .build()
-        );
-        this.slotButtons.clear();
-
-        for (int i = 1; i < 5; i++) {
-            this.slotButtons.add(this.addSlotButton(i));
+        if (this.regionDataList == null) {
+            this.fetchRegionDataList();
         }
 
-        this.switchMinigameButton = this.addDrawableChild(
-            ButtonWidget.builder(
-                    Text.translatable("mco.configure.world.buttons.switchminigame"),
-                    button -> this.client
-                        .setScreen(
-                            new RealmsSelectWorldTemplateScreen(
-                                Text.translatable("mco.template.title.minigame"), this::switchMinigame, RealmsServer.WorldType.MINIGAME
-                            )
-                        )
-                )
-                .dimensions(this.buttonLeft(0), row(13) - 5, 100, 20)
-                .build()
-        );
-        this.optionsButton = this.addDrawableChild(
-            ButtonWidget.builder(
-                    Text.translatable("mco.configure.world.buttons.options"),
-                    button -> this.client
-                        .setScreen(
-                            new RealmsSlotOptionsScreen(
-                                this, this.server.slots.get(this.server.activeSlot).clone(), this.server.worldType, this.server.activeSlot
-                            )
-                        )
-                )
-                .dimensions(this.buttonLeft(0), row(13) - 5, 90, 20)
-                .build()
-        );
-        this.backupButton = this.addDrawableChild(
-            ButtonWidget.builder(
-                    Text.translatable("mco.configure.world.backup"),
-                    button -> this.client.setScreen(new RealmsBackupScreen(this, this.server.clone(), this.server.activeSlot))
-                )
-                .dimensions(this.buttonLeft(1), row(13) - 5, 90, 20)
-                .build()
-        );
-        this.resetWorldButton = this.addDrawableChild(
-            ButtonWidget.builder(
-                    Text.translatable("mco.configure.world.buttons.resetworld"),
-                    button -> this.client
-                        .setScreen(
-                            RealmsCreateWorldScreen.resetWorld(
-                                this, this.server.clone(), () -> this.client.execute(() -> this.client.setScreen(this.getNewScreen()))
-                            )
-                        )
-                )
-                .dimensions(this.buttonLeft(2), row(13) - 5, 90, 20)
-                .build()
-        );
-        this.addDrawableChild(ButtonWidget.builder(ScreenTexts.BACK, button -> this.close()).dimensions(this.right_x - 80 + 8, row(13) - 5, 70, 20).build());
-        this.backupButton.active = true;
-        if (this.server == null) {
-            this.hideMinigameButtons();
-            this.hideRegularButtons();
-            this.playersButton.active = false;
-            this.settingsButton.active = false;
-            this.subscriptionButton.active = false;
-        } else {
-            this.disableButtons();
-            if (this.isMinigame()) {
-                this.hideRegularButtons();
-            } else {
-                this.hideMinigameButtons();
-            }
-        }
-    }
-
-    private RealmsWorldSlotButton addSlotButton(int slotIndex) {
-        int i = this.frame(slotIndex);
-        int j = row(5) + 5;
-        RealmsWorldSlotButton realmsWorldSlotButton = new RealmsWorldSlotButton(i, j, 80, 80, slotIndex, button -> {
-            RealmsWorldSlotButton.State state = ((RealmsWorldSlotButton)button).getState();
-            if (state != null) {
-                switch (state.action) {
-                    case NOTHING:
-                        break;
-                    case JOIN:
-                        this.joinRealm(this.server);
-                        break;
-                    case SWITCH_SLOT:
-                        if (state.minigame) {
-                            this.switchToMinigame();
-                        } else if (state.empty) {
-                            this.switchToEmptySlot(slotIndex, this.server);
-                        } else {
-                            this.switchToFullSlot(slotIndex, this.server);
-                        }
-                        break;
-                    default:
-                        throw new IllegalStateException("Unknown action " + state.action);
-                }
-            }
+        this.tabNavigation = TabNavigationWidget.builder(this.tabManager, this.width).tabs(new GridScreenTab(Text.empty())).build();
+        this.addDrawableChild(this.tabNavigation);
+        DirectionalLayoutWidget directionalLayoutWidget = this.layout.addFooter(DirectionalLayoutWidget.horizontal().spacing(8));
+        directionalLayoutWidget.add(ButtonWidget.builder(PLAY_BUTTON_TEXT, button -> {
+            this.close();
+            RealmsMainScreen.play(this.server, this);
+        }).width(150).build());
+        directionalLayoutWidget.add(ButtonWidget.builder(ScreenTexts.BACK, button -> this.close()).build());
+        this.layout.forEachChild(child -> {
+            child.setNavigationOrder(1);
+            this.addDrawableChild(child);
         });
-        if (this.server != null) {
-            realmsWorldSlotButton.setServer(this.server);
+        this.tabNavigation.selectTab(0, false);
+        this.refreshWidgetPositions();
+    }
+
+    private void onTabLoaded(Tab tab) {
+        if (this.server != null && tab instanceof RealmsUpdatableTab realmsUpdatableTab) {
+            realmsUpdatableTab.onLoaded(this.server);
         }
-
-        return this.addDrawableChild(realmsWorldSlotButton);
     }
 
-    private int buttonLeft(int i) {
-        return this.left_x + i * 95;
+    private void onTabUnloaded(Tab tab) {
+        if (this.server != null && tab instanceof RealmsUpdatableTab realmsUpdatableTab) {
+            realmsUpdatableTab.onUnloaded(this.server);
+        }
     }
 
-    private int buttonCenter(int i, int total) {
-        return this.width / 2 - (total * 105 - 5) / 2 + i * 105;
+    public int getContentHeight() {
+        return this.layout.getContentHeight();
+    }
+
+    public int getHeaderHeight() {
+        return this.layout.getHeaderHeight();
+    }
+
+    public Screen getParent() {
+        return this.parent;
+    }
+
+    @Override
+    public void refreshWidgetPositions() {
+        if (this.tabNavigation != null) {
+            this.tabNavigation.setWidth(this.width);
+            this.tabNavigation.init();
+            int i = this.tabNavigation.getNavigationFocus().getBottom();
+            ScreenRect screenRect = new ScreenRect(0, i, this.width, this.height - this.layout.getFooterHeight() - i);
+            this.tabManager.setTabArea(screenRect);
+            this.layout.setHeaderHeight(i);
+            this.layout.refreshPositions();
+        }
     }
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
-        context.drawCenteredTextWithShadow(this.textRenderer, WORLDS_TITLE, this.width / 2, row(4), Colors.WHITE);
-        if (this.server == null) {
-            context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 17, Colors.WHITE);
-        } else {
-            String string = Objects.requireNonNullElse(this.server.getName(), "");
-            int i = this.textRenderer.getWidth(string);
-            int j = this.server.state == RealmsServer.State.CLOSED ? Colors.LIGHT_GRAY : 8388479;
-            int k = this.textRenderer.getWidth(this.title);
-            context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 12, Colors.WHITE);
-            context.drawCenteredTextWithShadow(this.textRenderer, string, this.width / 2, 24, j);
-            int l = Math.min(this.buttonCenter(2, 3) + 80 - 11, this.width / 2 + i / 2 + k / 2 + 10);
-            this.drawServerState(context, l, 7, mouseX, mouseY);
-            if (this.isMinigame()) {
-                String string2 = this.server.getMinigameName();
-                if (string2 != null) {
-                    context.drawTextWithShadow(
-                        this.textRenderer, Text.translatable("mco.configure.world.minigame", string2), this.left_x + 80 + 20 + 10, row(13), -1
-                    );
-                }
-            }
-        }
+        context.drawTexture(
+            RenderPipelines.GUI_TEXTURED, Screen.FOOTER_SEPARATOR_TEXTURE, 0, this.height - this.layout.getFooterHeight() - 2, 0.0F, 0.0F, this.width, 2, 32, 2
+        );
     }
 
-    private int frame(int ordinal) {
-        return this.left_x + (ordinal - 1) * 98;
+    @Override
+    protected void renderDarkening(DrawContext context) {
+        context.drawTexture(
+            RenderPipelines.GUI_TEXTURED, CreateWorldScreen.TAB_HEADER_BACKGROUND_TEXTURE, 0, 0, 0.0F, 0.0F, this.width, this.layout.getHeaderHeight(), 16, 16
+        );
+        this.renderDarkening(context, 0, this.layout.getHeaderHeight(), this.width, this.height);
     }
 
     @Override
     public void close() {
+        if (this.server != null && this.tabManager.getCurrentTab() instanceof RealmsUpdatableTab realmsUpdatableTab) {
+            realmsUpdatableTab.onUnloaded(this.server);
+        }
+
         this.client.setScreen(this.parent);
         if (this.stateChanged) {
             this.parent.removeSelection();
         }
     }
 
+    public void fetchRegionDataList() {
+        Util.getDownloadWorkerExecutor().execute(() -> {
+            RealmsClient realmsClient = RealmsClient.create();
+
+            try {
+                RealmsRegionDataList realmsRegionDataList = realmsClient.getRegionDataList();
+                this.client.execute(() -> {
+                    this.regionDataList = realmsRegionDataList;
+                    this.regions.clear();
+
+                    for (RegionData regionData : realmsRegionDataList.regionData()) {
+                        if (regionData.region() != RealmsRegion.INVALID_REGION) {
+                            this.regions.put(regionData.region(), regionData.serviceQuality());
+                        }
+                    }
+
+                    this.refresh();
+                });
+            } catch (RealmsServiceException realmsServiceException) {
+                LOGGER.error("Couldn't get realms region data", realmsServiceException);
+                this.client.execute(() -> this.client.setScreen(new RealmsGenericErrorScreen(realmsServiceException, this.parent)));
+            }
+        });
+    }
+
     public void fetchServerData(long worldId) {
-        new Thread(() -> {
+        Util.getDownloadWorkerExecutor().execute(() -> {
             RealmsClient realmsClient = RealmsClient.create();
 
             try {
                 RealmsServer realmsServer = realmsClient.getOwnWorld(worldId);
                 this.client.execute(() -> {
                     this.server = realmsServer;
-                    this.disableButtons();
-                    if (this.isMinigame()) {
-                        this.addButton(this.switchMinigameButton);
-                    } else {
-                        this.addButton(this.optionsButton);
-                        this.addButton(this.backupButton);
-                        this.addButton(this.resetWorldButton);
-                    }
-
-                    for (RealmsWorldSlotButton realmsWorldSlotButton : this.slotButtons) {
-                        realmsWorldSlotButton.setServer(realmsServer);
-                    }
+                    this.refresh();
                 });
             } catch (RealmsServiceException realmsServiceException) {
                 LOGGER.error("Couldn't get own world", realmsServiceException);
                 this.client.execute(() -> this.client.setScreen(new RealmsGenericErrorScreen(realmsServiceException, this.parent)));
             }
-        }).start();
+        });
     }
 
-    private void disableButtons() {
-        this.playersButton.active = !this.server.expired;
-        this.settingsButton.active = !this.server.expired;
-        this.subscriptionButton.active = true;
-        this.switchMinigameButton.active = !this.server.expired;
-        this.optionsButton.active = !this.server.expired;
-        this.resetWorldButton.active = !this.server.expired;
-    }
-
-    private void joinRealm(RealmsServer serverData) {
-        if (this.server.state == RealmsServer.State.OPEN) {
-            RealmsMainScreen.play(serverData, this);
-        } else {
-            this.openTheWorld(true);
-        }
-    }
-
-    private void switchToMinigame() {
-        RealmsSelectWorldTemplateScreen realmsSelectWorldTemplateScreen = new RealmsSelectWorldTemplateScreen(
-            Text.translatable("mco.template.title.minigame"), this::switchMinigame, RealmsServer.WorldType.MINIGAME
-        );
-        realmsSelectWorldTemplateScreen.setWarning(Text.translatable("mco.minigame.world.info.line1"), Text.translatable("mco.minigame.world.info.line2"));
-        this.client.setScreen(realmsSelectWorldTemplateScreen);
-    }
-
-    private void switchToFullSlot(int selectedSlot, RealmsServer serverData) {
-        this.client
-            .setScreen(
-                RealmsPopups.createInfoPopup(
-                    this,
-                    Text.translatable("mco.configure.world.slot.switch.question.line1"),
-                    popupScreen -> {
-                        this.stateChanged();
-                        this.client
-                            .setScreen(
-                                new RealmsLongRunningMcoTaskScreen(
-                                    this.parent,
-                                    new SwitchSlotTask(serverData.id, selectedSlot, () -> this.client.execute(() -> this.client.setScreen(this.getNewScreen())))
-                                )
-                            );
-                    }
-                )
-            );
-    }
-
-    private void switchToEmptySlot(int selectedSlot, RealmsServer serverData) {
-        this.client
-            .setScreen(
-                RealmsPopups.createInfoPopup(
-                    this,
-                    Text.translatable("mco.configure.world.slot.switch.question.line1"),
-                    popupScreen -> {
-                        this.stateChanged();
-                        RealmsCreateWorldScreen realmsCreateWorldScreen = RealmsCreateWorldScreen.newWorld(
-                            this, selectedSlot, serverData, () -> this.client.execute(() -> this.client.setScreen(this.getNewScreen()))
-                        );
-                        this.client.setScreen(realmsCreateWorldScreen);
-                    }
-                )
-            );
-    }
-
-    private void drawServerState(DrawContext context, int x, int y, int mouseX, int mouseY) {
-        if (this.server.expired) {
-            this.drawServerState(context, x, y, mouseX, mouseY, EXPIRED_STATUS_TEXTURE, () -> EXPIRED_TEXT);
-        } else if (this.server.state == RealmsServer.State.CLOSED) {
-            this.drawServerState(context, x, y, mouseX, mouseY, CLOSED_STATUS_TEXTURE, () -> CLOSED_TEXT);
-        } else if (this.server.state == RealmsServer.State.OPEN) {
-            if (this.server.daysLeft < 7) {
-                this.drawServerState(context, x, y, mouseX, mouseY, EXPIRES_SOON_STATUS_TEXTURE, () -> {
-                    if (this.server.daysLeft <= 0) {
-                        return EXPIRES_SOON_TEXT;
-                    } else {
-                        return this.server.daysLeft == 1 ? EXPIRES_IN_A_DAY_TEXT : Text.translatable("mco.selectServer.expires.days", this.server.daysLeft);
-                    }
-                });
-            } else {
-                this.drawServerState(context, x, y, mouseX, mouseY, OPEN_STATUS_TEXTURE, () -> OPEN_TEXT);
+    private void refresh() {
+        if (this.server != null && this.regionDataList != null) {
+            if (this.tabNavigation != null) {
+                this.remove(this.tabNavigation);
             }
+
+            this.tabNavigation = TabNavigationWidget.builder(this.tabManager, this.width)
+                .tabs(
+                    new RealmsWorldsTab(this, Objects.requireNonNull(this.client), this.server),
+                    new RealmsPlayerTab(this, this.client, this.server),
+                    new RealmsSubscriptionInfoTab(this, this.client, this.server),
+                    new RealmsSettingsTab(this, this.client, this.server, this.regions)
+                )
+                .build();
+            this.addDrawableChild(this.tabNavigation);
+            this.tabNavigation.selectTab(0, false);
+            this.refreshWidgetPositions();
         }
     }
 
-    private void drawServerState(DrawContext context, int x, int y, int mouseX, int mouseY, Identifier texture, Supplier<Text> tooltipGetter) {
-        context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, texture, x, y, 10, 28);
-        if (mouseX >= x && mouseX <= x + 9 && mouseY >= y && mouseY <= y + 27) {
-            this.setTooltip(tooltipGetter.get());
-        }
-    }
-
-    private boolean isMinigame() {
-        return this.server != null && this.server.isMinigame();
-    }
-
-    private void hideRegularButtons() {
-        this.removeButton(this.optionsButton);
-        this.removeButton(this.backupButton);
-        this.removeButton(this.resetWorldButton);
-    }
-
-    private void removeButton(ButtonWidget button) {
-        button.visible = false;
-    }
-
-    private void addButton(ButtonWidget button) {
-        button.visible = true;
-    }
-
-    private void hideMinigameButtons() {
-        this.removeButton(this.switchMinigameButton);
-    }
-
-    public void saveSlotSettings(RealmsWorldOptions options) {
-        RealmsWorldOptions realmsWorldOptions = this.server.slots.get(this.server.activeSlot);
-        options.templateId = realmsWorldOptions.templateId;
-        options.templateImage = realmsWorldOptions.templateImage;
+    public void saveSlotSettings(RealmsSlot slot) {
+        RealmsSlot realmsSlot = this.server.slots.get(this.server.activeSlot);
+        slot.options.templateId = realmsSlot.options.templateId;
+        slot.options.templateImage = realmsSlot.options.templateImage;
         RealmsClient realmsClient = RealmsClient.create();
 
         try {
-            realmsClient.updateSlot(this.server.id, this.server.activeSlot, options);
-            this.server.slots.put(this.server.activeSlot, options);
-            if (realmsWorldOptions.gameMode != options.gameMode || realmsWorldOptions.hardcore != options.hardcore) {
+            if (this.server.activeSlot != slot.slotId) {
+                throw new RealmsServiceException(RealmsError.SimpleHttpError.configurationError());
+            }
+
+            realmsClient.updateSlot(this.server.id, slot.slotId, slot.options, slot.settings);
+            this.server.slots.put(this.server.activeSlot, slot);
+            if (slot.options.gameMode != realmsSlot.options.gameMode || slot.isHardcore() != realmsSlot.isHardcore()) {
                 RealmsMainScreen.resetServerList();
             }
+
+            this.stateChanged();
         } catch (RealmsServiceException realmsServiceException) {
             LOGGER.error("Couldn't save slot settings", realmsServiceException);
             this.client.setScreen(new RealmsGenericErrorScreen(realmsServiceException, this));
@@ -408,14 +248,21 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
         this.client.setScreen(this);
     }
 
-    public void saveSettings(String name, String desc) {
-        String string = StringHelper.isBlank(desc) ? "" : desc;
+    public void saveSettings(
+        String name, String description, RealmsRegionSelectionPreference.SelectionMethod regionSelectionMethod, @Nullable RealmsRegion region
+    ) {
+        String string = StringHelper.isBlank(description) ? "" : description;
+        String string2 = StringHelper.isBlank(name) ? "" : name;
         RealmsClient realmsClient = RealmsClient.create();
 
         try {
-            realmsClient.update(this.server.id, name, string);
-            this.server.setName(name);
-            this.server.setDescription(string);
+            RealmsSlot realmsSlot = this.server.slots.get(this.server.activeSlot);
+            RealmsRegion realmsRegion = regionSelectionMethod == RealmsRegionSelectionPreference.SelectionMethod.MANUAL ? region : null;
+            RealmsRegionSelectionPreference realmsRegionSelectionPreference = new RealmsRegionSelectionPreference(regionSelectionMethod, realmsRegion);
+            realmsClient.configure(this.server.id, string2, string, realmsRegionSelectionPreference, realmsSlot.slotId, realmsSlot.options, realmsSlot.settings);
+            this.server.regionSelectionPreference = realmsRegionSelectionPreference;
+            this.server.name = name;
+            this.server.description = string;
             this.stateChanged();
         } catch (RealmsServiceException realmsServiceException) {
             LOGGER.error("Couldn't save settings", realmsServiceException);
@@ -441,14 +288,25 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
 
     public void stateChanged() {
         this.stateChanged = true;
+        if (this.tabNavigation != null) {
+            for (Tab tab : this.tabNavigation.getTabs()) {
+                if (tab instanceof RealmsUpdatableTab realmsUpdatableTab) {
+                    realmsUpdatableTab.update(this.server);
+                }
+            }
+        }
     }
 
-    private void switchMinigame(@Nullable WorldTemplate template) {
-        if (template != null && WorldTemplate.WorldTemplateType.MINIGAME == template.type) {
+    public boolean invite(long worldId, String profileName) {
+        RealmsClient realmsClient = RealmsClient.create();
+
+        try {
+            this.server = realmsClient.invite(worldId, profileName);
             this.stateChanged();
-            this.client.setScreen(new RealmsLongRunningMcoTaskScreen(this.parent, new SwitchMinigameTask(this.server.id, template, this.getNewScreen())));
-        } else {
-            this.client.setScreen(this);
+            return true;
+        } catch (RealmsServiceException realmsServiceException) {
+            LOGGER.error("Couldn't invite user", realmsServiceException);
+            return false;
         }
     }
 

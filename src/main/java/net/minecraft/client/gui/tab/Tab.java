@@ -11,6 +11,8 @@ import net.minecraft.text.Text;
 public interface Tab {
     Text getTitle();
 
+    Text getNarratedHint();
+
     void forEachChild(Consumer<ClickableWidget> consumer);
 
     void refreshGrid(ScreenRect tabArea);

@@ -149,7 +149,7 @@ public class WorldBorderRendering {
 
             try (RenderPass renderPass = RenderSystem.getDevice()
                     .createCommandEncoder()
-                    .createRenderPass(gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
+                    .createRenderPass(() -> "World border", gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
                 renderPass.setPipeline(renderPipeline);
                 RenderSystem.bindDefaultUniforms(renderPass);
                 renderPass.setUniform("DynamicTransforms", gpuBufferSlice);

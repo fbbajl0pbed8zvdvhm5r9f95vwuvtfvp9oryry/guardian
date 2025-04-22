@@ -291,17 +291,18 @@ public class TitleScreen extends Screen {
         int i = MathHelper.ceil(f * 255.0F) << 24;
         if ((i & -67108864) == 0) {
             if (this.logoDrawer.shouldIgnoreAlpha()) {
+                context.goUpLayer();
                 this.logoDrawer.draw(context, this.width, 1.0F);
+                context.popLayer();
             }
         } else {
+            context.pushCheckpoint();
+            context.goUpLayer();
             super.render(context, mouseX, mouseY, deltaTicks);
-            context.goDownLayer();
             this.logoDrawer.draw(context, this.width, f);
-            context.popLayer();
             if (this.splashText != null && !this.client.options.getHideSplashTexts().getValue()) {
                 context.goUpLayer();
                 this.splashText.render(context, this.width, this.textRenderer, i);
-                context.popLayer();
             }
 
             String string = "Minecraft " + SharedConstants.getGameVersion().name();
@@ -319,6 +320,8 @@ public class TitleScreen extends Screen {
             if (this.isRealmsNotificationsGuiDisplayed() && f >= 1.0F) {
                 this.realmsNotificationGui.render(context, mouseX, mouseY, deltaTicks);
             }
+
+            context.popCheckpoint();
         }
     }
 

@@ -150,10 +150,6 @@ public class Main {
                 output, Text.translatable("dataPack.minecart_improvements.description"), FeatureSet.of(FeatureFlags.MINECART_IMPROVEMENTS)
             )
         );
-        pack2 = dataGenerator.createVanillaSubPack(includeClient, "locator_bar");
-        pack2.addProvider(
-            output -> MetadataProvider.create(output, Text.translatable("dataPack.locator_bar.description"), FeatureSet.of(FeatureFlags.LOCATOR_BAR))
-        );
     }
 }
 

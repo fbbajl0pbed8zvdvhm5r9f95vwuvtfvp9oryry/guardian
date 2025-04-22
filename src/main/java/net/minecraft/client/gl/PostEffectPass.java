@@ -30,7 +30,7 @@ import org.lwjgl.system.MemoryStack;
 
 @Environment(EnvType.CLIENT)
 public class PostEffectPass implements AutoCloseable {
-    private static final int field_60122 = 8;
+    private static final int SIZE = new Std140SizeCalculator().putVec2().get();
     private final String id;
     private final RenderPipeline pipeline;
     private final Identifier outputTargetId;
@@ -68,7 +68,7 @@ public class PostEffectPass implements AutoCloseable {
             }
         }
 
-        this.samplerInfoBuffer = new MappableRingBuffer(this.id + " SamplerInfo", 130, (samplers.size() + 1) * 8);
+        this.samplerInfoBuffer = new MappableRingBuffer(() -> this.id + " SamplerInfo", 130, (samplers.size() + 1) * SIZE);
     }
 
     public void render(FrameGraphBuilder builder, Map<Identifier, Handle<Framebuffer>> handles, GpuBufferSlice gpuBufferSlice) {
@@ -108,6 +108,7 @@ public class PostEffectPass implements AutoCloseable {
                 GpuBuffer gpuBuffer2 = shapeIndexBuffer.getIndexBuffer(6);
 
                 try (RenderPass renderPass = commandEncoder.createRenderPass(
+                        () -> "Post pass " + this.id,
                         framebuffer.getColorAttachment(),
                         OptionalInt.empty(),
                         framebuffer.useDepthAttachment ? framebuffer.getDepthAttachment() : null,
@@ -128,7 +129,7 @@ public class PostEffectPass implements AutoCloseable {
                         renderPass.bindSampler(pair2.getFirst() + "Sampler", pair2.getSecond());
                     }
 
-                    renderPass.drawIndexed(0, 6);
+                    renderPass.drawIndexed(0, 0, 6, 1);
                 }
 
                 this.samplerInfoBuffer.rotate();

@@ -190,7 +190,6 @@ public class ChatScreen extends Screen {
         context.goUpLayer();
         this.client.inGameHud.getChatHud().render(context, this.client.inGameHud.getTicks(), mouseX, mouseY, true);
         this.chatField.render(context, mouseX, mouseY, deltaTicks);
-        context.createNewRootLayer();
         this.chatInputSuggestor.render(context, mouseX, mouseY);
         MessageIndicator messageIndicator = this.client.inGameHud.getChatHud().getIndicatorAt(mouseX, mouseY);
         if (messageIndicator != null && messageIndicator.text() != null) {
@@ -198,7 +197,6 @@ public class ChatScreen extends Screen {
         } else {
             Style style = this.getTextStyleAt(mouseX, mouseY);
             if (style != null && style.getHoverEvent() != null) {
-                context.createNewRootLayer();
                 context.drawHoverEvent(this.textRenderer, style, mouseX, mouseY);
             }
         }

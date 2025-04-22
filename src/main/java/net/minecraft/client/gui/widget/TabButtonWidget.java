@@ -45,16 +45,17 @@ public class TabButtonWidget extends ClickableWidget {
         );
         TextRenderer textRenderer = MinecraftClient.getInstance().textRenderer;
         int i = this.active ? -1 : -6250336;
-        context.goUpLayer();
+        context.pushCheckpoint();
         if (this.isCurrentTab()) {
+            context.goUpLayer();
             this.renderBackgroundTexture(context, this.getX() + 2, this.getY() + 2, this.getRight() - 2, this.getBottom());
             context.goUpLayer();
             this.drawCurrentTabLine(context, textRenderer, i);
-            context.popLayer();
         }
 
+        context.goUpLayer();
         this.drawMessage(context, textRenderer, i);
-        context.popLayer();
+        context.popCheckpoint();
     }
 
     protected void renderBackgroundTexture(DrawContext context, int left, int top, int right, int bottom) {
@@ -79,6 +80,7 @@ public class TabButtonWidget extends ClickableWidget {
     @Override
     protected void appendClickableNarrations(NarrationMessageBuilder builder) {
         builder.put(NarrationPart.TITLE, Text.translatable("gui.narrate.tab", this.tab.getTitle()));
+        builder.put(NarrationPart.HINT, this.tab.getNarratedHint());
     }
 
     @Override

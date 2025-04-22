@@ -74,10 +74,6 @@ public class GameModeSwitcherScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         if (!this.checkForClose()) {
-            int i = this.width / 2 - 62;
-            int j = this.height / 2 - 31 - 27;
-            context.drawTexture(RenderPipelines.GUI_TEXTURED, TEXTURE, i, j, 0.0F, 0.0F, 125, 75, 128, 128);
-            context.goUpLayer();
             context.drawCenteredTextWithShadow(this.textRenderer, this.gameMode.getText(), this.width / 2, this.height / 2 - 31 - 20, Colors.WHITE);
             context.drawCenteredTextWithShadow(this.textRenderer, SELECT_NEXT_TEXT, this.width / 2, this.height / 2 + 5, 16777215);
             if (!this.mouseUsedForSelection) {
@@ -100,6 +96,9 @@ public class GameModeSwitcherScreen extends Screen {
 
     @Override
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
+        int i = this.width / 2 - 62;
+        int j = this.height / 2 - 31 - 27;
+        context.drawTexture(RenderPipelines.GUI_TEXTURED, TEXTURE, i, j, 0.0F, 0.0F, 125, 75, 128, 128);
     }
 
     private void apply() {
@@ -157,15 +156,15 @@ public class GameModeSwitcherScreen extends Screen {
         @Override
         public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
             this.drawBackground(context);
-            context.goUpLayer();
-            this.gameMode.renderIcon(context, this.getX() + 5, this.getY() + 5);
+            context.pushCheckpoint();
             if (this.selected) {
                 context.goUpLayer();
                 this.drawSelectionBox(context);
-                context.popLayer();
             }
 
-            context.popLayer();
+            context.goUpLayer();
+            this.gameMode.renderIcon(context, this.getX() + 5, this.getY() + 5);
+            context.popCheckpoint();
         }
 
         @Override

@@ -159,7 +159,7 @@ public class AxolotlBrain {
                             Pair.of(new TemptTask(AxolotlBrain::getTemptedSpeed), 1),
                             Pair.of(
                                 WalkTowardsEntityTask.create(
-                                    WALK_TOWARD_ADULT_RANGE, AxolotlBrain::getAdultFollowingSpeed, MemoryModuleType.NEAREST_VISIBLE_ADULT
+                                    WALK_TOWARD_ADULT_RANGE, AxolotlBrain::getAdultFollowingSpeed, MemoryModuleType.NEAREST_VISIBLE_ADULT, false
                                 ),
                                 1
                             )

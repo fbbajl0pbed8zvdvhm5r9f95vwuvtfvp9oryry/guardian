@@ -32,6 +32,12 @@ public abstract class DebugLabelManager {
     public void labelAllocatedBuffer(VertexBufferManager.AllocatedBuffer buffer) {
     }
 
+    public void pushDebugGroup(Supplier<String> labelGetter) {
+    }
+
+    public void popDebugGroup() {
+    }
+
     public static DebugLabelManager create(GLCapabilities capabilities, boolean debugEnabled, Set<String> usedCapabilities) {
         if (debugEnabled) {
             if (capabilities.GL_KHR_debug && GlBackend.allowGlKhrDebug) {
@@ -120,6 +126,16 @@ public abstract class DebugLabelManager {
         @Override
         public void labelAllocatedBuffer(VertexBufferManager.AllocatedBuffer buffer) {
             KHRDebug.glObjectLabel(GL11.GL_VERTEX_ARRAY, buffer.glId, StringHelper.truncate(buffer.vertexFormat.toString(), this.maxLabelLength, true));
+        }
+
+        @Override
+        public void pushDebugGroup(Supplier<String> labelGetter) {
+            KHRDebug.glPushDebugGroup(33354, 0, labelGetter.get());
+        }
+
+        @Override
+        public void popDebugGroup() {
+            KHRDebug.glPopDebugGroup();
         }
 
         @Override

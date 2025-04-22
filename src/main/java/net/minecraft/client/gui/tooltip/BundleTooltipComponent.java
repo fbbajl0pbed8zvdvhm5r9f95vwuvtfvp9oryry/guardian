@@ -166,7 +166,10 @@ public class BundleTooltipComponent implements TooltipComponent {
             Text text = itemStack.getFormattedName();
             int i = textRenderer.getWidth(text.asOrderedText());
             int j = x + width / 2 - 12;
-            drawContext.drawTooltip(textRenderer, text, j - i / 2, y - 15, itemStack.get(DataComponentTypes.TOOLTIP_STYLE));
+            TooltipComponent tooltipComponent = TooltipComponent.of(text.asOrderedText());
+            drawContext.drawTooltipImmediately(
+                textRenderer, List.of(tooltipComponent), j - i / 2, y - 15, HoveredTooltipPositioner.INSTANCE, itemStack.get(DataComponentTypes.TOOLTIP_STYLE)
+            );
         }
     }
 

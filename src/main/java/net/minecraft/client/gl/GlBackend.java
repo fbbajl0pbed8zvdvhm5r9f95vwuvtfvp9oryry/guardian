@@ -84,12 +84,12 @@ public class GlBackend implements GpuDevice {
     }
 
     @Override
-    public GpuTexture createTexture(@Nullable Supplier<String> labelGetter, TextureFormat format, int width, int height, int mipLevels) {
-        return this.createTexture(this.debugLabelManager.isUsable() && labelGetter != null ? labelGetter.get() : null, format, width, height, mipLevels);
+    public GpuTexture createTexture(@Nullable Supplier<String> labelGetter, int usage, TextureFormat format, int width, int height, int mipLevels) {
+        return this.createTexture(this.debugLabelManager.isUsable() && labelGetter != null ? labelGetter.get() : null, usage, format, width, height, mipLevels);
     }
 
     @Override
-    public GpuTexture createTexture(@Nullable String label, TextureFormat format, int width, int height, int mipLevels) {
+    public GpuTexture createTexture(@Nullable String label, int usage, TextureFormat format, int width, int height, int mipLevels) {
         if (mipLevels < 1) {
             throw new IllegalArgumentException("mipLevels must be at least 1");
         }
@@ -131,7 +131,7 @@ public class GlBackend implements GpuDevice {
             throw new IllegalStateException("OpenGL error " + k);
         }
 
-        GlTexture glTexture = new GlTexture(label, format, width, height, mipLevels, i);
+        GlTexture glTexture = new GlTexture(usage, label, format, width, height, mipLevels, i);
         this.debugLabelManager.labelGlTexture(glTexture);
         return glTexture;
     }

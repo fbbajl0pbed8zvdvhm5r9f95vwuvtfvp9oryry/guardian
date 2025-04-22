@@ -317,7 +317,7 @@ public class ChatSelectionScreen extends Screen {
                     this.fromReportedPlayer ? -1 : -1593835521
                 );
                 if (this.fullContent != null && hovered) {
-                    ChatSelectionScreen.this.setTooltip(this.fullContent);
+                    context.drawTooltip(this.fullContent, mouseX, mouseY);
                 }
 
                 int k = ChatSelectionScreen.this.textRenderer.getWidth(this.truncatedContent);
@@ -333,7 +333,7 @@ public class ChatSelectionScreen extends Screen {
                         && mouseX <= x + this.indicatorIcon.width
                         && mouseY >= i
                         && mouseY <= i + this.indicatorIcon.height) {
-                        ChatSelectionScreen.this.setTooltip(this.originalContent);
+                        context.drawTooltip(this.originalContent, mouseX, mouseY);
                     }
                 }
             }

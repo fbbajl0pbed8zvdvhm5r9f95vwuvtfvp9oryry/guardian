@@ -15,6 +15,7 @@ import org.apache.commons.lang3.mutable.MutableInt;
 @Environment(EnvType.CLIENT)
 public class GuiRenderState {
     private final List<GuiRenderState.Layer> rootLayers = new ArrayList<>();
+    private int blurLayer = Integer.MAX_VALUE;
     private GuiRenderState.Layer currentLayer;
     private final List<GuiRenderState.Layer> checkpointStack = new ArrayList<>();
     private final Set<Object> itemModelKeys = new HashSet<>();
@@ -30,6 +31,14 @@ public class GuiRenderState {
 
         this.currentLayer = new GuiRenderState.Layer(null);
         this.rootLayers.add(this.currentLayer);
+    }
+
+    public void applyBlur() {
+        if (this.blurLayer != Integer.MAX_VALUE) {
+            throw new IllegalStateException("Can only blur once per frame");
+        }
+
+        this.blurLayer = this.rootLayers.size() - 1;
     }
 
     public void goUpLayer() {
@@ -98,7 +107,7 @@ public class GuiRenderState {
         return this.itemModelKeys;
     }
 
-    public void forEachSimpleElement(GuiRenderState.SimpleElementStateConsumer simpleElementStateConsumer) {
+    public void forEachSimpleElement(GuiRenderState.SimpleElementStateConsumer simpleElementStateConsumer, GuiRenderState.LayerFilter filter) {
         if (!this.checkpointStack.isEmpty()) {
             throw new IllegalStateException("Unused checkpoints in checkpoint stack. The GUI tree is most likely corrupted.");
         }
@@ -113,7 +122,7 @@ public class GuiRenderState {
                     simpleElementStateConsumer.accept(simpleGuiElementRenderState, i);
                 }
             }
-        });
+        }, filter);
     }
 
     public void forEachItemElement(Consumer<ItemGuiElementRenderState> itemElementStateConsumer) {
@@ -126,7 +135,7 @@ public class GuiRenderState {
                     itemElementStateConsumer.accept(itemGuiElementRenderState);
                 }
             }
-        });
+        }, GuiRenderState.LayerFilter.ALL);
         this.currentLayer = layer;
     }
 
@@ -140,7 +149,7 @@ public class GuiRenderState {
                     textElementStateConsumer.accept(textGuiElementRenderState);
                 }
             }
-        });
+        }, GuiRenderState.LayerFilter.ALL);
         this.currentLayer = layer;
     }
 
@@ -154,7 +163,7 @@ public class GuiRenderState {
                     specialElementStateConsumer.accept(specialGuiElementRenderState);
                 }
             }
-        });
+        }, GuiRenderState.LayerFilter.ALL);
         this.currentLayer = layer;
     }
 
@@ -163,11 +172,20 @@ public class GuiRenderState {
             if (layer.simpleElementRenderStates != null) {
                 layer.simpleElementRenderStates.sort(simpleElementStateComparator);
             }
-        });
+        }, GuiRenderState.LayerFilter.ALL);
     }
 
-    private void forEachLayer(Consumer<GuiRenderState.Layer> layerConsumer) {
-        for (GuiRenderState.Layer layer : this.rootLayers) {
+    private void forEachLayer(Consumer<GuiRenderState.Layer> layerConsumer, GuiRenderState.LayerFilter filter) {
+        int i = 0;
+        int j = this.rootLayers.size();
+        if (filter == GuiRenderState.LayerFilter.BEFORE_BLUR) {
+            j = Math.min(this.blurLayer, this.rootLayers.size());
+        } else if (filter == GuiRenderState.LayerFilter.AFTER_BLUR) {
+            i = this.blurLayer;
+        }
+
+        for (int k = i; k < j; k++) {
+            GuiRenderState.Layer layer = this.rootLayers.get(k);
             this.traverseLayers(layer, layerConsumer);
         }
     }
@@ -186,6 +204,7 @@ public class GuiRenderState {
     public void clear() {
         this.itemModelKeys.clear();
         this.rootLayers.clear();
+        this.blurLayer = Integer.MAX_VALUE;
         this.createNewRootLayer();
     }
 
@@ -241,6 +260,13 @@ public class GuiRenderState {
 
             this.simpleElementRenderStates.add(state);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum LayerFilter {
+        ALL,
+        BEFORE_BLUR,
+        AFTER_BLUR;
     }
 
     @Environment(EnvType.CLIENT)

@@ -23,6 +23,7 @@ import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.Map.Entry;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -54,12 +55,14 @@ public class GlCommandEncoder implements CommandEncoder {
     }
 
     @Override
-    public RenderPass createRenderPass(GpuTexture colorAttachment, OptionalInt clearColor) {
-        return this.createRenderPass(colorAttachment, clearColor, null, OptionalDouble.empty());
+    public RenderPass createRenderPass(Supplier<String> labelGetter, GpuTexture colorAttachment, OptionalInt clearColor) {
+        return this.createRenderPass(labelGetter, colorAttachment, clearColor, null, OptionalDouble.empty());
     }
 
     @Override
-    public RenderPass createRenderPass(GpuTexture colorAttachment, OptionalInt clearColor, @Nullable GpuTexture depthAttachment, OptionalDouble clearDepth) {
+    public RenderPass createRenderPass(
+        Supplier<String> labelGetter, GpuTexture colorAttachment, OptionalInt clearColor, @Nullable GpuTexture depthAttachment, OptionalDouble clearDepth
+    ) {
         if (this.renderPassOpen) {
             throw new IllegalStateException("Close the existing render pass before creating a new one!");
         }
@@ -72,11 +75,22 @@ public class GlCommandEncoder implements CommandEncoder {
             throw new IllegalStateException("Color texture is closed");
         }
 
-        if (depthAttachment != null && depthAttachment.isClosed()) {
-            throw new IllegalStateException("Depth texture is closed");
+        if ((colorAttachment.usage() & 8) == 0) {
+            throw new IllegalStateException("Color texture must have USAGE_RENDER_ATTACHMENT");
+        }
+
+        if (depthAttachment != null) {
+            if (depthAttachment.isClosed()) {
+                throw new IllegalStateException("Depth texture is closed");
+            }
+
+            if ((depthAttachment.usage() & 8) == 0) {
+                throw new IllegalStateException("Depth texture must have USAGE_RENDER_ATTACHMENT");
+            }
         }
 
         this.renderPassOpen = true;
+        this.backend.getDebugLabelManager().pushDebugGroup(labelGetter);
         int i = ((GlTexture)colorAttachment).getOrCreateFramebuffer(this.backend.getBufferManager(), depthAttachment);
         GlStateManager._glBindFramebuffer(GlConst.GL_FRAMEBUFFER, i);
         int j = 0;
@@ -213,6 +227,10 @@ public class GlCommandEncoder implements CommandEncoder {
         if (texture.isClosed()) {
             throw new IllegalStateException("Color texture is closed");
         }
+
+        if ((texture.usage() & 8) == 0) {
+            throw new IllegalStateException("Color texture must have USAGE_RENDER_ATTACHMENT");
+        }
     }
 
     private void validateDepthAttachment(GpuTexture texture) {
@@ -222,6 +240,10 @@ public class GlCommandEncoder implements CommandEncoder {
 
         if (texture.isClosed()) {
             throw new IllegalStateException("Depth texture is closed");
+        }
+
+        if ((texture.usage() & 8) == 0) {
+            throw new IllegalStateException("Depth texture must have USAGE_RENDER_ATTACHMENT");
         }
     }
 
@@ -328,6 +350,10 @@ public class GlCommandEncoder implements CommandEncoder {
             throw new IllegalStateException("Destination texture is closed");
         }
 
+        if ((target.usage() & 1) == 0) {
+            throw new IllegalStateException("Color texture must have USAGE_COPY_DST to be a destination for a write");
+        }
+
         this.writeToTexture(target, source, 0, 0, 0, i, j, 0, 0);
     }
 
@@ -379,6 +405,10 @@ public class GlCommandEncoder implements CommandEncoder {
                 throw new IllegalStateException("Destination texture is closed");
             }
 
+            if ((target.usage() & 1) == 0) {
+                throw new IllegalStateException("Color texture must have USAGE_COPY_DST to be a destination for a write");
+            }
+
             GlStateManager._bindTexture(((GlTexture)target).glId);
             GlStateManager._pixelStore(GlConst.GL_UNPACK_ROW_LENGTH, source.getWidth());
             GlStateManager._pixelStore(GlConst.GL_UNPACK_SKIP_PIXELS, x);
@@ -426,6 +456,10 @@ public class GlCommandEncoder implements CommandEncoder {
                 throw new IllegalStateException("Destination texture is closed");
             }
 
+            if ((target.usage() & 1) == 0) {
+                throw new IllegalStateException("Color texture must have USAGE_COPY_DST to be a destination for a write");
+            }
+
             GlStateManager._bindTexture(((GlTexture)target).glId);
             GlStateManager._pixelStore(GlConst.GL_UNPACK_ROW_LENGTH, width);
             GlStateManager._pixelStore(GlConst.GL_UNPACK_SKIP_PIXELS, 0);
@@ -470,8 +504,12 @@ public class GlCommandEncoder implements CommandEncoder {
                 );
             }
 
+            if ((target.usage() & 2) == 0) {
+                throw new IllegalArgumentException("Texture needs USAGE_COPY_SRC to be a source for a copy");
+            }
+
             if ((source.usage() & 8) == 0) {
-                throw new IllegalArgumentException("Buffer of cannot be used to copied from a texture");
+                throw new IllegalArgumentException("Buffer needs USAGE_COPY_DST to be a destination for a copy");
             }
 
             if (intoX + width > target.getWidth(mipLevel) || intoY + height > target.getHeight(mipLevel)) {
@@ -566,6 +604,14 @@ public class GlCommandEncoder implements CommandEncoder {
                 throw new IllegalStateException("Destination texture is closed");
             }
 
+            if ((target.usage() & 2) == 0) {
+                throw new IllegalArgumentException("Texture needs USAGE_COPY_SRC to be a source for a copy");
+            }
+
+            if ((source.usage() & 1) == 0) {
+                throw new IllegalArgumentException("Texture needs USAGE_COPY_DST to be a destination for a copy");
+            }
+
             GlStateManager.clearGlErrors();
             GlStateManager._disableScissorTest();
             boolean bl = target.getFormat().hasDepthAspect();
@@ -601,6 +647,10 @@ public class GlCommandEncoder implements CommandEncoder {
             throw new IllegalStateException("Cannot present a non-color texture!");
         }
 
+        if ((texture.usage() & 8) == 0) {
+            throw new IllegalStateException("Color texture must have USAGE_RENDER_ATTACHMENT to presented to the screen");
+        }
+
         GlStateManager._disableScissorTest();
         GlStateManager._viewport(0, 0, texture.getWidth(0), texture.getHeight(0));
         GlStateManager._depthMask(true);
@@ -627,9 +677,9 @@ public class GlCommandEncoder implements CommandEncoder {
         Collection<RenderPass.RenderObject> objects,
         @Nullable GpuBuffer indexBuffer,
         @Nullable VertexFormat.IndexType indexType,
-        Collection<String> collection
+        Collection<String> validationSkippedUniforms
     ) {
-        if (this.setupRenderPass(pass, collection)) {
+        if (this.setupRenderPass(pass, validationSkippedUniforms)) {
             if (indexType == null) {
                 indexType = VertexFormat.IndexType.SHORT;
             }
@@ -665,12 +715,14 @@ public class GlCommandEncoder implements CommandEncoder {
                     });
                 }
 
-                this.drawObjectWithRenderPass(pass, renderObject.firstIndex(), renderObject.indexCount(), indexType2, pass.pipeline, 1);
+                this.drawObjectWithRenderPass(pass, 0, renderObject.firstIndex(), renderObject.indexCount(), indexType2, pass.pipeline, 1);
             }
         }
     }
 
-    protected void drawBoundObjectWithRenderPass(RenderPassImpl pass, int first, int count, @Nullable VertexFormat.IndexType indexType, int primcount) {
+    protected void drawBoundObjectWithRenderPass(
+        RenderPassImpl pass, int baseVertex, int firstIndex, int count, @Nullable VertexFormat.IndexType indexType, int instanceCount
+    ) {
         if (this.setupRenderPass(pass, Collections.emptyList())) {
             if (RenderPassImpl.IS_DEVELOPMENT) {
                 if (indexType != null) {
@@ -700,27 +752,50 @@ public class GlCommandEncoder implements CommandEncoder {
                 }
             }
 
-            this.drawObjectWithRenderPass(pass, first, count, indexType, pass.pipeline, primcount);
+            this.drawObjectWithRenderPass(pass, baseVertex, firstIndex, count, indexType, pass.pipeline, instanceCount);
         }
     }
 
     private void drawObjectWithRenderPass(
-        RenderPassImpl pass, int first, int count, @Nullable VertexFormat.IndexType indexType, CompiledShaderPipeline pipeline, int primcount
+        RenderPassImpl pass,
+        int baseVertex,
+        int firstIndex,
+        int count,
+        @Nullable VertexFormat.IndexType indexType,
+        CompiledShaderPipeline pipeline,
+        int instanceCount
     ) {
         this.backend.getVertexBufferManager().setupBuffer(pipeline.info().getVertexFormat(), (GlGpuBuffer)pass.vertexBuffers[0]);
         if (indexType != null) {
             GlStateManager._glBindBuffer(GlConst.GL_ELEMENT_ARRAY_BUFFER, ((GlGpuBuffer)pass.indexBuffer).id);
-            if (primcount > 1) {
-                GL31.glDrawElementsInstanced(
-                    GlConst.toGl(pipeline.info().getVertexFormatMode()), count, GlConst.toGl(indexType), (long)first * indexType.size, primcount
+            if (instanceCount > 1) {
+                if (baseVertex > 0) {
+                    GL32.glDrawElementsInstancedBaseVertex(
+                        GlConst.toGl(pipeline.info().getVertexFormatMode()),
+                        count,
+                        GlConst.toGl(indexType),
+                        (long)firstIndex * indexType.size,
+                        instanceCount,
+                        baseVertex
+                    );
+                } else {
+                    GL31.glDrawElementsInstanced(
+                        GlConst.toGl(pipeline.info().getVertexFormatMode()), count, GlConst.toGl(indexType), (long)firstIndex * indexType.size, instanceCount
+                    );
+                }
+            } else if (baseVertex > 0) {
+                GL32.glDrawElementsBaseVertex(
+                    GlConst.toGl(pipeline.info().getVertexFormatMode()), count, GlConst.toGl(indexType), (long)firstIndex * indexType.size, baseVertex
                 );
             } else {
-                GlStateManager._drawElements(GlConst.toGl(pipeline.info().getVertexFormatMode()), count, GlConst.toGl(indexType), (long)first * indexType.size);
+                GlStateManager._drawElements(
+                    GlConst.toGl(pipeline.info().getVertexFormatMode()), count, GlConst.toGl(indexType), (long)firstIndex * indexType.size
+                );
             }
-        } else if (primcount > 1) {
-            GL31.glDrawArraysInstanced(GlConst.toGl(pipeline.info().getVertexFormatMode()), first, count, primcount);
+        } else if (instanceCount > 1) {
+            GL31.glDrawArraysInstanced(GlConst.toGl(pipeline.info().getVertexFormatMode()), baseVertex, count, instanceCount);
         } else {
-            GlStateManager._drawArrays(GlConst.toGl(pipeline.info().getVertexFormatMode()), first, count);
+            GlStateManager._drawArrays(GlConst.toGl(pipeline.info().getVertexFormatMode()), baseVertex, count);
         }
     }
 
@@ -772,7 +847,11 @@ public class GlCommandEncoder implements CommandEncoder {
                     }
 
                     if (glTexture.isClosed()) {
-                        throw new IllegalStateException("Sampler " + string + " has been closed!");
+                        throw new IllegalStateException("Sampler " + string + " (" + glTexture.getLabel() + ") has been closed!");
+                    }
+
+                    if ((glTexture.usage() & 4) == 0) {
+                        throw new IllegalStateException("Sampler " + string + " (" + glTexture.getLabel() + ") must have USAGE_TEXTURE_BINDING!");
                     }
                 }
             }
@@ -898,6 +977,7 @@ public class GlCommandEncoder implements CommandEncoder {
     public void closePass() {
         this.renderPassOpen = false;
         GlStateManager._glBindFramebuffer(GlConst.GL_FRAMEBUFFER, 0);
+        this.backend.getDebugLabelManager().popDebugGroup();
     }
 
     protected GlBackend getBackend() {

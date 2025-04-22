@@ -310,7 +310,7 @@ public class RealmsMainScreen extends RealmsScreen {
         DirectionalLayoutWidget directionalLayoutWidget = DirectionalLayoutWidget.vertical().spacing(8);
         directionalLayoutWidget.getMainPositioner().alignHorizontalCenter();
         directionalLayoutWidget.add(IconWidget.create(130, 64, NO_REALMS_TEXTURE, 130, 64));
-        NarratedMultilineTextWidget narratedMultilineTextWidget = new NarratedMultilineTextWidget(308, NO_REALMS_TEXT, this.textRenderer, false, 4);
+        NarratedMultilineTextWidget narratedMultilineTextWidget = new NarratedMultilineTextWidget(308, NO_REALMS_TEXT, this.textRenderer, false, true, 4);
         directionalLayoutWidget.add(narratedMultilineTextWidget);
         return directionalLayoutWidget;
     }
@@ -760,7 +760,7 @@ public class RealmsMainScreen extends RealmsScreen {
         private void drawTextureWithTooltip(DrawContext context, int x, int y, int mouseX, int mouseY, Identifier texture, Supplier<Text> tooltip) {
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, texture, x, y, 10, 28);
             if (RealmsMainScreen.this.realmSelectionList.isMouseOver(mouseX, mouseY) && mouseX >= x && mouseX <= x + 10 && mouseY >= y && mouseY <= y + 28) {
-                RealmsMainScreen.this.setTooltip(tooltip.get());
+                context.drawTooltip(tooltip.get(), mouseX, mouseY);
             }
         }
 
@@ -935,7 +935,7 @@ public class RealmsMainScreen extends RealmsScreen {
             this.drawServerNameAndVersion(context, y, x, entryWidth, -8355712, this.server);
             this.drawDescription(context, y, x, entryWidth, this.server);
             this.drawOwnerOrExpiredText(context, y, x, this.server);
-            this.tooltip.render(hovered, this.isFocused(), new ScreenRect(x, y, entryWidth, entryHeight));
+            this.tooltip.render(context, mouseX, mouseY, hovered, this.isFocused(), new ScreenRect(x, y, entryWidth, entryHeight));
         }
 
         @Override
@@ -1043,15 +1043,15 @@ public class RealmsMainScreen extends RealmsScreen {
                 this.drawServerNameAndVersion(context, y, x, entryWidth, -1, this.server);
                 this.drawDescription(context, y, x, entryWidth, this.server);
                 this.drawOwnerOrExpiredText(context, y, x, this.server);
-                boolean bl = this.drawPlayers(context, y, x, entryWidth, entryHeight, mouseX, mouseY);
                 this.renderStatusIcon(this.server, context, x + entryWidth, y, mouseX, mouseY);
+                boolean bl = this.drawPlayers(context, y, x, entryWidth, entryHeight, mouseX, mouseY, tickProgress);
                 if (!bl) {
-                    this.tooltip.render(hovered, this.isFocused(), new ScreenRect(x, y, entryWidth, entryHeight));
+                    this.tooltip.render(context, mouseX, mouseY, hovered, this.isFocused(), new ScreenRect(x, y, entryWidth, entryHeight));
                 }
             }
         }
 
-        private boolean drawPlayers(DrawContext context, int top, int left, int width, int height, int mouseX, int mouseY) {
+        private boolean drawPlayers(DrawContext context, int top, int left, int width, int height, int mouseX, int mouseY, float tickProgress) {
             List<ProfileResult> list = RealmsMainScreen.this.onlinePlayers.get(this.server.id);
             if (!list.isEmpty()) {
                 int i = left + width - 21;
@@ -1164,7 +1164,7 @@ public class RealmsMainScreen extends RealmsScreen {
                 i + 5,
                 -8355712
             );
-            this.tooltip.render(hovered, this.isFocused(), new ScreenRect(x, y, entryWidth, entryHeight));
+            this.tooltip.render(context, mouseX, mouseY, hovered, this.isFocused(), new ScreenRect(x, y, entryWidth, entryHeight));
         }
 
         @Override

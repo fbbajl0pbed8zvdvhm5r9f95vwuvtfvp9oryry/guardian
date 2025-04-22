@@ -1028,7 +1028,7 @@ public abstract class RenderLayer extends RenderPhase {
 
                 try (RenderPass renderPass = RenderSystem.getDevice()
                         .createCommandEncoder()
-                        .createRenderPass(gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
+                        .createRenderPass(() -> "Immediate draw for " + this.getName(), gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
                     renderPass.setPipeline(renderPipeline);
                     RenderSystem.bindDefaultUniforms(renderPass);
                     renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
@@ -1042,7 +1042,7 @@ public abstract class RenderLayer extends RenderPhase {
                     }
 
                     renderPass.setIndexBuffer(gpuBuffer2, indexType);
-                    renderPass.drawIndexed(0, buffer.getDrawParameters().indexCount());
+                    renderPass.drawIndexed(0, 0, buffer.getDrawParameters().indexCount(), 1);
                 }
             }
 

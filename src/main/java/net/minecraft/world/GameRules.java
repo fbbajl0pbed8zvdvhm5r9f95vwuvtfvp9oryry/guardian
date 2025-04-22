@@ -277,15 +277,15 @@ public class GameRules {
         })
     );
     public static final GameRules.Key<GameRules.BooleanRule> TNT_EXPLODES = register("tntExplodes", GameRules.Category.MISC, GameRules.BooleanRule.create(true));
-    public static final GameRules.Key<GameRules.BooleanRule> USE_LOCATOR_BAR = register(
-        "useLocatorBar", GameRules.Category.PLAYER, GameRules.BooleanRule.create(true, (server, rule) -> server.getWorlds().forEach(world -> {
+    public static final GameRules.Key<GameRules.BooleanRule> LOCATOR_BAR = register(
+        "locatorBar", GameRules.Category.PLAYER, GameRules.BooleanRule.create(true, (server, rule) -> server.getWorlds().forEach(world -> {
             ServerWaypointHandler serverWaypointHandler = world.getWaypointHandler();
             if (rule.get()) {
                 world.getPlayers().forEach(serverWaypointHandler::updatePlayerPos);
             } else {
                 serverWaypointHandler.clear();
             }
-        }), FeatureSet.of(FeatureFlags.LOCATOR_BAR))
+        }))
     );
     private final Map<GameRules.Key<?>, GameRules.Rule<?>> rules;
     private final FeatureSet enabledFeatures;
@@ -411,7 +411,7 @@ public class GameRules {
     public static class BooleanRule extends GameRules.Rule<GameRules.BooleanRule> {
         private boolean value;
 
-        static GameRules.Type<GameRules.BooleanRule> create(
+        private static GameRules.Type<GameRules.BooleanRule> create(
             boolean initialValue, BiConsumer<MinecraftServer, GameRules.BooleanRule> changeCallback, FeatureSet requiredFeatures
         ) {
             return new GameRules.Type<>(

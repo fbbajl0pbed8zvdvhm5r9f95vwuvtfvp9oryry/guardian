@@ -126,6 +126,10 @@ public interface RealmsError {
             return new RealmsError.SimpleHttpError(500, Text.translatable("mco.errorMessage.realmsService.unknownCompatibility", response));
         }
 
+        public static RealmsError.SimpleHttpError configurationError() {
+            return new RealmsError.SimpleHttpError(500, Text.translatable("mco.errorMessage.realmsService.configurationError"));
+        }
+
         public static RealmsError.SimpleHttpError connectivity(RealmsHttpException exception) {
             return new RealmsError.SimpleHttpError(500, Text.translatable("mco.errorMessage.realmsService.connectivity", exception.getMessage()));
         }

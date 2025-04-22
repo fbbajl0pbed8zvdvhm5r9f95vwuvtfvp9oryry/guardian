@@ -89,7 +89,8 @@ public class TemptTask extends MultiTickTask<PathAwareEntity> {
             brain.forget(MemoryModuleType.WALK_TARGET);
         } else {
             brain.remember(
-                MemoryModuleType.WALK_TARGET, new WalkTarget(new EntityLookTarget(playerEntity, this.useEyeHeight), this.getSpeed(pathAwareEntity), 2)
+                MemoryModuleType.WALK_TARGET,
+                new WalkTarget(new EntityLookTarget(playerEntity, this.useEyeHeight, this.useEyeHeight), this.getSpeed(pathAwareEntity), 2)
             );
         }
     }

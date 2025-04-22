@@ -9,10 +9,16 @@ import net.minecraft.util.math.Vec3d;
 public class EntityLookTarget implements LookTarget {
     private final Entity entity;
     private final boolean useEyeHeight;
+    private final boolean blockPosAtEye;
 
     public EntityLookTarget(Entity entity, boolean useEyeHeight) {
+        this(entity, useEyeHeight, false);
+    }
+
+    public EntityLookTarget(Entity entity, boolean useEyeHeight, boolean blockPosAtEye) {
         this.entity = entity;
         this.useEyeHeight = useEyeHeight;
+        this.blockPosAtEye = blockPosAtEye;
     }
 
     @Override
@@ -22,7 +28,7 @@ public class EntityLookTarget implements LookTarget {
 
     @Override
     public BlockPos getBlockPos() {
-        return this.entity.getBlockPos();
+        return this.blockPosAtEye ? BlockPos.ofFloored(this.entity.getEyePos()) : this.entity.getBlockPos();
     }
 
     @Override

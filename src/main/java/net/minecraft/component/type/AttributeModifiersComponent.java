@@ -315,7 +315,9 @@ public record AttributeModifiersComponent(List<AttributeModifiersComponent.Entry
                     EntityAttribute.CODEC.fieldOf("type").forGetter(AttributeModifiersComponent.Entry::attribute),
                     EntityAttributeModifier.MAP_CODEC.forGetter(AttributeModifiersComponent.Entry::modifier),
                     AttributeModifierSlot.CODEC.optionalFieldOf("slot", AttributeModifierSlot.ANY).forGetter(AttributeModifiersComponent.Entry::slot),
-                    AttributeModifiersComponent.Display.CODEC.fieldOf("display").forGetter(AttributeModifiersComponent.Entry::display)
+                    AttributeModifiersComponent.Display.CODEC
+                        .optionalFieldOf("display", AttributeModifiersComponent.Display.Default.INSTANCE)
+                        .forGetter(AttributeModifiersComponent.Entry::display)
                 )
                 .apply(instance, AttributeModifiersComponent.Entry::new)
         );

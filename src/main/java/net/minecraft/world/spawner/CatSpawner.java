@@ -16,10 +16,10 @@ import net.minecraft.world.poi.PointOfInterestStorage;
 import net.minecraft.world.poi.PointOfInterestTypes;
 
 /**
- * A spawner for cats in villages and swamp huts.
+ * A spawner for cats in villages and tagged structures.
  * 
  * @implNote Cats in swamp huts are also spawned in
- * {@link net.minecraft.world.gen.chunk.ChunkGenerator#getEntitySpawnList}.
+ * {@link net.minecraft.structure.SwampHutGenerator#spawnCat}.
  */
 public class CatSpawner implements SpecialSpawner {
     private static final int SPAWN_INTERVAL = 1200;
@@ -43,7 +43,7 @@ public class CatSpawner implements SpecialSpawner {
                             if (world.isNearOccupiedPointOfInterest(blockPos, 2)) {
                                 this.spawnInHouse(world, blockPos);
                             } else if (world.getStructureAccessor().getStructureContaining(blockPos, StructureTags.CATS_SPAWN_IN).hasChildren()) {
-                                this.spawnInSwampHut(world, blockPos);
+                                this.spawnInStructure(world, blockPos);
                             }
                         }
                     }
@@ -55,9 +55,7 @@ public class CatSpawner implements SpecialSpawner {
     /**
      * Tries to spawn cats in villages.
      * 
-     * @return the number of cats spawned
-     * 
-     * @implNote Cats spawn when there are more than 5 occupied beds and less than 5 existing cats.
+     * @implNote Cats spawn when there are more than 4 occupied beds and less than 5 existing cats.
      */
     private void spawnInHouse(ServerWorld world, BlockPos pos) {
         int i = 48;
@@ -72,11 +70,11 @@ public class CatSpawner implements SpecialSpawner {
     }
 
     /**
-     * Tries to spawn cats in swamp huts.
+     * Tries to spawn cats in tagged structures.
      * 
-     * @return the number of cats spawned
+     * @implNote Cats spawn when there are no other cats nearby.
      */
-    private void spawnInSwampHut(ServerWorld world, BlockPos pos) {
+    private void spawnInStructure(ServerWorld world, BlockPos pos) {
         int i = 16;
         List<CatEntity> list = world.getNonSpectatingEntities(CatEntity.class, new Box(pos).expand(16.0, 8.0, 16.0));
         if (list.isEmpty()) {
@@ -86,8 +84,6 @@ public class CatSpawner implements SpecialSpawner {
 
     /**
      * Spawns a cat.
-     * 
-     * @return the number of cats spawned
      */
     private void spawn(BlockPos pos, ServerWorld world, boolean persistent) {
         CatEntity catEntity = EntityType.CAT.create(world, SpawnReason.NATURAL);

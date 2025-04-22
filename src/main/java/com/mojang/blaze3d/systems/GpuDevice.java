@@ -21,9 +21,9 @@ import net.minecraft.util.annotation.DeobfuscateClass;
 public interface GpuDevice {
     CommandEncoder createCommandEncoder();
 
-    GpuTexture createTexture(@Nullable Supplier<String> labelGetter, TextureFormat format, int width, int height, int mipLevels);
+    GpuTexture createTexture(@Nullable Supplier<String> labelGetter, int usage, TextureFormat format, int width, int height, int mipLevels);
 
-    GpuTexture createTexture(@Nullable String label, TextureFormat format, int width, int height, int mipLevels);
+    GpuTexture createTexture(@Nullable String label, int usage, TextureFormat format, int width, int height, int mipLevels);
 
     GpuBuffer createBuffer(@Nullable Supplier<String> labelGetter, int usage, int size);
 

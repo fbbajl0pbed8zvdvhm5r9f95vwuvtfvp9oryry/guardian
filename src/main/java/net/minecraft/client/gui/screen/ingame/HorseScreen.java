@@ -33,6 +33,7 @@ public class HorseScreen extends HandledScreen<HorseScreenHandler> {
         int i = (this.width - this.backgroundWidth) / 2;
         int j = (this.height - this.backgroundHeight) / 2;
         context.drawTexture(RenderPipelines.GUI_TEXTURED, TEXTURE, i, j, 0.0F, 0.0F, this.backgroundWidth, this.backgroundHeight, 256, 256);
+        context.goUpLayer();
         if (this.slotColumnCount > 0) {
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, CHEST_SLOTS_TEXTURE, 90, 54, 0, 0, i + 79, j + 17, this.slotColumnCount * 18, 54);
         }
@@ -47,6 +48,7 @@ public class HorseScreen extends HandledScreen<HorseScreenHandler> {
         }
 
         InventoryScreen.drawEntity(context, i + 26, j + 18, i + 78, j + 70, 17, 0.25F, this.mouseX, this.mouseY, this.entity);
+        context.popLayer();
     }
 
     private void drawSlot(DrawContext context, int x, int y) {

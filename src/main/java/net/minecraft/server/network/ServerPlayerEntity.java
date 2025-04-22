@@ -47,6 +47,7 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.attribute.EntityAttribute;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
 import net.minecraft.entity.attribute.EntityAttributeModifier;
 import net.minecraft.entity.attribute.EntityAttributes;
@@ -126,6 +127,7 @@ import net.minecraft.recipe.Recipe;
 import net.minecraft.recipe.RecipeEntry;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.scoreboard.AbstractTeam;
 import net.minecraft.scoreboard.ScoreAccess;
@@ -965,16 +967,17 @@ public class ServerPlayerEntity extends PlayerEntity {
     }
 
     @Override
-    public void onAttributeModified(EntityAttributeInstance attribute) {
-        super.onAttributeModified(attribute);
-        if (this.getWorld() instanceof ServerWorld serverWorld && !this.firstUpdate && attribute.getAttribute() == EntityAttributes.WAYPOINT_RECEIVE_RANGE) {
-            ServerWaypointHandler serverWaypointHandler = serverWorld.getWaypointHandler();
-            if (attribute.getValue() > 0.0) {
+    protected void updateAttribute(RegistryEntry<EntityAttribute> attribute) {
+        if (attribute.matches(EntityAttributes.WAYPOINT_RECEIVE_RANGE)) {
+            ServerWaypointHandler serverWaypointHandler = this.getServerWorld().getWaypointHandler();
+            if (this.getAttributes().getValue(attribute) > 0.0) {
                 serverWaypointHandler.addPlayer(this);
             } else {
                 serverWaypointHandler.removePlayer(this);
             }
         }
+
+        super.updateAttribute(attribute);
     }
 
     private static Optional<ServerPlayerEntity.RespawnPos> findRespawnPosition(ServerWorld world, ServerPlayerEntity.Respawn respawn, boolean bl) {

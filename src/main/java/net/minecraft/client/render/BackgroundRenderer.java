@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.buffers.Std140Builder;
+import com.mojang.blaze3d.buffers.Std140SizeCalculator;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.nio.ByteBuffer;
@@ -12,6 +13,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.enums.CameraSubmersionType;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.MappableRingBuffer;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.world.ClientWorld;
@@ -36,7 +38,7 @@ import org.lwjgl.system.MemoryStack;
 
 @Environment(EnvType.CLIENT)
 public class BackgroundRenderer implements AutoCloseable {
-    public static final int field_60096 = 36;
+    public static final int FOG_UBO_SIZE = new Std140SizeCalculator().putVec4().putInt().putFloat().putFloat().putFloat().putFloat().get();
     private static final int WATER_FOG_LENGTH = 96;
     private static final List<BackgroundRenderer.StatusEffectFogModifier> FOG_MODIFIERS = Lists.newArrayList(
         new BackgroundRenderer.BlindnessFogModifier(), new BackgroundRenderer.DarknessFogModifier()
@@ -51,10 +53,10 @@ public class BackgroundRenderer implements AutoCloseable {
 
     public BackgroundRenderer() {
         GpuDevice gpuDevice = RenderSystem.getDevice();
-        this.fogBuffer = new MappableRingBuffer("Fog UBO", 130, 36);
+        this.fogBuffer = new MappableRingBuffer(() -> "Fog UBO", 130, FOG_UBO_SIZE);
 
         try (MemoryStack memoryStack = MemoryStack.stackPush()) {
-            ByteBuffer byteBuffer = memoryStack.malloc(36);
+            ByteBuffer byteBuffer = memoryStack.malloc(FOG_UBO_SIZE);
             this.applyFog(byteBuffer, 0, new Vector4f(0.0F), FogShape.SPHERE, Float.MAX_VALUE, 0.0F, 0.0F, 0.0F);
             this.emptyBuffer = gpuDevice.createBuffer(() -> "Empty fog", 128, byteBuffer.flip());
         }
@@ -74,12 +76,12 @@ public class BackgroundRenderer implements AutoCloseable {
 
     public GpuBufferSlice getFogBuffer(BackgroundRenderer.FogType fogType) {
         if (!fogEnabled) {
-            return this.emptyBuffer.slice(0, 36);
+            return this.emptyBuffer.slice(0, FOG_UBO_SIZE);
         }
 
         return switch (fogType) {
-            case NONE -> this.emptyBuffer.slice(0, 36);
-            case WORLD -> this.fogBuffer.getBlocking().slice(0, 36);
+            case NONE -> this.emptyBuffer.slice(0, FOG_UBO_SIZE);
+            case WORLD -> this.fogBuffer.getBlocking().slice(0, FOG_UBO_SIZE);
         };
     }
 
@@ -311,7 +313,7 @@ public class BackgroundRenderer implements AutoCloseable {
             fogData.fogEnd = viewDistance;
             fogData.fogShape = FogShape.CYLINDER;
             fogData.skyEnd = fogData.fogEnd;
-            fogData.cloudEnd = 2048.0F;
+            fogData.cloudEnd = MinecraftClient.getInstance().options.getCloudRenderDistance().getValue() * 16;
         }
 
         try (GpuBuffer.MappedView mappedView = RenderSystem.getDevice().createCommandEncoder().mapBuffer(this.fogBuffer.getBlocking(), false, true)) {

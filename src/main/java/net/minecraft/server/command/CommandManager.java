@@ -143,10 +143,7 @@ public class CommandManager {
         TimeCommand.register(this.dispatcher);
         TitleCommand.register(this.dispatcher, commandRegistryAccess);
         TriggerCommand.register(this.dispatcher);
-        if (commandRegistryAccess.getEnabledFeatures().contains(FeatureFlags.LOCATOR_BAR)) {
-            WaypointCommand.register(this.dispatcher, commandRegistryAccess);
-        }
-
+        WaypointCommand.register(this.dispatcher, commandRegistryAccess);
         WeatherCommand.register(this.dispatcher);
         WorldBorderCommand.register(this.dispatcher);
         if (FlightProfiler.INSTANCE.isAvailable()) {

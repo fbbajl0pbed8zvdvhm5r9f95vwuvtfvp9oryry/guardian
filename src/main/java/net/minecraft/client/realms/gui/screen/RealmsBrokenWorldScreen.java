@@ -15,7 +15,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.realms.RealmsClient;
 import net.minecraft.client.realms.dto.RealmsServer;
-import net.minecraft.client.realms.dto.RealmsWorldOptions;
+import net.minecraft.client.realms.dto.RealmsSlot;
 import net.minecraft.client.realms.dto.WorldDownload;
 import net.minecraft.client.realms.exception.RealmsServiceException;
 import net.minecraft.client.realms.gui.RealmsPopups;
@@ -69,7 +69,7 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
     }
 
     private void addButtons() {
-        for (Entry<Integer, RealmsWorldOptions> entry : this.serverData.slots.entrySet()) {
+        for (Entry<Integer, RealmsSlot> entry : this.serverData.slots.entrySet()) {
             int i = entry.getKey();
             boolean bl = i != this.serverData.activeSlot || this.serverData.isMinigame();
             ButtonWidget buttonWidget;
@@ -80,7 +80,7 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
                     )
                     .dimensions(this.getFramePositionX(i), row(8), 80, 20)
                     .build();
-                buttonWidget.active = !this.serverData.slots.get(i).empty;
+                buttonWidget.active = !this.serverData.slots.get(i).options.empty;
             } else {
                 buttonWidget = ButtonWidget.builder(
                         Text.translatable("mco.brokenworld.download"),
@@ -119,8 +119,8 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
         }
 
         if (this.serverData != null) {
-            for (Entry<Integer, RealmsWorldOptions> entry : this.serverData.slots.entrySet()) {
-                if (entry.getValue().templateImage != null && entry.getValue().templateId != -1L) {
+            for (Entry<Integer, RealmsSlot> entry : this.serverData.slots.entrySet()) {
+                if (entry.getValue().options.templateImage != null && entry.getValue().options.templateId != -1L) {
                     this.drawSlotFrame(
                         context,
                         this.getFramePositionX(entry.getKey()),
@@ -128,11 +128,11 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
                         mouseX,
                         mouseY,
                         this.serverData.activeSlot == entry.getKey() && !this.isMinigame(),
-                        entry.getValue().getSlotName(entry.getKey()),
+                        entry.getValue().options.getSlotName(entry.getKey()),
                         entry.getKey(),
-                        entry.getValue().templateId,
-                        entry.getValue().templateImage,
-                        entry.getValue().empty
+                        entry.getValue().options.templateId,
+                        entry.getValue().options.templateImage,
+                        entry.getValue().options.empty
                     );
                 } else {
                     this.drawSlotFrame(
@@ -142,11 +142,11 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
                         mouseX,
                         mouseY,
                         this.serverData.activeSlot == entry.getKey() && !this.isMinigame(),
-                        entry.getValue().getSlotName(entry.getKey()),
+                        entry.getValue().options.getSlotName(entry.getKey()),
                         entry.getKey(),
                         -1L,
                         null,
-                        entry.getValue().empty
+                        entry.getValue().options.empty
                     );
                 }
             }

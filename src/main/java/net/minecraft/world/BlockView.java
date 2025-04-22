@@ -199,23 +199,32 @@ public interface BlockView extends HeightLimitView {
         return missFactory.apply(context);
     }
 
-    static void collectCollisionsBetween(Vec3d from, Vec3d to, Box box, BlockView.CollisionVisitor visitor) {
+    static boolean collectCollisionsBetween(Vec3d from, Vec3d to, Box box, BlockView.CollisionVisitor visitor) {
         Vec3d vec3d = to.subtract(from);
-        if (!(vec3d.lengthSquared() < MathHelper.square(0.99999F))) {
+        if (vec3d.lengthSquared() < MathHelper.square(0.99999F)) {
+            for (BlockPos blockPos : BlockPos.iterate(box)) {
+                if (!visitor.visit(blockPos, 0)) {
+                    return false;
+                }
+            }
+
+            return true;
+        } else {
             LongSet longSet = new LongOpenHashSet();
             Vec3d vec3d2 = box.getMinPos();
             Vec3d vec3d3 = vec3d2.subtract(vec3d);
             int i = collectCollisionsBetween(longSet, vec3d3, vec3d2, box, visitor);
+            if (i < 0) {
+                return false;
+            }
 
             for (BlockPos blockPos2 : BlockPos.iterate(box)) {
-                if (!longSet.contains(blockPos2.asLong())) {
-                    visitor.visit(blockPos2, i + 1);
+                if (!longSet.contains(blockPos2.asLong()) && !visitor.visit(blockPos2, i + 1)) {
+                    return false;
                 }
             }
-        } else {
-            for (BlockPos blockPos : BlockPos.iterate(box)) {
-                visitor.visit(blockPos, 0);
-            }
+
+            return true;
         }
     }
 
@@ -270,8 +279,8 @@ public interface BlockView extends HeightLimitView {
                 for (int w = i; w <= t; w++) {
                     for (int x = j; x <= u; x++) {
                         for (int y = k; y <= v; y++) {
-                            if (visited.add(BlockPos.asLong(w, x, y))) {
-                                visitor.visit(mutable.set(w, x, y), p);
+                            if (visited.add(BlockPos.asLong(w, x, y)) && !visitor.visit(mutable.set(w, x, y), p)) {
+                                return -1;
                             }
                         }
                     }
@@ -284,7 +293,7 @@ public interface BlockView extends HeightLimitView {
 
     @FunctionalInterface
     interface CollisionVisitor {
-        void visit(BlockPos pos, int version);
+        boolean visit(BlockPos pos, int version);
     }
 }
 

@@ -76,10 +76,10 @@ public abstract class SpecialGuiElementRenderer<T extends SpecialGuiElementRende
 
         if (this.outputColorTextureOverride == null) {
             this.outputColorTextureOverride = RenderSystem.getDevice()
-                .createTexture(() -> "UI " + this.getName() + " texture", TextureFormat.RGBA8, width, height, 1);
+                .createTexture(() -> "UI " + this.getName() + " texture", 12, TextureFormat.RGBA8, width, height, 1);
             this.outputColorTextureOverride.setTextureFilter(FilterMode.NEAREST, false);
             this.outputDepthTextureOverride = RenderSystem.getDevice()
-                .createTexture(() -> "UI " + this.getName() + " depth texture", TextureFormat.DEPTH32, width, height, 1);
+                .createTexture(() -> "UI " + this.getName() + " depth texture", 8, TextureFormat.DEPTH32, width, height, 1);
         }
 
         RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(this.outputColorTextureOverride, 0, this.outputDepthTextureOverride, 1.0);

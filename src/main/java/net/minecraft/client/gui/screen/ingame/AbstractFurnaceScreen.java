@@ -55,12 +55,16 @@ public abstract class AbstractFurnaceScreen<T extends AbstractFurnaceScreenHandl
         if (this.handler.isBurning()) {
             int k = 14;
             int l = MathHelper.ceil(this.handler.getFuelProgress() * 13.0F) + 1;
+            context.goUpLayer();
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, this.litProgressTexture, 14, 14, 0, 14 - l, i + 56, j + 36 + 14 - l, 14, l);
+            context.popLayer();
         }
 
         int m = 24;
         int n = MathHelper.ceil(this.handler.getCookProgress() * 24.0F);
+        context.goUpLayer();
         context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, this.burnProgressTexture, 24, 16, 0, 0, i + 79, j + 34, n, 16);
+        context.popLayer();
     }
 }
 

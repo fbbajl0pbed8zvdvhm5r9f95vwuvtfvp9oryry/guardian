@@ -70,17 +70,12 @@ public abstract class ClickableWidget implements Drawable, Element, Widget, Sele
                 && mouseX < this.getX() + this.width
                 && mouseY < this.getY() + this.height;
             this.renderWidget(context, mouseX, mouseY, deltaTicks);
-            this.tooltip.render(this.isHovered(), this.isFocused(), this.getNavigationFocus());
+            this.tooltip.render(context, mouseX, mouseY, this.isHovered(), this.isFocused(), this.getNavigationFocus());
         }
     }
 
     public void setTooltip(@Nullable Tooltip tooltip) {
         this.tooltip.setTooltip(tooltip);
-    }
-
-    @Nullable
-    public Tooltip getTooltip() {
-        return this.tooltip.getTooltip();
     }
 
     public void setTooltipDelay(Duration tooltipDelay) {

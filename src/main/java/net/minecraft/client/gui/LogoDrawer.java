@@ -37,12 +37,12 @@ public class LogoDrawer {
         int i = screenWidth / 2 - 128;
         float f = this.ignoreAlpha ? 1.0F : alpha;
         int j = ColorHelper.getWhite(f);
+        context.goDownLayer();
         context.drawTexture(RenderPipelines.GUI_TEXTURED, this.minceraft ? MINCERAFT_TEXTURE : LOGO_TEXTURE, i, y, 0.0F, 0.0F, 256, 44, 256, 64, j);
+        context.popLayer();
         int k = screenWidth / 2 - 64;
         int l = y + 44 - 7;
-        context.goUpLayer();
         context.drawTexture(RenderPipelines.GUI_TEXTURED, EDITION_TEXTURE, k, l, 0.0F, 0.0F, 128, 14, 128, 16, j);
-        context.popLayer();
     }
 
     public boolean shouldIgnoreAlpha() {

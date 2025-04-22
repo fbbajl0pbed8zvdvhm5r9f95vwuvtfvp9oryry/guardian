@@ -2,6 +2,7 @@ package net.minecraft.client.render;
 
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.Std140Builder;
+import com.mojang.blaze3d.buffers.Std140SizeCalculator;
 import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderPass;
@@ -49,22 +50,32 @@ public class LightmapTextureManager implements AutoCloseable {
      */
     public static final int MAX_BLOCK_LIGHT_COORDINATE = 240;
     private static final int field_53098 = 16;
-    private static final int field_60111 = 48;
+    private static final int UBO_SIZE = new Std140SizeCalculator()
+        .putFloat()
+        .putFloat()
+        .putFloat()
+        .putInt()
+        .putFloat()
+        .putFloat()
+        .putFloat()
+        .putFloat()
+        .putVec3()
+        .get();
     private final GpuTexture glTexture;
     private boolean dirty;
     private float flickerIntensity;
     private final GameRenderer renderer;
     private final MinecraftClient client;
-    private final MappableRingBuffer field_60112;
+    private final MappableRingBuffer buffer;
 
     public LightmapTextureManager(GameRenderer renderer, MinecraftClient client) {
         this.renderer = renderer;
         this.client = client;
         GpuDevice gpuDevice = RenderSystem.getDevice();
-        this.glTexture = gpuDevice.createTexture("Light Texture", TextureFormat.RGBA8, 16, 16, 1);
+        this.glTexture = gpuDevice.createTexture("Light Texture", 12, TextureFormat.RGBA8, 16, 16, 1);
         this.glTexture.setTextureFilter(FilterMode.LINEAR, false);
         gpuDevice.createCommandEncoder().clearColorTexture(this.glTexture, -1);
-        this.field_60112 = new MappableRingBuffer("Lightmap UBO", 130, 48);
+        this.buffer = new MappableRingBuffer(() -> "Lightmap UBO", 130, UBO_SIZE);
     }
 
     public GpuTexture getGlTexture() {
@@ -74,7 +85,7 @@ public class LightmapTextureManager implements AutoCloseable {
     @Override
     public void close() {
         this.glTexture.close();
-        this.field_60112.close();
+        this.buffer.close();
     }
 
     public void tick() {
@@ -133,7 +144,7 @@ public class LightmapTextureManager implements AutoCloseable {
                 GpuBuffer gpuBuffer = shapeIndexBuffer.getIndexBuffer(6);
                 CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
 
-                try (GpuBuffer.MappedView mappedView = commandEncoder.mapBuffer(this.field_60112.getBlocking(), false, true)) {
+                try (GpuBuffer.MappedView mappedView = commandEncoder.mapBuffer(this.buffer.getBlocking(), false, true)) {
                     Std140Builder.intoBuffer(mappedView.data())
                         .putFloat(q)
                         .putFloat(g)
@@ -146,16 +157,16 @@ public class LightmapTextureManager implements AutoCloseable {
                         .putVec3(vector3f);
                 }
 
-                try (RenderPass renderPass = commandEncoder.createRenderPass(this.glTexture, OptionalInt.empty())) {
+                try (RenderPass renderPass = commandEncoder.createRenderPass(() -> "Update light", this.glTexture, OptionalInt.empty())) {
                     renderPass.setPipeline(RenderPipelines.BILT_SCREEN_LIGHTMAP);
                     RenderSystem.bindDefaultUniforms(renderPass);
-                    renderPass.setUniform("LightmapInfo", this.field_60112.getBlocking());
+                    renderPass.setUniform("LightmapInfo", this.buffer.getBlocking());
                     renderPass.setVertexBuffer(0, RenderSystem.getQuadVertexBuffer());
                     renderPass.setIndexBuffer(gpuBuffer, shapeIndexBuffer.getIndexType());
-                    renderPass.drawIndexed(0, 6);
+                    renderPass.drawIndexed(0, 0, 6, 1);
                 }
 
-                this.field_60112.rotate();
+                this.buffer.rotate();
                 profiler.pop();
             }
         }

@@ -2,6 +2,7 @@ package net.minecraft.client.gl;
 
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.buffers.Std140Builder;
+import com.mojang.blaze3d.buffers.Std140SizeCalculator;
 import java.nio.ByteBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -14,9 +15,9 @@ import org.joml.Vector4fc;
 
 @Environment(EnvType.CLIENT)
 public class DynamicUniforms implements AutoCloseable {
-    public static final int field_60093 = 164;
+    public static final int SIZE = new Std140SizeCalculator().putMat4f().putVec4().putVec3().putMat4f().putFloat().get();
     private static final int DEFAULT_CAPACITY = 2;
-    private final DynamicUniformStorage<DynamicUniforms.UniformValue> storage = new DynamicUniformStorage<>("Dynamic Transforms UBO", 164, 2);
+    private final DynamicUniformStorage<DynamicUniforms.UniformValue> storage = new DynamicUniformStorage<>("Dynamic Transforms UBO", SIZE, 2);
 
     public void clear() {
         this.storage.clear();

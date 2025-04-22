@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import java.util.Optional;
-import java.util.function.Function;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.AttributeModifierSlot;
 import net.minecraft.component.type.AttributeModifiersComponent;
@@ -14,9 +13,9 @@ import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.item.Item;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.dynamic.Codecs;
-import net.minecraft.util.math.MathHelper;
 
 public interface Waypoint {
     int DEFAULT_PLAYER_RANGE = 60000000;
@@ -36,67 +35,47 @@ public interface Waypoint {
     class Config {
         public static final Codec<Waypoint.Config> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
-                    Waypoint.Config.AlphaFade.CODEC.fieldOf("alpha_fade").forGetter(config -> config.alphaFade),
+                    RegistryKey.createCodec(WaypointStyles.REGISTRY).fieldOf("style").forGetter(config -> config.style),
                     Codecs.RGB.optionalFieldOf("color").forGetter(config -> config.color)
                 )
                 .apply(instance, Waypoint.Config::new)
         );
         public static final PacketCodec<ByteBuf, Waypoint.Config> PACKET_CODEC = PacketCodec.tuple(
-            Waypoint.Config.AlphaFade.PACKET_CODEC,
-            config -> config.alphaFade,
+            RegistryKey.createPacketCodec(WaypointStyles.REGISTRY),
+            config -> config.style,
             PacketCodecs.optional(PacketCodecs.RGB),
             config -> config.color,
             Waypoint.Config::new
         );
         public static final Waypoint.Config DEFAULT = new Waypoint.Config();
-        public Waypoint.Config.AlphaFade alphaFade = Waypoint.Config.AlphaFade.DEFAULT;
+        public RegistryKey<WaypointStyle> style = WaypointStyles.DEFAULT;
         public Optional<Integer> color = Optional.empty();
 
         public Config() {
         }
 
-        private Config(Waypoint.Config.AlphaFade alphaFade, Optional<Integer> color) {
-            this.alphaFade = alphaFade;
+        private Config(RegistryKey<WaypointStyle> style, Optional<Integer> color) {
+            this.style = style;
             this.color = color;
         }
 
-        public Waypoint.Config withTeamColor(LivingEntity entity) {
-            return this.color.isPresent()
-                ? this
-                : new Waypoint.Config(
-                    this.alphaFade,
-                    Optional.ofNullable(entity.getScoreboardTeam()).map(team -> team.getColor().getColorValue()).map(color -> color == 0 ? -13619152 : color)
-                );
+        public boolean hasCustomStyle() {
+            return this.style != WaypointStyles.DEFAULT || this.color.isPresent();
         }
 
-        public record AlphaFade(int nearDist, int farDist, float nearAlpha, float farAlpha) {
-            private static final Function<Byte, Float> BYTE_TO_FLOAT = value -> (value & 0xFF) / 255.0F;
-            private static final Function<Float, Byte> FLOAT_TO_BYTE = value -> (byte)(value * 255.0F);
-            public static final Codec<Waypoint.Config.AlphaFade> CODEC = RecordCodecBuilder.create(
-                instance -> instance.group(
-                        Codec.INT.fieldOf("near_dist").forGetter(Waypoint.Config.AlphaFade::nearDist),
-                        Codec.INT.fieldOf("far_dist").forGetter(Waypoint.Config.AlphaFade::farDist),
-                        Codec.BYTE.xmap(BYTE_TO_FLOAT, FLOAT_TO_BYTE).fieldOf("near_alpha").forGetter(Waypoint.Config.AlphaFade::nearAlpha),
-                        Codec.BYTE.xmap(BYTE_TO_FLOAT, FLOAT_TO_BYTE).fieldOf("far_alpha").forGetter(Waypoint.Config.AlphaFade::farAlpha)
-                    )
-                    .apply(instance, Waypoint.Config.AlphaFade::new)
-            );
-            public static final PacketCodec<ByteBuf, Waypoint.Config.AlphaFade> PACKET_CODEC = PacketCodec.tuple(
-                PacketCodecs.INTEGER,
-                Waypoint.Config.AlphaFade::nearDist,
-                PacketCodecs.INTEGER,
-                Waypoint.Config.AlphaFade::farDist,
-                PacketCodecs.BYTE.xmap(BYTE_TO_FLOAT, FLOAT_TO_BYTE),
-                Waypoint.Config.AlphaFade::nearAlpha,
-                PacketCodecs.BYTE.xmap(BYTE_TO_FLOAT, FLOAT_TO_BYTE),
-                Waypoint.Config.AlphaFade::farAlpha,
-                Waypoint.Config.AlphaFade::new
-            );
-            public static final Waypoint.Config.AlphaFade DEFAULT = new Waypoint.Config.AlphaFade(128, 332, 1.0F, 0.2F);
+        public Waypoint.Config withTeamColorOf(LivingEntity entity) {
+            RegistryKey<WaypointStyle> registryKey = this.getStyle();
+            Optional<Integer> optional = this.color
+                .or(
+                    () -> Optional.ofNullable(entity.getScoreboardTeam())
+                        .map(team -> team.getColor().getColorValue())
+                        .map(color -> color == 0 ? -13619152 : color)
+                );
+            return registryKey == this.style && optional.isEmpty() ? this : new Waypoint.Config(registryKey, optional);
+        }
 
-            public float getFade(float distance) {
-                return MathHelper.lerp((distance - this.nearDist) / (this.farDist - this.nearDist), this.nearAlpha(), this.farAlpha());
-            }
+        private RegistryKey<WaypointStyle> getStyle() {
+            return this.style != WaypointStyles.DEFAULT ? this.style : WaypointStyles.DEFAULT;
         }
     }
 }

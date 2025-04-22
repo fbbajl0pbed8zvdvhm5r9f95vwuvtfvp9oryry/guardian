@@ -13,6 +13,7 @@ import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -127,7 +128,7 @@ public class DriedGhastBlock extends HorizontalFacingBlock implements Waterlogga
         double e = pos.getY() + 0.5;
         double f = pos.getZ() + 0.5;
         if (!state.get(WATERLOGGED)) {
-            if (random.nextInt(40) == 0) {
+            if (random.nextInt(40) == 0 && world.getBlockState(pos.down()).isIn(BlockTags.TRIGGERS_AMBIENT_DRIED_GHAST_BLOCK_SOUNDS)) {
                 world.playSoundClient(d, e, f, SoundEvents.BLOCK_DRIED_GHAST_AMBIENT, SoundCategory.AMBIENT, 1.0F, 1.0F, false);
             }
 

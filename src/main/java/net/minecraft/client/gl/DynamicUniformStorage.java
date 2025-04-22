@@ -31,7 +31,7 @@ public class DynamicUniformStorage<T extends DynamicUniformStorage.Uploadable> i
         this.blockSize = MathHelper.roundUpToMultiple(blockSize, gpuDevice.getUniformOffsetAlignment());
         this.capacity = MathHelper.smallestEncompassingPowerOfTwo(capacity);
         this.size = 0;
-        this.buffer = new MappableRingBuffer(name + " x" + this.blockSize, 130, this.blockSize * this.capacity);
+        this.buffer = new MappableRingBuffer(() -> name + " x" + this.blockSize, 130, this.blockSize * this.capacity);
         this.name = name;
     }
 
@@ -53,7 +53,7 @@ public class DynamicUniformStorage<T extends DynamicUniformStorage.Uploadable> i
         this.size = 0;
         this.lastWrittenValue = null;
         this.oldBuffers.add(this.buffer);
-        this.buffer = new MappableRingBuffer(this.name + " x" + this.blockSize, 130, this.blockSize * this.capacity);
+        this.buffer = new MappableRingBuffer(() -> this.name + " x" + this.blockSize, 130, this.blockSize * this.capacity);
     }
 
     public GpuBufferSlice write(T value) {

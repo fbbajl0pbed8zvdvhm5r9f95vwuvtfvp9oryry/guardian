@@ -68,7 +68,7 @@ public class DownloadingTerrainScreen extends Screen {
                 break;
             case OTHER:
                 this.renderPanoramaBackground(context, deltaTicks);
-                this.applyBlur();
+                this.applyBlur(context);
                 this.renderDarkening(context);
         }
     }

@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.concurrent.CompletionException;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -14,6 +15,8 @@ import net.minecraft.client.gui.screen.NoticeScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.world.CreateWorldScreen;
 import net.minecraft.client.realms.dto.RealmsServer;
+import net.minecraft.client.realms.dto.RealmsSettingDto;
+import net.minecraft.client.realms.dto.RealmsSlot;
 import net.minecraft.client.realms.dto.RealmsWorldOptions;
 import net.minecraft.client.realms.exception.upload.CancelledRealmsUploadException;
 import net.minecraft.client.realms.exception.upload.FailedRealmsUploadException;
@@ -52,9 +55,10 @@ public class RealmsWorldCreating {
                 RealmsWorldOptions realmsWorldOptions = RealmsWorldOptions.create(
                     levelProperties.getLevelInfo(), levelProperties.getLevelInfo().areCommandsAllowed(), SharedConstants.getGameVersion().name()
                 );
-                RealmsUploader realmsUploader = new RealmsUploader(
-                    path, realmsWorldOptions, client.getSession(), server.id, slotId, UploadProgressTracker.create()
+                RealmsSlot realmsSlot = new RealmsSlot(
+                    slotId, realmsWorldOptions, List.of(RealmsSettingDto.ofHardcore(levelProperties.getLevelInfo().isHardcore()))
                 );
+                RealmsUploader realmsUploader = new RealmsUploader(path, realmsSlot, client.getSession(), server.id, UploadProgressTracker.create());
                 client.setScreenAndRender(
                     new NoticeScreen(realmsUploader::cancel, Text.translatable("mco.create.world.reset.title"), Text.empty(), ScreenTexts.CANCEL, false)
                 );

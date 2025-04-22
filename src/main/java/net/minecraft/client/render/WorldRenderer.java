@@ -1023,7 +1023,11 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .createCommandEncoder()
                 .createRenderPass(
-                    renderLayer.getTarget().getColorAttachment(), OptionalInt.empty(), renderLayer.getTarget().getDepthAttachment(), OptionalDouble.empty()
+                    () -> "Section layers for " + renderLayer.getName(),
+                    renderLayer.getTarget().getColorAttachment(),
+                    OptionalInt.empty(),
+                    renderLayer.getTarget().getDepthAttachment(),
+                    OptionalDouble.empty()
                 )) {
             renderPass.setPipeline(renderPipeline);
             RenderSystem.bindDefaultUniforms(renderPass);

@@ -1539,6 +1539,8 @@ public class Schemas {
         builder.addFixer(new TypeChangeFix(schema266, "AreaEffectCloudCustomParticleFix", TypeReferences.ENTITY, "minecraft:area_effect_cloud"));
         Schema schema267 = builder.addSchema(4421, Schema4421::new);
         builder.addFixer(new ChoiceTypesFix(schema267, "Added Happy Ghast", TypeReferences.ENTITY));
+        Schema schema268 = builder.addSchema(4424, EMPTY_IDENTIFIER_NORMALIZE);
+        builder.addFixer(new RemoveFeatureTogglesFix(schema268, "Remove Locator Bar experimental feature flag", Set.of("minecraft:locator_bar")));
     }
 
     private static UnaryOperator<String> replacingRaw(Map<String, String> replacements) {

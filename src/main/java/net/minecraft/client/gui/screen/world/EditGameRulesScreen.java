@@ -310,7 +310,7 @@ public class EditGameRulesScreen extends Screen {
             super.renderWidget(context, mouseX, mouseY, deltaTicks);
             EditGameRulesScreen.AbstractRuleWidget abstractRuleWidget = this.getHoveredEntry();
             if (abstractRuleWidget != null && abstractRuleWidget.description != null) {
-                EditGameRulesScreen.this.setTooltip(abstractRuleWidget.description);
+                context.drawTooltip(abstractRuleWidget.description, mouseX, mouseY);
             }
         }
     }

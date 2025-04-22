@@ -86,7 +86,7 @@ import org.joml.Vector3f;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class GameRenderer implements TrackedWaypoint.CameraProvider, AutoCloseable {
+public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseable {
     private static final Identifier BLUR_ID = Identifier.ofVanilla("blur");
     public static final int field_49904 = 10;
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -202,12 +202,9 @@ public class GameRenderer implements TrackedWaypoint.CameraProvider, AutoCloseab
     }
 
     public void renderBlur() {
-        float f = this.client.options.getMenuBackgroundBlurrinessValue();
-        if (!(f < 1.0F)) {
-            PostEffectProcessor postEffectProcessor = this.client.getShaderLoader().loadPostEffect(BLUR_ID, DefaultFramebufferSet.MAIN_ONLY);
-            if (postEffectProcessor != null) {
-                postEffectProcessor.render(this.client.getFramebuffer(), this.pool);
-            }
+        PostEffectProcessor postEffectProcessor = this.client.getShaderLoader().loadPostEffect(BLUR_ID, DefaultFramebufferSet.MAIN_ONLY);
+        if (postEffectProcessor != null) {
+            postEffectProcessor.render(this.client.getFramebuffer(), this.pool);
         }
     }
 
@@ -440,7 +437,7 @@ public class GameRenderer implements TrackedWaypoint.CameraProvider, AutoCloseab
     }
 
     public float getFarPlaneDistance() {
-        return Math.max(this.viewDistanceBlocks * 4.0F, 2048.0F);
+        return Math.max(this.viewDistanceBlocks * 4.0F, this.client.options.getCloudRenderDistance().getValue() * 16);
     }
 
     public static float getNightVisionStrength(LivingEntity entity, float tickProgress) {
@@ -498,8 +495,6 @@ public class GameRenderer implements TrackedWaypoint.CameraProvider, AutoCloseab
             if (bl && tick && this.client.world != null) {
                 profiler.swap("gui");
                 this.client.inGameHud.render(drawContext, tickCounter);
-                this.guiRenderer.render(this.client.worldRenderer.getBackgroundRenderer().getFogBuffer(BackgroundRenderer.FogType.NONE));
-                RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(framebuffer.getDepthAttachment(), 1.0);
                 profiler.pop();
             }
 

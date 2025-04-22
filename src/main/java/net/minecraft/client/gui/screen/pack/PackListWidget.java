@@ -65,8 +65,11 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
             int k = this.getRight() - 6 - 1;
             int l = y - 2;
             int m = y + entryHeight + 2;
+            context.goDownLayer();
             context.fill(j, l, k, m, borderColor);
+            context.goUpLayer();
             context.fill(j + 1, l + 1, k - 1, m - 1, fillColor);
+            context.popLayers(2);
         } else {
             super.drawSelectionHighlight(context, y, entryWidth, entryHeight, borderColor, fillColor);
         }

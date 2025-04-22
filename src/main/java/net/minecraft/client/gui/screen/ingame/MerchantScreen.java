@@ -176,6 +176,7 @@ public class MerchantScreen extends HandledScreen<MerchantScreenHandler> {
                     ItemStack itemStack3 = tradeOffer.getDisplayedSecondBuyItem();
                     ItemStack itemStack4 = tradeOffer.getSellItem();
                     int n = k + 2;
+                    context.goUpLayer();
                     this.renderFirstBuyItem(context, itemStack2, itemStack, l, n);
                     if (!itemStack3.isEmpty()) {
                         context.drawItemWithoutEntity(itemStack3, i + 5 + 35, n);
@@ -185,6 +186,7 @@ public class MerchantScreen extends HandledScreen<MerchantScreenHandler> {
                     this.renderArrow(context, tradeOffer, i, n);
                     context.drawItemWithoutEntity(itemStack4, i + 5 + 68, n);
                     context.drawStackOverlay(this.textRenderer, itemStack4, i + 5 + 68, n);
+                    context.popLayer();
                     k += 20;
                     m++;
                 } else {
@@ -229,7 +231,10 @@ public class MerchantScreen extends HandledScreen<MerchantScreenHandler> {
         } else {
             context.drawStackOverlay(this.textRenderer, originalFirstBuyItem, x, y, originalFirstBuyItem.getCount() == 1 ? "1" : null);
             context.drawStackOverlay(this.textRenderer, adjustedFirstBuyItem, x + 14, y, adjustedFirstBuyItem.getCount() == 1 ? "1" : null);
+            context.pushCheckpoint();
+            context.goTopLayer();
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, DISCOUNT_STRIKETHROUGH_TEXTURE, x + 7, y + 12, 9, 2);
+            context.popCheckpoint();
         }
     }
 

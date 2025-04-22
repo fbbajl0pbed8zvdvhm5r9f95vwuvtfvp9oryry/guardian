@@ -134,6 +134,7 @@ import net.minecraft.client.resource.VideoWarningManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.resource.language.LanguageManager;
 import net.minecraft.client.resource.server.ServerResourcePackLoader;
+import net.minecraft.client.resource.waypoint.WaypointStyleAssetManager;
 import net.minecraft.client.session.Bans;
 import net.minecraft.client.session.ProfileKeys;
 import net.minecraft.client.session.Session;
@@ -379,6 +380,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     private final MapTextureManager mapTextureManager;
     private final MapDecorationsAtlasManager mapDecorationsAtlasManager;
     private final GuiAtlasManager guiAtlasManager;
+    private final WaypointStyleAssetManager waypointStyleAssetManager;
     private final ToastManager toastManager;
     private final TutorialManager tutorialManager;
     private final SocialInteractionsManager socialInteractionsManager;
@@ -673,6 +675,8 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.resourceManager.registerReloader(this.statusEffectSpriteManager);
         this.guiAtlasManager = new GuiAtlasManager(this.textureManager);
         this.resourceManager.registerReloader(this.guiAtlasManager);
+        this.waypointStyleAssetManager = new WaypointStyleAssetManager();
+        this.resourceManager.registerReloader(this.waypointStyleAssetManager);
         this.gameRenderer = new GameRenderer(this, this.entityRenderDispatcher.getHeldItemRenderer(), this.bufferBuilders);
         this.worldRenderer = new WorldRenderer(this, this.entityRenderDispatcher, this.blockEntityRenderDispatcher, this.bufferBuilders);
         this.resourceManager.registerReloader(this.worldRenderer);
@@ -2712,6 +2716,10 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
     public GuiAtlasManager getGuiAtlasManager() {
         return this.guiAtlasManager;
+    }
+
+    public WaypointStyleAssetManager getWaypointStyleAssetManager() {
+        return this.waypointStyleAssetManager;
     }
 
     @Override

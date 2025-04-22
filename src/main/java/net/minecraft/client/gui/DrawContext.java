@@ -80,6 +80,8 @@ public class DrawContext {
     private final DrawContext.ScissorStack scissorStack = new DrawContext.ScissorStack();
     private final GuiAtlasManager guiAtlasManager;
     private final GuiRenderState state;
+    @Nullable
+    private Runnable tooltipDrawer;
 
     private DrawContext(MinecraftClient client, Matrix3x2fStack matrices, GuiRenderState state) {
         this.client = client;
@@ -110,6 +112,10 @@ public class DrawContext {
 
     public void createNewRootLayer() {
         this.state.createNewRootLayer();
+    }
+
+    public void applyBlur() {
+        this.state.applyBlur();
     }
 
     public void goDownLayer() {
@@ -727,6 +733,14 @@ public class DrawContext {
         }
     }
 
+    public void drawTooltip(Text text, int x, int y) {
+        this.drawTooltip(List.of(text.asOrderedText()), x, y);
+    }
+
+    public void drawTooltip(List<OrderedText> text, int x, int y) {
+        this.drawTooltip(this.client.textRenderer, text, HoveredTooltipPositioner.INSTANCE, x, y, false);
+    }
+
     public void drawItemTooltip(TextRenderer textRenderer, ItemStack stack, int x, int y) {
         this.drawTooltip(textRenderer, Screen.getTooltipFromItem(this.client, stack), stack.getTooltipData(), x, y, stack.get(DataComponentTypes.TOOLTIP_STYLE));
     }
@@ -738,7 +752,7 @@ public class DrawContext {
     public void drawTooltip(TextRenderer textRenderer, List<Text> text, Optional<TooltipData> data, int x, int y, @Nullable Identifier texture) {
         List<TooltipComponent> list = text.stream().map(Text::asOrderedText).map(TooltipComponent::of).collect(Util.toArrayList());
         data.ifPresent(datax -> list.add(list.isEmpty() ? 0 : 1, TooltipComponent.of(datax)));
-        this.drawTooltip(textRenderer, list, x, y, HoveredTooltipPositioner.INSTANCE, texture);
+        this.drawTooltip(textRenderer, list, x, y, HoveredTooltipPositioner.INSTANCE, texture, false);
     }
 
     public void drawTooltip(TextRenderer textRenderer, Text text, int x, int y) {
@@ -755,7 +769,7 @@ public class DrawContext {
 
     public void drawTooltip(TextRenderer textRenderer, List<Text> text, int x, int y, @Nullable Identifier texture) {
         this.drawTooltip(
-            textRenderer, text.stream().map(Text::asOrderedText).map(TooltipComponent::of).toList(), x, y, HoveredTooltipPositioner.INSTANCE, texture
+            textRenderer, text.stream().map(Text::asOrderedText).map(TooltipComponent::of).toList(), x, y, HoveredTooltipPositioner.INSTANCE, texture, false
         );
     }
 
@@ -764,55 +778,72 @@ public class DrawContext {
     }
 
     public void drawOrderedTooltip(TextRenderer textRenderer, List<? extends OrderedText> text, int x, int y, @Nullable Identifier texture) {
-        this.drawTooltip(textRenderer, text.stream().map(TooltipComponent::of).collect(Collectors.toList()), x, y, HoveredTooltipPositioner.INSTANCE, texture);
+        this.drawTooltip(
+            textRenderer, text.stream().map(TooltipComponent::of).collect(Collectors.toList()), x, y, HoveredTooltipPositioner.INSTANCE, texture, false
+        );
     }
 
-    public void drawTooltip(TextRenderer textRenderer, List<OrderedText> text, TooltipPositioner positioner, int x, int y) {
-        this.drawTooltip(textRenderer, text.stream().map(TooltipComponent::of).collect(Collectors.toList()), x, y, positioner, null);
+    public void drawTooltip(TextRenderer textRenderer, List<OrderedText> text, TooltipPositioner positioner, int x, int y, boolean focused) {
+        this.drawTooltip(textRenderer, text.stream().map(TooltipComponent::of).collect(Collectors.toList()), x, y, positioner, null, focused);
     }
 
     private void drawTooltip(
-        TextRenderer textRenderer, List<TooltipComponent> components, int x, int y, TooltipPositioner positioner, @Nullable Identifier texture
+        TextRenderer textRenderer, List<TooltipComponent> components, int x, int y, TooltipPositioner positioner, @Nullable Identifier texture, boolean focused
     ) {
         if (!components.isEmpty()) {
+            if (this.tooltipDrawer == null || focused) {
+                this.tooltipDrawer = () -> this.drawTooltipImmediately(textRenderer, components, x, y, positioner, texture);
+            }
+        }
+    }
+
+    public void drawTooltipImmediately(
+        TextRenderer textRenderer, List<TooltipComponent> components, int x, int y, TooltipPositioner positioner, @Nullable Identifier texture
+    ) {
+        int i = 0;
+        int j = components.size() == 1 ? -2 : 0;
+
+        for (TooltipComponent tooltipComponent : components) {
+            int k = tooltipComponent.getWidth(textRenderer);
+            if (k > i) {
+                i = k;
+            }
+
+            j += tooltipComponent.getHeight(textRenderer);
+        }
+
+        int l = i;
+        int m = j;
+        Vector2ic vector2ic = positioner.getPosition(this.getScaledWindowWidth(), this.getScaledWindowHeight(), x, y, l, m);
+        int n = vector2ic.x();
+        int o = vector2ic.y();
+        this.matrices.pushMatrix();
+        TooltipBackgroundRenderer.render(this, n, o, l, m, texture);
+        this.goUpLayer();
+        int p = o;
+
+        for (int q = 0; q < components.size(); q++) {
+            TooltipComponent tooltipComponent2 = components.get(q);
+            tooltipComponent2.drawText(this, textRenderer, n, p);
+            p += tooltipComponent2.getHeight(textRenderer) + (q == 0 ? 2 : 0);
+        }
+
+        p = o;
+
+        for (int r = 0; r < components.size(); r++) {
+            TooltipComponent tooltipComponent3 = components.get(r);
+            tooltipComponent3.drawItems(textRenderer, n, p, l, m, this);
+            p += tooltipComponent3.getHeight(textRenderer) + (r == 0 ? 2 : 0);
+        }
+
+        this.matrices.popMatrix();
+    }
+
+    public void renderTooltip() {
+        if (this.tooltipDrawer != null) {
             this.createNewRootLayer();
-            int i = 0;
-            int j = components.size() == 1 ? -2 : 0;
-
-            for (TooltipComponent tooltipComponent : components) {
-                int k = tooltipComponent.getWidth(textRenderer);
-                if (k > i) {
-                    i = k;
-                }
-
-                j += tooltipComponent.getHeight(textRenderer);
-            }
-
-            int l = i;
-            int m = j;
-            Vector2ic vector2ic = positioner.getPosition(this.getScaledWindowWidth(), this.getScaledWindowHeight(), x, y, l, m);
-            int n = vector2ic.x();
-            int o = vector2ic.y();
-            this.matrices.pushMatrix();
-            TooltipBackgroundRenderer.render(this, n, o, l, m, texture);
-            this.goUpLayer();
-            int p = o;
-
-            for (int q = 0; q < components.size(); q++) {
-                TooltipComponent tooltipComponent2 = components.get(q);
-                tooltipComponent2.drawText(this, textRenderer, n, p);
-                p += tooltipComponent2.getHeight(textRenderer) + (q == 0 ? 2 : 0);
-            }
-
-            p = o;
-
-            for (int r = 0; r < components.size(); r++) {
-                TooltipComponent tooltipComponent3 = components.get(r);
-                tooltipComponent3.drawItems(textRenderer, n, p, l, m, this);
-                p += tooltipComponent3.getHeight(textRenderer) + (r == 0 ? 2 : 0);
-            }
-
-            this.matrices.popMatrix();
+            this.tooltipDrawer.run();
+            this.tooltipDrawer = null;
         }
     }
 

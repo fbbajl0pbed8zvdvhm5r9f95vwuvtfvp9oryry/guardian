@@ -5,8 +5,8 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.ScreenRect;
-import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.util.Util;
 
@@ -31,11 +31,12 @@ public class TooltipState {
         return this.tooltip;
     }
 
-    public void render(boolean hovered, boolean focused, ScreenRect focus) {
+    public void render(DrawContext context, int mouseX, int mouseY, boolean hovered, boolean focused, ScreenRect navigationFocus) {
         if (this.tooltip == null) {
             this.lastShouldRender = false;
         } else {
-            boolean bl = hovered || focused && MinecraftClient.getInstance().getNavigationType().isKeyboard();
+            MinecraftClient minecraftClient = MinecraftClient.getInstance();
+            boolean bl = hovered || focused && minecraftClient.getNavigationType().isKeyboard();
             if (bl != this.lastShouldRender) {
                 if (bl) {
                     this.renderCheckTime = Util.getMeasuringTimeMs();
@@ -45,10 +46,14 @@ public class TooltipState {
             }
 
             if (bl && Util.getMeasuringTimeMs() - this.renderCheckTime > this.delay.toMillis()) {
-                Screen screen = MinecraftClient.getInstance().currentScreen;
-                if (screen != null) {
-                    screen.setTooltip(this.tooltip, this.createPositioner(focus, hovered, focused), focused);
-                }
+                context.drawTooltip(
+                    minecraftClient.textRenderer,
+                    this.tooltip.getLines(minecraftClient),
+                    this.createPositioner(navigationFocus, hovered, focused),
+                    mouseX,
+                    mouseY,
+                    focused
+                );
             }
         }
     }

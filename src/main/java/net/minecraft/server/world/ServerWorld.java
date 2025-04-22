@@ -81,7 +81,6 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.registry.tag.TagKey;
-import net.minecraft.resource.featuretoggle.FeatureFlags;
 import net.minecraft.resource.featuretoggle.FeatureSet;
 import net.minecraft.scoreboard.ServerScoreboard;
 import net.minecraft.server.MinecraftServer;
@@ -304,11 +303,7 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
         this.randomSequences = Objects.requireNonNullElseGet(
             randomSequencesState, () -> this.getPersistentStateManager().getOrCreate(RandomSequencesState.STATE_TYPE)
         );
-        if (this.getEnabledFeatures().contains(FeatureFlags.LOCATOR_BAR)) {
-            this.waypointHandler = new ServerWaypointHandler();
-        } else {
-            this.waypointHandler = ServerWaypointHandler.NOOP;
-        }
+        this.waypointHandler = new ServerWaypointHandler();
     }
 
     @Deprecated

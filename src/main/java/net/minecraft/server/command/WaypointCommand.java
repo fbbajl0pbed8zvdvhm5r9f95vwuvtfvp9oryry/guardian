@@ -1,8 +1,6 @@
 package net.minecraft.server.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.FloatArgumentType;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -11,8 +9,10 @@ import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.command.argument.ColorArgumentType;
 import net.minecraft.command.argument.EntityArgumentType;
 import net.minecraft.command.argument.HexColorArgumentType;
+import net.minecraft.command.argument.IdentifierArgumentType;
 import net.minecraft.command.argument.WaypointArgument;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.HoverEvent;
@@ -23,6 +23,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.world.waypoint.ServerWaypoint;
 import net.minecraft.world.waypoint.Waypoint;
+import net.minecraft.world.waypoint.WaypointStyle;
+import net.minecraft.world.waypoint.WaypointStyles;
 
 public class WaypointCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess registryAccess) {
@@ -65,38 +67,25 @@ public class WaypointCommand {
                                         )
                                 )
                                 .then(
-                                    CommandManager.literal("fade")
+                                    CommandManager.literal("style")
                                         .then(
                                             CommandManager.literal("reset")
                                                 .executes(
-                                                    context -> executeFadeReset(
-                                                        context.getSource(),
-                                                        WaypointArgument.getWaypoint(context, "waypoint"),
-                                                        Waypoint.Config.AlphaFade.DEFAULT
+                                                    context -> executeStyle(
+                                                        context.getSource(), WaypointArgument.getWaypoint(context, "waypoint"), WaypointStyles.DEFAULT
                                                     )
                                                 )
                                         )
                                         .then(
-                                            CommandManager.argument("fade_start", IntegerArgumentType.integer(0, 60000000))
+                                            CommandManager.literal("set")
                                                 .then(
-                                                    CommandManager.argument("alpha_start", FloatArgumentType.floatArg(0.0F, 1.0F))
-                                                        .then(
-                                                            CommandManager.argument("fade_end", IntegerArgumentType.integer(0, 60000000))
-                                                                .then(
-                                                                    CommandManager.argument("alpha_end", FloatArgumentType.floatArg(0.0F, 1.0F))
-                                                                        .executes(
-                                                                            context -> executeFadeReset(
-                                                                                context.getSource(),
-                                                                                WaypointArgument.getWaypoint(context, "waypoint"),
-                                                                                new Waypoint.Config.AlphaFade(
-                                                                                    IntegerArgumentType.getInteger(context, "fade_start"),
-                                                                                    IntegerArgumentType.getInteger(context, "fade_end"),
-                                                                                    FloatArgumentType.getFloat(context, "alpha_start"),
-                                                                                    FloatArgumentType.getFloat(context, "alpha_end")
-                                                                                )
-                                                                            )
-                                                                        )
-                                                                )
+                                                    CommandManager.argument("style", IdentifierArgumentType.identifier())
+                                                        .executes(
+                                                            context -> executeStyle(
+                                                                context.getSource(),
+                                                                WaypointArgument.getWaypoint(context, "waypoint"),
+                                                                RegistryKey.of(WaypointStyles.REGISTRY, IdentifierArgumentType.getIdentifier(context, "style"))
+                                                            )
                                                         )
                                                 )
                                         )
@@ -106,9 +95,9 @@ public class WaypointCommand {
         );
     }
 
-    private static int executeFadeReset(ServerCommandSource source, ServerWaypoint waypoint, Waypoint.Config.AlphaFade fade) {
-        updateWaypointConfig(source, waypoint, config -> config.alphaFade = fade);
-        source.sendFeedback(() -> Text.translatable("commands.waypoint.modify.fade"), false);
+    private static int executeStyle(ServerCommandSource source, ServerWaypoint waypoint, RegistryKey<WaypointStyle> style) {
+        updateWaypointConfig(source, waypoint, config -> config.style = style);
+        source.sendFeedback(() -> Text.translatable("commands.waypoint.modify.style"), false);
         return 0;
     }
 

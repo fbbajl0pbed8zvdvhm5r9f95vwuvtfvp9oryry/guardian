@@ -834,11 +834,15 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
     }
 
     public boolean hasSaddleEquipped() {
-        return this.hasStackEquipped(EquipmentSlot.SADDLE);
+        return this.isWearing(EquipmentSlot.SADDLE);
     }
 
     public boolean isWearingBodyArmor() {
-        return this.hasStackEquipped(EquipmentSlot.BODY);
+        return this.isWearing(EquipmentSlot.BODY);
+    }
+
+    private boolean isWearing(EquipmentSlot slot) {
+        return this.hasStackEquipped(slot) && this.canEquip(this.getEquippedStack(slot), slot);
     }
 
     public void equipBodyArmor(ItemStack stack) {

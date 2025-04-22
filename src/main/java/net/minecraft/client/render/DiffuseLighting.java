@@ -2,6 +2,7 @@ package net.minecraft.client.render;
 
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.Std140Builder;
+import com.mojang.blaze3d.buffers.Std140SizeCalculator;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.nio.ByteBuffer;
@@ -20,13 +21,13 @@ public class DiffuseLighting implements AutoCloseable {
     private static final Vector3f DARKENED_DIFFUSION_LIGHT_1 = new Vector3f(-0.2F, -1.0F, 0.7F).normalize();
     private static final Vector3f INVENTORY_DIFFUSION_LIGHT_0 = new Vector3f(0.2F, -1.0F, 1.0F).normalize();
     private static final Vector3f INVENTORY_DIFFUSION_LIGHT_1 = new Vector3f(-0.2F, -1.0F, 0.0F).normalize();
-    public static final int UBO_SIZE = 32;
+    public static final int UBO_SIZE = new Std140SizeCalculator().putVec3().putVec3().get();
     private final GpuBuffer buffer;
     private final int roundedUboSize;
 
     public DiffuseLighting() {
         GpuDevice gpuDevice = RenderSystem.getDevice();
-        this.roundedUboSize = MathHelper.roundUpToMultiple(32, gpuDevice.getUniformOffsetAlignment());
+        this.roundedUboSize = MathHelper.roundUpToMultiple(UBO_SIZE, gpuDevice.getUniformOffsetAlignment());
         this.buffer = gpuDevice.createBuffer(() -> "Lighting UBO", 136, this.roundedUboSize * DiffuseLighting.Type.values().length);
         Matrix4f matrix4f = new Matrix4f().rotationY((float) (-Math.PI / 8)).rotateX((float) (Math.PI * 3.0 / 4.0));
         this.updateBuffer(
@@ -44,7 +45,7 @@ public class DiffuseLighting implements AutoCloseable {
             matrix4f2.transformDirection(DEFAULT_DIFFUSION_LIGHT_1, new Vector3f())
         );
         this.updateBuffer(DiffuseLighting.Type.ENTITY_IN_UI, INVENTORY_DIFFUSION_LIGHT_0, INVENTORY_DIFFUSION_LIGHT_1);
-        Matrix4f matrix4f3 = new Matrix4f().rotateX((float) (Math.PI / 4));
+        Matrix4f matrix4f3 = new Matrix4f();
         this.updateBuffer(
             DiffuseLighting.Type.PLAYER_SKIN,
             matrix4f3.transformDirection(INVENTORY_DIFFUSION_LIGHT_0, new Vector3f()),
@@ -62,7 +63,7 @@ public class DiffuseLighting implements AutoCloseable {
 
     private void updateBuffer(DiffuseLighting.Type type, Vector3f light0Diffusion, Vector3f light1Diffusion) {
         try (MemoryStack memoryStack = MemoryStack.stackPush()) {
-            ByteBuffer byteBuffer = Std140Builder.onStack(memoryStack, 32).putVec3(light0Diffusion).putVec3(light1Diffusion).get();
+            ByteBuffer byteBuffer = Std140Builder.onStack(memoryStack, UBO_SIZE).putVec3(light0Diffusion).putVec3(light1Diffusion).get();
             RenderSystem.getDevice()
                 .createCommandEncoder()
                 .writeToBuffer(this.buffer.slice(type.ordinal() * this.roundedUboSize, this.roundedUboSize), byteBuffer);
@@ -70,7 +71,7 @@ public class DiffuseLighting implements AutoCloseable {
     }
 
     public void setShaderLights(DiffuseLighting.Type type) {
-        RenderSystem.setShaderLights(this.buffer.slice(type.ordinal() * this.roundedUboSize, 32));
+        RenderSystem.setShaderLights(this.buffer.slice(type.ordinal() * this.roundedUboSize, UBO_SIZE));
     }
 
     @Override

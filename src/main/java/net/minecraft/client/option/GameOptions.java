@@ -159,6 +159,14 @@ public class GameOptions {
         CloudRenderMode.FANCY,
         cloudRenderMode -> {}
     );
+    private final SimpleOption<Integer> cloudRenderDistance = new SimpleOption<>(
+        "options.renderCloudsDistance",
+        SimpleOption.emptyTooltip(),
+        (optionText, value) -> getGenericValueText(optionText, Text.translatable("options.chunks", value)),
+        new SimpleOption.ValidatingIntSliderCallbacks(2, 128, true),
+        128,
+        value -> MinecraftClient.getInstance().worldRenderer.getCloudRenderer().scheduleTerrainUpdate()
+    );
     private static final Text FAST_GRAPHICS_TOOLTIP = Text.translatable("options.graphics.fast.tooltip");
     private static final Text FABULOUS_GRAPHICS_TOOLTIP = Text.translatable(
         "options.graphics.fabulous.tooltip", Text.translatable("options.graphics.fabulous").formatted(Formatting.ITALIC)
@@ -307,7 +315,7 @@ public class GameOptions {
         SimpleOption.enumValueText(),
         new SimpleOption.PotentialValuesBasedCallbacks<>(Arrays.asList(Arm.values()), Arm.CODEC),
         Arm.RIGHT,
-        arm -> {}
+        value -> {}
     );
     public int overrideWidth;
     public int overrideHeight;
@@ -435,11 +443,11 @@ public class GameOptions {
     );
     private static final Text ALLOW_SERVER_LISTING_TOOLTIP = Text.translatable("options.allowServerListing.tooltip");
     private final SimpleOption<Boolean> allowServerListing = SimpleOption.ofBoolean(
-        "options.allowServerListing", SimpleOption.constantTooltip(ALLOW_SERVER_LISTING_TOOLTIP), true, boolean_ -> {}
+        "options.allowServerListing", SimpleOption.constantTooltip(ALLOW_SERVER_LISTING_TOOLTIP), true, value -> {}
     );
     private final SimpleOption<Boolean> reducedDebugInfo = SimpleOption.ofBoolean("options.reducedDebugInfo", false);
     private final Map<SoundCategory, SimpleOption<Double>> soundVolumeLevels = Util.mapEnum(
-        SoundCategory.class, soundCategory -> this.createSoundVolumeOption("soundCategory." + soundCategory.getName(), soundCategory)
+        SoundCategory.class, category -> this.createSoundVolumeOption("soundCategory." + category.getName(), category)
     );
     private final SimpleOption<Boolean> showSubtitles = SimpleOption.ofBoolean("options.showSubtitles", false);
     private static final Text DIRECTIONAL_AUDIO_ON_TOOLTIP = Text.translatable("options.directionalAudio.on.tooltip");
@@ -883,6 +891,10 @@ public class GameOptions {
         return this.cloudRenderMode;
     }
 
+    public SimpleOption<Integer> getCloudRenderDistance() {
+        return this.cloudRenderDistance;
+    }
+
     public SimpleOption<GraphicsMode> getGraphicsMode() {
         return this.graphicsMode;
     }
@@ -1271,6 +1283,7 @@ public class GameOptions {
         visitor.accept("particles", this.particles);
         visitor.accept("reducedDebugInfo", this.reducedDebugInfo);
         visitor.accept("renderClouds", this.cloudRenderMode);
+        visitor.accept("cloudRange", this.cloudRenderDistance);
         visitor.accept("renderDistance", this.viewDistance);
         visitor.accept("simulationDistance", this.simulationDistance);
         visitor.accept("screenEffectScale", this.distortionEffectScale);
@@ -1621,7 +1634,7 @@ public class GameOptions {
     }
 
     public CloudRenderMode getCloudRenderModeValue() {
-        return this.getClampedViewDistance() >= 4 ? this.cloudRenderMode.getValue() : CloudRenderMode.OFF;
+        return this.cloudRenderMode.getValue();
     }
 
     public boolean shouldUseNativeTransport() {

@@ -387,38 +387,40 @@ public class WorldListWidget extends AlwaysSelectedEntryListWidget<WorldListWidg
                 if (this.level.isLocked()) {
                     context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier3, x, y, 32, 32);
                     if (bl) {
-                        this.screen.setTooltip(this.client.textRenderer.wrapLines(WorldListWidget.LOCKED_TEXT, 175));
+                        context.drawTooltip(this.client.textRenderer.wrapLines(WorldListWidget.LOCKED_TEXT, 175), mouseX, mouseY);
                     }
                 } else if (this.level.requiresConversion()) {
                     context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier3, x, y, 32, 32);
                     if (bl) {
-                        this.screen.setTooltip(this.client.textRenderer.wrapLines(WorldListWidget.CONVERSION_TOOLTIP, 175));
+                        context.drawTooltip(this.client.textRenderer.wrapLines(WorldListWidget.CONVERSION_TOOLTIP, 175), mouseX, mouseY);
                     }
                 } else if (!this.level.isVersionAvailable()) {
                     context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier3, x, y, 32, 32);
                     if (bl) {
-                        this.screen.setTooltip(this.client.textRenderer.wrapLines(WorldListWidget.INCOMPATIBLE_TOOLTIP, 175));
+                        context.drawTooltip(this.client.textRenderer.wrapLines(WorldListWidget.INCOMPATIBLE_TOOLTIP, 175), mouseX, mouseY);
                     }
                 } else if (this.level.shouldPromptBackup()) {
                     context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier4, x, y, 32, 32);
                     if (this.level.wouldBeDowngraded()) {
                         context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier3, x, y, 32, 32);
                         if (bl) {
-                            this.screen
-                                .setTooltip(
-                                    ImmutableList.of(
-                                        WorldListWidget.FROM_NEWER_VERSION_FIRST_LINE.asOrderedText(),
-                                        WorldListWidget.FROM_NEWER_VERSION_SECOND_LINE.asOrderedText()
-                                    )
-                                );
+                            context.drawTooltip(
+                                ImmutableList.of(
+                                    WorldListWidget.FROM_NEWER_VERSION_FIRST_LINE.asOrderedText(),
+                                    WorldListWidget.FROM_NEWER_VERSION_SECOND_LINE.asOrderedText()
+                                ),
+                                mouseX,
+                                mouseY
+                            );
                         }
                     } else if (!SharedConstants.getGameVersion().stable()) {
                         context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier2, x, y, 32, 32);
                         if (bl) {
-                            this.screen
-                                .setTooltip(
-                                    ImmutableList.of(WorldListWidget.SNAPSHOT_FIRST_LINE.asOrderedText(), WorldListWidget.SNAPSHOT_SECOND_LINE.asOrderedText())
-                                );
+                            context.drawTooltip(
+                                ImmutableList.of(WorldListWidget.SNAPSHOT_FIRST_LINE.asOrderedText(), WorldListWidget.SNAPSHOT_SECOND_LINE.asOrderedText()),
+                                mouseX,
+                                mouseY
+                            );
                         }
                     }
                 } else {

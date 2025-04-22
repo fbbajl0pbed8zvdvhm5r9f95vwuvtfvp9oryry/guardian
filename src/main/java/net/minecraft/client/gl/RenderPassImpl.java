@@ -10,6 +10,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -32,6 +33,7 @@ public class RenderPassImpl implements RenderPass {
     protected final HashMap<String, GpuBufferSlice> simpleUniforms = new HashMap<>();
     protected final HashMap<String, GpuTexture> samplerUniforms = new HashMap<>();
     protected final Set<String> setSimpleUniforms = new HashSet<>();
+    protected int debugGroupPushCount;
 
     public RenderPassImpl(GlCommandEncoder resourceManager, boolean hasDepth) {
         this.resourceManager = resourceManager;
@@ -40,6 +42,30 @@ public class RenderPassImpl implements RenderPass {
 
     public boolean hasDepth() {
         return this.hasDepth;
+    }
+
+    @Override
+    public void pushDebugGroup(Supplier<String> labelGetter) {
+        if (this.closed) {
+            throw new IllegalStateException("Can't use a closed render pass");
+        }
+
+        this.debugGroupPushCount++;
+        this.resourceManager.getBackend().getDebugLabelManager().pushDebugGroup(labelGetter);
+    }
+
+    @Override
+    public void popDebugGroup() {
+        if (this.closed) {
+            throw new IllegalStateException("Can't use a closed render pass");
+        }
+
+        if (this.debugGroupPushCount == 0) {
+            throw new IllegalStateException("Can't pop more debug groups than was pushed!");
+        }
+
+        this.debugGroupPushCount--;
+        this.resourceManager.getBackend().getDebugLabelManager().popDebugGroup();
     }
 
     @Override
@@ -126,21 +152,12 @@ public class RenderPassImpl implements RenderPass {
     }
 
     @Override
-    public void drawIndexed(int offset, int count) {
+    public void drawIndexed(int baseVertex, int firstIndex, int count, int instanceCount) {
         if (this.closed) {
             throw new IllegalStateException("Can't use a closed render pass");
         }
 
-        this.resourceManager.drawBoundObjectWithRenderPass(this, offset, count, this.indexType, 1);
-    }
-
-    @Override
-    public void drawIndexed(int offset, int count, int primcount) {
-        if (this.closed) {
-            throw new IllegalStateException("Can't use a closed render pass");
-        }
-
-        this.resourceManager.drawBoundObjectWithRenderPass(this, offset, count, this.indexType, primcount);
+        this.resourceManager.drawBoundObjectWithRenderPass(this, baseVertex, firstIndex, count, this.indexType, instanceCount);
     }
 
     @Override
@@ -163,12 +180,16 @@ public class RenderPassImpl implements RenderPass {
             throw new IllegalStateException("Can't use a closed render pass");
         }
 
-        this.resourceManager.drawBoundObjectWithRenderPass(this, offset, count, null, 1);
+        this.resourceManager.drawBoundObjectWithRenderPass(this, offset, 0, count, null, 1);
     }
 
     @Override
     public void close() {
         if (!this.closed) {
+            if (this.debugGroupPushCount > 0) {
+                throw new IllegalStateException("Render pass had debug groups left open!");
+            }
+
             this.closed = true;
             this.resourceManager.closePass();
         }

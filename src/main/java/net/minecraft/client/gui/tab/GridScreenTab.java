@@ -24,6 +24,11 @@ public class GridScreenTab implements Tab {
     }
 
     @Override
+    public Text getNarratedHint() {
+        return Text.empty();
+    }
+
+    @Override
     public void forEachChild(Consumer<ClickableWidget> consumer) {
         this.grid.forEachChild(consumer);
     }

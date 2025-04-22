@@ -1439,43 +1439,45 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
                 Vec3d vec3d = queuedCollisionCheck.from();
                 Vec3d vec3d2 = queuedCollisionCheck.to();
                 Box box = this.calculateDefaultBoundingBox(vec3d2).contract(1.0E-5F);
-                BlockView.collectCollisionsBetween(
-                    vec3d,
-                    vec3d2,
-                    box,
-                    (pos, version) -> {
-                        if (this.isAlive()) {
-                            BlockState blockState = this.getWorld().getBlockState(pos);
-                            if (!blockState.isAir()) {
-                                if (longSet.add(pos.asLong())) {
-                                    VoxelShape voxelShape = blockState.getInsideCollisionShape(this.getWorld(), pos, this);
-                                    boolean bl = voxelShape == VoxelShapes.fullCube()
-                                        || this.collides(vec3d, vec3d2, voxelShape.offset(new Vec3d(pos)).getBoundingBoxes());
-                                    if (bl) {
-                                        try {
-                                            collisionHandler.updateIfNecessary(version);
-                                            blockState.onEntityCollision(this.getWorld(), pos, this, collisionHandler);
-                                            this.onBlockCollision(blockState);
-                                        } catch (Throwable throwable) {
-                                            CrashReport crashReport = CrashReport.create(throwable, "Colliding entity with block");
-                                            CrashReportSection crashReportSection = crashReport.addElement("Block being collided with");
-                                            CrashReportSection.addBlockInfo(crashReportSection, this.getWorld(), pos, blockState);
-                                            CrashReportSection crashReportSection2 = crashReport.addElement("Entity being checked for collision");
-                                            this.populateCrashReport(crashReportSection2);
-                                            throw new CrashException(crashReport);
-                                        }
-                                    }
+                BlockView.collectCollisionsBetween(vec3d, vec3d2, box, (pos, version) -> {
+                    if (!this.isAlive()) {
+                        return false;
+                    }
 
-                                    boolean bl2 = this.collidesWithFluid(blockState.getFluidState(), pos, vec3d, vec3d2);
-                                    if (bl2) {
-                                        collisionHandler.updateIfNecessary(version);
-                                        blockState.getFluidState().onEntityCollision(this.getWorld(), pos, this, collisionHandler);
-                                    }
-                                }
-                            }
+                    BlockState blockState = this.getWorld().getBlockState(pos);
+                    if (blockState.isAir()) {
+                        return true;
+                    }
+
+                    if (!longSet.add(pos.asLong())) {
+                        return true;
+                    }
+
+                    VoxelShape voxelShape = blockState.getInsideCollisionShape(this.getWorld(), pos, this);
+                    boolean bl = voxelShape == VoxelShapes.fullCube() || this.collides(vec3d, vec3d2, voxelShape.offset(new Vec3d(pos)).getBoundingBoxes());
+                    if (bl) {
+                        try {
+                            collisionHandler.updateIfNecessary(version);
+                            blockState.onEntityCollision(this.getWorld(), pos, this, collisionHandler);
+                            this.onBlockCollision(blockState);
+                        } catch (Throwable throwable) {
+                            CrashReport crashReport = CrashReport.create(throwable, "Colliding entity with block");
+                            CrashReportSection crashReportSection = crashReport.addElement("Block being collided with");
+                            CrashReportSection.addBlockInfo(crashReportSection, this.getWorld(), pos, blockState);
+                            CrashReportSection crashReportSection2 = crashReport.addElement("Entity being checked for collision");
+                            this.populateCrashReport(crashReportSection2);
+                            throw new CrashException(crashReport);
                         }
                     }
-                );
+
+                    boolean bl2 = this.collidesWithFluid(blockState.getFluidState(), pos, vec3d, vec3d2);
+                    if (bl2) {
+                        collisionHandler.updateIfNecessary(version);
+                        blockState.getFluidState().onEntityCollision(this.getWorld(), pos, this, collisionHandler);
+                    }
+
+                    return true;
+                });
             }
 
             longSet.clear();
@@ -2752,7 +2754,7 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
         }
 
         if (bl) {
-            this.emitGameEvent(GameEvent.BLOCK_ATTACH, player);
+            this.emitGameEvent(GameEvent.SHEAR, player);
             return true;
         } else {
             return false;

@@ -18,15 +18,9 @@ public class AttributeContainer {
     private final Set<EntityAttributeInstance> tracked = new ObjectOpenHashSet<>();
     private final Set<EntityAttributeInstance> pendingUpdate = new ObjectOpenHashSet<>();
     private final DefaultAttributeContainer defaultAttributes;
-    private final EntityAttributeModifiedCallback callback;
 
     public AttributeContainer(DefaultAttributeContainer defaultAttributes) {
-        this(defaultAttributes, EntityAttributeModifiedCallback.EMPTY);
-    }
-
-    public AttributeContainer(DefaultAttributeContainer defaultAttributes, EntityAttributeModifiedCallback callback) {
         this.defaultAttributes = defaultAttributes;
-        this.callback = callback;
     }
 
     private void updateTrackedStatus(EntityAttributeInstance instance) {
@@ -34,8 +28,6 @@ public class AttributeContainer {
         if (instance.getAttribute().value().isTracked()) {
             this.tracked.add(instance);
         }
-
-        this.callback.onAttributeModified(instance);
     }
 
     public Set<EntityAttributeInstance> getTracked() {

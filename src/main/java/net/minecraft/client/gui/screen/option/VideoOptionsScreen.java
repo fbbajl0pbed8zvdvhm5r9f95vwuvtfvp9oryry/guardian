@@ -60,7 +60,8 @@ public class VideoOptionsScreen extends GameOptionsScreen {
             gameOptions.getGlintSpeed(),
             gameOptions.getGlintStrength(),
             gameOptions.getMenuBackgroundBlurriness(),
-            gameOptions.getBobView()
+            gameOptions.getBobView(),
+            gameOptions.getCloudRenderDistance()
         };
     }
 

@@ -240,7 +240,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
                 context.drawTextWithShadow(this.textRenderer, string, l, j, m);
                 int n = l + this.textRenderer.getWidth(string);
                 if (lineSegment.isLink() && x > l && x < n && y > j - 3 && y < j + 8) {
-                    this.setTooltip(Text.literal(lineSegment.getLinkUrl()));
+                    context.drawTooltip(Text.literal(lineSegment.getLinkUrl()), x, y);
                     this.currentLink = lineSegment.getLinkUrl();
                 }
 

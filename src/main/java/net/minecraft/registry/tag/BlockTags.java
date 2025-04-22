@@ -128,6 +128,7 @@ public final class BlockTags {
     public static final TagKey<Block> INSIDE_STEP_SOUND_BLOCKS = of("inside_step_sound_blocks");
     public static final TagKey<Block> COMBINATION_STEP_SOUND_BLOCKS = of("combination_step_sound_blocks");
     public static final TagKey<Block> CAMEL_SAND_STEP_SOUND_BLOCKS = of("camel_sand_step_sound_blocks");
+    public static final TagKey<Block> HAPPY_GHAST_AVOIDS = of("happy_ghast_avoids");
     public static final TagKey<Block> OCCLUDES_VIBRATION_SIGNALS = of("occludes_vibration_signals");
     public static final TagKey<Block> DAMPENS_VIBRATIONS = of("dampens_vibrations");
     public static final TagKey<Block> DRIPSTONE_REPLACEABLE_BLOCKS = of("dripstone_replaceable_blocks");
@@ -196,6 +197,7 @@ public final class BlockTags {
     public static final TagKey<Block> DOES_NOT_BLOCK_HOPPERS = of("does_not_block_hoppers");
     public static final TagKey<Block> TRIGGERS_AMBIENT_DESERT_SAND_BLOCK_SOUNDS = of("triggers_ambient_desert_sand_block_sounds");
     public static final TagKey<Block> TRIGGERS_AMBIENT_DESERT_DRY_VEGETATION_BLOCK_SOUNDS = of("triggers_ambient_desert_dry_vegetation_block_sounds");
+    public static final TagKey<Block> TRIGGERS_AMBIENT_DRIED_GHAST_BLOCK_SOUNDS = of("triggers_ambient_dried_ghast_block_sounds");
     public static final TagKey<Block> AIR = of("air");
 
     private BlockTags() {

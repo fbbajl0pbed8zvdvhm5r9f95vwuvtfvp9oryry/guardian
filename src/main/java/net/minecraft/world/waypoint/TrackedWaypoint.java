@@ -70,9 +70,9 @@ public abstract class TrackedWaypoint implements Waypoint {
         return new TrackedWaypoint.Empty(uuid);
     }
 
-    public abstract double getRelativeYaw(Entity receiver);
+    public abstract double getRelativeYaw(World world, TrackedWaypoint.YawProvider yawProvider);
 
-    public abstract int getPitch(Entity receiver, TrackedWaypoint.CameraProvider provider);
+    public abstract int getPitch(World world, TrackedWaypoint.PitchProvider cameraProvider);
 
     public abstract double squaredDistanceTo(Entity receiver);
 
@@ -108,13 +108,13 @@ public abstract class TrackedWaypoint implements Waypoint {
         }
 
         @Override
-        public double getRelativeYaw(Entity receiver) {
-            return MathHelper.subtractAngles(MathHelper.wrapDegrees(receiver.getYaw()), this.azimuth * (180.0F / (float)Math.PI));
+        public double getRelativeYaw(World world, TrackedWaypoint.YawProvider yawProvider) {
+            return MathHelper.subtractAngles(yawProvider.getCameraYaw(), this.azimuth * (180.0F / (float)Math.PI));
         }
 
         @Override
-        public int getPitch(Entity receiver, TrackedWaypoint.CameraProvider provider) {
-            double d = provider.getPitch();
+        public int getPitch(World world, TrackedWaypoint.PitchProvider cameraProvider) {
+            double d = cameraProvider.getPitch();
             if (d < -1.0) {
                 return -1;
             } else {
@@ -126,12 +126,6 @@ public abstract class TrackedWaypoint implements Waypoint {
         public double squaredDistanceTo(Entity receiver) {
             return Double.POSITIVE_INFINITY;
         }
-    }
-
-    public interface CameraProvider {
-        Vec3d project(Vec3d sourcePos);
-
-        double getPitch();
     }
 
     static class ChunkBased extends TrackedWaypoint {
@@ -162,21 +156,21 @@ public abstract class TrackedWaypoint implements Waypoint {
             VarInts.write(buf, this.chunkPos.z);
         }
 
-        private Vec3d getChunkCenterPos(Entity receiver) {
-            return Vec3d.ofCenter(this.chunkPos.getCenterAtY(receiver.getBlockY()));
+        private Vec3d getChunkCenterPos(double y) {
+            return Vec3d.ofCenter(this.chunkPos.getCenterAtY((int)y));
         }
 
         @Override
-        public double getRelativeYaw(Entity receiver) {
-            Vec3d vec3d = receiver.getEyePos().subtract(this.getChunkCenterPos(receiver)).rotateYClockwise();
-            float f = MathHelper.wrapDegrees(receiver.getYaw());
-            float g = (float)MathHelper.atan2(vec3d.getZ(), vec3d.getX()) * (180.0F / (float)Math.PI);
-            return MathHelper.subtractAngles(f, g);
+        public double getRelativeYaw(World world, TrackedWaypoint.YawProvider yawProvider) {
+            Vec3d vec3d = yawProvider.getCameraPos();
+            Vec3d vec3d2 = vec3d.subtract(this.getChunkCenterPos(vec3d.getY())).rotateYClockwise();
+            float f = (float)MathHelper.atan2(vec3d2.getZ(), vec3d2.getX()) * (180.0F / (float)Math.PI);
+            return MathHelper.subtractAngles(yawProvider.getCameraYaw(), f);
         }
 
         @Override
-        public int getPitch(Entity receiver, TrackedWaypoint.CameraProvider provider) {
-            double d = provider.getPitch();
+        public int getPitch(World world, TrackedWaypoint.PitchProvider cameraProvider) {
+            double d = cameraProvider.getPitch();
             if (d < -1.0) {
                 return -1;
             } else {
@@ -208,12 +202,12 @@ public abstract class TrackedWaypoint implements Waypoint {
         }
 
         @Override
-        public double getRelativeYaw(Entity receiver) {
+        public double getRelativeYaw(World world, TrackedWaypoint.YawProvider yawProvider) {
             return Double.NaN;
         }
 
         @Override
-        public int getPitch(Entity receiver, TrackedWaypoint.CameraProvider provider) {
+        public int getPitch(World world, TrackedWaypoint.PitchProvider cameraProvider) {
             return 0;
         }
 
@@ -221,6 +215,12 @@ public abstract class TrackedWaypoint implements Waypoint {
         public double squaredDistanceTo(Entity receiver) {
             return Double.POSITIVE_INFINITY;
         }
+    }
+
+    public interface PitchProvider {
+        Vec3d project(Vec3d sourcePos);
+
+        double getPitch();
     }
 
     static class Positional extends TrackedWaypoint {
@@ -261,16 +261,15 @@ public abstract class TrackedWaypoint implements Waypoint {
         }
 
         @Override
-        public double getRelativeYaw(Entity receiver) {
-            Vec3d vec3d = receiver.getEyePos().subtract(this.getSourcePos(receiver.getWorld())).rotateYClockwise();
-            float f = MathHelper.wrapDegrees(receiver.getYaw());
-            float g = (float)MathHelper.atan2(vec3d.getZ(), vec3d.getX()) * (180.0F / (float)Math.PI);
-            return MathHelper.subtractAngles(f, g);
+        public double getRelativeYaw(World world, TrackedWaypoint.YawProvider yawProvider) {
+            Vec3d vec3d = yawProvider.getCameraPos().subtract(this.getSourcePos(world)).rotateYClockwise();
+            float f = (float)MathHelper.atan2(vec3d.getZ(), vec3d.getX()) * (180.0F / (float)Math.PI);
+            return MathHelper.subtractAngles(yawProvider.getCameraYaw(), f);
         }
 
         @Override
-        public int getPitch(Entity receiver, TrackedWaypoint.CameraProvider provider) {
-            Vec3d vec3d = provider.project(this.getSourcePos(receiver.getWorld()));
+        public int getPitch(World world, TrackedWaypoint.PitchProvider cameraProvider) {
+            Vec3d vec3d = cameraProvider.project(this.getSourcePos(world));
             boolean bl = vec3d.z > 1.0;
             double d = bl ? -vec3d.y : vec3d.y;
             if (d < -1.0) {
@@ -299,6 +298,12 @@ public abstract class TrackedWaypoint implements Waypoint {
         Type(final TriFunction<Either<UUID, String>, Waypoint.Config, PacketByteBuf, TrackedWaypoint> factory) {
             this.factory = factory;
         }
+    }
+
+    public interface YawProvider {
+        float getCameraYaw();
+
+        Vec3d getCameraPos();
     }
 }
 

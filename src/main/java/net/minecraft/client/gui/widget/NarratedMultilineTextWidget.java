@@ -14,6 +14,7 @@ import net.minecraft.util.Colors;
 public class NarratedMultilineTextWidget extends MultilineTextWidget {
     private static final int DEFAULT_MARGIN = 4;
     private final boolean alwaysShowBorders;
+    private final boolean fillBackground;
     private final int margin;
 
     public NarratedMultilineTextWidget(int maxWidth, Text message, TextRenderer textRenderer) {
@@ -21,15 +22,16 @@ public class NarratedMultilineTextWidget extends MultilineTextWidget {
     }
 
     public NarratedMultilineTextWidget(int maxWidth, Text message, TextRenderer textRenderer, int margin) {
-        this(maxWidth, message, textRenderer, true, margin);
+        this(maxWidth, message, textRenderer, true, true, margin);
     }
 
-    public NarratedMultilineTextWidget(int maxWidth, Text message, TextRenderer textRenderer, boolean alwaysShowBorders, int margin) {
+    public NarratedMultilineTextWidget(int maxWidth, Text message, TextRenderer textRenderer, boolean alwaysShowBorders, boolean fillBackground, int margin) {
         super(message, textRenderer);
         this.setMaxWidth(maxWidth);
         this.setCentered(true);
         this.active = true;
         this.alwaysShowBorders = alwaysShowBorders;
+        this.fillBackground = fillBackground;
         this.margin = margin;
     }
 
@@ -51,7 +53,10 @@ public class NarratedMultilineTextWidget extends MultilineTextWidget {
             int k = this.getWidth() + this.margin * 2;
             int l = this.getHeight() + this.margin * 2;
             int m = this.alwaysShowBorders ? (this.isFocused() ? Colors.WHITE : Colors.LIGHT_GRAY) : Colors.WHITE;
-            context.fill(i + 1, j, i + k, j + l, -16777216);
+            if (this.fillBackground) {
+                context.fill(i + 1, j, i + k, j + l, -16777216);
+            }
+
             context.goUpLayer();
             context.drawBorder(i, j, k, l, m);
         }

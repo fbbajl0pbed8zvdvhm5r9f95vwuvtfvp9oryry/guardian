@@ -76,12 +76,12 @@ public abstract class Framebuffer {
             this.textureWidth = width;
             this.textureHeight = height;
             if (this.useDepthAttachment) {
-                this.depthAttachment = RenderSystem.getDevice().createTexture(() -> this.name + " / Depth", TextureFormat.DEPTH32, width, height, 1);
+                this.depthAttachment = RenderSystem.getDevice().createTexture(() -> this.name + " / Depth", 15, TextureFormat.DEPTH32, width, height, 1);
                 this.depthAttachment.setTextureFilter(FilterMode.NEAREST, false);
                 this.depthAttachment.setAddressMode(AddressMode.CLAMP_TO_EDGE);
             }
 
-            this.colorAttachment = RenderSystem.getDevice().createTexture(() -> this.name + " / Color", TextureFormat.RGBA8, width, height, 1);
+            this.colorAttachment = RenderSystem.getDevice().createTexture(() -> this.name + " / Color", 15, TextureFormat.RGBA8, width, height, 1);
             this.colorAttachment.setAddressMode(AddressMode.CLAMP_TO_EDGE);
             this.setFilter(FilterMode.NEAREST, true);
         } else {
@@ -118,13 +118,13 @@ public abstract class Framebuffer {
         GpuBuffer gpuBuffer = shapeIndexBuffer.getIndexBuffer(6);
         GpuBuffer gpuBuffer2 = RenderSystem.getQuadVertexBuffer();
 
-        try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(texture, OptionalInt.empty())) {
+        try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Blit render target", texture, OptionalInt.empty())) {
             renderPass.setPipeline(RenderPipelines.ENTITY_OUTLINE_BLIT);
             RenderSystem.bindDefaultUniforms(renderPass);
             renderPass.setVertexBuffer(0, gpuBuffer2);
             renderPass.setIndexBuffer(gpuBuffer, shapeIndexBuffer.getIndexType());
             renderPass.bindSampler("InSampler", this.colorAttachment);
-            renderPass.drawIndexed(0, 6);
+            renderPass.drawIndexed(0, 0, 6, 1);
         }
     }
 

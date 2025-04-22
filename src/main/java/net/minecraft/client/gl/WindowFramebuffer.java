@@ -73,7 +73,7 @@ public class WindowFramebuffer extends Framebuffer {
     @Nullable
     private GpuTexture createColorAttachment(WindowFramebuffer.Size size) {
         try {
-            return RenderSystem.getDevice().createTexture(() -> this.name + " / Color", TextureFormat.RGBA8, size.width, size.height, 1);
+            return RenderSystem.getDevice().createTexture(() -> this.name + " / Color", 15, TextureFormat.RGBA8, size.width, size.height, 1);
         } catch (TextureAllocationException textureAllocationException) {
             return null;
         }
@@ -82,7 +82,7 @@ public class WindowFramebuffer extends Framebuffer {
     @Nullable
     private GpuTexture createDepthAttachment(WindowFramebuffer.Size size) {
         try {
-            return RenderSystem.getDevice().createTexture(() -> this.name + " / Depth", TextureFormat.DEPTH32, size.width, size.height, 1);
+            return RenderSystem.getDevice().createTexture(() -> this.name + " / Depth", 15, TextureFormat.DEPTH32, size.width, size.height, 1);
         } catch (TextureAllocationException textureAllocationException) {
             return null;
         }

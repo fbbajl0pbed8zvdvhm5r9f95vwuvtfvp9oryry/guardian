@@ -20,8 +20,8 @@ public class GlTexture extends GpuTexture {
     protected boolean closed;
     protected boolean needsReinit = true;
 
-    protected GlTexture(String label, TextureFormat format, int width, int height, int mipLevels, int glId) {
-        super(label, format, width, height, mipLevels);
+    protected GlTexture(int usage, String label, TextureFormat format, int width, int height, int mipLevels, int glId) {
+        super(usage, label, format, width, height, mipLevels);
         this.glId = glId;
     }
 

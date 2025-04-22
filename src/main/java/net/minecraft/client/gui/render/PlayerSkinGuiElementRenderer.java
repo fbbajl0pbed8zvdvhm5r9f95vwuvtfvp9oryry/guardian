@@ -34,7 +34,7 @@ public class PlayerSkinGuiElementRenderer extends SpecialGuiElementRenderer<Play
             RotationAxis.POSITIVE_X.rotationDegrees(playerSkinGuiElementRenderState.xRotation()), 0.0F, f * -playerSkinGuiElementRenderState.yPivot(), 0.0F
         );
         matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-playerSkinGuiElementRenderState.yRotation()));
-        matrixStack.translate(0.0F, -1.501F, 0.0F);
+        matrixStack.translate(0.0F, -1.6010001F, 0.0F);
         RenderLayer renderLayer = playerSkinGuiElementRenderState.playerModel().getLayer(playerSkinGuiElementRenderState.texture());
         playerSkinGuiElementRenderState.playerModel().render(matrixStack, this.vertexConsumers.getBuffer(renderLayer), 15728880, OverlayTexture.DEFAULT_UV);
         this.vertexConsumers.draw();

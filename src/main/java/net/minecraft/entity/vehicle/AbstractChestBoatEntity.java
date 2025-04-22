@@ -75,11 +75,9 @@ public abstract class AbstractChestBoatEntity extends AbstractBoatEntity impleme
 
     @Override
     public ActionResult interact(PlayerEntity player, Hand hand) {
-        if (!player.shouldCancelInteraction()) {
-            ActionResult actionResult = super.interact(player, hand);
-            if (actionResult != ActionResult.PASS) {
-                return actionResult;
-            }
+        ActionResult actionResult = super.interact(player, hand);
+        if (actionResult != ActionResult.PASS) {
+            return actionResult;
         }
 
         if (this.canAddPassenger(player) && !player.shouldCancelInteraction()) {

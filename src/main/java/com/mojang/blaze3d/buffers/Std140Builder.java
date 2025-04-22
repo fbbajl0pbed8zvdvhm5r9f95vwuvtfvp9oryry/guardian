@@ -18,9 +18,11 @@ import org.lwjgl.system.MemoryStack;
 @DeobfuscateClass
 public class Std140Builder {
     private final ByteBuffer buffer;
+    private final int start;
 
     private Std140Builder(ByteBuffer buffer) {
         this.buffer = buffer;
+        this.start = buffer.position();
     }
 
     public static Std140Builder intoBuffer(ByteBuffer buffer) {
@@ -37,7 +39,7 @@ public class Std140Builder {
 
     public Std140Builder align(int alignedSize) {
         int i = this.buffer.position();
-        this.buffer.position(MathHelper.roundUpToMultiple(i, alignedSize));
+        this.buffer.position(this.start + MathHelper.roundUpToMultiple(i - this.start, alignedSize));
         return this;
     }
 
