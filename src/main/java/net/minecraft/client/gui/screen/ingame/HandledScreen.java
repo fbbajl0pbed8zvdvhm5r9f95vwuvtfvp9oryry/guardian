@@ -22,6 +22,7 @@ import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.screen.slot.SlotActionType;
 import net.minecraft.text.Text;
+import net.minecraft.util.Colors;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
@@ -112,20 +113,14 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
         context.getMatrices().translate(i, j);
         Slot slot = this.focusedSlot;
         this.focusedSlot = this.getSlotAt(mouseX, mouseY);
-        context.pushCheckpoint();
-        context.goUpLayer();
         this.drawSlotHighlightBack(context);
-        context.goUpLayer();
         this.drawSlots(context);
-        context.goTopLayer();
         this.drawSlotHighlightFront(context);
         if (slot != null && slot != this.focusedSlot) {
             this.resetTooltipSubmenus(slot);
         }
 
-        context.goUpLayer();
         this.drawForeground(context, mouseX, mouseY);
-        context.popCheckpoint();
         context.getMatrices().popMatrix();
     }
 
@@ -174,9 +169,7 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
 
     @Override
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-        context.goDownLayer();
         this.renderInGameBackground(context);
-        context.popLayer();
         this.drawBackground(context, deltaTicks, mouseX, mouseY);
     }
 
@@ -227,14 +220,12 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
 
     private void drawItem(DrawContext context, ItemStack stack, int x, int y, @Nullable String amountText) {
         context.drawItem(stack, x, y);
-        context.goUpLayer();
         context.drawStackOverlay(this.textRenderer, stack, x, y - (this.touchDragStack.isEmpty() ? 0 : 8), amountText);
-        context.popLayer();
     }
 
     protected void drawForeground(DrawContext context, int mouseX, int mouseY) {
-        context.drawText(this.textRenderer, this.title, this.titleX, this.titleY, 4210752, false);
-        context.drawText(this.textRenderer, this.playerInventoryTitle, this.playerInventoryTitleX, this.playerInventoryTitleY, 4210752, false);
+        context.drawText(this.textRenderer, this.title, this.titleX, this.titleY, Colors.DARK_GRAY, false);
+        context.drawText(this.textRenderer, this.playerInventoryTitle, this.playerInventoryTitleX, this.playerInventoryTitleY, Colors.DARK_GRAY, false);
     }
 
     protected abstract void drawBackground(DrawContext context, float deltaTicks, int mouseX, int mouseY);
@@ -279,15 +270,12 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
             }
         }
 
-        context.pushCheckpoint();
         if (!bl2) {
             if (bl) {
-                context.goUpLayer();
                 context.fill(i, j, i + 16, j + 16, -2130706433);
             }
 
             int n = slot.x + slot.y * this.backgroundWidth;
-            context.goUpLayer();
             if (slot.disablesDynamicDisplay()) {
                 context.drawItemWithoutEntity(itemStack, i, j, n);
             } else {
@@ -296,8 +284,6 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
 
             context.drawStackOverlay(this.textRenderer, itemStack, i, j, string);
         }
-
-        context.popCheckpoint();
     }
 
     private void calculateOffset() {

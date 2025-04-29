@@ -22,12 +22,13 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.MultifaceBlock;
 import net.minecraft.block.SculkSpreadable;
 import net.minecraft.block.SculkVeinBlock;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -101,13 +102,13 @@ public class SculkSpreadManager {
         this.cursors.clear();
     }
 
-    public void readNbt(NbtCompound nbt) {
+    public void readData(ReadView view) {
         this.cursors.clear();
-        nbt.get("cursors", SculkSpreadManager.Cursor.CODEC.sizeLimitedListOf(32)).orElse(List.of()).forEach(this::addCursor);
+        view.read("cursors", SculkSpreadManager.Cursor.CODEC.sizeLimitedListOf(32)).orElse(List.of()).forEach(this::addCursor);
     }
 
-    public void writeNbt(NbtCompound nbt) {
-        nbt.put("cursors", SculkSpreadManager.Cursor.CODEC.listOf(), this.cursors);
+    public void writeData(WriteView view) {
+        view.put("cursors", SculkSpreadManager.Cursor.CODEC.listOf(), this.cursors);
     }
 
     public void spread(BlockPos pos, int charge) {

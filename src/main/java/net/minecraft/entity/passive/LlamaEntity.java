@@ -43,7 +43,6 @@ import net.minecraft.entity.projectile.LlamaSpitEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.particle.ParticleTypes;
@@ -51,6 +50,8 @@ import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.Util;
 import net.minecraft.util.function.ValueLists;
@@ -98,17 +99,17 @@ public class LlamaEntity extends AbstractDonkeyEntity implements RangedAttackMob
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
-        nbt.put("Variant", LlamaEntity.Variant.INDEX_CODEC, this.getVariant());
-        nbt.putInt("Strength", this.getStrength());
+    protected void writeCustomData(WriteView view) {
+        super.writeCustomData(view);
+        view.put("Variant", LlamaEntity.Variant.INDEX_CODEC, this.getVariant());
+        view.putInt("Strength", this.getStrength());
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        this.setStrength(nbt.getInt("Strength", 0));
-        super.readCustomDataFromNbt(nbt);
-        this.setVariant(nbt.get("Variant", LlamaEntity.Variant.INDEX_CODEC).orElse(LlamaEntity.Variant.DEFAULT));
+    protected void readCustomData(ReadView view) {
+        this.setStrength(view.getInt("Strength", 0));
+        super.readCustomData(view);
+        this.setVariant(view.read("Variant", LlamaEntity.Variant.INDEX_CODEC).orElse(LlamaEntity.Variant.DEFAULT));
     }
 
     @Override

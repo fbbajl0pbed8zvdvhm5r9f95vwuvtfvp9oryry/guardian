@@ -2,7 +2,6 @@ package net.minecraft.client.realms.dto;
 
 import com.google.common.annotations.VisibleForTesting;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -12,6 +11,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.realms.util.JsonUtils;
+import net.minecraft.util.LenientJsonParser;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -34,8 +34,7 @@ public class UploadInfo extends ValueObject {
     @Nullable
     public static UploadInfo parse(String json) {
         try {
-            JsonParser jsonParser = new JsonParser();
-            JsonObject jsonObject = jsonParser.parse(json).getAsJsonObject();
+            JsonObject jsonObject = LenientJsonParser.parse(json).getAsJsonObject();
             String string = JsonUtils.getNullableStringOr("uploadEndpoint", jsonObject, null);
             if (string != null) {
                 int i = JsonUtils.getIntOr("port", jsonObject, -1);

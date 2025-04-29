@@ -45,7 +45,6 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.tag.BlockTags;
@@ -54,6 +53,8 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.StringIdentifiable;
@@ -434,15 +435,15 @@ public class ParrotEntity extends TameableShoulderEntity implements Flutterer {
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
-        nbt.put("Variant", ParrotEntity.Variant.INDEX_CODEC, this.getVariant());
+    protected void writeCustomData(WriteView view) {
+        super.writeCustomData(view);
+        view.put("Variant", ParrotEntity.Variant.INDEX_CODEC, this.getVariant());
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
-        this.setVariant(nbt.get("Variant", ParrotEntity.Variant.INDEX_CODEC).orElse(ParrotEntity.Variant.DEFAULT));
+    protected void readCustomData(ReadView view) {
+        super.readCustomData(view);
+        this.setVariant(view.read("Variant", ParrotEntity.Variant.INDEX_CODEC).orElse(ParrotEntity.Variant.DEFAULT));
     }
 
     @Override

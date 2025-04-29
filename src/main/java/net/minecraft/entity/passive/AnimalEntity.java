@@ -18,12 +18,13 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.stat.Stats;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Uuids;
@@ -91,17 +92,17 @@ public abstract class AnimalEntity extends PassiveEntity {
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
-        nbt.putInt("InLove", this.loveTicks);
-        nbt.putNullable("LoveCause", Uuids.INT_STREAM_CODEC, this.lovingPlayer);
+    protected void writeCustomData(WriteView view) {
+        super.writeCustomData(view);
+        view.putInt("InLove", this.loveTicks);
+        view.putNullable("LoveCause", Uuids.INT_STREAM_CODEC, this.lovingPlayer);
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
-        this.loveTicks = nbt.getInt("InLove", 0);
-        this.lovingPlayer = nbt.get("LoveCause", Uuids.INT_STREAM_CODEC).orElse(null);
+    protected void readCustomData(ReadView view) {
+        super.readCustomData(view);
+        this.loveTicks = view.getInt("InLove", 0);
+        this.lovingPlayer = view.read("LoveCause", Uuids.INT_STREAM_CODEC).orElse(null);
     }
 
     public static boolean isValidNaturalSpawn(EntityType<? extends AnimalEntity> type, WorldAccess world, SpawnReason spawnReason, BlockPos pos, Random random) {

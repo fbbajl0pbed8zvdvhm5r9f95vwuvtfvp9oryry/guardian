@@ -22,7 +22,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.datafixer.TypeReferences;
-import net.minecraft.util.JsonHelper;
+import net.minecraft.util.LenientJsonParser;
 import net.minecraft.util.Util;
 
 public class LevelDataGeneratorOptionsFix extends DataFix {
@@ -120,8 +120,8 @@ public class LevelDataGeneratorOptionsFix extends DataFix {
                     String string = optional.orElse("");
                     return levelDynamic.set("generatorOptions", fixGeneratorOptions(string, levelDynamic.getOps()));
                 } else if ("buffet".equalsIgnoreCase(levelDynamic.get("generatorName").asString("")) && optional.isPresent()) {
-                    Dynamic<JsonElement> dynamic = new Dynamic<>(JsonOps.INSTANCE, JsonHelper.deserialize(optional.get(), true));
-                    return levelDynamic.set("generatorOptions", dynamic.convert(levelDynamic.getOps()));
+                    JsonElement jsonElement = LenientJsonParser.parse(optional.get());
+                    return levelDynamic.set("generatorOptions", new Dynamic<>(JsonOps.INSTANCE, jsonElement).convert(levelDynamic.getOps()));
                 } else {
                     return levelDynamic;
                 }

@@ -8,10 +8,8 @@ import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.registry.RegistryOps;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.world.World;
 
 public abstract class ThrownItemEntity extends ThrownEntity implements FlyingItemEntity {
@@ -48,17 +46,15 @@ public abstract class ThrownItemEntity extends ThrownEntity implements FlyingIte
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
-        RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
-        nbt.put("Item", ItemStack.CODEC, registryOps, this.getStack());
+    protected void writeCustomData(WriteView view) {
+        super.writeCustomData(view);
+        view.put("Item", ItemStack.CODEC, this.getStack());
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
-        RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
-        this.setItem(nbt.get("Item", ItemStack.CODEC, registryOps).orElseGet(() -> new ItemStack(this.getDefaultItem())));
+    protected void readCustomData(ReadView view) {
+        super.readCustomData(view);
+        this.setItem(view.read("Item", ItemStack.CODEC).orElseGet(() -> new ItemStack(this.getDefaultItem())));
     }
 }
 

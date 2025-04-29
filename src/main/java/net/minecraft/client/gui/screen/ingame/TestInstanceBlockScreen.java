@@ -20,6 +20,7 @@ import net.minecraft.test.TestInstance;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.BlockRotation;
+import net.minecraft.util.Colors;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
@@ -33,6 +34,7 @@ public class TestInstanceBlockScreen extends Screen {
     private static final Text ROTATION_TEXT = Text.translatable("test_instance_block.rotation");
     private static final int field_56052 = 8;
     private static final int field_56053 = 316;
+    private static final int TEXT_COLOR = -4144960;
     private final TestInstanceBlockEntity testInstanceBlockEntity;
     @Nullable
     private TextFieldWidget testIdTextField;
@@ -167,11 +169,11 @@ public class TestInstanceBlockScreen extends Screen {
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
         int i = this.width / 2 - 158;
-        context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 10, 16777215);
-        context.drawTextWithShadow(this.textRenderer, TEST_ID_TEXT, i, 30, 12632256);
-        context.drawTextWithShadow(this.textRenderer, SIZE_TEXT, i, 150, 12632256);
-        context.drawTextWithShadow(this.textRenderer, ROTATION_TEXT, this.rotationButton.getX(), 150, 12632256);
-        context.drawTextWithShadow(this.textRenderer, ENTITIES_TEXT, this.entitiesButton.getX(), 150, 12632256);
+        context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 10, Colors.WHITE);
+        context.drawTextWithShadow(this.textRenderer, TEST_ID_TEXT, i, 30, -4144960);
+        context.drawTextWithShadow(this.textRenderer, SIZE_TEXT, i, 150, -4144960);
+        context.drawTextWithShadow(this.textRenderer, ROTATION_TEXT, this.rotationButton.getX(), 150, -4144960);
+        context.drawTextWithShadow(this.textRenderer, ENTITIES_TEXT, this.entitiesButton.getX(), 150, -4144960);
     }
 
     private void refresh(boolean initial) {

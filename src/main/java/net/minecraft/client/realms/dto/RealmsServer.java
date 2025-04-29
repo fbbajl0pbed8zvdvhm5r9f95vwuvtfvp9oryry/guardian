@@ -59,7 +59,7 @@ public class RealmsServer extends ValueObject implements RealmsSerializable {
     public boolean expired;
     @SerializedName("expiredTrial")
     public boolean expiredTrial = false;
-    @DontSerialize
+    @SerializedName("daysLeft")
     public int daysLeft;
     @SerializedName("worldType")
     public RealmsServer.WorldType worldType = RealmsServer.WorldType.NORMAL;

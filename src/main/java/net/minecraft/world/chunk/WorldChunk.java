@@ -31,6 +31,8 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.world.ChunkLevelType;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.storage.NbtReadView;
+import net.minecraft.util.ErrorReporter;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
@@ -521,12 +523,15 @@ public class WorldChunk extends Chunk {
 
         heightmaps.forEach(this::setHeightmap);
         this.refreshSurfaceY();
-        blockEntityVisitorConsumer.accept((pos, blockEntityType, nbtx) -> {
-            BlockEntity blockEntity = this.getBlockEntity(pos, WorldChunk.CreationType.IMMEDIATE);
-            if (blockEntity != null && nbtx != null && blockEntity.getType() == blockEntityType) {
-                blockEntity.read(nbtx, this.world.getRegistryManager());
-            }
-        });
+
+        try (ErrorReporter.Logging logging = new ErrorReporter.Logging(this.getErrorReporterContext(), LOGGER)) {
+            blockEntityVisitorConsumer.accept((pos, blockEntityType, nbt) -> {
+                BlockEntity blockEntity = this.getBlockEntity(pos, WorldChunk.CreationType.IMMEDIATE);
+                if (blockEntity != null && nbt != null && blockEntity.getType() == blockEntityType) {
+                    blockEntity.read(NbtReadView.create(logging.makeChild(blockEntity.getReporterContext()), this.world.getRegistryManager(), nbt));
+                }
+            });
+        }
     }
 
     public void loadBiomeFromPacket(PacketByteBuf buf) {

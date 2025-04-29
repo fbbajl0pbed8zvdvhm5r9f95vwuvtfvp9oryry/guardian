@@ -8,7 +8,11 @@ import net.minecraft.client.gui.ScreenRect;
 import net.minecraft.client.model.Model;
 
 @Environment(EnvType.CLIENT)
-public record SignGuiElementRenderState(Model signModel, WoodType woodType, int x1, int y1, int x2, int y2, float scale, @Nullable ScreenRect scissorArea)
-    implements SpecialGuiElementRenderState {
+public record SignGuiElementRenderState(
+    Model signModel, WoodType woodType, int x1, int y1, int x2, int y2, float scale, @Nullable ScreenRect scissorArea, @Nullable ScreenRect bounds
+) implements SpecialGuiElementRenderState {
+    public SignGuiElementRenderState(Model signModel, WoodType woodType, int x1, int y1, int x2, int y2, float scale, @Nullable ScreenRect scissorArea) {
+        this(signModel, woodType, x1, y1, x2, y2, scale, scissorArea, SpecialGuiElementRenderState.createBounds(x1, y1, x2, y2, scissorArea));
+    }
 }
 

@@ -2,6 +2,7 @@ package net.minecraft.client;
 
 import com.google.common.base.MoreObjects;
 import com.mojang.blaze3d.platform.TextureUtil;
+import com.mojang.logging.LogUtils;
 import java.nio.file.Path;
 import java.text.MessageFormat;
 import java.util.Locale;
@@ -33,8 +34,10 @@ import net.minecraft.nbt.NbtHelper;
 import net.minecraft.registry.Registries;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.server.command.VersionCommand;
+import net.minecraft.storage.NbtWriteView;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.Text;
+import net.minecraft.util.ErrorReporter;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
@@ -51,9 +54,11 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.World;
 import org.lwjgl.glfw.GLFW;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class Keyboard {
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final int DEBUG_CRASH_TIME = 10000;
     private final MinecraftClient client;
     private final Clipboard clipboard = new Clipboard();
@@ -321,8 +326,12 @@ public class Keyboard {
                                 this.debugLog("debug.inspect.server.entity");
                             });
                         } else {
-                            NbtCompound nbtCompound2 = entity.writeNbt(new NbtCompound());
-                            this.copyEntity(identifier, entity.getPos(), nbtCompound2);
+                            try (ErrorReporter.Logging logging = new ErrorReporter.Logging(entity.getErrorReporterContext(), LOGGER)) {
+                                NbtWriteView nbtWriteView = NbtWriteView.create(logging, entity.getRegistryManager());
+                                entity.writeData(nbtWriteView);
+                                this.copyEntity(identifier, entity.getPos(), nbtWriteView.getNbt());
+                            }
+
                             this.debugLog("debug.inspect.client.entity");
                         }
                     } else {

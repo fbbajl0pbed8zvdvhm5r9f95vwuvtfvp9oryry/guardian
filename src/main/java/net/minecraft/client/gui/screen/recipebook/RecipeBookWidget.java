@@ -130,7 +130,7 @@ public abstract class RecipeBookWidget<T extends AbstractRecipeScreenHandler> im
         this.searchField = new TextFieldWidget(this.client.textRenderer, i + 25, j + 13, 81, 9 + 5, Text.translatable("itemGroup.search"));
         this.searchField.setMaxLength(50);
         this.searchField.setVisible(true);
-        this.searchField.setEditableColor(16777215);
+        this.searchField.setEditableColor(-1);
         this.searchField.setText(string);
         this.searchField.setPlaceholder(SEARCH_HINT_TEXT);
         this.searchFieldRect = ScreenRect.of(
@@ -310,18 +310,13 @@ public abstract class RecipeBookWidget<T extends AbstractRecipeScreenHandler> im
             int i = this.getLeft();
             int j = this.getTop();
             context.drawTexture(RenderPipelines.GUI_TEXTURED, TEXTURE, i, j, 1.0F, 1.0F, 147, 166, 256, 256);
-            context.goUpLayer();
             this.searchField.render(context, mouseX, mouseY, deltaTicks);
-            context.popLayer();
 
             for (RecipeGroupButtonWidget recipeGroupButtonWidget : this.tabButtons) {
                 recipeGroupButtonWidget.render(context, mouseX, mouseY, deltaTicks);
             }
 
-            context.goUpLayer();
             this.toggleCraftableButton.render(context, mouseX, mouseY, deltaTicks);
-            context.popLayer();
-            context.goUpLayer();
             this.recipesArea.draw(context, i, j, mouseX, mouseY, deltaTicks);
         }
     }

@@ -1,8 +1,8 @@
 package net.minecraft.block.entity;
 
 import net.minecraft.block.BlockState;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.math.BlockPos;
 
 public class ComparatorBlockEntity extends BlockEntity {
@@ -14,15 +14,15 @@ public class ComparatorBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
-        super.writeNbt(nbt, registries);
-        nbt.putInt("OutputSignal", this.outputSignal);
+    protected void writeData(WriteView view) {
+        super.writeData(view);
+        view.putInt("OutputSignal", this.outputSignal);
     }
 
     @Override
-    protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
-        super.readNbt(nbt, registries);
-        this.outputSignal = nbt.getInt("OutputSignal", 0);
+    protected void readData(ReadView view) {
+        super.readData(view);
+        this.outputSignal = view.getInt("OutputSignal", 0);
     }
 
     public int getOutputSignal() {

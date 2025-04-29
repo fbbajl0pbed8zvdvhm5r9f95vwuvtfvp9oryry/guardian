@@ -24,13 +24,13 @@ public class PlayerCapeModel<T extends PlayerEntityRenderState> extends BipedEnt
     public static TexturedModelData getTexturedModelData() {
         ModelData modelData = BipedEntityModel.getModelData(Dilation.NONE, 0.0F);
         ModelPartData modelPartData = modelData.getRoot();
-        ModelPartData modelPartData2 = modelPartData.addChild("head");
-        modelPartData2.addChild("hat");
-        ModelPartData modelPartData3 = modelPartData.addChild("body");
-        modelPartData.addChild("left_arm");
-        modelPartData.addChild("right_arm");
-        modelPartData.addChild("left_leg");
-        modelPartData.addChild("right_leg");
+        ModelPartData modelPartData2 = modelPartData.addChild(EntityModelPartNames.HEAD);
+        modelPartData2.addChild(EntityModelPartNames.HAT);
+        ModelPartData modelPartData3 = modelPartData.addChild(EntityModelPartNames.BODY);
+        modelPartData.addChild(EntityModelPartNames.LEFT_ARM);
+        modelPartData.addChild(EntityModelPartNames.RIGHT_ARM);
+        modelPartData.addChild(EntityModelPartNames.LEFT_LEG);
+        modelPartData.addChild(EntityModelPartNames.RIGHT_LEG);
         modelPartData3.addChild(
             "cape",
             ModelPartBuilder.create().uv(0, 0).cuboid(-5.0F, 0.0F, -1.0F, 10.0F, 16.0F, 1.0F, Dilation.NONE, 1.0F, 0.5F),

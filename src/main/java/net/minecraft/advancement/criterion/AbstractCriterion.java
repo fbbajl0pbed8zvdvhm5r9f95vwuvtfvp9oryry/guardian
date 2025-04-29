@@ -71,7 +71,7 @@ public abstract class AbstractCriterion<T extends AbstractCriterion.Conditions> 
     public interface Conditions extends CriterionConditions {
         @Override
         default void validate(LootContextPredicateValidator validator) {
-            validator.validateEntityPredicate(this.player(), ".player");
+            validator.validateEntityPredicate(this.player(), "player");
         }
 
         Optional<LootContextPredicate> player();

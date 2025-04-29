@@ -63,7 +63,7 @@ public abstract class AbstractHorseEntityModel<T extends LivingHorseEntityRender
             EntityModelPartNames.MANE, ModelPartBuilder.create().uv(56, 36).cuboid(-1.0F, -11.0F, 5.01F, 2.0F, 16.0F, 2.0F, dilation), ModelTransform.NONE
         );
         modelPartData3.addChild(
-            "upper_mouth", ModelPartBuilder.create().uv(0, 25).cuboid(-2.0F, -11.0F, -7.0F, 4.0F, 5.0F, 5.0F, dilation), ModelTransform.NONE
+            EntityModelPartNames.UPPER_MOUTH, ModelPartBuilder.create().uv(0, 25).cuboid(-2.0F, -11.0F, -7.0F, 4.0F, 5.0F, 5.0F, dilation), ModelTransform.NONE
         );
         modelPartData.addChild(
             EntityModelPartNames.LEFT_HIND_LEG,

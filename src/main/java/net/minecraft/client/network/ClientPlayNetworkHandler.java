@@ -310,7 +310,9 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.StatHandler;
+import net.minecraft.storage.NbtReadView;
 import net.minecraft.text.Text;
+import net.minecraft.util.ErrorReporter;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.dynamic.HashCodeOps;
@@ -1404,7 +1406,21 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         NetworkThreadUtils.forceMainThread(packet, this, this.client);
         BlockPos blockPos = packet.getPos();
         this.client.world.getBlockEntity(blockPos, packet.getBlockEntityType()).ifPresent(blockEntity -> {
-            blockEntity.read(packet.getNbt(), this.combinedDynamicRegistries);
+            ErrorReporter.Logging logging = new ErrorReporter.Logging(blockEntity.getReporterContext(), LOGGER);
+
+            try {
+                blockEntity.read(NbtReadView.create(logging, this.combinedDynamicRegistries, packet.getNbt()));
+            } catch (Throwable var7) {
+                try {
+                    logging.close();
+                } catch (Throwable var6) {
+                    var7.addSuppressed(var6);
+                }
+
+                throw var7;
+            }
+
+            logging.close();
             if (blockEntity instanceof CommandBlockBlockEntity && this.client.currentScreen instanceof CommandBlockScreen) {
                 ((CommandBlockScreen)this.client.currentScreen).updateCommandBlock();
             }

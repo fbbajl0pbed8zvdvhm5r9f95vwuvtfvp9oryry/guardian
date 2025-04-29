@@ -55,7 +55,7 @@ public class ThrownItemPickedUpByEntityCriterion extends AbstractCriterion<Throw
         @Override
         public void validate(LootContextPredicateValidator validator) {
             AbstractCriterion.Conditions.super.validate(validator);
-            validator.validateEntityPredicate(this.entity, ".entity");
+            validator.validateEntityPredicate(this.entity, "entity");
         }
     }
 }

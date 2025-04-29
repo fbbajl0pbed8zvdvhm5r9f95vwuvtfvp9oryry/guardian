@@ -10,6 +10,7 @@ import net.minecraft.loot.LootTableReporter;
 import net.minecraft.loot.condition.LootCondition;
 import net.minecraft.loot.condition.LootConditionConsumingBuilder;
 import net.minecraft.loot.context.LootContext;
+import net.minecraft.util.ErrorReporter;
 import net.minecraft.util.Util;
 
 public abstract class LootPoolEntry implements EntryCombiner {
@@ -27,7 +28,7 @@ public abstract class LootPoolEntry implements EntryCombiner {
 
     public void validate(LootTableReporter reporter) {
         for (int i = 0; i < this.conditions.size(); i++) {
-            this.conditions.get(i).validate(reporter.makeChild(".condition[" + i + "]"));
+            this.conditions.get(i).validate(reporter.makeChild(new ErrorReporter.NamedListElementContext("conditions", i)));
         }
     }
 

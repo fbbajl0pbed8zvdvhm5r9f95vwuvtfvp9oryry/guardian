@@ -108,7 +108,6 @@ public class RealmsWorldSlotButton extends ButtonWidget {
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, SLOT_FRAME, i, j, this.width, this.height, ColorHelper.fromFloats(1.0F, 0.56F, 0.56F, 0.56F));
         }
 
-        context.goUpLayer();
         if (this.state.hardcore) {
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, RealmsMainScreen.HARDCORE_ICON_TEXTURE, i + 3, j + 4, 9, 8);
         }
@@ -120,7 +119,6 @@ public class RealmsWorldSlotButton extends ButtonWidget {
         }
 
         context.drawCenteredTextWithShadow(textRenderer, string, i + this.width / 2, j + this.height - 14, Colors.WHITE);
-        context.popLayer();
         if (this.state.active) {
             context.drawCenteredTextWithShadow(
                 textRenderer,

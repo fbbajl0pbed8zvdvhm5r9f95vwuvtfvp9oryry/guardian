@@ -27,9 +27,10 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.raid.RaiderEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -102,10 +103,10 @@ public class VexEntity extends HostileEntity implements Ownable {
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
-        this.bounds = nbt.get("bound_pos", BlockPos.CODEC).orElse(null);
-        nbt.getInt("life_ticks").ifPresentOrElse(this::setLifeTicks, () -> this.alive = false);
+    protected void readCustomData(ReadView view) {
+        super.readCustomData(view);
+        this.bounds = view.read("bound_pos", BlockPos.CODEC).orElse(null);
+        view.getOptionalInt("life_ticks").ifPresentOrElse(this::setLifeTicks, () -> this.alive = false);
     }
 
     @Override
@@ -117,11 +118,11 @@ public class VexEntity extends HostileEntity implements Ownable {
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
-        nbt.putNullable("bound_pos", BlockPos.CODEC, this.bounds);
+    protected void writeCustomData(WriteView view) {
+        super.writeCustomData(view);
+        view.putNullable("bound_pos", BlockPos.CODEC, this.bounds);
         if (this.alive) {
-            nbt.putInt("life_ticks", this.lifeTicks);
+            view.putInt("life_ticks", this.lifeTicks);
         }
     }
 

@@ -3,6 +3,7 @@ package net.minecraft.block;
 import javax.annotation.Nullable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.vehicle.AbstractMinecartEntity;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.item.Item;
@@ -29,14 +30,25 @@ public interface ShapeContext {
         return new EntityShapeContext(entity, collidesWithFluid, false);
     }
 
-    static ShapeContext ofPlacement(@Nullable Entity placer) {
+    static ShapeContext ofPlacement(@Nullable PlayerEntity player) {
         return new EntityShapeContext(
-            placer != null ? placer.isDescending() : false,
+            player != null ? player.isDescending() : false,
             true,
-            placer != null ? placer.getY() : -Double.MAX_VALUE,
-            placer instanceof LivingEntity livingEntity ? livingEntity.getMainHandStack() : ItemStack.EMPTY,
-            placer instanceof LivingEntity livingEntity2 ? state -> livingEntity2.canWalkOnFluid(state) : state -> false,
-            placer
+            player != null ? player.getY() : -Double.MAX_VALUE,
+            player instanceof LivingEntity livingEntity ? livingEntity.getMainHandStack() : ItemStack.EMPTY,
+            player instanceof LivingEntity livingEntity2 ? state -> livingEntity2.canWalkOnFluid(state) : state -> false,
+            player
+        );
+    }
+
+    static ShapeContext ofCollision(@Nullable Entity entity, double y) {
+        return new EntityShapeContext(
+            entity != null ? entity.isDescending() : false,
+            true,
+            entity != null ? y : -Double.MAX_VALUE,
+            entity instanceof LivingEntity livingEntity ? livingEntity.getMainHandStack() : ItemStack.EMPTY,
+            entity instanceof LivingEntity livingEntity2 ? state -> livingEntity2.canWalkOnFluid(state) : state -> false,
+            entity
         );
     }
 

@@ -20,6 +20,7 @@ import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
+import net.minecraft.util.Colors;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3i;
 import org.lwjgl.glfw.GLFW;
@@ -441,47 +442,51 @@ public class StructureBlockScreen extends Screen {
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
         StructureBlockMode structureBlockMode = this.structureBlock.getMode();
-        context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 10, 16777215);
+        context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 10, Colors.WHITE);
         if (structureBlockMode != StructureBlockMode.DATA) {
-            context.drawTextWithShadow(this.textRenderer, STRUCTURE_NAME_TEXT, this.width / 2 - 153, 30, 10526880);
+            context.drawTextWithShadow(this.textRenderer, STRUCTURE_NAME_TEXT, this.width / 2 - 153, 30, Colors.LIGHT_GRAY);
             this.inputName.render(context, mouseX, mouseY, deltaTicks);
         }
 
         if (structureBlockMode == StructureBlockMode.LOAD || structureBlockMode == StructureBlockMode.SAVE) {
-            context.drawTextWithShadow(this.textRenderer, POSITION_TEXT, this.width / 2 - 153, 70, 10526880);
+            context.drawTextWithShadow(this.textRenderer, POSITION_TEXT, this.width / 2 - 153, 70, Colors.LIGHT_GRAY);
             this.inputPosX.render(context, mouseX, mouseY, deltaTicks);
             this.inputPosY.render(context, mouseX, mouseY, deltaTicks);
             this.inputPosZ.render(context, mouseX, mouseY, deltaTicks);
             context.drawTextWithShadow(
-                this.textRenderer, INCLUDE_ENTITIES_TEXT, this.width / 2 + 154 - this.textRenderer.getWidth(INCLUDE_ENTITIES_TEXT), 150, 10526880
+                this.textRenderer, INCLUDE_ENTITIES_TEXT, this.width / 2 + 154 - this.textRenderer.getWidth(INCLUDE_ENTITIES_TEXT), 150, Colors.LIGHT_GRAY
             );
         }
 
         if (structureBlockMode == StructureBlockMode.SAVE) {
-            context.drawTextWithShadow(this.textRenderer, SIZE_TEXT, this.width / 2 - 153, 110, 10526880);
+            context.drawTextWithShadow(this.textRenderer, SIZE_TEXT, this.width / 2 - 153, 110, Colors.LIGHT_GRAY);
             this.inputSizeX.render(context, mouseX, mouseY, deltaTicks);
             this.inputSizeY.render(context, mouseX, mouseY, deltaTicks);
             this.inputSizeZ.render(context, mouseX, mouseY, deltaTicks);
-            context.drawTextWithShadow(this.textRenderer, DETECT_SIZE_TEXT, this.width / 2 + 154 - this.textRenderer.getWidth(DETECT_SIZE_TEXT), 110, 10526880);
-            context.drawTextWithShadow(this.textRenderer, SHOW_AIR_TEXT, this.width / 2 + 154 - this.textRenderer.getWidth(SHOW_AIR_TEXT), 70, 10526880);
+            context.drawTextWithShadow(
+                this.textRenderer, DETECT_SIZE_TEXT, this.width / 2 + 154 - this.textRenderer.getWidth(DETECT_SIZE_TEXT), 110, Colors.LIGHT_GRAY
+            );
+            context.drawTextWithShadow(
+                this.textRenderer, SHOW_AIR_TEXT, this.width / 2 + 154 - this.textRenderer.getWidth(SHOW_AIR_TEXT), 70, Colors.LIGHT_GRAY
+            );
         }
 
         if (structureBlockMode == StructureBlockMode.LOAD) {
-            context.drawTextWithShadow(this.textRenderer, INTEGRITY_TEXT, this.width / 2 - 153, 110, 10526880);
+            context.drawTextWithShadow(this.textRenderer, INTEGRITY_TEXT, this.width / 2 - 153, 110, Colors.LIGHT_GRAY);
             this.inputIntegrity.render(context, mouseX, mouseY, deltaTicks);
             this.inputSeed.render(context, mouseX, mouseY, deltaTicks);
-            context.drawTextWithShadow(this.textRenderer, STRICT_TEXT, this.width / 2 + 154 - this.textRenderer.getWidth(STRICT_TEXT), 110, 10526880);
+            context.drawTextWithShadow(this.textRenderer, STRICT_TEXT, this.width / 2 + 154 - this.textRenderer.getWidth(STRICT_TEXT), 110, Colors.LIGHT_GRAY);
             context.drawTextWithShadow(
-                this.textRenderer, SHOW_BOUNDING_BOX_TEXT, this.width / 2 + 154 - this.textRenderer.getWidth(SHOW_BOUNDING_BOX_TEXT), 70, 10526880
+                this.textRenderer, SHOW_BOUNDING_BOX_TEXT, this.width / 2 + 154 - this.textRenderer.getWidth(SHOW_BOUNDING_BOX_TEXT), 70, Colors.LIGHT_GRAY
             );
         }
 
         if (structureBlockMode == StructureBlockMode.DATA) {
-            context.drawTextWithShadow(this.textRenderer, CUSTOM_DATA_TEXT, this.width / 2 - 153, 110, 10526880);
+            context.drawTextWithShadow(this.textRenderer, CUSTOM_DATA_TEXT, this.width / 2 - 153, 110, Colors.LIGHT_GRAY);
             this.inputMetadata.render(context, mouseX, mouseY, deltaTicks);
         }
 
-        context.drawTextWithShadow(this.textRenderer, structureBlockMode.asText(), this.width / 2 - 153, 174, 10526880);
+        context.drawTextWithShadow(this.textRenderer, structureBlockMode.asText(), this.width / 2 - 153, 174, Colors.LIGHT_GRAY);
     }
 
     @Override

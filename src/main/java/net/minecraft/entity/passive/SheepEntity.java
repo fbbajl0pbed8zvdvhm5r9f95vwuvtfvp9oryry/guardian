@@ -31,13 +31,14 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.loot.LootTables;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Hand;
@@ -204,17 +205,17 @@ public class SheepEntity extends AnimalEntity implements Shearable {
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
-        nbt.putBoolean("Sheared", this.isSheared());
-        nbt.put("Color", DyeColor.INDEX_CODEC, this.getColor());
+    protected void writeCustomData(WriteView view) {
+        super.writeCustomData(view);
+        view.putBoolean("Sheared", this.isSheared());
+        view.put("Color", DyeColor.INDEX_CODEC, this.getColor());
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
-        this.setSheared(nbt.getBoolean("Sheared", false));
-        this.setColor(nbt.get("Color", DyeColor.INDEX_CODEC).orElse(DEFAULT_COLOR));
+    protected void readCustomData(ReadView view) {
+        super.readCustomData(view);
+        this.setSheared(view.getBoolean("Sheared", false));
+        this.setColor(view.read("Color", DyeColor.INDEX_CODEC).orElse(DEFAULT_COLOR));
     }
 
     @Override

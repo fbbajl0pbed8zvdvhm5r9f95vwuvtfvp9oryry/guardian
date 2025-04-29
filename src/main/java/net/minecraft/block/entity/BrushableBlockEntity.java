@@ -27,6 +27,8 @@ import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.state.property.Properties;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
@@ -167,20 +169,20 @@ public class BrushableBlockEntity extends BlockEntity {
         }
     }
 
-    private boolean readLootTableFromNbt(NbtCompound nbtCompound) {
-        this.lootTable = nbtCompound.get("LootTable", LootTable.TABLE_KEY).orElse(null);
-        this.lootTableSeed = nbtCompound.getLong("LootTableSeed", 0L);
+    private boolean readLootTableFromData(ReadView view) {
+        this.lootTable = view.read("LootTable", LootTable.TABLE_KEY).orElse(null);
+        this.lootTableSeed = view.getLong("LootTableSeed", 0L);
         return this.lootTable != null;
     }
 
-    private boolean writeLootTableToNbt(NbtCompound nbt) {
+    private boolean writeLootTableToData(WriteView view) {
         if (this.lootTable == null) {
             return false;
         }
 
-        nbt.put("LootTable", LootTable.TABLE_KEY, this.lootTable);
+        view.put("LootTable", LootTable.TABLE_KEY, this.lootTable);
         if (this.lootTableSeed != 0L) {
-            nbt.putLong("LootTableSeed", this.lootTableSeed);
+            view.putLong("LootTableSeed", this.lootTableSeed);
         }
 
         return true;
@@ -203,24 +205,22 @@ public class BrushableBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
-        super.readNbt(nbt, registries);
-        RegistryOps<NbtElement> registryOps = registries.getOps(NbtOps.INSTANCE);
-        if (!this.readLootTableFromNbt(nbt)) {
-            this.item = nbt.get("item", ItemStack.CODEC, registryOps).orElse(ItemStack.EMPTY);
+    protected void readData(ReadView view) {
+        super.readData(view);
+        if (!this.readLootTableFromData(view)) {
+            this.item = view.read("item", ItemStack.CODEC).orElse(ItemStack.EMPTY);
         } else {
             this.item = ItemStack.EMPTY;
         }
 
-        this.hitDirection = nbt.get("hit_direction", Direction.INDEX_CODEC).orElse(null);
+        this.hitDirection = view.read("hit_direction", Direction.INDEX_CODEC).orElse(null);
     }
 
     @Override
-    protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
-        super.writeNbt(nbt, registries);
-        if (!this.writeLootTableToNbt(nbt) && !this.item.isEmpty()) {
-            RegistryOps<NbtElement> registryOps = registries.getOps(NbtOps.INSTANCE);
-            nbt.put("item", ItemStack.CODEC, registryOps, this.item);
+    protected void writeData(WriteView view) {
+        super.writeData(view);
+        if (!this.writeLootTableToData(view) && !this.item.isEmpty()) {
+            view.put("item", ItemStack.CODEC, this.item);
         }
     }
 

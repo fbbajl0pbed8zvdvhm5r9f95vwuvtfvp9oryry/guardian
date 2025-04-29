@@ -107,11 +107,9 @@ public class BuyRealmsScreen extends RealmsScreen {
 
     public static void drawTrialAvailableTexture(DrawContext context, ButtonWidget button) {
         int i = 8;
-        context.goUpLayer();
         context.drawGuiTexture(
             RenderPipelines.GUI_TEXTURED, TRIAL_AVAILABLE_TEXTURE, button.getX() + button.getWidth() - 8 - 4, button.getY() + button.getHeight() / 2 - 4, 8, 8
         );
-        context.popLayer();
     }
 
     @Override
@@ -121,17 +119,12 @@ public class BuyRealmsScreen extends RealmsScreen {
         this.parent.render(context, -1, -1, deltaTicks);
         context.createNewRootLayer();
         this.renderInGameBackground(context);
-        context.goUpLayer();
         context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, POPUP_BACKGROUND_TEXTURE, this.getLeft(), this.getTop(), 320, 172);
         if (!realmsImages.isEmpty()) {
-            context.goUpLayer();
             context.drawTexture(
                 RenderPipelines.GUI_TEXTURED, realmsImages.get(this.realmsImageIndex), this.getLeft() + 10, this.getTop() + 10, 0.0F, 0.0F, 195, 152, 195, 152
             );
-            context.popLayer();
         }
-
-        context.popLayer();
     }
 
     private int getLeft() {

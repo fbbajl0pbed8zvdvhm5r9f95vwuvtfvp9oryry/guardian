@@ -162,12 +162,12 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
         public void render(
             DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
         ) {
-            context.drawTextWithShadow(this.client.textRenderer, TITLE_TEXT, x + 32 + 3, y + 1, -1);
-            context.drawTextWithShadow(this.client.textRenderer, this.server.getMotd(), x + 32 + 3, y + 12, -8355712);
+            context.drawTextWithShadow(this.client.textRenderer, TITLE_TEXT, x + 32 + 3, y + 1, Colors.WHITE);
+            context.drawTextWithShadow(this.client.textRenderer, this.server.getMotd(), x + 32 + 3, y + 12, Colors.GRAY);
             if (this.client.options.hideServerAddress) {
-                context.drawTextWithShadow(this.client.textRenderer, HIDDEN_ADDRESS_TEXT, x + 32 + 3, y + 12 + 11, 3158064);
+                context.drawTextWithShadow(this.client.textRenderer, HIDDEN_ADDRESS_TEXT, x + 32 + 3, y + 12 + 11, -13619152);
             } else {
-                context.drawTextWithShadow(this.client.textRenderer, this.server.getAddressPort(), x + 32 + 3, y + 12 + 11, 3158064);
+                context.drawTextWithShadow(this.client.textRenderer, this.server.getAddressPort(), x + 32 + 3, y + 12 + 11, -13619152);
             }
         }
 
@@ -210,11 +210,11 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
                 MultiplayerServerListWidget.LAN_SCANNING_TEXT,
                 this.client.currentScreen.width / 2 - this.client.textRenderer.getWidth(MultiplayerServerListWidget.LAN_SCANNING_TEXT) / 2,
                 i,
-                -1
+                Colors.WHITE
             );
             String string = LoadingDisplay.get(Util.getMeasuringTimeMs());
             context.drawTextWithShadow(
-                this.client.textRenderer, string, this.client.currentScreen.width / 2 - this.client.textRenderer.getWidth(string) / 2, i + 9, -8355712
+                this.client.textRenderer, string, this.client.currentScreen.width / 2 - this.client.textRenderer.getWidth(string) / 2, i + 9, Colors.GRAY
             );
         }
 
@@ -293,15 +293,13 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
                     );
             }
 
-            context.pushCheckpoint();
-            context.drawTextWithShadow(this.client.textRenderer, this.server.name, x + 32 + 3, y + 1, -1);
+            context.drawTextWithShadow(this.client.textRenderer, this.server.name, x + 32 + 3, y + 1, Colors.WHITE);
             List<OrderedText> list = this.client.textRenderer.wrapLines(this.server.label, entryWidth - 32 - 2);
 
             for (int i = 0; i < Math.min(list.size(), 2); i++) {
                 context.drawTextWithShadow(this.client.textRenderer, list.get(i), x + 32 + 3, y + 12 + 9 * i, -8355712);
             }
 
-            context.goUpLayer();
             this.draw(context, x, y, this.icon.getTextureId());
             if (this.server.getStatus() == ServerInfo.Status.PINGING) {
                 int j = (int)(Util.getMeasuringTimeMs() / 100L + index * 2 & 7L);
@@ -319,7 +317,6 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
 
             int k = x + entryWidth - 10 - 5;
             if (this.statusIconTexture != null) {
-                context.goUpLayer();
                 context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, this.statusIconTexture, k, y, 10, 8);
             }
 
@@ -338,7 +335,7 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
                 : this.server.playerCountLabel;
             int l = this.client.textRenderer.getWidth(text);
             int m = k - l - 5;
-            context.drawTextWithShadow(this.client.textRenderer, text, m, y + 1, -8355712);
+            context.drawTextWithShadow(this.client.textRenderer, text, m, y + 1, Colors.GRAY);
             if (this.statusTooltipText != null && mouseX >= k && mouseX <= k + 10 && mouseY >= y && mouseY <= y + 8) {
                 context.drawTooltip(this.statusTooltipText, mouseX, mouseY);
             } else if (this.playerListSummary != null && mouseX >= m && mouseX <= m + l && mouseY >= y && mouseY <= y - 1 + 9) {
@@ -346,11 +343,9 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
             }
 
             if (this.client.options.getTouchscreen().getValue() || hovered) {
-                context.goUpLayer();
                 context.fill(x, y, x + 32, y + 32, -1601138544);
                 int n = mouseX - x;
                 int o = mouseY - y;
-                context.goUpLayer();
                 if (this.canConnect()) {
                     if (n < 32 && n > 16) {
                         context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, MultiplayerServerListWidget.JOIN_HIGHLIGHTED_TEXTURE, x, y, 32, 32);
@@ -375,8 +370,6 @@ public class MultiplayerServerListWidget extends AlwaysSelectedEntryListWidget<M
                     }
                 }
             }
-
-            context.popCheckpoint();
         }
 
         private void update() {

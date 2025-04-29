@@ -109,9 +109,7 @@ public abstract class ScrollableWidget extends ClickableWidget {
             int j = this.getScrollbarThumbHeight();
             int k = this.getScrollbarThumbY();
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, SCROLLER_BACKGROUND_TEXTURE, i, this.getY(), 6, this.getHeight());
-            context.goUpLayer();
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, SCROLLER_TEXTURE, i, k, 6, j);
-            context.popLayer();
         }
     }
 

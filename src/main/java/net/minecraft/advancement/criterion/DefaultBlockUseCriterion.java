@@ -49,7 +49,7 @@ public class DefaultBlockUseCriterion extends AbstractCriterion<DefaultBlockUseC
         @Override
         public void validate(LootContextPredicateValidator validator) {
             AbstractCriterion.Conditions.super.validate(validator);
-            this.location.ifPresent(location -> validator.validate(location, LootContextTypes.BLOCK_USE, ".location"));
+            this.location.ifPresent(location -> validator.validate(location, LootContextTypes.BLOCK_USE, "location"));
         }
     }
 }

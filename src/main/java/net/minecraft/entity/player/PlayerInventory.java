@@ -9,15 +9,16 @@ import net.minecraft.entity.EntityEquipment;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.inventory.Inventories;
 import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.StackWithSlot;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtList;
 import net.minecraft.network.packet.s2c.play.SetPlayerInventoryS2CPacket;
 import net.minecraft.recipe.RecipeFinder;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.text.Text;
 import net.minecraft.util.Nameable;
 import net.minecraft.util.collection.DefaultedList;
@@ -399,27 +400,21 @@ public class PlayerInventory implements Inventory, Nameable {
         }
     }
 
-    public NbtList writeNbt(NbtList nbtList) {
+    public void writeData(WriteView.ListAppender<StackWithSlot> list) {
         for (int i = 0; i < this.main.size(); i++) {
-            if (!this.main.get(i).isEmpty()) {
-                NbtCompound nbtCompound = new NbtCompound();
-                nbtCompound.putByte("Slot", (byte)i);
-                nbtList.add(this.main.get(i).toNbt(this.player.getRegistryManager(), nbtCompound));
+            ItemStack itemStack = this.main.get(i);
+            if (!itemStack.isEmpty()) {
+                list.add(new StackWithSlot(i, itemStack));
             }
         }
-
-        return nbtList;
     }
 
-    public void readNbt(NbtList nbtList) {
+    public void readData(ReadView.TypedListReadView<StackWithSlot> list) {
         this.main.clear();
 
-        for (int i = 0; i < nbtList.size(); i++) {
-            NbtCompound nbtCompound = nbtList.getCompoundOrEmpty(i);
-            int j = nbtCompound.getByte("Slot", (byte)0) & 255;
-            ItemStack itemStack = ItemStack.fromNbt(this.player.getRegistryManager(), nbtCompound).orElse(ItemStack.EMPTY);
-            if (j < this.main.size()) {
-                this.setStack(j, itemStack);
+        for (StackWithSlot stackWithSlot : list) {
+            if (stackWithSlot.isValidSlot(this.main.size())) {
+                this.setStack(stackWithSlot.slot(), stackWithSlot.stack());
             }
         }
     }

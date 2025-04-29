@@ -13,6 +13,7 @@ import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
+import net.minecraft.util.Colors;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 
@@ -99,13 +100,13 @@ public class DeathScreen extends Screen {
         super.render(context, mouseX, mouseY, deltaTicks);
         context.getMatrices().pushMatrix();
         context.getMatrices().scale(2.0F, 2.0F);
-        context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2 / 2, 30, 16777215);
+        context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2 / 2, 30, Colors.WHITE);
         context.getMatrices().popMatrix();
         if (this.message != null) {
-            context.drawCenteredTextWithShadow(this.textRenderer, this.message, this.width / 2, 85, 16777215);
+            context.drawCenteredTextWithShadow(this.textRenderer, this.message, this.width / 2, 85, Colors.WHITE);
         }
 
-        context.drawCenteredTextWithShadow(this.textRenderer, this.scoreText, this.width / 2, 100, 16777215);
+        context.drawCenteredTextWithShadow(this.textRenderer, this.scoreText, this.width / 2, 100, Colors.WHITE);
         if (this.message != null && mouseY > 85 && mouseY < 85 + 9) {
             Style style = this.getTextComponentUnderMouse(mouseX);
             context.drawHoverEvent(this.textRenderer, style, mouseX, mouseY);

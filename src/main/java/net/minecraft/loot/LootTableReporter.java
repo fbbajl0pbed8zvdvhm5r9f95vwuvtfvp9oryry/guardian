@@ -34,28 +34,28 @@ public class LootTableReporter {
         this.referenceStack = referenceStack;
     }
 
-    public LootTableReporter makeChild(String name) {
-        return new LootTableReporter(this.errorReporter.makeChild(name), this.contextType, this.dataLookup, this.referenceStack);
+    public LootTableReporter makeChild(ErrorReporter.Context context) {
+        return new LootTableReporter(this.errorReporter.makeChild(context), this.contextType, this.dataLookup, this.referenceStack);
     }
 
-    public LootTableReporter makeChild(String name, RegistryKey<?> key) {
+    public LootTableReporter makeChild(ErrorReporter.Context context, RegistryKey<?> key) {
         Set<RegistryKey<?>> set = ImmutableSet.<RegistryKey<?>>builder().addAll(this.referenceStack).add(key).build();
-        return new LootTableReporter(this.errorReporter.makeChild(name), this.contextType, this.dataLookup, set);
+        return new LootTableReporter(this.errorReporter.makeChild(context), this.contextType, this.dataLookup, set);
     }
 
     public boolean isInStack(RegistryKey<?> key) {
         return this.referenceStack.contains(key);
     }
 
-    public void report(String message) {
-        this.errorReporter.report(message);
+    public void report(ErrorReporter.Error error) {
+        this.errorReporter.report(error);
     }
 
     public void validateContext(LootContextAware contextAware) {
         Set<ContextParameter<?>> set = contextAware.getAllowedParameters();
         Set<ContextParameter<?>> set2 = Sets.difference(set, this.contextType.getAllowed());
         if (!set2.isEmpty()) {
-            this.errorReporter.report("Parameters " + set2 + " are not provided in this context");
+            this.errorReporter.report(new LootTableReporter.ParametersNotProvidedError(set2));
         }
     }
 
@@ -73,6 +73,34 @@ public class LootTableReporter {
 
     public ErrorReporter getErrorReporter() {
         return this.errorReporter;
+    }
+
+    public record MissingElementError(RegistryKey<?> referenced) implements ErrorReporter.Error {
+        @Override
+        public String getMessage() {
+            return "Missing element " + this.referenced.getValue() + " of type " + this.referenced.getRegistry();
+        }
+    }
+
+    public record ParametersNotProvidedError(Set<ContextParameter<?>> notProvided) implements ErrorReporter.Error {
+        @Override
+        public String getMessage() {
+            return "Parameters " + this.notProvided + " are not provided in this context";
+        }
+    }
+
+    public record RecursionError(RegistryKey<?> referenced) implements ErrorReporter.Error {
+        @Override
+        public String getMessage() {
+            return this.referenced.getValue() + " of type " + this.referenced.getRegistry() + " is recursively called";
+        }
+    }
+
+    public record ReferenceNotAllowedError(RegistryKey<?> referenced) implements ErrorReporter.Error {
+        @Override
+        public String getMessage() {
+            return "Reference to " + this.referenced.getValue() + " of type " + this.referenced.getRegistry() + " was used, but references are not allowed";
+        }
     }
 }
 

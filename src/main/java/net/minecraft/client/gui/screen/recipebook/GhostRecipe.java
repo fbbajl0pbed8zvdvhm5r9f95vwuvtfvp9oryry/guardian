@@ -45,7 +45,6 @@ public class GhostRecipe {
 
     public void draw(DrawContext context, MinecraftClient client, boolean resultHasPadding) {
         this.items.forEach((slot, item) -> {
-            context.pushCheckpoint();
             int i = slot.x;
             int j = slot.y;
             if (item.isResultSlot && resultHasPadding) {
@@ -55,16 +54,11 @@ public class GhostRecipe {
             }
 
             ItemStack itemStack = item.get(this.currentIndexProvider.currentIndex());
-            context.goUpLayer();
             context.drawItemWithoutEntity(itemStack, i, j);
-            context.goUpLayer();
             context.fill(i, j, i + 16, j + 16, 822083583);
             if (item.isResultSlot) {
-                context.goUpLayer();
                 context.drawStackOverlay(client.textRenderer, itemStack, i, j);
             }
-
-            context.popCheckpoint();
         });
     }
 

@@ -11,17 +11,18 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.PageTurnWidget;
-import net.minecraft.client.util.NarratorManager;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.WritableBookContentComponent;
 import net.minecraft.component.type.WrittenBookContentComponent;
 import net.minecraft.item.ItemStack;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.ClickEvent;
+import net.minecraft.text.MutableText;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.StringVisitable;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
+import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 
@@ -32,6 +33,7 @@ public class BookScreen extends Screen {
     public static final int field_32330 = 30;
     private static final int field_52807 = 256;
     private static final int field_52808 = 256;
+    private static final MutableText TITLE_TEXT = Text.translatable("book.view.title");
     public static final BookScreen.Contents EMPTY_PROVIDER = new BookScreen.Contents(List.of());
     public static final Identifier BOOK_TEXTURE = Identifier.ofVanilla("textures/gui/book.png");
     protected static final int MAX_TEXT_WIDTH = 114;
@@ -56,7 +58,7 @@ public class BookScreen extends Screen {
     }
 
     private BookScreen(BookScreen.Contents contents, boolean playPageTurnSound) {
-        super(NarratorManager.EMPTY);
+        super(TITLE_TEXT);
         this.contents = contents;
         this.pageTurnSound = playPageTurnSound;
     }
@@ -88,6 +90,15 @@ public class BookScreen extends Screen {
     protected void init() {
         this.addCloseButton();
         this.addPageButtons();
+    }
+
+    @Override
+    public Text getNarratedTitle() {
+        return ScreenTexts.joinLines(super.getNarratedTitle(), this.getPageIndicatorText(), this.contents.getPage(this.pageIndex));
+    }
+
+    private Text getPageIndicatorText() {
+        return Text.translatable("book.pageIndicator", this.pageIndex + 1, Math.max(this.getPageCount(), 1));
     }
 
     protected void addCloseButton() {
@@ -153,17 +164,17 @@ public class BookScreen extends Screen {
         if (this.cachedPageIndex != this.pageIndex) {
             StringVisitable stringVisitable = this.contents.getPage(this.pageIndex);
             this.cachedPage = this.textRenderer.wrapLines(stringVisitable, 114);
-            this.pageIndexText = Text.translatable("book.pageIndicator", this.pageIndex + 1, Math.max(this.getPageCount(), 1));
+            this.pageIndexText = this.getPageIndicatorText();
         }
 
         this.cachedPageIndex = this.pageIndex;
         int k = this.textRenderer.getWidth(this.pageIndexText);
-        context.drawText(this.textRenderer, this.pageIndexText, i - k + 192 - 44, 18, 0, false);
+        context.drawText(this.textRenderer, this.pageIndexText, i - k + 192 - 44, 18, Colors.BLACK, false);
         int l = Math.min(128 / 9, this.cachedPage.size());
 
         for (int m = 0; m < l; m++) {
             OrderedText orderedText = this.cachedPage.get(m);
-            context.drawText(this.textRenderer, orderedText, i + 36, 32 + m * 9, 0, false);
+            context.drawText(this.textRenderer, orderedText, i + 36, 32 + m * 9, -16777216, false);
         }
 
         Style style = this.getTextStyleAt(mouseX, mouseY);
@@ -175,9 +186,7 @@ public class BookScreen extends Screen {
     @Override
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         this.renderInGameBackground(context);
-        context.goUpLayer();
         context.drawTexture(RenderPipelines.GUI_TEXTURED, BOOK_TEXTURE, (this.width - 192) / 2, 2, 0.0F, 0.0F, 192, 192, 256, 256);
-        context.popLayer();
     }
 
     @Override
@@ -245,8 +254,8 @@ public class BookScreen extends Screen {
             return this.pages.size();
         }
 
-        public StringVisitable getPage(int index) {
-            return index >= 0 && index < this.getPageCount() ? this.pages.get(index) : StringVisitable.EMPTY;
+        public Text getPage(int index) {
+            return index >= 0 && index < this.getPageCount() ? this.pages.get(index) : ScreenTexts.EMPTY;
         }
 
         @Nullable

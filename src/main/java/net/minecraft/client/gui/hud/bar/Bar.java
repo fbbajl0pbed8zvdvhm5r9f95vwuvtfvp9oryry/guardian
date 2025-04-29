@@ -7,6 +7,7 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.client.util.Window;
 import net.minecraft.text.Text;
+import net.minecraft.util.Colors;
 
 @Environment(EnvType.CLIENT)
 public interface Bar {
@@ -39,12 +40,11 @@ public interface Bar {
         Text text = Text.translatable("gui.experience.level", level);
         int i = (context.getScaledWindowWidth() - textRenderer.getWidth(text)) / 2;
         int j = context.getScaledWindowHeight() - 24 - 9 - 2;
-        context.drawText(textRenderer, text, i + 1, j, 0, false);
-        context.drawText(textRenderer, text, i - 1, j, 0, false);
-        context.drawText(textRenderer, text, i, j + 1, 0, false);
-        context.drawText(textRenderer, text, i, j - 1, 0, false);
-        context.goUpLayer();
-        context.drawText(textRenderer, text, i, j, 8453920, false);
+        context.drawText(textRenderer, text, i + 1, j, Colors.BLACK, false);
+        context.drawText(textRenderer, text, i - 1, j, Colors.BLACK, false);
+        context.drawText(textRenderer, text, i, j + 1, Colors.BLACK, false);
+        context.drawText(textRenderer, text, i, j - 1, Colors.BLACK, false);
+        context.drawText(textRenderer, text, i, j, -8323296, false);
     }
 }
 

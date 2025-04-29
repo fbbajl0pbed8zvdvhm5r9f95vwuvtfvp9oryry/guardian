@@ -24,6 +24,8 @@ import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
@@ -76,15 +78,15 @@ public abstract class FishEntity extends WaterCreatureEntity implements Bucketab
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
-        nbt.putBoolean("FromBucket", this.isFromBucket());
+    protected void writeCustomData(WriteView view) {
+        super.writeCustomData(view);
+        view.putBoolean("FromBucket", this.isFromBucket());
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
-        this.setFromBucket(nbt.getBoolean("FromBucket", false));
+    protected void readCustomData(ReadView view) {
+        super.readCustomData(view);
+        this.setFromBucket(view.getBoolean("FromBucket", false));
     }
 
     @Override

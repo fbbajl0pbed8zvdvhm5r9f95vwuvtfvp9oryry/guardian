@@ -21,6 +21,7 @@ import net.minecraft.client.realms.dto.RealmsRegionSelectionPreference;
 import net.minecraft.client.realms.gui.screen.tab.RealmsSettingsTab;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
+import net.minecraft.util.Colors;
 
 @Environment(EnvType.CLIENT)
 public class RealmsRegionPreferenceScreen extends Screen {
@@ -68,8 +69,8 @@ public class RealmsRegionPreferenceScreen extends Screen {
         directionalLayoutWidget2.add(ButtonWidget.builder(ScreenTexts.CANCEL, button -> this.close()).build());
         this.regionList
             .setSelected(this.regionList.children().stream().filter(region -> Objects.equals(region.region, this.currentRegion)).findFirst().orElse(null));
-        this.layout.forEachChild(element -> {
-            ClickableWidget var10000 = this.addDrawableChild(element);
+        this.layout.forEachChild(child -> {
+            ClickableWidget var10000 = this.addDrawableChild(child);
         });
         this.refreshWidgetPositions();
     }
@@ -137,7 +138,7 @@ public class RealmsRegionPreferenceScreen extends Screen {
             public void render(
                 DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
             ) {
-                context.drawTextWithShadow(RealmsRegionPreferenceScreen.this.textRenderer, this.name, x + 5, y + 2, 16777215);
+                context.drawTextWithShadow(RealmsRegionPreferenceScreen.this.textRenderer, this.name, x + 5, y + 2, Colors.WHITE);
                 if (this.region.region() != null && RealmsRegionPreferenceScreen.this.availableRegions.containsKey(this.region.region())) {
                     ServiceQuality serviceQuality = RealmsRegionPreferenceScreen.this.availableRegions
                         .getOrDefault(this.region.region(), ServiceQuality.UNKNOWN);

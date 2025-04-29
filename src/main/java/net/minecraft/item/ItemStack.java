@@ -60,14 +60,11 @@ import net.minecraft.item.consume.UseAction;
 import net.minecraft.item.tooltip.TooltipAppender;
 import net.minecraft.item.tooltip.TooltipData;
 import net.minecraft.item.tooltip.TooltipType;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.RegistryOps;
-import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.registry.tag.TagKey;
@@ -354,10 +351,6 @@ public final class ItemStack implements ComponentHolder {
         return DataResult.success(Unit.INSTANCE);
     }
 
-    public static Optional<ItemStack> fromNbt(RegistryWrapper.WrapperLookup registries, NbtElement nbt) {
-        return CODEC.parse(registries.getOps(NbtOps.INSTANCE), nbt).resultOrPartial(error -> LOGGER.error("Tried to load invalid item: '{}'", error));
-    }
-
     /**
      * {@return whether this item stack is empty}
      */
@@ -520,22 +513,6 @@ public final class ItemStack implements ComponentHolder {
         }
 
         return itemStack;
-    }
-
-    public NbtElement toNbt(RegistryWrapper.WrapperLookup registries, NbtElement prefix) {
-        if (this.isEmpty()) {
-            throw new IllegalStateException("Cannot encode empty ItemStack");
-        } else {
-            return CODEC.encode(this, registries.getOps(NbtOps.INSTANCE), prefix).getOrThrow();
-        }
-    }
-
-    public NbtElement toNbt(RegistryWrapper.WrapperLookup registries) {
-        if (this.isEmpty()) {
-            throw new IllegalStateException("Cannot encode empty ItemStack");
-        } else {
-            return CODEC.encodeStart(registries.getOps(NbtOps.INSTANCE), this).getOrThrow();
-        }
     }
 
     public int getMaxCount() {

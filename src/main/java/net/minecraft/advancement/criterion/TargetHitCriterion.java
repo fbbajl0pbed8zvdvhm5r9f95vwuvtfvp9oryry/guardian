@@ -48,7 +48,7 @@ public class TargetHitCriterion extends AbstractCriterion<TargetHitCriterion.Con
         @Override
         public void validate(LootContextPredicateValidator validator) {
             AbstractCriterion.Conditions.super.validate(validator);
-            validator.validateEntityPredicate(this.projectile, ".projectile");
+            validator.validateEntityPredicate(this.projectile, "projectile");
         }
     }
 }

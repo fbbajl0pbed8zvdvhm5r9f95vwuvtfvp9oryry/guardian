@@ -106,11 +106,6 @@ public abstract class TagProvider<T> implements DataProvider {
             );
     }
 
-    protected TagProvider.ProvidedTagBuilder<T> getOrCreateTagBuilder(TagKey<T> tag) {
-        TagBuilder tagBuilder = this.getTagBuilder(tag);
-        return new TagProvider.ProvidedTagBuilder<>(tagBuilder);
-    }
-
     protected TagBuilder getTagBuilder(TagKey<T> tag) {
         return this.tagBuilders.computeIfAbsent(tag.id(), id -> TagBuilder.create());
     }
@@ -125,51 +120,6 @@ public abstract class TagProvider<T> implements DataProvider {
             this.configure(registries);
             return (RegistryWrapper.WrapperLookup)registries;
         });
-    }
-
-    protected static class ProvidedTagBuilder<T> {
-        private final TagBuilder builder;
-
-        protected ProvidedTagBuilder(TagBuilder builder) {
-            this.builder = builder;
-        }
-
-        public final TagProvider.ProvidedTagBuilder<T> add(RegistryKey<T> key) {
-            this.builder.add(key.getValue());
-            return this;
-        }
-
-        @SafeVarargs
-        public final TagProvider.ProvidedTagBuilder<T> add(RegistryKey<T>... keys) {
-            for (RegistryKey<T> registryKey : keys) {
-                this.builder.add(registryKey.getValue());
-            }
-
-            return this;
-        }
-
-        public final TagProvider.ProvidedTagBuilder<T> add(List<RegistryKey<T>> keys) {
-            for (RegistryKey<T> registryKey : keys) {
-                this.builder.add(registryKey.getValue());
-            }
-
-            return this;
-        }
-
-        public TagProvider.ProvidedTagBuilder<T> addOptional(Identifier id) {
-            this.builder.addOptional(id);
-            return this;
-        }
-
-        public TagProvider.ProvidedTagBuilder<T> addTag(TagKey<T> identifiedTag) {
-            this.builder.addTag(identifiedTag.id());
-            return this;
-        }
-
-        public TagProvider.ProvidedTagBuilder<T> addOptionalTag(Identifier id) {
-            this.builder.addOptionalTag(id);
-            return this;
-        }
     }
 
     @FunctionalInterface

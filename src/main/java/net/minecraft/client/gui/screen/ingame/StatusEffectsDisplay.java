@@ -19,6 +19,7 @@ import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
+import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
@@ -55,7 +56,6 @@ public class StatusEffectsDisplay {
 
             Iterable<StatusEffectInstance> iterable = Ordering.natural().sortedCopy(collection);
             this.drawStatusEffectBackgrounds(context, i, k, iterable, bl);
-            context.goUpLayer();
             this.drawStatusEffectSprites(context, i, k, iterable, bl);
             if (bl) {
                 this.drawStatusEffectDescriptions(context, i, k, iterable);
@@ -114,9 +114,9 @@ public class StatusEffectsDisplay {
 
         for (StatusEffectInstance statusEffectInstance : statusEffects) {
             Text text = this.getStatusEffectDescription(statusEffectInstance);
-            context.drawTextWithShadow(this.parent.getTextRenderer(), text, x + 10 + 18, i + 6, 16777215);
+            context.drawTextWithShadow(this.parent.getTextRenderer(), text, x + 10 + 18, i + 6, Colors.WHITE);
             Text text2 = StatusEffectUtil.getDurationText(statusEffectInstance, 1.0F, this.client.world.getTickManager().getTickRate());
-            context.drawTextWithShadow(this.parent.getTextRenderer(), text2, x + 10 + 18, i + 6 + 10, 8355711);
+            context.drawTextWithShadow(this.parent.getTextRenderer(), text2, x + 10 + 18, i + 6 + 10, -8421505);
             i += height;
         }
     }

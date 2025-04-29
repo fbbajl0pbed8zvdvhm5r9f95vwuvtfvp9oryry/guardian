@@ -14,7 +14,9 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.OrderedText;
+import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
@@ -60,8 +62,7 @@ public class AdvancementToast implements Toast {
         context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, TEXTURE, 0, 0, this.getWidth(), this.getHeight());
         if (advancementDisplay != null) {
             List<OrderedText> list = textRenderer.wrapLines(advancementDisplay.getTitle(), 125);
-            int i = advancementDisplay.getFrame() == AdvancementFrame.CHALLENGE ? -30465 : -256;
-            context.goUpLayer();
+            int i = advancementDisplay.getFrame() == AdvancementFrame.CHALLENGE ? -30465 : Colors.YELLOW;
             if (list.size() == 1) {
                 context.drawText(textRenderer, advancementDisplay.getFrame().getToastText(), 30, 7, i, false);
                 context.drawText(textRenderer, list.get(0), 30, 18, -1, false);
@@ -69,21 +70,20 @@ public class AdvancementToast implements Toast {
                 int j = 1500;
                 float f = 300.0F;
                 if (startTime < 1500L) {
-                    int k = MathHelper.floor(MathHelper.clamp((float)(1500L - startTime) / 300.0F, 0.0F, 1.0F) * 255.0F) << 24 | 67108864;
-                    context.drawText(textRenderer, advancementDisplay.getFrame().getToastText(), 30, 11, i | k, false);
+                    int k = MathHelper.floor(MathHelper.clamp((float)(1500L - startTime) / 300.0F, 0.0F, 1.0F) * 255.0F);
+                    context.drawText(textRenderer, advancementDisplay.getFrame().getToastText(), 30, 11, ColorHelper.withAlpha(k, i), false);
                 } else {
-                    int l = MathHelper.floor(MathHelper.clamp((float)(startTime - 1500L) / 300.0F, 0.0F, 1.0F) * 252.0F) << 24 | 67108864;
+                    int l = MathHelper.floor(MathHelper.clamp((float)(startTime - 1500L) / 300.0F, 0.0F, 1.0F) * 252.0F);
                     int m = this.getHeight() / 2 - list.size() * 9 / 2;
 
                     for (OrderedText orderedText : list) {
-                        context.drawText(textRenderer, orderedText, 30, m, 16777215 | l, false);
+                        context.drawText(textRenderer, orderedText, 30, m, ColorHelper.withAlpha(l, Colors.WHITE), false);
                         m += 9;
                     }
                 }
             }
 
             context.drawItemWithoutEntity(advancementDisplay.getIcon(), 8, 8);
-            context.popLayer();
         }
     }
 }

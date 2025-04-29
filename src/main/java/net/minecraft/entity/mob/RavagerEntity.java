@@ -25,13 +25,14 @@ import net.minecraft.entity.passive.MerchantEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.raid.RaiderEntity;
 import net.minecraft.entity.vehicle.AbstractBoatEntity;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.EntityEffectParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.tag.EntityTypeTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -105,19 +106,19 @@ public class RavagerEntity extends RaiderEntity {
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
-        nbt.putInt("AttackTick", this.attackTick);
-        nbt.putInt("StunTick", this.stunTick);
-        nbt.putInt("RoarTick", this.roarTick);
+    protected void writeCustomData(WriteView view) {
+        super.writeCustomData(view);
+        view.putInt("AttackTick", this.attackTick);
+        view.putInt("StunTick", this.stunTick);
+        view.putInt("RoarTick", this.roarTick);
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
-        this.attackTick = nbt.getInt("AttackTick", 0);
-        this.stunTick = nbt.getInt("StunTick", 0);
-        this.roarTick = nbt.getInt("RoarTick", 0);
+    protected void readCustomData(ReadView view) {
+        super.readCustomData(view);
+        this.attackTick = view.getInt("AttackTick", 0);
+        this.stunTick = view.getInt("StunTick", 0);
+        this.roarTick = view.getInt("RoarTick", 0);
     }
 
     @Override

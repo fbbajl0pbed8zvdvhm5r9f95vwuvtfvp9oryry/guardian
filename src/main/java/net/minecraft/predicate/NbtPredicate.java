@@ -1,5 +1,6 @@
 package net.minecraft.predicate;
 
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import javax.annotation.Nullable;
@@ -15,10 +16,15 @@ import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.StringNbtReader;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.storage.NbtWriteView;
+import net.minecraft.util.ErrorReporter;
+import org.slf4j.Logger;
 
 public record NbtPredicate(NbtCompound nbt) {
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final Codec<NbtPredicate> CODEC = StringNbtReader.NBT_COMPOUND_CODEC.xmap(NbtPredicate::new, NbtPredicate::nbt);
     public static final PacketCodec<ByteBuf, NbtPredicate> PACKET_CODEC = PacketCodecs.NBT_COMPOUND.xmap(NbtPredicate::new, NbtPredicate::nbt);
+    public static final String SELECTED_ITEM_KEY = "SelectedItem";
 
     public boolean test(ComponentsAccess components) {
         NbtComponent nbtComponent = components.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT);
@@ -34,15 +40,18 @@ public record NbtPredicate(NbtCompound nbt) {
     }
 
     public static NbtCompound entityToNbt(Entity entity) {
-        NbtCompound nbtCompound = entity.writeNbt(new NbtCompound());
-        if (entity instanceof PlayerEntity playerEntity) {
-            ItemStack itemStack = playerEntity.getInventory().getSelectedStack();
-            if (!itemStack.isEmpty()) {
-                nbtCompound.put("SelectedItem", itemStack.toNbt(entity.getRegistryManager()));
+        try (ErrorReporter.Logging logging = new ErrorReporter.Logging(entity.getErrorReporterContext(), LOGGER)) {
+            NbtWriteView nbtWriteView = NbtWriteView.create(logging, entity.getRegistryManager());
+            entity.writeData(nbtWriteView);
+            if (entity instanceof PlayerEntity playerEntity) {
+                ItemStack itemStack = playerEntity.getInventory().getSelectedStack();
+                if (!itemStack.isEmpty()) {
+                    nbtWriteView.put("SelectedItem", ItemStack.CODEC, itemStack);
+                }
             }
-        }
 
-        return nbtCompound;
+            return nbtWriteView.getNbt();
+        }
     }
 }
 

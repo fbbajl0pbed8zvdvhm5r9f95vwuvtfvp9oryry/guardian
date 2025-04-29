@@ -364,7 +364,7 @@ public abstract class RecipeGenerator {
     protected void offerDriedGhast(ItemConvertible output) {
         this.createShaped(RecipeCategory.BUILDING_BLOCKS, output, 1)
             .input('#', Items.GHAST_TEAR)
-            .input('X', Items.BONE_BLOCK)
+            .input('X', Items.SOUL_SAND)
             .pattern("###")
             .pattern("#X#")
             .pattern("###")

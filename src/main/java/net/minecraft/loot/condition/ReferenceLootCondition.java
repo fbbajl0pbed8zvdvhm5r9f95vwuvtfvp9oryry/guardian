@@ -8,6 +8,7 @@ import net.minecraft.loot.context.LootContext;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.util.ErrorReporter;
 import org.slf4j.Logger;
 
 public record ReferenceLootCondition(RegistryKey<LootCondition> id) implements LootCondition {
@@ -25,16 +26,16 @@ public record ReferenceLootCondition(RegistryKey<LootCondition> id) implements L
     @Override
     public void validate(LootTableReporter reporter) {
         if (!reporter.canUseReferences()) {
-            reporter.report("Uses reference to " + this.id.getValue() + ", but references are not allowed");
+            reporter.report(new LootTableReporter.ReferenceNotAllowedError(this.id));
         } else if (reporter.isInStack(this.id)) {
-            reporter.report("Condition " + this.id.getValue() + " is recursively called");
+            reporter.report(new LootTableReporter.RecursionError(this.id));
         } else {
             LootCondition.super.validate(reporter);
             reporter.getDataLookup()
                 .getOptionalEntry(this.id)
                 .ifPresentOrElse(
-                    entry -> entry.value().validate(reporter.makeChild(".{" + this.id.getValue() + "}", this.id)),
-                    () -> reporter.report("Unknown condition table called " + this.id.getValue())
+                    entry -> entry.value().validate(reporter.makeChild(new ErrorReporter.ReferenceLootTableContext(this.id), this.id)),
+                    () -> reporter.report(new LootTableReporter.MissingElementError(this.id))
                 );
         }
     }

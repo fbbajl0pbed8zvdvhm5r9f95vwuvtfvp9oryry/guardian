@@ -9,6 +9,7 @@ import net.minecraft.client.texture.GlTexture;
 import net.minecraft.util.StringHelper;
 import org.lwjgl.opengl.EXTDebugLabel;
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL43;
 import org.lwjgl.opengl.GLCapabilities;
 import org.lwjgl.opengl.KHRDebug;
 import org.slf4j.Logger;
@@ -130,7 +131,7 @@ public abstract class DebugLabelManager {
 
         @Override
         public void pushDebugGroup(Supplier<String> labelGetter) {
-            KHRDebug.glPushDebugGroup(33354, 0, labelGetter.get());
+            KHRDebug.glPushDebugGroup(GL43.GL_DEBUG_SOURCE_APPLICATION, 0, labelGetter.get());
         }
 
         @Override

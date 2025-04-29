@@ -160,7 +160,7 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
             this.dotIndex++;
         }
 
-        context.drawTextWithShadow(this.textRenderer, DOTS[this.dotIndex % DOTS.length], this.width / 2 + i / 2 + 5, 50, -1);
+        context.drawTextWithShadow(this.textRenderer, DOTS[this.dotIndex % DOTS.length], this.width / 2 + i / 2 + 5, 50, Colors.WHITE);
     }
 
     private void drawProgressBar(DrawContext context) {
@@ -196,7 +196,11 @@ public class RealmsDownloadLatestWorldScreen extends RealmsScreen {
         if (bytesPerSecond > 0L) {
             int i = this.textRenderer.getWidth(this.progress);
             context.drawTextWithShadow(
-                this.textRenderer, Text.translatable("mco.download.speed", SizeUnit.getUserFriendlyString(bytesPerSecond)), this.width / 2 + i / 2 + 15, 84, -1
+                this.textRenderer,
+                Text.translatable("mco.download.speed", SizeUnit.getUserFriendlyString(bytesPerSecond)),
+                this.width / 2 + i / 2 + 15,
+                84,
+                Colors.WHITE
             );
         }
     }

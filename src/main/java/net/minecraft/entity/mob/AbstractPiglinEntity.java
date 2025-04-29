@@ -14,9 +14,10 @@ import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.network.DebugInfoSender;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.world.World;
 
 public abstract class AbstractPiglinEntity extends HostileEntity {
@@ -25,6 +26,7 @@ public abstract class AbstractPiglinEntity extends HostileEntity {
     );
     public static final int TIME_TO_ZOMBIFY = 300;
     private static final boolean DEFAULT_IS_IMMUNE_TO_ZOMBIFICATION = false;
+    private static final boolean field_60362 = true;
     private static final int DEFAULT_TIME_IN_OVERWORLD = 0;
     protected int timeInOverworld = 0;
 
@@ -59,21 +61,18 @@ public abstract class AbstractPiglinEntity extends HostileEntity {
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
-        nbt.putBoolean("IsImmuneToZombification", this.isImmuneToZombification());
-        nbt.putInt("TimeInOverworld", this.timeInOverworld);
+    protected void writeCustomData(WriteView view) {
+        super.writeCustomData(view);
+        view.putBoolean("IsImmuneToZombification", this.isImmuneToZombification());
+        view.putInt("TimeInOverworld", this.timeInOverworld);
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
-        if (!nbt.contains("CanPickUpLoot")) {
-            this.setCanPickUpLoot(true);
-        }
-
-        this.setImmuneToZombification(nbt.getBoolean("IsImmuneToZombification", false));
-        this.timeInOverworld = nbt.getInt("TimeInOverworld", 0);
+    protected void readCustomData(ReadView view) {
+        super.readCustomData(view);
+        this.setCanPickUpLoot(view.getBoolean("CanPickUpLoot", true));
+        this.setImmuneToZombification(view.getBoolean("IsImmuneToZombification", false));
+        this.timeInOverworld = view.getInt("TimeInOverworld", 0);
     }
 
     @Override

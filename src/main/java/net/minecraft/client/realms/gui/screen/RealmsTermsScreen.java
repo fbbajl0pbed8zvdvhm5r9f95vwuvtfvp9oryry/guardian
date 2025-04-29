@@ -90,14 +90,16 @@ public class RealmsTermsScreen extends RealmsScreen {
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
         context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 17, Colors.WHITE);
-        context.drawTextWithShadow(this.textRenderer, SENTENCE_ONE_TEXT, this.width / 2 - 120, row(5), -1);
+        context.drawTextWithShadow(this.textRenderer, SENTENCE_ONE_TEXT, this.width / 2 - 120, row(5), Colors.WHITE);
         int i = this.textRenderer.getWidth(SENTENCE_ONE_TEXT);
         int j = this.width / 2 - 121 + i;
         int k = row(5);
         int l = j + this.textRenderer.getWidth(SENTENCE_TWO_TEXT) + 1;
         int m = k + 1 + 9;
         this.onLink = j <= mouseX && mouseX <= l && k <= mouseY && mouseY <= m;
-        context.drawTextWithShadow(this.textRenderer, SENTENCE_TWO_TEXT, this.width / 2 - 120 + i, row(5), this.onLink ? 7107012 : 3368635);
+        context.drawTextWithShadow(
+            this.textRenderer, SENTENCE_TWO_TEXT, this.width / 2 - 120 + i, row(5), this.onLink ? RealmsScreen.PURPLE : RealmsScreen.BLUE
+        );
     }
 }
 

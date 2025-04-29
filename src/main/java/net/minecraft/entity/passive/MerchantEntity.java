@@ -19,12 +19,12 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.inventory.StackReference;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.village.Merchant;
@@ -156,23 +156,23 @@ public abstract class MerchantEntity extends PassiveEntity implements InventoryO
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
+    protected void writeCustomData(WriteView view) {
+        super.writeCustomData(view);
         if (!this.getWorld().isClient) {
             TradeOfferList tradeOfferList = this.getOffers();
             if (!tradeOfferList.isEmpty()) {
-                nbt.put("Offers", TradeOfferList.CODEC, this.getRegistryManager().getOps(NbtOps.INSTANCE), tradeOfferList);
+                view.put("Offers", TradeOfferList.CODEC, tradeOfferList);
             }
         }
 
-        this.writeInventory(nbt, this.getRegistryManager());
+        this.writeInventory(view);
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
-        this.offers = nbt.get("Offers", TradeOfferList.CODEC, this.getRegistryManager().getOps(NbtOps.INSTANCE)).orElse(null);
-        this.readInventory(nbt, this.getRegistryManager());
+    protected void readCustomData(ReadView view) {
+        super.readCustomData(view);
+        this.offers = view.read("Offers", TradeOfferList.CODEC).orElse(null);
+        this.readInventory(view);
     }
 
     @Nullable

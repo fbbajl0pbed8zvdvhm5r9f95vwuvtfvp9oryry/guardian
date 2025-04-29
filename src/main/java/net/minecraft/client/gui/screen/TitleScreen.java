@@ -10,7 +10,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.Element;
 import net.minecraft.client.gui.LogoDrawer;
 import net.minecraft.client.gui.RotatingCubeMapRenderer;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
@@ -23,7 +22,6 @@ import net.minecraft.client.gui.screen.world.CreateWorldScreen;
 import net.minecraft.client.gui.screen.world.SelectWorldScreen;
 import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.PressableTextWidget;
 import net.minecraft.client.gui.widget.TextIconButtonWidget;
 import net.minecraft.client.realms.gui.screen.RealmsMainScreen;
@@ -34,7 +32,9 @@ import net.minecraft.client.toast.SystemToast;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.text.Text;
+import net.minecraft.util.Colors;
 import net.minecraft.util.Util;
+import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.gen.GeneratorOptions;
 import net.minecraft.world.gen.WorldPresets;
@@ -47,7 +47,6 @@ public class TitleScreen extends Screen {
     private static final Text NARRATOR_SCREEN_TITLE = Text.translatable("narrator.screen.title");
     private static final Text COPYRIGHT = Text.translatable("title.credits");
     private static final String DEMO_WORLD_NAME = "Demo_World";
-    private static final float field_49900 = 2000.0F;
     @Nullable
     private SplashTextRenderer splashText;
     @Nullable
@@ -288,48 +287,26 @@ public class TitleScreen extends Screen {
         }
 
         this.renderPanoramaBackground(context, deltaTicks);
-        int i = MathHelper.ceil(f * 255.0F) << 24;
-        if ((i & -67108864) == 0) {
-            if (this.logoDrawer.shouldIgnoreAlpha()) {
-                context.goUpLayer();
-                this.logoDrawer.draw(context, this.width, 1.0F);
-                context.popLayer();
-            }
-        } else {
-            context.pushCheckpoint();
-            context.goUpLayer();
-            super.render(context, mouseX, mouseY, deltaTicks);
-            this.logoDrawer.draw(context, this.width, f);
-            if (this.splashText != null && !this.client.options.getHideSplashTexts().getValue()) {
-                context.goUpLayer();
-                this.splashText.render(context, this.width, this.textRenderer, i);
-            }
-
-            String string = "Minecraft " + SharedConstants.getGameVersion().name();
-            if (this.client.isDemo()) {
-                string = string + " Demo";
-            } else {
-                string = string + ("release".equalsIgnoreCase(this.client.getVersionType()) ? "" : "/" + this.client.getVersionType());
-            }
-
-            if (MinecraftClient.getModStatus().isModded()) {
-                string = string + I18n.translate("menu.modded");
-            }
-
-            context.drawTextWithShadow(this.textRenderer, string, 2, this.height - 10, 16777215 | i);
-            if (this.isRealmsNotificationsGuiDisplayed() && f >= 1.0F) {
-                this.realmsNotificationGui.render(context, mouseX, mouseY, deltaTicks);
-            }
-
-            context.popCheckpoint();
+        super.render(context, mouseX, mouseY, deltaTicks);
+        this.logoDrawer.draw(context, this.width, this.logoDrawer.shouldIgnoreAlpha() ? 1.0F : f);
+        if (this.splashText != null && !this.client.options.getHideSplashTexts().getValue()) {
+            this.splashText.render(context, this.width, this.textRenderer, f);
         }
-    }
 
-    private void setWidgetAlpha(float alpha) {
-        for (Element element : this.children()) {
-            if (element instanceof ClickableWidget clickableWidget) {
-                clickableWidget.setAlpha(alpha);
-            }
+        String string = "Minecraft " + SharedConstants.getGameVersion().name();
+        if (this.client.isDemo()) {
+            string = string + " Demo";
+        } else {
+            string = string + ("release".equalsIgnoreCase(this.client.getVersionType()) ? "" : "/" + this.client.getVersionType());
+        }
+
+        if (MinecraftClient.getModStatus().isModded()) {
+            string = string + I18n.translate("menu.modded");
+        }
+
+        context.drawTextWithShadow(this.textRenderer, string, 2, this.height - 10, ColorHelper.withAlpha(f, Colors.WHITE));
+        if (this.isRealmsNotificationsGuiDisplayed() && f >= 1.0F) {
+            this.realmsNotificationGui.render(context, mouseX, mouseY, deltaTicks);
         }
     }
 

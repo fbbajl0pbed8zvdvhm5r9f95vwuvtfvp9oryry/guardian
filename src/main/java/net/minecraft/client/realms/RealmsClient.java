@@ -2,7 +2,6 @@ package net.minecraft.client.realms;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
-import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 import com.mojang.util.UndashedUuid;
 import java.net.URI;
@@ -50,6 +49,7 @@ import net.minecraft.client.realms.exception.RealmsServiceException;
 import net.minecraft.client.realms.exception.RetryCallException;
 import net.minecraft.client.realms.gui.screen.RealmsMainScreen;
 import net.minecraft.client.realms.util.UploadTokenCache;
+import net.minecraft.util.LenientJsonParser;
 import net.minecraft.util.Util;
 import org.slf4j.Logger;
 
@@ -155,7 +155,7 @@ public class RealmsClient {
 
         try {
             String string2 = this.execute(Request.get(string, 5000, 10000));
-            JsonArray jsonArray = JsonParser.parseString(string2).getAsJsonArray();
+            JsonArray jsonArray = LenientJsonParser.parse(string2).getAsJsonArray();
             Set<String> set = jsonArray.asList().stream().map(JsonElement::getAsString).collect(Collectors.toSet());
             LOGGER.debug("Fetched Realms feature flags: {}", set);
             return set;

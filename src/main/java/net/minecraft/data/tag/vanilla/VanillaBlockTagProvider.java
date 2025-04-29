@@ -4,10 +4,14 @@ import java.util.concurrent.CompletableFuture;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.data.DataOutput;
+import net.minecraft.data.tag.ProvidedTagBuilder;
 import net.minecraft.data.tag.ValueLookupTagProvider;
+import net.minecraft.item.Item;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.BlockTags;
+import net.minecraft.registry.tag.TagKey;
 
 public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
     public VanillaBlockTagProvider(DataOutput output, CompletableFuture<RegistryWrapper.WrapperLookup> registriesFuture) {
@@ -16,127 +20,13 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
 
     @Override
     protected void configure(RegistryWrapper.WrapperLookup registries) {
-        Block[] blocks = new Block[]{
-            Blocks.DANDELION,
-            Blocks.OPEN_EYEBLOSSOM,
-            Blocks.POPPY,
-            Blocks.BLUE_ORCHID,
-            Blocks.ALLIUM,
-            Blocks.AZURE_BLUET,
-            Blocks.RED_TULIP,
-            Blocks.ORANGE_TULIP,
-            Blocks.WHITE_TULIP,
-            Blocks.PINK_TULIP,
-            Blocks.OXEYE_DAISY,
-            Blocks.CORNFLOWER,
-            Blocks.LILY_OF_THE_VALLEY,
-            Blocks.WITHER_ROSE,
-            Blocks.TORCHFLOWER
-        };
-        Block[] blocks2 = new Block[]{
-            Blocks.SUNFLOWER,
-            Blocks.LILAC,
-            Blocks.PEONY,
-            Blocks.ROSE_BUSH,
-            Blocks.PITCHER_PLANT,
-            Blocks.FLOWERING_AZALEA_LEAVES,
-            Blocks.FLOWERING_AZALEA,
-            Blocks.MANGROVE_PROPAGULE,
-            Blocks.CHERRY_LEAVES,
-            Blocks.PINK_PETALS,
-            Blocks.WILDFLOWERS,
-            Blocks.CHORUS_FLOWER,
-            Blocks.SPORE_BLOSSOM,
-            Blocks.CACTUS_FLOWER
-        };
-        this.getOrCreateTagBuilder(BlockTags.WOOL)
-            .add(
-                Blocks.WHITE_WOOL,
-                Blocks.ORANGE_WOOL,
-                Blocks.MAGENTA_WOOL,
-                Blocks.LIGHT_BLUE_WOOL,
-                Blocks.YELLOW_WOOL,
-                Blocks.LIME_WOOL,
-                Blocks.PINK_WOOL,
-                Blocks.GRAY_WOOL,
-                Blocks.LIGHT_GRAY_WOOL,
-                Blocks.CYAN_WOOL,
-                Blocks.PURPLE_WOOL,
-                Blocks.BLUE_WOOL,
-                Blocks.BROWN_WOOL,
-                Blocks.GREEN_WOOL,
-                Blocks.RED_WOOL,
-                Blocks.BLACK_WOOL
-            );
-        this.getOrCreateTagBuilder(BlockTags.PLANKS)
-            .add(
-                Blocks.OAK_PLANKS,
-                Blocks.SPRUCE_PLANKS,
-                Blocks.BIRCH_PLANKS,
-                Blocks.JUNGLE_PLANKS,
-                Blocks.ACACIA_PLANKS,
-                Blocks.DARK_OAK_PLANKS,
-                Blocks.PALE_OAK_PLANKS,
-                Blocks.CRIMSON_PLANKS,
-                Blocks.WARPED_PLANKS,
-                Blocks.MANGROVE_PLANKS,
-                Blocks.BAMBOO_PLANKS,
-                Blocks.CHERRY_PLANKS
-            );
-        this.getOrCreateTagBuilder(BlockTags.STONE_BRICKS)
-            .add(Blocks.STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.CHISELED_STONE_BRICKS);
-        this.getOrCreateTagBuilder(BlockTags.WOODEN_BUTTONS)
-            .add(
-                Blocks.OAK_BUTTON,
-                Blocks.SPRUCE_BUTTON,
-                Blocks.BIRCH_BUTTON,
-                Blocks.JUNGLE_BUTTON,
-                Blocks.ACACIA_BUTTON,
-                Blocks.DARK_OAK_BUTTON,
-                Blocks.PALE_OAK_BUTTON,
-                Blocks.CRIMSON_BUTTON,
-                Blocks.WARPED_BUTTON,
-                Blocks.MANGROVE_BUTTON,
-                Blocks.BAMBOO_BUTTON,
-                Blocks.CHERRY_BUTTON
-            );
-        this.getOrCreateTagBuilder(BlockTags.STONE_BUTTONS).add(Blocks.STONE_BUTTON, Blocks.POLISHED_BLACKSTONE_BUTTON);
-        this.getOrCreateTagBuilder(BlockTags.BUTTONS).addTag(BlockTags.WOODEN_BUTTONS).addTag(BlockTags.STONE_BUTTONS);
-        this.getOrCreateTagBuilder(BlockTags.WOOL_CARPETS)
-            .add(
-                Blocks.WHITE_CARPET,
-                Blocks.ORANGE_CARPET,
-                Blocks.MAGENTA_CARPET,
-                Blocks.LIGHT_BLUE_CARPET,
-                Blocks.YELLOW_CARPET,
-                Blocks.LIME_CARPET,
-                Blocks.PINK_CARPET,
-                Blocks.GRAY_CARPET,
-                Blocks.LIGHT_GRAY_CARPET,
-                Blocks.CYAN_CARPET,
-                Blocks.PURPLE_CARPET,
-                Blocks.BLUE_CARPET,
-                Blocks.BROWN_CARPET,
-                Blocks.GREEN_CARPET,
-                Blocks.RED_CARPET,
-                Blocks.BLACK_CARPET
-            );
-        this.getOrCreateTagBuilder(BlockTags.WOODEN_DOORS)
-            .add(
-                Blocks.OAK_DOOR,
-                Blocks.SPRUCE_DOOR,
-                Blocks.BIRCH_DOOR,
-                Blocks.JUNGLE_DOOR,
-                Blocks.ACACIA_DOOR,
-                Blocks.DARK_OAK_DOOR,
-                Blocks.PALE_OAK_DOOR,
-                Blocks.CRIMSON_DOOR,
-                Blocks.WARPED_DOOR,
-                Blocks.MANGROVE_DOOR,
-                Blocks.BAMBOO_DOOR,
-                Blocks.CHERRY_DOOR
-            );
-        this.getOrCreateTagBuilder(BlockTags.MOB_INTERACTABLE_DOORS)
+        (new VanillaBlockItemTags() {
+            @Override
+            protected ProvidedTagBuilder<Block, Block> builder(TagKey<Block> blockTag, TagKey<Item> itemTag) {
+                return VanillaBlockTagProvider.this.builder(blockTag);
+            }
+        }).configure();
+        this.builder(BlockTags.MOB_INTERACTABLE_DOORS)
             .addTag(BlockTags.WOODEN_DOORS)
             .add(
                 Blocks.COPPER_DOOR,
@@ -148,106 +38,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.WAXED_WEATHERED_COPPER_DOOR,
                 Blocks.WAXED_OXIDIZED_COPPER_DOOR
             );
-        this.getOrCreateTagBuilder(BlockTags.WOODEN_STAIRS)
-            .add(
-                Blocks.OAK_STAIRS,
-                Blocks.SPRUCE_STAIRS,
-                Blocks.BIRCH_STAIRS,
-                Blocks.JUNGLE_STAIRS,
-                Blocks.ACACIA_STAIRS,
-                Blocks.DARK_OAK_STAIRS,
-                Blocks.PALE_OAK_STAIRS,
-                Blocks.CRIMSON_STAIRS,
-                Blocks.WARPED_STAIRS,
-                Blocks.MANGROVE_STAIRS,
-                Blocks.BAMBOO_STAIRS,
-                Blocks.CHERRY_STAIRS
-            );
-        this.getOrCreateTagBuilder(BlockTags.WOODEN_SLABS)
-            .add(
-                Blocks.OAK_SLAB,
-                Blocks.SPRUCE_SLAB,
-                Blocks.BIRCH_SLAB,
-                Blocks.JUNGLE_SLAB,
-                Blocks.ACACIA_SLAB,
-                Blocks.DARK_OAK_SLAB,
-                Blocks.PALE_OAK_SLAB,
-                Blocks.CRIMSON_SLAB,
-                Blocks.WARPED_SLAB,
-                Blocks.MANGROVE_SLAB,
-                Blocks.BAMBOO_SLAB,
-                Blocks.CHERRY_SLAB
-            );
-        this.getOrCreateTagBuilder(BlockTags.WOODEN_FENCES)
-            .add(
-                Blocks.OAK_FENCE,
-                Blocks.ACACIA_FENCE,
-                Blocks.DARK_OAK_FENCE,
-                Blocks.PALE_OAK_FENCE,
-                Blocks.SPRUCE_FENCE,
-                Blocks.BIRCH_FENCE,
-                Blocks.JUNGLE_FENCE,
-                Blocks.CRIMSON_FENCE,
-                Blocks.WARPED_FENCE,
-                Blocks.MANGROVE_FENCE,
-                Blocks.BAMBOO_FENCE,
-                Blocks.CHERRY_FENCE
-            );
-        this.getOrCreateTagBuilder(BlockTags.DOORS)
-            .addTag(BlockTags.WOODEN_DOORS)
-            .add(
-                Blocks.COPPER_DOOR,
-                Blocks.EXPOSED_COPPER_DOOR,
-                Blocks.WEATHERED_COPPER_DOOR,
-                Blocks.OXIDIZED_COPPER_DOOR,
-                Blocks.WAXED_COPPER_DOOR,
-                Blocks.WAXED_EXPOSED_COPPER_DOOR,
-                Blocks.WAXED_WEATHERED_COPPER_DOOR,
-                Blocks.WAXED_OXIDIZED_COPPER_DOOR,
-                Blocks.IRON_DOOR
-            );
-        this.getOrCreateTagBuilder(BlockTags.SAPLINGS)
-            .add(
-                Blocks.OAK_SAPLING,
-                Blocks.SPRUCE_SAPLING,
-                Blocks.BIRCH_SAPLING,
-                Blocks.JUNGLE_SAPLING,
-                Blocks.ACACIA_SAPLING,
-                Blocks.DARK_OAK_SAPLING,
-                Blocks.PALE_OAK_SAPLING,
-                Blocks.AZALEA,
-                Blocks.FLOWERING_AZALEA,
-                Blocks.MANGROVE_PROPAGULE,
-                Blocks.CHERRY_SAPLING
-            );
-        this.getOrCreateTagBuilder(BlockTags.BAMBOO_BLOCKS).add(Blocks.BAMBOO_BLOCK, Blocks.STRIPPED_BAMBOO_BLOCK);
-        this.getOrCreateTagBuilder(BlockTags.DARK_OAK_LOGS)
-            .add(Blocks.DARK_OAK_LOG, Blocks.DARK_OAK_WOOD, Blocks.STRIPPED_DARK_OAK_LOG, Blocks.STRIPPED_DARK_OAK_WOOD);
-        this.getOrCreateTagBuilder(BlockTags.PALE_OAK_LOGS)
-            .add(Blocks.PALE_OAK_LOG, Blocks.PALE_OAK_WOOD, Blocks.STRIPPED_PALE_OAK_LOG, Blocks.STRIPPED_PALE_OAK_WOOD);
-        this.getOrCreateTagBuilder(BlockTags.OAK_LOGS).add(Blocks.OAK_LOG, Blocks.OAK_WOOD, Blocks.STRIPPED_OAK_LOG, Blocks.STRIPPED_OAK_WOOD);
-        this.getOrCreateTagBuilder(BlockTags.ACACIA_LOGS).add(Blocks.ACACIA_LOG, Blocks.ACACIA_WOOD, Blocks.STRIPPED_ACACIA_LOG, Blocks.STRIPPED_ACACIA_WOOD);
-        this.getOrCreateTagBuilder(BlockTags.BIRCH_LOGS).add(Blocks.BIRCH_LOG, Blocks.BIRCH_WOOD, Blocks.STRIPPED_BIRCH_LOG, Blocks.STRIPPED_BIRCH_WOOD);
-        this.getOrCreateTagBuilder(BlockTags.JUNGLE_LOGS).add(Blocks.JUNGLE_LOG, Blocks.JUNGLE_WOOD, Blocks.STRIPPED_JUNGLE_LOG, Blocks.STRIPPED_JUNGLE_WOOD);
-        this.getOrCreateTagBuilder(BlockTags.SPRUCE_LOGS).add(Blocks.SPRUCE_LOG, Blocks.SPRUCE_WOOD, Blocks.STRIPPED_SPRUCE_LOG, Blocks.STRIPPED_SPRUCE_WOOD);
-        this.getOrCreateTagBuilder(BlockTags.CRIMSON_STEMS)
-            .add(Blocks.CRIMSON_STEM, Blocks.STRIPPED_CRIMSON_STEM, Blocks.CRIMSON_HYPHAE, Blocks.STRIPPED_CRIMSON_HYPHAE);
-        this.getOrCreateTagBuilder(BlockTags.WARPED_STEMS)
-            .add(Blocks.WARPED_STEM, Blocks.STRIPPED_WARPED_STEM, Blocks.WARPED_HYPHAE, Blocks.STRIPPED_WARPED_HYPHAE);
-        this.getOrCreateTagBuilder(BlockTags.MANGROVE_LOGS)
-            .add(Blocks.MANGROVE_LOG, Blocks.MANGROVE_WOOD, Blocks.STRIPPED_MANGROVE_LOG, Blocks.STRIPPED_MANGROVE_WOOD);
-        this.getOrCreateTagBuilder(BlockTags.CHERRY_LOGS).add(Blocks.CHERRY_LOG, Blocks.CHERRY_WOOD, Blocks.STRIPPED_CHERRY_LOG, Blocks.STRIPPED_CHERRY_WOOD);
-        this.getOrCreateTagBuilder(BlockTags.LOGS_THAT_BURN)
-            .addTag(BlockTags.DARK_OAK_LOGS)
-            .addTag(BlockTags.PALE_OAK_LOGS)
-            .addTag(BlockTags.OAK_LOGS)
-            .addTag(BlockTags.ACACIA_LOGS)
-            .addTag(BlockTags.BIRCH_LOGS)
-            .addTag(BlockTags.JUNGLE_LOGS)
-            .addTag(BlockTags.SPRUCE_LOGS)
-            .addTag(BlockTags.MANGROVE_LOGS)
-            .addTag(BlockTags.CHERRY_LOGS);
-        this.getOrCreateTagBuilder(BlockTags.OVERWORLD_NATURAL_LOGS)
+        this.builder(BlockTags.OVERWORLD_NATURAL_LOGS)
             .add(Blocks.ACACIA_LOG)
             .add(Blocks.BIRCH_LOG)
             .add(Blocks.OAK_LOG)
@@ -257,23 +48,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
             .add(Blocks.PALE_OAK_LOG)
             .add(Blocks.MANGROVE_LOG)
             .add(Blocks.CHERRY_LOG);
-        this.getOrCreateTagBuilder(BlockTags.LOGS).addTag(BlockTags.LOGS_THAT_BURN).addTag(BlockTags.CRIMSON_STEMS).addTag(BlockTags.WARPED_STEMS);
-        this.getOrCreateTagBuilder(BlockTags.ANVIL).add(Blocks.ANVIL, Blocks.CHIPPED_ANVIL, Blocks.DAMAGED_ANVIL);
-        this.getOrCreateTagBuilder(BlockTags.SMALL_FLOWERS).add(blocks).add(Blocks.CLOSED_EYEBLOSSOM);
-        this.getOrCreateTagBuilder(BlockTags.DIRT)
-            .add(
-                Blocks.DIRT,
-                Blocks.GRASS_BLOCK,
-                Blocks.PODZOL,
-                Blocks.COARSE_DIRT,
-                Blocks.MYCELIUM,
-                Blocks.ROOTED_DIRT,
-                Blocks.MOSS_BLOCK,
-                Blocks.PALE_MOSS_BLOCK,
-                Blocks.MUD,
-                Blocks.MUDDY_MANGROVE_ROOTS
-            );
-        this.getOrCreateTagBuilder(BlockTags.ENDERMAN_HOLDABLE)
+        this.builder(BlockTags.ENDERMAN_HOLDABLE)
             .addTag(BlockTags.SMALL_FLOWERS)
             .addTag(BlockTags.DIRT)
             .add(
@@ -296,7 +71,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.WARPED_ROOTS,
                 Blocks.CACTUS_FLOWER
             );
-        this.getOrCreateTagBuilder(BlockTags.FLOWER_POTS)
+        this.builder(BlockTags.FLOWER_POTS)
             .add(
                 Blocks.FLOWER_POT,
                 Blocks.POTTED_OPEN_EYEBLOSSOM,
@@ -337,7 +112,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.POTTED_CHERRY_SAPLING,
                 Blocks.POTTED_TORCHFLOWER
             );
-        this.getOrCreateTagBuilder(BlockTags.BANNERS)
+        this.builder(BlockTags.BANNERS)
             .add(
                 Blocks.WHITE_BANNER,
                 Blocks.ORANGE_BANNER,
@@ -372,188 +147,22 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.RED_WALL_BANNER,
                 Blocks.BLACK_WALL_BANNER
             );
-        this.getOrCreateTagBuilder(BlockTags.WOODEN_PRESSURE_PLATES)
-            .add(
-                Blocks.OAK_PRESSURE_PLATE,
-                Blocks.SPRUCE_PRESSURE_PLATE,
-                Blocks.BIRCH_PRESSURE_PLATE,
-                Blocks.JUNGLE_PRESSURE_PLATE,
-                Blocks.ACACIA_PRESSURE_PLATE,
-                Blocks.DARK_OAK_PRESSURE_PLATE,
-                Blocks.PALE_OAK_PRESSURE_PLATE,
-                Blocks.CRIMSON_PRESSURE_PLATE,
-                Blocks.WARPED_PRESSURE_PLATE,
-                Blocks.MANGROVE_PRESSURE_PLATE,
-                Blocks.BAMBOO_PRESSURE_PLATE,
-                Blocks.CHERRY_PRESSURE_PLATE
-            );
-        this.getOrCreateTagBuilder(BlockTags.STONE_PRESSURE_PLATES).add(Blocks.STONE_PRESSURE_PLATE, Blocks.POLISHED_BLACKSTONE_PRESSURE_PLATE);
-        this.getOrCreateTagBuilder(BlockTags.PRESSURE_PLATES)
+        this.builder(BlockTags.STONE_PRESSURE_PLATES).add(Blocks.STONE_PRESSURE_PLATE, Blocks.POLISHED_BLACKSTONE_PRESSURE_PLATE);
+        this.builder(BlockTags.PRESSURE_PLATES)
             .add(Blocks.LIGHT_WEIGHTED_PRESSURE_PLATE, Blocks.HEAVY_WEIGHTED_PRESSURE_PLATE)
             .addTag(BlockTags.WOODEN_PRESSURE_PLATES)
             .addTag(BlockTags.STONE_PRESSURE_PLATES);
-        this.getOrCreateTagBuilder(BlockTags.STAIRS)
-            .addTag(BlockTags.WOODEN_STAIRS)
-            .add(Blocks.BAMBOO_MOSAIC_STAIRS)
-            .add(
-                Blocks.COBBLESTONE_STAIRS,
-                Blocks.SANDSTONE_STAIRS,
-                Blocks.NETHER_BRICK_STAIRS,
-                Blocks.STONE_BRICK_STAIRS,
-                Blocks.BRICK_STAIRS,
-                Blocks.PURPUR_STAIRS,
-                Blocks.QUARTZ_STAIRS,
-                Blocks.RED_SANDSTONE_STAIRS,
-                Blocks.PRISMARINE_BRICK_STAIRS,
-                Blocks.PRISMARINE_STAIRS,
-                Blocks.DARK_PRISMARINE_STAIRS,
-                Blocks.POLISHED_GRANITE_STAIRS,
-                Blocks.SMOOTH_RED_SANDSTONE_STAIRS,
-                Blocks.MOSSY_STONE_BRICK_STAIRS,
-                Blocks.POLISHED_DIORITE_STAIRS,
-                Blocks.MOSSY_COBBLESTONE_STAIRS,
-                Blocks.END_STONE_BRICK_STAIRS,
-                Blocks.STONE_STAIRS,
-                Blocks.SMOOTH_SANDSTONE_STAIRS,
-                Blocks.SMOOTH_QUARTZ_STAIRS,
-                Blocks.GRANITE_STAIRS,
-                Blocks.ANDESITE_STAIRS,
-                Blocks.RED_NETHER_BRICK_STAIRS,
-                Blocks.POLISHED_ANDESITE_STAIRS,
-                Blocks.DIORITE_STAIRS,
-                Blocks.BLACKSTONE_STAIRS,
-                Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS,
-                Blocks.POLISHED_BLACKSTONE_STAIRS,
-                Blocks.COBBLED_DEEPSLATE_STAIRS,
-                Blocks.POLISHED_DEEPSLATE_STAIRS,
-                Blocks.DEEPSLATE_TILE_STAIRS,
-                Blocks.DEEPSLATE_BRICK_STAIRS,
-                Blocks.OXIDIZED_CUT_COPPER_STAIRS,
-                Blocks.WEATHERED_CUT_COPPER_STAIRS,
-                Blocks.EXPOSED_CUT_COPPER_STAIRS,
-                Blocks.CUT_COPPER_STAIRS,
-                Blocks.WAXED_WEATHERED_CUT_COPPER_STAIRS,
-                Blocks.WAXED_EXPOSED_CUT_COPPER_STAIRS,
-                Blocks.WAXED_CUT_COPPER_STAIRS,
-                Blocks.WAXED_OXIDIZED_CUT_COPPER_STAIRS,
-                Blocks.MUD_BRICK_STAIRS,
-                Blocks.TUFF_STAIRS,
-                Blocks.POLISHED_TUFF_STAIRS,
-                Blocks.TUFF_BRICK_STAIRS,
-                Blocks.RESIN_BRICK_STAIRS
-            );
-        this.getOrCreateTagBuilder(BlockTags.SLABS)
-            .addTag(BlockTags.WOODEN_SLABS)
-            .add(Blocks.BAMBOO_MOSAIC_SLAB)
-            .add(
-                Blocks.STONE_SLAB,
-                Blocks.SMOOTH_STONE_SLAB,
-                Blocks.STONE_BRICK_SLAB,
-                Blocks.SANDSTONE_SLAB,
-                Blocks.PURPUR_SLAB,
-                Blocks.QUARTZ_SLAB,
-                Blocks.RED_SANDSTONE_SLAB,
-                Blocks.BRICK_SLAB,
-                Blocks.COBBLESTONE_SLAB,
-                Blocks.NETHER_BRICK_SLAB,
-                Blocks.PETRIFIED_OAK_SLAB,
-                Blocks.PRISMARINE_SLAB,
-                Blocks.PRISMARINE_BRICK_SLAB,
-                Blocks.DARK_PRISMARINE_SLAB,
-                Blocks.POLISHED_GRANITE_SLAB,
-                Blocks.SMOOTH_RED_SANDSTONE_SLAB,
-                Blocks.MOSSY_STONE_BRICK_SLAB,
-                Blocks.POLISHED_DIORITE_SLAB,
-                Blocks.MOSSY_COBBLESTONE_SLAB,
-                Blocks.END_STONE_BRICK_SLAB,
-                Blocks.SMOOTH_SANDSTONE_SLAB,
-                Blocks.SMOOTH_QUARTZ_SLAB,
-                Blocks.GRANITE_SLAB,
-                Blocks.ANDESITE_SLAB,
-                Blocks.RED_NETHER_BRICK_SLAB,
-                Blocks.POLISHED_ANDESITE_SLAB,
-                Blocks.DIORITE_SLAB,
-                Blocks.CUT_SANDSTONE_SLAB,
-                Blocks.CUT_RED_SANDSTONE_SLAB,
-                Blocks.BLACKSTONE_SLAB,
-                Blocks.POLISHED_BLACKSTONE_BRICK_SLAB,
-                Blocks.POLISHED_BLACKSTONE_SLAB,
-                Blocks.COBBLED_DEEPSLATE_SLAB,
-                Blocks.POLISHED_DEEPSLATE_SLAB,
-                Blocks.DEEPSLATE_TILE_SLAB,
-                Blocks.DEEPSLATE_BRICK_SLAB,
-                Blocks.WAXED_WEATHERED_CUT_COPPER_SLAB,
-                Blocks.WAXED_EXPOSED_CUT_COPPER_SLAB,
-                Blocks.WAXED_CUT_COPPER_SLAB,
-                Blocks.OXIDIZED_CUT_COPPER_SLAB,
-                Blocks.WEATHERED_CUT_COPPER_SLAB,
-                Blocks.EXPOSED_CUT_COPPER_SLAB,
-                Blocks.CUT_COPPER_SLAB,
-                Blocks.WAXED_OXIDIZED_CUT_COPPER_SLAB,
-                Blocks.MUD_BRICK_SLAB,
-                Blocks.TUFF_SLAB,
-                Blocks.POLISHED_TUFF_SLAB,
-                Blocks.TUFF_BRICK_SLAB,
-                Blocks.RESIN_BRICK_SLAB
-            );
-        this.getOrCreateTagBuilder(BlockTags.WALLS)
-            .add(
-                Blocks.COBBLESTONE_WALL,
-                Blocks.MOSSY_COBBLESTONE_WALL,
-                Blocks.BRICK_WALL,
-                Blocks.PRISMARINE_WALL,
-                Blocks.RED_SANDSTONE_WALL,
-                Blocks.MOSSY_STONE_BRICK_WALL,
-                Blocks.GRANITE_WALL,
-                Blocks.STONE_BRICK_WALL,
-                Blocks.NETHER_BRICK_WALL,
-                Blocks.ANDESITE_WALL,
-                Blocks.RED_NETHER_BRICK_WALL,
-                Blocks.SANDSTONE_WALL,
-                Blocks.END_STONE_BRICK_WALL,
-                Blocks.DIORITE_WALL,
-                Blocks.BLACKSTONE_WALL,
-                Blocks.POLISHED_BLACKSTONE_BRICK_WALL,
-                Blocks.POLISHED_BLACKSTONE_WALL,
-                Blocks.COBBLED_DEEPSLATE_WALL,
-                Blocks.POLISHED_DEEPSLATE_WALL,
-                Blocks.DEEPSLATE_TILE_WALL,
-                Blocks.DEEPSLATE_BRICK_WALL,
-                Blocks.MUD_BRICK_WALL,
-                Blocks.TUFF_WALL,
-                Blocks.POLISHED_TUFF_WALL,
-                Blocks.TUFF_BRICK_WALL,
-                Blocks.RESIN_BRICK_WALL
-            );
-        this.getOrCreateTagBuilder(BlockTags.CORAL_PLANTS)
-            .add(Blocks.TUBE_CORAL, Blocks.BRAIN_CORAL, Blocks.BUBBLE_CORAL, Blocks.FIRE_CORAL, Blocks.HORN_CORAL);
-        this.getOrCreateTagBuilder(BlockTags.CORALS)
+        this.builder(BlockTags.CORAL_PLANTS).add(Blocks.TUBE_CORAL, Blocks.BRAIN_CORAL, Blocks.BUBBLE_CORAL, Blocks.FIRE_CORAL, Blocks.HORN_CORAL);
+        this.builder(BlockTags.CORALS)
             .addTag(BlockTags.CORAL_PLANTS)
             .add(Blocks.TUBE_CORAL_FAN, Blocks.BRAIN_CORAL_FAN, Blocks.BUBBLE_CORAL_FAN, Blocks.FIRE_CORAL_FAN, Blocks.HORN_CORAL_FAN);
-        this.getOrCreateTagBuilder(BlockTags.WALL_CORALS)
+        this.builder(BlockTags.WALL_CORALS)
             .add(Blocks.TUBE_CORAL_WALL_FAN, Blocks.BRAIN_CORAL_WALL_FAN, Blocks.BUBBLE_CORAL_WALL_FAN, Blocks.FIRE_CORAL_WALL_FAN, Blocks.HORN_CORAL_WALL_FAN);
-        this.getOrCreateTagBuilder(BlockTags.SAND).add(Blocks.SAND, Blocks.RED_SAND, Blocks.SUSPICIOUS_SAND);
-        this.getOrCreateTagBuilder(BlockTags.SMELTS_TO_GLASS).add(Blocks.SAND, Blocks.RED_SAND);
-        this.getOrCreateTagBuilder(BlockTags.RAILS).add(Blocks.RAIL, Blocks.POWERED_RAIL, Blocks.DETECTOR_RAIL, Blocks.ACTIVATOR_RAIL);
-        this.getOrCreateTagBuilder(BlockTags.CORAL_BLOCKS)
+        this.builder(BlockTags.CORAL_BLOCKS)
             .add(Blocks.TUBE_CORAL_BLOCK, Blocks.BRAIN_CORAL_BLOCK, Blocks.BUBBLE_CORAL_BLOCK, Blocks.FIRE_CORAL_BLOCK, Blocks.HORN_CORAL_BLOCK);
-        this.getOrCreateTagBuilder(BlockTags.ICE).add(Blocks.ICE, Blocks.PACKED_ICE, Blocks.BLUE_ICE, Blocks.FROSTED_ICE);
-        this.getOrCreateTagBuilder(BlockTags.VALID_SPAWN).add(Blocks.GRASS_BLOCK, Blocks.PODZOL);
-        this.getOrCreateTagBuilder(BlockTags.LEAVES)
-            .add(
-                Blocks.JUNGLE_LEAVES,
-                Blocks.OAK_LEAVES,
-                Blocks.SPRUCE_LEAVES,
-                Blocks.PALE_OAK_LEAVES,
-                Blocks.DARK_OAK_LEAVES,
-                Blocks.ACACIA_LEAVES,
-                Blocks.BIRCH_LEAVES,
-                Blocks.AZALEA_LEAVES,
-                Blocks.FLOWERING_AZALEA_LEAVES,
-                Blocks.MANGROVE_LEAVES,
-                Blocks.CHERRY_LEAVES
-            );
-        this.getOrCreateTagBuilder(BlockTags.IMPERMEABLE)
+        this.builder(BlockTags.ICE).add(Blocks.ICE, Blocks.PACKED_ICE, Blocks.BLUE_ICE, Blocks.FROSTED_ICE);
+        this.builder(BlockTags.VALID_SPAWN).add(Blocks.GRASS_BLOCK, Blocks.PODZOL);
+        this.builder(BlockTags.IMPERMEABLE)
             .add(
                 Blocks.GLASS,
                 Blocks.WHITE_STAINED_GLASS,
@@ -574,55 +183,12 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.BLACK_STAINED_GLASS,
                 Blocks.TINTED_GLASS
             );
-        this.getOrCreateTagBuilder(BlockTags.WOODEN_TRAPDOORS)
-            .add(
-                Blocks.ACACIA_TRAPDOOR,
-                Blocks.BIRCH_TRAPDOOR,
-                Blocks.DARK_OAK_TRAPDOOR,
-                Blocks.PALE_OAK_TRAPDOOR,
-                Blocks.JUNGLE_TRAPDOOR,
-                Blocks.OAK_TRAPDOOR,
-                Blocks.SPRUCE_TRAPDOOR,
-                Blocks.CRIMSON_TRAPDOOR,
-                Blocks.WARPED_TRAPDOOR,
-                Blocks.MANGROVE_TRAPDOOR,
-                Blocks.BAMBOO_TRAPDOOR,
-                Blocks.CHERRY_TRAPDOOR
-            );
-        this.getOrCreateTagBuilder(BlockTags.TRAPDOORS)
-            .addTag(BlockTags.WOODEN_TRAPDOORS)
-            .add(
-                Blocks.IRON_TRAPDOOR,
-                Blocks.COPPER_TRAPDOOR,
-                Blocks.EXPOSED_COPPER_TRAPDOOR,
-                Blocks.WEATHERED_COPPER_TRAPDOOR,
-                Blocks.OXIDIZED_COPPER_TRAPDOOR,
-                Blocks.WAXED_COPPER_TRAPDOOR,
-                Blocks.WAXED_EXPOSED_COPPER_TRAPDOOR,
-                Blocks.WAXED_WEATHERED_COPPER_TRAPDOOR,
-                Blocks.WAXED_OXIDIZED_COPPER_TRAPDOOR
-            );
-        this.getOrCreateTagBuilder(BlockTags.UNDERWATER_BONEMEALS).add(Blocks.SEAGRASS).addTag(BlockTags.CORALS).addTag(BlockTags.WALL_CORALS);
-        this.getOrCreateTagBuilder(BlockTags.BAMBOO_PLANTABLE_ON)
+        this.builder(BlockTags.UNDERWATER_BONEMEALS).add(Blocks.SEAGRASS).addTag(BlockTags.CORALS).addTag(BlockTags.WALL_CORALS);
+        this.builder(BlockTags.BAMBOO_PLANTABLE_ON)
             .addTag(BlockTags.SAND)
             .addTag(BlockTags.DIRT)
             .add(Blocks.BAMBOO, Blocks.BAMBOO_SAPLING, Blocks.GRAVEL, Blocks.SUSPICIOUS_GRAVEL);
-        this.getOrCreateTagBuilder(BlockTags.STANDING_SIGNS)
-            .add(
-                Blocks.OAK_SIGN,
-                Blocks.SPRUCE_SIGN,
-                Blocks.BIRCH_SIGN,
-                Blocks.ACACIA_SIGN,
-                Blocks.JUNGLE_SIGN,
-                Blocks.DARK_OAK_SIGN,
-                Blocks.PALE_OAK_SIGN,
-                Blocks.CRIMSON_SIGN,
-                Blocks.WARPED_SIGN,
-                Blocks.MANGROVE_SIGN,
-                Blocks.BAMBOO_SIGN,
-                Blocks.CHERRY_SIGN
-            );
-        this.getOrCreateTagBuilder(BlockTags.WALL_SIGNS)
+        this.builder(BlockTags.WALL_SIGNS)
             .add(
                 Blocks.OAK_WALL_SIGN,
                 Blocks.SPRUCE_WALL_SIGN,
@@ -637,23 +203,8 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.BAMBOO_WALL_SIGN,
                 Blocks.CHERRY_WALL_SIGN
             );
-        this.getOrCreateTagBuilder(BlockTags.SIGNS).addTag(BlockTags.STANDING_SIGNS).addTag(BlockTags.WALL_SIGNS);
-        this.getOrCreateTagBuilder(BlockTags.CEILING_HANGING_SIGNS)
-            .add(
-                Blocks.OAK_HANGING_SIGN,
-                Blocks.SPRUCE_HANGING_SIGN,
-                Blocks.BIRCH_HANGING_SIGN,
-                Blocks.ACACIA_HANGING_SIGN,
-                Blocks.CHERRY_HANGING_SIGN,
-                Blocks.JUNGLE_HANGING_SIGN,
-                Blocks.DARK_OAK_HANGING_SIGN,
-                Blocks.PALE_OAK_HANGING_SIGN,
-                Blocks.CRIMSON_HANGING_SIGN,
-                Blocks.WARPED_HANGING_SIGN,
-                Blocks.MANGROVE_HANGING_SIGN,
-                Blocks.BAMBOO_HANGING_SIGN
-            );
-        this.getOrCreateTagBuilder(BlockTags.WALL_HANGING_SIGNS)
+        this.builder(BlockTags.SIGNS).addTag(BlockTags.STANDING_SIGNS).addTag(BlockTags.WALL_SIGNS);
+        this.builder(BlockTags.WALL_HANGING_SIGNS)
             .add(
                 Blocks.OAK_WALL_HANGING_SIGN,
                 Blocks.SPRUCE_WALL_HANGING_SIGN,
@@ -668,29 +219,9 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.MANGROVE_WALL_HANGING_SIGN,
                 Blocks.BAMBOO_WALL_HANGING_SIGN
             );
-        this.getOrCreateTagBuilder(BlockTags.ALL_HANGING_SIGNS).addTag(BlockTags.CEILING_HANGING_SIGNS).addTag(BlockTags.WALL_HANGING_SIGNS);
-        this.getOrCreateTagBuilder(BlockTags.ALL_SIGNS).addTag(BlockTags.SIGNS).addTag(BlockTags.ALL_HANGING_SIGNS);
-        this.getOrCreateTagBuilder(BlockTags.BEDS)
-            .add(
-                Blocks.RED_BED,
-                Blocks.BLACK_BED,
-                Blocks.BLUE_BED,
-                Blocks.BROWN_BED,
-                Blocks.CYAN_BED,
-                Blocks.GRAY_BED,
-                Blocks.GREEN_BED,
-                Blocks.LIGHT_BLUE_BED,
-                Blocks.LIGHT_GRAY_BED,
-                Blocks.LIME_BED,
-                Blocks.MAGENTA_BED,
-                Blocks.ORANGE_BED,
-                Blocks.PINK_BED,
-                Blocks.PURPLE_BED,
-                Blocks.WHITE_BED,
-                Blocks.YELLOW_BED
-            );
-        this.getOrCreateTagBuilder(BlockTags.FENCES).addTag(BlockTags.WOODEN_FENCES).add(Blocks.NETHER_BRICK_FENCE);
-        this.getOrCreateTagBuilder(BlockTags.DRAGON_IMMUNE)
+        this.builder(BlockTags.ALL_HANGING_SIGNS).addTag(BlockTags.CEILING_HANGING_SIGNS).addTag(BlockTags.WALL_HANGING_SIGNS);
+        this.builder(BlockTags.ALL_SIGNS).addTag(BlockTags.SIGNS).addTag(BlockTags.ALL_HANGING_SIGNS);
+        this.builder(BlockTags.DRAGON_IMMUNE)
             .add(
                 Blocks.BARRIER,
                 Blocks.BEDROCK,
@@ -712,8 +243,8 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.TEST_BLOCK,
                 Blocks.TEST_INSTANCE_BLOCK
             );
-        this.getOrCreateTagBuilder(BlockTags.DRAGON_TRANSPARENT).add(Blocks.LIGHT).addTag(BlockTags.FIRE);
-        this.getOrCreateTagBuilder(BlockTags.WITHER_IMMUNE)
+        this.builder(BlockTags.DRAGON_TRANSPARENT).add(Blocks.LIGHT).addTag(BlockTags.FIRE);
+        this.builder(BlockTags.WITHER_IMMUNE)
             .add(
                 Blocks.BARRIER,
                 Blocks.BEDROCK,
@@ -731,11 +262,9 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.TEST_BLOCK,
                 Blocks.TEST_INSTANCE_BLOCK
             );
-        this.getOrCreateTagBuilder(BlockTags.WITHER_SUMMON_BASE_BLOCKS).add(Blocks.SOUL_SAND, Blocks.SOUL_SOIL);
-        this.getOrCreateTagBuilder(BlockTags.FLOWERS).addTag(BlockTags.SMALL_FLOWERS).add(blocks2);
-        this.getOrCreateTagBuilder(BlockTags.BEE_ATTRACTIVE).add(blocks).add(blocks2);
-        this.getOrCreateTagBuilder(BlockTags.BEEHIVES).add(Blocks.BEE_NEST, Blocks.BEEHIVE);
-        this.getOrCreateTagBuilder(BlockTags.CROPS)
+        this.builder(BlockTags.WITHER_SUMMON_BASE_BLOCKS).add(Blocks.SOUL_SAND, Blocks.SOUL_SOIL);
+        this.builder(BlockTags.BEEHIVES).add(Blocks.BEE_NEST, Blocks.BEEHIVE);
+        this.builder(BlockTags.CROPS)
             .add(
                 Blocks.BEETROOTS,
                 Blocks.CARROTS,
@@ -746,45 +275,20 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.TORCHFLOWER_CROP,
                 Blocks.PITCHER_CROP
             );
-        this.getOrCreateTagBuilder(BlockTags.BEE_GROWABLES)
-            .addTag(BlockTags.CROPS)
-            .add(Blocks.SWEET_BERRY_BUSH)
-            .add(Blocks.CAVE_VINES)
-            .add(Blocks.CAVE_VINES_PLANT);
-        this.getOrCreateTagBuilder(BlockTags.SHULKER_BOXES)
-            .add(
-                Blocks.SHULKER_BOX,
-                Blocks.BLACK_SHULKER_BOX,
-                Blocks.BLUE_SHULKER_BOX,
-                Blocks.BROWN_SHULKER_BOX,
-                Blocks.CYAN_SHULKER_BOX,
-                Blocks.GRAY_SHULKER_BOX,
-                Blocks.GREEN_SHULKER_BOX,
-                Blocks.LIGHT_BLUE_SHULKER_BOX,
-                Blocks.LIGHT_GRAY_SHULKER_BOX,
-                Blocks.LIME_SHULKER_BOX,
-                Blocks.MAGENTA_SHULKER_BOX,
-                Blocks.ORANGE_SHULKER_BOX,
-                Blocks.PINK_SHULKER_BOX,
-                Blocks.PURPLE_SHULKER_BOX,
-                Blocks.RED_SHULKER_BOX,
-                Blocks.WHITE_SHULKER_BOX,
-                Blocks.YELLOW_SHULKER_BOX
-            );
-        this.getOrCreateTagBuilder(BlockTags.PORTALS).add(Blocks.NETHER_PORTAL, Blocks.END_PORTAL, Blocks.END_GATEWAY);
-        this.getOrCreateTagBuilder(BlockTags.FIRE).add(Blocks.FIRE, Blocks.SOUL_FIRE);
-        this.getOrCreateTagBuilder(BlockTags.NYLIUM).add(Blocks.CRIMSON_NYLIUM, Blocks.WARPED_NYLIUM);
-        this.getOrCreateTagBuilder(BlockTags.WART_BLOCKS).add(Blocks.NETHER_WART_BLOCK, Blocks.WARPED_WART_BLOCK);
-        this.getOrCreateTagBuilder(BlockTags.BEACON_BASE_BLOCKS)
+        this.builder(BlockTags.BEE_GROWABLES).addTag(BlockTags.CROPS).add(Blocks.SWEET_BERRY_BUSH).add(Blocks.CAVE_VINES).add(Blocks.CAVE_VINES_PLANT);
+        this.builder(BlockTags.PORTALS).add(Blocks.NETHER_PORTAL, Blocks.END_PORTAL, Blocks.END_GATEWAY);
+        this.builder(BlockTags.FIRE).add(Blocks.FIRE, Blocks.SOUL_FIRE);
+        this.builder(BlockTags.NYLIUM).add(Blocks.CRIMSON_NYLIUM, Blocks.WARPED_NYLIUM);
+        this.builder(BlockTags.BEACON_BASE_BLOCKS)
             .add(Blocks.NETHERITE_BLOCK, Blocks.EMERALD_BLOCK, Blocks.DIAMOND_BLOCK, Blocks.GOLD_BLOCK, Blocks.IRON_BLOCK);
-        this.getOrCreateTagBuilder(BlockTags.SOUL_SPEED_BLOCKS).add(Blocks.SOUL_SAND, Blocks.SOUL_SOIL);
-        this.getOrCreateTagBuilder(BlockTags.WALL_POST_OVERRIDE)
+        this.builder(BlockTags.SOUL_SPEED_BLOCKS).add(Blocks.SOUL_SAND, Blocks.SOUL_SOIL);
+        this.builder(BlockTags.WALL_POST_OVERRIDE)
             .add(Blocks.TORCH, Blocks.SOUL_TORCH, Blocks.REDSTONE_TORCH, Blocks.TRIPWIRE)
             .addTag(BlockTags.SIGNS)
             .addTag(BlockTags.BANNERS)
             .addTag(BlockTags.PRESSURE_PLATES)
             .add(Blocks.CACTUS_FLOWER);
-        this.getOrCreateTagBuilder(BlockTags.CLIMBABLE)
+        this.builder(BlockTags.CLIMBABLE)
             .add(
                 Blocks.LADDER,
                 Blocks.VINE,
@@ -796,66 +300,42 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.CAVE_VINES,
                 Blocks.CAVE_VINES_PLANT
             );
-        this.getOrCreateTagBuilder(BlockTags.FALL_DAMAGE_RESETTING).addTag(BlockTags.CLIMBABLE).add(Blocks.SWEET_BERRY_BUSH, Blocks.COBWEB);
-        this.getOrCreateTagBuilder(BlockTags.PIGLIN_REPELLENTS)
+        this.builder(BlockTags.FALL_DAMAGE_RESETTING).addTag(BlockTags.CLIMBABLE).add(Blocks.SWEET_BERRY_BUSH, Blocks.COBWEB);
+        this.builder(BlockTags.PIGLIN_REPELLENTS)
             .add(Blocks.SOUL_FIRE)
             .add(Blocks.SOUL_TORCH)
             .add(Blocks.SOUL_LANTERN)
             .add(Blocks.SOUL_WALL_TORCH)
             .add(Blocks.SOUL_CAMPFIRE);
-        this.getOrCreateTagBuilder(BlockTags.HOGLIN_REPELLENTS)
+        this.builder(BlockTags.HOGLIN_REPELLENTS)
             .add(Blocks.WARPED_FUNGUS)
             .add(Blocks.POTTED_WARPED_FUNGUS)
             .add(Blocks.NETHER_PORTAL)
             .add(Blocks.RESPAWN_ANCHOR);
-        this.getOrCreateTagBuilder(BlockTags.GOLD_ORES).add(Blocks.GOLD_ORE, Blocks.NETHER_GOLD_ORE, Blocks.DEEPSLATE_GOLD_ORE);
-        this.getOrCreateTagBuilder(BlockTags.IRON_ORES).add(Blocks.IRON_ORE, Blocks.DEEPSLATE_IRON_ORE);
-        this.getOrCreateTagBuilder(BlockTags.DIAMOND_ORES).add(Blocks.DIAMOND_ORE, Blocks.DEEPSLATE_DIAMOND_ORE);
-        this.getOrCreateTagBuilder(BlockTags.REDSTONE_ORES).add(Blocks.REDSTONE_ORE, Blocks.DEEPSLATE_REDSTONE_ORE);
-        this.getOrCreateTagBuilder(BlockTags.COAL_ORES).add(Blocks.COAL_ORE, Blocks.DEEPSLATE_COAL_ORE);
-        this.getOrCreateTagBuilder(BlockTags.EMERALD_ORES).add(Blocks.EMERALD_ORE, Blocks.DEEPSLATE_EMERALD_ORE);
-        this.getOrCreateTagBuilder(BlockTags.COPPER_ORES).add(Blocks.COPPER_ORE, Blocks.DEEPSLATE_COPPER_ORE);
-        this.getOrCreateTagBuilder(BlockTags.LAPIS_ORES).add(Blocks.LAPIS_ORE, Blocks.DEEPSLATE_LAPIS_ORE);
-        this.getOrCreateTagBuilder(BlockTags.SOUL_FIRE_BASE_BLOCKS).add(Blocks.SOUL_SAND, Blocks.SOUL_SOIL);
-        this.getOrCreateTagBuilder(BlockTags.STRIDER_WARM_BLOCKS).add(Blocks.LAVA);
-        this.getOrCreateTagBuilder(BlockTags.CAMPFIRES).add(Blocks.CAMPFIRE, Blocks.SOUL_CAMPFIRE);
-        this.getOrCreateTagBuilder(BlockTags.GUARDED_BY_PIGLINS)
+        this.builder(BlockTags.STRIDER_WARM_BLOCKS).add(Blocks.LAVA);
+        this.builder(BlockTags.CAMPFIRES).add(Blocks.CAMPFIRE, Blocks.SOUL_CAMPFIRE);
+        this.builder(BlockTags.GUARDED_BY_PIGLINS)
             .add(Blocks.GOLD_BLOCK, Blocks.BARREL, Blocks.CHEST, Blocks.ENDER_CHEST, Blocks.GILDED_BLACKSTONE, Blocks.TRAPPED_CHEST, Blocks.RAW_GOLD_BLOCK)
             .addTag(BlockTags.SHULKER_BOXES)
             .addTag(BlockTags.GOLD_ORES);
-        this.getOrCreateTagBuilder(BlockTags.PREVENT_MOB_SPAWNING_INSIDE).addTag(BlockTags.RAILS);
-        this.getOrCreateTagBuilder(BlockTags.FENCE_GATES)
-            .add(
-                Blocks.ACACIA_FENCE_GATE,
-                Blocks.BIRCH_FENCE_GATE,
-                Blocks.DARK_OAK_FENCE_GATE,
-                Blocks.PALE_OAK_FENCE_GATE,
-                Blocks.JUNGLE_FENCE_GATE,
-                Blocks.OAK_FENCE_GATE,
-                Blocks.SPRUCE_FENCE_GATE,
-                Blocks.CRIMSON_FENCE_GATE,
-                Blocks.WARPED_FENCE_GATE,
-                Blocks.MANGROVE_FENCE_GATE,
-                Blocks.BAMBOO_FENCE_GATE,
-                Blocks.CHERRY_FENCE_GATE
-            );
-        this.getOrCreateTagBuilder(BlockTags.UNSTABLE_BOTTOM_CENTER).addTag(BlockTags.FENCE_GATES);
-        this.getOrCreateTagBuilder(BlockTags.MUSHROOM_GROW_BLOCK).add(Blocks.MYCELIUM).add(Blocks.PODZOL).add(Blocks.CRIMSON_NYLIUM).add(Blocks.WARPED_NYLIUM);
-        this.getOrCreateTagBuilder(BlockTags.EDIBLE_FOR_SHEEP).add(Blocks.SHORT_GRASS).add(Blocks.SHORT_DRY_GRASS).add(Blocks.TALL_DRY_GRASS).add(Blocks.FERN);
-        this.getOrCreateTagBuilder(BlockTags.INFINIBURN_OVERWORLD).add(Blocks.NETHERRACK, Blocks.MAGMA_BLOCK);
-        this.getOrCreateTagBuilder(BlockTags.INFINIBURN_NETHER).addTag(BlockTags.INFINIBURN_OVERWORLD);
-        this.getOrCreateTagBuilder(BlockTags.INFINIBURN_END).addTag(BlockTags.INFINIBURN_OVERWORLD).add(Blocks.BEDROCK);
-        this.getOrCreateTagBuilder(BlockTags.STONE_ORE_REPLACEABLES).add(Blocks.STONE).add(Blocks.GRANITE).add(Blocks.DIORITE).add(Blocks.ANDESITE);
-        this.getOrCreateTagBuilder(BlockTags.DEEPSLATE_ORE_REPLACEABLES).add(Blocks.DEEPSLATE).add(Blocks.TUFF);
-        this.getOrCreateTagBuilder(BlockTags.BASE_STONE_OVERWORLD)
+        this.builder(BlockTags.PREVENT_MOB_SPAWNING_INSIDE).addTag(BlockTags.RAILS);
+        this.builder(BlockTags.UNSTABLE_BOTTOM_CENTER).addTag(BlockTags.FENCE_GATES);
+        this.builder(BlockTags.MUSHROOM_GROW_BLOCK).add(Blocks.MYCELIUM).add(Blocks.PODZOL).add(Blocks.CRIMSON_NYLIUM).add(Blocks.WARPED_NYLIUM);
+        this.builder(BlockTags.EDIBLE_FOR_SHEEP).add(Blocks.SHORT_GRASS).add(Blocks.SHORT_DRY_GRASS).add(Blocks.TALL_DRY_GRASS).add(Blocks.FERN);
+        this.builder(BlockTags.INFINIBURN_OVERWORLD).add(Blocks.NETHERRACK, Blocks.MAGMA_BLOCK);
+        this.builder(BlockTags.INFINIBURN_NETHER).addTag(BlockTags.INFINIBURN_OVERWORLD);
+        this.builder(BlockTags.INFINIBURN_END).addTag(BlockTags.INFINIBURN_OVERWORLD).add(Blocks.BEDROCK);
+        this.builder(BlockTags.STONE_ORE_REPLACEABLES).add(Blocks.STONE).add(Blocks.GRANITE).add(Blocks.DIORITE).add(Blocks.ANDESITE);
+        this.builder(BlockTags.DEEPSLATE_ORE_REPLACEABLES).add(Blocks.DEEPSLATE).add(Blocks.TUFF);
+        this.builder(BlockTags.BASE_STONE_OVERWORLD)
             .add(Blocks.STONE)
             .add(Blocks.GRANITE)
             .add(Blocks.DIORITE)
             .add(Blocks.ANDESITE)
             .add(Blocks.TUFF)
             .add(Blocks.DEEPSLATE);
-        this.getOrCreateTagBuilder(BlockTags.BASE_STONE_NETHER).add(Blocks.NETHERRACK).add(Blocks.BASALT).add(Blocks.BLACKSTONE);
-        this.getOrCreateTagBuilder(BlockTags.OVERWORLD_CARVER_REPLACEABLES)
+        this.builder(BlockTags.BASE_STONE_NETHER).add(Blocks.NETHERRACK).add(Blocks.BASALT).add(Blocks.BLACKSTONE);
+        this.builder(BlockTags.OVERWORLD_CARVER_REPLACEABLES)
             .addTag(BlockTags.BASE_STONE_OVERWORLD)
             .addTag(BlockTags.DIRT)
             .addTag(BlockTags.SAND)
@@ -874,34 +354,14 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.RAW_IRON_BLOCK,
                 Blocks.RAW_COPPER_BLOCK
             );
-        this.getOrCreateTagBuilder(BlockTags.NETHER_CARVER_REPLACEABLES)
+        this.builder(BlockTags.NETHER_CARVER_REPLACEABLES)
             .addTag(BlockTags.BASE_STONE_OVERWORLD)
             .addTag(BlockTags.BASE_STONE_NETHER)
             .addTag(BlockTags.DIRT)
             .addTag(BlockTags.NYLIUM)
             .addTag(BlockTags.WART_BLOCKS)
             .add(Blocks.SOUL_SAND, Blocks.SOUL_SOIL);
-        this.getOrCreateTagBuilder(BlockTags.CANDLES)
-            .add(
-                Blocks.CANDLE,
-                Blocks.WHITE_CANDLE,
-                Blocks.ORANGE_CANDLE,
-                Blocks.MAGENTA_CANDLE,
-                Blocks.LIGHT_BLUE_CANDLE,
-                Blocks.YELLOW_CANDLE,
-                Blocks.LIME_CANDLE,
-                Blocks.PINK_CANDLE,
-                Blocks.GRAY_CANDLE,
-                Blocks.LIGHT_GRAY_CANDLE,
-                Blocks.CYAN_CANDLE,
-                Blocks.PURPLE_CANDLE,
-                Blocks.BLUE_CANDLE,
-                Blocks.BROWN_CANDLE,
-                Blocks.GREEN_CANDLE,
-                Blocks.RED_CANDLE,
-                Blocks.BLACK_CANDLE
-            );
-        this.getOrCreateTagBuilder(BlockTags.CANDLE_CAKES)
+        this.builder(BlockTags.CANDLE_CAKES)
             .add(
                 Blocks.CANDLE_CAKE,
                 Blocks.WHITE_CANDLE_CAKE,
@@ -921,9 +381,9 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.RED_CANDLE_CAKE,
                 Blocks.BLACK_CANDLE_CAKE
             );
-        this.getOrCreateTagBuilder(BlockTags.CRYSTAL_SOUND_BLOCKS).add(Blocks.AMETHYST_BLOCK, Blocks.BUDDING_AMETHYST);
-        this.getOrCreateTagBuilder(BlockTags.CAULDRONS).add(Blocks.CAULDRON, Blocks.WATER_CAULDRON, Blocks.LAVA_CAULDRON, Blocks.POWDER_SNOW_CAULDRON);
-        this.getOrCreateTagBuilder(BlockTags.INSIDE_STEP_SOUND_BLOCKS)
+        this.builder(BlockTags.CRYSTAL_SOUND_BLOCKS).add(Blocks.AMETHYST_BLOCK, Blocks.BUDDING_AMETHYST);
+        this.builder(BlockTags.CAULDRONS).add(Blocks.CAULDRON, Blocks.WATER_CAULDRON, Blocks.LAVA_CAULDRON, Blocks.POWDER_SNOW_CAULDRON);
+        this.builder(BlockTags.INSIDE_STEP_SOUND_BLOCKS)
             .add(
                 Blocks.POWDER_SNOW,
                 Blocks.SCULK_VEIN,
@@ -934,14 +394,14 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.WILDFLOWERS,
                 Blocks.LEAF_LITTER
             );
-        this.getOrCreateTagBuilder(BlockTags.COMBINATION_STEP_SOUND_BLOCKS)
+        this.builder(BlockTags.COMBINATION_STEP_SOUND_BLOCKS)
             .addTag(BlockTags.WOOL_CARPETS)
             .add(Blocks.MOSS_CARPET, Blocks.PALE_MOSS_CARPET, Blocks.SNOW, Blocks.NETHER_SPROUTS, Blocks.WARPED_ROOTS, Blocks.CRIMSON_ROOTS, Blocks.RESIN_CLUMP);
-        this.getOrCreateTagBuilder(BlockTags.DRIPSTONE_REPLACEABLE_BLOCKS).addTag(BlockTags.BASE_STONE_OVERWORLD);
-        this.getOrCreateTagBuilder(BlockTags.CAVE_VINES).add(Blocks.CAVE_VINES_PLANT).add(Blocks.CAVE_VINES);
-        this.getOrCreateTagBuilder(BlockTags.MOSS_REPLACEABLE).addTag(BlockTags.BASE_STONE_OVERWORLD).addTag(BlockTags.CAVE_VINES).addTag(BlockTags.DIRT);
-        this.getOrCreateTagBuilder(BlockTags.LUSH_GROUND_REPLACEABLE).addTag(BlockTags.MOSS_REPLACEABLE).add(Blocks.CLAY).add(Blocks.GRAVEL).add(Blocks.SAND);
-        this.getOrCreateTagBuilder(BlockTags.AZALEA_ROOT_REPLACEABLE)
+        this.builder(BlockTags.DRIPSTONE_REPLACEABLE_BLOCKS).addTag(BlockTags.BASE_STONE_OVERWORLD);
+        this.builder(BlockTags.CAVE_VINES).add(Blocks.CAVE_VINES_PLANT).add(Blocks.CAVE_VINES);
+        this.builder(BlockTags.MOSS_REPLACEABLE).addTag(BlockTags.BASE_STONE_OVERWORLD).addTag(BlockTags.CAVE_VINES).addTag(BlockTags.DIRT);
+        this.builder(BlockTags.LUSH_GROUND_REPLACEABLE).addTag(BlockTags.MOSS_REPLACEABLE).add(Blocks.CLAY).add(Blocks.GRAVEL).add(Blocks.SAND);
+        this.builder(BlockTags.AZALEA_ROOT_REPLACEABLE)
             .addTag(BlockTags.BASE_STONE_OVERWORLD)
             .addTag(BlockTags.DIRT)
             .addTag(BlockTags.TERRACOTTA)
@@ -951,8 +411,8 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
             .add(Blocks.SAND)
             .add(Blocks.SNOW_BLOCK)
             .add(Blocks.POWDER_SNOW);
-        this.getOrCreateTagBuilder(BlockTags.SMALL_DRIPLEAF_PLACEABLE).add(Blocks.CLAY).add(Blocks.MOSS_BLOCK);
-        this.getOrCreateTagBuilder(BlockTags.BIG_DRIPLEAF_PLACEABLE)
+        this.builder(BlockTags.SMALL_DRIPLEAF_PLACEABLE).add(Blocks.CLAY).add(Blocks.MOSS_BLOCK);
+        this.builder(BlockTags.BIG_DRIPLEAF_PLACEABLE)
             .addTag(BlockTags.SMALL_DRIPLEAF_PLACEABLE)
             .add(
                 Blocks.DIRT,
@@ -966,10 +426,9 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.MUDDY_MANGROVE_ROOTS,
                 Blocks.FARMLAND
             );
-        this.getOrCreateTagBuilder(BlockTags.OCCLUDES_VIBRATION_SIGNALS).addTag(BlockTags.WOOL);
-        this.getOrCreateTagBuilder(BlockTags.DAMPENS_VIBRATIONS).addTag(BlockTags.WOOL).addTag(BlockTags.WOOL_CARPETS);
-        this.getOrCreateTagBuilder(BlockTags.SNOW).add(Blocks.SNOW, Blocks.SNOW_BLOCK, Blocks.POWDER_SNOW);
-        this.getOrCreateTagBuilder(BlockTags.AXE_MINEABLE)
+        this.builder(BlockTags.OCCLUDES_VIBRATION_SIGNALS).addTag(BlockTags.WOOL);
+        this.builder(BlockTags.SNOW).add(Blocks.SNOW, Blocks.SNOW_BLOCK, Blocks.POWDER_SNOW);
+        this.builder(BlockTags.AXE_MINEABLE)
             .add(
                 Blocks.NOTE_BLOCK,
                 Blocks.BAMBOO,
@@ -1024,7 +483,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
             .addTag(BlockTags.BAMBOO_BLOCKS)
             .add(Blocks.CHISELED_BOOKSHELF)
             .add(Blocks.CREAKING_HEART);
-        this.getOrCreateTagBuilder(BlockTags.HOE_MINEABLE)
+        this.builder(BlockTags.HOE_MINEABLE)
             .addTag(BlockTags.LEAVES)
             .add(
                 Blocks.NETHER_WART_BLOCK,
@@ -1046,7 +505,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.SCULK_VEIN,
                 Blocks.SCULK_SHRIEKER
             );
-        this.getOrCreateTagBuilder(BlockTags.PICKAXE_MINEABLE)
+        this.builder(BlockTags.PICKAXE_MINEABLE)
             .add(
                 Blocks.STONE,
                 Blocks.GRANITE,
@@ -1440,7 +899,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.RESIN_BRICK_STAIRS,
                 Blocks.CHISELED_RESIN_BRICKS
             );
-        this.getOrCreateTagBuilder(BlockTags.SHOVEL_MINEABLE)
+        this.builder(BlockTags.SHOVEL_MINEABLE)
             .add(
                 Blocks.CLAY,
                 Blocks.DIRT,
@@ -1464,15 +923,15 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.SUSPICIOUS_GRAVEL
             )
             .addTag(BlockTags.CONCRETE_POWDER);
-        this.getOrCreateTagBuilder(BlockTags.SWORD_EFFICIENT)
+        this.builder(BlockTags.SWORD_EFFICIENT)
             .addTag(BlockTags.LEAVES)
             .add(Blocks.VINE, Blocks.GLOW_LICHEN)
             .add(Blocks.PUMPKIN, Blocks.CARVED_PUMPKIN, Blocks.JACK_O_LANTERN, Blocks.MELON, Blocks.COCOA, Blocks.BIG_DRIPLEAF, Blocks.BIG_DRIPLEAF_STEM)
             .add(Blocks.CHORUS_PLANT, Blocks.CHORUS_FLOWER);
-        this.getOrCreateTagBuilder(BlockTags.SWORD_INSTANTLY_MINES).add(Blocks.BAMBOO, Blocks.BAMBOO_SAPLING);
-        this.getOrCreateTagBuilder(BlockTags.NEEDS_DIAMOND_TOOL)
+        this.builder(BlockTags.SWORD_INSTANTLY_MINES).add(Blocks.BAMBOO, Blocks.BAMBOO_SAPLING);
+        this.builder(BlockTags.NEEDS_DIAMOND_TOOL)
             .add(Blocks.OBSIDIAN, Blocks.CRYING_OBSIDIAN, Blocks.NETHERITE_BLOCK, Blocks.RESPAWN_ANCHOR, Blocks.ANCIENT_DEBRIS);
-        this.getOrCreateTagBuilder(BlockTags.NEEDS_IRON_TOOL)
+        this.builder(BlockTags.NEEDS_IRON_TOOL)
             .add(
                 Blocks.DIAMOND_BLOCK,
                 Blocks.DIAMOND_ORE,
@@ -1487,7 +946,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.REDSTONE_ORE,
                 Blocks.DEEPSLATE_REDSTONE_ORE
             );
-        this.getOrCreateTagBuilder(BlockTags.NEEDS_STONE_TOOL)
+        this.builder(BlockTags.NEEDS_STONE_TOOL)
             .add(
                 Blocks.IRON_BLOCK,
                 Blocks.RAW_IRON_BLOCK,
@@ -1566,65 +1025,41 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.WAXED_WEATHERED_COPPER_TRAPDOOR,
                 Blocks.WAXED_OXIDIZED_COPPER_TRAPDOOR
             );
-        this.getOrCreateTagBuilder(BlockTags.INCORRECT_FOR_NETHERITE_TOOL);
-        this.getOrCreateTagBuilder(BlockTags.INCORRECT_FOR_DIAMOND_TOOL);
-        this.getOrCreateTagBuilder(BlockTags.INCORRECT_FOR_IRON_TOOL).addTag(BlockTags.NEEDS_DIAMOND_TOOL);
-        this.getOrCreateTagBuilder(BlockTags.INCORRECT_FOR_STONE_TOOL).addTag(BlockTags.NEEDS_DIAMOND_TOOL).addTag(BlockTags.NEEDS_IRON_TOOL);
-        this.getOrCreateTagBuilder(BlockTags.INCORRECT_FOR_GOLD_TOOL)
+        this.builder(BlockTags.INCORRECT_FOR_NETHERITE_TOOL);
+        this.builder(BlockTags.INCORRECT_FOR_DIAMOND_TOOL);
+        this.builder(BlockTags.INCORRECT_FOR_IRON_TOOL).addTag(BlockTags.NEEDS_DIAMOND_TOOL);
+        this.builder(BlockTags.INCORRECT_FOR_STONE_TOOL).addTag(BlockTags.NEEDS_DIAMOND_TOOL).addTag(BlockTags.NEEDS_IRON_TOOL);
+        this.builder(BlockTags.INCORRECT_FOR_GOLD_TOOL)
             .addTag(BlockTags.NEEDS_DIAMOND_TOOL)
             .addTag(BlockTags.NEEDS_IRON_TOOL)
             .addTag(BlockTags.NEEDS_STONE_TOOL);
-        this.getOrCreateTagBuilder(BlockTags.INCORRECT_FOR_WOODEN_TOOL)
+        this.builder(BlockTags.INCORRECT_FOR_WOODEN_TOOL)
             .addTag(BlockTags.NEEDS_DIAMOND_TOOL)
             .addTag(BlockTags.NEEDS_IRON_TOOL)
             .addTag(BlockTags.NEEDS_STONE_TOOL);
-        this.getOrCreateTagBuilder(BlockTags.FEATURES_CANNOT_REPLACE)
+        this.builder(BlockTags.FEATURES_CANNOT_REPLACE)
             .add(Blocks.BEDROCK, Blocks.SPAWNER, Blocks.CHEST, Blocks.END_PORTAL_FRAME, Blocks.REINFORCED_DEEPSLATE, Blocks.TRIAL_SPAWNER, Blocks.VAULT);
-        this.getOrCreateTagBuilder(BlockTags.LAVA_POOL_STONE_CANNOT_REPLACE)
-            .addTag(BlockTags.FEATURES_CANNOT_REPLACE)
-            .addTag(BlockTags.LEAVES)
-            .addTag(BlockTags.LOGS);
-        this.getOrCreateTagBuilder(BlockTags.GEODE_INVALID_BLOCKS)
-            .add(Blocks.BEDROCK, Blocks.WATER, Blocks.LAVA, Blocks.ICE, Blocks.PACKED_ICE, Blocks.BLUE_ICE);
-        this.getOrCreateTagBuilder(BlockTags.ANIMALS_SPAWNABLE_ON).add(Blocks.GRASS_BLOCK);
-        this.getOrCreateTagBuilder(BlockTags.ARMADILLO_SPAWNABLE_ON)
+        this.builder(BlockTags.LAVA_POOL_STONE_CANNOT_REPLACE).addTag(BlockTags.FEATURES_CANNOT_REPLACE).addTag(BlockTags.LEAVES).addTag(BlockTags.LOGS);
+        this.builder(BlockTags.GEODE_INVALID_BLOCKS).add(Blocks.BEDROCK, Blocks.WATER, Blocks.LAVA, Blocks.ICE, Blocks.PACKED_ICE, Blocks.BLUE_ICE);
+        this.builder(BlockTags.ANIMALS_SPAWNABLE_ON).add(Blocks.GRASS_BLOCK);
+        this.builder(BlockTags.ARMADILLO_SPAWNABLE_ON)
             .addTag(BlockTags.ANIMALS_SPAWNABLE_ON)
             .addTag(BlockTags.BADLANDS_TERRACOTTA)
             .add(Blocks.RED_SAND, Blocks.COARSE_DIRT);
-        this.getOrCreateTagBuilder(BlockTags.AXOLOTLS_SPAWNABLE_ON).add(Blocks.CLAY);
-        this.getOrCreateTagBuilder(BlockTags.GOATS_SPAWNABLE_ON)
+        this.builder(BlockTags.AXOLOTLS_SPAWNABLE_ON).add(Blocks.CLAY);
+        this.builder(BlockTags.GOATS_SPAWNABLE_ON)
             .addTag(BlockTags.ANIMALS_SPAWNABLE_ON)
             .add(Blocks.STONE, Blocks.SNOW, Blocks.SNOW_BLOCK, Blocks.PACKED_ICE, Blocks.GRAVEL);
-        this.getOrCreateTagBuilder(BlockTags.MOOSHROOMS_SPAWNABLE_ON).add(Blocks.MYCELIUM);
-        this.getOrCreateTagBuilder(BlockTags.PARROTS_SPAWNABLE_ON).add(Blocks.GRASS_BLOCK, Blocks.AIR).addTag(BlockTags.LEAVES).addTag(BlockTags.LOGS);
-        this.getOrCreateTagBuilder(BlockTags.POLAR_BEARS_SPAWNABLE_ON_ALTERNATE).add(Blocks.ICE);
-        this.getOrCreateTagBuilder(BlockTags.RABBITS_SPAWNABLE_ON).add(Blocks.GRASS_BLOCK, Blocks.SNOW, Blocks.SNOW_BLOCK, Blocks.SAND);
-        this.getOrCreateTagBuilder(BlockTags.FOXES_SPAWNABLE_ON).add(Blocks.GRASS_BLOCK, Blocks.SNOW, Blocks.SNOW_BLOCK, Blocks.PODZOL, Blocks.COARSE_DIRT);
-        this.getOrCreateTagBuilder(BlockTags.WOLVES_SPAWNABLE_ON).add(Blocks.GRASS_BLOCK, Blocks.SNOW, Blocks.SNOW_BLOCK, Blocks.COARSE_DIRT, Blocks.PODZOL);
-        this.getOrCreateTagBuilder(BlockTags.FROGS_SPAWNABLE_ON).add(Blocks.GRASS_BLOCK, Blocks.MUD, Blocks.MANGROVE_ROOTS, Blocks.MUDDY_MANGROVE_ROOTS);
-        this.getOrCreateTagBuilder(BlockTags.BATS_SPAWNABLE_ON).addTag(BlockTags.BASE_STONE_OVERWORLD);
-        this.getOrCreateTagBuilder(BlockTags.CAMELS_SPAWNABLE_ON).addTag(BlockTags.SAND);
-        this.getOrCreateTagBuilder(BlockTags.TERRACOTTA)
-            .add(
-                Blocks.TERRACOTTA,
-                Blocks.WHITE_TERRACOTTA,
-                Blocks.ORANGE_TERRACOTTA,
-                Blocks.MAGENTA_TERRACOTTA,
-                Blocks.LIGHT_BLUE_TERRACOTTA,
-                Blocks.YELLOW_TERRACOTTA,
-                Blocks.LIME_TERRACOTTA,
-                Blocks.PINK_TERRACOTTA,
-                Blocks.GRAY_TERRACOTTA,
-                Blocks.LIGHT_GRAY_TERRACOTTA,
-                Blocks.CYAN_TERRACOTTA,
-                Blocks.PURPLE_TERRACOTTA,
-                Blocks.BLUE_TERRACOTTA,
-                Blocks.BROWN_TERRACOTTA,
-                Blocks.GREEN_TERRACOTTA,
-                Blocks.RED_TERRACOTTA,
-                Blocks.BLACK_TERRACOTTA
-            );
-        this.getOrCreateTagBuilder(BlockTags.BADLANDS_TERRACOTTA)
+        this.builder(BlockTags.MOOSHROOMS_SPAWNABLE_ON).add(Blocks.MYCELIUM);
+        this.builder(BlockTags.PARROTS_SPAWNABLE_ON).add(Blocks.GRASS_BLOCK, Blocks.AIR).addTag(BlockTags.LEAVES).addTag(BlockTags.LOGS);
+        this.builder(BlockTags.POLAR_BEARS_SPAWNABLE_ON_ALTERNATE).add(Blocks.ICE);
+        this.builder(BlockTags.RABBITS_SPAWNABLE_ON).add(Blocks.GRASS_BLOCK, Blocks.SNOW, Blocks.SNOW_BLOCK, Blocks.SAND);
+        this.builder(BlockTags.FOXES_SPAWNABLE_ON).add(Blocks.GRASS_BLOCK, Blocks.SNOW, Blocks.SNOW_BLOCK, Blocks.PODZOL, Blocks.COARSE_DIRT);
+        this.builder(BlockTags.WOLVES_SPAWNABLE_ON).add(Blocks.GRASS_BLOCK, Blocks.SNOW, Blocks.SNOW_BLOCK, Blocks.COARSE_DIRT, Blocks.PODZOL);
+        this.builder(BlockTags.FROGS_SPAWNABLE_ON).add(Blocks.GRASS_BLOCK, Blocks.MUD, Blocks.MANGROVE_ROOTS, Blocks.MUDDY_MANGROVE_ROOTS);
+        this.builder(BlockTags.BATS_SPAWNABLE_ON).addTag(BlockTags.BASE_STONE_OVERWORLD);
+        this.builder(BlockTags.CAMELS_SPAWNABLE_ON).addTag(BlockTags.SAND);
+        this.builder(BlockTags.BADLANDS_TERRACOTTA)
             .add(Blocks.TERRACOTTA)
             .add(
                 Blocks.WHITE_TERRACOTTA,
@@ -1634,7 +1069,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.BROWN_TERRACOTTA,
                 Blocks.LIGHT_GRAY_TERRACOTTA
             );
-        this.getOrCreateTagBuilder(BlockTags.CONCRETE_POWDER)
+        this.builder(BlockTags.CONCRETE_POWDER)
             .add(
                 Blocks.WHITE_CONCRETE_POWDER,
                 Blocks.ORANGE_CONCRETE_POWDER,
@@ -1653,14 +1088,14 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.RED_CONCRETE_POWDER,
                 Blocks.BLACK_CONCRETE_POWDER
             );
-        this.getOrCreateTagBuilder(BlockTags.AZALEA_GROWS_ON)
+        this.builder(BlockTags.AZALEA_GROWS_ON)
             .addTag(BlockTags.DIRT)
             .addTag(BlockTags.SAND)
             .addTag(BlockTags.TERRACOTTA)
             .add(Blocks.SNOW_BLOCK)
             .add(Blocks.POWDER_SNOW);
-        this.getOrCreateTagBuilder(BlockTags.FROG_PREFER_JUMP_TO).add(Blocks.LILY_PAD, Blocks.BIG_DRIPLEAF);
-        this.getOrCreateTagBuilder(BlockTags.SCULK_REPLACEABLE)
+        this.builder(BlockTags.FROG_PREFER_JUMP_TO).add(Blocks.LILY_PAD, Blocks.BIG_DRIPLEAF);
+        this.builder(BlockTags.SCULK_REPLACEABLE)
             .addTag(BlockTags.BASE_STONE_OVERWORLD)
             .addTag(BlockTags.DIRT)
             .addTag(BlockTags.TERRACOTTA)
@@ -1677,7 +1112,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
             .add(Blocks.END_STONE)
             .add(Blocks.RED_SANDSTONE)
             .add(Blocks.SANDSTONE);
-        this.getOrCreateTagBuilder(BlockTags.SCULK_REPLACEABLE_WORLD_GEN)
+        this.builder(BlockTags.SCULK_REPLACEABLE_WORLD_GEN)
             .addTag(BlockTags.SCULK_REPLACEABLE)
             .add(Blocks.DEEPSLATE_BRICKS)
             .add(Blocks.DEEPSLATE_TILES)
@@ -1685,9 +1120,9 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
             .add(Blocks.CRACKED_DEEPSLATE_BRICKS)
             .add(Blocks.CRACKED_DEEPSLATE_TILES)
             .add(Blocks.POLISHED_DEEPSLATE);
-        this.getOrCreateTagBuilder(BlockTags.VIBRATION_RESONATORS).add(Blocks.AMETHYST_BLOCK);
-        this.getOrCreateTagBuilder(BlockTags.CONVERTABLE_TO_MUD).add(Blocks.DIRT, Blocks.COARSE_DIRT, Blocks.ROOTED_DIRT);
-        this.getOrCreateTagBuilder(BlockTags.ANCIENT_CITY_REPLACEABLE)
+        this.builder(BlockTags.VIBRATION_RESONATORS).add(Blocks.AMETHYST_BLOCK);
+        this.builder(BlockTags.CONVERTABLE_TO_MUD).add(Blocks.DIRT, Blocks.COARSE_DIRT, Blocks.ROOTED_DIRT);
+        this.builder(BlockTags.ANCIENT_CITY_REPLACEABLE)
             .add(Blocks.DEEPSLATE)
             .add(Blocks.DEEPSLATE_BRICKS)
             .add(Blocks.DEEPSLATE_TILES)
@@ -1700,7 +1135,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
             .add(Blocks.CRACKED_DEEPSLATE_BRICKS)
             .add(Blocks.CRACKED_DEEPSLATE_TILES)
             .add(Blocks.GRAY_WOOL);
-        this.getOrCreateTagBuilder(BlockTags.MANGROVE_LOGS_CAN_GROW_THROUGH)
+        this.builder(BlockTags.MANGROVE_LOGS_CAN_GROW_THROUGH)
             .add(
                 Blocks.MUD,
                 Blocks.MUDDY_MANGROVE_ROOTS,
@@ -1711,16 +1146,12 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.MOSS_CARPET,
                 Blocks.VINE
             );
-        this.getOrCreateTagBuilder(BlockTags.MANGROVE_ROOTS_CAN_GROW_THROUGH)
+        this.builder(BlockTags.MANGROVE_ROOTS_CAN_GROW_THROUGH)
             .add(Blocks.MUD, Blocks.MUDDY_MANGROVE_ROOTS, Blocks.MANGROVE_ROOTS, Blocks.MOSS_CARPET, Blocks.VINE, Blocks.MANGROVE_PROPAGULE, Blocks.SNOW);
-        this.getOrCreateTagBuilder(BlockTags.DRY_VEGETATION_MAY_PLACE_ON)
-            .addTag(BlockTags.SAND)
-            .addTag(BlockTags.TERRACOTTA)
-            .addTag(BlockTags.DIRT)
-            .add(Blocks.FARMLAND);
-        this.getOrCreateTagBuilder(BlockTags.SNOW_LAYER_CANNOT_SURVIVE_ON).add(Blocks.ICE).add(Blocks.PACKED_ICE).add(Blocks.BARRIER);
-        this.getOrCreateTagBuilder(BlockTags.SNOW_LAYER_CAN_SURVIVE_ON).add(Blocks.HONEY_BLOCK).add(Blocks.SOUL_SAND).add(Blocks.MUD);
-        this.getOrCreateTagBuilder(BlockTags.REPLACEABLE_BY_TREES)
+        this.builder(BlockTags.DRY_VEGETATION_MAY_PLACE_ON).addTag(BlockTags.SAND).addTag(BlockTags.TERRACOTTA).addTag(BlockTags.DIRT).add(Blocks.FARMLAND);
+        this.builder(BlockTags.SNOW_LAYER_CANNOT_SURVIVE_ON).add(Blocks.ICE).add(Blocks.PACKED_ICE).add(Blocks.BARRIER);
+        this.builder(BlockTags.SNOW_LAYER_CAN_SURVIVE_ON).add(Blocks.HONEY_BLOCK).add(Blocks.SOUL_SAND).add(Blocks.MUD);
+        this.builder(BlockTags.REPLACEABLE_BY_TREES)
             .addTag(BlockTags.LEAVES)
             .addTag(BlockTags.SMALL_FLOWERS)
             .add(Blocks.PALE_MOSS_CARPET)
@@ -1741,7 +1172,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
             )
             .add(Blocks.WATER, Blocks.SEAGRASS, Blocks.TALL_SEAGRASS, Blocks.BUSH, Blocks.FIREFLY_BUSH)
             .add(Blocks.WARPED_ROOTS, Blocks.NETHER_SPROUTS, Blocks.CRIMSON_ROOTS, Blocks.LEAF_LITTER, Blocks.SHORT_DRY_GRASS, Blocks.TALL_DRY_GRASS);
-        this.getOrCreateTagBuilder(BlockTags.REPLACEABLE_BY_MUSHROOMS)
+        this.builder(BlockTags.REPLACEABLE_BY_MUSHROOMS)
             .addTag(BlockTags.LEAVES)
             .addTag(BlockTags.SMALL_FLOWERS)
             .add(Blocks.PALE_MOSS_CARPET)
@@ -1772,8 +1203,7 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.BUSH,
                 Blocks.FIREFLY_BUSH
             );
-        this.getOrCreateTagBuilder(BlockTags.COMPLETES_FIND_TREE_TUTORIAL).addTag(BlockTags.LOGS).addTag(BlockTags.LEAVES).addTag(BlockTags.WART_BLOCKS);
-        this.getOrCreateTagBuilder(BlockTags.SNAPS_GOAT_HORN)
+        this.builder(BlockTags.SNAPS_GOAT_HORN)
             .addTag(BlockTags.OVERWORLD_NATURAL_LOGS)
             .add(Blocks.STONE)
             .add(Blocks.PACKED_ICE)
@@ -1781,10 +1211,9 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
             .add(Blocks.COAL_ORE)
             .add(Blocks.COPPER_ORE)
             .add(Blocks.EMERALD_ORE);
-        this.getOrCreateTagBuilder(BlockTags.INVALID_SPAWN_INSIDE).add(Blocks.END_PORTAL, Blocks.END_GATEWAY);
-        this.getOrCreateTagBuilder(BlockTags.SAND).add(Blocks.SUSPICIOUS_SAND);
-        this.getOrCreateTagBuilder(BlockTags.TRAIL_RUINS_REPLACEABLE).add(Blocks.GRAVEL);
-        this.getOrCreateTagBuilder(BlockTags.SNIFFER_DIGGABLE_BLOCK)
+        this.builder(BlockTags.INVALID_SPAWN_INSIDE).add(Blocks.END_PORTAL, Blocks.END_GATEWAY);
+        this.builder(BlockTags.TRAIL_RUINS_REPLACEABLE).add(Blocks.GRAVEL);
+        this.builder(BlockTags.SNIFFER_DIGGABLE_BLOCK)
             .add(
                 Blocks.DIRT,
                 Blocks.GRASS_BLOCK,
@@ -1796,15 +1225,17 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.MUD,
                 Blocks.MUDDY_MANGROVE_ROOTS
             );
-        this.getOrCreateTagBuilder(BlockTags.SNIFFER_EGG_HATCH_BOOST).add(Blocks.MOSS_BLOCK);
-        ValueLookupTagProvider.ObjectBuilder<Block> objectBuilder = this.getOrCreateTagBuilder(BlockTags.REPLACEABLE);
-        registries.getOrThrow(RegistryKeys.BLOCK)
-            .withPredicateFilter(block -> block.getDefaultState().isReplaceable())
-            .streamKeys()
-            .forEach(objectBuilder::add);
-        this.getOrCreateTagBuilder(BlockTags.ENCHANTMENT_POWER_PROVIDER).add(Blocks.BOOKSHELF);
-        this.getOrCreateTagBuilder(BlockTags.ENCHANTMENT_POWER_TRANSMITTER).addTag(BlockTags.REPLACEABLE);
-        this.getOrCreateTagBuilder(BlockTags.MAINTAINS_FARMLAND)
+        this.builder(BlockTags.SNIFFER_EGG_HATCH_BOOST).add(Blocks.MOSS_BLOCK);
+        this.builder(BlockTags.REPLACEABLE)
+            .add(
+                registries.getOrThrow(RegistryKeys.BLOCK)
+                    .streamEntries()
+                    .map(RegistryEntry.Reference::value)
+                    .filter(block -> block.getDefaultState().isReplaceable())
+            );
+        this.builder(BlockTags.ENCHANTMENT_POWER_PROVIDER).add(Blocks.BOOKSHELF);
+        this.builder(BlockTags.ENCHANTMENT_POWER_TRANSMITTER).addTag(BlockTags.REPLACEABLE);
+        this.builder(BlockTags.MAINTAINS_FARMLAND)
             .add(
                 Blocks.PUMPKIN_STEM,
                 Blocks.ATTACHED_PUMPKIN_STEM,
@@ -1818,17 +1249,15 @@ public class VanillaBlockTagProvider extends ValueLookupTagProvider<Block> {
                 Blocks.PITCHER_CROP,
                 Blocks.WHEAT
             );
-        this.getOrCreateTagBuilder(BlockTags.CAMEL_SAND_STEP_SOUND_BLOCKS).addTag(BlockTags.SAND).addTag(BlockTags.CONCRETE_POWDER);
-        this.getOrCreateTagBuilder(BlockTags.HAPPY_GHAST_AVOIDS)
+        this.builder(BlockTags.CAMEL_SAND_STEP_SOUND_BLOCKS).addTag(BlockTags.SAND).addTag(BlockTags.CONCRETE_POWDER);
+        this.builder(BlockTags.HAPPY_GHAST_AVOIDS)
             .add(Blocks.SWEET_BERRY_BUSH, Blocks.CACTUS, Blocks.WITHER_ROSE, Blocks.MAGMA_BLOCK, Blocks.FIRE, Blocks.POINTED_DRIPSTONE);
-        this.getOrCreateTagBuilder(BlockTags.DOES_NOT_BLOCK_HOPPERS).addTag(BlockTags.BEEHIVES);
-        this.getOrCreateTagBuilder(BlockTags.BLOCKS_WIND_CHARGE_EXPLOSIONS).add(Blocks.BARRIER, Blocks.BEDROCK);
-        this.getOrCreateTagBuilder(BlockTags.TRIGGERS_AMBIENT_DESERT_SAND_BLOCK_SOUNDS).add(Blocks.SAND, Blocks.RED_SAND);
-        this.getOrCreateTagBuilder(BlockTags.TRIGGERS_AMBIENT_DESERT_DRY_VEGETATION_BLOCK_SOUNDS)
-            .addTag(BlockTags.TERRACOTTA)
-            .add(Blocks.SAND, Blocks.RED_SAND);
-        this.getOrCreateTagBuilder(BlockTags.TRIGGERS_AMBIENT_DRIED_GHAST_BLOCK_SOUNDS).add(Blocks.SOUL_SAND, Blocks.SOUL_SOIL);
-        this.getOrCreateTagBuilder(BlockTags.AIR).add(Blocks.AIR, Blocks.VOID_AIR, Blocks.CAVE_AIR);
+        this.builder(BlockTags.DOES_NOT_BLOCK_HOPPERS).addTag(BlockTags.BEEHIVES);
+        this.builder(BlockTags.BLOCKS_WIND_CHARGE_EXPLOSIONS).add(Blocks.BARRIER, Blocks.BEDROCK);
+        this.builder(BlockTags.TRIGGERS_AMBIENT_DESERT_SAND_BLOCK_SOUNDS).add(Blocks.SAND, Blocks.RED_SAND);
+        this.builder(BlockTags.TRIGGERS_AMBIENT_DESERT_DRY_VEGETATION_BLOCK_SOUNDS).addTag(BlockTags.TERRACOTTA).add(Blocks.SAND, Blocks.RED_SAND);
+        this.builder(BlockTags.TRIGGERS_AMBIENT_DRIED_GHAST_BLOCK_SOUNDS).add(Blocks.SOUL_SAND, Blocks.SOUL_SOIL);
+        this.builder(BlockTags.AIR).add(Blocks.AIR, Blocks.VOID_AIR, Blocks.CAVE_AIR);
     }
 }
 

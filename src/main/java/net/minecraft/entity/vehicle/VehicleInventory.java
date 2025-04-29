@@ -15,13 +15,13 @@ import net.minecraft.loot.LootTable;
 import net.minecraft.loot.context.LootContextParameters;
 import net.minecraft.loot.context.LootContextTypes;
 import net.minecraft.loot.context.LootWorldContext;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.screen.NamedScreenHandlerFactory;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.ItemScatterer;
 import net.minecraft.util.collection.DefaultedList;
@@ -57,24 +57,24 @@ public interface VehicleInventory extends Inventory, NamedScreenHandlerFactory {
         return this.isInventoryEmpty();
     }
 
-    default void writeInventoryToNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+    default void writeInventoryToData(WriteView view) {
         if (this.getLootTable() != null) {
-            nbt.putString("LootTable", this.getLootTable().getValue().toString());
+            view.putString("LootTable", this.getLootTable().getValue().toString());
             if (this.getLootTableSeed() != 0L) {
-                nbt.putLong("LootTableSeed", this.getLootTableSeed());
+                view.putLong("LootTableSeed", this.getLootTableSeed());
             }
         } else {
-            Inventories.writeNbt(nbt, this.getInventory(), registries);
+            Inventories.writeData(view, this.getInventory());
         }
     }
 
-    default void readInventoryFromNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+    default void readInventoryFromData(ReadView view) {
         this.resetInventory();
-        RegistryKey<LootTable> registryKey = nbt.get("LootTable", LootTable.TABLE_KEY).orElse(null);
+        RegistryKey<LootTable> registryKey = view.read("LootTable", LootTable.TABLE_KEY).orElse(null);
         this.setLootTable(registryKey);
-        this.setLootTableSeed(nbt.getLong("LootTableSeed", 0L));
+        this.setLootTableSeed(view.getLong("LootTableSeed", 0L));
         if (registryKey == null) {
-            Inventories.readNbt(nbt, this.getInventory(), registries);
+            Inventories.readData(view, this.getInventory());
         }
     }
 

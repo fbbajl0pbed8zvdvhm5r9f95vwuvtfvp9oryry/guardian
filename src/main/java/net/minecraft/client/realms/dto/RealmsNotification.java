@@ -2,7 +2,6 @@ package net.minecraft.client.realms.dto;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,6 +19,7 @@ import net.minecraft.client.realms.util.JsonUtils;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.LenientJsonParser;
 import net.minecraft.util.Util;
 import org.slf4j.Logger;
 
@@ -61,7 +61,7 @@ public class RealmsNotification {
         List<RealmsNotification> list = new ArrayList<>();
 
         try {
-            for (JsonElement jsonElement : JsonParser.parseString(json).getAsJsonObject().get("notifications").getAsJsonArray()) {
+            for (JsonElement jsonElement : LenientJsonParser.parse(json).getAsJsonObject().get("notifications").getAsJsonArray()) {
                 list.add(fromJson(jsonElement.getAsJsonObject()));
             }
         } catch (Exception exception) {

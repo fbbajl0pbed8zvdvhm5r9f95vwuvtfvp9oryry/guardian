@@ -32,6 +32,7 @@ import org.lwjgl.glfw.GLFW;
 import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL12;
+import org.lwjgl.opengl.GL31;
 import org.lwjgl.opengl.GLCapabilities;
 import org.slf4j.Logger;
 
@@ -71,7 +72,7 @@ public class GlBackend implements GpuDevice {
         this.maxTextureSize = i;
         this.defaultShaderSourceGetter = shaderSourceGetter;
         this.commandEncoder = new GlCommandEncoder(this);
-        this.uniformOffsetAlignment = GL11.glGetInteger(35380);
+        this.uniformOffsetAlignment = GL11.glGetInteger(GL31.GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT);
     }
 
     public DebugLabelManager getDebugLabelManager() {

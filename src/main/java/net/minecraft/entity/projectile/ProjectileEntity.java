@@ -17,7 +17,6 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket;
@@ -25,6 +24,8 @@ import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.registry.tag.EntityTypeTags;
 import net.minecraft.server.network.EntityTrackerEntry;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.Uuids;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.EntityHitResult;
@@ -88,13 +89,13 @@ public abstract class ProjectileEntity extends Entity implements Ownable {
     }
 
     @Override
-    protected void writeCustomDataToNbt(NbtCompound nbt) {
-        nbt.putNullable("Owner", Uuids.INT_STREAM_CODEC, this.ownerUuid);
+    protected void writeCustomData(WriteView view) {
+        view.putNullable("Owner", Uuids.INT_STREAM_CODEC, this.ownerUuid);
         if (this.leftOwner) {
-            nbt.putBoolean("LeftOwner", true);
+            view.putBoolean("LeftOwner", true);
         }
 
-        nbt.putBoolean("HasBeenShot", this.shot);
+        view.putBoolean("HasBeenShot", this.shot);
     }
 
     protected boolean isOwner(Entity entity) {
@@ -102,10 +103,10 @@ public abstract class ProjectileEntity extends Entity implements Ownable {
     }
 
     @Override
-    protected void readCustomDataFromNbt(NbtCompound nbt) {
-        this.setOwner(nbt.get("Owner", Uuids.INT_STREAM_CODEC).orElse(null));
-        this.leftOwner = nbt.getBoolean("LeftOwner", false);
-        this.shot = nbt.getBoolean("HasBeenShot", false);
+    protected void readCustomData(ReadView view) {
+        this.setOwner(view.read("Owner", Uuids.INT_STREAM_CODEC).orElse(null));
+        this.leftOwner = view.getBoolean("LeftOwner", false);
+        this.shot = view.getBoolean("HasBeenShot", false);
     }
 
     protected void setOwner(@Nullable UUID ownerUuid) {

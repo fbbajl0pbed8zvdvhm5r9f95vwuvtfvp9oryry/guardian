@@ -6,9 +6,10 @@ import io.netty.buffer.ByteBuf;
 import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.server.ServerConfigHandler;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.Uuids;
 import net.minecraft.world.World;
 import net.minecraft.world.entity.EntityQueriable;
@@ -73,8 +74,8 @@ public class LazyEntityReference<StoredEntityType extends UniquelyIdentifiable> 
         return this.getUuid().equals(o.getUuid());
     }
 
-    public void writeNbt(NbtCompound nbt, String key) {
-        nbt.put(key, Uuids.INT_STREAM_CODEC, this.getUuid());
+    public void writeData(WriteView view, String key) {
+        view.put(key, Uuids.INT_STREAM_CODEC, this.getUuid());
     }
 
     @Nullable
@@ -85,18 +86,21 @@ public class LazyEntityReference<StoredEntityType extends UniquelyIdentifiable> 
     }
 
     @Nullable
-    public static <StoredEntityType extends UniquelyIdentifiable> LazyEntityReference<StoredEntityType> fromNbt(NbtCompound nbt, String key) {
-        return nbt.get(key, createCodec()).orElse(null);
+    public static <StoredEntityType extends UniquelyIdentifiable> LazyEntityReference<StoredEntityType> fromData(ReadView view, String key) {
+        return view.read(key, createCodec()).orElse(null);
     }
 
     @Nullable
-    public static <StoredEntityType extends UniquelyIdentifiable> LazyEntityReference<StoredEntityType> fromNbtOrPlayerName(
-        NbtCompound nbt, String key, World world
+    public static <StoredEntityType extends UniquelyIdentifiable> LazyEntityReference<StoredEntityType> fromDataOrPlayerName(
+        ReadView view, String key, World world
     ) {
-        Optional<UUID> optional = nbt.get(key, Uuids.INT_STREAM_CODEC);
+        Optional<UUID> optional = view.read(key, Uuids.INT_STREAM_CODEC);
         return optional.isPresent()
             ? new LazyEntityReference<>(optional.get())
-            : nbt.getString(key).map(name -> ServerConfigHandler.getPlayerUuidByName(world.getServer(), name)).map(LazyEntityReference::new).orElse(null);
+            : view.getOptionalString(key)
+                .map(name -> ServerConfigHandler.getPlayerUuidByName(world.getServer(), name))
+                .map(LazyEntityReference::new)
+                .orElse(null);
     }
 }
 

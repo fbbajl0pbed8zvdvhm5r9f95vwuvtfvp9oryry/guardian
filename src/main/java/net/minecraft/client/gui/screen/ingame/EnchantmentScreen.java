@@ -21,6 +21,7 @@ import net.minecraft.text.StringVisitable;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
 
@@ -90,12 +91,9 @@ public class EnchantmentScreen extends HandledScreen<EnchantmentScreenHandler> {
         int i = (this.width - this.backgroundWidth) / 2;
         int j = (this.height - this.backgroundHeight) / 2;
         context.drawTexture(RenderPipelines.GUI_TEXTURED, TEXTURE, i, j, 0.0F, 0.0F, this.backgroundWidth, this.backgroundHeight, 256, 256);
-        context.goUpLayer();
         this.drawBook(context, i, j);
-        context.popLayer();
         EnchantingPhrases.getInstance().setSeed(this.handler.getSeed());
         int k = this.handler.getLapisCount();
-        context.goUpLayer();
 
         for (int l = 0; l < 3; l++) {
             int m = i + 60;
@@ -107,35 +105,30 @@ public class EnchantmentScreen extends HandledScreen<EnchantmentScreenHandler> {
                 String string = o + "";
                 int p = 86 - this.textRenderer.getWidth(string);
                 StringVisitable stringVisitable = EnchantingPhrases.getInstance().generatePhrase(this.textRenderer, p);
-                int q = 6839882;
+                int q = -9937334;
                 if ((k < l + 1 || this.client.player.experienceLevel < o) && !this.client.player.isInCreativeMode()) {
                     context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, ENCHANTMENT_SLOT_DISABLED_TEXTURE, m, j + 14 + 19 * l, 108, 19);
-                    context.goUpLayer();
                     context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, LEVEL_DISABLED_TEXTURES[l], m + 1, j + 15 + 19 * l, 16, 16);
-                    context.drawWrappedText(this.textRenderer, stringVisitable, n, j + 16 + 19 * l, p, (q & 16711422) >> 1, false);
-                    q = 4226832;
+                    context.drawWrappedText(this.textRenderer, stringVisitable, n, j + 16 + 19 * l, p, ColorHelper.fullAlpha((q & 16711422) >> 1), false);
+                    q = -12550384;
                 } else {
                     int r = mouseX - (i + 60);
                     int s = mouseY - (j + 14 + 19 * l);
                     if (r >= 0 && s >= 0 && r < 108 && s < 19) {
                         context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, ENCHANTMENT_SLOT_HIGHLIGHTED_TEXTURE, m, j + 14 + 19 * l, 108, 19);
-                        q = 16777088;
+                        q = -128;
                     } else {
                         context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, ENCHANTMENT_SLOT_TEXTURE, m, j + 14 + 19 * l, 108, 19);
                     }
 
-                    context.goUpLayer();
                     context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, LEVEL_TEXTURES[l], m + 1, j + 15 + 19 * l, 16, 16);
                     context.drawWrappedText(this.textRenderer, stringVisitable, n, j + 16 + 19 * l, p, q, false);
-                    q = 8453920;
+                    q = -8323296;
                 }
 
                 context.drawTextWithShadow(this.textRenderer, string, n + 86 - this.textRenderer.getWidth(string), j + 16 + 19 * l + 7, q);
-                context.popLayer();
             }
         }
-
-        context.popLayer();
     }
 
     private void drawBook(DrawContext context, int x, int y) {

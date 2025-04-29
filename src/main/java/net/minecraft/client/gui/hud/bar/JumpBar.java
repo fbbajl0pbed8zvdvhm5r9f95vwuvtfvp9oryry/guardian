@@ -28,7 +28,6 @@ public class JumpBar implements Bar {
         int i = this.getCenterX(this.client.getWindow());
         int j = this.getCenterY(this.client.getWindow());
         context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, BACKGROUND, i, j, 182, 5);
-        context.goUpLayer();
         if (this.jumpingMount.getJumpCooldown() > 0) {
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, COOLDOWN, i, j, 182, 5);
         } else {

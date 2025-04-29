@@ -4,6 +4,7 @@ import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.mojang.datafixers.util.Pair;
+import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -37,11 +38,14 @@ import net.minecraft.nbt.NbtInt;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.registry.RegistryEntryLookup;
 import net.minecraft.registry.RegistryKey;
+import net.minecraft.storage.NbtReadView;
+import net.minecraft.storage.NbtWriteView;
 import net.minecraft.structure.pool.StructurePool;
 import net.minecraft.structure.pool.StructurePools;
 import net.minecraft.structure.processor.StructureProcessor;
 import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
+import net.minecraft.util.ErrorReporter;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.collection.IdList;
 import net.minecraft.util.math.BlockBox;
@@ -57,8 +61,10 @@ import net.minecraft.world.EmptyBlockView;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
+import org.slf4j.Logger;
 
 public class StructureTemplate {
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final String PALETTE_KEY = "palette";
     public static final String PALETTES_KEY = "palettes";
     public static final String ENTITIES_KEY = "entities";
@@ -101,31 +107,33 @@ public class StructureTemplate {
             );
             this.size = dimensions;
 
-            for (BlockPos blockPos4 : BlockPos.iterate(blockPos2, blockPos3)) {
-                BlockPos blockPos5 = blockPos4.subtract(blockPos2);
-                BlockState blockState = world.getBlockState(blockPos4);
-                if (ignoredBlock == null || !blockState.isOf(ignoredBlock)) {
-                    BlockEntity blockEntity = world.getBlockEntity(blockPos4);
-                    StructureTemplate.StructureBlockInfo structureBlockInfo;
-                    if (blockEntity != null) {
-                        structureBlockInfo = new StructureTemplate.StructureBlockInfo(
-                            blockPos5, blockState, blockEntity.createNbtWithId(world.getRegistryManager())
-                        );
-                    } else {
-                        structureBlockInfo = new StructureTemplate.StructureBlockInfo(blockPos5, blockState, null);
+            try (ErrorReporter.Logging logging = new ErrorReporter.Logging(LOGGER)) {
+                for (BlockPos blockPos4 : BlockPos.iterate(blockPos2, blockPos3)) {
+                    BlockPos blockPos5 = blockPos4.subtract(blockPos2);
+                    BlockState blockState = world.getBlockState(blockPos4);
+                    if (ignoredBlock == null || !blockState.isOf(ignoredBlock)) {
+                        BlockEntity blockEntity = world.getBlockEntity(blockPos4);
+                        StructureTemplate.StructureBlockInfo structureBlockInfo;
+                        if (blockEntity != null) {
+                            NbtWriteView nbtWriteView = NbtWriteView.create(logging, world.getRegistryManager());
+                            blockEntity.writeDataWithId(nbtWriteView);
+                            structureBlockInfo = new StructureTemplate.StructureBlockInfo(blockPos5, blockState, nbtWriteView.getNbt());
+                        } else {
+                            structureBlockInfo = new StructureTemplate.StructureBlockInfo(blockPos5, blockState, null);
+                        }
+
+                        categorize(structureBlockInfo, list, list2, list3);
                     }
-
-                    categorize(structureBlockInfo, list, list2, list3);
                 }
-            }
 
-            List<StructureTemplate.StructureBlockInfo> list4 = combineSorted(list, list2, list3);
-            this.blockInfoLists.clear();
-            this.blockInfoLists.add(new StructureTemplate.PalettedBlockInfoList(list4));
-            if (includeEntities) {
-                this.addEntitiesFromWorld(world, blockPos2, blockPos3);
-            } else {
-                this.entities.clear();
+                List<StructureTemplate.StructureBlockInfo> list4 = combineSorted(list, list2, list3);
+                this.blockInfoLists.clear();
+                this.blockInfoLists.add(new StructureTemplate.PalettedBlockInfoList(list4));
+                if (includeEntities) {
+                    this.addEntitiesFromWorld(world, blockPos2, blockPos3, logging);
+                } else {
+                    this.entities.clear();
+                }
             }
         }
     }
@@ -190,22 +198,22 @@ public class StructureTemplate {
         return list;
     }
 
-    private void addEntitiesFromWorld(World world, BlockPos firstCorner, BlockPos secondCorner) {
+    private void addEntitiesFromWorld(World world, BlockPos firstCorner, BlockPos secondCorner, ErrorReporter errorReporter) {
         List<Entity> list = world.getEntitiesByClass(Entity.class, Box.enclosing(firstCorner, secondCorner), entityx -> !(entityx instanceof PlayerEntity));
         this.entities.clear();
 
         for (Entity entity : list) {
             Vec3d vec3d = new Vec3d(entity.getX() - firstCorner.getX(), entity.getY() - firstCorner.getY(), entity.getZ() - firstCorner.getZ());
-            NbtCompound nbtCompound = new NbtCompound();
-            entity.saveNbt(nbtCompound);
+            NbtWriteView nbtWriteView = NbtWriteView.create(errorReporter.makeChild(entity.getErrorReporterContext()), entity.getRegistryManager());
+            entity.saveData(nbtWriteView);
             BlockPos blockPos;
-            if (entity instanceof PaintingEntity) {
-                blockPos = ((PaintingEntity)entity).getAttachedBlockPos().subtract(firstCorner);
+            if (entity instanceof PaintingEntity paintingEntity) {
+                blockPos = paintingEntity.getAttachedBlockPos().subtract(firstCorner);
             } else {
                 blockPos = BlockPos.ofFloored(vec3d);
             }
 
-            this.entities.add(new StructureTemplate.StructureEntityInfo(vec3d, blockPos, nbtCompound.copy()));
+            this.entities.add(new StructureTemplate.StructureEntityInfo(vec3d, blockPos, nbtWriteView.getNbt().copy()));
         }
     }
 
@@ -289,130 +297,138 @@ public class StructureTemplate {
             int l = Integer.MIN_VALUE;
             int m = Integer.MIN_VALUE;
             int n = Integer.MIN_VALUE;
+            List<StructureTemplate.StructureBlockInfo> list5 = process(world, pos, pivot, placementData, list);
 
-            for (StructureTemplate.StructureBlockInfo structureBlockInfo : process(world, pos, pivot, placementData, list)) {
-                BlockPos blockPos = structureBlockInfo.pos;
-                if (blockBox == null || blockBox.contains(blockPos)) {
-                    FluidState fluidState = placementData.shouldApplyWaterlogging() ? world.getFluidState(blockPos) : null;
-                    BlockState blockState = structureBlockInfo.state.mirror(placementData.getMirror()).rotate(placementData.getRotation());
-                    if (structureBlockInfo.nbt != null) {
-                        world.setBlockState(
-                            blockPos,
-                            Blocks.BARRIER.getDefaultState(),
-                            Block.FORCE_STATE_AND_SKIP_CALLBACKS_AND_DROPS | Block.SKIP_REDRAW_AND_BLOCK_ENTITY_REPLACED_CALLBACK
-                        );
-                    }
-
-                    if (world.setBlockState(blockPos, blockState, flags)) {
-                        i = Math.min(i, blockPos.getX());
-                        j = Math.min(j, blockPos.getY());
-                        k = Math.min(k, blockPos.getZ());
-                        l = Math.max(l, blockPos.getX());
-                        m = Math.max(m, blockPos.getY());
-                        n = Math.max(n, blockPos.getZ());
-                        list4.add(Pair.of(blockPos, structureBlockInfo.nbt));
+            try (ErrorReporter.Logging logging = new ErrorReporter.Logging(LOGGER)) {
+                for (StructureTemplate.StructureBlockInfo structureBlockInfo : list5) {
+                    BlockPos blockPos = structureBlockInfo.pos;
+                    if (blockBox == null || blockBox.contains(blockPos)) {
+                        FluidState fluidState = placementData.shouldApplyWaterlogging() ? world.getFluidState(blockPos) : null;
+                        BlockState blockState = structureBlockInfo.state.mirror(placementData.getMirror()).rotate(placementData.getRotation());
                         if (structureBlockInfo.nbt != null) {
-                            BlockEntity blockEntity = world.getBlockEntity(blockPos);
-                            if (blockEntity != null) {
-                                if (blockEntity instanceof LootableInventory) {
-                                    structureBlockInfo.nbt.putLong("LootTableSeed", random.nextLong());
-                                }
+                            world.setBlockState(
+                                blockPos,
+                                Blocks.BARRIER.getDefaultState(),
+                                Block.FORCE_STATE_AND_SKIP_CALLBACKS_AND_DROPS | Block.SKIP_REDRAW_AND_BLOCK_ENTITY_REPLACED_CALLBACK
+                            );
+                        }
 
-                                blockEntity.read(structureBlockInfo.nbt, world.getRegistryManager());
+                        if (world.setBlockState(blockPos, blockState, flags)) {
+                            i = Math.min(i, blockPos.getX());
+                            j = Math.min(j, blockPos.getY());
+                            k = Math.min(k, blockPos.getZ());
+                            l = Math.max(l, blockPos.getX());
+                            m = Math.max(m, blockPos.getY());
+                            n = Math.max(n, blockPos.getZ());
+                            list4.add(Pair.of(blockPos, structureBlockInfo.nbt));
+                            if (structureBlockInfo.nbt != null) {
+                                BlockEntity blockEntity = world.getBlockEntity(blockPos);
+                                if (blockEntity != null) {
+                                    if (blockEntity instanceof LootableInventory) {
+                                        structureBlockInfo.nbt.putLong("LootTableSeed", random.nextLong());
+                                    }
+
+                                    blockEntity.read(
+                                        NbtReadView.create(
+                                            logging.makeChild(blockEntity.getReporterContext()), world.getRegistryManager(), structureBlockInfo.nbt
+                                        )
+                                    );
+                                }
+                            }
+
+                            if (fluidState != null) {
+                                if (blockState.getFluidState().isStill()) {
+                                    list3.add(blockPos);
+                                } else if (blockState.getBlock() instanceof FluidFillable) {
+                                    ((FluidFillable)blockState.getBlock()).tryFillWithFluid(world, blockPos, blockState, fluidState);
+                                    if (!fluidState.isStill()) {
+                                        list2.add(blockPos);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                boolean bl = true;
+                Direction[] directions = new Direction[]{Direction.UP, Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
+
+                while (bl && !list2.isEmpty()) {
+                    bl = false;
+                    Iterator<BlockPos> iterator = list2.iterator();
+
+                    while (iterator.hasNext()) {
+                        BlockPos blockPos2 = iterator.next();
+                        FluidState fluidState2 = world.getFluidState(blockPos2);
+
+                        for (int o = 0; o < directions.length && !fluidState2.isStill(); o++) {
+                            BlockPos blockPos3 = blockPos2.offset(directions[o]);
+                            FluidState fluidState3 = world.getFluidState(blockPos3);
+                            if (fluidState3.isStill() && !list3.contains(blockPos3)) {
+                                fluidState2 = fluidState3;
                             }
                         }
 
-                        if (fluidState != null) {
-                            if (blockState.getFluidState().isStill()) {
-                                list3.add(blockPos);
-                            } else if (blockState.getBlock() instanceof FluidFillable) {
-                                ((FluidFillable)blockState.getBlock()).tryFillWithFluid(world, blockPos, blockState, fluidState);
-                                if (!fluidState.isStill()) {
-                                    list2.add(blockPos);
-                                }
+                        if (fluidState2.isStill()) {
+                            BlockState blockState2 = world.getBlockState(blockPos2);
+                            Block block = blockState2.getBlock();
+                            if (block instanceof FluidFillable) {
+                                ((FluidFillable)block).tryFillWithFluid(world, blockPos2, blockState2, fluidState2);
+                                bl = true;
+                                iterator.remove();
                             }
                         }
                     }
                 }
-            }
 
-            boolean bl = true;
-            Direction[] directions = new Direction[]{Direction.UP, Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
-
-            while (bl && !list2.isEmpty()) {
-                bl = false;
-                Iterator<BlockPos> iterator = list2.iterator();
-
-                while (iterator.hasNext()) {
-                    BlockPos blockPos2 = iterator.next();
-                    FluidState fluidState2 = world.getFluidState(blockPos2);
-
-                    for (int o = 0; o < directions.length && !fluidState2.isStill(); o++) {
-                        BlockPos blockPos3 = blockPos2.offset(directions[o]);
-                        FluidState fluidState3 = world.getFluidState(blockPos3);
-                        if (fluidState3.isStill() && !list3.contains(blockPos3)) {
-                            fluidState2 = fluidState3;
-                        }
-                    }
-
-                    if (fluidState2.isStill()) {
-                        BlockState blockState2 = world.getBlockState(blockPos2);
-                        Block block = blockState2.getBlock();
-                        if (block instanceof FluidFillable) {
-                            ((FluidFillable)block).tryFillWithFluid(world, blockPos2, blockState2, fluidState2);
-                            bl = true;
-                            iterator.remove();
-                        }
-                    }
-                }
-            }
-
-            if (i <= l) {
-                if (!placementData.shouldUpdateNeighbors()) {
-                    VoxelSet voxelSet = new BitSetVoxelSet(l - i + 1, m - j + 1, n - k + 1);
-                    int p = i;
-                    int q = j;
-                    int r = k;
-
-                    for (Pair<BlockPos, NbtCompound> pair : list4) {
-                        BlockPos blockPos4 = pair.getFirst();
-                        voxelSet.set(blockPos4.getX() - p, blockPos4.getY() - q, blockPos4.getZ() - r);
-                    }
-
-                    updateCorner(world, flags, voxelSet, p, q, r);
-                }
-
-                for (Pair<BlockPos, NbtCompound> pair2 : list4) {
-                    BlockPos blockPos5 = pair2.getFirst();
+                if (i <= l) {
                     if (!placementData.shouldUpdateNeighbors()) {
-                        BlockState blockState3 = world.getBlockState(blockPos5);
-                        BlockState blockState4 = Block.postProcessState(blockState3, world, blockPos5);
-                        if (blockState3 != blockState4) {
-                            world.setBlockState(blockPos5, blockState4, flags & ~Block.NOTIFY_NEIGHBORS | Block.FORCE_STATE);
+                        VoxelSet voxelSet = new BitSetVoxelSet(l - i + 1, m - j + 1, n - k + 1);
+                        int p = i;
+                        int q = j;
+                        int r = k;
+
+                        for (Pair<BlockPos, NbtCompound> pair : list4) {
+                            BlockPos blockPos4 = pair.getFirst();
+                            voxelSet.set(blockPos4.getX() - p, blockPos4.getY() - q, blockPos4.getZ() - r);
                         }
 
-                        world.updateNeighbors(blockPos5, blockState4.getBlock());
+                        updateCorner(world, flags, voxelSet, p, q, r);
                     }
 
-                    if (pair2.getSecond() != null) {
-                        BlockEntity blockEntity2 = world.getBlockEntity(blockPos5);
-                        if (blockEntity2 != null) {
-                            blockEntity2.markDirty();
+                    for (Pair<BlockPos, NbtCompound> pair2 : list4) {
+                        BlockPos blockPos5 = pair2.getFirst();
+                        if (!placementData.shouldUpdateNeighbors()) {
+                            BlockState blockState3 = world.getBlockState(blockPos5);
+                            BlockState blockState4 = Block.postProcessState(blockState3, world, blockPos5);
+                            if (blockState3 != blockState4) {
+                                world.setBlockState(blockPos5, blockState4, flags & ~Block.NOTIFY_NEIGHBORS | Block.FORCE_STATE);
+                            }
+
+                            world.updateNeighbors(blockPos5, blockState4.getBlock());
+                        }
+
+                        if (pair2.getSecond() != null) {
+                            BlockEntity blockEntity2 = world.getBlockEntity(blockPos5);
+                            if (blockEntity2 != null) {
+                                blockEntity2.markDirty();
+                            }
                         }
                     }
                 }
-            }
 
-            if (!placementData.shouldIgnoreEntities()) {
-                this.spawnEntities(
-                    world,
-                    pos,
-                    placementData.getMirror(),
-                    placementData.getRotation(),
-                    placementData.getPosition(),
-                    blockBox,
-                    placementData.shouldInitializeMobs()
-                );
+                if (!placementData.shouldIgnoreEntities()) {
+                    this.spawnEntities(
+                        world,
+                        pos,
+                        placementData.getMirror(),
+                        placementData.getRotation(),
+                        placementData.getPosition(),
+                        blockBox,
+                        placementData.shouldInitializeMobs(),
+                        logging
+                    );
+                }
             }
 
             return true;
@@ -480,7 +496,14 @@ public class StructureTemplate {
     }
 
     private void spawnEntities(
-        ServerWorldAccess world, BlockPos pos, BlockMirror mirror, BlockRotation rotation, BlockPos pivot, @Nullable BlockBox area, boolean initializeMobs
+        ServerWorldAccess world,
+        BlockPos pos,
+        BlockMirror mirror,
+        BlockRotation rotation,
+        BlockPos pivot,
+        @Nullable BlockBox area,
+        boolean initializeMobs,
+        ErrorReporter errorReporter
     ) {
         for (StructureTemplate.StructureEntityInfo structureEntityInfo : this.entities) {
             BlockPos blockPos = transformAround(structureEntityInfo.blockPos, mirror, rotation, pivot).add(pos);
@@ -494,7 +517,7 @@ public class StructureTemplate {
                 nbtList.add(NbtDouble.of(vec3d2.z));
                 nbtCompound.put("Pos", nbtList);
                 nbtCompound.remove("UUID");
-                getEntity(world, nbtCompound).ifPresent(entity -> {
+                getEntity(errorReporter, world, nbtCompound).ifPresent(entity -> {
                     float f = entity.applyRotation(rotation);
                     f += entity.applyMirror(mirror) - entity.getYaw();
                     entity.refreshPositionAndAngles(vec3d2.x, vec3d2.y, vec3d2.z, f, entity.getPitch());
@@ -508,9 +531,11 @@ public class StructureTemplate {
         }
     }
 
-    private static Optional<Entity> getEntity(ServerWorldAccess world, NbtCompound nbt) {
+    private static Optional<Entity> getEntity(ErrorReporter errorReporter, ServerWorldAccess world, NbtCompound nbt) {
         try {
-            return EntityType.getEntityFromNbt(nbt, world.toServerWorld(), SpawnReason.STRUCTURE);
+            return EntityType.getEntityFromData(
+                NbtReadView.create(errorReporter, world.getRegistryManager(), nbt), world.toServerWorld(), SpawnReason.STRUCTURE
+            );
         } catch (Exception exception) {
             return Optional.empty();
         }
@@ -725,18 +750,13 @@ public class StructureTemplate {
             this.loadPalettedBlockInfo(blockLookup, nbt.getListOrEmpty("palette"), nbtList2);
         }
 
-        nbt.getListOrEmpty("entities")
-            .streamCompounds()
-            .forEach(
-                nbtCompound -> {
-                    NbtList nbtListx = nbtCompound.getListOrEmpty("pos");
-                    Vec3d vec3d = new Vec3d(nbtListx.getDouble(0, 0.0), nbtListx.getDouble(1, 0.0), nbtListx.getDouble(2, 0.0));
-                    NbtList nbtList2x = nbtCompound.getListOrEmpty("blockPos");
-                    BlockPos blockPos = new BlockPos(nbtList2x.getInt(0, 0), nbtList2x.getInt(1, 0), nbtList2x.getInt(2, 0));
-                    nbtCompound.getCompound("nbt")
-                        .ifPresent(nbtCompoundx -> this.entities.add(new StructureTemplate.StructureEntityInfo(vec3d, blockPos, nbtCompoundx)));
-                }
-            );
+        nbt.getListOrEmpty("entities").streamCompounds().forEach(nbtx -> {
+            NbtList nbtListx = nbtx.getListOrEmpty("pos");
+            Vec3d vec3d = new Vec3d(nbtListx.getDouble(0, 0.0), nbtListx.getDouble(1, 0.0), nbtListx.getDouble(2, 0.0));
+            NbtList nbtList2x = nbtx.getListOrEmpty("blockPos");
+            BlockPos blockPos = new BlockPos(nbtList2x.getInt(0, 0), nbtList2x.getInt(1, 0), nbtList2x.getInt(2, 0));
+            nbtx.getCompound("nbt").ifPresent(blockEntityNbt -> this.entities.add(new StructureTemplate.StructureEntityInfo(vec3d, blockPos, blockEntityNbt)));
+        });
     }
 
     private void loadPalettedBlockInfo(RegistryEntryLookup<Block> blockLookup, NbtList palette, NbtList blocks) {
@@ -749,12 +769,12 @@ public class StructureTemplate {
         List<StructureTemplate.StructureBlockInfo> list = Lists.newArrayList();
         List<StructureTemplate.StructureBlockInfo> list2 = Lists.newArrayList();
         List<StructureTemplate.StructureBlockInfo> list3 = Lists.newArrayList();
-        blocks.streamCompounds().forEach(nbtCompound -> {
-            NbtList nbtList = nbtCompound.getListOrEmpty("pos");
+        blocks.streamCompounds().forEach(nbt -> {
+            NbtList nbtList = nbt.getListOrEmpty("pos");
             BlockPos blockPos = new BlockPos(nbtList.getInt(0, 0), nbtList.getInt(1, 0), nbtList.getInt(2, 0));
-            BlockState blockState = palette2.getState(nbtCompound.getInt("state", 0));
-            NbtCompound nbtCompound2 = nbtCompound.getCompound("nbt").orElse(null);
-            StructureTemplate.StructureBlockInfo structureBlockInfo = new StructureTemplate.StructureBlockInfo(blockPos, blockState, nbtCompound2);
+            BlockState blockState = palette2.getState(nbt.getInt("state", 0));
+            NbtCompound nbtCompound = nbt.getCompound("nbt").orElse(null);
+            StructureTemplate.StructureBlockInfo structureBlockInfo = new StructureTemplate.StructureBlockInfo(blockPos, blockState, nbtCompound);
             categorize(structureBlockInfo, list, list2, list3);
         });
         List<StructureTemplate.StructureBlockInfo> list4 = combineSorted(list, list2, list3);

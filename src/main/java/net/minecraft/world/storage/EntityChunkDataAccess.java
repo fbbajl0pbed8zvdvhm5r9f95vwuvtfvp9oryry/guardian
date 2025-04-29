@@ -1,6 +1,5 @@
 package net.minecraft.world.storage;
 
-import com.google.common.collect.ImmutableList;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
@@ -17,8 +16,13 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.storage.NbtReadView;
+import net.minecraft.storage.NbtWriteView;
+import net.minecraft.storage.ReadView;
+import net.minecraft.util.ErrorReporter;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.thread.SimpleConsecutiveExecutor;
+import net.minecraft.world.chunk.Chunk;
 import org.slf4j.Logger;
 
 public class EntityChunkDataAccess implements ChunkDataAccess<Entity> {
@@ -62,14 +66,18 @@ public class EntityChunkDataAccess implements ChunkDataAccess<Entity> {
             }
 
             NbtCompound nbtCompound = this.storage.update(nbt.get(), -1);
-            NbtList nbtList = nbtCompound.getListOrEmpty("Entities");
-            List<Entity> list = EntityType.streamFromNbt(nbtList, this.world, SpawnReason.LOAD).collect(ImmutableList.toImmutableList());
-            return new ChunkDataList<>(pos, list);
+
+            try (ErrorReporter.Logging logging = new ErrorReporter.Logging(Chunk.createErrorReporterContext(pos), LOGGER)) {
+                ReadView readView = NbtReadView.create(logging, this.world.getRegistryManager(), nbtCompound);
+                ReadView.ListReadView listReadView = readView.getListReadView("Entities");
+                List<Entity> list = EntityType.streamFromData(listReadView, this.world, SpawnReason.LOAD).toList();
+                return new ChunkDataList<>(pos, list);
+            }
         }, this.taskExecutor::send);
     }
 
     private static ChunkDataList<Entity> emptyDataList(ChunkPos pos) {
-        return new ChunkDataList<>(pos, ImmutableList.of());
+        return new ChunkDataList<>(pos, List.of());
     }
 
     @Override
@@ -80,18 +88,21 @@ public class EntityChunkDataAccess implements ChunkDataAccess<Entity> {
                 this.handleSaveFailure(this.storage.set(chunkPos, null), chunkPos);
             }
         } else {
-            NbtList nbtList = new NbtList();
-            dataList.stream().forEach(entity -> {
-                NbtCompound nbtCompoundx = new NbtCompound();
-                if (entity.saveNbt(nbtCompoundx)) {
-                    nbtList.add(nbtCompoundx);
-                }
-            });
-            NbtCompound nbtCompound = NbtHelper.putDataVersion(new NbtCompound());
-            nbtCompound.put("Entities", nbtList);
-            nbtCompound.put("Position", ChunkPos.CODEC, chunkPos);
-            this.handleSaveFailure(this.storage.set(chunkPos, nbtCompound), chunkPos);
-            this.emptyChunks.remove(chunkPos.toLong());
+            try (ErrorReporter.Logging logging = new ErrorReporter.Logging(Chunk.createErrorReporterContext(chunkPos), LOGGER)) {
+                NbtList nbtList = new NbtList();
+                dataList.stream().forEach(entity -> {
+                    NbtWriteView nbtWriteView = NbtWriteView.create(logging.makeChild(entity.getErrorReporterContext()), entity.getRegistryManager());
+                    if (entity.saveData(nbtWriteView)) {
+                        NbtCompound nbtCompoundx = nbtWriteView.getNbt();
+                        nbtList.add(nbtCompoundx);
+                    }
+                });
+                NbtCompound nbtCompound = NbtHelper.putDataVersion(new NbtCompound());
+                nbtCompound.put("Entities", nbtList);
+                nbtCompound.put("Position", ChunkPos.CODEC, chunkPos);
+                this.handleSaveFailure(this.storage.set(chunkPos, nbtCompound), chunkPos);
+                this.emptyChunks.remove(chunkPos.toLong());
+            }
         }
     }
 

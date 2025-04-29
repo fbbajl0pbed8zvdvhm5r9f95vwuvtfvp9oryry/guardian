@@ -56,7 +56,7 @@ public class FallAfterExplosionCriterion extends AbstractCriterion<FallAfterExpl
         @Override
         public void validate(LootContextPredicateValidator validator) {
             AbstractCriterion.Conditions.super.validate(validator);
-            validator.validateEntityPredicate(this.cause(), ".cause");
+            validator.validateEntityPredicate(this.cause(), "cause");
         }
 
         public boolean matches(ServerWorld world, Vec3d startPosition, Vec3d endPosition, @Nullable LootContext cause) {

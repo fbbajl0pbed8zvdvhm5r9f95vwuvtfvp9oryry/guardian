@@ -44,7 +44,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.registry.tag.ItemTags;
@@ -52,6 +51,8 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -418,21 +419,21 @@ public class ZombieEntity extends HostileEntity {
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
-        nbt.putBoolean("IsBaby", this.isBaby());
-        nbt.putBoolean("CanBreakDoors", this.canBreakDoors());
-        nbt.putInt("InWaterTime", this.isTouchingWater() ? this.inWaterTime : -1);
-        nbt.putInt("DrownedConversionTime", this.isConvertingInWater() ? this.ticksUntilWaterConversion : -1);
+    protected void writeCustomData(WriteView view) {
+        super.writeCustomData(view);
+        view.putBoolean("IsBaby", this.isBaby());
+        view.putBoolean("CanBreakDoors", this.canBreakDoors());
+        view.putInt("InWaterTime", this.isTouchingWater() ? this.inWaterTime : -1);
+        view.putInt("DrownedConversionTime", this.isConvertingInWater() ? this.ticksUntilWaterConversion : -1);
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
-        this.setBaby(nbt.getBoolean("IsBaby", false));
-        this.setCanBreakDoors(nbt.getBoolean("CanBreakDoors", false));
-        this.inWaterTime = nbt.getInt("InWaterTime", 0);
-        int i = nbt.getInt("DrownedConversionTime", -1);
+    protected void readCustomData(ReadView view) {
+        super.readCustomData(view);
+        this.setBaby(view.getBoolean("IsBaby", false));
+        this.setCanBreakDoors(view.getBoolean("CanBreakDoors", false));
+        this.inWaterTime = view.getInt("InWaterTime", 0);
+        int i = view.getInt("DrownedConversionTime", -1);
         if (i != -1) {
             this.setTicksUntilWaterConversion(i);
         } else {

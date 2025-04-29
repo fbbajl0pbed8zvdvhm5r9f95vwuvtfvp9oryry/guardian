@@ -40,11 +40,7 @@ import net.minecraft.entity.mob.PathAwareEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.particle.ParticleTypes;
-import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.GameEventTags;
 import net.minecraft.registry.tag.ItemTags;
@@ -54,6 +50,8 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
@@ -453,21 +451,19 @@ public class AllayEntity extends PathAwareEntity implements InventoryOwner, Vibr
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
-        this.writeInventory(nbt, this.getRegistryManager());
-        RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
-        nbt.put("listener", Vibrations.ListenerData.CODEC, registryOps, this.vibrationListenerData);
-        nbt.putLong("DuplicationCooldown", this.duplicationCooldown);
+    protected void writeCustomData(WriteView view) {
+        super.writeCustomData(view);
+        this.writeInventory(view);
+        view.put("listener", Vibrations.ListenerData.CODEC, this.vibrationListenerData);
+        view.putLong("DuplicationCooldown", this.duplicationCooldown);
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
-        this.readInventory(nbt, this.getRegistryManager());
-        RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
-        this.vibrationListenerData = nbt.get("listener", Vibrations.ListenerData.CODEC, registryOps).orElseGet(Vibrations.ListenerData::new);
-        this.setDuplicationCooldown(nbt.getInt("DuplicationCooldown", 0));
+    protected void readCustomData(ReadView view) {
+        super.readCustomData(view);
+        this.readInventory(view);
+        this.vibrationListenerData = view.read("listener", Vibrations.ListenerData.CODEC).orElseGet(Vibrations.ListenerData::new);
+        this.setDuplicationCooldown(view.getInt("DuplicationCooldown", 0));
     }
 
     @Override

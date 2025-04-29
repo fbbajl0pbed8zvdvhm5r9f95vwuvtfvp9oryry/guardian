@@ -30,13 +30,13 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.StackReference;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Uuids;
@@ -83,32 +83,32 @@ public class ZombieVillagerEntity extends ZombieEntity implements VillagerDataCo
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
-        nbt.put("VillagerData", VillagerData.CODEC, this.getVillagerData());
-        nbt.putNullable("Offers", TradeOfferList.CODEC, this.getRegistryManager().getOps(NbtOps.INSTANCE), this.offerData);
-        nbt.putNullable("Gossips", VillagerGossips.CODEC, this.gossip);
-        nbt.putInt("ConversionTime", this.isConverting() ? this.conversionTimer : -1);
-        nbt.putNullable("ConversionPlayer", Uuids.INT_STREAM_CODEC, this.converter);
-        nbt.putInt("Xp", this.experience);
+    protected void writeCustomData(WriteView view) {
+        super.writeCustomData(view);
+        view.put("VillagerData", VillagerData.CODEC, this.getVillagerData());
+        view.putNullable("Offers", TradeOfferList.CODEC, this.offerData);
+        view.putNullable("Gossips", VillagerGossips.CODEC, this.gossip);
+        view.putInt("ConversionTime", this.isConverting() ? this.conversionTimer : -1);
+        view.putNullable("ConversionPlayer", Uuids.INT_STREAM_CODEC, this.converter);
+        view.putInt("Xp", this.experience);
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
-        this.dataTracker.set(VILLAGER_DATA, nbt.get("VillagerData", VillagerData.CODEC).orElseGet(VillagerEntity::createVillagerData));
-        this.offerData = nbt.get("Offers", TradeOfferList.CODEC, this.getRegistryManager().getOps(NbtOps.INSTANCE)).orElse(null);
-        this.gossip = nbt.get("Gossips", VillagerGossips.CODEC).orElse(null);
-        int i = nbt.getInt("ConversionTime", -1);
+    protected void readCustomData(ReadView view) {
+        super.readCustomData(view);
+        this.dataTracker.set(VILLAGER_DATA, view.read("VillagerData", VillagerData.CODEC).orElseGet(VillagerEntity::createVillagerData));
+        this.offerData = view.read("Offers", TradeOfferList.CODEC).orElse(null);
+        this.gossip = view.read("Gossips", VillagerGossips.CODEC).orElse(null);
+        int i = view.getInt("ConversionTime", -1);
         if (i != -1) {
-            UUID uUID = nbt.get("ConversionPlayer", Uuids.INT_STREAM_CODEC).orElse(null);
+            UUID uUID = view.read("ConversionPlayer", Uuids.INT_STREAM_CODEC).orElse(null);
             this.setConverting(uUID, i);
         } else {
             this.getDataTracker().set(CONVERTING, false);
             this.conversionTimer = -1;
         }
 
-        this.experience = nbt.getInt("Xp", 0);
+        this.experience = view.getInt("Xp", 0);
     }
 
     @Override

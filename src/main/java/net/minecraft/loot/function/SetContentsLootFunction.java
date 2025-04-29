@@ -14,6 +14,7 @@ import net.minecraft.loot.condition.LootCondition;
 import net.minecraft.loot.context.LootContext;
 import net.minecraft.loot.entry.LootPoolEntry;
 import net.minecraft.loot.entry.LootPoolEntryTypes;
+import net.minecraft.util.ErrorReporter;
 
 public class SetContentsLootFunction extends ConditionalLootFunction {
     public static final MapCodec<SetContentsLootFunction> CODEC = RecordCodecBuilder.mapCodec(
@@ -57,7 +58,7 @@ public class SetContentsLootFunction extends ConditionalLootFunction {
         super.validate(reporter);
 
         for (int i = 0; i < this.entries.size(); i++) {
-            this.entries.get(i).validate(reporter.makeChild(".entry[" + i + "]"));
+            this.entries.get(i).validate(reporter.makeChild(new ErrorReporter.NamedListElementContext("entries", i)));
         }
     }
 

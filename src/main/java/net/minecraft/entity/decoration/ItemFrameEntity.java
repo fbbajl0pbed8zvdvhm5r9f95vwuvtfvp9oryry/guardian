@@ -19,18 +19,16 @@ import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.map.MapState;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket;
-import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.server.network.EntityTrackerEntry;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
@@ -315,37 +313,35 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
+    protected void writeCustomData(WriteView view) {
+        super.writeCustomData(view);
         ItemStack itemStack = this.getHeldItemStack();
         if (!itemStack.isEmpty()) {
-            RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
-            nbt.put("Item", ItemStack.CODEC, registryOps, itemStack);
+            view.put("Item", ItemStack.CODEC, itemStack);
         }
 
-        nbt.putByte("ItemRotation", (byte)this.getRotation());
-        nbt.putFloat("ItemDropChance", this.itemDropChance);
-        nbt.put("Facing", Direction.INDEX_CODEC, this.facing);
-        nbt.putBoolean("Invisible", this.isInvisible());
-        nbt.putBoolean("Fixed", this.fixed);
+        view.putByte("ItemRotation", (byte)this.getRotation());
+        view.putFloat("ItemDropChance", this.itemDropChance);
+        view.put("Facing", Direction.INDEX_CODEC, this.facing);
+        view.putBoolean("Invisible", this.isInvisible());
+        view.putBoolean("Fixed", this.fixed);
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
-        RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
-        ItemStack itemStack = nbt.get("Item", ItemStack.CODEC, registryOps).orElse(ItemStack.EMPTY);
+    protected void readCustomData(ReadView view) {
+        super.readCustomData(view);
+        ItemStack itemStack = view.read("Item", ItemStack.CODEC).orElse(ItemStack.EMPTY);
         ItemStack itemStack2 = this.getHeldItemStack();
         if (!itemStack2.isEmpty() && !ItemStack.areEqual(itemStack, itemStack2)) {
             this.removeFromFrame(itemStack2);
         }
 
         this.setHeldItemStack(itemStack, false);
-        this.setRotation(nbt.getByte("ItemRotation", (byte)0), false);
-        this.itemDropChance = nbt.getFloat("ItemDropChance", 1.0F);
-        this.setFacing(nbt.get("Facing", Direction.INDEX_CODEC).orElse(Direction.DOWN));
-        this.setInvisible(nbt.getBoolean("Invisible", false));
-        this.fixed = nbt.getBoolean("Fixed", false);
+        this.setRotation(view.getByte("ItemRotation", (byte)0), false);
+        this.itemDropChance = view.getFloat("ItemDropChance", 1.0F);
+        this.setFacing(view.read("Facing", Direction.INDEX_CODEC).orElse(Direction.DOWN));
+        this.setInvisible(view.getBoolean("Invisible", false));
+        this.fixed = view.getBoolean("Fixed", false);
     }
 
     @Override

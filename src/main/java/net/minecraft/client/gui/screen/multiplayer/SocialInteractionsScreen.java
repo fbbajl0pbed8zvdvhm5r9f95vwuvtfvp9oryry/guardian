@@ -225,13 +225,9 @@ public class SocialInteractionsScreen extends Screen {
     @Override
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.renderBackground(context, mouseX, mouseY, deltaTicks);
-        context.pushCheckpoint();
-        context.goTopLayer();
         int i = this.getSearchBoxX() + 3;
         context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, BACKGROUND_TEXTURE, i, 64, 236, this.getScreenHeight() + 16);
-        context.goUpLayer();
         context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, SEARCH_ICON_TEXTURE, i + 10, 76, 12, 12);
-        context.popCheckpoint();
     }
 
     @Override
@@ -239,7 +235,7 @@ public class SocialInteractionsScreen extends Screen {
         super.render(context, mouseX, mouseY, deltaTicks);
         this.updateServerLabel(this.client);
         if (this.serverLabel != null) {
-            context.drawTextWithShadow(this.client.textRenderer, this.serverLabel, this.getSearchBoxX() + 8, 35, -1);
+            context.drawTextWithShadow(this.client.textRenderer, this.serverLabel, this.getSearchBoxX() + 8, 35, Colors.WHITE);
         }
 
         if (!this.playerList.isEmpty()) {

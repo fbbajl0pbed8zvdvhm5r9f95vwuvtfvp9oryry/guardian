@@ -47,5 +47,11 @@ public record GlyphGuiElementRenderState(
             .light(this.packedLightCoords())
             .color(this.color());
     }
+
+    @Nullable
+    @Override
+    public ScreenRect bounds() {
+        return null;
+    }
 }
 

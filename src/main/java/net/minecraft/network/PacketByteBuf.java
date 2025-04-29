@@ -58,7 +58,7 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.JsonHelper;
+import net.minecraft.util.LenientJsonParser;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
@@ -273,9 +273,9 @@ public class PacketByteBuf extends ByteBuf {
      * @see #encodeAsJson(Codec, Object)
      */
     public <T> T decodeAsJson(Codec<T> codec) {
-        JsonElement jsonElement = JsonHelper.deserialize(GSON, this.readString(), JsonElement.class);
+        JsonElement jsonElement = LenientJsonParser.parse(this.readString());
         DataResult<T> dataResult = codec.parse(JsonOps.INSTANCE, jsonElement);
-        return dataResult.getOrThrow(error -> new DecoderException("Failed to decode json: " + error));
+        return dataResult.getOrThrow(error -> new DecoderException("Failed to decode JSON: " + error));
     }
 
     /**

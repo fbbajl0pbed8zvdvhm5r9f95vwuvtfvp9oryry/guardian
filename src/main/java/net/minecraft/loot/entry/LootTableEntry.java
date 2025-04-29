@@ -15,6 +15,7 @@ import net.minecraft.loot.context.LootContext;
 import net.minecraft.loot.function.LootFunction;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.util.ErrorReporter;
 
 public class LootTableEntry extends LeafEntry {
     public static final MapCodec<LootTableEntry> CODEC = RecordCodecBuilder.mapCodec(
@@ -22,6 +23,12 @@ public class LootTableEntry extends LeafEntry {
             .and(addLeafFields(instance))
             .apply(instance, LootTableEntry::new)
     );
+    public static final ErrorReporter.Context INLINE_CONTEXT = new ErrorReporter.Context() {
+        @Override
+        public String getName() {
+            return "->{inline}";
+        }
+    };
     private final Either<RegistryKey<LootTable>, LootTable> value;
 
     private LootTableEntry(
@@ -52,12 +59,12 @@ public class LootTableEntry extends LeafEntry {
         if (optional.isPresent()) {
             RegistryKey<LootTable> registryKey = optional.get();
             if (!reporter.canUseReferences()) {
-                reporter.report("Uses reference to " + registryKey.getValue() + ", but references are not allowed");
+                reporter.report(new LootTableReporter.ReferenceNotAllowedError(registryKey));
                 return;
             }
 
             if (reporter.isInStack(registryKey)) {
-                reporter.report("Table " + registryKey.getValue() + " is recursively called");
+                reporter.report(new LootTableReporter.RecursionError(registryKey));
                 return;
             }
         }
@@ -68,11 +75,12 @@ public class LootTableEntry extends LeafEntry {
                 key -> reporter.getDataLookup()
                     .getOptionalEntry((RegistryKey<LootTable>)key)
                     .ifPresentOrElse(
-                        entry -> entry.value().validate(reporter.makeChild("->{" + key.getValue() + "}", (RegistryKey<?>)key)),
-                        () -> reporter.report("Unknown loot table called " + key.getValue())
+                        entry -> entry.value()
+                            .validate(reporter.makeChild(new ErrorReporter.ReferenceLootTableContext((RegistryKey<?>)key), (RegistryKey<?>)key)),
+                        () -> reporter.report(new LootTableReporter.MissingElementError((RegistryKey<?>)key))
                     )
             )
-            .ifRight(table -> table.validate(reporter.makeChild("->{inline}")));
+            .ifRight(table -> table.validate(reporter.makeChild(INLINE_CONTEXT)));
     }
 
     public static LeafEntry.Builder<?> builder(RegistryKey<LootTable> key) {

@@ -9,8 +9,9 @@ import net.minecraft.entity.MovementType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameRules;
@@ -112,13 +113,13 @@ public abstract class BlockAttachedEntity extends Entity {
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        nbt.put("block_pos", BlockPos.CODEC, this.getAttachedBlockPos());
+    protected void writeCustomData(WriteView view) {
+        view.put("block_pos", BlockPos.CODEC, this.getAttachedBlockPos());
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        BlockPos blockPos = nbt.get("block_pos", BlockPos.CODEC).orElse(null);
+    protected void readCustomData(ReadView view) {
+        BlockPos blockPos = view.read("block_pos", BlockPos.CODEC).orElse(null);
         if (blockPos != null && blockPos.isWithinDistance(this.getBlockPos(), 16.0)) {
             this.attachedBlockPos = blockPos;
         } else {

@@ -11,6 +11,7 @@ import net.minecraft.network.packet.c2s.play.SelectMerchantTradeC2SPacket;
 import net.minecraft.screen.MerchantScreenHandler;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
+import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.village.TradeOffer;
@@ -91,14 +92,16 @@ public class MerchantScreen extends HandledScreen<MerchantScreenHandler> {
             Text text = Text.translatable("merchant.title", this.title, Text.translatable("merchant.level." + i));
             int j = this.textRenderer.getWidth(text);
             int k = 49 + this.backgroundWidth / 2 - j / 2;
-            context.drawText(this.textRenderer, text, k, 6, 4210752, false);
+            context.drawText(this.textRenderer, text, k, 6, Colors.DARK_GRAY, false);
         } else {
-            context.drawText(this.textRenderer, this.title, 49 + this.backgroundWidth / 2 - this.textRenderer.getWidth(this.title) / 2, 6, 4210752, false);
+            context.drawText(
+                this.textRenderer, this.title, 49 + this.backgroundWidth / 2 - this.textRenderer.getWidth(this.title) / 2, 6, Colors.DARK_GRAY, false
+            );
         }
 
-        context.drawText(this.textRenderer, this.playerInventoryTitle, this.playerInventoryTitleX, this.playerInventoryTitleY, 4210752, false);
+        context.drawText(this.textRenderer, this.playerInventoryTitle, this.playerInventoryTitleX, this.playerInventoryTitleY, Colors.DARK_GRAY, false);
         int l = this.textRenderer.getWidth(TRADES_TEXT);
-        context.drawText(this.textRenderer, TRADES_TEXT, 5 - l / 2 + 48, 6, 4210752, false);
+        context.drawText(this.textRenderer, TRADES_TEXT, 5 - l / 2 + 48, 6, Colors.DARK_GRAY, false);
     }
 
     @Override
@@ -176,7 +179,6 @@ public class MerchantScreen extends HandledScreen<MerchantScreenHandler> {
                     ItemStack itemStack3 = tradeOffer.getDisplayedSecondBuyItem();
                     ItemStack itemStack4 = tradeOffer.getSellItem();
                     int n = k + 2;
-                    context.goUpLayer();
                     this.renderFirstBuyItem(context, itemStack2, itemStack, l, n);
                     if (!itemStack3.isEmpty()) {
                         context.drawItemWithoutEntity(itemStack3, i + 5 + 35, n);
@@ -186,7 +188,6 @@ public class MerchantScreen extends HandledScreen<MerchantScreenHandler> {
                     this.renderArrow(context, tradeOffer, i, n);
                     context.drawItemWithoutEntity(itemStack4, i + 5 + 68, n);
                     context.drawStackOverlay(this.textRenderer, itemStack4, i + 5 + 68, n);
-                    context.popLayer();
                     k += 20;
                     m++;
                 } else {
@@ -231,10 +232,7 @@ public class MerchantScreen extends HandledScreen<MerchantScreenHandler> {
         } else {
             context.drawStackOverlay(this.textRenderer, originalFirstBuyItem, x, y, originalFirstBuyItem.getCount() == 1 ? "1" : null);
             context.drawStackOverlay(this.textRenderer, adjustedFirstBuyItem, x + 14, y, adjustedFirstBuyItem.getCount() == 1 ? "1" : null);
-            context.pushCheckpoint();
-            context.goTopLayer();
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, DISCOUNT_STRIKETHROUGH_TEXTURE, x + 7, y + 12, 9, 2);
-            context.popCheckpoint();
         }
     }
 

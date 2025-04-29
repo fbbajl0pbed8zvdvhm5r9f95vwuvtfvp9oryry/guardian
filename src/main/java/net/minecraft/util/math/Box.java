@@ -606,17 +606,17 @@ public class Box {
         }
     }
 
-    public boolean collides(Vec3d vec3d, List<Box> boundingBoxes) {
-        Vec3d vec3d2 = this.getCenter();
-        Vec3d vec3d3 = vec3d2.add(vec3d);
+    public boolean collides(Vec3d pos, List<Box> boundingBoxes) {
+        Vec3d vec3d = this.getCenter();
+        Vec3d vec3d2 = vec3d.add(pos);
 
         for (Box box : boundingBoxes) {
             Box box2 = box.expand(this.getLengthX() * 0.5, this.getLengthY() * 0.5, this.getLengthZ() * 0.5);
-            if (box2.contains(vec3d3) || box2.contains(vec3d2)) {
+            if (box2.contains(vec3d2) || box2.contains(vec3d)) {
                 return true;
             }
 
-            if (box2.raycast(vec3d2, vec3d3).isPresent()) {
+            if (box2.raycast(vec3d, vec3d2).isPresent()) {
                 return true;
             }
         }
@@ -628,6 +628,13 @@ public class Box {
         double d = Math.max(Math.max(this.minX - pos.x, pos.x - this.maxX), 0.0);
         double e = Math.max(Math.max(this.minY - pos.y, pos.y - this.maxY), 0.0);
         double f = Math.max(Math.max(this.minZ - pos.z, pos.z - this.maxZ), 0.0);
+        return MathHelper.squaredMagnitude(d, e, f);
+    }
+
+    public double squaredMagnitude(Box other) {
+        double d = Math.max(Math.max(this.minX - other.maxX, other.minX - this.maxX), 0.0);
+        double e = Math.max(Math.max(this.minY - other.maxY, other.minY - this.maxY), 0.0);
+        double f = Math.max(Math.max(this.minZ - other.maxZ, other.minZ - this.maxZ), 0.0);
         return MathHelper.squaredMagnitude(d, e, f);
     }
 

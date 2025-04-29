@@ -34,6 +34,7 @@ import net.minecraft.resource.featuretoggle.FeatureSet;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.structure.StructureSet;
 import net.minecraft.text.Text;
+import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeKeys;
@@ -246,9 +247,9 @@ public class PresetsScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
-        context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 8, 16777215);
-        context.drawTextWithShadow(this.textRenderer, this.shareText, 51, 30, 10526880);
-        context.drawTextWithShadow(this.textRenderer, this.listText, 51, 68, 10526880);
+        context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 8, Colors.WHITE);
+        context.drawTextWithShadow(this.textRenderer, this.shareText, 51, 30, Colors.LIGHT_GRAY);
+        context.drawTextWithShadow(this.textRenderer, this.listText, 51, 68, Colors.LIGHT_GRAY);
         this.customPresetField.render(context, mouseX, mouseY, deltaTicks);
     }
 
@@ -319,7 +320,7 @@ public class PresetsScreen extends Screen {
                 DrawContext context, int index, int y, int x, int entryWidth, int entryHeight, int mouseX, int mouseY, boolean hovered, float tickProgress
             ) {
                 this.renderIcon(context, x, y, this.preset.displayItem().value());
-                context.drawTextWithShadow(PresetsScreen.this.textRenderer, this.text, x + 18 + 5, y + 6, -1);
+                context.drawTextWithShadow(PresetsScreen.this.textRenderer, this.text, x + 18 + 5, y + 6, Colors.WHITE);
             }
 
             @Override

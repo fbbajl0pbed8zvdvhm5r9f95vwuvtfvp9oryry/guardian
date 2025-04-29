@@ -46,6 +46,7 @@ public record VanillaBarterLootTableGenerator(RegistryWrapper.WrapperLookup regi
                             ItemEntry.builder(Items.IRON_NUGGET).weight(10).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(10.0F, 36.0F)))
                         )
                         .with(ItemEntry.builder(Items.ENDER_PEARL).weight(10).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(2.0F, 4.0F))))
+                        .with(ItemEntry.builder(Items.DRIED_GHAST).weight(10).apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F))))
                         .with(ItemEntry.builder(Items.STRING).weight(20).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(3.0F, 9.0F))))
                         .with(ItemEntry.builder(Items.QUARTZ).weight(20).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(5.0F, 12.0F))))
                         .with(ItemEntry.builder(Items.OBSIDIAN).weight(40))

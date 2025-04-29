@@ -3,7 +3,6 @@ package net.minecraft.entity;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
-import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -148,8 +147,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.loot.LootTable;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtList;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
@@ -164,7 +161,10 @@ import net.minecraft.resource.featuretoggle.FeatureSet;
 import net.minecraft.resource.featuretoggle.ToggleableFeature;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.storage.NbtReadView;
+import net.minecraft.storage.ReadView;
 import net.minecraft.text.Text;
+import net.minecraft.util.ErrorReporter;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.TypeFilter;
 import net.minecraft.util.Util;
@@ -1513,11 +1513,11 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
         return !this.isEnabled(world.getEnabledFeatures()) ? null : this.factory.create(this, world);
     }
 
-    public static Optional<Entity> getEntityFromNbt(NbtCompound nbt, World world, SpawnReason reason) {
+    public static Optional<Entity> getEntityFromData(ReadView view, World world, SpawnReason reason) {
         return Util.ifPresentOrElse(
-            fromNbt(nbt).map(type -> type.create(world, reason)),
-            entity -> entity.readNbt(nbt),
-            () -> LOGGER.warn("Skipping Entity with id {}", nbt.getString("id", "[invalid]"))
+            fromData(view).map(type -> type.create(world, reason)),
+            entity -> entity.readData(view),
+            () -> LOGGER.warn("Skipping Entity with id {}", view.getString("id", "[invalid]"))
         );
     }
 
@@ -1549,17 +1549,22 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
         return this.dimensions;
     }
 
-    public static Optional<EntityType<?>> fromNbt(NbtCompound nbt) {
-        return nbt.get("id", CODEC);
+    public static Optional<EntityType<?>> fromData(ReadView view) {
+        return view.read("id", CODEC);
     }
 
     @Nullable
     public static Entity loadEntityWithPassengers(NbtCompound nbt, World world, SpawnReason reason, Function<Entity, Entity> entityProcessor) {
-        return loadEntityFromNbt(nbt, world, reason).map(entityProcessor).map(entity -> {
-            NbtList nbtList = nbt.getListOrEmpty("Passengers");
+        try (ErrorReporter.Logging logging = new ErrorReporter.Logging(LOGGER)) {
+            return loadEntityWithPassengers(NbtReadView.create(logging, world.getRegistryManager(), nbt), world, reason, entityProcessor);
+        }
+    }
 
-            for (int i = 0; i < nbtList.size(); i++) {
-                Entity entity2 = loadEntityWithPassengers(nbtList.getCompoundOrEmpty(i), world, reason, entityProcessor);
+    @Nullable
+    public static Entity loadEntityWithPassengers(ReadView view, World world, SpawnReason reason, Function<Entity, Entity> entityProcessor) {
+        return loadEntityFromData(view, world, reason).map(entityProcessor).map(entity -> {
+            for (ReadView readView2 : view.getListReadView("Passengers")) {
+                Entity entity2 = loadEntityWithPassengers(readView2, world, reason, entityProcessor);
                 if (entity2 != null) {
                     entity2.startRiding(entity, true);
                 }
@@ -1569,18 +1574,16 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
         }).orElse(null);
     }
 
-    public static Stream<Entity> streamFromNbt(List<? extends NbtElement> entityNbtList, World world, SpawnReason reason) {
-        return entityNbtList.stream()
-            .flatMap(nbt -> nbt.asCompound().stream())
-            .mapMulti((nbt, callback) -> loadEntityWithPassengers(nbt, world, reason, entity -> {
-                callback.accept(entity);
-                return entity;
-            }));
+    public static Stream<Entity> streamFromData(ReadView.ListReadView view, World world, SpawnReason reason) {
+        return view.stream().mapMulti((viewx, callback) -> loadEntityWithPassengers(viewx, world, reason, entity -> {
+            callback.accept(entity);
+            return entity;
+        }));
     }
 
-    private static Optional<Entity> loadEntityFromNbt(NbtCompound nbt, World world, SpawnReason reason) {
+    private static Optional<Entity> loadEntityFromData(ReadView view, World world, SpawnReason reason) {
         try {
-            return getEntityFromNbt(nbt, world, reason);
+            return getEntityFromData(view, world, reason);
         } catch (RuntimeException runtimeException) {
             LOGGER.warn("Exception loading entity: ", runtimeException);
             return Optional.empty();

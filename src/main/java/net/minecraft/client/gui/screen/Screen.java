@@ -30,6 +30,7 @@ import net.minecraft.client.gui.navigation.NavigationDirection;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.screen.narration.NarrationPart;
 import net.minecraft.client.gui.screen.narration.ScreenNarrator;
+import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.CyclingButtonWidget;
 import net.minecraft.client.option.NarratorMode;
 import net.minecraft.client.util.InputUtil;
@@ -59,6 +60,7 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
     private static final Identifier INWORLD_MENU_BACKGROUND_TEXTURE = Identifier.ofVanilla("textures/gui/inworld_menu_background.png");
     public static final Identifier INWORLD_HEADER_SEPARATOR_TEXTURE = Identifier.ofVanilla("textures/gui/inworld_header_separator.png");
     public static final Identifier INWORLD_FOOTER_SEPARATOR_TEXTURE = Identifier.ofVanilla("textures/gui/inworld_footer_separator.png");
+    protected static final float field_60460 = 2000.0F;
     protected final Text title;
     private final List<Element> children = Lists.newArrayList();
     private final List<Selectable> selectables = Lists.newArrayList();
@@ -334,6 +336,14 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
         this.setInitialFocus();
     }
 
+    protected void setWidgetAlpha(float alpha) {
+        for (Element element : this.children()) {
+            if (element instanceof ClickableWidget clickableWidget) {
+                clickableWidget.setAlpha(alpha);
+            }
+        }
+    }
+
     @Override
     public List<? extends Element> children() {
         return this.children;
@@ -373,9 +383,7 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
         }
 
         this.applyBlur(context);
-        context.goUpLayer();
         this.renderDarkening(context);
-        context.popLayer();
     }
 
     protected void applyBlur(DrawContext context) {

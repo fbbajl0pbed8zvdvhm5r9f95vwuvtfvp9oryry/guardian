@@ -92,12 +92,22 @@ public interface CollisionView extends BlockView {
         return list.isEmpty() ? iterable : Iterables.concat(list, iterable);
     }
 
+    default Iterable<VoxelShape> getCollisions(@Nullable Entity entity, Box box, Vec3d pos) {
+        List<VoxelShape> list = this.getEntityCollisions(entity, box);
+        Iterable<VoxelShape> iterable = this.getBlockOrFluidCollisions(ShapeContext.ofCollision(entity, pos.y), box);
+        return list.isEmpty() ? iterable : Iterables.concat(list, iterable);
+    }
+
     default Iterable<VoxelShape> getBlockCollisions(@Nullable Entity entity, Box box) {
-        return () -> new BlockCollisionSpliterator<>(this, entity, box, false, (pos, voxelShape) -> voxelShape);
+        return this.getBlockOrFluidCollisions(entity == null ? ShapeContext.absent() : ShapeContext.of(entity), box);
     }
 
     default Iterable<VoxelShape> getBlockOrFluidCollisions(@Nullable Entity entity, Box box) {
-        return () -> new BlockCollisionSpliterator<>(this, ShapeContext.of(entity, true), box, false, (mutable, voxelShape) -> voxelShape);
+        return this.getBlockOrFluidCollisions(entity == null ? ShapeContext.absent() : ShapeContext.of(entity, true), box);
+    }
+
+    private Iterable<VoxelShape> getBlockOrFluidCollisions(ShapeContext shapeContext, Box box) {
+        return () -> new BlockCollisionSpliterator<>(this, shapeContext, box, false, (pos, shape) -> shape);
     }
 
     @Nullable

@@ -19,7 +19,7 @@ import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
 
 public final class ProjectileUtil {
-    private static final float DEFAULT_MARGIN = 0.3F;
+    public static final float DEFAULT_MARGIN = 0.3F;
 
     public static HitResult getCollision(Entity entity, Predicate<Entity> predicate) {
         Vec3d vec3d = entity.getVelocity();

@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.util.NarratorManager;
 import net.minecraft.text.Text;
+import net.minecraft.util.Colors;
 import net.minecraft.util.ProgressListener;
 
 @Environment(EnvType.CLIENT)
@@ -69,12 +70,12 @@ public class ProgressScreen extends Screen implements ProgressListener {
         } else {
             super.render(context, mouseX, mouseY, deltaTicks);
             if (this.title != null) {
-                context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 70, 16777215);
+                context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 70, Colors.WHITE);
             }
 
             if (this.task != null && this.progress != 0) {
                 context.drawCenteredTextWithShadow(
-                    this.textRenderer, Text.empty().append(this.task).append(" " + this.progress + "%"), this.width / 2, 90, 16777215
+                    this.textRenderer, Text.empty().append(this.task).append(" " + this.progress + "%"), this.width / 2, 90, Colors.WHITE
                 );
             }
         }

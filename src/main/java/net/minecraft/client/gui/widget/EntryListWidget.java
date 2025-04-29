@@ -163,7 +163,6 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         this.hoveredEntry = this.isMouseOver(mouseX, mouseY) ? this.getEntryAtPosition(mouseX, mouseY) : null;
         this.drawMenuListBackground(context);
         this.enableScissor(context);
-        context.goUpLayer();
         if (this.renderHeader) {
             int i = this.getRowLeft();
             int j = this.getY() + 4 - (int)this.getScrollY();
@@ -175,7 +174,6 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
         this.drawHeaderAndFooterSeparators(context);
         this.drawScrollbar(context);
         this.renderDecorations(context, mouseX, mouseY);
-        context.popLayer();
     }
 
     protected void drawHeaderAndFooterSeparators(DrawContext context) {
@@ -311,28 +309,21 @@ public abstract class EntryListWidget<E extends EntryListWidget.Entry<E>> extend
     }
 
     protected void renderEntry(DrawContext context, int mouseX, int mouseY, float delta, int index, int x, int y, int entryWidth, int entryHeight) {
-        context.pushCheckpoint();
         E entry = this.getEntry(index);
         entry.drawBorder(context, index, y, x, entryWidth, entryHeight, mouseX, mouseY, Objects.equals(this.hoveredEntry, entry), delta);
-        context.goUpLayer();
         if (this.isSelectedEntry(index)) {
             int i = this.isFocused() ? -1 : -8355712;
             this.drawSelectionHighlight(context, y, entryWidth, entryHeight, i, -16777216);
         }
 
-        context.goUpLayer();
         entry.render(context, index, y, x, entryWidth, entryHeight, mouseX, mouseY, Objects.equals(this.hoveredEntry, entry), delta);
-        context.popCheckpoint();
     }
 
     protected void drawSelectionHighlight(DrawContext context, int y, int entryWidth, int entryHeight, int borderColor, int fillColor) {
         int i = this.getX() + (this.width - entryWidth) / 2;
         int j = this.getX() + (this.width + entryWidth) / 2;
-        context.goDownLayer();
         context.fill(i, y - 2, j, y + entryHeight + 2, borderColor);
-        context.goUpLayer();
         context.fill(i + 1, y - 1, j - 1, y + entryHeight + 1, fillColor);
-        context.popLayers(2);
     }
 
     public int getRowLeft() {

@@ -90,7 +90,6 @@ public class ChatHud {
                     ChatHudLine.Visible visible = this.visibleMessages.get(s);
                     if (visible != null) {
                         int t = currentTick - visible.addedTime();
-                        context.pushCheckpoint();
                         if (t < 200 || focused) {
                             double h = focused ? 1.0 : getMessageOpacityMultiplier(t);
                             int u = (int)(255.0 * h * d);
@@ -104,22 +103,17 @@ public class ChatHud {
                                 MessageIndicator messageIndicator = visible.indicator();
                                 if (messageIndicator != null) {
                                     int z = messageIndicator.indicatorColor() | u << 24;
-                                    context.goUpLayer();
                                     context.fill(-4, x - o, -2, x, z);
                                     if (s == n && messageIndicator.icon() != null) {
                                         int ab = this.getIndicatorX(visible);
                                         int bb = y + 9;
-                                        context.goUpLayer();
                                         this.drawIndicatorIcon(context, ab, bb, messageIndicator.icon());
                                     }
                                 }
 
-                                context.goUpLayer();
                                 context.drawTextWithShadow(this.client.textRenderer, visible.content(), 0, y, ColorHelper.withAlpha(u, Colors.WHITE));
                             }
                         }
-
-                        context.popCheckpoint();
                     }
                 }
 
@@ -130,9 +124,7 @@ public class ChatHud {
                     context.getMatrices().pushMatrix();
                     context.getMatrices().translate(0.0F, m);
                     context.fill(-2, 0, k + 4, 9, eb << 24);
-                    context.goUpLayer();
-                    context.drawTextWithShadow(this.client.textRenderer, Text.translatable("chat.queue", cb), 0, 1, 16777215 + (db << 24));
-                    context.popLayer();
+                    context.drawTextWithShadow(this.client.textRenderer, Text.translatable("chat.queue", cb), 0, 1, ColorHelper.withAlpha(db, Colors.WHITE));
                     context.getMatrices().popMatrix();
                 }
 
@@ -146,8 +138,8 @@ public class ChatHud {
                         int kb = ib > 0 ? 170 : 96;
                         int lb = this.hasUnreadNewMessages ? 13382451 : 3355562;
                         int mb = k + 4;
-                        context.fill(mb, -ib, mb + 2, -ib - jb, lb + (kb << 24));
-                        context.fill(mb + 2, -ib, mb + 1, -ib - jb, 13421772 + (kb << 24));
+                        context.fill(mb, -ib, mb + 2, -ib - jb, ColorHelper.withAlpha(kb, lb));
+                        context.fill(mb + 2, -ib, mb + 1, -ib - jb, ColorHelper.withAlpha(kb, 13421772));
                     }
                 }
 

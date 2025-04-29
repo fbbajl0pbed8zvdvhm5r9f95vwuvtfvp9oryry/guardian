@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.util.Colors;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.MathHelper;
@@ -41,7 +42,7 @@ public class SkyLightDebugRenderer implements DebugRenderer.Renderer {
                     ChunkSectionPos.getOffsetPos(ChunkSectionPos.unpackX(l), 8),
                     ChunkSectionPos.getOffsetPos(ChunkSectionPos.unpackY(l), 8),
                     ChunkSectionPos.getOffsetPos(ChunkSectionPos.unpackZ(l), 8),
-                    16711680,
+                    Colors.RED,
                     0.3F
                 );
             }

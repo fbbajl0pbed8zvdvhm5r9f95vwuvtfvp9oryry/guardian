@@ -7,10 +7,10 @@ import javax.annotation.Nullable;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtList;
 import net.minecraft.recipe.RecipeFinder;
 import net.minecraft.recipe.RecipeInputProvider;
-import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.collection.DefaultedList;
 
 /**
@@ -265,9 +265,12 @@ public class SimpleInventory implements Inventory, RecipeInputProvider {
      * 
      * @see #toNbtList
      */
-    public void readNbtList(NbtList list, RegistryWrapper.WrapperLookup registries) {
+    public void readDataList(ReadView.TypedListReadView<ItemStack> list) {
         this.clear();
-        list.streamCompounds().flatMap(nbt -> ItemStack.fromNbt(registries, nbt).stream()).forEach(this::addStack);
+
+        for (ItemStack itemStack : list) {
+            this.addStack(itemStack);
+        }
     }
 
     /**
@@ -278,17 +281,13 @@ public class SimpleInventory implements Inventory, RecipeInputProvider {
      * 
      * @see #readNbtList
      */
-    public NbtList toNbtList(RegistryWrapper.WrapperLookup registries) {
-        NbtList nbtList = new NbtList();
-
+    public void toDataList(WriteView.ListAppender<ItemStack> list) {
         for (int i = 0; i < this.size(); i++) {
             ItemStack itemStack = this.getStack(i);
             if (!itemStack.isEmpty()) {
-                nbtList.add(itemStack.toNbt(registries));
+                list.add(itemStack);
             }
         }
-
-        return nbtList;
     }
 
     public DefaultedList<ItemStack> getHeldStacks() {

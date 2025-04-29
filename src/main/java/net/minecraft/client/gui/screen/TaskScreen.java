@@ -8,6 +8,7 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
+import net.minecraft.util.Colors;
 import net.minecraft.util.Util;
 
 /**
@@ -97,10 +98,10 @@ public class TaskScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
-        context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 80, 16777215);
+        context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 80, Colors.WHITE);
         if (this.description == null) {
             String string = LoadingDisplay.get(Util.getMeasuringTimeMs());
-            context.drawCenteredTextWithShadow(this.textRenderer, string, this.width / 2, 120, 10526880);
+            context.drawCenteredTextWithShadow(this.textRenderer, string, this.width / 2, 120, Colors.LIGHT_GRAY);
         } else {
             this.description.drawCenterWithShadow(context, this.width / 2, 120);
         }

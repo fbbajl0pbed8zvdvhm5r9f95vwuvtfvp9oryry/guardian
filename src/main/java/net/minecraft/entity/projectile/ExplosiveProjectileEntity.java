@@ -6,10 +6,11 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.RaycastContext;
@@ -149,15 +150,15 @@ public abstract class ExplosiveProjectileEntity extends ProjectileEntity {
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
-        nbt.putDouble("acceleration_power", this.accelerationPower);
+    protected void writeCustomData(WriteView view) {
+        super.writeCustomData(view);
+        view.putDouble("acceleration_power", this.accelerationPower);
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
-        this.accelerationPower = nbt.getDouble("acceleration_power", 0.1);
+    protected void readCustomData(ReadView view) {
+        super.readCustomData(view);
+        this.accelerationPower = view.getDouble("acceleration_power", 0.1);
     }
 
     @Override

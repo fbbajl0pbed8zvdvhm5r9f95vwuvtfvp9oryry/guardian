@@ -12,6 +12,7 @@ import net.minecraft.client.input.KeyCodes;
 import net.minecraft.client.sound.SoundManager;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
+import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
@@ -65,7 +66,6 @@ public abstract class SliderWidget extends ClickableWidget {
         context.drawGuiTexture(
             RenderPipelines.GUI_TEXTURED, this.getTexture(), this.getX(), this.getY(), this.getWidth(), this.getHeight(), ColorHelper.getWhite(this.alpha)
         );
-        context.goUpLayer();
         context.drawGuiTexture(
             RenderPipelines.GUI_TEXTURED,
             this.getHandleTexture(),
@@ -75,10 +75,8 @@ public abstract class SliderWidget extends ClickableWidget {
             this.getHeight(),
             ColorHelper.getWhite(this.alpha)
         );
-        int i = this.active ? 16777215 : 10526880;
-        context.goUpLayer();
-        this.drawScrollableText(context, minecraftClient.textRenderer, 2, i | MathHelper.ceil(this.alpha * 255.0F) << 24);
-        context.popLayers(2);
+        int i = ColorHelper.withAlpha(this.alpha, this.active ? Colors.WHITE : Colors.LIGHT_GRAY);
+        this.drawScrollableText(context, minecraftClient.textRenderer, 2, i);
     }
 
     @Override

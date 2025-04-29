@@ -46,7 +46,7 @@ public abstract class SpecialGuiElementRenderer<T extends SpecialGuiElementRende
         this.vertexConsumers.draw();
         RenderSystem.outputColorTextureOverride = null;
         RenderSystem.outputDepthTextureOverride = null;
-        guiState.addSimpleElement(
+        guiState.forceAddSimpleElementToCurrentLayer(
             new TexturedQuadGuiElementRenderState(
                 RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
                 TextureSetup.withoutGlTexture(this.outputColorTextureOverride),
@@ -60,7 +60,8 @@ public abstract class SpecialGuiElementRenderer<T extends SpecialGuiElementRende
                 1.0F,
                 0.0F,
                 -1,
-                elementState.scissorArea()
+                elementState.scissorArea(),
+                null
             )
         );
     }

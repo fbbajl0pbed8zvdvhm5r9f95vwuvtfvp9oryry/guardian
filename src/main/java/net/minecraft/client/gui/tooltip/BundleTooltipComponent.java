@@ -11,6 +11,7 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.BundleContentsComponent;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
+import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 import org.apache.commons.lang3.math.Fraction;
@@ -144,20 +145,15 @@ public class BundleTooltipComponent implements TooltipComponent {
             drawContext.drawGuiTexture(RenderPipelines.GUI_TEXTURED, BUNDLE_SLOT_BACKGROUND_TEXTURE, x, y, 24, 24);
         }
 
-        drawContext.goUpLayer();
         drawContext.drawItem(itemStack, x + 4, y + 4, seed);
         drawContext.drawStackOverlay(textRenderer, itemStack, x + 4, y + 4);
         if (bl) {
-            drawContext.goUpLayer();
             drawContext.drawGuiTexture(RenderPipelines.GUI_TEXTURED, BUNDLE_SLOT_HIGHLIGHT_FRONT_TEXTURE, x, y, 24, 24);
-            drawContext.popLayer();
         }
-
-        drawContext.popLayer();
     }
 
     private static void drawExtraItemsCount(int x, int y, int numExtra, TextRenderer textRenderer, DrawContext drawContext) {
-        drawContext.drawCenteredTextWithShadow(textRenderer, "+" + numExtra, x + 12, y + 10, 16777215);
+        drawContext.drawCenteredTextWithShadow(textRenderer, "+" + numExtra, x + 12, y + 10, Colors.WHITE);
     }
 
     private void drawSelectedItemTooltip(TextRenderer textRenderer, DrawContext drawContext, int x, int y, int width) {
@@ -175,20 +171,15 @@ public class BundleTooltipComponent implements TooltipComponent {
 
     private void drawProgressBar(int x, int y, TextRenderer textRenderer, DrawContext drawContext) {
         drawContext.drawGuiTexture(RenderPipelines.GUI_TEXTURED, this.getProgressBarFillTexture(), x + 1, y, this.getProgressBarFill(), 13);
-        drawContext.goUpLayer();
         drawContext.drawGuiTexture(RenderPipelines.GUI_TEXTURED, BUNDLE_PROGRESS_BAR_BORDER_TEXTURE, x, y, 96, 13);
         Text text = this.getProgressBarLabel();
         if (text != null) {
-            drawContext.goUpLayer();
-            drawContext.drawCenteredTextWithShadow(textRenderer, text, x + 48, y + 3, 16777215);
-            drawContext.popLayer();
+            drawContext.drawCenteredTextWithShadow(textRenderer, text, x + 48, y + 3, Colors.WHITE);
         }
-
-        drawContext.popLayer();
     }
 
     private static void drawEmptyDescription(int x, int y, TextRenderer textRenderer, DrawContext drawContext) {
-        drawContext.drawWrappedTextWithShadow(textRenderer, BUNDLE_EMPTY_DESCRIPTION, x, y, 96, 11184810);
+        drawContext.drawWrappedTextWithShadow(textRenderer, BUNDLE_EMPTY_DESCRIPTION, x, y, 96, -5592406);
     }
 
     private static int getDescriptionHeight(TextRenderer textRenderer) {

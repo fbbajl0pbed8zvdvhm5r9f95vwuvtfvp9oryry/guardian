@@ -104,10 +104,8 @@ public class SplashOverlay extends Overlay {
         double e = d * 4.0;
         int t = (int)(e * 0.5);
         int u = ColorHelper.getWhite(h);
-        context.goUpLayer();
         context.drawTexture(RenderPipelines.MOJANG_LOGO, LOGO, q - t, r - s, -0.0625F, 0.0F, t, (int)d, 120, 60, 120, 120, u);
         context.drawTexture(RenderPipelines.MOJANG_LOGO, LOGO, q, r - s, 0.0625F, 60.0F, t, (int)d, 120, 60, 120, 120, u);
-        context.popLayer();
         int v = (int)(context.getScaledWindowHeight() * 0.8325);
         float w = this.reload.getProgress();
         this.progress = MathHelper.clamp(this.progress * 0.95F + w * 0.050000012F, 0.0F, 1.0F);
@@ -138,13 +136,11 @@ public class SplashOverlay extends Overlay {
         int i = MathHelper.ceil((maxX - minX - 2) * this.progress);
         int j = Math.round(opacity * 255.0F);
         int k = ColorHelper.getArgb(j, 255, 255, 255);
-        context.goUpLayer();
         context.fill(minX + 2, minY + 2, minX + i, maxY - 2, k);
         context.fill(minX + 1, minY, maxX - 1, minY + 1, k);
         context.fill(minX + 1, maxY, maxX - 1, maxY - 1, k);
         context.fill(minX, minY, minX + 1, maxY, k);
         context.fill(maxX, minY, maxX - 1, maxY, k);
-        context.popLayer();
     }
 
     @Override

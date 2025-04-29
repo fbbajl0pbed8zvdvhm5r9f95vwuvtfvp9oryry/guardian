@@ -57,8 +57,8 @@ public class RealmsRegionSelectionPreference extends ValueObject implements Real
 
     @Environment(EnvType.CLIENT)
     public enum SelectionMethod {
-        AUTOMATIC_OWNER(0, "realms.configuration.region_preference.automatic_owner"),
-        AUTOMATIC_PLAYER(1, "realms.configuration.region_preference.automatic_player"),
+        AUTOMATIC_PLAYER(0, "realms.configuration.region_preference.automatic_player"),
+        AUTOMATIC_OWNER(1, "realms.configuration.region_preference.automatic_owner"),
         MANUAL(2, "");
 
         public static final RealmsRegionSelectionPreference.SelectionMethod DEFAULT = AUTOMATIC_PLAYER;

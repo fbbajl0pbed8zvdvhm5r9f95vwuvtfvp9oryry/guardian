@@ -251,7 +251,6 @@ public class InGameHud {
         this.spyglassScale = MathHelper.lerp(0.5F * f, this.spyglassScale, 1.125F);
         if (this.client.options.getPerspective().isFirstPerson()) {
             if (clientPlayerEntity.isUsingSpyglass()) {
-                context.goUpLayer();
                 this.renderSpyglassOverlay(context, this.spyglassScale);
             } else {
                 this.spyglassScale = 0.5F;
@@ -260,7 +259,6 @@ public class InGameHud {
                     ItemStack itemStack = clientPlayerEntity.getEquippedStack(equipmentSlot);
                     EquippableComponent equippableComponent = itemStack.get(DataComponentTypes.EQUIPPABLE);
                     if (equippableComponent != null && equippableComponent.slot() == equipmentSlot && equippableComponent.cameraOverlay().isPresent()) {
-                        context.goUpLayer();
                         this.renderOverlay(
                             context, equippableComponent.cameraOverlay().get().withPath(overlayTexture -> "textures/" + overlayTexture + ".png"), 1.0F
                         );
@@ -270,7 +268,6 @@ public class InGameHud {
         }
 
         if (clientPlayerEntity.getFrozenTicks() > 0) {
-            context.goUpLayer();
             this.renderOverlay(context, POWDER_SNOW_OUTLINE, clientPlayerEntity.getFreezingScale());
         }
 
@@ -278,13 +275,11 @@ public class InGameHud {
         float h = MathHelper.lerp(g, clientPlayerEntity.lastNauseaIntensity, clientPlayerEntity.nauseaIntensity);
         float i = clientPlayerEntity.getEffectFadeFactor(StatusEffects.NAUSEA, g);
         if (h > 0.0F) {
-            context.goUpLayer();
             this.renderPortalOverlay(context, h);
         } else if (i > 0.0F) {
             float j = this.client.options.getDistortionEffectScale().getValue().floatValue();
             if (j < 1.0F) {
                 float k = i * (1.0F - j);
-                context.goUpLayer();
                 this.renderNauseaOverlay(context, k);
             }
         }
@@ -316,7 +311,7 @@ public class InGameHud {
                 i = 255;
             }
 
-            if (i > 8) {
+            if (i > 0) {
                 context.createNewRootLayer();
                 context.getMatrices().pushMatrix();
                 context.getMatrices().translate(context.getScaledWindowWidth() / 2, context.getScaledWindowHeight() - 68);
@@ -352,7 +347,7 @@ public class InGameHud {
             }
 
             i = MathHelper.clamp(i, 0, 255);
-            if (i > 8) {
+            if (i > 0) {
                 context.createNewRootLayer();
                 context.getMatrices().pushMatrix();
                 context.getMatrices().translate(context.getScaledWindowWidth() / 2, context.getScaledWindowHeight() / 2);
@@ -450,7 +445,6 @@ public class InGameHud {
                         } else if (f < 1.0F) {
                             int l = (int)(f * 17.0F);
                             context.drawGuiTexture(RenderPipelines.CROSSHAIR, CROSSHAIR_ATTACK_INDICATOR_BACKGROUND_TEXTURE, k, j, 16, 4);
-                            context.goUpLayer();
                             context.drawGuiTexture(RenderPipelines.CROSSHAIR, CROSSHAIR_ATTACK_INDICATOR_PROGRESS_TEXTURE, 16, 4, 0, 0, k, j, l, 4);
                         }
                     }
@@ -519,11 +513,9 @@ public class InGameHud {
                         }
                     }
 
-                    context.goUpLayer();
                     context.drawSpriteStretched(
                         RenderPipelines.GUI_TEXTURED, statusEffectSpriteManager.getSprite(registryEntry), k + 3, l + 3, 18, 18, ColorHelper.getWhite(f)
                     );
-                    context.popLayer();
                 }
             }
         }
@@ -546,23 +538,17 @@ public class InGameHud {
             this.EMPTY_BAR = Pair.of(barType, this.bars.get(barType).get());
         }
 
-        context.pushCheckpoint();
         this.EMPTY_BAR.getValue().renderBar(context, tickCounter);
-        context.goUpLayer();
         if (this.client.interactionManager.hasExperienceBar() && this.client.player.experienceLevel > 0) {
             Bar.drawExperienceLevel(context, this.client.textRenderer, this.client.player.experienceLevel);
         }
 
-        context.goUpLayer();
         this.EMPTY_BAR.getValue().renderAddons(context, tickCounter);
-        context.goUpLayer();
         if (this.client.interactionManager.getCurrentGameMode() != GameMode.SPECTATOR) {
             this.renderHeldItemTooltip(context);
         } else if (this.client.player.isSpectator()) {
             this.spectatorHud.render(context);
         }
-
-        context.popCheckpoint();
     }
 
     private void renderHotbar(DrawContext context, RenderTickCounter tickCounter) {
@@ -574,7 +560,6 @@ public class InGameHud {
             int j = 182;
             int k = 91;
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, HOTBAR_TEXTURE, i - 91, context.getScaledWindowHeight() - 22, 182, 22);
-            context.goUpLayer();
             context.drawGuiTexture(
                 RenderPipelines.GUI_TEXTURED,
                 HOTBAR_SELECTION_TEXTURE,
@@ -583,7 +568,6 @@ public class InGameHud {
                 24,
                 23
             );
-            context.popLayer();
             if (!itemStack.isEmpty()) {
                 if (arm == Arm.LEFT) {
                     context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, HOTBAR_OFFHAND_LEFT_TEXTURE, i - 91 - 29, context.getScaledWindowHeight() - 23, 29, 24);
@@ -593,7 +577,6 @@ public class InGameHud {
             }
 
             int l = 1;
-            context.goUpLayer();
 
             for (int m = 0; m < 9; m++) {
                 int n = i - 90 + m * 20 + 2;
@@ -610,7 +593,6 @@ public class InGameHud {
                 }
             }
 
-            context.popLayer();
             if (this.client.options.getAttackIndicator().getValue() == AttackIndicator.HOTBAR) {
                 float f = this.client.player.getAttackCooldownProgress(0.0F);
                 if (f < 1.0F) {
@@ -622,9 +604,7 @@ public class InGameHud {
 
                     int s = (int)(f * 19.0F);
                     context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, HOTBAR_ATTACK_INDICATOR_BACKGROUND_TEXTURE, r, q, 18, 18);
-                    context.goUpLayer();
                     context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, HOTBAR_ATTACK_INDICATOR_PROGRESS_TEXTURE, 18, 18, 0, 18 - s, r, q + 18 - s, 18, s);
-                    context.popLayer();
                 }
             }
         }
@@ -723,17 +703,14 @@ public class InGameHud {
         int u = o - m * 9;
         context.fill(q - 2, u - 9 - 1, r, u - 1, t);
         context.fill(q - 2, u - 1, r, o, s);
-        context.goUpLayer();
-        context.drawText(this.getTextRenderer(), text, q + l / 2 - i / 2, u - 9, -1, false);
+        context.drawText(this.getTextRenderer(), text, q + l / 2 - i / 2, u - 9, Colors.WHITE, false);
 
         for (int v = 0; v < m; v++) {
             SidebarEntry sidebarEntry2 = sidebarEntrys[v];
             int w = o - (m - v) * 9;
-            context.drawText(this.getTextRenderer(), sidebarEntry2.name, q, w, -1, false);
-            context.drawText(this.getTextRenderer(), sidebarEntry2.score, r - sidebarEntry2.scoreWidth, w, -1, false);
+            context.drawText(this.getTextRenderer(), sidebarEntry2.name, q, w, Colors.WHITE, false);
+            context.drawText(this.getTextRenderer(), sidebarEntry2.score, r - sidebarEntry2.scoreWidth, w, Colors.WHITE, false);
         }
-
-        context.popLayer();
     }
 
     @Nullable
@@ -886,7 +863,6 @@ public class InGameHud {
                 p -= 2;
             }
 
-            context.pushCheckpoint();
             this.drawHeart(context, InGameHud.HeartType.CONTAINER, o, p, bl, blinking, false);
             int q = l * 2;
             boolean bl2 = l >= i;
@@ -894,24 +870,19 @@ public class InGameHud {
                 int r = q - k;
                 if (r < absorption) {
                     boolean bl3 = r + 1 == absorption;
-                    context.goUpLayer();
                     this.drawHeart(context, heartType == InGameHud.HeartType.WITHERED ? heartType : InGameHud.HeartType.ABSORBING, o, p, bl, false, bl3);
                 }
             }
 
             if (blinking && q < health) {
                 boolean bl4 = q + 1 == health;
-                context.goUpLayer();
                 this.drawHeart(context, heartType, o, p, bl, true, bl4);
             }
 
             if (q < lastHealth) {
                 boolean bl5 = q + 1 == lastHealth;
-                context.goUpLayer();
                 this.drawHeart(context, heartType, o, p, bl, false, bl5);
             }
-
-            context.popCheckpoint();
         }
     }
 
@@ -995,7 +966,6 @@ public class InGameHud {
 
             int l = right - j * 8 - 9;
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, l, k, 9, 9);
-            context.goUpLayer();
             if (j * 2 + 1 < i) {
                 context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier3, l, k, 9, 9);
             }
@@ -1003,8 +973,6 @@ public class InGameHud {
             if (j * 2 + 1 == i) {
                 context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier2, l, k, 9, 9);
             }
-
-            context.popLayer();
         }
     }
 
@@ -1026,7 +994,6 @@ public class InGameHud {
                     for (int p = 0; p < o; p++) {
                         int q = l - p * 8 - 9;
                         context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, VEHICLE_CONTAINER_HEART_TEXTURE, q, m, 9, 9);
-                        context.goUpLayer();
                         if (p * 2 + 1 + n < j) {
                             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, VEHICLE_FULL_HEART_TEXTURE, q, m, 9, 9);
                         }
@@ -1034,8 +1001,6 @@ public class InGameHud {
                         if (p * 2 + 1 + n == j) {
                             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, VEHICLE_HALF_HEART_TEXTURE, q, m, 9, 9);
                         }
-
-                        context.popLayer();
                     }
 
                     m -= 10;
@@ -1324,7 +1289,7 @@ public class InGameHud {
                         MathHelper.lerp(tickCounter.getFixedDeltaTicks(), this.lastAutosaveIndicatorAlpha, this.autosaveIndicatorAlpha), 0.0F, 1.0F
                     )
             );
-            if (i > 8) {
+            if (i > 0) {
                 TextRenderer textRenderer = this.getTextRenderer();
                 int j = textRenderer.getWidth(SAVING_LEVEL_TEXT);
                 int k = ColorHelper.withAlpha(i, Colors.WHITE);

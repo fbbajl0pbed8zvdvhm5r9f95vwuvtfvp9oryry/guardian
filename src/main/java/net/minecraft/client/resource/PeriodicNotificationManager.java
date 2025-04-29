@@ -2,7 +2,6 @@ package net.minecraft.client.resource;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.math.LongMath;
-import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
@@ -26,6 +25,7 @@ import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.SinglePreparationResourceReloader;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.StrictJsonParser;
 import net.minecraft.util.Util;
 import net.minecraft.util.profiler.Profiler;
 import org.slf4j.Logger;
@@ -62,7 +62,7 @@ public class PeriodicNotificationManager
 
     protected Map<String, List<PeriodicNotificationManager.Entry>> prepare(ResourceManager resourceManager, Profiler profiler) {
         try (Reader reader = resourceManager.openAsReader(this.id)) {
-            return CODEC.parse(JsonOps.INSTANCE, JsonParser.parseReader(reader)).result().orElseThrow();
+            return CODEC.parse(JsonOps.INSTANCE, StrictJsonParser.parse(reader)).result().orElseThrow();
         } catch (Exception exception) {
             LOGGER.warn("Failed to load {}", this.id, exception);
             return ImmutableMap.of();

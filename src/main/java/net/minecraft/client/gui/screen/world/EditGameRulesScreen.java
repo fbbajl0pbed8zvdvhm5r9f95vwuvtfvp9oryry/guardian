@@ -145,7 +145,7 @@ public class EditGameRulesScreen extends Screen {
             this.valueWidget.setText(Integer.toString(rule.get()));
             this.valueWidget.setChangedListener(value -> {
                 if (rule.validateAndSet(value)) {
-                    this.valueWidget.setEditableColor(14737632);
+                    this.valueWidget.setEditableColor(-2039584);
                     EditGameRulesScreen.this.markValid(this);
                 } else {
                     this.valueWidget.setEditableColor(-65536);

@@ -439,7 +439,7 @@ public class GlStateManager {
         RenderSystem.assertOnRenderThread();
         if (texture != TEXTURES[activeTexture].boundTexture) {
             TEXTURES[activeTexture].boundTexture = texture;
-            GL11.glBindTexture(GlConst.GL_TEXTURE_2D, texture);
+            GL11.glBindTexture(3553, texture);
         }
     }
 

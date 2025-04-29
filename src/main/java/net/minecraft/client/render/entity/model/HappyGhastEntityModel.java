@@ -37,7 +37,7 @@ public class HappyGhastEntityModel extends EntityModel<HappyGhastEntityRenderSta
         );
         if (baby) {
             modelPartData2.addChild(
-                "inner_body",
+                EntityModelPartNames.INNER_BODY,
                 ModelPartBuilder.create().uv(0, 32).cuboid(-8.0F, -16.0F, -8.0F, 16.0F, 16.0F, 16.0F, dilation.add(-0.5F)),
                 ModelTransform.origin(0.0F, 8.0F, 0.0F)
             );

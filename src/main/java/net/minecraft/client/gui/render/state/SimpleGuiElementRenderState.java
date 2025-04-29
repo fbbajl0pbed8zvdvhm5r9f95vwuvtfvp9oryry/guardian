@@ -9,7 +9,7 @@ import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.texture.TextureSetup;
 
 @Environment(EnvType.CLIENT)
-public interface SimpleGuiElementRenderState {
+public interface SimpleGuiElementRenderState extends GuiElementRenderState {
     void setupVertices(VertexConsumer vertices, float depth);
 
     RenderPipeline pipeline();

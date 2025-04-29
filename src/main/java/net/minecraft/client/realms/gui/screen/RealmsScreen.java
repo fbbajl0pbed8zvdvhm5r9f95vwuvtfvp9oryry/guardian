@@ -15,11 +15,26 @@ public abstract class RealmsScreen extends Screen {
     protected static final int field_33055 = 17;
     protected static final int field_33057 = 7;
     protected static final long MAX_FILE_SIZE = 5368709120L;
-    protected static final int field_33061 = 5000268;
-    protected static final int field_33062 = 7105644;
-    protected static final int field_33063 = 8388479;
-    protected static final int field_33040 = 3368635;
-    protected static final int field_33041 = 7107012;
+    /**
+     * Hex color {@code 0xFF4C4C4C}.
+     */
+    protected static final int DARK_GRAY = -11776948;
+    /**
+     * Hex color {@code 0xFF6C6C6C}.
+     */
+    protected static final int GRAY = -9671572;
+    /**
+     * Hex color {@code 0xFF7FFF7F}.
+     */
+    protected static final int GREEN = -8388737;
+    /**
+     * Hex color {@code 0xFF3366BB}
+     */
+    protected static final int BLUE = -13408581;
+    /**
+     * Hex color {@code 0xFF6C71C4}.
+     */
+    protected static final int PURPLE = -9670204;
     protected static final int field_39676 = 32;
     protected static final int field_54866 = 8;
     private final List<RealmsLabel> labels = Lists.newArrayList();

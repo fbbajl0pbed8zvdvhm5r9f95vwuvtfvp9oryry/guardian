@@ -55,7 +55,7 @@ public class VillagerTradeCriterion extends AbstractCriterion<VillagerTradeCrite
         @Override
         public void validate(LootContextPredicateValidator validator) {
             AbstractCriterion.Conditions.super.validate(validator);
-            validator.validateEntityPredicate(this.villager, ".villager");
+            validator.validateEntityPredicate(this.villager, "villager");
         }
     }
 }

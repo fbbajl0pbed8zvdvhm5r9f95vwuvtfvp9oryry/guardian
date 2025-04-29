@@ -1,6 +1,5 @@
 package net.minecraft.data.loottable;
 
-import com.google.common.collect.Multimap;
 import com.google.common.collect.Sets;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Lifecycle;
@@ -77,19 +76,19 @@ public class LootTableProvider implements DataProvider {
         LootTableReporter lootTableReporter = new LootTableReporter(impl, LootContextTypes.GENERIC, registryLookup);
 
         for (RegistryKey<LootTable> registryKey : Sets.difference(this.lootTableIds, mutableRegistry.getKeys())) {
-            impl.report("Missing built-in table: " + registryKey.getValue());
+            impl.report(new LootTableProvider.MissingTableError(registryKey));
         }
 
         mutableRegistry.streamEntries()
             .forEach(
                 entry -> entry.value()
                     .validate(
-                        lootTableReporter.withContextType(entry.value().getType()).makeChild("{" + entry.registryKey().getValue() + "}", entry.registryKey())
+                        lootTableReporter.withContextType(entry.value().getType())
+                            .makeChild(new ErrorReporter.LootTableContext(entry.registryKey()), entry.registryKey())
                     )
             );
-        Multimap<String, String> multimap = impl.getErrors();
-        if (!multimap.isEmpty()) {
-            multimap.forEach((name, message) -> LOGGER.warn("Found validation problem in {}: {}", name, message));
+        if (!impl.isEmpty()) {
+            impl.apply((name, error) -> LOGGER.warn("Found validation problem in {}: {}", name, error.getMessage()));
             throw new IllegalStateException("Failed to validate loot tables, see logs");
         } else {
             return CompletableFuture.allOf(mutableRegistry.getEntrySet().stream().map(entry -> {
@@ -111,6 +110,13 @@ public class LootTableProvider implements DataProvider {
     }
 
     public record LootTypeGenerator(Function<RegistryWrapper.WrapperLookup, LootTableGenerator> provider, ContextType paramSet) {
+    }
+
+    public record MissingTableError(RegistryKey<LootTable> id) implements ErrorReporter.Error {
+        @Override
+        public String getMessage() {
+            return "Missing built-in table: " + this.id.getValue();
+        }
     }
 }
 

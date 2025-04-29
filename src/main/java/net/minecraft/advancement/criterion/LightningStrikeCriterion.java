@@ -59,8 +59,8 @@ public class LightningStrikeCriterion extends AbstractCriterion<LightningStrikeC
         @Override
         public void validate(LootContextPredicateValidator validator) {
             AbstractCriterion.Conditions.super.validate(validator);
-            validator.validateEntityPredicate(this.lightning, ".lightning");
-            validator.validateEntityPredicate(this.bystander, ".bystander");
+            validator.validateEntityPredicate(this.lightning, "lightning");
+            validator.validateEntityPredicate(this.bystander, "bystander");
         }
     }
 }

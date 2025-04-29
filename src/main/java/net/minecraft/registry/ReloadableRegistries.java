@@ -80,7 +80,7 @@ public class ReloadableRegistries {
         ErrorReporter.Impl impl = new ErrorReporter.Impl();
         LootTableReporter lootTableReporter = new LootTableReporter(impl, LootContextTypes.GENERIC, registries);
         LootDataType.stream().forEach(type -> validateLootData(lootTableReporter, (LootDataType<?>)type, registries));
-        impl.getErrors().forEach((id, error) -> LOGGER.warn("Found loot table element validation problem in {}: {}", id, error));
+        impl.apply((id, error) -> LOGGER.warn("Found loot table element validation problem in {}: {}", id, error.getMessage()));
     }
 
     private static CombinedDynamicRegistries<ServerDynamicRegistryType> with(

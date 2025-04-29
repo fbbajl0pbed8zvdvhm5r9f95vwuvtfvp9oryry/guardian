@@ -1,5 +1,6 @@
 package net.minecraft.block.spawner;
 
+import com.mojang.logging.LogUtils;
 import java.util.Optional;
 import java.util.function.Function;
 import javax.annotation.Nullable;
@@ -13,6 +14,10 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.storage.NbtReadView;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
+import net.minecraft.util.ErrorReporter;
 import net.minecraft.util.TypeFilter;
 import net.minecraft.util.collection.Pool;
 import net.minecraft.util.math.BlockPos;
@@ -23,8 +28,10 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldEvents;
 import net.minecraft.world.event.GameEvent;
+import org.slf4j.Logger;
 
 public abstract class MobSpawnerLogic {
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final String SPAWN_DATA_KEY = "SpawnData";
     private static final int field_30951 = 1;
     private static final int field_57757 = 20;
@@ -90,89 +97,93 @@ public abstract class MobSpawnerLogic {
                 MobSpawnerEntry mobSpawnerEntry = this.getSpawnEntry(world, random, pos);
 
                 for (int i = 0; i < this.spawnCount; i++) {
-                    NbtCompound nbtCompound = mobSpawnerEntry.getNbt();
-                    Optional<EntityType<?>> optional = EntityType.fromNbt(nbtCompound);
-                    if (optional.isEmpty()) {
-                        this.updateSpawns(world, pos);
-                        return;
-                    }
-
-                    Vec3d vec3d = nbtCompound.get("Pos", Vec3d.CODEC)
-                        .orElseGet(
-                            () -> new Vec3d(
-                                pos.getX() + (random.nextDouble() - random.nextDouble()) * this.spawnRange + 0.5,
-                                pos.getY() + random.nextInt(3) - 1,
-                                pos.getZ() + (random.nextDouble() - random.nextDouble()) * this.spawnRange + 0.5
-                            )
-                        );
-                    if (world.isSpaceEmpty(optional.get().getSpawnBox(vec3d.x, vec3d.y, vec3d.z))) {
-                        BlockPos blockPos = BlockPos.ofFloored(vec3d);
-                        if (mobSpawnerEntry.getCustomSpawnRules().isPresent()) {
-                            if (!optional.get().getSpawnGroup().isPeaceful() && world.getDifficulty() == Difficulty.PEACEFUL) {
-                                continue;
-                            }
-
-                            MobSpawnerEntry.CustomSpawnRules customSpawnRules = mobSpawnerEntry.getCustomSpawnRules().get();
-                            if (!customSpawnRules.canSpawn(blockPos, world)) {
-                                continue;
-                            }
-                        } else if (!SpawnRestriction.canSpawn(optional.get(), world, SpawnReason.SPAWNER, blockPos, world.getRandom())) {
-                            continue;
-                        }
-
-                        Entity entity = EntityType.loadEntityWithPassengers(nbtCompound, world, SpawnReason.SPAWNER, entityx -> {
-                            entityx.refreshPositionAndAngles(vec3d.x, vec3d.y, vec3d.z, entityx.getYaw(), entityx.getPitch());
-                            return entityx;
-                        });
-                        if (entity == null) {
+                    try (ErrorReporter.Logging logging = new ErrorReporter.Logging(this::toString, LOGGER)) {
+                        ReadView readView = NbtReadView.create(logging, world.getRegistryManager(), mobSpawnerEntry.getNbt());
+                        Optional<EntityType<?>> optional = EntityType.fromData(readView);
+                        if (optional.isEmpty()) {
                             this.updateSpawns(world, pos);
                             return;
                         }
 
-                        int j = world.getEntitiesByType(
-                                TypeFilter.equals(entity.getClass()),
-                                new Box(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1).expand(this.spawnRange),
-                                EntityPredicates.EXCEPT_SPECTATOR
-                            )
-                            .size();
-                        if (j >= this.maxNearbyEntities) {
-                            this.updateSpawns(world, pos);
-                            return;
-                        }
+                        Vec3d vec3d = readView.read("Pos", Vec3d.CODEC)
+                            .orElseGet(
+                                () -> new Vec3d(
+                                    pos.getX() + (random.nextDouble() - random.nextDouble()) * this.spawnRange + 0.5,
+                                    pos.getY() + random.nextInt(3) - 1,
+                                    pos.getZ() + (random.nextDouble() - random.nextDouble()) * this.spawnRange + 0.5
+                                )
+                            );
+                        if (world.isSpaceEmpty(optional.get().getSpawnBox(vec3d.x, vec3d.y, vec3d.z))) {
+                            BlockPos blockPos = BlockPos.ofFloored(vec3d);
+                            if (mobSpawnerEntry.getCustomSpawnRules().isPresent()) {
+                                if (!optional.get().getSpawnGroup().isPeaceful() && world.getDifficulty() == Difficulty.PEACEFUL) {
+                                    continue;
+                                }
 
-                        entity.refreshPositionAndAngles(entity.getX(), entity.getY(), entity.getZ(), random.nextFloat() * 360.0F, 0.0F);
-                        if (entity instanceof MobEntity mobEntity) {
-                            if (mobSpawnerEntry.getCustomSpawnRules().isEmpty() && !mobEntity.canSpawn(world, SpawnReason.SPAWNER)
-                                || !mobEntity.canSpawn(world)) {
+                                MobSpawnerEntry.CustomSpawnRules customSpawnRules = mobSpawnerEntry.getCustomSpawnRules().get();
+                                if (!customSpawnRules.canSpawn(blockPos, world)) {
+                                    continue;
+                                }
+                            } else if (!SpawnRestriction.canSpawn(optional.get(), world, SpawnReason.SPAWNER, blockPos, world.getRandom())) {
                                 continue;
                             }
 
-                            boolean bl2 = mobSpawnerEntry.getNbt().getSize() == 1 && mobSpawnerEntry.getNbt().getString("id").isPresent();
-                            if (bl2) {
-                                ((MobEntity)entity).initialize(world, world.getLocalDifficulty(entity.getBlockPos()), SpawnReason.SPAWNER, null);
+                            Entity entity = EntityType.loadEntityWithPassengers(readView, world, SpawnReason.SPAWNER, entityx -> {
+                                entityx.refreshPositionAndAngles(vec3d.x, vec3d.y, vec3d.z, entityx.getYaw(), entityx.getPitch());
+                                return entityx;
+                            });
+                            if (entity == null) {
+                                this.updateSpawns(world, pos);
+                                return;
                             }
 
-                            mobSpawnerEntry.getEquipment().ifPresent(mobEntity::setEquipmentFromTable);
-                        }
+                            int j = world.getEntitiesByType(
+                                    TypeFilter.equals(entity.getClass()),
+                                    new Box(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1).expand(this.spawnRange),
+                                    EntityPredicates.EXCEPT_SPECTATOR
+                                )
+                                .size();
+                            if (j >= this.maxNearbyEntities) {
+                                this.updateSpawns(world, pos);
+                                return;
+                            }
 
-                        if (!world.spawnNewEntityAndPassengers(entity)) {
-                            this.updateSpawns(world, pos);
-                            return;
-                        }
+                            entity.refreshPositionAndAngles(entity.getX(), entity.getY(), entity.getZ(), random.nextFloat() * 360.0F, 0.0F);
+                            if (entity instanceof MobEntity mobEntity) {
+                                if (mobSpawnerEntry.getCustomSpawnRules().isEmpty() && !mobEntity.canSpawn(world, SpawnReason.SPAWNER)
+                                    || !mobEntity.canSpawn(world)) {
+                                    continue;
+                                }
 
-                        world.syncWorldEvent(WorldEvents.SPAWNER_SPAWNS_MOB, pos, 0);
-                        world.emitGameEvent(entity, GameEvent.ENTITY_PLACE, blockPos);
-                        if (entity instanceof MobEntity) {
-                            ((MobEntity)entity).playSpawnEffects();
-                        }
+                                boolean bl2 = mobSpawnerEntry.getNbt().getSize() == 1 && mobSpawnerEntry.getNbt().getString("id").isPresent();
+                                if (bl2) {
+                                    ((MobEntity)entity).initialize(world, world.getLocalDifficulty(entity.getBlockPos()), SpawnReason.SPAWNER, null);
+                                }
 
-                        bl = true;
+                                mobSpawnerEntry.getEquipment().ifPresent(mobEntity::setEquipmentFromTable);
+                            }
+
+                            if (!world.spawnNewEntityAndPassengers(entity)) {
+                                this.updateSpawns(world, pos);
+                                return;
+                            }
+
+                            world.syncWorldEvent(WorldEvents.SPAWNER_SPAWNS_MOB, pos, 0);
+                            world.emitGameEvent(entity, GameEvent.ENTITY_PLACE, blockPos);
+                            if (entity instanceof MobEntity) {
+                                ((MobEntity)entity).playSpawnEffects();
+                            }
+
+                            bl = true;
+                        }
                     }
                 }
 
                 if (bl) {
                     this.updateSpawns(world, pos);
                 }
+
+                return;
             }
         }
     }
@@ -189,31 +200,30 @@ public abstract class MobSpawnerLogic {
         this.sendStatus(world, pos, 1);
     }
 
-    public void readNbt(@Nullable World world, BlockPos pos, NbtCompound nbt) {
-        this.spawnDelay = nbt.getShort("Delay", (short)20);
-        nbt.get("SpawnData", MobSpawnerEntry.CODEC).ifPresent(mobSpawnerEntry -> this.setSpawnEntry(world, pos, mobSpawnerEntry));
-        this.spawnPotentials = nbt.get("SpawnPotentials", MobSpawnerEntry.DATA_POOL_CODEC)
+    public void readData(@Nullable World world, BlockPos pos, ReadView view) {
+        this.spawnDelay = view.getShort("Delay", (short)20);
+        view.read("SpawnData", MobSpawnerEntry.CODEC).ifPresent(mobSpawnerEntry -> this.setSpawnEntry(world, pos, mobSpawnerEntry));
+        this.spawnPotentials = view.read("SpawnPotentials", MobSpawnerEntry.DATA_POOL_CODEC)
             .orElseGet(() -> Pool.of(this.spawnEntry != null ? this.spawnEntry : new MobSpawnerEntry()));
-        this.minSpawnDelay = nbt.getInt("MinSpawnDelay", 200);
-        this.maxSpawnDelay = nbt.getInt("MaxSpawnDelay", 800);
-        this.spawnCount = nbt.getInt("SpawnCount", 4);
-        this.maxNearbyEntities = nbt.getInt("MaxNearbyEntities", 6);
-        this.requiredPlayerRange = nbt.getInt("RequiredPlayerRange", 16);
-        this.spawnRange = nbt.getInt("SpawnRange", 4);
+        this.minSpawnDelay = view.getInt("MinSpawnDelay", 200);
+        this.maxSpawnDelay = view.getInt("MaxSpawnDelay", 800);
+        this.spawnCount = view.getInt("SpawnCount", 4);
+        this.maxNearbyEntities = view.getInt("MaxNearbyEntities", 6);
+        this.requiredPlayerRange = view.getInt("RequiredPlayerRange", 16);
+        this.spawnRange = view.getInt("SpawnRange", 4);
         this.renderedEntity = null;
     }
 
-    public NbtCompound writeNbt(NbtCompound nbt) {
-        nbt.putShort("Delay", (short)this.spawnDelay);
-        nbt.putShort("MinSpawnDelay", (short)this.minSpawnDelay);
-        nbt.putShort("MaxSpawnDelay", (short)this.maxSpawnDelay);
-        nbt.putShort("SpawnCount", (short)this.spawnCount);
-        nbt.putShort("MaxNearbyEntities", (short)this.maxNearbyEntities);
-        nbt.putShort("RequiredPlayerRange", (short)this.requiredPlayerRange);
-        nbt.putShort("SpawnRange", (short)this.spawnRange);
-        nbt.putNullable("SpawnData", MobSpawnerEntry.CODEC, this.spawnEntry);
-        nbt.put("SpawnPotentials", MobSpawnerEntry.DATA_POOL_CODEC, this.spawnPotentials);
-        return nbt;
+    public void writeData(WriteView view) {
+        view.putShort("Delay", (short)this.spawnDelay);
+        view.putShort("MinSpawnDelay", (short)this.minSpawnDelay);
+        view.putShort("MaxSpawnDelay", (short)this.maxSpawnDelay);
+        view.putShort("SpawnCount", (short)this.spawnCount);
+        view.putShort("MaxNearbyEntities", (short)this.maxNearbyEntities);
+        view.putShort("RequiredPlayerRange", (short)this.requiredPlayerRange);
+        view.putShort("SpawnRange", (short)this.spawnRange);
+        view.putNullable("SpawnData", MobSpawnerEntry.CODEC, this.spawnEntry);
+        view.put("SpawnPotentials", MobSpawnerEntry.DATA_POOL_CODEC, this.spawnPotentials);
     }
 
     @Nullable

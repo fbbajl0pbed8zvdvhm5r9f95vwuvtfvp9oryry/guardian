@@ -1,50 +1,82 @@
 package net.minecraft.command.argument;
 
-import com.google.common.annotations.VisibleForTesting;
+import com.mojang.brigadier.ImmutableStringReader;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
-import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.DynamicOps;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.loot.LootTable;
 import net.minecraft.loot.condition.LootCondition;
 import net.minecraft.loot.function.LootFunction;
 import net.minecraft.loot.function.LootFunctionTypes;
+import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.StringNbtReader;
+import net.minecraft.nbt.SnbtParsing;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.packrat.AnyIdParsingRule;
+import net.minecraft.util.packrat.PackratParser;
+import net.minecraft.util.packrat.ParsingRuleEntry;
+import net.minecraft.util.packrat.ParsingRules;
+import net.minecraft.util.packrat.Symbol;
+import net.minecraft.util.packrat.Term;
 
 public class RegistryEntryArgumentType<T> implements ArgumentType<RegistryEntry<T>> {
     private static final Collection<String> EXAMPLES = List.of("foo", "foo:bar", "012", "{}", "true");
     public static final DynamicCommandExceptionType FAILED_TO_PARSE_EXCEPTION = new DynamicCommandExceptionType(
         argument -> Text.stringifiedTranslatable("argument.resource_or_id.failed_to_parse", argument)
     );
-    private static final SimpleCommandExceptionType INVALID_EXCEPTION = new SimpleCommandExceptionType(Text.translatable("argument.resource_or_id.invalid"));
-    private static final StringNbtReader<?> SNBT_READER = StringNbtReader.fromOps(NbtOps.INSTANCE);
+    public static final Dynamic2CommandExceptionType NO_SUCH_ELEMENT_EXCEPTION = new Dynamic2CommandExceptionType(
+        (key, registryRef) -> Text.stringifiedTranslatable("argument.resource_or_id.no_such_element", key, registryRef)
+    );
+    public static final DynamicOps<NbtElement> OPS = NbtOps.INSTANCE;
     private final RegistryWrapper.WrapperLookup registries;
-    private final boolean canLookupRegistry;
-    private final Codec<RegistryEntry<T>> entryCodec;
+    private final Optional<? extends RegistryWrapper.Impl<T>> registry;
+    private final Codec<T> entryCodec;
+    private final PackratParser<RegistryEntryArgumentType.EntryParser<T, NbtElement>> parser;
 
-    protected RegistryEntryArgumentType(CommandRegistryAccess registryAccess, RegistryKey<Registry<T>> registry, Codec<RegistryEntry<T>> entryCodec) {
+    protected RegistryEntryArgumentType(CommandRegistryAccess registryAccess, RegistryKey<? extends Registry<T>> registry, Codec<T> entryCodec) {
         this.registries = registryAccess;
-        this.canLookupRegistry = registryAccess.getOptional(registry).isPresent();
+        this.registry = registryAccess.getOptional(registry);
         this.entryCodec = entryCodec;
+        this.parser = createParser(registry, OPS);
+    }
+
+    public static <T, O> PackratParser<RegistryEntryArgumentType.EntryParser<T, O>> createParser(RegistryKey<? extends Registry<T>> key, DynamicOps<O> ops) {
+        PackratParser<O> packratParser = SnbtParsing.createParser(ops);
+        ParsingRules<StringReader> parsingRules = new ParsingRules<>();
+        Symbol<RegistryEntryArgumentType.EntryParser<T, O>> symbol = Symbol.of("result");
+        Symbol<Identifier> symbol2 = Symbol.of("id");
+        Symbol<O> symbol3 = Symbol.of("value");
+        parsingRules.set(symbol2, AnyIdParsingRule.INSTANCE);
+        parsingRules.set(symbol3, packratParser.top().getRule());
+        ParsingRuleEntry<StringReader, RegistryEntryArgumentType.EntryParser<T, O>> parsingRuleEntry = parsingRules.set(
+            symbol, Term.anyOf(parsingRules.term(symbol2), parsingRules.term(symbol3)), results -> {
+                Identifier identifier = results.get(symbol2);
+                if (identifier != null) {
+                    return new RegistryEntryArgumentType.ReferenceParser<>(RegistryKey.of(key, identifier));
+                }
+
+                O object = results.getOrThrow(symbol3);
+                return new RegistryEntryArgumentType.DirectParser<>(object);
+            }
+        );
+        return new PackratParser<>(parsingRules, parsingRuleEntry);
     }
 
     public static RegistryEntryArgumentType.LootTableArgumentType lootTable(CommandRegistryAccess registryAccess) {
@@ -77,38 +109,13 @@ public class RegistryEntryArgumentType<T> implements ArgumentType<RegistryEntry<
 
     @Nullable
     public RegistryEntry<T> parse(StringReader stringReader) throws CommandSyntaxException {
-        return this.parse(stringReader, SNBT_READER);
+        return this.parse(stringReader, this.parser, OPS);
     }
 
     @Nullable
-    private <O> RegistryEntry<T> parse(StringReader reader, StringNbtReader<O> snbtReader) throws CommandSyntaxException {
-        RegistryOps<O> registryOps = this.registries.getOps(snbtReader.getOps());
-        Dynamic<?> dynamic = parseAsNbt(registryOps, snbtReader, reader);
-        return !this.canLookupRegistry
-            ? null
-            : this.entryCodec.parse(dynamic).getOrThrow(argument -> FAILED_TO_PARSE_EXCEPTION.createWithContext(reader, argument));
-    }
-
-    @VisibleForTesting
-    static <T> Dynamic<T> parseAsNbt(DynamicOps<T> ops, StringNbtReader<T> snbtReader, StringReader reader) throws CommandSyntaxException {
-        int i = reader.getCursor();
-        T object = snbtReader.readAsArgument(reader);
-        if (hasFinishedReading(reader)) {
-            return new Dynamic<>(ops, object);
-        }
-
-        reader.setCursor(i);
-        Identifier identifier = Identifier.fromCommandInput(reader);
-        if (hasFinishedReading(reader)) {
-            return new Dynamic<>(ops, ops.createString(identifier.toString()));
-        }
-
-        reader.setCursor(i);
-        throw INVALID_EXCEPTION.createWithContext(reader);
-    }
-
-    private static boolean hasFinishedReading(StringReader stringReader) {
-        return !stringReader.canRead() || stringReader.peek() == ' ';
+    private <O> RegistryEntry<T> parse(StringReader reader, PackratParser<RegistryEntryArgumentType.EntryParser<T, O>> parser, DynamicOps<O> ops) throws CommandSyntaxException {
+        RegistryEntryArgumentType.EntryParser<T, O> entryParser = parser.parse(reader);
+        return this.registry.isEmpty() ? null : entryParser.parse(reader, this.registries, ops, this.entryCodec, (RegistryWrapper.Impl<T>)this.registry.get());
     }
 
     @Override
@@ -116,21 +123,49 @@ public class RegistryEntryArgumentType<T> implements ArgumentType<RegistryEntry<
         return EXAMPLES;
     }
 
+    public record DirectParser<T, O>(O value) implements RegistryEntryArgumentType.EntryParser<T, O> {
+        @Override
+        public RegistryEntry<T> parse(
+            ImmutableStringReader reader, RegistryWrapper.WrapperLookup registries, DynamicOps<O> ops, Codec<T> codec, RegistryWrapper.Impl<T> registryAccess
+        ) throws CommandSyntaxException {
+            return RegistryEntry.of(
+                codec.parse(registries.getOps(ops), this.value)
+                    .getOrThrow(error -> RegistryEntryArgumentType.FAILED_TO_PARSE_EXCEPTION.createWithContext(reader, error))
+            );
+        }
+    }
+
+    public sealed interface EntryParser<T, O> permits RegistryEntryArgumentType.DirectParser, RegistryEntryArgumentType.ReferenceParser {
+        RegistryEntry<T> parse(
+            ImmutableStringReader reader, RegistryWrapper.WrapperLookup registries, DynamicOps<O> ops, Codec<T> codec, RegistryWrapper.Impl<T> registryAccess
+        ) throws CommandSyntaxException;
+    }
+
     public static class LootConditionArgumentType extends RegistryEntryArgumentType<LootCondition> {
         protected LootConditionArgumentType(CommandRegistryAccess registryAccess) {
-            super(registryAccess, RegistryKeys.PREDICATE, LootCondition.ENTRY_CODEC);
+            super(registryAccess, RegistryKeys.PREDICATE, LootCondition.CODEC);
         }
     }
 
     public static class LootFunctionArgumentType extends RegistryEntryArgumentType<LootFunction> {
         protected LootFunctionArgumentType(CommandRegistryAccess registryAccess) {
-            super(registryAccess, RegistryKeys.ITEM_MODIFIER, LootFunctionTypes.ENTRY_CODEC);
+            super(registryAccess, RegistryKeys.ITEM_MODIFIER, LootFunctionTypes.CODEC);
         }
     }
 
     public static class LootTableArgumentType extends RegistryEntryArgumentType<LootTable> {
         protected LootTableArgumentType(CommandRegistryAccess registryAccess) {
-            super(registryAccess, RegistryKeys.LOOT_TABLE, LootTable.ENTRY_CODEC);
+            super(registryAccess, RegistryKeys.LOOT_TABLE, LootTable.CODEC);
+        }
+    }
+
+    public record ReferenceParser<T, O>(RegistryKey<T> key) implements RegistryEntryArgumentType.EntryParser<T, O> {
+        @Override
+        public RegistryEntry<T> parse(
+            ImmutableStringReader reader, RegistryWrapper.WrapperLookup registries, DynamicOps<O> ops, Codec<T> codec, RegistryWrapper.Impl<T> registryAccess
+        ) throws CommandSyntaxException {
+            return registryAccess.getOptional(this.key)
+                .orElseThrow(() -> RegistryEntryArgumentType.NO_SUCH_ELEMENT_EXCEPTION.createWithContext(reader, this.key.getValue(), this.key.getRegistry()));
         }
     }
 }

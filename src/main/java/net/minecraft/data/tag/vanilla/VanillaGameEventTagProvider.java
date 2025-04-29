@@ -4,7 +4,7 @@ import com.google.common.annotations.VisibleForTesting;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.data.DataOutput;
-import net.minecraft.data.tag.TagProvider;
+import net.minecraft.data.tag.SimpleTagProvider;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
@@ -12,7 +12,7 @@ import net.minecraft.registry.tag.GameEventTags;
 import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.event.Vibrations;
 
-public class VanillaGameEventTagProvider extends TagProvider<GameEvent> {
+public class VanillaGameEventTagProvider extends SimpleTagProvider<GameEvent> {
     @VisibleForTesting
     static final List<RegistryKey<GameEvent>> BASIC_GAME_EVENTS = List.of(
         GameEvent.BLOCK_ATTACH.registryKey(),
@@ -62,14 +62,14 @@ public class VanillaGameEventTagProvider extends TagProvider<GameEvent> {
 
     @Override
     protected void configure(RegistryWrapper.WrapperLookup registries) {
-        this.getOrCreateTagBuilder(GameEventTags.VIBRATIONS).add(BASIC_GAME_EVENTS).add(Vibrations.RESONATIONS).add(GameEvent.FLAP.registryKey());
-        this.getOrCreateTagBuilder(GameEventTags.SHRIEKER_CAN_LISTEN).add(GameEvent.SCULK_SENSOR_TENDRILS_CLICKING.registryKey());
-        this.getOrCreateTagBuilder(GameEventTags.WARDEN_CAN_LISTEN)
+        this.builder(GameEventTags.VIBRATIONS).add(BASIC_GAME_EVENTS).add(Vibrations.RESONATIONS).add(GameEvent.FLAP.registryKey());
+        this.builder(GameEventTags.SHRIEKER_CAN_LISTEN).add(GameEvent.SCULK_SENSOR_TENDRILS_CLICKING.registryKey());
+        this.builder(GameEventTags.WARDEN_CAN_LISTEN)
             .add(BASIC_GAME_EVENTS)
             .add(Vibrations.RESONATIONS)
             .add(GameEvent.SHRIEK.registryKey())
             .addTag(GameEventTags.SHRIEKER_CAN_LISTEN);
-        this.getOrCreateTagBuilder(GameEventTags.IGNORE_VIBRATIONS_SNEAKING)
+        this.builder(GameEventTags.IGNORE_VIBRATIONS_SNEAKING)
             .add(
                 GameEvent.HIT_GROUND.registryKey(),
                 GameEvent.PROJECTILE_SHOOT.registryKey(),
@@ -78,7 +78,7 @@ public class VanillaGameEventTagProvider extends TagProvider<GameEvent> {
                 GameEvent.ITEM_INTERACT_START.registryKey(),
                 GameEvent.ITEM_INTERACT_FINISH.registryKey()
             );
-        this.getOrCreateTagBuilder(GameEventTags.ALLAY_CAN_LISTEN).add(GameEvent.NOTE_BLOCK_PLAY.registryKey());
+        this.builder(GameEventTags.ALLAY_CAN_LISTEN).add(GameEvent.NOTE_BLOCK_PLAY.registryKey());
     }
 }
 

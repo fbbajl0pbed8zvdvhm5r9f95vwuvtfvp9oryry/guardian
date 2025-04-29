@@ -10,10 +10,11 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.Ownable;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.Uuids;
 import net.minecraft.world.World;
 
@@ -65,15 +66,15 @@ public class EvokerFangsEntity extends Entity implements Ownable {
     }
 
     @Override
-    protected void readCustomDataFromNbt(NbtCompound nbt) {
-        this.warmup = nbt.getInt("Warmup", 0);
-        this.ownerUuid = nbt.get("Owner", Uuids.INT_STREAM_CODEC).orElse(null);
+    protected void readCustomData(ReadView view) {
+        this.warmup = view.getInt("Warmup", 0);
+        this.ownerUuid = view.read("Owner", Uuids.INT_STREAM_CODEC).orElse(null);
     }
 
     @Override
-    protected void writeCustomDataToNbt(NbtCompound nbt) {
-        nbt.putInt("Warmup", this.warmup);
-        nbt.putNullable("Owner", Uuids.INT_STREAM_CODEC, this.ownerUuid);
+    protected void writeCustomData(WriteView view) {
+        view.putInt("Warmup", this.warmup);
+        view.putNullable("Owner", Uuids.INT_STREAM_CODEC, this.ownerUuid);
     }
 
     @Override

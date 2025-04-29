@@ -17,13 +17,14 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.GameStateChangeS2CPacket;
 import net.minecraft.registry.tag.EntityTypeTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.world.World;
 
 public class PufferfishEntity extends FishEntity {
@@ -72,15 +73,15 @@ public class PufferfishEntity extends FishEntity {
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
-        nbt.putInt("PuffState", this.getPuffState());
+    protected void writeCustomData(WriteView view) {
+        super.writeCustomData(view);
+        view.putInt("PuffState", this.getPuffState());
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
-        this.setPuffState(Math.min(nbt.getInt("PuffState", 0), 2));
+    protected void readCustomData(ReadView view) {
+        super.readCustomData(view);
+        this.setPuffState(Math.min(view.getInt("PuffState", 0), 2));
     }
 
     @Override

@@ -164,9 +164,9 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
                 string = this.displayName;
             }
 
-            context.drawTextWithShadow(RealmsSelectFileToUploadScreen.this.textRenderer, string, x + 2, y + 1, -1);
-            context.drawTextWithShadow(RealmsSelectFileToUploadScreen.this.textRenderer, this.nameAndLastPlayed, x + 2, y + 12, -8355712);
-            context.drawTextWithShadow(RealmsSelectFileToUploadScreen.this.textRenderer, this.details, x + 2, y + 12 + 10, -8355712);
+            context.drawTextWithShadow(RealmsSelectFileToUploadScreen.this.textRenderer, string, x + 2, y + 1, Colors.WHITE);
+            context.drawTextWithShadow(RealmsSelectFileToUploadScreen.this.textRenderer, this.nameAndLastPlayed, x + 2, y + 12, Colors.GRAY);
+            context.drawTextWithShadow(RealmsSelectFileToUploadScreen.this.textRenderer, this.details, x + 2, y + 12 + 10, Colors.GRAY);
         }
 
         @Override

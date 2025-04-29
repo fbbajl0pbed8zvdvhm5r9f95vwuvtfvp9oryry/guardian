@@ -28,7 +28,6 @@ import net.minecraft.item.Instrument;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsage;
 import net.minecraft.item.Items;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.BlockTags;
@@ -40,6 +39,8 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
@@ -275,19 +276,19 @@ public class GoatEntity extends AnimalEntity {
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
-        nbt.putBoolean("IsScreamingGoat", this.isScreaming());
-        nbt.putBoolean("HasLeftHorn", this.hasLeftHorn());
-        nbt.putBoolean("HasRightHorn", this.hasRightHorn());
+    protected void writeCustomData(WriteView view) {
+        super.writeCustomData(view);
+        view.putBoolean("IsScreamingGoat", this.isScreaming());
+        view.putBoolean("HasLeftHorn", this.hasLeftHorn());
+        view.putBoolean("HasRightHorn", this.hasRightHorn());
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
-        this.setScreaming(nbt.getBoolean("IsScreamingGoat", false));
-        this.dataTracker.set(LEFT_HORN, nbt.getBoolean("HasLeftHorn", true));
-        this.dataTracker.set(RIGHT_HORN, nbt.getBoolean("HasRightHorn", true));
+    protected void readCustomData(ReadView view) {
+        super.readCustomData(view);
+        this.setScreaming(view.getBoolean("IsScreamingGoat", false));
+        this.dataTracker.set(LEFT_HORN, view.getBoolean("HasLeftHorn", true));
+        this.dataTracker.set(RIGHT_HORN, view.getBoolean("HasRightHorn", true));
     }
 
     @Override

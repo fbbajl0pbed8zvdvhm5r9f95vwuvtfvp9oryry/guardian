@@ -3,13 +3,14 @@ package net.minecraft.entity;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.base.Objects;
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
+import com.mojang.serialization.JavaOps;
 import it.unimi.dsi.fastutil.doubles.DoubleDoubleImmutablePair;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectArrayMap;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectMap;
@@ -82,8 +83,6 @@ import net.minecraft.loot.LootTable;
 import net.minecraft.loot.context.LootContextParameters;
 import net.minecraft.loot.context.LootContextTypes;
 import net.minecraft.loot.context.LootWorldContext;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.packet.s2c.play.EntityAnimationS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityEquipmentUpdateS2CPacket;
@@ -97,7 +96,6 @@ import net.minecraft.particle.ItemStackParticleEffect;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.DamageTypeTags;
@@ -116,6 +114,8 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
@@ -194,6 +194,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
             return true;
         }
     };
+    private static final Dynamic<?> BRAIN = new Dynamic<>(JavaOps.INSTANCE, Map.of("memories", Map.of()));
     private final AttributeContainer attributes;
     private final DamageTracker damageTracker = new DamageTracker(this);
     private final Map<RegistryEntry<StatusEffect>, StatusEffectInstance> activeStatusEffects = Maps.newHashMap();
@@ -271,8 +272,7 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
         this.refreshPosition();
         this.setYaw((float)(Math.random() * (float) (Math.PI * 2)));
         this.headYaw = this.getYaw();
-        NbtOps nbtOps = NbtOps.INSTANCE;
-        this.brain = this.deserializeBrain(new Dynamic<>(nbtOps, nbtOps.createMap(ImmutableMap.of(nbtOps.createString("memories"), nbtOps.emptyMap()))));
+        this.brain = this.deserializeBrain(BRAIN);
     }
 
     @Contract(pure = true)
@@ -747,38 +747,37 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        nbt.putFloat("Health", this.getHealth());
-        nbt.putShort("HurtTime", (short)this.hurtTime);
-        nbt.putInt("HurtByTimestamp", this.lastAttackedTime);
-        nbt.putShort("DeathTime", (short)this.deathTime);
-        nbt.putFloat("AbsorptionAmount", this.getAbsorptionAmount());
-        nbt.put("attributes", this.getAttributes().toNbt());
-        RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
+    protected void writeCustomData(WriteView view) {
+        view.putFloat("Health", this.getHealth());
+        view.putShort("HurtTime", (short)this.hurtTime);
+        view.putInt("HurtByTimestamp", this.lastAttackedTime);
+        view.putShort("DeathTime", (short)this.deathTime);
+        view.putFloat("AbsorptionAmount", this.getAbsorptionAmount());
+        view.put("attributes", EntityAttributeInstance.Packed.LIST_CODEC, this.getAttributes().pack());
         if (!this.activeStatusEffects.isEmpty()) {
-            nbt.put("active_effects", StatusEffectInstance.CODEC.listOf(), registryOps, List.copyOf(this.activeStatusEffects.values()));
+            view.put("active_effects", StatusEffectInstance.CODEC.listOf(), List.copyOf(this.activeStatusEffects.values()));
         }
 
-        nbt.putBoolean("FallFlying", this.isGliding());
-        this.getSleepingPosition().ifPresent(pos -> nbt.put("sleeping_pos", BlockPos.CODEC, pos));
-        DataResult<NbtElement> dataResult = this.brain.encode(NbtOps.INSTANCE);
-        dataResult.resultOrPartial(LOGGER::error).ifPresent(brain -> nbt.put("Brain", brain));
+        view.putBoolean("FallFlying", this.isGliding());
+        this.getSleepingPosition().ifPresent(pos -> view.put("sleeping_pos", BlockPos.CODEC, pos));
+        DataResult<Dynamic<?>> dataResult = this.brain.encode(NbtOps.INSTANCE).map(nbtElement -> new Dynamic<>(NbtOps.INSTANCE, nbtElement));
+        dataResult.resultOrPartial(LOGGER::error).ifPresent(brain -> view.put("Brain", Codec.PASSTHROUGH, (Dynamic<?>)brain));
         if (this.attackingPlayer != null) {
-            this.attackingPlayer.writeNbt(nbt, "last_hurt_by_player");
-            nbt.putInt("last_hurt_by_player_memory_time", this.playerHitTimer);
+            this.attackingPlayer.writeData(view, "last_hurt_by_player");
+            view.putInt("last_hurt_by_player_memory_time", this.playerHitTimer);
         }
 
         if (this.attackerReference != null) {
-            this.attackerReference.writeNbt(nbt, "last_hurt_by_mob");
-            nbt.putInt("ticks_since_last_hurt_by_mob", this.age - this.lastAttackedTime);
+            this.attackerReference.writeData(view, "last_hurt_by_mob");
+            view.putInt("ticks_since_last_hurt_by_mob", this.age - this.lastAttackedTime);
         }
 
         if (!this.equipment.isEmpty()) {
-            nbt.put("equipment", EntityEquipment.CODEC, registryOps, this.equipment);
+            view.put("equipment", EntityEquipment.CODEC, this.equipment);
         }
 
         if (this.waypointConfig.hasCustomStyle()) {
-            nbt.put("locator_bar_icon", Waypoint.Config.CODEC, registryOps, this.waypointConfig);
+            view.put("locator_bar_icon", Waypoint.Config.CODEC, this.waypointConfig);
         }
     }
 
@@ -802,25 +801,24 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        this.setAbsorptionAmountUnclamped(nbt.getFloat("AbsorptionAmount", 0.0F));
+    protected void readCustomData(ReadView view) {
+        this.setAbsorptionAmountUnclamped(view.getFloat("AbsorptionAmount", 0.0F));
         if (this.getWorld() != null && !this.getWorld().isClient) {
-            nbt.getList("attributes").ifPresent(this.getAttributes()::readNbt);
+            view.read("attributes", EntityAttributeInstance.Packed.LIST_CODEC).ifPresent(this.getAttributes()::unpack);
         }
 
-        RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
-        List<StatusEffectInstance> list = nbt.get("active_effects", StatusEffectInstance.CODEC.listOf(), registryOps).orElse(List.of());
+        List<StatusEffectInstance> list = view.read("active_effects", StatusEffectInstance.CODEC.listOf()).orElse(List.of());
         this.activeStatusEffects.clear();
 
         for (StatusEffectInstance statusEffectInstance : list) {
             this.activeStatusEffects.put(statusEffectInstance.getEffectType(), statusEffectInstance);
         }
 
-        this.setHealth(nbt.getFloat("Health", this.getMaxHealth()));
-        this.hurtTime = nbt.getShort("HurtTime", (short)0);
-        this.deathTime = nbt.getShort("DeathTime", (short)0);
-        this.lastAttackedTime = nbt.getInt("HurtByTimestamp", 0);
-        nbt.getString("Team").ifPresent(team -> {
+        this.setHealth(view.getFloat("Health", this.getMaxHealth()));
+        this.hurtTime = view.getShort("HurtTime", (short)0);
+        this.deathTime = view.getShort("DeathTime", (short)0);
+        this.lastAttackedTime = view.getInt("HurtByTimestamp", 0);
+        view.getOptionalString("Team").ifPresent(team -> {
             Scoreboard scoreboard = this.getWorld().getScoreboard();
             Team team2 = scoreboard.getTeam(team);
             boolean bl = team2 != null && scoreboard.addScoreHolderToTeam(this.getUuidAsString(), team2);
@@ -828,21 +826,21 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
                 LOGGER.warn("Unable to add mob to team \"{}\" (that team probably doesn't exist)", team);
             }
         });
-        this.setFlag(Entity.GLIDING_FLAG_INDEX, nbt.getBoolean("FallFlying", false));
-        nbt.get("sleeping_pos", BlockPos.CODEC).ifPresentOrElse(pos -> {
+        this.setFlag(Entity.GLIDING_FLAG_INDEX, view.getBoolean("FallFlying", false));
+        view.read("sleeping_pos", BlockPos.CODEC).ifPresentOrElse(pos -> {
             this.setSleepingPosition(pos);
             this.dataTracker.set(POSE, EntityPose.SLEEPING);
             if (!this.firstUpdate) {
                 this.setPositionInBed(pos);
             }
         }, this::clearSleepingPosition);
-        nbt.getCompound("Brain").ifPresent(brain -> this.brain = this.deserializeBrain(new Dynamic<>(NbtOps.INSTANCE, brain)));
-        this.attackingPlayer = LazyEntityReference.fromNbt(nbt, "last_hurt_by_player");
-        this.playerHitTimer = nbt.getInt("last_hurt_by_player_memory_time", 0);
-        this.attackerReference = LazyEntityReference.fromNbt(nbt, "last_hurt_by_mob");
-        this.lastAttackedTime = nbt.getInt("ticks_since_last_hurt_by_mob", 0) + this.age;
-        this.equipment.copyFrom(nbt.get("equipment", EntityEquipment.CODEC, registryOps).orElseGet(EntityEquipment::new));
-        this.waypointConfig = nbt.get("locator_bar_icon", Waypoint.Config.CODEC, registryOps).orElseGet(Waypoint.Config::new);
+        view.read("Brain", Codec.PASSTHROUGH).ifPresent(brain -> this.brain = this.deserializeBrain((Dynamic<?>)brain));
+        this.attackingPlayer = LazyEntityReference.fromData(view, "last_hurt_by_player");
+        this.playerHitTimer = view.getInt("last_hurt_by_player_memory_time", 0);
+        this.attackerReference = LazyEntityReference.fromData(view, "last_hurt_by_mob");
+        this.lastAttackedTime = view.getInt("ticks_since_last_hurt_by_mob", 0) + this.age;
+        this.equipment.copyFrom(view.read("equipment", EntityEquipment.CODEC).orElseGet(EntityEquipment::new));
+        this.waypointConfig = view.read("locator_bar_icon", Waypoint.Config.CODEC).orElseGet(Waypoint.Config::new);
     }
 
     protected void tickStatusEffects() {

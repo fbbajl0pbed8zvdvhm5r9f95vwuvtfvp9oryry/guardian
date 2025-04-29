@@ -11,7 +11,7 @@ import net.minecraft.util.profiler.log.MultiValueDebugSampleLog;
 
 @Environment(EnvType.CLIENT)
 public abstract class DebugChart {
-    protected static final int TEXT_COLOR = 14737632;
+    protected static final int TEXT_COLOR = -2039584;
     protected static final int field_45916 = 60;
     protected static final int field_45917 = 1;
     protected final TextRenderer textRenderer;
@@ -31,7 +31,6 @@ public abstract class DebugChart {
     }
 
     public void render(DrawContext context, int x, int width) {
-        context.pushCheckpoint();
         int i = context.getScaledWindowHeight();
         context.fill(x, i - 60, x + width, i, -1873784752);
         long l = 0L;
@@ -39,7 +38,6 @@ public abstract class DebugChart {
         long n = -2147483648L;
         int j = Math.max(0, this.log.getDimension() - (width - 2));
         int k = this.log.getLength() - j;
-        context.goUpLayer();
 
         for (int o = 0; o < k; o++) {
             int p = x + o + 1;
@@ -51,7 +49,6 @@ public abstract class DebugChart {
             this.drawBar(context, i, p, q);
         }
 
-        context.goUpLayer();
         context.drawHorizontalLine(x, x + width - 1, i - 60, Colors.WHITE);
         context.drawHorizontalLine(x, x + width - 1, i - 1, Colors.WHITE);
         context.drawVerticalLine(x, i - 60, i, Colors.WHITE);
@@ -60,15 +57,12 @@ public abstract class DebugChart {
             String string = this.format(m) + " min";
             String string2 = this.format((double)l / k) + " avg";
             String string3 = this.format(n) + " max";
-            context.goUpLayer();
-            context.drawTextWithShadow(this.textRenderer, string, x + 2, i - 60 - 9, 14737632);
-            context.drawCenteredTextWithShadow(this.textRenderer, string2, x + width / 2, i - 60 - 9, 14737632);
-            context.drawTextWithShadow(this.textRenderer, string3, x + width - this.textRenderer.getWidth(string3) - 2, i - 60 - 9, 14737632);
+            context.drawTextWithShadow(this.textRenderer, string, x + 2, i - 60 - 9, -2039584);
+            context.drawCenteredTextWithShadow(this.textRenderer, string2, x + width / 2, i - 60 - 9, -2039584);
+            context.drawTextWithShadow(this.textRenderer, string3, x + width - this.textRenderer.getWidth(string3) - 2, i - 60 - 9, -2039584);
         }
 
-        context.goUpLayer();
         this.renderThresholds(context, x, width, i);
-        context.popCheckpoint();
     }
 
     protected void drawBar(DrawContext context, int y, int x, int index) {
@@ -95,9 +89,7 @@ public abstract class DebugChart {
 
     protected void drawBorderedText(DrawContext context, String string, int x, int y) {
         context.fill(x, y, x + this.textRenderer.getWidth(string) + 1, y + 9, -1873784752);
-        context.goUpLayer();
-        context.drawText(this.textRenderer, string, x + 1, y + 1, 14737632, false);
-        context.popLayer();
+        context.drawText(this.textRenderer, string, x + 1, y + 1, -2039584, false);
     }
 
     protected abstract String format(double value);

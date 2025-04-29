@@ -170,12 +170,10 @@ public class SocialInteractionsPlayerListEntry extends ElementListWidget.Entry<S
         int l;
         if (text == ScreenTexts.EMPTY) {
             context.fill(x, y, x + entryWidth, y + entryHeight, GRAY_COLOR);
-            context.goUpLayer();
             l = y + (entryHeight - 9) / 2;
         } else {
             context.fill(x, y, x + entryWidth, y + entryHeight, DARK_GRAY_COLOR);
             l = y + (entryHeight - (9 + 9)) / 2;
-            context.goUpLayer();
             context.drawTextWithShadow(this.client.textRenderer, text, k, l + 12, LIGHT_GRAY_COLOR);
         }
 
@@ -202,12 +200,8 @@ public class SocialInteractionsPlayerListEntry extends ElementListWidget.Entry<S
         }
 
         if (this.hasDraftReport && this.reportButton != null) {
-            context.goUpLayer();
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, DRAFT_REPORT_ICON_TEXTURE, this.reportButton.getX() + 5, this.reportButton.getY() + 1, 15, 15);
-            context.popLayer();
         }
-
-        context.popLayer();
     }
 
     @Override

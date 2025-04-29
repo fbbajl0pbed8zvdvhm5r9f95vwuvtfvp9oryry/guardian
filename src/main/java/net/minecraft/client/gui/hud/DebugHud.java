@@ -103,7 +103,7 @@ import org.joml.Vector4f;
 public class DebugHud {
     private static final float field_59832 = 0.007F;
     private static final int field_57920 = 18;
-    private static final int TEXT_COLOR = 14737632;
+    private static final int TEXT_COLOR = -2039584;
     private static final int field_32188 = 2;
     private static final int field_32189 = 2;
     private static final int field_32190 = 2;
@@ -258,19 +258,15 @@ public class DebugHud {
             }
         }
 
-        context.goUpLayer();
-
         for (int n = 0; n < text.size(); n++) {
             String string2 = text.get(n);
             if (!Strings.isNullOrEmpty(string2)) {
                 int o = this.textRenderer.getWidth(string2);
                 int p = left ? 2 : context.getScaledWindowWidth() - 2 - o;
                 int q = 2 + i * n;
-                context.drawText(this.textRenderer, string2, p, q, 14737632, false);
+                context.drawText(this.textRenderer, string2, p, q, -2039584, false);
             }
         }
-
-        context.popLayer();
     }
 
     protected List<String> getLeftText() {

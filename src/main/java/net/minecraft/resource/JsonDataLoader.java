@@ -2,7 +2,6 @@ package net.minecraft.resource;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
-import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DynamicOps;
@@ -16,6 +15,7 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.StrictJsonParser;
 import net.minecraft.util.profiler.Profiler;
 import org.slf4j.Logger;
 
@@ -61,7 +61,7 @@ public abstract class JsonDataLoader<T> extends SinglePreparationResourceReloade
             Identifier identifier2 = finder.toResourceId(identifier);
 
             try (Reader reader = entry.getValue().getReader()) {
-                codec.parse(ops, JsonParser.parseReader(reader)).ifSuccess(value -> {
+                codec.parse(ops, StrictJsonParser.parse(reader)).ifSuccess(value -> {
                     if (results.putIfAbsent(identifier2, (T)value) != null) {
                         throw new IllegalStateException("Duplicate data file ignored with ID " + identifier2);
                     }

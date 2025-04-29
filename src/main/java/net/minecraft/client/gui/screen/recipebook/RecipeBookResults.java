@@ -18,6 +18,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.recipe.NetworkRecipeId;
 import net.minecraft.recipe.display.SlotDisplayContexts;
 import net.minecraft.text.Text;
+import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.context.ContextParameterMap;
 
@@ -109,7 +110,7 @@ public class RecipeBookResults {
         if (this.pageCount > 1) {
             Text text = Text.translatable("gui.recipebook.page", this.currentPage + 1, this.pageCount);
             int i = this.client.textRenderer.getWidth(text);
-            context.drawTextWithShadow(this.client.textRenderer, text, x - i / 2 + 73, y + 141, -1);
+            context.drawTextWithShadow(this.client.textRenderer, text, x - i / 2 + 73, y + 141, Colors.WHITE);
         }
 
         this.hoveredResultButton = null;

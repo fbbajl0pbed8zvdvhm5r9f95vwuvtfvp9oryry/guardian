@@ -40,7 +40,6 @@ import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -51,6 +50,8 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.StringIdentifiable;
@@ -278,17 +279,17 @@ public class RabbitEntity extends AnimalEntity {
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
-        nbt.put("RabbitType", RabbitEntity.Variant.INDEX_CODEC, this.getVariant());
-        nbt.putInt("MoreCarrotTicks", this.moreCarrotTicks);
+    protected void writeCustomData(WriteView view) {
+        super.writeCustomData(view);
+        view.put("RabbitType", RabbitEntity.Variant.INDEX_CODEC, this.getVariant());
+        view.putInt("MoreCarrotTicks", this.moreCarrotTicks);
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
-        this.setVariant(nbt.get("RabbitType", RabbitEntity.Variant.INDEX_CODEC).orElse(RabbitEntity.Variant.DEFAULT));
-        this.moreCarrotTicks = nbt.getInt("MoreCarrotTicks", 0);
+    protected void readCustomData(ReadView view) {
+        super.readCustomData(view);
+        this.setVariant(view.read("RabbitType", RabbitEntity.Variant.INDEX_CODEC).orElse(RabbitEntity.Variant.DEFAULT));
+        this.moreCarrotTicks = view.getInt("MoreCarrotTicks", 0);
     }
 
     protected SoundEvent getJumpSound() {

@@ -9,6 +9,7 @@ import net.minecraft.client.gui.screen.narration.NarrationPart;
 import net.minecraft.client.sound.SoundManager;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
+import net.minecraft.util.math.ColorHelper;
 
 @Environment(EnvType.CLIENT)
 public class NarratedMultilineTextWidget extends MultilineTextWidget {
@@ -46,24 +47,20 @@ public class NarratedMultilineTextWidget extends MultilineTextWidget {
 
     @Override
     public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-        context.pushCheckpoint();
-        if (this.isFocused() || this.alwaysShowBorders) {
-            int i = this.getX() - this.margin;
-            int j = this.getY() - this.margin;
-            int k = this.getWidth() + this.margin * 2;
-            int l = this.getHeight() + this.margin * 2;
-            int m = this.alwaysShowBorders ? (this.isFocused() ? Colors.WHITE : Colors.LIGHT_GRAY) : Colors.WHITE;
-            if (this.fillBackground) {
-                context.fill(i + 1, j, i + k, j + l, -16777216);
-            }
+        int i = this.getX() - this.margin;
+        int j = this.getY() - this.margin;
+        int k = this.getWidth() + this.margin * 2;
+        int l = this.getHeight() + this.margin * 2;
+        int m = ColorHelper.withAlpha(this.alpha, this.alwaysShowBorders ? (this.isFocused() ? Colors.WHITE : Colors.LIGHT_GRAY) : Colors.WHITE);
+        if (this.fillBackground) {
+            context.fill(i + 1, j, i + k, j + l, ColorHelper.withAlpha(this.alpha, Colors.BLACK));
+        }
 
-            context.goUpLayer();
+        if (this.isFocused() || this.alwaysShowBorders) {
             context.drawBorder(i, j, k, l, m);
         }
 
-        context.goUpLayer();
         super.renderWidget(context, mouseX, mouseY, deltaTicks);
-        context.popCheckpoint();
     }
 
     @Override

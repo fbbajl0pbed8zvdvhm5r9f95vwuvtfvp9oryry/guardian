@@ -15,9 +15,9 @@ public class VanillaEntityTypeTagProvider extends ValueLookupTagProvider<EntityT
 
     @Override
     protected void configure(RegistryWrapper.WrapperLookup registries) {
-        this.getOrCreateTagBuilder(EntityTypeTags.SKELETONS)
+        this.builder(EntityTypeTags.SKELETONS)
             .add(EntityType.SKELETON, EntityType.STRAY, EntityType.WITHER_SKELETON, EntityType.SKELETON_HORSE, EntityType.BOGGED);
-        this.getOrCreateTagBuilder(EntityTypeTags.ZOMBIES)
+        this.builder(EntityTypeTags.ZOMBIES)
             .add(
                 EntityType.ZOMBIE_HORSE,
                 EntityType.ZOMBIE,
@@ -27,16 +27,12 @@ public class VanillaEntityTypeTagProvider extends ValueLookupTagProvider<EntityT
                 EntityType.DROWNED,
                 EntityType.HUSK
             );
-        this.getOrCreateTagBuilder(EntityTypeTags.RAIDERS)
+        this.builder(EntityTypeTags.RAIDERS)
             .add(EntityType.EVOKER, EntityType.PILLAGER, EntityType.RAVAGER, EntityType.VINDICATOR, EntityType.ILLUSIONER, EntityType.WITCH);
-        this.getOrCreateTagBuilder(EntityTypeTags.UNDEAD)
-            .addTag(EntityTypeTags.SKELETONS)
-            .addTag(EntityTypeTags.ZOMBIES)
-            .add(EntityType.WITHER)
-            .add(EntityType.PHANTOM);
-        this.getOrCreateTagBuilder(EntityTypeTags.BEEHIVE_INHABITORS).add(EntityType.BEE);
-        this.getOrCreateTagBuilder(EntityTypeTags.ARROWS).add(EntityType.ARROW, EntityType.SPECTRAL_ARROW);
-        this.getOrCreateTagBuilder(EntityTypeTags.IMPACT_PROJECTILES)
+        this.builder(EntityTypeTags.UNDEAD).addTag(EntityTypeTags.SKELETONS).addTag(EntityTypeTags.ZOMBIES).add(EntityType.WITHER).add(EntityType.PHANTOM);
+        this.builder(EntityTypeTags.BEEHIVE_INHABITORS).add(EntityType.BEE);
+        this.builder(EntityTypeTags.ARROWS).add(EntityType.ARROW, EntityType.SPECTRAL_ARROW);
+        this.builder(EntityTypeTags.IMPACT_PROJECTILES)
             .addTag(EntityTypeTags.ARROWS)
             .add(EntityType.FIREWORK_ROCKET)
             .add(
@@ -50,17 +46,15 @@ public class VanillaEntityTypeTagProvider extends ValueLookupTagProvider<EntityT
                 EntityType.WIND_CHARGE,
                 EntityType.BREEZE_WIND_CHARGE
             );
-        this.getOrCreateTagBuilder(EntityTypeTags.POWDER_SNOW_WALKABLE_MOBS)
-            .add(EntityType.RABBIT, EntityType.ENDERMITE, EntityType.SILVERFISH, EntityType.FOX);
-        this.getOrCreateTagBuilder(EntityTypeTags.AXOLOTL_HUNT_TARGETS)
+        this.builder(EntityTypeTags.POWDER_SNOW_WALKABLE_MOBS).add(EntityType.RABBIT, EntityType.ENDERMITE, EntityType.SILVERFISH, EntityType.FOX);
+        this.builder(EntityTypeTags.AXOLOTL_HUNT_TARGETS)
             .add(
                 EntityType.TROPICAL_FISH, EntityType.PUFFERFISH, EntityType.SALMON, EntityType.COD, EntityType.SQUID, EntityType.GLOW_SQUID, EntityType.TADPOLE
             );
-        this.getOrCreateTagBuilder(EntityTypeTags.AXOLOTL_ALWAYS_HOSTILES).add(EntityType.DROWNED, EntityType.GUARDIAN, EntityType.ELDER_GUARDIAN);
-        this.getOrCreateTagBuilder(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES)
-            .add(EntityType.STRAY, EntityType.POLAR_BEAR, EntityType.SNOW_GOLEM, EntityType.WITHER);
-        this.getOrCreateTagBuilder(EntityTypeTags.FREEZE_HURTS_EXTRA_TYPES).add(EntityType.STRIDER, EntityType.BLAZE, EntityType.MAGMA_CUBE);
-        this.getOrCreateTagBuilder(EntityTypeTags.CAN_BREATHE_UNDER_WATER)
+        this.builder(EntityTypeTags.AXOLOTL_ALWAYS_HOSTILES).add(EntityType.DROWNED, EntityType.GUARDIAN, EntityType.ELDER_GUARDIAN);
+        this.builder(EntityTypeTags.FREEZE_IMMUNE_ENTITY_TYPES).add(EntityType.STRAY, EntityType.POLAR_BEAR, EntityType.SNOW_GOLEM, EntityType.WITHER);
+        this.builder(EntityTypeTags.FREEZE_HURTS_EXTRA_TYPES).add(EntityType.STRIDER, EntityType.BLAZE, EntityType.MAGMA_CUBE);
+        this.builder(EntityTypeTags.CAN_BREATHE_UNDER_WATER)
             .addTag(EntityTypeTags.UNDEAD)
             .add(
                 EntityType.AXOLOTL,
@@ -77,8 +71,8 @@ public class VanillaEntityTypeTagProvider extends ValueLookupTagProvider<EntityT
                 EntityType.TADPOLE,
                 EntityType.ARMOR_STAND
             );
-        this.getOrCreateTagBuilder(EntityTypeTags.FROG_FOOD).add(EntityType.SLIME, EntityType.MAGMA_CUBE);
-        this.getOrCreateTagBuilder(EntityTypeTags.FALL_DAMAGE_IMMUNE)
+        this.builder(EntityTypeTags.FROG_FOOD).add(EntityType.SLIME, EntityType.MAGMA_CUBE);
+        this.builder(EntityTypeTags.FALL_DAMAGE_IMMUNE)
             .add(
                 EntityType.IRON_GOLEM,
                 EntityType.SNOW_GOLEM,
@@ -98,7 +92,7 @@ public class VanillaEntityTypeTagProvider extends ValueLookupTagProvider<EntityT
                 EntityType.WITHER,
                 EntityType.BREEZE
             );
-        this.getOrCreateTagBuilder(EntityTypeTags.DISMOUNTS_UNDERWATER)
+        this.builder(EntityTypeTags.DISMOUNTS_UNDERWATER)
             .add(
                 EntityType.CAMEL,
                 EntityType.CHICKEN,
@@ -114,13 +108,9 @@ public class VanillaEntityTypeTagProvider extends ValueLookupTagProvider<EntityT
                 EntityType.TRADER_LLAMA,
                 EntityType.ZOMBIE_HORSE
             );
-        this.getOrCreateTagBuilder(EntityTypeTags.NON_CONTROLLING_RIDER).add(EntityType.SLIME, EntityType.MAGMA_CUBE);
-        this.getOrCreateTagBuilder(EntityTypeTags.ILLAGER)
-            .add(EntityType.EVOKER)
-            .add(EntityType.ILLUSIONER)
-            .add(EntityType.PILLAGER)
-            .add(EntityType.VINDICATOR);
-        this.getOrCreateTagBuilder(EntityTypeTags.AQUATIC)
+        this.builder(EntityTypeTags.NON_CONTROLLING_RIDER).add(EntityType.SLIME, EntityType.MAGMA_CUBE);
+        this.builder(EntityTypeTags.ILLAGER).add(EntityType.EVOKER).add(EntityType.ILLUSIONER).add(EntityType.PILLAGER).add(EntityType.VINDICATOR);
+        this.builder(EntityTypeTags.AQUATIC)
             .add(EntityType.TURTLE)
             .add(EntityType.AXOLOTL)
             .add(EntityType.GUARDIAN)
@@ -133,17 +123,17 @@ public class VanillaEntityTypeTagProvider extends ValueLookupTagProvider<EntityT
             .add(EntityType.SQUID)
             .add(EntityType.GLOW_SQUID)
             .add(EntityType.TADPOLE);
-        this.getOrCreateTagBuilder(EntityTypeTags.ARTHROPOD)
+        this.builder(EntityTypeTags.ARTHROPOD)
             .add(EntityType.BEE)
             .add(EntityType.ENDERMITE)
             .add(EntityType.SILVERFISH)
             .add(EntityType.SPIDER)
             .add(EntityType.CAVE_SPIDER);
-        this.getOrCreateTagBuilder(EntityTypeTags.IGNORES_POISON_AND_REGEN).addTag(EntityTypeTags.UNDEAD);
-        this.getOrCreateTagBuilder(EntityTypeTags.INVERTED_HEALING_AND_HARM).addTag(EntityTypeTags.UNDEAD);
-        this.getOrCreateTagBuilder(EntityTypeTags.WITHER_FRIENDS).addTag(EntityTypeTags.UNDEAD);
-        this.getOrCreateTagBuilder(EntityTypeTags.ILLAGER_FRIENDS).addTag(EntityTypeTags.ILLAGER);
-        this.getOrCreateTagBuilder(EntityTypeTags.NOT_SCARY_FOR_PUFFERFISH)
+        this.builder(EntityTypeTags.IGNORES_POISON_AND_REGEN).addTag(EntityTypeTags.UNDEAD);
+        this.builder(EntityTypeTags.INVERTED_HEALING_AND_HARM).addTag(EntityTypeTags.UNDEAD);
+        this.builder(EntityTypeTags.WITHER_FRIENDS).addTag(EntityTypeTags.UNDEAD);
+        this.builder(EntityTypeTags.ILLAGER_FRIENDS).addTag(EntityTypeTags.ILLAGER);
+        this.builder(EntityTypeTags.NOT_SCARY_FOR_PUFFERFISH)
             .add(EntityType.TURTLE)
             .add(EntityType.GUARDIAN)
             .add(EntityType.ELDER_GUARDIAN)
@@ -155,13 +145,13 @@ public class VanillaEntityTypeTagProvider extends ValueLookupTagProvider<EntityT
             .add(EntityType.SQUID)
             .add(EntityType.GLOW_SQUID)
             .add(EntityType.TADPOLE);
-        this.getOrCreateTagBuilder(EntityTypeTags.SENSITIVE_TO_IMPALING).addTag(EntityTypeTags.AQUATIC);
-        this.getOrCreateTagBuilder(EntityTypeTags.SENSITIVE_TO_BANE_OF_ARTHROPODS).addTag(EntityTypeTags.ARTHROPOD);
-        this.getOrCreateTagBuilder(EntityTypeTags.SENSITIVE_TO_SMITE).addTag(EntityTypeTags.UNDEAD);
-        this.getOrCreateTagBuilder(EntityTypeTags.REDIRECTABLE_PROJECTILE).add(EntityType.FIREBALL, EntityType.WIND_CHARGE, EntityType.BREEZE_WIND_CHARGE);
-        this.getOrCreateTagBuilder(EntityTypeTags.DEFLECTS_PROJECTILES).add(EntityType.BREEZE);
-        this.getOrCreateTagBuilder(EntityTypeTags.CAN_TURN_IN_BOATS).add(EntityType.BREEZE);
-        this.getOrCreateTagBuilder(EntityTypeTags.NO_ANGER_FROM_WIND_CHARGE)
+        this.builder(EntityTypeTags.SENSITIVE_TO_IMPALING).addTag(EntityTypeTags.AQUATIC);
+        this.builder(EntityTypeTags.SENSITIVE_TO_BANE_OF_ARTHROPODS).addTag(EntityTypeTags.ARTHROPOD);
+        this.builder(EntityTypeTags.SENSITIVE_TO_SMITE).addTag(EntityTypeTags.UNDEAD);
+        this.builder(EntityTypeTags.REDIRECTABLE_PROJECTILE).add(EntityType.FIREBALL, EntityType.WIND_CHARGE, EntityType.BREEZE_WIND_CHARGE);
+        this.builder(EntityTypeTags.DEFLECTS_PROJECTILES).add(EntityType.BREEZE);
+        this.builder(EntityTypeTags.CAN_TURN_IN_BOATS).add(EntityType.BREEZE);
+        this.builder(EntityTypeTags.NO_ANGER_FROM_WIND_CHARGE)
             .add(
                 EntityType.BREEZE,
                 EntityType.SKELETON,
@@ -173,9 +163,9 @@ public class VanillaEntityTypeTagProvider extends ValueLookupTagProvider<EntityT
                 EntityType.CAVE_SPIDER,
                 EntityType.SLIME
             );
-        this.getOrCreateTagBuilder(EntityTypeTags.IMMUNE_TO_INFESTED).add(EntityType.SILVERFISH);
-        this.getOrCreateTagBuilder(EntityTypeTags.IMMUNE_TO_OOZING).add(EntityType.SLIME);
-        this.getOrCreateTagBuilder(EntityTypeTags.BOAT)
+        this.builder(EntityTypeTags.IMMUNE_TO_INFESTED).add(EntityType.SILVERFISH);
+        this.builder(EntityTypeTags.IMMUNE_TO_OOZING).add(EntityType.SLIME);
+        this.builder(EntityTypeTags.BOAT)
             .add(
                 EntityType.OAK_BOAT,
                 EntityType.SPRUCE_BOAT,
@@ -188,7 +178,7 @@ public class VanillaEntityTypeTagProvider extends ValueLookupTagProvider<EntityT
                 EntityType.MANGROVE_BOAT,
                 EntityType.BAMBOO_RAFT
             );
-        this.getOrCreateTagBuilder(EntityTypeTags.CAN_EQUIP_SADDLE)
+        this.builder(EntityTypeTags.CAN_EQUIP_SADDLE)
             .add(
                 EntityType.HORSE,
                 EntityType.SKELETON_HORSE,
@@ -199,9 +189,9 @@ public class VanillaEntityTypeTagProvider extends ValueLookupTagProvider<EntityT
                 EntityType.STRIDER,
                 EntityType.CAMEL
             );
-        this.getOrCreateTagBuilder(EntityTypeTags.CAN_EQUIP_HARNESS).add(EntityType.HAPPY_GHAST);
-        this.getOrCreateTagBuilder(EntityTypeTags.CAN_WEAR_HORSE_ARMOR).add(EntityType.HORSE);
-        this.getOrCreateTagBuilder(EntityTypeTags.FOLLOWABLE_FRIENDLY_MOBS)
+        this.builder(EntityTypeTags.CAN_EQUIP_HARNESS).add(EntityType.HAPPY_GHAST);
+        this.builder(EntityTypeTags.CAN_WEAR_HORSE_ARMOR).add(EntityType.HORSE);
+        this.builder(EntityTypeTags.FOLLOWABLE_FRIENDLY_MOBS)
             .add(
                 EntityType.ARMADILLO,
                 EntityType.BEE,
@@ -212,6 +202,7 @@ public class VanillaEntityTypeTagProvider extends ValueLookupTagProvider<EntityT
                 EntityType.DONKEY,
                 EntityType.FOX,
                 EntityType.GOAT,
+                EntityType.HAPPY_GHAST,
                 EntityType.HORSE,
                 EntityType.SKELETON_HORSE,
                 EntityType.LLAMA,

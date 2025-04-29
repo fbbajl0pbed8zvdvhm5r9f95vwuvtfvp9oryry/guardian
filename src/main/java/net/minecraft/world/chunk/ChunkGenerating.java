@@ -1,20 +1,25 @@
 package net.minecraft.world.chunk;
 
+import com.mojang.logging.LogUtils;
 import java.util.EnumSet;
-import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnReason;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.world.ServerLightingProvider;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.storage.NbtReadView;
+import net.minecraft.storage.ReadView;
+import net.minecraft.util.ErrorReporter;
 import net.minecraft.util.collection.BoundedRegionArray;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.ChunkRegion;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.gen.chunk.Blender;
+import org.slf4j.Logger;
 
 public class ChunkGenerating {
+    private static final Logger LOGGER = LogUtils.getLogger();
+
     private static boolean isLightOn(Chunk chunk) {
         return chunk.getStatus().isAtLeast(ChunkStatus.LIGHT) && chunk.isLightOn();
     }
@@ -180,7 +185,11 @@ public class ChunkGenerating {
             if (protoChunk instanceof WrapperProtoChunk wrapperProtoChunk) {
                 worldChunk = wrapperProtoChunk.getWrappedChunk();
             } else {
-                worldChunk = new WorldChunk(serverWorld, protoChunk, worldChunkx -> addEntities(serverWorld, protoChunk.getEntities()));
+                worldChunk = new WorldChunk(serverWorld, protoChunk, worldChunkx -> {
+                    try (ErrorReporter.Logging logging = new ErrorReporter.Logging(chunk.getErrorReporterContext(), LOGGER)) {
+                        addEntities(serverWorld, NbtReadView.createList(logging, serverWorld.getRegistryManager(), protoChunk.getEntities()));
+                    }
+                });
                 abstractChunkHolder.replaceWith(new WrapperProtoChunk(worldChunk, false));
             }
 
@@ -194,9 +203,9 @@ public class ChunkGenerating {
         }, context.mainThreadExecutor());
     }
 
-    private static void addEntities(ServerWorld world, List<NbtCompound> entities) {
+    private static void addEntities(ServerWorld world, ReadView.ListReadView entities) {
         if (!entities.isEmpty()) {
-            world.addEntities(EntityType.streamFromNbt(entities, world, SpawnReason.LOAD));
+            world.addEntities(EntityType.streamFromData(entities, world, SpawnReason.LOAD));
         }
     }
 }

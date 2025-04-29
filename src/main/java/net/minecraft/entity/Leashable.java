@@ -12,9 +12,10 @@ import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.entity.decoration.LeashKnotEntity;
 import net.minecraft.item.Items;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.EntityAttachS2CPacket;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.Uuids;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -71,8 +72,8 @@ public interface Leashable {
         detachLeash((Entity & Leashable)this, false, false);
     }
 
-    default void readLeashDataFromNbt(NbtCompound nbt) {
-        Leashable.LeashData leashData = nbt.get("leash", Leashable.LeashData.CODEC).orElse(null);
+    default void readLeashData(ReadView view) {
+        Leashable.LeashData leashData = view.read("leash", Leashable.LeashData.CODEC).orElse(null);
         if (this.getLeashData() != null && leashData == null) {
             this.detachLeashWithoutDrop();
         }
@@ -80,8 +81,8 @@ public interface Leashable {
         this.setLeashData(leashData);
     }
 
-    default void writeLeashDataToNbt(NbtCompound nbt, @Nullable Leashable.LeashData leashData) {
-        nbt.putNullable("leash", Leashable.LeashData.CODEC, leashData);
+    default void writeLeashData(WriteView view, @Nullable Leashable.LeashData leashData) {
+        view.putNullable("leash", Leashable.LeashData.CODEC, leashData);
     }
 
     private static <E extends Entity & Leashable> void resolveLeashData(E entity, Leashable.LeashData leashData) {

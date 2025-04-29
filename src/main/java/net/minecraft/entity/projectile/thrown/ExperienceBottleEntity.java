@@ -7,7 +7,9 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldEvents;
 
@@ -40,7 +42,13 @@ public class ExperienceBottleEntity extends ThrownItemEntity {
         if (this.getWorld() instanceof ServerWorld) {
             this.getWorld().syncWorldEvent(WorldEvents.SPLASH_POTION_SPLASHED, this.getBlockPos(), -13083194);
             int i = 3 + this.getWorld().random.nextInt(5) + this.getWorld().random.nextInt(5);
-            ExperienceOrbEntity.spawn((ServerWorld)this.getWorld(), hitResult.getPos(), i);
+            if (hitResult instanceof BlockHitResult blockHitResult) {
+                Vec3d vec3d = blockHitResult.getSide().getDoubleVector();
+                ExperienceOrbEntity.spawn((ServerWorld)this.getWorld(), hitResult.getPos(), vec3d, i);
+            } else {
+                ExperienceOrbEntity.spawn((ServerWorld)this.getWorld(), hitResult.getPos(), this.getVelocity().multiply(-1.0), i);
+            }
+
             this.discard();
         }
     }

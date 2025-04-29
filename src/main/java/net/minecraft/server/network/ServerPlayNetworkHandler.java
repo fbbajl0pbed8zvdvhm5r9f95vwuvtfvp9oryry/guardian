@@ -180,11 +180,13 @@ import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.filter.FilteredMessage;
 import net.minecraft.server.filter.TextStream;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.storage.NbtWriteView;
 import net.minecraft.test.TestInstance;
 import net.minecraft.text.RawFilteredPair;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Cooldown;
+import net.minecraft.util.ErrorReporter;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
@@ -686,10 +688,13 @@ public class ServerPlayNetworkHandler
     private static void copyBlockDataToStack(BlockState state, ServerWorld world, BlockPos pos, ItemStack stack) {
         BlockEntity blockEntity = state.hasBlockEntity() ? world.getBlockEntity(pos) : null;
         if (blockEntity != null) {
-            NbtCompound nbtCompound = blockEntity.createComponentlessNbt(world.getRegistryManager());
-            blockEntity.removeFromCopiedStackNbt(nbtCompound);
-            BlockItem.setBlockEntityData(stack, blockEntity.getType(), nbtCompound);
-            stack.applyComponentsFrom(blockEntity.createComponentMap());
+            try (ErrorReporter.Logging logging = new ErrorReporter.Logging(blockEntity.getReporterContext(), LOGGER)) {
+                NbtWriteView nbtWriteView = NbtWriteView.create(logging, world.getRegistryManager());
+                blockEntity.writeComponentlessData(nbtWriteView);
+                blockEntity.removeFromCopiedStackData(nbtWriteView);
+                BlockItem.setBlockEntityData(stack, blockEntity.getType(), nbtWriteView);
+                stack.applyComponentsFrom(blockEntity.createComponentMap());
+            }
         }
     }
 
@@ -955,8 +960,12 @@ public class ServerPlayNetworkHandler
         if (this.player.hasPermissionLevel(2)) {
             Entity entity = this.player.getWorld().getEntityById(packet.getEntityId());
             if (entity != null) {
-                NbtCompound nbtCompound = entity.writeNbt(new NbtCompound());
-                this.player.networkHandler.sendPacket(new NbtQueryResponseS2CPacket(packet.getTransactionId(), nbtCompound));
+                try (ErrorReporter.Logging logging = new ErrorReporter.Logging(entity.getErrorReporterContext(), LOGGER)) {
+                    NbtWriteView nbtWriteView = NbtWriteView.create(logging, entity.getRegistryManager());
+                    entity.writeData(nbtWriteView);
+                    NbtCompound nbtCompound = nbtWriteView.getNbt();
+                    this.player.networkHandler.sendPacket(new NbtQueryResponseS2CPacket(packet.getTransactionId(), nbtCompound));
+                }
             }
         }
     }
@@ -1157,7 +1166,7 @@ public class ServerPlayNetworkHandler
 
     private boolean isPlayerNotCollidingWithBlocks(WorldView world, Box box, double newX, double newY, double newZ) {
         Box box2 = this.player.getBoundingBox().offset(newX - this.player.getX(), newY - this.player.getY(), newZ - this.player.getZ());
-        Iterable<VoxelShape> iterable = world.getCollisions(this.player, box2.contract(1.0E-5F));
+        Iterable<VoxelShape> iterable = world.getCollisions(this.player, box2.contract(1.0E-5F), box.getHorizontalCenter());
         VoxelShape voxelShape = VoxelShapes.cuboid(box.contract(1.0E-5F));
 
         for (VoxelShape voxelShape2 : iterable) {

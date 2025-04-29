@@ -11,6 +11,8 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.structure.StructureTemplate;
 import net.minecraft.structure.pool.StructurePool;
 import net.minecraft.structure.pool.StructurePoolBasedGenerator;
@@ -102,27 +104,27 @@ public class JigsawBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
-        super.writeNbt(nbt, registries);
-        nbt.put("name", Identifier.CODEC, this.name);
-        nbt.put("target", Identifier.CODEC, this.target);
-        nbt.put("pool", STRUCTURE_POOL_KEY_CODEC, this.pool);
-        nbt.putString("final_state", this.finalState);
-        nbt.put("joint", JigsawBlockEntity.Joint.CODEC, this.joint);
-        nbt.putInt("placement_priority", this.placementPriority);
-        nbt.putInt("selection_priority", this.selectionPriority);
+    protected void writeData(WriteView view) {
+        super.writeData(view);
+        view.put("name", Identifier.CODEC, this.name);
+        view.put("target", Identifier.CODEC, this.target);
+        view.put("pool", STRUCTURE_POOL_KEY_CODEC, this.pool);
+        view.putString("final_state", this.finalState);
+        view.put("joint", JigsawBlockEntity.Joint.CODEC, this.joint);
+        view.putInt("placement_priority", this.placementPriority);
+        view.putInt("selection_priority", this.selectionPriority);
     }
 
     @Override
-    protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
-        super.readNbt(nbt, registries);
-        this.name = nbt.get("name", Identifier.CODEC).orElse(DEFAULT_NAME);
-        this.target = nbt.get("target", Identifier.CODEC).orElse(DEFAULT_NAME);
-        this.pool = nbt.get("pool", STRUCTURE_POOL_KEY_CODEC).orElse(StructurePools.EMPTY);
-        this.finalState = nbt.getString("final_state", "minecraft:air");
-        this.joint = nbt.get("joint", JigsawBlockEntity.Joint.CODEC).orElseGet(() -> StructureTemplate.getJointFromFacing(this.getCachedState()));
-        this.placementPriority = nbt.getInt("placement_priority", 0);
-        this.selectionPriority = nbt.getInt("selection_priority", 0);
+    protected void readData(ReadView view) {
+        super.readData(view);
+        this.name = view.read("name", Identifier.CODEC).orElse(DEFAULT_NAME);
+        this.target = view.read("target", Identifier.CODEC).orElse(DEFAULT_NAME);
+        this.pool = view.read("pool", STRUCTURE_POOL_KEY_CODEC).orElse(StructurePools.EMPTY);
+        this.finalState = view.getString("final_state", "minecraft:air");
+        this.joint = view.read("joint", JigsawBlockEntity.Joint.CODEC).orElseGet(() -> StructureTemplate.getJointFromFacing(this.getCachedState()));
+        this.placementPriority = view.getInt("placement_priority", 0);
+        this.selectionPriority = view.getInt("selection_priority", 0);
     }
 
     public BlockEntityUpdateS2CPacket toUpdatePacket() {

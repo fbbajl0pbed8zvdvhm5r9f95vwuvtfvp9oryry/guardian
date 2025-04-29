@@ -8,6 +8,7 @@ import java.util.function.BiFunction;
 import net.minecraft.item.ItemStack;
 import net.minecraft.loot.LootTableReporter;
 import net.minecraft.loot.context.LootContext;
+import net.minecraft.util.ErrorReporter;
 
 public class AndLootFunction implements LootFunction {
     public static final MapCodec<AndLootFunction> CODEC = RecordCodecBuilder.mapCodec(
@@ -36,7 +37,7 @@ public class AndLootFunction implements LootFunction {
         LootFunction.super.validate(reporter);
 
         for (int i = 0; i < this.terms.size(); i++) {
-            this.terms.get(i).validate(reporter.makeChild(".function[" + i + "]"));
+            this.terms.get(i).validate(reporter.makeChild(new ErrorReporter.NamedListElementContext("functions", i)));
         }
     }
 

@@ -12,13 +12,13 @@ import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.EnchantmentTags;
 
-public abstract class EnchantmentTagProvider extends TagProvider<Enchantment> {
+public abstract class EnchantmentTagProvider extends SimpleTagProvider<Enchantment> {
     public EnchantmentTagProvider(DataOutput output, CompletableFuture<RegistryWrapper.WrapperLookup> registriesFuture) {
         super(output, RegistryKeys.ENCHANTMENT, registriesFuture);
     }
 
     protected void createTooltipOrderTag(RegistryWrapper.WrapperLookup registries, RegistryKey<Enchantment>... enchantments) {
-        this.getOrCreateTagBuilder(EnchantmentTags.TOOLTIP_ORDER).add(enchantments);
+        this.builder(EnchantmentTags.TOOLTIP_ORDER).add(enchantments);
         Set<RegistryKey<Enchantment>> set = Set.of(enchantments);
         List<String> list = registries.getOrThrow(RegistryKeys.ENCHANTMENT)
             .streamEntries()

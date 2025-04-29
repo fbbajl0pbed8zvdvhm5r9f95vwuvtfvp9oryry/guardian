@@ -158,7 +158,7 @@ public class BakedGlyph {
         float j = italic ? 1.0F - 0.25F * this.minY : 0.0F;
         float k = italic ? 1.0F - 0.25F * this.maxY : 0.0F;
         float l = bold ? 0.1F : 0.0F;
-        guiState.addSimpleElement(
+        guiState.forceAddSimpleElementToCurrentLayer(
             new GlyphGuiElementRenderState(
                 layer.getPipeline(),
                 TextureSetup.of(this.gpuTexture),
@@ -184,7 +184,7 @@ public class BakedGlyph {
         GuiRenderState guiState, RenderLayer layer, BakedGlyph.Rectangle rect, boolean shadow, TextGuiElementRenderState textElementState
     ) {
         float f = shadow ? rect.shadowOffset() : 0.0F;
-        guiState.addSimpleElement(
+        guiState.forceAddSimpleElementToCurrentLayer(
             new GlyphGuiElementRenderState(
                 layer.getPipeline(),
                 TextureSetup.of(this.gpuTexture),
@@ -207,7 +207,7 @@ public class BakedGlyph {
     }
 
     public void addBackgroundToGui(GuiRenderState guiState, RenderLayer layer, BakedGlyph.Rectangle rect, TextGuiElementRenderState textElementState) {
-        guiState.addSimpleElement(
+        guiState.forceAddSimpleElementToCurrentLayer(
             new GlyphGuiElementRenderState(
                 layer.getPipeline(),
                 TextureSetup.of(this.gpuTexture),

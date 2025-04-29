@@ -15,7 +15,8 @@ import net.minecraft.entity.ai.goal.TrackTargetGoal;
 import net.minecraft.entity.mob.IllagerEntity;
 import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.nbt.NbtCompound;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
@@ -40,15 +41,15 @@ public class TraderLlamaEntity extends LlamaEntity {
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
-        nbt.putInt("DespawnDelay", this.despawnDelay);
+    protected void writeCustomData(WriteView view) {
+        super.writeCustomData(view);
+        view.putInt("DespawnDelay", this.despawnDelay);
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
-        this.despawnDelay = nbt.getInt("DespawnDelay", 47999);
+    protected void readCustomData(ReadView view) {
+        super.readCustomData(view);
+        this.despawnDelay = view.getInt("DespawnDelay", 47999);
     }
 
     @Override

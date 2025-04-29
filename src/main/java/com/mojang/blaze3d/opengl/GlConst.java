@@ -1,5 +1,6 @@
 package com.mojang.blaze3d.opengl;
 
+import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.platform.DepthTestFunction;
 import com.mojang.blaze3d.platform.DestFactor;
 import com.mojang.blaze3d.platform.PolygonMode;
@@ -13,8 +14,10 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.util.annotation.DeobfuscateClass;
+import org.lwjgl.opengl.ARBBufferStorage;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL14;
+import org.lwjgl.opengl.GL30;
 
 @Environment(EnvType.CLIENT)
 @DeobfuscateClass
@@ -250,7 +253,7 @@ public class GlConst {
         return switch (format) {
             case RGBA8 -> GL_RGBA8;
             case RED8 -> GL_R8;
-            case RED8I -> 33329;
+            case RED8I -> GL30.GL_R8I;
             case DEPTH32 -> GL_DEPTH_COMPONENT32;
         };
     }
@@ -282,33 +285,33 @@ public class GlConst {
 
     public static int bufferUsageToGlFlag(int usage) {
         int i = 0;
-        if ((usage & 1) != 0) {
-            i |= 65;
+        if ((usage & GpuBuffer.USAGE_MAP_READ) != 0) {
+            i |= GL30.GL_MAP_READ_BIT | ARBBufferStorage.GL_MAP_PERSISTENT_BIT;
         }
 
-        if ((usage & 2) != 0) {
-            i |= 66;
+        if ((usage & GpuBuffer.USAGE_MAP_WRITE) != 0) {
+            i |= GL30.GL_MAP_WRITE_BIT | ARBBufferStorage.GL_MAP_PERSISTENT_BIT;
         }
 
-        if ((usage & 8) != 0) {
-            i |= 256;
+        if ((usage & GpuBuffer.USAGE_COPY_DST) != 0) {
+            i |= ARBBufferStorage.GL_DYNAMIC_STORAGE_BIT;
         }
 
-        if ((usage & 4) != 0) {
-            i |= 512;
+        if ((usage & GpuBuffer.USAGE_HINT_CLIENT_STORAGE) != 0) {
+            i |= ARBBufferStorage.GL_CLIENT_STORAGE_BIT;
         }
 
         return i;
     }
 
     public static int bufferUsageToGlEnum(int usage) {
-        boolean bl = (usage & 4) != 0;
-        if ((usage & 2) != 0) {
-            return bl ? 35040 : 35044;
-        } else if ((usage & 1) != 0) {
-            return bl ? 35041 : 35045;
+        boolean bl = (usage & GpuBuffer.USAGE_HINT_CLIENT_STORAGE) != 0;
+        if ((usage & GpuBuffer.USAGE_MAP_WRITE) != 0) {
+            return bl ? GL_STREAM_DRAW : GL_STATIC_DRAW;
+        } else if ((usage & GpuBuffer.USAGE_MAP_READ) != 0) {
+            return bl ? GL_STREAM_READ : GL_STATIC_READ;
         } else {
-            return 35044;
+            return GL_STATIC_DRAW;
         }
     }
 }

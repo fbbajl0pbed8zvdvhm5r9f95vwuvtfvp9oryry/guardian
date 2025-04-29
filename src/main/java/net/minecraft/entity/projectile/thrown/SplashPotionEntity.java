@@ -1,7 +1,6 @@
 package net.minecraft.entity.projectile.thrown;
 
 import java.util.List;
-import javax.annotation.Nullable;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.PotionContentsComponent;
 import net.minecraft.entity.Entity;
@@ -14,6 +13,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
@@ -36,25 +36,21 @@ public class SplashPotionEntity extends PotionEntity {
     }
 
     @Override
-    public void spawnAreaEffectCloud(ServerWorld world, ItemStack stack, @Nullable Entity entityHit) {
+    public void spawnAreaEffectCloud(ServerWorld world, ItemStack stack, HitResult hitResult) {
         PotionContentsComponent potionContentsComponent = stack.getOrDefault(DataComponentTypes.POTION_CONTENTS, PotionContentsComponent.DEFAULT);
         float f = stack.getOrDefault(DataComponentTypes.POTION_DURATION_SCALE, 1.0F);
         Iterable<StatusEffectInstance> iterable = potionContentsComponent.getEffects();
-        Box box = this.getBoundingBox().expand(4.0, 2.0, 4.0);
-        List<LivingEntity> list = this.getWorld().getNonSpectatingEntities(LivingEntity.class, box);
+        Box box = this.getBoundingBox().offset(hitResult.getPos().subtract(this.getPos()));
+        Box box2 = box.expand(4.0, 2.0, 4.0);
+        List<LivingEntity> list = this.getWorld().getNonSpectatingEntities(LivingEntity.class, box2);
         if (!list.isEmpty()) {
             Entity entity = this.getEffectCause();
 
             for (LivingEntity livingEntity : list) {
                 if (livingEntity.isAffectedBySplashPotions()) {
-                    double d = this.squaredDistanceTo(livingEntity);
+                    double d = box.squaredMagnitude(livingEntity.getBoundingBox().expand(0.3F));
                     if (d < 16.0) {
-                        double e;
-                        if (livingEntity == entityHit) {
-                            e = 1.0;
-                        } else {
-                            e = 1.0 - Math.sqrt(d) / 4.0;
-                        }
+                        double e = 1.0 - Math.sqrt(d) / 4.0;
 
                         for (StatusEffectInstance statusEffectInstance : iterable) {
                             RegistryEntry<StatusEffect> registryEntry = statusEffectInstance.getEffectType();

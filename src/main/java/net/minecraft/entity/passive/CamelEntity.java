@@ -28,7 +28,6 @@ import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.BlockTags;
@@ -38,6 +37,8 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
@@ -88,15 +89,15 @@ public class CamelEntity extends AbstractHorseEntity {
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
-        nbt.putLong("LastPoseTick", this.dataTracker.get(LAST_POSE_TICK));
+    protected void writeCustomData(WriteView view) {
+        super.writeCustomData(view);
+        view.putLong("LastPoseTick", this.dataTracker.get(LAST_POSE_TICK));
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
-        long l = nbt.getLong("LastPoseTick", 0L);
+    protected void readCustomData(ReadView view) {
+        super.readCustomData(view);
+        long l = view.getLong("LastPoseTick", 0L);
         if (l < 0L) {
             this.setPose(EntityPose.SITTING);
         }

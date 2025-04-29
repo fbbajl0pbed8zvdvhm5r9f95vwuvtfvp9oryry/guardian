@@ -62,7 +62,7 @@ public abstract class ReportScreen<B extends AbuseReport.Builder<?>> extends Scr
 
     protected EditBoxWidget createCommentsBox(int width, int height, Consumer<String> changeListener) {
         AbuseReportLimits abuseReportLimits = this.context.getSender().getLimits();
-        EditBoxWidget editBoxWidget = new EditBoxWidget(this.textRenderer, 0, 0, width, height, DESCRIBE_TEXT, COMMENTS_TEXT);
+        EditBoxWidget editBoxWidget = EditBoxWidget.builder().placeholder(DESCRIBE_TEXT).build(this.textRenderer, width, height, COMMENTS_TEXT);
         editBoxWidget.setText(this.reportBuilder.getOpinionComments());
         editBoxWidget.setMaxLength(abuseReportLimits.maxOpinionCommentsLength());
         editBoxWidget.setChangeListener(changeListener);

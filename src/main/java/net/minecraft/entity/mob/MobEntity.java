@@ -65,16 +65,14 @@ import net.minecraft.loot.LootTable;
 import net.minecraft.loot.context.LootContextParameters;
 import net.minecraft.loot.context.LootContextTypes;
 import net.minecraft.loot.context.LootWorldContext;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.network.DebugInfoSender;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
@@ -170,7 +168,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
     @Nullable
     private Leashable.LeashData leashData;
     private BlockPos positionTarget = BlockPos.ORIGIN;
-    private float positionTargetRange = -1.0F;
+    private int positionTargetRange = -1;
 
     protected MobEntity(EntityType<? extends MobEntity> entityType, World world) {
         super(entityType, world);
@@ -387,39 +385,47 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
-        nbt.putBoolean("CanPickUpLoot", this.canPickUpLoot());
-        nbt.putBoolean("PersistenceRequired", this.persistent);
-        RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
+    protected void writeCustomData(WriteView view) {
+        super.writeCustomData(view);
+        view.putBoolean("CanPickUpLoot", this.canPickUpLoot());
+        view.putBoolean("PersistenceRequired", this.persistent);
         if (!this.equipmentDropChances.equals(EquipmentDropChances.DEFAULT)) {
-            nbt.put("drop_chances", EquipmentDropChances.CODEC, registryOps, this.equipmentDropChances);
+            view.put("drop_chances", EquipmentDropChances.CODEC, this.equipmentDropChances);
         }
 
-        this.writeLeashDataToNbt(nbt, this.leashData);
-        nbt.putBoolean("LeftHanded", this.isLeftHanded());
-        this.lootTable.ifPresent(registryKey -> nbt.put("DeathLootTable", LootTable.TABLE_KEY, (RegistryKey<LootTable>)registryKey));
+        this.writeLeashData(view, this.leashData);
+        if (this.hasPositionTarget()) {
+            view.putInt("home_radius", this.positionTargetRange);
+            view.put("home_pos", BlockPos.CODEC, this.positionTarget);
+        }
+
+        view.putBoolean("LeftHanded", this.isLeftHanded());
+        this.lootTable.ifPresent(registryKey -> view.put("DeathLootTable", LootTable.TABLE_KEY, (RegistryKey<LootTable>)registryKey));
         if (this.lootTableSeed != 0L) {
-            nbt.putLong("DeathLootTableSeed", this.lootTableSeed);
+            view.putLong("DeathLootTableSeed", this.lootTableSeed);
         }
 
         if (this.isAiDisabled()) {
-            nbt.putBoolean("NoAI", this.isAiDisabled());
+            view.putBoolean("NoAI", this.isAiDisabled());
         }
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
-        this.setCanPickUpLoot(nbt.getBoolean("CanPickUpLoot", false));
-        this.persistent = nbt.getBoolean("PersistenceRequired", false);
-        RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
-        this.equipmentDropChances = nbt.get("drop_chances", EquipmentDropChances.CODEC, registryOps).orElse(EquipmentDropChances.DEFAULT);
-        this.readLeashDataFromNbt(nbt);
-        this.setLeftHanded(nbt.getBoolean("LeftHanded", false));
-        this.lootTable = nbt.get("DeathLootTable", LootTable.TABLE_KEY);
-        this.lootTableSeed = nbt.getLong("DeathLootTableSeed", 0L);
-        this.setAiDisabled(nbt.getBoolean("NoAI", false));
+    protected void readCustomData(ReadView view) {
+        super.readCustomData(view);
+        this.setCanPickUpLoot(view.getBoolean("CanPickUpLoot", false));
+        this.persistent = view.getBoolean("PersistenceRequired", false);
+        this.equipmentDropChances = view.read("drop_chances", EquipmentDropChances.CODEC).orElse(EquipmentDropChances.DEFAULT);
+        this.readLeashData(view);
+        this.positionTargetRange = view.getInt("home_radius", -1);
+        if (this.positionTargetRange >= 0) {
+            this.positionTarget = view.read("home_pos", BlockPos.CODEC).orElse(BlockPos.ORIGIN);
+        }
+
+        this.setLeftHanded(view.getBoolean("LeftHanded", false));
+        this.lootTable = view.read("DeathLootTable", LootTable.TABLE_KEY);
+        this.lootTableSeed = view.getLong("DeathLootTableSeed", 0L);
+        this.setAiDisabled(view.getBoolean("NoAI", false));
     }
 
     @Override
@@ -1177,11 +1183,11 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
     }
 
     public boolean isInPositionTargetRange(BlockPos pos) {
-        return this.positionTargetRange == -1.0F ? true : this.positionTarget.getSquaredDistance(pos) < this.positionTargetRange * this.positionTargetRange;
+        return this.positionTargetRange == -1 ? true : this.positionTarget.getSquaredDistance(pos) < this.positionTargetRange * this.positionTargetRange;
     }
 
     public boolean isInPositionTargetRange(Vec3d pos) {
-        return this.positionTargetRange == -1.0F ? true : this.positionTarget.getSquaredDistance(pos) < this.positionTargetRange * this.positionTargetRange;
+        return this.positionTargetRange == -1 ? true : this.positionTarget.getSquaredDistance(pos) < this.positionTargetRange * this.positionTargetRange;
     }
 
     public void setPositionTarget(BlockPos target, int range) {
@@ -1193,16 +1199,16 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         return this.positionTarget;
     }
 
-    public float getPositionTargetRange() {
+    public int getPositionTargetRange() {
         return this.positionTargetRange;
     }
 
     public void clearPositionTarget() {
-        this.positionTargetRange = -1.0F;
+        this.positionTargetRange = -1;
     }
 
     public boolean hasPositionTarget() {
-        return this.positionTargetRange != -1.0F;
+        return this.positionTargetRange != -1;
     }
 
     @Nullable

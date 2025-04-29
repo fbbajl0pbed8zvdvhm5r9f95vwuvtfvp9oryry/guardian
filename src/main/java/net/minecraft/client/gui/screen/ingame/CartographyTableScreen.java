@@ -49,7 +49,6 @@ public class CartographyTableScreen extends HandledScreen<CartographyTableScreen
         boolean bl3 = itemStack.isOf(Items.GLASS_PANE);
         ItemStack itemStack2 = this.handler.getSlot(0).getStack();
         MapIdComponent mapIdComponent = itemStack2.get(DataComponentTypes.MAP_ID);
-        context.goUpLayer();
         boolean bl4 = false;
         MapState mapState;
         if (mapIdComponent != null) {

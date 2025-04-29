@@ -86,10 +86,8 @@ public class AbuseReportReasonScreen extends Screen {
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
         context.fill(this.getLeft(), this.getTop(), this.getRight(), this.getBottom(), -16777216);
-        context.goUpLayer();
         context.drawBorder(this.getLeft(), this.getTop(), this.getWidth(), this.getHeight(), Colors.WHITE);
-        context.goUpLayer();
-        context.drawTextWithShadow(this.textRenderer, DESCRIPTION_TEXT, this.getLeft() + 4, this.getTop() + 4, -1);
+        context.drawTextWithShadow(this.textRenderer, DESCRIPTION_TEXT, this.getLeft() + 4, this.getTop() + 4, Colors.WHITE);
         AbuseReportReasonScreen.ReasonListWidget.ReasonEntry reasonEntry = this.reasonList.getSelectedOrNull();
         if (reasonEntry != null) {
             int i = this.getLeft() + 4 + 16;
@@ -99,12 +97,8 @@ public class AbuseReportReasonScreen extends Screen {
             int m = j - i;
             int n = l - k;
             int o = this.textRenderer.getWrappedLinesHeight(reasonEntry.reason.getDescription(), m);
-            context.goUpLayer();
             context.drawWrappedTextWithShadow(this.textRenderer, reasonEntry.reason.getDescription(), i, k + (n - o) / 2, m, -1);
-            context.popLayer();
         }
-
-        context.popLayers(2);
     }
 
     private int getLeft() {
@@ -187,7 +181,7 @@ public class AbuseReportReasonScreen extends Screen {
             ) {
                 int i = x + 1;
                 int j = y + (entryHeight - 9) / 2 + 1;
-                context.drawTextWithShadow(AbuseReportReasonScreen.this.textRenderer, this.reason.getText(), i, j, -1);
+                context.drawTextWithShadow(AbuseReportReasonScreen.this.textRenderer, this.reason.getText(), i, j, Colors.WHITE);
             }
 
             @Override

@@ -9,12 +9,10 @@ import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.fluid.FluidState;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.particle.ParticleTypes;
-import net.minecraft.registry.RegistryOps;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BlockView;
@@ -131,21 +129,19 @@ public class TntEntity extends Entity implements Ownable {
     }
 
     @Override
-    protected void writeCustomDataToNbt(NbtCompound nbt) {
-        RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
-        nbt.putShort("fuse", (short)this.getFuse());
-        nbt.put("block_state", BlockState.CODEC, registryOps, this.getBlockState());
+    protected void writeCustomData(WriteView view) {
+        view.putShort("fuse", (short)this.getFuse());
+        view.put("block_state", BlockState.CODEC, this.getBlockState());
         if (this.explosionPower != 4.0F) {
-            nbt.putFloat("explosion_power", this.explosionPower);
+            view.putFloat("explosion_power", this.explosionPower);
         }
     }
 
     @Override
-    protected void readCustomDataFromNbt(NbtCompound nbt) {
-        RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
-        this.setFuse(nbt.getShort("fuse", (short)80));
-        this.setBlockState(nbt.get("block_state", BlockState.CODEC, registryOps).orElse(DEFAULT_BLOCK_STATE));
-        this.explosionPower = MathHelper.clamp(nbt.getFloat("explosion_power", 4.0F), 0.0F, 128.0F);
+    protected void readCustomData(ReadView view) {
+        this.setFuse(view.getShort("fuse", (short)80));
+        this.setBlockState(view.read("block_state", BlockState.CODEC).orElse(DEFAULT_BLOCK_STATE));
+        this.explosionPower = MathHelper.clamp(view.getFloat("explosion_power", 4.0F), 0.0F, 128.0F);
     }
 
     @Nullable

@@ -4,8 +4,6 @@ import com.google.common.collect.Sets;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import com.google.gson.internal.Streams;
-import com.google.gson.stream.JsonReader;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
@@ -16,7 +14,6 @@ import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import java.io.File;
 import java.io.IOException;
-import java.io.StringReader;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -29,6 +26,7 @@ import net.minecraft.network.packet.s2c.play.StatisticsS2CPacket;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.util.StrictJsonParser;
 import net.minecraft.util.Util;
 import org.apache.commons.io.FileUtils;
 import org.slf4j.Logger;
@@ -91,23 +89,23 @@ public class ServerStatHandler extends StatHandler {
     }
 
     public void parse(DataFixer dataFixer, String json) {
-        try (JsonReader jsonReader = new JsonReader(new StringReader(json))) {
-            jsonReader.setLenient(false);
-            JsonElement jsonElement = Streams.parse(jsonReader);
-            if (!jsonElement.isJsonNull()) {
-                Dynamic<JsonElement> dynamic = new Dynamic<>(JsonOps.INSTANCE, jsonElement);
-                dynamic = DataFixTypes.STATS.update(dataFixer, dynamic, NbtHelper.getDataVersion(dynamic, 1343));
-                this.statMap
-                    .putAll(
-                        CODEC.parse(dynamic.get("stats").orElseEmptyMap())
-                            .resultOrPartial(string -> LOGGER.error("Failed to parse statistics for {}: {}", this.file, string))
-                            .orElse(Map.of())
-                    );
-            } else {
+        try {
+            JsonElement jsonElement = StrictJsonParser.parse(json);
+            if (jsonElement.isJsonNull()) {
                 LOGGER.error("Unable to parse Stat data from {}", this.file);
+                return;
             }
-        } catch (JsonParseException | IOException exception) {
-            LOGGER.error("Unable to parse Stat data from {}", this.file, exception);
+
+            Dynamic<JsonElement> dynamic = new Dynamic<>(JsonOps.INSTANCE, jsonElement);
+            dynamic = DataFixTypes.STATS.update(dataFixer, dynamic, NbtHelper.getDataVersion(dynamic, 1343));
+            this.statMap
+                .putAll(
+                    CODEC.parse(dynamic.get("stats").orElseEmptyMap())
+                        .resultOrPartial(string -> LOGGER.error("Failed to parse statistics for {}: {}", this.file, string))
+                        .orElse(Map.of())
+                );
+        } catch (JsonParseException jsonParseException) {
+            LOGGER.error("Unable to parse Stat data from {}", this.file, jsonParseException);
         }
     }
 

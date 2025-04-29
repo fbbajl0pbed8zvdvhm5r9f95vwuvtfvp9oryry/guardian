@@ -12,13 +12,14 @@ import net.minecraft.fluid.FluidState;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BlockView;
@@ -191,23 +192,23 @@ public class TntMinecartEntity extends AbstractMinecartEntity {
     }
 
     @Override
-    protected void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
-        this.fuseTicks = nbt.getInt("fuse", -1);
-        this.explosionPower = MathHelper.clamp(nbt.getFloat("explosion_power", 4.0F), 0.0F, 128.0F);
-        this.explosionSpeedFactor = MathHelper.clamp(nbt.getFloat("explosion_speed_factor", 1.0F), 0.0F, 128.0F);
+    protected void readCustomData(ReadView view) {
+        super.readCustomData(view);
+        this.fuseTicks = view.getInt("fuse", -1);
+        this.explosionPower = MathHelper.clamp(view.getFloat("explosion_power", 4.0F), 0.0F, 128.0F);
+        this.explosionSpeedFactor = MathHelper.clamp(view.getFloat("explosion_speed_factor", 1.0F), 0.0F, 128.0F);
     }
 
     @Override
-    protected void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
-        nbt.putInt("fuse", this.fuseTicks);
+    protected void writeCustomData(WriteView view) {
+        super.writeCustomData(view);
+        view.putInt("fuse", this.fuseTicks);
         if (this.explosionPower != 4.0F) {
-            nbt.putFloat("explosion_power", this.explosionPower);
+            view.putFloat("explosion_power", this.explosionPower);
         }
 
         if (this.explosionSpeedFactor != 1.0F) {
-            nbt.putFloat("explosion_speed_factor", this.explosionSpeedFactor);
+            view.putFloat("explosion_speed_factor", this.explosionSpeedFactor);
         }
     }
 

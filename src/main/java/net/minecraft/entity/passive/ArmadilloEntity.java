@@ -24,7 +24,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.loot.LootTables;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.tag.BlockTags;
@@ -35,6 +34,8 @@ import net.minecraft.server.network.DebugInfoSender;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.StringIdentifiable;
@@ -242,17 +243,17 @@ public class ArmadilloEntity extends AnimalEntity {
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
-        nbt.put("state", ArmadilloEntity.State.CODEC, this.getState());
-        nbt.putInt("scute_time", this.nextScuteShedCooldown);
+    protected void writeCustomData(WriteView view) {
+        super.writeCustomData(view);
+        view.put("state", ArmadilloEntity.State.CODEC, this.getState());
+        view.putInt("scute_time", this.nextScuteShedCooldown);
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
-        this.setState(nbt.get("state", ArmadilloEntity.State.CODEC).orElse(ArmadilloEntity.State.IDLE));
-        nbt.getInt("scute_time").ifPresent(scuteTime -> this.nextScuteShedCooldown = scuteTime);
+    protected void readCustomData(ReadView view) {
+        super.readCustomData(view);
+        this.setState(view.read("state", ArmadilloEntity.State.CODEC).orElse(ArmadilloEntity.State.IDLE));
+        view.getOptionalInt("scute_time").ifPresent(scuteTime -> this.nextScuteShedCooldown = scuteTime);
     }
 
     public void startRolling() {

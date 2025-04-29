@@ -33,7 +33,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.spawn.SpawnContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.loot.LootTables;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.LazyRegistryEntryReference;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -41,6 +40,8 @@ import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -182,19 +183,19 @@ public class ChickenEntity extends AnimalEntity {
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
-        this.hasJockey = nbt.getBoolean("IsChickenJockey", false);
-        nbt.getInt("EggLayTime").ifPresent(eggLayTime -> this.eggLayTime = eggLayTime);
-        Variants.readVariantFromNbt(nbt, this.getRegistryManager(), RegistryKeys.CHICKEN_VARIANT).ifPresent(this::setVariant);
+    protected void readCustomData(ReadView view) {
+        super.readCustomData(view);
+        this.hasJockey = view.getBoolean("IsChickenJockey", false);
+        view.getOptionalInt("EggLayTime").ifPresent(eggLayTime -> this.eggLayTime = eggLayTime);
+        Variants.readVariantFromNbt(view, RegistryKeys.CHICKEN_VARIANT).ifPresent(this::setVariant);
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
-        nbt.putBoolean("IsChickenJockey", this.hasJockey);
-        nbt.putInt("EggLayTime", this.eggLayTime);
-        Variants.writeVariantToNbt(nbt, this.getVariant());
+    protected void writeCustomData(WriteView view) {
+        super.writeCustomData(view);
+        view.putBoolean("IsChickenJockey", this.hasJockey);
+        view.putInt("EggLayTime", this.eggLayTime);
+        Variants.writeVariantToNbt(view, this.getVariant());
     }
 
     public void setVariant(RegistryEntry<ChickenVariant> variant) {

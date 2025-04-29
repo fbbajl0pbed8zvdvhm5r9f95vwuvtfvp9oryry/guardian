@@ -126,13 +126,11 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         this.tooltip = null;
         super.render(context, mouseX, mouseY, deltaTicks);
-        context.goUpLayer();
         context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 12, Colors.WHITE);
         if (this.pendingInvites.isDone() && this.pendingInvitationSelectionList.isEmpty()) {
             context.drawCenteredTextWithShadow(this.textRenderer, NO_PENDING_TEXT, this.width / 2, this.height / 2 - 20, Colors.WHITE);
         }
 
-        context.popLayer();
         if (this.tooltip != null) {
             context.drawTooltip(this.textRenderer, this.tooltip, mouseX, mouseY);
         }
@@ -199,9 +197,11 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
         }
 
         private void renderPendingInvitationItem(DrawContext context, PendingInvite invite, int x, int y, int mouseX, int mouseY) {
-            context.drawTextWithShadow(RealmsPendingInvitesScreen.this.textRenderer, invite.worldName, x + 38, y + 1, -1);
-            context.drawTextWithShadow(RealmsPendingInvitesScreen.this.textRenderer, invite.worldOwnerName, x + 38, y + 12, 7105644);
-            context.drawTextWithShadow(RealmsPendingInvitesScreen.this.textRenderer, RealmsUtil.convertToAgePresentation(invite.date), x + 38, y + 24, 7105644);
+            context.drawTextWithShadow(RealmsPendingInvitesScreen.this.textRenderer, invite.worldName, x + 38, y + 1, Colors.WHITE);
+            context.drawTextWithShadow(RealmsPendingInvitesScreen.this.textRenderer, invite.worldOwnerName, x + 38, y + 12, RealmsScreen.GRAY);
+            context.drawTextWithShadow(
+                RealmsPendingInvitesScreen.this.textRenderer, RealmsUtil.convertToAgePresentation(invite.date), x + 38, y + 24, RealmsScreen.GRAY
+            );
             RealmsAcceptRejectButton.render(context, this.buttons, RealmsPendingInvitesScreen.this.pendingInvitationSelectionList, x, y, mouseX, mouseY);
             RealmsUtil.drawPlayerHead(context, x, y, 32, invite.worldOwnerUuid);
         }

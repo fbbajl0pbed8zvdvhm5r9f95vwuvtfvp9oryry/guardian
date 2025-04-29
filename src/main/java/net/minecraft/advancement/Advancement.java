@@ -103,10 +103,15 @@ public record Advancement(
     }
 
     public void validate(ErrorReporter errorReporter, RegistryEntryLookup.RegistryLookup lookup) {
-        this.criteria.forEach((name, criterion) -> {
-            LootContextPredicateValidator lootContextPredicateValidator = new LootContextPredicateValidator(errorReporter.makeChild(name), lookup);
-            criterion.conditions().validate(lootContextPredicateValidator);
-        });
+        this.criteria
+            .forEach(
+                (name, criterion) -> {
+                    LootContextPredicateValidator lootContextPredicateValidator = new LootContextPredicateValidator(
+                        errorReporter.makeChild(new ErrorReporter.CriterionContext(name)), lookup
+                    );
+                    criterion.conditions().validate(lootContextPredicateValidator);
+                }
+            );
     }
 
     public static class Builder {

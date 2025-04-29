@@ -6,8 +6,9 @@ import javax.annotation.Nullable;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.Uuids;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
@@ -27,15 +28,15 @@ public interface Angerable {
 
     void chooseRandomAngerTime();
 
-    default void writeAngerToNbt(NbtCompound nbt) {
-        nbt.putInt("AngerTime", this.getAngerTime());
-        nbt.putNullable("AngryAt", Uuids.INT_STREAM_CODEC, this.getAngryAt());
+    default void writeAngerToData(WriteView view) {
+        view.putInt("AngerTime", this.getAngerTime());
+        view.putNullable("AngryAt", Uuids.INT_STREAM_CODEC, this.getAngryAt());
     }
 
-    default void readAngerFromNbt(World world, NbtCompound nbt) {
-        this.setAngerTime(nbt.getInt("AngerTime", 0));
+    default void readAngerFromData(World world, ReadView view) {
+        this.setAngerTime(view.getInt("AngerTime", 0));
         if (world instanceof ServerWorld serverWorld) {
-            UUID uUID = nbt.get("AngryAt", Uuids.INT_STREAM_CODEC).orElse(null);
+            UUID uUID = view.read("AngryAt", Uuids.INT_STREAM_CODEC).orElse(null);
             this.setAngryAt(uUID);
             if ((uUID != null ? serverWorld.getEntity(uUID) : null) instanceof LivingEntity livingEntity) {
                 this.setTarget(livingEntity);

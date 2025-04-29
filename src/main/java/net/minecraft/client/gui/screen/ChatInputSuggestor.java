@@ -40,6 +40,7 @@ import net.minecraft.text.OrderedText;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.text.Texts;
+import net.minecraft.util.Colors;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec2f;
@@ -387,9 +388,7 @@ public class ChatInputSuggestor {
         for (OrderedText orderedText : this.messages) {
             int j = this.chatScreenSized ? this.owner.height - 14 - 13 - 12 * i : 72 + 12 * i;
             context.fill(this.x - 1, j, this.x + this.width + 1, j + 12, this.color);
-            context.goUpLayer();
             context.drawTextWithShadow(this.textRenderer, orderedText, this.x, j + 2, -1);
-            context.popLayer();
             i++;
         }
     }
@@ -432,10 +431,8 @@ public class ChatInputSuggestor {
                 this.mouse = new Vec2f(mouseX, mouseY);
             }
 
-            context.pushCheckpoint();
             if (bl3) {
                 context.fill(this.area.getX(), this.area.getY() - 1, this.area.getX() + this.area.getWidth(), this.area.getY(), ChatInputSuggestor.this.color);
-                context.goUpLayer();
                 context.fill(
                     this.area.getX(),
                     this.area.getY() + this.area.getHeight(),
@@ -443,7 +440,6 @@ public class ChatInputSuggestor {
                     this.area.getY() + this.area.getHeight() + 1,
                     ChatInputSuggestor.this.color
                 );
-                context.goUpLayer();
                 if (bl) {
                     for (int k = 0; k < this.area.getWidth(); k++) {
                         if (k % 2 == 0) {
@@ -489,17 +485,15 @@ public class ChatInputSuggestor {
                     bl5 = true;
                 }
 
-                context.goUpLayer();
                 context.drawTextWithShadow(
                     ChatInputSuggestor.this.textRenderer,
                     suggestion.getText(),
                     this.area.getX() + 1,
                     this.area.getY() + 2 + 12 * m,
-                    m + this.inWindowIndex == this.selection ? -256 : -5592406
+                    m + this.inWindowIndex == this.selection ? Colors.YELLOW : -5592406
                 );
             }
 
-            context.popCheckpoint();
             if (bl5) {
                 Message message = this.suggestions.get(this.selection).getTooltip();
                 if (message != null) {

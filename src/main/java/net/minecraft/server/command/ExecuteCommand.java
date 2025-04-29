@@ -17,6 +17,7 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.LiteralCommandNode;
+import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -107,7 +108,9 @@ import net.minecraft.server.function.MacroException;
 import net.minecraft.server.function.Procedure;
 import net.minecraft.server.world.ChunkLevelType;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.storage.NbtWriteView;
 import net.minecraft.text.Text;
+import net.minecraft.util.ErrorReporter;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
@@ -115,8 +118,10 @@ import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.chunk.WorldChunk;
+import org.slf4j.Logger;
 
 public class ExecuteCommand {
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final int MAX_BLOCKS = 32768;
     private static final Dynamic2CommandExceptionType BLOCKS_TOOBIG_EXCEPTION = new Dynamic2CommandExceptionType(
         (maxCount, count) -> Text.stringifiedTranslatable("commands.execute.blocks.toobig", maxCount, count)
@@ -555,7 +560,7 @@ public class ExecuteCommand {
                             root,
                             CommandManager.argument("pos", BlockPosArgumentType.blockPos()),
                             positive,
-                            commandContext -> isLoaded(commandContext.getSource().getWorld(), BlockPosArgumentType.getBlockPos(commandContext, "pos"))
+                            context -> isLoaded(context.getSource().getWorld(), BlockPosArgumentType.getBlockPos(context, "pos"))
                         )
                     )
             )
@@ -726,13 +731,13 @@ public class ExecuteCommand {
                                                 CommandManager.argument("item_predicate", ItemPredicateArgumentType.itemPredicate(commandRegistryAccess))
                                                     .fork(
                                                         root,
-                                                        commandContext -> getSourceOrEmptyForConditionFork(
-                                                            commandContext,
+                                                        context -> getSourceOrEmptyForConditionFork(
+                                                            context,
                                                             positive,
                                                             countMatchingItems(
-                                                                    EntityArgumentType.getEntities(commandContext, "entities"),
-                                                                    SlotRangeArgumentType.getSlotRange(commandContext, "slots"),
-                                                                    ItemPredicateArgumentType.getItemStackPredicate(commandContext, "item_predicate")
+                                                                    EntityArgumentType.getEntities(context, "entities"),
+                                                                    SlotRangeArgumentType.getSlotRange(context, "slots"),
+                                                                    ItemPredicateArgumentType.getItemStackPredicate(context, "item_predicate")
                                                                 )
                                                                 > 0
                                                         )
@@ -740,10 +745,10 @@ public class ExecuteCommand {
                                                     .executes(
                                                         getExistsConditionExecute(
                                                             positive,
-                                                            commandContext -> countMatchingItems(
-                                                                EntityArgumentType.getEntities(commandContext, "entities"),
-                                                                SlotRangeArgumentType.getSlotRange(commandContext, "slots"),
-                                                                ItemPredicateArgumentType.getItemStackPredicate(commandContext, "item_predicate")
+                                                            context -> countMatchingItems(
+                                                                EntityArgumentType.getEntities(context, "entities"),
+                                                                SlotRangeArgumentType.getSlotRange(context, "slots"),
+                                                                ItemPredicateArgumentType.getItemStackPredicate(context, "item_predicate")
                                                             )
                                                         )
                                                     )
@@ -761,14 +766,14 @@ public class ExecuteCommand {
                                                 CommandManager.argument("item_predicate", ItemPredicateArgumentType.itemPredicate(commandRegistryAccess))
                                                     .fork(
                                                         root,
-                                                        commandContext -> getSourceOrEmptyForConditionFork(
-                                                            commandContext,
+                                                        context -> getSourceOrEmptyForConditionFork(
+                                                            context,
                                                             positive,
                                                             countMatchingItems(
-                                                                    commandContext.getSource(),
-                                                                    BlockPosArgumentType.getLoadedBlockPos(commandContext, "pos"),
-                                                                    SlotRangeArgumentType.getSlotRange(commandContext, "slots"),
-                                                                    ItemPredicateArgumentType.getItemStackPredicate(commandContext, "item_predicate")
+                                                                    context.getSource(),
+                                                                    BlockPosArgumentType.getLoadedBlockPos(context, "pos"),
+                                                                    SlotRangeArgumentType.getSlotRange(context, "slots"),
+                                                                    ItemPredicateArgumentType.getItemStackPredicate(context, "item_predicate")
                                                                 )
                                                                 > 0
                                                         )
@@ -776,11 +781,11 @@ public class ExecuteCommand {
                                                     .executes(
                                                         getExistsConditionExecute(
                                                             positive,
-                                                            commandContext -> countMatchingItems(
-                                                                commandContext.getSource(),
-                                                                BlockPosArgumentType.getLoadedBlockPos(commandContext, "pos"),
-                                                                SlotRangeArgumentType.getSlotRange(commandContext, "slots"),
-                                                                ItemPredicateArgumentType.getItemStackPredicate(commandContext, "item_predicate")
+                                                            context -> countMatchingItems(
+                                                                context.getSource(),
+                                                                BlockPosArgumentType.getLoadedBlockPos(context, "pos"),
+                                                                SlotRangeArgumentType.getSlotRange(context, "slots"),
+                                                                ItemPredicateArgumentType.getItemStackPredicate(context, "item_predicate")
                                                             )
                                                         )
                                                     )
@@ -976,43 +981,49 @@ public class ExecuteCommand {
             throw BLOCKS_TOOBIG_EXCEPTION.create(32768, i);
         }
 
-        DynamicRegistryManager dynamicRegistryManager = world.getRegistryManager();
         int j = 0;
+        DynamicRegistryManager dynamicRegistryManager = world.getRegistryManager();
 
-        for (int k = blockBox.getMinZ(); k <= blockBox.getMaxZ(); k++) {
-            for (int l = blockBox.getMinY(); l <= blockBox.getMaxY(); l++) {
-                for (int m = blockBox.getMinX(); m <= blockBox.getMaxX(); m++) {
-                    BlockPos blockPos2 = new BlockPos(m, l, k);
-                    BlockPos blockPos3 = blockPos2.add(blockPos);
-                    BlockState blockState = world.getBlockState(blockPos2);
-                    if (!masked || !blockState.isOf(Blocks.AIR)) {
-                        if (blockState != world.getBlockState(blockPos3)) {
-                            return OptionalInt.empty();
+        try (ErrorReporter.Logging logging = new ErrorReporter.Logging(LOGGER)) {
+            for (int k = blockBox.getMinZ(); k <= blockBox.getMaxZ(); k++) {
+                for (int l = blockBox.getMinY(); l <= blockBox.getMaxY(); l++) {
+                    for (int m = blockBox.getMinX(); m <= blockBox.getMaxX(); m++) {
+                        BlockPos blockPos2 = new BlockPos(m, l, k);
+                        BlockPos blockPos3 = blockPos2.add(blockPos);
+                        BlockState blockState = world.getBlockState(blockPos2);
+                        if (!masked || !blockState.isOf(Blocks.AIR)) {
+                            if (blockState != world.getBlockState(blockPos3)) {
+                                return OptionalInt.empty();
+                            }
+
+                            BlockEntity blockEntity = world.getBlockEntity(blockPos2);
+                            BlockEntity blockEntity2 = world.getBlockEntity(blockPos3);
+                            if (blockEntity != null) {
+                                if (blockEntity2 == null) {
+                                    return OptionalInt.empty();
+                                }
+
+                                if (blockEntity2.getType() != blockEntity.getType()) {
+                                    return OptionalInt.empty();
+                                }
+
+                                if (!blockEntity.getComponents().equals(blockEntity2.getComponents())) {
+                                    return OptionalInt.empty();
+                                }
+
+                                NbtWriteView nbtWriteView = NbtWriteView.create(logging.makeChild(blockEntity.getReporterContext()), dynamicRegistryManager);
+                                blockEntity.writeComponentlessData(nbtWriteView);
+                                NbtCompound nbtCompound = nbtWriteView.getNbt();
+                                NbtWriteView nbtWriteView2 = NbtWriteView.create(logging.makeChild(blockEntity2.getReporterContext()), dynamicRegistryManager);
+                                blockEntity2.writeComponentlessData(nbtWriteView2);
+                                NbtCompound nbtCompound2 = nbtWriteView2.getNbt();
+                                if (!nbtCompound.equals(nbtCompound2)) {
+                                    return OptionalInt.empty();
+                                }
+                            }
+
+                            j++;
                         }
-
-                        BlockEntity blockEntity = world.getBlockEntity(blockPos2);
-                        BlockEntity blockEntity2 = world.getBlockEntity(blockPos3);
-                        if (blockEntity != null) {
-                            if (blockEntity2 == null) {
-                                return OptionalInt.empty();
-                            }
-
-                            if (blockEntity2.getType() != blockEntity.getType()) {
-                                return OptionalInt.empty();
-                            }
-
-                            if (!blockEntity.getComponents().equals(blockEntity2.getComponents())) {
-                                return OptionalInt.empty();
-                            }
-
-                            NbtCompound nbtCompound = blockEntity.createComponentlessNbt(dynamicRegistryManager);
-                            NbtCompound nbtCompound2 = blockEntity2.createComponentlessNbt(dynamicRegistryManager);
-                            if (!nbtCompound.equals(nbtCompound2)) {
-                                return OptionalInt.empty();
-                            }
-                        }
-
-                        j++;
                     }
                 }
             }

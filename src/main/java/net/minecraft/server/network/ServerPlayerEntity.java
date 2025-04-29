@@ -75,8 +75,6 @@ import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.map.MapState;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtList;
 import net.minecraft.network.PacketCallbacks;
 import net.minecraft.network.encryption.PublicPlayerSession;
 import net.minecraft.network.message.ChatVisibility;
@@ -156,6 +154,8 @@ import net.minecraft.sound.SoundEvent;
 import net.minecraft.stat.ServerStatHandler;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.Stats;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.text.HoverEvent;
 import net.minecraft.text.Text;
 import net.minecraft.util.Arm;
@@ -443,59 +443,57 @@ public class ServerPlayerEntity extends PlayerEntity {
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
-        this.sculkShriekerWarningManager = nbt.get("warden_spawn_tracker", SculkShriekerWarningManager.CODEC).orElseGet(SculkShriekerWarningManager::new);
-        this.enteredNetherPos = nbt.get("entered_nether_pos", Vec3d.CODEC).orElse(null);
-        this.seenCredits = nbt.getBoolean("seenCredits", false);
-        this.recipeBook.readNbt(nbt.getCompoundOrEmpty("recipeBook"), recipeKey -> this.server.getRecipeManager().get(recipeKey).isPresent());
+    protected void readCustomData(ReadView view) {
+        super.readCustomData(view);
+        this.sculkShriekerWarningManager = view.read("warden_spawn_tracker", SculkShriekerWarningManager.CODEC).orElseGet(SculkShriekerWarningManager::new);
+        this.enteredNetherPos = view.read("entered_nether_pos", Vec3d.CODEC).orElse(null);
+        this.seenCredits = view.getBoolean("seenCredits", false);
+        view.read("recipeBook", ServerRecipeBook.Packed.CODEC)
+            .ifPresent(packed -> this.recipeBook.unpack(packed, recipeKey -> this.server.getRecipeManager().get(recipeKey).isPresent()));
         if (this.isSleeping()) {
             this.wakeUp();
         }
 
-        this.respawn = nbt.get("respawn", ServerPlayerEntity.Respawn.CODEC).orElse(null);
-        this.spawnExtraParticlesOnFall = nbt.getBoolean("spawn_extra_particles_on_fall", false);
-        this.startRaidPos = nbt.get("raid_omen_position", BlockPos.CODEC).orElse(null);
+        this.respawn = view.read("respawn", ServerPlayerEntity.Respawn.CODEC).orElse(null);
+        this.spawnExtraParticlesOnFall = view.getBoolean("spawn_extra_particles_on_fall", false);
+        this.startRaidPos = view.read("raid_omen_position", BlockPos.CODEC).orElse(null);
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
-        nbt.put("warden_spawn_tracker", SculkShriekerWarningManager.CODEC, this.sculkShriekerWarningManager);
-        this.writeGameModeNbt(nbt);
-        nbt.putBoolean("seenCredits", this.seenCredits);
-        nbt.putNullable("entered_nether_pos", Vec3d.CODEC, this.enteredNetherPos);
-        this.writeRootVehicle(nbt);
-        nbt.put("recipeBook", this.recipeBook.toNbt());
-        nbt.putString("Dimension", this.getWorld().getRegistryKey().getValue().toString());
-        nbt.putNullable("respawn", ServerPlayerEntity.Respawn.CODEC, this.respawn);
-        nbt.putBoolean("spawn_extra_particles_on_fall", this.spawnExtraParticlesOnFall);
-        nbt.putNullable("raid_omen_position", BlockPos.CODEC, this.startRaidPos);
-        this.writeEnderPearls(nbt);
+    protected void writeCustomData(WriteView view) {
+        super.writeCustomData(view);
+        view.put("warden_spawn_tracker", SculkShriekerWarningManager.CODEC, this.sculkShriekerWarningManager);
+        this.writeGameModeData(view);
+        view.putBoolean("seenCredits", this.seenCredits);
+        view.putNullable("entered_nether_pos", Vec3d.CODEC, this.enteredNetherPos);
+        this.writeRootVehicle(view);
+        view.put("recipeBook", ServerRecipeBook.Packed.CODEC, this.recipeBook.pack());
+        view.putString("Dimension", this.getWorld().getRegistryKey().getValue().toString());
+        view.putNullable("respawn", ServerPlayerEntity.Respawn.CODEC, this.respawn);
+        view.putBoolean("spawn_extra_particles_on_fall", this.spawnExtraParticlesOnFall);
+        view.putNullable("raid_omen_position", BlockPos.CODEC, this.startRaidPos);
+        this.writeEnderPearls(view);
     }
 
-    private void writeRootVehicle(NbtCompound nbt) {
+    private void writeRootVehicle(WriteView view) {
         Entity entity = this.getRootVehicle();
         Entity entity2 = this.getVehicle();
         if (entity2 != null && entity != this && entity.hasPlayerRider()) {
-            NbtCompound nbtCompound = new NbtCompound();
-            NbtCompound nbtCompound2 = new NbtCompound();
-            entity.saveNbt(nbtCompound2);
-            nbtCompound.put("Attach", Uuids.INT_STREAM_CODEC, entity2.getUuid());
-            nbtCompound.put("Entity", nbtCompound2);
-            nbt.put("RootVehicle", nbtCompound);
+            WriteView writeView = view.get("RootVehicle");
+            writeView.put("Attach", Uuids.INT_STREAM_CODEC, entity2.getUuid());
+            entity.saveData(writeView.get("Entity"));
         }
     }
 
-    public void readRootVehicle(NbtCompound nbt) {
-        Optional<NbtCompound> optional = nbt.getCompound("RootVehicle");
+    public void readRootVehicle(ReadView view) {
+        Optional<ReadView> optional = view.getOptionalReadView("RootVehicle");
         if (!optional.isEmpty()) {
             ServerWorld serverWorld = this.getServerWorld();
             Entity entity = EntityType.loadEntityWithPassengers(
-                optional.get().getCompoundOrEmpty("Entity"), serverWorld, SpawnReason.LOAD, entityx -> !serverWorld.tryLoadEntity(entityx) ? null : entityx
+                optional.get().getReadView("Entity"), serverWorld, SpawnReason.LOAD, entityx -> !serverWorld.tryLoadEntity(entityx) ? null : entityx
             );
             if (entity != null) {
-                UUID uUID = optional.get().get("Attach", Uuids.INT_STREAM_CODEC).orElse(null);
+                UUID uUID = optional.get().read("Attach", Uuids.INT_STREAM_CODEC).orElse(null);
                 if (entity.getUuid().equals(uUID)) {
                     this.startRiding(entity, true);
                 } else {
@@ -519,36 +517,33 @@ public class ServerPlayerEntity extends PlayerEntity {
         }
     }
 
-    private void writeEnderPearls(NbtCompound nbt) {
+    private void writeEnderPearls(WriteView view) {
         if (!this.enderPearls.isEmpty()) {
-            NbtList nbtList = new NbtList();
+            WriteView.ListView listView = view.getList("ender_pearls");
 
             for (EnderPearlEntity enderPearlEntity : this.enderPearls) {
                 if (enderPearlEntity.isRemoved()) {
                     LOGGER.warn("Trying to save removed ender pearl, skipping");
                 } else {
-                    NbtCompound nbtCompound = new NbtCompound();
-                    enderPearlEntity.saveNbt(nbtCompound);
-                    nbtCompound.put("ender_pearl_dimension", World.CODEC, enderPearlEntity.getWorld().getRegistryKey());
-                    nbtList.add(nbtCompound);
+                    WriteView writeView = listView.add();
+                    enderPearlEntity.saveData(writeView);
+                    writeView.put("ender_pearl_dimension", World.CODEC, enderPearlEntity.getWorld().getRegistryKey());
                 }
             }
-
-            nbt.put("ender_pearls", nbtList);
         }
     }
 
-    public void readEnderPearls(NbtCompound nbt) {
-        nbt.getList("ender_pearls").ifPresent(enderPearls -> enderPearls.streamCompounds().forEach(this::readEnderPearl));
+    public void readEnderPearls(ReadView view) {
+        view.getListReadView("ender_pearls").forEach(this::readEnderPearl);
     }
 
-    private void readEnderPearl(NbtCompound nbt) {
-        Optional<RegistryKey<World>> optional = nbt.get("ender_pearl_dimension", World.CODEC);
+    private void readEnderPearl(ReadView view) {
+        Optional<RegistryKey<World>> optional = view.read("ender_pearl_dimension", World.CODEC);
         if (!optional.isEmpty()) {
             ServerWorld serverWorld = this.getServerWorld().getServer().getWorld(optional.get());
             if (serverWorld != null) {
                 Entity entity = EntityType.loadEntityWithPassengers(
-                    nbt, serverWorld, SpawnReason.LOAD, enderPearl -> !serverWorld.tryLoadEntity(enderPearl) ? null : enderPearl
+                    view, serverWorld, SpawnReason.LOAD, enderPearl -> !serverWorld.tryLoadEntity(enderPearl) ? null : enderPearl
                 );
                 if (entity != null) {
                     addEnderPearlTicket(serverWorld, entity.getChunkPos());
@@ -1964,8 +1959,8 @@ public class ServerPlayerEntity extends PlayerEntity {
     }
 
     @Nullable
-    private static GameMode gameModeFromNbt(@Nullable NbtCompound nbt, String key) {
-        return nbt != null ? nbt.get(key, GameMode.INDEX_CODEC).orElse(null) : null;
+    private static GameMode gameModeFromData(@Nullable ReadView view, String key) {
+        return view != null ? view.read(key, GameMode.INDEX_CODEC).orElse(null) : null;
     }
 
     /**
@@ -1985,14 +1980,14 @@ public class ServerPlayerEntity extends PlayerEntity {
         }
     }
 
-    public void readGameModeNbt(@Nullable NbtCompound nbt) {
-        this.interactionManager.setGameMode(this.getServerGameMode(gameModeFromNbt(nbt, "playerGameType")), gameModeFromNbt(nbt, "previousPlayerGameType"));
+    public void readGameModeData(@Nullable ReadView view) {
+        this.interactionManager.setGameMode(this.getServerGameMode(gameModeFromData(view, "playerGameType")), gameModeFromData(view, "previousPlayerGameType"));
     }
 
-    private void writeGameModeNbt(NbtCompound nbt) {
-        nbt.put("playerGameType", GameMode.INDEX_CODEC, this.interactionManager.getGameMode());
+    private void writeGameModeData(WriteView view) {
+        view.put("playerGameType", GameMode.INDEX_CODEC, this.interactionManager.getGameMode());
         GameMode gameMode = this.interactionManager.getPreviousGameMode();
-        nbt.putNullable("previousPlayerGameType", GameMode.INDEX_CODEC, gameMode);
+        view.putNullable("previousPlayerGameType", GameMode.INDEX_CODEC, gameMode);
     }
 
     @Override

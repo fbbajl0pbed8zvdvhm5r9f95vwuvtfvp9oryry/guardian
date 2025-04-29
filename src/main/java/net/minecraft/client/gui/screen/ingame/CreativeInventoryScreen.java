@@ -45,6 +45,7 @@ import net.minecraft.screen.ScreenTexts;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.screen.slot.SlotActionType;
 import net.minecraft.text.Text;
+import net.minecraft.util.Colors;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Unit;
@@ -100,7 +101,6 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
     private static final int SCROLLBAR_HEIGHT = 15;
     static final SimpleInventory INVENTORY = new SimpleInventory(45);
     private static final Text DELETE_ITEM_SLOT_TEXT = Text.translatable("inventory.binSlot");
-    private static final int WHITE = 16777215;
     private static ItemGroup selectedTab = ItemGroups.getDefaultTab();
     private float scrollPosition;
     private boolean scrolling;
@@ -340,7 +340,7 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
             this.searchBox.setMaxLength(50);
             this.searchBox.setDrawsBackground(false);
             this.searchBox.setVisible(false);
-            this.searchBox.setEditableColor(16777215);
+            this.searchBox.setEditableColor(-1);
             this.addSelectableChild(this.searchBox);
             ItemGroup itemGroup = selectedTab;
             selectedTab = ItemGroups.getDefaultTab();
@@ -484,7 +484,7 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
     @Override
     protected void drawForeground(DrawContext context, int mouseX, int mouseY) {
         if (selectedTab.shouldRenderName()) {
-            context.drawText(this.textRenderer, selectedTab.getDisplayName(), 8, 6, 4210752, false);
+            context.drawText(this.textRenderer, selectedTab.getDisplayName(), 8, 6, Colors.DARK_GRAY, false);
         }
     }
 
@@ -746,30 +746,22 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
             }
         }
 
-        context.pushCheckpoint();
-        context.goUpLayer();
         context.drawTexture(
             RenderPipelines.GUI_TEXTURED, selectedTab.getTexture(), this.x, this.y, 0.0F, 0.0F, this.backgroundWidth, this.backgroundHeight, 256, 256
         );
-        context.goUpLayer();
         this.searchBox.render(context, mouseX, mouseY, deltaTicks);
         int i = this.x + 175;
         int j = this.y + 18;
         int k = j + 112;
         if (selectedTab.hasScrollbar()) {
             Identifier identifier = this.hasScrollbar() ? SCROLLER_TEXTURE : SCROLLER_DISABLED_TEXTURE;
-            context.goUpLayer();
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, i, j + (int)((k - j - 17) * this.scrollPosition), 12, 15);
         }
 
-        context.goUpLayer();
         this.renderTabIcon(context, selectedTab);
         if (selectedTab.getType() == ItemGroup.Type.INVENTORY) {
-            context.goUpLayer();
             InventoryScreen.drawEntity(context, this.x + 73, this.y + 6, this.x + 105, this.y + 49, 20, 0.0625F, mouseX, mouseY, this.client.player);
         }
-
-        context.popCheckpoint();
     }
 
     private int getTabX(ItemGroup group) {
@@ -828,11 +820,8 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
         j += 5;
         k += 8 + (bl2 ? 1 : -1);
         ItemStack itemStack = group.getIcon();
-        context.goUpLayer();
         context.drawItem(itemStack, j, k);
-        context.goUpLayer();
         context.drawStackOverlay(this.textRenderer, itemStack, j, k);
-        context.popLayers(2);
     }
 
     public boolean isInventoryTabSelected() {

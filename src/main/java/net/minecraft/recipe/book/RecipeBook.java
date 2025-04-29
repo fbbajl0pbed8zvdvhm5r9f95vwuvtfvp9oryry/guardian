@@ -24,7 +24,7 @@ public class RecipeBook {
     }
 
     public RecipeBookOptions getOptions() {
-        return this.options.copy();
+        return this.options;
     }
 
     public void setCategoryOptions(RecipeBookType category, boolean guiOpen, boolean filteringCraftable) {

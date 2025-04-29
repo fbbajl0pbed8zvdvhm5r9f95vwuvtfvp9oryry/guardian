@@ -13,13 +13,12 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.loot.LootTable;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.state.property.Properties;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
@@ -42,24 +41,23 @@ public class DecoratedPotBlockEntity extends BlockEntity implements LootableInve
     }
 
     @Override
-    protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
-        super.writeNbt(nbt, registries);
+    protected void writeData(WriteView view) {
+        super.writeData(view);
         if (!this.sherds.equals(Sherds.DEFAULT)) {
-            nbt.put("sherds", Sherds.CODEC, this.sherds);
+            view.put("sherds", Sherds.CODEC, this.sherds);
         }
 
-        if (!this.writeLootTable(nbt) && !this.stack.isEmpty()) {
-            nbt.put("item", ItemStack.CODEC, registries.getOps(NbtOps.INSTANCE), this.stack);
+        if (!this.writeLootTable(view) && !this.stack.isEmpty()) {
+            view.put("item", ItemStack.CODEC, this.stack);
         }
     }
 
     @Override
-    protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
-        super.readNbt(nbt, registries);
-        this.sherds = nbt.get("sherds", Sherds.CODEC).orElse(Sherds.DEFAULT);
-        if (!this.readLootTable(nbt)) {
-            RegistryOps<NbtElement> registryOps = registries.getOps(NbtOps.INSTANCE);
-            this.stack = nbt.get("item", ItemStack.CODEC, registryOps).orElse(ItemStack.EMPTY);
+    protected void readData(ReadView view) {
+        super.readData(view);
+        this.sherds = view.read("sherds", Sherds.CODEC).orElse(Sherds.DEFAULT);
+        if (!this.readLootTable(view)) {
+            this.stack = view.read("item", ItemStack.CODEC).orElse(ItemStack.EMPTY);
         } else {
             this.stack = ItemStack.EMPTY;
         }
@@ -124,10 +122,10 @@ public class DecoratedPotBlockEntity extends BlockEntity implements LootableInve
     }
 
     @Override
-    public void removeFromCopiedStackNbt(NbtCompound nbt) {
-        super.removeFromCopiedStackNbt(nbt);
-        nbt.remove("sherds");
-        nbt.remove("item");
+    public void removeFromCopiedStackData(WriteView view) {
+        super.removeFromCopiedStackData(view);
+        view.remove("sherds");
+        view.remove("item");
     }
 
     @Override

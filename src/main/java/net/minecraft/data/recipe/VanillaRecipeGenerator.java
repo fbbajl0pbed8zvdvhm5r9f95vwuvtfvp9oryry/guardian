@@ -1203,11 +1203,10 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
         this.offerReversibleCompactingRecipes(RecipeCategory.MISC, Items.LAPIS_LAZULI, RecipeCategory.BUILDING_BLOCKS, Items.LAPIS_BLOCK);
         this.createShaped(RecipeCategory.TOOLS, Items.LEAD, 2)
             .input('~', Items.STRING)
-            .input('O', Items.SLIME_BALL)
             .pattern("~~ ")
-            .pattern("~O ")
+            .pattern("~~ ")
             .pattern("  ~")
-            .criterion("has_slime_ball", this.conditionsFromItem(Items.SLIME_BALL))
+            .criterion("has_string", this.conditionsFromItem(Items.STRING))
             .offerTo(this.exporter);
         this.offer2x2CompactingRecipe(RecipeCategory.MISC, Items.LEATHER, Items.RABBIT_HIDE);
         this.createShaped(RecipeCategory.COMBAT, Items.LEATHER_BOOTS)

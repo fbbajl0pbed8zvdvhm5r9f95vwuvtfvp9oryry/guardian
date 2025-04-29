@@ -5,16 +5,13 @@ import java.util.Date;
 import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.registry.RegistryOps;
-import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.CommandOutput;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextCodecs;
 import net.minecraft.util.ActionResult;
@@ -56,38 +53,35 @@ public abstract class CommandBlockExecutor implements CommandOutput {
         return this.lastOutput == null ? ScreenTexts.EMPTY : this.lastOutput;
     }
 
-    public NbtCompound writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
-        nbt.putString("Command", this.command);
-        nbt.putInt("SuccessCount", this.successCount);
-        RegistryOps<NbtElement> registryOps = registries.getOps(NbtOps.INSTANCE);
-        nbt.putNullable("CustomName", TextCodecs.CODEC, registryOps, this.customName);
-        nbt.putBoolean("TrackOutput", this.trackOutput);
+    public void writeData(WriteView view) {
+        view.putString("Command", this.command);
+        view.putInt("SuccessCount", this.successCount);
+        view.putNullable("CustomName", TextCodecs.CODEC, this.customName);
+        view.putBoolean("TrackOutput", this.trackOutput);
         if (this.trackOutput) {
-            nbt.putNullable("LastOutput", TextCodecs.CODEC, registryOps, this.lastOutput);
+            view.putNullable("LastOutput", TextCodecs.CODEC, this.lastOutput);
         }
 
-        nbt.putBoolean("UpdateLastExecution", this.updateLastExecution);
+        view.putBoolean("UpdateLastExecution", this.updateLastExecution);
         if (this.updateLastExecution && this.lastExecution != -1L) {
-            nbt.putLong("LastExecution", this.lastExecution);
+            view.putLong("LastExecution", this.lastExecution);
         }
-
-        return nbt;
     }
 
-    public void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
-        this.command = nbt.getString("Command", "");
-        this.successCount = nbt.getInt("SuccessCount", 0);
-        this.setCustomName(BlockEntity.tryParseCustomName(nbt.get("CustomName"), registries));
-        this.trackOutput = nbt.getBoolean("TrackOutput", true);
+    public void readData(ReadView view) {
+        this.command = view.getString("Command", "");
+        this.successCount = view.getInt("SuccessCount", 0);
+        this.setCustomName(BlockEntity.tryParseCustomName(view, "CustomName"));
+        this.trackOutput = view.getBoolean("TrackOutput", true);
         if (this.trackOutput) {
-            this.lastOutput = BlockEntity.tryParseCustomName(nbt.get("LastOutput"), registries);
+            this.lastOutput = BlockEntity.tryParseCustomName(view, "LastOutput");
         } else {
             this.lastOutput = null;
         }
 
-        this.updateLastExecution = nbt.getBoolean("UpdateLastExecution", true);
+        this.updateLastExecution = view.getBoolean("UpdateLastExecution", true);
         if (this.updateLastExecution) {
-            this.lastExecution = nbt.getLong("LastExecution", -1L);
+            this.lastExecution = view.getLong("LastExecution", -1L);
         } else {
             this.lastExecution = -1L;
         }

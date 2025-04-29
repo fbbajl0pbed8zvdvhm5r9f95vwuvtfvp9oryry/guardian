@@ -65,9 +65,9 @@ public class DemoScreen extends Screen {
         super.render(context, mouseX, mouseY, deltaTicks);
         int i = (this.width - 248) / 2 + 10;
         int j = (this.height - 166) / 2 + 8;
-        context.drawText(this.textRenderer, this.title, i, j, 2039583, false);
-        j = this.movementText.draw(context, i, j + 12, 12, 5197647);
-        this.fullWrappedText.draw(context, i, j + 20, 9, 2039583);
+        context.drawText(this.textRenderer, this.title, i, j, -14737633, false);
+        j = this.movementText.draw(context, i, j + 12, 12, -11579569);
+        this.fullWrappedText.draw(context, i, j + 20, 9, -14737633);
     }
 }
 

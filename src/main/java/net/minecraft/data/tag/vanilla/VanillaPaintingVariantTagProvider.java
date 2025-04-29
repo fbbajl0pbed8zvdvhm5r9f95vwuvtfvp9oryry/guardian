@@ -2,21 +2,21 @@ package net.minecraft.data.tag.vanilla;
 
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.data.DataOutput;
-import net.minecraft.data.tag.TagProvider;
+import net.minecraft.data.tag.SimpleTagProvider;
 import net.minecraft.entity.decoration.painting.PaintingVariant;
 import net.minecraft.entity.decoration.painting.PaintingVariants;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.tag.PaintingVariantTags;
 
-public class VanillaPaintingVariantTagProvider extends TagProvider<PaintingVariant> {
+public class VanillaPaintingVariantTagProvider extends SimpleTagProvider<PaintingVariant> {
     public VanillaPaintingVariantTagProvider(DataOutput output, CompletableFuture<RegistryWrapper.WrapperLookup> registriesFuture) {
         super(output, RegistryKeys.PAINTING_VARIANT, registriesFuture);
     }
 
     @Override
     protected void configure(RegistryWrapper.WrapperLookup registries) {
-        this.getOrCreateTagBuilder(PaintingVariantTags.PLACEABLE)
+        this.builder(PaintingVariantTags.PLACEABLE)
             .add(
                 PaintingVariants.KEBAB,
                 PaintingVariants.AZTEC,

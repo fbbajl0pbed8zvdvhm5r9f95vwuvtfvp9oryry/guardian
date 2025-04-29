@@ -172,10 +172,8 @@ public class AdvancementsScreen extends Screen implements ClientAdvancementManag
         if (advancementTab == null) {
             context.fill(x + 9, y + 18, x + 9 + 234, y + 18 + 113, -16777216);
             int i = x + 9 + 117;
-            context.goUpLayer();
             context.drawCenteredTextWithShadow(this.textRenderer, EMPTY_TEXT, i, y + 18 + 56 - 9 / 2, Colors.WHITE);
             context.drawCenteredTextWithShadow(this.textRenderer, SAD_LABEL_TEXT, i, y + 18 + 113 - 9, Colors.WHITE);
-            context.popLayer();
         } else {
             advancementTab.render(context, x + 9, y + 18);
         }
@@ -183,24 +181,17 @@ public class AdvancementsScreen extends Screen implements ClientAdvancementManag
 
     public void drawWindow(DrawContext context, int x, int y) {
         context.drawTexture(RenderPipelines.GUI_TEXTURED, WINDOW_TEXTURE, x, y, 0.0F, 0.0F, 252, 140, 256, 256);
-        context.pushCheckpoint();
         if (this.tabs.size() > 1) {
-            context.goUpLayer();
-
             for (AdvancementTab advancementTab : this.tabs.values()) {
                 advancementTab.drawBackground(context, x, y, advancementTab == this.selectedTab);
             }
-
-            context.goUpLayer();
 
             for (AdvancementTab advancementTab2 : this.tabs.values()) {
                 advancementTab2.drawIcon(context, x, y);
             }
         }
 
-        context.goUpLayer();
-        context.drawText(this.textRenderer, this.selectedTab != null ? this.selectedTab.getTitle() : ADVANCEMENTS_TEXT, x + 8, y + 6, 4210752, false);
-        context.popCheckpoint();
+        context.drawText(this.textRenderer, this.selectedTab != null ? this.selectedTab.getTitle() : ADVANCEMENTS_TEXT, x + 8, y + 6, Colors.DARK_GRAY, false);
     }
 
     private void drawWidgetTooltip(DrawContext context, int mouseX, int mouseY, int x, int y) {

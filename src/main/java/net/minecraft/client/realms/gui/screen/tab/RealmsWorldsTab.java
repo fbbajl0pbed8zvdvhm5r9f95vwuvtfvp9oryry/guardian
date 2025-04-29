@@ -114,7 +114,7 @@ class RealmsWorldsTab extends GridScreenTab implements RealmsUpdatableTab {
     @Override
     public void update(RealmsServer server) {
         this.server = server;
-        this.optionsButton.active = !server.expired;
+        this.optionsButton.active = !server.expired && !this.isMinigame();
         this.resetButton.active = !server.expired;
         if (this.isMinigame()) {
             this.resetButton.setMessage(Text.translatable("mco.configure.world.buttons.switchminigame"));

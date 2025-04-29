@@ -51,7 +51,7 @@ public class AnyBlockUseCriterion extends AbstractCriterion<AnyBlockUseCriterion
         @Override
         public void validate(LootContextPredicateValidator validator) {
             AbstractCriterion.Conditions.super.validate(validator);
-            this.location.ifPresent(location -> validator.validate(location, LootContextTypes.ADVANCEMENT_LOCATION, ".location"));
+            this.location.ifPresent(location -> validator.validate(location, LootContextTypes.ADVANCEMENT_LOCATION, "location"));
         }
     }
 }

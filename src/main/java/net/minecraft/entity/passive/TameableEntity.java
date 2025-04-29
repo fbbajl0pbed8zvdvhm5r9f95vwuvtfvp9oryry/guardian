@@ -20,13 +20,14 @@ import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.scoreboard.Team;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
@@ -60,20 +61,20 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
+    protected void writeCustomData(WriteView view) {
+        super.writeCustomData(view);
         LazyEntityReference<LivingEntity> lazyEntityReference = this.getOwnerReference();
         if (lazyEntityReference != null) {
-            lazyEntityReference.writeNbt(nbt, "Owner");
+            lazyEntityReference.writeData(view, "Owner");
         }
 
-        nbt.putBoolean("Sitting", this.sitting);
+        view.putBoolean("Sitting", this.sitting);
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
-        LazyEntityReference<LivingEntity> lazyEntityReference = LazyEntityReference.fromNbtOrPlayerName(nbt, "Owner", this.getWorld());
+    protected void readCustomData(ReadView view) {
+        super.readCustomData(view);
+        LazyEntityReference<LivingEntity> lazyEntityReference = LazyEntityReference.fromDataOrPlayerName(view, "Owner", this.getWorld());
         if (lazyEntityReference != null) {
             try {
                 this.dataTracker.set(OWNER_UUID, Optional.of(lazyEntityReference));
@@ -86,7 +87,7 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
             this.setTamed(false, true);
         }
 
-        this.sitting = nbt.getBoolean("Sitting", false);
+        this.sitting = view.getBoolean("Sitting", false);
         this.setInSittingPose(this.sitting);
     }
 

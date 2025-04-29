@@ -17,6 +17,8 @@ import net.minecraft.client.gui.widget.ThreePartsLayoutWidget;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
+import net.minecraft.util.Util;
+import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class AccessibilityOnboardingScreen extends Screen {
@@ -24,6 +26,7 @@ public class AccessibilityOnboardingScreen extends Screen {
     private static final Text NARRATOR_PROMPT = Text.translatable("accessibility.onboarding.screen.narrator");
     private static final int field_41838 = 4;
     private static final int field_41839 = 16;
+    private static final float field_60459 = 1000.0F;
     private final LogoDrawer logoDrawer;
     private final GameOptions gameOptions;
     private final boolean isNarratorUsable;
@@ -33,6 +36,9 @@ public class AccessibilityOnboardingScreen extends Screen {
     @Nullable
     private NarratedMultilineTextWidget textWidget;
     private final ThreePartsLayoutWidget layout = new ThreePartsLayoutWidget(this, this.yMargin(), 33);
+    private float fadeTime;
+    private boolean fading = true;
+    private float closeTime;
 
     public AccessibilityOnboardingScreen(GameOptions gameOptions, Runnable onClose) {
         super(TITLE_TEXT);
@@ -94,7 +100,7 @@ public class AccessibilityOnboardingScreen extends Screen {
 
     @Override
     public void close() {
-        this.saveAndRun(true, this.onClose);
+        this.closeTime = (float)Util.getMeasuringTimeMs();
     }
 
     private void setScreen(Screen screen) {
@@ -114,6 +120,38 @@ public class AccessibilityOnboardingScreen extends Screen {
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
         this.tickNarratorPrompt();
+        if (this.fadeTime == 0.0F && this.fading) {
+            this.fadeTime = (float)Util.getMeasuringTimeMs();
+        }
+
+        if (this.fadeTime > 0.0F) {
+            float f = ((float)Util.getMeasuringTimeMs() - this.fadeTime) / 2000.0F;
+            float g = 1.0F;
+            if (f >= 1.0F) {
+                this.fading = false;
+                this.fadeTime = 0.0F;
+            } else {
+                f = MathHelper.clamp(f, 0.0F, 1.0F);
+                g = MathHelper.clampedMap(f, 0.5F, 1.0F, 0.0F, 1.0F);
+            }
+
+            this.setWidgetAlpha(g);
+        }
+
+        if (this.closeTime > 0.0F) {
+            float h = 1.0F - ((float)Util.getMeasuringTimeMs() - this.closeTime) / 1000.0F;
+            float i = 0.0F;
+            if (h <= 0.0F) {
+                this.closeTime = 0.0F;
+                this.saveAndRun(true, this.onClose);
+            } else {
+                h = MathHelper.clamp(h, 0.0F, 1.0F);
+                i = MathHelper.clampedMap(h, 0.5F, 1.0F, 0.0F, 1.0F);
+            }
+
+            this.setWidgetAlpha(i);
+        }
+
         this.logoDrawer.draw(context, this.width, 1.0F);
     }
 

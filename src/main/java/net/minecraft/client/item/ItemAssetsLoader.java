@@ -1,7 +1,6 @@
 package net.minecraft.client.item;
 
 import com.google.gson.JsonElement;
-import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
@@ -22,6 +21,7 @@ import net.minecraft.resource.Resource;
 import net.minecraft.resource.ResourceFinder;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.StrictJsonParser;
 import net.minecraft.util.Util;
 import org.slf4j.Logger;
 
@@ -46,7 +46,7 @@ public class ItemAssetsLoader {
                                         ContextSwappableRegistryLookup contextSwappableRegistryLookup = new ContextSwappableRegistryLookup(immutable);
                                         DynamicOps<JsonElement> dynamicOps = contextSwappableRegistryLookup.createRegistryOps(JsonOps.INSTANCE);
                                         ItemAsset itemAsset = ItemAsset.CODEC
-                                            .parse(dynamicOps, JsonParser.parseReader(reader))
+                                            .parse(dynamicOps, StrictJsonParser.parse(reader))
                                             .ifError(
                                                 error -> LOGGER.error(
                                                     "Couldn't parse item model '{}' from pack '{}': {}", identifier2, itemResource.getPackId(), error.message()

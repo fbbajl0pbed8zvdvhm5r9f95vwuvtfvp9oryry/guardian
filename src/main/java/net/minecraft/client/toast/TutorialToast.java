@@ -86,7 +86,6 @@ public class TutorialToast implements Toast {
     public void draw(DrawContext context, TextRenderer textRenderer, long startTime) {
         int i = this.getHeight();
         context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, TEXTURE, 0, 0, this.getWidth(), i);
-        context.goUpLayer();
         this.type.drawIcon(context, 6, 6);
         int j = this.text.size() * 11;
         int k = 7 + (this.getTextHeight() - j) / 2;
@@ -96,7 +95,6 @@ public class TutorialToast implements Toast {
         }
 
         if (this.hasProgressBar) {
-            context.goUpLayer();
             int m = i - 4;
             context.fill(3, m, 157, m + 1, -1);
             int n;
@@ -107,10 +105,7 @@ public class TutorialToast implements Toast {
             }
 
             context.fill(3, m, (int)(3.0F + 154.0F * this.lastProgress), m + 1, n);
-            context.popLayer();
         }
-
-        context.popLayer();
     }
 
     public void hide() {

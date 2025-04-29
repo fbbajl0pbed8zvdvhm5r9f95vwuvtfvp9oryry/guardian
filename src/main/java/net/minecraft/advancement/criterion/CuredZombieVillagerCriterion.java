@@ -46,8 +46,8 @@ public class CuredZombieVillagerCriterion extends AbstractCriterion<CuredZombieV
         @Override
         public void validate(LootContextPredicateValidator validator) {
             AbstractCriterion.Conditions.super.validate(validator);
-            validator.validateEntityPredicate(this.zombie, ".zombie");
-            validator.validateEntityPredicate(this.villager, ".villager");
+            validator.validateEntityPredicate(this.zombie, "zombie");
+            validator.validateEntityPredicate(this.villager, "villager");
         }
     }
 }

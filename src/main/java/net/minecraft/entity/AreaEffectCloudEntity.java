@@ -16,14 +16,12 @@ import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.particle.EntityEffectParticleEffect;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
-import net.minecraft.registry.RegistryOps;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.Uuids;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
@@ -326,41 +324,39 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
     }
 
     @Override
-    protected void readCustomDataFromNbt(NbtCompound nbt) {
-        this.age = nbt.getInt("Age", 0);
-        this.duration = nbt.getInt("Duration", -1);
-        this.waitTime = nbt.getInt("WaitTime", 20);
-        this.reapplicationDelay = nbt.getInt("ReapplicationDelay", 20);
-        this.durationOnUse = nbt.getInt("DurationOnUse", 0);
-        this.radiusOnUse = nbt.getFloat("RadiusOnUse", 0.0F);
-        this.radiusGrowth = nbt.getFloat("RadiusPerTick", 0.0F);
-        this.setRadius(nbt.getFloat("Radius", 3.0F));
-        this.ownerUuid = nbt.get("Owner", Uuids.INT_STREAM_CODEC).orElse(null);
-        RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
-        this.setParticleType(nbt.get("custom_particle", ParticleTypes.TYPE_CODEC, registryOps).orElse(null));
-        this.setPotionContents(nbt.get("potion_contents", PotionContentsComponent.CODEC, registryOps).orElse(PotionContentsComponent.DEFAULT));
-        this.potionDurationScale = nbt.getFloat("potion_duration_scale", 1.0F);
+    protected void readCustomData(ReadView view) {
+        this.age = view.getInt("Age", 0);
+        this.duration = view.getInt("Duration", -1);
+        this.waitTime = view.getInt("WaitTime", 20);
+        this.reapplicationDelay = view.getInt("ReapplicationDelay", 20);
+        this.durationOnUse = view.getInt("DurationOnUse", 0);
+        this.radiusOnUse = view.getFloat("RadiusOnUse", 0.0F);
+        this.radiusGrowth = view.getFloat("RadiusPerTick", 0.0F);
+        this.setRadius(view.getFloat("Radius", 3.0F));
+        this.ownerUuid = view.read("Owner", Uuids.INT_STREAM_CODEC).orElse(null);
+        this.setParticleType(view.read("custom_particle", ParticleTypes.TYPE_CODEC).orElse(null));
+        this.setPotionContents(view.read("potion_contents", PotionContentsComponent.CODEC).orElse(PotionContentsComponent.DEFAULT));
+        this.potionDurationScale = view.getFloat("potion_duration_scale", 1.0F);
     }
 
     @Override
-    protected void writeCustomDataToNbt(NbtCompound nbt) {
-        nbt.putInt("Age", this.age);
-        nbt.putInt("Duration", this.duration);
-        nbt.putInt("WaitTime", this.waitTime);
-        nbt.putInt("ReapplicationDelay", this.reapplicationDelay);
-        nbt.putInt("DurationOnUse", this.durationOnUse);
-        nbt.putFloat("RadiusOnUse", this.radiusOnUse);
-        nbt.putFloat("RadiusPerTick", this.radiusGrowth);
-        nbt.putFloat("Radius", this.getRadius());
-        RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
-        nbt.putNullable("custom_particle", ParticleTypes.TYPE_CODEC, registryOps, this.customParticle);
-        nbt.putNullable("Owner", Uuids.INT_STREAM_CODEC, this.ownerUuid);
+    protected void writeCustomData(WriteView view) {
+        view.putInt("Age", this.age);
+        view.putInt("Duration", this.duration);
+        view.putInt("WaitTime", this.waitTime);
+        view.putInt("ReapplicationDelay", this.reapplicationDelay);
+        view.putInt("DurationOnUse", this.durationOnUse);
+        view.putFloat("RadiusOnUse", this.radiusOnUse);
+        view.putFloat("RadiusPerTick", this.radiusGrowth);
+        view.putFloat("Radius", this.getRadius());
+        view.putNullable("custom_particle", ParticleTypes.TYPE_CODEC, this.customParticle);
+        view.putNullable("Owner", Uuids.INT_STREAM_CODEC, this.ownerUuid);
         if (!this.potionContentsComponent.equals(PotionContentsComponent.DEFAULT)) {
-            nbt.put("potion_contents", PotionContentsComponent.CODEC, registryOps, this.potionContentsComponent);
+            view.put("potion_contents", PotionContentsComponent.CODEC, this.potionContentsComponent);
         }
 
         if (this.potionDurationScale != 1.0F) {
-            nbt.putFloat("potion_duration_scale", this.potionDurationScale);
+            view.putFloat("potion_duration_scale", this.potionDurationScale);
         }
     }
 

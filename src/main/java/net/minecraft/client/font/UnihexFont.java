@@ -356,7 +356,7 @@ public class UnihexFont implements Font {
         public static final MapCodec<UnihexFont.Loader> CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
                     Identifier.CODEC.fieldOf("hex_file").forGetter(loader -> loader.sizes),
-                    UnihexFont.DimensionOverride.CODEC.listOf().fieldOf("size_overrides").forGetter(loader -> loader.overrides)
+                    UnihexFont.DimensionOverride.CODEC.listOf().optionalFieldOf("size_overrides", List.of()).forGetter(loader -> loader.overrides)
                 )
                 .apply(instance, UnihexFont.Loader::new)
         );

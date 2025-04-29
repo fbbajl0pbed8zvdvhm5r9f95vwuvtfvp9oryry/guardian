@@ -40,7 +40,6 @@ public class TextRenderer {
     private static final float Z_INDEX = 0.001F;
     public static final float FORWARD_SHIFT = 0.003F;
     public static final int field_55090 = 0;
-    public static final int ARABIC_SHAPING_LETTERS_SHAPE = 8;
     /**
      * The font height of the text that is rendered by the text renderer.
      */
@@ -172,36 +171,31 @@ public class TextRenderer {
     public void drawWithOutline(
         OrderedText text, float x, float y, int color, int outlineColor, Matrix4f matrix, VertexConsumerProvider vertexConsumers, int light
     ) {
-        int i = tweakTransparency(outlineColor);
-        TextRenderer.Drawer drawer = new TextRenderer.Drawer(0.0F, 0.0F, i, false, TextRenderer.TextLayerType.NORMAL, light);
+        TextRenderer.Drawer drawer = new TextRenderer.Drawer(0.0F, 0.0F, outlineColor, false, TextRenderer.TextLayerType.NORMAL, light);
 
-        for (int j = -1; j <= 1; j++) {
-            for (int k = -1; k <= 1; k++) {
-                if (j != 0 || k != 0) {
+        for (int i = -1; i <= 1; i++) {
+            for (int j = -1; j <= 1; j++) {
+                if (i != 0 || j != 0) {
                     float[] fs = new float[]{x};
+                    int k = i;
                     int l = j;
-                    int m = k;
                     text.accept((index, style, codePoint) -> {
                         boolean bl = style.isBold();
                         FontStorage fontStorage = this.getFontStorage(style.getFont());
                         Glyph glyph = fontStorage.getGlyph(codePoint, this.validateAdvance);
-                        drawer.x = fs[0] + l * glyph.getShadowOffset();
-                        drawer.y = y + m * glyph.getShadowOffset();
+                        drawer.x = fs[0] + k * glyph.getShadowOffset();
+                        drawer.y = y + l * glyph.getShadowOffset();
                         fs[0] += glyph.getAdvance(bl);
-                        return drawer.accept(index, style.withColor(i), codePoint);
+                        return drawer.accept(index, style.withColor(outlineColor), codePoint);
                     });
                 }
             }
         }
 
         drawer.drawGlyphs(vertexConsumers, matrix);
-        TextRenderer.Drawer drawer2 = new TextRenderer.Drawer(x, y, tweakTransparency(color), false, TextRenderer.TextLayerType.POLYGON_OFFSET, light);
+        TextRenderer.Drawer drawer2 = new TextRenderer.Drawer(x, y, color, false, TextRenderer.TextLayerType.POLYGON_OFFSET, light);
         text.accept(drawer2);
         drawer2.drawLayer(x, vertexConsumers, matrix);
-    }
-
-    private static int tweakTransparency(int argb) {
-        return (argb & -67108864) == 0 ? ColorHelper.fullAlpha(argb) : argb;
     }
 
     private void drawInternal(
@@ -217,14 +211,12 @@ public class TextRenderer {
         int light,
         boolean mirror
     ) {
-        color = tweakTransparency(color);
         this.drawLayer(text, x, y, color, shadow, matrix, vertexConsumers, layerType, backgroundColor, light, mirror);
     }
 
     private TextRenderState buildStateInternal(
         String text, float x, float y, int color, boolean shadow, TextRenderer.TextLayerType layerType, int backgroundColor, int light, boolean swapZIndex
     ) {
-        color = tweakTransparency(color);
         return this.buildLayerState(text, x, y, color, shadow, layerType, backgroundColor, light, swapZIndex);
     }
 
@@ -241,14 +233,12 @@ public class TextRenderer {
         int light,
         boolean swapZIndex
     ) {
-        color = tweakTransparency(color);
         this.drawLayer(text, x, y, color, shadow, matrix, vertexConsumerProvider, layerType, backgroundColor, light, swapZIndex);
     }
 
     private TextRenderState buildStateInternal(
         OrderedText text, float x, float y, int color, boolean shadow, TextRenderer.TextLayerType layerType, int backgroundColor, int light, boolean swapZIndex
     ) {
-        color = tweakTransparency(color);
         return this.buildLayerState(text, x, y, color, shadow, layerType, backgroundColor, light, swapZIndex);
     }
 

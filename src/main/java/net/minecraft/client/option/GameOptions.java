@@ -9,9 +9,7 @@ import com.google.common.collect.Sets;
 import com.google.common.io.Files;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
-import com.google.gson.JsonParser;
 import com.google.gson.reflect.TypeToken;
-import com.google.gson.stream.JsonReader;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
@@ -21,7 +19,6 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
-import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -70,6 +67,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Arm;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.JsonHelper;
+import net.minecraft.util.LenientJsonParser;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
@@ -1420,8 +1418,7 @@ public class GameOptions {
                     public <T> void accept(String key, SimpleOption<T> option) {
                         String string = this.find(key);
                         if (string != null) {
-                            JsonReader jsonReader = new JsonReader(new StringReader(string.isEmpty() ? "\"\"" : string));
-                            JsonElement jsonElement = JsonParser.parseReader(jsonReader);
+                            JsonElement jsonElement = LenientJsonParser.parse(string.isEmpty() ? "\"\"" : string);
                             option.getCodec()
                                 .parse(JsonOps.INSTANCE, jsonElement)
                                 .ifError(error -> GameOptions.LOGGER.error("Error parsing option value {} for option {}: {}", string, option, error.message()))

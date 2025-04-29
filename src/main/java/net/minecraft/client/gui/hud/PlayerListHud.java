@@ -31,9 +31,11 @@ import net.minecraft.text.MutableText;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
 import net.minecraft.text.Texts;
+import net.minecraft.util.Colors;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Nullables;
+import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.GameMode;
 
@@ -192,7 +194,6 @@ public class PlayerListHud {
 
         if (list3 != null) {
             context.fill(scaledWindowWidth / 2 - w / 2 - 1, v - 1, scaledWindowWidth / 2 + w / 2 + 1, v + list3.size() * 9, Integer.MIN_VALUE);
-            context.goUpLayer();
 
             for (OrderedText orderedText3 : list3) {
                 int x = this.client.textRenderer.getWidth(orderedText3);
@@ -200,12 +201,10 @@ public class PlayerListHud {
                 v += 9;
             }
 
-            context.popLayer();
             v++;
         }
 
         context.fill(scaledWindowWidth / 2 - w / 2 - 1, v - 1, scaledWindowWidth / 2 + w / 2 + 1, v + o * 9, Integer.MIN_VALUE);
-        context.goUpLayer();
         int y = this.client.options.getTextBackgroundColor(553648127);
 
         for (int z = 0; z < n; z++) {
@@ -217,7 +216,6 @@ public class PlayerListHud {
             if (z < list.size()) {
                 PlayerListEntry playerListEntry2 = list.get(z);
                 PlayerListHud.ScoreDisplayEntry scoreDisplayEntry = list2.get(z);
-                context.goUpLayer();
                 GameProfile gameProfile = playerListEntry2.getProfile();
                 if (bl) {
                     PlayerEntity playerEntity = this.client.world.getPlayerByUuid(gameProfile.getId());
@@ -227,7 +225,7 @@ public class PlayerListHud {
                 }
 
                 context.drawTextWithShadow(
-                    this.client.textRenderer, scoreDisplayEntry.name, cb, db, playerListEntry2.getGameMode() == GameMode.SPECTATOR ? -1862270977 : -1
+                    this.client.textRenderer, scoreDisplayEntry.name, cb, db, playerListEntry2.getGameMode() == GameMode.SPECTATOR ? -1862270977 : Colors.WHITE
                 );
                 if (objective != null && playerListEntry2.getGameMode() != GameMode.SPECTATOR) {
                     int eb = cb + j + 1;
@@ -238,23 +236,18 @@ public class PlayerListHud {
                 }
 
                 this.renderLatencyIcon(context, t, cb - (bl ? 9 : 0), db, playerListEntry2);
-                context.popLayer();
             }
         }
 
-        context.popLayer();
         if (list4 != null) {
             v += o * 9 + 1;
             context.fill(scaledWindowWidth / 2 - w / 2 - 1, v - 1, scaledWindowWidth / 2 + w / 2 + 1, v + list4.size() * 9, Integer.MIN_VALUE);
-            context.goUpLayer();
 
             for (OrderedText orderedText4 : list4) {
                 int gb = this.client.textRenderer.getWidth(orderedText4);
                 context.drawTextWithShadow(this.client.textRenderer, orderedText4, scaledWindowWidth / 2 - gb / 2, v, -1);
                 v += 9;
             }
-
-            context.popLayer();
         }
     }
 
@@ -283,7 +276,7 @@ public class PlayerListHud {
         if (objective.getRenderType() == ScoreboardCriterion.RenderType.HEARTS) {
             this.renderHearts(y, left, right, uuid, context, scoreDisplayEntry.score);
         } else if (scoreDisplayEntry.formattedScore != null) {
-            context.drawTextWithShadow(this.client.textRenderer, scoreDisplayEntry.formattedScore, right - scoreDisplayEntry.scoreWidth, y, 16777215);
+            context.drawTextWithShadow(this.client.textRenderer, scoreDisplayEntry.formattedScore, right - scoreDisplayEntry.scoreWidth, y, Colors.WHITE);
         }
     }
 
@@ -307,7 +300,9 @@ public class PlayerListHud {
                     text2 = Text.literal(Float.toString(g));
                 }
 
-                context.drawTextWithShadow(this.client.textRenderer, text2, (right + left - this.client.textRenderer.getWidth(text2)) / 2, y, l);
+                context.drawTextWithShadow(
+                    this.client.textRenderer, text2, (right + left - this.client.textRenderer.getWidth(text2)) / 2, y, ColorHelper.fullAlpha(l)
+                );
             } else {
                 Identifier identifier = bl ? CONTAINER_HEART_BLINKING_TEXTURE : CONTAINER_HEART_TEXTURE;
 

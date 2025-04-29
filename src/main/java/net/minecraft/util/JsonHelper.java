@@ -9,6 +9,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSyntaxException;
+import com.google.gson.Strictness;
 import com.google.gson.internal.Streams;
 import com.google.gson.reflect.TypeToken;
 import com.google.gson.stream.JsonReader;
@@ -432,39 +433,34 @@ public class JsonHelper {
         return string;
     }
 
-    @Nullable
-    public static <T> T deserializeNullable(Gson gson, Reader reader, Class<T> type, boolean lenient) {
+    public static <T> T deserialize(Gson gson, Reader reader, Class<T> type) {
         try {
             JsonReader jsonReader = new JsonReader(reader);
-            jsonReader.setLenient(lenient);
-            return gson.getAdapter(type).read(jsonReader);
+            jsonReader.setStrictness(Strictness.STRICT);
+            T object = gson.getAdapter(type).read(jsonReader);
+            if (object == null) {
+                throw new JsonParseException("JSON data was null or empty");
+            } else {
+                return object;
+            }
         } catch (IOException iOException) {
             throw new JsonParseException(iOException);
         }
     }
 
-    public static <T> T deserialize(Gson gson, Reader reader, Class<T> type, boolean lenient) {
-        T object = deserializeNullable(gson, reader, type, lenient);
-        if (object == null) {
-            throw new JsonParseException("JSON data was null or empty");
-        } else {
-            return object;
-        }
-    }
-
     @Nullable
-    public static <T> T deserializeNullable(Gson gson, Reader reader, TypeToken<T> typeToken, boolean lenient) {
+    public static <T> T deserializeNullable(Gson gson, Reader reader, TypeToken<T> typeToken) {
         try {
             JsonReader jsonReader = new JsonReader(reader);
-            jsonReader.setLenient(lenient);
+            jsonReader.setStrictness(Strictness.STRICT);
             return gson.getAdapter(typeToken).read(jsonReader);
         } catch (IOException iOException) {
             throw new JsonParseException(iOException);
         }
     }
 
-    public static <T> T deserialize(Gson gson, Reader reader, TypeToken<T> typeToken, boolean lenient) {
-        T object = deserializeNullable(gson, reader, typeToken, lenient);
+    public static <T> T deserialize(Gson gson, Reader reader, TypeToken<T> typeToken) {
+        T object = deserializeNullable(gson, reader, typeToken);
         if (object == null) {
             throw new JsonParseException("JSON data was null or empty");
         } else {
@@ -473,50 +469,20 @@ public class JsonHelper {
     }
 
     @Nullable
-    public static <T> T deserialize(Gson gson, String content, TypeToken<T> typeToken, boolean lenient) {
-        return deserializeNullable(gson, new StringReader(content), typeToken, lenient);
-    }
-
-    public static <T> T deserialize(Gson gson, String content, Class<T> type, boolean lenient) {
-        return deserialize(gson, new StringReader(content), type, lenient);
-    }
-
-    @Nullable
-    public static <T> T deserializeNullable(Gson gson, String content, Class<T> type, boolean lenient) {
-        return deserializeNullable(gson, new StringReader(content), type, lenient);
-    }
-
-    public static <T> T deserialize(Gson gson, Reader reader, TypeToken<T> typeToken) {
-        return deserialize(gson, reader, typeToken, false);
-    }
-
-    @Nullable
     public static <T> T deserialize(Gson gson, String content, TypeToken<T> typeToken) {
-        return deserialize(gson, content, typeToken, false);
-    }
-
-    public static <T> T deserialize(Gson gson, Reader reader, Class<T> type) {
-        return deserialize(gson, reader, type, false);
+        return deserializeNullable(gson, new StringReader(content), typeToken);
     }
 
     public static <T> T deserialize(Gson gson, String content, Class<T> type) {
-        return deserialize(gson, content, type, false);
-    }
-
-    public static JsonObject deserialize(String content, boolean lenient) {
-        return deserialize(new StringReader(content), lenient);
-    }
-
-    public static JsonObject deserialize(Reader reader, boolean lenient) {
-        return deserialize(GSON, reader, JsonObject.class, lenient);
+        return deserialize(gson, new StringReader(content), type);
     }
 
     public static JsonObject deserialize(String content) {
-        return deserialize(content, false);
+        return deserialize(new StringReader(content));
     }
 
     public static JsonObject deserialize(Reader reader) {
-        return deserialize(reader, false);
+        return deserialize(GSON, reader, JsonObject.class);
     }
 
     public static JsonArray deserializeArray(String content) {
@@ -524,7 +490,7 @@ public class JsonHelper {
     }
 
     public static JsonArray deserializeArray(Reader reader) {
-        return deserialize(GSON, reader, JsonArray.class, false);
+        return deserialize(GSON, reader, JsonArray.class);
     }
 
     public static String toSortedString(JsonElement json) {

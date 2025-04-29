@@ -17,7 +17,6 @@ import net.minecraft.entity.decoration.AbstractDecorationEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket;
@@ -27,6 +26,8 @@ import net.minecraft.registry.tag.PaintingVariantTags;
 import net.minecraft.server.network.EntityTrackerEntry;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -131,18 +132,18 @@ public class PaintingEntity extends AbstractDecorationEntity {
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        nbt.put("facing", Direction.HORIZONTAL_QUARTER_TURNS_CODEC, this.facing);
-        super.writeCustomDataToNbt(nbt);
-        Variants.writeVariantToNbt(nbt, this.getVariant());
+    protected void writeCustomData(WriteView view) {
+        view.put("facing", Direction.HORIZONTAL_QUARTER_TURNS_CODEC, this.facing);
+        super.writeCustomData(view);
+        Variants.writeVariantToNbt(view, this.getVariant());
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        this.facing = nbt.get("facing", Direction.HORIZONTAL_QUARTER_TURNS_CODEC).orElse(Direction.SOUTH);
-        super.readCustomDataFromNbt(nbt);
+    protected void readCustomData(ReadView view) {
+        this.facing = view.read("facing", Direction.HORIZONTAL_QUARTER_TURNS_CODEC).orElse(Direction.SOUTH);
+        super.readCustomData(view);
         this.setFacing(this.facing);
-        Variants.readVariantFromNbt(nbt, this.getRegistryManager(), RegistryKeys.PAINTING_VARIANT).ifPresent(this::setVariant);
+        Variants.readVariantFromNbt(view, RegistryKeys.PAINTING_VARIANT).ifPresent(this::setVariant);
     }
 
     @Override

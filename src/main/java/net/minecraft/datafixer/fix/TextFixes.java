@@ -3,11 +3,11 @@ package net.minecraft.datafixer.fix;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
-import com.google.gson.JsonParser;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.DynamicOps;
 import java.util.Optional;
 import net.minecraft.util.JsonHelper;
+import net.minecraft.util.LenientJsonParser;
 
 public class TextFixes {
     private static final String EMPTY_TEXT = text("");
@@ -44,7 +44,7 @@ public class TextFixes {
             char d = string.charAt(string.length() - 1);
             if (c == '"' && d == '"' || c == '{' && d == '}' || c == '[' && d == ']') {
                 try {
-                    JsonElement jsonElement = JsonParser.parseString(string);
+                    JsonElement jsonElement = LenientJsonParser.parse(string);
                     if (jsonElement.isJsonPrimitive()) {
                         return text(jsonElement.getAsString());
                     }
@@ -62,7 +62,7 @@ public class TextFixes {
 
     public static Optional<String> getTranslate(String json) {
         try {
-            JsonElement jsonElement = JsonParser.parseString(json);
+            JsonElement jsonElement = LenientJsonParser.parse(json);
             if (jsonElement.isJsonObject()) {
                 JsonObject jsonObject = jsonElement.getAsJsonObject();
                 JsonElement jsonElement2 = jsonObject.get("translate");

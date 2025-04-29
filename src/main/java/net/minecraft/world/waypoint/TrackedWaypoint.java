@@ -72,7 +72,7 @@ public abstract class TrackedWaypoint implements Waypoint {
 
     public abstract double getRelativeYaw(World world, TrackedWaypoint.YawProvider yawProvider);
 
-    public abstract int getPitch(World world, TrackedWaypoint.PitchProvider cameraProvider);
+    public abstract TrackedWaypoint.Pitch getPitch(World world, TrackedWaypoint.PitchProvider cameraProvider);
 
     public abstract double squaredDistanceTo(Entity receiver);
 
@@ -113,12 +113,12 @@ public abstract class TrackedWaypoint implements Waypoint {
         }
 
         @Override
-        public int getPitch(World world, TrackedWaypoint.PitchProvider cameraProvider) {
+        public TrackedWaypoint.Pitch getPitch(World world, TrackedWaypoint.PitchProvider cameraProvider) {
             double d = cameraProvider.getPitch();
             if (d < -1.0) {
-                return -1;
+                return TrackedWaypoint.Pitch.DOWN;
             } else {
-                return d > 1.0 ? 1 : 0;
+                return d > 1.0 ? TrackedWaypoint.Pitch.UP : TrackedWaypoint.Pitch.NONE;
             }
         }
 
@@ -169,12 +169,12 @@ public abstract class TrackedWaypoint implements Waypoint {
         }
 
         @Override
-        public int getPitch(World world, TrackedWaypoint.PitchProvider cameraProvider) {
+        public TrackedWaypoint.Pitch getPitch(World world, TrackedWaypoint.PitchProvider cameraProvider) {
             double d = cameraProvider.getPitch();
             if (d < -1.0) {
-                return -1;
+                return TrackedWaypoint.Pitch.DOWN;
             } else {
-                return d > 1.0 ? 1 : 0;
+                return d > 1.0 ? TrackedWaypoint.Pitch.UP : TrackedWaypoint.Pitch.NONE;
             }
         }
 
@@ -207,14 +207,20 @@ public abstract class TrackedWaypoint implements Waypoint {
         }
 
         @Override
-        public int getPitch(World world, TrackedWaypoint.PitchProvider cameraProvider) {
-            return 0;
+        public TrackedWaypoint.Pitch getPitch(World world, TrackedWaypoint.PitchProvider cameraProvider) {
+            return TrackedWaypoint.Pitch.NONE;
         }
 
         @Override
         public double squaredDistanceTo(Entity receiver) {
             return Double.POSITIVE_INFINITY;
         }
+    }
+
+    public enum Pitch {
+        NONE,
+        UP,
+        DOWN;
     }
 
     public interface PitchProvider {
@@ -268,17 +274,29 @@ public abstract class TrackedWaypoint implements Waypoint {
         }
 
         @Override
-        public int getPitch(World world, TrackedWaypoint.PitchProvider cameraProvider) {
+        public TrackedWaypoint.Pitch getPitch(World world, TrackedWaypoint.PitchProvider cameraProvider) {
             Vec3d vec3d = cameraProvider.project(this.getSourcePos(world));
             boolean bl = vec3d.z > 1.0;
             double d = bl ? -vec3d.y : vec3d.y;
             if (d < -1.0) {
-                return -1;
-            } else if (d > 1.0) {
-                return 1;
-            } else {
-                return bl ? MathHelper.sign(vec3d.y) : 0;
+                return TrackedWaypoint.Pitch.DOWN;
             }
+
+            if (d > 1.0) {
+                return TrackedWaypoint.Pitch.UP;
+            }
+
+            if (bl) {
+                if (vec3d.y > 0.0) {
+                    return TrackedWaypoint.Pitch.UP;
+                }
+
+                if (vec3d.y < 0.0) {
+                    return TrackedWaypoint.Pitch.DOWN;
+                }
+            }
+
+            return TrackedWaypoint.Pitch.NONE;
         }
 
         @Override

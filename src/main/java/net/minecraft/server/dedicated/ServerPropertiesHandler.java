@@ -28,8 +28,10 @@ import net.minecraft.resource.DataConfiguration;
 import net.minecraft.resource.DataPackSettings;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.text.Text;
+import net.minecraft.text.TextCodecs;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.JsonHelper;
+import net.minecraft.util.StrictJsonParser;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
@@ -142,7 +144,11 @@ public class ServerPropertiesHandler extends AbstractPropertiesHandler<ServerPro
     private static Text parseResourcePackPrompt(String prompt) {
         if (!Strings.isNullOrEmpty(prompt)) {
             try {
-                return Text.Serialization.fromJson(prompt, DynamicRegistryManager.EMPTY);
+                JsonElement jsonElement = StrictJsonParser.parse(prompt);
+                return TextCodecs.CODEC
+                    .parse(DynamicRegistryManager.EMPTY.getOps(JsonOps.INSTANCE), jsonElement)
+                    .resultOrPartial(string2 -> LOGGER.warn("Failed to parse resource pack prompt '{}': {}", prompt, string2))
+                    .orElse(null);
             } catch (Exception exception) {
                 LOGGER.warn("Failed to parse resource pack prompt '{}'", prompt, exception);
             }

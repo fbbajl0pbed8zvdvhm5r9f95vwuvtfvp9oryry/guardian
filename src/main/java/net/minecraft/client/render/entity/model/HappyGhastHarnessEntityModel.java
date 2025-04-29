@@ -18,17 +18,19 @@ public class HappyGhastHarnessEntityModel extends EntityModel<HappyGhastEntityRe
 
     public HappyGhastHarnessEntityModel(ModelPart modelPart) {
         super(modelPart);
-        this.goggles = modelPart.getChild("goggles");
+        this.goggles = modelPart.getChild(EntityModelPartNames.GOGGLES);
     }
 
     public static TexturedModelData getTexturedModelData(boolean baby) {
         ModelData modelData = new ModelData();
         ModelPartData modelPartData = modelData.getRoot();
         modelPartData.addChild(
-            "harness", ModelPartBuilder.create().uv(0, 0).cuboid(-8.0F, -16.0F, -8.0F, 16.0F, 16.0F, 16.0F), ModelTransform.origin(0.0F, 24.0F, 0.0F)
+            EntityModelPartNames.HARNESS,
+            ModelPartBuilder.create().uv(0, 0).cuboid(-8.0F, -16.0F, -8.0F, 16.0F, 16.0F, 16.0F),
+            ModelTransform.origin(0.0F, 24.0F, 0.0F)
         );
         modelPartData.addChild(
-            "goggles",
+            EntityModelPartNames.GOGGLES,
             ModelPartBuilder.create().uv(0, 32).cuboid(-8.0F, -2.5F, -2.5F, 16.0F, 5.0F, 5.0F, new Dilation(0.15F)),
             ModelTransform.origin(0.0F, 14.0F, -5.5F)
         );

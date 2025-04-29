@@ -1,6 +1,7 @@
 package net.minecraft.block.entity;
 
 import com.google.common.collect.Lists;
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
@@ -26,19 +27,24 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.registry.Registries;
-import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.EntityTypeTags;
 import net.minecraft.server.network.DebugInfoSender;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.storage.NbtWriteView;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
+import net.minecraft.util.ErrorReporter;
 import net.minecraft.util.annotation.Debug;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
+import org.slf4j.Logger;
 
 public class BeehiveBlockEntity extends BlockEntity {
+    static final Logger LOGGER = LogUtils.getLogger();
     private static final String FLOWER_POS_KEY = "flower_pos";
     private static final String BEES_KEY = "bees";
     static final List<String> IRRELEVANT_BEE_NBT_KEYS = Arrays.asList(
@@ -279,18 +285,18 @@ public class BeehiveBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
-        super.readNbt(nbt, registries);
+    protected void readData(ReadView view) {
+        super.readData(view);
         this.bees.clear();
-        nbt.get("bees", BeehiveBlockEntity.BeeData.LIST_CODEC).orElse(List.of()).forEach(this::addBee);
-        this.flowerPos = nbt.get("flower_pos", BlockPos.CODEC).orElse(null);
+        view.read("bees", BeehiveBlockEntity.BeeData.LIST_CODEC).orElse(List.of()).forEach(this::addBee);
+        this.flowerPos = view.read("flower_pos", BlockPos.CODEC).orElse(null);
     }
 
     @Override
-    protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
-        super.writeNbt(nbt, registries);
-        nbt.put("bees", BeehiveBlockEntity.BeeData.LIST_CODEC, this.createBeesData());
-        nbt.putNullable("flower_pos", BlockPos.CODEC, this.flowerPos);
+    protected void writeData(WriteView view) {
+        super.writeData(view);
+        view.put("bees", BeehiveBlockEntity.BeeData.LIST_CODEC, this.createBeesData());
+        view.putNullable("flower_pos", BlockPos.CODEC, this.flowerPos);
     }
 
     @Override
@@ -308,9 +314,9 @@ public class BeehiveBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void removeFromCopiedStackNbt(NbtCompound nbt) {
-        super.removeFromCopiedStackNbt(nbt);
-        nbt.remove("bees");
+    public void removeFromCopiedStackData(WriteView view) {
+        super.removeFromCopiedStackData(view);
+        view.remove("bees");
     }
 
     private List<BeehiveBlockEntity.BeeData> createBeesData() {
@@ -360,11 +366,14 @@ public class BeehiveBlockEntity extends BlockEntity {
         );
 
         public static BeehiveBlockEntity.BeeData of(Entity entity) {
-            NbtCompound nbtCompound = new NbtCompound();
-            entity.saveNbt(nbtCompound);
-            BeehiveBlockEntity.IRRELEVANT_BEE_NBT_KEYS.forEach(nbtCompound::remove);
-            boolean bl = nbtCompound.getBoolean("HasNectar", false);
-            return new BeehiveBlockEntity.BeeData(NbtComponent.of(nbtCompound), 0, bl ? 2400 : 600);
+            try (ErrorReporter.Logging logging = new ErrorReporter.Logging(entity.getErrorReporterContext(), BeehiveBlockEntity.LOGGER)) {
+                NbtWriteView nbtWriteView = NbtWriteView.create(logging, entity.getRegistryManager());
+                entity.saveData(nbtWriteView);
+                BeehiveBlockEntity.IRRELEVANT_BEE_NBT_KEYS.forEach(nbtWriteView::remove);
+                NbtCompound nbtCompound = nbtWriteView.getNbt();
+                boolean bl = nbtCompound.getBoolean("HasNectar", false);
+                return new BeehiveBlockEntity.BeeData(NbtComponent.of(nbtCompound), 0, bl ? 2400 : 600);
+            }
         }
 
         public static BeehiveBlockEntity.BeeData create(int ticksInHive) {

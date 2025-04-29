@@ -59,16 +59,12 @@ public class StonecutterScreen extends HandledScreen<StonecutterScreenHandler> {
         context.drawTexture(RenderPipelines.GUI_TEXTURED, TEXTURE, i, j, 0.0F, 0.0F, this.backgroundWidth, this.backgroundHeight, 256, 256);
         int k = (int)(41.0F * this.scrollAmount);
         Identifier identifier = this.shouldScroll() ? SCROLLER_TEXTURE : SCROLLER_DISABLED_TEXTURE;
-        context.goUpLayer();
         context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, i + 119, j + 15 + k, 12, 15);
-        context.popLayer();
         int l = this.x + 52;
         int m = this.y + 14;
         int n = this.scrollOffset + 12;
         this.renderRecipeBackground(context, mouseX, mouseY, l, m, n);
-        context.goUpLayer();
         this.renderRecipeIcons(context, l, m, n);
-        context.popLayer();
     }
 
     @Override

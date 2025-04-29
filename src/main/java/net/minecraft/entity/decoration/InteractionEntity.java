@@ -18,9 +18,10 @@ import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Uuids;
@@ -58,22 +59,22 @@ public class InteractionEntity extends Entity implements Attackable, Targeter {
     }
 
     @Override
-    protected void readCustomDataFromNbt(NbtCompound nbt) {
-        this.setInteractionWidth(nbt.getFloat("width", 1.0F));
-        this.setInteractionHeight(nbt.getFloat("height", 1.0F));
-        this.attack = nbt.get("attack", InteractionEntity.Interaction.CODEC).orElse(null);
-        this.interaction = nbt.get("interaction", InteractionEntity.Interaction.CODEC).orElse(null);
-        this.setResponse(nbt.getBoolean("response", false));
+    protected void readCustomData(ReadView view) {
+        this.setInteractionWidth(view.getFloat("width", 1.0F));
+        this.setInteractionHeight(view.getFloat("height", 1.0F));
+        this.attack = view.read("attack", InteractionEntity.Interaction.CODEC).orElse(null);
+        this.interaction = view.read("interaction", InteractionEntity.Interaction.CODEC).orElse(null);
+        this.setResponse(view.getBoolean("response", false));
         this.setBoundingBox(this.calculateBoundingBox());
     }
 
     @Override
-    protected void writeCustomDataToNbt(NbtCompound nbt) {
-        nbt.putFloat("width", this.getInteractionWidth());
-        nbt.putFloat("height", this.getInteractionHeight());
-        nbt.putNullable("attack", InteractionEntity.Interaction.CODEC, this.attack);
-        nbt.putNullable("interaction", InteractionEntity.Interaction.CODEC, this.interaction);
-        nbt.putBoolean("response", this.shouldRespond());
+    protected void writeCustomData(WriteView view) {
+        view.putFloat("width", this.getInteractionWidth());
+        view.putFloat("height", this.getInteractionHeight());
+        view.putNullable("attack", InteractionEntity.Interaction.CODEC, this.attack);
+        view.putNullable("interaction", InteractionEntity.Interaction.CODEC, this.interaction);
+        view.putBoolean("response", this.shouldRespond());
     }
 
     @Override

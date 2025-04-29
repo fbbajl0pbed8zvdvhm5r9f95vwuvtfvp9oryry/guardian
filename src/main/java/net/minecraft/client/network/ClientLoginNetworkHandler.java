@@ -221,7 +221,7 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketListener {
 
     @Override
     public void onDisconnect(LoginDisconnectS2CPacket packet) {
-        this.connection.disconnect(packet.getReason());
+        this.connection.disconnect(packet.reason());
     }
 
     @Override

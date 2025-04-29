@@ -29,7 +29,6 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.Monster;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.predicate.entity.EntityPredicates;
@@ -39,6 +38,8 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -755,17 +756,17 @@ public class EnderDragonEntity extends MobEntity implements Monster {
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
-        nbt.putInt("DragonPhase", this.phaseManager.getCurrent().getType().getTypeId());
-        nbt.putInt("DragonDeathTime", this.ticksSinceDeath);
+    protected void writeCustomData(WriteView view) {
+        super.writeCustomData(view);
+        view.putInt("DragonPhase", this.phaseManager.getCurrent().getType().getTypeId());
+        view.putInt("DragonDeathTime", this.ticksSinceDeath);
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
-        nbt.getInt("DragonPhase").ifPresent(phase -> this.phaseManager.setPhase(PhaseType.getFromId(phase)));
-        this.ticksSinceDeath = nbt.getInt("DragonDeathTime", 0);
+    protected void readCustomData(ReadView view) {
+        super.readCustomData(view);
+        view.getOptionalInt("DragonPhase").ifPresent(phase -> this.phaseManager.setPhase(PhaseType.getFromId(phase)));
+        this.ticksSinceDeath = view.getInt("DragonDeathTime", 0);
     }
 
     @Override

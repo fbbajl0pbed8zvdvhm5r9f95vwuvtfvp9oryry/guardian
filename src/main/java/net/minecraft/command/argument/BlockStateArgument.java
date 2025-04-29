@@ -1,5 +1,6 @@
 package net.minecraft.command.argument;
 
+import com.mojang.logging.LogUtils;
 import java.util.Set;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
@@ -9,11 +10,17 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.pattern.CachedBlockPosition;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtHelper;
+import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.state.property.Property;
+import net.minecraft.storage.NbtReadView;
+import net.minecraft.storage.NbtWriteView;
+import net.minecraft.util.ErrorReporter;
 import net.minecraft.util.math.BlockPos;
+import org.slf4j.Logger;
 
 public class BlockStateArgument implements Predicate<CachedBlockPosition> {
+    private static final Logger LOGGER = LogUtils.getLogger();
     private final BlockState state;
     private final Set<Property<?>> properties;
     @Nullable
@@ -73,13 +80,21 @@ public class BlockStateArgument implements Predicate<CachedBlockPosition> {
         if (this.data != null) {
             BlockEntity blockEntity = world.getBlockEntity(pos);
             if (blockEntity != null) {
-                NbtCompound nbtCompound = blockEntity.createNbt(world.getRegistryManager());
-                blockEntity.read(this.data, world.getRegistryManager());
-                NbtCompound nbtCompound2 = blockEntity.createNbt(world.getRegistryManager());
-                if (!nbtCompound2.equals(nbtCompound)) {
-                    bl = true;
-                    blockEntity.markDirty();
-                    world.getChunkManager().markForUpdate(pos);
+                try (ErrorReporter.Logging logging = new ErrorReporter.Logging(LOGGER)) {
+                    RegistryWrapper.WrapperLookup wrapperLookup = world.getRegistryManager();
+                    ErrorReporter errorReporter = logging.makeChild(blockEntity.getReporterContext());
+                    NbtWriteView nbtWriteView = NbtWriteView.create(errorReporter.makeChild(() -> "(before)"), wrapperLookup);
+                    blockEntity.writeDataWithoutId(nbtWriteView);
+                    NbtCompound nbtCompound = nbtWriteView.getNbt();
+                    blockEntity.read(NbtReadView.create(logging, wrapperLookup, this.data));
+                    NbtWriteView nbtWriteView2 = NbtWriteView.create(errorReporter.makeChild(() -> "(after)"), wrapperLookup);
+                    blockEntity.writeDataWithoutId(nbtWriteView2);
+                    NbtCompound nbtCompound2 = nbtWriteView2.getNbt();
+                    if (!nbtCompound2.equals(nbtCompound)) {
+                        bl = true;
+                        blockEntity.markDirty();
+                        world.getChunkManager().markForUpdate(pos);
+                    }
                 }
             }
         }

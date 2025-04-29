@@ -1,8 +1,5 @@
 package net.minecraft.client.gui.hud.bar;
 
-import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
-import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
-import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
@@ -14,24 +11,21 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import net.minecraft.world.waypoint.TrackedWaypoint;
 import net.minecraft.world.waypoint.Waypoint;
 
 @Environment(EnvType.CLIENT)
 public class LocatorBar implements Bar {
     private static final Identifier BACKGROUND = Identifier.ofVanilla("hud/locator_bar_background");
-    private static final Int2ObjectMap<Identifier> ARROWS = new Int2ObjectArrayMap<>(
-        Map.of(1, Identifier.ofVanilla("hud/locator_bar_arrow_up"), -1, Identifier.ofVanilla("hud/locator_bar_arrow_down"))
-    );
+    private static final Identifier ARROW_UP = Identifier.ofVanilla("hud/locator_bar_arrow_up");
+    private static final Identifier ARROW_DOWN = Identifier.ofVanilla("hud/locator_bar_arrow_down");
     private static final int field_59852 = 9;
     private static final int field_59854 = 60;
     private static final int field_59855 = 7;
     private static final int field_59856 = 5;
     private static final int field_60309 = 1;
-    private static final int field_59857 = 2;
-    private static final int field_59858 = 14;
-    private static final int field_59859 = 9;
+    private static final int field_60453 = 1;
     private final MinecraftClient client;
-    private float time;
 
     public LocatorBar(MinecraftClient client) {
         this.client = client;
@@ -46,9 +40,7 @@ public class LocatorBar implements Bar {
 
     @Override
     public void renderAddons(DrawContext context, RenderTickCounter tickCounter) {
-        this.time = this.time + tickCounter.getDynamicDeltaTicks();
         int i = this.getCenterY(this.client.getWindow());
-        int j = this.time % 14.0F > 9.0F ? 7 : 0;
         World world = this.client.cameraEntity.getWorld();
         this.client
             .player
@@ -60,12 +52,12 @@ public class LocatorBar implements Bar {
                     if (!waypoint.getSource().left().map(uuid -> uuid.equals(this.client.cameraEntity.getUuid())).orElse(false)) {
                         double d = waypoint.getRelativeYaw(world, this.client.gameRenderer.getCamera());
                         if (!(d <= -61.0) && !(d > 60.0)) {
-                            int k = MathHelper.ceil((context.getScaledWindowWidth() - 9) / 2.0F);
+                            int j = MathHelper.ceil((context.getScaledWindowWidth() - 9) / 2.0F);
                             Waypoint.Config config = waypoint.getConfig();
                             WaypointStyleAsset waypointStyleAsset = this.client.getWaypointStyleAssetManager().get(config.style);
                             float f = MathHelper.sqrt((float)waypoint.squaredDistanceTo(this.client.cameraEntity));
                             Identifier identifier = waypointStyleAsset.getSpriteForDistance(f);
-                            int l = config.color
+                            int k = config.color
                                 .orElseGet(
                                     () -> waypoint.getSource()
                                         .map(
@@ -73,12 +65,21 @@ public class LocatorBar implements Bar {
                                             name -> ColorHelper.withBrightness(ColorHelper.withAlpha(255, name.hashCode()), 0.9F)
                                         )
                                 );
-                            int m = (int)(d * 173.0 / 2.0 / 60.0);
-                            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, k + m, i - 2, 9, 9, l);
-                            int n = waypoint.getPitch(world, this.client.gameRenderer);
-                            if (n != 0) {
-                                int o = n < 0 ? 9 : -5;
-                                context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, ARROWS.get(n), 14, 5, j, 0, k + m + 1, i + o - 1, 7, 5);
+                            int l = (int)(d * 173.0 / 2.0 / 60.0);
+                            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, j + l, i - 2, 9, 9, k);
+                            TrackedWaypoint.Pitch pitch = waypoint.getPitch(world, this.client.gameRenderer);
+                            if (pitch != TrackedWaypoint.Pitch.NONE) {
+                                int m;
+                                Identifier identifier2;
+                                if (pitch == TrackedWaypoint.Pitch.DOWN) {
+                                    m = 6;
+                                    identifier2 = ARROW_DOWN;
+                                } else {
+                                    m = -6;
+                                    identifier2 = ARROW_UP;
+                                }
+
+                                context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier2, j + l + 1, i + m, 7, 5);
                             }
                         }
                     }

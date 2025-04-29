@@ -3,7 +3,6 @@ package net.minecraft.entity.mob;
 import java.util.EnumSet;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
@@ -18,13 +17,16 @@ import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.FireballEntity;
-import net.minecraft.nbt.NbtCompound;
+import net.minecraft.fluid.FluidState;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.DamageTypeTags;
+import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -164,15 +166,15 @@ public class GhastEntity extends MobEntity implements Monster {
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
-        nbt.putByte("ExplosionPower", (byte)this.fireballStrength);
+    protected void writeCustomData(WriteView view) {
+        super.writeCustomData(view);
+        view.putByte("ExplosionPower", (byte)this.fireballStrength);
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
-        this.fireballStrength = nbt.getByte("ExplosionPower", (byte)1);
+    protected void readCustomData(ReadView view) {
+        super.readCustomData(view);
+        this.fireballStrength = view.getByte("ExplosionPower", (byte)1);
     }
 
     @Override
@@ -348,7 +350,7 @@ public class GhastEntity extends MobEntity implements Monster {
             Box box2 = box.offset(movement);
             if (this.happy) {
                 for (BlockPos blockPos : BlockPos.iterate(box2.expand(1.0))) {
-                    if (!this.canPassThrough(this.ghast.getWorld(), blockPos, false, false)) {
+                    if (!this.canPassThrough(this.ghast.getWorld(), null, null, blockPos, false, false)) {
                         return false;
                     }
                 }
@@ -359,23 +361,42 @@ public class GhastEntity extends MobEntity implements Monster {
             Vec3d vec3d = this.ghast.getPos();
             Vec3d vec3d2 = vec3d.add(movement);
             return BlockView.collectCollisionsBetween(
-                vec3d, vec3d2, box2, (pos, version) -> box.contains(pos) ? true : this.canPassThrough(this.ghast.getWorld(), pos, bl, bl2)
+                vec3d, vec3d2, box2, (pos, version) -> box.contains(pos) ? true : this.canPassThrough(this.ghast.getWorld(), vec3d, vec3d2, pos, bl, bl2)
             );
         }
 
-        private boolean canPassThrough(BlockView world, BlockPos pos, boolean waterAllowed, boolean lavaAllowed) {
-            BlockState blockState = world.getBlockState(pos);
+        private boolean canPassThrough(
+            BlockView world, @Nullable Vec3d oldPos, @Nullable Vec3d newPos, BlockPos blockPos, boolean waterAllowed, boolean lavaAllowed
+        ) {
+            BlockState blockState = world.getBlockState(blockPos);
             if (blockState.isAir()) {
                 return true;
-            } else if (!this.happy) {
-                return blockState.getCollisionShape(world, pos).isEmpty();
-            } else if (blockState.isOf(Blocks.WATER)) {
-                return waterAllowed;
-            } else if (blockState.isOf(Blocks.LAVA)) {
-                return lavaAllowed;
-            } else {
-                return blockState.isIn(BlockTags.HAPPY_GHAST_AVOIDS) ? false : blockState.getCollisionShape(world, pos).isEmpty();
             }
+
+            boolean bl = oldPos != null && newPos != null;
+            boolean bl2 = bl
+                ? !this.ghast.collides(oldPos, newPos, blockState.getCollisionShape(world, blockPos).offset(new Vec3d(blockPos)).getBoundingBoxes())
+                : blockState.getCollisionShape(world, blockPos).isEmpty();
+            if (!this.happy) {
+                return bl2;
+            }
+
+            if (blockState.isIn(BlockTags.HAPPY_GHAST_AVOIDS)) {
+                return false;
+            }
+
+            FluidState fluidState = world.getFluidState(blockPos);
+            if (!fluidState.isEmpty() && (!bl || this.ghast.collidesWithFluid(fluidState, blockPos, oldPos, newPos))) {
+                if (fluidState.isIn(FluidTags.WATER)) {
+                    return waterAllowed;
+                }
+
+                if (fluidState.isIn(FluidTags.LAVA)) {
+                    return lavaAllowed;
+                }
+            }
+
+            return bl2;
         }
     }
 

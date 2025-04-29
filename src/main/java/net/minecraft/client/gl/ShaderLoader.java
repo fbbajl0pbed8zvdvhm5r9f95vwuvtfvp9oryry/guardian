@@ -4,7 +4,6 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableMap.Builder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
-import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
 import com.mojang.blaze3d.pipeline.CompiledRenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
@@ -37,6 +36,7 @@ import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.SinglePreparationResourceReloader;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.InvalidIdentifierException;
+import net.minecraft.util.StrictJsonParser;
 import net.minecraft.util.path.PathUtil;
 import net.minecraft.util.profiler.Profiler;
 import org.apache.commons.io.IOUtils;
@@ -131,7 +131,7 @@ public class ShaderLoader extends SinglePreparationResourceReloader<ShaderLoader
         Identifier identifier = POST_EFFECT_FINDER.toResourceId(id);
 
         try (Reader reader = resource.getReader()) {
-            JsonElement jsonElement = JsonParser.parseReader(reader);
+            JsonElement jsonElement = StrictJsonParser.parse(reader);
             builder.put(identifier, PostEffectPipeline.CODEC.parse(JsonOps.INSTANCE, jsonElement).getOrThrow(JsonSyntaxException::new));
         } catch (IOException | JsonParseException exception) {
             LOGGER.error("Failed to parse post chain at {}", id, exception);

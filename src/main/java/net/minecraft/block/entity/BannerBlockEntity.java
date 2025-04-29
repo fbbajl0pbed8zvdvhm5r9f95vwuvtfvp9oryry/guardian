@@ -10,11 +10,10 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.BannerPatternsComponent;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
-import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextCodecs;
 import net.minecraft.util.DyeColor;
@@ -50,22 +49,20 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
     }
 
     @Override
-    protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
-        super.writeNbt(nbt, registries);
-        RegistryOps<NbtElement> registryOps = registries.getOps(NbtOps.INSTANCE);
+    protected void writeData(WriteView view) {
+        super.writeData(view);
         if (!this.patterns.equals(BannerPatternsComponent.DEFAULT)) {
-            nbt.put("patterns", BannerPatternsComponent.CODEC, registryOps, this.patterns);
+            view.put("patterns", BannerPatternsComponent.CODEC, this.patterns);
         }
 
-        nbt.putNullable("CustomName", TextCodecs.CODEC, registryOps, this.customName);
+        view.putNullable("CustomName", TextCodecs.CODEC, this.customName);
     }
 
     @Override
-    protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
-        super.readNbt(nbt, registries);
-        this.customName = tryParseCustomName(nbt.get("CustomName"), registries);
-        RegistryOps<NbtElement> registryOps = registries.getOps(NbtOps.INSTANCE);
-        this.patterns = nbt.get("patterns", BannerPatternsComponent.CODEC, registryOps).orElse(BannerPatternsComponent.DEFAULT);
+    protected void readData(ReadView view) {
+        super.readData(view);
+        this.customName = tryParseCustomName(view, "CustomName");
+        this.patterns = view.read("patterns", BannerPatternsComponent.CODEC).orElse(BannerPatternsComponent.DEFAULT);
     }
 
     public BlockEntityUpdateS2CPacket toUpdatePacket() {
@@ -106,9 +103,9 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
     }
 
     @Override
-    public void removeFromCopiedStackNbt(NbtCompound nbt) {
-        nbt.remove("patterns");
-        nbt.remove("CustomName");
+    public void removeFromCopiedStackData(WriteView view) {
+        view.remove("patterns");
+        view.remove("CustomName");
     }
 }
 

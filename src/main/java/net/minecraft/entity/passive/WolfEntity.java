@@ -53,7 +53,6 @@ import net.minecraft.item.DyeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.ItemStackParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.Registry;
@@ -66,6 +65,8 @@ import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Hand;
@@ -225,25 +226,25 @@ public class WolfEntity extends TameableEntity implements Angerable {
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
-        nbt.put("CollarColor", DyeColor.INDEX_CODEC, this.getCollarColor());
-        Variants.writeVariantToNbt(nbt, this.getVariant());
-        this.writeAngerToNbt(nbt);
+    protected void writeCustomData(WriteView view) {
+        super.writeCustomData(view);
+        view.put("CollarColor", DyeColor.INDEX_CODEC, this.getCollarColor());
+        Variants.writeVariantToNbt(view, this.getVariant());
+        this.writeAngerToData(view);
         this.getSoundVariant()
             .getKey()
             .ifPresent(
-                soundVariant -> nbt.put("sound_variant", RegistryKey.createCodec(RegistryKeys.WOLF_SOUND_VARIANT), (RegistryKey<WolfSoundVariant>)soundVariant)
+                soundVariant -> view.put("sound_variant", RegistryKey.createCodec(RegistryKeys.WOLF_SOUND_VARIANT), (RegistryKey<WolfSoundVariant>)soundVariant)
             );
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
-        Variants.readVariantFromNbt(nbt, this.getRegistryManager(), RegistryKeys.WOLF_VARIANT).ifPresent(this::setVariant);
-        this.setCollarColor(nbt.get("CollarColor", DyeColor.INDEX_CODEC).orElse(DEFAULT_COLLAR_COLOR));
-        this.readAngerFromNbt(this.getWorld(), nbt);
-        nbt.get("sound_variant", RegistryKey.createCodec(RegistryKeys.WOLF_SOUND_VARIANT))
+    protected void readCustomData(ReadView view) {
+        super.readCustomData(view);
+        Variants.readVariantFromNbt(view, RegistryKeys.WOLF_VARIANT).ifPresent(this::setVariant);
+        this.setCollarColor(view.read("CollarColor", DyeColor.INDEX_CODEC).orElse(DEFAULT_COLLAR_COLOR));
+        this.readAngerFromData(this.getWorld(), view);
+        view.read("sound_variant", RegistryKey.createCodec(RegistryKeys.WOLF_SOUND_VARIANT))
             .flatMap(
                 soundVariantKey -> this.getRegistryManager()
                     .getOrThrow(RegistryKeys.WOLF_SOUND_VARIANT)

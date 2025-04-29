@@ -8,6 +8,7 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.lwjgl.opengl.GL30;
 import org.lwjgl.opengl.GLCapabilities;
 import org.lwjgl.system.MemoryUtil;
 
@@ -51,7 +52,7 @@ public abstract class GpuBufferManager {
         private ByteBuffer mapBufferRange(BufferManager bufferManager, int usage, int buffer, int length) {
             int i = 0;
             if ((usage & 1) != 0) {
-                i |= 1;
+                i |= GL30.GL_MAP_READ_BIT;
             }
 
             if ((usage & 2) != 0) {

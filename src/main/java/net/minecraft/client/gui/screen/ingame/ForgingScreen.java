@@ -46,9 +46,7 @@ public abstract class ForgingScreen<T extends ForgingScreenHandler> extends Hand
     @Override
     protected void drawBackground(DrawContext context, float deltaTicks, int mouseX, int mouseY) {
         context.drawTexture(RenderPipelines.GUI_TEXTURED, this.texture, this.x, this.y, 0.0F, 0.0F, this.backgroundWidth, this.backgroundHeight, 256, 256);
-        context.goUpLayer();
         this.drawInvalidRecipeArrow(context, this.x, this.y);
-        context.popLayer();
     }
 
     protected abstract void drawInvalidRecipeArrow(DrawContext context, int x, int y);

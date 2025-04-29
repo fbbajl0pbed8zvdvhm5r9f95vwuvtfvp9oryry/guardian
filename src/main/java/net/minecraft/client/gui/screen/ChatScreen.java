@@ -187,7 +187,6 @@ public class ChatScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         context.fill(2, this.height - 14, this.width - 2, this.height - 2, this.client.options.getTextBackgroundColor(Integer.MIN_VALUE));
-        context.goUpLayer();
         this.client.inGameHud.getChatHud().render(context, this.client.inGameHud.getTicks(), mouseX, mouseY, true);
         this.chatField.render(context, mouseX, mouseY, deltaTicks);
         this.chatInputSuggestor.render(context, mouseX, mouseY);

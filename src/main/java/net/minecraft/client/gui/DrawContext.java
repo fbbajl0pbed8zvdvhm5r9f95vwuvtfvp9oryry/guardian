@@ -56,6 +56,7 @@ import net.minecraft.text.OrderedText;
 import net.minecraft.text.StringVisitable;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
+import net.minecraft.util.Colors;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
@@ -102,42 +103,12 @@ public class DrawContext {
         return this.client.getWindow().getScaledHeight();
     }
 
-    public void goUpLayer() {
-        this.state.goUpLayer();
-    }
-
-    public void goTopLayer() {
-        this.state.goTopLayer();
-    }
-
     public void createNewRootLayer() {
         this.state.createNewRootLayer();
     }
 
     public void applyBlur() {
         this.state.applyBlur();
-    }
-
-    public void goDownLayer() {
-        this.state.goDownLayer();
-    }
-
-    public void popLayer() {
-        this.state.popLayer();
-    }
-
-    public void popLayers(int count) {
-        for (int i = 0; i < count; i++) {
-            this.state.popLayer();
-        }
-    }
-
-    public void pushCheckpoint() {
-        this.state.pushCheckpoint();
-    }
-
-    public void popCheckpoint() {
-        this.state.popCheckpoint();
     }
 
     public Matrix3x2fStack getMatrices() {
@@ -243,8 +214,10 @@ public class DrawContext {
     }
 
     public void drawText(TextRenderer textRenderer, OrderedText text, int x, int y, int color, boolean shadow) {
-        TextRenderState textRenderState = textRenderer.buildState(text, x, y, color, shadow, TextRenderer.TextLayerType.NORMAL, 0, 15728880);
-        this.drawText(textRenderState, x, y);
+        if (ColorHelper.getAlpha(color) != 0) {
+            TextRenderState textRenderState = textRenderer.buildState(text, x, y, color, shadow, TextRenderer.TextLayerType.NORMAL, 0, 15728880);
+            this.drawText(textRenderState, x, y);
+        }
     }
 
     private void drawText(TextRenderState state, int x, int y) {
@@ -277,9 +250,7 @@ public class DrawContext {
             this.fill(x - 2, y - 2, x + width + 2, y + 9 + 2, ColorHelper.mix(i, color));
         }
 
-        this.goUpLayer();
         this.drawText(textRenderer, text, x, y, color, true);
-        this.popLayer();
     }
 
     public void drawBorder(int x, int y, int width, int height, int color) {
@@ -291,6 +262,10 @@ public class DrawContext {
 
     public void drawGuiTexture(RenderPipeline pipeline, Identifier sprite, int x, int y, int width, int height) {
         this.drawGuiTexture(pipeline, sprite, x, y, width, height, -1);
+    }
+
+    public void drawGuiTexture(RenderPipeline pipeline, Identifier sprite, int x, int y, int width, int height, float alpha) {
+        this.drawGuiTexture(pipeline, sprite, x, y, width, height, ColorHelper.withAlpha(alpha, Colors.WHITE));
     }
 
     public void drawGuiTexture(RenderPipeline pipeline, Identifier sprite, int x, int y, int width, int height, int color) {
@@ -721,14 +696,9 @@ public class DrawContext {
     public void drawStackOverlay(TextRenderer textRenderer, ItemStack stack, int x, int y, @Nullable String stackCountText) {
         if (!stack.isEmpty()) {
             this.matrices.pushMatrix();
-            this.pushCheckpoint();
-            this.goUpLayer();
             this.drawItemBar(stack, x, y);
-            this.goUpLayer();
             this.drawCooldownProgress(stack, x, y);
-            this.goUpLayer();
             this.drawStackCount(textRenderer, stack, x, y, stackCountText);
-            this.popCheckpoint();
             this.matrices.popMatrix();
         }
     }
@@ -819,7 +789,6 @@ public class DrawContext {
         int o = vector2ic.y();
         this.matrices.pushMatrix();
         TooltipBackgroundRenderer.render(this, n, o, l, m, texture);
-        this.goUpLayer();
         int p = o;
 
         for (int q = 0; q < components.size(); q++) {
@@ -852,7 +821,6 @@ public class DrawContext {
             int i = x + 2;
             int j = y + 13;
             this.fill(RenderPipelines.GUI, i, j, i + 13, j + 2, -16777216);
-            this.goUpLayer();
             this.fill(RenderPipelines.GUI, i, j, i + stack.getItemBarStep(), j + 1, ColorHelper.fullAlpha(stack.getItemBarColor()));
         }
     }
@@ -860,7 +828,7 @@ public class DrawContext {
     private void drawStackCount(TextRenderer textRenderer, ItemStack stack, int x, int y, @Nullable String stackCountText) {
         if (stack.getCount() != 1 || stackCountText != null) {
             String string = stackCountText == null ? String.valueOf(stack.getCount()) : stackCountText;
-            this.drawText(textRenderer, string, x + 19 - 2 - textRenderer.getWidth(string), y + 6 + 3, -1, true);
+            this.drawText(textRenderer, string, x + 19 - 2 - textRenderer.getWidth(string), y + 6 + 3, Colors.WHITE, true);
         }
     }
 
@@ -899,7 +867,6 @@ public class DrawContext {
         MinecraftClient minecraftClient = MinecraftClient.getInstance();
         TextureManager textureManager = minecraftClient.getTextureManager();
         GpuTexture gpuTexture = textureManager.getTexture(mapState.texture).getGlTexture();
-        this.goUpLayer();
         this.drawTexturedQuad(RenderPipelines.GUI_TEXTURED, gpuTexture, 0, 0, 128, 128, 0.0F, 1.0F, 0.0F, 1.0F, -1);
 
         for (MapRenderState.Decoration decoration : mapState.decorations) {
@@ -909,11 +876,9 @@ public class DrawContext {
                 this.matrices.rotate((float) (Math.PI / 180.0) * decoration.rotation * 360.0F / 16.0F);
                 this.matrices.scale(4.0F, 4.0F);
                 this.matrices.translate(-0.125F, 0.125F);
-                this.pushCheckpoint();
                 Sprite sprite = decoration.sprite;
                 if (sprite != null) {
                     GpuTexture gpuTexture2 = textureManager.getTexture(sprite.getAtlasId()).getGlTexture();
-                    this.goUpLayer();
                     this.drawTexturedQuad(
                         RenderPipelines.GUI_TEXTURED, gpuTexture2, -1, -1, 1, 1, sprite.getMinU(), sprite.getMaxU(), sprite.getMaxV(), sprite.getMinV(), -1
                     );
@@ -930,16 +895,11 @@ public class DrawContext {
                     TextRenderState textRenderState = textRenderer.buildState(
                         decoration.name.asOrderedText(), 0.0F, 0.0F, -1, false, TextRenderer.TextLayerType.NORMAL, Integer.MIN_VALUE, 15728880
                     );
-                    this.goUpLayer();
                     this.drawText(textRenderState, 0, 0);
                     this.matrices.popMatrix();
                 }
-
-                this.popCheckpoint();
             }
         }
-
-        this.popLayer();
     }
 
     public void addEntity(

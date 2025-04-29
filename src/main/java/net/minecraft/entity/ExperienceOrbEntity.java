@@ -12,11 +12,12 @@ import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.TypeFilter;
 import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.util.math.BlockPos;
@@ -43,13 +44,23 @@ public class ExperienceOrbEntity extends Entity {
     private final PositionInterpolator interpolator = new PositionInterpolator(this);
 
     public ExperienceOrbEntity(World world, double x, double y, double z, int amount) {
+        this(world, new Vec3d(x, y, z), Vec3d.ZERO, amount);
+    }
+
+    public ExperienceOrbEntity(World world, Vec3d pos, Vec3d velocity, int amount) {
         this(EntityType.EXPERIENCE_ORB, world);
-        this.setPosition(x, y, z);
+        this.setPosition(pos);
         if (!this.getWorld().isClient) {
             this.setYaw((float)(this.random.nextDouble() * 360.0));
-            this.setVelocity(
+            Vec3d vec3d = new Vec3d(
                 (this.random.nextDouble() * 0.2F - 0.1F) * 2.0, this.random.nextDouble() * 0.2 * 2.0, (this.random.nextDouble() * 0.2F - 0.1F) * 2.0
             );
+            if (velocity.lengthSquared() > 0.0 && velocity.dotProduct(vec3d) < 0.0) {
+                vec3d = vec3d.multiply(-1.0);
+            }
+
+            this.setVelocity(vec3d);
+            this.setPosition(pos.add(velocity.normalize().multiply(this.getBoundingBox().getAverageSideLength() * 0.5)));
         }
 
         this.setValue(amount);
@@ -98,8 +109,11 @@ public class ExperienceOrbEntity extends Entity {
 
             this.moveTowardsPlayer();
             if (this.target == null && !this.getWorld().isClient && bl) {
-                this.pushOutOfBlocks(this.getX(), (this.getBoundingBox().minY + this.getBoundingBox().maxY) / 2.0, this.getZ());
-                this.velocityDirty = true;
+                boolean bl2 = !this.getWorld().isSpaceEmpty(this.getBoundingBox().offset(this.getVelocity()));
+                if (bl2) {
+                    this.pushOutOfBlocks(this.getX(), (this.getBoundingBox().minY + this.getBoundingBox().maxY) / 2.0, this.getZ());
+                    this.velocityDirty = true;
+                }
             }
 
             double d = this.getVelocity().y;
@@ -164,11 +178,15 @@ public class ExperienceOrbEntity extends Entity {
     }
 
     public static void spawn(ServerWorld world, Vec3d pos, int amount) {
+        spawn(world, pos, Vec3d.ZERO, amount);
+    }
+
+    public static void spawn(ServerWorld world, Vec3d pos, Vec3d velocity, int amount) {
         while (amount > 0) {
             int i = roundToOrbSize(amount);
             amount -= i;
             if (!wasMergedIntoExistingOrb(world, pos, i)) {
-                world.spawnEntity(new ExperienceOrbEntity(world, pos.getX(), pos.getY(), pos.getZ(), i));
+                world.spawnEntity(new ExperienceOrbEntity(world, pos, velocity, i));
             }
         }
     }
@@ -231,19 +249,19 @@ public class ExperienceOrbEntity extends Entity {
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        nbt.putShort("Health", (short)this.health);
-        nbt.putShort("Age", (short)this.orbAge);
-        nbt.putShort("Value", (short)this.getValue());
-        nbt.putInt("Count", this.pickingCount);
+    protected void writeCustomData(WriteView view) {
+        view.putShort("Health", (short)this.health);
+        view.putShort("Age", (short)this.orbAge);
+        view.putShort("Value", (short)this.getValue());
+        view.putInt("Count", this.pickingCount);
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        this.health = nbt.getShort("Health", (short)5);
-        this.orbAge = nbt.getShort("Age", (short)0);
-        this.setValue(nbt.getShort("Value", (short)0));
-        this.pickingCount = nbt.get("Count", Codecs.POSITIVE_INT).orElse(1);
+    protected void readCustomData(ReadView view) {
+        this.health = view.getShort("Health", (short)5);
+        this.orbAge = view.getShort("Age", (short)0);
+        this.setValue(view.getShort("Value", (short)0));
+        this.pickingCount = view.read("Count", Codecs.POSITIVE_INT).orElse(1);
     }
 
     @Override

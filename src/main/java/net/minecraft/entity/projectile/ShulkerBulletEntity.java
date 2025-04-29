@@ -14,12 +14,13 @@ import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.Uuids;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.EntityHitResult;
@@ -66,28 +67,28 @@ public class ShulkerBulletEntity extends ProjectileEntity {
     }
 
     @Override
-    protected void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
+    protected void writeCustomData(WriteView view) {
+        super.writeCustomData(view);
         if (this.target != null) {
-            nbt.put("Target", Uuids.INT_STREAM_CODEC, this.target.getUuid());
+            view.put("Target", Uuids.INT_STREAM_CODEC, this.target.getUuid());
         }
 
-        nbt.putNullable("Dir", Direction.INDEX_CODEC, this.direction);
-        nbt.putInt("Steps", this.stepCount);
-        nbt.putDouble("TXD", this.targetX);
-        nbt.putDouble("TYD", this.targetY);
-        nbt.putDouble("TZD", this.targetZ);
+        view.putNullable("Dir", Direction.INDEX_CODEC, this.direction);
+        view.putInt("Steps", this.stepCount);
+        view.putDouble("TXD", this.targetX);
+        view.putDouble("TYD", this.targetY);
+        view.putDouble("TZD", this.targetZ);
     }
 
     @Override
-    protected void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
-        this.stepCount = nbt.getInt("Steps", 0);
-        this.targetX = nbt.getDouble("TXD", 0.0);
-        this.targetY = nbt.getDouble("TYD", 0.0);
-        this.targetZ = nbt.getDouble("TZD", 0.0);
-        this.direction = nbt.get("Dir", Direction.INDEX_CODEC).orElse(null);
-        this.targetUuid = nbt.get("Target", Uuids.INT_STREAM_CODEC).orElse(null);
+    protected void readCustomData(ReadView view) {
+        super.readCustomData(view);
+        this.stepCount = view.getInt("Steps", 0);
+        this.targetX = view.getDouble("TXD", 0.0);
+        this.targetY = view.getDouble("TYD", 0.0);
+        this.targetZ = view.getDouble("TZD", 0.0);
+        this.direction = view.read("Dir", Direction.INDEX_CODEC).orElse(null);
+        this.targetUuid = view.read("Target", Uuids.INT_STREAM_CODEC).orElse(null);
     }
 
     @Override

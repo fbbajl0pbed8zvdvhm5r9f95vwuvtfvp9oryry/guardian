@@ -20,6 +20,7 @@ import net.minecraft.text.MutableText;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
+import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.StringHelper;
 import net.minecraft.util.Util;
@@ -35,7 +36,7 @@ public class TextFieldWidget extends ClickableWidget {
     private static final int field_32197 = 1;
     private static final int VERTICAL_CURSOR_COLOR = -3092272;
     private static final String HORIZONTAL_CURSOR = "_";
-    public static final int DEFAULT_EDITABLE_COLOR = 14737632;
+    public static final int DEFAULT_EDITABLE_COLOR = -2039584;
     private static final int field_45354 = 300;
     private final TextRenderer textRenderer;
     private String text = "";
@@ -43,14 +44,16 @@ public class TextFieldWidget extends ClickableWidget {
     private boolean drawsBackground = true;
     private boolean focusUnlocked = true;
     private boolean editable = true;
+    private boolean centered = false;
+    private boolean textShadow = true;
     /**
      * The index of the leftmost character that is rendered on a screen.
      */
     private int firstCharacterIndex;
     private int selectionStart;
     private int selectionEnd;
-    private int editableColor = 14737632;
-    private int uneditableColor = 7368816;
+    private int editableColor = -2039584;
+    private int uneditableColor = -9408400;
     @Nullable
     private String suggestion;
     @Nullable
@@ -62,6 +65,8 @@ public class TextFieldWidget extends ClickableWidget {
     @Nullable
     private Text placeholder;
     private long lastSwitchFocusTime = Util.getMeasuringTimeMs();
+    private int textX;
+    private int textY;
 
     public TextFieldWidget(TextRenderer textRenderer, int width, int height, Text text) {
         this(textRenderer, 0, 0, width, height, text);
@@ -77,6 +82,8 @@ public class TextFieldWidget extends ClickableWidget {
         if (copyFrom != null) {
             this.setText(copyFrom.getText());
         }
+
+        this.updateTextPosition();
     }
 
     public void setChangedListener(Consumer<String> changedListener) {
@@ -117,6 +124,18 @@ public class TextFieldWidget extends ClickableWidget {
         return this.text.substring(i, j);
     }
 
+    @Override
+    public void setX(int x) {
+        super.setX(x);
+        this.updateTextPosition();
+    }
+
+    @Override
+    public void setY(int y) {
+        super.setY(y);
+        this.updateTextPosition();
+    }
+
     public void setTextPredicate(Predicate<String> textPredicate) {
         this.textPredicate = textPredicate;
     }
@@ -151,6 +170,8 @@ public class TextFieldWidget extends ClickableWidget {
         if (this.changedListener != null) {
             this.changedListener.accept(newText);
         }
+
+        this.updateTextPosition();
     }
 
     private void erase(int offset) {
@@ -359,11 +380,7 @@ public class TextFieldWidget extends ClickableWidget {
 
     @Override
     public void onClick(double mouseX, double mouseY) {
-        int i = MathHelper.floor(mouseX) - this.getX();
-        if (this.drawsBackground) {
-            i -= 4;
-        }
-
+        int i = MathHelper.floor(mouseX) - this.textX;
         String string = this.textRenderer.trimToWidth(this.text.substring(this.firstCharacterIndex), this.getInnerWidth());
         this.setCursor(this.textRenderer.trimToWidth(string, i).length() + this.firstCharacterIndex, Screen.hasShiftDown());
     }
@@ -385,59 +402,56 @@ public class TextFieldWidget extends ClickableWidget {
             String string = this.textRenderer.trimToWidth(this.text.substring(this.firstCharacterIndex), this.getInnerWidth());
             boolean bl = j >= 0 && j <= string.length();
             boolean bl2 = this.isFocused() && (Util.getMeasuringTimeMs() - this.lastSwitchFocusTime) / 300L % 2L == 0L && bl;
-            int k = this.drawsBackground ? this.getX() + 4 : this.getX();
-            int l = this.drawsBackground ? this.getY() + (this.height - 8) / 2 : this.getY();
-            int m = k;
-            int n = MathHelper.clamp(this.selectionEnd - this.firstCharacterIndex, 0, string.length());
-            context.pushCheckpoint();
+            int k = this.textX;
+            int l = MathHelper.clamp(this.selectionEnd - this.firstCharacterIndex, 0, string.length());
             if (!string.isEmpty()) {
                 String string2 = bl ? string.substring(0, j) : string;
                 OrderedText orderedText = this.renderTextProvider.apply(string2, this.firstCharacterIndex);
-                context.goUpLayer();
-                context.drawTextWithShadow(this.textRenderer, orderedText, m, l, i);
-                m += this.textRenderer.getWidth(orderedText) + 1;
+                context.drawText(this.textRenderer, orderedText, k, this.textY, i, this.textShadow);
+                k += this.textRenderer.getWidth(orderedText) + 1;
             }
 
             boolean bl3 = this.selectionStart < this.text.length() || this.text.length() >= this.getMaxLength();
-            int o = m;
+            int m = k;
             if (!bl) {
-                o = j > 0 ? k + this.width : k;
+                m = j > 0 ? this.textX + this.width : this.textX;
             } else if (bl3) {
-                o--;
                 m--;
+                k--;
             }
 
             if (!string.isEmpty() && bl && j < string.length()) {
-                context.goUpLayer();
-                context.drawTextWithShadow(this.textRenderer, this.renderTextProvider.apply(string.substring(j), this.selectionStart), m, l, i);
+                context.drawText(this.textRenderer, this.renderTextProvider.apply(string.substring(j), this.selectionStart), k, this.textY, i, this.textShadow);
             }
 
             if (this.placeholder != null && string.isEmpty() && !this.isFocused()) {
-                context.goUpLayer();
-                context.drawTextWithShadow(this.textRenderer, this.placeholder, m, l, i);
+                context.drawTextWithShadow(this.textRenderer, this.placeholder, k, this.textY, i);
             }
 
             if (!bl3 && this.suggestion != null) {
-                context.goUpLayer();
-                context.drawTextWithShadow(this.textRenderer, this.suggestion, o - 1, l, -8355712);
+                context.drawText(this.textRenderer, this.suggestion, m - 1, this.textY, Colors.GRAY, this.textShadow);
             }
 
-            if (n != j) {
-                int p = k + this.textRenderer.getWidth(string.substring(0, n));
-                context.goUpLayer();
-                this.drawSelectionHighlight(context, o, l - 1, p - 1, l + 1 + 9);
+            if (l != j) {
+                int n = this.textX + this.textRenderer.getWidth(string.substring(0, l));
+                this.drawSelectionHighlight(context, m, this.textY - 1, n - 1, this.textY + 1 + 9);
             }
 
             if (bl2) {
-                context.goUpLayer();
                 if (bl3) {
-                    context.fill(o, l - 1, o + 1, l + 1 + 9, -3092272);
+                    context.fill(m, this.textY - 1, m + 1, this.textY + 1 + 9, -3092272);
                 } else {
-                    context.drawTextWithShadow(this.textRenderer, "_", o, l, i);
+                    context.drawText(this.textRenderer, "_", m, this.textY, i, this.textShadow);
                 }
             }
+        }
+    }
 
-            context.popCheckpoint();
+    private void updateTextPosition() {
+        if (this.textRenderer != null) {
+            String string = this.textRenderer.trimToWidth(this.text.substring(this.firstCharacterIndex), this.getInnerWidth());
+            this.textX = this.getX() + (this.isCentered() ? (this.getWidth() - this.textRenderer.getWidth(string)) / 2 : (this.drawsBackground ? 4 : 0));
+            this.textY = this.drawsBackground ? this.getY() + (this.height - 8) / 2 : this.getY();
         }
     }
 
@@ -487,6 +501,7 @@ public class TextFieldWidget extends ClickableWidget {
 
     public void setDrawsBackground(boolean drawsBackground) {
         this.drawsBackground = drawsBackground;
+        this.updateTextPosition();
     }
 
     public void setEditableColor(int editableColor) {
@@ -513,6 +528,19 @@ public class TextFieldWidget extends ClickableWidget {
 
     public void setEditable(boolean editable) {
         this.editable = editable;
+    }
+
+    private boolean isCentered() {
+        return this.centered;
+    }
+
+    public void setCentered(boolean centered) {
+        this.centered = centered;
+        this.updateTextPosition();
+    }
+
+    public void setTextShadow(boolean textShadow) {
+        this.textShadow = textShadow;
     }
 
     public int getInnerWidth() {

@@ -2,22 +2,22 @@ package net.minecraft.data.tag.vanilla;
 
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.data.DataOutput;
-import net.minecraft.data.tag.TagProvider;
+import net.minecraft.data.tag.SimpleTagProvider;
 import net.minecraft.entity.damage.DamageType;
 import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.tag.DamageTypeTags;
 
-public class VanillaDamageTypeTagProvider extends TagProvider<DamageType> {
+public class VanillaDamageTypeTagProvider extends SimpleTagProvider<DamageType> {
     public VanillaDamageTypeTagProvider(DataOutput output, CompletableFuture<RegistryWrapper.WrapperLookup> registriesFuture) {
         super(output, RegistryKeys.DAMAGE_TYPE, registriesFuture);
     }
 
     @Override
     protected void configure(RegistryWrapper.WrapperLookup registries) {
-        this.getOrCreateTagBuilder(DamageTypeTags.DAMAGES_HELMET).add(DamageTypes.FALLING_ANVIL, DamageTypes.FALLING_BLOCK, DamageTypes.FALLING_STALACTITE);
-        this.getOrCreateTagBuilder(DamageTypeTags.BYPASSES_ARMOR)
+        this.builder(DamageTypeTags.DAMAGES_HELMET).add(DamageTypes.FALLING_ANVIL, DamageTypes.FALLING_BLOCK, DamageTypes.FALLING_STALACTITE);
+        this.builder(DamageTypeTags.BYPASSES_ARMOR)
             .add(
                 DamageTypes.ON_FIRE,
                 DamageTypes.IN_WALL,
@@ -39,7 +39,7 @@ public class VanillaDamageTypeTagProvider extends TagProvider<DamageType> {
                 DamageTypes.SONIC_BOOM,
                 DamageTypes.OUTSIDE_BORDER
             );
-        this.getOrCreateTagBuilder(DamageTypeTags.BYPASSES_SHIELD)
+        this.builder(DamageTypeTags.BYPASSES_SHIELD)
             .addTag(DamageTypeTags.BYPASSES_ARMOR)
             .add(
                 DamageTypes.CACTUS,
@@ -53,11 +53,11 @@ public class VanillaDamageTypeTagProvider extends TagProvider<DamageType> {
                 DamageTypes.LIGHTNING_BOLT,
                 DamageTypes.SWEET_BERRY_BUSH
             );
-        this.getOrCreateTagBuilder(DamageTypeTags.BYPASSES_INVULNERABILITY).add(DamageTypes.OUT_OF_WORLD, DamageTypes.GENERIC_KILL);
-        this.getOrCreateTagBuilder(DamageTypeTags.BYPASSES_EFFECTS).add(DamageTypes.STARVE);
-        this.getOrCreateTagBuilder(DamageTypeTags.BYPASSES_RESISTANCE).add(DamageTypes.OUT_OF_WORLD, DamageTypes.GENERIC_KILL);
-        this.getOrCreateTagBuilder(DamageTypeTags.BYPASSES_ENCHANTMENTS).add(DamageTypes.SONIC_BOOM);
-        this.getOrCreateTagBuilder(DamageTypeTags.IS_FIRE)
+        this.builder(DamageTypeTags.BYPASSES_INVULNERABILITY).add(DamageTypes.OUT_OF_WORLD, DamageTypes.GENERIC_KILL);
+        this.builder(DamageTypeTags.BYPASSES_EFFECTS).add(DamageTypes.STARVE);
+        this.builder(DamageTypeTags.BYPASSES_RESISTANCE).add(DamageTypes.OUT_OF_WORLD, DamageTypes.GENERIC_KILL);
+        this.builder(DamageTypeTags.BYPASSES_ENCHANTMENTS).add(DamageTypes.SONIC_BOOM);
+        this.builder(DamageTypeTags.IS_FIRE)
             .add(
                 DamageTypes.IN_FIRE,
                 DamageTypes.CAMPFIRE,
@@ -67,7 +67,7 @@ public class VanillaDamageTypeTagProvider extends TagProvider<DamageType> {
                 DamageTypes.UNATTRIBUTED_FIREBALL,
                 DamageTypes.FIREBALL
             );
-        this.getOrCreateTagBuilder(DamageTypeTags.IS_PROJECTILE)
+        this.builder(DamageTypeTags.IS_PROJECTILE)
             .add(
                 DamageTypes.ARROW,
                 DamageTypes.TRIDENT,
@@ -78,24 +78,23 @@ public class VanillaDamageTypeTagProvider extends TagProvider<DamageType> {
                 DamageTypes.THROWN,
                 DamageTypes.WIND_CHARGE
             );
-        this.getOrCreateTagBuilder(DamageTypeTags.WITCH_RESISTANT_TO)
-            .add(DamageTypes.MAGIC, DamageTypes.INDIRECT_MAGIC, DamageTypes.SONIC_BOOM, DamageTypes.THORNS);
-        this.getOrCreateTagBuilder(DamageTypeTags.IS_EXPLOSION)
+        this.builder(DamageTypeTags.WITCH_RESISTANT_TO).add(DamageTypes.MAGIC, DamageTypes.INDIRECT_MAGIC, DamageTypes.SONIC_BOOM, DamageTypes.THORNS);
+        this.builder(DamageTypeTags.IS_EXPLOSION)
             .add(DamageTypes.FIREWORKS, DamageTypes.EXPLOSION, DamageTypes.PLAYER_EXPLOSION, DamageTypes.BAD_RESPAWN_POINT);
-        this.getOrCreateTagBuilder(DamageTypeTags.IS_FALL).add(DamageTypes.FALL, DamageTypes.ENDER_PEARL, DamageTypes.STALAGMITE);
-        this.getOrCreateTagBuilder(DamageTypeTags.IS_DROWNING).add(DamageTypes.DROWN);
-        this.getOrCreateTagBuilder(DamageTypeTags.IS_FREEZING).add(DamageTypes.FREEZE);
-        this.getOrCreateTagBuilder(DamageTypeTags.IS_LIGHTNING).add(DamageTypes.LIGHTNING_BOLT);
-        this.getOrCreateTagBuilder(DamageTypeTags.NO_ANGER).add(DamageTypes.MOB_ATTACK_NO_AGGRO);
-        this.getOrCreateTagBuilder(DamageTypeTags.NO_IMPACT).add(DamageTypes.DROWN);
-        this.getOrCreateTagBuilder(DamageTypeTags.ALWAYS_MOST_SIGNIFICANT_FALL).add(DamageTypes.OUT_OF_WORLD);
-        this.getOrCreateTagBuilder(DamageTypeTags.WITHER_IMMUNE_TO).add(DamageTypes.DROWN);
-        this.getOrCreateTagBuilder(DamageTypeTags.IGNITES_ARMOR_STANDS).add(DamageTypes.IN_FIRE, DamageTypes.CAMPFIRE);
-        this.getOrCreateTagBuilder(DamageTypeTags.BURNS_ARMOR_STANDS).add(DamageTypes.ON_FIRE);
-        this.getOrCreateTagBuilder(DamageTypeTags.AVOIDS_GUARDIAN_THORNS).add(DamageTypes.MAGIC, DamageTypes.THORNS).addTag(DamageTypeTags.IS_EXPLOSION);
-        this.getOrCreateTagBuilder(DamageTypeTags.ALWAYS_TRIGGERS_SILVERFISH).add(DamageTypes.MAGIC);
-        this.getOrCreateTagBuilder(DamageTypeTags.ALWAYS_HURTS_ENDER_DRAGONS).addTag(DamageTypeTags.IS_EXPLOSION);
-        this.getOrCreateTagBuilder(DamageTypeTags.NO_KNOCKBACK)
+        this.builder(DamageTypeTags.IS_FALL).add(DamageTypes.FALL, DamageTypes.ENDER_PEARL, DamageTypes.STALAGMITE);
+        this.builder(DamageTypeTags.IS_DROWNING).add(DamageTypes.DROWN);
+        this.builder(DamageTypeTags.IS_FREEZING).add(DamageTypes.FREEZE);
+        this.builder(DamageTypeTags.IS_LIGHTNING).add(DamageTypes.LIGHTNING_BOLT);
+        this.builder(DamageTypeTags.NO_ANGER).add(DamageTypes.MOB_ATTACK_NO_AGGRO);
+        this.builder(DamageTypeTags.NO_IMPACT).add(DamageTypes.DROWN);
+        this.builder(DamageTypeTags.ALWAYS_MOST_SIGNIFICANT_FALL).add(DamageTypes.OUT_OF_WORLD);
+        this.builder(DamageTypeTags.WITHER_IMMUNE_TO).add(DamageTypes.DROWN);
+        this.builder(DamageTypeTags.IGNITES_ARMOR_STANDS).add(DamageTypes.IN_FIRE, DamageTypes.CAMPFIRE);
+        this.builder(DamageTypeTags.BURNS_ARMOR_STANDS).add(DamageTypes.ON_FIRE);
+        this.builder(DamageTypeTags.AVOIDS_GUARDIAN_THORNS).add(DamageTypes.MAGIC, DamageTypes.THORNS).addTag(DamageTypeTags.IS_EXPLOSION);
+        this.builder(DamageTypeTags.ALWAYS_TRIGGERS_SILVERFISH).add(DamageTypes.MAGIC);
+        this.builder(DamageTypeTags.ALWAYS_HURTS_ENDER_DRAGONS).addTag(DamageTypeTags.IS_EXPLOSION);
+        this.builder(DamageTypeTags.NO_KNOCKBACK)
             .add(
                 DamageTypes.EXPLOSION,
                 DamageTypes.PLAYER_EXPLOSION,
@@ -126,10 +125,10 @@ public class VanillaDamageTypeTagProvider extends TagProvider<DamageType> {
                 DamageTypes.GENERIC_KILL,
                 DamageTypes.CAMPFIRE
             );
-        this.getOrCreateTagBuilder(DamageTypeTags.ALWAYS_KILLS_ARMOR_STANDS)
+        this.builder(DamageTypeTags.ALWAYS_KILLS_ARMOR_STANDS)
             .add(DamageTypes.ARROW, DamageTypes.TRIDENT, DamageTypes.FIREBALL, DamageTypes.WITHER_SKULL, DamageTypes.WIND_CHARGE);
-        this.getOrCreateTagBuilder(DamageTypeTags.CAN_BREAK_ARMOR_STAND).add(DamageTypes.PLAYER_EXPLOSION).addTag(DamageTypeTags.IS_PLAYER_ATTACK);
-        this.getOrCreateTagBuilder(DamageTypeTags.BYPASSES_WOLF_ARMOR)
+        this.builder(DamageTypeTags.CAN_BREAK_ARMOR_STAND).add(DamageTypes.PLAYER_EXPLOSION).addTag(DamageTypeTags.IS_PLAYER_ATTACK);
+        this.builder(DamageTypeTags.BYPASSES_WOLF_ARMOR)
             .addTag(DamageTypeTags.BYPASSES_INVULNERABILITY)
             .add(
                 DamageTypes.CRAMMING,
@@ -144,9 +143,9 @@ public class VanillaDamageTypeTagProvider extends TagProvider<DamageType> {
                 DamageTypes.THORNS,
                 DamageTypes.WITHER
             );
-        this.getOrCreateTagBuilder(DamageTypeTags.IS_PLAYER_ATTACK).add(DamageTypes.PLAYER_ATTACK, DamageTypes.MACE_SMASH);
-        this.getOrCreateTagBuilder(DamageTypeTags.BURN_FROM_STEPPING).add(DamageTypes.CAMPFIRE, DamageTypes.HOT_FLOOR);
-        this.getOrCreateTagBuilder(DamageTypeTags.PANIC_ENVIRONMENTAL_CAUSES)
+        this.builder(DamageTypeTags.IS_PLAYER_ATTACK).add(DamageTypes.PLAYER_ATTACK, DamageTypes.MACE_SMASH);
+        this.builder(DamageTypeTags.BURN_FROM_STEPPING).add(DamageTypes.CAMPFIRE, DamageTypes.HOT_FLOOR);
+        this.builder(DamageTypeTags.PANIC_ENVIRONMENTAL_CAUSES)
             .add(
                 DamageTypes.CACTUS,
                 DamageTypes.FREEZE,
@@ -156,7 +155,7 @@ public class VanillaDamageTypeTagProvider extends TagProvider<DamageType> {
                 DamageTypes.LIGHTNING_BOLT,
                 DamageTypes.ON_FIRE
             );
-        this.getOrCreateTagBuilder(DamageTypeTags.PANIC_CAUSES)
+        this.builder(DamageTypeTags.PANIC_CAUSES)
             .addTag(DamageTypeTags.PANIC_ENVIRONMENTAL_CAUSES)
             .add(
                 DamageTypes.ARROW,
@@ -179,7 +178,7 @@ public class VanillaDamageTypeTagProvider extends TagProvider<DamageType> {
                 DamageTypes.WITHER_SKULL
             )
             .addTag(DamageTypeTags.IS_PLAYER_ATTACK);
-        this.getOrCreateTagBuilder(DamageTypeTags.MACE_SMASH).add(DamageTypes.MACE_SMASH);
+        this.builder(DamageTypeTags.MACE_SMASH).add(DamageTypes.MACE_SMASH);
     }
 }
 

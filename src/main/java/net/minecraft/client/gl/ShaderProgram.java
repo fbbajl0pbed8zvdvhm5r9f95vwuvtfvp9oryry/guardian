@@ -121,7 +121,7 @@ public class ShaderProgram implements AutoCloseable {
             }
         }
 
-        int q = GlStateManager.glGetProgrami(this.glRef, 35382);
+        int q = GlStateManager.glGetProgrami(this.glRef, GL31.GL_ACTIVE_UNIFORM_BLOCKS);
 
         for (int r = 0; r < q; r++) {
             String string3 = GL31.glGetActiveUniformBlockName(this.glRef, r);

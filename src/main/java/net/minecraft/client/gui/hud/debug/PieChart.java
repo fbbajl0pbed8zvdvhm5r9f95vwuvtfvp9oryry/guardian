@@ -9,6 +9,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.util.Colors;
 import net.minecraft.util.profiler.ProfileResult;
 import net.minecraft.util.profiler.ProfilerTiming;
 
@@ -48,8 +49,6 @@ public class PieChart {
             int o = 62;
             int p = n - 62 - 5;
             context.fill(j - 5, p - 62 - 5, k + 5, m + 5, -1873784752);
-            context.pushCheckpoint();
-            context.goUpLayer();
             context.addProfilerChart(list, j, p - 62 + 10, k, p + 62);
             DecimalFormat decimalFormat = new DecimalFormat("##0.00");
             decimalFormat.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT));
@@ -65,12 +64,11 @@ public class PieChart {
                 string2 = string2 + string + " ";
             }
 
-            int q = 16777215;
+            int q = -1;
             int r = p - 62;
-            context.goUpLayer();
-            context.drawTextWithShadow(this.textRenderer, string2, j, r, 16777215);
+            context.drawTextWithShadow(this.textRenderer, string2, j, r, Colors.WHITE);
             string2 = decimalFormat.format(profilerTiming.totalUsagePercentage) + "%";
-            context.drawTextWithShadow(this.textRenderer, string2, k - this.textRenderer.getWidth(string2), r, 16777215);
+            context.drawTextWithShadow(this.textRenderer, string2, k - this.textRenderer.getWidth(string2), r, Colors.WHITE);
 
             for (int s = 0; s < list.size(); s++) {
                 ProfilerTiming profilerTiming2 = list.get(s);
@@ -89,8 +87,6 @@ public class PieChart {
                 string3 = decimalFormat.format(profilerTiming2.totalUsagePercentage) + "%";
                 context.drawTextWithShadow(this.textRenderer, string3, k - this.textRenderer.getWidth(string3), t, profilerTiming2.getColor());
             }
-
-            context.popCheckpoint();
         }
     }
 

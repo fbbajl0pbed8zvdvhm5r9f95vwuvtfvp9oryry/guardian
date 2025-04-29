@@ -12,6 +12,7 @@ import net.minecraft.screen.ScreenTexts;
 import net.minecraft.server.command.PublishCommand;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.text.Text;
+import net.minecraft.util.Colors;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.NetworkUtils;
 import net.minecraft.world.GameMode;
@@ -26,7 +27,7 @@ public class OpenToLanScreen extends Screen {
     private static final Text PORT_TEXT = Text.translatable("lanServer.port");
     private static final Text UNAVAILABLE_PORT_TEXT = Text.translatable("lanServer.port.unavailable", 1024, 65535);
     private static final Text INVALID_PORT_TEXT = Text.translatable("lanServer.port.invalid", 1024, 65535);
-    private static final int ERROR_TEXT_COLOR = 16733525;
+    private static final int ERROR_TEXT_COLOR = -43691;
     private final Screen parent;
     private GameMode gameMode = GameMode.SURVIVAL;
     private boolean allowCommands;
@@ -72,11 +73,11 @@ public class OpenToLanScreen extends Screen {
             Text text = this.updatePort(portText);
             this.portField.setPlaceholder(Text.literal(this.port + "").formatted(Formatting.DARK_GRAY));
             if (text == null) {
-                this.portField.setEditableColor(14737632);
+                this.portField.setEditableColor(-2039584);
                 this.portField.setTooltip(null);
                 buttonWidget.active = true;
             } else {
-                this.portField.setEditableColor(16733525);
+                this.portField.setEditableColor(-43691);
                 this.portField.setTooltip(Tooltip.of(text));
                 buttonWidget.active = false;
             }
@@ -117,9 +118,9 @@ public class OpenToLanScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
-        context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 50, 16777215);
-        context.drawCenteredTextWithShadow(this.textRenderer, OTHER_PLAYERS_TEXT, this.width / 2, 82, 16777215);
-        context.drawCenteredTextWithShadow(this.textRenderer, PORT_TEXT, this.width / 2, 142, 16777215);
+        context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 50, Colors.WHITE);
+        context.drawCenteredTextWithShadow(this.textRenderer, OTHER_PLAYERS_TEXT, this.width / 2, 82, Colors.WHITE);
+        context.drawCenteredTextWithShadow(this.textRenderer, PORT_TEXT, this.width / 2, 142, Colors.WHITE);
     }
 }
 

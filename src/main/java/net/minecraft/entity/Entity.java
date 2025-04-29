@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.google.common.collect.ImmutableList.Builder;
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.floats.FloatArraySet;
 import it.unimi.dsi.fastutil.floats.FloatArrays;
@@ -60,10 +61,6 @@ import net.minecraft.item.ItemConvertible;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.loot.LootTable;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtList;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.EntityPositionS2CPacket;
@@ -73,7 +70,6 @@ import net.minecraft.particle.BlockStateParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.DamageTypeTags;
@@ -94,6 +90,10 @@ import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.storage.NbtReadView;
+import net.minecraft.storage.NbtWriteView;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.text.HoverEvent;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
@@ -102,6 +102,7 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.Arm;
 import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
+import net.minecraft.util.ErrorReporter;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Nameable;
@@ -142,6 +143,7 @@ import net.minecraft.world.event.listener.EntityGameEventHandler;
 import net.minecraft.world.explosion.Explosion;
 import net.minecraft.world.waypoint.ServerWaypoint;
 import org.jetbrains.annotations.Contract;
+import org.slf4j.Logger;
 
 /**
  * An object that exists in a world and has {@code double}-precision position.
@@ -229,6 +231,7 @@ import org.jetbrains.annotations.Contract;
  * To kill entities and drop loot, call {@link #kill} or {@link damage} (with large enough damage amount).
  */
 public abstract class Entity implements DataTracked, Nameable, EntityLike, ScoreHolder, ComponentsAccess {
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final String ID_KEY = "id";
     public static final String PASSENGERS_KEY = "Passengers";
     private static final String CUSTOM_DATA_NBT_KEY = "data";
@@ -1484,12 +1487,12 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
         }
     }
 
-    private boolean collidesWithFluid(FluidState state, BlockPos fluidPos, Vec3d oldPos, Vec3d newPos) {
+    public boolean collidesWithFluid(FluidState state, BlockPos fluidPos, Vec3d oldPos, Vec3d newPos) {
         Box box = state.getCollisionBox(this.getWorld(), fluidPos);
         return box != null && this.collides(oldPos, newPos, List.of(box));
     }
 
-    private boolean collides(Vec3d oldPos, Vec3d newPos, List<Box> boxes) {
+    public boolean collides(Vec3d oldPos, Vec3d newPos, List<Box> boxes) {
         Box box = this.calculateDefaultBoundingBox(oldPos);
         Vec3d vec3d = newPos.subtract(oldPos);
         return box.collides(vec3d, boxes);
@@ -2363,7 +2366,7 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
         return distance < d * d;
     }
 
-    public boolean saveSelfNbt(NbtCompound nbt) {
+    public boolean saveSelfData(WriteView view) {
         if (this.removalReason != null && !this.removalReason.shouldSave()) {
             return false;
         }
@@ -2373,88 +2376,81 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
             return false;
         }
 
-        nbt.putString("id", string);
-        this.writeNbt(nbt);
+        view.putString("id", string);
+        this.writeData(view);
         return true;
     }
 
-    public boolean saveNbt(NbtCompound nbt) {
-        return this.hasVehicle() ? false : this.saveSelfNbt(nbt);
+    public boolean saveData(WriteView view) {
+        return this.hasVehicle() ? false : this.saveSelfData(view);
     }
 
-    public NbtCompound writeNbt(NbtCompound nbt) {
+    public void writeData(WriteView view) {
         try {
             if (this.vehicle != null) {
-                nbt.put("Pos", Vec3d.CODEC, new Vec3d(this.vehicle.getX(), this.getY(), this.vehicle.getZ()));
+                view.put("Pos", Vec3d.CODEC, new Vec3d(this.vehicle.getX(), this.getY(), this.vehicle.getZ()));
             } else {
-                nbt.put("Pos", Vec3d.CODEC, this.getPos());
+                view.put("Pos", Vec3d.CODEC, this.getPos());
             }
 
-            nbt.put("Motion", Vec3d.CODEC, this.getVelocity());
-            nbt.put("Rotation", Vec2f.CODEC, new Vec2f(this.getYaw(), this.getPitch()));
-            nbt.putDouble("fall_distance", this.fallDistance);
-            nbt.putShort("Fire", (short)this.fireTicks);
-            nbt.putShort("Air", (short)this.getAir());
-            nbt.putBoolean("OnGround", this.isOnGround());
-            nbt.putBoolean("Invulnerable", this.invulnerable);
-            nbt.putInt("PortalCooldown", this.portalCooldown);
-            nbt.put("UUID", Uuids.INT_STREAM_CODEC, this.getUuid());
-            Text text = this.getCustomName();
-            if (text != null) {
-                RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
-                nbt.put("CustomName", TextCodecs.CODEC, registryOps, text);
-            }
-
+            view.put("Motion", Vec3d.CODEC, this.getVelocity());
+            view.put("Rotation", Vec2f.CODEC, new Vec2f(this.getYaw(), this.getPitch()));
+            view.putDouble("fall_distance", this.fallDistance);
+            view.putShort("Fire", (short)this.fireTicks);
+            view.putShort("Air", (short)this.getAir());
+            view.putBoolean("OnGround", this.isOnGround());
+            view.putBoolean("Invulnerable", this.invulnerable);
+            view.putInt("PortalCooldown", this.portalCooldown);
+            view.put("UUID", Uuids.INT_STREAM_CODEC, this.getUuid());
+            view.putNullable("CustomName", TextCodecs.CODEC, this.getCustomName());
             if (this.isCustomNameVisible()) {
-                nbt.putBoolean("CustomNameVisible", this.isCustomNameVisible());
+                view.putBoolean("CustomNameVisible", this.isCustomNameVisible());
             }
 
             if (this.isSilent()) {
-                nbt.putBoolean("Silent", this.isSilent());
+                view.putBoolean("Silent", this.isSilent());
             }
 
             if (this.hasNoGravity()) {
-                nbt.putBoolean("NoGravity", this.hasNoGravity());
+                view.putBoolean("NoGravity", this.hasNoGravity());
             }
 
             if (this.glowing) {
-                nbt.putBoolean("Glowing", true);
+                view.putBoolean("Glowing", true);
             }
 
             int i = this.getFrozenTicks();
             if (i > 0) {
-                nbt.putInt("TicksFrozen", this.getFrozenTicks());
+                view.putInt("TicksFrozen", this.getFrozenTicks());
             }
 
             if (this.hasVisualFire) {
-                nbt.putBoolean("HasVisualFire", this.hasVisualFire);
+                view.putBoolean("HasVisualFire", this.hasVisualFire);
             }
 
             if (!this.commandTags.isEmpty()) {
-                nbt.put("Tags", TAG_LIST_CODEC, List.copyOf(this.commandTags));
+                view.put("Tags", TAG_LIST_CODEC, List.copyOf(this.commandTags));
             }
 
             if (!this.customData.isEmpty()) {
-                nbt.put("data", NbtComponent.CODEC, this.customData);
+                view.put("data", NbtComponent.CODEC, this.customData);
             }
 
-            this.writeCustomDataToNbt(nbt);
+            this.writeCustomData(view);
             if (this.hasPassengers()) {
-                NbtList nbtList = new NbtList();
+                WriteView.ListView listView = view.getList("Passengers");
 
                 for (Entity entity : this.getPassengerList()) {
-                    NbtCompound nbtCompound = new NbtCompound();
-                    if (entity.saveSelfNbt(nbtCompound)) {
-                        nbtList.add(nbtCompound);
+                    WriteView writeView = listView.add();
+                    if (!entity.saveSelfData(writeView)) {
+                        listView.removeLast();
                     }
                 }
 
-                if (!nbtList.isEmpty()) {
-                    nbt.put("Passengers", nbtList);
+                if (listView.isEmpty()) {
+                    view.remove("Passengers");
                 }
             }
-
-            return nbt;
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.create(throwable, "Saving entity NBT");
             CrashReportSection crashReportSection = crashReport.addElement("Entity being saved");
@@ -2463,11 +2459,11 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
         }
     }
 
-    public void readNbt(NbtCompound nbt) {
+    public void readData(ReadView view) {
         try {
-            Vec3d vec3d = nbt.get("Pos", Vec3d.CODEC).orElse(Vec3d.ZERO);
-            Vec3d vec3d2 = nbt.get("Motion", Vec3d.CODEC).orElse(Vec3d.ZERO);
-            Vec2f vec2f = nbt.get("Rotation", Vec2f.CODEC).orElse(Vec2f.ZERO);
+            Vec3d vec3d = view.read("Pos", Vec3d.CODEC).orElse(Vec3d.ZERO);
+            Vec3d vec3d2 = view.read("Motion", Vec3d.CODEC).orElse(Vec3d.ZERO);
+            Vec2f vec2f = view.read("Rotation", Vec2f.CODEC).orElse(Vec2f.ZERO);
             this.setVelocity(Math.abs(vec3d2.x) > 10.0 ? 0.0 : vec3d2.x, Math.abs(vec3d2.y) > 10.0 ? 0.0 : vec3d2.y, Math.abs(vec3d2.z) > 10.0 ? 0.0 : vec3d2.z);
             this.velocityDirty = true;
             double d = 3.0000512E7;
@@ -2481,13 +2477,13 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
             this.resetPosition();
             this.setHeadYaw(this.getYaw());
             this.setBodyYaw(this.getYaw());
-            this.fallDistance = nbt.getDouble("fall_distance", 0.0);
-            this.fireTicks = nbt.getShort("Fire", (short)0);
-            this.setAir(nbt.getInt("Air", this.getMaxAir()));
-            this.onGround = nbt.getBoolean("OnGround", false);
-            this.invulnerable = nbt.getBoolean("Invulnerable", false);
-            this.portalCooldown = nbt.getInt("PortalCooldown", 0);
-            nbt.get("UUID", Uuids.INT_STREAM_CODEC).ifPresent(uuid -> {
+            this.fallDistance = view.getDouble("fall_distance", 0.0);
+            this.fireTicks = view.getShort("Fire", (short)0);
+            this.setAir(view.getInt("Air", this.getMaxAir()));
+            this.onGround = view.getBoolean("OnGround", false);
+            this.invulnerable = view.getBoolean("Invulnerable", false);
+            this.portalCooldown = view.getInt("PortalCooldown", 0);
+            view.read("UUID", Uuids.INT_STREAM_CODEC).ifPresent(uuid -> {
                 this.uuid = uuid;
                 this.uuidString = this.uuid.toString();
             });
@@ -2498,18 +2494,17 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
             if (Double.isFinite(this.getYaw()) && Double.isFinite(this.getPitch())) {
                 this.refreshPosition();
                 this.setRotation(this.getYaw(), this.getPitch());
-                RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
-                this.setCustomName(nbt.get("CustomName", TextCodecs.CODEC, registryOps).orElse(null));
-                this.setCustomNameVisible(nbt.getBoolean("CustomNameVisible", false));
-                this.setSilent(nbt.getBoolean("Silent", false));
-                this.setNoGravity(nbt.getBoolean("NoGravity", false));
-                this.setGlowing(nbt.getBoolean("Glowing", false));
-                this.setFrozenTicks(nbt.getInt("TicksFrozen", 0));
-                this.hasVisualFire = nbt.getBoolean("HasVisualFire", false);
-                this.customData = nbt.get("data", NbtComponent.CODEC).orElse(NbtComponent.DEFAULT);
+                this.setCustomName(view.read("CustomName", TextCodecs.CODEC).orElse(null));
+                this.setCustomNameVisible(view.getBoolean("CustomNameVisible", false));
+                this.setSilent(view.getBoolean("Silent", false));
+                this.setNoGravity(view.getBoolean("NoGravity", false));
+                this.setGlowing(view.getBoolean("Glowing", false));
+                this.setFrozenTicks(view.getInt("TicksFrozen", 0));
+                this.hasVisualFire = view.getBoolean("HasVisualFire", false);
+                this.customData = view.read("data", NbtComponent.CODEC).orElse(NbtComponent.DEFAULT);
                 this.commandTags.clear();
-                nbt.get("Tags", TAG_LIST_CODEC).ifPresent(this.commandTags::addAll);
-                this.readCustomDataFromNbt(nbt);
+                view.read("Tags", TAG_LIST_CODEC).ifPresent(this.commandTags::addAll);
+                this.readCustomData(view);
                 if (this.shouldSetPositionOnLoad()) {
                     this.refreshPosition();
                 }
@@ -2535,31 +2530,9 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
         return entityType.isSaveable() && identifier != null ? identifier.toString() : null;
     }
 
-    /**
-     * Reads custom data from {@code nbt}. Subclasses have to implement this.
-     * 
-     * <p>NBT is a storage format; therefore, a data from NBT is loaded to an entity instance's
-     * fields, which are used for other operations instead of the NBT. The data is written
-     * back to NBT when saving the entity.
-     * 
-     * <p>{@code nbt} might not have all expected keys, or might have a key whose value
-     * does not meet the requirement (such as the type or the range). This method should
-     * fall back to a reasonable default value instead of throwing an exception.
-     * 
-     * @see #writeCustomDataToNbt
-     */
-    protected abstract void readCustomDataFromNbt(NbtCompound nbt);
+    protected abstract void readCustomData(ReadView view);
 
-    /**
-     * Writes custom data to {@code nbt}. Subclasses have to implement this.
-     * 
-     * <p>NBT is a storage format; therefore, a data from NBT is loaded to an entity instance's
-     * fields, which are used for other operations instead of the NBT. The data is written
-     * back to NBT when saving the entity.
-     * 
-     * @see #readCustomDataFromNbt
-     */
-    protected abstract void writeCustomDataToNbt(NbtCompound nbt);
+    protected abstract void writeCustomData(WriteView view);
 
     /**
      * Drops one {@code item} at the entity's position.
@@ -4026,9 +3999,13 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
      * @see #teleportTo
      */
     public void copyFrom(Entity original) {
-        NbtCompound nbtCompound = original.writeNbt(new NbtCompound());
-        nbtCompound.remove("Dimension");
-        this.readNbt(nbtCompound);
+        try (ErrorReporter.Logging logging = new ErrorReporter.Logging(this.getErrorReporterContext(), LOGGER)) {
+            NbtWriteView nbtWriteView = NbtWriteView.create(logging, original.getRegistryManager());
+            original.writeData(nbtWriteView);
+            nbtWriteView.remove("Dimension");
+            this.readData(NbtReadView.create(logging, this.getRegistryManager(), nbtWriteView.getNbt()));
+        }
+
         this.portalCooldown = original.portalCooldown;
         this.portalManager = original.portalManager;
     }
@@ -5656,6 +5633,17 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
     protected <T> boolean copyComponentFrom(ComponentsAccess from, ComponentType<T> type) {
         T object = from.get(type);
         return object != null ? this.setApplicableComponent(type, object) : false;
+    }
+
+    public ErrorReporter.Context getErrorReporterContext() {
+        return new Entity.ErrorReporterContext(this);
+    }
+
+    record ErrorReporterContext(Entity entity) implements ErrorReporter.Context {
+        @Override
+        public String getName() {
+            return this.entity.toString();
+        }
     }
 
     /**

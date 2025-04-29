@@ -1,53 +1,86 @@
 package net.minecraft.recipe.book;
 
-import com.google.common.collect.ImmutableMap;
-import com.mojang.datafixers.util.Pair;
-import java.util.EnumMap;
-import java.util.Map;
+import com.google.common.annotations.VisibleForTesting;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.netty.buffer.ByteBuf;
 import java.util.function.UnaryOperator;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.codec.PacketCodecs;
 
 public final class RecipeBookOptions {
-    public static final PacketCodec<PacketByteBuf, RecipeBookOptions> PACKET_CODEC = PacketCodec.of(RecipeBookOptions::toPacket, RecipeBookOptions::fromPacket);
-    private static final Map<RecipeBookType, Pair<String, String>> CATEGORY_OPTION_NAMES = ImmutableMap.of(
-        RecipeBookType.CRAFTING,
-        Pair.of("isGuiOpen", "isFilteringCraftable"),
-        RecipeBookType.FURNACE,
-        Pair.of("isFurnaceGuiOpen", "isFurnaceFilteringCraftable"),
-        RecipeBookType.BLAST_FURNACE,
-        Pair.of("isBlastingFurnaceGuiOpen", "isBlastingFurnaceFilteringCraftable"),
-        RecipeBookType.SMOKER,
-        Pair.of("isSmokerGuiOpen", "isSmokerFilteringCraftable")
+    public static final PacketCodec<PacketByteBuf, RecipeBookOptions> PACKET_CODEC = PacketCodec.tuple(
+        RecipeBookOptions.CategoryOption.PACKET_CODEC,
+        options -> options.crafting,
+        RecipeBookOptions.CategoryOption.PACKET_CODEC,
+        options -> options.furnace,
+        RecipeBookOptions.CategoryOption.PACKET_CODEC,
+        options -> options.blastFurnace,
+        RecipeBookOptions.CategoryOption.PACKET_CODEC,
+        options -> options.smoker,
+        RecipeBookOptions::new
     );
-    private final Map<RecipeBookType, RecipeBookOptions.CategoryOption> categoryOptions;
-
-    private RecipeBookOptions(Map<RecipeBookType, RecipeBookOptions.CategoryOption> categoryOptions) {
-        this.categoryOptions = categoryOptions;
-    }
+    public static final MapCodec<RecipeBookOptions> CODEC = RecordCodecBuilder.mapCodec(
+        instance -> instance.group(
+                RecipeBookOptions.CategoryOption.CRAFTING.forGetter(options -> options.crafting),
+                RecipeBookOptions.CategoryOption.FURNACE.forGetter(options -> options.furnace),
+                RecipeBookOptions.CategoryOption.BLAST_FURNACE.forGetter(options -> options.blastFurnace),
+                RecipeBookOptions.CategoryOption.SMOKER.forGetter(options -> options.smoker)
+            )
+            .apply(instance, RecipeBookOptions::new)
+    );
+    private RecipeBookOptions.CategoryOption crafting;
+    private RecipeBookOptions.CategoryOption furnace;
+    private RecipeBookOptions.CategoryOption blastFurnace;
+    private RecipeBookOptions.CategoryOption smoker;
 
     public RecipeBookOptions() {
-        this(new EnumMap<>(RecipeBookType.class));
+        this(
+            RecipeBookOptions.CategoryOption.DEFAULT,
+            RecipeBookOptions.CategoryOption.DEFAULT,
+            RecipeBookOptions.CategoryOption.DEFAULT,
+            RecipeBookOptions.CategoryOption.DEFAULT
+        );
     }
 
-    private RecipeBookOptions.CategoryOption getOption(RecipeBookType category) {
-        return this.categoryOptions.getOrDefault(category, RecipeBookOptions.CategoryOption.DEFAULT);
+    private RecipeBookOptions(
+        RecipeBookOptions.CategoryOption crafting,
+        RecipeBookOptions.CategoryOption furnace,
+        RecipeBookOptions.CategoryOption blastFurnace,
+        RecipeBookOptions.CategoryOption smoker
+    ) {
+        this.crafting = crafting;
+        this.furnace = furnace;
+        this.blastFurnace = blastFurnace;
+        this.smoker = smoker;
     }
 
-    private void apply(RecipeBookType category, UnaryOperator<RecipeBookOptions.CategoryOption> modifier) {
-        this.categoryOptions.compute(category, (key, value) -> {
-            if (value == null) {
-                value = RecipeBookOptions.CategoryOption.DEFAULT;
-            }
+    @VisibleForTesting
+    public RecipeBookOptions.CategoryOption getOption(RecipeBookType type) {
+        return switch (type) {
+            case CRAFTING -> this.crafting;
+            case FURNACE -> this.furnace;
+            case BLAST_FURNACE -> this.blastFurnace;
+            case SMOKER -> this.smoker;
+        };
+    }
 
-            value = modifier.apply(value);
-            if (value.equals(RecipeBookOptions.CategoryOption.DEFAULT)) {
-                value = null;
-            }
-
-            return value;
-        });
+    private void apply(RecipeBookType type, UnaryOperator<RecipeBookOptions.CategoryOption> modifier) {
+        switch (type) {
+            case CRAFTING:
+                this.crafting = modifier.apply(this.crafting);
+                break;
+            case FURNACE:
+                this.furnace = modifier.apply(this.furnace);
+                break;
+            case BLAST_FURNACE:
+                this.blastFurnace = modifier.apply(this.blastFurnace);
+                break;
+            case SMOKER:
+                this.smoker = modifier.apply(this.smoker);
+        }
     }
 
     public boolean isGuiOpen(RecipeBookType category) {
@@ -66,69 +99,32 @@ public final class RecipeBookOptions {
         this.apply(category, option -> option.withFilteringCraftable(filtering));
     }
 
-    private static RecipeBookOptions fromPacket(PacketByteBuf buf) {
-        Map<RecipeBookType, RecipeBookOptions.CategoryOption> map = new EnumMap<>(RecipeBookType.class);
-
-        for (RecipeBookType recipeBookType : RecipeBookType.values()) {
-            boolean bl = buf.readBoolean();
-            boolean bl2 = buf.readBoolean();
-            if (bl || bl2) {
-                map.put(recipeBookType, new RecipeBookOptions.CategoryOption(bl, bl2));
-            }
-        }
-
-        return new RecipeBookOptions(map);
-    }
-
-    private void toPacket(PacketByteBuf buf) {
-        for (RecipeBookType recipeBookType : RecipeBookType.values()) {
-            RecipeBookOptions.CategoryOption categoryOption = this.categoryOptions.getOrDefault(recipeBookType, RecipeBookOptions.CategoryOption.DEFAULT);
-            buf.writeBoolean(categoryOption.guiOpen);
-            buf.writeBoolean(categoryOption.filteringCraftable);
-        }
-    }
-
-    public static RecipeBookOptions fromNbt(NbtCompound nbt) {
-        Map<RecipeBookType, RecipeBookOptions.CategoryOption> map = new EnumMap<>(RecipeBookType.class);
-        CATEGORY_OPTION_NAMES.forEach((category, pair) -> {
-            boolean bl = nbt.getBoolean(pair.getFirst(), RecipeBookOptions.CategoryOption.DEFAULT.guiOpen());
-            boolean bl2 = nbt.getBoolean(pair.getSecond(), RecipeBookOptions.CategoryOption.DEFAULT.filteringCraftable());
-            if (bl || bl2) {
-                map.put(category, new RecipeBookOptions.CategoryOption(bl, bl2));
-            }
-        });
-        return new RecipeBookOptions(map);
-    }
-
-    public void writeNbt(NbtCompound nbt) {
-        CATEGORY_OPTION_NAMES.forEach((category, pair) -> {
-            RecipeBookOptions.CategoryOption categoryOption = this.categoryOptions.getOrDefault(category, RecipeBookOptions.CategoryOption.DEFAULT);
-            nbt.putBoolean(pair.getFirst(), categoryOption.guiOpen);
-            nbt.putBoolean(pair.getSecond(), categoryOption.filteringCraftable);
-        });
-    }
-
     public RecipeBookOptions copy() {
-        return new RecipeBookOptions(new EnumMap<>(this.categoryOptions));
+        return new RecipeBookOptions(this.crafting, this.furnace, this.blastFurnace, this.smoker);
     }
 
     public void copyFrom(RecipeBookOptions other) {
-        this.categoryOptions.clear();
-        this.categoryOptions.putAll(other.categoryOptions);
+        this.crafting = other.crafting;
+        this.furnace = other.furnace;
+        this.blastFurnace = other.blastFurnace;
+        this.smoker = other.smoker;
     }
 
-    @Override
-    public boolean equals(Object o) {
-        return this == o || o instanceof RecipeBookOptions && this.categoryOptions.equals(((RecipeBookOptions)o).categoryOptions);
-    }
-
-    @Override
-    public int hashCode() {
-        return this.categoryOptions.hashCode();
-    }
-
-    record CategoryOption(boolean guiOpen, boolean filteringCraftable) {
+    public record CategoryOption(boolean guiOpen, boolean filteringCraftable) {
         public static final RecipeBookOptions.CategoryOption DEFAULT = new RecipeBookOptions.CategoryOption(false, false);
+        public static final MapCodec<RecipeBookOptions.CategoryOption> CRAFTING = createCodec("isGuiOpen", "isFilteringCraftable");
+        public static final MapCodec<RecipeBookOptions.CategoryOption> FURNACE = createCodec("isFurnaceGuiOpen", "isFurnaceFilteringCraftable");
+        public static final MapCodec<RecipeBookOptions.CategoryOption> BLAST_FURNACE = createCodec(
+            "isBlastingFurnaceGuiOpen", "isBlastingFurnaceFilteringCraftable"
+        );
+        public static final MapCodec<RecipeBookOptions.CategoryOption> SMOKER = createCodec("isSmokerGuiOpen", "isSmokerFilteringCraftable");
+        public static final PacketCodec<ByteBuf, RecipeBookOptions.CategoryOption> PACKET_CODEC = PacketCodec.tuple(
+            PacketCodecs.BOOLEAN,
+            RecipeBookOptions.CategoryOption::guiOpen,
+            PacketCodecs.BOOLEAN,
+            RecipeBookOptions.CategoryOption::filteringCraftable,
+            RecipeBookOptions.CategoryOption::new
+        );
 
         @Override
         public String toString() {
@@ -141,6 +137,16 @@ public final class RecipeBookOptions {
 
         public RecipeBookOptions.CategoryOption withFilteringCraftable(boolean filteringCraftable) {
             return new RecipeBookOptions.CategoryOption(this.guiOpen, filteringCraftable);
+        }
+
+        private static MapCodec<RecipeBookOptions.CategoryOption> createCodec(String guiOpenField, String filteringCraftableField) {
+            return RecordCodecBuilder.mapCodec(
+                instance -> instance.group(
+                        Codec.BOOL.optionalFieldOf(guiOpenField, false).forGetter(RecipeBookOptions.CategoryOption::guiOpen),
+                        Codec.BOOL.optionalFieldOf(filteringCraftableField, false).forGetter(RecipeBookOptions.CategoryOption::filteringCraftable)
+                    )
+                    .apply(instance, RecipeBookOptions.CategoryOption::new)
+            );
         }
     }
 }

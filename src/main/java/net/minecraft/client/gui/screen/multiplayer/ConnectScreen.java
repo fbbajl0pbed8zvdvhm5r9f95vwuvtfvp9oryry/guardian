@@ -30,6 +30,7 @@ import net.minecraft.network.packet.c2s.login.LoginHelloC2SPacket;
 import net.minecraft.network.state.LoginStates;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
+import net.minecraft.util.Colors;
 import net.minecraft.util.Util;
 import net.minecraft.util.logging.UncaughtExceptionLogger;
 import org.slf4j.Logger;
@@ -252,7 +253,7 @@ public class ConnectScreen extends Screen {
             this.client.getNarratorManager().narrateSystemImmediately(Text.translatable("narrator.joining"));
         }
 
-        context.drawCenteredTextWithShadow(this.textRenderer, this.status, this.width / 2, this.height / 2 - 50, 16777215);
+        context.drawCenteredTextWithShadow(this.textRenderer, this.status, this.width / 2, this.height / 2 - 50, Colors.WHITE);
     }
 }
 

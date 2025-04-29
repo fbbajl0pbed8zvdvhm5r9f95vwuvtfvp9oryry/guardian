@@ -6,6 +6,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import com.mojang.logging.LogUtils;
 import java.util.Arrays;
 import java.util.Locale;
 import java.util.Map;
@@ -40,12 +41,16 @@ import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.server.ServerAdvancementLoader;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.storage.NbtWriteView;
 import net.minecraft.text.Text;
+import net.minecraft.util.ErrorReporter;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.GameMode;
+import org.slf4j.Logger;
 
 public class EntitySelectorOptions {
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final Map<String, EntitySelectorOptions.SelectorOption> OPTIONS = Maps.newHashMap();
     public static final DynamicCommandExceptionType UNKNOWN_OPTION_EXCEPTION = new DynamicCommandExceptionType(
         option -> Text.stringifiedTranslatable("argument.entity.options.unknown", option)
@@ -315,15 +320,18 @@ public class EntitySelectorOptions {
                 boolean bl = reader.readNegationCharacter();
                 NbtCompound nbtCompound = StringNbtReader.readCompoundAsArgument(reader.getReader());
                 reader.addPredicate(entity -> {
-                    NbtCompound nbtCompound2 = entity.writeNbt(new NbtCompound());
-                    if (entity instanceof ServerPlayerEntity serverPlayerEntity) {
-                        ItemStack itemStack = serverPlayerEntity.getInventory().getSelectedStack();
-                        if (!itemStack.isEmpty()) {
-                            nbtCompound2.put("SelectedItem", itemStack.toNbt(serverPlayerEntity.getRegistryManager()));
+                    try (ErrorReporter.Logging logging = new ErrorReporter.Logging(entity.getErrorReporterContext(), LOGGER)) {
+                        NbtWriteView nbtWriteView = NbtWriteView.create(logging, entity.getRegistryManager());
+                        entity.writeData(nbtWriteView);
+                        if (entity instanceof ServerPlayerEntity serverPlayerEntity) {
+                            ItemStack itemStack = serverPlayerEntity.getInventory().getSelectedStack();
+                            if (!itemStack.isEmpty()) {
+                                nbtWriteView.put("SelectedItem", ItemStack.CODEC, itemStack);
+                            }
                         }
-                    }
 
-                    return NbtHelper.matches(nbtCompound, nbtCompound2, true) != bl;
+                        return NbtHelper.matches(nbtCompound, nbtWriteView.getNbt(), true) != bl;
+                    }
                 });
             }, reader -> true, Text.translatable("argument.entity.options.nbt.description"));
             putOption("scores", reader -> {

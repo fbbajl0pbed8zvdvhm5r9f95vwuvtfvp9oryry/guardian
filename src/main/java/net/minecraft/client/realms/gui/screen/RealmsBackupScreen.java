@@ -29,6 +29,7 @@ import net.minecraft.client.realms.task.RestoreTask;
 import net.minecraft.client.realms.util.RealmsUtil;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
+import net.minecraft.util.Colors;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -83,7 +84,7 @@ public class RealmsBackupScreen extends RealmsScreen {
                 NO_BACKUPS_TEXT,
                 this.width / 2 - this.textRenderer.getWidth(NO_BACKUPS_TEXT) / 2,
                 this.selectionList.getY() + this.selectionList.getHeight() / 2 - 9 / 2,
-                -1
+                Colors.WHITE
             );
         }
     }
@@ -286,7 +287,7 @@ public class RealmsBackupScreen extends RealmsScreen {
             int i = y + entryHeight / 2;
             int j = i - 9 - 2;
             int k = i + 2;
-            int l = this.mBackup.isUploadedVersion() ? -8388737 : -1;
+            int l = this.mBackup.isUploadedVersion() ? RealmsScreen.GREEN : Colors.WHITE;
             context.drawTextWithShadow(
                 RealmsBackupScreen.this.textRenderer,
                 Text.translatable("mco.backup.entry", RealmsUtil.convertToAgePresentation(this.mBackup.lastModifiedDate)),
@@ -294,7 +295,9 @@ public class RealmsBackupScreen extends RealmsScreen {
                 j,
                 l
             );
-            context.drawTextWithShadow(RealmsBackupScreen.this.textRenderer, this.getMediumDatePresentation(this.mBackup.lastModifiedDate), x, k, 5000268);
+            context.drawTextWithShadow(
+                RealmsBackupScreen.this.textRenderer, this.getMediumDatePresentation(this.mBackup.lastModifiedDate), x, k, RealmsScreen.DARK_GRAY
+            );
             int m = 0;
             int n = y + entryHeight / 2 - 10;
             if (this.restoreButton != null) {

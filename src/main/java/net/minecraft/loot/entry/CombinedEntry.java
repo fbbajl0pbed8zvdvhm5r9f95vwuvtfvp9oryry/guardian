@@ -8,8 +8,15 @@ import net.minecraft.loot.LootChoice;
 import net.minecraft.loot.LootTableReporter;
 import net.minecraft.loot.condition.LootCondition;
 import net.minecraft.loot.context.LootContext;
+import net.minecraft.util.ErrorReporter;
 
 public abstract class CombinedEntry extends LootPoolEntry {
+    public static final ErrorReporter.Error EMPTY_CHILDREN_LIST_ERROR = new ErrorReporter.Error() {
+        @Override
+        public String getMessage() {
+            return "Empty children list";
+        }
+    };
     protected final List<LootPoolEntry> children;
     private final EntryCombiner predicate;
 
@@ -23,11 +30,11 @@ public abstract class CombinedEntry extends LootPoolEntry {
     public void validate(LootTableReporter reporter) {
         super.validate(reporter);
         if (this.children.isEmpty()) {
-            reporter.report("Empty children list");
+            reporter.report(EMPTY_CHILDREN_LIST_ERROR);
         }
 
         for (int i = 0; i < this.children.size(); i++) {
-            this.children.get(i).validate(reporter.makeChild(".entry[" + i + "]"));
+            this.children.get(i).validate(reporter.makeChild(new ErrorReporter.NamedListElementContext("children", i)));
         }
     }
 

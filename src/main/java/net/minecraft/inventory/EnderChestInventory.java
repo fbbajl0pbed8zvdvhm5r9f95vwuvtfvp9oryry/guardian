@@ -4,9 +4,8 @@ import javax.annotation.Nullable;
 import net.minecraft.block.entity.EnderChestBlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtList;
-import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 
 /**
  * Represents an inventory used for ender chests.
@@ -36,35 +35,25 @@ public class EnderChestInventory extends SimpleInventory {
         return this.activeBlockEntity == blockEntity;
     }
 
-    @Override
-    public void readNbtList(NbtList list, RegistryWrapper.WrapperLookup registries) {
+    public void readData(ReadView.TypedListReadView<StackWithSlot> list) {
         for (int i = 0; i < this.size(); i++) {
             this.setStack(i, ItemStack.EMPTY);
         }
 
-        for (int j = 0; j < list.size(); j++) {
-            NbtCompound nbtCompound = list.getCompoundOrEmpty(j);
-            int k = nbtCompound.getByte("Slot", (byte)0) & 255;
-            if (k >= 0 && k < this.size()) {
-                this.setStack(k, ItemStack.fromNbt(registries, nbtCompound).orElse(ItemStack.EMPTY));
+        for (StackWithSlot stackWithSlot : list) {
+            if (stackWithSlot.isValidSlot(this.size())) {
+                this.setStack(stackWithSlot.slot(), stackWithSlot.stack());
             }
         }
     }
 
-    @Override
-    public NbtList toNbtList(RegistryWrapper.WrapperLookup registries) {
-        NbtList nbtList = new NbtList();
-
+    public void writeData(WriteView.ListAppender<StackWithSlot> list) {
         for (int i = 0; i < this.size(); i++) {
             ItemStack itemStack = this.getStack(i);
             if (!itemStack.isEmpty()) {
-                NbtCompound nbtCompound = new NbtCompound();
-                nbtCompound.putByte("Slot", (byte)i);
-                nbtList.add(itemStack.toNbt(registries, nbtCompound));
+                list.add(new StackWithSlot(i, itemStack));
             }
         }
-
-        return nbtList;
     }
 
     @Override

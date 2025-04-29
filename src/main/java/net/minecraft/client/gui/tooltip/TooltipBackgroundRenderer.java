@@ -28,9 +28,7 @@ public class TooltipBackgroundRenderer {
         int k = width + 3 + 3 + 18;
         int l = height + 3 + 3 + 18;
         context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, getBackgroundTexture(texture), i, j, k, l);
-        context.goUpLayer();
         context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, getFrameTexture(texture), i, j, k, l);
-        context.popLayer();
     }
 
     private static Identifier getBackgroundTexture(@Nullable Identifier texture) {

@@ -1,19 +1,25 @@
 package net.minecraft.item;
 
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.pattern.CachedBlockPosition;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.predicate.BlockPredicate;
 import net.minecraft.registry.DynamicRegistryManager;
+import net.minecraft.storage.NbtWriteView;
 import net.minecraft.text.Text;
+import net.minecraft.util.ErrorReporter;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.dynamic.Codecs;
+import org.slf4j.Logger;
 
 /**
  * Checks if a block predicate stored inside {@link ItemStack}'s NBT
@@ -27,6 +33,7 @@ import net.minecraft.util.dynamic.Codecs;
  * using {@code CanPlaceOn} or {@code CanDestroy}.
  */
 public class BlockPredicatesChecker {
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final Codec<BlockPredicatesChecker> CODEC = Codecs.listOrSingle(BlockPredicate.CODEC, Codecs.nonEmptyList(BlockPredicate.CODEC.listOf()))
         .xmap(BlockPredicatesChecker::new, checker -> checker.predicates);
     public static final PacketCodec<RegistryByteBuf, BlockPredicatesChecker> PACKET_CODEC = PacketCodec.tuple(
@@ -50,18 +57,32 @@ public class BlockPredicatesChecker {
     private static boolean canUseCache(CachedBlockPosition pos, @Nullable CachedBlockPosition cachedPos, boolean nbtAware) {
         if (cachedPos == null || pos.getBlockState() != cachedPos.getBlockState()) {
             return false;
-        } else if (!nbtAware) {
+        }
+
+        if (!nbtAware) {
             return true;
-        } else if (pos.getBlockEntity() == null && cachedPos.getBlockEntity() == null) {
+        }
+
+        if (pos.getBlockEntity() == null && cachedPos.getBlockEntity() == null) {
             return true;
-        } else if (pos.getBlockEntity() != null && cachedPos.getBlockEntity() != null) {
-            DynamicRegistryManager dynamicRegistryManager = pos.getWorld().getRegistryManager();
-            return Objects.equals(
-                pos.getBlockEntity().createNbtWithId(dynamicRegistryManager), cachedPos.getBlockEntity().createNbtWithId(dynamicRegistryManager)
-            );
+        }
+
+        if (pos.getBlockEntity() != null && cachedPos.getBlockEntity() != null) {
+            try (ErrorReporter.Logging logging = new ErrorReporter.Logging(LOGGER)) {
+                DynamicRegistryManager dynamicRegistryManager = pos.getWorld().getRegistryManager();
+                NbtCompound nbtCompound = getNbt(pos.getBlockEntity(), dynamicRegistryManager, logging);
+                NbtCompound nbtCompound2 = getNbt(cachedPos.getBlockEntity(), dynamicRegistryManager, logging);
+                return Objects.equals(nbtCompound, nbtCompound2);
+            }
         } else {
             return false;
         }
+    }
+
+    private static NbtCompound getNbt(BlockEntity blockEntity, DynamicRegistryManager registries, ErrorReporter errorReporter) {
+        NbtWriteView nbtWriteView = NbtWriteView.create(errorReporter.makeChild(blockEntity.getReporterContext()), registries);
+        blockEntity.writeDataWithId(nbtWriteView);
+        return nbtWriteView.getNbt();
     }
 
     /**

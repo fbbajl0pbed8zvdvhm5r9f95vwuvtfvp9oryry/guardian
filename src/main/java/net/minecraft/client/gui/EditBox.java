@@ -34,6 +34,7 @@ public class EditBox {
     private int selectionEnd;
     private boolean selecting;
     private int maxLength = Integer.MAX_VALUE;
+    private int maxLines = Integer.MAX_VALUE;
     private final int width;
     private Consumer<String> changeListener = text -> {};
     private Runnable cursorChangeListener = () -> {};
@@ -77,6 +78,14 @@ public class EditBox {
         this.maxLength = maxLength;
     }
 
+    public void setMaxLines(int maxLines) {
+        if (maxLines < 0) {
+            throw new IllegalArgumentException("Character limit cannot be negative");
+        }
+
+        this.maxLines = maxLines;
+    }
+
     /**
      * {@return whether the edit box has a maximum length limit}
      * 
@@ -88,6 +97,10 @@ public class EditBox {
      */
     public boolean hasMaxLength() {
         return this.maxLength != Integer.MAX_VALUE;
+    }
+
+    public boolean hasMaxLines() {
+        return this.maxLines != Integer.MAX_VALUE;
     }
 
     /**
@@ -110,10 +123,13 @@ public class EditBox {
      * Sets the text of the edit box and moves the cursor to the end of the edit box.
      */
     public void setText(String text) {
-        this.text = this.truncateForReplacement(text);
-        this.cursor = this.text.length();
-        this.selectionEnd = this.cursor;
-        this.onChange();
+        String string = this.truncateForReplacement(text);
+        if (!this.exceedsMaxLines(string)) {
+            this.text = string;
+            this.cursor = this.text.length();
+            this.selectionEnd = this.cursor;
+            this.onChange();
+        }
     }
 
     /**
@@ -133,10 +149,13 @@ public class EditBox {
         if (!string.isEmpty() || this.hasSelection()) {
             String string2 = this.truncate(StringHelper.stripInvalidChars(string, true));
             EditBox.Substring substring = this.getSelection();
-            this.text = new StringBuilder(this.text).replace(substring.beginIndex, substring.endIndex, string2).toString();
-            this.cursor = substring.beginIndex + string2.length();
-            this.selectionEnd = this.cursor;
-            this.onChange();
+            String string3 = new StringBuilder(this.text).replace(substring.beginIndex, substring.endIndex, string2).toString();
+            if (!this.exceedsMaxLines(string3)) {
+                this.text = string3;
+                this.cursor = substring.beginIndex + string2.length();
+                this.selectionEnd = this.cursor;
+                this.onChange();
+            }
         }
     }
 
@@ -518,12 +537,19 @@ public class EditBox {
      * @see #truncateForReplacement
      */
     private String truncate(String value) {
+        String string = value;
         if (this.hasMaxLength()) {
             int i = this.maxLength - this.text.length();
-            return StringHelper.truncate(value, i, false);
-        } else {
-            return value;
+            string = StringHelper.truncate(value, i, false);
         }
+
+        return string;
+    }
+
+    private boolean exceedsMaxLines(String text) {
+        return this.hasMaxLines()
+            && this.textRenderer.getTextHandler().wrapLines(text, this.width, Style.EMPTY).size() + (StringHelper.endsWithLineBreak(text) ? 1 : 0)
+                > this.maxLines;
     }
 
     /**

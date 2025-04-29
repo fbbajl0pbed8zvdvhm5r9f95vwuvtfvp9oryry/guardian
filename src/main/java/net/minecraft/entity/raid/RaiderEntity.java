@@ -28,10 +28,11 @@ import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.IllagerEntity;
 import net.minecraft.entity.mob.PatrolEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.village.raid.Raid;
@@ -181,22 +182,22 @@ public abstract class RaiderEntity extends PatrolEntity {
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
-        nbt.putInt("Wave", this.wave);
-        nbt.putBoolean("CanJoinRaid", this.ableToJoinRaid);
+    protected void writeCustomData(WriteView view) {
+        super.writeCustomData(view);
+        view.putInt("Wave", this.wave);
+        view.putBoolean("CanJoinRaid", this.ableToJoinRaid);
         if (this.raid != null && this.getWorld() instanceof ServerWorld serverWorld) {
-            serverWorld.getRaidManager().getRaidId(this.raid).ifPresent(raidId -> nbt.putInt("RaidId", raidId));
+            serverWorld.getRaidManager().getRaidId(this.raid).ifPresent(raidId -> view.putInt("RaidId", raidId));
         }
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
-        this.wave = nbt.getInt("Wave", 0);
-        this.ableToJoinRaid = nbt.getBoolean("CanJoinRaid", false);
+    protected void readCustomData(ReadView view) {
+        super.readCustomData(view);
+        this.wave = view.getInt("Wave", 0);
+        this.ableToJoinRaid = view.getBoolean("CanJoinRaid", false);
         if (this.getWorld() instanceof ServerWorld serverWorld) {
-            nbt.getInt("RaidId").ifPresent(raidId -> {
+            view.getOptionalInt("RaidId").ifPresent(raidId -> {
                 this.raid = serverWorld.getRaidManager().getRaid(raidId);
                 if (this.raid != null) {
                     this.raid.addToWave(serverWorld, this.wave, this, false);

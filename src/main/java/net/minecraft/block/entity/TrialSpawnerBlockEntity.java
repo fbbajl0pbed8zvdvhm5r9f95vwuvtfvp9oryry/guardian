@@ -8,17 +8,18 @@ import net.minecraft.block.spawner.EntityDetector;
 import net.minecraft.block.spawner.TrialSpawnerLogic;
 import net.minecraft.entity.EntityType;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.state.property.Properties;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
 
 public class TrialSpawnerBlockEntity extends BlockEntity implements Spawner, TrialSpawnerLogic.TrialSpawner {
-    private TrialSpawnerLogic logic = this.createDefaultLogic();
+    private final TrialSpawnerLogic logic = this.createDefaultLogic();
 
     public TrialSpawnerBlockEntity(BlockPos pos, BlockState state) {
         super(BlockEntityType.TRIAL_SPAWNER, pos, state);
@@ -27,22 +28,22 @@ public class TrialSpawnerBlockEntity extends BlockEntity implements Spawner, Tri
     private TrialSpawnerLogic createDefaultLogic() {
         EntityDetector entityDetector = EntityDetector.SURVIVAL_PLAYERS;
         EntityDetector.Selector selector = EntityDetector.Selector.IN_WORLD;
-        return new TrialSpawnerLogic(this, entityDetector, selector);
+        return new TrialSpawnerLogic(TrialSpawnerLogic.FullConfig.DEFAULT, this, entityDetector, selector);
     }
 
     @Override
-    protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
-        super.readNbt(nbt, registries);
-        this.logic = nbt.decode(this.logic.codec(), registries.getOps(NbtOps.INSTANCE)).orElseGet(this::createDefaultLogic);
+    protected void readData(ReadView view) {
+        super.readData(view);
+        this.logic.readData(view);
         if (this.world != null) {
             this.updateListeners();
         }
     }
 
     @Override
-    protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
-        super.writeNbt(nbt, registries);
-        nbt.copyFromCodec(this.logic.codec(), registries.getOps(NbtOps.INSTANCE), this.logic);
+    protected void writeData(WriteView view) {
+        super.writeData(view);
+        this.logic.writeData(view);
     }
 
     public BlockEntityUpdateS2CPacket toUpdatePacket() {

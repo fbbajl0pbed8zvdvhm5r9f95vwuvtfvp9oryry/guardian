@@ -63,7 +63,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.tag.BlockTags;
@@ -75,6 +74,8 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.state.property.Properties;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.TimeHelper;
@@ -207,29 +208,29 @@ public class BeeEntity extends AnimalEntity implements Angerable, Flutterer {
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
-        nbt.putNullable("hive_pos", BlockPos.CODEC, this.hivePos);
-        nbt.putNullable("flower_pos", BlockPos.CODEC, this.flowerPos);
-        nbt.putBoolean("HasNectar", this.hasNectar());
-        nbt.putBoolean("HasStung", this.hasStung());
-        nbt.putInt("TicksSincePollination", this.ticksSincePollination);
-        nbt.putInt("CannotEnterHiveTicks", this.cannotEnterHiveTicks);
-        nbt.putInt("CropsGrownSincePollination", this.cropsGrownSincePollination);
-        this.writeAngerToNbt(nbt);
+    protected void writeCustomData(WriteView view) {
+        super.writeCustomData(view);
+        view.putNullable("hive_pos", BlockPos.CODEC, this.hivePos);
+        view.putNullable("flower_pos", BlockPos.CODEC, this.flowerPos);
+        view.putBoolean("HasNectar", this.hasNectar());
+        view.putBoolean("HasStung", this.hasStung());
+        view.putInt("TicksSincePollination", this.ticksSincePollination);
+        view.putInt("CannotEnterHiveTicks", this.cannotEnterHiveTicks);
+        view.putInt("CropsGrownSincePollination", this.cropsGrownSincePollination);
+        this.writeAngerToData(view);
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
-        this.setHasNectar(nbt.getBoolean("HasNectar", false));
-        this.setHasStung(nbt.getBoolean("HasStung", false));
-        this.ticksSincePollination = nbt.getInt("TicksSincePollination", 0);
-        this.cannotEnterHiveTicks = nbt.getInt("CannotEnterHiveTicks", 0);
-        this.cropsGrownSincePollination = nbt.getInt("CropsGrownSincePollination", 0);
-        this.hivePos = nbt.get("hive_pos", BlockPos.CODEC).orElse(null);
-        this.flowerPos = nbt.get("flower_pos", BlockPos.CODEC).orElse(null);
-        this.readAngerFromNbt(this.getWorld(), nbt);
+    protected void readCustomData(ReadView view) {
+        super.readCustomData(view);
+        this.setHasNectar(view.getBoolean("HasNectar", false));
+        this.setHasStung(view.getBoolean("HasStung", false));
+        this.ticksSincePollination = view.getInt("TicksSincePollination", 0);
+        this.cannotEnterHiveTicks = view.getInt("CannotEnterHiveTicks", 0);
+        this.cropsGrownSincePollination = view.getInt("CropsGrownSincePollination", 0);
+        this.hivePos = view.read("hive_pos", BlockPos.CODEC).orElse(null);
+        this.flowerPos = view.read("flower_pos", BlockPos.CODEC).orElse(null);
+        this.readAngerFromData(this.getWorld(), view);
     }
 
     @Override

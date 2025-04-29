@@ -50,6 +50,8 @@ import net.minecraft.server.network.DebugInfoSender;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.InterpolatedFlipFlop;
@@ -165,17 +167,17 @@ public class AxolotlEntity extends AnimalEntity implements Bucketable {
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
-        nbt.put("Variant", AxolotlEntity.Variant.INDEX_CODEC, this.getVariant());
-        nbt.putBoolean("FromBucket", this.isFromBucket());
+    protected void writeCustomData(WriteView view) {
+        super.writeCustomData(view);
+        view.put("Variant", AxolotlEntity.Variant.INDEX_CODEC, this.getVariant());
+        view.putBoolean("FromBucket", this.isFromBucket());
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
-        this.setVariant(nbt.get("Variant", AxolotlEntity.Variant.INDEX_CODEC).orElse(AxolotlEntity.Variant.DEFAULT));
-        this.setFromBucket(nbt.getBoolean("FromBucket", false));
+    protected void readCustomData(ReadView view) {
+        super.readCustomData(view);
+        this.setVariant(view.read("Variant", AxolotlEntity.Variant.INDEX_CODEC).orElse(AxolotlEntity.Variant.DEFAULT));
+        this.setFromBucket(view.getBoolean("FromBucket", false));
     }
 
     @Override

@@ -2,13 +2,11 @@ package net.minecraft.entity.projectile.thrown;
 
 import it.unimi.dsi.fastutil.doubles.DoubleDoubleImmutablePair;
 import java.util.function.Predicate;
-import javax.annotation.Nullable;
 import net.minecraft.block.AbstractCandleBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.CampfireBlock;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.PotionContentsComponent;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
@@ -18,7 +16,6 @@ import net.minecraft.potion.Potions;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -77,9 +74,7 @@ public abstract class PotionEntity extends ThrownItemEntity {
             if (potionContentsComponent.matches(Potions.WATER)) {
                 this.explodeWaterPotion(serverWorld);
             } else if (potionContentsComponent.hasEffects()) {
-                this.spawnAreaEffectCloud(
-                    serverWorld, itemStack, hitResult.getType() == HitResult.Type.ENTITY ? ((EntityHitResult)hitResult).getEntity() : null
-                );
+                this.spawnAreaEffectCloud(serverWorld, itemStack, hitResult);
             }
 
             int i = potionContentsComponent.potion().isPresent() && potionContentsComponent.potion().get().value().hasInstantEffect()
@@ -111,7 +106,7 @@ public abstract class PotionEntity extends ThrownItemEntity {
         }
     }
 
-    protected abstract void spawnAreaEffectCloud(ServerWorld world, ItemStack stack, @Nullable Entity entityHit);
+    protected abstract void spawnAreaEffectCloud(ServerWorld world, ItemStack stack, HitResult hitResult);
 
     private void extinguishFire(BlockPos pos) {
         BlockState blockState = this.getWorld().getBlockState(pos);

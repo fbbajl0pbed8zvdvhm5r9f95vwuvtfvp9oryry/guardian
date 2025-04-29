@@ -75,7 +75,7 @@ public class GameModeSwitcherScreen extends Screen {
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         if (!this.checkForClose()) {
             context.drawCenteredTextWithShadow(this.textRenderer, this.gameMode.getText(), this.width / 2, this.height / 2 - 31 - 20, Colors.WHITE);
-            context.drawCenteredTextWithShadow(this.textRenderer, SELECT_NEXT_TEXT, this.width / 2, this.height / 2 + 5, 16777215);
+            context.drawCenteredTextWithShadow(this.textRenderer, SELECT_NEXT_TEXT, this.width / 2, this.height / 2 + 5, Colors.WHITE);
             if (!this.mouseUsedForSelection) {
                 this.lastMouseX = mouseX;
                 this.lastMouseY = mouseY;
@@ -156,15 +156,11 @@ public class GameModeSwitcherScreen extends Screen {
         @Override
         public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
             this.drawBackground(context);
-            context.pushCheckpoint();
             if (this.selected) {
-                context.goUpLayer();
                 this.drawSelectionBox(context);
             }
 
-            context.goUpLayer();
             this.gameMode.renderIcon(context, this.getX() + 5, this.getY() + 5);
-            context.popCheckpoint();
         }
 
         @Override

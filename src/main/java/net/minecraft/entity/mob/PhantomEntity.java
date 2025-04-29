@@ -24,13 +24,14 @@ import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.passive.CatEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.predicate.entity.EntityPredicates;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -171,17 +172,17 @@ public class PhantomEntity extends MobEntity implements Monster {
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
-        this.circlingCenter = nbt.get("anchor_pos", BlockPos.CODEC).orElse(null);
-        this.setPhantomSize(nbt.getInt("size", 0));
+    protected void readCustomData(ReadView view) {
+        super.readCustomData(view);
+        this.circlingCenter = view.read("anchor_pos", BlockPos.CODEC).orElse(null);
+        this.setPhantomSize(view.getInt("size", 0));
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
-        nbt.putNullable("anchor_pos", BlockPos.CODEC, this.circlingCenter);
-        nbt.putInt("size", this.getPhantomSize());
+    protected void writeCustomData(WriteView view) {
+        super.writeCustomData(view);
+        view.putNullable("anchor_pos", BlockPos.CODEC, this.circlingCenter);
+        view.putInt("size", this.getPhantomSize());
     }
 
     @Override

@@ -1,21 +1,8 @@
 package net.minecraft.text;
 
 import com.google.common.collect.Lists;
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonDeserializer;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonParseException;
-import com.google.gson.JsonParser;
-import com.google.gson.JsonSerializationContext;
-import com.google.gson.JsonSerializer;
-import com.google.gson.stream.JsonReader;
 import com.mojang.brigadier.Message;
 import com.mojang.datafixers.util.Either;
-import com.mojang.serialization.JsonOps;
-import java.io.StringReader;
-import java.lang.reflect.Type;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -24,7 +11,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
-import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.ChunkPos;
@@ -306,60 +292,6 @@ public interface Text extends Message, StringVisitable {
 
     static Text of(URI uri) {
         return literal(uri.toString());
-    }
-
-    class Serialization {
-        private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().create();
-
-        private Serialization() {
-        }
-
-        static MutableText fromJson(JsonElement json, RegistryWrapper.WrapperLookup registries) {
-            return (MutableText)TextCodecs.CODEC.parse(registries.getOps(JsonOps.INSTANCE), json).getOrThrow(JsonParseException::new);
-        }
-
-        static JsonElement toJson(Text text, RegistryWrapper.WrapperLookup registries) {
-            return TextCodecs.CODEC.encodeStart(registries.getOps(JsonOps.INSTANCE), text).getOrThrow(JsonParseException::new);
-        }
-
-        public static String toJsonString(Text text, RegistryWrapper.WrapperLookup registries) {
-            return GSON.toJson(toJson(text, registries));
-        }
-
-        @Nullable
-        public static MutableText fromJson(String json, RegistryWrapper.WrapperLookup registries) {
-            JsonElement jsonElement = JsonParser.parseString(json);
-            return jsonElement == null ? null : fromJson(jsonElement, registries);
-        }
-
-        @Nullable
-        public static MutableText fromJsonTree(@Nullable JsonElement json, RegistryWrapper.WrapperLookup registries) {
-            return json == null ? null : fromJson(json, registries);
-        }
-
-        @Nullable
-        public static MutableText fromLenientJson(String json, RegistryWrapper.WrapperLookup registries) {
-            JsonReader jsonReader = new JsonReader(new StringReader(json));
-            jsonReader.setLenient(true);
-            JsonElement jsonElement = JsonParser.parseReader(jsonReader);
-            return jsonElement == null ? null : fromJson(jsonElement, registries);
-        }
-    }
-
-    class Serializer implements JsonDeserializer<MutableText>, JsonSerializer<Text> {
-        private final RegistryWrapper.WrapperLookup registries;
-
-        public Serializer(RegistryWrapper.WrapperLookup registries) {
-            this.registries = registries;
-        }
-
-        public MutableText deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
-            return Text.Serialization.fromJson(jsonElement, this.registries);
-        }
-
-        public JsonElement serialize(Text text, Type type, JsonSerializationContext jsonSerializationContext) {
-            return Text.Serialization.toJson(text, this.registries);
-        }
     }
 }
 

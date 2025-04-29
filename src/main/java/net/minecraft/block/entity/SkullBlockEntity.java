@@ -19,9 +19,10 @@ import net.minecraft.component.ComponentsAccess;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.ProfileComponent;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextCodecs;
 import net.minecraft.util.ApiServices;
@@ -112,19 +113,19 @@ public class SkullBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
-        super.writeNbt(nbt, registries);
-        nbt.putNullable("profile", ProfileComponent.CODEC, this.owner);
-        nbt.putNullable("note_block_sound", Identifier.CODEC, this.noteBlockSound);
-        nbt.putNullable("custom_name", TextCodecs.CODEC, registries.getOps(NbtOps.INSTANCE), this.customName);
+    protected void writeData(WriteView view) {
+        super.writeData(view);
+        view.putNullable("profile", ProfileComponent.CODEC, this.owner);
+        view.putNullable("note_block_sound", Identifier.CODEC, this.noteBlockSound);
+        view.putNullable("custom_name", TextCodecs.CODEC, this.customName);
     }
 
     @Override
-    protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
-        super.readNbt(nbt, registries);
-        this.setOwner(nbt.get("profile", ProfileComponent.CODEC).orElse(null));
-        this.noteBlockSound = nbt.get("note_block_sound", Identifier.CODEC).orElse(null);
-        this.customName = tryParseCustomName(nbt.get("custom_name"), registries);
+    protected void readData(ReadView view) {
+        super.readData(view);
+        this.setOwner(view.read("profile", ProfileComponent.CODEC).orElse(null));
+        this.noteBlockSound = view.read("note_block_sound", Identifier.CODEC).orElse(null);
+        this.customName = tryParseCustomName(view, "custom_name");
     }
 
     public static void tick(World world, BlockPos pos, BlockState state, SkullBlockEntity blockEntity) {
@@ -207,11 +208,11 @@ public class SkullBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void removeFromCopiedStackNbt(NbtCompound nbt) {
-        super.removeFromCopiedStackNbt(nbt);
-        nbt.remove("profile");
-        nbt.remove("note_block_sound");
-        nbt.remove("custom_name");
+    public void removeFromCopiedStackData(WriteView view) {
+        super.removeFromCopiedStackData(view);
+        view.remove("profile");
+        view.remove("note_block_sound");
+        view.remove("custom_name");
     }
 }
 

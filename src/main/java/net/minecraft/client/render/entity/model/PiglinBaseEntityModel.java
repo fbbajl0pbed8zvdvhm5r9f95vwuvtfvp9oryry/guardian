@@ -37,7 +37,7 @@ public class PiglinBaseEntityModel<S extends BipedEntityRenderState> extends Bip
             EntityModelPartNames.BODY, ModelPartBuilder.create().uv(16, 16).cuboid(-4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F, dilation), ModelTransform.NONE
         );
         ModelPartData modelPartData2 = getModelPartData(dilation, modelData);
-        modelPartData2.addChild("hat");
+        modelPartData2.addChild(EntityModelPartNames.HAT);
         return modelData;
     }
 

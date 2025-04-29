@@ -13,6 +13,7 @@ import net.minecraft.client.util.NarratorManager;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
+import net.minecraft.util.Colors;
 import net.minecraft.world.CommandBlockExecutor;
 import org.lwjgl.glfw.GLFW;
 
@@ -159,13 +160,13 @@ public abstract class AbstractCommandBlockScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
-        context.drawCenteredTextWithShadow(this.textRenderer, SET_COMMAND_TEXT, this.width / 2, 20, 16777215);
-        context.drawTextWithShadow(this.textRenderer, COMMAND_TEXT, this.width / 2 - 150 + 1, 40, 10526880);
+        context.drawCenteredTextWithShadow(this.textRenderer, SET_COMMAND_TEXT, this.width / 2, 20, Colors.WHITE);
+        context.drawTextWithShadow(this.textRenderer, COMMAND_TEXT, this.width / 2 - 150 + 1, 40, Colors.LIGHT_GRAY);
         this.consoleCommandTextField.render(context, mouseX, mouseY, deltaTicks);
         int i = 75;
         if (!this.previousOutputTextField.getText().isEmpty()) {
             i += 5 * 9 + 1 + this.getTrackOutputButtonHeight() - 135;
-            context.drawTextWithShadow(this.textRenderer, PREVIOUS_OUTPUT_TEXT, this.width / 2 - 150 + 1, i + 4, 10526880);
+            context.drawTextWithShadow(this.textRenderer, PREVIOUS_OUTPUT_TEXT, this.width / 2 - 150 + 1, i + 4, Colors.LIGHT_GRAY);
             this.previousOutputTextField.render(context, mouseX, mouseY, deltaTicks);
         }
 

@@ -96,17 +96,17 @@ public class AnvilScreen extends ForgingScreen<AnvilScreenHandler> {
         super.drawForeground(context, mouseX, mouseY);
         int i = this.handler.getLevelCost();
         if (i > 0) {
-            int j = 8453920;
+            int j = -8323296;
             Text text;
             if (i >= 40 && !this.client.player.isInCreativeMode()) {
                 text = TOO_EXPENSIVE_TEXT;
-                j = 16736352;
+                j = -40864;
             } else if (!this.handler.getSlot(2).hasStack()) {
                 text = null;
             } else {
                 text = Text.translatable("container.repair.cost", i);
                 if (!this.handler.getSlot(2).canTakeItems(this.player)) {
-                    j = 16736352;
+                    j = -40864;
                 }
             }
 
@@ -114,9 +114,7 @@ public class AnvilScreen extends ForgingScreen<AnvilScreenHandler> {
                 int k = this.backgroundWidth - 8 - this.textRenderer.getWidth(text) - 2;
                 int l = 69;
                 context.fill(k - 2, 67, this.backgroundWidth - 8, 79, 1325400064);
-                context.goUpLayer();
                 context.drawTextWithShadow(this.textRenderer, text, k, 69, j);
-                context.popLayer();
             }
         }
     }
@@ -124,7 +122,6 @@ public class AnvilScreen extends ForgingScreen<AnvilScreenHandler> {
     @Override
     protected void drawBackground(DrawContext context, float deltaTicks, int mouseX, int mouseY) {
         super.drawBackground(context, deltaTicks, mouseX, mouseY);
-        context.goUpLayer();
         context.drawGuiTexture(
             RenderPipelines.GUI_TEXTURED,
             this.handler.getSlot(0).hasStack() ? TEXT_FIELD_TEXTURE : TEXT_FIELD_DISABLED_TEXTURE,
@@ -133,7 +130,6 @@ public class AnvilScreen extends ForgingScreen<AnvilScreenHandler> {
             110,
             16
         );
-        context.popLayer();
     }
 
     @Override

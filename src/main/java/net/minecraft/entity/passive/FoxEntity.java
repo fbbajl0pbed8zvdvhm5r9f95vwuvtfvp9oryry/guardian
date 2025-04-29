@@ -58,7 +58,6 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.particle.ItemStackParticleEffect;
@@ -74,6 +73,8 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.function.ValueLists;
 import net.minecraft.util.math.BlockPos;
@@ -412,24 +413,24 @@ public class FoxEntity extends AnimalEntity {
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
-        nbt.put("Trusted", TRUSTED_ENTITIES_CODEC, this.getTrustedEntities().toList());
-        nbt.putBoolean("Sleeping", this.isSleeping());
-        nbt.put("Type", FoxEntity.Variant.CODEC, this.getVariant());
-        nbt.putBoolean("Sitting", this.isSitting());
-        nbt.putBoolean("Crouching", this.isInSneakingPose());
+    protected void writeCustomData(WriteView view) {
+        super.writeCustomData(view);
+        view.put("Trusted", TRUSTED_ENTITIES_CODEC, this.getTrustedEntities().toList());
+        view.putBoolean("Sleeping", this.isSleeping());
+        view.put("Type", FoxEntity.Variant.CODEC, this.getVariant());
+        view.putBoolean("Sitting", this.isSitting());
+        view.putBoolean("Crouching", this.isInSneakingPose());
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
+    protected void readCustomData(ReadView view) {
+        super.readCustomData(view);
         this.clearTrusted();
-        nbt.get("Trusted", TRUSTED_ENTITIES_CODEC).orElse(List.of()).forEach(this::trust);
-        this.setSleeping(nbt.getBoolean("Sleeping", false));
-        this.setVariant(nbt.get("Type", FoxEntity.Variant.CODEC).orElse(FoxEntity.Variant.DEFAULT));
-        this.setSitting(nbt.getBoolean("Sitting", false));
-        this.setCrouching(nbt.getBoolean("Crouching", false));
+        view.read("Trusted", TRUSTED_ENTITIES_CODEC).orElse(List.of()).forEach(this::trust);
+        this.setSleeping(view.getBoolean("Sleeping", false));
+        this.setVariant(view.read("Type", FoxEntity.Variant.CODEC).orElse(FoxEntity.Variant.DEFAULT));
+        this.setSitting(view.getBoolean("Sitting", false));
+        this.setCrouching(view.getBoolean("Crouching", false));
         if (this.getWorld() instanceof ServerWorld) {
             this.addTypeSpecificGoals();
         }

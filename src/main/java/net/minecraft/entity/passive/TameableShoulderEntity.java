@@ -1,11 +1,15 @@
 package net.minecraft.entity.passive;
 
+import com.mojang.logging.LogUtils;
 import net.minecraft.entity.EntityType;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.storage.NbtWriteView;
+import net.minecraft.util.ErrorReporter;
 import net.minecraft.world.World;
+import org.slf4j.Logger;
 
 public abstract class TameableShoulderEntity extends TameableEntity {
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final int READY_TO_SIT_COOLDOWN = 100;
     private int ticks;
 
@@ -14,15 +18,17 @@ public abstract class TameableShoulderEntity extends TameableEntity {
     }
 
     public boolean mountOnto(ServerPlayerEntity player) {
-        NbtCompound nbtCompound = new NbtCompound();
-        nbtCompound.putString("id", this.getSavedEntityId());
-        this.writeNbt(nbtCompound);
-        if (player.addShoulderEntity(nbtCompound)) {
-            this.discard();
-            return true;
-        } else {
-            return false;
+        try (ErrorReporter.Logging logging = new ErrorReporter.Logging(this.getErrorReporterContext(), LOGGER)) {
+            NbtWriteView nbtWriteView = NbtWriteView.create(logging, this.getRegistryManager());
+            this.writeData(nbtWriteView);
+            nbtWriteView.putString("id", this.getSavedEntityId());
+            if (player.addShoulderEntity(nbtWriteView.getNbt())) {
+                this.discard();
+                return true;
+            }
         }
+
+        return false;
     }
 
     @Override

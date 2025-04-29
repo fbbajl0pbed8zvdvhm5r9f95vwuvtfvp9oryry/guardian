@@ -3,13 +3,13 @@ package net.minecraft.entity.attribute;
 import com.google.common.collect.Multimap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtList;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Identifier;
 
@@ -130,20 +130,22 @@ public class AttributeContainer {
         return true;
     }
 
-    public NbtList toNbt() {
-        NbtList nbtList = new NbtList();
+    public List<EntityAttributeInstance.Packed> pack() {
+        List<EntityAttributeInstance.Packed> list = new ArrayList<>(this.custom.values().size());
 
         for (EntityAttributeInstance entityAttributeInstance : this.custom.values()) {
-            nbtList.add(entityAttributeInstance.toNbt());
+            list.add(entityAttributeInstance.pack());
         }
 
-        return nbtList;
+        return list;
     }
 
-    public void readNbt(NbtList nbt) {
-        for (int i = 0; i < nbt.size(); i++) {
-            NbtCompound nbtCompound = nbt.getCompoundOrEmpty(i);
-            nbtCompound.get("id", EntityAttributeInstance.ENTRY_CODEC).map(this::getCustomInstance).ifPresent(instance -> instance.readNbt(nbtCompound));
+    public void unpack(List<EntityAttributeInstance.Packed> packedList) {
+        for (EntityAttributeInstance.Packed packed : packedList) {
+            EntityAttributeInstance entityAttributeInstance = this.getCustomInstance(packed.attribute());
+            if (entityAttributeInstance != null) {
+                entityAttributeInstance.unpack(packed);
+            }
         }
     }
 }

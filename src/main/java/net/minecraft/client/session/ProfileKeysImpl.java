@@ -1,7 +1,6 @@
 package net.minecraft.client.session;
 
 import com.google.common.base.Strings;
-import com.google.gson.JsonParser;
 import com.mojang.authlib.exceptions.MinecraftClientException;
 import com.mojang.authlib.minecraft.UserApiService;
 import com.mojang.authlib.minecraft.InsecurePublicKeyException.MissingException;
@@ -29,6 +28,7 @@ import net.minecraft.network.encryption.NetworkEncryptionException;
 import net.minecraft.network.encryption.NetworkEncryptionUtils;
 import net.minecraft.network.encryption.PlayerKeyPair;
 import net.minecraft.network.encryption.PlayerPublicKey;
+import net.minecraft.util.StrictJsonParser;
 import net.minecraft.util.Util;
 import org.slf4j.Logger;
 
@@ -103,7 +103,7 @@ public class ProfileKeysImpl implements ProfileKeys {
         }
 
         try (BufferedReader bufferedReader = Files.newBufferedReader(this.jsonPath)) {
-            return PlayerKeyPair.CODEC.parse(JsonOps.INSTANCE, JsonParser.parseReader(bufferedReader)).result();
+            return PlayerKeyPair.CODEC.parse(JsonOps.INSTANCE, StrictJsonParser.parse(bufferedReader)).result();
         } catch (Exception exception) {
             LOGGER.error("Failed to read profile key pair file {}", this.jsonPath, exception);
             return Optional.empty();

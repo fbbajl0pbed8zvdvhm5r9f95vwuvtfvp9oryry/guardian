@@ -28,6 +28,7 @@ import net.minecraft.client.realms.gui.screen.RealmsInviteScreen;
 import net.minecraft.client.realms.util.RealmsUtil;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
+import net.minecraft.util.Colors;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import org.slf4j.Logger;
@@ -40,7 +41,7 @@ class RealmsPlayerTab extends GridScreenTab implements RealmsUpdatableTab {
     private static final int field_49462 = 8;
     final RealmsConfigureWorldScreen screen;
     final MinecraftClient client;
-    final RealmsServer serverData;
+    RealmsServer serverData;
     private final RealmsPlayerTab.InvitedObjectSelectionList playerList;
 
     RealmsPlayerTab(RealmsConfigureWorldScreen screen, MinecraftClient client, RealmsServer server) {
@@ -72,6 +73,7 @@ class RealmsPlayerTab extends GridScreenTab implements RealmsUpdatableTab {
 
     @Override
     public void update(RealmsServer server) {
+        this.serverData = server;
         this.playerList.children().clear();
 
         for (PlayerInfo playerInfo : server.players) {
@@ -96,7 +98,7 @@ class RealmsPlayerTab extends GridScreenTab implements RealmsUpdatableTab {
                 text,
                 x + this.getRowWidth() / 2 - RealmsPlayerTab.this.screen.getTextRenderer().getWidth(text) / 2,
                 y,
-                -1
+                Colors.WHITE
             );
         }
 
@@ -251,7 +253,7 @@ class RealmsPlayerTab extends GridScreenTab implements RealmsUpdatableTab {
             } else if (this.playerInfo.isOnline()) {
                 i = -16711936;
             } else {
-                i = -1;
+                i = Colors.WHITE;
             }
 
             int l = y + entryHeight / 2 - 16;

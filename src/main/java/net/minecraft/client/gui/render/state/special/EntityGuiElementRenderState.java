@@ -19,7 +19,34 @@ public record EntityGuiElementRenderState(
     int x2,
     int y2,
     float scale,
-    @Nullable ScreenRect scissorArea
+    @Nullable ScreenRect scissorArea,
+    @Nullable ScreenRect bounds
 ) implements SpecialGuiElementRenderState {
+    public EntityGuiElementRenderState(
+        EntityRenderState renderState,
+        Vector3f translation,
+        Quaternionf rotation,
+        @Nullable Quaternionf overrideCameraAngle,
+        int x1,
+        int y1,
+        int x2,
+        int y2,
+        float scale,
+        @Nullable ScreenRect scissorArea
+    ) {
+        this(
+            renderState,
+            translation,
+            rotation,
+            overrideCameraAngle,
+            x1,
+            y1,
+            x2,
+            y2,
+            scale,
+            scissorArea,
+            SpecialGuiElementRenderState.createBounds(x1, y1, x2, y2, scissorArea)
+        );
+    }
 }
 

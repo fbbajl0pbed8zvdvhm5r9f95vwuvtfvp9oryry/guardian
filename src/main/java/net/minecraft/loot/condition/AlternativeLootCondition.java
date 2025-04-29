@@ -9,6 +9,7 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import net.minecraft.loot.LootTableReporter;
 import net.minecraft.loot.context.LootContext;
+import net.minecraft.util.ErrorReporter;
 
 public abstract class AlternativeLootCondition implements LootCondition {
     protected final List<LootCondition> terms;
@@ -38,7 +39,7 @@ public abstract class AlternativeLootCondition implements LootCondition {
         LootCondition.super.validate(reporter);
 
         for (int i = 0; i < this.terms.size(); i++) {
-            this.terms.get(i).validate(reporter.makeChild(".term[" + i + "]"));
+            this.terms.get(i).validate(reporter.makeChild(new ErrorReporter.NamedListElementContext("terms", i)));
         }
     }
 

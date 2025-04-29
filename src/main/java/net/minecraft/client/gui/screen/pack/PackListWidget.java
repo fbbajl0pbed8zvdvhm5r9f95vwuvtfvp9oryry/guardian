@@ -13,6 +13,7 @@ import net.minecraft.resource.ResourcePackCompatibility;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.StringVisitable;
 import net.minecraft.text.Text;
+import net.minecraft.util.Colors;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Language;
@@ -43,7 +44,7 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
     protected void renderHeader(DrawContext context, int x, int y) {
         Text text = Text.empty().append(this.title).formatted(Formatting.UNDERLINE, Formatting.BOLD);
         context.drawTextWithShadow(
-            this.client.textRenderer, text, x + this.width / 2 - this.client.textRenderer.getWidth(text) / 2, Math.min(this.getY() + 3, y), -1
+            this.client.textRenderer, text, x + this.width / 2 - this.client.textRenderer.getWidth(text) / 2, Math.min(this.getY() + 3, y), Colors.WHITE
         );
     }
 
@@ -65,11 +66,8 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
             int k = this.getRight() - 6 - 1;
             int l = y - 2;
             int m = y + entryHeight + 2;
-            context.goDownLayer();
             context.fill(j, l, k, m, borderColor);
-            context.goUpLayer();
             context.fill(j + 1, l + 1, k - 1, m - 1, fillColor);
-            context.popLayers(2);
         } else {
             super.drawSelectionHighlight(context, y, entryWidth, entryHeight, borderColor, fillColor);
         }
@@ -150,19 +148,15 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
         ) {
             ResourcePackCompatibility resourcePackCompatibility = this.pack.getCompatibility();
             if (!resourcePackCompatibility.isCompatible()) {
-                context.goDownLayer();
                 int i = x + entryWidth - 3 - (this.widget.overflows() ? 7 : 0);
                 context.fill(x - 1, y - 1, i, y + entryHeight + 1, -8978432);
-                context.popLayer();
             }
 
-            context.pushCheckpoint();
             context.drawTexture(RenderPipelines.GUI_TEXTURED, this.pack.getIconId(), x, y, 0.0F, 0.0F, 32, 32, 32, 32);
             OrderedText orderedText = this.displayName;
             MultilineText multilineText = this.description;
             if (this.isSelectable()
                 && (this.client.options.getTouchscreen().getValue() || hovered || this.widget.getSelectedOrNull() == this && this.widget.isFocused())) {
-                context.goUpLayer();
                 context.fill(x, y, x + 32, y + 32, -1601138544);
                 int j = mouseX - x;
                 int k = mouseY - y;
@@ -171,7 +165,6 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
                     multilineText = this.compatibilityNotificationText;
                 }
 
-                context.goUpLayer();
                 if (this.pack.canBeEnabled()) {
                     if (j < 32) {
                         context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, PackListWidget.SELECT_HIGHLIGHTED_TEXTURE, x, y, 32, 32);
@@ -205,8 +198,7 @@ public class PackListWidget extends AlwaysSelectedEntryListWidget<PackListWidget
                 }
             }
 
-            context.popCheckpoint();
-            context.drawTextWithShadow(this.client.textRenderer, orderedText, x + 32 + 2, y + 1, 16777215);
+            context.drawTextWithShadow(this.client.textRenderer, orderedText, x + 32 + 2, y + 1, -1);
             multilineText.drawWithShadow(context, x + 32 + 2, y + 12, 10, -8355712);
         }
 

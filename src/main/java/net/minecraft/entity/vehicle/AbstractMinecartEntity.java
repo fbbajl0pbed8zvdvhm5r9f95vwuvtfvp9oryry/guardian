@@ -28,13 +28,11 @@ import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.entity.passive.WanderingTraderEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.registry.RegistryOps;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.resource.featuretoggle.FeatureFlags;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -451,27 +449,23 @@ public abstract class AbstractMinecartEntity extends VehicleEntity {
     }
 
     @Override
-    protected void readCustomDataFromNbt(NbtCompound nbt) {
-        RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
-        this.setCustomBlockState(nbt.get("DisplayState", BlockState.CODEC, registryOps));
-        this.setBlockOffset(nbt.getInt("DisplayOffset", this.getDefaultBlockOffset()));
-        this.yawFlipped = nbt.getBoolean("FlippedRotation", false);
-        this.firstUpdate = nbt.getBoolean("HasTicked", false);
+    protected void readCustomData(ReadView view) {
+        this.setCustomBlockState(view.read("DisplayState", BlockState.CODEC));
+        this.setBlockOffset(view.getInt("DisplayOffset", this.getDefaultBlockOffset()));
+        this.yawFlipped = view.getBoolean("FlippedRotation", false);
+        this.firstUpdate = view.getBoolean("HasTicked", false);
     }
 
     @Override
-    protected void writeCustomDataToNbt(NbtCompound nbt) {
-        this.getCustomBlockState().ifPresent(state -> {
-            RegistryOps<NbtElement> registryOps = this.getRegistryManager().getOps(NbtOps.INSTANCE);
-            nbt.put("DisplayState", BlockState.CODEC, registryOps, state);
-        });
+    protected void writeCustomData(WriteView view) {
+        this.getCustomBlockState().ifPresent(blockState -> view.put("DisplayState", BlockState.CODEC, blockState));
         int i = this.getBlockOffset();
         if (i != this.getDefaultBlockOffset()) {
-            nbt.putInt("DisplayOffset", i);
+            view.putInt("DisplayOffset", i);
         }
 
-        nbt.putBoolean("FlippedRotation", this.yawFlipped);
-        nbt.putBoolean("HasTicked", this.firstUpdate);
+        view.putBoolean("FlippedRotation", this.yawFlipped);
+        view.putBoolean("HasTicked", this.firstUpdate);
     }
 
     @Override

@@ -124,7 +124,7 @@ public class GlCommandEncoder implements CommandEncoder {
         }
 
         this.validateColorAttachment(texture);
-        this.backend.getBufferManager().setupFramebuffer(this.temporaryFb2, ((GlTexture)texture).glId, 0, 0, 36160);
+        this.backend.getBufferManager().setupFramebuffer(this.temporaryFb2, ((GlTexture)texture).glId, 0, 0, GlConst.GL_FRAMEBUFFER);
         GL11.glClearColor(ColorHelper.getRedFloat(color), ColorHelper.getGreenFloat(color), ColorHelper.getBlueFloat(color), ColorHelper.getAlphaFloat(color));
         GlStateManager._disableScissorTest();
         GlStateManager._colorMask(true, true, true, true);
@@ -208,7 +208,7 @@ public class GlCommandEncoder implements CommandEncoder {
         }
 
         this.validateDepthAttachment(texture);
-        this.backend.getBufferManager().setupFramebuffer(this.temporaryFb2, 0, ((GlTexture)texture).glId, 0, 36160);
+        this.backend.getBufferManager().setupFramebuffer(this.temporaryFb2, 0, ((GlTexture)texture).glId, 0, GlConst.GL_FRAMEBUFFER);
         GL11.glDrawBuffer(0);
         GL11.glClearDepth(depth);
         GlStateManager._depthMask(true);
@@ -258,7 +258,7 @@ public class GlCommandEncoder implements CommandEncoder {
             throw new IllegalStateException("Buffer already closed");
         }
 
-        if ((glGpuBuffer.usage() & 8) == 0) {
+        if ((glGpuBuffer.usage() & GpuBuffer.USAGE_COPY_DST) == 0) {
             throw new IllegalStateException("Buffer needs USAGE_COPY_DST to be a destination for a copy");
         }
 
@@ -304,11 +304,11 @@ public class GlCommandEncoder implements CommandEncoder {
             throw new IllegalArgumentException("At least read or write must be true");
         }
 
-        if (read && (glGpuBuffer.usage() & 1) == 0) {
+        if (read && (glGpuBuffer.usage() & GpuBuffer.USAGE_MAP_READ) == 0) {
             throw new IllegalStateException("Buffer is not readable");
         }
 
-        if (write && (glGpuBuffer.usage() & 2) == 0) {
+        if (write && (glGpuBuffer.usage() & GpuBuffer.USAGE_MAP_WRITE) == 0) {
             throw new IllegalStateException("Buffer is not writable");
         }
 
@@ -472,52 +472,52 @@ public class GlCommandEncoder implements CommandEncoder {
     }
 
     @Override
-    public void copyTextureToBuffer(GpuTexture target, GpuBuffer source, int offset, Runnable dataUploadedCallback, int mipLevel) {
+    public void copyTextureToBuffer(GpuTexture source, GpuBuffer target, int offset, Runnable dataUploadedCallback, int mipLevel) {
         if (this.renderPassOpen) {
             throw new IllegalStateException("Close the existing render pass before performing additional commands");
         }
 
-        this.copyTextureToBuffer(target, source, offset, dataUploadedCallback, mipLevel, 0, 0, target.getWidth(mipLevel), target.getHeight(mipLevel));
+        this.copyTextureToBuffer(source, target, offset, dataUploadedCallback, mipLevel, 0, 0, source.getWidth(mipLevel), source.getHeight(mipLevel));
     }
 
     @Override
     public void copyTextureToBuffer(
-        GpuTexture target, GpuBuffer source, int offset, Runnable dataUploadedCallback, int mipLevel, int intoX, int intoY, int width, int height
+        GpuTexture source, GpuBuffer target, int offset, Runnable dataUploadedCallback, int mipLevel, int intoX, int intoY, int width, int height
     ) {
         if (this.renderPassOpen) {
             throw new IllegalStateException("Close the existing render pass before performing additional commands");
         }
 
-        if (mipLevel >= 0 && mipLevel < target.getMipLevels()) {
-            if (target.getWidth(mipLevel) * target.getHeight(mipLevel) * target.getFormat().pixelSize() + offset > source.size()) {
+        if (mipLevel >= 0 && mipLevel < source.getMipLevels()) {
+            if (source.getWidth(mipLevel) * source.getHeight(mipLevel) * source.getFormat().pixelSize() + offset > target.size()) {
                 throw new IllegalArgumentException(
                     "Buffer of size "
-                        + source.size()
+                        + target.size()
                         + " is not large enough to hold "
                         + width
                         + "x"
                         + height
                         + " pixels ("
-                        + target.getFormat().pixelSize()
+                        + source.getFormat().pixelSize()
                         + " bytes each) starting from offset "
                         + offset
                 );
             }
 
-            if ((target.usage() & 2) == 0) {
+            if ((source.usage() & 2) == 0) {
                 throw new IllegalArgumentException("Texture needs USAGE_COPY_SRC to be a source for a copy");
             }
 
-            if ((source.usage() & 8) == 0) {
+            if ((target.usage() & GpuBuffer.USAGE_COPY_DST) == 0) {
                 throw new IllegalArgumentException("Buffer needs USAGE_COPY_DST to be a destination for a copy");
             }
 
-            if (intoX + width > target.getWidth(mipLevel) || intoY + height > target.getHeight(mipLevel)) {
+            if (intoX + width > source.getWidth(mipLevel) || intoY + height > source.getHeight(mipLevel)) {
                 throw new IllegalArgumentException(
                     "Copy source texture ("
-                        + target.getWidth(mipLevel)
+                        + source.getWidth(mipLevel)
                         + "x"
-                        + target.getHeight(mipLevel)
+                        + source.getHeight(mipLevel)
                         + ") is not large enough to read a rectangle of "
                         + width
                         + "x"
@@ -529,45 +529,45 @@ public class GlCommandEncoder implements CommandEncoder {
                 );
             }
 
-            if (target.isClosed()) {
+            if (source.isClosed()) {
                 throw new IllegalStateException("Source texture is closed");
             }
 
-            if (source.isClosed()) {
+            if (target.isClosed()) {
                 throw new IllegalStateException("Destination buffer is closed");
             }
 
             GlStateManager.clearGlErrors();
-            this.backend.getBufferManager().setupFramebuffer(this.temporaryFb1, ((GlTexture)target).getGlId(), 0, mipLevel, 36008);
-            GlStateManager._glBindBuffer(GlConst.GL_PIXEL_PACK_BUFFER, ((GlGpuBuffer)source).id);
+            this.backend.getBufferManager().setupFramebuffer(this.temporaryFb1, ((GlTexture)source).getGlId(), 0, mipLevel, GlConst.GL_READ_FRAMEBUFFER);
+            GlStateManager._glBindBuffer(GlConst.GL_PIXEL_PACK_BUFFER, ((GlGpuBuffer)target).id);
             GlStateManager._pixelStore(GlConst.GL_PACK_ROW_LENGTH, width);
-            GlStateManager._readPixels(intoX, intoY, width, height, GlConst.toGlExternalId(target.getFormat()), GlConst.toGlType(target.getFormat()), offset);
+            GlStateManager._readPixels(intoX, intoY, width, height, GlConst.toGlExternalId(source.getFormat()), GlConst.toGlType(source.getFormat()), offset);
             RenderSystem.queueFencedTask(dataUploadedCallback);
             GlStateManager._glFramebufferTexture2D(GlConst.GL_READ_FRAMEBUFFER, GlConst.GL_COLOR_ATTACHMENT0, GlConst.GL_TEXTURE_2D, 0, mipLevel);
             GlStateManager._glBindFramebuffer(GlConst.GL_READ_FRAMEBUFFER, 0);
             GlStateManager._glBindBuffer(GlConst.GL_PIXEL_PACK_BUFFER, 0);
             int i = GlStateManager._getError();
             if (i != 0) {
-                throw new IllegalStateException("Couldn't perform copyTobuffer for texture " + target.getLabel() + ": GL error " + i);
+                throw new IllegalStateException("Couldn't perform copyTobuffer for texture " + source.getLabel() + ": GL error " + i);
             }
         } else {
-            throw new IllegalArgumentException("Invalid mipLevel " + mipLevel + ", must be >= 0 and < " + target.getMipLevels());
+            throw new IllegalArgumentException("Invalid mipLevel " + mipLevel + ", must be >= 0 and < " + source.getMipLevels());
         }
     }
 
     @Override
-    public void copyTextureToTexture(GpuTexture target, GpuTexture source, int mipLevel, int intoX, int intoY, int sourceX, int sourceY, int width, int height) {
+    public void copyTextureToTexture(GpuTexture source, GpuTexture target, int mipLevel, int intoX, int intoY, int sourceX, int sourceY, int width, int height) {
         if (this.renderPassOpen) {
             throw new IllegalStateException("Close the existing render pass before performing additional commands");
         }
 
-        if (mipLevel >= 0 && mipLevel < target.getMipLevels() && mipLevel < source.getMipLevels()) {
-            if (intoX + width > source.getWidth(mipLevel) || intoY + height > source.getHeight(mipLevel)) {
+        if (mipLevel >= 0 && mipLevel < source.getMipLevels() && mipLevel < target.getMipLevels()) {
+            if (intoX + width > target.getWidth(mipLevel) || intoY + height > target.getHeight(mipLevel)) {
                 throw new IllegalArgumentException(
                     "Dest texture ("
-                        + source.getWidth(mipLevel)
+                        + target.getWidth(mipLevel)
                         + "x"
-                        + source.getHeight(mipLevel)
+                        + target.getHeight(mipLevel)
                         + ") is not large enough to write a rectangle of "
                         + width
                         + "x"
@@ -579,12 +579,12 @@ public class GlCommandEncoder implements CommandEncoder {
                 );
             }
 
-            if (sourceX + width > target.getWidth(mipLevel) || sourceY + height > target.getHeight(mipLevel)) {
+            if (sourceX + width > source.getWidth(mipLevel) || sourceY + height > source.getHeight(mipLevel)) {
                 throw new IllegalArgumentException(
                     "Source texture ("
-                        + target.getWidth(mipLevel)
+                        + source.getWidth(mipLevel)
                         + "x"
-                        + target.getHeight(mipLevel)
+                        + source.getHeight(mipLevel)
                         + ") is not large enough to read a rectangle of "
                         + width
                         + "x"
@@ -596,43 +596,54 @@ public class GlCommandEncoder implements CommandEncoder {
                 );
             }
 
-            if (target.isClosed()) {
+            if (source.isClosed()) {
                 throw new IllegalStateException("Source texture is closed");
             }
 
-            if (source.isClosed()) {
+            if (target.isClosed()) {
                 throw new IllegalStateException("Destination texture is closed");
             }
 
-            if ((target.usage() & 2) == 0) {
+            if ((source.usage() & 2) == 0) {
                 throw new IllegalArgumentException("Texture needs USAGE_COPY_SRC to be a source for a copy");
             }
 
-            if ((source.usage() & 1) == 0) {
+            if ((target.usage() & 1) == 0) {
                 throw new IllegalArgumentException("Texture needs USAGE_COPY_DST to be a destination for a copy");
             }
 
             GlStateManager.clearGlErrors();
             GlStateManager._disableScissorTest();
-            boolean bl = target.getFormat().hasDepthAspect();
-            int i = ((GlTexture)target).getGlId();
-            int j = ((GlTexture)source).getGlId();
+            boolean bl = source.getFormat().hasDepthAspect();
+            int i = ((GlTexture)source).getGlId();
+            int j = ((GlTexture)target).getGlId();
             this.backend.getBufferManager().setupFramebuffer(this.temporaryFb1, bl ? 0 : i, bl ? i : 0, 0, 0);
             this.backend.getBufferManager().setupFramebuffer(this.temporaryFb2, bl ? 0 : j, bl ? j : 0, 0, 0);
             this.backend
                 .getBufferManager()
                 .setupBlitFramebuffer(
-                    this.temporaryFb1, this.temporaryFb2, sourceX, sourceY, width, height, intoX, intoY, width, height, bl ? 256 : 16384, 9728
+                    this.temporaryFb1,
+                    this.temporaryFb2,
+                    sourceX,
+                    sourceY,
+                    width,
+                    height,
+                    intoX,
+                    intoY,
+                    width,
+                    height,
+                    bl ? GlConst.GL_DEPTH_BUFFER_BIT : GlConst.GL_COLOR_BUFFER_BIT,
+                    GlConst.GL_NEAREST
                 );
             int k = GlStateManager._getError();
             if (k != 0) {
                 throw new IllegalStateException(
-                    "Couldn't perform copyToTexture for texture " + target.getLabel() + " to " + source.getLabel() + ": GL error " + k
+                    "Couldn't perform copyToTexture for texture " + source.getLabel() + " to " + target.getLabel() + ": GL error " + k
                 );
             }
         } else {
             throw new IllegalArgumentException(
-                "Invalid mipLevel " + mipLevel + ", must be >= 0 and < " + target.getMipLevels() + " and < " + source.getMipLevels()
+                "Invalid mipLevel " + mipLevel + ", must be >= 0 and < " + source.getMipLevels() + " and < " + target.getMipLevels()
             );
         }
     }
@@ -659,7 +670,18 @@ public class GlCommandEncoder implements CommandEncoder {
         this.backend
             .getBufferManager()
             .setupBlitFramebuffer(
-                this.temporaryFb2, 0, 0, 0, texture.getWidth(0), texture.getHeight(0), 0, 0, texture.getWidth(0), texture.getHeight(0), 16384, 9728
+                this.temporaryFb2,
+                0,
+                0,
+                0,
+                texture.getWidth(0),
+                texture.getHeight(0),
+                0,
+                0,
+                texture.getWidth(0),
+                texture.getHeight(0),
+                GlConst.GL_COLOR_BUFFER_BIT,
+                GlConst.GL_NEAREST
             );
     }
 
@@ -708,11 +730,15 @@ public class GlCommandEncoder implements CommandEncoder {
 
                 Consumer<RenderPass.UniformUploader> consumer = renderObject.uniformUploaderConsumer();
                 if (consumer != null) {
-                    consumer.accept((name, gpuBufferSlice) -> {
-                        if (pass.pipeline.program().getUniform(name) instanceof GlUniform.UniformBuffer(int j)) {
-                            GL32.glBindBufferRange(35345, j, ((GlGpuBuffer)gpuBufferSlice.buffer()).id, gpuBufferSlice.offset(), gpuBufferSlice.length());
+                    consumer.accept(
+                        (name, gpuBufferSlice) -> {
+                            if (pass.pipeline.program().getUniform(name) instanceof GlUniform.UniformBuffer(int j)) {
+                                GL32.glBindBufferRange(
+                                    GlConst.GL_UNIFORM_BUFFER, j, ((GlGpuBuffer)gpuBufferSlice.buffer()).id, gpuBufferSlice.offset(), gpuBufferSlice.length()
+                                );
+                            }
                         }
-                    });
+                    );
                 }
 
                 this.drawObjectWithRenderPass(pass, 0, renderObject.firstIndex(), renderObject.indexCount(), indexType2, pass.pipeline, 1);
@@ -734,7 +760,7 @@ public class GlCommandEncoder implements CommandEncoder {
                         throw new IllegalStateException("Index buffer has been closed!");
                     }
 
-                    if ((pass.indexBuffer.usage() & 64) == 0) {
+                    if ((pass.indexBuffer.usage() & GpuBuffer.USAGE_INDEX) == 0) {
                         throw new IllegalStateException("Index buffer must have GpuBuffer.USAGE_INDEX!");
                     }
                 }
@@ -747,7 +773,7 @@ public class GlCommandEncoder implements CommandEncoder {
                     throw new IllegalStateException("Vertex buffer at slot 0 has been closed!");
                 }
 
-                if ((pass.vertexBuffers[0].usage() & 32) == 0) {
+                if ((pass.vertexBuffers[0].usage() & GpuBuffer.USAGE_VERTEX) == 0) {
                     throw new IllegalStateException("Vertex buffer must have GpuBuffer.USAGE_VERTEX!");
                 }
             }
@@ -821,7 +847,7 @@ public class GlCommandEncoder implements CommandEncoder {
                             throw new IllegalStateException("Uniform buffer " + uniformDescription.name() + " is already closed");
                         }
 
-                        if ((gpuBufferSlice.buffer().usage() & 128) == 0) {
+                        if ((gpuBufferSlice.buffer().usage() & GpuBuffer.USAGE_UNIFORM) == 0) {
                             throw new IllegalStateException("Uniform buffer " + uniformDescription.name() + " must have GpuBuffer.USAGE_UNIFORM");
                         }
                     }
@@ -879,7 +905,9 @@ public class GlCommandEncoder implements CommandEncoder {
                 case GlUniform.UniformBuffer(int i):
                     if (bl2) {
                         GpuBufferSlice gpuBufferSlice2 = pass.simpleUniforms.get(string2);
-                        GL32.glBindBufferRange(35345, i, ((GlGpuBuffer)gpuBufferSlice2.buffer()).id, gpuBufferSlice2.offset(), gpuBufferSlice2.length());
+                        GL32.glBindBufferRange(
+                            GlConst.GL_UNIFORM_BUFFER, i, ((GlGpuBuffer)gpuBufferSlice2.buffer()).id, gpuBufferSlice2.offset(), gpuBufferSlice2.length()
+                        );
                     }
                     break;
                 case GlUniform.TexelBuffer(int j, int k, TextureFormat textureFormat, int l):

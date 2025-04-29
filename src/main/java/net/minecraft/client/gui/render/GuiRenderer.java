@@ -70,7 +70,7 @@ public class GuiRenderer implements AutoCloseable {
     private static final float field_59907 = 1000.0F;
     public static final int field_59902 = 1000;
     public static final int field_59903 = -1000;
-    private static final int field_59908 = 16;
+    public static final int field_59908 = 16;
     private static final int field_59909 = 512;
     private static final int field_59910 = 2048;
     public static final int field_59904 = 0;
@@ -406,7 +406,7 @@ public class GuiRenderer implements AutoCloseable {
         float f = u + (float)pixelsPerItem / itemAtlasSideLength;
         float g = v + (float)(-pixelsPerItem) / itemAtlasSideLength;
         this.state
-            .addSimpleElement(
+            .forceAddSimpleElementToCurrentLayer(
                 new TexturedQuadGuiElementRenderState(
                     RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
                     TextureSetup.withoutGlTexture(this.itemAtlasTexture),
@@ -420,7 +420,8 @@ public class GuiRenderer implements AutoCloseable {
                     v,
                     g,
                     -1,
-                    state.scissorArea()
+                    state.scissorArea(),
+                    null
                 )
             );
     }

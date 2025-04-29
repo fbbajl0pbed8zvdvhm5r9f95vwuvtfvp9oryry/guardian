@@ -105,7 +105,7 @@ public class Main {
         pack2.addProvider(toFactory(VanillaLootTableProviders::createVanillaProvider, completableFuture));
         pack2.addProvider(toFactory(VanillaRecipeGenerator.Provider::new, completableFuture));
         TagProvider<Block> tagProvider = pack2.addProvider(toFactory(VanillaBlockTagProvider::new, completableFuture));
-        TagProvider<Item> tagProvider2 = pack2.addProvider(output -> new VanillaItemTagProvider(output, completableFuture, tagProvider.getTagLookupFuture()));
+        TagProvider<Item> tagProvider2 = pack2.addProvider(toFactory(VanillaItemTagProvider::new, completableFuture));
         TagProvider<Biome> tagProvider3 = pack2.addProvider(toFactory(VanillaBiomeTagProvider::new, completableFuture));
         TagProvider<BannerPattern> tagProvider4 = pack2.addProvider(toFactory(VanillaBannerPatternTagProvider::new, completableFuture));
         TagProvider<Structure> tagProvider5 = pack2.addProvider(toFactory(VanillaStructureTagProvider::new, completableFuture));

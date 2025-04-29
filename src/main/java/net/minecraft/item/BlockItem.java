@@ -15,13 +15,13 @@ import net.minecraft.component.type.ContainerComponent;
 import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.resource.featuretoggle.FeatureSet;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
+import net.minecraft.storage.NbtWriteView;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -219,13 +219,13 @@ public class BlockItem extends Item {
         }
     }
 
-    public static void setBlockEntityData(ItemStack stack, BlockEntityType<?> type, NbtCompound nbt) {
-        nbt.remove("id");
-        if (nbt.isEmpty()) {
+    public static void setBlockEntityData(ItemStack stack, BlockEntityType<?> type, NbtWriteView view) {
+        view.remove("id");
+        if (view.isEmpty()) {
             stack.remove(DataComponentTypes.BLOCK_ENTITY_DATA);
         } else {
-            BlockEntity.writeIdToNbt(nbt, type);
-            stack.set(DataComponentTypes.BLOCK_ENTITY_DATA, NbtComponent.of(nbt));
+            BlockEntity.writeId(view, type);
+            stack.set(DataComponentTypes.BLOCK_ENTITY_DATA, NbtComponent.of(view.getNbt()));
         }
     }
 

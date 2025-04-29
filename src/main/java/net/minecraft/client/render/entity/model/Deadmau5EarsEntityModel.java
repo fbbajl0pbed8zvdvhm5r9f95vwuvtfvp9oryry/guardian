@@ -20,13 +20,13 @@ public class Deadmau5EarsEntityModel extends BipedEntityModel<PlayerEntityRender
     public static TexturedModelData getTexturedModelData() {
         ModelData modelData = BipedEntityModel.getModelData(Dilation.NONE, 0.0F);
         ModelPartData modelPartData = modelData.getRoot();
-        ModelPartData modelPartData2 = modelPartData.addChild("head");
-        modelPartData2.addChild("hat");
-        modelPartData.addChild("body");
-        modelPartData.addChild("left_arm");
-        modelPartData.addChild("right_arm");
-        modelPartData.addChild("left_leg");
-        modelPartData.addChild("right_leg");
+        ModelPartData modelPartData2 = modelPartData.addChild(EntityModelPartNames.HEAD);
+        modelPartData2.addChild(EntityModelPartNames.HAT);
+        modelPartData.addChild(EntityModelPartNames.BODY);
+        modelPartData.addChild(EntityModelPartNames.LEFT_ARM);
+        modelPartData.addChild(EntityModelPartNames.RIGHT_ARM);
+        modelPartData.addChild(EntityModelPartNames.LEFT_LEG);
+        modelPartData.addChild(EntityModelPartNames.RIGHT_LEG);
         ModelPartBuilder modelPartBuilder = ModelPartBuilder.create().uv(24, 0).cuboid(-3.0F, -6.0F, -1.0F, 6.0F, 6.0F, 1.0F, new Dilation(1.0F));
         modelPartData2.addChild(EntityModelPartNames.LEFT_EAR, modelPartBuilder, ModelTransform.origin(-6.0F, -6.0F, 0.0F));
         modelPartData2.addChild(EntityModelPartNames.RIGHT_EAR, modelPartBuilder, ModelTransform.origin(6.0F, -6.0F, 0.0F));

@@ -98,7 +98,6 @@ public class SmithingScreen extends ForgingScreen<SmithingScreenHandler> {
     @Override
     protected void drawBackground(DrawContext context, float deltaTicks, int mouseX, int mouseY) {
         super.drawBackground(context, deltaTicks, mouseX, mouseY);
-        context.goUpLayer();
         this.templateSlotIcon.render(this.handler, context, deltaTicks, this.x, this.y);
         this.baseSlotIcon.render(this.handler, context, deltaTicks, this.x, this.y);
         this.additionsSlotIcon.render(this.handler, context, deltaTicks, this.x, this.y);
@@ -107,7 +106,6 @@ public class SmithingScreen extends ForgingScreen<SmithingScreenHandler> {
         int k = this.x + 161;
         int l = this.y + 80;
         InventoryScreen.drawEntity(context, i, j, k, l, 25.0F, ARMOR_STAND_TRANSLATION, ARMOR_STAND_ROTATION, null, this.armorStand);
-        context.popLayer();
     }
 
     @Override

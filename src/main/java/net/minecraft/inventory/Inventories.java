@@ -3,9 +3,8 @@ package net.minecraft.inventory;
 import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtList;
-import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.collection.DefaultedList;
 
 /**
@@ -55,8 +54,8 @@ public class Inventories {
      * @see #writeNbt(NbtCompound, DefaultedList, boolean, RegistryWrapper.WrapperLookup)
      * @return the passed {@code nbt}
      */
-    public static NbtCompound writeNbt(NbtCompound nbt, DefaultedList<ItemStack> stacks, RegistryWrapper.WrapperLookup registries) {
-        return writeNbt(nbt, stacks, true, registries);
+    public static void writeData(WriteView view, DefaultedList<ItemStack> stacks) {
+        writeData(view, stacks, true);
     }
 
     /**
@@ -74,23 +73,19 @@ public class Inventories {
      * @see #readNbt(NbtCompound, DefaultedList, RegistryWrapper.WrapperLookup)
      * @return the passed {@code nbt}
      */
-    public static NbtCompound writeNbt(NbtCompound nbt, DefaultedList<ItemStack> stacks, boolean setIfEmpty, RegistryWrapper.WrapperLookup registries) {
-        NbtList nbtList = new NbtList();
+    public static void writeData(WriteView view, DefaultedList<ItemStack> stacks, boolean setIfEmpty) {
+        WriteView.ListAppender<StackWithSlot> listAppender = view.getListAppender("Items", StackWithSlot.CODEC);
 
         for (int i = 0; i < stacks.size(); i++) {
             ItemStack itemStack = stacks.get(i);
             if (!itemStack.isEmpty()) {
-                NbtCompound nbtCompound = new NbtCompound();
-                nbtCompound.putByte("Slot", (byte)i);
-                nbtList.add(itemStack.toNbt(registries, nbtCompound));
+                listAppender.add(new StackWithSlot(i, itemStack));
             }
         }
 
-        if (!nbtList.isEmpty() || setIfEmpty) {
-            nbt.put("Items", nbtList);
+        if (listAppender.isEmpty() && !setIfEmpty) {
+            view.remove("Items");
         }
-
-        return nbt;
     }
 
     /**
@@ -102,14 +97,10 @@ public class Inventories {
      * @see #writeNbt(NbtCompound, DefaultedList, RegistryWrapper.WrapperLookup)
      * @see #writeNbt(NbtCompound, DefaultedList, boolean, RegistryWrapper.WrapperLookup)
      */
-    public static void readNbt(NbtCompound nbt, DefaultedList<ItemStack> stacks, RegistryWrapper.WrapperLookup registries) {
-        NbtList nbtList = nbt.getListOrEmpty("Items");
-
-        for (int i = 0; i < nbtList.size(); i++) {
-            NbtCompound nbtCompound = nbtList.getCompoundOrEmpty(i);
-            int j = nbtCompound.getByte("Slot", (byte)0) & 255;
-            if (j >= 0 && j < stacks.size()) {
-                stacks.set(j, ItemStack.fromNbt(registries, nbtCompound).orElse(ItemStack.EMPTY));
+    public static void readData(ReadView view, DefaultedList<ItemStack> stacks) {
+        for (StackWithSlot stackWithSlot : view.getTypedListView("Items", StackWithSlot.CODEC)) {
+            if (stackWithSlot.isValidSlot(stacks.size())) {
+                stacks.set(stackWithSlot.slot(), stackWithSlot.stack());
             }
         }
     }

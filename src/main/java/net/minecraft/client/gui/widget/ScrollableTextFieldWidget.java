@@ -16,9 +16,17 @@ public abstract class ScrollableTextFieldWidget extends ScrollableWidget {
         Identifier.ofVanilla("widget/text_field"), Identifier.ofVanilla("widget/text_field_highlighted")
     );
     private static final int field_55261 = 4;
+    private boolean hasBackground = true;
+    private boolean hasOverlay = true;
 
     public ScrollableTextFieldWidget(int i, int j, int k, int l, Text text) {
         super(i, j, k, l, text);
+    }
+
+    public ScrollableTextFieldWidget(int x, int y, int width, int height, Text message, boolean hasBackground, boolean hasOverlay) {
+        this(x, y, width, height, message);
+        this.hasBackground = hasBackground;
+        this.hasOverlay = hasOverlay;
     }
 
     @Override
@@ -45,21 +53,24 @@ public abstract class ScrollableTextFieldWidget extends ScrollableWidget {
     @Override
     public void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         if (this.visible) {
-            this.drawBox(context);
+            if (this.hasBackground) {
+                this.drawBox(context);
+            }
+
             context.enableScissor(this.getX() + 1, this.getY() + 1, this.getX() + this.width - 1, this.getY() + this.height - 1);
             context.getMatrices().pushMatrix();
             context.getMatrices().translate(0.0F, (float)(-this.getScrollY()));
-            context.goUpLayer();
             this.renderContents(context, mouseX, mouseY, deltaTicks);
-            context.popLayer();
             context.getMatrices().popMatrix();
             context.disableScissor();
-            this.renderOverlay(context);
+            this.drawScrollbar(context);
+            if (this.hasOverlay) {
+                this.renderOverlay(context);
+            }
         }
     }
 
     protected void renderOverlay(DrawContext context) {
-        this.drawScrollbar(context);
     }
 
     protected int getTextMargin() {

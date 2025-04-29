@@ -23,6 +23,7 @@ import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.screen.narration.NarrationPart;
 import net.minecraft.client.gui.tab.Tab;
 import net.minecraft.client.gui.tab.TabManager;
+import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
 
@@ -79,8 +80,8 @@ public class TabNavigationWidget extends AbstractParentElement implements Drawab
 
     @Override
     public void setFocused(@Nullable Element focused) {
-        super.setFocused(focused);
-        if (focused instanceof TabButtonWidget tabButtonWidget) {
+        if (focused instanceof TabButtonWidget tabButtonWidget && tabButtonWidget.isNarratable()) {
+            super.setFocused(focused);
             this.tabManager.setCurrentTab(tabButtonWidget.getTab(), true);
         }
     }
@@ -191,8 +192,20 @@ public class TabNavigationWidget extends AbstractParentElement implements Drawab
     public void selectTab(int index, boolean clickSound) {
         if (this.isFocused()) {
             this.setFocused(this.tabButtons.get(index));
-        } else {
+        } else if (this.tabButtons.get(index).isNarratable()) {
             this.tabManager.setCurrentTab(this.tabs.get(index), clickSound);
+        }
+    }
+
+    public void setTabActive(int index, boolean active) {
+        if (index >= 0 && index < this.tabButtons.size()) {
+            this.tabButtons.get(index).active = active;
+        }
+    }
+
+    public void setTabTooltip(int index, @Nullable Tooltip tooltip) {
+        if (index >= 0 && index < this.tabButtons.size()) {
+            this.tabButtons.get(index).setTooltip(tooltip);
         }
     }
 
@@ -209,19 +222,19 @@ public class TabNavigationWidget extends AbstractParentElement implements Drawab
     }
 
     private int getTabForKey(int keyCode) {
+        return this.getTabForKey(this.getCurrentTabIndex(), keyCode);
+    }
+
+    private int getTabForKey(int index, int keyCode) {
         if (keyCode >= 49 && keyCode <= 57) {
             return keyCode - 49;
+        } else if (keyCode == 258 && index != -1) {
+            int i = Screen.hasShiftDown() ? index - 1 : index + 1;
+            int j = Math.floorMod(i, this.tabs.size());
+            return this.tabButtons.get(j).active ? j : this.getTabForKey(j, keyCode);
+        } else {
+            return -1;
         }
-
-        if (keyCode == 258) {
-            int i = this.getCurrentTabIndex();
-            if (i != -1) {
-                int j = Screen.hasShiftDown() ? i - 1 : i + 1;
-                return Math.floorMod(j, this.tabs.size());
-            }
-        }
-
-        return -1;
     }
 
     private int getCurrentTabIndex() {

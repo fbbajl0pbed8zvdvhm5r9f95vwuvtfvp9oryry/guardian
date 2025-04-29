@@ -1,7 +1,6 @@
 package net.minecraft.block.entity;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import java.io.IOException;
@@ -18,8 +17,6 @@ import net.minecraft.data.dev.NbtProvider;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
@@ -30,6 +27,8 @@ import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.command.TestCommand;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.structure.StructurePlacementData;
 import net.minecraft.structure.StructureTemplate;
 import net.minecraft.test.GameTestState;
@@ -150,23 +149,17 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeamEmitter,
 
     @Override
     public NbtCompound toInitialChunkDataNbt(RegistryWrapper.WrapperLookup registries) {
-        NbtCompound nbtCompound = new NbtCompound();
-        this.writeNbt(nbtCompound, registries);
-        return nbtCompound;
+        return this.createComponentlessNbt(registries);
     }
 
     @Override
-    protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
-        NbtElement nbtElement = nbt.get("data");
-        if (nbtElement != null) {
-            TestInstanceBlockEntity.Data.CODEC.parse(NbtOps.INSTANCE, nbtElement).ifSuccess(this::setData);
-        }
+    protected void readData(ReadView view) {
+        view.read("data", TestInstanceBlockEntity.Data.CODEC).ifPresent(this::setData);
     }
 
     @Override
-    protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
-        DataResult<NbtElement> dataResult = TestInstanceBlockEntity.Data.CODEC.encode(this.data, NbtOps.INSTANCE, new NbtCompound());
-        dataResult.ifSuccess(dataNbt -> nbt.put("data", dataNbt));
+    protected void writeData(WriteView view) {
+        view.put("data", TestInstanceBlockEntity.Data.CODEC, this.data);
     }
 
     @Override

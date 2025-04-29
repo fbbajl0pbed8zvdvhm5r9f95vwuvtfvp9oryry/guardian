@@ -294,6 +294,7 @@ public class HappyGhastEntity extends AnimalEntity {
     protected void removePassenger(Entity passenger) {
         super.removePassenger(passenger);
         if (!this.hasPassengers()) {
+            this.clearPositionTarget();
             this.getWorld()
                 .playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.ENTITY_HAPPY_GHAST_HARNESS_GOGGLES_UP, this.getSoundCategory(), 1.0F, 1.0F);
         }
@@ -396,7 +397,7 @@ public class HappyGhastEntity extends AnimalEntity {
     private void updatePositionTarget() {
         if (!this.isLeashed() && !this.hasPassengers()) {
             int i = this.getUpdatedPositionTargetRange();
-            if (!this.hasPositionTarget() || !this.getPositionTarget().isWithinDistance(this.getBlockPos(), i + 16)) {
+            if (!this.hasPositionTarget() || !this.getPositionTarget().isWithinDistance(this.getBlockPos(), i + 16) || i != this.getPositionTargetRange()) {
                 this.setPositionTarget(this.getBlockPos(), i);
             }
         }

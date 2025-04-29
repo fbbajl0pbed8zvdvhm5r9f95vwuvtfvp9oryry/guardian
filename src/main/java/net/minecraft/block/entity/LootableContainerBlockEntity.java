@@ -11,9 +11,9 @@ import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.LootableInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.loot.LootTable;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.screen.ScreenHandler;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.math.BlockPos;
 
 public abstract class LootableContainerBlockEntity extends LockableContainerBlockEntity implements LootableInventory {
@@ -111,10 +111,10 @@ public abstract class LootableContainerBlockEntity extends LockableContainerBloc
     }
 
     @Override
-    public void removeFromCopiedStackNbt(NbtCompound nbt) {
-        super.removeFromCopiedStackNbt(nbt);
-        nbt.remove("LootTable");
-        nbt.remove("LootTableSeed");
+    public void removeFromCopiedStackData(WriteView view) {
+        super.removeFromCopiedStackData(view);
+        view.remove("LootTable");
+        view.remove("LootTableSeed");
     }
 }
 

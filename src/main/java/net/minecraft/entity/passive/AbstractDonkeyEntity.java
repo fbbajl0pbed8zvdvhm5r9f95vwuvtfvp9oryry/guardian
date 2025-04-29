@@ -14,12 +14,13 @@ import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.StackReference;
+import net.minecraft.inventory.StackWithSlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtList;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.Vec3d;
@@ -77,38 +78,30 @@ public abstract class AbstractDonkeyEntity extends AbstractHorseEntity {
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
-        nbt.putBoolean("ChestedHorse", this.hasChest());
+    protected void writeCustomData(WriteView view) {
+        super.writeCustomData(view);
+        view.putBoolean("ChestedHorse", this.hasChest());
         if (this.hasChest()) {
-            NbtList nbtList = new NbtList();
+            WriteView.ListAppender<StackWithSlot> listAppender = view.getListAppender("Items", StackWithSlot.CODEC);
 
             for (int i = 0; i < this.items.size(); i++) {
                 ItemStack itemStack = this.items.getStack(i);
                 if (!itemStack.isEmpty()) {
-                    NbtCompound nbtCompound = new NbtCompound();
-                    nbtCompound.putByte("Slot", (byte)i);
-                    nbtList.add(itemStack.toNbt(this.getRegistryManager(), nbtCompound));
+                    listAppender.add(new StackWithSlot(i, itemStack));
                 }
             }
-
-            nbt.put("Items", nbtList);
         }
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
-        this.setHasChest(nbt.getBoolean("ChestedHorse", false));
+    protected void readCustomData(ReadView view) {
+        super.readCustomData(view);
+        this.setHasChest(view.getBoolean("ChestedHorse", false));
         this.onChestedStatusChanged();
         if (this.hasChest()) {
-            NbtList nbtList = nbt.getListOrEmpty("Items");
-
-            for (int i = 0; i < nbtList.size(); i++) {
-                NbtCompound nbtCompound = nbtList.getCompoundOrEmpty(i);
-                int j = nbtCompound.getByte("Slot", (byte)0) & 255;
-                if (j < this.items.size()) {
-                    this.items.setStack(j, ItemStack.fromNbt(this.getRegistryManager(), nbtCompound).orElse(ItemStack.EMPTY));
+            for (StackWithSlot stackWithSlot : view.getTypedListView("Items", StackWithSlot.CODEC)) {
+                if (stackWithSlot.isValidSlot(this.items.size())) {
+                    this.items.setStack(stackWithSlot.slot(), stackWithSlot.stack());
                 }
             }
         }

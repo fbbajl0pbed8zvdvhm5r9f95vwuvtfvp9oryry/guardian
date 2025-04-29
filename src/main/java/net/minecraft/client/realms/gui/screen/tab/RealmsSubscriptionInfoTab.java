@@ -16,6 +16,7 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.EmptyWidget;
 import net.minecraft.client.gui.widget.GridWidget;
 import net.minecraft.client.gui.widget.NarratedMultilineTextWidget;
+import net.minecraft.client.gui.widget.Positioner;
 import net.minecraft.client.gui.widget.TextWidget;
 import net.minecraft.client.realms.RealmsClient;
 import net.minecraft.client.realms.dto.RealmsServer;
@@ -95,7 +96,9 @@ class RealmsSubscriptionInfoTab extends GridScreenTab implements RealmsUpdatable
                 .build()
         );
         adder.add(EmptyWidget.ofHeight(2));
-        this.subscriptionInfoTextWidget = adder.add(new NarratedMultilineTextWidget(200, Text.empty(), textRenderer, false, false, 4));
+        this.subscriptionInfoTextWidget = adder.add(
+            new NarratedMultilineTextWidget(200, Text.empty(), textRenderer, true, true, 4), Positioner.create().alignHorizontalCenter()
+        );
         this.subscriptionInfoTextWidget.setMaxWidth(200);
         this.subscriptionInfoTextWidget.setCentered(false);
         this.update(server);
@@ -170,7 +173,7 @@ class RealmsSubscriptionInfoTab extends GridScreenTab implements RealmsUpdatable
 
         this.daysLeftTextWidget.setMessage(this.daysLeft);
         boolean bl = RealmsMainScreen.isSnapshotRealmsEligible() && server.parentWorldName != null;
-        this.deleteWorldButton.active = !server.expired;
+        this.deleteWorldButton.active = server.expired;
         if (bl) {
             this.subscriptionInfoTextWidget.setMessage(Text.translatable("mco.snapshot.subscription.info", server.parentWorldName));
         } else {

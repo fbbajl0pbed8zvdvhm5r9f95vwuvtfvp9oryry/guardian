@@ -7,9 +7,16 @@ import java.util.List;
 import java.util.function.Function;
 import net.minecraft.loot.LootTableReporter;
 import net.minecraft.loot.condition.LootCondition;
+import net.minecraft.util.ErrorReporter;
 
 public class AlternativeEntry extends CombinedEntry {
     public static final MapCodec<AlternativeEntry> CODEC = createCodec(AlternativeEntry::new);
+    public static final ErrorReporter.Error UNREACHABLE_ENTRY_ERROR = new ErrorReporter.Error() {
+        @Override
+        public String getMessage() {
+            return "Unreachable entry!";
+        }
+    };
 
     AlternativeEntry(List<LootPoolEntry> list, List<LootCondition> list2) {
         super(list, list2);
@@ -44,7 +51,7 @@ public class AlternativeEntry extends CombinedEntry {
 
         for (int i = 0; i < this.children.size() - 1; i++) {
             if (this.children.get(i).conditions.isEmpty()) {
-                reporter.report("Unreachable entry!");
+                reporter.report(UNREACHABLE_ENTRY_ERROR);
             }
         }
     }

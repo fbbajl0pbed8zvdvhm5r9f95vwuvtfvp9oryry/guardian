@@ -9,26 +9,25 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.ScreenRect;
 import net.minecraft.client.gui.render.state.special.SpecialGuiElementRenderState;
 import org.apache.commons.lang3.mutable.MutableInt;
 
 @Environment(EnvType.CLIENT)
 public class GuiRenderState {
+    private static final int field_60454 = 2000962815;
     private final List<GuiRenderState.Layer> rootLayers = new ArrayList<>();
     private int blurLayer = Integer.MAX_VALUE;
     private GuiRenderState.Layer currentLayer;
-    private final List<GuiRenderState.Layer> checkpointStack = new ArrayList<>();
     private final Set<Object> itemModelKeys = new HashSet<>();
+    @Nullable
+    private ScreenRect currentLayerBounds;
 
     public GuiRenderState() {
         this.createNewRootLayer();
     }
 
     public void createNewRootLayer() {
-        if (!this.checkpointStack.isEmpty()) {
-            throw new IllegalStateException("Checkpoint stack is not empty");
-        }
-
         this.currentLayer = new GuiRenderState.Layer(null);
         this.rootLayers.add(this.currentLayer);
     }
@@ -49,15 +48,6 @@ public class GuiRenderState {
         this.currentLayer = this.currentLayer.up;
     }
 
-    public void goTopLayer() {
-        while (this.currentLayer.up != null) {
-            this.currentLayer = this.currentLayer.up;
-        }
-
-        this.currentLayer.up = new GuiRenderState.Layer(this.currentLayer);
-        this.currentLayer = this.currentLayer.up;
-    }
-
     public void goDownLayer() {
         if (this.currentLayer.down == null) {
             this.currentLayer.down = new GuiRenderState.Layer(this.currentLayer);
@@ -66,40 +56,97 @@ public class GuiRenderState {
         this.currentLayer = this.currentLayer.down;
     }
 
-    public void pushCheckpoint() {
-        this.checkpointStack.add(this.currentLayer);
-    }
-
-    public void popCheckpoint() {
-        if (this.checkpointStack.isEmpty()) {
-            throw new IllegalStateException("Checkpoint stack is empty");
-        }
-
-        this.currentLayer = this.checkpointStack.removeLast();
-    }
-
-    public void popLayer() {
-        if (this.currentLayer.parent == null) {
-            throw new IllegalStateException("Can not back out of the root node");
-        }
-
-        this.currentLayer = this.currentLayer.parent;
-    }
-
     public void addItem(ItemGuiElementRenderState state) {
-        this.itemModelKeys.add(state.itemStackRenderState().getModelKey());
-        this.currentLayer.addItem(state);
+        if (this.findAndGoToLayerToAdd(state)) {
+            this.itemModelKeys.add(state.itemStackRenderState().getModelKey());
+            this.currentLayer.addItem(state);
+            this.onElementAdded(state.bounds());
+        }
     }
 
     public void addText(TextGuiElementRenderState state) {
-        this.currentLayer.addText(state);
+        if (this.findAndGoToLayerToAdd(state)) {
+            this.currentLayer.addText(state);
+            this.onElementAdded(state.bounds());
+        }
     }
 
     public void addSpecialElement(SpecialGuiElementRenderState state) {
-        this.currentLayer.addSpecialElement(state);
+        if (this.findAndGoToLayerToAdd(state)) {
+            this.currentLayer.addSpecialElement(state);
+            this.onElementAdded(state.bounds());
+        }
     }
 
     public void addSimpleElement(SimpleGuiElementRenderState state) {
+        if (this.findAndGoToLayerToAdd(state)) {
+            this.currentLayer.addSimpleElement(state);
+            this.onElementAdded(state.bounds());
+        }
+    }
+
+    private void onElementAdded(@Nullable ScreenRect bounds) {
+    }
+
+    private boolean findAndGoToLayerToAdd(GuiElementRenderState state) {
+        ScreenRect screenRect = state.bounds();
+        if (screenRect == null) {
+            return false;
+        }
+
+        if (this.currentLayerBounds != null && this.currentLayerBounds.contains(screenRect)) {
+            this.goUpLayer();
+        } else {
+            this.findAndGoToLayerIntersecting(screenRect);
+        }
+
+        this.currentLayerBounds = screenRect;
+        return true;
+    }
+
+    private void findAndGoToLayerIntersecting(ScreenRect bounds) {
+        GuiRenderState.Layer layer = this.rootLayers.getLast();
+
+        while (layer.up != null) {
+            layer = layer.up;
+        }
+
+        boolean bl = false;
+
+        while (!bl) {
+            bl = this.anyIntersect(bounds, layer.simpleElementRenderStates)
+                || this.anyIntersect(bounds, layer.itemElementRenderStates)
+                || this.anyIntersect(bounds, layer.textElementRenderStates)
+                || this.anyIntersect(bounds, layer.specialElementRenderStates);
+            if (layer.parent == null) {
+                break;
+            }
+
+            if (!bl) {
+                layer = layer.parent;
+            }
+        }
+
+        this.currentLayer = layer;
+        if (bl) {
+            this.goUpLayer();
+        }
+    }
+
+    private boolean anyIntersect(ScreenRect bounds, @Nullable List<? extends GuiElementRenderState> elementRenderStates) {
+        if (elementRenderStates != null) {
+            for (GuiElementRenderState guiElementRenderState : elementRenderStates) {
+                ScreenRect screenRect = guiElementRenderState.bounds();
+                if (screenRect != null && screenRect.intersects(bounds)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    public void forceAddSimpleElementToCurrentLayer(SimpleGuiElementRenderState state) {
         this.currentLayer.addSimpleElement(state);
     }
 
@@ -108,10 +155,6 @@ public class GuiRenderState {
     }
 
     public void forEachSimpleElement(GuiRenderState.SimpleElementStateConsumer simpleElementStateConsumer, GuiRenderState.LayerFilter filter) {
-        if (!this.checkpointStack.isEmpty()) {
-            throw new IllegalStateException("Unused checkpoints in checkpoint stack. The GUI tree is most likely corrupted.");
-        }
-
         MutableInt mutableInt = new MutableInt(0);
         this.forEachLayer(layer -> {
             if (layer.simpleElementRenderStates != null) {
@@ -143,9 +186,8 @@ public class GuiRenderState {
         GuiRenderState.Layer layer = this.currentLayer;
         this.forEachLayer(layerx -> {
             if (layerx.textElementRenderStates != null) {
-                this.currentLayer = layerx;
-
                 for (TextGuiElementRenderState textGuiElementRenderState : layerx.textElementRenderStates) {
+                    this.currentLayer = layerx;
                     textElementStateConsumer.accept(textGuiElementRenderState);
                 }
             }

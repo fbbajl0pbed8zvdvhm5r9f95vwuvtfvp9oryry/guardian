@@ -48,7 +48,6 @@ import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.inventory.StackReference;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -58,6 +57,8 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
@@ -788,25 +789,25 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
-        nbt.putBoolean("EatingHaystack", this.isEatingGrass());
-        nbt.putBoolean("Bred", this.isBred());
-        nbt.putInt("Temper", this.getTemper());
-        nbt.putBoolean("Tame", this.isTame());
+    protected void writeCustomData(WriteView view) {
+        super.writeCustomData(view);
+        view.putBoolean("EatingHaystack", this.isEatingGrass());
+        view.putBoolean("Bred", this.isBred());
+        view.putInt("Temper", this.getTemper());
+        view.putBoolean("Tame", this.isTame());
         if (this.ownerReference != null) {
-            this.ownerReference.writeNbt(nbt, "Owner");
+            this.ownerReference.writeData(view, "Owner");
         }
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
-        this.setEatingGrass(nbt.getBoolean("EatingHaystack", false));
-        this.setBred(nbt.getBoolean("Bred", false));
-        this.setTemper(nbt.getInt("Temper", 0));
-        this.setTame(nbt.getBoolean("Tame", false));
-        this.ownerReference = LazyEntityReference.fromNbtOrPlayerName(nbt, "Owner", this.getWorld());
+    protected void readCustomData(ReadView view) {
+        super.readCustomData(view);
+        this.setEatingGrass(view.getBoolean("EatingHaystack", false));
+        this.setBred(view.getBoolean("Bred", false));
+        this.setTemper(view.getInt("Temper", 0));
+        this.setTame(view.getBoolean("Tame", false));
+        this.ownerReference = LazyEntityReference.fromDataOrPlayerName(view, "Owner", this.getWorld());
     }
 
     @Override

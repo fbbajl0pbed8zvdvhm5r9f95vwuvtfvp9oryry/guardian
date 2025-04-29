@@ -16,6 +16,8 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.structure.StructurePlacementData;
 import net.minecraft.structure.StructureTemplate;
 import net.minecraft.structure.StructureTemplateManager;
@@ -73,53 +75,53 @@ public class StructureBlockBlockEntity extends BlockEntity implements StructureB
     }
 
     @Override
-    protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
-        super.writeNbt(nbt, registries);
-        nbt.putString("name", this.getTemplateName());
-        nbt.putString("author", this.author);
-        nbt.putString("metadata", this.metadata);
-        nbt.putInt("posX", this.offset.getX());
-        nbt.putInt("posY", this.offset.getY());
-        nbt.putInt("posZ", this.offset.getZ());
-        nbt.putInt("sizeX", this.size.getX());
-        nbt.putInt("sizeY", this.size.getY());
-        nbt.putInt("sizeZ", this.size.getZ());
-        nbt.put("rotation", BlockRotation.ENUM_NAME_CODEC, this.rotation);
-        nbt.put("mirror", BlockMirror.ENUM_NAME_CODEC, this.mirror);
-        nbt.put("mode", StructureBlockMode.CODEC, this.mode);
-        nbt.putBoolean("ignoreEntities", this.ignoreEntities);
-        nbt.putBoolean("strict", this.strict);
-        nbt.putBoolean("powered", this.powered);
-        nbt.putBoolean("showair", this.showAir);
-        nbt.putBoolean("showboundingbox", this.showBoundingBox);
-        nbt.putFloat("integrity", this.integrity);
-        nbt.putLong("seed", this.seed);
+    protected void writeData(WriteView view) {
+        super.writeData(view);
+        view.putString("name", this.getTemplateName());
+        view.putString("author", this.author);
+        view.putString("metadata", this.metadata);
+        view.putInt("posX", this.offset.getX());
+        view.putInt("posY", this.offset.getY());
+        view.putInt("posZ", this.offset.getZ());
+        view.putInt("sizeX", this.size.getX());
+        view.putInt("sizeY", this.size.getY());
+        view.putInt("sizeZ", this.size.getZ());
+        view.put("rotation", BlockRotation.ENUM_NAME_CODEC, this.rotation);
+        view.put("mirror", BlockMirror.ENUM_NAME_CODEC, this.mirror);
+        view.put("mode", StructureBlockMode.CODEC, this.mode);
+        view.putBoolean("ignoreEntities", this.ignoreEntities);
+        view.putBoolean("strict", this.strict);
+        view.putBoolean("powered", this.powered);
+        view.putBoolean("showair", this.showAir);
+        view.putBoolean("showboundingbox", this.showBoundingBox);
+        view.putFloat("integrity", this.integrity);
+        view.putLong("seed", this.seed);
     }
 
     @Override
-    protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
-        super.readNbt(nbt, registries);
-        this.setTemplateName(nbt.getString("name", ""));
-        this.author = nbt.getString("author", "");
-        this.metadata = nbt.getString("metadata", "");
-        int i = MathHelper.clamp(nbt.getInt("posX", DEFAULT_OFFSET.getX()), -48, 48);
-        int j = MathHelper.clamp(nbt.getInt("posY", DEFAULT_OFFSET.getY()), -48, 48);
-        int k = MathHelper.clamp(nbt.getInt("posZ", DEFAULT_OFFSET.getZ()), -48, 48);
+    protected void readData(ReadView view) {
+        super.readData(view);
+        this.setTemplateName(view.getString("name", ""));
+        this.author = view.getString("author", "");
+        this.metadata = view.getString("metadata", "");
+        int i = MathHelper.clamp(view.getInt("posX", DEFAULT_OFFSET.getX()), -48, 48);
+        int j = MathHelper.clamp(view.getInt("posY", DEFAULT_OFFSET.getY()), -48, 48);
+        int k = MathHelper.clamp(view.getInt("posZ", DEFAULT_OFFSET.getZ()), -48, 48);
         this.offset = new BlockPos(i, j, k);
-        int l = MathHelper.clamp(nbt.getInt("sizeX", DEFAULT_SIZE.getX()), 0, 48);
-        int m = MathHelper.clamp(nbt.getInt("sizeY", DEFAULT_SIZE.getY()), 0, 48);
-        int n = MathHelper.clamp(nbt.getInt("sizeZ", DEFAULT_SIZE.getZ()), 0, 48);
+        int l = MathHelper.clamp(view.getInt("sizeX", DEFAULT_SIZE.getX()), 0, 48);
+        int m = MathHelper.clamp(view.getInt("sizeY", DEFAULT_SIZE.getY()), 0, 48);
+        int n = MathHelper.clamp(view.getInt("sizeZ", DEFAULT_SIZE.getZ()), 0, 48);
         this.size = new Vec3i(l, m, n);
-        this.rotation = nbt.get("rotation", BlockRotation.ENUM_NAME_CODEC).orElse(DEFAULT_ROTATION);
-        this.mirror = nbt.get("mirror", BlockMirror.ENUM_NAME_CODEC).orElse(DEFAULT_MIRROR);
-        this.mode = nbt.get("mode", StructureBlockMode.CODEC).orElse(StructureBlockMode.DATA);
-        this.ignoreEntities = nbt.getBoolean("ignoreEntities", true);
-        this.strict = nbt.getBoolean("strict", false);
-        this.powered = nbt.getBoolean("powered", false);
-        this.showAir = nbt.getBoolean("showair", false);
-        this.showBoundingBox = nbt.getBoolean("showboundingbox", true);
-        this.integrity = nbt.getFloat("integrity", 1.0F);
-        this.seed = nbt.getLong("seed", 0L);
+        this.rotation = view.read("rotation", BlockRotation.ENUM_NAME_CODEC).orElse(DEFAULT_ROTATION);
+        this.mirror = view.read("mirror", BlockMirror.ENUM_NAME_CODEC).orElse(DEFAULT_MIRROR);
+        this.mode = view.read("mode", StructureBlockMode.CODEC).orElse(StructureBlockMode.DATA);
+        this.ignoreEntities = view.getBoolean("ignoreEntities", true);
+        this.strict = view.getBoolean("strict", false);
+        this.powered = view.getBoolean("powered", false);
+        this.showAir = view.getBoolean("showair", false);
+        this.showBoundingBox = view.getBoolean("showboundingbox", true);
+        this.integrity = view.getFloat("integrity", 1.0F);
+        this.seed = view.getLong("seed", 0L);
         this.updateBlockMode();
     }
 

@@ -1,8 +1,6 @@
 package net.minecraft.world.dimension;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
-import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.nio.file.Path;
@@ -97,27 +95,6 @@ public record DimensionType(
         if (minY % 16 != 0) {
             throw new IllegalStateException("min_y has to be a multiple of 16");
         }
-    }
-
-    @Deprecated
-    public static DataResult<RegistryKey<World>> worldFromDimensionNbt(Dynamic<?> nbt) {
-        Optional<Number> optional = nbt.asNumber().result();
-        if (optional.isPresent()) {
-            int i = optional.get().intValue();
-            if (i == -1) {
-                return DataResult.success(World.NETHER);
-            }
-
-            if (i == 0) {
-                return DataResult.success(World.OVERWORLD);
-            }
-
-            if (i == 1) {
-                return DataResult.success(World.END);
-            }
-        }
-
-        return World.CODEC.parse(nbt);
     }
 
     public static double getCoordinateScaleFactor(DimensionType fromDimension, DimensionType toDimension) {

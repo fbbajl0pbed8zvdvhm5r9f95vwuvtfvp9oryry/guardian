@@ -2,10 +2,9 @@ package net.minecraft.inventory;
 
 import com.mojang.serialization.Codec;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.predicate.item.ItemPredicate;
-import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 
 public record ContainerLock(ItemPredicate predicate) {
     /**
@@ -28,9 +27,9 @@ public record ContainerLock(ItemPredicate predicate) {
     /**
      * Inserts the key string of this lock into the {@code Lock} key of the NBT compound.
      */
-    public void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+    public void write(WriteView view) {
         if (this != EMPTY) {
-            nbt.put("lock", CODEC, registries.getOps(NbtOps.INSTANCE), this);
+            view.put("lock", CODEC, this);
         }
     }
 
@@ -39,8 +38,8 @@ public record ContainerLock(ItemPredicate predicate) {
      * <p>
      * If the {@code Lock} key is not present, returns an empty lock.
      */
-    public static ContainerLock fromNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
-        return nbt.get("lock", CODEC, registries.getOps(NbtOps.INSTANCE)).orElse(EMPTY);
+    public static ContainerLock read(ReadView view) {
+        return view.read("lock", CODEC).orElse(EMPTY);
     }
 }
 

@@ -26,6 +26,9 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.storage.NbtReadView;
+import net.minecraft.storage.NbtWriteView;
+import net.minecraft.util.ErrorReporter;
 import net.minecraft.util.Identifier;
 import org.slf4j.Logger;
 
@@ -96,34 +99,42 @@ public final class NbtComponent {
     }
 
     public void applyToEntity(Entity entity) {
-        NbtCompound nbtCompound = entity.writeNbt(new NbtCompound());
-        UUID uUID = entity.getUuid();
-        nbtCompound.copyFrom(this.nbt);
-        entity.readNbt(nbtCompound);
-        entity.setUuid(uUID);
+        try (ErrorReporter.Logging logging = new ErrorReporter.Logging(entity.getErrorReporterContext(), LOGGER)) {
+            NbtWriteView nbtWriteView = NbtWriteView.create(logging, entity.getRegistryManager());
+            entity.writeData(nbtWriteView);
+            NbtCompound nbtCompound = nbtWriteView.getNbt();
+            UUID uUID = entity.getUuid();
+            nbtCompound.copyFrom(this.nbt);
+            entity.readData(NbtReadView.create(logging, entity.getRegistryManager(), nbtCompound));
+            entity.setUuid(uUID);
+        }
     }
 
     public boolean applyToBlockEntity(BlockEntity blockEntity, RegistryWrapper.WrapperLookup registries) {
-        NbtCompound nbtCompound = blockEntity.createComponentlessNbt(registries);
-        NbtCompound nbtCompound2 = nbtCompound.copy();
-        nbtCompound.copyFrom(this.nbt);
-        if (!nbtCompound.equals(nbtCompound2)) {
-            try {
-                blockEntity.readComponentlessNbt(nbtCompound, registries);
-                blockEntity.markDirty();
-                return true;
-            } catch (Exception exception) {
-                LOGGER.warn("Failed to apply custom data to block entity at {}", blockEntity.getPos(), exception);
-
+        try (ErrorReporter.Logging logging = new ErrorReporter.Logging(blockEntity.getReporterContext(), LOGGER)) {
+            NbtWriteView nbtWriteView = NbtWriteView.create(logging, registries);
+            blockEntity.writeComponentlessData(nbtWriteView);
+            NbtCompound nbtCompound = nbtWriteView.getNbt();
+            NbtCompound nbtCompound2 = nbtCompound.copy();
+            nbtCompound.copyFrom(this.nbt);
+            if (!nbtCompound.equals(nbtCompound2)) {
                 try {
-                    blockEntity.readComponentlessNbt(nbtCompound2, registries);
-                } catch (Exception exception2) {
-                    LOGGER.warn("Failed to rollback block entity at {} after failure", blockEntity.getPos(), exception2);
+                    blockEntity.readComponentlessData(NbtReadView.create(logging, registries, nbtCompound));
+                    blockEntity.markDirty();
+                    return true;
+                } catch (Exception exception) {
+                    LOGGER.warn("Failed to apply custom data to block entity at {}", blockEntity.getPos(), exception);
+
+                    try {
+                        blockEntity.readComponentlessData(NbtReadView.create(logging.makeChild(() -> "(rollback)"), registries, nbtCompound2));
+                    } catch (Exception exception2) {
+                        LOGGER.warn("Failed to rollback block entity at {} after failure", blockEntity.getPos(), exception2);
+                    }
                 }
             }
-        }
 
-        return false;
+            return false;
+        }
     }
 
     public <T> DataResult<NbtComponent> with(DynamicOps<NbtElement> ops, MapEncoder<T> encoder, T value) {

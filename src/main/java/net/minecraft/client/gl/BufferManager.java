@@ -148,28 +148,28 @@ public abstract class BufferManager {
         @Override
         void setBufferData(int buffer, ByteBuffer data, int usage) {
             GlStateManager._glBindBuffer(GlConst.GL_COPY_WRITE_BUFFER, buffer);
-            GlStateManager._glBufferData(36663, data, GlConst.bufferUsageToGlEnum(usage));
+            GlStateManager._glBufferData(GlConst.GL_COPY_WRITE_BUFFER, data, GlConst.bufferUsageToGlEnum(usage));
             GlStateManager._glBindBuffer(GlConst.GL_COPY_WRITE_BUFFER, 0);
         }
 
         @Override
         void setBufferSubData(int buffer, int offset, ByteBuffer data) {
             GlStateManager._glBindBuffer(GlConst.GL_COPY_WRITE_BUFFER, buffer);
-            GlStateManager._glBufferSubData(36663, offset, data);
+            GlStateManager._glBufferSubData(GlConst.GL_COPY_WRITE_BUFFER, offset, data);
             GlStateManager._glBindBuffer(GlConst.GL_COPY_WRITE_BUFFER, 0);
         }
 
         @Override
         void setBufferStorage(int buffer, long size, int flags) {
             GlStateManager._glBindBuffer(GlConst.GL_COPY_WRITE_BUFFER, buffer);
-            ARBBufferStorage.glBufferStorage(36663, size, flags);
+            ARBBufferStorage.glBufferStorage(GlConst.GL_COPY_WRITE_BUFFER, size, flags);
             GlStateManager._glBindBuffer(GlConst.GL_COPY_WRITE_BUFFER, 0);
         }
 
         @Override
         void setBufferStorage(int buffer, ByteBuffer data, int flags) {
             GlStateManager._glBindBuffer(GlConst.GL_COPY_WRITE_BUFFER, buffer);
-            ARBBufferStorage.glBufferStorage(36663, data, flags);
+            ARBBufferStorage.glBufferStorage(GlConst.GL_COPY_WRITE_BUFFER, data, flags);
             GlStateManager._glBindBuffer(GlConst.GL_COPY_WRITE_BUFFER, 0);
         }
 
@@ -177,7 +177,7 @@ public abstract class BufferManager {
         @Override
         ByteBuffer mapBufferRange(int buffer, int offset, int length, int access) {
             GlStateManager._glBindBuffer(GlConst.GL_COPY_WRITE_BUFFER, buffer);
-            ByteBuffer byteBuffer = GlStateManager._glMapBufferRange(36663, offset, length, access);
+            ByteBuffer byteBuffer = GlStateManager._glMapBufferRange(GlConst.GL_COPY_WRITE_BUFFER, offset, length, access);
             GlStateManager._glBindBuffer(GlConst.GL_COPY_WRITE_BUFFER, 0);
             return byteBuffer;
         }
@@ -192,7 +192,7 @@ public abstract class BufferManager {
         @Override
         void flushMappedBufferRange(int buffer, int offset, int length) {
             GlStateManager._glBindBuffer(GlConst.GL_COPY_WRITE_BUFFER, buffer);
-            GL30.glFlushMappedBufferRange(36663, offset, length);
+            GL30.glFlushMappedBufferRange(GlConst.GL_COPY_WRITE_BUFFER, offset, length);
             GlStateManager._glBindBuffer(GlConst.GL_COPY_WRITE_BUFFER, 0);
         }
 

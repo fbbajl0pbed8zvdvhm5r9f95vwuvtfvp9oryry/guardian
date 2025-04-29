@@ -8,6 +8,7 @@ import net.minecraft.loot.LootTableReporter;
 import net.minecraft.loot.condition.LootCondition;
 import net.minecraft.loot.context.LootContext;
 import net.minecraft.predicate.item.ItemPredicate;
+import net.minecraft.util.ErrorReporter;
 
 public class FilteredLootFunction extends ConditionalLootFunction {
     public static final MapCodec<FilteredLootFunction> CODEC = RecordCodecBuilder.mapCodec(
@@ -42,7 +43,7 @@ public class FilteredLootFunction extends ConditionalLootFunction {
     @Override
     public void validate(LootTableReporter reporter) {
         super.validate(reporter);
-        this.modifier.validate(reporter.makeChild(".modifier"));
+        this.modifier.validate(reporter.makeChild(new ErrorReporter.MapElementContext("modifier")));
     }
 }
 

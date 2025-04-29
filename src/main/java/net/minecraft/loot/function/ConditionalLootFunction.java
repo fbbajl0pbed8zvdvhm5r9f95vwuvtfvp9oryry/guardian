@@ -12,6 +12,7 @@ import net.minecraft.loot.LootTableReporter;
 import net.minecraft.loot.condition.LootCondition;
 import net.minecraft.loot.condition.LootConditionConsumingBuilder;
 import net.minecraft.loot.context.LootContext;
+import net.minecraft.util.ErrorReporter;
 import net.minecraft.util.Util;
 
 public abstract class ConditionalLootFunction implements LootFunction {
@@ -41,7 +42,7 @@ public abstract class ConditionalLootFunction implements LootFunction {
         LootFunction.super.validate(reporter);
 
         for (int i = 0; i < this.conditions.size(); i++) {
-            this.conditions.get(i).validate(reporter.makeChild(".conditions[" + i + "]"));
+            this.conditions.get(i).validate(reporter.makeChild(new ErrorReporter.NamedListElementContext("conditions", i)));
         }
     }
 

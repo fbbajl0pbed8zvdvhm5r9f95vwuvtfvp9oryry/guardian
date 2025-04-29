@@ -1,14 +1,13 @@
 package net.minecraft.entity.projectile.thrown;
 
-import javax.annotation.Nullable;
 import net.minecraft.entity.AreaEffectCloudEntity;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.hit.HitResult;
 import net.minecraft.world.World;
 
 public class LingeringPotionEntity extends PotionEntity {
@@ -30,7 +29,7 @@ public class LingeringPotionEntity extends PotionEntity {
     }
 
     @Override
-    public void spawnAreaEffectCloud(ServerWorld world, ItemStack stack, @Nullable Entity entityHit) {
+    public void spawnAreaEffectCloud(ServerWorld world, ItemStack stack, HitResult hitResult) {
         AreaEffectCloudEntity areaEffectCloudEntity = new AreaEffectCloudEntity(this.getWorld(), this.getX(), this.getY(), this.getZ());
         if (this.getOwner() instanceof LivingEntity livingEntity) {
             areaEffectCloudEntity.setOwner(livingEntity);

@@ -37,8 +37,10 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.storage.NbtReadView;
 import net.minecraft.structure.StructureContext;
 import net.minecraft.structure.StructureStart;
+import net.minecraft.util.ErrorReporter;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Nullables;
 import net.minecraft.util.math.BlockPos;
@@ -490,24 +492,30 @@ public record SerializedChunk(
 
     @Nullable
     private static WorldChunk.EntityLoader getEntityLoadingCallback(ServerWorld world, List<NbtCompound> entities, List<NbtCompound> blockEntities) {
-        return entities.isEmpty() && blockEntities.isEmpty() ? null : chunk -> {
-            if (!entities.isEmpty()) {
-                world.loadEntities(EntityType.streamFromNbt(entities, world, SpawnReason.LOAD));
-            }
-
-            for (NbtCompound nbtCompound : blockEntities) {
-                boolean bl = nbtCompound.getBoolean("keepPacked", false);
-                if (bl) {
-                    chunk.addPendingBlockEntityNbt(nbtCompound);
-                } else {
-                    BlockPos blockPos = BlockEntity.posFromNbt(chunk.getPos(), nbtCompound);
-                    BlockEntity blockEntity = BlockEntity.createFromNbt(blockPos, chunk.getBlockState(blockPos), nbtCompound, world.getRegistryManager());
-                    if (blockEntity != null) {
-                        chunk.setBlockEntity(blockEntity);
+        return entities.isEmpty() && blockEntities.isEmpty()
+            ? null
+            : chunk -> {
+                if (!entities.isEmpty()) {
+                    try (ErrorReporter.Logging logging = new ErrorReporter.Logging(chunk.getErrorReporterContext(), LOGGER)) {
+                        world.loadEntities(
+                            EntityType.streamFromData(NbtReadView.createList(logging, world.getRegistryManager(), entities), world, SpawnReason.LOAD)
+                        );
                     }
                 }
-            }
-        };
+
+                for (NbtCompound nbtCompound : blockEntities) {
+                    boolean bl = nbtCompound.getBoolean("keepPacked", false);
+                    if (bl) {
+                        chunk.addPendingBlockEntityNbt(nbtCompound);
+                    } else {
+                        BlockPos blockPos = BlockEntity.posFromNbt(chunk.getPos(), nbtCompound);
+                        BlockEntity blockEntity = BlockEntity.createFromNbt(blockPos, chunk.getBlockState(blockPos), nbtCompound, world.getRegistryManager());
+                        if (blockEntity != null) {
+                            chunk.setBlockEntity(blockEntity);
+                        }
+                    }
+                }
+            };
     }
 
     private static NbtCompound writeStructures(

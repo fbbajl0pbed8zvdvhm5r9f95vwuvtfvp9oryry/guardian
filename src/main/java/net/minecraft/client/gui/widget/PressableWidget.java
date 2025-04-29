@@ -9,9 +9,9 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ButtonTextures;
 import net.minecraft.client.input.KeyCodes;
 import net.minecraft.text.Text;
+import net.minecraft.util.Colors;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.ColorHelper;
-import net.minecraft.util.math.MathHelper;
 
 /**
  * A pressable widget has a press action. It is pressed when it is clicked. It is
@@ -42,10 +42,8 @@ public abstract class PressableWidget extends ClickableWidget {
             this.getHeight(),
             ColorHelper.getWhite(this.alpha)
         );
-        context.goUpLayer();
-        int i = this.active ? 16777215 : 10526880;
-        this.drawMessage(context, minecraftClient.textRenderer, i | MathHelper.ceil(this.alpha * 255.0F) << 24);
-        context.popLayer();
+        int i = ColorHelper.withAlpha(this.alpha, this.active ? Colors.WHITE : Colors.LIGHT_GRAY);
+        this.drawMessage(context, minecraftClient.textRenderer, i);
     }
 
     public void drawMessage(DrawContext context, TextRenderer textRenderer, int color) {

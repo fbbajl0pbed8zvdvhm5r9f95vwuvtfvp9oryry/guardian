@@ -19,6 +19,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
+import net.minecraft.util.Colors;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.gen.chunk.FlatChunkGeneratorConfig;
@@ -164,13 +165,13 @@ public class CustomizeFlatLevelScreen extends Screen {
 
         @Override
         protected void renderHeader(DrawContext context, int x, int y) {
-            context.drawTextWithShadow(CustomizeFlatLevelScreen.this.textRenderer, LAYER_MATERIAL_TEXT, x, y, -1);
+            context.drawTextWithShadow(CustomizeFlatLevelScreen.this.textRenderer, LAYER_MATERIAL_TEXT, x, y, Colors.WHITE);
             context.drawTextWithShadow(
                 CustomizeFlatLevelScreen.this.textRenderer,
                 HEIGHT_TEXT,
                 x + this.getRowWidth() - CustomizeFlatLevelScreen.this.textRenderer.getWidth(HEIGHT_TEXT) - 8,
                 y,
-                -1
+                Colors.WHITE
             );
         }
 
@@ -187,7 +188,7 @@ public class CustomizeFlatLevelScreen extends Screen {
                 ItemStack itemStack = this.createItemStackFor(blockState);
                 this.renderIcon(context, x, y, itemStack);
                 int i = y + entryHeight / 2 - 9 / 2;
-                context.drawTextWithShadow(CustomizeFlatLevelScreen.this.textRenderer, itemStack.getName(), x + 18 + 5, i, -1);
+                context.drawTextWithShadow(CustomizeFlatLevelScreen.this.textRenderer, itemStack.getName(), x + 18 + 5, i, Colors.WHITE);
                 Text text;
                 if (index == 0) {
                     text = Text.translatable("createWorld.customize.flat.layer.top", flatChunkGeneratorLayer.getThickness());
@@ -198,7 +199,11 @@ public class CustomizeFlatLevelScreen extends Screen {
                 }
 
                 context.drawTextWithShadow(
-                    CustomizeFlatLevelScreen.this.textRenderer, text, x + entryWidth - CustomizeFlatLevelScreen.this.textRenderer.getWidth(text) - 8, i, -1
+                    CustomizeFlatLevelScreen.this.textRenderer,
+                    text,
+                    x + entryWidth - CustomizeFlatLevelScreen.this.textRenderer.getWidth(text) - 8,
+                    i,
+                    Colors.WHITE
                 );
             }
 

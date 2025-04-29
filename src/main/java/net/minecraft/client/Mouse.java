@@ -20,6 +20,7 @@ import net.minecraft.client.util.GlfwUtil;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.client.util.Window;
 import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.util.Colors;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
@@ -443,7 +444,7 @@ public class Mouse {
         double d = this.getScaledX(window);
         double e = this.getScaledY(window) - 8.0;
         String string = String.format(Locale.ROOT, "%.0f,%.0f", d, e);
-        context.drawTextWithShadow(textRenderer, string, (int)d, (int)e, -1);
+        context.drawTextWithShadow(textRenderer, string, (int)d, (int)e, Colors.WHITE);
     }
 }
 

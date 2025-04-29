@@ -20,6 +20,7 @@ import net.minecraft.screen.ScreenTexts;
 import net.minecraft.server.SaveLoader;
 import net.minecraft.server.integrated.IntegratedServerLoader;
 import net.minecraft.text.Text;
+import net.minecraft.util.Colors;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.SaveProperties;
@@ -103,22 +104,22 @@ public class OptimizeWorldScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
-        context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 20, 16777215);
+        context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 20, Colors.WHITE);
         int i = this.width / 2 - 150;
         int j = this.width / 2 + 150;
         int k = this.height / 4 + 100;
         int l = k + 10;
-        context.drawCenteredTextWithShadow(this.textRenderer, this.updater.getStatus(), this.width / 2, k - 9 - 2, 10526880);
+        context.drawCenteredTextWithShadow(this.textRenderer, this.updater.getStatus(), this.width / 2, k - 9 - 2, Colors.LIGHT_GRAY);
         if (this.updater.getTotalChunkCount() > 0) {
             context.fill(i - 1, k - 1, j + 1, l + 1, -16777216);
             context.drawTextWithShadow(
-                this.textRenderer, Text.translatable("optimizeWorld.info.converted", this.updater.getUpgradedChunkCount()), i, 40, 10526880
+                this.textRenderer, Text.translatable("optimizeWorld.info.converted", this.updater.getUpgradedChunkCount()), i, 40, Colors.LIGHT_GRAY
             );
             context.drawTextWithShadow(
-                this.textRenderer, Text.translatable("optimizeWorld.info.skipped", this.updater.getSkippedChunkCount()), i, 40 + 9 + 3, 10526880
+                this.textRenderer, Text.translatable("optimizeWorld.info.skipped", this.updater.getSkippedChunkCount()), i, 40 + 9 + 3, Colors.LIGHT_GRAY
             );
             context.drawTextWithShadow(
-                this.textRenderer, Text.translatable("optimizeWorld.info.total", this.updater.getTotalChunkCount()), i, 40 + (9 + 3) * 2, 10526880
+                this.textRenderer, Text.translatable("optimizeWorld.info.total", this.updater.getTotalChunkCount()), i, 40 + (9 + 3) * 2, Colors.LIGHT_GRAY
             );
             int m = 0;
 
@@ -131,8 +132,8 @@ public class OptimizeWorldScreen extends Screen {
             int o = this.updater.getUpgradedChunkCount() + this.updater.getSkippedChunkCount();
             Text text = Text.translatable("optimizeWorld.progress.counter", o, this.updater.getTotalChunkCount());
             Text text2 = Text.translatable("optimizeWorld.progress.percentage", MathHelper.floor(this.updater.getProgress() * 100.0F));
-            context.drawCenteredTextWithShadow(this.textRenderer, text, this.width / 2, k + 2 * 9 + 2, 10526880);
-            context.drawCenteredTextWithShadow(this.textRenderer, text2, this.width / 2, k + (l - k) / 2 - 9 / 2, 10526880);
+            context.drawCenteredTextWithShadow(this.textRenderer, text, this.width / 2, k + 2 * 9 + 2, Colors.LIGHT_GRAY);
+            context.drawCenteredTextWithShadow(this.textRenderer, text2, this.width / 2, k + (l - k) / 2 - 9 / 2, Colors.LIGHT_GRAY);
         }
     }
 }

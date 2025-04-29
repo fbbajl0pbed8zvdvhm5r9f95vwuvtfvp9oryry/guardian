@@ -235,7 +235,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
             int l = this.width / 2 - k / 2;
 
             for (TextRenderingUtils.LineSegment lineSegment : line.segments) {
-                int m = lineSegment.isLink() ? 3368635 : -1;
+                int m = lineSegment.isLink() ? RealmsScreen.BLUE : Colors.WHITE;
                 String string = lineSegment.renderedText();
                 context.drawTextWithShadow(this.textRenderer, string, l, j, m);
                 int n = l + this.textRenderer.getWidth(string);
@@ -390,12 +390,16 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
 
             int k = x + 45 + 20;
             int l = y + 5;
-            context.drawTextWithShadow(RealmsSelectWorldTemplateScreen.this.textRenderer, this.mTemplate.name, k, l, -1);
-            context.drawTextWithShadow(RealmsSelectWorldTemplateScreen.this.textRenderer, this.mTemplate.version, x + entryWidth - j - 5, l, 7105644);
-            context.drawTextWithShadow(RealmsSelectWorldTemplateScreen.this.textRenderer, this.mTemplate.author, k, l + 9 + 5, -6250336);
+            context.drawTextWithShadow(RealmsSelectWorldTemplateScreen.this.textRenderer, this.mTemplate.name, k, l, Colors.WHITE);
+            context.drawTextWithShadow(RealmsSelectWorldTemplateScreen.this.textRenderer, this.mTemplate.version, x + entryWidth - j - 5, l, RealmsScreen.GRAY);
+            context.drawTextWithShadow(RealmsSelectWorldTemplateScreen.this.textRenderer, this.mTemplate.author, k, l + 9 + 5, Colors.LIGHT_GRAY);
             if (!this.mTemplate.recommendedPlayers.isBlank()) {
                 context.drawTextWithShadow(
-                    RealmsSelectWorldTemplateScreen.this.textRenderer, this.mTemplate.recommendedPlayers, k, y + entryHeight - 9 / 2 - 5, 5000268
+                    RealmsSelectWorldTemplateScreen.this.textRenderer,
+                    this.mTemplate.recommendedPlayers,
+                    k,
+                    y + entryHeight - 9 / 2 - 5,
+                    RealmsScreen.DARK_GRAY
                 );
             }
         }

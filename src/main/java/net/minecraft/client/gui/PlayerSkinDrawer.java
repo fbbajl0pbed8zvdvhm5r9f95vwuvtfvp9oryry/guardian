@@ -41,9 +41,7 @@ public class PlayerSkinDrawer {
         int j = 8 * (upsideDown ? -1 : 1);
         context.drawTexture(RenderPipelines.GUI_TEXTURED, texture, x, y, 8.0F, i, size, size, 8, j, 64, 64, color);
         if (hatVisible) {
-            context.goUpLayer();
             drawHat(context, texture, x, y, size, upsideDown, color);
-            context.popLayer();
         }
     }
 

@@ -33,8 +33,8 @@ import net.minecraft.util.math.MathHelper;
  */
 @Environment(EnvType.CLIENT)
 public abstract class ClickableWidget implements Drawable, Element, Widget, Selectable {
-    private static final double field_43055 = 0.5;
-    private static final double field_43056 = 3.0;
+    private static final double FOCUSED_NARRATION_DELAY = 0.5;
+    private static final double UNFOCUSED_NARRATION_DELAY = 3.0;
     protected int width;
     protected int height;
     private int x;

@@ -16,6 +16,7 @@ import net.minecraft.loot.context.LootContext;
 import net.minecraft.loot.function.LootFunction;
 import net.minecraft.loot.function.LootFunctionConsumingBuilder;
 import net.minecraft.loot.function.LootFunctionTypes;
+import net.minecraft.util.ErrorReporter;
 import net.minecraft.util.math.MathHelper;
 
 public abstract class LeafEntry extends LootPoolEntry {
@@ -54,7 +55,7 @@ public abstract class LeafEntry extends LootPoolEntry {
         super.validate(reporter);
 
         for (int i = 0; i < this.functions.size(); i++) {
-            this.functions.get(i).validate(reporter.makeChild(".functions[" + i + "]"));
+            this.functions.get(i).validate(reporter.makeChild(new ErrorReporter.NamedListElementContext("functions", i)));
         }
     }
 

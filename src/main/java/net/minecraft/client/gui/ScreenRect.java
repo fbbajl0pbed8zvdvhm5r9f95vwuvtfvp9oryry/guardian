@@ -120,6 +120,17 @@ public record ScreenRect(ScreenPos position, int width, int height) {
         return i < k && j < l ? new ScreenRect(i, j, k - i, l - j) : null;
     }
 
+    public boolean intersects(ScreenRect other) {
+        return this.getLeft() < other.getRight() && this.getRight() > other.getLeft() && this.getTop() < other.getBottom() && this.getBottom() > other.getTop();
+    }
+
+    public boolean contains(ScreenRect other) {
+        return other.getLeft() >= this.getLeft()
+            && other.getTop() >= this.getTop()
+            && other.getRight() <= this.getRight()
+            && other.getBottom() <= this.getBottom();
+    }
+
     public int getTop() {
         return this.position.y();
     }
@@ -146,6 +157,18 @@ public record ScreenRect(ScreenPos position, int width, int height) {
         return new ScreenRect(
             MathHelper.floor(vector2f.x), MathHelper.floor(vector2f.y), MathHelper.floor(vector2f2.x - vector2f.x), MathHelper.floor(vector2f2.y - vector2f.y)
         );
+    }
+
+    public ScreenRect transformEachVertex(Matrix3x2f transformation) {
+        Vector2f vector2f = transformation.transformPosition(this.getLeft(), this.getTop(), new Vector2f());
+        Vector2f vector2f2 = transformation.transformPosition(this.getRight(), this.getTop(), new Vector2f());
+        Vector2f vector2f3 = transformation.transformPosition(this.getLeft(), this.getBottom(), new Vector2f());
+        Vector2f vector2f4 = transformation.transformPosition(this.getRight(), this.getBottom(), new Vector2f());
+        float f = Math.min(Math.min(vector2f.x(), vector2f3.x()), Math.min(vector2f2.x(), vector2f4.x()));
+        float g = Math.max(Math.max(vector2f.x(), vector2f3.x()), Math.max(vector2f2.x(), vector2f4.x()));
+        float h = Math.min(Math.min(vector2f.y(), vector2f3.y()), Math.min(vector2f2.y(), vector2f4.y()));
+        float i = Math.max(Math.max(vector2f.y(), vector2f3.y()), Math.max(vector2f2.y(), vector2f4.y()));
+        return new ScreenRect(MathHelper.floor(f), MathHelper.floor(h), MathHelper.ceil(g - f), MathHelper.ceil(i - h));
     }
 }
 

@@ -101,7 +101,6 @@ public class PopupScreen extends Screen {
         this.backgroundScreen.render(context, -1, -1, deltaTicks);
         context.createNewRootLayer();
         this.renderInGameBackground(context);
-        context.goUpLayer();
         context.drawGuiTexture(
             RenderPipelines.GUI_TEXTURED,
             BACKGROUND_TEXTURE,

@@ -20,7 +20,6 @@ import net.minecraft.item.FuelRegistry;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.recipe.AbstractCookingRecipe;
 import net.minecraft.recipe.Recipe;
 import net.minecraft.recipe.RecipeEntry;
@@ -32,10 +31,11 @@ import net.minecraft.recipe.ServerRecipeManager;
 import net.minecraft.recipe.input.SingleStackRecipeInput;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.screen.PropertyDelegate;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -120,27 +120,27 @@ public abstract class AbstractFurnaceBlockEntity extends LockableContainerBlockE
     }
 
     @Override
-    protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
-        super.readNbt(nbt, registries);
+    protected void readData(ReadView view) {
+        super.readData(view);
         this.inventory = DefaultedList.ofSize(this.size(), ItemStack.EMPTY);
-        Inventories.readNbt(nbt, this.inventory, registries);
-        this.cookingTimeSpent = nbt.getShort("cooking_time_spent", (short)0);
-        this.cookingTotalTime = nbt.getShort("cooking_total_time", (short)0);
-        this.litTimeRemaining = nbt.getShort("lit_time_remaining", (short)0);
-        this.litTotalTime = nbt.getShort("lit_total_time", (short)0);
+        Inventories.readData(view, this.inventory);
+        this.cookingTimeSpent = view.getShort("cooking_time_spent", (short)0);
+        this.cookingTotalTime = view.getShort("cooking_total_time", (short)0);
+        this.litTimeRemaining = view.getShort("lit_time_remaining", (short)0);
+        this.litTotalTime = view.getShort("lit_total_time", (short)0);
         this.recipesUsed.clear();
-        this.recipesUsed.putAll(nbt.get("RecipesUsed", CODEC).orElse(Map.of()));
+        this.recipesUsed.putAll(view.read("RecipesUsed", CODEC).orElse(Map.of()));
     }
 
     @Override
-    protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
-        super.writeNbt(nbt, registries);
-        nbt.putShort("cooking_time_spent", (short)this.cookingTimeSpent);
-        nbt.putShort("cooking_total_time", (short)this.cookingTotalTime);
-        nbt.putShort("lit_time_remaining", (short)this.litTimeRemaining);
-        nbt.putShort("lit_total_time", (short)this.litTotalTime);
-        Inventories.writeNbt(nbt, this.inventory, registries);
-        nbt.put("RecipesUsed", CODEC, this.recipesUsed);
+    protected void writeData(WriteView view) {
+        super.writeData(view);
+        view.putShort("cooking_time_spent", (short)this.cookingTimeSpent);
+        view.putShort("cooking_total_time", (short)this.cookingTotalTime);
+        view.putShort("lit_time_remaining", (short)this.litTimeRemaining);
+        view.putShort("lit_total_time", (short)this.litTotalTime);
+        Inventories.writeData(view, this.inventory);
+        view.put("RecipesUsed", CODEC, this.recipesUsed);
     }
 
     public static void tick(ServerWorld world, BlockPos pos, BlockState state, AbstractFurnaceBlockEntity blockEntity) {

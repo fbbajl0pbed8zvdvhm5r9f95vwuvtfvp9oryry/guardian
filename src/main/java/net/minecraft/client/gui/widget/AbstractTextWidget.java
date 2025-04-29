@@ -5,11 +5,12 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.text.Text;
+import net.minecraft.util.math.ColorHelper;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractTextWidget extends ClickableWidget {
     private final TextRenderer textRenderer;
-    private int textColor = 16777215;
+    private int textColor = -1;
 
     public AbstractTextWidget(int x, int y, int width, int height, Text message, TextRenderer textRenderer) {
         super(x, y, width, height, message);
@@ -30,7 +31,7 @@ public abstract class AbstractTextWidget extends ClickableWidget {
     }
 
     protected final int getTextColor() {
-        return this.textColor;
+        return ColorHelper.withAlpha(this.alpha, this.textColor);
     }
 }
 

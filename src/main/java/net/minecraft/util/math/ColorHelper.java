@@ -123,6 +123,10 @@ public class ColorHelper {
         return alpha << 24 | rgb & 16777215;
     }
 
+    public static int withAlpha(float alpha, int color) {
+        return channelFromFloat(alpha) << 24 | color & 16777215;
+    }
+
     public static int getWhite(float alpha) {
         return channelFromFloat(alpha) << 24 | 16777215;
     }

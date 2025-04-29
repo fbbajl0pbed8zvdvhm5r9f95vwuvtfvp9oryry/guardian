@@ -158,16 +158,13 @@ public class RealmsUploadScreen extends RealmsScreen implements UploadProgressTr
         context.drawCenteredTextWithShadow(this.textRenderer, this.status, this.width / 2, 50, Colors.WHITE);
         if (this.showDots) {
             context.drawTextWithShadow(
-                this.textRenderer, DOTS[this.animTick / 10 % DOTS.length], this.width / 2 + this.textRenderer.getWidth(this.status) / 2 + 5, 50, -1
+                this.textRenderer, DOTS[this.animTick / 10 % DOTS.length], this.width / 2 + this.textRenderer.getWidth(this.status) / 2 + 5, 50, Colors.WHITE
             );
         }
 
         if (this.uploadProgress.hasWrittenBytes() && !this.cancelled) {
-            context.pushCheckpoint();
             this.drawProgressBar(context);
-            context.goUpLayer();
             this.drawUploadSpeed(context);
-            context.popCheckpoint();
         }
 
         Text[] texts = this.statusTexts;
@@ -184,9 +181,7 @@ public class RealmsUploadScreen extends RealmsScreen implements UploadProgressTr
         int i = (this.width - 200) / 2;
         int j = i + (int)Math.round(200.0 * d);
         context.fill(i - 1, 79, j + 1, 96, -1);
-        context.goUpLayer();
         context.fill(i, 80, j, 95, -8355712);
-        context.goUpLayer();
         context.drawCenteredTextWithShadow(this.textRenderer, Text.translatable("mco.upload.percent", this.progress), this.width / 2, 84, Colors.WHITE);
     }
 
@@ -199,7 +194,7 @@ public class RealmsUploadScreen extends RealmsScreen implements UploadProgressTr
         if (bytesPerSecond > 0L && string != null) {
             int i = this.textRenderer.getWidth(string);
             String string2 = "(" + SizeUnit.getUserFriendlyString(bytesPerSecond) + "/s)";
-            context.drawTextWithShadow(this.textRenderer, string2, this.width / 2 + i / 2 + 15, 84, -1);
+            context.drawTextWithShadow(this.textRenderer, string2, this.width / 2 + i / 2 + 15, 84, Colors.WHITE);
         }
     }
 

@@ -11,6 +11,7 @@ import net.minecraft.client.gui.screen.LoadingDisplay;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.sound.SoundManager;
 import net.minecraft.text.Text;
+import net.minecraft.util.Colors;
 import net.minecraft.util.Util;
 
 @Environment(EnvType.CLIENT)
@@ -27,9 +28,9 @@ public class LoadingWidget extends ClickableWidget {
         int i = this.getX() + this.getWidth() / 2;
         int j = this.getY() + this.getHeight() / 2;
         Text text = this.getMessage();
-        context.drawTextWithShadow(this.textRenderer, text, i - this.textRenderer.getWidth(text) / 2, j - 9, -1);
+        context.drawTextWithShadow(this.textRenderer, text, i - this.textRenderer.getWidth(text) / 2, j - 9, Colors.WHITE);
         String string = LoadingDisplay.get(Util.getMeasuringTimeMs());
-        context.drawTextWithShadow(this.textRenderer, string, i - this.textRenderer.getWidth(string) / 2, j + 9, -8355712);
+        context.drawTextWithShadow(this.textRenderer, string, i - this.textRenderer.getWidth(string) / 2, j + 9, Colors.GRAY);
     }
 
     @Override

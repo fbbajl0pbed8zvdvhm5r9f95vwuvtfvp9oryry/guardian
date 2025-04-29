@@ -21,7 +21,7 @@ public class CheckboxWidget extends PressableWidget {
     private static final Identifier SELECTED_TEXTURE = Identifier.ofVanilla("widget/checkbox_selected");
     private static final Identifier HIGHLIGHTED_TEXTURE = Identifier.ofVanilla("widget/checkbox_highlighted");
     private static final Identifier TEXTURE = Identifier.ofVanilla("widget/checkbox");
-    private static final int TEXT_COLOR = 14737632;
+    private static final int TEXT_COLOR = -2039584;
     private static final int field_47105 = 4;
     private static final int field_47106 = 8;
     private boolean checked;
@@ -31,7 +31,7 @@ public class CheckboxWidget extends PressableWidget {
     CheckboxWidget(int x, int y, int maxWidth, Text message, TextRenderer textRenderer, boolean checked, CheckboxWidget.Callback callback) {
         super(x, y, 0, 0, message);
         this.width = this.calculateWidth(maxWidth, message, textRenderer);
-        this.textWidget = new MultilineTextWidget(message, textRenderer).setMaxWidth(this.width).setTextColor(14737632);
+        this.textWidget = new MultilineTextWidget(message, textRenderer).setMaxWidth(this.width).setTextColor(-2039584);
         this.height = this.calculateHeight(textRenderer);
         this.checked = checked;
         this.callback = callback;

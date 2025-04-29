@@ -64,9 +64,7 @@ public class SpectatorHud implements SpectatorMenuCloseCallback {
         int i = ColorHelper.getWhite(height);
         context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, HOTBAR_TEXTURE, x - 91, y, 182, 22, i);
         if (state.getSelectedSlot() >= 0) {
-            context.goUpLayer();
             context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, HOTBAR_SELECTION_TEXTURE, x - 91 - 1 + state.getSelectedSlot() * 20, y - 1, 24, 23, i);
-            context.popLayer();
         }
 
         for (int j = 0; j < 9; j++) {
@@ -79,34 +77,30 @@ public class SpectatorHud implements SpectatorMenuCloseCallback {
             context.getMatrices().pushMatrix();
             context.getMatrices().translate(x, y);
             float f = command.isEnabled() ? 1.0F : 0.25F;
-            context.goUpLayer();
             command.renderIcon(context, f, height);
             context.getMatrices().popMatrix();
-            int i = (int)(height * 255.0F);
-            if (i > 3 && command.isEnabled()) {
+            if (height > 0.0F && command.isEnabled()) {
                 Text text = this.client.options.hotbarKeys[slot].getBoundKeyLocalizedText();
-                context.goUpLayer();
                 context.drawTextWithShadow(
-                    this.client.textRenderer, text, x + 19 - 2 - this.client.textRenderer.getWidth(text), (int)y + 6 + 3, 16777215 + (i << 24)
+                    this.client.textRenderer,
+                    text,
+                    x + 19 - 2 - this.client.textRenderer.getWidth(text),
+                    (int)y + 6 + 3,
+                    ColorHelper.withAlpha(height, Colors.WHITE)
                 );
-                context.popLayer();
             }
-
-            context.popLayer();
         }
     }
 
     public void render(DrawContext context) {
-        int i = (int)(this.getSpectatorMenuHeight() * 255.0F);
-        if (i > 3 && this.spectatorMenu != null) {
+        float f = this.getSpectatorMenuHeight();
+        if (f > 0.0F && this.spectatorMenu != null) {
             SpectatorMenuCommand spectatorMenuCommand = this.spectatorMenu.getSelectedCommand();
             Text text = spectatorMenuCommand == SpectatorMenu.BLANK_COMMAND ? this.spectatorMenu.getCurrentGroup().getPrompt() : spectatorMenuCommand.getName();
-            if (text != null) {
-                int j = this.client.textRenderer.getWidth(text);
-                int k = (context.getScaledWindowWidth() - j) / 2;
-                int l = context.getScaledWindowHeight() - 35;
-                context.drawTextWithBackground(this.client.textRenderer, text, k, l, j, ColorHelper.withAlpha(i, Colors.WHITE));
-            }
+            int i = this.client.textRenderer.getWidth(text);
+            int j = (context.getScaledWindowWidth() - i) / 2;
+            int k = context.getScaledWindowHeight() - 35;
+            context.drawTextWithBackground(this.client.textRenderer, text, j, k, i, ColorHelper.withAlpha(f, Colors.WHITE));
         }
     }
 

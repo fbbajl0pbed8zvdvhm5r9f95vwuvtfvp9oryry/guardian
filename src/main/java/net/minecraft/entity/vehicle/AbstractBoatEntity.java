@@ -25,7 +25,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.c2s.play.BoatPaddleStateC2SPacket;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.predicate.entity.EntityPredicates;
@@ -34,6 +33,8 @@ import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.function.BooleanBiFunction;
@@ -697,13 +698,13 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
     }
 
     @Override
-    protected void writeCustomDataToNbt(NbtCompound nbt) {
-        this.writeLeashDataToNbt(nbt, this.leashData);
+    protected void writeCustomData(WriteView view) {
+        this.writeLeashData(view, this.leashData);
     }
 
     @Override
-    protected void readCustomDataFromNbt(NbtCompound nbt) {
-        this.readLeashDataFromNbt(nbt);
+    protected void readCustomData(ReadView view) {
+        this.readLeashData(view);
     }
 
     @Override

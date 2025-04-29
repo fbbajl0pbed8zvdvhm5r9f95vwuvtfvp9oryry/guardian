@@ -17,6 +17,10 @@ public class Colors {
      */
     public static final int GRAY = -8355712;
     /**
+     * Represents the color dark gray, {@code FF404040}.
+     */
+    public static final int DARK_GRAY = -12566464;
+    /**
      * Represents the color light gray, {@code 0xFFA0A0A0}.
      */
     public static final int LIGHT_GRAY = -6250336;

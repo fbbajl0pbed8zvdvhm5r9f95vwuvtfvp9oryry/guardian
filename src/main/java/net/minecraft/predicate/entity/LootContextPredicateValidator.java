@@ -30,13 +30,17 @@ public class LootContextPredicateValidator {
     }
 
     public void validate(LootContextPredicate predicate, ContextType type, String path) {
-        predicate.validateConditions(new LootTableReporter(this.errorReporter.makeChild(path), type, this.conditionsLookup));
+        predicate.validateConditions(
+            new LootTableReporter(this.errorReporter.makeChild(new ErrorReporter.MapElementContext(path)), type, this.conditionsLookup)
+        );
     }
 
     public void validate(List<LootContextPredicate> predicates, ContextType type, String path) {
         for (int i = 0; i < predicates.size(); i++) {
             LootContextPredicate lootContextPredicate = predicates.get(i);
-            lootContextPredicate.validateConditions(new LootTableReporter(this.errorReporter.makeChild(path + "[" + i + "]"), type, this.conditionsLookup));
+            lootContextPredicate.validateConditions(
+                new LootTableReporter(this.errorReporter.makeChild(new ErrorReporter.NamedListElementContext(path, i)), type, this.conditionsLookup)
+            );
         }
     }
 }

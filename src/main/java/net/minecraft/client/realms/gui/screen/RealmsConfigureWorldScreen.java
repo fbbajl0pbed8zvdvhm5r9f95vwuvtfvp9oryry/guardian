@@ -15,6 +15,7 @@ import net.minecraft.client.gui.screen.world.CreateWorldScreen;
 import net.minecraft.client.gui.tab.GridScreenTab;
 import net.minecraft.client.gui.tab.Tab;
 import net.minecraft.client.gui.tab.TabManager;
+import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.DirectionalLayoutWidget;
@@ -140,6 +141,11 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     }
 
     @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        return this.tabNavigation.trySwitchTabsWithKey(keyCode) ? true : super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
     protected void renderDarkening(DrawContext context) {
         context.drawTexture(
             RenderPipelines.GUI_TEXTURED, CreateWorldScreen.TAB_HEADER_BACKGROUND_TEXTURE, 0, 0, 0.0F, 0.0F, this.width, this.layout.getHeaderHeight(), 16, 16
@@ -217,6 +223,13 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
                 .build();
             this.addDrawableChild(this.tabNavigation);
             this.tabNavigation.selectTab(0, false);
+            this.tabNavigation.setTabActive(3, !this.server.expired);
+            if (this.server.expired) {
+                this.tabNavigation.setTabTooltip(3, Tooltip.of(Text.translatable("mco.configure.world.settings.expired")));
+            } else {
+                this.tabNavigation.setTabTooltip(3, null);
+            }
+
             this.refreshWidgetPositions();
         }
     }

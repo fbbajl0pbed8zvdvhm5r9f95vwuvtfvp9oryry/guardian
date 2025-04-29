@@ -80,7 +80,7 @@ public class SnbtParsing {
         new SimpleCommandExceptionType(Text.translatable("snbt.parser.expected_binary_numeral"))
     );
     private static final CursorExceptionType<CommandSyntaxException> UNDERSCORE_NOT_ALLOWED_EXCEPTION = CursorExceptionType.create(
-        new SimpleCommandExceptionType(Text.translatable("snbt.parser.undescore_not_allowed"))
+        new SimpleCommandExceptionType(Text.translatable("snbt.parser.underscore_not_allowed"))
     );
     private static final CursorExceptionType<CommandSyntaxException> EXPECTED_DECIMAL_NUMERAL_EXCEPTION = CursorExceptionType.create(
         new SimpleCommandExceptionType(Text.translatable("snbt.parser.expected_decimal_numeral"))

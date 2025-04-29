@@ -5,13 +5,12 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonIOException;
 import com.google.gson.JsonParseException;
-import com.google.gson.internal.Streams;
-import com.google.gson.stream.JsonReader;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 import java.io.IOException;
+import java.io.Reader;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -35,6 +34,7 @@ import net.minecraft.server.PlayerManager;
 import net.minecraft.server.ServerAdvancementLoader;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.StrictJsonParser;
 import net.minecraft.util.path.PathUtil;
 import net.minecraft.world.GameRules;
 import org.slf4j.Logger;
@@ -107,9 +107,8 @@ public class PlayerAdvancementTracker {
 
     private void load(ServerAdvancementLoader advancementLoader) {
         if (Files.isRegularFile(this.filePath)) {
-            try (JsonReader jsonReader = new JsonReader(Files.newBufferedReader(this.filePath, StandardCharsets.UTF_8))) {
-                jsonReader.setLenient(false);
-                JsonElement jsonElement = Streams.parse(jsonReader);
+            try (Reader reader = Files.newBufferedReader(this.filePath, StandardCharsets.UTF_8)) {
+                JsonElement jsonElement = StrictJsonParser.parse(reader);
                 PlayerAdvancementTracker.ProgressMap progressMap = this.progressMapCodec
                     .parse(JsonOps.INSTANCE, jsonElement)
                     .getOrThrow(JsonParseException::new);

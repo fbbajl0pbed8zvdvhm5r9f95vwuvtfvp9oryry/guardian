@@ -31,6 +31,7 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.structure.StructureStart;
+import net.minecraft.util.ErrorReporter;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
@@ -493,6 +494,21 @@ public abstract class Chunk implements BiomeAccess.Storage, LightSourceView, Str
     @Override
     public ChunkSkyLight getChunkSkyLight() {
         return this.chunkSkyLight;
+    }
+
+    public static ErrorReporter.Context createErrorReporterContext(ChunkPos pos) {
+        return new Chunk.ErrorReporterContext(pos);
+    }
+
+    public ErrorReporter.Context getErrorReporterContext() {
+        return createErrorReporterContext(this.getPos());
+    }
+
+    record ErrorReporterContext(ChunkPos pos) implements ErrorReporter.Context {
+        @Override
+        public String getName() {
+            return "chunk@" + this.pos;
+        }
     }
 
     public record TickSchedulers(List<Tick<Block>> blocks, List<Tick<Fluid>> fluids) {

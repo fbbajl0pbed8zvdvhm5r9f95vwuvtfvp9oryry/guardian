@@ -2,7 +2,6 @@ package net.minecraft.block.entity;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.logging.LogUtils;
-import com.mojang.serialization.DynamicOps;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.UnaryOperator;
@@ -12,8 +11,6 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.command.CommandOutput;
@@ -22,6 +19,8 @@ import net.minecraft.server.filter.FilteredMessage;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
@@ -92,21 +91,19 @@ public class SignBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
-        super.writeNbt(nbt, registries);
-        DynamicOps<NbtElement> dynamicOps = registries.getOps(NbtOps.INSTANCE);
-        nbt.put("front_text", SignText.CODEC, dynamicOps, this.frontText);
-        nbt.put("back_text", SignText.CODEC, dynamicOps, this.backText);
-        nbt.putBoolean("is_waxed", this.waxed);
+    protected void writeData(WriteView view) {
+        super.writeData(view);
+        view.put("front_text", SignText.CODEC, this.frontText);
+        view.put("back_text", SignText.CODEC, this.backText);
+        view.putBoolean("is_waxed", this.waxed);
     }
 
     @Override
-    protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
-        super.readNbt(nbt, registries);
-        DynamicOps<NbtElement> dynamicOps = registries.getOps(NbtOps.INSTANCE);
-        this.frontText = nbt.get("front_text", SignText.CODEC, dynamicOps).map(this::parseLines).orElseGet(SignText::new);
-        this.backText = nbt.get("back_text", SignText.CODEC, dynamicOps).map(this::parseLines).orElseGet(SignText::new);
-        this.waxed = nbt.getBoolean("is_waxed", false);
+    protected void readData(ReadView view) {
+        super.readData(view);
+        this.frontText = view.read("front_text", SignText.CODEC).map(this::parseLines).orElseGet(SignText::new);
+        this.backText = view.read("back_text", SignText.CODEC).map(this::parseLines).orElseGet(SignText::new);
+        this.waxed = view.getBoolean("is_waxed", false);
     }
 
     private SignText parseLines(SignText signText) {
