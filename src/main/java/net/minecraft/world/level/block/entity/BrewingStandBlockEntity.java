@@ -4,9 +4,7 @@ import java.util.Arrays;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.ContainerHelper;
@@ -23,6 +21,8 @@ import net.minecraft.world.item.alchemy.PotionBrewing;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BrewingStandBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer {
     private static final int INGREDIENT_SLOT = 3;
@@ -191,24 +191,24 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
     }
 
     @Override
-    protected void loadAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
-        super.loadAdditional(compoundTag, provider);
+    protected void loadAdditional(ValueInput valueInput) {
+        super.loadAdditional(valueInput);
         this.items = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
-        ContainerHelper.loadAllItems(compoundTag, this.items, provider);
-        this.brewTime = compoundTag.getShortOr("BrewTime", (short)0);
+        ContainerHelper.loadAllItems(valueInput, this.items);
+        this.brewTime = valueInput.getShortOr("BrewTime", (short)0);
         if (this.brewTime > 0) {
             this.ingredient = this.items.get(3).getItem();
         }
 
-        this.fuel = compoundTag.getByteOr("Fuel", (byte)0);
+        this.fuel = valueInput.getByteOr("Fuel", (byte)0);
     }
 
     @Override
-    protected void saveAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
-        super.saveAdditional(compoundTag, provider);
-        compoundTag.putShort("BrewTime", (short)this.brewTime);
-        ContainerHelper.saveAllItems(compoundTag, this.items, provider);
-        compoundTag.putByte("Fuel", (byte)this.fuel);
+    protected void saveAdditional(ValueOutput valueOutput) {
+        super.saveAdditional(valueOutput);
+        valueOutput.putShort("BrewTime", (short)this.brewTime);
+        ContainerHelper.saveAllItems(valueOutput, this.items);
+        valueOutput.putByte("Fuel", (byte)this.fuel);
     }
 
     @Override

@@ -6,7 +6,6 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -18,6 +17,8 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -51,22 +52,22 @@ public class Interaction extends Entity implements Attackable, Targeting {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compoundTag) {
-        this.setWidth(compoundTag.getFloatOr("width", 1.0F));
-        this.setHeight(compoundTag.getFloatOr("height", 1.0F));
-        this.attack = compoundTag.read("attack", Interaction.PlayerAction.CODEC).orElse(null);
-        this.interaction = compoundTag.read("interaction", Interaction.PlayerAction.CODEC).orElse(null);
-        this.setResponse(compoundTag.getBooleanOr("response", false));
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        this.setWidth(valueInput.getFloatOr("width", 1.0F));
+        this.setHeight(valueInput.getFloatOr("height", 1.0F));
+        this.attack = valueInput.read("attack", Interaction.PlayerAction.CODEC).orElse(null);
+        this.interaction = valueInput.read("interaction", Interaction.PlayerAction.CODEC).orElse(null);
+        this.setResponse(valueInput.getBooleanOr("response", false));
         this.setBoundingBox(this.makeBoundingBox());
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compoundTag) {
-        compoundTag.putFloat("width", this.getWidth());
-        compoundTag.putFloat("height", this.getHeight());
-        compoundTag.storeNullable("attack", Interaction.PlayerAction.CODEC, this.attack);
-        compoundTag.storeNullable("interaction", Interaction.PlayerAction.CODEC, this.interaction);
-        compoundTag.putBoolean("response", this.getResponse());
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        valueOutput.putFloat("width", this.getWidth());
+        valueOutput.putFloat("height", this.getHeight());
+        valueOutput.storeNullable("attack", Interaction.PlayerAction.CODEC, this.attack);
+        valueOutput.storeNullable("interaction", Interaction.PlayerAction.CODEC, this.interaction);
+        valueOutput.putBoolean("response", this.getResponse());
     }
 
     @Override

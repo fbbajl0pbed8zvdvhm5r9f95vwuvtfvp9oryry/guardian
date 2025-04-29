@@ -9,10 +9,8 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -37,6 +35,8 @@ import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer, RecipeCraftingHolder, StackedContentsCompatible {
@@ -117,27 +117,27 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
     }
 
     @Override
-    protected void loadAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
-        super.loadAdditional(compoundTag, provider);
+    protected void loadAdditional(ValueInput valueInput) {
+        super.loadAdditional(valueInput);
         this.items = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
-        ContainerHelper.loadAllItems(compoundTag, this.items, provider);
-        this.cookingTimer = compoundTag.getShortOr("cooking_time_spent", (short)0);
-        this.cookingTotalTime = compoundTag.getShortOr("cooking_total_time", (short)0);
-        this.litTimeRemaining = compoundTag.getShortOr("lit_time_remaining", (short)0);
-        this.litTotalTime = compoundTag.getShortOr("lit_total_time", (short)0);
+        ContainerHelper.loadAllItems(valueInput, this.items);
+        this.cookingTimer = valueInput.getShortOr("cooking_time_spent", (short)0);
+        this.cookingTotalTime = valueInput.getShortOr("cooking_total_time", (short)0);
+        this.litTimeRemaining = valueInput.getShortOr("lit_time_remaining", (short)0);
+        this.litTotalTime = valueInput.getShortOr("lit_total_time", (short)0);
         this.recipesUsed.clear();
-        this.recipesUsed.putAll(compoundTag.read("RecipesUsed", RECIPES_USED_CODEC).orElse(Map.of()));
+        this.recipesUsed.putAll(valueInput.read("RecipesUsed", RECIPES_USED_CODEC).orElse(Map.of()));
     }
 
     @Override
-    protected void saveAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
-        super.saveAdditional(compoundTag, provider);
-        compoundTag.putShort("cooking_time_spent", (short)this.cookingTimer);
-        compoundTag.putShort("cooking_total_time", (short)this.cookingTotalTime);
-        compoundTag.putShort("lit_time_remaining", (short)this.litTimeRemaining);
-        compoundTag.putShort("lit_total_time", (short)this.litTotalTime);
-        ContainerHelper.saveAllItems(compoundTag, this.items, provider);
-        compoundTag.store("RecipesUsed", RECIPES_USED_CODEC, this.recipesUsed);
+    protected void saveAdditional(ValueOutput valueOutput) {
+        super.saveAdditional(valueOutput);
+        valueOutput.putShort("cooking_time_spent", (short)this.cookingTimer);
+        valueOutput.putShort("cooking_total_time", (short)this.cookingTotalTime);
+        valueOutput.putShort("lit_time_remaining", (short)this.litTimeRemaining);
+        valueOutput.putShort("lit_total_time", (short)this.litTotalTime);
+        ContainerHelper.saveAllItems(valueOutput, this.items);
+        valueOutput.store("RecipesUsed", RECIPES_USED_CODEC, this.recipesUsed);
     }
 
     public static void serverTick(ServerLevel serverLevel, BlockPos blockPos, BlockState blockState, AbstractFurnaceBlockEntity abstractFurnaceBlockEntity) {

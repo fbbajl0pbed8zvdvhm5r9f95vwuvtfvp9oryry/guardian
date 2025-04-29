@@ -105,10 +105,15 @@ public record Advancement(
     }
 
     public void validate(ProblemReporter problemReporter, HolderGetter.Provider provider) {
-        this.criteria.forEach((string, criterion) -> {
-            CriterionValidator criterionValidator = new CriterionValidator(problemReporter.forChild(string), provider);
-            criterion.triggerInstance().validate(criterionValidator);
-        });
+        this.criteria
+            .forEach(
+                (string, criterion) -> {
+                    CriterionValidator criterionValidator = new CriterionValidator(
+                        problemReporter.forChild(new ProblemReporter.RootFieldPathElement(string)), provider
+                    );
+                    criterion.triggerInstance().validate(criterionValidator);
+                }
+            );
     }
 
     public static class Builder {

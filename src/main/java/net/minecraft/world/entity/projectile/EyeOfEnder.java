@@ -2,13 +2,9 @@ package net.minecraft.world.entity.projectile;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -19,6 +15,8 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 public class EyeOfEnder extends Entity implements ItemSupplier {
@@ -168,15 +166,13 @@ public class EyeOfEnder extends Entity implements ItemSupplier {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compoundTag) {
-        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        compoundTag.store("Item", ItemStack.CODEC, registryOps, this.getItem());
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        valueOutput.store("Item", ItemStack.CODEC, this.getItem());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compoundTag) {
-        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        this.setItem(compoundTag.read("Item", ItemStack.CODEC, registryOps).orElse(this.getDefaultItem()));
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        this.setItem(valueInput.read("Item", ItemStack.CODEC).orElse(this.getDefaultItem()));
     }
 
     private ItemStack getDefaultItem() {

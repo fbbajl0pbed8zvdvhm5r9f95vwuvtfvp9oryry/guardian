@@ -105,9 +105,7 @@ public class Main {
         packGenerator2.addProvider(bindRegistries(VanillaLootTableProvider::create, completableFuture));
         packGenerator2.addProvider(bindRegistries(VanillaRecipeProvider.Runner::new, completableFuture));
         TagsProvider<Block> tagsProvider = packGenerator2.addProvider(bindRegistries(VanillaBlockTagsProvider::new, completableFuture));
-        TagsProvider<Item> tagsProvider2 = packGenerator2.addProvider(
-            packOutput -> new VanillaItemTagsProvider(packOutput, completableFuture, tagsProvider.contentsGetter())
-        );
+        TagsProvider<Item> tagsProvider2 = packGenerator2.addProvider(bindRegistries(VanillaItemTagsProvider::new, completableFuture));
         TagsProvider<Biome> tagsProvider3 = packGenerator2.addProvider(bindRegistries(BiomeTagsProvider::new, completableFuture));
         TagsProvider<BannerPattern> tagsProvider4 = packGenerator2.addProvider(bindRegistries(BannerPatternTagsProvider::new, completableFuture));
         TagsProvider<Structure> tagsProvider5 = packGenerator2.addProvider(bindRegistries(StructureTagsProvider::new, completableFuture));

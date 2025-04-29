@@ -111,20 +111,14 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         guiGraphics.pose().translate(k, l);
         Slot slot = this.hoveredSlot;
         this.hoveredSlot = this.getHoveredSlot(i, j);
-        guiGraphics.depthTreePushCheckpoint();
-        guiGraphics.depthTreeUp();
         this.renderSlotHighlightBack(guiGraphics);
-        guiGraphics.depthTreeUp();
         this.renderSlots(guiGraphics);
-        guiGraphics.depthTreeUpToTop();
         this.renderSlotHighlightFront(guiGraphics);
         if (slot != null && slot != this.hoveredSlot) {
             this.onStopHovering(slot);
         }
 
-        guiGraphics.depthTreeUp();
         this.renderLabels(guiGraphics, i, j);
-        guiGraphics.depthTreeBackToCheckpoint();
         guiGraphics.pose().popMatrix();
     }
 
@@ -173,9 +167,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
 
     @Override
     public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
-        guiGraphics.depthTreeDown();
         this.renderTransparentBackground(guiGraphics);
-        guiGraphics.depthTreeBack();
         this.renderBg(guiGraphics, f, i, j);
     }
 
@@ -226,14 +218,12 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
 
     private void renderFloatingItem(GuiGraphics guiGraphics, ItemStack itemStack, int i, int j, @Nullable String string) {
         guiGraphics.renderItem(itemStack, i, j);
-        guiGraphics.depthTreeUp();
         guiGraphics.renderItemDecorations(this.font, itemStack, i, j - (this.draggingItem.isEmpty() ? 0 : 8), string);
-        guiGraphics.depthTreeBack();
     }
 
     protected void renderLabels(GuiGraphics guiGraphics, int i, int j) {
-        guiGraphics.drawString(this.font, this.title, this.titleLabelX, this.titleLabelY, 4210752, false);
-        guiGraphics.drawString(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, 4210752, false);
+        guiGraphics.drawString(this.font, this.title, this.titleLabelX, this.titleLabelY, -12566464, false);
+        guiGraphics.drawString(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, -12566464, false);
     }
 
     protected abstract void renderBg(GuiGraphics guiGraphics, float f, int i, int j);
@@ -278,15 +268,12 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
             }
         }
 
-        guiGraphics.depthTreePushCheckpoint();
         if (!bl2) {
             if (bl) {
-                guiGraphics.depthTreeUp();
                 guiGraphics.fill(i, j, i + 16, j + 16, -2130706433);
             }
 
             int n = slot.x + slot.y * this.imageWidth;
-            guiGraphics.depthTreeUp();
             if (slot.isFake()) {
                 guiGraphics.renderFakeItem(itemStack, i, j, n);
             } else {
@@ -295,8 +282,6 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
 
             guiGraphics.renderItemDecorations(this.font, itemStack, i, j, string);
         }
-
-        guiGraphics.depthTreeBackToCheckpoint();
     }
 
     private void recalculateQuickCraftRemaining() {

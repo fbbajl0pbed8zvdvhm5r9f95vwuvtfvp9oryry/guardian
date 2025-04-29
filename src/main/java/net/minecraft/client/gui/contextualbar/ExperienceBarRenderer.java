@@ -28,7 +28,6 @@ public class ExperienceBarRenderer implements ContextualBarRenderer {
         if (k > 0) {
             int l = (int)(localPlayer.experienceProgress * 183.0F);
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, EXPERIENCE_BAR_BACKGROUND_SPRITE, i, j, 182, 5);
-            guiGraphics.depthTreeUp();
             if (l > 0) {
                 guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, EXPERIENCE_BAR_PROGRESS_SPRITE, 182, 5, 0, 0, i, j, l, 5);
             }

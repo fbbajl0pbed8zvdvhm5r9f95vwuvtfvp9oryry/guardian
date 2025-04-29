@@ -27,8 +27,8 @@ public class ErrorScreen extends Screen {
     @Override
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
         super.render(guiGraphics, i, j, f);
-        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 90, 16777215);
-        guiGraphics.drawCenteredString(this.font, this.message, this.width / 2, 110, 16777215);
+        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 90, -1);
+        guiGraphics.drawCenteredString(this.font, this.message, this.width / 2, 110, -1);
     }
 
     @Override

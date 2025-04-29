@@ -3,12 +3,11 @@ package com.mojang.realmsclient.dto;
 import com.google.common.collect.Lists;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
-import java.util.Iterator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.LenientJsonParser;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -20,13 +19,10 @@ public class PendingInvitesList extends ValueObject {
         PendingInvitesList pendingInvitesList = new PendingInvitesList();
 
         try {
-            JsonParser jsonParser = new JsonParser();
-            JsonObject jsonObject = jsonParser.parse(string).getAsJsonObject();
+            JsonObject jsonObject = LenientJsonParser.parse(string).getAsJsonObject();
             if (jsonObject.get("invites").isJsonArray()) {
-                Iterator<JsonElement> iterator = jsonObject.get("invites").getAsJsonArray().iterator();
-
-                while (iterator.hasNext()) {
-                    pendingInvitesList.pendingInvites.add(PendingInvite.parse(iterator.next().getAsJsonObject()));
+                for (JsonElement jsonElement : jsonObject.get("invites").getAsJsonArray()) {
+                    pendingInvitesList.pendingInvites.add(PendingInvite.parse(jsonElement.getAsJsonObject()));
                 }
             }
         } catch (Exception exception) {

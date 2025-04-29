@@ -5,11 +5,12 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.ARGB;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractStringWidget extends AbstractWidget {
     private final Font font;
-    private int color = 16777215;
+    private int color = -1;
 
     public AbstractStringWidget(int i, int j, int k, int l, Component component, Font font) {
         super(i, j, k, l, component);
@@ -30,7 +31,7 @@ public abstract class AbstractStringWidget extends AbstractWidget {
     }
 
     protected final int getColor() {
-        return this.color;
+        return ARGB.color(this.alpha, this.color);
     }
 }
 

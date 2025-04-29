@@ -99,13 +99,13 @@ public class DeathScreen extends Screen {
         super.render(guiGraphics, i, j, f);
         guiGraphics.pose().pushMatrix();
         guiGraphics.pose().scale(2.0F, 2.0F);
-        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2 / 2, 30, 16777215);
+        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2 / 2, 30, -1);
         guiGraphics.pose().popMatrix();
         if (this.causeOfDeath != null) {
-            guiGraphics.drawCenteredString(this.font, this.causeOfDeath, this.width / 2, 85, 16777215);
+            guiGraphics.drawCenteredString(this.font, this.causeOfDeath, this.width / 2, 85, -1);
         }
 
-        guiGraphics.drawCenteredString(this.font, this.deathScore, this.width / 2, 100, 16777215);
+        guiGraphics.drawCenteredString(this.font, this.deathScore, this.width / 2, 100, -1);
         if (this.causeOfDeath != null && j > 85 && j < 85 + 9) {
             Style style = this.getClickedComponentStyleAt(i);
             guiGraphics.renderComponentHoverEffect(this.font, style, i, j);

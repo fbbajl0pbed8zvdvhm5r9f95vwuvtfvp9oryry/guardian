@@ -37,7 +37,6 @@ public class Font {
     private static final float EFFECT_DEPTH = 0.001F;
     public static final float SHADOW_DEPTH = 0.003F;
     public static final int NO_SHADOW = 0;
-    public static final int ALPHA_CUTOFF = 8;
     public final int lineHeight = 9;
     public final RandomSource random = RandomSource.create();
     private final Function<ResourceLocation, FontSet> fonts;
@@ -137,36 +136,31 @@ public class Font {
     public void drawInBatch8xOutline(
         FormattedCharSequence formattedCharSequence, float f, float g, int i, int j, Matrix4f matrix4f, MultiBufferSource multiBufferSource, int k
     ) {
-        int l = adjustColor(j);
-        Font.StringRenderOutput stringRenderOutput = new Font.StringRenderOutput(0.0F, 0.0F, l, false, Font.DisplayMode.NORMAL, k);
+        Font.StringRenderOutput stringRenderOutput = new Font.StringRenderOutput(0.0F, 0.0F, j, false, Font.DisplayMode.NORMAL, k);
 
-        for (int m = -1; m <= 1; m++) {
-            for (int n = -1; n <= 1; n++) {
-                if (m != 0 || n != 0) {
+        for (int l = -1; l <= 1; l++) {
+            for (int m = -1; m <= 1; m++) {
+                if (l != 0 || m != 0) {
                     float[] fs = new float[]{f};
+                    int n = l;
                     int o = m;
-                    int p = n;
                     formattedCharSequence.accept((lx, style, mx) -> {
                         boolean bl = style.isBold();
                         FontSet fontSet = this.getFontSet(style.getFont());
                         GlyphInfo glyphInfo = fontSet.getGlyphInfo(mx, this.filterFishyGlyphs);
-                        stringRenderOutput.x = fs[0] + o * glyphInfo.getShadowOffset();
-                        stringRenderOutput.y = g + p * glyphInfo.getShadowOffset();
+                        stringRenderOutput.x = fs[0] + n * glyphInfo.getShadowOffset();
+                        stringRenderOutput.y = g + o * glyphInfo.getShadowOffset();
                         fs[0] += glyphInfo.getAdvance(bl);
-                        return stringRenderOutput.accept(lx, style.withColor(l), mx);
+                        return stringRenderOutput.accept(lx, style.withColor(j), mx);
                     });
                 }
             }
         }
 
         stringRenderOutput.renderCharacters(multiBufferSource, matrix4f);
-        Font.StringRenderOutput stringRenderOutput2 = new Font.StringRenderOutput(f, g, adjustColor(i), false, Font.DisplayMode.POLYGON_OFFSET, k);
+        Font.StringRenderOutput stringRenderOutput2 = new Font.StringRenderOutput(f, g, i, false, Font.DisplayMode.POLYGON_OFFSET, k);
         formattedCharSequence.accept(stringRenderOutput2);
         stringRenderOutput2.finish(f, multiBufferSource, matrix4f);
-    }
-
-    private static int adjustColor(int i) {
-        return (i & -67108864) == 0 ? ARGB.opaque(i) : i;
     }
 
     private void drawInternal(
@@ -182,12 +176,10 @@ public class Font {
         int k,
         boolean bl2
     ) {
-        i = adjustColor(i);
         this.renderText(string, f, g, i, bl, matrix4f, multiBufferSource, displayMode, j, k, bl2);
     }
 
     private TextRenderState extractInternal(String string, float f, float g, int i, boolean bl, Font.DisplayMode displayMode, int j, int k, boolean bl2) {
-        i = adjustColor(i);
         return this.extractText(string, f, g, i, bl, displayMode, j, k, bl2);
     }
 
@@ -204,14 +196,12 @@ public class Font {
         int k,
         boolean bl2
     ) {
-        i = adjustColor(i);
         this.renderText(formattedCharSequence, f, g, i, bl, matrix4f, multiBufferSource, displayMode, j, k, bl2);
     }
 
     private TextRenderState extractInternal(
         FormattedCharSequence formattedCharSequence, float f, float g, int i, boolean bl, Font.DisplayMode displayMode, int j, int k, boolean bl2
     ) {
-        i = adjustColor(i);
         return this.extractText(formattedCharSequence, f, g, i, bl, displayMode, j, k, bl2);
     }
 

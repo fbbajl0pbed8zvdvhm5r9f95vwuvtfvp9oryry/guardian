@@ -8,7 +8,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
@@ -34,6 +33,8 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public abstract class Animal extends AgeableMob {
     protected static final int PARENT_AGE_AFTER_BREEDING = 6000;
@@ -91,17 +92,17 @@ public abstract class Animal extends AgeableMob {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compoundTag) {
-        super.addAdditionalSaveData(compoundTag);
-        compoundTag.putInt("InLove", this.inLove);
-        compoundTag.storeNullable("LoveCause", UUIDUtil.CODEC, this.loveCause);
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.putInt("InLove", this.inLove);
+        valueOutput.storeNullable("LoveCause", UUIDUtil.CODEC, this.loveCause);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compoundTag) {
-        super.readAdditionalSaveData(compoundTag);
-        this.inLove = compoundTag.getIntOr("InLove", 0);
-        this.loveCause = compoundTag.read("LoveCause", UUIDUtil.CODEC).orElse(null);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        this.inLove = valueInput.getIntOr("InLove", 0);
+        this.loveCause = valueInput.read("LoveCause", UUIDUtil.CODEC).orElse(null);
     }
 
     public static boolean checkAnimalSpawnRules(

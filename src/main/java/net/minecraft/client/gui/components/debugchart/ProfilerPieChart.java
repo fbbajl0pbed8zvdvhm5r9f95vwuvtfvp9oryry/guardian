@@ -48,8 +48,6 @@ public class ProfilerPieChart {
             int o = 62;
             int p = n - 62 - 5;
             guiGraphics.fill(j - 5, p - 62 - 5, k + 5, m + 5, -1873784752);
-            guiGraphics.depthTreePushCheckpoint();
-            guiGraphics.depthTreeUp();
             guiGraphics.submitProfilerChartRenderState(list, j, p - 62 + 10, k, p + 62);
             DecimalFormat decimalFormat = new DecimalFormat("##0.00");
             decimalFormat.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT));
@@ -65,12 +63,11 @@ public class ProfilerPieChart {
                 string2 = string2 + string + " ";
             }
 
-            int q = 16777215;
+            int q = -1;
             int r = p - 62;
-            guiGraphics.depthTreeUp();
-            guiGraphics.drawString(this.font, string2, j, r, 16777215);
+            guiGraphics.drawString(this.font, string2, j, r, -1);
             string2 = decimalFormat.format(resultField.globalPercentage) + "%";
-            guiGraphics.drawString(this.font, string2, k - this.font.width(string2), r, 16777215);
+            guiGraphics.drawString(this.font, string2, k - this.font.width(string2), r, -1);
 
             for (int s = 0; s < list.size(); s++) {
                 ResultField resultField2 = list.get(s);
@@ -89,8 +86,6 @@ public class ProfilerPieChart {
                 string3 = decimalFormat.format(resultField2.globalPercentage) + "%";
                 guiGraphics.drawString(this.font, string3, k - this.font.width(string3), t, resultField2.getColor());
             }
-
-            guiGraphics.depthTreeBackToCheckpoint();
         }
     }
 

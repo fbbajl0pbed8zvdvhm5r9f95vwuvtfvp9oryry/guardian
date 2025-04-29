@@ -84,7 +84,7 @@ public class LevelLoadingScreen extends Screen {
         int m = this.height / 2;
         renderChunks(guiGraphics, this.progressListener, k, m, 2, 0);
         int n = this.progressListener.getDiameter() + 9 + 2;
-        guiGraphics.drawCenteredString(this.font, this.getFormattedProgress(), k, m - n, 16777215);
+        guiGraphics.drawCenteredString(this.font, this.getFormattedProgress(), k, m - n, -1);
     }
 
     public static void renderChunks(GuiGraphics guiGraphics, StoringChunkProgressListener storingChunkProgressListener, int i, int j, int k, int l) {

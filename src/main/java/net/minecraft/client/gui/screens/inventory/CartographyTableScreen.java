@@ -49,7 +49,6 @@ public class CartographyTableScreen extends AbstractContainerScreen<CartographyT
         boolean bl3 = itemStack.is(Items.GLASS_PANE);
         ItemStack itemStack2 = this.menu.getSlot(0).getItem();
         MapId mapId = itemStack2.get(DataComponents.MAP_ID);
-        guiGraphics.depthTreeUp();
         boolean bl4 = false;
         MapItemSavedData mapItemSavedData;
         if (mapId != null) {

@@ -23,6 +23,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData;
 import net.minecraft.server.level.FullChunkStatus;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.world.entity.Entity;
@@ -49,6 +50,7 @@ import net.minecraft.world.level.lighting.LightEngine;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.ticks.LevelChunkTicks;
 import net.minecraft.world.ticks.TickContainerAccess;
 import org.slf4j.Logger;
@@ -528,12 +530,19 @@ public class LevelChunk extends ChunkAccess {
 
         map.forEach(this::setHeightmap);
         this.initializeLightSources();
-        consumer.accept((blockPos, blockEntityType, compoundTag) -> {
-            BlockEntity blockEntity = this.getBlockEntity(blockPos, LevelChunk.EntityCreationType.IMMEDIATE);
-            if (blockEntity != null && compoundTag != null && blockEntity.getType() == blockEntityType) {
-                blockEntity.loadWithComponents(compoundTag, this.level.registryAccess());
-            }
-        });
+
+        try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(this.problemPath(), LOGGER)) {
+            consumer.accept(
+                (blockPos, blockEntityType, compoundTag) -> {
+                    BlockEntity blockEntity = this.getBlockEntity(blockPos, LevelChunk.EntityCreationType.IMMEDIATE);
+                    if (blockEntity != null && compoundTag != null && blockEntity.getType() == blockEntityType) {
+                        blockEntity.loadWithComponents(
+                            TagValueInput.create(scopedCollector.forChild(blockEntity.problemPath()), this.level.registryAccess(), compoundTag)
+                        );
+                    }
+                }
+            );
+        }
     }
 
     public void replaceBiomes(FriendlyByteBuf friendlyByteBuf) {

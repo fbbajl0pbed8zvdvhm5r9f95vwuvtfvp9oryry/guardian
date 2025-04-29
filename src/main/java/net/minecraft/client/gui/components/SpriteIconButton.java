@@ -113,9 +113,7 @@ public abstract class SpriteIconButton extends Button {
             super.renderWidget(guiGraphics, i, j, f);
             int k = this.getX() + this.getWidth() / 2 - this.spriteWidth / 2;
             int l = this.getY() + this.getHeight() / 2 - this.spriteHeight / 2;
-            guiGraphics.depthTreeUp();
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.sprite, k, l, this.spriteWidth, this.spriteHeight);
-            guiGraphics.depthTreeBack();
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.sprite, k, l, this.spriteWidth, this.spriteHeight, this.alpha);
         }
 
         @Override
@@ -143,9 +141,7 @@ public abstract class SpriteIconButton extends Button {
             super.renderWidget(guiGraphics, i, j, f);
             int k = this.getX() + this.getWidth() - this.spriteWidth - 2;
             int l = this.getY() + this.getHeight() / 2 - this.spriteHeight / 2;
-            guiGraphics.depthTreeUp();
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.sprite, k, l, this.spriteWidth, this.spriteHeight);
-            guiGraphics.depthTreeBack();
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.sprite, k, l, this.spriteWidth, this.spriteHeight, this.alpha);
         }
 
         @Override

@@ -106,19 +106,15 @@ public class RecipeButton extends AbstractWidget {
         guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, this.getX(), this.getY(), this.width, this.height);
         ItemStack itemStack = this.getDisplayStack();
         int k = 4;
-        guiGraphics.depthTreeUp();
         if (this.hasMultipleRecipes() && this.allRecipesHaveSameResultDisplay) {
             guiGraphics.renderItem(itemStack, this.getX() + k + 1, this.getY() + k + 1, 0);
             k--;
         }
 
-        guiGraphics.depthTreeDown();
         guiGraphics.renderFakeItem(itemStack, this.getX() + k, this.getY() + k);
         if (bl) {
             guiGraphics.pose().popMatrix();
         }
-
-        guiGraphics.depthTreeBack(2);
     }
 
     private boolean hasMultipleRecipes() {

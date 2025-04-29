@@ -109,7 +109,6 @@ public class RealmsWorldSlotButton extends Button {
             );
         }
 
-        guiGraphics.depthTreeUp();
         if (this.state.hardcore) {
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, RealmsMainScreen.HARDCORE_MODE_SPRITE, k + 3, l + 4, 9, 8);
         }
@@ -121,7 +120,6 @@ public class RealmsWorldSlotButton extends Button {
         }
 
         guiGraphics.drawCenteredString(font, string, k + this.width / 2, l + this.height - 14, -1);
-        guiGraphics.depthTreeBack();
         if (this.state.activeSlot) {
             guiGraphics.drawCenteredString(
                 font,

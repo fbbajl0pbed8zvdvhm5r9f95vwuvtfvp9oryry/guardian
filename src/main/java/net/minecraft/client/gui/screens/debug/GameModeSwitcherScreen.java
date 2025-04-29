@@ -74,7 +74,7 @@ public class GameModeSwitcherScreen extends Screen {
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
         if (!this.checkToClose()) {
             guiGraphics.drawCenteredString(this.font, this.currentlyHovered.getName(), this.width / 2, this.height / 2 - 31 - 20, -1);
-            guiGraphics.drawCenteredString(this.font, SELECT_KEY, this.width / 2, this.height / 2 + 5, 16777215);
+            guiGraphics.drawCenteredString(this.font, SELECT_KEY, this.width / 2, this.height / 2 + 5, -1);
             if (!this.setFirstMousePos) {
                 this.firstMouseX = i;
                 this.firstMouseY = j;
@@ -204,15 +204,11 @@ public class GameModeSwitcherScreen extends Screen {
         @Override
         public void renderWidget(GuiGraphics guiGraphics, int i, int j, float f) {
             this.drawSlot(guiGraphics);
-            guiGraphics.depthTreePushCheckpoint();
             if (this.isSelected) {
-                guiGraphics.depthTreeUp();
                 this.drawSelection(guiGraphics);
             }
 
-            guiGraphics.depthTreeUp();
             this.icon.drawIcon(guiGraphics, this.getX() + 5, this.getY() + 5);
-            guiGraphics.depthTreeBackToCheckpoint();
         }
 
         @Override

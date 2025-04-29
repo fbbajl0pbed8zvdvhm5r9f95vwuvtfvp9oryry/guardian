@@ -8,20 +8,17 @@ import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
-import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 public abstract class BaseCommandBlock implements CommandSource {
@@ -50,38 +47,35 @@ public abstract class BaseCommandBlock implements CommandSource {
         return this.lastOutput == null ? CommonComponents.EMPTY : this.lastOutput;
     }
 
-    public CompoundTag save(CompoundTag compoundTag, HolderLookup.Provider provider) {
-        compoundTag.putString("Command", this.command);
-        compoundTag.putInt("SuccessCount", this.successCount);
-        RegistryOps<Tag> registryOps = provider.createSerializationContext(NbtOps.INSTANCE);
-        compoundTag.storeNullable("CustomName", ComponentSerialization.CODEC, registryOps, this.customName);
-        compoundTag.putBoolean("TrackOutput", this.trackOutput);
+    public void save(ValueOutput valueOutput) {
+        valueOutput.putString("Command", this.command);
+        valueOutput.putInt("SuccessCount", this.successCount);
+        valueOutput.storeNullable("CustomName", ComponentSerialization.CODEC, this.customName);
+        valueOutput.putBoolean("TrackOutput", this.trackOutput);
         if (this.trackOutput) {
-            compoundTag.storeNullable("LastOutput", ComponentSerialization.CODEC, registryOps, this.lastOutput);
+            valueOutput.storeNullable("LastOutput", ComponentSerialization.CODEC, this.lastOutput);
         }
 
-        compoundTag.putBoolean("UpdateLastExecution", this.updateLastExecution);
+        valueOutput.putBoolean("UpdateLastExecution", this.updateLastExecution);
         if (this.updateLastExecution && this.lastExecution != -1L) {
-            compoundTag.putLong("LastExecution", this.lastExecution);
+            valueOutput.putLong("LastExecution", this.lastExecution);
         }
-
-        return compoundTag;
     }
 
-    public void load(CompoundTag compoundTag, HolderLookup.Provider provider) {
-        this.command = compoundTag.getStringOr("Command", "");
-        this.successCount = compoundTag.getIntOr("SuccessCount", 0);
-        this.setCustomName(BlockEntity.parseCustomNameSafe(compoundTag.get("CustomName"), provider));
-        this.trackOutput = compoundTag.getBooleanOr("TrackOutput", true);
+    public void load(ValueInput valueInput) {
+        this.command = valueInput.getStringOr("Command", "");
+        this.successCount = valueInput.getIntOr("SuccessCount", 0);
+        this.setCustomName(BlockEntity.parseCustomNameSafe(valueInput, "CustomName"));
+        this.trackOutput = valueInput.getBooleanOr("TrackOutput", true);
         if (this.trackOutput) {
-            this.lastOutput = BlockEntity.parseCustomNameSafe(compoundTag.get("LastOutput"), provider);
+            this.lastOutput = BlockEntity.parseCustomNameSafe(valueInput, "LastOutput");
         } else {
             this.lastOutput = null;
         }
 
-        this.updateLastExecution = compoundTag.getBooleanOr("UpdateLastExecution", true);
+        this.updateLastExecution = valueInput.getBooleanOr("UpdateLastExecution", true);
         if (this.updateLastExecution) {
-            this.lastExecution = compoundTag.getLongOr("LastExecution", -1L);
+            this.lastExecution = valueInput.getLongOr("LastExecution", -1L);
         } else {
             this.lastExecution = -1L;
         }

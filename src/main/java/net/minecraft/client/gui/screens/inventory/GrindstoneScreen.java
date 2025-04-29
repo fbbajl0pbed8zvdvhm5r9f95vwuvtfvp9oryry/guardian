@@ -30,9 +30,7 @@ public class GrindstoneScreen extends AbstractContainerScreen<GrindstoneMenu> {
         int l = (this.height - this.imageHeight) / 2;
         guiGraphics.blit(RenderPipelines.GUI_TEXTURED, GRINDSTONE_LOCATION, k, l, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
         if ((this.menu.getSlot(0).hasItem() || this.menu.getSlot(1).hasItem()) && !this.menu.getSlot(2).hasItem()) {
-            guiGraphics.depthTreeUp();
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ERROR_SPRITE, k + 92, l + 31, 28, 21);
-            guiGraphics.depthTreeBack();
         }
     }
 }

@@ -7,6 +7,7 @@ import com.google.common.collect.Lists;
 import com.google.common.math.IntMath;
 import com.mojang.authlib.GameProfile;
 import com.mojang.datafixers.util.Either;
+import com.mojang.logging.LogUtils;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -22,7 +23,6 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -46,11 +46,13 @@ import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.Unit;
 import net.minecraft.world.Container;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemStackWithSlot;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -111,13 +113,18 @@ import net.minecraft.world.level.block.entity.TestInstanceBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.scores.Team;
+import org.slf4j.Logger;
 
 public abstract class Player extends LivingEntity {
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final HumanoidArm DEFAULT_MAIN_HAND = HumanoidArm.RIGHT;
     public static final int DEFAULT_MODEL_CUSTOMIZATION = 0;
     public static final int MAX_HEALTH = 20;
@@ -764,61 +771,60 @@ public abstract class Player extends LivingEntity {
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compoundTag) {
-        super.readAdditionalSaveData(compoundTag);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
         this.setUUID(this.gameProfile.getId());
-        ListTag listTag = compoundTag.getListOrEmpty("Inventory");
-        this.inventory.load(listTag);
-        this.inventory.setSelectedSlot(compoundTag.getIntOr("SelectedItemSlot", 0));
-        this.sleepCounter = compoundTag.getShortOr("SleepTimer", (short)0);
-        this.experienceProgress = compoundTag.getFloatOr("XpP", 0.0F);
-        this.experienceLevel = compoundTag.getIntOr("XpLevel", 0);
-        this.totalExperience = compoundTag.getIntOr("XpTotal", 0);
-        this.enchantmentSeed = compoundTag.getIntOr("XpSeed", 0);
+        this.inventory.load(valueInput.listOrEmpty("Inventory", ItemStackWithSlot.CODEC));
+        this.inventory.setSelectedSlot(valueInput.getIntOr("SelectedItemSlot", 0));
+        this.sleepCounter = valueInput.getShortOr("SleepTimer", (short)0);
+        this.experienceProgress = valueInput.getFloatOr("XpP", 0.0F);
+        this.experienceLevel = valueInput.getIntOr("XpLevel", 0);
+        this.totalExperience = valueInput.getIntOr("XpTotal", 0);
+        this.enchantmentSeed = valueInput.getIntOr("XpSeed", 0);
         if (this.enchantmentSeed == 0) {
             this.enchantmentSeed = this.random.nextInt();
         }
 
-        this.setScore(compoundTag.getIntOr("Score", 0));
-        this.foodData.readAdditionalSaveData(compoundTag);
-        this.abilities.loadSaveData(compoundTag);
+        this.setScore(valueInput.getIntOr("Score", 0));
+        this.foodData.readAdditionalSaveData(valueInput);
+        valueInput.read("abilities", Abilities.Packed.CODEC).ifPresent(this.abilities::apply);
         this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(this.abilities.getWalkingSpeed());
-        compoundTag.getList("EnderItems").ifPresent(listTagx -> this.enderChestInventory.fromTag(listTagx, this.registryAccess()));
-        this.setShoulderEntityLeft(compoundTag.getCompoundOrEmpty("ShoulderEntityLeft"));
-        this.setShoulderEntityRight(compoundTag.getCompoundOrEmpty("ShoulderEntityRight"));
-        this.setLastDeathLocation(compoundTag.read("LastDeathLocation", GlobalPos.CODEC));
-        this.currentImpulseImpactPos = compoundTag.read("current_explosion_impact_pos", Vec3.CODEC).orElse(null);
-        this.ignoreFallDamageFromCurrentImpulse = compoundTag.getBooleanOr("ignore_fall_damage_from_current_explosion", false);
-        this.currentImpulseContextResetGraceTime = compoundTag.getIntOr("current_impulse_context_reset_grace_time", 0);
+        this.enderChestInventory.fromSlots(valueInput.listOrEmpty("EnderItems", ItemStackWithSlot.CODEC));
+        this.setShoulderEntityLeft(valueInput.read("ShoulderEntityLeft", CompoundTag.CODEC).orElseGet(CompoundTag::new));
+        this.setShoulderEntityRight(valueInput.read("ShoulderEntityRight", CompoundTag.CODEC).orElseGet(CompoundTag::new));
+        this.setLastDeathLocation(valueInput.read("LastDeathLocation", GlobalPos.CODEC));
+        this.currentImpulseImpactPos = valueInput.read("current_explosion_impact_pos", Vec3.CODEC).orElse(null);
+        this.ignoreFallDamageFromCurrentImpulse = valueInput.getBooleanOr("ignore_fall_damage_from_current_explosion", false);
+        this.currentImpulseContextResetGraceTime = valueInput.getIntOr("current_impulse_context_reset_grace_time", 0);
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compoundTag) {
-        super.addAdditionalSaveData(compoundTag);
-        NbtUtils.addCurrentDataVersion(compoundTag);
-        compoundTag.put("Inventory", this.inventory.save(new ListTag()));
-        compoundTag.putInt("SelectedItemSlot", this.inventory.getSelectedSlot());
-        compoundTag.putShort("SleepTimer", (short)this.sleepCounter);
-        compoundTag.putFloat("XpP", this.experienceProgress);
-        compoundTag.putInt("XpLevel", this.experienceLevel);
-        compoundTag.putInt("XpTotal", this.totalExperience);
-        compoundTag.putInt("XpSeed", this.enchantmentSeed);
-        compoundTag.putInt("Score", this.getScore());
-        this.foodData.addAdditionalSaveData(compoundTag);
-        this.abilities.addSaveData(compoundTag);
-        compoundTag.put("EnderItems", this.enderChestInventory.createTag(this.registryAccess()));
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        NbtUtils.addCurrentDataVersion(valueOutput);
+        this.inventory.save(valueOutput.list("Inventory", ItemStackWithSlot.CODEC));
+        valueOutput.putInt("SelectedItemSlot", this.inventory.getSelectedSlot());
+        valueOutput.putShort("SleepTimer", (short)this.sleepCounter);
+        valueOutput.putFloat("XpP", this.experienceProgress);
+        valueOutput.putInt("XpLevel", this.experienceLevel);
+        valueOutput.putInt("XpTotal", this.totalExperience);
+        valueOutput.putInt("XpSeed", this.enchantmentSeed);
+        valueOutput.putInt("Score", this.getScore());
+        this.foodData.addAdditionalSaveData(valueOutput);
+        valueOutput.store("abilities", Abilities.Packed.CODEC, this.abilities.pack());
+        this.enderChestInventory.storeAsSlots(valueOutput.list("EnderItems", ItemStackWithSlot.CODEC));
         if (!this.getShoulderEntityLeft().isEmpty()) {
-            compoundTag.put("ShoulderEntityLeft", this.getShoulderEntityLeft());
+            valueOutput.store("ShoulderEntityLeft", CompoundTag.CODEC, this.getShoulderEntityLeft());
         }
 
         if (!this.getShoulderEntityRight().isEmpty()) {
-            compoundTag.put("ShoulderEntityRight", this.getShoulderEntityRight());
+            valueOutput.store("ShoulderEntityRight", CompoundTag.CODEC, this.getShoulderEntityRight());
         }
 
-        this.lastDeathLocation.ifPresent(globalPos -> compoundTag.store("LastDeathLocation", GlobalPos.CODEC, globalPos));
-        compoundTag.storeNullable("current_explosion_impact_pos", Vec3.CODEC, this.currentImpulseImpactPos);
-        compoundTag.putBoolean("ignore_fall_damage_from_current_explosion", this.ignoreFallDamageFromCurrentImpulse);
-        compoundTag.putInt("current_impulse_context_reset_grace_time", this.currentImpulseContextResetGraceTime);
+        this.lastDeathLocation.ifPresent(globalPos -> valueOutput.store("LastDeathLocation", GlobalPos.CODEC, globalPos));
+        valueOutput.storeNullable("current_explosion_impact_pos", Vec3.CODEC, this.currentImpulseImpactPos);
+        valueOutput.putBoolean("ignore_fall_damage_from_current_explosion", this.ignoreFallDamageFromCurrentImpulse);
+        valueOutput.putInt("current_impulse_context_reset_grace_time", this.currentImpulseContextResetGraceTime);
     }
 
     @Override
@@ -1731,15 +1737,22 @@ public abstract class Player extends LivingEntity {
     }
 
     private void respawnEntityOnShoulder(CompoundTag compoundTag) {
-        if (!this.level().isClientSide && !compoundTag.isEmpty()) {
-            EntityType.create(compoundTag, this.level(), EntitySpawnReason.LOAD).ifPresent(entity -> {
-                if (entity instanceof TamableAnimal tamableAnimal) {
-                    tamableAnimal.setOwner(this);
-                }
+        if (this.level() instanceof ServerLevel serverLevel && !compoundTag.isEmpty()) {
+            try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(this.problemPath(), LOGGER)) {
+                EntityType.create(
+                        TagValueInput.create(scopedCollector.forChild(() -> ".shoulder"), serverLevel.registryAccess(), compoundTag),
+                        serverLevel,
+                        EntitySpawnReason.LOAD
+                    )
+                    .ifPresent(entity -> {
+                        if (entity instanceof TamableAnimal tamableAnimal) {
+                            tamableAnimal.setOwner(this);
+                        }
 
-                entity.setPos(this.getX(), this.getY() + 0.7F, this.getZ());
-                ((ServerLevel)this.level()).addWithUUID(entity);
-            });
+                        entity.setPos(this.getX(), this.getY() + 0.7F, this.getZ());
+                        serverLevel.addWithUUID(entity);
+                    });
+            }
         }
     }
 

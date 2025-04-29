@@ -95,17 +95,17 @@ public class AnvilScreen extends ItemCombinerScreen<AnvilMenu> {
         super.renderLabels(guiGraphics, i, j);
         int k = this.menu.getCost();
         if (k > 0) {
-            int l = 8453920;
+            int l = -8323296;
             Component component;
             if (k >= 40 && !this.minecraft.player.hasInfiniteMaterials()) {
                 component = TOO_EXPENSIVE_TEXT;
-                l = 16736352;
+                l = -40864;
             } else if (!this.menu.getSlot(2).hasItem()) {
                 component = null;
             } else {
                 component = Component.translatable("container.repair.cost", k);
                 if (!this.menu.getSlot(2).mayPickup(this.player)) {
-                    l = 16736352;
+                    l = -40864;
                 }
             }
 
@@ -113,9 +113,7 @@ public class AnvilScreen extends ItemCombinerScreen<AnvilMenu> {
                 int m = this.imageWidth - 8 - this.font.width(component) - 2;
                 int n = 69;
                 guiGraphics.fill(m - 2, 67, this.imageWidth - 8, 79, 1325400064);
-                guiGraphics.depthTreeUp();
                 guiGraphics.drawString(this.font, component, m, 69, l);
-                guiGraphics.depthTreeBack();
             }
         }
     }
@@ -123,7 +121,6 @@ public class AnvilScreen extends ItemCombinerScreen<AnvilMenu> {
     @Override
     protected void renderBg(GuiGraphics guiGraphics, float f, int i, int j) {
         super.renderBg(guiGraphics, f, i, j);
-        guiGraphics.depthTreeUp();
         guiGraphics.blitSprite(
             RenderPipelines.GUI_TEXTURED,
             this.menu.getSlot(0).hasItem() ? TEXT_FIELD_SPRITE : TEXT_FIELD_DISABLED_SPRITE,
@@ -132,7 +129,6 @@ public class AnvilScreen extends ItemCombinerScreen<AnvilMenu> {
             110,
             16
         );
-        guiGraphics.depthTreeBack();
     }
 
     @Override

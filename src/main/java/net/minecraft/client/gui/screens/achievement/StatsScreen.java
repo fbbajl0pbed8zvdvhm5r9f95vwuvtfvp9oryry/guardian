@@ -289,14 +289,10 @@ public class StatsScreen extends Screen {
                 guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation2, i + l, j + 1, 18, 18);
             }
 
-            guiGraphics.depthTreeUp();
-
             for (int m = 0; m < this.iconSprites.length; m++) {
                 int n = this.headerPressed == m ? 1 : 0;
                 guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.iconSprites[m], i + this.getColumnX(m) - 18 + n, j + 1 + n, 18, 18);
             }
-
-            guiGraphics.depthTreeBack();
         }
 
         @Override
@@ -409,7 +405,6 @@ public class StatsScreen extends Screen {
             @Override
             public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
                 guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, StatsScreen.SLOT_SPRITE, k, j, 18, 18);
-                guiGraphics.depthTreeUp();
                 guiGraphics.renderFakeItem(this.item.getDefaultInstance(), k + 1, j + 1);
                 if (StatsScreen.this.itemStatsList != null) {
                     for (int p = 0; p < StatsScreen.this.itemStatsList.blockColumns.size(); p++) {
@@ -433,8 +428,6 @@ public class StatsScreen extends Screen {
                         );
                     }
                 }
-
-                guiGraphics.depthTreeBack();
             }
 
             protected void renderStat(GuiGraphics guiGraphics, @Nullable Stat<?> stat, int i, int j, boolean bl) {

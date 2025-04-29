@@ -1,7 +1,6 @@
 package net.minecraft.world.level.block.entity;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import java.io.IOException;
@@ -28,8 +27,6 @@ import net.minecraft.gametest.framework.RetryOptions;
 import net.minecraft.gametest.framework.StructureUtils;
 import net.minecraft.gametest.framework.TestCommand;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
@@ -50,6 +47,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 
 public class TestInstanceBlockEntity extends BlockEntity implements BeaconBeamOwner, BoundingBoxRenderable {
@@ -149,23 +148,17 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeaconBeamOw
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider provider) {
-        CompoundTag compoundTag = new CompoundTag();
-        this.saveAdditional(compoundTag, provider);
-        return compoundTag;
+        return this.saveCustomOnly(provider);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
-        Tag tag = compoundTag.get("data");
-        if (tag != null) {
-            TestInstanceBlockEntity.Data.CODEC.parse(NbtOps.INSTANCE, tag).ifSuccess(this::set);
-        }
+    protected void loadAdditional(ValueInput valueInput) {
+        valueInput.read("data", TestInstanceBlockEntity.Data.CODEC).ifPresent(this::set);
     }
 
     @Override
-    protected void saveAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
-        DataResult<Tag> dataResult = TestInstanceBlockEntity.Data.CODEC.encode(this.data, NbtOps.INSTANCE, new CompoundTag());
-        dataResult.ifSuccess(tag -> compoundTag.put("data", tag));
+    protected void saveAdditional(ValueOutput valueOutput) {
+        valueOutput.store("data", TestInstanceBlockEntity.Data.CODEC, this.data);
     }
 
     @Override

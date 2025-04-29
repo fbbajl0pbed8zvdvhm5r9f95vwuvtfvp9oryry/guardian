@@ -238,7 +238,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
             int n = this.width / 2 - m / 2;
 
             for (TextRenderingUtils.LineSegment lineSegment : line.segments) {
-                int o = lineSegment.isLink() ? 3368635 : -1;
+                int o = lineSegment.isLink() ? -13408581 : -1;
                 String string = lineSegment.renderedText();
                 guiGraphics.drawString(this.font, string, n, l, o);
                 int p = n + this.font.width(string);
@@ -348,10 +348,10 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
             int r = k + 45 + 20;
             int s = j + 5;
             guiGraphics.drawString(RealmsSelectWorldTemplateScreen.this.font, this.template.name, r, s, -1);
-            guiGraphics.drawString(RealmsSelectWorldTemplateScreen.this.font, this.template.version, k + l - q - 5, s, 7105644);
+            guiGraphics.drawString(RealmsSelectWorldTemplateScreen.this.font, this.template.version, k + l - q - 5, s, -9671572);
             guiGraphics.drawString(RealmsSelectWorldTemplateScreen.this.font, this.template.author, r, s + 9 + 5, -6250336);
             if (!this.template.recommendedPlayers.isBlank()) {
-                guiGraphics.drawString(RealmsSelectWorldTemplateScreen.this.font, this.template.recommendedPlayers, r, j + m - 9 / 2 - 5, 5000268);
+                guiGraphics.drawString(RealmsSelectWorldTemplateScreen.this.font, this.template.recommendedPlayers, r, j + m - 9 / 2 - 5, -11776948);
             }
         }
 

@@ -99,7 +99,7 @@ public abstract class AbstractSignEditScreen extends Screen {
     @Override
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
         super.render(guiGraphics, i, j, f);
-        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 40, 16777215);
+        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 40, -1);
         this.renderSign(guiGraphics);
     }
 
@@ -142,9 +142,7 @@ public abstract class AbstractSignEditScreen extends Screen {
         guiGraphics.pose().pushMatrix();
         this.renderSignBackground(guiGraphics);
         guiGraphics.pose().popMatrix();
-        guiGraphics.depthTreeUp();
         this.renderSignText(guiGraphics);
-        guiGraphics.depthTreeBack();
         guiGraphics.pose().popMatrix();
     }
 
@@ -193,9 +191,7 @@ public abstract class AbstractSignEditScreen extends Screen {
                     int x = this.font.width(string2.substring(0, v)) - this.font.width(string2) / 2;
                     int y = Math.min(w, x);
                     int z = Math.max(w, x);
-                    guiGraphics.depthTreeUp();
                     guiGraphics.fill(RenderPipelines.GUI_TEXT_HIGHLIGHT, y, m, z, m + this.sign.getTextLineHeight(), -16776961);
-                    guiGraphics.depthTreeBack();
                 }
             }
         }

@@ -48,7 +48,7 @@ public class TradeTrigger extends SimpleCriterionTrigger<TradeTrigger.TriggerIns
         @Override
         public void validate(CriterionValidator criterionValidator) {
             SimpleCriterionTrigger.SimpleInstance.super.validate(criterionValidator);
-            criterionValidator.validateEntity(this.villager, ".villager");
+            criterionValidator.validateEntity(this.villager, "villager");
         }
     }
 }

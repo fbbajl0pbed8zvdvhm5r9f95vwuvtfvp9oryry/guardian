@@ -6,6 +6,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import com.mojang.logging.LogUtils;
 import java.util.Arrays;
 import java.util.Locale;
 import java.util.Map;
@@ -36,9 +37,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -48,8 +51,10 @@ import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.ReadOnlyScoreInfo;
 import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.scores.Team;
+import org.slf4j.Logger;
 
 public class EntitySelectorOptions {
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final Map<String, EntitySelectorOptions.Option> OPTIONS = Maps.newHashMap();
     public static final DynamicCommandExceptionType ERROR_UNKNOWN_OPTION = new DynamicCommandExceptionType(
         object -> Component.translatableEscape("argument.entity.options.unknown", object)
@@ -331,15 +336,18 @@ public class EntitySelectorOptions {
                 boolean bl = entitySelectorParser.shouldInvertValue();
                 CompoundTag compoundTag = TagParser.parseCompoundAsArgument(entitySelectorParser.getReader());
                 entitySelectorParser.addPredicate(entity -> {
-                    CompoundTag compoundTag2 = entity.saveWithoutId(new CompoundTag());
-                    if (entity instanceof ServerPlayer serverPlayer) {
-                        ItemStack itemStack = serverPlayer.getInventory().getSelectedItem();
-                        if (!itemStack.isEmpty()) {
-                            compoundTag2.put("SelectedItem", itemStack.save(serverPlayer.registryAccess()));
+                    try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(entity.problemPath(), LOGGER)) {
+                        TagValueOutput tagValueOutput = TagValueOutput.createWithContext(scopedCollector, entity.registryAccess());
+                        entity.saveWithoutId(tagValueOutput);
+                        if (entity instanceof ServerPlayer serverPlayer) {
+                            ItemStack itemStack = serverPlayer.getInventory().getSelectedItem();
+                            if (!itemStack.isEmpty()) {
+                                tagValueOutput.store("SelectedItem", ItemStack.CODEC, itemStack);
+                            }
                         }
-                    }
 
-                    return NbtUtils.compareNbt(compoundTag, compoundTag2, true) != bl;
+                        return NbtUtils.compareNbt(compoundTag, tagValueOutput.buildResult(), true) != bl;
+                    }
                 });
             }, entitySelectorParser -> true, Component.translatable("argument.entity.options.nbt.description"));
             register("scores", entitySelectorParser -> {

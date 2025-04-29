@@ -55,8 +55,8 @@ public class RegionSelectionPreferenceDto extends ValueObject implements Reflect
 
     @Environment(EnvType.CLIENT)
     public enum RegionSelectionPreference {
-        AUTOMATIC_OWNER(0, "realms.configuration.region_preference.automatic_owner"),
-        AUTOMATIC_PLAYER(1, "realms.configuration.region_preference.automatic_player"),
+        AUTOMATIC_PLAYER(0, "realms.configuration.region_preference.automatic_player"),
+        AUTOMATIC_OWNER(1, "realms.configuration.region_preference.automatic_owner"),
         MANUAL(2, "");
 
         public static final RegionSelectionPreferenceDto.RegionSelectionPreference DEFAULT_SELECTION = AUTOMATIC_PLAYER;

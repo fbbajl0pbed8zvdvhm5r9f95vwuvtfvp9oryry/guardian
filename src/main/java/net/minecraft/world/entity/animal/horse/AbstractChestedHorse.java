@@ -1,7 +1,5 @@
 package net.minecraft.world.entity.animal.horse;
 
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -10,6 +8,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemStackWithSlot;
 import net.minecraft.world.entity.EntityAttachment;
 import net.minecraft.world.entity.EntityAttachments;
 import net.minecraft.world.entity.EntityDimensions;
@@ -24,6 +23,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 public abstract class AbstractChestedHorse extends AbstractHorse {
@@ -77,38 +78,30 @@ public abstract class AbstractChestedHorse extends AbstractHorse {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compoundTag) {
-        super.addAdditionalSaveData(compoundTag);
-        compoundTag.putBoolean("ChestedHorse", this.hasChest());
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.putBoolean("ChestedHorse", this.hasChest());
         if (this.hasChest()) {
-            ListTag listTag = new ListTag();
+            ValueOutput.TypedOutputList<ItemStackWithSlot> typedOutputList = valueOutput.list("Items", ItemStackWithSlot.CODEC);
 
             for (int i = 0; i < this.inventory.getContainerSize(); i++) {
                 ItemStack itemStack = this.inventory.getItem(i);
                 if (!itemStack.isEmpty()) {
-                    CompoundTag compoundTag2 = new CompoundTag();
-                    compoundTag2.putByte("Slot", (byte)i);
-                    listTag.add(itemStack.save(this.registryAccess(), compoundTag2));
+                    typedOutputList.add(new ItemStackWithSlot(i, itemStack));
                 }
             }
-
-            compoundTag.put("Items", listTag);
         }
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compoundTag) {
-        super.readAdditionalSaveData(compoundTag);
-        this.setChest(compoundTag.getBooleanOr("ChestedHorse", false));
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        this.setChest(valueInput.getBooleanOr("ChestedHorse", false));
         this.createInventory();
         if (this.hasChest()) {
-            ListTag listTag = compoundTag.getListOrEmpty("Items");
-
-            for (int i = 0; i < listTag.size(); i++) {
-                CompoundTag compoundTag2 = listTag.getCompoundOrEmpty(i);
-                int j = compoundTag2.getByteOr("Slot", (byte)0) & 255;
-                if (j < this.inventory.getContainerSize()) {
-                    this.inventory.setItem(j, ItemStack.parse(this.registryAccess(), compoundTag2).orElse(ItemStack.EMPTY));
+            for (ItemStackWithSlot itemStackWithSlot : valueInput.listOrEmpty("Items", ItemStackWithSlot.CODEC)) {
+                if (itemStackWithSlot.isValidInContainer(this.inventory.getContainerSize())) {
+                    this.inventory.setItem(itemStackWithSlot.slot(), itemStackWithSlot.stack());
                 }
             }
         }

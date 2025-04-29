@@ -79,6 +79,10 @@ public class ARGB {
         return i << 24 | j & 16777215;
     }
 
+    public static int color(float f, int i) {
+        return as8BitChannel(f) << 24 | i & 16777215;
+    }
+
     public static int white(float f) {
         return as8BitChannel(f) << 24 | 16777215;
     }

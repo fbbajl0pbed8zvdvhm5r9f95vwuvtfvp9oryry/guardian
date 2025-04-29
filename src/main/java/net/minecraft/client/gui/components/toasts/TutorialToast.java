@@ -83,7 +83,6 @@ public class TutorialToast implements Toast {
     public void render(GuiGraphics guiGraphics, Font font, long l) {
         int i = this.height();
         guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND_SPRITE, 0, 0, this.width(), i);
-        guiGraphics.depthTreeUp();
         this.icon.render(guiGraphics, 6, 6);
         int j = this.lines.size() * 11;
         int k = 7 + (this.contentHeight() - j) / 2;
@@ -93,7 +92,6 @@ public class TutorialToast implements Toast {
         }
 
         if (this.progressable) {
-            guiGraphics.depthTreeUp();
             int n = i - 4;
             guiGraphics.fill(3, n, 157, n + 1, -1);
             int o;
@@ -104,10 +102,7 @@ public class TutorialToast implements Toast {
             }
 
             guiGraphics.fill(3, n, (int)(3.0F + 154.0F * this.smoothedProgress), n + 1, o);
-            guiGraphics.depthTreeBack();
         }
-
-        guiGraphics.depthTreeBack();
     }
 
     public void hide() {

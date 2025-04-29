@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -63,6 +62,8 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class Zombie extends Monster {
     private static final ResourceLocation SPEED_MODIFIER_BABY_ID = ResourceLocation.withDefaultNamespace("baby");
@@ -417,21 +418,21 @@ public class Zombie extends Monster {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compoundTag) {
-        super.addAdditionalSaveData(compoundTag);
-        compoundTag.putBoolean("IsBaby", this.isBaby());
-        compoundTag.putBoolean("CanBreakDoors", this.canBreakDoors());
-        compoundTag.putInt("InWaterTime", this.isInWater() ? this.inWaterTime : -1);
-        compoundTag.putInt("DrownedConversionTime", this.isUnderWaterConverting() ? this.conversionTime : -1);
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.putBoolean("IsBaby", this.isBaby());
+        valueOutput.putBoolean("CanBreakDoors", this.canBreakDoors());
+        valueOutput.putInt("InWaterTime", this.isInWater() ? this.inWaterTime : -1);
+        valueOutput.putInt("DrownedConversionTime", this.isUnderWaterConverting() ? this.conversionTime : -1);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compoundTag) {
-        super.readAdditionalSaveData(compoundTag);
-        this.setBaby(compoundTag.getBooleanOr("IsBaby", false));
-        this.setCanBreakDoors(compoundTag.getBooleanOr("CanBreakDoors", false));
-        this.inWaterTime = compoundTag.getIntOr("InWaterTime", 0);
-        int i = compoundTag.getIntOr("DrownedConversionTime", -1);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        this.setBaby(valueInput.getBooleanOr("IsBaby", false));
+        this.setCanBreakDoors(valueInput.getBooleanOr("CanBreakDoors", false));
+        this.inWaterTime = valueInput.getIntOr("InWaterTime", 0);
+        int i = valueInput.getIntOr("DrownedConversionTime", -1);
         if (i != -1) {
             this.startUnderWaterConversion(i);
         } else {

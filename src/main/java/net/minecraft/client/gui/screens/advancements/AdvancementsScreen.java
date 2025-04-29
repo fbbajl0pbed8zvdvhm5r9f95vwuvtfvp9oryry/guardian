@@ -171,10 +171,8 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
         if (advancementTab == null) {
             guiGraphics.fill(i + 9, j + 18, i + 9 + 234, j + 18 + 113, -16777216);
             int k = i + 9 + 117;
-            guiGraphics.depthTreeUp();
             guiGraphics.drawCenteredString(this.font, NO_ADVANCEMENTS_LABEL, k, j + 18 + 56 - 9 / 2, -1);
             guiGraphics.drawCenteredString(this.font, VERY_SAD_LABEL, k, j + 18 + 113 - 9, -1);
-            guiGraphics.depthTreeBack();
         } else {
             advancementTab.drawContents(guiGraphics, i + 9, j + 18);
         }
@@ -182,24 +180,17 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
 
     public void renderWindow(GuiGraphics guiGraphics, int i, int j) {
         guiGraphics.blit(RenderPipelines.GUI_TEXTURED, WINDOW_LOCATION, i, j, 0.0F, 0.0F, 252, 140, 256, 256);
-        guiGraphics.depthTreePushCheckpoint();
         if (this.tabs.size() > 1) {
-            guiGraphics.depthTreeUp();
-
             for (AdvancementTab advancementTab : this.tabs.values()) {
                 advancementTab.drawTab(guiGraphics, i, j, advancementTab == this.selectedTab);
             }
-
-            guiGraphics.depthTreeUp();
 
             for (AdvancementTab advancementTab2 : this.tabs.values()) {
                 advancementTab2.drawIcon(guiGraphics, i, j);
             }
         }
 
-        guiGraphics.depthTreeUp();
-        guiGraphics.drawString(this.font, this.selectedTab != null ? this.selectedTab.getTitle() : TITLE, i + 8, j + 6, 4210752, false);
-        guiGraphics.depthTreeBackToCheckpoint();
+        guiGraphics.drawString(this.font, this.selectedTab != null ? this.selectedTab.getTitle() : TITLE, i + 8, j + 6, -12566464, false);
     }
 
     private void renderTooltips(GuiGraphics guiGraphics, int i, int j, int k, int l) {

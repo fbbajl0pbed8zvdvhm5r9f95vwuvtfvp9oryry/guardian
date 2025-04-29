@@ -3,7 +3,6 @@ package net.minecraft.world.entity.monster;
 import java.util.EnumSet;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -38,6 +37,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 public class Vex extends Monster implements TraceableEntity {
@@ -104,10 +105,10 @@ public class Vex extends Monster implements TraceableEntity {
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compoundTag) {
-        super.readAdditionalSaveData(compoundTag);
-        this.boundOrigin = compoundTag.read("bound_pos", BlockPos.CODEC).orElse(null);
-        compoundTag.getInt("life_ticks").ifPresentOrElse(this::setLimitedLife, () -> this.hasLimitedLife = false);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        this.boundOrigin = valueInput.read("bound_pos", BlockPos.CODEC).orElse(null);
+        valueInput.getInt("life_ticks").ifPresentOrElse(this::setLimitedLife, () -> this.hasLimitedLife = false);
     }
 
     @Override
@@ -119,11 +120,11 @@ public class Vex extends Monster implements TraceableEntity {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compoundTag) {
-        super.addAdditionalSaveData(compoundTag);
-        compoundTag.storeNullable("bound_pos", BlockPos.CODEC, this.boundOrigin);
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.storeNullable("bound_pos", BlockPos.CODEC, this.boundOrigin);
         if (this.hasLimitedLife) {
-            compoundTag.putInt("life_ticks", this.limitedLifeTicks);
+            valueOutput.putInt("life_ticks", this.limitedLifeTicks);
         }
     }
 

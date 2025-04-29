@@ -25,6 +25,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -52,16 +54,16 @@ public class ConduitBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void loadAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
-        super.loadAdditional(compoundTag, provider);
-        this.destroyTargetUUID = compoundTag.read("Target", UUIDUtil.CODEC).orElse(null);
+    protected void loadAdditional(ValueInput valueInput) {
+        super.loadAdditional(valueInput);
+        this.destroyTargetUUID = valueInput.read("Target", UUIDUtil.CODEC).orElse(null);
     }
 
     @Override
-    protected void saveAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
-        super.saveAdditional(compoundTag, provider);
+    protected void saveAdditional(ValueOutput valueOutput) {
+        super.saveAdditional(valueOutput);
         if (this.destroyTarget != null) {
-            compoundTag.store("Target", UUIDUtil.CODEC, this.destroyTarget.getUUID());
+            valueOutput.store("Target", UUIDUtil.CODEC, this.destroyTarget.getUUID());
         }
     }
 

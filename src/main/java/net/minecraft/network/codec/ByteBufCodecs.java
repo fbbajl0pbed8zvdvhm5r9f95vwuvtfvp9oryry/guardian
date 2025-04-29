@@ -1,10 +1,15 @@
 package net.minecraft.network.codec;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonSyntaxException;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
 import com.mojang.authlib.properties.PropertyMap;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DynamicOps;
 import io.netty.buffer.ByteBuf;
 import io.netty.handler.codec.DecoderException;
 import io.netty.handler.codec.EncoderException;
@@ -40,6 +45,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.LenientJsonParser;
 import net.minecraft.util.Mth;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -324,13 +330,22 @@ public interface ByteBufCodecs {
         return fromCodec(codec, () -> NbtAccounter.create(2097152L));
     }
 
+    static <T, B extends ByteBuf, V> StreamCodec.CodecOperation<B, T, V> fromCodec(DynamicOps<T> dynamicOps, Codec<V> codec) {
+        return streamCodec -> new StreamCodec<B, V>() {
+            public V decode(B byteBuf) {
+                T object = (T)streamCodec.decode(byteBuf);
+                return (V)codec.parse(dynamicOps, object).getOrThrow(string -> new DecoderException("Failed to decode: " + string + " " + object));
+            }
+
+            public void encode(B byteBuf, V object) {
+                T object2 = (T)codec.encodeStart(dynamicOps, object).getOrThrow(string -> new EncoderException("Failed to encode: " + string + " " + object));
+                streamCodec.encode(byteBuf, object2);
+            }
+        };
+    }
+
     static <T> StreamCodec<ByteBuf, T> fromCodec(Codec<T> codec, Supplier<NbtAccounter> supplier) {
-        return tagCodec(supplier)
-            .map(
-                tag -> codec.parse(NbtOps.INSTANCE, tag).getOrThrow(string -> new DecoderException("Failed to decode: " + string + " " + tag)),
-                object -> codec.encodeStart(NbtOps.INSTANCE, (T)object)
-                    .getOrThrow(string -> new EncoderException("Failed to encode: " + string + " " + object))
-            );
+        return tagCodec(supplier).apply(fromCodec(NbtOps.INSTANCE, codec));
     }
 
     static <T> StreamCodec<RegistryFriendlyByteBuf, T> fromCodecWithRegistriesTrusted(Codec<T> codec) {
@@ -633,6 +648,27 @@ public interface ByteBufCodecs {
                         this.holderCodec.encode(registryFriendlyByteBuf, holder);
                     }
                 }
+            }
+        };
+    }
+
+    static StreamCodec<ByteBuf, JsonElement> lenientJson(final int i) {
+        return new StreamCodec<ByteBuf, JsonElement>() {
+            private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().create();
+
+            public JsonElement decode(ByteBuf byteBuf) {
+                String string = Utf8String.read(byteBuf, i);
+
+                try {
+                    return LenientJsonParser.parse(string);
+                } catch (JsonSyntaxException jsonSyntaxException) {
+                    throw new DecoderException("Failed to parse JSON", jsonSyntaxException);
+                }
+            }
+
+            public void encode(ByteBuf byteBuf, JsonElement jsonElement) {
+                String string = GSON.toJson(jsonElement);
+                Utf8String.write(byteBuf, string, i);
             }
         };
     }

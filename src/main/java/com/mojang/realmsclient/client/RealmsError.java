@@ -2,7 +2,6 @@ package com.mojang.realmsclient.client;
 
 import com.google.common.base.Strings;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.exception.RealmsHttpException;
 import java.util.Locale;
@@ -12,6 +11,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.GsonHelper;
+import net.minecraft.util.LenientJsonParser;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -35,7 +35,7 @@ public interface RealmsError {
         }
 
         try {
-            JsonObject jsonObject = JsonParser.parseString(string).getAsJsonObject();
+            JsonObject jsonObject = LenientJsonParser.parse(string).getAsJsonObject();
             String string2 = GsonHelper.getAsString(jsonObject, "reason", null);
             String string3 = GsonHelper.getAsString(jsonObject, "errorMsg", null);
             int j = GsonHelper.getAsInt(jsonObject, "errorCode", -1);

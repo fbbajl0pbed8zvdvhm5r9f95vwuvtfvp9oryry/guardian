@@ -5,7 +5,6 @@ import com.google.common.collect.ImmutableList;
 import com.mojang.serialization.Dynamic;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -48,6 +47,8 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class Hoglin extends Animal implements Enemy, HoglinBase {
     private static final EntityDataAccessor<Boolean> DATA_IMMUNE_TO_ZOMBIFICATION = SynchedEntityData.defineId(Hoglin.class, EntityDataSerializers.BOOLEAN);
@@ -289,19 +290,19 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compoundTag) {
-        super.addAdditionalSaveData(compoundTag);
-        compoundTag.putBoolean("IsImmuneToZombification", this.isImmuneToZombification());
-        compoundTag.putInt("TimeInOverworld", this.timeInOverworld);
-        compoundTag.putBoolean("CannotBeHunted", this.cannotBeHunted);
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.putBoolean("IsImmuneToZombification", this.isImmuneToZombification());
+        valueOutput.putInt("TimeInOverworld", this.timeInOverworld);
+        valueOutput.putBoolean("CannotBeHunted", this.cannotBeHunted);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compoundTag) {
-        super.readAdditionalSaveData(compoundTag);
-        this.setImmuneToZombification(compoundTag.getBooleanOr("IsImmuneToZombification", false));
-        this.timeInOverworld = compoundTag.getIntOr("TimeInOverworld", 0);
-        this.setCannotBeHunted(compoundTag.getBooleanOr("CannotBeHunted", false));
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        this.setImmuneToZombification(valueInput.getBooleanOr("IsImmuneToZombification", false));
+        this.timeInOverworld = valueInput.getIntOr("TimeInOverworld", 0);
+        this.setCannotBeHunted(valueInput.getBooleanOr("CannotBeHunted", false));
     }
 
     public void setImmuneToZombification(boolean bl) {

@@ -2,11 +2,10 @@ package net.minecraft.world;
 
 import java.util.List;
 import java.util.function.Predicate;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class ContainerHelper {
     public static final String TAG_ITEMS = "Items";
@@ -19,37 +18,29 @@ public class ContainerHelper {
         return i >= 0 && i < list.size() ? list.set(i, ItemStack.EMPTY) : ItemStack.EMPTY;
     }
 
-    public static CompoundTag saveAllItems(CompoundTag compoundTag, NonNullList<ItemStack> nonNullList, HolderLookup.Provider provider) {
-        return saveAllItems(compoundTag, nonNullList, true, provider);
+    public static void saveAllItems(ValueOutput valueOutput, NonNullList<ItemStack> nonNullList) {
+        saveAllItems(valueOutput, nonNullList, true);
     }
 
-    public static CompoundTag saveAllItems(CompoundTag compoundTag, NonNullList<ItemStack> nonNullList, boolean bl, HolderLookup.Provider provider) {
-        ListTag listTag = new ListTag();
+    public static void saveAllItems(ValueOutput valueOutput, NonNullList<ItemStack> nonNullList, boolean bl) {
+        ValueOutput.TypedOutputList<ItemStackWithSlot> typedOutputList = valueOutput.list("Items", ItemStackWithSlot.CODEC);
 
         for (int i = 0; i < nonNullList.size(); i++) {
             ItemStack itemStack = nonNullList.get(i);
             if (!itemStack.isEmpty()) {
-                CompoundTag compoundTag2 = new CompoundTag();
-                compoundTag2.putByte("Slot", (byte)i);
-                listTag.add(itemStack.save(provider, compoundTag2));
+                typedOutputList.add(new ItemStackWithSlot(i, itemStack));
             }
         }
 
-        if (!listTag.isEmpty() || bl) {
-            compoundTag.put("Items", listTag);
+        if (typedOutputList.isEmpty() && !bl) {
+            valueOutput.discard("Items");
         }
-
-        return compoundTag;
     }
 
-    public static void loadAllItems(CompoundTag compoundTag, NonNullList<ItemStack> nonNullList, HolderLookup.Provider provider) {
-        ListTag listTag = compoundTag.getListOrEmpty("Items");
-
-        for (int i = 0; i < listTag.size(); i++) {
-            CompoundTag compoundTag2 = listTag.getCompoundOrEmpty(i);
-            int j = compoundTag2.getByteOr("Slot", (byte)0) & 255;
-            if (j >= 0 && j < nonNullList.size()) {
-                nonNullList.set(j, ItemStack.parse(provider, compoundTag2).orElse(ItemStack.EMPTY));
+    public static void loadAllItems(ValueInput valueInput, NonNullList<ItemStack> nonNullList) {
+        for (ItemStackWithSlot itemStackWithSlot : valueInput.listOrEmpty("Items", ItemStackWithSlot.CODEC)) {
+            if (itemStackWithSlot.isValidInContainer(nonNullList.size())) {
+                nonNullList.set(itemStackWithSlot.slot(), itemStackWithSlot.stack());
             }
         }
     }

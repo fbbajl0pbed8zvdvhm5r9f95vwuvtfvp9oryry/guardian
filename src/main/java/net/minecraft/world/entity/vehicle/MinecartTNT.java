@@ -3,7 +3,6 @@ package net.minecraft.world.entity.vehicle;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -24,6 +23,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class MinecartTNT extends AbstractMinecart {
     private static final byte EVENT_PRIME = 10;
@@ -192,23 +193,23 @@ public class MinecartTNT extends AbstractMinecart {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compoundTag) {
-        super.readAdditionalSaveData(compoundTag);
-        this.fuse = compoundTag.getIntOr("fuse", -1);
-        this.explosionPowerBase = Mth.clamp(compoundTag.getFloatOr("explosion_power", 4.0F), 0.0F, 128.0F);
-        this.explosionSpeedFactor = Mth.clamp(compoundTag.getFloatOr("explosion_speed_factor", 1.0F), 0.0F, 128.0F);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        this.fuse = valueInput.getIntOr("fuse", -1);
+        this.explosionPowerBase = Mth.clamp(valueInput.getFloatOr("explosion_power", 4.0F), 0.0F, 128.0F);
+        this.explosionSpeedFactor = Mth.clamp(valueInput.getFloatOr("explosion_speed_factor", 1.0F), 0.0F, 128.0F);
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compoundTag) {
-        super.addAdditionalSaveData(compoundTag);
-        compoundTag.putInt("fuse", this.fuse);
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.putInt("fuse", this.fuse);
         if (this.explosionPowerBase != 4.0F) {
-            compoundTag.putFloat("explosion_power", this.explosionPowerBase);
+            valueOutput.putFloat("explosion_power", this.explosionPowerBase);
         }
 
         if (this.explosionSpeedFactor != 1.0F) {
-            compoundTag.putFloat("explosion_speed_factor", this.explosionSpeedFactor);
+            valueOutput.putFloat("explosion_speed_factor", this.explosionSpeedFactor);
         }
     }
 

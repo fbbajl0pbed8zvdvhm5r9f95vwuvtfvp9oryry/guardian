@@ -12,22 +12,22 @@ public class SharedConstants {
     @Deprecated
     public static final boolean SNAPSHOT = true;
     @Deprecated
-    public static final int WORLD_VERSION = 4425;
+    public static final int WORLD_VERSION = 4426;
     @Deprecated
     public static final String SERIES = "main";
     @Deprecated
-    public static final String VERSION_STRING = "25w17a";
+    public static final String VERSION_STRING = "25w18a";
     @Deprecated
     public static final int RELEASE_NETWORK_PROTOCOL_VERSION = 770;
     @Deprecated
-    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 247;
+    public static final int SNAPSHOT_NETWORK_PROTOCOL_VERSION = 248;
     public static final int SNBT_NAG_VERSION = 4420;
     private static final int SNAPSHOT_PROTOCOL_BIT = 30;
     public static final boolean CRASH_EAGERLY = true;
     @Deprecated
-    public static final int RESOURCE_PACK_FORMAT = 58;
+    public static final int RESOURCE_PACK_FORMAT = 59;
     @Deprecated
-    public static final int DATA_PACK_FORMAT = 74;
+    public static final int DATA_PACK_FORMAT = 75;
     @Deprecated
     public static final int LANGUAGE_FORMAT = 1;
     public static final int REPORT_FORMAT_VERSION = 1;
@@ -41,6 +41,7 @@ public class SharedConstants {
     public static final boolean DEBUG_UI_NARRATION = false;
     public static final boolean DEBUG_RENDER = false;
     public static final boolean DEBUG_SHUFFLE_UI_RENDERING_ORDER = false;
+    public static final boolean DEBUG_RENDER_UI_LAYERING_RECTANGLES = false;
     public static final boolean DEBUG_PATHFINDING = false;
     public static final boolean DEBUG_WATER = false;
     public static final boolean DEBUG_HEIGHTMAP = false;
@@ -162,7 +163,7 @@ public class SharedConstants {
     }
 
     public static int getProtocolVersion() {
-        return 1073742071;
+        return 1073742072;
     }
 
     public static boolean debugVoidTerrain(ChunkPos chunkPos) {

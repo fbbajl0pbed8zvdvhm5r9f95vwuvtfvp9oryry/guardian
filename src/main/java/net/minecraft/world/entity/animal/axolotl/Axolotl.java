@@ -67,6 +67,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 public class Axolotl extends Animal implements Bucketable {
@@ -134,17 +136,17 @@ public class Axolotl extends Animal implements Bucketable {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compoundTag) {
-        super.addAdditionalSaveData(compoundTag);
-        compoundTag.store("Variant", Axolotl.Variant.LEGACY_CODEC, this.getVariant());
-        compoundTag.putBoolean("FromBucket", this.fromBucket());
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.store("Variant", Axolotl.Variant.LEGACY_CODEC, this.getVariant());
+        valueOutput.putBoolean("FromBucket", this.fromBucket());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compoundTag) {
-        super.readAdditionalSaveData(compoundTag);
-        this.setVariant(compoundTag.read("Variant", Axolotl.Variant.LEGACY_CODEC).orElse(Axolotl.Variant.DEFAULT));
-        this.setFromBucket(compoundTag.getBooleanOr("FromBucket", false));
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        this.setVariant(valueInput.read("Variant", Axolotl.Variant.LEGACY_CODEC).orElse(Axolotl.Variant.DEFAULT));
+        this.setFromBucket(valueInput.getBooleanOr("FromBucket", false));
     }
 
     @Override

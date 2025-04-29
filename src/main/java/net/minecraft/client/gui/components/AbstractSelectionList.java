@@ -161,7 +161,6 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         this.hovered = this.isMouseOver(i, j) ? this.getEntryAtPosition(i, j) : null;
         this.renderListBackground(guiGraphics);
         this.enableScissor(guiGraphics);
-        guiGraphics.depthTreeUp();
         if (this.renderHeader) {
             int k = this.getRowLeft();
             int l = this.getY() + 4 - (int)this.scrollAmount();
@@ -173,7 +172,6 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         this.renderListSeparators(guiGraphics);
         this.renderScrollbar(guiGraphics);
         this.renderDecorations(guiGraphics, i, j);
-        guiGraphics.depthTreeBack();
     }
 
     protected void renderListSeparators(GuiGraphics guiGraphics) {
@@ -309,28 +307,21 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
     }
 
     protected void renderItem(GuiGraphics guiGraphics, int i, int j, float f, int k, int l, int m, int n, int o) {
-        guiGraphics.depthTreePushCheckpoint();
         E entry = this.getEntry(k);
         entry.renderBack(guiGraphics, k, m, l, n, o, i, j, Objects.equals(this.hovered, entry), f);
-        guiGraphics.depthTreeUp();
         if (this.isSelectedItem(k)) {
             int p = this.isFocused() ? -1 : -8355712;
             this.renderSelection(guiGraphics, m, n, o, p, -16777216);
         }
 
-        guiGraphics.depthTreeUp();
         entry.render(guiGraphics, k, m, l, n, o, i, j, Objects.equals(this.hovered, entry), f);
-        guiGraphics.depthTreeBackToCheckpoint();
     }
 
     protected void renderSelection(GuiGraphics guiGraphics, int i, int j, int k, int l, int m) {
         int n = this.getX() + (this.width - j) / 2;
         int o = this.getX() + (this.width + j) / 2;
-        guiGraphics.depthTreeDown();
         guiGraphics.fill(n, i - 2, o, i + k + 2, l);
-        guiGraphics.depthTreeUp();
         guiGraphics.fill(n + 1, i - 1, o - 1, i + k + 1, m);
-        guiGraphics.depthTreeBack(2);
     }
 
     public int getRowLeft() {

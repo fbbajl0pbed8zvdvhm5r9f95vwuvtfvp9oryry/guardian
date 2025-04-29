@@ -13,7 +13,6 @@ import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CommonButtons;
 import net.minecraft.client.gui.components.LogoRenderer;
@@ -21,7 +20,6 @@ import net.minecraft.client.gui.components.PlainTextButton;
 import net.minecraft.client.gui.components.SplashRenderer;
 import net.minecraft.client.gui.components.SpriteIconButton;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.multiplayer.SafetyScreen;
@@ -36,6 +34,7 @@ import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
@@ -48,7 +47,6 @@ public class TitleScreen extends Screen {
     private static final Component TITLE = Component.translatable("narrator.screen.title");
     private static final Component COPYRIGHT_TEXT = Component.translatable("title.credits");
     private static final String DEMO_LEVEL_ID = "Demo_World";
-    private static final float FADE_IN_TIME = 2000.0F;
     @Nullable
     private SplashRenderer splash;
     @Nullable
@@ -287,48 +285,26 @@ public class TitleScreen extends Screen {
         }
 
         this.renderPanorama(guiGraphics, f);
-        int k = Mth.ceil(g * 255.0F) << 24;
-        if ((k & -67108864) == 0) {
-            if (this.logoRenderer.keepLogoThroughFade()) {
-                guiGraphics.depthTreeUp();
-                this.logoRenderer.renderLogo(guiGraphics, this.width, 1.0F);
-                guiGraphics.depthTreeBack();
-            }
-        } else {
-            guiGraphics.depthTreePushCheckpoint();
-            guiGraphics.depthTreeUp();
-            super.render(guiGraphics, i, j, f);
-            this.logoRenderer.renderLogo(guiGraphics, this.width, g);
-            if (this.splash != null && !this.minecraft.options.hideSplashTexts().get()) {
-                guiGraphics.depthTreeUp();
-                this.splash.render(guiGraphics, this.width, this.font, k);
-            }
-
-            String string = "Minecraft " + SharedConstants.getCurrentVersion().name();
-            if (this.minecraft.isDemo()) {
-                string = string + " Demo";
-            } else {
-                string = string + ("release".equalsIgnoreCase(this.minecraft.getVersionType()) ? "" : "/" + this.minecraft.getVersionType());
-            }
-
-            if (Minecraft.checkModStatus().shouldReportAsModified()) {
-                string = string + I18n.get("menu.modded");
-            }
-
-            guiGraphics.drawString(this.font, string, 2, this.height - 10, 16777215 | k);
-            if (this.realmsNotificationsEnabled() && g >= 1.0F) {
-                this.realmsNotificationsScreen.render(guiGraphics, i, j, f);
-            }
-
-            guiGraphics.depthTreeBackToCheckpoint();
+        super.render(guiGraphics, i, j, f);
+        this.logoRenderer.renderLogo(guiGraphics, this.width, this.logoRenderer.keepLogoThroughFade() ? 1.0F : g);
+        if (this.splash != null && !this.minecraft.options.hideSplashTexts().get()) {
+            this.splash.render(guiGraphics, this.width, this.font, g);
         }
-    }
 
-    private void fadeWidgets(float f) {
-        for (GuiEventListener guiEventListener : this.children()) {
-            if (guiEventListener instanceof AbstractWidget abstractWidget) {
-                abstractWidget.setAlpha(f);
-            }
+        String string = "Minecraft " + SharedConstants.getCurrentVersion().name();
+        if (this.minecraft.isDemo()) {
+            string = string + " Demo";
+        } else {
+            string = string + ("release".equalsIgnoreCase(this.minecraft.getVersionType()) ? "" : "/" + this.minecraft.getVersionType());
+        }
+
+        if (Minecraft.checkModStatus().shouldReportAsModified()) {
+            string = string + I18n.get("menu.modded");
+        }
+
+        guiGraphics.drawString(this.font, string, 2, this.height - 10, ARGB.color(g, -1));
+        if (this.realmsNotificationsEnabled() && g >= 1.0F) {
+            this.realmsNotificationsScreen.render(guiGraphics, i, j, f);
         }
     }
 

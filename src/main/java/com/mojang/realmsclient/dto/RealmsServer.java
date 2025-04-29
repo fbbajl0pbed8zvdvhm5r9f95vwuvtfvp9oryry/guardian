@@ -56,7 +56,7 @@ public class RealmsServer extends ValueObject implements ReflectionBasedSerializ
     public boolean expired;
     @SerializedName("expiredTrial")
     public boolean expiredTrial = false;
-    @Exclude
+    @SerializedName("daysLeft")
     public int daysLeft;
     @SerializedName("worldType")
     public RealmsServer.WorldType worldType = RealmsServer.WorldType.NORMAL;

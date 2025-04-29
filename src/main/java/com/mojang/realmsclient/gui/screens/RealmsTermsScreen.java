@@ -96,7 +96,7 @@ public class RealmsTermsScreen extends RealmsScreen {
         int n = l + this.font.width(TERMS_LINK_TEXT) + 1;
         int o = m + 1 + 9;
         this.onLink = l <= i && i <= n && m <= j && j <= o;
-        guiGraphics.drawString(this.font, TERMS_LINK_TEXT, this.width / 2 - 120 + k, row(5), this.onLink ? 7107012 : 3368635);
+        guiGraphics.drawString(this.font, TERMS_LINK_TEXT, this.width / 2 - 120 + k, row(5), this.onLink ? -9670204 : -13408581);
     }
 }
 

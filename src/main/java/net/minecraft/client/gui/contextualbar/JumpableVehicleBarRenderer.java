@@ -28,7 +28,6 @@ public class JumpableVehicleBarRenderer implements ContextualBarRenderer {
         int i = this.left(this.minecraft.getWindow());
         int j = this.top(this.minecraft.getWindow());
         guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, JUMP_BAR_BACKGROUND_SPRITE, i, j, 182, 5);
-        guiGraphics.depthTreeUp();
         if (this.playerJumpableVehicle.getJumpCooldown() > 0) {
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, JUMP_BAR_COOLDOWN_SPRITE, i, j, 182, 5);
         } else {

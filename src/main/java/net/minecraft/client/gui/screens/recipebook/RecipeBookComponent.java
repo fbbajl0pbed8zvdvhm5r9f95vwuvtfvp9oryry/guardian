@@ -131,7 +131,7 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
         this.searchBox = new EditBox(this.minecraft.font, i + 25, j + 13, 81, 9 + 5, Component.translatable("itemGroup.search"));
         this.searchBox.setMaxLength(50);
         this.searchBox.setVisible(true);
-        this.searchBox.setTextColor(16777215);
+        this.searchBox.setTextColor(-1);
         this.searchBox.setValue(string);
         this.searchBox.setHint(SEARCH_HINT);
         this.magnifierIconPlacement = ScreenRectangle.of(
@@ -314,18 +314,13 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
             int k = this.getXOrigin();
             int l = this.getYOrigin();
             guiGraphics.blit(RenderPipelines.GUI_TEXTURED, RECIPE_BOOK_LOCATION, k, l, 1.0F, 1.0F, 147, 166, 256, 256);
-            guiGraphics.depthTreeUp();
             this.searchBox.render(guiGraphics, i, j, f);
-            guiGraphics.depthTreeBack();
 
             for (RecipeBookTabButton recipeBookTabButton : this.tabButtons) {
                 recipeBookTabButton.render(guiGraphics, i, j, f);
             }
 
-            guiGraphics.depthTreeUp();
             this.filterButton.render(guiGraphics, i, j, f);
-            guiGraphics.depthTreeBack();
-            guiGraphics.depthTreeUp();
             this.recipeBookPage.render(guiGraphics, k, l, i, j, f);
         }
     }

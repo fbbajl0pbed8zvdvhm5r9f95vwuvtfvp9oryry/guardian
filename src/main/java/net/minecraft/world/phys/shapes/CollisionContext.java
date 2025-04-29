@@ -4,6 +4,7 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -29,11 +30,22 @@ public interface CollisionContext {
         return new EntityCollisionContext(entity, bl, false);
     }
 
-    static CollisionContext placementContext(@Nullable Entity entity) {
+    static CollisionContext placementContext(@Nullable Player player) {
+        return new EntityCollisionContext(
+            player != null ? player.isDescending() : false,
+            true,
+            player != null ? player.getY() : -Double.MAX_VALUE,
+            player instanceof LivingEntity livingEntity ? livingEntity.getMainHandItem() : ItemStack.EMPTY,
+            player instanceof LivingEntity livingEntity2 ? fluidState -> livingEntity2.canStandOnFluid(fluidState) : fluidState -> false,
+            player
+        );
+    }
+
+    static CollisionContext withPosition(@Nullable Entity entity, double d) {
         return new EntityCollisionContext(
             entity != null ? entity.isDescending() : false,
             true,
-            entity != null ? entity.getY() : -Double.MAX_VALUE,
+            entity != null ? d : -Double.MAX_VALUE,
             entity instanceof LivingEntity livingEntity ? livingEntity.getMainHandItem() : ItemStack.EMPTY,
             entity instanceof LivingEntity livingEntity2 ? fluidState -> livingEntity2.canStandOnFluid(fluidState) : fluidState -> false,
             entity

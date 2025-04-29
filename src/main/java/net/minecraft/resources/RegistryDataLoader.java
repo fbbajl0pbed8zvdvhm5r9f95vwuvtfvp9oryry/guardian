@@ -1,7 +1,6 @@
 package net.minecraft.resources;
 
 import com.google.gson.JsonElement;
-import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
@@ -45,6 +44,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import net.minecraft.tags.TagLoader;
 import net.minecraft.tags.TagNetworkSerialization;
+import net.minecraft.util.StrictJsonParser;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.animal.CatVariant;
 import net.minecraft.world.entity.animal.ChickenVariant;
@@ -270,7 +270,7 @@ public class RegistryDataLoader {
         RegistrationInfo registrationInfo
     ) throws IOException {
         try (Reader reader = resource.openAsReader()) {
-            JsonElement jsonElement = JsonParser.parseReader(reader);
+            JsonElement jsonElement = StrictJsonParser.parse(reader);
             DataResult<E> dataResult = decoder.parse(registryOps, jsonElement);
             E object = dataResult.getOrThrow();
             writableRegistry.register(resourceKey, object, registrationInfo);

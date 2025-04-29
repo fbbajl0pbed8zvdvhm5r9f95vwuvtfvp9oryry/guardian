@@ -205,7 +205,7 @@ public class EditGameRulesScreen extends Screen {
             this.input.setValue(Integer.toString(integerValue.get()));
             this.input.setResponder(stringx -> {
                 if (integerValue.tryDeserialize(stringx)) {
-                    this.input.setTextColor(14737632);
+                    this.input.setTextColor(-2039584);
                     EditGameRulesScreen.this.clearInvalid(this);
                 } else {
                     this.input.setTextColor(-65536);

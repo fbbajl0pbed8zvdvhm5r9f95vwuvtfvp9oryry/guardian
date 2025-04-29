@@ -122,13 +122,11 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
         this.toolTip = null;
         super.render(guiGraphics, i, j, f);
-        guiGraphics.depthTreeUp();
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 12, -1);
         if (this.pendingInvites.isDone() && this.pendingInvitationSelectionList.hasPendingInvites()) {
             guiGraphics.drawCenteredString(this.font, NO_PENDING_INVITES_TEXT, this.width / 2, this.height / 2 - 20, -1);
         }
 
-        guiGraphics.depthTreeBack();
         if (this.toolTip != null) {
             guiGraphics.setTooltipForNextFrame(this.font, this.toolTip, i, j);
         }
@@ -164,9 +162,9 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
 
         private void renderPendingInvitationItem(GuiGraphics guiGraphics, PendingInvite pendingInvite, int i, int j, int k, int l) {
             guiGraphics.drawString(RealmsPendingInvitesScreen.this.font, pendingInvite.realmName, i + 38, j + 1, -1);
-            guiGraphics.drawString(RealmsPendingInvitesScreen.this.font, pendingInvite.realmOwnerName, i + 38, j + 12, 7105644);
+            guiGraphics.drawString(RealmsPendingInvitesScreen.this.font, pendingInvite.realmOwnerName, i + 38, j + 12, -9671572);
             guiGraphics.drawString(
-                RealmsPendingInvitesScreen.this.font, RealmsUtil.convertToAgePresentationFromInstant(pendingInvite.date), i + 38, j + 24, 7105644
+                RealmsPendingInvitesScreen.this.font, RealmsUtil.convertToAgePresentationFromInstant(pendingInvite.date), i + 38, j + 24, -9671572
             );
             RowButton.drawButtonsInRow(guiGraphics, this.rowButtons, RealmsPendingInvitesScreen.this.pendingInvitationSelectionList, i, j, k, l);
             RealmsUtil.renderPlayerFace(guiGraphics, i, j, 32, pendingInvite.realmOwnerUuid);

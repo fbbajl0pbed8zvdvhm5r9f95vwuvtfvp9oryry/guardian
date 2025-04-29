@@ -123,7 +123,7 @@ class RealmsWorldsTab extends GridLayoutTab implements RealmsConfigurationTab {
     @Override
     public void updateData(RealmsServer realmsServer) {
         this.serverData = realmsServer;
-        this.optionsButton.active = !realmsServer.expired;
+        this.optionsButton.active = !realmsServer.expired && !this.isMinigame();
         this.resetWorldButton.active = !realmsServer.expired;
         if (this.isMinigame()) {
             this.resetWorldButton.setMessage(Component.translatable("mco.configure.world.buttons.switchminigame"));

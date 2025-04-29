@@ -135,13 +135,10 @@ public class OverlayRecipeComponent implements Renderable, GuiEventListener {
             int m = Mth.ceil((float)this.recipeButtons.size() / k);
             int n = 4;
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, OVERLAY_RECIPE_SPRITE, this.x, this.y, l * 25 + 8, m * 25 + 8);
-            guiGraphics.depthTreeUp();
 
             for (OverlayRecipeComponent.OverlayRecipeButton overlayRecipeButton : this.recipeButtons) {
                 overlayRecipeButton.render(guiGraphics, i, j, f);
             }
-
-            guiGraphics.depthTreeBack();
         }
     }
 
@@ -256,7 +253,6 @@ public class OverlayRecipeComponent implements Renderable, GuiEventListener {
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.getSprite(this.isCraftable), this.getX(), this.getY(), this.width, this.height);
             float g = this.getX() + 2;
             float h = this.getY() + 2;
-            guiGraphics.depthTreeUp();
 
             for (OverlayRecipeComponent.OverlayRecipeButton.Pos pos : this.slots) {
                 guiGraphics.pose().pushMatrix();
@@ -266,8 +262,6 @@ public class OverlayRecipeComponent implements Renderable, GuiEventListener {
                 guiGraphics.renderItem(pos.selectIngredient(OverlayRecipeComponent.this.slotSelectTime.currentIndex()), 0, 0);
                 guiGraphics.pose().popMatrix();
             }
-
-            guiGraphics.depthTreeBack();
         }
 
         @Environment(EnvType.CLIENT)

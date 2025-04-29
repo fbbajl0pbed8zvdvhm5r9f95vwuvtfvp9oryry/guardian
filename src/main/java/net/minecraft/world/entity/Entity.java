@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.google.common.collect.ImmutableList.Builder;
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.floats.FloatArraySet;
 import it.unimi.dsi.fastutil.floats.FloatArrays;
@@ -47,10 +48,6 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.chat.HoverEvent;
@@ -64,7 +61,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SyncedDataHolder;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -81,6 +77,7 @@ import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -125,6 +122,10 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.portal.PortalShape;
 import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -140,8 +141,10 @@ import net.minecraft.world.scores.ScoreHolder;
 import net.minecraft.world.scores.Team;
 import net.minecraft.world.waypoints.WaypointTransmitter;
 import org.jetbrains.annotations.Contract;
+import org.slf4j.Logger;
 
 public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess, ScoreHolder, DataComponentGetter {
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final String ID_TAG = "id";
     public static final String PASSENGERS_TAG = "Passengers";
     private static final String DATA_TAG = "data";
@@ -1143,12 +1146,12 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         }
     }
 
-    private boolean collidedWithFluid(FluidState fluidState, BlockPos blockPos, Vec3 vec3, Vec3 vec32) {
+    public boolean collidedWithFluid(FluidState fluidState, BlockPos blockPos, Vec3 vec3, Vec3 vec32) {
         AABB aABB = fluidState.getAABB(this.level(), blockPos);
         return aABB != null && this.collidedWithShapeMovingFrom(vec3, vec32, List.of(aABB));
     }
 
-    private boolean collidedWithShapeMovingFrom(Vec3 vec3, Vec3 vec32, List<AABB> list) {
+    public boolean collidedWithShapeMovingFrom(Vec3 vec3, Vec3 vec32, List<AABB> list) {
         AABB aABB = this.makeBoundingBox(vec3);
         Vec3 vec33 = vec32.subtract(vec3);
         return aABB.collidedAlongVector(vec33, list);
@@ -1794,7 +1797,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         return d < e * e;
     }
 
-    public boolean saveAsPassenger(CompoundTag compoundTag) {
+    public boolean saveAsPassenger(ValueOutput valueOutput) {
         if (this.removalReason != null && !this.removalReason.shouldSave()) {
             return false;
         }
@@ -1804,88 +1807,81 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
             return false;
         }
 
-        compoundTag.putString("id", string);
-        this.saveWithoutId(compoundTag);
+        valueOutput.putString("id", string);
+        this.saveWithoutId(valueOutput);
         return true;
     }
 
-    public boolean save(CompoundTag compoundTag) {
-        return this.isPassenger() ? false : this.saveAsPassenger(compoundTag);
+    public boolean save(ValueOutput valueOutput) {
+        return this.isPassenger() ? false : this.saveAsPassenger(valueOutput);
     }
 
-    public CompoundTag saveWithoutId(CompoundTag compoundTag) {
+    public void saveWithoutId(ValueOutput valueOutput) {
         try {
             if (this.vehicle != null) {
-                compoundTag.store("Pos", Vec3.CODEC, new Vec3(this.vehicle.getX(), this.getY(), this.vehicle.getZ()));
+                valueOutput.store("Pos", Vec3.CODEC, new Vec3(this.vehicle.getX(), this.getY(), this.vehicle.getZ()));
             } else {
-                compoundTag.store("Pos", Vec3.CODEC, this.position());
+                valueOutput.store("Pos", Vec3.CODEC, this.position());
             }
 
-            compoundTag.store("Motion", Vec3.CODEC, this.getDeltaMovement());
-            compoundTag.store("Rotation", Vec2.CODEC, new Vec2(this.getYRot(), this.getXRot()));
-            compoundTag.putDouble("fall_distance", this.fallDistance);
-            compoundTag.putShort("Fire", (short)this.remainingFireTicks);
-            compoundTag.putShort("Air", (short)this.getAirSupply());
-            compoundTag.putBoolean("OnGround", this.onGround());
-            compoundTag.putBoolean("Invulnerable", this.invulnerable);
-            compoundTag.putInt("PortalCooldown", this.portalCooldown);
-            compoundTag.store("UUID", UUIDUtil.CODEC, this.getUUID());
-            Component component = this.getCustomName();
-            if (component != null) {
-                RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-                compoundTag.store("CustomName", ComponentSerialization.CODEC, registryOps, component);
-            }
-
+            valueOutput.store("Motion", Vec3.CODEC, this.getDeltaMovement());
+            valueOutput.store("Rotation", Vec2.CODEC, new Vec2(this.getYRot(), this.getXRot()));
+            valueOutput.putDouble("fall_distance", this.fallDistance);
+            valueOutput.putShort("Fire", (short)this.remainingFireTicks);
+            valueOutput.putShort("Air", (short)this.getAirSupply());
+            valueOutput.putBoolean("OnGround", this.onGround());
+            valueOutput.putBoolean("Invulnerable", this.invulnerable);
+            valueOutput.putInt("PortalCooldown", this.portalCooldown);
+            valueOutput.store("UUID", UUIDUtil.CODEC, this.getUUID());
+            valueOutput.storeNullable("CustomName", ComponentSerialization.CODEC, this.getCustomName());
             if (this.isCustomNameVisible()) {
-                compoundTag.putBoolean("CustomNameVisible", this.isCustomNameVisible());
+                valueOutput.putBoolean("CustomNameVisible", this.isCustomNameVisible());
             }
 
             if (this.isSilent()) {
-                compoundTag.putBoolean("Silent", this.isSilent());
+                valueOutput.putBoolean("Silent", this.isSilent());
             }
 
             if (this.isNoGravity()) {
-                compoundTag.putBoolean("NoGravity", this.isNoGravity());
+                valueOutput.putBoolean("NoGravity", this.isNoGravity());
             }
 
             if (this.hasGlowingTag) {
-                compoundTag.putBoolean("Glowing", true);
+                valueOutput.putBoolean("Glowing", true);
             }
 
             int i = this.getTicksFrozen();
             if (i > 0) {
-                compoundTag.putInt("TicksFrozen", this.getTicksFrozen());
+                valueOutput.putInt("TicksFrozen", this.getTicksFrozen());
             }
 
             if (this.hasVisualFire) {
-                compoundTag.putBoolean("HasVisualFire", this.hasVisualFire);
+                valueOutput.putBoolean("HasVisualFire", this.hasVisualFire);
             }
 
             if (!this.tags.isEmpty()) {
-                compoundTag.store("Tags", TAG_LIST_CODEC, List.copyOf(this.tags));
+                valueOutput.store("Tags", TAG_LIST_CODEC, List.copyOf(this.tags));
             }
 
             if (!this.customData.isEmpty()) {
-                compoundTag.store("data", CustomData.CODEC, this.customData);
+                valueOutput.store("data", CustomData.CODEC, this.customData);
             }
 
-            this.addAdditionalSaveData(compoundTag);
+            this.addAdditionalSaveData(valueOutput);
             if (this.isVehicle()) {
-                ListTag listTag = new ListTag();
+                ValueOutput.ValueOutputList valueOutputList = valueOutput.childrenList("Passengers");
 
                 for (Entity entity : this.getPassengers()) {
-                    CompoundTag compoundTag2 = new CompoundTag();
-                    if (entity.saveAsPassenger(compoundTag2)) {
-                        listTag.add(compoundTag2);
+                    ValueOutput valueOutput2 = valueOutputList.addChild();
+                    if (!entity.saveAsPassenger(valueOutput2)) {
+                        valueOutputList.discardLast();
                     }
                 }
 
-                if (!listTag.isEmpty()) {
-                    compoundTag.put("Passengers", listTag);
+                if (valueOutputList.isEmpty()) {
+                    valueOutput.discard("Passengers");
                 }
             }
-
-            return compoundTag;
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.forThrowable(throwable, "Saving entity NBT");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Entity being saved");
@@ -1894,11 +1890,11 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         }
     }
 
-    public void load(CompoundTag compoundTag) {
+    public void load(ValueInput valueInput) {
         try {
-            Vec3 vec3 = compoundTag.read("Pos", Vec3.CODEC).orElse(Vec3.ZERO);
-            Vec3 vec32 = compoundTag.read("Motion", Vec3.CODEC).orElse(Vec3.ZERO);
-            Vec2 vec2 = compoundTag.read("Rotation", Vec2.CODEC).orElse(Vec2.ZERO);
+            Vec3 vec3 = valueInput.read("Pos", Vec3.CODEC).orElse(Vec3.ZERO);
+            Vec3 vec32 = valueInput.read("Motion", Vec3.CODEC).orElse(Vec3.ZERO);
+            Vec2 vec2 = valueInput.read("Rotation", Vec2.CODEC).orElse(Vec2.ZERO);
             this.setDeltaMovement(Math.abs(vec32.x) > 10.0 ? 0.0 : vec32.x, Math.abs(vec32.y) > 10.0 ? 0.0 : vec32.y, Math.abs(vec32.z) > 10.0 ? 0.0 : vec32.z);
             this.hasImpulse = true;
             double d = 3.0000512E7;
@@ -1908,13 +1904,13 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
             this.setOldPosAndRot();
             this.setYHeadRot(this.getYRot());
             this.setYBodyRot(this.getYRot());
-            this.fallDistance = compoundTag.getDoubleOr("fall_distance", 0.0);
-            this.remainingFireTicks = compoundTag.getShortOr("Fire", (short)0);
-            this.setAirSupply(compoundTag.getIntOr("Air", this.getMaxAirSupply()));
-            this.onGround = compoundTag.getBooleanOr("OnGround", false);
-            this.invulnerable = compoundTag.getBooleanOr("Invulnerable", false);
-            this.portalCooldown = compoundTag.getIntOr("PortalCooldown", 0);
-            compoundTag.read("UUID", UUIDUtil.CODEC).ifPresent(uUID -> {
+            this.fallDistance = valueInput.getDoubleOr("fall_distance", 0.0);
+            this.remainingFireTicks = valueInput.getShortOr("Fire", (short)0);
+            this.setAirSupply(valueInput.getIntOr("Air", this.getMaxAirSupply()));
+            this.onGround = valueInput.getBooleanOr("OnGround", false);
+            this.invulnerable = valueInput.getBooleanOr("Invulnerable", false);
+            this.portalCooldown = valueInput.getIntOr("PortalCooldown", 0);
+            valueInput.read("UUID", UUIDUtil.CODEC).ifPresent(uUID -> {
                 this.uuid = uUID;
                 this.stringUUID = this.uuid.toString();
             });
@@ -1925,18 +1921,17 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
             if (Double.isFinite(this.getYRot()) && Double.isFinite(this.getXRot())) {
                 this.reapplyPosition();
                 this.setRot(this.getYRot(), this.getXRot());
-                RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-                this.setCustomName(compoundTag.read("CustomName", ComponentSerialization.CODEC, registryOps).orElse(null));
-                this.setCustomNameVisible(compoundTag.getBooleanOr("CustomNameVisible", false));
-                this.setSilent(compoundTag.getBooleanOr("Silent", false));
-                this.setNoGravity(compoundTag.getBooleanOr("NoGravity", false));
-                this.setGlowingTag(compoundTag.getBooleanOr("Glowing", false));
-                this.setTicksFrozen(compoundTag.getIntOr("TicksFrozen", 0));
-                this.hasVisualFire = compoundTag.getBooleanOr("HasVisualFire", false);
-                this.customData = compoundTag.read("data", CustomData.CODEC).orElse(CustomData.EMPTY);
+                this.setCustomName(valueInput.read("CustomName", ComponentSerialization.CODEC).orElse(null));
+                this.setCustomNameVisible(valueInput.getBooleanOr("CustomNameVisible", false));
+                this.setSilent(valueInput.getBooleanOr("Silent", false));
+                this.setNoGravity(valueInput.getBooleanOr("NoGravity", false));
+                this.setGlowingTag(valueInput.getBooleanOr("Glowing", false));
+                this.setTicksFrozen(valueInput.getIntOr("TicksFrozen", 0));
+                this.hasVisualFire = valueInput.getBooleanOr("HasVisualFire", false);
+                this.customData = valueInput.read("data", CustomData.CODEC).orElse(CustomData.EMPTY);
                 this.tags.clear();
-                compoundTag.read("Tags", TAG_LIST_CODEC).ifPresent(this.tags::addAll);
-                this.readAdditionalSaveData(compoundTag);
+                valueInput.read("Tags", TAG_LIST_CODEC).ifPresent(this.tags::addAll);
+                this.readAdditionalSaveData(valueInput);
                 if (this.repositionEntityAfterLoad()) {
                     this.reapplyPosition();
                 }
@@ -1962,9 +1957,9 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         return entityType.canSerialize() && resourceLocation != null ? resourceLocation.toString() : null;
     }
 
-    protected abstract void readAdditionalSaveData(CompoundTag compoundTag);
+    protected abstract void readAdditionalSaveData(ValueInput valueInput);
 
-    protected abstract void addAdditionalSaveData(CompoundTag compoundTag);
+    protected abstract void addAdditionalSaveData(ValueOutput valueOutput);
 
     @Nullable
     public ItemEntity spawnAtLocation(ServerLevel serverLevel, ItemLike itemLike) {
@@ -2764,9 +2759,13 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     }
 
     public void restoreFrom(Entity entity) {
-        CompoundTag compoundTag = entity.saveWithoutId(new CompoundTag());
-        compoundTag.remove("Dimension");
-        this.load(compoundTag);
+        try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(this.problemPath(), LOGGER)) {
+            TagValueOutput tagValueOutput = TagValueOutput.createWithContext(scopedCollector, entity.registryAccess());
+            entity.saveWithoutId(tagValueOutput);
+            tagValueOutput.discard("Dimension");
+            this.load(TagValueInput.create(scopedCollector, this.registryAccess(), tagValueOutput.buildResult()));
+        }
+
         this.portalCooldown = entity.portalCooldown;
         this.portalProcess = entity.portalProcess;
     }
@@ -3847,6 +3846,17 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     protected <T> boolean applyImplicitComponentIfPresent(DataComponentGetter dataComponentGetter, DataComponentType<T> dataComponentType) {
         T object = dataComponentGetter.get(dataComponentType);
         return object != null ? this.applyImplicitComponent(dataComponentType, object) : false;
+    }
+
+    public ProblemReporter.PathElement problemPath() {
+        return new Entity.EntityPathElement(this);
+    }
+
+    record EntityPathElement(Entity entity) implements ProblemReporter.PathElement {
+        @Override
+        public String get() {
+            return this.entity.toString();
+        }
     }
 
     @FunctionalInterface

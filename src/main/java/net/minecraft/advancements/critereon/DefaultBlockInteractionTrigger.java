@@ -47,7 +47,7 @@ public class DefaultBlockInteractionTrigger extends SimpleCriterionTrigger<Defau
         @Override
         public void validate(CriterionValidator criterionValidator) {
             SimpleCriterionTrigger.SimpleInstance.super.validate(criterionValidator);
-            this.location.ifPresent(contextAwarePredicate -> criterionValidator.validate(contextAwarePredicate, LootContextParamSets.BLOCK_USE, ".location"));
+            this.location.ifPresent(contextAwarePredicate -> criterionValidator.validate(contextAwarePredicate, LootContextParamSets.BLOCK_USE, "location"));
         }
     }
 }

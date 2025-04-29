@@ -48,7 +48,7 @@ public abstract class PictureInPictureRenderer<T extends PictureInPictureRenderS
         this.bufferSource.endBatch();
         RenderSystem.outputColorTextureOverride = null;
         RenderSystem.outputDepthTextureOverride = null;
-        guiRenderState.submitGuiElement(
+        guiRenderState.submitGuiElementToCurrentLayer(
             new BlitRenderState(
                 RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
                 TextureSetup.singleTexture(this.texture),
@@ -62,7 +62,8 @@ public abstract class PictureInPictureRenderer<T extends PictureInPictureRenderS
                 1.0F,
                 0.0F,
                 -1,
-                pictureInPictureRenderState.scissorArea()
+                pictureInPictureRenderState.scissorArea(),
+                null
             )
         );
     }

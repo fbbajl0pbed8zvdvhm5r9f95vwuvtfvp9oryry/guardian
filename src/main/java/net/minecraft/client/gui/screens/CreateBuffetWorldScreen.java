@@ -123,7 +123,7 @@ public class CreateBuffetWorldScreen extends Screen {
 
             @Override
             public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
-                guiGraphics.drawString(CreateBuffetWorldScreen.this.font, this.name, k + 5, j + 2, 16777215);
+                guiGraphics.drawString(CreateBuffetWorldScreen.this.font, this.name, k + 5, j + 2, -1);
             }
 
             @Override

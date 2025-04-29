@@ -21,6 +21,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.configurations.EndGatewayConfiguration;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
@@ -44,21 +46,21 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
-        super.saveAdditional(compoundTag, provider);
-        compoundTag.putLong("Age", this.age);
-        compoundTag.storeNullable("exit_portal", BlockPos.CODEC, this.exitPortal);
+    protected void saveAdditional(ValueOutput valueOutput) {
+        super.saveAdditional(valueOutput);
+        valueOutput.putLong("Age", this.age);
+        valueOutput.storeNullable("exit_portal", BlockPos.CODEC, this.exitPortal);
         if (this.exactTeleport) {
-            compoundTag.putBoolean("ExactTeleport", true);
+            valueOutput.putBoolean("ExactTeleport", true);
         }
     }
 
     @Override
-    protected void loadAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
-        super.loadAdditional(compoundTag, provider);
-        this.age = compoundTag.getLongOr("Age", 0L);
-        this.exitPortal = compoundTag.read("exit_portal", BlockPos.CODEC).filter(Level::isInSpawnableBounds).orElse(null);
-        this.exactTeleport = compoundTag.getBooleanOr("ExactTeleport", false);
+    protected void loadAdditional(ValueInput valueInput) {
+        super.loadAdditional(valueInput);
+        this.age = valueInput.getLongOr("Age", 0L);
+        this.exitPortal = valueInput.read("exit_portal", BlockPos.CODEC).filter(Level::isInSpawnableBounds).orElse(null);
+        this.exactTeleport = valueInput.getBooleanOr("ExactTeleport", false);
     }
 
     public static void beamAnimationTick(Level level, BlockPos blockPos, BlockState blockState, TheEndGatewayBlockEntity theEndGatewayBlockEntity) {

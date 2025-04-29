@@ -47,8 +47,8 @@ public class CuredZombieVillagerTrigger extends SimpleCriterionTrigger<CuredZomb
         @Override
         public void validate(CriterionValidator criterionValidator) {
             SimpleCriterionTrigger.SimpleInstance.super.validate(criterionValidator);
-            criterionValidator.validateEntity(this.zombie, ".zombie");
-            criterionValidator.validateEntity(this.villager, ".villager");
+            criterionValidator.validateEntity(this.zombie, "zombie");
+            criterionValidator.validateEntity(this.villager, "villager");
         }
     }
 }

@@ -59,7 +59,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Crypt;
 import net.minecraft.util.CryptException;
-import net.minecraft.util.GsonHelper;
+import net.minecraft.util.LenientJsonParser;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
@@ -100,10 +100,10 @@ public class FriendlyByteBuf extends ByteBuf {
         return this;
     }
 
-    public <T> T readJsonWithCodec(Codec<T> codec) {
-        JsonElement jsonElement = GsonHelper.fromJson(GSON, this.readUtf(), JsonElement.class);
+    public <T> T readLenientJsonWithCodec(Codec<T> codec) {
+        JsonElement jsonElement = LenientJsonParser.parse(this.readUtf());
         DataResult<T> dataResult = codec.parse(JsonOps.INSTANCE, jsonElement);
-        return dataResult.getOrThrow(string -> new DecoderException("Failed to decode json: " + string));
+        return dataResult.getOrThrow(string -> new DecoderException("Failed to decode JSON: " + string));
     }
 
     public <T> void writeJsonWithCodec(Codec<T> codec, T object) {

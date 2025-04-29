@@ -14,9 +14,17 @@ public abstract class AbstractTextAreaWidget extends AbstractScrollArea {
         ResourceLocation.withDefaultNamespace("widget/text_field"), ResourceLocation.withDefaultNamespace("widget/text_field_highlighted")
     );
     private static final int INNER_PADDING = 4;
+    private boolean showBackground = true;
+    private boolean showDecorations = true;
 
     public AbstractTextAreaWidget(int i, int j, int k, int l, Component component) {
         super(i, j, k, l, component);
+    }
+
+    public AbstractTextAreaWidget(int i, int j, int k, int l, Component component, boolean bl, boolean bl2) {
+        this(i, j, k, l, component);
+        this.showBackground = bl;
+        this.showDecorations = bl2;
     }
 
     @Override
@@ -43,21 +51,24 @@ public abstract class AbstractTextAreaWidget extends AbstractScrollArea {
     @Override
     public void renderWidget(GuiGraphics guiGraphics, int i, int j, float f) {
         if (this.visible) {
-            this.renderBackground(guiGraphics);
+            if (this.showBackground) {
+                this.renderBackground(guiGraphics);
+            }
+
             guiGraphics.enableScissor(this.getX() + 1, this.getY() + 1, this.getX() + this.width - 1, this.getY() + this.height - 1);
             guiGraphics.pose().pushMatrix();
             guiGraphics.pose().translate(0.0F, (float)(-this.scrollAmount()));
-            guiGraphics.depthTreeUp();
             this.renderContents(guiGraphics, i, j, f);
-            guiGraphics.depthTreeBack();
             guiGraphics.pose().popMatrix();
             guiGraphics.disableScissor();
-            this.renderDecorations(guiGraphics);
+            this.renderScrollbar(guiGraphics);
+            if (this.showDecorations) {
+                this.renderDecorations(guiGraphics);
+            }
         }
     }
 
     protected void renderDecorations(GuiGraphics guiGraphics) {
-        this.renderScrollbar(guiGraphics);
     }
 
     protected int innerPadding() {

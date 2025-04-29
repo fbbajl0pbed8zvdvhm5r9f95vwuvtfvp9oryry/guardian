@@ -33,9 +33,7 @@ public class PlayerFaceRenderer {
         int n = 8 * (bl2 ? -1 : 1);
         guiGraphics.blit(RenderPipelines.GUI_TEXTURED, resourceLocation, i, j, 8.0F, m, k, k, 8, n, 64, 64, l);
         if (bl) {
-            guiGraphics.depthTreeUp();
             drawHat(guiGraphics, resourceLocation, i, j, k, bl2, l);
-            guiGraphics.depthTreeBack();
         }
     }
 

@@ -8,6 +8,7 @@ import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.ARGB;
 
 @Environment(EnvType.CLIENT)
 public class FocusableTextWidget extends MultiLineTextWidget {
@@ -45,24 +46,20 @@ public class FocusableTextWidget extends MultiLineTextWidget {
 
     @Override
     public void renderWidget(GuiGraphics guiGraphics, int i, int j, float f) {
-        guiGraphics.depthTreePushCheckpoint();
-        if (this.isFocused() || this.alwaysShowBorder) {
-            int k = this.getX() - this.padding;
-            int l = this.getY() - this.padding;
-            int m = this.getWidth() + this.padding * 2;
-            int n = this.getHeight() + this.padding * 2;
-            int o = this.alwaysShowBorder ? (this.isFocused() ? -1 : -6250336) : -1;
-            if (this.fillBackground) {
-                guiGraphics.fill(k + 1, l, k + m, l + n, -16777216);
-            }
+        int k = this.getX() - this.padding;
+        int l = this.getY() - this.padding;
+        int m = this.getWidth() + this.padding * 2;
+        int n = this.getHeight() + this.padding * 2;
+        int o = ARGB.color(this.alpha, this.alwaysShowBorder ? (this.isFocused() ? -1 : -6250336) : -1);
+        if (this.fillBackground) {
+            guiGraphics.fill(k + 1, l, k + m, l + n, ARGB.color(this.alpha, -16777216));
+        }
 
-            guiGraphics.depthTreeUp();
+        if (this.isFocused() || this.alwaysShowBorder) {
             guiGraphics.renderOutline(k, l, m, n, o);
         }
 
-        guiGraphics.depthTreeUp();
         super.renderWidget(guiGraphics, i, j, f);
-        guiGraphics.depthTreeBackToCheckpoint();
     }
 
     @Override

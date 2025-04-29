@@ -15,7 +15,7 @@ import net.minecraft.util.StringUtil;
 
 @Environment(EnvType.CLIENT)
 public class MultilineTextField {
-    public static final int NO_CHARACTER_LIMIT = Integer.MAX_VALUE;
+    public static final int NO_LIMIT = Integer.MAX_VALUE;
     private static final int LINE_SEEK_PIXEL_BIAS = 2;
     private final Font font;
     private final List<MultilineTextField.StringView> displayLines = Lists.newArrayList();
@@ -24,6 +24,7 @@ public class MultilineTextField {
     private int selectCursor;
     private boolean selecting;
     private int characterLimit = Integer.MAX_VALUE;
+    private int lineLimit = Integer.MAX_VALUE;
     private final int width;
     private Consumer<String> valueListener = string -> {};
     private Runnable cursorListener = () -> {};
@@ -46,8 +47,20 @@ public class MultilineTextField {
         this.characterLimit = i;
     }
 
+    public void setLineLimit(int i) {
+        if (i < 0) {
+            throw new IllegalArgumentException("Character limit cannot be negative");
+        }
+
+        this.lineLimit = i;
+    }
+
     public boolean hasCharacterLimit() {
         return this.characterLimit != Integer.MAX_VALUE;
+    }
+
+    public boolean hasLineLimit() {
+        return this.lineLimit != Integer.MAX_VALUE;
     }
 
     public void setValueListener(Consumer<String> consumer) {
@@ -59,10 +72,13 @@ public class MultilineTextField {
     }
 
     public void setValue(String string) {
-        this.value = this.truncateFullText(string);
-        this.cursor = this.value.length();
-        this.selectCursor = this.cursor;
-        this.onValueChange();
+        String string2 = this.truncateFullText(string);
+        if (!this.overflowsLineLimit(string2)) {
+            this.value = string2;
+            this.cursor = this.value.length();
+            this.selectCursor = this.cursor;
+            this.onValueChange();
+        }
     }
 
     public String value() {
@@ -73,10 +89,13 @@ public class MultilineTextField {
         if (!string.isEmpty() || this.hasSelection()) {
             String string2 = this.truncateInsertionText(StringUtil.filterText(string, true));
             MultilineTextField.StringView stringView = this.getSelected();
-            this.value = new StringBuilder(this.value).replace(stringView.beginIndex, stringView.endIndex, string2).toString();
-            this.cursor = stringView.beginIndex + string2.length();
-            this.selectCursor = this.cursor;
-            this.onValueChange();
+            String string3 = new StringBuilder(this.value).replace(stringView.beginIndex, stringView.endIndex, string2).toString();
+            if (!this.overflowsLineLimit(string3)) {
+                this.value = string3;
+                this.cursor = stringView.beginIndex + string2.length();
+                this.selectCursor = this.cursor;
+                this.onValueChange();
+            }
         }
     }
 
@@ -359,12 +378,18 @@ public class MultilineTextField {
     }
 
     private String truncateInsertionText(String string) {
+        String string2 = string;
         if (this.hasCharacterLimit()) {
             int i = this.characterLimit - this.value.length();
-            return StringUtil.truncateStringIfNecessary(string, i, false);
-        } else {
-            return string;
+            string2 = StringUtil.truncateStringIfNecessary(string, i, false);
         }
+
+        return string2;
+    }
+
+    private boolean overflowsLineLimit(String string) {
+        return this.hasLineLimit()
+            && this.font.getSplitter().splitLines(string, this.width, Style.EMPTY).size() + (StringUtil.endsWithNewLine(string) ? 1 : 0) > this.lineLimit;
     }
 
     @Environment(EnvType.CLIENT)

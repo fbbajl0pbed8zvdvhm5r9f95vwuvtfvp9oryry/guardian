@@ -12,13 +12,14 @@ import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundSetEntityLinkPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -71,8 +72,8 @@ public interface Leashable {
         dropLeash((Entity & Leashable)this, false, false);
     }
 
-    default void readLeashData(CompoundTag compoundTag) {
-        Leashable.LeashData leashData = compoundTag.read("leash", Leashable.LeashData.CODEC).orElse(null);
+    default void readLeashData(ValueInput valueInput) {
+        Leashable.LeashData leashData = valueInput.read("leash", Leashable.LeashData.CODEC).orElse(null);
         if (this.getLeashData() != null && leashData == null) {
             this.removeLeash();
         }
@@ -80,8 +81,8 @@ public interface Leashable {
         this.setLeashData(leashData);
     }
 
-    default void writeLeashData(CompoundTag compoundTag, @Nullable Leashable.LeashData leashData) {
-        compoundTag.storeNullable("leash", Leashable.LeashData.CODEC, leashData);
+    default void writeLeashData(ValueOutput valueOutput, @Nullable Leashable.LeashData leashData) {
+        valueOutput.storeNullable("leash", Leashable.LeashData.CODEC, leashData);
     }
 
     private static <E extends Entity & Leashable> void restoreLeashFromSave(E entity, Leashable.LeashData leashData) {

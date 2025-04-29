@@ -2,7 +2,6 @@ package com.mojang.realmsclient.client;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
-import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.RealmsMainScreen;
 import com.mojang.realmsclient.dto.BackupList;
@@ -52,6 +51,7 @@ import net.fabricmc.api.EnvType;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.util.LenientJsonParser;
 import org.slf4j.Logger;
 
 @net.fabricmc.api.Environment(EnvType.CLIENT)
@@ -156,7 +156,7 @@ public class RealmsClient {
 
         try {
             String string2 = this.execute(Request.get(string, 5000, 10000));
-            JsonArray jsonArray = JsonParser.parseString(string2).getAsJsonArray();
+            JsonArray jsonArray = LenientJsonParser.parse(string2).getAsJsonArray();
             Set<String> set = jsonArray.asList().stream().map(JsonElement::getAsString).collect(Collectors.toSet());
             LOGGER.debug("Fetched Realms feature flags: {}", set);
             return set;

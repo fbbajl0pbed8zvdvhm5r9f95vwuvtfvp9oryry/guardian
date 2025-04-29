@@ -6,7 +6,6 @@ import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -27,6 +26,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
 public class BlockItem extends Item {
@@ -212,13 +212,13 @@ public class BlockItem extends Item {
         }
     }
 
-    public static void setBlockEntityData(ItemStack itemStack, BlockEntityType<?> blockEntityType, CompoundTag compoundTag) {
-        compoundTag.remove("id");
-        if (compoundTag.isEmpty()) {
+    public static void setBlockEntityData(ItemStack itemStack, BlockEntityType<?> blockEntityType, TagValueOutput tagValueOutput) {
+        tagValueOutput.discard("id");
+        if (tagValueOutput.isEmpty()) {
             itemStack.remove(DataComponents.BLOCK_ENTITY_DATA);
         } else {
-            BlockEntity.addEntityType(compoundTag, blockEntityType);
-            itemStack.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(compoundTag));
+            BlockEntity.addEntityType(tagValueOutput, blockEntityType);
+            itemStack.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(tagValueOutput.buildResult()));
         }
     }
 

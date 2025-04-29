@@ -104,7 +104,6 @@ public class PopupScreen extends Screen {
         this.backgroundScreen.render(guiGraphics, -1, -1, f);
         guiGraphics.nextStratum();
         this.renderTransparentBackground(guiGraphics);
-        guiGraphics.depthTreeUp();
         guiGraphics.blitSprite(
             RenderPipelines.GUI_TEXTURED,
             BACKGROUND_SPRITE,

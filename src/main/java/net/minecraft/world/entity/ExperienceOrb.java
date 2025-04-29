@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -21,6 +20,8 @@ import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.entity.EntityTypeTest;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -43,13 +44,23 @@ public class ExperienceOrb extends Entity {
     private final InterpolationHandler interpolation = new InterpolationHandler(this);
 
     public ExperienceOrb(Level level, double d, double e, double f, int i) {
+        this(level, new Vec3(d, e, f), Vec3.ZERO, i);
+    }
+
+    public ExperienceOrb(Level level, Vec3 vec3, Vec3 vec32, int i) {
         this(EntityType.EXPERIENCE_ORB, level);
-        this.setPos(d, e, f);
+        this.setPos(vec3);
         if (!this.level().isClientSide) {
             this.setYRot((float)(this.random.nextDouble() * 360.0));
-            this.setDeltaMovement(
+            Vec3 vec33 = new Vec3(
                 (this.random.nextDouble() * 0.2F - 0.1F) * 2.0, this.random.nextDouble() * 0.2 * 2.0, (this.random.nextDouble() * 0.2F - 0.1F) * 2.0
             );
+            if (vec32.lengthSqr() > 0.0 && vec32.dot(vec33) < 0.0) {
+                vec33 = vec33.scale(-1.0);
+            }
+
+            this.setDeltaMovement(vec33);
+            this.setPos(vec3.add(vec32.normalize().scale(this.getBoundingBox().getSize() * 0.5)));
         }
 
         this.setValue(i);
@@ -100,8 +111,11 @@ public class ExperienceOrb extends Entity {
 
             this.followNearbyPlayer();
             if (this.followingPlayer == null && !this.level().isClientSide && bl) {
-                this.moveTowardsClosestSpace(this.getX(), (this.getBoundingBox().minY + this.getBoundingBox().maxY) / 2.0, this.getZ());
-                this.hasImpulse = true;
+                boolean bl2 = !this.level().noCollision(this.getBoundingBox().move(this.getDeltaMovement()));
+                if (bl2) {
+                    this.moveTowardsClosestSpace(this.getX(), (this.getBoundingBox().minY + this.getBoundingBox().maxY) / 2.0, this.getZ());
+                    this.hasImpulse = true;
+                }
             }
 
             double d = this.getDeltaMovement().y;
@@ -161,11 +175,15 @@ public class ExperienceOrb extends Entity {
     }
 
     public static void award(ServerLevel serverLevel, Vec3 vec3, int i) {
+        awardWithDirection(serverLevel, vec3, Vec3.ZERO, i);
+    }
+
+    public static void awardWithDirection(ServerLevel serverLevel, Vec3 vec3, Vec3 vec32, int i) {
         while (i > 0) {
             int j = getExperienceValue(i);
             i -= j;
             if (!tryMergeToExisting(serverLevel, vec3, j)) {
-                serverLevel.addFreshEntity(new ExperienceOrb(serverLevel, vec3.x(), vec3.y(), vec3.z(), j));
+                serverLevel.addFreshEntity(new ExperienceOrb(serverLevel, vec3, vec32, j));
             }
         }
     }
@@ -228,19 +246,19 @@ public class ExperienceOrb extends Entity {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compoundTag) {
-        compoundTag.putShort("Health", (short)this.health);
-        compoundTag.putShort("Age", (short)this.age);
-        compoundTag.putShort("Value", (short)this.getValue());
-        compoundTag.putInt("Count", this.count);
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        valueOutput.putShort("Health", (short)this.health);
+        valueOutput.putShort("Age", (short)this.age);
+        valueOutput.putShort("Value", (short)this.getValue());
+        valueOutput.putInt("Count", this.count);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compoundTag) {
-        this.health = compoundTag.getShortOr("Health", (short)5);
-        this.age = compoundTag.getShortOr("Age", (short)0);
-        this.setValue(compoundTag.getShortOr("Value", (short)0));
-        this.count = compoundTag.read("Count", ExtraCodecs.POSITIVE_INT).orElse(1);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        this.health = valueInput.getShortOr("Health", (short)5);
+        this.age = valueInput.getShortOr("Age", (short)0);
+        this.setValue(valueInput.getShortOr("Value", (short)0));
+        this.count = valueInput.read("Count", ExtraCodecs.POSITIVE_INT).orElse(1);
     }
 
     @Override

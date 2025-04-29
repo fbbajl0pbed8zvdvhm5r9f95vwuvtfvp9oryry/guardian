@@ -2,7 +2,6 @@ package net.minecraft.world.entity.animal.horse;
 
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -24,6 +23,8 @@ import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class SkeletonHorse extends AbstractHorse {
     private final SkeletonTrapGoal skeletonTrapGoal = new SkeletonTrapGoal(this);
@@ -129,17 +130,17 @@ public class SkeletonHorse extends AbstractHorse {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compoundTag) {
-        super.addAdditionalSaveData(compoundTag);
-        compoundTag.putBoolean("SkeletonTrap", this.isTrap());
-        compoundTag.putInt("SkeletonTrapTime", this.trapTime);
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.putBoolean("SkeletonTrap", this.isTrap());
+        valueOutput.putInt("SkeletonTrapTime", this.trapTime);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compoundTag) {
-        super.readAdditionalSaveData(compoundTag);
-        this.setTrap(compoundTag.getBooleanOr("SkeletonTrap", false));
-        this.trapTime = compoundTag.getIntOr("SkeletonTrapTime", 0);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        this.setTrap(valueInput.getBooleanOr("SkeletonTrap", false));
+        this.trapTime = valueInput.getIntOr("SkeletonTrapTime", 0);
     }
 
     @Override

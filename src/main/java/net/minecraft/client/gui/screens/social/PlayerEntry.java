@@ -172,12 +172,10 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
         int s;
         if (component == CommonComponents.EMPTY) {
             guiGraphics.fill(k, j, k + l, j + m, BG_FILL);
-            guiGraphics.depthTreeUp();
             s = j + (m - 9) / 2;
         } else {
             guiGraphics.fill(k, j, k + l, j + m, BG_FILL_REMOVED);
             s = j + (m - (9 + 9)) / 2;
-            guiGraphics.depthTreeUp();
             guiGraphics.drawString(this.minecraft.font, component, r, s + 12, PLAYER_STATUS_COLOR);
         }
 
@@ -204,12 +202,8 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
         }
 
         if (this.hasDraftReport && this.reportButton != null) {
-            guiGraphics.depthTreeUp();
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, DRAFT_REPORT_SPRITE, this.reportButton.getX() + 5, this.reportButton.getY() + 1, 15, 15);
-            guiGraphics.depthTreeBack();
         }
-
-        guiGraphics.depthTreeBack();
     }
 
     @Override

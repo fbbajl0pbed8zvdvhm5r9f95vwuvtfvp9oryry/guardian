@@ -53,7 +53,7 @@ public class EffectsChangedTrigger extends SimpleCriterionTrigger<EffectsChanged
         @Override
         public void validate(CriterionValidator criterionValidator) {
             SimpleCriterionTrigger.SimpleInstance.super.validate(criterionValidator);
-            criterionValidator.validateEntity(this.source, ".source");
+            criterionValidator.validateEntity(this.source, "source");
         }
     }
 }

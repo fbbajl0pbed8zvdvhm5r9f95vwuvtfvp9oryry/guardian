@@ -1,7 +1,6 @@
 package net.minecraft.tags;
 
 import com.google.gson.JsonElement;
-import com.google.gson.JsonParser;
 import com.mojang.datafixers.util.Either;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
@@ -33,6 +32,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.DependencySorter;
+import net.minecraft.util.StrictJsonParser;
 import org.slf4j.Logger;
 
 public class TagLoader<T> {
@@ -55,7 +55,7 @@ public class TagLoader<T> {
 
             for (Resource resource : entry.getValue()) {
                 try (Reader reader = resource.openAsReader()) {
-                    JsonElement jsonElement = JsonParser.parseReader(reader);
+                    JsonElement jsonElement = StrictJsonParser.parse(reader);
                     List<TagLoader.EntryWithSource> list = map.computeIfAbsent(resourceLocation2, resourceLocationx -> new ArrayList<>());
                     TagFile tagFile = TagFile.CODEC.parse(new Dynamic<>(JsonOps.INSTANCE, jsonElement)).getOrThrow();
                     if (tagFile.replace()) {

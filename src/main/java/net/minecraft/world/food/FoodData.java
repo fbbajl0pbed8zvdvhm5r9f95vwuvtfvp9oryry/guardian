@@ -1,11 +1,12 @@
 package net.minecraft.world.food;
 
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class FoodData {
     private static final int DEFAULT_TICK_TIMER = 0;
@@ -70,18 +71,18 @@ public class FoodData {
         }
     }
 
-    public void readAdditionalSaveData(CompoundTag compoundTag) {
-        this.foodLevel = compoundTag.getIntOr("foodLevel", 20);
-        this.tickTimer = compoundTag.getIntOr("foodTickTimer", 0);
-        this.saturationLevel = compoundTag.getFloatOr("foodSaturationLevel", 5.0F);
-        this.exhaustionLevel = compoundTag.getFloatOr("foodExhaustionLevel", 0.0F);
+    public void readAdditionalSaveData(ValueInput valueInput) {
+        this.foodLevel = valueInput.getIntOr("foodLevel", 20);
+        this.tickTimer = valueInput.getIntOr("foodTickTimer", 0);
+        this.saturationLevel = valueInput.getFloatOr("foodSaturationLevel", 5.0F);
+        this.exhaustionLevel = valueInput.getFloatOr("foodExhaustionLevel", 0.0F);
     }
 
-    public void addAdditionalSaveData(CompoundTag compoundTag) {
-        compoundTag.putInt("foodLevel", this.foodLevel);
-        compoundTag.putInt("foodTickTimer", this.tickTimer);
-        compoundTag.putFloat("foodSaturationLevel", this.saturationLevel);
-        compoundTag.putFloat("foodExhaustionLevel", this.exhaustionLevel);
+    public void addAdditionalSaveData(ValueOutput valueOutput) {
+        valueOutput.putInt("foodLevel", this.foodLevel);
+        valueOutput.putInt("foodTickTimer", this.tickTimer);
+        valueOutput.putFloat("foodSaturationLevel", this.saturationLevel);
+        valueOutput.putFloat("foodExhaustionLevel", this.exhaustionLevel);
     }
 
     public int getFoodLevel() {

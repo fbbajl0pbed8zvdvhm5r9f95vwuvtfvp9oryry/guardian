@@ -104,7 +104,7 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
                 component = Component.translatable("mco.configure.world.edit.subscreen.experience");
             }
 
-            this.addLabel(new RealmsLabel(component, this.width / 2, 26, 16711680));
+            this.addLabel(new RealmsLabel(component, this.width / 2, 26, -65536));
         }
 
         this.nameEdit = this.addWidget(

@@ -8,7 +8,6 @@ import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -47,6 +46,8 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.phys.Vec3;
 
@@ -189,19 +190,19 @@ public class Chicken extends Animal {
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compoundTag) {
-        super.readAdditionalSaveData(compoundTag);
-        this.isChickenJockey = compoundTag.getBooleanOr("IsChickenJockey", false);
-        compoundTag.getInt("EggLayTime").ifPresent(integer -> this.eggTime = integer);
-        VariantUtils.readVariant(compoundTag, this.registryAccess(), Registries.CHICKEN_VARIANT).ifPresent(this::setVariant);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        this.isChickenJockey = valueInput.getBooleanOr("IsChickenJockey", false);
+        valueInput.getInt("EggLayTime").ifPresent(integer -> this.eggTime = integer);
+        VariantUtils.readVariant(valueInput, Registries.CHICKEN_VARIANT).ifPresent(this::setVariant);
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compoundTag) {
-        super.addAdditionalSaveData(compoundTag);
-        compoundTag.putBoolean("IsChickenJockey", this.isChickenJockey);
-        compoundTag.putInt("EggLayTime", this.eggTime);
-        VariantUtils.writeVariant(compoundTag, this.getVariant());
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.putBoolean("IsChickenJockey", this.isChickenJockey);
+        valueOutput.putInt("EggLayTime", this.eggTime);
+        VariantUtils.writeVariant(valueOutput, this.getVariant());
     }
 
     public void setVariant(Holder<ChickenVariant> holder) {

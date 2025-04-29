@@ -58,10 +58,10 @@ public class SetContainerLootTable extends LootItemConditionalFunction {
     public void validate(ValidationContext validationContext) {
         super.validate(validationContext);
         if (!validationContext.allowsReferences()) {
-            validationContext.reportProblem("Uses reference to " + this.name.location() + ", but references are not allowed");
+            validationContext.reportProblem(new ValidationContext.ReferenceNotAllowedProblem(this.name));
         } else {
             if (validationContext.resolver().get(this.name).isEmpty()) {
-                validationContext.reportProblem("Missing loot table used for container: " + this.name.location());
+                validationContext.reportProblem(new ValidationContext.MissingReferenceProblem(this.name));
             }
         }
     }

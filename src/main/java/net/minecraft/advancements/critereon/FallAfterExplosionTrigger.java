@@ -54,7 +54,7 @@ public class FallAfterExplosionTrigger extends SimpleCriterionTrigger<FallAfterE
         @Override
         public void validate(CriterionValidator criterionValidator) {
             SimpleCriterionTrigger.SimpleInstance.super.validate(criterionValidator);
-            criterionValidator.validateEntity(this.cause(), ".cause");
+            criterionValidator.validateEntity(this.cause(), "cause");
         }
 
         public boolean matches(ServerLevel serverLevel, Vec3 vec3, Vec3 vec32, @Nullable LootContext lootContext) {

@@ -10,8 +10,6 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -48,6 +46,8 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class ZombieVillager extends Zombie implements VillagerDataHolder {
     private static final EntityDataAccessor<Boolean> DATA_CONVERTING_ID = SynchedEntityData.defineId(ZombieVillager.class, EntityDataSerializers.BOOLEAN);
@@ -81,32 +81,32 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compoundTag) {
-        super.addAdditionalSaveData(compoundTag);
-        compoundTag.store("VillagerData", VillagerData.CODEC, this.getVillagerData());
-        compoundTag.storeNullable("Offers", MerchantOffers.CODEC, this.registryAccess().createSerializationContext(NbtOps.INSTANCE), this.tradeOffers);
-        compoundTag.storeNullable("Gossips", GossipContainer.CODEC, this.gossips);
-        compoundTag.putInt("ConversionTime", this.isConverting() ? this.villagerConversionTime : -1);
-        compoundTag.storeNullable("ConversionPlayer", UUIDUtil.CODEC, this.conversionStarter);
-        compoundTag.putInt("Xp", this.villagerXp);
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.store("VillagerData", VillagerData.CODEC, this.getVillagerData());
+        valueOutput.storeNullable("Offers", MerchantOffers.CODEC, this.tradeOffers);
+        valueOutput.storeNullable("Gossips", GossipContainer.CODEC, this.gossips);
+        valueOutput.putInt("ConversionTime", this.isConverting() ? this.villagerConversionTime : -1);
+        valueOutput.storeNullable("ConversionPlayer", UUIDUtil.CODEC, this.conversionStarter);
+        valueOutput.putInt("Xp", this.villagerXp);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compoundTag) {
-        super.readAdditionalSaveData(compoundTag);
-        this.entityData.set(DATA_VILLAGER_DATA, compoundTag.read("VillagerData", VillagerData.CODEC).orElseGet(Villager::createDefaultVillagerData));
-        this.tradeOffers = compoundTag.read("Offers", MerchantOffers.CODEC, this.registryAccess().createSerializationContext(NbtOps.INSTANCE)).orElse(null);
-        this.gossips = compoundTag.read("Gossips", GossipContainer.CODEC).orElse(null);
-        int i = compoundTag.getIntOr("ConversionTime", -1);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        this.entityData.set(DATA_VILLAGER_DATA, valueInput.read("VillagerData", VillagerData.CODEC).orElseGet(Villager::createDefaultVillagerData));
+        this.tradeOffers = valueInput.read("Offers", MerchantOffers.CODEC).orElse(null);
+        this.gossips = valueInput.read("Gossips", GossipContainer.CODEC).orElse(null);
+        int i = valueInput.getIntOr("ConversionTime", -1);
         if (i != -1) {
-            UUID uUID = compoundTag.read("ConversionPlayer", UUIDUtil.CODEC).orElse(null);
+            UUID uUID = valueInput.read("ConversionPlayer", UUIDUtil.CODEC).orElse(null);
             this.startConverting(uUID, i);
         } else {
             this.getEntityData().set(DATA_CONVERTING_ID, false);
             this.villagerConversionTime = -1;
         }
 
-        this.villagerXp = compoundTag.getIntOr("Xp", 0);
+        this.villagerXp = valueInput.getIntOr("Xp", 0);
     }
 
     @Override

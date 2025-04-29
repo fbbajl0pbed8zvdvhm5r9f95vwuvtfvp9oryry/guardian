@@ -106,11 +106,6 @@ public abstract class TagsProvider<T> implements DataProvider {
             );
     }
 
-    protected TagsProvider.TagAppender<T> tag(TagKey<T> tagKey) {
-        TagBuilder tagBuilder = this.getOrCreateRawBuilder(tagKey);
-        return new TagsProvider.TagAppender<>(tagBuilder);
-    }
-
     protected TagBuilder getOrCreateRawBuilder(TagKey<T> tagKey) {
         return this.builders.computeIfAbsent(tagKey.location(), resourceLocation -> TagBuilder.create());
     }
@@ -125,51 +120,6 @@ public abstract class TagsProvider<T> implements DataProvider {
             this.addTags(provider);
             return (HolderLookup.Provider)provider;
         });
-    }
-
-    protected static class TagAppender<T> {
-        private final TagBuilder builder;
-
-        protected TagAppender(TagBuilder tagBuilder) {
-            this.builder = tagBuilder;
-        }
-
-        public final TagsProvider.TagAppender<T> add(ResourceKey<T> resourceKey) {
-            this.builder.addElement(resourceKey.location());
-            return this;
-        }
-
-        @SafeVarargs
-        public final TagsProvider.TagAppender<T> add(ResourceKey<T>... resourceKeys) {
-            for (ResourceKey<T> resourceKey : resourceKeys) {
-                this.builder.addElement(resourceKey.location());
-            }
-
-            return this;
-        }
-
-        public final TagsProvider.TagAppender<T> addAll(List<ResourceKey<T>> list) {
-            for (ResourceKey<T> resourceKey : list) {
-                this.builder.addElement(resourceKey.location());
-            }
-
-            return this;
-        }
-
-        public TagsProvider.TagAppender<T> addOptional(ResourceLocation resourceLocation) {
-            this.builder.addOptionalElement(resourceLocation);
-            return this;
-        }
-
-        public TagsProvider.TagAppender<T> addTag(TagKey<T> tagKey) {
-            this.builder.addTag(tagKey.location());
-            return this;
-        }
-
-        public TagsProvider.TagAppender<T> addOptionalTag(ResourceLocation resourceLocation) {
-            this.builder.addOptionalTag(resourceLocation);
-            return this;
-        }
     }
 
     @FunctionalInterface

@@ -30,6 +30,8 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.BlockRotProce
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class StructureBlockEntity extends BlockEntity implements BoundingBoxRenderable {
     private static final int SCAN_CORNER_BLOCKS_RANGE = 5;
@@ -72,53 +74,53 @@ public class StructureBlockEntity extends BlockEntity implements BoundingBoxRend
     }
 
     @Override
-    protected void saveAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
-        super.saveAdditional(compoundTag, provider);
-        compoundTag.putString("name", this.getStructureName());
-        compoundTag.putString("author", this.author);
-        compoundTag.putString("metadata", this.metaData);
-        compoundTag.putInt("posX", this.structurePos.getX());
-        compoundTag.putInt("posY", this.structurePos.getY());
-        compoundTag.putInt("posZ", this.structurePos.getZ());
-        compoundTag.putInt("sizeX", this.structureSize.getX());
-        compoundTag.putInt("sizeY", this.structureSize.getY());
-        compoundTag.putInt("sizeZ", this.structureSize.getZ());
-        compoundTag.store("rotation", Rotation.LEGACY_CODEC, this.rotation);
-        compoundTag.store("mirror", Mirror.LEGACY_CODEC, this.mirror);
-        compoundTag.store("mode", StructureMode.LEGACY_CODEC, this.mode);
-        compoundTag.putBoolean("ignoreEntities", this.ignoreEntities);
-        compoundTag.putBoolean("strict", this.strict);
-        compoundTag.putBoolean("powered", this.powered);
-        compoundTag.putBoolean("showair", this.showAir);
-        compoundTag.putBoolean("showboundingbox", this.showBoundingBox);
-        compoundTag.putFloat("integrity", this.integrity);
-        compoundTag.putLong("seed", this.seed);
+    protected void saveAdditional(ValueOutput valueOutput) {
+        super.saveAdditional(valueOutput);
+        valueOutput.putString("name", this.getStructureName());
+        valueOutput.putString("author", this.author);
+        valueOutput.putString("metadata", this.metaData);
+        valueOutput.putInt("posX", this.structurePos.getX());
+        valueOutput.putInt("posY", this.structurePos.getY());
+        valueOutput.putInt("posZ", this.structurePos.getZ());
+        valueOutput.putInt("sizeX", this.structureSize.getX());
+        valueOutput.putInt("sizeY", this.structureSize.getY());
+        valueOutput.putInt("sizeZ", this.structureSize.getZ());
+        valueOutput.store("rotation", Rotation.LEGACY_CODEC, this.rotation);
+        valueOutput.store("mirror", Mirror.LEGACY_CODEC, this.mirror);
+        valueOutput.store("mode", StructureMode.LEGACY_CODEC, this.mode);
+        valueOutput.putBoolean("ignoreEntities", this.ignoreEntities);
+        valueOutput.putBoolean("strict", this.strict);
+        valueOutput.putBoolean("powered", this.powered);
+        valueOutput.putBoolean("showair", this.showAir);
+        valueOutput.putBoolean("showboundingbox", this.showBoundingBox);
+        valueOutput.putFloat("integrity", this.integrity);
+        valueOutput.putLong("seed", this.seed);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
-        super.loadAdditional(compoundTag, provider);
-        this.setStructureName(compoundTag.getStringOr("name", ""));
-        this.author = compoundTag.getStringOr("author", "");
-        this.metaData = compoundTag.getStringOr("metadata", "");
-        int i = Mth.clamp(compoundTag.getIntOr("posX", DEFAULT_POS.getX()), -48, 48);
-        int j = Mth.clamp(compoundTag.getIntOr("posY", DEFAULT_POS.getY()), -48, 48);
-        int k = Mth.clamp(compoundTag.getIntOr("posZ", DEFAULT_POS.getZ()), -48, 48);
+    protected void loadAdditional(ValueInput valueInput) {
+        super.loadAdditional(valueInput);
+        this.setStructureName(valueInput.getStringOr("name", ""));
+        this.author = valueInput.getStringOr("author", "");
+        this.metaData = valueInput.getStringOr("metadata", "");
+        int i = Mth.clamp(valueInput.getIntOr("posX", DEFAULT_POS.getX()), -48, 48);
+        int j = Mth.clamp(valueInput.getIntOr("posY", DEFAULT_POS.getY()), -48, 48);
+        int k = Mth.clamp(valueInput.getIntOr("posZ", DEFAULT_POS.getZ()), -48, 48);
         this.structurePos = new BlockPos(i, j, k);
-        int l = Mth.clamp(compoundTag.getIntOr("sizeX", DEFAULT_SIZE.getX()), 0, 48);
-        int m = Mth.clamp(compoundTag.getIntOr("sizeY", DEFAULT_SIZE.getY()), 0, 48);
-        int n = Mth.clamp(compoundTag.getIntOr("sizeZ", DEFAULT_SIZE.getZ()), 0, 48);
+        int l = Mth.clamp(valueInput.getIntOr("sizeX", DEFAULT_SIZE.getX()), 0, 48);
+        int m = Mth.clamp(valueInput.getIntOr("sizeY", DEFAULT_SIZE.getY()), 0, 48);
+        int n = Mth.clamp(valueInput.getIntOr("sizeZ", DEFAULT_SIZE.getZ()), 0, 48);
         this.structureSize = new Vec3i(l, m, n);
-        this.rotation = compoundTag.read("rotation", Rotation.LEGACY_CODEC).orElse(DEFAULT_ROTATION);
-        this.mirror = compoundTag.read("mirror", Mirror.LEGACY_CODEC).orElse(DEFAULT_MIRROR);
-        this.mode = compoundTag.read("mode", StructureMode.LEGACY_CODEC).orElse(StructureMode.DATA);
-        this.ignoreEntities = compoundTag.getBooleanOr("ignoreEntities", true);
-        this.strict = compoundTag.getBooleanOr("strict", false);
-        this.powered = compoundTag.getBooleanOr("powered", false);
-        this.showAir = compoundTag.getBooleanOr("showair", false);
-        this.showBoundingBox = compoundTag.getBooleanOr("showboundingbox", true);
-        this.integrity = compoundTag.getFloatOr("integrity", 1.0F);
-        this.seed = compoundTag.getLongOr("seed", 0L);
+        this.rotation = valueInput.read("rotation", Rotation.LEGACY_CODEC).orElse(DEFAULT_ROTATION);
+        this.mirror = valueInput.read("mirror", Mirror.LEGACY_CODEC).orElse(DEFAULT_MIRROR);
+        this.mode = valueInput.read("mode", StructureMode.LEGACY_CODEC).orElse(StructureMode.DATA);
+        this.ignoreEntities = valueInput.getBooleanOr("ignoreEntities", true);
+        this.strict = valueInput.getBooleanOr("strict", false);
+        this.powered = valueInput.getBooleanOr("powered", false);
+        this.showAir = valueInput.getBooleanOr("showair", false);
+        this.showBoundingBox = valueInput.getBooleanOr("showboundingbox", true);
+        this.integrity = valueInput.getFloatOr("integrity", 1.0F);
+        this.seed = valueInput.getLongOr("seed", 0L);
         this.updateBlockState();
     }
 

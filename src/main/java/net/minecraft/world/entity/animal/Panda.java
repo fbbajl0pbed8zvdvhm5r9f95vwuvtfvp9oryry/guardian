@@ -8,7 +8,6 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -64,6 +63,8 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.phys.Vec3;
 
@@ -227,17 +228,17 @@ public class Panda extends Animal {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compoundTag) {
-        super.addAdditionalSaveData(compoundTag);
-        compoundTag.store("MainGene", Panda.Gene.CODEC, this.getMainGene());
-        compoundTag.store("HiddenGene", Panda.Gene.CODEC, this.getHiddenGene());
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.store("MainGene", Panda.Gene.CODEC, this.getMainGene());
+        valueOutput.store("HiddenGene", Panda.Gene.CODEC, this.getHiddenGene());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compoundTag) {
-        super.readAdditionalSaveData(compoundTag);
-        this.setMainGene(compoundTag.read("MainGene", Panda.Gene.CODEC).orElse(Panda.Gene.NORMAL));
-        this.setHiddenGene(compoundTag.read("HiddenGene", Panda.Gene.CODEC).orElse(Panda.Gene.NORMAL));
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        this.setMainGene(valueInput.read("MainGene", Panda.Gene.CODEC).orElse(Panda.Gene.NORMAL));
+        this.setHiddenGene(valueInput.read("HiddenGene", Panda.Gene.CODEC).orElse(Panda.Gene.NORMAL));
     }
 
     @Nullable

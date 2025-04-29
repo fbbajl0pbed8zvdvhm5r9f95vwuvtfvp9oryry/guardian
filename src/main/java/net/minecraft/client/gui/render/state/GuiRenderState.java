@@ -9,26 +9,25 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.state.pip.PictureInPictureRenderState;
 import org.apache.commons.lang3.mutable.MutableInt;
 
 @Environment(EnvType.CLIENT)
 public class GuiRenderState {
+    private static final int DEBUG_RECTANGLE_COLOR = 2000962815;
     private final List<GuiRenderState.Node> strata = new ArrayList<>();
     private int firstStratumAfterBlur = Integer.MAX_VALUE;
     private GuiRenderState.Node current;
-    private final List<GuiRenderState.Node> checkpointStack = new ArrayList<>();
     private final Set<Object> itemModelIdentities = new HashSet<>();
+    @Nullable
+    private ScreenRectangle lastElementBounds;
 
     public GuiRenderState() {
         this.nextStratum();
     }
 
     public void nextStratum() {
-        if (!this.checkpointStack.isEmpty()) {
-            throw new IllegalStateException("Checkpoint stack is not empty");
-        }
-
         this.current = new GuiRenderState.Node(null);
         this.strata.add(this.current);
     }
@@ -49,15 +48,6 @@ public class GuiRenderState {
         this.current = this.current.up;
     }
 
-    public void upToTop() {
-        while (this.current.up != null) {
-            this.current = this.current.up;
-        }
-
-        this.current.up = new GuiRenderState.Node(this.current);
-        this.current = this.current.up;
-    }
-
     public void down() {
         if (this.current.down == null) {
             this.current.down = new GuiRenderState.Node(this.current);
@@ -66,40 +56,97 @@ public class GuiRenderState {
         this.current = this.current.down;
     }
 
-    public void pushCheckpoint() {
-        this.checkpointStack.add(this.current);
-    }
-
-    public void backToCheckpoint() {
-        if (this.checkpointStack.isEmpty()) {
-            throw new IllegalStateException("Checkpoint stack is empty");
-        }
-
-        this.current = this.checkpointStack.removeLast();
-    }
-
-    public void back() {
-        if (this.current.parent == null) {
-            throw new IllegalStateException("Can not back out of the root node");
-        }
-
-        this.current = this.current.parent;
-    }
-
     public void submitItem(GuiItemRenderState guiItemRenderState) {
-        this.itemModelIdentities.add(guiItemRenderState.itemStackRenderState().getModelIdentity());
-        this.current.submitItem(guiItemRenderState);
+        if (this.findAppropriateNode(guiItemRenderState)) {
+            this.itemModelIdentities.add(guiItemRenderState.itemStackRenderState().getModelIdentity());
+            this.current.submitItem(guiItemRenderState);
+            this.sumbitDebugRectangleIfEnabled(guiItemRenderState.bounds());
+        }
     }
 
     public void submitText(GuiTextRenderState guiTextRenderState) {
-        this.current.submitText(guiTextRenderState);
+        if (this.findAppropriateNode(guiTextRenderState)) {
+            this.current.submitText(guiTextRenderState);
+            this.sumbitDebugRectangleIfEnabled(guiTextRenderState.bounds());
+        }
     }
 
     public void submitPicturesInPictureState(PictureInPictureRenderState pictureInPictureRenderState) {
-        this.current.submitPicturesInPictureState(pictureInPictureRenderState);
+        if (this.findAppropriateNode(pictureInPictureRenderState)) {
+            this.current.submitPicturesInPictureState(pictureInPictureRenderState);
+            this.sumbitDebugRectangleIfEnabled(pictureInPictureRenderState.bounds());
+        }
     }
 
     public void submitGuiElement(GuiElementRenderState guiElementRenderState) {
+        if (this.findAppropriateNode(guiElementRenderState)) {
+            this.current.submitGuiElement(guiElementRenderState);
+            this.sumbitDebugRectangleIfEnabled(guiElementRenderState.bounds());
+        }
+    }
+
+    private void sumbitDebugRectangleIfEnabled(@Nullable ScreenRectangle screenRectangle) {
+    }
+
+    private boolean findAppropriateNode(ScreenArea screenArea) {
+        ScreenRectangle screenRectangle = screenArea.bounds();
+        if (screenRectangle == null) {
+            return false;
+        }
+
+        if (this.lastElementBounds != null && this.lastElementBounds.encompasses(screenRectangle)) {
+            this.up();
+        } else {
+            this.navigateToAboveHighestElementWithIntersectingBounds(screenRectangle);
+        }
+
+        this.lastElementBounds = screenRectangle;
+        return true;
+    }
+
+    private void navigateToAboveHighestElementWithIntersectingBounds(ScreenRectangle screenRectangle) {
+        GuiRenderState.Node node = this.strata.getLast();
+
+        while (node.up != null) {
+            node = node.up;
+        }
+
+        boolean bl = false;
+
+        while (!bl) {
+            bl = this.hasIntersection(screenRectangle, node.elementStates)
+                || this.hasIntersection(screenRectangle, node.itemStates)
+                || this.hasIntersection(screenRectangle, node.textStates)
+                || this.hasIntersection(screenRectangle, node.picturesInPictureStates);
+            if (node.parent == null) {
+                break;
+            }
+
+            if (!bl) {
+                node = node.parent;
+            }
+        }
+
+        this.current = node;
+        if (bl) {
+            this.up();
+        }
+    }
+
+    private boolean hasIntersection(ScreenRectangle screenRectangle, @Nullable List<? extends ScreenArea> list) {
+        if (list != null) {
+            for (ScreenArea screenArea : list) {
+                ScreenRectangle screenRectangle2 = screenArea.bounds();
+                if (screenRectangle2 != null && screenRectangle2.intersects(screenRectangle)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    public void submitGuiElementToCurrentLayer(GuiElementRenderState guiElementRenderState) {
         this.current.submitGuiElement(guiElementRenderState);
     }
 
@@ -108,10 +155,6 @@ public class GuiRenderState {
     }
 
     public void forEachElement(GuiRenderState.LayeredElementConsumer layeredElementConsumer, GuiRenderState.TraverseRange traverseRange) {
-        if (!this.checkpointStack.isEmpty()) {
-            throw new IllegalStateException("Unused checkpoints in checkpoint stack. The GUI tree is most likely corrupted.");
-        }
-
         MutableInt mutableInt = new MutableInt(0);
         this.traverse(node -> {
             if (node.elementStates != null) {
@@ -143,9 +186,8 @@ public class GuiRenderState {
         GuiRenderState.Node node = this.current;
         this.traverse(nodex -> {
             if (nodex.textStates != null) {
-                this.current = nodex;
-
                 for (GuiTextRenderState guiTextRenderState : nodex.textStates) {
+                    this.current = nodex;
                     consumer.accept(guiTextRenderState);
                 }
             }

@@ -177,7 +177,6 @@ public class ChatScreen extends Screen {
     @Override
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
         guiGraphics.fill(2, this.height - 14, this.width - 2, this.height - 2, this.minecraft.options.getBackgroundColor(Integer.MIN_VALUE));
-        guiGraphics.depthTreeUp();
         this.minecraft.gui.getChat().render(guiGraphics, this.minecraft.gui.getGuiTicks(), i, j, true);
         this.input.render(guiGraphics, i, j, f);
         this.commandSuggestions.render(guiGraphics, i, j);

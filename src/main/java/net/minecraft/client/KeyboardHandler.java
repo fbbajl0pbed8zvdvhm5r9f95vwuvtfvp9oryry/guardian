@@ -5,6 +5,7 @@ import com.mojang.blaze3d.Blaze3D;
 import com.mojang.blaze3d.platform.ClipboardManager;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.TextureUtil;
+import com.mojang.logging.LogUtils;
 import java.nio.file.Path;
 import java.text.MessageFormat;
 import java.util.Locale;
@@ -37,18 +38,22 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.commands.VersionCommand;
 import net.minecraft.util.Mth;
 import net.minecraft.util.NativeModuleLister;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class KeyboardHandler {
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final int DEBUG_CRASH_TIME = 10000;
     private final Minecraft minecraft;
     private final ClipboardManager clipboardManager = new ClipboardManager();
@@ -321,8 +326,12 @@ public class KeyboardHandler {
                                 this.debugFeedbackTranslated("debug.inspect.server.entity");
                             });
                         } else {
-                            CompoundTag compoundTag2 = entity.saveWithoutId(new CompoundTag());
-                            this.copyCreateEntityCommand(resourceLocation, entity.position(), compoundTag2);
+                            try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(entity.problemPath(), LOGGER)) {
+                                TagValueOutput tagValueOutput = TagValueOutput.createWithContext(scopedCollector, entity.registryAccess());
+                                entity.saveWithoutId(tagValueOutput);
+                                this.copyCreateEntityCommand(resourceLocation, entity.position(), tagValueOutput.buildResult());
+                            }
+
                             this.debugFeedbackTranslated("debug.inspect.client.entity");
                         }
                     } else {

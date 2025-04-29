@@ -59,16 +59,12 @@ public class StonecutterScreen extends AbstractContainerScreen<StonecutterMenu> 
         guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BG_LOCATION, k, l, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
         int m = (int)(41.0F * this.scrollOffs);
         ResourceLocation resourceLocation = this.isScrollBarActive() ? SCROLLER_SPRITE : SCROLLER_DISABLED_SPRITE;
-        guiGraphics.depthTreeUp();
         guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, k + 119, l + 15 + m, 12, 15);
-        guiGraphics.depthTreeBack();
         int n = this.leftPos + 52;
         int o = this.topPos + 14;
         int p = this.startIndex + 12;
         this.renderButtons(guiGraphics, i, j, n, o, p);
-        guiGraphics.depthTreeUp();
         this.renderRecipes(guiGraphics, n, o, p);
-        guiGraphics.depthTreeBack();
     }
 
     @Override

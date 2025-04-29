@@ -4,7 +4,6 @@ import java.util.EnumSet;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -14,6 +13,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
@@ -32,9 +32,11 @@ import net.minecraft.world.entity.projectile.LargeFireball;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -164,15 +166,15 @@ public class Ghast extends Mob implements Enemy {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compoundTag) {
-        super.addAdditionalSaveData(compoundTag);
-        compoundTag.putByte("ExplosionPower", (byte)this.explosionPower);
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.putByte("ExplosionPower", (byte)this.explosionPower);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compoundTag) {
-        super.readAdditionalSaveData(compoundTag);
-        this.explosionPower = compoundTag.getByteOr("ExplosionPower", (byte)1);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        this.explosionPower = valueInput.getByteOr("ExplosionPower", (byte)1);
     }
 
     @Override
@@ -270,7 +272,7 @@ public class Ghast extends Mob implements Enemy {
             AABB aABB2 = aABB.move(vec3);
             if (this.careful) {
                 for (BlockPos blockPos : BlockPos.betweenClosed(aABB2.inflate(1.0))) {
-                    if (!this.blockTraversalPossible(this.ghast.level(), blockPos, false, false)) {
+                    if (!this.blockTraversalPossible(this.ghast.level(), null, null, blockPos, false, false)) {
                         return false;
                     }
                 }
@@ -281,23 +283,43 @@ public class Ghast extends Mob implements Enemy {
             Vec3 vec32 = this.ghast.position();
             Vec3 vec33 = vec32.add(vec3);
             return BlockGetter.forEachBlockIntersectedBetween(
-                vec32, vec33, aABB2, (blockPos, i) -> aABB.intersects(blockPos) ? true : this.blockTraversalPossible(this.ghast.level(), blockPos, bl, bl2)
+                vec32,
+                vec33,
+                aABB2,
+                (blockPos, i) -> aABB.intersects(blockPos) ? true : this.blockTraversalPossible(this.ghast.level(), vec32, vec33, blockPos, bl, bl2)
             );
         }
 
-        private boolean blockTraversalPossible(BlockGetter blockGetter, BlockPos blockPos, boolean bl, boolean bl2) {
+        private boolean blockTraversalPossible(BlockGetter blockGetter, @Nullable Vec3 vec3, @Nullable Vec3 vec32, BlockPos blockPos, boolean bl, boolean bl2) {
             BlockState blockState = blockGetter.getBlockState(blockPos);
             if (blockState.isAir()) {
                 return true;
-            } else if (!this.careful) {
-                return blockState.getCollisionShape(blockGetter, blockPos).isEmpty();
-            } else if (blockState.is(Blocks.WATER)) {
-                return bl;
-            } else if (blockState.is(Blocks.LAVA)) {
-                return bl2;
-            } else {
-                return blockState.is(BlockTags.HAPPY_GHAST_AVOIDS) ? false : blockState.getCollisionShape(blockGetter, blockPos).isEmpty();
             }
+
+            boolean bl3 = vec3 != null && vec32 != null;
+            boolean bl4 = bl3
+                ? !this.ghast.collidedWithShapeMovingFrom(vec3, vec32, blockState.getCollisionShape(blockGetter, blockPos).move(new Vec3(blockPos)).toAabbs())
+                : blockState.getCollisionShape(blockGetter, blockPos).isEmpty();
+            if (!this.careful) {
+                return bl4;
+            }
+
+            if (blockState.is(BlockTags.HAPPY_GHAST_AVOIDS)) {
+                return false;
+            }
+
+            FluidState fluidState = blockGetter.getFluidState(blockPos);
+            if (!fluidState.isEmpty() && (!bl3 || this.ghast.collidedWithFluid(fluidState, blockPos, vec3, vec32))) {
+                if (fluidState.is(FluidTags.WATER)) {
+                    return bl;
+                }
+
+                if (fluidState.is(FluidTags.LAVA)) {
+                    return bl2;
+                }
+            }
+
+            return bl4;
         }
     }
 
@@ -464,7 +486,7 @@ public class Ghast extends Mob implements Enemy {
         @Nullable
         private static Vec3 chooseRandomPositionWithRestriction(Mob mob, Vec3 vec3, RandomSource randomSource) {
             Vec3 vec32 = chooseRandomPosition(vec3, randomSource);
-            return mob.hasRestriction() && !mob.isWithinRestriction(vec32) ? null : vec32;
+            return mob.hasHome() && !mob.isWithinHome(vec32) ? null : vec32;
         }
     }
 }

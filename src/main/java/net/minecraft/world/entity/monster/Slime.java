@@ -6,7 +6,6 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -44,6 +43,8 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.PlayerTeam;
 
@@ -112,17 +113,17 @@ public class Slime extends Mob implements Enemy {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compoundTag) {
-        super.addAdditionalSaveData(compoundTag);
-        compoundTag.putInt("Size", this.getSize() - 1);
-        compoundTag.putBoolean("wasOnGround", this.wasOnGround);
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.putInt("Size", this.getSize() - 1);
+        valueOutput.putBoolean("wasOnGround", this.wasOnGround);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compoundTag) {
-        this.setSize(compoundTag.getIntOr("Size", 0) + 1, false);
-        super.readAdditionalSaveData(compoundTag);
-        this.wasOnGround = compoundTag.getBooleanOr("wasOnGround", false);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        this.setSize(valueInput.getIntOr("Size", 0) + 1, false);
+        super.readAdditionalSaveData(valueInput);
+        this.wasOnGround = valueInput.getBooleanOr("wasOnGround", false);
     }
 
     public boolean isTiny() {

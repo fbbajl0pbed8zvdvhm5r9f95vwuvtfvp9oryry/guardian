@@ -9,6 +9,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSyntaxException;
+import com.google.gson.Strictness;
 import com.google.gson.internal.Streams;
 import com.google.gson.reflect.TypeToken;
 import com.google.gson.stream.JsonReader;
@@ -434,39 +435,34 @@ public class GsonHelper {
         return string;
     }
 
-    @Nullable
-    public static <T> T fromNullableJson(Gson gson, Reader reader, Class<T> class_, boolean bl) {
+    public static <T> T fromJson(Gson gson, Reader reader, Class<T> class_) {
         try {
             JsonReader jsonReader = new JsonReader(reader);
-            jsonReader.setLenient(bl);
-            return gson.getAdapter(class_).read(jsonReader);
+            jsonReader.setStrictness(Strictness.STRICT);
+            T object = gson.getAdapter(class_).read(jsonReader);
+            if (object == null) {
+                throw new JsonParseException("JSON data was null or empty");
+            } else {
+                return object;
+            }
         } catch (IOException iOException) {
             throw new JsonParseException(iOException);
         }
     }
 
-    public static <T> T fromJson(Gson gson, Reader reader, Class<T> class_, boolean bl) {
-        T object = fromNullableJson(gson, reader, class_, bl);
-        if (object == null) {
-            throw new JsonParseException("JSON data was null or empty");
-        } else {
-            return object;
-        }
-    }
-
     @Nullable
-    public static <T> T fromNullableJson(Gson gson, Reader reader, TypeToken<T> typeToken, boolean bl) {
+    public static <T> T fromNullableJson(Gson gson, Reader reader, TypeToken<T> typeToken) {
         try {
             JsonReader jsonReader = new JsonReader(reader);
-            jsonReader.setLenient(bl);
+            jsonReader.setStrictness(Strictness.STRICT);
             return gson.getAdapter(typeToken).read(jsonReader);
         } catch (IOException iOException) {
             throw new JsonParseException(iOException);
         }
     }
 
-    public static <T> T fromJson(Gson gson, Reader reader, TypeToken<T> typeToken, boolean bl) {
-        T object = fromNullableJson(gson, reader, typeToken, bl);
+    public static <T> T fromJson(Gson gson, Reader reader, TypeToken<T> typeToken) {
+        T object = fromNullableJson(gson, reader, typeToken);
         if (object == null) {
             throw new JsonParseException("JSON data was null or empty");
         } else {
@@ -475,50 +471,20 @@ public class GsonHelper {
     }
 
     @Nullable
-    public static <T> T fromNullableJson(Gson gson, String string, TypeToken<T> typeToken, boolean bl) {
-        return fromNullableJson(gson, new StringReader(string), typeToken, bl);
-    }
-
-    public static <T> T fromJson(Gson gson, String string, Class<T> class_, boolean bl) {
-        return fromJson(gson, new StringReader(string), class_, bl);
-    }
-
-    @Nullable
-    public static <T> T fromNullableJson(Gson gson, String string, Class<T> class_, boolean bl) {
-        return fromNullableJson(gson, new StringReader(string), class_, bl);
-    }
-
-    public static <T> T fromJson(Gson gson, Reader reader, TypeToken<T> typeToken) {
-        return fromJson(gson, reader, typeToken, false);
-    }
-
-    @Nullable
     public static <T> T fromNullableJson(Gson gson, String string, TypeToken<T> typeToken) {
-        return fromNullableJson(gson, string, typeToken, false);
-    }
-
-    public static <T> T fromJson(Gson gson, Reader reader, Class<T> class_) {
-        return fromJson(gson, reader, class_, false);
+        return fromNullableJson(gson, new StringReader(string), typeToken);
     }
 
     public static <T> T fromJson(Gson gson, String string, Class<T> class_) {
-        return fromJson(gson, string, class_, false);
-    }
-
-    public static JsonObject parse(String string, boolean bl) {
-        return parse(new StringReader(string), bl);
-    }
-
-    public static JsonObject parse(Reader reader, boolean bl) {
-        return fromJson(GSON, reader, JsonObject.class, bl);
+        return fromJson(gson, new StringReader(string), class_);
     }
 
     public static JsonObject parse(String string) {
-        return parse(string, false);
+        return parse(new StringReader(string));
     }
 
     public static JsonObject parse(Reader reader) {
-        return parse(reader, false);
+        return fromJson(GSON, reader, JsonObject.class);
     }
 
     public static JsonArray parseArray(String string) {
@@ -526,7 +492,7 @@ public class GsonHelper {
     }
 
     public static JsonArray parseArray(Reader reader) {
-        return fromJson(GSON, reader, JsonArray.class, false);
+        return fromJson(GSON, reader, JsonArray.class);
     }
 
     public static String toStableString(JsonElement jsonElement) {

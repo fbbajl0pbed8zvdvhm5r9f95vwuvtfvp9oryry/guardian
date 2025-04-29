@@ -21,6 +21,7 @@ import net.minecraft.client.NarratorStatus;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.TabOrderedElement;
@@ -58,6 +59,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     private static final ResourceLocation INWORLD_MENU_BACKGROUND = ResourceLocation.withDefaultNamespace("textures/gui/inworld_menu_background.png");
     public static final ResourceLocation INWORLD_HEADER_SEPARATOR = ResourceLocation.withDefaultNamespace("textures/gui/inworld_header_separator.png");
     public static final ResourceLocation INWORLD_FOOTER_SEPARATOR = ResourceLocation.withDefaultNamespace("textures/gui/inworld_footer_separator.png");
+    protected static final float FADE_IN_TIME = 2000.0F;
     protected final Component title;
     private final List<GuiEventListener> children = Lists.newArrayList();
     private final List<NarratableEntry> narratables = Lists.newArrayList();
@@ -320,6 +322,14 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         this.setInitialFocus();
     }
 
+    protected void fadeWidgets(float f) {
+        for (GuiEventListener guiEventListener : this.children()) {
+            if (guiEventListener instanceof AbstractWidget abstractWidget) {
+                abstractWidget.setAlpha(f);
+            }
+        }
+    }
+
     @Override
     public List<? extends GuiEventListener> children() {
         return this.children;
@@ -343,9 +353,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         }
 
         this.renderBlurredBackground(guiGraphics);
-        guiGraphics.depthTreeUp();
         this.renderMenuBackground(guiGraphics);
-        guiGraphics.depthTreeBack();
     }
 
     protected void renderBlurredBackground(GuiGraphics guiGraphics) {

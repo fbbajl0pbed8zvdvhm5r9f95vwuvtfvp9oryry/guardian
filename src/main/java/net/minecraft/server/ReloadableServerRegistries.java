@@ -89,7 +89,7 @@ public class ReloadableServerRegistries {
         ProblemReporter.Collector collector = new ProblemReporter.Collector();
         ValidationContext validationContext = new ValidationContext(collector, LootContextParamSets.ALL_PARAMS, provider);
         LootDataType.values().forEach(lootDataType -> validateRegistry(validationContext, (LootDataType<?>)lootDataType, provider));
-        collector.get().forEach((string, string2) -> LOGGER.warn("Found loot table element validation problem in {}: {}", string, string2));
+        collector.forEach((string, problem) -> LOGGER.warn("Found loot table element validation problem in {}: {}", string, problem.description()));
     }
 
     private static LayeredRegistryAccess<RegistryLayer> createUpdatedRegistries(

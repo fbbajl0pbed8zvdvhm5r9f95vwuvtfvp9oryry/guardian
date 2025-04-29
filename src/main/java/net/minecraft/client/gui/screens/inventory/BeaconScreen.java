@@ -123,8 +123,8 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
 
     @Override
     protected void renderLabels(GuiGraphics guiGraphics, int i, int j) {
-        guiGraphics.drawCenteredString(this.font, PRIMARY_EFFECT_LABEL, 62, 10, 14737632);
-        guiGraphics.drawCenteredString(this.font, SECONDARY_EFFECT_LABEL, 169, 10, 14737632);
+        guiGraphics.drawCenteredString(this.font, PRIMARY_EFFECT_LABEL, 62, 10, -2039584);
+        guiGraphics.drawCenteredString(this.font, SECONDARY_EFFECT_LABEL, 169, 10, -2039584);
     }
 
     @Override
@@ -132,13 +132,11 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
         int k = (this.width - this.imageWidth) / 2;
         int l = (this.height - this.imageHeight) / 2;
         guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BEACON_LOCATION, k, l, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
-        guiGraphics.depthTreeUp();
         guiGraphics.renderItem(new ItemStack(Items.NETHERITE_INGOT), k + 20, l + 109);
         guiGraphics.renderItem(new ItemStack(Items.EMERALD), k + 41, l + 109);
         guiGraphics.renderItem(new ItemStack(Items.DIAMOND), k + 41 + 22, l + 109);
         guiGraphics.renderItem(new ItemStack(Items.GOLD_INGOT), k + 42 + 44, l + 109);
         guiGraphics.renderItem(new ItemStack(Items.IRON_INGOT), k + 42 + 66, l + 109);
-        guiGraphics.depthTreeBack();
     }
 
     @Override
@@ -268,9 +266,7 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
             }
 
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, this.getX(), this.getY(), this.width, this.height);
-            guiGraphics.depthTreeUp();
             this.renderIcon(guiGraphics);
-            guiGraphics.depthTreeBack();
         }
 
         protected abstract void renderIcon(GuiGraphics guiGraphics);

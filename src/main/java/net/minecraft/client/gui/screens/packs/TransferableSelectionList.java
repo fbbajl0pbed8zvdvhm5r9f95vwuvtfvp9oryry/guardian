@@ -63,11 +63,8 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
             int p = this.getRight() - 6 - 1;
             int q = i - 2;
             int r = i + k + 2;
-            guiGraphics.depthTreeDown();
             guiGraphics.fill(o, q, p, r, l);
-            guiGraphics.depthTreeUp();
             guiGraphics.fill(o + 1, q + 1, p - 1, r - 1, m);
-            guiGraphics.depthTreeBack(2);
         } else {
             super.renderSelection(guiGraphics, i, j, k, l, m);
         }
@@ -146,18 +143,14 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
         public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
             PackCompatibility packCompatibility = this.pack.getCompatibility();
             if (!packCompatibility.isCompatible()) {
-                guiGraphics.depthTreeDown();
                 int p = k + l - 3 - (this.parent.scrollbarVisible() ? 7 : 0);
                 guiGraphics.fill(k - 1, j - 1, p, j + m + 1, -8978432);
-                guiGraphics.depthTreeBack();
             }
 
-            guiGraphics.depthTreePushCheckpoint();
             guiGraphics.blit(RenderPipelines.GUI_TEXTURED, this.pack.getIconTexture(), k, j, 0.0F, 0.0F, 32, 32, 32, 32);
             FormattedCharSequence formattedCharSequence = this.nameDisplayCache;
             MultiLineLabel multiLineLabel = this.descriptionDisplayCache;
             if (this.showHoverOverlay() && (this.minecraft.options.touchscreen().get() || bl || this.parent.getSelected() == this && this.parent.isFocused())) {
-                guiGraphics.depthTreeUp();
                 guiGraphics.fill(k, j, k + 32, j + 32, -1601138544);
                 int q = n - k;
                 int r = o - j;
@@ -166,7 +159,6 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
                     multiLineLabel = this.incompatibleDescriptionDisplayCache;
                 }
 
-                guiGraphics.depthTreeUp();
                 if (this.pack.canSelect()) {
                     if (q < 32) {
                         guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, TransferableSelectionList.SELECT_HIGHLIGHTED_SPRITE, k, j, 32, 32);
@@ -200,8 +192,7 @@ public class TransferableSelectionList extends ObjectSelectionList<TransferableS
                 }
             }
 
-            guiGraphics.depthTreeBackToCheckpoint();
-            guiGraphics.drawString(this.minecraft.font, formattedCharSequence, k + 32 + 2, j + 1, 16777215);
+            guiGraphics.drawString(this.minecraft.font, formattedCharSequence, k + 32 + 2, j + 1, -1);
             multiLineLabel.renderLeftAligned(guiGraphics, k + 32 + 2, j + 12, 10, -8355712);
         }
 

@@ -356,7 +356,7 @@ public abstract class RecipeProvider {
     protected void dryGhast(ItemLike itemLike) {
         this.shaped(RecipeCategory.BUILDING_BLOCKS, itemLike, 1)
             .define('#', Items.GHAST_TEAR)
-            .define('X', Items.BONE_BLOCK)
+            .define('X', Items.SOUL_SAND)
             .pattern("###")
             .pattern("#X#")
             .pattern("###")

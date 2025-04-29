@@ -5,7 +5,6 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.ImmutableMap.Builder;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -21,6 +20,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
+import net.minecraft.util.StrictJsonParser;
 import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.util.profiling.Zone;
 import org.slf4j.Logger;
@@ -121,9 +121,9 @@ public class GpuWarnlistManager extends SimplePreparableReloadListener<GpuWarnli
             Zone zone = profilerFiller.zone("parse_json");
             Reader reader = resourceManager.openAsReader(GPU_WARNLIST_LOCATION);
         ) {
-            return JsonParser.parseReader(reader).getAsJsonObject();
+            return StrictJsonParser.parse(reader).getAsJsonObject();
         } catch (IOException | JsonSyntaxException exception) {
-            LOGGER.warn("Failed to load GPU warnlist");
+            LOGGER.warn("Failed to load GPU warnlist", exception);
             return null;
         }
     }

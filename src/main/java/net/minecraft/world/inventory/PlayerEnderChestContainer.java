@@ -1,13 +1,13 @@
 package net.minecraft.world.inventory;
 
 import javax.annotation.Nullable;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
+import net.minecraft.world.ItemStackWithSlot;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.EnderChestBlockEntity;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class PlayerEnderChestContainer extends SimpleContainer {
     @Nullable
@@ -25,35 +25,25 @@ public class PlayerEnderChestContainer extends SimpleContainer {
         return this.activeChest == enderChestBlockEntity;
     }
 
-    @Override
-    public void fromTag(ListTag listTag, HolderLookup.Provider provider) {
+    public void fromSlots(ValueInput.TypedInputList<ItemStackWithSlot> typedInputList) {
         for (int i = 0; i < this.getContainerSize(); i++) {
             this.setItem(i, ItemStack.EMPTY);
         }
 
-        for (int j = 0; j < listTag.size(); j++) {
-            CompoundTag compoundTag = listTag.getCompoundOrEmpty(j);
-            int k = compoundTag.getByteOr("Slot", (byte)0) & 255;
-            if (k >= 0 && k < this.getContainerSize()) {
-                this.setItem(k, ItemStack.parse(provider, compoundTag).orElse(ItemStack.EMPTY));
+        for (ItemStackWithSlot itemStackWithSlot : typedInputList) {
+            if (itemStackWithSlot.isValidInContainer(this.getContainerSize())) {
+                this.setItem(itemStackWithSlot.slot(), itemStackWithSlot.stack());
             }
         }
     }
 
-    @Override
-    public ListTag createTag(HolderLookup.Provider provider) {
-        ListTag listTag = new ListTag();
-
+    public void storeAsSlots(ValueOutput.TypedOutputList<ItemStackWithSlot> typedOutputList) {
         for (int i = 0; i < this.getContainerSize(); i++) {
             ItemStack itemStack = this.getItem(i);
             if (!itemStack.isEmpty()) {
-                CompoundTag compoundTag = new CompoundTag();
-                compoundTag.putByte("Slot", (byte)i);
-                listTag.add(itemStack.save(provider, compoundTag));
+                typedOutputList.add(new ItemStackWithSlot(i, itemStack));
             }
         }
-
-        return listTag;
     }
 
     @Override

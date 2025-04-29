@@ -102,17 +102,17 @@ public class OptimizeWorldScreen extends Screen {
     @Override
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
         super.render(guiGraphics, i, j, f);
-        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 20, 16777215);
+        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 20, -1);
         int k = this.width / 2 - 150;
         int l = this.width / 2 + 150;
         int m = this.height / 4 + 100;
         int n = m + 10;
-        guiGraphics.drawCenteredString(this.font, this.upgrader.getStatus(), this.width / 2, m - 9 - 2, 10526880);
+        guiGraphics.drawCenteredString(this.font, this.upgrader.getStatus(), this.width / 2, m - 9 - 2, -6250336);
         if (this.upgrader.getTotalChunks() > 0) {
             guiGraphics.fill(k - 1, m - 1, l + 1, n + 1, -16777216);
-            guiGraphics.drawString(this.font, Component.translatable("optimizeWorld.info.converted", this.upgrader.getConverted()), k, 40, 10526880);
-            guiGraphics.drawString(this.font, Component.translatable("optimizeWorld.info.skipped", this.upgrader.getSkipped()), k, 40 + 9 + 3, 10526880);
-            guiGraphics.drawString(this.font, Component.translatable("optimizeWorld.info.total", this.upgrader.getTotalChunks()), k, 40 + (9 + 3) * 2, 10526880);
+            guiGraphics.drawString(this.font, Component.translatable("optimizeWorld.info.converted", this.upgrader.getConverted()), k, 40, -6250336);
+            guiGraphics.drawString(this.font, Component.translatable("optimizeWorld.info.skipped", this.upgrader.getSkipped()), k, 40 + 9 + 3, -6250336);
+            guiGraphics.drawString(this.font, Component.translatable("optimizeWorld.info.total", this.upgrader.getTotalChunks()), k, 40 + (9 + 3) * 2, -6250336);
             int o = 0;
 
             for (ResourceKey<Level> resourceKey : this.upgrader.levels()) {
@@ -124,8 +124,8 @@ public class OptimizeWorldScreen extends Screen {
             int q = this.upgrader.getConverted() + this.upgrader.getSkipped();
             Component component = Component.translatable("optimizeWorld.progress.counter", q, this.upgrader.getTotalChunks());
             Component component2 = Component.translatable("optimizeWorld.progress.percentage", Mth.floor(this.upgrader.getProgress() * 100.0F));
-            guiGraphics.drawCenteredString(this.font, component, this.width / 2, m + 2 * 9 + 2, 10526880);
-            guiGraphics.drawCenteredString(this.font, component2, this.width / 2, m + (n - m) / 2 - 9 / 2, 10526880);
+            guiGraphics.drawCenteredString(this.font, component, this.width / 2, m + 2 * 9 + 2, -6250336);
+            guiGraphics.drawCenteredString(this.font, component2, this.width / 2, m + (n - m) / 2 - 9 / 2, -6250336);
         }
     }
 }

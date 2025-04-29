@@ -235,9 +235,9 @@ public class PresetFlatWorldScreen extends Screen {
     @Override
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
         super.render(guiGraphics, i, j, f);
-        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 8, 16777215);
-        guiGraphics.drawString(this.font, this.shareText, 51, 30, 10526880);
-        guiGraphics.drawString(this.font, this.listText, 51, 68, 10526880);
+        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 8, -1);
+        guiGraphics.drawString(this.font, this.shareText, 51, 30, -6250336);
+        guiGraphics.drawString(this.font, this.listText, 51, 68, -6250336);
         this.export.render(guiGraphics, i, j, f);
     }
 

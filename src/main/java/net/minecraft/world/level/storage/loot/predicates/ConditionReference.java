@@ -6,6 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.ValidationContext;
 import org.slf4j.Logger;
@@ -25,16 +26,17 @@ public record ConditionReference(ResourceKey<LootItemCondition> name) implements
     @Override
     public void validate(ValidationContext validationContext) {
         if (!validationContext.allowsReferences()) {
-            validationContext.reportProblem("Uses reference to " + this.name.location() + ", but references are not allowed");
+            validationContext.reportProblem(new ValidationContext.ReferenceNotAllowedProblem(this.name));
         } else if (validationContext.hasVisitedElement(this.name)) {
-            validationContext.reportProblem("Condition " + this.name.location() + " is recursively called");
+            validationContext.reportProblem(new ValidationContext.RecursiveReferenceProblem(this.name));
         } else {
             LootItemCondition.super.validate(validationContext);
             validationContext.resolver()
                 .get(this.name)
                 .ifPresentOrElse(
-                    reference -> reference.value().validate(validationContext.enterElement(".{" + this.name.location() + "}", this.name)),
-                    () -> validationContext.reportProblem("Unknown condition table called " + this.name.location())
+                    reference -> reference.value()
+                        .validate(validationContext.enterElement(new ProblemReporter.ElementReferencePathElement(this.name), this.name)),
+                    () -> validationContext.reportProblem(new ValidationContext.MissingReferenceProblem(this.name))
                 );
         }
     }
