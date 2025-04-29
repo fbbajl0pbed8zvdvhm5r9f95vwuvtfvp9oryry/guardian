@@ -4,7 +4,6 @@ import com.google.common.collect.ImmutableList;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.internal.Streams;
-import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
 import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
@@ -30,6 +29,7 @@ import net.minecraft.Util;
 import net.minecraft.network.chat.FilterMask;
 import net.minecraft.server.dedicated.DedicatedServerProperties;
 import net.minecraft.util.GsonHelper;
+import net.minecraft.util.LenientJsonParser;
 import net.minecraft.util.StringUtil;
 import net.minecraft.util.thread.ConsecutiveExecutor;
 import org.slf4j.Logger;
@@ -144,7 +144,7 @@ public abstract class ServerTextFilter implements AutoCloseable {
             }
 
             try {
-                var5 = Streams.parse(new JsonReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8))).getAsJsonObject();
+                var5 = LenientJsonParser.parse(new InputStreamReader(inputStream, StandardCharsets.UTF_8)).getAsJsonObject();
             } finally {
                 this.drainStream(inputStream);
             }

@@ -70,7 +70,7 @@ public class InventoryScreen extends AbstractRecipeBookScreen<InventoryMenu> {
 
     @Override
     protected void renderLabels(GuiGraphics guiGraphics, int i, int j) {
-        guiGraphics.drawString(this.font, this.title, this.titleLabelX, this.titleLabelY, 4210752, false);
+        guiGraphics.drawString(this.font, this.title, this.titleLabelX, this.titleLabelY, -12566464, false);
     }
 
     @Override

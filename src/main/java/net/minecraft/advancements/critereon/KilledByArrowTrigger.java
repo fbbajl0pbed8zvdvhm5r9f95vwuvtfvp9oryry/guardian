@@ -111,7 +111,7 @@ public class KilledByArrowTrigger extends SimpleCriterionTrigger<KilledByArrowTr
         @Override
         public void validate(CriterionValidator criterionValidator) {
             SimpleCriterionTrigger.SimpleInstance.super.validate(criterionValidator);
-            criterionValidator.validateEntities(this.victims, ".victims");
+            criterionValidator.validateEntities(this.victims, "victims");
         }
     }
 }

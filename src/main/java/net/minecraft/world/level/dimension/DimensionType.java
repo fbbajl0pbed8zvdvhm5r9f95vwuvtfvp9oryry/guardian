@@ -1,8 +1,6 @@
 package net.minecraft.world.level.dimension;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
-import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.nio.file.Path;
@@ -97,27 +95,6 @@ public record DimensionType(
         if (minY % 16 != 0) {
             throw new IllegalStateException("min_y has to be a multiple of 16");
         }
-    }
-
-    @Deprecated
-    public static DataResult<ResourceKey<Level>> parseLegacy(Dynamic<?> dynamic) {
-        Optional<Number> optional = dynamic.asNumber().result();
-        if (optional.isPresent()) {
-            int i = optional.get().intValue();
-            if (i == -1) {
-                return DataResult.success(Level.NETHER);
-            }
-
-            if (i == 0) {
-                return DataResult.success(Level.OVERWORLD);
-            }
-
-            if (i == 1) {
-                return DataResult.success(Level.END);
-            }
-        }
-
-        return Level.RESOURCE_KEY_CODEC.parse(dynamic);
     }
 
     public static double getTeleportationScale(DimensionType dimensionType, DimensionType dimensionType2) {

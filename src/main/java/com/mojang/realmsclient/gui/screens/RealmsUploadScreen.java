@@ -164,11 +164,8 @@ public class RealmsUploadScreen extends RealmsScreen implements RealmsWorldUploa
         }
 
         if (this.uploadStatus.uploadStarted() && !this.cancelled) {
-            guiGraphics.depthTreePushCheckpoint();
             this.drawProgressBar(guiGraphics);
-            guiGraphics.depthTreeUp();
             this.drawUploadSpeed(guiGraphics);
-            guiGraphics.depthTreeBackToCheckpoint();
         }
 
         Component[] components = this.errorMessage;
@@ -185,9 +182,7 @@ public class RealmsUploadScreen extends RealmsScreen implements RealmsWorldUploa
         int i = (this.width - 200) / 2;
         int j = i + (int)Math.round(200.0 * d);
         guiGraphics.fill(i - 1, 79, j + 1, 96, -1);
-        guiGraphics.depthTreeUp();
         guiGraphics.fill(i, 80, j, 95, -8355712);
-        guiGraphics.depthTreeUp();
         guiGraphics.drawCenteredString(this.font, Component.translatable("mco.upload.percent", this.progress), this.width / 2, 84, -1);
     }
 

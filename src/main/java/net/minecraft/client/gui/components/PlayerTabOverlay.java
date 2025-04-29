@@ -26,6 +26,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.numbers.NumberFormat;
 import net.minecraft.network.chat.numbers.StyledFormat;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
@@ -177,7 +178,6 @@ public class PlayerTabOverlay {
 
         if (list3 != null) {
             guiGraphics.fill(i / 2 - x / 2 - 1, w - 1, i / 2 + x / 2 + 1, w + list3.size() * 9, Integer.MIN_VALUE);
-            guiGraphics.depthTreeUp();
 
             for (FormattedCharSequence formattedCharSequence3 : list3) {
                 int y = this.minecraft.font.width(formattedCharSequence3);
@@ -185,12 +185,10 @@ public class PlayerTabOverlay {
                 w += 9;
             }
 
-            guiGraphics.depthTreeBack();
             w++;
         }
 
         guiGraphics.fill(i / 2 - x / 2 - 1, w - 1, i / 2 + x / 2 + 1, w + p * 9, Integer.MIN_VALUE);
-        guiGraphics.depthTreeUp();
         int z = this.minecraft.options.getBackgroundColor(553648127);
 
         for (int ab = 0; ab < o; ab++) {
@@ -202,7 +200,6 @@ public class PlayerTabOverlay {
             if (ab < list.size()) {
                 PlayerInfo playerInfo2 = list.get(ab);
                 PlayerTabOverlay.ScoreDisplayEntry scoreDisplayEntry = list2.get(ab);
-                guiGraphics.depthTreeUp();
                 GameProfile gameProfile = playerInfo2.getProfile();
                 if (bl) {
                     Player player = this.minecraft.level.getPlayerByUUID(gameProfile.getId());
@@ -221,23 +218,18 @@ public class PlayerTabOverlay {
                 }
 
                 this.renderPingIcon(guiGraphics, u, db - (bl ? 9 : 0), eb, playerInfo2);
-                guiGraphics.depthTreeBack();
             }
         }
 
-        guiGraphics.depthTreeBack();
         if (list4 != null) {
             w += p * 9 + 1;
             guiGraphics.fill(i / 2 - x / 2 - 1, w - 1, i / 2 + x / 2 + 1, w + list4.size() * 9, Integer.MIN_VALUE);
-            guiGraphics.depthTreeUp();
 
             for (FormattedCharSequence formattedCharSequence4 : list4) {
                 int hb = this.minecraft.font.width(formattedCharSequence4);
                 guiGraphics.drawString(this.minecraft.font, formattedCharSequence4, i / 2 - hb / 2, w, -1);
                 w += 9;
             }
-
-            guiGraphics.depthTreeBack();
         }
     }
 
@@ -266,7 +258,7 @@ public class PlayerTabOverlay {
         if (objective.getRenderType() == ObjectiveCriteria.RenderType.HEARTS) {
             this.renderTablistHearts(i, j, k, uUID, guiGraphics, scoreDisplayEntry.score);
         } else if (scoreDisplayEntry.formattedScore != null) {
-            guiGraphics.drawString(this.minecraft.font, scoreDisplayEntry.formattedScore, k - scoreDisplayEntry.scoreWidth, i, 16777215);
+            guiGraphics.drawString(this.minecraft.font, scoreDisplayEntry.formattedScore, k - scoreDisplayEntry.scoreWidth, i, -1);
         }
     }
 
@@ -290,7 +282,7 @@ public class PlayerTabOverlay {
                     component2 = Component.literal(Float.toString(g));
                 }
 
-                guiGraphics.drawString(this.minecraft.font, component2, (k + j - this.minecraft.font.width(component2)) / 2, i, p);
+                guiGraphics.drawString(this.minecraft.font, component2, (k + j - this.minecraft.font.width(component2)) / 2, i, ARGB.opaque(p));
             } else {
                 ResourceLocation resourceLocation = bl ? HEART_CONTAINER_BLINKING_SPRITE : HEART_CONTAINER_SPRITE;
 

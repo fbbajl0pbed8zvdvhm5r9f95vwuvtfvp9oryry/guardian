@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.monster;
 
 import com.google.common.annotations.VisibleForTesting;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -13,6 +12,8 @@ import net.minecraft.world.entity.ConversionParams;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class Skeleton extends AbstractSkeleton {
     private static final int TOTAL_CONVERSION_TIME = 300;
@@ -70,15 +71,15 @@ public class Skeleton extends AbstractSkeleton {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compoundTag) {
-        super.addAdditionalSaveData(compoundTag);
-        compoundTag.putInt("StrayConversionTime", this.isFreezeConverting() ? this.conversionTime : -1);
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.putInt("StrayConversionTime", this.isFreezeConverting() ? this.conversionTime : -1);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compoundTag) {
-        super.readAdditionalSaveData(compoundTag);
-        int i = compoundTag.getIntOr("StrayConversionTime", -1);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        int i = valueInput.getIntOr("StrayConversionTime", -1);
         if (i != -1) {
             this.startFreezeConversion(i);
         } else {

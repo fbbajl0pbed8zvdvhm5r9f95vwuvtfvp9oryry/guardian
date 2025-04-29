@@ -24,6 +24,7 @@ import net.minecraft.client.gui.components.FocusableTextWidget;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.components.tabs.GridLayoutTab;
 import net.minecraft.client.gui.layouts.GridLayout;
+import net.minecraft.client.gui.layouts.LayoutSettings;
 import net.minecraft.client.gui.layouts.SpacerElement;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
 import net.minecraft.network.chat.CommonComponents;
@@ -97,7 +98,9 @@ class RealmsSubscriptionTab extends GridLayoutTab implements RealmsConfiguration
                 .build()
         );
         rowHelper.addChild(SpacerElement.height(2));
-        this.subscriptionInfo = rowHelper.addChild(new FocusableTextWidget(200, Component.empty(), font, false, false, 4));
+        this.subscriptionInfo = rowHelper.addChild(
+            new FocusableTextWidget(200, Component.empty(), font, true, true, 4), LayoutSettings.defaults().alignHorizontallyCenter()
+        );
         this.subscriptionInfo.setMaxWidth(200);
         this.subscriptionInfo.setCentered(false);
         this.updateData(realmsServer);
@@ -178,7 +181,7 @@ class RealmsSubscriptionTab extends GridLayoutTab implements RealmsConfiguration
 
         this.daysLeftWidget.setMessage(this.daysLeft);
         boolean bl = RealmsMainScreen.isSnapshot() && realmsServer.parentWorldName != null;
-        this.deleteButton.active = !realmsServer.expired;
+        this.deleteButton.active = realmsServer.expired;
         if (bl) {
             this.subscriptionInfo.setMessage(Component.translatable("mco.snapshot.subscription.info", realmsServer.parentWorldName));
         } else {

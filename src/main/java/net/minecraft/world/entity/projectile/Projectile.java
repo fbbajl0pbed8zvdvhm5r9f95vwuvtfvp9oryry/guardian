@@ -8,7 +8,6 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
@@ -30,6 +29,8 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
@@ -82,13 +83,13 @@ public abstract class Projectile extends Entity implements TraceableEntity {
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compoundTag) {
-        compoundTag.storeNullable("Owner", UUIDUtil.CODEC, this.ownerUUID);
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        valueOutput.storeNullable("Owner", UUIDUtil.CODEC, this.ownerUUID);
         if (this.leftOwner) {
-            compoundTag.putBoolean("LeftOwner", true);
+            valueOutput.putBoolean("LeftOwner", true);
         }
 
-        compoundTag.putBoolean("HasBeenShot", this.hasBeenShot);
+        valueOutput.putBoolean("HasBeenShot", this.hasBeenShot);
     }
 
     protected boolean ownedBy(Entity entity) {
@@ -96,10 +97,10 @@ public abstract class Projectile extends Entity implements TraceableEntity {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compoundTag) {
-        this.setOwnerThroughUUID(compoundTag.read("Owner", UUIDUtil.CODEC).orElse(null));
-        this.leftOwner = compoundTag.getBooleanOr("LeftOwner", false);
-        this.hasBeenShot = compoundTag.getBooleanOr("HasBeenShot", false);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        this.setOwnerThroughUUID(valueInput.read("Owner", UUIDUtil.CODEC).orElse(null));
+        this.leftOwner = valueInput.getBooleanOr("LeftOwner", false);
+        this.hasBeenShot = valueInput.getBooleanOr("HasBeenShot", false);
     }
 
     protected void setOwnerThroughUUID(@Nullable UUID uUID) {

@@ -72,7 +72,7 @@ public abstract class TrackedWaypoint implements Waypoint {
 
     public abstract double yawAngleToCamera(Level level, TrackedWaypoint.Camera camera);
 
-    public abstract int pitchDirectionToCamera(Level level, TrackedWaypoint.Projector projector);
+    public abstract TrackedWaypoint.PitchDirection pitchDirectionToCamera(Level level, TrackedWaypoint.Projector projector);
 
     public abstract double distanceSquared(Entity entity);
 
@@ -113,12 +113,12 @@ public abstract class TrackedWaypoint implements Waypoint {
         }
 
         @Override
-        public int pitchDirectionToCamera(Level level, TrackedWaypoint.Projector projector) {
+        public TrackedWaypoint.PitchDirection pitchDirectionToCamera(Level level, TrackedWaypoint.Projector projector) {
             double d = projector.projectHorizonToScreen();
             if (d < -1.0) {
-                return -1;
+                return TrackedWaypoint.PitchDirection.DOWN;
             } else {
-                return d > 1.0 ? 1 : 0;
+                return d > 1.0 ? TrackedWaypoint.PitchDirection.UP : TrackedWaypoint.PitchDirection.NONE;
             }
         }
 
@@ -175,12 +175,12 @@ public abstract class TrackedWaypoint implements Waypoint {
         }
 
         @Override
-        public int pitchDirectionToCamera(Level level, TrackedWaypoint.Projector projector) {
+        public TrackedWaypoint.PitchDirection pitchDirectionToCamera(Level level, TrackedWaypoint.Projector projector) {
             double d = projector.projectHorizonToScreen();
             if (d < -1.0) {
-                return -1;
+                return TrackedWaypoint.PitchDirection.DOWN;
             } else {
-                return d > 1.0 ? 1 : 0;
+                return d > 1.0 ? TrackedWaypoint.PitchDirection.UP : TrackedWaypoint.PitchDirection.NONE;
             }
         }
 
@@ -213,14 +213,20 @@ public abstract class TrackedWaypoint implements Waypoint {
         }
 
         @Override
-        public int pitchDirectionToCamera(Level level, TrackedWaypoint.Projector projector) {
-            return 0;
+        public TrackedWaypoint.PitchDirection pitchDirectionToCamera(Level level, TrackedWaypoint.Projector projector) {
+            return TrackedWaypoint.PitchDirection.NONE;
         }
 
         @Override
         public double distanceSquared(Entity entity) {
             return Double.POSITIVE_INFINITY;
         }
+    }
+
+    public enum PitchDirection {
+        NONE,
+        UP,
+        DOWN;
     }
 
     public interface Projector {
@@ -287,17 +293,29 @@ public abstract class TrackedWaypoint implements Waypoint {
         }
 
         @Override
-        public int pitchDirectionToCamera(Level level, TrackedWaypoint.Projector projector) {
+        public TrackedWaypoint.PitchDirection pitchDirectionToCamera(Level level, TrackedWaypoint.Projector projector) {
             Vec3 vec3 = projector.projectPointToScreen(this.position(level));
             boolean bl = vec3.z > 1.0;
             double d = bl ? -vec3.y : vec3.y;
             if (d < -1.0) {
-                return -1;
-            } else if (d > 1.0) {
-                return 1;
-            } else {
-                return bl ? Mth.sign(vec3.y) : 0;
+                return TrackedWaypoint.PitchDirection.DOWN;
             }
+
+            if (d > 1.0) {
+                return TrackedWaypoint.PitchDirection.UP;
+            }
+
+            if (bl) {
+                if (vec3.y > 0.0) {
+                    return TrackedWaypoint.PitchDirection.UP;
+                }
+
+                if (vec3.y < 0.0) {
+                    return TrackedWaypoint.PitchDirection.DOWN;
+                }
+            }
+
+            return TrackedWaypoint.PitchDirection.NONE;
         }
 
         @Override

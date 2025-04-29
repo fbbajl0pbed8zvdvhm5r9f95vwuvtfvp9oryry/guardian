@@ -1,6 +1,5 @@
 package net.minecraft.data.loot;
 
-import com.google.common.collect.Multimap;
 import com.google.common.collect.Sets;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Lifecycle;
@@ -77,7 +76,7 @@ public class LootTableProvider implements DataProvider {
         ValidationContext validationContext = new ValidationContext(collector, LootContextParamSets.ALL_PARAMS, provider2);
 
         for (ResourceKey<LootTable> resourceKey : Sets.difference(this.requiredTables, writableRegistry.registryKeySet())) {
-            collector.report("Missing built-in table: " + resourceKey.location());
+            collector.report(new LootTableProvider.MissingTableProblem(resourceKey));
         }
 
         writableRegistry.listElements()
@@ -85,12 +84,11 @@ public class LootTableProvider implements DataProvider {
                 reference -> reference.value()
                     .validate(
                         validationContext.setContextKeySet(reference.value().getParamSet())
-                            .enterElement("{" + reference.key().location() + "}", reference.key())
+                            .enterElement(new ProblemReporter.RootElementPathElement(reference.key()), reference.key())
                     )
             );
-        Multimap<String, String> multimap = collector.get();
-        if (!multimap.isEmpty()) {
-            multimap.forEach((string, string2) -> LOGGER.warn("Found validation problem in {}: {}", string, string2));
+        if (!collector.isEmpty()) {
+            collector.forEach((string, problem) -> LOGGER.warn("Found validation problem in {}: {}", string, problem.description()));
             throw new IllegalStateException("Failed to validate loot tables, see logs");
         } else {
             return CompletableFuture.allOf(writableRegistry.entrySet().stream().map(entry -> {
@@ -109,6 +107,13 @@ public class LootTableProvider implements DataProvider {
     @Override
     public final String getName() {
         return "Loot Tables";
+    }
+
+    public record MissingTableProblem(ResourceKey<LootTable> id) implements ProblemReporter.Problem {
+        @Override
+        public String description() {
+            return "Missing built-in table: " + this.id.location();
+        }
     }
 
     public record SubProviderEntry(Function<HolderLookup.Provider, LootTableSubProvider> provider, ContextKeySet paramSet) {

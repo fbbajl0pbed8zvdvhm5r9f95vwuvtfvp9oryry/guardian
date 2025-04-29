@@ -12,13 +12,9 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
@@ -41,6 +37,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.PoweredRailBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.RailShape;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -453,27 +451,23 @@ public abstract class AbstractMinecart extends VehicleEntity {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compoundTag) {
-        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        this.setCustomDisplayBlockState(compoundTag.read("DisplayState", BlockState.CODEC, registryOps));
-        this.setDisplayOffset(compoundTag.getIntOr("DisplayOffset", this.getDefaultDisplayOffset()));
-        this.flipped = compoundTag.getBooleanOr("FlippedRotation", false);
-        this.firstTick = compoundTag.getBooleanOr("HasTicked", false);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        this.setCustomDisplayBlockState(valueInput.read("DisplayState", BlockState.CODEC));
+        this.setDisplayOffset(valueInput.getIntOr("DisplayOffset", this.getDefaultDisplayOffset()));
+        this.flipped = valueInput.getBooleanOr("FlippedRotation", false);
+        this.firstTick = valueInput.getBooleanOr("HasTicked", false);
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compoundTag) {
-        this.getCustomDisplayBlockState().ifPresent(blockState -> {
-            RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-            compoundTag.store("DisplayState", BlockState.CODEC, registryOps, blockState);
-        });
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        this.getCustomDisplayBlockState().ifPresent(blockState -> valueOutput.store("DisplayState", BlockState.CODEC, blockState));
         int i = this.getDisplayOffset();
         if (i != this.getDefaultDisplayOffset()) {
-            compoundTag.putInt("DisplayOffset", i);
+            valueOutput.putInt("DisplayOffset", i);
         }
 
-        compoundTag.putBoolean("FlippedRotation", this.flipped);
-        compoundTag.putBoolean("HasTicked", this.firstTick);
+        valueOutput.putBoolean("FlippedRotation", this.flipped);
+        valueOutput.putBoolean("HasTicked", this.firstTick);
     }
 
     @Override

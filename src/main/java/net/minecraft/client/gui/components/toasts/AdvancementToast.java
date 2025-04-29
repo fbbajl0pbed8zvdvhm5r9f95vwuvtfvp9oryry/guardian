@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 
@@ -61,7 +62,6 @@ public class AdvancementToast implements Toast {
         if (displayInfo != null) {
             List<FormattedCharSequence> list = font.split(displayInfo.getTitle(), 125);
             int i = displayInfo.getType() == AdvancementType.CHALLENGE ? -30465 : -256;
-            guiGraphics.depthTreeUp();
             if (list.size() == 1) {
                 guiGraphics.drawString(font, displayInfo.getType().getDisplayName(), 30, 7, i, false);
                 guiGraphics.drawString(font, list.get(0), 30, 18, -1, false);
@@ -69,21 +69,20 @@ public class AdvancementToast implements Toast {
                 int j = 1500;
                 float f = 300.0F;
                 if (l < 1500L) {
-                    int k = Mth.floor(Mth.clamp((float)(1500L - l) / 300.0F, 0.0F, 1.0F) * 255.0F) << 24 | 67108864;
-                    guiGraphics.drawString(font, displayInfo.getType().getDisplayName(), 30, 11, i | k, false);
+                    int k = Mth.floor(Mth.clamp((float)(1500L - l) / 300.0F, 0.0F, 1.0F) * 255.0F);
+                    guiGraphics.drawString(font, displayInfo.getType().getDisplayName(), 30, 11, ARGB.color(k, i), false);
                 } else {
-                    int m = Mth.floor(Mth.clamp((float)(l - 1500L) / 300.0F, 0.0F, 1.0F) * 252.0F) << 24 | 67108864;
+                    int m = Mth.floor(Mth.clamp((float)(l - 1500L) / 300.0F, 0.0F, 1.0F) * 252.0F);
                     int n = this.height() / 2 - list.size() * 9 / 2;
 
                     for (FormattedCharSequence formattedCharSequence : list) {
-                        guiGraphics.drawString(font, formattedCharSequence, 30, n, 16777215 | m, false);
+                        guiGraphics.drawString(font, formattedCharSequence, 30, n, ARGB.color(m, -1), false);
                         n += 9;
                     }
                 }
             }
 
             guiGraphics.renderFakeItem(displayInfo.getIcon(), 8, 8);
-            guiGraphics.depthTreeBack();
         }
     }
 }

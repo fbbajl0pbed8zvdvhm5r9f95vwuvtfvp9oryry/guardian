@@ -292,6 +292,7 @@ public class HappyGhast extends Animal {
     protected void removePassenger(Entity entity) {
         super.removePassenger(entity);
         if (!this.isVehicle()) {
+            this.clearHome();
             this.level().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.HARNESS_GOGGLES_UP, this.getSoundSource(), 1.0F, 1.0F);
         }
     }
@@ -391,8 +392,8 @@ public class HappyGhast extends Animal {
     private void checkRestriction() {
         if (!this.isLeashed() && !this.isVehicle()) {
             int i = this.getHappyGhastRestrictionRadius();
-            if (!this.hasRestriction() || !this.getRestrictCenter().closerThan(this.blockPosition(), i + 16)) {
-                this.restrictTo(this.blockPosition(), i);
+            if (!this.hasHome() || !this.getHomePosition().closerThan(this.blockPosition(), i + 16) || i != this.getHomeRadius()) {
+                this.setHomeTo(this.blockPosition(), i);
             }
         }
     }

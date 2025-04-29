@@ -7,7 +7,7 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.sounds.SoundManager;
-import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 
@@ -17,11 +17,13 @@ public class PageButton extends Button {
     private static final ResourceLocation PAGE_FORWARD_SPRITE = ResourceLocation.withDefaultNamespace("widget/page_forward");
     private static final ResourceLocation PAGE_BACKWARD_HIGHLIGHTED_SPRITE = ResourceLocation.withDefaultNamespace("widget/page_backward_highlighted");
     private static final ResourceLocation PAGE_BACKWARD_SPRITE = ResourceLocation.withDefaultNamespace("widget/page_backward");
+    private static final Component PAGE_BUTTON_NEXT = Component.translatable("book.page_button.next");
+    private static final Component PAGE_BUTTON_PREVIOUS = Component.translatable("book.page_button.previous");
     private final boolean isForward;
     private final boolean playTurnSound;
 
     public PageButton(int i, int j, boolean bl, Button.OnPress onPress, boolean bl2) {
-        super(i, j, 23, 13, CommonComponents.EMPTY, onPress, DEFAULT_NARRATION);
+        super(i, j, 23, 13, bl ? PAGE_BUTTON_NEXT : PAGE_BUTTON_PREVIOUS, onPress, DEFAULT_NARRATION);
         this.isForward = bl;
         this.playTurnSound = bl2;
     }

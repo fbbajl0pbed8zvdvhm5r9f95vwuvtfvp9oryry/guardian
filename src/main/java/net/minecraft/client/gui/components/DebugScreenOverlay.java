@@ -102,7 +102,7 @@ import org.joml.Vector4f;
 public class DebugScreenOverlay {
     private static final float CROSSHAIR_SCALE = 0.007F;
     private static final int CROSHAIR_INDEX_COUNT = 18;
-    private static final int COLOR_GREY = 14737632;
+    private static final int COLOR_GREY = -2039584;
     private static final int MARGIN_RIGHT = 2;
     private static final int MARGIN_LEFT = 2;
     private static final int MARGIN_TOP = 2;
@@ -257,19 +257,15 @@ public class DebugScreenOverlay {
             }
         }
 
-        guiGraphics.depthTreeUp();
-
         for (int n = 0; n < list.size(); n++) {
             String string2 = list.get(n);
             if (!Strings.isNullOrEmpty(string2)) {
                 int o = this.font.width(string2);
                 int p = bl ? 2 : guiGraphics.guiWidth() - 2 - o;
                 int q = 2 + i * n;
-                guiGraphics.drawString(this.font, string2, p, q, 14737632, false);
+                guiGraphics.drawString(this.font, string2, p, q, -2039584, false);
             }
         }
-
-        guiGraphics.depthTreeBack();
     }
 
     protected List<String> getGameInformation() {

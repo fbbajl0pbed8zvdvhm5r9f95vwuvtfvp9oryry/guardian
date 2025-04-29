@@ -1,12 +1,10 @@
 package net.minecraft.world.level.block.entity.trialspawner;
 
-import com.google.common.collect.Sets;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -39,53 +37,47 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 
-public class TrialSpawnerData {
-    public static final String TAG_SPAWN_DATA = "spawn_data";
+public class TrialSpawnerStateData {
+    private static final String TAG_SPAWN_DATA = "spawn_data";
     private static final String TAG_NEXT_MOB_SPAWNS_AT = "next_mob_spawns_at";
     private static final int DELAY_BETWEEN_PLAYER_SCANS = 20;
     private static final int TRIAL_OMEN_PER_BAD_OMEN_LEVEL = 18000;
-    public static MapCodec<TrialSpawnerData> MAP_CODEC = RecordCodecBuilder.mapCodec(
-        instance -> instance.group(
-                UUIDUtil.CODEC_SET
-                    .lenientOptionalFieldOf("registered_players", Sets.newHashSet())
-                    .forGetter(trialSpawnerData -> trialSpawnerData.detectedPlayers),
-                UUIDUtil.CODEC_SET.lenientOptionalFieldOf("current_mobs", Sets.newHashSet()).forGetter(trialSpawnerData -> trialSpawnerData.currentMobs),
-                Codec.LONG.lenientOptionalFieldOf("cooldown_ends_at", 0L).forGetter(trialSpawnerData -> trialSpawnerData.cooldownEndsAt),
-                Codec.LONG.lenientOptionalFieldOf("next_mob_spawns_at", 0L).forGetter(trialSpawnerData -> trialSpawnerData.nextMobSpawnsAt),
-                Codec.intRange(0, Integer.MAX_VALUE)
-                    .lenientOptionalFieldOf("total_mobs_spawned", 0)
-                    .forGetter(trialSpawnerData -> trialSpawnerData.totalMobsSpawned),
-                SpawnData.CODEC.lenientOptionalFieldOf("spawn_data").forGetter(trialSpawnerData -> trialSpawnerData.nextSpawnData),
-                LootTable.KEY_CODEC.lenientOptionalFieldOf("ejecting_loot_table").forGetter(trialSpawnerData -> trialSpawnerData.ejectingLootTable)
-            )
-            .apply(instance, TrialSpawnerData::new)
-    );
-    protected final Set<UUID> detectedPlayers = new HashSet<>();
-    protected final Set<UUID> currentMobs = new HashSet<>();
-    protected long cooldownEndsAt;
-    protected long nextMobSpawnsAt;
-    protected int totalMobsSpawned;
-    protected Optional<SpawnData> nextSpawnData;
-    protected Optional<ResourceKey<LootTable>> ejectingLootTable;
+    final Set<UUID> detectedPlayers = new HashSet<>();
+    final Set<UUID> currentMobs = new HashSet<>();
+    long cooldownEndsAt;
+    long nextMobSpawnsAt;
+    int totalMobsSpawned;
+    Optional<SpawnData> nextSpawnData = Optional.empty();
+    Optional<ResourceKey<LootTable>> ejectingLootTable = Optional.empty();
     @Nullable
-    protected Entity displayEntity;
+    private Entity displayEntity;
     @Nullable
     private WeightedList<ItemStack> dispensing;
-    protected double spin;
-    protected double oSpin;
+    double spin;
+    double oSpin;
 
-    public TrialSpawnerData() {
-        this(Collections.emptySet(), Collections.emptySet(), 0L, 0L, 0, Optional.empty(), Optional.empty());
+    public TrialSpawnerStateData.Packed pack() {
+        return new TrialSpawnerStateData.Packed(
+            Set.copyOf(this.detectedPlayers),
+            Set.copyOf(this.currentMobs),
+            this.cooldownEndsAt,
+            this.nextMobSpawnsAt,
+            this.totalMobsSpawned,
+            this.nextSpawnData,
+            this.ejectingLootTable
+        );
     }
 
-    public TrialSpawnerData(Set<UUID> set, Set<UUID> set2, long l, long m, int i, Optional<SpawnData> optional, Optional<ResourceKey<LootTable>> optional2) {
-        this.detectedPlayers.addAll(set);
-        this.currentMobs.addAll(set2);
-        this.cooldownEndsAt = l;
-        this.nextMobSpawnsAt = m;
-        this.totalMobsSpawned = i;
-        this.nextSpawnData = optional;
-        this.ejectingLootTable = optional2;
+    public void apply(TrialSpawnerStateData.Packed packed) {
+        this.detectedPlayers.clear();
+        this.detectedPlayers.addAll(packed.detectedPlayers);
+        this.currentMobs.clear();
+        this.currentMobs.addAll(packed.currentMobs);
+        this.cooldownEndsAt = packed.cooldownEndsAt;
+        this.nextMobSpawnsAt = packed.nextMobSpawnsAt;
+        this.totalMobsSpawned = packed.totalMobsSpawned;
+        this.nextSpawnData = packed.nextSpawnData;
+        this.ejectingLootTable = packed.ejectingLootTable;
     }
 
     public void reset() {
@@ -103,7 +95,7 @@ public class TrialSpawnerData {
 
     public boolean hasMobToSpawn(TrialSpawner trialSpawner, RandomSource randomSource) {
         boolean bl = this.getOrCreateNextSpawnData(trialSpawner, randomSource).getEntityToSpawn().getString("id").isPresent();
-        return bl || !trialSpawner.getConfig().spawnPotentialsDefinition().isEmpty();
+        return bl || !trialSpawner.activeConfig().spawnPotentialsDefinition().isEmpty();
     }
 
     public boolean hasFinishedSpawningAllMobs(TrialSpawnerConfig trialSpawnerConfig, int i) {
@@ -150,7 +142,7 @@ public class TrialSpawnerData {
                 }
 
                 if (!trialSpawner.getState().equals(TrialSpawnerState.COOLDOWN) || bl3) {
-                    boolean bl4 = trialSpawner.getData().detectedPlayers.isEmpty();
+                    boolean bl4 = trialSpawner.getStateData().detectedPlayers.isEmpty();
                     List<UUID> list2 = bl4
                         ? list
                         : trialSpawner.getPlayerDetector()
@@ -198,15 +190,15 @@ public class TrialSpawnerData {
                 entity.remove(Entity.RemovalReason.DISCARDED);
             }
         });
-        if (!trialSpawner.getOminousConfig().spawnPotentialsDefinition().isEmpty()) {
+        if (!trialSpawner.ominousConfig().spawnPotentialsDefinition().isEmpty()) {
             this.nextSpawnData = Optional.empty();
         }
 
         this.totalMobsSpawned = 0;
         this.currentMobs.clear();
-        this.nextMobSpawnsAt = serverLevel.getGameTime() + trialSpawner.getOminousConfig().ticksBetweenSpawn();
+        this.nextMobSpawnsAt = serverLevel.getGameTime() + trialSpawner.ominousConfig().ticksBetweenSpawn();
         trialSpawner.markUpdated();
-        this.cooldownEndsAt = serverLevel.getGameTime() + trialSpawner.getOminousConfig().ticksBetweenItemSpawners();
+        this.cooldownEndsAt = serverLevel.getGameTime() + trialSpawner.ominousConfig().ticksBetweenItemSpawners();
     }
 
     private static void transformBadOmenIntoTrialOmen(Player player) {
@@ -238,7 +230,7 @@ public class TrialSpawnerData {
             return this.nextSpawnData.get();
         }
 
-        WeightedList<SpawnData> weightedList = trialSpawner.getConfig().spawnPotentialsDefinition();
+        WeightedList<SpawnData> weightedList = trialSpawner.activeConfig().spawnPotentialsDefinition();
         Optional<SpawnData> optional = weightedList.isEmpty() ? this.nextSpawnData : weightedList.getRandom(randomSource);
         this.nextSpawnData = Optional.of(optional.orElseGet(SpawnData::new));
         trialSpawner.markUpdated();
@@ -305,6 +297,31 @@ public class TrialSpawnerData {
     private static long lowResolutionPosition(ServerLevel serverLevel, BlockPos blockPos) {
         BlockPos blockPos2 = new BlockPos(Mth.floor(blockPos.getX() / 30.0F), Mth.floor(blockPos.getY() / 20.0F), Mth.floor(blockPos.getZ() / 30.0F));
         return serverLevel.getSeed() + blockPos2.asLong();
+    }
+
+    public record Packed(
+        Set<UUID> detectedPlayers,
+        Set<UUID> currentMobs,
+        long cooldownEndsAt,
+        long nextMobSpawnsAt,
+        int totalMobsSpawned,
+        Optional<SpawnData> nextSpawnData,
+        Optional<ResourceKey<LootTable>> ejectingLootTable
+    ) {
+        public static final MapCodec<TrialSpawnerStateData.Packed> MAP_CODEC = RecordCodecBuilder.mapCodec(
+            instance -> instance.group(
+                    UUIDUtil.CODEC_SET.lenientOptionalFieldOf("registered_players", Set.of()).forGetter(TrialSpawnerStateData.Packed::detectedPlayers),
+                    UUIDUtil.CODEC_SET.lenientOptionalFieldOf("current_mobs", Set.of()).forGetter(TrialSpawnerStateData.Packed::currentMobs),
+                    Codec.LONG.lenientOptionalFieldOf("cooldown_ends_at", 0L).forGetter(TrialSpawnerStateData.Packed::cooldownEndsAt),
+                    Codec.LONG.lenientOptionalFieldOf("next_mob_spawns_at", 0L).forGetter(TrialSpawnerStateData.Packed::nextMobSpawnsAt),
+                    Codec.intRange(0, Integer.MAX_VALUE)
+                        .lenientOptionalFieldOf("total_mobs_spawned", 0)
+                        .forGetter(TrialSpawnerStateData.Packed::totalMobsSpawned),
+                    SpawnData.CODEC.lenientOptionalFieldOf("spawn_data").forGetter(TrialSpawnerStateData.Packed::nextSpawnData),
+                    LootTable.KEY_CODEC.lenientOptionalFieldOf("ejecting_loot_table").forGetter(TrialSpawnerStateData.Packed::ejectingLootTable)
+                )
+                .apply(instance, TrialSpawnerStateData.Packed::new)
+        );
     }
 }
 

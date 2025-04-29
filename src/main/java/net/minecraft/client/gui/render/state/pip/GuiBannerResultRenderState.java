@@ -10,8 +10,22 @@ import net.minecraft.world.level.block.entity.BannerPatternLayers;
 
 @Environment(EnvType.CLIENT)
 public record GuiBannerResultRenderState(
-    ModelPart flag, DyeColor baseColor, BannerPatternLayers resultBannerPatterns, int x0, int y0, int x1, int y1, @Nullable ScreenRectangle scissorArea
+    ModelPart flag,
+    DyeColor baseColor,
+    BannerPatternLayers resultBannerPatterns,
+    int x0,
+    int y0,
+    int x1,
+    int y1,
+    @Nullable ScreenRectangle scissorArea,
+    @Nullable ScreenRectangle bounds
 ) implements PictureInPictureRenderState {
+    public GuiBannerResultRenderState(
+        ModelPart modelPart, DyeColor dyeColor, BannerPatternLayers bannerPatternLayers, int i, int j, int k, int l, @Nullable ScreenRectangle screenRectangle
+    ) {
+        this(modelPart, dyeColor, bannerPatternLayers, i, j, k, l, screenRectangle, PictureInPictureRenderState.getBounds(i, j, k, l, screenRectangle));
+    }
+
     @Override
     public float scale() {
         return 16.0F;

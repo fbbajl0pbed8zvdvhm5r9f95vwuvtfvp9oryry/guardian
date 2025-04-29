@@ -4,9 +4,10 @@ import java.util.Optional;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class VariantUtils {
     public static final String TAG_VARIANT = "variant";
@@ -20,14 +21,14 @@ public class VariantUtils {
         return registryAccess.lookupOrThrow(resourceKey).getAny().orElseThrow();
     }
 
-    public static <T> void writeVariant(CompoundTag compoundTag, Holder<T> holder) {
-        holder.unwrapKey().ifPresent(resourceKey -> compoundTag.store("variant", ResourceLocation.CODEC, resourceKey.location()));
+    public static <T> void writeVariant(ValueOutput valueOutput, Holder<T> holder) {
+        holder.unwrapKey().ifPresent(resourceKey -> valueOutput.store("variant", ResourceLocation.CODEC, resourceKey.location()));
     }
 
-    public static <T> Optional<Holder<T>> readVariant(CompoundTag compoundTag, RegistryAccess registryAccess, ResourceKey<? extends Registry<T>> resourceKey) {
-        return compoundTag.read("variant", ResourceLocation.CODEC)
+    public static <T> Optional<Holder<T>> readVariant(ValueInput valueInput, ResourceKey<? extends Registry<T>> resourceKey) {
+        return valueInput.read("variant", ResourceLocation.CODEC)
             .map(resourceLocation -> ResourceKey.create(resourceKey, resourceLocation))
-            .flatMap(registryAccess::get);
+            .flatMap(valueInput.lookup()::get);
     }
 }
 

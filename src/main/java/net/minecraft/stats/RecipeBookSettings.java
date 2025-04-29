@@ -1,56 +1,87 @@
 package net.minecraft.stats;
 
-import com.google.common.collect.ImmutableMap;
-import com.mojang.datafixers.util.Pair;
-import java.util.EnumMap;
-import java.util.Map;
+import com.google.common.annotations.VisibleForTesting;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import io.netty.buffer.ByteBuf;
 import java.util.function.UnaryOperator;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.inventory.RecipeBookType;
 
 public final class RecipeBookSettings {
-    public static final StreamCodec<FriendlyByteBuf, RecipeBookSettings> STREAM_CODEC = StreamCodec.ofMember(
-        RecipeBookSettings::write, RecipeBookSettings::read
+    public static final StreamCodec<FriendlyByteBuf, RecipeBookSettings> STREAM_CODEC = StreamCodec.composite(
+        RecipeBookSettings.TypeSettings.STREAM_CODEC,
+        recipeBookSettings -> recipeBookSettings.crafting,
+        RecipeBookSettings.TypeSettings.STREAM_CODEC,
+        recipeBookSettings -> recipeBookSettings.furnace,
+        RecipeBookSettings.TypeSettings.STREAM_CODEC,
+        recipeBookSettings -> recipeBookSettings.blastFurnace,
+        RecipeBookSettings.TypeSettings.STREAM_CODEC,
+        recipeBookSettings -> recipeBookSettings.smoker,
+        RecipeBookSettings::new
     );
-    private static final Map<RecipeBookType, Pair<String, String>> TAG_FIELDS = ImmutableMap.of(
-        RecipeBookType.CRAFTING,
-        Pair.of("isGuiOpen", "isFilteringCraftable"),
-        RecipeBookType.FURNACE,
-        Pair.of("isFurnaceGuiOpen", "isFurnaceFilteringCraftable"),
-        RecipeBookType.BLAST_FURNACE,
-        Pair.of("isBlastingFurnaceGuiOpen", "isBlastingFurnaceFilteringCraftable"),
-        RecipeBookType.SMOKER,
-        Pair.of("isSmokerGuiOpen", "isSmokerFilteringCraftable")
+    public static final MapCodec<RecipeBookSettings> MAP_CODEC = RecordCodecBuilder.mapCodec(
+        instance -> instance.group(
+                RecipeBookSettings.TypeSettings.CRAFTING_MAP_CODEC.forGetter(recipeBookSettings -> recipeBookSettings.crafting),
+                RecipeBookSettings.TypeSettings.FURNACE_MAP_CODEC.forGetter(recipeBookSettings -> recipeBookSettings.furnace),
+                RecipeBookSettings.TypeSettings.BLAST_FURNACE_MAP_CODEC.forGetter(recipeBookSettings -> recipeBookSettings.blastFurnace),
+                RecipeBookSettings.TypeSettings.SMOKER_MAP_CODEC.forGetter(recipeBookSettings -> recipeBookSettings.smoker)
+            )
+            .apply(instance, RecipeBookSettings::new)
     );
-    private final Map<RecipeBookType, RecipeBookSettings.TypeSettings> states;
-
-    private RecipeBookSettings(Map<RecipeBookType, RecipeBookSettings.TypeSettings> map) {
-        this.states = map;
-    }
+    private RecipeBookSettings.TypeSettings crafting;
+    private RecipeBookSettings.TypeSettings furnace;
+    private RecipeBookSettings.TypeSettings blastFurnace;
+    private RecipeBookSettings.TypeSettings smoker;
 
     public RecipeBookSettings() {
-        this(new EnumMap<>(RecipeBookType.class));
+        this(
+            RecipeBookSettings.TypeSettings.DEFAULT,
+            RecipeBookSettings.TypeSettings.DEFAULT,
+            RecipeBookSettings.TypeSettings.DEFAULT,
+            RecipeBookSettings.TypeSettings.DEFAULT
+        );
     }
 
-    private RecipeBookSettings.TypeSettings getSettings(RecipeBookType recipeBookType) {
-        return this.states.getOrDefault(recipeBookType, RecipeBookSettings.TypeSettings.DEFAULT);
+    private RecipeBookSettings(
+        RecipeBookSettings.TypeSettings typeSettings,
+        RecipeBookSettings.TypeSettings typeSettings2,
+        RecipeBookSettings.TypeSettings typeSettings3,
+        RecipeBookSettings.TypeSettings typeSettings4
+    ) {
+        this.crafting = typeSettings;
+        this.furnace = typeSettings2;
+        this.blastFurnace = typeSettings3;
+        this.smoker = typeSettings4;
+    }
+
+    @VisibleForTesting
+    public RecipeBookSettings.TypeSettings getSettings(RecipeBookType recipeBookType) {
+        return switch (recipeBookType) {
+            case CRAFTING -> this.crafting;
+            case FURNACE -> this.furnace;
+            case BLAST_FURNACE -> this.blastFurnace;
+            case SMOKER -> this.smoker;
+        };
     }
 
     private void updateSettings(RecipeBookType recipeBookType, UnaryOperator<RecipeBookSettings.TypeSettings> unaryOperator) {
-        this.states.compute(recipeBookType, (recipeBookTypex, typeSettings) -> {
-            if (typeSettings == null) {
-                typeSettings = RecipeBookSettings.TypeSettings.DEFAULT;
-            }
-
-            typeSettings = unaryOperator.apply(typeSettings);
-            if (typeSettings.equals(RecipeBookSettings.TypeSettings.DEFAULT)) {
-                typeSettings = null;
-            }
-
-            return typeSettings;
-        });
+        switch (recipeBookType) {
+            case CRAFTING:
+                this.crafting = unaryOperator.apply(this.crafting);
+                break;
+            case FURNACE:
+                this.furnace = unaryOperator.apply(this.furnace);
+                break;
+            case BLAST_FURNACE:
+                this.blastFurnace = unaryOperator.apply(this.blastFurnace);
+                break;
+            case SMOKER:
+                this.smoker = unaryOperator.apply(this.smoker);
+        }
     }
 
     public boolean isOpen(RecipeBookType recipeBookType) {
@@ -69,69 +100,32 @@ public final class RecipeBookSettings {
         this.updateSettings(recipeBookType, typeSettings -> typeSettings.setFiltering(bl));
     }
 
-    private static RecipeBookSettings read(FriendlyByteBuf friendlyByteBuf) {
-        Map<RecipeBookType, RecipeBookSettings.TypeSettings> map = new EnumMap<>(RecipeBookType.class);
-
-        for (RecipeBookType recipeBookType : RecipeBookType.values()) {
-            boolean bl = friendlyByteBuf.readBoolean();
-            boolean bl2 = friendlyByteBuf.readBoolean();
-            if (bl || bl2) {
-                map.put(recipeBookType, new RecipeBookSettings.TypeSettings(bl, bl2));
-            }
-        }
-
-        return new RecipeBookSettings(map);
-    }
-
-    private void write(FriendlyByteBuf friendlyByteBuf) {
-        for (RecipeBookType recipeBookType : RecipeBookType.values()) {
-            RecipeBookSettings.TypeSettings typeSettings = this.states.getOrDefault(recipeBookType, RecipeBookSettings.TypeSettings.DEFAULT);
-            friendlyByteBuf.writeBoolean(typeSettings.open);
-            friendlyByteBuf.writeBoolean(typeSettings.filtering);
-        }
-    }
-
-    public static RecipeBookSettings read(CompoundTag compoundTag) {
-        Map<RecipeBookType, RecipeBookSettings.TypeSettings> map = new EnumMap<>(RecipeBookType.class);
-        TAG_FIELDS.forEach((recipeBookType, pair) -> {
-            boolean bl = compoundTag.getBooleanOr(pair.getFirst(), RecipeBookSettings.TypeSettings.DEFAULT.open());
-            boolean bl2 = compoundTag.getBooleanOr(pair.getSecond(), RecipeBookSettings.TypeSettings.DEFAULT.filtering());
-            if (bl || bl2) {
-                map.put(recipeBookType, new RecipeBookSettings.TypeSettings(bl, bl2));
-            }
-        });
-        return new RecipeBookSettings(map);
-    }
-
-    public void write(CompoundTag compoundTag) {
-        TAG_FIELDS.forEach((recipeBookType, pair) -> {
-            RecipeBookSettings.TypeSettings typeSettings = this.states.getOrDefault(recipeBookType, RecipeBookSettings.TypeSettings.DEFAULT);
-            compoundTag.putBoolean(pair.getFirst(), typeSettings.open);
-            compoundTag.putBoolean(pair.getSecond(), typeSettings.filtering);
-        });
-    }
-
     public RecipeBookSettings copy() {
-        return new RecipeBookSettings(new EnumMap<>(this.states));
+        return new RecipeBookSettings(this.crafting, this.furnace, this.blastFurnace, this.smoker);
     }
 
     public void replaceFrom(RecipeBookSettings recipeBookSettings) {
-        this.states.clear();
-        this.states.putAll(recipeBookSettings.states);
+        this.crafting = recipeBookSettings.crafting;
+        this.furnace = recipeBookSettings.furnace;
+        this.blastFurnace = recipeBookSettings.blastFurnace;
+        this.smoker = recipeBookSettings.smoker;
     }
 
-    @Override
-    public boolean equals(Object object) {
-        return this == object || object instanceof RecipeBookSettings && this.states.equals(((RecipeBookSettings)object).states);
-    }
-
-    @Override
-    public int hashCode() {
-        return this.states.hashCode();
-    }
-
-    record TypeSettings(boolean open, boolean filtering) {
+    public record TypeSettings(boolean open, boolean filtering) {
         public static final RecipeBookSettings.TypeSettings DEFAULT = new RecipeBookSettings.TypeSettings(false, false);
+        public static final MapCodec<RecipeBookSettings.TypeSettings> CRAFTING_MAP_CODEC = codec("isGuiOpen", "isFilteringCraftable");
+        public static final MapCodec<RecipeBookSettings.TypeSettings> FURNACE_MAP_CODEC = codec("isFurnaceGuiOpen", "isFurnaceFilteringCraftable");
+        public static final MapCodec<RecipeBookSettings.TypeSettings> BLAST_FURNACE_MAP_CODEC = codec(
+            "isBlastingFurnaceGuiOpen", "isBlastingFurnaceFilteringCraftable"
+        );
+        public static final MapCodec<RecipeBookSettings.TypeSettings> SMOKER_MAP_CODEC = codec("isSmokerGuiOpen", "isSmokerFilteringCraftable");
+        public static final StreamCodec<ByteBuf, RecipeBookSettings.TypeSettings> STREAM_CODEC = StreamCodec.composite(
+            ByteBufCodecs.BOOL,
+            RecipeBookSettings.TypeSettings::open,
+            ByteBufCodecs.BOOL,
+            RecipeBookSettings.TypeSettings::filtering,
+            RecipeBookSettings.TypeSettings::new
+        );
 
         @Override
         public String toString() {
@@ -144,6 +138,16 @@ public final class RecipeBookSettings {
 
         public RecipeBookSettings.TypeSettings setFiltering(boolean bl) {
             return new RecipeBookSettings.TypeSettings(this.open, bl);
+        }
+
+        private static MapCodec<RecipeBookSettings.TypeSettings> codec(String string, String string2) {
+            return RecordCodecBuilder.mapCodec(
+                instance -> instance.group(
+                        Codec.BOOL.optionalFieldOf(string, false).forGetter(RecipeBookSettings.TypeSettings::open),
+                        Codec.BOOL.optionalFieldOf(string2, false).forGetter(RecipeBookSettings.TypeSettings::filtering)
+                    )
+                    .apply(instance, RecipeBookSettings.TypeSettings::new)
+            );
         }
     }
 }

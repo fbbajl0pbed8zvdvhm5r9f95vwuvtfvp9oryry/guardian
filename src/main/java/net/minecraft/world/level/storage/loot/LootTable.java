@@ -19,6 +19,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.context.ContextKeySet;
 import net.minecraft.world.Container;
@@ -136,11 +137,11 @@ public class LootTable {
 
     public void validate(ValidationContext validationContext) {
         for (int i = 0; i < this.pools.size(); i++) {
-            this.pools.get(i).validate(validationContext.forChild(".pools[" + i + "]"));
+            this.pools.get(i).validate(validationContext.forChild(new ProblemReporter.IndexedFieldPathElement("pools", i)));
         }
 
         for (int j = 0; j < this.functions.size(); j++) {
-            this.functions.get(j).validate(validationContext.forChild(".functions[" + j + "]"));
+            this.functions.get(j).validate(validationContext.forChild(new ProblemReporter.IndexedFieldPathElement("functions", j)));
         }
     }
 

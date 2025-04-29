@@ -10,7 +10,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -69,6 +68,8 @@ import net.minecraft.world.level.block.CarrotBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 public class Rabbit extends Animal {
@@ -276,17 +277,17 @@ public class Rabbit extends Animal {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compoundTag) {
-        super.addAdditionalSaveData(compoundTag);
-        compoundTag.store("RabbitType", Rabbit.Variant.LEGACY_CODEC, this.getVariant());
-        compoundTag.putInt("MoreCarrotTicks", this.moreCarrotTicks);
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.store("RabbitType", Rabbit.Variant.LEGACY_CODEC, this.getVariant());
+        valueOutput.putInt("MoreCarrotTicks", this.moreCarrotTicks);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compoundTag) {
-        super.readAdditionalSaveData(compoundTag);
-        this.setVariant(compoundTag.read("RabbitType", Rabbit.Variant.LEGACY_CODEC).orElse(Rabbit.Variant.DEFAULT));
-        this.moreCarrotTicks = compoundTag.getIntOr("MoreCarrotTicks", 0);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        this.setVariant(valueInput.read("RabbitType", Rabbit.Variant.LEGACY_CODEC).orElse(Rabbit.Variant.DEFAULT));
+        this.moreCarrotTicks = valueInput.getIntOr("MoreCarrotTicks", 0);
     }
 
     protected SoundEvent getJumpSound() {

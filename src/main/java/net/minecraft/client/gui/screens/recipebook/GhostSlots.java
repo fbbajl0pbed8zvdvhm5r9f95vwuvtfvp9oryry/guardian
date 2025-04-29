@@ -45,7 +45,6 @@ public class GhostSlots {
 
     public void render(GuiGraphics guiGraphics, Minecraft minecraft, boolean bl) {
         this.ingredients.forEach((slot, ghostSlot) -> {
-            guiGraphics.depthTreePushCheckpoint();
             int i = slot.x;
             int j = slot.y;
             if (ghostSlot.isResultSlot && bl) {
@@ -55,16 +54,11 @@ public class GhostSlots {
             }
 
             ItemStack itemStack = ghostSlot.getItem(this.slotSelectTime.currentIndex());
-            guiGraphics.depthTreeUp();
             guiGraphics.renderFakeItem(itemStack, i, j);
-            guiGraphics.depthTreeUp();
             guiGraphics.fill(i, j, i + 16, j + 16, 822083583);
             if (ghostSlot.isResultSlot) {
-                guiGraphics.depthTreeUp();
                 guiGraphics.renderItemDecorations(minecraft.font, itemStack, i, j);
             }
-
-            guiGraphics.depthTreeBackToCheckpoint();
         });
     }
 

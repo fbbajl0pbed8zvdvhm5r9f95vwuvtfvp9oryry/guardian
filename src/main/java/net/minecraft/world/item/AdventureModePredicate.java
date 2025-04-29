@@ -1,5 +1,6 @@
 package net.minecraft.world.item;
 
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import java.util.List;
 import java.util.Objects;
@@ -8,14 +9,20 @@ import javax.annotation.Nullable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.critereon.BlockPredicate;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.ExtraCodecs;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
+import net.minecraft.world.level.storage.TagValueOutput;
+import org.slf4j.Logger;
 
 public class AdventureModePredicate {
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final Codec<AdventureModePredicate> CODEC = ExtraCodecs.compactListCodec(
             BlockPredicate.CODEC, ExtraCodecs.nonEmptyList(BlockPredicate.CODEC.listOf())
         )
@@ -41,16 +48,35 @@ public class AdventureModePredicate {
     private static boolean areSameBlocks(BlockInWorld blockInWorld, @Nullable BlockInWorld blockInWorld2, boolean bl) {
         if (blockInWorld2 == null || blockInWorld.getState() != blockInWorld2.getState()) {
             return false;
-        } else if (!bl) {
+        }
+
+        if (!bl) {
             return true;
-        } else if (blockInWorld.getEntity() == null && blockInWorld2.getEntity() == null) {
+        }
+
+        if (blockInWorld.getEntity() == null && blockInWorld2.getEntity() == null) {
             return true;
-        } else if (blockInWorld.getEntity() != null && blockInWorld2.getEntity() != null) {
-            RegistryAccess registryAccess = blockInWorld.getLevel().registryAccess();
-            return Objects.equals(blockInWorld.getEntity().saveWithId(registryAccess), blockInWorld2.getEntity().saveWithId(registryAccess));
+        }
+
+        if (blockInWorld.getEntity() != null && blockInWorld2.getEntity() != null) {
+            boolean var7;
+            try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(LOGGER)) {
+                RegistryAccess registryAccess = blockInWorld.getLevel().registryAccess();
+                CompoundTag compoundTag = saveBlockEntity(blockInWorld.getEntity(), registryAccess, scopedCollector);
+                CompoundTag compoundTag2 = saveBlockEntity(blockInWorld2.getEntity(), registryAccess, scopedCollector);
+                var7 = Objects.equals(compoundTag, compoundTag2);
+            }
+
+            return var7;
         } else {
             return false;
         }
+    }
+
+    private static CompoundTag saveBlockEntity(BlockEntity blockEntity, RegistryAccess registryAccess, ProblemReporter problemReporter) {
+        TagValueOutput tagValueOutput = TagValueOutput.createWithContext(problemReporter.forChild(blockEntity.problemPath()), registryAccess);
+        blockEntity.saveWithId(tagValueOutput);
+        return tagValueOutput.buildResult();
     }
 
     public boolean test(BlockInWorld blockInWorld) {

@@ -94,7 +94,6 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
         Slot slot2 = this.menu.getDyeSlot();
         Slot slot3 = this.menu.getPatternSlot();
         Slot slot4 = this.menu.getResultSlot();
-        guiGraphics.depthTreeUp();
         if (!slot.hasItem()) {
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, BANNER_SLOT_SPRITE, k + slot.x, l + slot.y, 16, 16);
         }
@@ -152,7 +151,6 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
             }
         }
 
-        guiGraphics.depthTreeBack();
         Minecraft.getInstance().gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_3D);
     }
 
@@ -166,11 +164,8 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
         float l = k + h * 40.0F / 64.0F;
         int m = 5;
         int n = 10;
-        guiGraphics.depthTreeUp();
         guiGraphics.fill(0, 0, 5, 10, DyeColor.GRAY.getTextureDiffuseColor());
-        guiGraphics.depthTreeUp();
         guiGraphics.blit(textureAtlasSprite.atlasLocation(), 0, 0, 5, 10, f, g, k, l);
-        guiGraphics.depthTreeBack(2);
         guiGraphics.pose().popMatrix();
     }
 

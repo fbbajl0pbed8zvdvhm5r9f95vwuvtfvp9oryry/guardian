@@ -106,10 +106,8 @@ public class LoadingOverlay extends Overlay {
         double e = d * 4.0;
         int w = (int)(e * 0.5);
         int x = ARGB.white(o);
-        guiGraphics.depthTreeUp();
         guiGraphics.blit(RenderPipelines.MOJANG_LOGO, MOJANG_STUDIOS_LOGO_LOCATION, t - w, u - v, -0.0625F, 0.0F, w, (int)d, 120, 60, 120, 120, x);
         guiGraphics.blit(RenderPipelines.MOJANG_LOGO, MOJANG_STUDIOS_LOGO_LOCATION, t, u - v, 0.0625F, 60.0F, w, (int)d, 120, 60, 120, 120, x);
-        guiGraphics.depthTreeBack();
         int y = (int)(guiGraphics.guiHeight() * 0.8325);
         float z = this.reload.getActualProgress();
         this.currentProgress = Mth.clamp(this.currentProgress * 0.95F + z * 0.050000012F, 0.0F, 1.0F);
@@ -140,13 +138,11 @@ public class LoadingOverlay extends Overlay {
         int m = Mth.ceil((k - i - 2) * this.currentProgress);
         int n = Math.round(f * 255.0F);
         int o = ARGB.color(n, 255, 255, 255);
-        guiGraphics.depthTreeUp();
         guiGraphics.fill(i + 2, j + 2, i + m, l - 2, o);
         guiGraphics.fill(i + 1, j, k - 1, j + 1, o);
         guiGraphics.fill(i + 1, l, k - 1, l - 1, o);
         guiGraphics.fill(i, j, i + 1, l, o);
         guiGraphics.fill(k, j, k - 1, l, o);
-        guiGraphics.depthTreeBack();
     }
 
     @Override

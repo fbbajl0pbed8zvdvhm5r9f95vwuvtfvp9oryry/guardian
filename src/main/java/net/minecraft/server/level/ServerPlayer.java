@@ -42,8 +42,6 @@ import net.minecraft.core.component.TypedDataComponent;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.network.PacketSendListener;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.CommonComponents;
@@ -182,6 +180,8 @@ import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.level.storage.LevelData;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.PlayerTeam;
@@ -438,56 +438,54 @@ public class ServerPlayer extends Player {
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compoundTag) {
-        super.readAdditionalSaveData(compoundTag);
-        this.wardenSpawnTracker = compoundTag.read("warden_spawn_tracker", WardenSpawnTracker.CODEC).orElseGet(WardenSpawnTracker::new);
-        this.enteredNetherPosition = compoundTag.read("entered_nether_pos", Vec3.CODEC).orElse(null);
-        this.seenCredits = compoundTag.getBooleanOr("seenCredits", false);
-        this.recipeBook.fromNbt(compoundTag.getCompoundOrEmpty("recipeBook"), resourceKey -> this.server.getRecipeManager().byKey(resourceKey).isPresent());
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        this.wardenSpawnTracker = valueInput.read("warden_spawn_tracker", WardenSpawnTracker.CODEC).orElseGet(WardenSpawnTracker::new);
+        this.enteredNetherPosition = valueInput.read("entered_nether_pos", Vec3.CODEC).orElse(null);
+        this.seenCredits = valueInput.getBooleanOr("seenCredits", false);
+        valueInput.read("recipeBook", ServerRecipeBook.Packed.CODEC)
+            .ifPresent(packed -> this.recipeBook.loadUntrusted(packed, resourceKey -> this.server.getRecipeManager().byKey(resourceKey).isPresent()));
         if (this.isSleeping()) {
             this.stopSleeping();
         }
 
-        this.respawnConfig = compoundTag.read("respawn", ServerPlayer.RespawnConfig.CODEC).orElse(null);
-        this.spawnExtraParticlesOnFall = compoundTag.getBooleanOr("spawn_extra_particles_on_fall", false);
-        this.raidOmenPosition = compoundTag.read("raid_omen_position", BlockPos.CODEC).orElse(null);
+        this.respawnConfig = valueInput.read("respawn", ServerPlayer.RespawnConfig.CODEC).orElse(null);
+        this.spawnExtraParticlesOnFall = valueInput.getBooleanOr("spawn_extra_particles_on_fall", false);
+        this.raidOmenPosition = valueInput.read("raid_omen_position", BlockPos.CODEC).orElse(null);
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compoundTag) {
-        super.addAdditionalSaveData(compoundTag);
-        compoundTag.store("warden_spawn_tracker", WardenSpawnTracker.CODEC, this.wardenSpawnTracker);
-        this.storeGameTypes(compoundTag);
-        compoundTag.putBoolean("seenCredits", this.seenCredits);
-        compoundTag.storeNullable("entered_nether_pos", Vec3.CODEC, this.enteredNetherPosition);
-        this.saveParentVehicle(compoundTag);
-        compoundTag.put("recipeBook", this.recipeBook.toNbt());
-        compoundTag.putString("Dimension", this.level().dimension().location().toString());
-        compoundTag.storeNullable("respawn", ServerPlayer.RespawnConfig.CODEC, this.respawnConfig);
-        compoundTag.putBoolean("spawn_extra_particles_on_fall", this.spawnExtraParticlesOnFall);
-        compoundTag.storeNullable("raid_omen_position", BlockPos.CODEC, this.raidOmenPosition);
-        this.saveEnderPearls(compoundTag);
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.store("warden_spawn_tracker", WardenSpawnTracker.CODEC, this.wardenSpawnTracker);
+        this.storeGameTypes(valueOutput);
+        valueOutput.putBoolean("seenCredits", this.seenCredits);
+        valueOutput.storeNullable("entered_nether_pos", Vec3.CODEC, this.enteredNetherPosition);
+        this.saveParentVehicle(valueOutput);
+        valueOutput.store("recipeBook", ServerRecipeBook.Packed.CODEC, this.recipeBook.pack());
+        valueOutput.putString("Dimension", this.level().dimension().location().toString());
+        valueOutput.storeNullable("respawn", ServerPlayer.RespawnConfig.CODEC, this.respawnConfig);
+        valueOutput.putBoolean("spawn_extra_particles_on_fall", this.spawnExtraParticlesOnFall);
+        valueOutput.storeNullable("raid_omen_position", BlockPos.CODEC, this.raidOmenPosition);
+        this.saveEnderPearls(valueOutput);
     }
 
-    private void saveParentVehicle(CompoundTag compoundTag) {
+    private void saveParentVehicle(ValueOutput valueOutput) {
         Entity entity = this.getRootVehicle();
         Entity entity2 = this.getVehicle();
         if (entity2 != null && entity != this && entity.hasExactlyOnePlayerPassenger()) {
-            CompoundTag compoundTag2 = new CompoundTag();
-            CompoundTag compoundTag3 = new CompoundTag();
-            entity.save(compoundTag3);
-            compoundTag2.store("Attach", UUIDUtil.CODEC, entity2.getUUID());
-            compoundTag2.put("Entity", compoundTag3);
-            compoundTag.put("RootVehicle", compoundTag2);
+            ValueOutput valueOutput2 = valueOutput.child("RootVehicle");
+            valueOutput2.store("Attach", UUIDUtil.CODEC, entity2.getUUID());
+            entity.save(valueOutput2.child("Entity"));
         }
     }
 
-    public void loadAndSpawnParentVehicle(CompoundTag compoundTag) {
-        Optional<CompoundTag> optional = compoundTag.getCompound("RootVehicle");
+    public void loadAndSpawnParentVehicle(ValueInput valueInput) {
+        Optional<ValueInput> optional = valueInput.child("RootVehicle");
         if (!optional.isEmpty()) {
             ServerLevel serverLevel = this.serverLevel();
             Entity entity = EntityType.loadEntityRecursive(
-                optional.get().getCompoundOrEmpty("Entity"), serverLevel, EntitySpawnReason.LOAD, entityx -> !serverLevel.addWithUUID(entityx) ? null : entityx
+                optional.get().childOrEmpty("Entity"), serverLevel, EntitySpawnReason.LOAD, entityx -> !serverLevel.addWithUUID(entityx) ? null : entityx
             );
             if (entity != null) {
                 UUID uUID = optional.get().read("Attach", UUIDUtil.CODEC).orElse(null);
@@ -514,36 +512,33 @@ public class ServerPlayer extends Player {
         }
     }
 
-    private void saveEnderPearls(CompoundTag compoundTag) {
+    private void saveEnderPearls(ValueOutput valueOutput) {
         if (!this.enderPearls.isEmpty()) {
-            ListTag listTag = new ListTag();
+            ValueOutput.ValueOutputList valueOutputList = valueOutput.childrenList("ender_pearls");
 
             for (ThrownEnderpearl thrownEnderpearl : this.enderPearls) {
                 if (thrownEnderpearl.isRemoved()) {
                     LOGGER.warn("Trying to save removed ender pearl, skipping");
                 } else {
-                    CompoundTag compoundTag2 = new CompoundTag();
-                    thrownEnderpearl.save(compoundTag2);
-                    compoundTag2.store("ender_pearl_dimension", Level.RESOURCE_KEY_CODEC, thrownEnderpearl.level().dimension());
-                    listTag.add(compoundTag2);
+                    ValueOutput valueOutput2 = valueOutputList.addChild();
+                    thrownEnderpearl.save(valueOutput2);
+                    valueOutput2.store("ender_pearl_dimension", Level.RESOURCE_KEY_CODEC, thrownEnderpearl.level().dimension());
                 }
             }
-
-            compoundTag.put("ender_pearls", listTag);
         }
     }
 
-    public void loadAndSpawnEnderPearls(CompoundTag compoundTag) {
-        compoundTag.getList("ender_pearls").ifPresent(listTag -> listTag.compoundStream().forEach(this::loadAndSpawnEnderPearl));
+    public void loadAndSpawnEnderPearls(ValueInput valueInput) {
+        valueInput.childrenListOrEmpty("ender_pearls").forEach(this::loadAndSpawnEnderPearl);
     }
 
-    private void loadAndSpawnEnderPearl(CompoundTag compoundTag) {
-        Optional<ResourceKey<Level>> optional = compoundTag.read("ender_pearl_dimension", Level.RESOURCE_KEY_CODEC);
+    private void loadAndSpawnEnderPearl(ValueInput valueInput) {
+        Optional<ResourceKey<Level>> optional = valueInput.read("ender_pearl_dimension", Level.RESOURCE_KEY_CODEC);
         if (!optional.isEmpty()) {
             ServerLevel serverLevel = this.serverLevel().getServer().getLevel(optional.get());
             if (serverLevel != null) {
                 Entity entity = EntityType.loadEntityRecursive(
-                    compoundTag, serverLevel, EntitySpawnReason.LOAD, entityx -> !serverLevel.addWithUUID(entityx) ? null : entityx
+                    valueInput, serverLevel, EntitySpawnReason.LOAD, entityx -> !serverLevel.addWithUUID(entityx) ? null : entityx
                 );
                 if (entity != null) {
                     placeEnderPearlTicket(serverLevel, entity.chunkPosition());
@@ -1931,8 +1926,8 @@ public class ServerPlayer extends Player {
     }
 
     @Nullable
-    private static GameType readPlayerMode(@Nullable CompoundTag compoundTag, String string) {
-        return compoundTag != null ? compoundTag.read(string, GameType.LEGACY_ID_CODEC).orElse(null) : null;
+    private static GameType readPlayerMode(@Nullable ValueInput valueInput, String string) {
+        return valueInput != null ? valueInput.read(string, GameType.LEGACY_ID_CODEC).orElse(null) : null;
     }
 
     private GameType calculateGameModeForNewPlayer(@Nullable GameType gameType) {
@@ -1944,17 +1939,17 @@ public class ServerPlayer extends Player {
         }
     }
 
-    public void loadGameTypes(@Nullable CompoundTag compoundTag) {
+    public void loadGameTypes(@Nullable ValueInput valueInput) {
         this.gameMode
             .setGameModeForPlayer(
-                this.calculateGameModeForNewPlayer(readPlayerMode(compoundTag, "playerGameType")), readPlayerMode(compoundTag, "previousPlayerGameType")
+                this.calculateGameModeForNewPlayer(readPlayerMode(valueInput, "playerGameType")), readPlayerMode(valueInput, "previousPlayerGameType")
             );
     }
 
-    private void storeGameTypes(CompoundTag compoundTag) {
-        compoundTag.store("playerGameType", GameType.LEGACY_ID_CODEC, this.gameMode.getGameModeForPlayer());
+    private void storeGameTypes(ValueOutput valueOutput) {
+        valueOutput.store("playerGameType", GameType.LEGACY_ID_CODEC, this.gameMode.getGameModeForPlayer());
         GameType gameType = this.gameMode.getPreviousGameModeForPlayer();
-        compoundTag.storeNullable("previousPlayerGameType", GameType.LEGACY_ID_CODEC, gameType);
+        valueOutput.storeNullable("previousPlayerGameType", GameType.LEGACY_ID_CODEC, gameType);
     }
 
     @Override

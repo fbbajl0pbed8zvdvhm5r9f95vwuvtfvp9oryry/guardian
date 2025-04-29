@@ -55,7 +55,6 @@ public class EffectsInInventory {
 
             Iterable<MobEffectInstance> iterable = Ordering.natural().sortedCopy(collection);
             this.renderBackgrounds(guiGraphics, k, m, iterable, bl);
-            guiGraphics.depthTreeUp();
             this.renderIcons(guiGraphics, k, m, iterable, bl);
             if (bl) {
                 this.renderLabels(guiGraphics, k, m, iterable);
@@ -114,9 +113,9 @@ public class EffectsInInventory {
 
         for (MobEffectInstance mobEffectInstance : iterable) {
             Component component = this.getEffectName(mobEffectInstance);
-            guiGraphics.drawString(this.screen.getFont(), component, i + 10 + 18, k + 6, 16777215);
+            guiGraphics.drawString(this.screen.getFont(), component, i + 10 + 18, k + 6, -1);
             Component component2 = MobEffectUtil.formatDuration(mobEffectInstance, 1.0F, this.minecraft.level.tickRateManager().tickrate());
-            guiGraphics.drawString(this.screen.getFont(), component2, i + 10 + 18, k + 6 + 10, 8355711);
+            guiGraphics.drawString(this.screen.getFont(), component2, i + 10 + 18, k + 6 + 10, -8421505);
             k += j;
         }
     }

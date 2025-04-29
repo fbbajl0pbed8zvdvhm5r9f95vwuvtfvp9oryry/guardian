@@ -147,7 +147,7 @@ public class BakedGlyph {
         float m = bl ? 1.0F - 0.25F * this.up : 0.0F;
         float n = bl ? 1.0F - 0.25F * this.down : 0.0F;
         float o = bl3 ? 0.1F : 0.0F;
-        guiRenderState.submitGuiElement(
+        guiRenderState.submitGuiElementToCurrentLayer(
             new GlyphRenderState(
                 renderType.getRenderPipeline(),
                 TextureSetup.singleTextureWithLightmap(this.texture),
@@ -171,7 +171,7 @@ public class BakedGlyph {
 
     public void extractEffect(GuiRenderState guiRenderState, RenderType renderType, BakedGlyph.Effect effect, boolean bl, GuiTextRenderState guiTextRenderState) {
         float f = bl ? effect.shadowOffset() : 0.0F;
-        guiRenderState.submitGuiElement(
+        guiRenderState.submitGuiElementToCurrentLayer(
             new GlyphRenderState(
                 renderType.getRenderPipeline(),
                 TextureSetup.singleTextureWithLightmap(this.texture),
@@ -194,7 +194,7 @@ public class BakedGlyph {
     }
 
     public void extractBackground(GuiRenderState guiRenderState, RenderType renderType, BakedGlyph.Effect effect, GuiTextRenderState guiTextRenderState) {
-        guiRenderState.submitGuiElement(
+        guiRenderState.submitGuiElementToCurrentLayer(
             new GlyphRenderState(
                 renderType.getRenderPipeline(),
                 TextureSetup.singleTextureWithLightmap(this.texture),

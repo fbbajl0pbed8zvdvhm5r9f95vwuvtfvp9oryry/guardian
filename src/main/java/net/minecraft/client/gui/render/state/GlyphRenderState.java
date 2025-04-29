@@ -47,5 +47,11 @@ public record GlyphRenderState(
             .setLight(this.packedLightCoords())
             .setColor(this.color());
     }
+
+    @Nullable
+    @Override
+    public ScreenRectangle bounds() {
+        return null;
+    }
 }
 

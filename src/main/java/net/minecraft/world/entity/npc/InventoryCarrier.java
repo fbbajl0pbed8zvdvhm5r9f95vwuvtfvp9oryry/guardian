@@ -1,12 +1,12 @@
 package net.minecraft.world.entity.npc;
 
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public interface InventoryCarrier {
     String TAG_INVENTORY = "Inventory";
@@ -34,12 +34,13 @@ public interface InventoryCarrier {
         }
     }
 
-    default void readInventoryFromTag(CompoundTag compoundTag, HolderLookup.Provider provider) {
-        compoundTag.getList("Inventory").ifPresent(listTag -> this.getInventory().fromTag(listTag, provider));
+    default void readInventoryFromTag(ValueInput valueInput) {
+        valueInput.list("Inventory", ItemStack.CODEC)
+            .ifPresent(typedInputList -> this.getInventory().fromItemList((ValueInput.TypedInputList<ItemStack>)typedInputList));
     }
 
-    default void writeInventoryToTag(CompoundTag compoundTag, HolderLookup.Provider provider) {
-        compoundTag.put("Inventory", this.getInventory().createTag(provider));
+    default void writeInventoryToTag(ValueOutput valueOutput) {
+        this.getInventory().storeAsItemList(valueOutput.list("Inventory", ItemStack.CODEC));
     }
 }
 

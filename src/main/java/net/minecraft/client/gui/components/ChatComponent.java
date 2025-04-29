@@ -84,7 +84,6 @@ public class ChatComponent {
                     GuiMessage.Line line = this.trimmedMessages.get(v);
                     if (line != null) {
                         int w = i - line.addedTime();
-                        guiGraphics.depthTreePushCheckpoint();
                         if (w < 200 || bl) {
                             double h = bl ? 1.0 : getTimeFactor(w);
                             int x = (int)(255.0 * h * d);
@@ -98,22 +97,17 @@ public class ChatComponent {
                                 GuiMessageTag guiMessageTag = line.tag();
                                 if (guiMessageTag != null) {
                                     int cb = guiMessageTag.indicatorColor() | x << 24;
-                                    guiGraphics.depthTreeUp();
                                     guiGraphics.fill(-4, ab - r, -2, ab, cb);
                                     if (v == q && guiMessageTag.icon() != null) {
                                         int db = this.getTagIconLeft(line);
                                         int eb = bb + 9;
-                                        guiGraphics.depthTreeUp();
                                         this.drawTagIcon(guiGraphics, db, eb, guiMessageTag.icon());
                                     }
                                 }
 
-                                guiGraphics.depthTreeUp();
                                 guiGraphics.drawString(this.minecraft.font, line.content(), 0, bb, ARGB.color(x, -1));
                             }
                         }
-
-                        guiGraphics.depthTreeBackToCheckpoint();
                     }
                 }
 
@@ -124,9 +118,7 @@ public class ChatComponent {
                     guiGraphics.pose().pushMatrix();
                     guiGraphics.pose().translate(0.0F, p);
                     guiGraphics.fill(-2, 0, n + 4, 9, hb << 24);
-                    guiGraphics.depthTreeUp();
-                    guiGraphics.drawString(this.minecraft.font, Component.translatable("chat.queue", fb), 0, 1, 16777215 + (gb << 24));
-                    guiGraphics.depthTreeBack();
+                    guiGraphics.drawString(this.minecraft.font, Component.translatable("chat.queue", fb), 0, 1, ARGB.color(gb, -1));
                     guiGraphics.pose().popMatrix();
                 }
 
@@ -140,8 +132,8 @@ public class ChatComponent {
                         int nb = lb > 0 ? 170 : 96;
                         int ob = this.newMessageSinceScroll ? 13382451 : 3355562;
                         int pb = n + 4;
-                        guiGraphics.fill(pb, -lb, pb + 2, -lb - mb, ob + (nb << 24));
-                        guiGraphics.fill(pb + 2, -lb, pb + 1, -lb - mb, 13421772 + (nb << 24));
+                        guiGraphics.fill(pb, -lb, pb + 2, -lb - mb, ARGB.color(nb, ob));
+                        guiGraphics.fill(pb + 2, -lb, pb + 1, -lb - mb, ARGB.color(nb, 13421772));
                     }
                 }
 

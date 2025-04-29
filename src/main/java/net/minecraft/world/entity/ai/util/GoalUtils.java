@@ -13,8 +13,7 @@ public class GoalUtils {
     }
 
     public static boolean mobRestricted(PathfinderMob pathfinderMob, int i) {
-        return pathfinderMob.hasRestriction()
-            && pathfinderMob.getRestrictCenter().closerToCenterThan(pathfinderMob.position(), pathfinderMob.getRestrictRadius() + i + 1.0);
+        return pathfinderMob.hasHome() && pathfinderMob.getHomePosition().closerToCenterThan(pathfinderMob.position(), pathfinderMob.getHomeRadius() + i + 1);
     }
 
     public static boolean isOutsideLimits(BlockPos blockPos, PathfinderMob pathfinderMob) {
@@ -22,7 +21,7 @@ public class GoalUtils {
     }
 
     public static boolean isRestricted(boolean bl, PathfinderMob pathfinderMob, BlockPos blockPos) {
-        return bl && !pathfinderMob.isWithinRestriction(blockPos);
+        return bl && !pathfinderMob.isWithinHome(blockPos);
     }
 
     public static boolean isNotStable(PathNavigation pathNavigation, BlockPos blockPos) {

@@ -33,7 +33,6 @@ public class HorseInventoryScreen extends AbstractContainerScreen<HorseInventory
         int k = (this.width - this.imageWidth) / 2;
         int l = (this.height - this.imageHeight) / 2;
         guiGraphics.blit(RenderPipelines.GUI_TEXTURED, HORSE_INVENTORY_LOCATION, k, l, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
-        guiGraphics.depthTreeUp();
         if (this.inventoryColumns > 0) {
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, CHEST_SLOTS_SPRITE, 90, 54, 0, 0, k + 79, l + 17, this.inventoryColumns * 18, 54);
         }
@@ -48,7 +47,6 @@ public class HorseInventoryScreen extends AbstractContainerScreen<HorseInventory
         }
 
         InventoryScreen.renderEntityInInventoryFollowsMouse(guiGraphics, k + 26, l + 18, k + 78, l + 70, 17, 0.25F, this.xMouse, this.yMouse, this.horse);
-        guiGraphics.depthTreeBack();
     }
 
     private void drawSlot(GuiGraphics guiGraphics, int i, int j) {

@@ -143,6 +143,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.FutureChain;
 import net.minecraft.util.Mth;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.SignatureValidator;
 import net.minecraft.util.StringUtil;
 import net.minecraft.util.TickThrottler;
@@ -196,6 +197,7 @@ import net.minecraft.world.level.block.entity.TestBlockEntity;
 import net.minecraft.world.level.block.entity.TestInstanceBlockEntity;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -694,10 +696,13 @@ public class ServerGamePacketListenerImpl
     private static void addBlockDataToItem(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, ItemStack itemStack) {
         BlockEntity blockEntity = blockState.hasBlockEntity() ? serverLevel.getBlockEntity(blockPos) : null;
         if (blockEntity != null) {
-            CompoundTag compoundTag = blockEntity.saveCustomOnly(serverLevel.registryAccess());
-            blockEntity.removeComponentsFromTag(compoundTag);
-            BlockItem.setBlockEntityData(itemStack, blockEntity.getType(), compoundTag);
-            itemStack.applyComponents(blockEntity.collectComponents());
+            try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(blockEntity.problemPath(), LOGGER)) {
+                TagValueOutput tagValueOutput = TagValueOutput.createWithContext(scopedCollector, serverLevel.registryAccess());
+                blockEntity.saveCustomOnly(tagValueOutput);
+                blockEntity.removeComponentsFromTag(tagValueOutput);
+                BlockItem.setBlockEntityData(itemStack, blockEntity.getType(), tagValueOutput);
+                itemStack.applyComponents(blockEntity.collectComponents());
+            }
         }
     }
 
@@ -967,8 +972,12 @@ public class ServerGamePacketListenerImpl
         if (this.player.hasPermissions(2)) {
             Entity entity = this.player.level().getEntity(serverboundEntityTagQueryPacket.getEntityId());
             if (entity != null) {
-                CompoundTag compoundTag = entity.saveWithoutId(new CompoundTag());
-                this.player.connection.send(new ClientboundTagQueryPacket(serverboundEntityTagQueryPacket.getTransactionId(), compoundTag));
+                try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(entity.problemPath(), LOGGER)) {
+                    TagValueOutput tagValueOutput = TagValueOutput.createWithContext(scopedCollector, entity.registryAccess());
+                    entity.saveWithoutId(tagValueOutput);
+                    CompoundTag compoundTag = tagValueOutput.buildResult();
+                    this.player.connection.send(new ClientboundTagQueryPacket(serverboundEntityTagQueryPacket.getTransactionId(), compoundTag));
+                }
             }
         }
     }
@@ -1183,7 +1192,7 @@ public class ServerGamePacketListenerImpl
 
     private boolean isPlayerCollidingWithAnythingNew(LevelReader levelReader, AABB aABB, double d, double e, double f) {
         AABB aABB2 = this.player.getBoundingBox().move(d - this.player.getX(), e - this.player.getY(), f - this.player.getZ());
-        Iterable<VoxelShape> iterable = levelReader.getCollisions(this.player, aABB2.deflate(1.0E-5F));
+        Iterable<VoxelShape> iterable = levelReader.getPreMoveCollisions(this.player, aABB2.deflate(1.0E-5F), aABB.getBottomCenter());
         VoxelShape voxelShape = Shapes.create(aABB.deflate(1.0E-5F));
 
         for (VoxelShape voxelShape2 : iterable) {

@@ -38,6 +38,20 @@ public class WaypointStyleProvider implements DataProvider {
                 )
             )
         );
+        biConsumer.accept(
+            WaypointStyleAssets.BOWTIE,
+            new WaypointStyle(
+                64,
+                332,
+                List.of(
+                    ResourceLocation.withDefaultNamespace("bowtie"),
+                    ResourceLocation.withDefaultNamespace("default_0"),
+                    ResourceLocation.withDefaultNamespace("default_1"),
+                    ResourceLocation.withDefaultNamespace("default_2"),
+                    ResourceLocation.withDefaultNamespace("default_3")
+                )
+            )
+        );
     }
 
     @Override

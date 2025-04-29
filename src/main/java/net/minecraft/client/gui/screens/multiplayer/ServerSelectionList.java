@@ -189,9 +189,9 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
             guiGraphics.drawString(this.minecraft.font, LAN_SERVER_HEADER, k + 32 + 3, j + 1, -1);
             guiGraphics.drawString(this.minecraft.font, this.serverData.getMotd(), k + 32 + 3, j + 12, -8355712);
             if (this.minecraft.options.hideServerAddress) {
-                guiGraphics.drawString(this.minecraft.font, HIDDEN_ADDRESS_TEXT, k + 32 + 3, j + 12 + 11, 3158064);
+                guiGraphics.drawString(this.minecraft.font, HIDDEN_ADDRESS_TEXT, k + 32 + 3, j + 12 + 11, -13619152);
             } else {
-                guiGraphics.drawString(this.minecraft.font, this.serverData.getAddress(), k + 32 + 3, j + 12 + 11, 3158064);
+                guiGraphics.drawString(this.minecraft.font, this.serverData.getAddress(), k + 32 + 3, j + 12 + 11, -13619152);
             }
         }
 
@@ -287,7 +287,6 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
                     );
             }
 
-            guiGraphics.depthTreePushCheckpoint();
             guiGraphics.drawString(this.minecraft.font, this.serverData.name, k + 32 + 3, j + 1, -1);
             List<FormattedCharSequence> list = this.minecraft.font.split(this.serverData.motd, l - 32 - 2);
 
@@ -295,7 +294,6 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
                 guiGraphics.drawString(this.minecraft.font, list.get(p), k + 32 + 3, j + 12 + 9 * p, -8355712);
             }
 
-            guiGraphics.depthTreeUp();
             this.drawIcon(guiGraphics, k, j, this.icon.textureLocation());
             if (this.serverData.state() == ServerData.State.PINGING) {
                 int q = (int)(Util.getMillis() / 100L + i * 2 & 7L);
@@ -313,7 +311,6 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
 
             int r = k + l - 10 - 5;
             if (this.statusIcon != null) {
-                guiGraphics.depthTreeUp();
                 guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.statusIcon, r, j, 10, 8);
             }
 
@@ -340,11 +337,9 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
             }
 
             if (this.minecraft.options.touchscreen().get() || bl) {
-                guiGraphics.depthTreeUp();
                 guiGraphics.fill(k, j, k + 32, j + 32, -1601138544);
                 int u = n - k;
                 int v = o - j;
-                guiGraphics.depthTreeUp();
                 if (this.canJoin()) {
                     if (u < 32 && u > 16) {
                         guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ServerSelectionList.JOIN_HIGHLIGHTED_SPRITE, k, j, 32, 32);
@@ -369,8 +364,6 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
                     }
                 }
             }
-
-            guiGraphics.depthTreeBackToCheckpoint();
         }
 
         private void refreshStatus() {

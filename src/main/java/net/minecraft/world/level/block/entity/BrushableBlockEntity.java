@@ -25,6 +25,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BrushableBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -166,20 +168,20 @@ public class BrushableBlockEntity extends BlockEntity {
         }
     }
 
-    private boolean tryLoadLootTable(CompoundTag compoundTag) {
-        this.lootTable = compoundTag.read("LootTable", LootTable.KEY_CODEC).orElse(null);
-        this.lootTableSeed = compoundTag.getLongOr("LootTableSeed", 0L);
+    private boolean tryLoadLootTable(ValueInput valueInput) {
+        this.lootTable = valueInput.read("LootTable", LootTable.KEY_CODEC).orElse(null);
+        this.lootTableSeed = valueInput.getLongOr("LootTableSeed", 0L);
         return this.lootTable != null;
     }
 
-    private boolean trySaveLootTable(CompoundTag compoundTag) {
+    private boolean trySaveLootTable(ValueOutput valueOutput) {
         if (this.lootTable == null) {
             return false;
         }
 
-        compoundTag.store("LootTable", LootTable.KEY_CODEC, this.lootTable);
+        valueOutput.store("LootTable", LootTable.KEY_CODEC, this.lootTable);
         if (this.lootTableSeed != 0L) {
-            compoundTag.putLong("LootTableSeed", this.lootTableSeed);
+            valueOutput.putLong("LootTableSeed", this.lootTableSeed);
         }
 
         return true;
@@ -202,24 +204,22 @@ public class BrushableBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void loadAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
-        super.loadAdditional(compoundTag, provider);
-        RegistryOps<Tag> registryOps = provider.createSerializationContext(NbtOps.INSTANCE);
-        if (!this.tryLoadLootTable(compoundTag)) {
-            this.item = compoundTag.read("item", ItemStack.CODEC, registryOps).orElse(ItemStack.EMPTY);
+    protected void loadAdditional(ValueInput valueInput) {
+        super.loadAdditional(valueInput);
+        if (!this.tryLoadLootTable(valueInput)) {
+            this.item = valueInput.read("item", ItemStack.CODEC).orElse(ItemStack.EMPTY);
         } else {
             this.item = ItemStack.EMPTY;
         }
 
-        this.hitDirection = compoundTag.read("hit_direction", Direction.LEGACY_ID_CODEC).orElse(null);
+        this.hitDirection = valueInput.read("hit_direction", Direction.LEGACY_ID_CODEC).orElse(null);
     }
 
     @Override
-    protected void saveAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
-        super.saveAdditional(compoundTag, provider);
-        if (!this.trySaveLootTable(compoundTag) && !this.item.isEmpty()) {
-            RegistryOps<Tag> registryOps = provider.createSerializationContext(NbtOps.INSTANCE);
-            compoundTag.store("item", ItemStack.CODEC, registryOps, this.item);
+    protected void saveAdditional(ValueOutput valueOutput) {
+        super.saveAdditional(valueOutput);
+        if (!this.trySaveLootTable(valueOutput) && !this.item.isEmpty()) {
+            valueOutput.store("item", ItemStack.CODEC, this.item);
         }
     }
 

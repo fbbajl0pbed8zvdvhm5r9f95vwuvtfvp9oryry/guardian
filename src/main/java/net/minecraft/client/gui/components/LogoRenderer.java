@@ -38,9 +38,7 @@ public class LogoRenderer {
         int k = i / 2 - 128;
         float g = this.keepLogoThroughFade ? 1.0F : f;
         int l = ARGB.white(g);
-        guiGraphics.depthTreeDown();
         guiGraphics.blit(RenderPipelines.GUI_TEXTURED, this.showEasterEgg ? EASTER_EGG_LOGO : MINECRAFT_LOGO, k, j, 0.0F, 0.0F, 256, 44, 256, 64, l);
-        guiGraphics.depthTreeBack();
         int m = i / 2 - 64;
         int n = j + 44 - 7;
         guiGraphics.blit(RenderPipelines.GUI_TEXTURED, MINECRAFT_EDITION, m, n, 0.0F, 0.0F, 128, 14, 128, 16, l);

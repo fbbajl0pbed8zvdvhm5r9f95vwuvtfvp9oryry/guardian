@@ -6,7 +6,6 @@ import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -24,6 +23,8 @@ import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.scores.PlayerTeam;
 
 public abstract class TamableAnimal extends Animal implements OwnableEntity {
@@ -50,20 +51,20 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compoundTag) {
-        super.addAdditionalSaveData(compoundTag);
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
         EntityReference<LivingEntity> entityReference = this.getOwnerReference();
         if (entityReference != null) {
-            entityReference.store(compoundTag, "Owner");
+            entityReference.store(valueOutput, "Owner");
         }
 
-        compoundTag.putBoolean("Sitting", this.orderedToSit);
+        valueOutput.putBoolean("Sitting", this.orderedToSit);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compoundTag) {
-        super.readAdditionalSaveData(compoundTag);
-        EntityReference<LivingEntity> entityReference = EntityReference.readWithOldOwnerConversion(compoundTag, "Owner", this.level());
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        EntityReference<LivingEntity> entityReference = EntityReference.readWithOldOwnerConversion(valueInput, "Owner", this.level());
         if (entityReference != null) {
             try {
                 this.entityData.set(DATA_OWNERUUID_ID, Optional.of(entityReference));
@@ -76,7 +77,7 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
             this.setTame(false, true);
         }
 
-        this.orderedToSit = compoundTag.getBooleanOr("Sitting", false);
+        this.orderedToSit = valueInput.getBooleanOr("Sitting", false);
         this.setInSittingPose(this.orderedToSit);
     }
 

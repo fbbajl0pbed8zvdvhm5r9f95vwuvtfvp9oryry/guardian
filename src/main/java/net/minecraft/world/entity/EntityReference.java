@@ -7,12 +7,13 @@ import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.players.OldUsersConverter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.entity.UUIDLookup;
 import net.minecraft.world.level.entity.UniquelyIdentifyable;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class EntityReference<StoredEntityType extends UniquelyIdentifyable> {
     private static final Codec<? extends EntityReference<?>> CODEC = UUIDUtil.CODEC.xmap(EntityReference::new, EntityReference::getUUID);
@@ -73,8 +74,8 @@ public class EntityReference<StoredEntityType extends UniquelyIdentifyable> {
         return this.getUUID().equals(uniquelyIdentifyable.getUUID());
     }
 
-    public void store(CompoundTag compoundTag, String string) {
-        compoundTag.store(string, UUIDUtil.CODEC, this.getUUID());
+    public void store(ValueOutput valueOutput, String string) {
+        valueOutput.store(string, UUIDUtil.CODEC, this.getUUID());
     }
 
     @Nullable
@@ -85,18 +86,18 @@ public class EntityReference<StoredEntityType extends UniquelyIdentifyable> {
     }
 
     @Nullable
-    public static <StoredEntityType extends UniquelyIdentifyable> EntityReference<StoredEntityType> read(CompoundTag compoundTag, String string) {
-        return compoundTag.read(string, codec()).orElse(null);
+    public static <StoredEntityType extends UniquelyIdentifyable> EntityReference<StoredEntityType> read(ValueInput valueInput, String string) {
+        return valueInput.read(string, codec()).orElse(null);
     }
 
     @Nullable
     public static <StoredEntityType extends UniquelyIdentifyable> EntityReference<StoredEntityType> readWithOldOwnerConversion(
-        CompoundTag compoundTag, String string, Level level
+        ValueInput valueInput, String string, Level level
     ) {
-        Optional<UUID> optional = compoundTag.read(string, UUIDUtil.CODEC);
+        Optional<UUID> optional = valueInput.read(string, UUIDUtil.CODEC);
         return optional.isPresent()
             ? new EntityReference<>(optional.get())
-            : compoundTag.getString(string)
+            : valueInput.getString(string)
                 .map(stringx -> OldUsersConverter.convertMobOwnerIfNecessary(level.getServer(), stringx))
                 .map(EntityReference::new)
                 .orElse(null);

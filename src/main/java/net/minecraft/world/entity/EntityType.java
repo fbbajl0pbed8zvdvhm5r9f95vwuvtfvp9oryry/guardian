@@ -3,7 +3,6 @@ package net.minecraft.world.entity;
 import com.google.common.collect.ImmutableSet;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
-import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -21,8 +20,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.DependantName;
 import net.minecraft.resources.ResourceKey;
@@ -31,6 +28,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.datafix.fixes.References;
 import net.minecraft.world.entity.ambient.Bat;
 import net.minecraft.world.entity.animal.Bee;
@@ -172,6 +170,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.level.pathfinder.NodeEvaluator;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -1321,11 +1321,11 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         return !this.isEnabled(level.enabledFeatures()) ? null : this.factory.create(this, level);
     }
 
-    public static Optional<Entity> create(CompoundTag compoundTag, Level level, EntitySpawnReason entitySpawnReason) {
+    public static Optional<Entity> create(ValueInput valueInput, Level level, EntitySpawnReason entitySpawnReason) {
         return Util.ifElse(
-            by(compoundTag).map(entityType -> entityType.create(level, entitySpawnReason)),
-            entity -> entity.load(compoundTag),
-            () -> LOGGER.warn("Skipping Entity with id {}", compoundTag.getStringOr("id", "[invalid]"))
+            by(valueInput).map(entityType -> entityType.create(level, entitySpawnReason)),
+            entity -> entity.load(valueInput),
+            () -> LOGGER.warn("Skipping Entity with id {}", valueInput.getStringOr("id", "[invalid]"))
         );
     }
 
@@ -1352,17 +1352,25 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         return this.dimensions;
     }
 
-    public static Optional<EntityType<?>> by(CompoundTag compoundTag) {
-        return compoundTag.read("id", CODEC);
+    public static Optional<EntityType<?>> by(ValueInput valueInput) {
+        return valueInput.read("id", CODEC);
     }
 
     @Nullable
     public static Entity loadEntityRecursive(CompoundTag compoundTag, Level level, EntitySpawnReason entitySpawnReason, Function<Entity, Entity> function) {
-        return loadStaticEntity(compoundTag, level, entitySpawnReason).map(function).map(entity -> {
-            ListTag listTag = compoundTag.getListOrEmpty("Passengers");
+        Entity var5;
+        try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(LOGGER)) {
+            var5 = loadEntityRecursive(TagValueInput.create(scopedCollector, level.registryAccess(), compoundTag), level, entitySpawnReason, function);
+        }
 
-            for (int i = 0; i < listTag.size(); i++) {
-                Entity entity2 = loadEntityRecursive(listTag.getCompoundOrEmpty(i), level, entitySpawnReason, function);
+        return var5;
+    }
+
+    @Nullable
+    public static Entity loadEntityRecursive(ValueInput valueInput, Level level, EntitySpawnReason entitySpawnReason, Function<Entity, Entity> function) {
+        return loadStaticEntity(valueInput, level, entitySpawnReason).map(function).map(entity -> {
+            for (ValueInput valueInput2 : valueInput.childrenListOrEmpty("Passengers")) {
+                Entity entity2 = loadEntityRecursive(valueInput2, level, entitySpawnReason, function);
                 if (entity2 != null) {
                     entity2.startRiding(entity, true);
                 }
@@ -1372,18 +1380,16 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         }).orElse(null);
     }
 
-    public static Stream<Entity> loadEntitiesRecursive(List<? extends Tag> list, Level level, EntitySpawnReason entitySpawnReason) {
-        return list.stream()
-            .flatMap(tag -> tag.asCompound().stream())
-            .mapMulti((compoundTag, consumer) -> loadEntityRecursive(compoundTag, level, entitySpawnReason, entity -> {
-                consumer.accept(entity);
-                return entity;
-            }));
+    public static Stream<Entity> loadEntitiesRecursive(ValueInput.ValueInputList valueInputList, Level level, EntitySpawnReason entitySpawnReason) {
+        return valueInputList.stream().mapMulti((valueInput, consumer) -> loadEntityRecursive(valueInput, level, entitySpawnReason, entity -> {
+            consumer.accept(entity);
+            return entity;
+        }));
     }
 
-    private static Optional<Entity> loadStaticEntity(CompoundTag compoundTag, Level level, EntitySpawnReason entitySpawnReason) {
+    private static Optional<Entity> loadStaticEntity(ValueInput valueInput, Level level, EntitySpawnReason entitySpawnReason) {
         try {
-            return create(compoundTag, level, entitySpawnReason);
+            return create(valueInput, level, entitySpawnReason);
         } catch (RuntimeException runtimeException) {
             LOGGER.warn("Exception loading entity: ", runtimeException);
             return Optional.empty();

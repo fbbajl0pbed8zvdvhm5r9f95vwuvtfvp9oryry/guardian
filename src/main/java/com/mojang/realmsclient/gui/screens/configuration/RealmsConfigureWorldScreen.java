@@ -26,6 +26,7 @@ import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.tabs.GridLayoutTab;
 import net.minecraft.client.gui.components.tabs.Tab;
 import net.minecraft.client.gui.components.tabs.TabManager;
@@ -139,6 +140,11 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     }
 
     @Override
+    public boolean keyPressed(int i, int j, int k) {
+        return this.tabNavigationBar.keyPressed(i) ? true : super.keyPressed(i, j, k);
+    }
+
+    @Override
     protected void renderMenuBackground(GuiGraphics guiGraphics) {
         guiGraphics.blit(
             RenderPipelines.GUI_TEXTURED, CreateWorldScreen.TAB_HEADER_BACKGROUND, 0, 0, 0.0F, 0.0F, this.width, this.layout.getHeaderHeight(), 16, 16
@@ -216,6 +222,13 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
                 .build();
             this.addRenderableWidget(this.tabNavigationBar);
             this.tabNavigationBar.selectTab(0, false);
+            this.tabNavigationBar.setTabActiveState(3, !this.serverData.expired);
+            if (this.serverData.expired) {
+                this.tabNavigationBar.setTabTooltip(3, Tooltip.create(Component.translatable("mco.configure.world.settings.expired")));
+            } else {
+                this.tabNavigationBar.setTabTooltip(3, null);
+            }
+
             this.repositionElements();
         }
     }

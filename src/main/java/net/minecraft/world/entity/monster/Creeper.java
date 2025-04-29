@@ -2,7 +2,6 @@ package net.minecraft.world.entity.monster;
 
 import java.util.Collection;
 import javax.annotation.Nullable;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -39,6 +38,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class Creeper extends Monster {
     private static final EntityDataAccessor<Integer> DATA_SWELL_DIR = SynchedEntityData.defineId(Creeper.class, EntityDataSerializers.INT);
@@ -101,21 +102,21 @@ public class Creeper extends Monster {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compoundTag) {
-        super.addAdditionalSaveData(compoundTag);
-        compoundTag.putBoolean("powered", this.isPowered());
-        compoundTag.putShort("Fuse", (short)this.maxSwell);
-        compoundTag.putByte("ExplosionRadius", (byte)this.explosionRadius);
-        compoundTag.putBoolean("ignited", this.isIgnited());
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.putBoolean("powered", this.isPowered());
+        valueOutput.putShort("Fuse", (short)this.maxSwell);
+        valueOutput.putByte("ExplosionRadius", (byte)this.explosionRadius);
+        valueOutput.putBoolean("ignited", this.isIgnited());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compoundTag) {
-        super.readAdditionalSaveData(compoundTag);
-        this.entityData.set(DATA_IS_POWERED, compoundTag.getBooleanOr("powered", false));
-        this.maxSwell = compoundTag.getShortOr("Fuse", (short)30);
-        this.explosionRadius = compoundTag.getByteOr("ExplosionRadius", (byte)3);
-        if (compoundTag.getBooleanOr("ignited", false)) {
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        this.entityData.set(DATA_IS_POWERED, valueInput.getBooleanOr("powered", false));
+        this.maxSwell = valueInput.getShortOr("Fuse", (short)30);
+        this.explosionRadius = valueInput.getByteOr("ExplosionRadius", (byte)3);
+        if (valueInput.getBooleanOr("ignited", false)) {
             this.ignite();
         }
     }

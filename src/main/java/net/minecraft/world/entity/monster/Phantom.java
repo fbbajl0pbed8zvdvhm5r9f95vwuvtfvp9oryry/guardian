@@ -6,7 +6,6 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -38,6 +37,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 public class Phantom extends Mob implements Enemy {
@@ -176,17 +177,17 @@ public class Phantom extends Mob implements Enemy {
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compoundTag) {
-        super.readAdditionalSaveData(compoundTag);
-        this.anchorPoint = compoundTag.read("anchor_pos", BlockPos.CODEC).orElse(null);
-        this.setPhantomSize(compoundTag.getIntOr("size", 0));
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        this.anchorPoint = valueInput.read("anchor_pos", BlockPos.CODEC).orElse(null);
+        this.setPhantomSize(valueInput.getIntOr("size", 0));
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compoundTag) {
-        super.addAdditionalSaveData(compoundTag);
-        compoundTag.storeNullable("anchor_pos", BlockPos.CODEC, this.anchorPoint);
-        compoundTag.putInt("size", this.getPhantomSize());
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.storeNullable("anchor_pos", BlockPos.CODEC, this.anchorPoint);
+        valueOutput.putInt("size", this.getPhantomSize());
     }
 
     @Override

@@ -7,6 +7,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import com.mojang.logging.LogUtils;
 import java.util.Deque;
 import java.util.List;
 import java.util.function.Predicate;
@@ -22,14 +23,19 @@ import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import org.slf4j.Logger;
 
 public class CloneCommands {
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final SimpleCommandExceptionType ERROR_OVERLAP = new SimpleCommandExceptionType(Component.translatable("commands.clone.overlap"));
     private static final Dynamic2CommandExceptionType ERROR_AREA_TOO_LARGE = new Dynamic2CommandExceptionType(
         (object, object2) -> Component.translatableEscape("commands.clone.toobig", object, object2)
@@ -241,31 +247,42 @@ public class CloneCommands {
             throw ERROR_AREA_TOO_LARGE.create(j, i);
         }
 
-        if (serverLevel.hasChunksAt(blockPos, blockPos2) && serverLevel2.hasChunksAt(blockPos3, blockPos4)) {
-            if (serverLevel2.isDebug()) {
-                throw ERROR_FAILED.create();
-            }
+        if (!serverLevel.hasChunksAt(blockPos, blockPos2) || !serverLevel2.hasChunksAt(blockPos3, blockPos4)) {
+            throw BlockPosArgument.ERROR_NOT_LOADED.create();
+        }
 
-            List<CloneCommands.CloneBlockInfo> list = Lists.newArrayList();
-            List<CloneCommands.CloneBlockInfo> list2 = Lists.newArrayList();
-            List<CloneCommands.CloneBlockInfo> list3 = Lists.newArrayList();
-            Deque<BlockPos> deque = Lists.newLinkedList();
+        if (serverLevel2.isDebug()) {
+            throw ERROR_FAILED.create();
+        }
+
+        List<CloneCommands.CloneBlockInfo> list = Lists.newArrayList();
+        List<CloneCommands.CloneBlockInfo> list2 = Lists.newArrayList();
+        List<CloneCommands.CloneBlockInfo> list3 = Lists.newArrayList();
+        Deque<BlockPos> deque = Lists.newLinkedList();
+        int k = 0;
+        ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(LOGGER);
+
+        try {
             BlockPos blockPos5 = new BlockPos(
                 boundingBox2.minX() - boundingBox.minX(), boundingBox2.minY() - boundingBox.minY(), boundingBox2.minZ() - boundingBox.minZ()
             );
 
-            for (int k = boundingBox.minZ(); k <= boundingBox.maxZ(); k++) {
-                for (int l = boundingBox.minY(); l <= boundingBox.maxY(); l++) {
-                    for (int m = boundingBox.minX(); m <= boundingBox.maxX(); m++) {
-                        BlockPos blockPos6 = new BlockPos(m, l, k);
+            for (int l = boundingBox.minZ(); l <= boundingBox.maxZ(); l++) {
+                for (int m = boundingBox.minY(); m <= boundingBox.maxY(); m++) {
+                    for (int n = boundingBox.minX(); n <= boundingBox.maxX(); n++) {
+                        BlockPos blockPos6 = new BlockPos(n, m, l);
                         BlockPos blockPos7 = blockPos6.offset(blockPos5);
                         BlockInWorld blockInWorld = new BlockInWorld(serverLevel, blockPos6, false);
                         BlockState blockState = blockInWorld.getState();
                         if (predicate.test(blockInWorld)) {
                             BlockEntity blockEntity = serverLevel.getBlockEntity(blockPos6);
                             if (blockEntity != null) {
+                                TagValueOutput tagValueOutput = TagValueOutput.createWithContext(
+                                    scopedCollector.forChild(blockEntity.problemPath()), commandSourceStack.registryAccess()
+                                );
+                                blockEntity.saveCustomOnly(tagValueOutput);
                                 CloneCommands.CloneBlockEntityInfo cloneBlockEntityInfo = new CloneCommands.CloneBlockEntityInfo(
-                                    blockEntity.saveCustomOnly(commandSourceStack.registryAccess()), blockEntity.components()
+                                    tagValueOutput.buildResult(), blockEntity.components()
                                 );
                                 list2.add(new CloneCommands.CloneBlockInfo(blockPos7, blockState, cloneBlockEntityInfo, serverLevel2.getBlockState(blockPos7)));
                                 deque.addLast(blockPos6);
@@ -281,16 +298,16 @@ public class CloneCommands {
                 }
             }
 
-            int n = 2 | (bl ? 816 : 0);
+            int o = 2 | (bl ? 816 : 0);
             if (mode == CloneCommands.Mode.MOVE) {
                 for (BlockPos blockPos8 : deque) {
-                    serverLevel.setBlock(blockPos8, Blocks.BARRIER.defaultBlockState(), n | 816);
+                    serverLevel.setBlock(blockPos8, Blocks.BARRIER.defaultBlockState(), o | 816);
                 }
 
-                int o = bl ? n : 3;
+                int p = bl ? o : 3;
 
                 for (BlockPos blockPos9 : deque) {
-                    serverLevel.setBlock(blockPos9, Blocks.AIR.defaultBlockState(), o);
+                    serverLevel.setBlock(blockPos9, Blocks.AIR.defaultBlockState(), p);
                 }
             }
 
@@ -301,26 +318,28 @@ public class CloneCommands {
             List<CloneCommands.CloneBlockInfo> list5 = Lists.reverse(list4);
 
             for (CloneCommands.CloneBlockInfo cloneBlockInfo : list5) {
-                serverLevel2.setBlock(cloneBlockInfo.pos, Blocks.BARRIER.defaultBlockState(), n | 816);
+                serverLevel2.setBlock(cloneBlockInfo.pos, Blocks.BARRIER.defaultBlockState(), o | 816);
             }
 
-            int p = 0;
-
             for (CloneCommands.CloneBlockInfo cloneBlockInfo2 : list4) {
-                if (serverLevel2.setBlock(cloneBlockInfo2.pos, cloneBlockInfo2.state, n)) {
-                    p++;
+                if (serverLevel2.setBlock(cloneBlockInfo2.pos, cloneBlockInfo2.state, o)) {
+                    k++;
                 }
             }
 
             for (CloneCommands.CloneBlockInfo cloneBlockInfo3 : list2) {
                 BlockEntity blockEntity2 = serverLevel2.getBlockEntity(cloneBlockInfo3.pos);
                 if (cloneBlockInfo3.blockEntityInfo != null && blockEntity2 != null) {
-                    blockEntity2.loadCustomOnly(cloneBlockInfo3.blockEntityInfo.tag, serverLevel2.registryAccess());
+                    blockEntity2.loadCustomOnly(
+                        TagValueInput.create(
+                            scopedCollector.forChild(blockEntity2.problemPath()), serverLevel2.registryAccess(), cloneBlockInfo3.blockEntityInfo.tag
+                        )
+                    );
                     blockEntity2.setComponents(cloneBlockInfo3.blockEntityInfo.components);
                     blockEntity2.setChanged();
                 }
 
-                serverLevel2.setBlock(cloneBlockInfo3.pos, cloneBlockInfo3.state, n);
+                serverLevel2.setBlock(cloneBlockInfo3.pos, cloneBlockInfo3.state, o);
             }
 
             if (!bl) {
@@ -330,16 +349,24 @@ public class CloneCommands {
             }
 
             serverLevel2.getBlockTicks().copyAreaFrom(serverLevel.getBlockTicks(), boundingBox, blockPos5);
-            if (p == 0) {
-                throw ERROR_FAILED.create();
+        } catch (Throwable var35) {
+            try {
+                scopedCollector.close();
+            } catch (Throwable var34) {
+                var35.addSuppressed(var34);
             }
 
-            int q = p;
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.clone.success", q), true);
-            return p;
-        } else {
-            throw BlockPosArgument.ERROR_NOT_LOADED.create();
+            throw var35;
         }
+
+        scopedCollector.close();
+        if (k == 0) {
+            throw ERROR_FAILED.create();
+        }
+
+        int q = k;
+        commandSourceStack.sendSuccess(() -> Component.translatable("commands.clone.success", q), true);
+        return k;
     }
 
     record CloneBlockEntityInfo(CompoundTag tag, DataComponentMap components) {

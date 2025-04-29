@@ -68,14 +68,12 @@ public class BossHealthOverlay {
             for (LerpingBossEvent lerpingBossEvent : this.events.values()) {
                 int k = i / 2 - 91;
                 int l = j;
-                guiGraphics.depthTreePushCheckpoint();
                 this.drawBar(guiGraphics, k, l, lerpingBossEvent);
-                guiGraphics.depthTreeBackToCheckpoint();
                 Component component = lerpingBossEvent.getName();
                 int m = this.minecraft.font.width(component);
                 int n = i / 2 - m / 2;
                 int o = l - 9;
-                guiGraphics.drawString(this.minecraft.font, component, n, o, 16777215);
+                guiGraphics.drawString(this.minecraft.font, component, n, o, -1);
                 j += 10 + 9;
                 if (j >= guiGraphics.guiHeight() / 3) {
                     break;
@@ -90,7 +88,6 @@ public class BossHealthOverlay {
         this.drawBar(guiGraphics, i, j, bossEvent, 182, BAR_BACKGROUND_SPRITES, OVERLAY_BACKGROUND_SPRITES);
         int k = Mth.lerpDiscrete(bossEvent.getProgress(), 0, 182);
         if (k > 0) {
-            guiGraphics.depthTreeUp();
             this.drawBar(guiGraphics, i, j, bossEvent, k, BAR_PROGRESS_SPRITES, OVERLAY_PROGRESS_SPRITES);
         }
     }
@@ -100,7 +97,6 @@ public class BossHealthOverlay {
     ) {
         guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocations[bossEvent.getColor().ordinal()], 182, 5, 0, 0, i, j, k, 5);
         if (bossEvent.getOverlay() != BossEvent.BossBarOverlay.PROGRESS) {
-            guiGraphics.depthTreeUp();
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocations2[bossEvent.getOverlay().ordinal() - 1], 182, 5, 0, 0, i, j, k, 5);
         }
     }

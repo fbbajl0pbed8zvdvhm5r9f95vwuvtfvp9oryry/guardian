@@ -1,7 +1,6 @@
 package net.minecraft.world.level.block.entity.vault;
 
 import com.google.common.annotations.VisibleForTesting;
-import com.mojang.serialization.DynamicOps;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -14,11 +13,9 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -34,6 +31,8 @@ import net.minecraft.world.level.block.VaultBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -65,21 +64,19 @@ public class VaultBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
-        super.saveAdditional(compoundTag, provider);
-        RegistryOps<Tag> registryOps = provider.createSerializationContext(NbtOps.INSTANCE);
-        compoundTag.store("config", VaultConfig.CODEC, registryOps, this.config);
-        compoundTag.store("shared_data", VaultSharedData.CODEC, registryOps, this.sharedData);
-        compoundTag.store("server_data", VaultServerData.CODEC, registryOps, this.serverData);
+    protected void saveAdditional(ValueOutput valueOutput) {
+        super.saveAdditional(valueOutput);
+        valueOutput.store("config", VaultConfig.CODEC, this.config);
+        valueOutput.store("shared_data", VaultSharedData.CODEC, this.sharedData);
+        valueOutput.store("server_data", VaultServerData.CODEC, this.serverData);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
-        super.loadAdditional(compoundTag, provider);
-        DynamicOps<Tag> dynamicOps = provider.createSerializationContext(NbtOps.INSTANCE);
-        compoundTag.read("server_data", VaultServerData.CODEC, dynamicOps).ifPresent(this.serverData::set);
-        this.config = compoundTag.read("config", VaultConfig.CODEC, dynamicOps).orElse(VaultConfig.DEFAULT);
-        compoundTag.read("shared_data", VaultSharedData.CODEC, dynamicOps).ifPresent(this.sharedData::set);
+    protected void loadAdditional(ValueInput valueInput) {
+        super.loadAdditional(valueInput);
+        valueInput.read("server_data", VaultServerData.CODEC).ifPresent(this.serverData::set);
+        this.config = valueInput.read("config", VaultConfig.CODEC).orElse(VaultConfig.DEFAULT);
+        valueInput.read("shared_data", VaultSharedData.CODEC).ifPresent(this.sharedData::set);
     }
 
     @Nullable

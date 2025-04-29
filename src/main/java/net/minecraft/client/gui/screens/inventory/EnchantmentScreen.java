@@ -17,6 +17,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Inventory;
@@ -94,12 +95,9 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
         int k = (this.width - this.imageWidth) / 2;
         int l = (this.height - this.imageHeight) / 2;
         guiGraphics.blit(RenderPipelines.GUI_TEXTURED, ENCHANTING_TABLE_LOCATION, k, l, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
-        guiGraphics.depthTreeUp();
         this.renderBook(guiGraphics, k, l);
-        guiGraphics.depthTreeBack();
         EnchantmentNames.getInstance().initSeed(this.menu.getEnchantmentSeed());
         int m = this.menu.getGoldCount();
-        guiGraphics.depthTreeUp();
 
         for (int n = 0; n < 3; n++) {
             int o = k + 60;
@@ -111,35 +109,30 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
                 String string = q + "";
                 int r = 86 - this.font.width(string);
                 FormattedText formattedText = EnchantmentNames.getInstance().getRandomName(this.font, r);
-                int s = 6839882;
+                int s = -9937334;
                 if ((m < n + 1 || this.minecraft.player.experienceLevel < q) && !this.minecraft.player.hasInfiniteMaterials()) {
                     guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ENCHANTMENT_SLOT_DISABLED_SPRITE, o, l + 14 + 19 * n, 108, 19);
-                    guiGraphics.depthTreeUp();
                     guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, DISABLED_LEVEL_SPRITES[n], o + 1, l + 15 + 19 * n, 16, 16);
-                    guiGraphics.drawWordWrap(this.font, formattedText, p, l + 16 + 19 * n, r, (s & 16711422) >> 1, false);
-                    s = 4226832;
+                    guiGraphics.drawWordWrap(this.font, formattedText, p, l + 16 + 19 * n, r, ARGB.opaque((s & 16711422) >> 1), false);
+                    s = -12550384;
                 } else {
                     int t = i - (k + 60);
                     int u = j - (l + 14 + 19 * n);
                     if (t >= 0 && u >= 0 && t < 108 && u < 19) {
                         guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ENCHANTMENT_SLOT_HIGHLIGHTED_SPRITE, o, l + 14 + 19 * n, 108, 19);
-                        s = 16777088;
+                        s = -128;
                     } else {
                         guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ENCHANTMENT_SLOT_SPRITE, o, l + 14 + 19 * n, 108, 19);
                     }
 
-                    guiGraphics.depthTreeUp();
                     guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ENABLED_LEVEL_SPRITES[n], o + 1, l + 15 + 19 * n, 16, 16);
                     guiGraphics.drawWordWrap(this.font, formattedText, p, l + 16 + 19 * n, r, s, false);
-                    s = 8453920;
+                    s = -8323296;
                 }
 
                 guiGraphics.drawString(this.font, string, p + 86 - this.font.width(string), l + 16 + 19 * n + 7, s);
-                guiGraphics.depthTreeBack();
             }
         }
-
-        guiGraphics.depthTreeBack();
     }
 
     private void renderBook(GuiGraphics guiGraphics, int i, int j) {

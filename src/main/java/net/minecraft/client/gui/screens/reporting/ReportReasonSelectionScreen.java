@@ -83,9 +83,7 @@ public class ReportReasonSelectionScreen extends Screen {
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
         super.render(guiGraphics, i, j, f);
         guiGraphics.fill(this.descriptionLeft(), this.descriptionTop(), this.descriptionRight(), this.descriptionBottom(), -16777216);
-        guiGraphics.depthTreeUp();
         guiGraphics.renderOutline(this.descriptionLeft(), this.descriptionTop(), this.descriptionWidth(), this.descriptionHeight(), -1);
-        guiGraphics.depthTreeUp();
         guiGraphics.drawString(this.font, REASON_DESCRIPTION, this.descriptionLeft() + 4, this.descriptionTop() + 4, -1);
         ReportReasonSelectionScreen.ReasonSelectionList.Entry entry = this.reasonSelectionList.getSelected();
         if (entry != null) {
@@ -96,12 +94,8 @@ public class ReportReasonSelectionScreen extends Screen {
             int o = l - k;
             int p = n - m;
             int q = this.font.wordWrapHeight(entry.reason.description(), o);
-            guiGraphics.depthTreeUp();
             guiGraphics.drawWordWrap(this.font, entry.reason.description(), k, m + (p - q) / 2, o, -1);
-            guiGraphics.depthTreeBack();
         }
-
-        guiGraphics.depthTreeBack(2);
     }
 
     private int descriptionLeft() {

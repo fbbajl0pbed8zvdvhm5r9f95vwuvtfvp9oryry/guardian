@@ -58,9 +58,7 @@ public class RecipeBookTabButton extends StateSwitchingButton {
             }
 
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, k, this.getY(), this.width, this.height);
-            guiGraphics.depthTreeUp();
             this.renderIcon(guiGraphics);
-            guiGraphics.depthTreeBack();
             if (this.animationTime > 0.0F) {
                 guiGraphics.pose().popMatrix();
                 this.animationTime -= f;
@@ -72,9 +70,7 @@ public class RecipeBookTabButton extends StateSwitchingButton {
         int i = this.isStateTriggered ? -2 : 0;
         if (this.tabInfo.secondaryIcon().isPresent()) {
             guiGraphics.renderFakeItem(this.tabInfo.primaryIcon(), this.getX() + 3 + i, this.getY() + 5);
-            guiGraphics.depthTreeUp();
             guiGraphics.renderFakeItem(this.tabInfo.secondaryIcon().get(), this.getX() + 14 + i, this.getY() + 5);
-            guiGraphics.depthTreeBack();
         } else {
             guiGraphics.renderFakeItem(this.tabInfo.primaryIcon(), this.getX() + 9 + i, this.getY() + 5);
         }

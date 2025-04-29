@@ -5,14 +5,10 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
@@ -34,6 +30,8 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 public class ItemEntity extends Entity implements TraceableEntity {
@@ -319,28 +317,26 @@ public class ItemEntity extends Entity implements TraceableEntity {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compoundTag) {
-        compoundTag.putShort("Health", (short)this.health);
-        compoundTag.putShort("Age", (short)this.age);
-        compoundTag.putShort("PickupDelay", (short)this.pickupDelay);
-        compoundTag.storeNullable("Thrower", UUIDUtil.CODEC, this.thrower);
-        compoundTag.storeNullable("Owner", UUIDUtil.CODEC, this.target);
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        valueOutput.putShort("Health", (short)this.health);
+        valueOutput.putShort("Age", (short)this.age);
+        valueOutput.putShort("PickupDelay", (short)this.pickupDelay);
+        valueOutput.storeNullable("Thrower", UUIDUtil.CODEC, this.thrower);
+        valueOutput.storeNullable("Owner", UUIDUtil.CODEC, this.target);
         if (!this.getItem().isEmpty()) {
-            RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-            compoundTag.store("Item", ItemStack.CODEC, registryOps, this.getItem());
+            valueOutput.store("Item", ItemStack.CODEC, this.getItem());
         }
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compoundTag) {
-        this.health = compoundTag.getShortOr("Health", (short)5);
-        this.age = compoundTag.getShortOr("Age", (short)0);
-        this.pickupDelay = compoundTag.getShortOr("PickupDelay", (short)0);
-        this.target = compoundTag.read("Owner", UUIDUtil.CODEC).orElse(null);
-        this.thrower = compoundTag.read("Thrower", UUIDUtil.CODEC).orElse(null);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        this.health = valueInput.getShortOr("Health", (short)5);
+        this.age = valueInput.getShortOr("Age", (short)0);
+        this.pickupDelay = valueInput.getShortOr("PickupDelay", (short)0);
+        this.target = valueInput.read("Owner", UUIDUtil.CODEC).orElse(null);
+        this.thrower = valueInput.read("Thrower", UUIDUtil.CODEC).orElse(null);
         this.cachedThrower = null;
-        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        this.setItem(compoundTag.read("Item", ItemStack.CODEC, registryOps).orElse(ItemStack.EMPTY));
+        this.setItem(valueInput.read("Item", ItemStack.CODEC).orElse(ItemStack.EMPTY));
         if (this.getItem().isEmpty()) {
             this.discard();
         }

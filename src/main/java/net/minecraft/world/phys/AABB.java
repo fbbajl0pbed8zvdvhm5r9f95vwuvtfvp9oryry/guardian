@@ -418,6 +418,13 @@ public class AABB {
         return Mth.lengthSquared(d, e, f);
     }
 
+    public double distanceToSqr(AABB aABB) {
+        double d = Math.max(Math.max(this.minX - aABB.maxX, aABB.minX - this.maxX), 0.0);
+        double e = Math.max(Math.max(this.minY - aABB.maxY, aABB.minY - this.maxY), 0.0);
+        double f = Math.max(Math.max(this.minZ - aABB.maxZ, aABB.minZ - this.maxZ), 0.0);
+        return Mth.lengthSquared(d, e, f);
+    }
+
     @Override
     public String toString() {
         return "AABB[" + this.minX + ", " + this.minY + ", " + this.minZ + "] -> [" + this.maxX + ", " + this.maxY + ", " + this.maxZ + "]";

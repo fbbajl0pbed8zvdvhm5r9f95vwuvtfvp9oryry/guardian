@@ -25,9 +25,7 @@ public class TooltipRenderUtil {
         int o = k + 3 + 3 + 18;
         int p = l + 3 + 3 + 18;
         guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, getBackgroundSprite(resourceLocation), m, n, o, p);
-        guiGraphics.depthTreeUp();
         guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, getFrameSprite(resourceLocation), m, n, o, p);
-        guiGraphics.depthTreeBack();
     }
 
     private static ResourceLocation getBackgroundSprite(@Nullable ResourceLocation resourceLocation) {

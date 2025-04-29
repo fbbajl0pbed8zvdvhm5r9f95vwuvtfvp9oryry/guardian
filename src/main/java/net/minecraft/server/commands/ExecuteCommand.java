@@ -17,6 +17,7 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.LiteralCommandNode;
+import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -89,6 +90,7 @@ import net.minecraft.server.commands.data.DataCommands;
 import net.minecraft.server.level.FullChunkStatus;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.Attackable;
 import net.minecraft.world.entity.Entity;
@@ -107,6 +109,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -118,8 +121,10 @@ import net.minecraft.world.scores.ReadOnlyScoreInfo;
 import net.minecraft.world.scores.ScoreAccess;
 import net.minecraft.world.scores.ScoreHolder;
 import net.minecraft.world.scores.Scoreboard;
+import org.slf4j.Logger;
 
 public class ExecuteCommand {
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final int MAX_TEST_AREA = 32768;
     private static final Dynamic2CommandExceptionType ERROR_AREA_TOO_LARGE = new Dynamic2CommandExceptionType(
         (object, object2) -> Component.translatableEscape("commands.execute.blocks.toobig", object, object2)
@@ -978,43 +983,53 @@ public class ExecuteCommand {
             throw ERROR_AREA_TOO_LARGE.create(32768, i);
         }
 
-        RegistryAccess registryAccess = serverLevel.registryAccess();
         int j = 0;
+        RegistryAccess registryAccess = serverLevel.registryAccess();
 
-        for (int k = boundingBox.minZ(); k <= boundingBox.maxZ(); k++) {
-            for (int l = boundingBox.minY(); l <= boundingBox.maxY(); l++) {
-                for (int m = boundingBox.minX(); m <= boundingBox.maxX(); m++) {
-                    BlockPos blockPos5 = new BlockPos(m, l, k);
-                    BlockPos blockPos6 = blockPos5.offset(blockPos4);
-                    BlockState blockState = serverLevel.getBlockState(blockPos5);
-                    if (!bl || !blockState.is(Blocks.AIR)) {
-                        if (blockState != serverLevel.getBlockState(blockPos6)) {
-                            return OptionalInt.empty();
+        try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(LOGGER)) {
+            for (int k = boundingBox.minZ(); k <= boundingBox.maxZ(); k++) {
+                for (int l = boundingBox.minY(); l <= boundingBox.maxY(); l++) {
+                    for (int m = boundingBox.minX(); m <= boundingBox.maxX(); m++) {
+                        BlockPos blockPos5 = new BlockPos(m, l, k);
+                        BlockPos blockPos6 = blockPos5.offset(blockPos4);
+                        BlockState blockState = serverLevel.getBlockState(blockPos5);
+                        if (!bl || !blockState.is(Blocks.AIR)) {
+                            if (blockState != serverLevel.getBlockState(blockPos6)) {
+                                return OptionalInt.empty();
+                            }
+
+                            BlockEntity blockEntity = serverLevel.getBlockEntity(blockPos5);
+                            BlockEntity blockEntity2 = serverLevel.getBlockEntity(blockPos6);
+                            if (blockEntity != null) {
+                                if (blockEntity2 == null) {
+                                    return OptionalInt.empty();
+                                }
+
+                                if (blockEntity2.getType() != blockEntity.getType()) {
+                                    return OptionalInt.empty();
+                                }
+
+                                if (!blockEntity.components().equals(blockEntity2.components())) {
+                                    return OptionalInt.empty();
+                                }
+
+                                TagValueOutput tagValueOutput = TagValueOutput.createWithContext(
+                                    scopedCollector.forChild(blockEntity.problemPath()), registryAccess
+                                );
+                                blockEntity.saveCustomOnly(tagValueOutput);
+                                CompoundTag compoundTag = tagValueOutput.buildResult();
+                                TagValueOutput tagValueOutput2 = TagValueOutput.createWithContext(
+                                    scopedCollector.forChild(blockEntity2.problemPath()), registryAccess
+                                );
+                                blockEntity2.saveCustomOnly(tagValueOutput2);
+                                CompoundTag compoundTag2 = tagValueOutput2.buildResult();
+                                if (!compoundTag.equals(compoundTag2)) {
+                                    return OptionalInt.empty();
+                                }
+                            }
+
+                            j++;
                         }
-
-                        BlockEntity blockEntity = serverLevel.getBlockEntity(blockPos5);
-                        BlockEntity blockEntity2 = serverLevel.getBlockEntity(blockPos6);
-                        if (blockEntity != null) {
-                            if (blockEntity2 == null) {
-                                return OptionalInt.empty();
-                            }
-
-                            if (blockEntity2.getType() != blockEntity.getType()) {
-                                return OptionalInt.empty();
-                            }
-
-                            if (!blockEntity.components().equals(blockEntity2.components())) {
-                                return OptionalInt.empty();
-                            }
-
-                            CompoundTag compoundTag = blockEntity.saveCustomOnly(registryAccess);
-                            CompoundTag compoundTag2 = blockEntity2.saveCustomOnly(registryAccess);
-                            if (!compoundTag.equals(compoundTag2)) {
-                                return OptionalInt.empty();
-                            }
-                        }
-
-                        j++;
                     }
                 }
             }

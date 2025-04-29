@@ -13,7 +13,6 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -87,6 +86,8 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 public class Bee extends Animal implements NeutralMob, FlyingAnimal {
@@ -194,29 +195,29 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compoundTag) {
-        super.addAdditionalSaveData(compoundTag);
-        compoundTag.storeNullable("hive_pos", BlockPos.CODEC, this.hivePos);
-        compoundTag.storeNullable("flower_pos", BlockPos.CODEC, this.savedFlowerPos);
-        compoundTag.putBoolean("HasNectar", this.hasNectar());
-        compoundTag.putBoolean("HasStung", this.hasStung());
-        compoundTag.putInt("TicksSincePollination", this.ticksWithoutNectarSinceExitingHive);
-        compoundTag.putInt("CannotEnterHiveTicks", this.stayOutOfHiveCountdown);
-        compoundTag.putInt("CropsGrownSincePollination", this.numCropsGrownSincePollination);
-        this.addPersistentAngerSaveData(compoundTag);
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.storeNullable("hive_pos", BlockPos.CODEC, this.hivePos);
+        valueOutput.storeNullable("flower_pos", BlockPos.CODEC, this.savedFlowerPos);
+        valueOutput.putBoolean("HasNectar", this.hasNectar());
+        valueOutput.putBoolean("HasStung", this.hasStung());
+        valueOutput.putInt("TicksSincePollination", this.ticksWithoutNectarSinceExitingHive);
+        valueOutput.putInt("CannotEnterHiveTicks", this.stayOutOfHiveCountdown);
+        valueOutput.putInt("CropsGrownSincePollination", this.numCropsGrownSincePollination);
+        this.addPersistentAngerSaveData(valueOutput);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compoundTag) {
-        super.readAdditionalSaveData(compoundTag);
-        this.setHasNectar(compoundTag.getBooleanOr("HasNectar", false));
-        this.setHasStung(compoundTag.getBooleanOr("HasStung", false));
-        this.ticksWithoutNectarSinceExitingHive = compoundTag.getIntOr("TicksSincePollination", 0);
-        this.stayOutOfHiveCountdown = compoundTag.getIntOr("CannotEnterHiveTicks", 0);
-        this.numCropsGrownSincePollination = compoundTag.getIntOr("CropsGrownSincePollination", 0);
-        this.hivePos = compoundTag.read("hive_pos", BlockPos.CODEC).orElse(null);
-        this.savedFlowerPos = compoundTag.read("flower_pos", BlockPos.CODEC).orElse(null);
-        this.readPersistentAngerSaveData(this.level(), compoundTag);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        this.setHasNectar(valueInput.getBooleanOr("HasNectar", false));
+        this.setHasStung(valueInput.getBooleanOr("HasStung", false));
+        this.ticksWithoutNectarSinceExitingHive = valueInput.getIntOr("TicksSincePollination", 0);
+        this.stayOutOfHiveCountdown = valueInput.getIntOr("CannotEnterHiveTicks", 0);
+        this.numCropsGrownSincePollination = valueInput.getIntOr("CropsGrownSincePollination", 0);
+        this.hivePos = valueInput.read("hive_pos", BlockPos.CODEC).orElse(null);
+        this.savedFlowerPos = valueInput.read("flower_pos", BlockPos.CODEC).orElse(null);
+        this.readPersistentAngerSaveData(this.level(), valueInput);
     }
 
     @Override
@@ -789,7 +790,7 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
         public boolean canBeeUse() {
             return Bee.this.hivePos != null
                 && !Bee.this.isTooFarAway(Bee.this.hivePos)
-                && !Bee.this.hasRestriction()
+                && !Bee.this.hasHome()
                 && Bee.this.wantsToEnterHive()
                 && !this.hasReachedTarget(Bee.this.hivePos)
                 && Bee.this.level().getBlockState(Bee.this.hivePos).is(BlockTags.BEEHIVES);
@@ -897,10 +898,7 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
 
         @Override
         public boolean canBeeUse() {
-            return Bee.this.savedFlowerPos != null
-                && !Bee.this.hasRestriction()
-                && this.wantsToGoToKnownFlower()
-                && !Bee.this.closerThan(Bee.this.savedFlowerPos, 2);
+            return Bee.this.savedFlowerPos != null && !Bee.this.hasHome() && this.wantsToGoToKnownFlower() && !Bee.this.closerThan(Bee.this.savedFlowerPos, 2);
         }
 
         @Override

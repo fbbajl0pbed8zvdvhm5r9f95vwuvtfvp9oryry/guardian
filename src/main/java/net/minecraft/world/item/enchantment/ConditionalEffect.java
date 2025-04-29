@@ -18,9 +18,9 @@ public record ConditionalEffect<T>(T effect, Optional<LootItemCondition> require
                     ProblemReporter.Collector collector = new ProblemReporter.Collector();
                     ValidationContext validationContext = new ValidationContext(collector, contextKeySet);
                     lootItemCondition.validate(validationContext);
-                    return collector.getReport()
-                        .map(string -> DataResult.error(() -> "Validation error in enchantment effect condition: " + string))
-                        .orElseGet(() -> DataResult.success(lootItemCondition));
+                    return !collector.isEmpty()
+                        ? DataResult.error(() -> "Validation error in enchantment effect condition: " + collector.getReport())
+                        : DataResult.success(lootItemCondition);
                 }
             );
     }

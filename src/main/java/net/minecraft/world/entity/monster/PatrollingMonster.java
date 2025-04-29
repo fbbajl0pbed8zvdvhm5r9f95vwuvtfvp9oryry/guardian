@@ -5,7 +5,6 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -20,6 +19,8 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 public abstract class PatrollingMonster extends Monster {
@@ -41,19 +42,19 @@ public abstract class PatrollingMonster extends Monster {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compoundTag) {
-        super.addAdditionalSaveData(compoundTag);
-        compoundTag.storeNullable("patrol_target", BlockPos.CODEC, this.patrolTarget);
-        compoundTag.putBoolean("PatrolLeader", this.patrolLeader);
-        compoundTag.putBoolean("Patrolling", this.patrolling);
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.storeNullable("patrol_target", BlockPos.CODEC, this.patrolTarget);
+        valueOutput.putBoolean("PatrolLeader", this.patrolLeader);
+        valueOutput.putBoolean("Patrolling", this.patrolling);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compoundTag) {
-        super.readAdditionalSaveData(compoundTag);
-        this.patrolTarget = compoundTag.read("patrol_target", BlockPos.CODEC).orElse(null);
-        this.patrolLeader = compoundTag.getBooleanOr("PatrolLeader", false);
-        this.patrolling = compoundTag.getBooleanOr("Patrolling", false);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        this.patrolTarget = valueInput.read("patrol_target", BlockPos.CODEC).orElse(null);
+        this.patrolLeader = valueInput.getBooleanOr("PatrolLeader", false);
+        this.patrolling = valueInput.getBooleanOr("Patrolling", false);
     }
 
     public boolean canBeLeader() {

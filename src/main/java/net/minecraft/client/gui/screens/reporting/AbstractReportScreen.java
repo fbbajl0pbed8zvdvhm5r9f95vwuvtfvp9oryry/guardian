@@ -62,7 +62,7 @@ public abstract class AbstractReportScreen<B extends Report.Builder<?>> extends 
 
     protected MultiLineEditBox createCommentBox(int i, int j, Consumer<String> consumer) {
         AbuseReportLimits abuseReportLimits = this.reportingContext.sender().reportLimits();
-        MultiLineEditBox multiLineEditBox = new MultiLineEditBox(this.font, 0, 0, i, j, DESCRIBE_PLACEHOLDER, MORE_COMMENTS_NARRATION);
+        MultiLineEditBox multiLineEditBox = MultiLineEditBox.builder().setPlaceholder(DESCRIBE_PLACEHOLDER).build(this.font, i, j, MORE_COMMENTS_NARRATION);
         multiLineEditBox.setValue(this.reportBuilder.comments());
         multiLineEditBox.setCharacterLimit(abuseReportLimits.maxOpinionCommentsLength());
         multiLineEditBox.setValueListener(consumer);

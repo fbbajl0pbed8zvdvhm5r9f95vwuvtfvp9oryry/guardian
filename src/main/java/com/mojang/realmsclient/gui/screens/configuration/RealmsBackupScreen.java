@@ -291,7 +291,7 @@ public class RealmsBackupScreen extends RealmsScreen {
                 q,
                 s
             );
-            guiGraphics.drawString(RealmsBackupScreen.this.font, this.getMediumDatePresentation(this.backup.lastModifiedDate), k, r, 5000268);
+            guiGraphics.drawString(RealmsBackupScreen.this.font, this.getMediumDatePresentation(this.backup.lastModifiedDate), k, r, -11776948);
             int t = 0;
             int u = j + m / 2 - 10;
             if (this.restoreButton != null) {

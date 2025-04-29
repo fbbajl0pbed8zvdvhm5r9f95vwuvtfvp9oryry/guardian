@@ -77,6 +77,20 @@ public record ScreenRectangle(ScreenPosition position, int width, int height) {
         return i < k && j < l ? new ScreenRectangle(i, j, k - i, l - j) : null;
     }
 
+    public boolean intersects(ScreenRectangle screenRectangle) {
+        return this.left() < screenRectangle.right()
+            && this.right() > screenRectangle.left()
+            && this.top() < screenRectangle.bottom()
+            && this.bottom() > screenRectangle.top();
+    }
+
+    public boolean encompasses(ScreenRectangle screenRectangle) {
+        return screenRectangle.left() >= this.left()
+            && screenRectangle.top() >= this.top()
+            && screenRectangle.right() <= this.right()
+            && screenRectangle.bottom() <= this.bottom();
+    }
+
     public int top() {
         return this.position.y();
     }
@@ -101,6 +115,18 @@ public record ScreenRectangle(ScreenPosition position, int width, int height) {
         Vector2f vector2f = matrix3x2f.transformPosition(this.left(), this.top(), new Vector2f());
         Vector2f vector2f2 = matrix3x2f.transformPosition(this.right(), this.bottom(), new Vector2f());
         return new ScreenRectangle(Mth.floor(vector2f.x), Mth.floor(vector2f.y), Mth.floor(vector2f2.x - vector2f.x), Mth.floor(vector2f2.y - vector2f.y));
+    }
+
+    public ScreenRectangle transformMaxBounds(Matrix3x2f matrix3x2f) {
+        Vector2f vector2f = matrix3x2f.transformPosition(this.left(), this.top(), new Vector2f());
+        Vector2f vector2f2 = matrix3x2f.transformPosition(this.right(), this.top(), new Vector2f());
+        Vector2f vector2f3 = matrix3x2f.transformPosition(this.left(), this.bottom(), new Vector2f());
+        Vector2f vector2f4 = matrix3x2f.transformPosition(this.right(), this.bottom(), new Vector2f());
+        float f = Math.min(Math.min(vector2f.x(), vector2f3.x()), Math.min(vector2f2.x(), vector2f4.x()));
+        float g = Math.max(Math.max(vector2f.x(), vector2f3.x()), Math.max(vector2f2.x(), vector2f4.x()));
+        float h = Math.min(Math.min(vector2f.y(), vector2f3.y()), Math.min(vector2f2.y(), vector2f4.y()));
+        float i = Math.max(Math.max(vector2f.y(), vector2f3.y()), Math.max(vector2f2.y(), vector2f4.y()));
+        return new ScreenRectangle(Mth.floor(f), Mth.floor(h), Mth.ceil(g - f), Mth.ceil(i - h));
     }
 }
 

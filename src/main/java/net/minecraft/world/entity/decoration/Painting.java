@@ -12,7 +12,6 @@ import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
@@ -31,6 +30,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -132,18 +133,18 @@ public class Painting extends HangingEntity {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compoundTag) {
-        compoundTag.store("facing", Direction.LEGACY_ID_CODEC_2D, this.direction);
-        super.addAdditionalSaveData(compoundTag);
-        VariantUtils.writeVariant(compoundTag, this.getVariant());
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        valueOutput.store("facing", Direction.LEGACY_ID_CODEC_2D, this.direction);
+        super.addAdditionalSaveData(valueOutput);
+        VariantUtils.writeVariant(valueOutput, this.getVariant());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compoundTag) {
-        this.direction = compoundTag.read("facing", Direction.LEGACY_ID_CODEC_2D).orElse(Direction.SOUTH);
-        super.readAdditionalSaveData(compoundTag);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        this.direction = valueInput.read("facing", Direction.LEGACY_ID_CODEC_2D).orElse(Direction.SOUTH);
+        super.readAdditionalSaveData(valueInput);
         this.setDirection(this.direction);
-        VariantUtils.readVariant(compoundTag, this.registryAccess(), Registries.PAINTING_VARIANT).ifPresent(this::setVariant);
+        VariantUtils.readVariant(valueInput, Registries.PAINTING_VARIANT).ifPresent(this::setVariant);
     }
 
     @Override

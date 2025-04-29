@@ -91,7 +91,6 @@ public class SystemToast implements Toast {
     @Override
     public void render(GuiGraphics guiGraphics, Font font, long l) {
         guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, BACKGROUND_SPRITE, 0, 0, this.width(), this.height());
-        guiGraphics.depthTreeUp();
         if (this.messageLines.isEmpty()) {
             guiGraphics.drawString(font, this.title, 18, 12, -256, false);
         } else {
@@ -101,8 +100,6 @@ public class SystemToast implements Toast {
                 guiGraphics.drawString(font, this.messageLines.get(i), 18, 18 + i * 12, -1, false);
             }
         }
-
-        guiGraphics.depthTreeBack();
     }
 
     public void reset(Component component, @Nullable Component component2) {

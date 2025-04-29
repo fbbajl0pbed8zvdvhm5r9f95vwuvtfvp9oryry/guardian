@@ -45,7 +45,7 @@ public class TargetBlockTrigger extends SimpleCriterionTrigger<TargetBlockTrigge
         @Override
         public void validate(CriterionValidator criterionValidator) {
             SimpleCriterionTrigger.SimpleInstance.super.validate(criterionValidator);
-            criterionValidator.validateEntity(this.projectile, ".projectile");
+            criterionValidator.validateEntity(this.projectile, "projectile");
         }
     }
 }

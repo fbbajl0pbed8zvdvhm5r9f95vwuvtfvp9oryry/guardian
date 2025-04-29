@@ -13,13 +13,9 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
@@ -28,6 +24,8 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class AreaEffectCloud extends Entity implements TraceableEntity {
     private static final int TIME_BETWEEN_APPLICATIONS = 5;
@@ -328,41 +326,39 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compoundTag) {
-        this.tickCount = compoundTag.getIntOr("Age", 0);
-        this.duration = compoundTag.getIntOr("Duration", -1);
-        this.waitTime = compoundTag.getIntOr("WaitTime", 20);
-        this.reapplicationDelay = compoundTag.getIntOr("ReapplicationDelay", 20);
-        this.durationOnUse = compoundTag.getIntOr("DurationOnUse", 0);
-        this.radiusOnUse = compoundTag.getFloatOr("RadiusOnUse", 0.0F);
-        this.radiusPerTick = compoundTag.getFloatOr("RadiusPerTick", 0.0F);
-        this.setRadius(compoundTag.getFloatOr("Radius", 3.0F));
-        this.ownerUUID = compoundTag.read("Owner", UUIDUtil.CODEC).orElse(null);
-        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        this.setCustomParticle(compoundTag.read("custom_particle", ParticleTypes.CODEC, registryOps).orElse(null));
-        this.setPotionContents(compoundTag.read("potion_contents", PotionContents.CODEC, registryOps).orElse(PotionContents.EMPTY));
-        this.potionDurationScale = compoundTag.getFloatOr("potion_duration_scale", 1.0F);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        this.tickCount = valueInput.getIntOr("Age", 0);
+        this.duration = valueInput.getIntOr("Duration", -1);
+        this.waitTime = valueInput.getIntOr("WaitTime", 20);
+        this.reapplicationDelay = valueInput.getIntOr("ReapplicationDelay", 20);
+        this.durationOnUse = valueInput.getIntOr("DurationOnUse", 0);
+        this.radiusOnUse = valueInput.getFloatOr("RadiusOnUse", 0.0F);
+        this.radiusPerTick = valueInput.getFloatOr("RadiusPerTick", 0.0F);
+        this.setRadius(valueInput.getFloatOr("Radius", 3.0F));
+        this.ownerUUID = valueInput.read("Owner", UUIDUtil.CODEC).orElse(null);
+        this.setCustomParticle(valueInput.read("custom_particle", ParticleTypes.CODEC).orElse(null));
+        this.setPotionContents(valueInput.read("potion_contents", PotionContents.CODEC).orElse(PotionContents.EMPTY));
+        this.potionDurationScale = valueInput.getFloatOr("potion_duration_scale", 1.0F);
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compoundTag) {
-        compoundTag.putInt("Age", this.tickCount);
-        compoundTag.putInt("Duration", this.duration);
-        compoundTag.putInt("WaitTime", this.waitTime);
-        compoundTag.putInt("ReapplicationDelay", this.reapplicationDelay);
-        compoundTag.putInt("DurationOnUse", this.durationOnUse);
-        compoundTag.putFloat("RadiusOnUse", this.radiusOnUse);
-        compoundTag.putFloat("RadiusPerTick", this.radiusPerTick);
-        compoundTag.putFloat("Radius", this.getRadius());
-        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        compoundTag.storeNullable("custom_particle", ParticleTypes.CODEC, registryOps, this.customParticle);
-        compoundTag.storeNullable("Owner", UUIDUtil.CODEC, this.ownerUUID);
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        valueOutput.putInt("Age", this.tickCount);
+        valueOutput.putInt("Duration", this.duration);
+        valueOutput.putInt("WaitTime", this.waitTime);
+        valueOutput.putInt("ReapplicationDelay", this.reapplicationDelay);
+        valueOutput.putInt("DurationOnUse", this.durationOnUse);
+        valueOutput.putFloat("RadiusOnUse", this.radiusOnUse);
+        valueOutput.putFloat("RadiusPerTick", this.radiusPerTick);
+        valueOutput.putFloat("Radius", this.getRadius());
+        valueOutput.storeNullable("custom_particle", ParticleTypes.CODEC, this.customParticle);
+        valueOutput.storeNullable("Owner", UUIDUtil.CODEC, this.ownerUUID);
         if (!this.potionContents.equals(PotionContents.EMPTY)) {
-            compoundTag.store("potion_contents", PotionContents.CODEC, registryOps, this.potionContents);
+            valueOutput.store("potion_contents", PotionContents.CODEC, this.potionContents);
         }
 
         if (this.potionDurationScale != 1.0F) {
-            compoundTag.putFloat("potion_duration_scale", this.potionDurationScale);
+            valueOutput.putFloat("potion_duration_scale", this.potionDurationScale);
         }
     }
 

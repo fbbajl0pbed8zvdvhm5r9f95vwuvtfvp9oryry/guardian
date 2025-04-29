@@ -4,13 +4,9 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -28,6 +24,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class PrimedTnt extends Entity implements TraceableEntity {
     private static final EntityDataAccessor<Integer> DATA_FUSE_ID = SynchedEntityData.defineId(PrimedTnt.class, EntityDataSerializers.INT);
@@ -140,21 +138,19 @@ public class PrimedTnt extends Entity implements TraceableEntity {
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compoundTag) {
-        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        compoundTag.putShort("fuse", (short)this.getFuse());
-        compoundTag.store("block_state", BlockState.CODEC, registryOps, this.getBlockState());
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        valueOutput.putShort("fuse", (short)this.getFuse());
+        valueOutput.store("block_state", BlockState.CODEC, this.getBlockState());
         if (this.explosionPower != 4.0F) {
-            compoundTag.putFloat("explosion_power", this.explosionPower);
+            valueOutput.putFloat("explosion_power", this.explosionPower);
         }
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compoundTag) {
-        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        this.setFuse(compoundTag.getShortOr("fuse", (short)80));
-        this.setBlockState(compoundTag.read("block_state", BlockState.CODEC, registryOps).orElse(DEFAULT_BLOCK_STATE));
-        this.explosionPower = Mth.clamp(compoundTag.getFloatOr("explosion_power", 4.0F), 0.0F, 128.0F);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        this.setFuse(valueInput.getShortOr("fuse", (short)80));
+        this.setBlockState(valueInput.read("block_state", BlockState.CODEC).orElse(DEFAULT_BLOCK_STATE));
+        this.explosionPower = Mth.clamp(valueInput.getFloatOr("explosion_power", 4.0F), 0.0F, 128.0F);
     }
 
     @Nullable

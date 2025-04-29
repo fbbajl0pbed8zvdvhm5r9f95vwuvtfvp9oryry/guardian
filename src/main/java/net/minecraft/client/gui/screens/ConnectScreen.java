@@ -242,7 +242,7 @@ public class ConnectScreen extends Screen {
             this.minecraft.getNarrator().saySystemNow(Component.translatable("narrator.joining"));
         }
 
-        guiGraphics.drawCenteredString(this.font, this.status, this.width / 2, this.height / 2 - 50, 16777215);
+        guiGraphics.drawCenteredString(this.font, this.status, this.width / 2, this.height / 2 - 50, -1);
     }
 }
 

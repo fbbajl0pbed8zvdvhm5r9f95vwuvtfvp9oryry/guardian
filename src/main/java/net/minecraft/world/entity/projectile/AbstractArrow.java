@@ -11,14 +11,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -42,6 +38,8 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
@@ -561,37 +559,35 @@ public abstract class AbstractArrow extends Projectile {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compoundTag) {
-        super.addAdditionalSaveData(compoundTag);
-        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        compoundTag.putShort("life", (short)this.life);
-        compoundTag.storeNullable("inBlockState", BlockState.CODEC, registryOps, this.lastState);
-        compoundTag.putByte("shake", (byte)this.shakeTime);
-        compoundTag.putBoolean("inGround", this.isInGround());
-        compoundTag.store("pickup", AbstractArrow.Pickup.LEGACY_CODEC, this.pickup);
-        compoundTag.putDouble("damage", this.baseDamage);
-        compoundTag.putBoolean("crit", this.isCritArrow());
-        compoundTag.putByte("PierceLevel", this.getPierceLevel());
-        compoundTag.store("SoundEvent", BuiltInRegistries.SOUND_EVENT.byNameCodec(), this.soundEvent);
-        compoundTag.store("item", ItemStack.CODEC, registryOps, this.pickupItemStack);
-        compoundTag.storeNullable("weapon", ItemStack.CODEC, registryOps, this.firedFromWeapon);
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.putShort("life", (short)this.life);
+        valueOutput.storeNullable("inBlockState", BlockState.CODEC, this.lastState);
+        valueOutput.putByte("shake", (byte)this.shakeTime);
+        valueOutput.putBoolean("inGround", this.isInGround());
+        valueOutput.store("pickup", AbstractArrow.Pickup.LEGACY_CODEC, this.pickup);
+        valueOutput.putDouble("damage", this.baseDamage);
+        valueOutput.putBoolean("crit", this.isCritArrow());
+        valueOutput.putByte("PierceLevel", this.getPierceLevel());
+        valueOutput.store("SoundEvent", BuiltInRegistries.SOUND_EVENT.byNameCodec(), this.soundEvent);
+        valueOutput.store("item", ItemStack.CODEC, this.pickupItemStack);
+        valueOutput.storeNullable("weapon", ItemStack.CODEC, this.firedFromWeapon);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compoundTag) {
-        super.readAdditionalSaveData(compoundTag);
-        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        this.life = compoundTag.getShortOr("life", (short)0);
-        this.lastState = compoundTag.read("inBlockState", BlockState.CODEC, registryOps).orElse(null);
-        this.shakeTime = compoundTag.getByteOr("shake", (byte)0) & 255;
-        this.setInGround(compoundTag.getBooleanOr("inGround", false));
-        this.baseDamage = compoundTag.getDoubleOr("damage", 2.0);
-        this.pickup = compoundTag.read("pickup", AbstractArrow.Pickup.LEGACY_CODEC).orElse(AbstractArrow.Pickup.DISALLOWED);
-        this.setCritArrow(compoundTag.getBooleanOr("crit", false));
-        this.setPierceLevel(compoundTag.getByteOr("PierceLevel", (byte)0));
-        this.soundEvent = compoundTag.read("SoundEvent", BuiltInRegistries.SOUND_EVENT.byNameCodec()).orElse(this.getDefaultHitGroundSoundEvent());
-        this.setPickupItemStack(compoundTag.read("item", ItemStack.CODEC, registryOps).orElse(this.getDefaultPickupItem()));
-        this.firedFromWeapon = compoundTag.read("weapon", ItemStack.CODEC, registryOps).orElse(null);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        this.life = valueInput.getShortOr("life", (short)0);
+        this.lastState = valueInput.read("inBlockState", BlockState.CODEC).orElse(null);
+        this.shakeTime = valueInput.getByteOr("shake", (byte)0) & 255;
+        this.setInGround(valueInput.getBooleanOr("inGround", false));
+        this.baseDamage = valueInput.getDoubleOr("damage", 2.0);
+        this.pickup = valueInput.read("pickup", AbstractArrow.Pickup.LEGACY_CODEC).orElse(AbstractArrow.Pickup.DISALLOWED);
+        this.setCritArrow(valueInput.getBooleanOr("crit", false));
+        this.setPierceLevel(valueInput.getByteOr("PierceLevel", (byte)0));
+        this.soundEvent = valueInput.read("SoundEvent", BuiltInRegistries.SOUND_EVENT.byNameCodec()).orElse(this.getDefaultHitGroundSoundEvent());
+        this.setPickupItemStack(valueInput.read("item", ItemStack.CODEC).orElse(this.getDefaultPickupItem()));
+        this.firedFromWeapon = valueInput.read("weapon", ItemStack.CODEC).orElse(null);
     }
 
     @Override

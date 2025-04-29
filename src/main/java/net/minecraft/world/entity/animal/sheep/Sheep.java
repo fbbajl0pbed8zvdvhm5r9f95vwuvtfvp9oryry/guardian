@@ -8,7 +8,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -50,6 +49,8 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
 public class Sheep extends Animal implements Shearable {
@@ -200,17 +201,17 @@ public class Sheep extends Animal implements Shearable {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compoundTag) {
-        super.addAdditionalSaveData(compoundTag);
-        compoundTag.putBoolean("Sheared", this.isSheared());
-        compoundTag.store("Color", DyeColor.LEGACY_ID_CODEC, this.getColor());
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.putBoolean("Sheared", this.isSheared());
+        valueOutput.store("Color", DyeColor.LEGACY_ID_CODEC, this.getColor());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compoundTag) {
-        super.readAdditionalSaveData(compoundTag);
-        this.setSheared(compoundTag.getBooleanOr("Sheared", false));
-        this.setColor(compoundTag.read("Color", DyeColor.LEGACY_ID_CODEC).orElse(DEFAULT_COLOR));
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        this.setSheared(valueInput.getBooleanOr("Sheared", false));
+        this.setColor(valueInput.read("Color", DyeColor.LEGACY_ID_CODEC).orElse(DEFAULT_COLOR));
     }
 
     @Override

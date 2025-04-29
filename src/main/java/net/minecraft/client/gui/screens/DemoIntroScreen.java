@@ -65,9 +65,9 @@ public class DemoIntroScreen extends Screen {
         super.render(guiGraphics, i, j, f);
         int k = (this.width - 248) / 2 + 10;
         int l = (this.height - 166) / 2 + 8;
-        guiGraphics.drawString(this.font, this.title, k, l, 2039583, false);
-        l = this.movementMessage.renderLeftAlignedNoShadow(guiGraphics, k, l + 12, 12, 5197647);
-        this.durationMessage.renderLeftAlignedNoShadow(guiGraphics, k, l + 20, 9, 2039583);
+        guiGraphics.drawString(this.font, this.title, k, l, -14737633, false);
+        l = this.movementMessage.renderLeftAlignedNoShadow(guiGraphics, k, l + 12, 12, -11579569);
+        this.durationMessage.renderLeftAlignedNoShadow(guiGraphics, k, l + 20, 9, -14737633);
     }
 }
 

@@ -101,42 +101,12 @@ public class GuiGraphics {
         return this.minecraft.getWindow().getGuiScaledHeight();
     }
 
-    public void depthTreeUp() {
-        this.guiRenderState.up();
-    }
-
-    public void depthTreeUpToTop() {
-        this.guiRenderState.upToTop();
-    }
-
     public void nextStratum() {
         this.guiRenderState.nextStratum();
     }
 
     public void blurBeforeThisStratum() {
         this.guiRenderState.blurBeforeThisStratum();
-    }
-
-    public void depthTreeDown() {
-        this.guiRenderState.down();
-    }
-
-    public void depthTreeBack() {
-        this.guiRenderState.back();
-    }
-
-    public void depthTreeBack(int i) {
-        for (int j = 0; j < i; j++) {
-            this.guiRenderState.back();
-        }
-    }
-
-    public void depthTreePushCheckpoint() {
-        this.guiRenderState.pushCheckpoint();
-    }
-
-    public void depthTreeBackToCheckpoint() {
-        this.guiRenderState.backToCheckpoint();
     }
 
     public Matrix3x2fStack pose() {
@@ -242,8 +212,10 @@ public class GuiGraphics {
     }
 
     public void drawString(Font font, FormattedCharSequence formattedCharSequence, int i, int j, int k, boolean bl) {
-        TextRenderState textRenderState = font.extractTextRenderState(formattedCharSequence, i, j, k, bl, Font.DisplayMode.NORMAL, 0, 15728880);
-        this.submitText(textRenderState, i, j);
+        if (ARGB.alpha(k) != 0) {
+            TextRenderState textRenderState = font.extractTextRenderState(formattedCharSequence, i, j, k, bl, Font.DisplayMode.NORMAL, 0, 15728880);
+            this.submitText(textRenderState, i, j);
+        }
     }
 
     private void submitText(TextRenderState textRenderState, int i, int j) {
@@ -276,9 +248,7 @@ public class GuiGraphics {
             this.fill(i - 2, j - 2, i + k + 2, j + 9 + 2, ARGB.multiply(m, l));
         }
 
-        this.depthTreeUp();
         this.drawString(font, component, i, j, l, true);
-        this.depthTreeBack();
     }
 
     public void renderOutline(int i, int j, int k, int l, int m) {
@@ -290,6 +260,10 @@ public class GuiGraphics {
 
     public void blitSprite(RenderPipeline renderPipeline, ResourceLocation resourceLocation, int i, int j, int k, int l) {
         this.blitSprite(renderPipeline, resourceLocation, i, j, k, l, -1);
+    }
+
+    public void blitSprite(RenderPipeline renderPipeline, ResourceLocation resourceLocation, int i, int j, int k, int l, float f) {
+        this.blitSprite(renderPipeline, resourceLocation, i, j, k, l, ARGB.color(f, -1));
     }
 
     public void blitSprite(RenderPipeline renderPipeline, ResourceLocation resourceLocation, int i, int j, int k, int l, int m) {
@@ -652,14 +626,9 @@ public class GuiGraphics {
     public void renderItemDecorations(Font font, ItemStack itemStack, int i, int j, @Nullable String string) {
         if (!itemStack.isEmpty()) {
             this.pose.pushMatrix();
-            this.depthTreePushCheckpoint();
-            this.depthTreeUp();
             this.renderItemBar(itemStack, i, j);
-            this.depthTreeUp();
             this.renderItemCooldown(itemStack, i, j);
-            this.depthTreeUp();
             this.renderItemCount(font, itemStack, i, j, string);
-            this.depthTreeBackToCheckpoint();
             this.pose.popMatrix();
         }
     }
@@ -779,7 +748,6 @@ public class GuiGraphics {
         int q = vector2ic.y();
         this.pose.pushMatrix();
         TooltipRenderUtil.renderTooltipBackground(this, p, q, n, o, resourceLocation);
-        this.depthTreeUp();
         int r = q;
 
         for (int s = 0; s < list.size(); s++) {
@@ -812,7 +780,6 @@ public class GuiGraphics {
             int k = i + 2;
             int l = j + 13;
             this.fill(RenderPipelines.GUI, k, l, k + 13, l + 2, -16777216);
-            this.depthTreeUp();
             this.fill(RenderPipelines.GUI, k, l, k + itemStack.getBarWidth(), l + 1, ARGB.opaque(itemStack.getBarColor()));
         }
     }
@@ -859,7 +826,6 @@ public class GuiGraphics {
         Minecraft minecraft = Minecraft.getInstance();
         TextureManager textureManager = minecraft.getTextureManager();
         GpuTexture gpuTexture = textureManager.getTexture(mapRenderState.texture).getTexture();
-        this.depthTreeUp();
         this.submitBlit(RenderPipelines.GUI_TEXTURED, gpuTexture, 0, 0, 128, 128, 0.0F, 1.0F, 0.0F, 1.0F, -1);
 
         for (MapRenderState.MapDecorationRenderState mapDecorationRenderState : mapRenderState.decorations) {
@@ -869,11 +835,9 @@ public class GuiGraphics {
                 this.pose.rotate((float) (Math.PI / 180.0) * mapDecorationRenderState.rot * 360.0F / 16.0F);
                 this.pose.scale(4.0F, 4.0F);
                 this.pose.translate(-0.125F, 0.125F);
-                this.depthTreePushCheckpoint();
                 TextureAtlasSprite textureAtlasSprite = mapDecorationRenderState.atlasSprite;
                 if (textureAtlasSprite != null) {
                     GpuTexture gpuTexture2 = textureManager.getTexture(textureAtlasSprite.atlasLocation()).getTexture();
-                    this.depthTreeUp();
                     this.submitBlit(
                         RenderPipelines.GUI_TEXTURED,
                         gpuTexture2,
@@ -900,16 +864,11 @@ public class GuiGraphics {
                     TextRenderState textRenderState = font.extractTextRenderState(
                         mapDecorationRenderState.name.getVisualOrderText(), 0.0F, 0.0F, -1, false, Font.DisplayMode.NORMAL, Integer.MIN_VALUE, 15728880
                     );
-                    this.depthTreeUp();
                     this.submitText(textRenderState, 0, 0);
                     this.pose.popMatrix();
                 }
-
-                this.depthTreeBackToCheckpoint();
             }
         }
-
-        this.depthTreeBack();
     }
 
     public void submitEntityRenderState(

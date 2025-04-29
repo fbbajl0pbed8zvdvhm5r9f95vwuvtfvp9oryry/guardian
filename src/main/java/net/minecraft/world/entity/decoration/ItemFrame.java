@@ -4,16 +4,12 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerEntity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -39,6 +35,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.apache.commons.lang3.Validate;
@@ -315,37 +313,35 @@ public class ItemFrame extends HangingEntity {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compoundTag) {
-        super.addAdditionalSaveData(compoundTag);
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
         ItemStack itemStack = this.getItem();
         if (!itemStack.isEmpty()) {
-            RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-            compoundTag.store("Item", ItemStack.CODEC, registryOps, itemStack);
+            valueOutput.store("Item", ItemStack.CODEC, itemStack);
         }
 
-        compoundTag.putByte("ItemRotation", (byte)this.getRotation());
-        compoundTag.putFloat("ItemDropChance", this.dropChance);
-        compoundTag.store("Facing", Direction.LEGACY_ID_CODEC, this.direction);
-        compoundTag.putBoolean("Invisible", this.isInvisible());
-        compoundTag.putBoolean("Fixed", this.fixed);
+        valueOutput.putByte("ItemRotation", (byte)this.getRotation());
+        valueOutput.putFloat("ItemDropChance", this.dropChance);
+        valueOutput.store("Facing", Direction.LEGACY_ID_CODEC, this.direction);
+        valueOutput.putBoolean("Invisible", this.isInvisible());
+        valueOutput.putBoolean("Fixed", this.fixed);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compoundTag) {
-        super.readAdditionalSaveData(compoundTag);
-        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        ItemStack itemStack = compoundTag.read("Item", ItemStack.CODEC, registryOps).orElse(ItemStack.EMPTY);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        ItemStack itemStack = valueInput.read("Item", ItemStack.CODEC).orElse(ItemStack.EMPTY);
         ItemStack itemStack2 = this.getItem();
         if (!itemStack2.isEmpty() && !ItemStack.matches(itemStack, itemStack2)) {
             this.removeFramedMap(itemStack2);
         }
 
         this.setItem(itemStack, false);
-        this.setRotation(compoundTag.getByteOr("ItemRotation", (byte)0), false);
-        this.dropChance = compoundTag.getFloatOr("ItemDropChance", 1.0F);
-        this.setDirection(compoundTag.read("Facing", Direction.LEGACY_ID_CODEC).orElse(Direction.DOWN));
-        this.setInvisible(compoundTag.getBooleanOr("Invisible", false));
-        this.fixed = compoundTag.getBooleanOr("Fixed", false);
+        this.setRotation(valueInput.getByteOr("ItemRotation", (byte)0), false);
+        this.dropChance = valueInput.getFloatOr("ItemDropChance", 1.0F);
+        this.setDirection(valueInput.read("Facing", Direction.LEGACY_ID_CODEC).orElse(Direction.DOWN));
+        this.setInvisible(valueInput.getBooleanOr("Invisible", false));
+        this.fixed = valueInput.getBooleanOr("Fixed", false);
     }
 
     @Override

@@ -3,7 +3,6 @@ package net.minecraft.world.entity.npc;
 import java.util.EnumSet;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -42,6 +41,8 @@ import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.apache.commons.lang3.tuple.Pair;
 
@@ -140,17 +141,17 @@ public class WanderingTrader extends AbstractVillager implements Consumable.Over
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compoundTag) {
-        super.addAdditionalSaveData(compoundTag);
-        compoundTag.putInt("DespawnDelay", this.despawnDelay);
-        compoundTag.storeNullable("wander_target", BlockPos.CODEC, this.wanderTarget);
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.putInt("DespawnDelay", this.despawnDelay);
+        valueOutput.storeNullable("wander_target", BlockPos.CODEC, this.wanderTarget);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compoundTag) {
-        super.readAdditionalSaveData(compoundTag);
-        this.despawnDelay = compoundTag.getIntOr("DespawnDelay", 0);
-        this.wanderTarget = compoundTag.read("wander_target", BlockPos.CODEC).orElse(null);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        this.despawnDelay = valueInput.getIntOr("DespawnDelay", 0);
+        this.wanderTarget = valueInput.read("wander_target", BlockPos.CODEC).orElse(null);
         this.setAge(Math.max(0, this.getAge()));
     }
 

@@ -68,7 +68,7 @@ public abstract class PathfinderMob extends Mob {
 
     @Override
     public void whenLeashedTo(Entity entity) {
-        this.restrictTo(entity.blockPosition(), (int)this.leashElasticDistance() - 1);
+        this.setHomeTo(entity.blockPosition(), (int)this.leashElasticDistance() - 1);
         super.whenLeashedTo(entity);
     }
 

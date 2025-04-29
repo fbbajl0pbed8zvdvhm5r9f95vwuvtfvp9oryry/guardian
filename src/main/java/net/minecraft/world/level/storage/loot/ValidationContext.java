@@ -31,28 +31,28 @@ public class ValidationContext {
         this.visitedElements = set;
     }
 
-    public ValidationContext forChild(String string) {
-        return new ValidationContext(this.reporter.forChild(string), this.contextKeySet, this.resolver, this.visitedElements);
+    public ValidationContext forChild(ProblemReporter.PathElement pathElement) {
+        return new ValidationContext(this.reporter.forChild(pathElement), this.contextKeySet, this.resolver, this.visitedElements);
     }
 
-    public ValidationContext enterElement(String string, ResourceKey<?> resourceKey) {
+    public ValidationContext enterElement(ProblemReporter.PathElement pathElement, ResourceKey<?> resourceKey) {
         Set<ResourceKey<?>> set = ImmutableSet.<ResourceKey<?>>builder().addAll(this.visitedElements).add(resourceKey).build();
-        return new ValidationContext(this.reporter.forChild(string), this.contextKeySet, this.resolver, set);
+        return new ValidationContext(this.reporter.forChild(pathElement), this.contextKeySet, this.resolver, set);
     }
 
     public boolean hasVisitedElement(ResourceKey<?> resourceKey) {
         return this.visitedElements.contains(resourceKey);
     }
 
-    public void reportProblem(String string) {
-        this.reporter.report(string);
+    public void reportProblem(ProblemReporter.Problem problem) {
+        this.reporter.report(problem);
     }
 
     public void validateContextUsage(LootContextUser lootContextUser) {
         Set<ContextKey<?>> set = lootContextUser.getReferencedContextParams();
         Set<ContextKey<?>> set2 = Sets.difference(set, this.contextKeySet.allowed());
         if (!set2.isEmpty()) {
-            this.reporter.report("Parameters " + set2 + " are not provided in this context");
+            this.reporter.report(new ValidationContext.ParametersNotProvidedProblem(set2));
         }
     }
 
@@ -70,6 +70,34 @@ public class ValidationContext {
 
     public ProblemReporter reporter() {
         return this.reporter;
+    }
+
+    public record MissingReferenceProblem(ResourceKey<?> referenced) implements ProblemReporter.Problem {
+        @Override
+        public String description() {
+            return "Missing element " + this.referenced.location() + " of type " + this.referenced.registry();
+        }
+    }
+
+    public record ParametersNotProvidedProblem(Set<ContextKey<?>> notProvided) implements ProblemReporter.Problem {
+        @Override
+        public String description() {
+            return "Parameters " + this.notProvided + " are not provided in this context";
+        }
+    }
+
+    public record RecursiveReferenceProblem(ResourceKey<?> referenced) implements ProblemReporter.Problem {
+        @Override
+        public String description() {
+            return this.referenced.location() + " of type " + this.referenced.registry() + " is recursively called";
+        }
+    }
+
+    public record ReferenceNotAllowedProblem(ResourceKey<?> referenced) implements ProblemReporter.Problem {
+        @Override
+        public String description() {
+            return "Reference to " + this.referenced.location() + " of type " + this.referenced.registry() + " was used, but references are not allowed";
+        }
     }
 }
 

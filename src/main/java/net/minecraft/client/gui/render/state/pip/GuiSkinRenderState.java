@@ -19,7 +19,23 @@ public record GuiSkinRenderState(
     int x1,
     int y1,
     float scale,
-    @Nullable ScreenRectangle scissorArea
+    @Nullable ScreenRectangle scissorArea,
+    @Nullable ScreenRectangle bounds
 ) implements PictureInPictureRenderState {
+    public GuiSkinRenderState(
+        PlayerModel playerModel,
+        ResourceLocation resourceLocation,
+        float f,
+        float g,
+        float h,
+        int i,
+        int j,
+        int k,
+        int l,
+        float m,
+        @Nullable ScreenRectangle screenRectangle
+    ) {
+        this(playerModel, resourceLocation, f, g, h, i, j, k, l, m, screenRectangle, PictureInPictureRenderState.getBounds(i, j, k, l, screenRectangle));
+    }
 }
 

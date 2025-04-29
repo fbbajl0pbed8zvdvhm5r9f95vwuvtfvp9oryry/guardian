@@ -70,7 +70,7 @@ public class GuiRenderer implements AutoCloseable {
     private static final float GUI_Z_NEAR = 1000.0F;
     public static final int GUI_3D_Z_FAR = 1000;
     public static final int GUI_3D_Z_NEAR = -1000;
-    private static final int DEFAULT_ITEM_SIZE = 16;
+    public static final int DEFAULT_ITEM_SIZE = 16;
     private static final int MINIMUM_ITEM_ATLAS_SIZE = 512;
     private static final int MAXIMUM_ITEM_ATLAS_SIZE = 2048;
     public static final int CLEAR_COLOR = 0;
@@ -429,7 +429,7 @@ public class GuiRenderer implements AutoCloseable {
         float h = f + (float)i / j;
         float k = g + (float)(-i) / j;
         this.renderState
-            .submitGuiElement(
+            .submitGuiElementToCurrentLayer(
                 new BlitRenderState(
                     RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
                     TextureSetup.singleTexture(this.itemsAtlas),
@@ -443,7 +443,8 @@ public class GuiRenderer implements AutoCloseable {
                     g,
                     k,
                     -1,
-                    guiItemRenderState.scissorArea()
+                    guiItemRenderState.scissorArea(),
+                    null
                 )
             );
     }

@@ -4,7 +4,6 @@ import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -15,6 +14,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TraceableEntity;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class EvokerFangs extends Entity implements TraceableEntity {
     public static final int ATTACK_DURATION = 20;
@@ -64,15 +65,15 @@ public class EvokerFangs extends Entity implements TraceableEntity {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compoundTag) {
-        this.warmupDelayTicks = compoundTag.getIntOr("Warmup", 0);
-        this.ownerUUID = compoundTag.read("Owner", UUIDUtil.CODEC).orElse(null);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        this.warmupDelayTicks = valueInput.getIntOr("Warmup", 0);
+        this.ownerUUID = valueInput.read("Owner", UUIDUtil.CODEC).orElse(null);
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compoundTag) {
-        compoundTag.putInt("Warmup", this.warmupDelayTicks);
-        compoundTag.storeNullable("Owner", UUIDUtil.CODEC, this.ownerUUID);
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        valueOutput.putInt("Warmup", this.warmupDelayTicks);
+        valueOutput.storeNullable("Owner", UUIDUtil.CODEC, this.ownerUUID);
     }
 
     @Override

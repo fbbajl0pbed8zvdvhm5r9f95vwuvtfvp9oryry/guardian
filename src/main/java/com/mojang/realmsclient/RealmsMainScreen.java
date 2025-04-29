@@ -577,7 +577,7 @@ public class RealmsMainScreen extends RealmsScreen {
                 this.renderEnvironment(guiGraphics, "STAGE!", -256);
                 break;
             case LOCAL:
-                this.renderEnvironment(guiGraphics, "LOCAL!", 8388479);
+                this.renderEnvironment(guiGraphics, "LOCAL!", -8388737);
         }
     }
 
@@ -695,9 +695,7 @@ public class RealmsMainScreen extends RealmsScreen {
         guiGraphics.pose().translate(this.width / 2 - 25, 20.0F);
         guiGraphics.pose().rotate((float) (-Math.PI / 9));
         guiGraphics.pose().scale(1.5F, 1.5F);
-        guiGraphics.depthTreeUp();
         guiGraphics.drawString(this.font, string, 0, 0, i);
-        guiGraphics.depthTreeBack();
         guiGraphics.pose().popMatrix();
     }
 
@@ -717,7 +715,7 @@ public class RealmsMainScreen extends RealmsScreen {
         public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, RealmsMainScreen.NEW_REALM_SPRITE, k - 5, j + m / 2 - 10, 40, 20);
             int p = j + m / 2 - 9 / 2;
-            guiGraphics.drawString(RealmsMainScreen.this.font, START_SNAPSHOT_REALM, k + 40 - 2, p - 5, 8388479);
+            guiGraphics.drawString(RealmsMainScreen.this.font, START_SNAPSHOT_REALM, k + 40 - 2, p - 5, -8388737);
             guiGraphics.drawString(
                 RealmsMainScreen.this.font,
                 Component.translatable("mco.snapshot.description", Objects.requireNonNullElse(this.parent.name, "unknown server")),
@@ -1010,9 +1008,7 @@ public class RealmsMainScreen extends RealmsScreen {
         public void renderWidget(GuiGraphics guiGraphics, int i, int j, float f) {
             super.renderWidget(guiGraphics, i, j, f);
             if (this.active && this.notificationCount != 0) {
-                guiGraphics.depthTreeUp();
                 this.drawNotificationCounter(guiGraphics);
-                guiGraphics.depthTreeBack();
             }
         }
 
@@ -1102,9 +1098,7 @@ public class RealmsMainScreen extends RealmsScreen {
         public void render(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, int o, boolean bl, float f) {
             this.gridLayout.setPosition(k, j);
             this.updateEntryWidth(l - 4);
-            guiGraphics.depthTreeUp();
             this.children.forEach(abstractWidget -> abstractWidget.render(guiGraphics, n, o, f));
-            guiGraphics.depthTreeBack();
         }
 
         @Override
@@ -1246,7 +1240,7 @@ public class RealmsMainScreen extends RealmsScreen {
             if (this.serverData.state == RealmsServer.State.UNINITIALIZED) {
                 guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, RealmsMainScreen.NEW_REALM_SPRITE, k - 5, j + m / 2 - 10, 40, 20);
                 int p = j + m / 2 - 9 / 2;
-                guiGraphics.drawString(RealmsMainScreen.this.font, RealmsMainScreen.SERVER_UNITIALIZED_TEXT, k + 40 - 2, p, 8388479);
+                guiGraphics.drawString(RealmsMainScreen.this.font, RealmsMainScreen.SERVER_UNITIALIZED_TEXT, k + 40 - 2, p, -8388737);
             } else {
                 RealmsUtil.renderPlayerFace(guiGraphics, k, j, 32, this.serverData.ownerUUID);
                 this.renderFirstLine(guiGraphics, j, k, l, -1, this.serverData);

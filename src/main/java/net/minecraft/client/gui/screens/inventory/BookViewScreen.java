@@ -5,7 +5,6 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.GameNarrator;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -16,6 +15,7 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
@@ -31,6 +31,7 @@ public class BookViewScreen extends Screen {
     public static final int PAGE_TEXT_Y_OFFSET = 30;
     private static final int BACKGROUND_TEXTURE_WIDTH = 256;
     private static final int BACKGROUND_TEXTURE_HEIGHT = 256;
+    private static final MutableComponent TITLE = Component.translatable("book.view.title");
     public static final BookViewScreen.BookAccess EMPTY_ACCESS = new BookViewScreen.BookAccess(List.of());
     public static final ResourceLocation BOOK_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/book.png");
     protected static final int TEXT_WIDTH = 114;
@@ -55,7 +56,7 @@ public class BookViewScreen extends Screen {
     }
 
     private BookViewScreen(BookViewScreen.BookAccess bookAccess, boolean bl) {
-        super(GameNarrator.NO_TITLE);
+        super(TITLE);
         this.bookAccess = bookAccess;
         this.playTurnSound = bl;
     }
@@ -87,6 +88,15 @@ public class BookViewScreen extends Screen {
     protected void init() {
         this.createMenuControls();
         this.createPageControlButtons();
+    }
+
+    @Override
+    public Component getNarrationMessage() {
+        return CommonComponents.joinLines(super.getNarrationMessage(), this.getPageNumberMessage(), this.bookAccess.getPage(this.currentPage));
+    }
+
+    private Component getPageNumberMessage() {
+        return Component.translatable("book.pageIndicator", this.currentPage + 1, Math.max(this.getNumPages(), 1));
     }
 
     protected void createMenuControls() {
@@ -152,17 +162,17 @@ public class BookViewScreen extends Screen {
         if (this.cachedPage != this.currentPage) {
             FormattedText formattedText = this.bookAccess.getPage(this.currentPage);
             this.cachedPageComponents = this.font.split(formattedText, 114);
-            this.pageMsg = Component.translatable("book.pageIndicator", this.currentPage + 1, Math.max(this.getNumPages(), 1));
+            this.pageMsg = this.getPageNumberMessage();
         }
 
         this.cachedPage = this.currentPage;
         int m = this.font.width(this.pageMsg);
-        guiGraphics.drawString(this.font, this.pageMsg, k - m + 192 - 44, 18, 0, false);
+        guiGraphics.drawString(this.font, this.pageMsg, k - m + 192 - 44, 18, -16777216, false);
         int n = Math.min(128 / 9, this.cachedPageComponents.size());
 
         for (int o = 0; o < n; o++) {
             FormattedCharSequence formattedCharSequence = this.cachedPageComponents.get(o);
-            guiGraphics.drawString(this.font, formattedCharSequence, k + 36, 32 + o * 9, 0, false);
+            guiGraphics.drawString(this.font, formattedCharSequence, k + 36, 32 + o * 9, -16777216, false);
         }
 
         Style style = this.getClickedComponentStyleAt(i, j);
@@ -174,9 +184,7 @@ public class BookViewScreen extends Screen {
     @Override
     public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
         this.renderTransparentBackground(guiGraphics);
-        guiGraphics.depthTreeUp();
         guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BOOK_LOCATION, (this.width - 192) / 2, 2, 0.0F, 0.0F, 192, 192, 256, 256);
-        guiGraphics.depthTreeBack();
     }
 
     @Override
@@ -244,8 +252,8 @@ public class BookViewScreen extends Screen {
             return this.pages.size();
         }
 
-        public FormattedText getPage(int i) {
-            return i >= 0 && i < this.getPageCount() ? this.pages.get(i) : FormattedText.EMPTY;
+        public Component getPage(int i) {
+            return i >= 0 && i < this.getPageCount() ? this.pages.get(i) : CommonComponents.EMPTY;
         }
 
         @Nullable

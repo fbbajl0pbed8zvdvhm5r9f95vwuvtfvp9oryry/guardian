@@ -9,10 +9,7 @@ import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.item.ItemStack;
@@ -20,6 +17,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.ticks.ContainerSingleItem;
 
@@ -42,24 +41,23 @@ public class DecoratedPotBlockEntity extends BlockEntity implements Randomizable
     }
 
     @Override
-    protected void saveAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
-        super.saveAdditional(compoundTag, provider);
+    protected void saveAdditional(ValueOutput valueOutput) {
+        super.saveAdditional(valueOutput);
         if (!this.decorations.equals(PotDecorations.EMPTY)) {
-            compoundTag.store("sherds", PotDecorations.CODEC, this.decorations);
+            valueOutput.store("sherds", PotDecorations.CODEC, this.decorations);
         }
 
-        if (!this.trySaveLootTable(compoundTag) && !this.item.isEmpty()) {
-            compoundTag.store("item", ItemStack.CODEC, provider.createSerializationContext(NbtOps.INSTANCE), this.item);
+        if (!this.trySaveLootTable(valueOutput) && !this.item.isEmpty()) {
+            valueOutput.store("item", ItemStack.CODEC, this.item);
         }
     }
 
     @Override
-    protected void loadAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
-        super.loadAdditional(compoundTag, provider);
-        this.decorations = compoundTag.read("sherds", PotDecorations.CODEC).orElse(PotDecorations.EMPTY);
-        if (!this.tryLoadLootTable(compoundTag)) {
-            RegistryOps<Tag> registryOps = provider.createSerializationContext(NbtOps.INSTANCE);
-            this.item = compoundTag.read("item", ItemStack.CODEC, registryOps).orElse(ItemStack.EMPTY);
+    protected void loadAdditional(ValueInput valueInput) {
+        super.loadAdditional(valueInput);
+        this.decorations = valueInput.read("sherds", PotDecorations.CODEC).orElse(PotDecorations.EMPTY);
+        if (!this.tryLoadLootTable(valueInput)) {
+            this.item = valueInput.read("item", ItemStack.CODEC).orElse(ItemStack.EMPTY);
         } else {
             this.item = ItemStack.EMPTY;
         }
@@ -124,10 +122,10 @@ public class DecoratedPotBlockEntity extends BlockEntity implements Randomizable
     }
 
     @Override
-    public void removeComponentsFromTag(CompoundTag compoundTag) {
-        super.removeComponentsFromTag(compoundTag);
-        compoundTag.remove("sherds");
-        compoundTag.remove("item");
+    public void removeComponentsFromTag(ValueOutput valueOutput) {
+        super.removeComponentsFromTag(valueOutput);
+        valueOutput.discard("sherds");
+        valueOutput.discard("item");
     }
 
     @Override

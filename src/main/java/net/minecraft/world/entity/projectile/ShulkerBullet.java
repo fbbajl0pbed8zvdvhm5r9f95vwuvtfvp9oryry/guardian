@@ -9,7 +9,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
@@ -27,6 +26,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -66,28 +67,28 @@ public class ShulkerBullet extends Projectile {
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compoundTag) {
-        super.addAdditionalSaveData(compoundTag);
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
         if (this.finalTarget != null) {
-            compoundTag.store("Target", UUIDUtil.CODEC, this.finalTarget.getUUID());
+            valueOutput.store("Target", UUIDUtil.CODEC, this.finalTarget.getUUID());
         }
 
-        compoundTag.storeNullable("Dir", Direction.LEGACY_ID_CODEC, this.currentMoveDirection);
-        compoundTag.putInt("Steps", this.flightSteps);
-        compoundTag.putDouble("TXD", this.targetDeltaX);
-        compoundTag.putDouble("TYD", this.targetDeltaY);
-        compoundTag.putDouble("TZD", this.targetDeltaZ);
+        valueOutput.storeNullable("Dir", Direction.LEGACY_ID_CODEC, this.currentMoveDirection);
+        valueOutput.putInt("Steps", this.flightSteps);
+        valueOutput.putDouble("TXD", this.targetDeltaX);
+        valueOutput.putDouble("TYD", this.targetDeltaY);
+        valueOutput.putDouble("TZD", this.targetDeltaZ);
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag compoundTag) {
-        super.readAdditionalSaveData(compoundTag);
-        this.flightSteps = compoundTag.getIntOr("Steps", 0);
-        this.targetDeltaX = compoundTag.getDoubleOr("TXD", 0.0);
-        this.targetDeltaY = compoundTag.getDoubleOr("TYD", 0.0);
-        this.targetDeltaZ = compoundTag.getDoubleOr("TZD", 0.0);
-        this.currentMoveDirection = compoundTag.read("Dir", Direction.LEGACY_ID_CODEC).orElse(null);
-        this.targetId = compoundTag.read("Target", UUIDUtil.CODEC).orElse(null);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        this.flightSteps = valueInput.getIntOr("Steps", 0);
+        this.targetDeltaX = valueInput.getDoubleOr("TXD", 0.0);
+        this.targetDeltaY = valueInput.getDoubleOr("TYD", 0.0);
+        this.targetDeltaZ = valueInput.getDoubleOr("TZD", 0.0);
+        this.currentMoveDirection = valueInput.read("Dir", Direction.LEGACY_ID_CODEC).orElse(null);
+        this.targetId = valueInput.read("Target", UUIDUtil.CODEC).orElse(null);
     }
 
     @Override

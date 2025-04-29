@@ -99,7 +99,6 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
     private static final int SCROLLER_HEIGHT = 15;
     static final SimpleContainer CONTAINER = new SimpleContainer(45);
     private static final Component TRASH_SLOT_TOOLTIP = Component.translatable("inventory.binSlot");
-    private static final int TEXT_COLOR = 16777215;
     private static CreativeModeTab selectedTab = CreativeModeTabs.getDefaultTab();
     private float scrollOffs;
     private boolean scrolling;
@@ -331,7 +330,7 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
             this.searchBox.setMaxLength(50);
             this.searchBox.setBordered(false);
             this.searchBox.setVisible(false);
-            this.searchBox.setTextColor(16777215);
+            this.searchBox.setTextColor(-1);
             this.addWidget(this.searchBox);
             CreativeModeTab creativeModeTab = selectedTab;
             selectedTab = CreativeModeTabs.getDefaultTab();
@@ -473,7 +472,7 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
     @Override
     protected void renderLabels(GuiGraphics guiGraphics, int i, int j) {
         if (selectedTab.showTitle()) {
-            guiGraphics.drawString(this.font, selectedTab.getDisplayName(), 8, 6, 4210752, false);
+            guiGraphics.drawString(this.font, selectedTab.getDisplayName(), 8, 6, -12566464, false);
         }
     }
 
@@ -735,8 +734,6 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
             }
         }
 
-        guiGraphics.depthTreePushCheckpoint();
-        guiGraphics.depthTreeUp();
         guiGraphics.blit(
             RenderPipelines.GUI_TEXTURED,
             selectedTab.getBackgroundTexture(),
@@ -749,27 +746,21 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
             256,
             256
         );
-        guiGraphics.depthTreeUp();
         this.searchBox.render(guiGraphics, i, j, f);
         int k = this.leftPos + 175;
         int l = this.topPos + 18;
         int m = l + 112;
         if (selectedTab.canScroll()) {
             ResourceLocation resourceLocation = this.canScroll() ? SCROLLER_SPRITE : SCROLLER_DISABLED_SPRITE;
-            guiGraphics.depthTreeUp();
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, k, l + (int)((m - l - 17) * this.scrollOffs), 12, 15);
         }
 
-        guiGraphics.depthTreeUp();
         this.renderTabButton(guiGraphics, selectedTab);
         if (selectedTab.getType() == CreativeModeTab.Type.INVENTORY) {
-            guiGraphics.depthTreeUp();
             InventoryScreen.renderEntityInInventoryFollowsMouse(
                 guiGraphics, this.leftPos + 73, this.topPos + 6, this.leftPos + 105, this.topPos + 49, 20, 0.0625F, i, j, this.minecraft.player
             );
         }
-
-        guiGraphics.depthTreeBackToCheckpoint();
     }
 
     private int getTabX(CreativeModeTab creativeModeTab) {
@@ -828,11 +819,8 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
         j += 5;
         k += 8 + (bl2 ? 1 : -1);
         ItemStack itemStack = creativeModeTab.getIconItem();
-        guiGraphics.depthTreeUp();
         guiGraphics.renderItem(itemStack, j, k);
-        guiGraphics.depthTreeUp();
         guiGraphics.renderItemDecorations(this.font, itemStack, j, k);
-        guiGraphics.depthTreeBack(2);
     }
 
     public boolean isInventoryOpen() {

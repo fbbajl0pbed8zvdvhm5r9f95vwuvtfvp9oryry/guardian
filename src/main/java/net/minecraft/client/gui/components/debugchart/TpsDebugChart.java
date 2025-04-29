@@ -32,15 +32,12 @@ public class TpsDebugChart extends AbstractDebugChart {
     protected void drawAdditionalDimensions(GuiGraphics guiGraphics, int i, int j, int k) {
         long l = this.sampleStorage.get(k, TpsDebugDimensions.TICK_SERVER_METHOD.ordinal());
         int m = this.getSampleHeight(l);
-        guiGraphics.depthTreeUp();
         guiGraphics.fill(j, i - m, j + 1, i, -6745839);
         long n = this.sampleStorage.get(k, TpsDebugDimensions.SCHEDULED_TASKS.ordinal());
         int o = this.getSampleHeight(n);
-        guiGraphics.depthTreeUp();
         guiGraphics.fill(j, i - m - o, j + 1, i - m, -4548257);
         long p = this.sampleStorage.get(k) - this.sampleStorage.get(k, TpsDebugDimensions.IDLE.ordinal()) - l - n;
         int q = this.getSampleHeight(p);
-        guiGraphics.depthTreeUp();
         guiGraphics.fill(j, i - q - o - m, j + 1, i - o - m, -10547572);
     }
 

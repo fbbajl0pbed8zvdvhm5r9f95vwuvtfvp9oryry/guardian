@@ -1,11 +1,11 @@
 package com.mojang.realmsclient.dto;
 
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.util.JsonUtils;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.LenientJsonParser;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -16,8 +16,7 @@ public class WorldDownload extends ValueObject {
     public String resourcePackHash;
 
     public static WorldDownload parse(String string) {
-        JsonParser jsonParser = new JsonParser();
-        JsonObject jsonObject = jsonParser.parse(string).getAsJsonObject();
+        JsonObject jsonObject = LenientJsonParser.parse(string).getAsJsonObject();
         WorldDownload worldDownload = new WorldDownload();
 
         try {

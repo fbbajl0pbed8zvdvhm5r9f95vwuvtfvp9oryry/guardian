@@ -34,7 +34,7 @@ public class EditBox extends AbstractWidget {
     private static final int CURSOR_INSERT_WIDTH = 1;
     private static final int CURSOR_INSERT_COLOR = -3092272;
     private static final String CURSOR_APPEND_CHARACTER = "_";
-    public static final int DEFAULT_TEXT_COLOR = 14737632;
+    public static final int DEFAULT_TEXT_COLOR = -2039584;
     private static final int CURSOR_BLINK_INTERVAL_MS = 300;
     private final Font font;
     private String value = "";
@@ -42,11 +42,13 @@ public class EditBox extends AbstractWidget {
     private boolean bordered = true;
     private boolean canLoseFocus = true;
     private boolean isEditable = true;
+    private boolean centered = false;
+    private boolean textShadow = true;
     private int displayPos;
     private int cursorPos;
     private int highlightPos;
-    private int textColor = 14737632;
-    private int textColorUneditable = 7368816;
+    private int textColor = -2039584;
+    private int textColorUneditable = -9408400;
     @Nullable
     private String suggestion;
     @Nullable
@@ -56,6 +58,8 @@ public class EditBox extends AbstractWidget {
     @Nullable
     private Component hint;
     private long focusedTime = Util.getMillis();
+    private int textX;
+    private int textY;
 
     public EditBox(Font font, int i, int j, Component component) {
         this(font, 0, 0, i, j, component);
@@ -71,6 +75,8 @@ public class EditBox extends AbstractWidget {
         if (editBox != null) {
             this.setValue(editBox.getValue());
         }
+
+        this.updateTextPosition();
     }
 
     public void setResponder(Consumer<String> consumer) {
@@ -111,6 +117,18 @@ public class EditBox extends AbstractWidget {
         return this.value.substring(i, j);
     }
 
+    @Override
+    public void setX(int i) {
+        super.setX(i);
+        this.updateTextPosition();
+    }
+
+    @Override
+    public void setY(int i) {
+        super.setY(i);
+        this.updateTextPosition();
+    }
+
     public void setFilter(Predicate<String> predicate) {
         this.filter = predicate;
     }
@@ -145,6 +163,8 @@ public class EditBox extends AbstractWidget {
         if (this.responder != null) {
             this.responder.accept(string);
         }
+
+        this.updateTextPosition();
     }
 
     private void deleteText(int i) {
@@ -353,11 +373,7 @@ public class EditBox extends AbstractWidget {
 
     @Override
     public void onClick(double d, double e) {
-        int i = Mth.floor(d) - this.getX();
-        if (this.bordered) {
-            i -= 4;
-        }
-
+        int i = Mth.floor(d) - this.textX;
         String string = this.font.plainSubstrByWidth(this.value.substring(this.displayPos), this.getInnerWidth());
         this.moveCursorTo(this.font.plainSubstrByWidth(string, i).length() + this.displayPos, Screen.hasShiftDown());
     }
@@ -379,59 +395,56 @@ public class EditBox extends AbstractWidget {
             String string = this.font.plainSubstrByWidth(this.value.substring(this.displayPos), this.getInnerWidth());
             boolean bl = l >= 0 && l <= string.length();
             boolean bl2 = this.isFocused() && (Util.getMillis() - this.focusedTime) / 300L % 2L == 0L && bl;
-            int m = this.bordered ? this.getX() + 4 : this.getX();
-            int n = this.bordered ? this.getY() + (this.height - 8) / 2 : this.getY();
-            int o = m;
-            int p = Mth.clamp(this.highlightPos - this.displayPos, 0, string.length());
-            guiGraphics.depthTreePushCheckpoint();
+            int m = this.textX;
+            int n = Mth.clamp(this.highlightPos - this.displayPos, 0, string.length());
             if (!string.isEmpty()) {
                 String string2 = bl ? string.substring(0, l) : string;
                 FormattedCharSequence formattedCharSequence = this.formatter.apply(string2, this.displayPos);
-                guiGraphics.depthTreeUp();
-                guiGraphics.drawString(this.font, formattedCharSequence, o, n, k);
-                o += this.font.width(formattedCharSequence) + 1;
+                guiGraphics.drawString(this.font, formattedCharSequence, m, this.textY, k, this.textShadow);
+                m += this.font.width(formattedCharSequence) + 1;
             }
 
             boolean bl3 = this.cursorPos < this.value.length() || this.value.length() >= this.getMaxLength();
-            int q = o;
+            int o = m;
             if (!bl) {
-                q = l > 0 ? m + this.width : m;
+                o = l > 0 ? this.textX + this.width : this.textX;
             } else if (bl3) {
-                q--;
                 o--;
+                m--;
             }
 
             if (!string.isEmpty() && bl && l < string.length()) {
-                guiGraphics.depthTreeUp();
-                guiGraphics.drawString(this.font, this.formatter.apply(string.substring(l), this.cursorPos), o, n, k);
+                guiGraphics.drawString(this.font, this.formatter.apply(string.substring(l), this.cursorPos), m, this.textY, k, this.textShadow);
             }
 
             if (this.hint != null && string.isEmpty() && !this.isFocused()) {
-                guiGraphics.depthTreeUp();
-                guiGraphics.drawString(this.font, this.hint, o, n, k);
+                guiGraphics.drawString(this.font, this.hint, m, this.textY, k);
             }
 
             if (!bl3 && this.suggestion != null) {
-                guiGraphics.depthTreeUp();
-                guiGraphics.drawString(this.font, this.suggestion, q - 1, n, -8355712);
+                guiGraphics.drawString(this.font, this.suggestion, o - 1, this.textY, -8355712, this.textShadow);
             }
 
-            if (p != l) {
-                int r = m + this.font.width(string.substring(0, p));
-                guiGraphics.depthTreeUp();
-                this.renderHighlight(guiGraphics, q, n - 1, r - 1, n + 1 + 9);
+            if (n != l) {
+                int p = this.textX + this.font.width(string.substring(0, n));
+                this.renderHighlight(guiGraphics, o, this.textY - 1, p - 1, this.textY + 1 + 9);
             }
 
             if (bl2) {
-                guiGraphics.depthTreeUp();
                 if (bl3) {
-                    guiGraphics.fill(q, n - 1, q + 1, n + 1 + 9, -3092272);
+                    guiGraphics.fill(o, this.textY - 1, o + 1, this.textY + 1 + 9, -3092272);
                 } else {
-                    guiGraphics.drawString(this.font, "_", q, n, k);
+                    guiGraphics.drawString(this.font, "_", o, this.textY, k, this.textShadow);
                 }
             }
+        }
+    }
 
-            guiGraphics.depthTreeBackToCheckpoint();
+    private void updateTextPosition() {
+        if (this.font != null) {
+            String string = this.font.plainSubstrByWidth(this.value.substring(this.displayPos), this.getInnerWidth());
+            this.textX = this.getX() + (this.isCentered() ? (this.getWidth() - this.font.width(string)) / 2 : (this.bordered ? 4 : 0));
+            this.textY = this.bordered ? this.getY() + (this.height - 8) / 2 : this.getY();
         }
     }
 
@@ -481,6 +494,7 @@ public class EditBox extends AbstractWidget {
 
     public void setBordered(boolean bl) {
         this.bordered = bl;
+        this.updateTextPosition();
     }
 
     public void setTextColor(int i) {
@@ -507,6 +521,19 @@ public class EditBox extends AbstractWidget {
 
     public void setEditable(boolean bl) {
         this.isEditable = bl;
+    }
+
+    private boolean isCentered() {
+        return this.centered;
+    }
+
+    public void setCentered(boolean bl) {
+        this.centered = bl;
+        this.updateTextPosition();
+    }
+
+    public void setTextShadow(boolean bl) {
+        this.textShadow = bl;
     }
 
     public int getInnerWidth() {

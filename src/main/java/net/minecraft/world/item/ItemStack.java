@@ -23,7 +23,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponentGetter;
@@ -34,8 +33,6 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.component.PatchedDataComponentMap;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -298,11 +295,6 @@ public final class ItemStack implements DataComponentHolder {
         return DataResult.success(Unit.INSTANCE);
     }
 
-    public static Optional<ItemStack> parse(HolderLookup.Provider provider, Tag tag) {
-        return CODEC.parse(provider.createSerializationContext(NbtOps.INSTANCE), tag)
-            .resultOrPartial(string -> LOGGER.error("Tried to load invalid item: '{}'", string));
-    }
-
     public boolean isEmpty() {
         return this == EMPTY || this.item == Items.AIR || this.count <= 0;
     }
@@ -415,22 +407,6 @@ public final class ItemStack implements DataComponentHolder {
         }
 
         return itemStack2;
-    }
-
-    public Tag save(HolderLookup.Provider provider, Tag tag) {
-        if (this.isEmpty()) {
-            throw new IllegalStateException("Cannot encode empty ItemStack");
-        } else {
-            return CODEC.encode(this, provider.createSerializationContext(NbtOps.INSTANCE), tag).getOrThrow();
-        }
-    }
-
-    public Tag save(HolderLookup.Provider provider) {
-        if (this.isEmpty()) {
-            throw new IllegalStateException("Cannot encode empty ItemStack");
-        } else {
-            return CODEC.encodeStart(provider.createSerializationContext(NbtOps.INSTANCE), this).getOrThrow();
-        }
     }
 
     public int getMaxStackSize() {

@@ -115,9 +115,7 @@ public class RealmsNotificationsScreen extends RealmsScreen {
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
         super.render(guiGraphics, i, j, f);
         if (this.validClient.getNow(false)) {
-            guiGraphics.depthTreeUp();
             this.drawIcons(guiGraphics);
-            guiGraphics.depthTreeBack();
         }
     }
 

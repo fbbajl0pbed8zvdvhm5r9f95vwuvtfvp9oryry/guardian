@@ -38,7 +38,7 @@ class RealmsPlayersTab extends GridLayoutTab implements RealmsConfigurationTab {
     private static final int PADDING = 8;
     final RealmsConfigureWorldScreen configurationScreen;
     final Minecraft minecraft;
-    final RealmsServer serverData;
+    RealmsServer serverData;
     private final RealmsPlayersTab.InvitedObjectSelectionList invitedList;
 
     RealmsPlayersTab(RealmsConfigureWorldScreen realmsConfigureWorldScreen, Minecraft minecraft, RealmsServer realmsServer) {
@@ -74,6 +74,7 @@ class RealmsPlayersTab extends GridLayoutTab implements RealmsConfigurationTab {
 
     @Override
     public void updateData(RealmsServer realmsServer) {
+        this.serverData = realmsServer;
         this.invitedList.children().clear();
 
         for (PlayerInfo playerInfo : realmsServer.players) {

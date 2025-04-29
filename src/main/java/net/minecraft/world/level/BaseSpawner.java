@@ -1,5 +1,6 @@
 package net.minecraft.world.level;
 
+import com.mojang.logging.LogUtils;
 import java.util.Optional;
 import java.util.function.Function;
 import javax.annotation.Nullable;
@@ -8,6 +9,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.Difficulty;
@@ -19,10 +21,15 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.slf4j.Logger;
 
 public abstract class BaseSpawner {
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final String SPAWN_DATA_TAG = "SpawnData";
     private static final int EVENT_SPAWN = 1;
     private static final int DEFAULT_SPAWN_DELAY = 20;
@@ -90,93 +97,97 @@ public abstract class BaseSpawner {
                 SpawnData spawnData = this.getOrCreateNextSpawnData(serverLevel, randomSource, blockPos);
 
                 for (int i = 0; i < this.spawnCount; i++) {
-                    CompoundTag compoundTag = spawnData.getEntityToSpawn();
-                    Optional<EntityType<?>> optional = EntityType.by(compoundTag);
-                    if (optional.isEmpty()) {
-                        this.delay(serverLevel, blockPos);
-                        return;
-                    }
-
-                    Vec3 vec3 = compoundTag.read("Pos", Vec3.CODEC)
-                        .orElseGet(
-                            () -> new Vec3(
-                                blockPos.getX() + (randomSource.nextDouble() - randomSource.nextDouble()) * this.spawnRange + 0.5,
-                                blockPos.getY() + randomSource.nextInt(3) - 1,
-                                blockPos.getZ() + (randomSource.nextDouble() - randomSource.nextDouble()) * this.spawnRange + 0.5
-                            )
-                        );
-                    if (serverLevel.noCollision(optional.get().getSpawnAABB(vec3.x, vec3.y, vec3.z))) {
-                        BlockPos blockPos2 = BlockPos.containing(vec3);
-                        if (spawnData.getCustomSpawnRules().isPresent()) {
-                            if (!optional.get().getCategory().isFriendly() && serverLevel.getDifficulty() == Difficulty.PEACEFUL) {
-                                continue;
-                            }
-
-                            SpawnData.CustomSpawnRules customSpawnRules = spawnData.getCustomSpawnRules().get();
-                            if (!customSpawnRules.isValidPosition(blockPos2, serverLevel)) {
-                                continue;
-                            }
-                        } else if (!SpawnPlacements.checkSpawnRules(optional.get(), serverLevel, EntitySpawnReason.SPAWNER, blockPos2, serverLevel.getRandom())
-                            )
-                         {
-                            continue;
-                        }
-
-                        Entity entity = EntityType.loadEntityRecursive(compoundTag, serverLevel, EntitySpawnReason.SPAWNER, entityx -> {
-                            entityx.snapTo(vec3.x, vec3.y, vec3.z, entityx.getYRot(), entityx.getXRot());
-                            return entityx;
-                        });
-                        if (entity == null) {
+                    try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(this::toString, LOGGER)) {
+                        ValueInput valueInput = TagValueInput.create(scopedCollector, serverLevel.registryAccess(), spawnData.getEntityToSpawn());
+                        Optional<EntityType<?>> optional = EntityType.by(valueInput);
+                        if (optional.isEmpty()) {
                             this.delay(serverLevel, blockPos);
                             return;
                         }
 
-                        int j = serverLevel.getEntities(
-                                EntityTypeTest.forExactClass(entity.getClass()),
-                                new AABB(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos.getX() + 1, blockPos.getY() + 1, blockPos.getZ() + 1)
-                                    .inflate(this.spawnRange),
-                                EntitySelector.NO_SPECTATORS
-                            )
-                            .size();
-                        if (j >= this.maxNearbyEntities) {
-                            this.delay(serverLevel, blockPos);
-                            return;
-                        }
+                        Vec3 vec3 = valueInput.read("Pos", Vec3.CODEC)
+                            .orElseGet(
+                                () -> new Vec3(
+                                    blockPos.getX() + (randomSource.nextDouble() - randomSource.nextDouble()) * this.spawnRange + 0.5,
+                                    blockPos.getY() + randomSource.nextInt(3) - 1,
+                                    blockPos.getZ() + (randomSource.nextDouble() - randomSource.nextDouble()) * this.spawnRange + 0.5
+                                )
+                            );
+                        if (serverLevel.noCollision(optional.get().getSpawnAABB(vec3.x, vec3.y, vec3.z))) {
+                            BlockPos blockPos2 = BlockPos.containing(vec3);
+                            if (spawnData.getCustomSpawnRules().isPresent()) {
+                                if (!optional.get().getCategory().isFriendly() && serverLevel.getDifficulty() == Difficulty.PEACEFUL) {
+                                    continue;
+                                }
 
-                        entity.snapTo(entity.getX(), entity.getY(), entity.getZ(), randomSource.nextFloat() * 360.0F, 0.0F);
-                        if (entity instanceof Mob mob) {
-                            if (spawnData.getCustomSpawnRules().isEmpty() && !mob.checkSpawnRules(serverLevel, EntitySpawnReason.SPAWNER)
-                                || !mob.checkSpawnObstruction(serverLevel)) {
+                                SpawnData.CustomSpawnRules customSpawnRules = spawnData.getCustomSpawnRules().get();
+                                if (!customSpawnRules.isValidPosition(blockPos2, serverLevel)) {
+                                    continue;
+                                }
+                            } else if (!SpawnPlacements.checkSpawnRules(
+                                optional.get(), serverLevel, EntitySpawnReason.SPAWNER, blockPos2, serverLevel.getRandom()
+                            )) {
                                 continue;
                             }
 
-                            boolean bl2 = spawnData.getEntityToSpawn().size() == 1 && spawnData.getEntityToSpawn().getString("id").isPresent();
-                            if (bl2) {
-                                ((Mob)entity)
-                                    .finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(entity.blockPosition()), EntitySpawnReason.SPAWNER, null);
+                            Entity entity = EntityType.loadEntityRecursive(valueInput, serverLevel, EntitySpawnReason.SPAWNER, entityx -> {
+                                entityx.snapTo(vec3.x, vec3.y, vec3.z, entityx.getYRot(), entityx.getXRot());
+                                return entityx;
+                            });
+                            if (entity == null) {
+                                this.delay(serverLevel, blockPos);
+                                return;
                             }
 
-                            spawnData.getEquipment().ifPresent(mob::equip);
-                        }
+                            int j = serverLevel.getEntities(
+                                    EntityTypeTest.forExactClass(entity.getClass()),
+                                    new AABB(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos.getX() + 1, blockPos.getY() + 1, blockPos.getZ() + 1)
+                                        .inflate(this.spawnRange),
+                                    EntitySelector.NO_SPECTATORS
+                                )
+                                .size();
+                            if (j >= this.maxNearbyEntities) {
+                                this.delay(serverLevel, blockPos);
+                                return;
+                            }
 
-                        if (!serverLevel.tryAddFreshEntityWithPassengers(entity)) {
-                            this.delay(serverLevel, blockPos);
-                            return;
-                        }
+                            entity.snapTo(entity.getX(), entity.getY(), entity.getZ(), randomSource.nextFloat() * 360.0F, 0.0F);
+                            if (entity instanceof Mob mob) {
+                                if (spawnData.getCustomSpawnRules().isEmpty() && !mob.checkSpawnRules(serverLevel, EntitySpawnReason.SPAWNER)
+                                    || !mob.checkSpawnObstruction(serverLevel)) {
+                                    continue;
+                                }
 
-                        serverLevel.levelEvent(2004, blockPos, 0);
-                        serverLevel.gameEvent(entity, GameEvent.ENTITY_PLACE, blockPos2);
-                        if (entity instanceof Mob) {
-                            ((Mob)entity).spawnAnim();
-                        }
+                                boolean bl2 = spawnData.getEntityToSpawn().size() == 1 && spawnData.getEntityToSpawn().getString("id").isPresent();
+                                if (bl2) {
+                                    ((Mob)entity)
+                                        .finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(entity.blockPosition()), EntitySpawnReason.SPAWNER, null);
+                                }
 
-                        bl = true;
+                                spawnData.getEquipment().ifPresent(mob::equip);
+                            }
+
+                            if (!serverLevel.tryAddFreshEntityWithPassengers(entity)) {
+                                this.delay(serverLevel, blockPos);
+                                return;
+                            }
+
+                            serverLevel.levelEvent(2004, blockPos, 0);
+                            serverLevel.gameEvent(entity, GameEvent.ENTITY_PLACE, blockPos2);
+                            if (entity instanceof Mob) {
+                                ((Mob)entity).spawnAnim();
+                            }
+
+                            bl = true;
+                        }
                     }
                 }
 
                 if (bl) {
                     this.delay(serverLevel, blockPos);
                 }
+
+                return;
             }
         }
     }
@@ -193,31 +204,30 @@ public abstract class BaseSpawner {
         this.broadcastEvent(level, blockPos, 1);
     }
 
-    public void load(@Nullable Level level, BlockPos blockPos, CompoundTag compoundTag) {
-        this.spawnDelay = compoundTag.getShortOr("Delay", (short)20);
-        compoundTag.read("SpawnData", SpawnData.CODEC).ifPresent(spawnData -> this.setNextSpawnData(level, blockPos, spawnData));
-        this.spawnPotentials = compoundTag.read("SpawnPotentials", SpawnData.LIST_CODEC)
+    public void load(@Nullable Level level, BlockPos blockPos, ValueInput valueInput) {
+        this.spawnDelay = valueInput.getShortOr("Delay", (short)20);
+        valueInput.read("SpawnData", SpawnData.CODEC).ifPresent(spawnData -> this.setNextSpawnData(level, blockPos, spawnData));
+        this.spawnPotentials = valueInput.read("SpawnPotentials", SpawnData.LIST_CODEC)
             .orElseGet(() -> WeightedList.of(this.nextSpawnData != null ? this.nextSpawnData : new SpawnData()));
-        this.minSpawnDelay = compoundTag.getIntOr("MinSpawnDelay", 200);
-        this.maxSpawnDelay = compoundTag.getIntOr("MaxSpawnDelay", 800);
-        this.spawnCount = compoundTag.getIntOr("SpawnCount", 4);
-        this.maxNearbyEntities = compoundTag.getIntOr("MaxNearbyEntities", 6);
-        this.requiredPlayerRange = compoundTag.getIntOr("RequiredPlayerRange", 16);
-        this.spawnRange = compoundTag.getIntOr("SpawnRange", 4);
+        this.minSpawnDelay = valueInput.getIntOr("MinSpawnDelay", 200);
+        this.maxSpawnDelay = valueInput.getIntOr("MaxSpawnDelay", 800);
+        this.spawnCount = valueInput.getIntOr("SpawnCount", 4);
+        this.maxNearbyEntities = valueInput.getIntOr("MaxNearbyEntities", 6);
+        this.requiredPlayerRange = valueInput.getIntOr("RequiredPlayerRange", 16);
+        this.spawnRange = valueInput.getIntOr("SpawnRange", 4);
         this.displayEntity = null;
     }
 
-    public CompoundTag save(CompoundTag compoundTag) {
-        compoundTag.putShort("Delay", (short)this.spawnDelay);
-        compoundTag.putShort("MinSpawnDelay", (short)this.minSpawnDelay);
-        compoundTag.putShort("MaxSpawnDelay", (short)this.maxSpawnDelay);
-        compoundTag.putShort("SpawnCount", (short)this.spawnCount);
-        compoundTag.putShort("MaxNearbyEntities", (short)this.maxNearbyEntities);
-        compoundTag.putShort("RequiredPlayerRange", (short)this.requiredPlayerRange);
-        compoundTag.putShort("SpawnRange", (short)this.spawnRange);
-        compoundTag.storeNullable("SpawnData", SpawnData.CODEC, this.nextSpawnData);
-        compoundTag.store("SpawnPotentials", SpawnData.LIST_CODEC, this.spawnPotentials);
-        return compoundTag;
+    public void save(ValueOutput valueOutput) {
+        valueOutput.putShort("Delay", (short)this.spawnDelay);
+        valueOutput.putShort("MinSpawnDelay", (short)this.minSpawnDelay);
+        valueOutput.putShort("MaxSpawnDelay", (short)this.maxSpawnDelay);
+        valueOutput.putShort("SpawnCount", (short)this.spawnCount);
+        valueOutput.putShort("MaxNearbyEntities", (short)this.maxNearbyEntities);
+        valueOutput.putShort("RequiredPlayerRange", (short)this.requiredPlayerRange);
+        valueOutput.putShort("SpawnRange", (short)this.spawnRange);
+        valueOutput.storeNullable("SpawnData", SpawnData.CODEC, this.nextSpawnData);
+        valueOutput.store("SpawnPotentials", SpawnData.LIST_CODEC, this.spawnPotentials);
     }
 
     @Nullable

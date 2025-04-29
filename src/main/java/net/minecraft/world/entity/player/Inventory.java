@@ -10,19 +10,20 @@ import net.minecraft.ReportedException;
 import net.minecraft.core.Holder;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetPlayerInventoryPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.ItemStackWithSlot;
 import net.minecraft.world.Nameable;
 import net.minecraft.world.entity.EntityEquipment;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class Inventory implements Container, Nameable {
     public static final int POP_TIME_DURATION = 5;
@@ -377,27 +378,21 @@ public class Inventory implements Container, Nameable {
         }
     }
 
-    public ListTag save(ListTag listTag) {
+    public void save(ValueOutput.TypedOutputList<ItemStackWithSlot> typedOutputList) {
         for (int i = 0; i < this.items.size(); i++) {
-            if (!this.items.get(i).isEmpty()) {
-                CompoundTag compoundTag = new CompoundTag();
-                compoundTag.putByte("Slot", (byte)i);
-                listTag.add(this.items.get(i).save(this.player.registryAccess(), compoundTag));
+            ItemStack itemStack = this.items.get(i);
+            if (!itemStack.isEmpty()) {
+                typedOutputList.add(new ItemStackWithSlot(i, itemStack));
             }
         }
-
-        return listTag;
     }
 
-    public void load(ListTag listTag) {
+    public void load(ValueInput.TypedInputList<ItemStackWithSlot> typedInputList) {
         this.items.clear();
 
-        for (int i = 0; i < listTag.size(); i++) {
-            CompoundTag compoundTag = listTag.getCompoundOrEmpty(i);
-            int j = compoundTag.getByteOr("Slot", (byte)0) & 255;
-            ItemStack itemStack = ItemStack.parse(this.player.registryAccess(), compoundTag).orElse(ItemStack.EMPTY);
-            if (j < this.items.size()) {
-                this.setItem(j, itemStack);
+        for (ItemStackWithSlot itemStackWithSlot : typedInputList) {
+            if (itemStackWithSlot.isValidInContainer(this.items.size())) {
+                this.setItem(itemStackWithSlot.slot(), itemStackWithSlot.stack());
             }
         }
     }

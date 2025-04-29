@@ -18,7 +18,6 @@ import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -45,6 +44,8 @@ import net.minecraft.world.level.block.BeaconBeamBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 
 public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Nameable, BeaconBeamOwner {
@@ -273,34 +274,34 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
         return this.saveCustomOnly(provider);
     }
 
-    private static void storeEffect(CompoundTag compoundTag, String string, @Nullable Holder<MobEffect> holder) {
+    private static void storeEffect(ValueOutput valueOutput, String string, @Nullable Holder<MobEffect> holder) {
         if (holder != null) {
-            holder.unwrapKey().ifPresent(resourceKey -> compoundTag.putString(string, resourceKey.location().toString()));
+            holder.unwrapKey().ifPresent(resourceKey -> valueOutput.putString(string, resourceKey.location().toString()));
         }
     }
 
     @Nullable
-    private static Holder<MobEffect> loadEffect(CompoundTag compoundTag, String string) {
-        return compoundTag.read(string, BuiltInRegistries.MOB_EFFECT.holderByNameCodec()).filter(VALID_EFFECTS::contains).orElse(null);
+    private static Holder<MobEffect> loadEffect(ValueInput valueInput, String string) {
+        return valueInput.read(string, BuiltInRegistries.MOB_EFFECT.holderByNameCodec()).filter(VALID_EFFECTS::contains).orElse(null);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
-        super.loadAdditional(compoundTag, provider);
-        this.primaryPower = loadEffect(compoundTag, "primary_effect");
-        this.secondaryPower = loadEffect(compoundTag, "secondary_effect");
-        this.name = parseCustomNameSafe(compoundTag.get("CustomName"), provider);
-        this.lockKey = LockCode.fromTag(compoundTag, provider);
+    protected void loadAdditional(ValueInput valueInput) {
+        super.loadAdditional(valueInput);
+        this.primaryPower = loadEffect(valueInput, "primary_effect");
+        this.secondaryPower = loadEffect(valueInput, "secondary_effect");
+        this.name = parseCustomNameSafe(valueInput, "CustomName");
+        this.lockKey = LockCode.fromTag(valueInput);
     }
 
     @Override
-    protected void saveAdditional(CompoundTag compoundTag, HolderLookup.Provider provider) {
-        super.saveAdditional(compoundTag, provider);
-        storeEffect(compoundTag, "primary_effect", this.primaryPower);
-        storeEffect(compoundTag, "secondary_effect", this.secondaryPower);
-        compoundTag.putInt("Levels", this.levels);
-        compoundTag.storeNullable("CustomName", ComponentSerialization.CODEC, provider.createSerializationContext(NbtOps.INSTANCE), this.name);
-        this.lockKey.addToTag(compoundTag, provider);
+    protected void saveAdditional(ValueOutput valueOutput) {
+        super.saveAdditional(valueOutput);
+        storeEffect(valueOutput, "primary_effect", this.primaryPower);
+        storeEffect(valueOutput, "secondary_effect", this.secondaryPower);
+        valueOutput.putInt("Levels", this.levels);
+        valueOutput.storeNullable("CustomName", ComponentSerialization.CODEC, this.name);
+        this.lockKey.addToTag(valueOutput);
     }
 
     public void setCustomName(@Nullable Component component) {
@@ -348,9 +349,9 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
     }
 
     @Override
-    public void removeComponentsFromTag(CompoundTag compoundTag) {
-        compoundTag.remove("CustomName");
-        compoundTag.remove("lock");
+    public void removeComponentsFromTag(ValueOutput valueOutput) {
+        valueOutput.discard("CustomName");
+        valueOutput.discard("lock");
     }
 
     @Override

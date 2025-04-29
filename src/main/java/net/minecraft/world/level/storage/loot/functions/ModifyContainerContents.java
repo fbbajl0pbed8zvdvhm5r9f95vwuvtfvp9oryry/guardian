@@ -3,6 +3,7 @@ package net.minecraft.world.level.storage.loot.functions;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.ContainerComponentManipulator;
 import net.minecraft.world.level.storage.loot.ContainerComponentManipulators;
@@ -50,7 +51,7 @@ public class ModifyContainerContents extends LootItemConditionalFunction {
     @Override
     public void validate(ValidationContext validationContext) {
         super.validate(validationContext);
-        this.modifier.validate(validationContext.forChild(".modifier"));
+        this.modifier.validate(validationContext.forChild(new ProblemReporter.FieldPathElement("modifier")));
     }
 }
 

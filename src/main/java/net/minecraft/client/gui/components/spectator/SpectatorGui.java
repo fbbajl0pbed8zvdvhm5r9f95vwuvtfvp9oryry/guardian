@@ -63,9 +63,7 @@ public class SpectatorGui implements SpectatorMenuListener {
         int k = ARGB.white(f);
         guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR_SPRITE, i - 91, j, 182, 22, k);
         if (spectatorPage.getSelectedSlot() >= 0) {
-            guiGraphics.depthTreeUp();
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR_SELECTION_SPRITE, i - 91 - 1 + spectatorPage.getSelectedSlot() * 20, j - 1, 24, 23, k);
-            guiGraphics.depthTreeBack();
         }
 
         for (int l = 0; l < 9; l++) {
@@ -78,32 +76,24 @@ public class SpectatorGui implements SpectatorMenuListener {
             guiGraphics.pose().pushMatrix();
             guiGraphics.pose().translate(j, f);
             float h = spectatorMenuItem.isEnabled() ? 1.0F : 0.25F;
-            guiGraphics.depthTreeUp();
             spectatorMenuItem.renderIcon(guiGraphics, h, g);
             guiGraphics.pose().popMatrix();
-            int k = (int)(g * 255.0F);
-            if (k > 3 && spectatorMenuItem.isEnabled()) {
+            if (g > 0.0F && spectatorMenuItem.isEnabled()) {
                 Component component = this.minecraft.options.keyHotbarSlots[i].getTranslatedKeyMessage();
-                guiGraphics.depthTreeUp();
-                guiGraphics.drawString(this.minecraft.font, component, j + 19 - 2 - this.minecraft.font.width(component), (int)f + 6 + 3, 16777215 + (k << 24));
-                guiGraphics.depthTreeBack();
+                guiGraphics.drawString(this.minecraft.font, component, j + 19 - 2 - this.minecraft.font.width(component), (int)f + 6 + 3, ARGB.color(g, -1));
             }
-
-            guiGraphics.depthTreeBack();
         }
     }
 
     public void renderAction(GuiGraphics guiGraphics) {
-        int i = (int)(this.getHotbarAlpha() * 255.0F);
-        if (i > 3 && this.menu != null) {
+        float f = this.getHotbarAlpha();
+        if (f > 0.0F && this.menu != null) {
             SpectatorMenuItem spectatorMenuItem = this.menu.getSelectedItem();
             Component component = spectatorMenuItem == SpectatorMenu.EMPTY_SLOT ? this.menu.getSelectedCategory().getPrompt() : spectatorMenuItem.getName();
-            if (component != null) {
-                int j = this.minecraft.font.width(component);
-                int k = (guiGraphics.guiWidth() - j) / 2;
-                int l = guiGraphics.guiHeight() - 35;
-                guiGraphics.drawStringWithBackdrop(this.minecraft.font, component, k, l, j, ARGB.color(i, -1));
-            }
+            int i = this.minecraft.font.width(component);
+            int j = (guiGraphics.guiWidth() - i) / 2;
+            int k = guiGraphics.guiHeight() - 35;
+            guiGraphics.drawStringWithBackdrop(this.minecraft.font, component, j, k, i, ARGB.color(f, -1));
         }
     }
 

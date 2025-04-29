@@ -3,14 +3,14 @@ package net.minecraft.world.entity.ai.attributes;
 import com.google.common.collect.Multimap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.minecraft.core.Holder;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.resources.ResourceLocation;
 
 public class AttributeMap {
@@ -134,20 +134,22 @@ public class AttributeMap {
         return true;
     }
 
-    public ListTag save() {
-        ListTag listTag = new ListTag();
+    public List<AttributeInstance.Packed> pack() {
+        List<AttributeInstance.Packed> list = new ArrayList<>(this.attributes.values().size());
 
         for (AttributeInstance attributeInstance : this.attributes.values()) {
-            listTag.add(attributeInstance.save());
+            list.add(attributeInstance.pack());
         }
 
-        return listTag;
+        return list;
     }
 
-    public void load(ListTag listTag) {
-        for (int i = 0; i < listTag.size(); i++) {
-            CompoundTag compoundTag = listTag.getCompoundOrEmpty(i);
-            compoundTag.read("id", AttributeInstance.TYPE_CODEC).map(this::getInstance).ifPresent(attributeInstance -> attributeInstance.load(compoundTag));
+    public void apply(List<AttributeInstance.Packed> list) {
+        for (AttributeInstance.Packed packed : list) {
+            AttributeInstance attributeInstance = this.getInstance(packed.attribute());
+            if (attributeInstance != null) {
+                attributeInstance.apply(packed);
+            }
         }
     }
 }

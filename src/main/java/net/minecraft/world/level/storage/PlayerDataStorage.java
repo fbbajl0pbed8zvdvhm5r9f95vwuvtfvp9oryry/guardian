@@ -14,6 +14,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.entity.player.Player;
 import org.slf4j.Logger;
@@ -31,10 +32,12 @@ public class PlayerDataStorage {
     }
 
     public void save(Player player) {
-        try {
-            CompoundTag compoundTag = player.saveWithoutId(new CompoundTag());
+        try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(player.problemPath(), LOGGER)) {
+            TagValueOutput tagValueOutput = TagValueOutput.createWithContext(scopedCollector, player.registryAccess());
+            player.saveWithoutId(tagValueOutput);
             Path path = this.playerDir.toPath();
             Path path2 = Files.createTempFile(path, player.getStringUUID() + "-", ".dat");
+            CompoundTag compoundTag = tagValueOutput.buildResult();
             NbtIo.writeCompressed(compoundTag, path2);
             Path path3 = path.resolve(player.getStringUUID() + ".dat");
             Path path4 = path.resolve(player.getStringUUID() + ".dat_old");
@@ -70,7 +73,7 @@ public class PlayerDataStorage {
         return Optional.empty();
     }
 
-    public Optional<CompoundTag> load(Player player) {
+    public Optional<ValueInput> load(Player player, ProblemReporter problemReporter) {
         Optional<CompoundTag> optional = this.load(player, ".dat");
         if (optional.isEmpty()) {
             this.backup(player, ".dat");
@@ -79,8 +82,9 @@ public class PlayerDataStorage {
         return optional.or(() -> this.load(player, ".dat_old")).map(compoundTag -> {
             int i = NbtUtils.getDataVersion(compoundTag, -1);
             compoundTag = DataFixTypes.PLAYER.updateToCurrentVersion(this.fixerUpper, compoundTag, i);
-            player.load(compoundTag);
-            return compoundTag;
+            ValueInput valueInput = TagValueInput.create(problemReporter, player.registryAccess(), compoundTag);
+            player.load(valueInput);
+            return valueInput;
         });
     }
 }

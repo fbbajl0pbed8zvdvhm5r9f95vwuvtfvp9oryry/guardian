@@ -9,7 +9,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -70,6 +69,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
@@ -785,25 +786,25 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compoundTag) {
-        super.addAdditionalSaveData(compoundTag);
-        compoundTag.putBoolean("EatingHaystack", this.isEating());
-        compoundTag.putBoolean("Bred", this.isBred());
-        compoundTag.putInt("Temper", this.getTemper());
-        compoundTag.putBoolean("Tame", this.isTamed());
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.putBoolean("EatingHaystack", this.isEating());
+        valueOutput.putBoolean("Bred", this.isBred());
+        valueOutput.putInt("Temper", this.getTemper());
+        valueOutput.putBoolean("Tame", this.isTamed());
         if (this.owner != null) {
-            this.owner.store(compoundTag, "Owner");
+            this.owner.store(valueOutput, "Owner");
         }
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compoundTag) {
-        super.readAdditionalSaveData(compoundTag);
-        this.setEating(compoundTag.getBooleanOr("EatingHaystack", false));
-        this.setBred(compoundTag.getBooleanOr("Bred", false));
-        this.setTemper(compoundTag.getIntOr("Temper", 0));
-        this.setTamed(compoundTag.getBooleanOr("Tame", false));
-        this.owner = EntityReference.readWithOldOwnerConversion(compoundTag, "Owner", this.level());
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        this.setEating(valueInput.getBooleanOr("EatingHaystack", false));
+        this.setBred(valueInput.getBooleanOr("Bred", false));
+        this.setTemper(valueInput.getIntOr("Temper", 0));
+        this.setTamed(valueInput.getBooleanOr("Tame", false));
+        this.owner = EntityReference.readWithOldOwnerConversion(valueInput, "Owner", this.level());
     }
 
     @Override

@@ -5,7 +5,6 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -38,6 +37,8 @@ import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -106,19 +107,19 @@ public class Ravager extends Raider {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compoundTag) {
-        super.addAdditionalSaveData(compoundTag);
-        compoundTag.putInt("AttackTick", this.attackTick);
-        compoundTag.putInt("StunTick", this.stunnedTick);
-        compoundTag.putInt("RoarTick", this.roarTick);
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.putInt("AttackTick", this.attackTick);
+        valueOutput.putInt("StunTick", this.stunnedTick);
+        valueOutput.putInt("RoarTick", this.roarTick);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compoundTag) {
-        super.readAdditionalSaveData(compoundTag);
-        this.attackTick = compoundTag.getIntOr("AttackTick", 0);
-        this.stunnedTick = compoundTag.getIntOr("StunTick", 0);
-        this.roarTick = compoundTag.getIntOr("RoarTick", 0);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        this.attackTick = valueInput.getIntOr("AttackTick", 0);
+        this.stunnedTick = valueInput.getIntOr("StunTick", 0);
+        this.roarTick = valueInput.getIntOr("RoarTick", 0);
     }
 
     @Override

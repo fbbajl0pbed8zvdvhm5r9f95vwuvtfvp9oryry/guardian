@@ -200,6 +200,7 @@ public class EntityTypeTagsProvider extends IntrinsicHolderTagsProvider<EntityTy
                 EntityType.DONKEY,
                 EntityType.FOX,
                 EntityType.GOAT,
+                EntityType.HAPPY_GHAST,
                 EntityType.HORSE,
                 EntityType.SKELETON_HORSE,
                 EntityType.LLAMA,

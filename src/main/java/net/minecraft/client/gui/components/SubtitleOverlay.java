@@ -96,7 +96,6 @@ public class SubtitleOverlay implements SoundEventListener {
                         guiGraphics.pose().translate(guiGraphics.guiWidth() - l * 1.0F - 2.0F, guiGraphics.guiHeight() - 35 - i * (m + 1) * 1.0F);
                         guiGraphics.pose().scale(1.0F, 1.0F);
                         guiGraphics.fill(-l - 1, -n - 1, l + 1, n + 1, this.minecraft.options.getBackgroundColor(0.8F));
-                        guiGraphics.depthTreeUp();
                         int q = ARGB.color(255, p, p, p);
                         if (!bl) {
                             if (e > 0.0) {
@@ -107,7 +106,6 @@ public class SubtitleOverlay implements SoundEventListener {
                         }
 
                         guiGraphics.drawString(this.minecraft.font, component, -o / 2, -n, q);
-                        guiGraphics.depthTreeBack();
                         guiGraphics.pose().popMatrix();
                         i++;
                     }

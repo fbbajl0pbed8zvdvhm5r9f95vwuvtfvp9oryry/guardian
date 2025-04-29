@@ -2,7 +2,6 @@ package net.minecraft.world.entity.animal.horse;
 
 import java.util.EnumSet;
 import javax.annotation.Nullable;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
@@ -21,6 +20,8 @@ import net.minecraft.world.entity.npc.WanderingTrader;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class TraderLlama extends Llama {
     private static final int DEFAULT_DESPAWN_DELAY = 47999;
@@ -42,15 +43,15 @@ public class TraderLlama extends Llama {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compoundTag) {
-        super.addAdditionalSaveData(compoundTag);
-        compoundTag.putInt("DespawnDelay", this.despawnDelay);
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.putInt("DespawnDelay", this.despawnDelay);
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compoundTag) {
-        super.readAdditionalSaveData(compoundTag);
-        this.despawnDelay = compoundTag.getIntOr("DespawnDelay", 47999);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        this.despawnDelay = valueInput.getIntOr("DespawnDelay", 47999);
     }
 
     @Override

@@ -21,7 +21,6 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -88,6 +87,8 @@ import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import org.slf4j.Logger;
 
@@ -508,36 +509,36 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compoundTag) {
-        super.addAdditionalSaveData(compoundTag);
-        compoundTag.store("VillagerData", VillagerData.CODEC, this.getVillagerData());
-        compoundTag.putByte("FoodLevel", (byte)this.foodLevel);
-        compoundTag.store("Gossips", GossipContainer.CODEC, this.gossips);
-        compoundTag.putInt("Xp", this.villagerXp);
-        compoundTag.putLong("LastRestock", this.lastRestockGameTime);
-        compoundTag.putLong("LastGossipDecay", this.lastGossipDecayTime);
-        compoundTag.putInt("RestocksToday", this.numberOfRestocksToday);
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.store("VillagerData", VillagerData.CODEC, this.getVillagerData());
+        valueOutput.putByte("FoodLevel", (byte)this.foodLevel);
+        valueOutput.store("Gossips", GossipContainer.CODEC, this.gossips);
+        valueOutput.putInt("Xp", this.villagerXp);
+        valueOutput.putLong("LastRestock", this.lastRestockGameTime);
+        valueOutput.putLong("LastGossipDecay", this.lastGossipDecayTime);
+        valueOutput.putInt("RestocksToday", this.numberOfRestocksToday);
         if (this.assignProfessionWhenSpawned) {
-            compoundTag.putBoolean("AssignProfessionWhenSpawned", true);
+            valueOutput.putBoolean("AssignProfessionWhenSpawned", true);
         }
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compoundTag) {
-        super.readAdditionalSaveData(compoundTag);
-        this.entityData.set(DATA_VILLAGER_DATA, compoundTag.read("VillagerData", VillagerData.CODEC).orElseGet(Villager::createDefaultVillagerData));
-        this.foodLevel = compoundTag.getByteOr("FoodLevel", (byte)0);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        this.entityData.set(DATA_VILLAGER_DATA, valueInput.read("VillagerData", VillagerData.CODEC).orElseGet(Villager::createDefaultVillagerData));
+        this.foodLevel = valueInput.getByteOr("FoodLevel", (byte)0);
         this.gossips.clear();
-        compoundTag.read("Gossips", GossipContainer.CODEC).ifPresent(this.gossips::putAll);
-        this.villagerXp = compoundTag.getIntOr("Xp", 0);
-        this.lastRestockGameTime = compoundTag.getLongOr("LastRestock", 0L);
-        this.lastGossipDecayTime = compoundTag.getLongOr("LastGossipDecay", 0L);
+        valueInput.read("Gossips", GossipContainer.CODEC).ifPresent(this.gossips::putAll);
+        this.villagerXp = valueInput.getIntOr("Xp", 0);
+        this.lastRestockGameTime = valueInput.getLongOr("LastRestock", 0L);
+        this.lastGossipDecayTime = valueInput.getLongOr("LastGossipDecay", 0L);
         if (this.level() instanceof ServerLevel) {
             this.refreshBrain((ServerLevel)this.level());
         }
 
-        this.numberOfRestocksToday = compoundTag.getIntOr("RestocksToday", 0);
-        this.assignProfessionWhenSpawned = compoundTag.getBooleanOr("AssignProfessionWhenSpawned", false);
+        this.numberOfRestocksToday = valueInput.getIntOr("RestocksToday", 0);
+        this.assignProfessionWhenSpawned = valueInput.getBooleanOr("AssignProfessionWhenSpawned", false);
     }
 
     @Override

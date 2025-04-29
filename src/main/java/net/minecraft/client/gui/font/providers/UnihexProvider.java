@@ -197,7 +197,7 @@ public class UnihexProvider implements GlyphProvider {
         public static final MapCodec<UnihexProvider.Definition> CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
                     ResourceLocation.CODEC.fieldOf("hex_file").forGetter(definition -> definition.hexFile),
-                    UnihexProvider.OverrideRange.CODEC.listOf().fieldOf("size_overrides").forGetter(definition -> definition.sizeOverrides)
+                    UnihexProvider.OverrideRange.CODEC.listOf().optionalFieldOf("size_overrides", List.of()).forGetter(definition -> definition.sizeOverrides)
                 )
                 .apply(instance, UnihexProvider.Definition::new)
         );

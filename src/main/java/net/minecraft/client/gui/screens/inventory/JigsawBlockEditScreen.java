@@ -233,20 +233,20 @@ public class JigsawBlockEditScreen extends Screen {
     @Override
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
         super.render(guiGraphics, i, j, f);
-        guiGraphics.drawString(this.font, POOL_LABEL, this.width / 2 - 153, 10, 10526880);
+        guiGraphics.drawString(this.font, POOL_LABEL, this.width / 2 - 153, 10, -6250336);
         this.poolEdit.render(guiGraphics, i, j, f);
-        guiGraphics.drawString(this.font, NAME_LABEL, this.width / 2 - 153, 45, 10526880);
+        guiGraphics.drawString(this.font, NAME_LABEL, this.width / 2 - 153, 45, -6250336);
         this.nameEdit.render(guiGraphics, i, j, f);
-        guiGraphics.drawString(this.font, TARGET_LABEL, this.width / 2 - 153, 80, 10526880);
+        guiGraphics.drawString(this.font, TARGET_LABEL, this.width / 2 - 153, 80, -6250336);
         this.targetEdit.render(guiGraphics, i, j, f);
-        guiGraphics.drawString(this.font, FINAL_STATE_LABEL, this.width / 2 - 153, 115, 10526880);
+        guiGraphics.drawString(this.font, FINAL_STATE_LABEL, this.width / 2 - 153, 115, -6250336);
         this.finalStateEdit.render(guiGraphics, i, j, f);
-        guiGraphics.drawString(this.font, SELECTION_PRIORITY_LABEL, this.width / 2 - 153, 150, 10526880);
+        guiGraphics.drawString(this.font, SELECTION_PRIORITY_LABEL, this.width / 2 - 153, 150, -6250336);
         this.placementPriorityEdit.render(guiGraphics, i, j, f);
-        guiGraphics.drawString(this.font, PLACEMENT_PRIORITY_LABEL, this.width / 2 - 50, 150, 10526880);
+        guiGraphics.drawString(this.font, PLACEMENT_PRIORITY_LABEL, this.width / 2 - 50, 150, -6250336);
         this.selectionPriorityEdit.render(guiGraphics, i, j, f);
         if (JigsawBlock.getFrontFacing(this.jigsawEntity.getBlockState()).getAxis().isVertical()) {
-            guiGraphics.drawString(this.font, JOINT_LABEL, this.width / 2 + 53, 150, 10526880);
+            guiGraphics.drawString(this.font, JOINT_LABEL, this.width / 2 + 53, 150, -6250336);
         }
     }
 }

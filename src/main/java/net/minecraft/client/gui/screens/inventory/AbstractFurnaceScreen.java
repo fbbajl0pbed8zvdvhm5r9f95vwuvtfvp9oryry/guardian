@@ -55,16 +55,12 @@ public abstract class AbstractFurnaceScreen<T extends AbstractFurnaceMenu> exten
         if (this.menu.isLit()) {
             int m = 14;
             int n = Mth.ceil(this.menu.getLitProgress() * 13.0F) + 1;
-            guiGraphics.depthTreeUp();
             guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.litProgressSprite, 14, 14, 0, 14 - n, k + 56, l + 36 + 14 - n, 14, n);
-            guiGraphics.depthTreeBack();
         }
 
         int o = 24;
         int p = Mth.ceil(this.menu.getBurnProgress() * 24.0F);
-        guiGraphics.depthTreeUp();
         guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.burnProgressSprite, 24, 16, 0, 0, k + 79, l + 34, p, 16);
-        guiGraphics.depthTreeBack();
     }
 }
 

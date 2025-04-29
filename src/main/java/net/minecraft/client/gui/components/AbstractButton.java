@@ -10,7 +10,6 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractButton extends AbstractWidget {
@@ -39,10 +38,8 @@ public abstract class AbstractButton extends AbstractWidget {
             this.getHeight(),
             ARGB.white(this.alpha)
         );
-        guiGraphics.depthTreeUp();
-        int k = this.active ? 16777215 : 10526880;
-        this.renderString(guiGraphics, minecraft.font, k | Mth.ceil(this.alpha * 255.0F) << 24);
-        guiGraphics.depthTreeBack();
+        int k = ARGB.color(this.alpha, this.active ? -1 : -6250336);
+        this.renderString(guiGraphics, minecraft.font, k);
     }
 
     public void renderString(GuiGraphics guiGraphics, Font font, int i) {

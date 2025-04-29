@@ -1205,11 +1205,10 @@ public class VanillaRecipeProvider extends RecipeProvider {
         this.nineBlockStorageRecipes(RecipeCategory.MISC, Items.LAPIS_LAZULI, RecipeCategory.BUILDING_BLOCKS, Items.LAPIS_BLOCK);
         this.shaped(RecipeCategory.TOOLS, Items.LEAD, 2)
             .define('~', Items.STRING)
-            .define('O', Items.SLIME_BALL)
             .pattern("~~ ")
-            .pattern("~O ")
+            .pattern("~~ ")
             .pattern("  ~")
-            .unlockedBy("has_slime_ball", this.has(Items.SLIME_BALL))
+            .unlockedBy("has_string", this.has(Items.STRING))
             .save(this.output);
         this.twoByTwoPacker(RecipeCategory.MISC, Items.LEATHER, Items.RABBIT_HIDE);
         this.shaped(RecipeCategory.COMBAT, Items.LEATHER_BOOTS)
