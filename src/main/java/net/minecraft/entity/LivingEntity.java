@@ -146,7 +146,16 @@ import org.slf4j.Logger;
  */
 public abstract class LivingEntity extends Entity implements Attackable, ServerWaypoint {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final String ACTIVE_EFFECTS_NBT_KEY = "active_effects";
+    private static final String ACTIVE_EFFECTS_KEY = "active_effects";
+    public static final String ATTRIBUTES_KEY = "attributes";
+    public static final String SLEEPING_POS_KEY = "sleeping_pos";
+    public static final String EQUIPMENT_KEY = "equipment";
+    public static final String BRAIN_KEY = "Brain";
+    public static final String FALL_FLYING_KEY = "FallFlying";
+    public static final String HURT_TIME_KEY = "HurtTime";
+    public static final String DEATH_TIME_KEY = "DeathTime";
+    public static final String HURT_BY_TIMESTAMP_KEY = "HurtByTimestamp";
+    public static final String HEALTH_KEY = "Health";
     private static final Identifier POWDER_SNOW_SPEED_MODIFIER_ID = Identifier.ofVanilla("powder_snow");
     private static final Identifier SPRINTING_SPEED_MODIFIER_ID = Identifier.ofVanilla("sprinting");
     private static final EntityAttributeModifier SPRINTING_SPEED_BOOST = new EntityAttributeModifier(
@@ -185,7 +194,6 @@ public abstract class LivingEntity extends Entity implements Attackable, ServerW
     protected static final EntityDimensions SLEEPING_DIMENSIONS = EntityDimensions.fixed(0.2F, 0.2F).withEyeHeight(0.2F);
     public static final float BABY_SCALE_FACTOR = 0.5F;
     public static final float field_47756 = 0.5F;
-    public static final String ATTRIBUTES_NBT_KEY = "attributes";
     public static final Predicate<LivingEntity> NOT_WEARING_GAZE_DISGUISE_PREDICATE = entity -> {
         if (entity instanceof PlayerEntity playerEntity) {
             ItemStack itemStack = playerEntity.getEquippedStack(EquipmentSlot.HEAD);

@@ -1,5 +1,8 @@
 package net.minecraft.entity.conversion;
 
+import java.util.Set;
+import net.minecraft.component.ComponentType;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ai.brain.Brain;
@@ -79,6 +82,7 @@ public enum EntityConversionType {
         }
     };
 
+    private static final Set<ComponentType<?>> CUSTOM_COMPONENTS = Set.of(DataComponentTypes.CUSTOM_NAME, DataComponentTypes.CUSTOM_DATA);
     private final boolean discardOldEntity;
 
     EntityConversionType(final boolean discardOldEntity) {
@@ -124,17 +128,18 @@ public enum EntityConversionType {
             newEntity.setPersistent();
         }
 
-        if (oldEntity.hasCustomName()) {
-            newEntity.setCustomName(oldEntity.getCustomName());
-            newEntity.setCustomNameVisible(oldEntity.isCustomNameVisible());
-        }
-
+        newEntity.setCustomNameVisible(oldEntity.isCustomNameVisible());
         newEntity.setOnFire(oldEntity.isOnFire());
         newEntity.setInvulnerable(oldEntity.isInvulnerable());
         newEntity.setNoGravity(oldEntity.hasNoGravity());
         newEntity.setPortalCooldown(oldEntity.getPortalCooldown());
         newEntity.setSilent(oldEntity.isSilent());
         oldEntity.getCommandTags().forEach(newEntity::addCommandTag);
+
+        for (ComponentType<?> componentType : CUSTOM_COMPONENTS) {
+            copyComponent(oldEntity, newEntity, componentType);
+        }
+
         if (context.team() != null) {
             Scoreboard scoreboard = newEntity.getWorld().getScoreboard();
             scoreboard.addScoreHolderToTeam(newEntity.getUuidAsString(), context.team());
@@ -145,6 +150,13 @@ public enum EntityConversionType {
 
         if (oldEntity instanceof ZombieEntity zombieEntity && zombieEntity.canBreakDoors() && newEntity instanceof ZombieEntity zombieEntity2) {
             zombieEntity2.setCanBreakDoors(true);
+        }
+    }
+
+    private static <T> void copyComponent(MobEntity oldEntity, MobEntity newEntity, ComponentType<T> type) {
+        T object = oldEntity.get(type);
+        if (object != null) {
+            newEntity.setComponent(type, object);
         }
     }
 }

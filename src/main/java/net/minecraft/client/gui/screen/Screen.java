@@ -16,11 +16,9 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.AbstractParentElement;
-import net.minecraft.client.gui.CubeMapRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.Drawable;
 import net.minecraft.client.gui.Element;
-import net.minecraft.client.gui.RotatingCubeMapRenderer;
 import net.minecraft.client.gui.ScreenRect;
 import net.minecraft.client.gui.Selectable;
 import net.minecraft.client.gui.navigation.GuiNavigation;
@@ -52,8 +50,6 @@ import org.slf4j.Logger;
 public abstract class Screen extends AbstractParentElement implements Drawable {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Text SCREEN_USAGE_TEXT = Text.translatable("narrator.screen.usage");
-    protected static final CubeMapRenderer PANORAMA_RENDERER = new CubeMapRenderer(Identifier.ofVanilla("textures/gui/title/background/panorama"));
-    protected static final RotatingCubeMapRenderer ROTATING_PANORAMA_RENDERER = new RotatingCubeMapRenderer(PANORAMA_RENDERER);
     public static final Identifier MENU_BACKGROUND_TEXTURE = Identifier.ofVanilla("textures/gui/menu_background.png");
     public static final Identifier HEADER_SEPARATOR_TEXTURE = Identifier.ofVanilla("textures/gui/header_separator.png");
     public static final Identifier FOOTER_SEPARATOR_TEXTURE = Identifier.ofVanilla("textures/gui/footer_separator.png");
@@ -394,7 +390,7 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
     }
 
     protected void renderPanoramaBackground(DrawContext context, float deltaTicks) {
-        ROTATING_PANORAMA_RENDERER.render(context, this.width, this.height, true);
+        this.client.gameRenderer.getRotatingPanoramaRenderer().render(context, this.width, this.height, true);
     }
 
     protected void renderDarkening(DrawContext context) {

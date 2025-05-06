@@ -1,7 +1,7 @@
 package net.minecraft.client.gui;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
@@ -619,12 +619,12 @@ public class DrawContext {
     }
 
     private void drawTexturedQuad(RenderPipeline pipeline, Identifier sprite, int x1, int x2, int y1, int y2, float u1, float u2, float v1, float v2, int color) {
-        GpuTexture gpuTexture = this.client.getTextureManager().getTexture(sprite).getGlTexture();
-        this.drawTexturedQuad(pipeline, gpuTexture, x1, y1, x2, y2, u1, u2, v1, v2, color);
+        GpuTextureView gpuTextureView = this.client.getTextureManager().getTexture(sprite).getGlTextureView();
+        this.drawTexturedQuad(pipeline, gpuTextureView, x1, y1, x2, y2, u1, u2, v1, v2, color);
     }
 
     private void drawTexturedQuad(
-        RenderPipeline pipeline, GpuTexture texture, int x1, int y1, int x2, int y2, float u1, float u2, float v1, float v2, int color
+        RenderPipeline pipeline, GpuTextureView texture, int x1, int y1, int x2, int y2, float u1, float u2, float v1, float v2, int color
     ) {
         this.state
             .addSimpleElement(
@@ -866,8 +866,8 @@ public class DrawContext {
     public void drawMap(MapRenderState mapState) {
         MinecraftClient minecraftClient = MinecraftClient.getInstance();
         TextureManager textureManager = minecraftClient.getTextureManager();
-        GpuTexture gpuTexture = textureManager.getTexture(mapState.texture).getGlTexture();
-        this.drawTexturedQuad(RenderPipelines.GUI_TEXTURED, gpuTexture, 0, 0, 128, 128, 0.0F, 1.0F, 0.0F, 1.0F, -1);
+        GpuTextureView gpuTextureView = textureManager.getTexture(mapState.texture).getGlTextureView();
+        this.drawTexturedQuad(RenderPipelines.GUI_TEXTURED, gpuTextureView, 0, 0, 128, 128, 0.0F, 1.0F, 0.0F, 1.0F, -1);
 
         for (MapRenderState.Decoration decoration : mapState.decorations) {
             if (decoration.alwaysRendered) {
@@ -878,9 +878,9 @@ public class DrawContext {
                 this.matrices.translate(-0.125F, 0.125F);
                 Sprite sprite = decoration.sprite;
                 if (sprite != null) {
-                    GpuTexture gpuTexture2 = textureManager.getTexture(sprite.getAtlasId()).getGlTexture();
+                    GpuTextureView gpuTextureView2 = textureManager.getTexture(sprite.getAtlasId()).getGlTextureView();
                     this.drawTexturedQuad(
-                        RenderPipelines.GUI_TEXTURED, gpuTexture2, -1, -1, 1, 1, sprite.getMinU(), sprite.getMaxU(), sprite.getMaxV(), sprite.getMinV(), -1
+                        RenderPipelines.GUI_TEXTURED, gpuTextureView2, -1, -1, 1, 1, sprite.getMinU(), sprite.getMaxU(), sprite.getMaxV(), sprite.getMinV(), -1
                     );
                 }
 

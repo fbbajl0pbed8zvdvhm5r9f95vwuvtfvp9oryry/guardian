@@ -3,6 +3,7 @@ package net.minecraft.client.texture;
 import com.mojang.blaze3d.textures.AddressMode;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -11,6 +12,8 @@ import net.fabricmc.api.Environment;
 public abstract class AbstractTexture implements AutoCloseable {
     @Nullable
     protected GpuTexture glTexture;
+    @Nullable
+    protected GpuTextureView glTextureView;
 
     public void setClamp(boolean clamp) {
         if (this.glTexture == null) {
@@ -42,6 +45,11 @@ public abstract class AbstractTexture implements AutoCloseable {
             this.glTexture.close();
             this.glTexture = null;
         }
+
+        if (this.glTextureView != null) {
+            this.glTextureView.close();
+            this.glTextureView = null;
+        }
     }
 
     public GpuTexture getGlTexture() {
@@ -49,6 +57,14 @@ public abstract class AbstractTexture implements AutoCloseable {
             throw new IllegalStateException("Texture does not exist, can't get it before something initializes it");
         } else {
             return this.glTexture;
+        }
+    }
+
+    public GpuTextureView getGlTextureView() {
+        if (this.glTextureView == null) {
+            throw new IllegalStateException("Texture view does not exist, can't get it before something initializes it");
+        } else {
+            return this.glTextureView;
         }
     }
 }

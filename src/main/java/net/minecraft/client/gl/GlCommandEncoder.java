@@ -12,6 +12,7 @@ import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
@@ -28,10 +29,12 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.texture.GlTexture;
+import net.minecraft.client.texture.GlTextureView;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.util.math.ColorHelper;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL11C;
+import org.lwjgl.opengl.GL12;
 import org.lwjgl.opengl.GL31;
 import org.lwjgl.opengl.GL32;
 import org.slf4j.Logger;
@@ -55,13 +58,17 @@ public class GlCommandEncoder implements CommandEncoder {
     }
 
     @Override
-    public RenderPass createRenderPass(Supplier<String> labelGetter, GpuTexture colorAttachment, OptionalInt clearColor) {
+    public RenderPass createRenderPass(Supplier<String> labelGetter, GpuTextureView colorAttachment, OptionalInt clearColor) {
         return this.createRenderPass(labelGetter, colorAttachment, clearColor, null, OptionalDouble.empty());
     }
 
     @Override
     public RenderPass createRenderPass(
-        Supplier<String> labelGetter, GpuTexture colorAttachment, OptionalInt clearColor, @Nullable GpuTexture depthAttachment, OptionalDouble clearDepth
+        Supplier<String> labelGetter,
+        GpuTextureView colorAttachment,
+        OptionalInt clearColor,
+        @Nullable GpuTextureView depthAttachment,
+        OptionalDouble clearDepth
     ) {
         if (this.renderPassOpen) {
             throw new IllegalStateException("Close the existing render pass before creating a new one!");
@@ -75,8 +82,12 @@ public class GlCommandEncoder implements CommandEncoder {
             throw new IllegalStateException("Color texture is closed");
         }
 
-        if ((colorAttachment.usage() & 8) == 0) {
+        if ((colorAttachment.texture().usage() & 8) == 0) {
             throw new IllegalStateException("Color texture must have USAGE_RENDER_ATTACHMENT");
+        }
+
+        if (colorAttachment.texture().getDepthOrLayers() > 1) {
+            throw new UnsupportedOperationException("Textures with multiple depths or layers are not yet supported as an attachment");
         }
 
         if (depthAttachment != null) {
@@ -84,14 +95,19 @@ public class GlCommandEncoder implements CommandEncoder {
                 throw new IllegalStateException("Depth texture is closed");
             }
 
-            if ((depthAttachment.usage() & 8) == 0) {
+            if ((depthAttachment.texture().usage() & 8) == 0) {
                 throw new IllegalStateException("Depth texture must have USAGE_RENDER_ATTACHMENT");
+            }
+
+            if (depthAttachment.texture().getDepthOrLayers() > 1) {
+                throw new UnsupportedOperationException("Textures with multiple depths or layers are not yet supported as an attachment");
             }
         }
 
         this.renderPassOpen = true;
         this.backend.getDebugLabelManager().pushDebugGroup(labelGetter);
-        int i = ((GlTexture)colorAttachment).getOrCreateFramebuffer(this.backend.getBufferManager(), depthAttachment);
+        int i = ((GlTexture)colorAttachment.texture())
+            .getOrCreateFramebuffer(this.backend.getBufferManager(), depthAttachment == null ? null : depthAttachment.texture());
         GlStateManager._glBindFramebuffer(GlConst.GL_FRAMEBUFFER, i);
         int j = 0;
         if (clearColor.isPresent()) {
@@ -231,6 +247,10 @@ public class GlCommandEncoder implements CommandEncoder {
         if ((texture.usage() & 8) == 0) {
             throw new IllegalStateException("Color texture must have USAGE_RENDER_ATTACHMENT");
         }
+
+        if (texture.getDepthOrLayers() > 1) {
+            throw new UnsupportedOperationException("Clearing a texture with multiple layers or depths is not yet supported");
+        }
     }
 
     private void validateDepthAttachment(GpuTexture texture) {
@@ -244,6 +264,10 @@ public class GlCommandEncoder implements CommandEncoder {
 
         if ((texture.usage() & 8) == 0) {
             throw new IllegalStateException("Depth texture must have USAGE_RENDER_ATTACHMENT");
+        }
+
+        if (texture.getDepthOrLayers() > 1) {
+            throw new UnsupportedOperationException("Clearing a texture with multiple layers or depths is not yet supported");
         }
     }
 
@@ -354,17 +378,19 @@ public class GlCommandEncoder implements CommandEncoder {
             throw new IllegalStateException("Color texture must have USAGE_COPY_DST to be a destination for a write");
         }
 
-        this.writeToTexture(target, source, 0, 0, 0, i, j, 0, 0);
+        this.writeToTexture(target, source, 0, 0, 0, 0, i, j, 0, 0);
     }
 
     @Override
-    public void writeToTexture(GpuTexture target, NativeImage source, int mipLevel, int intoX, int intoY, int width, int height, int x, int y) {
+    public void writeToTexture(
+        GpuTexture target, NativeImage source, int mipLevel, int depth, int offsetX, int offsetY, int width, int height, int skipPixels, int skipRows
+    ) {
         if (this.renderPassOpen) {
             throw new IllegalStateException("Close the existing render pass before performing additional commands");
         }
 
         if (mipLevel >= 0 && mipLevel < target.getMipLevels()) {
-            if (x + width > source.getWidth() || y + height > source.getHeight()) {
+            if (skipPixels + width > source.getWidth() || skipRows + height > source.getHeight()) {
                 throw new IllegalArgumentException(
                     "Copy source ("
                         + source.getWidth()
@@ -375,13 +401,13 @@ public class GlCommandEncoder implements CommandEncoder {
                         + "x"
                         + height
                         + " from "
-                        + x
+                        + skipPixels
                         + "x"
-                        + y
+                        + skipRows
                 );
             }
 
-            if (intoX + width > target.getWidth(mipLevel) || intoY + height > target.getHeight(mipLevel)) {
+            if (offsetX + width > target.getWidth(mipLevel) || offsetY + height > target.getHeight(mipLevel)) {
                 throw new IllegalArgumentException(
                     "Dest texture ("
                         + width
@@ -392,9 +418,9 @@ public class GlCommandEncoder implements CommandEncoder {
                         + "x"
                         + height
                         + " at "
-                        + intoX
+                        + offsetX
                         + "x"
-                        + intoY
+                        + offsetY
                         + " (at mip level "
                         + mipLevel
                         + ")"
@@ -409,13 +435,25 @@ public class GlCommandEncoder implements CommandEncoder {
                 throw new IllegalStateException("Color texture must have USAGE_COPY_DST to be a destination for a write");
             }
 
-            GlStateManager._bindTexture(((GlTexture)target).glId);
+            if (depth >= target.getDepthOrLayers()) {
+                throw new UnsupportedOperationException("Depth or layer is out of range, must be >= 0 and < " + target.getDepthOrLayers());
+            }
+
+            int i;
+            if ((target.usage() & 16) != 0) {
+                i = GlConst.CUBEMAP_TARGETS[depth % 6];
+                GL11.glBindTexture(34067, ((GlTexture)target).glId);
+            } else {
+                i = GlConst.GL_TEXTURE_2D;
+                GlStateManager._bindTexture(((GlTexture)target).glId);
+            }
+
             GlStateManager._pixelStore(GlConst.GL_UNPACK_ROW_LENGTH, source.getWidth());
-            GlStateManager._pixelStore(GlConst.GL_UNPACK_SKIP_PIXELS, x);
-            GlStateManager._pixelStore(GlConst.GL_UNPACK_SKIP_ROWS, y);
+            GlStateManager._pixelStore(GlConst.GL_UNPACK_SKIP_PIXELS, skipPixels);
+            GlStateManager._pixelStore(GlConst.GL_UNPACK_SKIP_ROWS, skipRows);
             GlStateManager._pixelStore(GlConst.GL_UNPACK_ALIGNMENT, source.getFormat().getChannelCount());
             GlStateManager._texSubImage2D(
-                GlConst.GL_TEXTURE_2D, mipLevel, intoX, intoY, width, height, GlConst.toGl(source.getFormat()), GlConst.GL_UNSIGNED_BYTE, source.imageId()
+                i, mipLevel, offsetX, offsetY, width, height, GlConst.toGl(source.getFormat()), GlConst.GL_UNSIGNED_BYTE, source.imageId()
             );
         } else {
             throw new IllegalArgumentException("Invalid mipLevel " + mipLevel + ", must be >= 0 and < " + target.getMipLevels());
@@ -423,7 +461,9 @@ public class GlCommandEncoder implements CommandEncoder {
     }
 
     @Override
-    public void writeToTexture(GpuTexture target, IntBuffer source, NativeImage.Format format, int mipLevel, int intoX, int intoY, int width, int height) {
+    public void writeToTexture(
+        GpuTexture target, IntBuffer source, NativeImage.Format format, int mipLevel, int depth, int offsetX, int offsetY, int width, int height
+    ) {
         if (this.renderPassOpen) {
             throw new IllegalStateException("Close the existing render pass before performing additional commands");
         }
@@ -435,7 +475,7 @@ public class GlCommandEncoder implements CommandEncoder {
                 );
             }
 
-            if (intoX + width > target.getWidth(mipLevel) || intoY + height > target.getHeight(mipLevel)) {
+            if (offsetX + width > target.getWidth(mipLevel) || offsetY + height > target.getHeight(mipLevel)) {
                 throw new IllegalArgumentException(
                     "Dest texture ("
                         + target.getWidth(mipLevel)
@@ -446,9 +486,9 @@ public class GlCommandEncoder implements CommandEncoder {
                         + "x"
                         + height
                         + " at "
-                        + intoX
+                        + offsetX
                         + "x"
-                        + intoY
+                        + offsetY
                 );
             }
 
@@ -460,12 +500,24 @@ public class GlCommandEncoder implements CommandEncoder {
                 throw new IllegalStateException("Color texture must have USAGE_COPY_DST to be a destination for a write");
             }
 
-            GlStateManager._bindTexture(((GlTexture)target).glId);
+            if (depth >= target.getDepthOrLayers()) {
+                throw new UnsupportedOperationException("Depth or layer is out of range, must be >= 0 and < " + target.getDepthOrLayers());
+            }
+
+            int i;
+            if ((target.usage() & 16) != 0) {
+                i = GlConst.CUBEMAP_TARGETS[depth % 6];
+                GL11.glBindTexture(34067, ((GlTexture)target).glId);
+            } else {
+                i = GlConst.GL_TEXTURE_2D;
+                GlStateManager._bindTexture(((GlTexture)target).glId);
+            }
+
             GlStateManager._pixelStore(GlConst.GL_UNPACK_ROW_LENGTH, width);
             GlStateManager._pixelStore(GlConst.GL_UNPACK_SKIP_PIXELS, 0);
             GlStateManager._pixelStore(GlConst.GL_UNPACK_SKIP_ROWS, 0);
             GlStateManager._pixelStore(GlConst.GL_UNPACK_ALIGNMENT, format.getChannelCount());
-            GlStateManager._texSubImage2D(GlConst.GL_TEXTURE_2D, mipLevel, intoX, intoY, width, height, GlConst.toGl(format), GlConst.GL_UNSIGNED_BYTE, source);
+            GlStateManager._texSubImage2D(i, mipLevel, offsetX, offsetY, width, height, GlConst.toGl(format), GlConst.GL_UNSIGNED_BYTE, source);
         } else {
             throw new IllegalArgumentException("Invalid mipLevel, must be >= 0 and < " + target.getMipLevels());
         }
@@ -535,6 +587,10 @@ public class GlCommandEncoder implements CommandEncoder {
 
             if (target.isClosed()) {
                 throw new IllegalStateException("Destination buffer is closed");
+            }
+
+            if (source.getDepthOrLayers() > 1) {
+                throw new UnsupportedOperationException("Textures with multiple depths or layers are not yet supported for copying");
             }
 
             GlStateManager.clearGlErrors();
@@ -612,6 +668,14 @@ public class GlCommandEncoder implements CommandEncoder {
                 throw new IllegalArgumentException("Texture needs USAGE_COPY_DST to be a destination for a copy");
             }
 
+            if (source.getDepthOrLayers() > 1) {
+                throw new UnsupportedOperationException("Textures with multiple depths or layers are not yet supported for copying");
+            }
+
+            if (target.getDepthOrLayers() > 1) {
+                throw new UnsupportedOperationException("Textures with multiple depths or layers are not yet supported for copying");
+            }
+
             GlStateManager.clearGlErrors();
             GlStateManager._disableScissorTest();
             boolean bl = source.getFormat().hasDepthAspect();
@@ -649,24 +713,28 @@ public class GlCommandEncoder implements CommandEncoder {
     }
 
     @Override
-    public void presentTexture(GpuTexture texture) {
+    public void presentTexture(GpuTextureView texture) {
         if (this.renderPassOpen) {
             throw new IllegalStateException("Close the existing render pass before performing additional commands");
         }
 
-        if (!texture.getFormat().hasColorAspect()) {
+        if (!texture.texture().getFormat().hasColorAspect()) {
             throw new IllegalStateException("Cannot present a non-color texture!");
         }
 
-        if ((texture.usage() & 8) == 0) {
+        if ((texture.texture().usage() & 8) == 0) {
             throw new IllegalStateException("Color texture must have USAGE_RENDER_ATTACHMENT to presented to the screen");
+        }
+
+        if (texture.texture().getDepthOrLayers() > 1) {
+            throw new UnsupportedOperationException("Textures with multiple depths or layers are not yet supported for presentation");
         }
 
         GlStateManager._disableScissorTest();
         GlStateManager._viewport(0, 0, texture.getWidth(0), texture.getHeight(0));
         GlStateManager._depthMask(true);
         GlStateManager._colorMask(true, true, true, true);
-        this.backend.getBufferManager().setupFramebuffer(this.temporaryFb2, ((GlTexture)texture).getGlId(), 0, 0, 0);
+        this.backend.getBufferManager().setupFramebuffer(this.temporaryFb2, ((GlTexture)texture.texture()).getGlId(), 0, 0, 0);
         this.backend
             .getBufferManager()
             .setupBlitFramebuffer(
@@ -867,17 +935,17 @@ public class GlCommandEncoder implements CommandEncoder {
             for (Entry<String, GlUniform> entry : pass.pipeline.program().getUniforms().entrySet()) {
                 if (entry.getValue() instanceof GlUniform.Sampler) {
                     String string = entry.getKey();
-                    GlTexture glTexture = (GlTexture)pass.samplerUniforms.get(string);
-                    if (glTexture == null) {
+                    GlTextureView glTextureView = (GlTextureView)pass.samplerUniforms.get(string);
+                    if (glTextureView == null) {
                         throw new IllegalStateException("Missing sampler " + string);
                     }
 
-                    if (glTexture.isClosed()) {
-                        throw new IllegalStateException("Sampler " + string + " (" + glTexture.getLabel() + ") has been closed!");
+                    if (glTextureView.isClosed()) {
+                        throw new IllegalStateException("Sampler " + string + " (" + glTextureView.texture().getLabel() + ") has been closed!");
                     }
 
-                    if ((glTexture.usage() & 4) == 0) {
-                        throw new IllegalStateException("Sampler " + string + " (" + glTexture.getLabel() + ") must have USAGE_TEXTURE_BINDING!");
+                    if ((glTextureView.texture().usage() & 4) == 0) {
+                        throw new IllegalStateException("Sampler " + string + " (" + glTextureView.texture().getLabel() + ") must have USAGE_TEXTURE_BINDING!");
                     }
                 }
             }
@@ -923,8 +991,8 @@ public class GlCommandEncoder implements CommandEncoder {
                     }
                     break;
                 case GlUniform.Sampler(int m, int n):
-                    GlTexture glTexture2 = (GlTexture)pass.samplerUniforms.get(string2);
-                    if (glTexture2 == null) {
+                    GlTextureView glTextureView2 = (GlTextureView)pass.samplerUniforms.get(string2);
+                    if (glTextureView2 == null) {
                         break;
                     }
 
@@ -933,8 +1001,19 @@ public class GlCommandEncoder implements CommandEncoder {
                     }
 
                     GlStateManager._activeTexture(GlConst.GL_TEXTURE0 + n);
-                    GlStateManager._bindTexture(glTexture2.getGlId());
-                    glTexture2.checkDirty();
+                    GlTexture glTexture = glTextureView2.texture();
+                    int o;
+                    if ((glTexture.usage() & 16) != 0) {
+                        o = 34067;
+                        GL11.glBindTexture(34067, glTexture.glId);
+                    } else {
+                        o = GlConst.GL_TEXTURE_2D;
+                        GlStateManager._bindTexture(glTexture.glId);
+                    }
+
+                    GlStateManager._texParameter(o, 33084, glTextureView2.baseMipLevel());
+                    GlStateManager._texParameter(o, GL12.GL_TEXTURE_MAX_LEVEL, glTextureView2.baseMipLevel() + glTextureView2.mipLevels() - 1);
+                    glTexture.checkDirty(o);
                     break;
                 default:
                     throw new MatchException(null, null);

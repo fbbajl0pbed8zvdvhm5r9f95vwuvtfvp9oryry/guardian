@@ -206,7 +206,7 @@ public class Raid {
     private Predicate<ServerPlayerEntity> isInRaidDistance() {
         return player -> {
             BlockPos blockPos = player.getBlockPos();
-            return player.isAlive() && player.getServerWorld().getRaidAt(blockPos) == this;
+            return player.isAlive() && player.getWorld().getRaidAt(blockPos) == this;
         };
     }
 

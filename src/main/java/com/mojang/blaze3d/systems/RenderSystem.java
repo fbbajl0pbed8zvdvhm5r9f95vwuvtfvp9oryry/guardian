@@ -6,7 +6,7 @@ import com.mojang.blaze3d.buffers.GpuFence;
 import com.mojang.blaze3d.buffers.Std140SizeCalculator;
 import com.mojang.blaze3d.platform.GLX;
 import com.mojang.blaze3d.shaders.ShaderType;
-import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
 import java.nio.ByteBuffer;
@@ -74,7 +74,7 @@ public class RenderSystem {
     private static final Matrix4fStack modelViewStack = new Matrix4fStack(16);
     private static Matrix4f textureMatrix = new Matrix4f();
     public static final int TEXTURE_COUNT = 12;
-    private static final GpuTexture[] shaderTextures = new GpuTexture[12];
+    private static final GpuTextureView[] shaderTextures = new GpuTextureView[12];
     @Nullable
     private static GpuBufferSlice shaderFog = null;
     @Nullable
@@ -92,9 +92,9 @@ public class RenderSystem {
     private static GpuBuffer QUAD_VERTEX_BUFFER;
     private static final ArrayListDeque<RenderSystem.Task> PENDING_FENCES = new ArrayListDeque<>();
     @Nullable
-    public static GpuTexture outputColorTextureOverride;
+    public static GpuTextureView outputColorTextureOverride;
     @Nullable
-    public static GpuTexture outputDepthTextureOverride;
+    public static GpuTextureView outputDepthTextureOverride;
     @Nullable
     private static GpuBuffer globalSettingsUniform;
     @Nullable
@@ -226,7 +226,7 @@ public class RenderSystem {
         textureMatrix.identity();
     }
 
-    public static void setupOverlayColor(@Nullable GpuTexture texture) {
+    public static void setupOverlayColor(@Nullable GpuTextureView texture) {
         assertOnRenderThread();
         setShaderTexture(1, texture);
     }
@@ -236,7 +236,7 @@ public class RenderSystem {
         setShaderTexture(1, null);
     }
 
-    public static void setShaderTexture(int index, @Nullable GpuTexture texture) {
+    public static void setShaderTexture(int index, @Nullable GpuTextureView texture) {
         assertOnRenderThread();
         if (index >= 0 && index < shaderTextures.length) {
             shaderTextures[index] = texture;
@@ -244,7 +244,7 @@ public class RenderSystem {
     }
 
     @Nullable
-    public static GpuTexture getShaderTexture(int index) {
+    public static GpuTextureView getShaderTexture(int index) {
         assertOnRenderThread();
         return index >= 0 && index < shaderTextures.length ? shaderTextures[index] : null;
     }

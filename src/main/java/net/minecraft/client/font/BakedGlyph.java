@@ -1,6 +1,6 @@
 package net.minecraft.client.font;
 
-import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -18,7 +18,7 @@ public class BakedGlyph {
     public static final float field_55098 = 0.001F;
     private final TextRenderLayerSet textRenderLayers;
     @Nullable
-    private final GpuTexture gpuTexture;
+    private final GpuTextureView gpuTexture;
     private final float minU;
     private final float maxU;
     private final float minV;
@@ -30,7 +30,7 @@ public class BakedGlyph {
 
     public BakedGlyph(
         TextRenderLayerSet textRenderLayers,
-        @Nullable GpuTexture gpuTexture,
+        @Nullable GpuTextureView gpuTexture,
         float minU,
         float maxU,
         float minV,

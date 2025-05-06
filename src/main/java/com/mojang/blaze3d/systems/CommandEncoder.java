@@ -4,6 +4,7 @@ import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.buffers.GpuFence;
 import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import java.util.OptionalDouble;
@@ -18,10 +19,14 @@ import net.minecraft.util.annotation.DeobfuscateClass;
 @Environment(EnvType.CLIENT)
 @DeobfuscateClass
 public interface CommandEncoder {
-    RenderPass createRenderPass(Supplier<String> labelGetter, GpuTexture colorAttachment, OptionalInt clearColor);
+    RenderPass createRenderPass(Supplier<String> labelGetter, GpuTextureView colorAttachment, OptionalInt clearColor);
 
     RenderPass createRenderPass(
-        Supplier<String> labelGetter, GpuTexture colorAttachment, OptionalInt clearColor, @Nullable GpuTexture depthAttachment, OptionalDouble clearDepth
+        Supplier<String> labelGetter,
+        GpuTextureView colorAttachment,
+        OptionalInt clearColor,
+        @Nullable GpuTextureView depthAttachment,
+        OptionalDouble clearDepth
     );
 
     void clearColorTexture(GpuTexture texture, int color);
@@ -42,9 +47,13 @@ public interface CommandEncoder {
 
     void writeToTexture(GpuTexture target, NativeImage source);
 
-    void writeToTexture(GpuTexture target, NativeImage source, int mipLevel, int intoX, int intoY, int width, int height, int x, int y);
+    void writeToTexture(
+        GpuTexture target, NativeImage source, int mipLevel, int depth, int offsetX, int offsetY, int width, int height, int skipPixels, int skipRows
+    );
 
-    void writeToTexture(GpuTexture target, IntBuffer source, NativeImage.Format format, int mipLevel, int intoX, int intoY, int width, int height);
+    void writeToTexture(
+        GpuTexture target, IntBuffer source, NativeImage.Format format, int mipLevel, int depth, int offsetX, int offsetY, int width, int height
+    );
 
     void copyTextureToBuffer(GpuTexture source, GpuBuffer target, int offset, Runnable dataUploadedCallback, int mipLevel);
 
@@ -54,7 +63,7 @@ public interface CommandEncoder {
 
     void copyTextureToTexture(GpuTexture source, GpuTexture target, int mipLevel, int intoX, int intoY, int sourceX, int sourceY, int width, int height);
 
-    void presentTexture(GpuTexture texture);
+    void presentTexture(GpuTextureView texture);
 
     GpuFence createFence();
 }

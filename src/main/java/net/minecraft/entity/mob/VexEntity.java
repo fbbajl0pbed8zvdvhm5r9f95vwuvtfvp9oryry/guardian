@@ -6,6 +6,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.LazyEntityReference;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.Ownable;
 import net.minecraft.entity.SpawnReason;
@@ -45,7 +46,7 @@ public class VexEntity extends HostileEntity implements Ownable {
     protected static final TrackedData<Byte> VEX_FLAGS = DataTracker.registerData(VexEntity.class, TrackedDataHandlerRegistry.BYTE);
     private static final int CHARGING_FLAG = 1;
     @Nullable
-    MobEntity owner;
+    private LazyEntityReference<MobEntity> owner;
     @Nullable
     private BlockPos bounds;
     private boolean alive;
@@ -107,13 +108,14 @@ public class VexEntity extends HostileEntity implements Ownable {
         super.readCustomData(view);
         this.bounds = view.read("bound_pos", BlockPos.CODEC).orElse(null);
         view.getOptionalInt("life_ticks").ifPresentOrElse(this::setLifeTicks, () -> this.alive = false);
+        this.owner = LazyEntityReference.fromData(view, "owner");
     }
 
     @Override
     public void copyFrom(Entity original) {
         super.copyFrom(original);
         if (original instanceof VexEntity vexEntity) {
-            this.owner = vexEntity.getOwner();
+            this.owner = vexEntity.owner;
         }
     }
 
@@ -124,11 +126,13 @@ public class VexEntity extends HostileEntity implements Ownable {
         if (this.alive) {
             view.putInt("life_ticks", this.lifeTicks);
         }
+
+        LazyEntityReference.writeData(this.owner, view, "owner");
     }
 
     @Nullable
     public MobEntity getOwner() {
-        return this.owner;
+        return LazyEntityReference.resolve(this.owner, this.getWorld(), MobEntity.class);
     }
 
     @Nullable
@@ -165,7 +169,7 @@ public class VexEntity extends HostileEntity implements Ownable {
     }
 
     public void setOwner(MobEntity owner) {
-        this.owner = owner;
+        this.owner = new LazyEntityReference<>(owner);
     }
 
     public void setLifeTicks(int lifeTicks) {
@@ -318,14 +322,14 @@ public class VexEntity extends HostileEntity implements Ownable {
 
         @Override
         public boolean canStart() {
-            return VexEntity.this.owner != null
-                && VexEntity.this.owner.getTarget() != null
-                && this.canTrack(VexEntity.this.owner.getTarget(), this.targetPredicate);
+            MobEntity mobEntity = VexEntity.this.getOwner();
+            return mobEntity != null && mobEntity.getTarget() != null && this.canTrack(mobEntity.getTarget(), this.targetPredicate);
         }
 
         @Override
         public void start() {
-            VexEntity.this.setTarget(VexEntity.this.owner.getTarget());
+            MobEntity mobEntity = VexEntity.this.getOwner();
+            VexEntity.this.setTarget(mobEntity != null ? mobEntity.getTarget() : null);
             super.start();
         }
     }

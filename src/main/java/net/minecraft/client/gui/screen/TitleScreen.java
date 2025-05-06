@@ -84,7 +84,6 @@ public class TitleScreen extends Screen {
         textureManager.registerTexture(LogoDrawer.LOGO_TEXTURE);
         textureManager.registerTexture(LogoDrawer.EDITION_TEXTURE);
         textureManager.registerTexture(RotatingCubeMapRenderer.OVERLAY_TEXTURE);
-        PANORAMA_RENDERER.registerTextures(textureManager);
     }
 
     @Override

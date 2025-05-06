@@ -295,8 +295,8 @@ public abstract class RecipeGenerator {
             .offerTo(this.exporter);
     }
 
-    protected void offerDyeableRecipes(List<Item> dyes, List<Item> dyeables, String group) {
-        this.offerDyeablesRecipes(dyes, dyeables, null, group, RecipeCategory.BUILDING_BLOCKS);
+    protected void offerDyeableRecipes(List<Item> dyes, List<Item> dyeables, String group, RecipeCategory category) {
+        this.offerDyeablesRecipes(dyes, dyeables, null, group, category);
     }
 
     protected void offerDyeablesRecipes(List<Item> dyes, List<Item> dyeables, @Nullable Item undyed, String group, RecipeCategory category) {
@@ -374,7 +374,7 @@ public abstract class RecipeGenerator {
     }
 
     protected void offerHarness(ItemConvertible output, ItemConvertible wool) {
-        this.createShaped(RecipeCategory.TRANSPORTATION, output)
+        this.createShaped(RecipeCategory.COMBAT, output)
             .input('#', wool)
             .input('G', Items.GLASS)
             .input('L', Items.LEATHER)

@@ -451,7 +451,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     }
 
     @Override
-    public boolean isCollidable() {
+    public boolean isCollidable(@Nullable Entity entity) {
         return this.isAlive();
     }
 

@@ -25,7 +25,7 @@ public class FallAfterExplosionCriterion extends AbstractCriterion<FallAfterExpl
     public void trigger(ServerPlayerEntity player, Vec3d startPosition, @Nullable Entity cause) {
         Vec3d vec3d = player.getPos();
         LootContext lootContext = cause != null ? EntityPredicate.createAdvancementEntityLootContext(player, cause) : null;
-        this.trigger(player, conditions -> conditions.matches(player.getServerWorld(), startPosition, vec3d, lootContext));
+        this.trigger(player, conditions -> conditions.matches(player.getWorld(), startPosition, vec3d, lootContext));
     }
 
     public record Conditions(

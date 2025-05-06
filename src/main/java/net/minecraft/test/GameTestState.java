@@ -273,21 +273,31 @@ public class GameTestState {
         this.listeners.add(listener);
     }
 
+    @Nullable
     public GameTestState init() {
-        this.blockEntity = this.placeTestInstance(Objects.requireNonNull(this.testBlockPos), this.rotation, this.world);
-        this.initializeImmediately();
-        return this;
+        TestInstanceBlockEntity testInstanceBlockEntity = this.placeTestInstance(Objects.requireNonNull(this.testBlockPos), this.rotation, this.world);
+        if (testInstanceBlockEntity != null) {
+            this.blockEntity = testInstanceBlockEntity;
+            this.initializeImmediately();
+            return this;
+        } else {
+            return null;
+        }
     }
 
+    @Nullable
     private TestInstanceBlockEntity placeTestInstance(BlockPos pos, BlockRotation rotation, ServerWorld world) {
         world.setBlockState(pos, Blocks.TEST_INSTANCE_BLOCK.getDefaultState());
-        TestInstanceBlockEntity testInstanceBlockEntity = Objects.requireNonNull((TestInstanceBlockEntity)world.getBlockEntity(pos));
-        RegistryKey<TestInstance> registryKey = this.getInstanceEntry().registryKey();
-        Vec3i vec3i = TestInstanceBlockEntity.getStructureSize(world, registryKey).orElse(new Vec3i(1, 1, 1));
-        testInstanceBlockEntity.setData(
-            new TestInstanceBlockEntity.Data(Optional.of(registryKey), vec3i, rotation, false, TestInstanceBlockEntity.Status.CLEARED, Optional.empty())
-        );
-        return testInstanceBlockEntity;
+        if (world.getBlockEntity(pos) instanceof TestInstanceBlockEntity testInstanceBlockEntity) {
+            RegistryKey<TestInstance> registryKey = this.getInstanceEntry().registryKey();
+            Vec3i vec3i = TestInstanceBlockEntity.getStructureSize(world, registryKey).orElse(new Vec3i(1, 1, 1));
+            testInstanceBlockEntity.setData(
+                new TestInstanceBlockEntity.Data(Optional.of(registryKey), vec3i, rotation, false, TestInstanceBlockEntity.Status.CLEARED, Optional.empty())
+            );
+            return testInstanceBlockEntity;
+        } else {
+            return null;
+        }
     }
 
     int getTick() {

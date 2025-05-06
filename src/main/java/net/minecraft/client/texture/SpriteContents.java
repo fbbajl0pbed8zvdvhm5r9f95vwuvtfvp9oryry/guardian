@@ -132,7 +132,7 @@ public class SpriteContents implements TextureStitcher.Stitchable, AutoCloseable
         for (int i = 0; i < this.mipmapLevelsImages.length; i++) {
             RenderSystem.getDevice()
                 .createCommandEncoder()
-                .writeToTexture(texture, images[i], i, x >> i, y >> i, this.width >> i, this.height >> i, unpackSkipPixels >> i, unpackSkipRows >> i);
+                .writeToTexture(texture, images[i], i, 0, x >> i, y >> i, this.width >> i, this.height >> i, unpackSkipPixels >> i, unpackSkipRows >> i);
         }
     }
 

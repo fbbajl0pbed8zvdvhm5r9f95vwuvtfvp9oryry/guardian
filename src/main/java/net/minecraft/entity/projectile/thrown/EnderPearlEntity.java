@@ -6,6 +6,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LazyEntityReference;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.mob.EndermiteEntity;
@@ -44,16 +45,9 @@ public class EnderPearlEntity extends ThrownItemEntity {
     }
 
     @Override
-    protected void setOwner(@Nullable UUID ownerUuid) {
+    protected void setOwner(@Nullable LazyEntityReference<Entity> owner) {
         this.removeFromOwner();
-        super.setOwner(ownerUuid);
-        this.addToOwner();
-    }
-
-    @Override
-    public void setOwner(@Nullable Entity entity) {
-        this.removeFromOwner();
-        super.setOwner(entity);
+        super.setOwner(owner);
         this.addToOwner();
     }
 
@@ -71,26 +65,29 @@ public class EnderPearlEntity extends ThrownItemEntity {
 
     @Nullable
     @Override
-    protected Entity getEntity(UUID uuid) {
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
-            Entity entity = super.getEntity(uuid);
-            if (entity != null) {
-                return entity;
-            }
+    public Entity getOwner() {
+        return this.owner != null && this.getWorld() instanceof ServerWorld serverWorld
+            ? this.owner.resolve(uuid -> resolveOwner(serverWorld, uuid), Entity.class)
+            : super.getOwner();
+    }
 
-            for (ServerWorld serverWorld3 : serverWorld.getServer().getWorlds()) {
-                if (serverWorld3 != serverWorld) {
-                    entity = serverWorld3.getEntity(uuid);
-                    if (entity != null) {
-                        return entity;
-                    }
+    @Nullable
+    private static Entity resolveOwner(ServerWorld world, UUID uuid) {
+        Entity entity = world.getEntity(uuid);
+        if (entity != null) {
+            return entity;
+        }
+
+        for (ServerWorld serverWorld : world.getServer().getWorlds()) {
+            if (serverWorld != world) {
+                entity = serverWorld.getEntity(uuid);
+                if (entity != null) {
+                    return entity;
                 }
             }
-
-            return null;
-        } else {
-            return null;
         }
+
+        return null;
     }
 
     @Override
@@ -142,7 +139,7 @@ public class EnderPearlEntity extends ThrownItemEntity {
                         if (serverPlayerEntity2 != null) {
                             serverPlayerEntity2.onLanding();
                             serverPlayerEntity2.clearCurrentExplosion();
-                            serverPlayerEntity2.damage(serverPlayerEntity.getServerWorld(), this.getDamageSources().enderPearl(), 5.0F);
+                            serverPlayerEntity2.damage(serverPlayerEntity.getWorld(), this.getDamageSources().enderPearl(), 5.0F);
                         }
 
                         this.playTeleportSound(serverWorld, vec3d);
@@ -180,7 +177,7 @@ public class EnderPearlEntity extends ThrownItemEntity {
         Entity entity = this.getOwner();
         if (entity instanceof ServerPlayerEntity serverPlayerEntity
             && !entity.isAlive()
-            && serverPlayerEntity.getServerWorld().getGameRules().getBoolean(GameRules.ENDER_PEARLS_VANISH_ON_DEATH)) {
+            && serverPlayerEntity.getWorld().getGameRules().getBoolean(GameRules.ENDER_PEARLS_VANISH_ON_DEATH)) {
             this.discard();
         } else {
             super.tick();

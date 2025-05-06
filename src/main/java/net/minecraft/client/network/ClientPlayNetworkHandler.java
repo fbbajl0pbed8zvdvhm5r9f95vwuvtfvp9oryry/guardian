@@ -599,7 +599,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
                     entity.refreshPositionAndAngles(vec3d, f, g);
                 }
 
-                if (entity.isInterpolating() && entity.hasPassengerDeep(this.client.player)) {
+                if (!entity.isInterpolating() && entity.hasPassengerDeep(this.client.player)) {
                     entity.updatePassengerPosition(this.client.player);
                     this.client.player.resetPosition();
                 }
@@ -2481,6 +2481,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     @Override
     public void onWaypoint(WaypointS2CPacket packet) {
+        NetworkThreadUtils.forceMainThread(packet, this, this.client);
         packet.apply(this.waypointHandler);
     }
 

@@ -24,7 +24,9 @@ import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.GlobalSettings;
 import net.minecraft.client.gl.PostEffectProcessor;
 import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.client.gui.CubeMapRenderer;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.RotatingCubeMapRenderer;
 import net.minecraft.client.gui.hud.InGameOverlayRenderer;
 import net.minecraft.client.gui.render.BannerResultGuiElementRenderer;
 import net.minecraft.client.gui.render.BookModelGuiElementRenderer;
@@ -37,6 +39,7 @@ import net.minecraft.client.gui.render.state.GuiRenderState;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.option.GameOptions;
+import net.minecraft.client.render.fog.FogRenderer;
 import net.minecraft.client.render.item.HeldItemRenderer;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.util.Pool;
@@ -119,6 +122,8 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
     private final LightmapTextureManager lightmapTextureManager;
     private final OverlayTexture overlayTexture = new OverlayTexture();
     private boolean renderingPanorama;
+    protected final CubeMapRenderer panoramaRenderer = new CubeMapRenderer(Identifier.ofVanilla("textures/gui/title/background/panorama"));
+    protected final RotatingCubeMapRenderer rotatingPanoramaRenderer = new RotatingCubeMapRenderer(this.panoramaRenderer);
     private final Pool pool = new Pool(3);
     private final GuiRenderer guiRenderer;
     private final GuiRenderState guiState;
@@ -128,7 +133,7 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
     private final Camera camera = new Camera();
     private final DiffuseLighting diffuseLighting = new DiffuseLighting();
     private final GlobalSettings globalSettings = new GlobalSettings();
-    private final RawProjectionMatrix field_60105 = new RawProjectionMatrix("level");
+    private final RawProjectionMatrix worldProjectionMatrix = new RawProjectionMatrix("level");
     private final ProjectionMatrix3 hudProjectionMatrix = new ProjectionMatrix3("3d hud", 0.05F, 100.0F);
 
     public GameRenderer(MinecraftClient client, HeldItemRenderer firstPersonHeldItemRenderer, BufferBuilderStorage buffers) {
@@ -160,9 +165,10 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
         this.overlayTexture.close();
         this.pool.close();
         this.guiRenderer.close();
-        this.field_60105.close();
+        this.worldProjectionMatrix.close();
         this.hudProjectionMatrix.close();
         this.diffuseLighting.close();
+        this.panoramaRenderer.close();
     }
 
     public void setBlockOutlineEnabled(boolean blockOutlineEnabled) {
@@ -540,7 +546,7 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
                 }
             }
 
-            this.guiRenderer.render(this.client.worldRenderer.getBackgroundRenderer().getFogBuffer(BackgroundRenderer.FogType.NONE));
+            this.guiRenderer.render(this.client.worldRenderer.getFogRenderer().getFogBuffer(FogRenderer.FogType.NONE));
             this.guiRenderer.incrementFrame();
             this.pool.decrementLifespan();
         }
@@ -661,7 +667,7 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
 
         float o = Math.max(h, this.client.options.getFov().getValue().intValue());
         Matrix4f matrix4f2 = this.getBasicProjectionMatrix(o);
-        RenderSystem.setProjectionMatrix(this.field_60105.set(matrix4f), ProjectionType.PERSPECTIVE);
+        RenderSystem.setProjectionMatrix(this.worldProjectionMatrix.set(matrix4f), ProjectionType.PERSPECTIVE);
         Quaternionf quaternionf = camera.getRotation().conjugate(new Quaternionf());
         Matrix4f matrix4f3 = new Matrix4f().rotation(quaternionf);
         this.client.worldRenderer.setupFrustum(camera.getPos(), matrix4f3, matrix4f2);
@@ -747,7 +753,7 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
         return Math.tan(f * (float) (Math.PI / 180.0)) / Math.tan(g / 2.0F * (float) (Math.PI / 180.0));
     }
 
-    public GlobalSettings method_71113() {
+    public GlobalSettings getGlobalSettings() {
         return this.globalSettings;
     }
 
@@ -759,6 +765,10 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
         if (world != null) {
             this.diffuseLighting.updateLevelBuffer(world.getDimensionEffects().isDarkened());
         }
+    }
+
+    public RotatingCubeMapRenderer getRotatingPanoramaRenderer() {
+        return this.rotatingPanoramaRenderer;
     }
 }
 

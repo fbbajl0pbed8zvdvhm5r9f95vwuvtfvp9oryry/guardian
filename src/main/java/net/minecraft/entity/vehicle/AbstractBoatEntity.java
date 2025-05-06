@@ -116,11 +116,11 @@ public abstract class AbstractBoatEntity extends VehicleEntity implements Leasha
     }
 
     public static boolean canCollide(Entity entity, Entity other) {
-        return (other.isCollidable() || other.isPushable()) && !entity.isConnectedThroughVehicle(other);
+        return (other.isCollidable(entity) || other.isPushable()) && !entity.isConnectedThroughVehicle(other);
     }
 
     @Override
-    public boolean isCollidable() {
+    public boolean isCollidable(@Nullable Entity entity) {
         return true;
     }
 

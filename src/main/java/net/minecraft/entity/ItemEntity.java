@@ -50,9 +50,7 @@ public class ItemEntity extends Entity implements Ownable {
     private int pickupDelay = 0;
     private int health = 5;
     @Nullable
-    private UUID throwerUuid;
-    @Nullable
-    private Entity thrower;
+    private LazyEntityReference<Entity> thrower;
     @Nullable
     private UUID owner;
     public final float uniqueOffset;
@@ -90,14 +88,7 @@ public class ItemEntity extends Entity implements Ownable {
     @Nullable
     @Override
     public Entity getOwner() {
-        if (this.thrower != null && !this.thrower.isRemoved()) {
-            return this.thrower;
-        } else if (this.throwerUuid != null && this.getWorld() instanceof ServerWorld serverWorld) {
-            this.thrower = serverWorld.getEntity(this.throwerUuid);
-            return this.thrower;
-        } else {
-            return null;
-        }
+        return LazyEntityReference.resolve(this.thrower, this.getWorld(), Entity.class);
     }
 
     @Override
@@ -323,7 +314,7 @@ public class ItemEntity extends Entity implements Ownable {
         view.putShort("Health", (short)this.health);
         view.putShort("Age", (short)this.itemAge);
         view.putShort("PickupDelay", (short)this.pickupDelay);
-        view.putNullable("Thrower", Uuids.INT_STREAM_CODEC, this.throwerUuid);
+        LazyEntityReference.writeData(this.thrower, view, "Thrower");
         view.putNullable("Owner", Uuids.INT_STREAM_CODEC, this.owner);
         if (!this.getStack().isEmpty()) {
             view.put("Item", ItemStack.CODEC, this.getStack());
@@ -336,8 +327,7 @@ public class ItemEntity extends Entity implements Ownable {
         this.itemAge = view.getShort("Age", (short)0);
         this.pickupDelay = view.getShort("PickupDelay", (short)0);
         this.owner = view.read("Owner", Uuids.INT_STREAM_CODEC).orElse(null);
-        this.throwerUuid = view.read("Thrower", Uuids.INT_STREAM_CODEC).orElse(null);
-        this.thrower = null;
+        this.thrower = LazyEntityReference.fromData(view, "Thrower");
         this.setStack(view.read("Item", ItemStack.CODEC).orElse(ItemStack.EMPTY));
         if (this.getStack().isEmpty()) {
             this.discard();
@@ -415,8 +405,7 @@ public class ItemEntity extends Entity implements Ownable {
      * Sets the thrower of this item entity to {@code thrower}.
      */
     public void setThrower(Entity thrower) {
-        this.throwerUuid = thrower.getUuid();
-        this.thrower = thrower;
+        this.thrower = new LazyEntityReference<>(thrower);
     }
 
     /**

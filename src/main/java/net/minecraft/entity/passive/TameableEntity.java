@@ -64,10 +64,7 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
     protected void writeCustomData(WriteView view) {
         super.writeCustomData(view);
         LazyEntityReference<LivingEntity> lazyEntityReference = this.getOwnerReference();
-        if (lazyEntityReference != null) {
-            lazyEntityReference.writeData(view, "Owner");
-        }
-
+        LazyEntityReference.writeData(lazyEntityReference, view, "Owner");
         view.putBoolean("Sitting", this.sitting);
     }
 

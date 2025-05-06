@@ -6,6 +6,7 @@ import com.google.common.collect.Sets;
 import com.google.common.collect.Table;
 import com.google.common.collect.Tables;
 import com.google.common.collect.Sets.SetView;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
@@ -14,8 +15,8 @@ import net.minecraft.world.waypoint.ServerWaypoint;
 import net.minecraft.world.waypoint.WaypointHandler;
 
 public class ServerWaypointHandler implements WaypointHandler<ServerWaypoint> {
-    private final Set<ServerWaypoint> waypoints = Sets.newHashSet();
-    private final Set<ServerPlayerEntity> players = Sets.newHashSet();
+    private final Set<ServerWaypoint> waypoints = new HashSet<>();
+    private final Set<ServerPlayerEntity> players = new HashSet<>();
     private final Table<ServerPlayerEntity, ServerWaypoint, ServerWaypoint.WaypointTracker> trackers = HashBasedTable.create();
 
     public void onTrack(ServerWaypoint serverWaypoint) {
@@ -97,10 +98,13 @@ public class ServerWaypointHandler implements WaypointHandler<ServerWaypoint> {
         return this.waypoints;
     }
 
+    private static boolean isLocatorBarEnabled(ServerPlayerEntity player) {
+        return player.getWorld().getServer().getGameRules().getBoolean(GameRules.LOCATOR_BAR);
+    }
+
     private void refreshTracking(ServerPlayerEntity player, ServerWaypoint waypoint) {
         if (player != waypoint) {
-            boolean bl = player.server.getGameRules().getBoolean(GameRules.LOCATOR_BAR);
-            if (bl) {
+            if (isLocatorBarEnabled(player)) {
                 waypoint.createTracker(player).ifPresentOrElse(tracker -> {
                     this.trackers.put(player, waypoint, tracker);
                     tracker.track();
@@ -116,8 +120,7 @@ public class ServerWaypointHandler implements WaypointHandler<ServerWaypoint> {
 
     private void refreshTracking(ServerPlayerEntity player, ServerWaypoint waypoint, ServerWaypoint.WaypointTracker tracker) {
         if (player != waypoint) {
-            boolean bl = player.server.getGameRules().getBoolean(GameRules.LOCATOR_BAR);
-            if (bl) {
+            if (isLocatorBarEnabled(player)) {
                 if (!tracker.isInvalid()) {
                     tracker.update();
                 } else {
@@ -130,39 +133,6 @@ public class ServerWaypointHandler implements WaypointHandler<ServerWaypoint> {
                     });
                 }
             }
-        }
-    }
-
-    static final class Noop extends ServerWaypointHandler {
-        private Noop() {
-        }
-
-        @Override
-        public void onTrack(ServerWaypoint serverWaypoint) {
-        }
-
-        @Override
-        public void onUpdate(ServerWaypoint serverWaypoint) {
-        }
-
-        @Override
-        public void onUntrack(ServerWaypoint serverWaypoint) {
-        }
-
-        @Override
-        public void addPlayer(ServerPlayerEntity player) {
-        }
-
-        @Override
-        public void updatePlayerPos(ServerPlayerEntity player) {
-        }
-
-        @Override
-        public void removePlayer(ServerPlayerEntity player) {
-        }
-
-        @Override
-        public void clear() {
         }
     }
 }

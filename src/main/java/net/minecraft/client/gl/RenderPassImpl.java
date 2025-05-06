@@ -4,7 +4,7 @@ import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderPass;
-import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.Collection;
 import java.util.HashMap;
@@ -31,7 +31,7 @@ public class RenderPassImpl implements RenderPass {
     protected VertexFormat.IndexType indexType = VertexFormat.IndexType.INT;
     private final RenderPassImpl.ScissorState scissorState = new RenderPassImpl.ScissorState();
     protected final HashMap<String, GpuBufferSlice> simpleUniforms = new HashMap<>();
-    protected final HashMap<String, GpuTexture> samplerUniforms = new HashMap<>();
+    protected final HashMap<String, GpuTextureView> samplerUniforms = new HashMap<>();
     protected final Set<String> setSimpleUniforms = new HashSet<>();
     protected int debugGroupPushCount;
 
@@ -79,7 +79,7 @@ public class RenderPassImpl implements RenderPass {
     }
 
     @Override
-    public void bindSampler(String name, @Nullable GpuTexture texture) {
+    public void bindSampler(String name, @Nullable GpuTextureView texture) {
         if (texture == null) {
             this.samplerUniforms.remove(name);
         } else {

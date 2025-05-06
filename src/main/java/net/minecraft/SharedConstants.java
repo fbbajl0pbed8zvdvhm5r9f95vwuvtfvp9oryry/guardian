@@ -12,22 +12,22 @@ public class SharedConstants {
     @Deprecated
     public static final boolean IS_DEVELOPMENT_VERSION = true;
     @Deprecated
-    public static final int WORLD_VERSION = 4426;
+    public static final int WORLD_VERSION = 4427;
     @Deprecated
     public static final String CURRENT_SERIES = "main";
     @Deprecated
-    public static final String VERSION_NAME = "25w18a";
+    public static final String VERSION_NAME = "25w19a";
     @Deprecated
     public static final int RELEASE_TARGET_PROTOCOL_VERSION = 770;
     @Deprecated
-    public static final int field_29736 = 248;
+    public static final int field_29736 = 249;
     public static final int SNBT_TOO_OLD_THRESHOLD = 4420;
     private static final int field_29708 = 30;
     public static final boolean CRASH_ON_UNCAUGHT_THREAD_EXCEPTION = true;
     @Deprecated
-    public static final int RESOURCE_PACK_VERSION = 59;
+    public static final int RESOURCE_PACK_VERSION = 60;
     @Deprecated
-    public static final int DATA_PACK_VERSION = 75;
+    public static final int DATA_PACK_VERSION = 76;
     @Deprecated
     public static final int field_39963 = 1;
     public static final int field_39964 = 1;
@@ -87,6 +87,7 @@ public class SharedConstants {
     public static final boolean field_48778 = false;
     public static final boolean field_47178 = false;
     public static final boolean field_58199 = false;
+    public static final boolean field_60521 = false;
     public static final boolean field_34368 = false;
     public static final boolean field_29710 = false;
     public static final boolean field_34369 = false;
@@ -166,7 +167,7 @@ public class SharedConstants {
     }
 
     public static int getProtocolVersion() {
-        return 1073742072;
+        return 1073742073;
     }
 
     public static boolean isOutsideGenerationArea(ChunkPos pos) {

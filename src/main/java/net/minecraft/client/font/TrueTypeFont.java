@@ -202,7 +202,7 @@ public class TrueTypeFont implements Font {
                             if (nativeImage.makeGlyphBitmapSubpixel(fT_Face, TtfGlyph.this.glyphIndex)) {
                                 RenderSystem.getDevice()
                                     .createCommandEncoder()
-                                    .writeToTexture(texture, nativeImage, 0, x, y, TtfGlyph.this.width, TtfGlyph.this.height, 0, 0);
+                                    .writeToTexture(texture, nativeImage, 0, 0, x, y, TtfGlyph.this.width, TtfGlyph.this.height, 0, 0);
                             }
                         }
                     }

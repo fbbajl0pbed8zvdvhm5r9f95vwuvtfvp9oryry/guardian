@@ -116,7 +116,7 @@ public class RaidManager extends PersistentState {
             return null;
         }
 
-        ServerWorld serverWorld = player.getServerWorld();
+        ServerWorld serverWorld = player.getWorld();
         if (serverWorld.getGameRules().getBoolean(GameRules.DISABLE_RAIDS)) {
             return null;
         }

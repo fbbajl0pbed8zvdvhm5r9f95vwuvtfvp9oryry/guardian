@@ -473,7 +473,7 @@ public class UnihexFont implements Font {
                         intBuffer.rewind();
                         RenderSystem.getDevice()
                             .createCommandEncoder()
-                            .writeToTexture(texture, intBuffer, NativeImage.Format.RGBA, 0, x, y, UnicodeTextureGlyph.this.width(), 16);
+                            .writeToTexture(texture, intBuffer, NativeImage.Format.RGBA, 0, 0, x, y, UnicodeTextureGlyph.this.width(), 16);
                         MemoryUtil.memFree(intBuffer);
                     }
 

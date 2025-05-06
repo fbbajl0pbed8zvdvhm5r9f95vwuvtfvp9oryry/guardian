@@ -21,6 +21,7 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldEvents;
@@ -90,7 +91,7 @@ public class EnderEyeItem extends Item {
 
             EyeOfEnderEntity eyeOfEnderEntity = new EyeOfEnderEntity(world, user.getX(), user.getBodyY(0.5), user.getZ());
             eyeOfEnderEntity.setItem(itemStack);
-            eyeOfEnderEntity.initTargetPos(blockPos);
+            eyeOfEnderEntity.initTargetPos(Vec3d.of(blockPos));
             world.emitGameEvent(GameEvent.PROJECTILE_SHOOT, eyeOfEnderEntity.getPos(), GameEvent.Emitter.of(user));
             world.spawnEntity(eyeOfEnderEntity);
             if (user instanceof ServerPlayerEntity serverPlayerEntity) {

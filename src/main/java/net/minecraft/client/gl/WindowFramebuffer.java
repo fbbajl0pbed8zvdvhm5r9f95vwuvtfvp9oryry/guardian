@@ -49,14 +49,26 @@ public class WindowFramebuffer extends Framebuffer {
                 this.colorAttachment = null;
             }
 
+            if (this.colorAttachmentView != null) {
+                this.colorAttachmentView.close();
+                this.colorAttachmentView = null;
+            }
+
             if (this.depthAttachment != null) {
                 this.depthAttachment.close();
                 this.depthAttachment = null;
             }
 
+            if (this.depthAttachmentView != null) {
+                this.depthAttachmentView.close();
+                this.depthAttachmentView = null;
+            }
+
             this.colorAttachment = this.createColorAttachment(size);
             this.depthAttachment = this.createDepthAttachment(size);
             if (this.colorAttachment != null && this.depthAttachment != null) {
+                this.colorAttachmentView = RenderSystem.getDevice().createTextureView(this.colorAttachment);
+                this.depthAttachmentView = RenderSystem.getDevice().createTextureView(this.depthAttachment);
                 return size;
             }
         }
@@ -73,7 +85,7 @@ public class WindowFramebuffer extends Framebuffer {
     @Nullable
     private GpuTexture createColorAttachment(WindowFramebuffer.Size size) {
         try {
-            return RenderSystem.getDevice().createTexture(() -> this.name + " / Color", 15, TextureFormat.RGBA8, size.width, size.height, 1);
+            return RenderSystem.getDevice().createTexture(() -> this.name + " / Color", 15, TextureFormat.RGBA8, size.width, size.height, 1, 1);
         } catch (TextureAllocationException textureAllocationException) {
             return null;
         }
@@ -82,7 +94,7 @@ public class WindowFramebuffer extends Framebuffer {
     @Nullable
     private GpuTexture createDepthAttachment(WindowFramebuffer.Size size) {
         try {
-            return RenderSystem.getDevice().createTexture(() -> this.name + " / Depth", 15, TextureFormat.DEPTH32, size.width, size.height, 1);
+            return RenderSystem.getDevice().createTexture(() -> this.name + " / Depth", 15, TextureFormat.DEPTH32, size.width, size.height, 1, 1);
         } catch (TextureAllocationException textureAllocationException) {
             return null;
         }

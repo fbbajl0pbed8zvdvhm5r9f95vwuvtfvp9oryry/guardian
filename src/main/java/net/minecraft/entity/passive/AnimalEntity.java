@@ -1,7 +1,6 @@
 package net.minecraft.entity.passive;
 
 import java.util.Optional;
-import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.Blocks;
@@ -10,6 +9,7 @@ import net.minecraft.component.type.UseRemainderComponent;
 import net.minecraft.entity.EntityStatuses;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ExperienceOrbEntity;
+import net.minecraft.entity.LazyEntityReference;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.ai.pathing.PathNodeType;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
@@ -27,7 +27,6 @@ import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
-import net.minecraft.util.Uuids;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.BlockRenderView;
@@ -41,7 +40,7 @@ public abstract class AnimalEntity extends PassiveEntity {
     private static final int DEFAULT_LOVE_TICKS = 0;
     private int loveTicks = 0;
     @Nullable
-    private UUID lovingPlayer;
+    private LazyEntityReference<ServerPlayerEntity> lovingPlayer;
 
     protected AnimalEntity(EntityType<? extends AnimalEntity> entityType, World world) {
         super(entityType, world);
@@ -95,14 +94,14 @@ public abstract class AnimalEntity extends PassiveEntity {
     protected void writeCustomData(WriteView view) {
         super.writeCustomData(view);
         view.putInt("InLove", this.loveTicks);
-        view.putNullable("LoveCause", Uuids.INT_STREAM_CODEC, this.lovingPlayer);
+        LazyEntityReference.writeData(this.lovingPlayer, view, "LoveCause");
     }
 
     @Override
     protected void readCustomData(ReadView view) {
         super.readCustomData(view);
         this.loveTicks = view.getInt("InLove", 0);
-        this.lovingPlayer = view.read("LoveCause", Uuids.INT_STREAM_CODEC).orElse(null);
+        this.lovingPlayer = LazyEntityReference.fromData(view, "LoveCause");
     }
 
     public static boolean isValidNaturalSpawn(EntityType<? extends AnimalEntity> type, WorldAccess world, SpawnReason spawnReason, BlockPos pos, Random random) {
@@ -136,9 +135,9 @@ public abstract class AnimalEntity extends PassiveEntity {
         ItemStack itemStack = player.getStackInHand(hand);
         if (this.isBreedingItem(itemStack)) {
             int i = this.getBreedingAge();
-            if (!this.getWorld().isClient && i == 0 && this.canEat()) {
+            if (player instanceof ServerPlayerEntity serverPlayerEntity && i == 0 && this.canEat()) {
                 this.eat(player, hand, itemStack);
-                this.lovePlayer(player);
+                this.lovePlayer(serverPlayerEntity);
                 this.playEatSound();
                 return ActionResult.SUCCESS_SERVER;
             }
@@ -177,8 +176,8 @@ public abstract class AnimalEntity extends PassiveEntity {
 
     public void lovePlayer(@Nullable PlayerEntity player) {
         this.loveTicks = 600;
-        if (player != null) {
-            this.lovingPlayer = player.getUuid();
+        if (player instanceof ServerPlayerEntity serverPlayerEntity) {
+            this.lovingPlayer = new LazyEntityReference<>(serverPlayerEntity);
         }
 
         this.getWorld().sendEntityStatus(this, EntityStatuses.ADD_BREEDING_PARTICLES);
@@ -194,12 +193,7 @@ public abstract class AnimalEntity extends PassiveEntity {
 
     @Nullable
     public ServerPlayerEntity getLovingPlayer() {
-        if (this.lovingPlayer == null) {
-            return null;
-        }
-
-        PlayerEntity playerEntity = this.getWorld().getPlayerByUuid(this.lovingPlayer);
-        return playerEntity instanceof ServerPlayerEntity ? (ServerPlayerEntity)playerEntity : null;
+        return LazyEntityReference.resolve(this.lovingPlayer, this.getWorld()::getPlayerByUuid, ServerPlayerEntity.class);
     }
 
     public boolean isInLove() {

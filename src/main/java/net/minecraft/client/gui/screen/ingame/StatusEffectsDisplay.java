@@ -10,8 +10,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.texture.Sprite;
-import net.minecraft.client.texture.StatusEffectSpriteManager;
+import net.minecraft.client.gui.hud.InGameHud;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffectUtil;
@@ -98,13 +97,12 @@ public class StatusEffectsDisplay {
     }
 
     private void drawStatusEffectSprites(DrawContext context, int x, int height, Iterable<StatusEffectInstance> statusEffects, boolean wide) {
-        StatusEffectSpriteManager statusEffectSpriteManager = this.client.getStatusEffectSpriteManager();
         int i = this.parent.y;
 
         for (StatusEffectInstance statusEffectInstance : statusEffects) {
             RegistryEntry<StatusEffect> registryEntry = statusEffectInstance.getEffectType();
-            Sprite sprite = statusEffectSpriteManager.getSprite(registryEntry);
-            context.drawSpriteStretched(RenderPipelines.GUI_TEXTURED, sprite, x + (wide ? 6 : 7), i + 7, 18, 18);
+            Identifier identifier = InGameHud.getEffectTexture(registryEntry);
+            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifier, x + (wide ? 6 : 7), i + 7, 18, 18);
             i += height;
         }
     }

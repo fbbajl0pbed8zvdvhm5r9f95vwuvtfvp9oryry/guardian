@@ -73,6 +73,10 @@ public class ItemRenderState {
         return this.modelKey;
     }
 
+    public void clearModelKey() {
+        this.modelKey.clear();
+    }
+
     private ItemRenderState.LayerRenderState getFirstLayer() {
         return this.layers[0];
     }

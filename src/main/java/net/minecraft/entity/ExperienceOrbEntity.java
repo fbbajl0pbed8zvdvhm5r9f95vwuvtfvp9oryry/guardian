@@ -295,7 +295,7 @@ public class ExperienceOrbEntity extends Entity {
         );
         if (optional.isPresent()) {
             ItemStack itemStack = optional.get().stack();
-            int i = EnchantmentHelper.getRepairWithExperience(player.getServerWorld(), itemStack, amount);
+            int i = EnchantmentHelper.getRepairWithExperience(player.getWorld(), itemStack, amount);
             int j = Math.min(i, itemStack.getDamage());
             itemStack.setDamage(itemStack.getDamage() - j);
             if (j > 0) {

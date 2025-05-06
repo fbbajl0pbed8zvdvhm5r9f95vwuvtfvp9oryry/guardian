@@ -71,6 +71,7 @@ public enum BuiltinEmptyGlyph implements Glyph {
                             texture,
                             BuiltinEmptyGlyph.this.image,
                             0,
+                            0,
                             x,
                             y,
                             BuiltinEmptyGlyph.this.image.getWidth(),

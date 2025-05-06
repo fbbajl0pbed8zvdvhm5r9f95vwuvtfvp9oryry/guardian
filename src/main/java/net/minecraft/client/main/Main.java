@@ -21,6 +21,7 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import joptsimple.ArgumentAcceptingOptionSpec;
 import joptsimple.OptionParser;
@@ -44,6 +45,7 @@ import net.minecraft.datafixer.Schemas;
 import net.minecraft.obfuscate.DontObfuscate;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.util.JsonHelper;
+import net.minecraft.util.Nullables;
 import net.minecraft.util.Util;
 import net.minecraft.util.Uuids;
 import net.minecraft.util.WinNativeModuleUtil;
@@ -71,7 +73,7 @@ public class Main {
         OptionSpec<Void> optionSpec3 = optionParser.accepts("tracy");
         OptionSpec<Void> optionSpec4 = optionParser.accepts("tracyNoImages");
         OptionSpec<String> optionSpec5 = optionParser.accepts("quickPlayPath").withRequiredArg();
-        OptionSpec<String> optionSpec6 = optionParser.accepts("quickPlaySingleplayer").withRequiredArg();
+        OptionSpec<String> optionSpec6 = optionParser.accepts("quickPlaySingleplayer").withOptionalArg();
         OptionSpec<String> optionSpec7 = optionParser.accepts("quickPlayMultiplayer").withRequiredArg();
         OptionSpec<String> optionSpec8 = optionParser.accepts("quickPlayRealms").withRequiredArg();
         OptionSpec<File> optionSpec9 = optionParser.accepts("gameDir").withRequiredArg().ofType(File.class).defaultsTo(new File("."));
@@ -144,7 +146,7 @@ public class Main {
             if (string4 != null) {
                 try {
                     proxy = new Proxy(Type.SOCKS, new InetSocketAddress(string4, getOption(optionSet, optionSpec13)));
-                } catch (Exception var83) {
+                } catch (Exception var81) {
                 }
             }
 
@@ -182,9 +184,7 @@ public class Main {
             String string9 = optionSet.valueOf(optionSpec18);
             String string10 = optionSet.valueOf(optionSpec19);
             String string11 = getOption(optionSet, optionSpec5);
-            String string12 = unescape(getOption(optionSet, optionSpec6));
-            String string13 = unescape(getOption(optionSet, optionSpec7));
-            String string14 = unescape(getOption(optionSet, optionSpec8));
+            RunArgs.QuickPlayVariant quickPlayVariant = getQuickPlayVariant(optionSet, optionSpec6, optionSpec7, optionSpec8);
             Session session = new Session(
                 optionSpec16.value(optionSet), uUID, optionSpec20.value(optionSet), toOptional(string9), toOptional(string10), accountType
             );
@@ -193,7 +193,7 @@ public class Main {
                 new WindowSettings(i, j, optionalInt, optionalInt2, bl),
                 new RunArgs.Directories(file, file3, file2, string8),
                 new RunArgs.Game(bl2, string, string7, bl3, bl4, bl5, bl6),
-                new RunArgs.QuickPlay(string11, string12, string13, string14)
+                new RunArgs.QuickPlay(string11, quickPlayVariant)
             );
             Util.startTimerHack();
             completableFuture.join();
@@ -246,6 +246,28 @@ public class Main {
             minecraftClient2.scheduleStop();
         } finally {
             minecraftClient2.stop();
+        }
+    }
+
+    private static RunArgs.QuickPlayVariant getQuickPlayVariant(
+        OptionSet optionSet, OptionSpec<String> worldIdOption, OptionSpec<String> serverAddressOption, OptionSpec<String> realmIdOption
+    ) {
+        long l = Stream.of(worldIdOption, serverAddressOption, realmIdOption).filter(optionSet::has).count();
+        if (l == 0L) {
+            return RunArgs.QuickPlayVariant.DEFAULT;
+        } else if (l > 1L) {
+            throw new IllegalArgumentException("Only one quick play option can be specified");
+        } else if (optionSet.has(worldIdOption)) {
+            String string = unescape(getOption(optionSet, worldIdOption));
+            return new RunArgs.SingleplayerQuickPlay(string);
+        } else if (optionSet.has(serverAddressOption)) {
+            String string2 = unescape(getOption(optionSet, serverAddressOption));
+            return Nullables.mapOrElse(string2, RunArgs.MultiplayerQuickPlay::new, RunArgs.QuickPlayVariant.DEFAULT);
+        } else if (optionSet.has(realmIdOption)) {
+            String string3 = unescape(getOption(optionSet, realmIdOption));
+            return Nullables.mapOrElse(string3, RunArgs.RealmsQuickPlay::new, RunArgs.QuickPlayVariant.DEFAULT);
+        } else {
+            return RunArgs.QuickPlayVariant.DEFAULT;
         }
     }
 

@@ -523,8 +523,8 @@ public class FishingBobberEntity extends ProjectileEntity {
     }
 
     @Override
-    public void setOwner(@Nullable Entity entity) {
-        super.setOwner(entity);
+    public void setOwner(@Nullable Entity owner) {
+        super.setOwner(owner);
         this.setPlayerFishHook(this);
     }
 

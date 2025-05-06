@@ -8,6 +8,7 @@ import net.minecraft.block.entity.Sherds;
 import net.minecraft.component.type.AttributeModifiersComponent;
 import net.minecraft.component.type.BannerPatternsComponent;
 import net.minecraft.component.type.BeesComponent;
+import net.minecraft.component.type.BlockPredicatesComponent;
 import net.minecraft.component.type.BlockStateComponent;
 import net.minecraft.component.type.BlocksAttacksComponent;
 import net.minecraft.component.type.BundleContentsComponent;
@@ -66,7 +67,6 @@ import net.minecraft.entity.passive.TropicalFishEntity;
 import net.minecraft.entity.passive.WolfSoundVariant;
 import net.minecraft.entity.passive.WolfVariant;
 import net.minecraft.inventory.ContainerLock;
-import net.minecraft.item.BlockPredicatesChecker;
 import net.minecraft.item.equipment.trim.ArmorTrim;
 import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.recipe.Recipe;
@@ -116,11 +116,11 @@ public class DataComponentTypes {
     public static final ComponentType<ItemEnchantmentsComponent> ENCHANTMENTS = register(
         "enchantments", builder -> builder.codec(ItemEnchantmentsComponent.CODEC).packetCodec(ItemEnchantmentsComponent.PACKET_CODEC).cache()
     );
-    public static final ComponentType<BlockPredicatesChecker> CAN_PLACE_ON = register(
-        "can_place_on", builder -> builder.codec(BlockPredicatesChecker.CODEC).packetCodec(BlockPredicatesChecker.PACKET_CODEC).cache()
+    public static final ComponentType<BlockPredicatesComponent> CAN_PLACE_ON = register(
+        "can_place_on", builder -> builder.codec(BlockPredicatesComponent.CODEC).packetCodec(BlockPredicatesComponent.PACKET_CODEC).cache()
     );
-    public static final ComponentType<BlockPredicatesChecker> CAN_BREAK = register(
-        "can_break", builder -> builder.codec(BlockPredicatesChecker.CODEC).packetCodec(BlockPredicatesChecker.PACKET_CODEC).cache()
+    public static final ComponentType<BlockPredicatesComponent> CAN_BREAK = register(
+        "can_break", builder -> builder.codec(BlockPredicatesComponent.CODEC).packetCodec(BlockPredicatesComponent.PACKET_CODEC).cache()
     );
     public static final ComponentType<AttributeModifiersComponent> ATTRIBUTE_MODIFIERS = register(
         "attribute_modifiers", builder -> builder.codec(AttributeModifiersComponent.CODEC).packetCodec(AttributeModifiersComponent.PACKET_CODEC).cache()

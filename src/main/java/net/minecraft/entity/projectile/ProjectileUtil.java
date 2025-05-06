@@ -25,14 +25,14 @@ public final class ProjectileUtil {
         Vec3d vec3d = entity.getVelocity();
         World world = entity.getWorld();
         Vec3d vec3d2 = entity.getPos();
-        return getCollision(vec3d2, entity, predicate, vec3d, world, 0.3F, RaycastContext.ShapeType.COLLIDER);
+        return getCollision(vec3d2, entity, predicate, vec3d, world, getToleranceMargin(entity), RaycastContext.ShapeType.COLLIDER);
     }
 
     public static HitResult getCollision(Entity entity, Predicate<Entity> predicate, RaycastContext.ShapeType raycastShapeType) {
         Vec3d vec3d = entity.getVelocity();
         World world = entity.getWorld();
         Vec3d vec3d2 = entity.getPos();
-        return getCollision(vec3d2, entity, predicate, vec3d, world, 0.3F, raycastShapeType);
+        return getCollision(vec3d2, entity, predicate, vec3d, world, getToleranceMargin(entity), raycastShapeType);
     }
 
     public static HitResult getCollision(Entity entity, Predicate<Entity> predicate, double range) {
@@ -99,8 +99,12 @@ public final class ProjectileUtil {
     }
 
     @Nullable
-    public static EntityHitResult getEntityCollision(World world, Entity entity, Vec3d min, Vec3d max, Box box, Predicate<Entity> predicate) {
-        return getEntityCollision(world, entity, min, max, box, predicate, 0.3F);
+    public static EntityHitResult getEntityCollision(World world, ProjectileEntity projectile, Vec3d min, Vec3d max, Box box, Predicate<Entity> predicate) {
+        return getEntityCollision(world, projectile, min, max, box, predicate, getToleranceMargin(projectile));
+    }
+
+    public static float getToleranceMargin(Entity entity) {
+        return Math.max(0.0F, Math.min(0.3F, (entity.age - 2) / 20.0F));
     }
 
     @Nullable

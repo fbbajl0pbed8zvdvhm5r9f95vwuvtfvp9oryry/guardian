@@ -32,6 +32,7 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.MergedComponentMap;
 import net.minecraft.component.type.AttributeModifierSlot;
 import net.minecraft.component.type.AttributeModifiersComponent;
+import net.minecraft.component.type.BlockPredicatesComponent;
 import net.minecraft.component.type.ConsumableComponent;
 import net.minecraft.component.type.ContainerComponent;
 import net.minecraft.component.type.DamageResistantComponent;
@@ -637,7 +638,7 @@ public final class ItemStack implements ComponentHolder {
 
     public void damage(int amount, PlayerEntity player) {
         if (player instanceof ServerPlayerEntity serverPlayerEntity) {
-            int i = this.calculateDamage(amount, serverPlayerEntity.getServerWorld(), serverPlayerEntity);
+            int i = this.calculateDamage(amount, serverPlayerEntity.getWorld(), serverPlayerEntity);
             if (i == 0) {
                 return;
             }
@@ -1165,18 +1166,18 @@ public final class ItemStack implements ComponentHolder {
             Spawner.appendSpawnDataToTooltip(nbtComponent, textConsumer, "SpawnData");
         }
 
-        BlockPredicatesChecker blockPredicatesChecker = this.get(DataComponentTypes.CAN_BREAK);
-        if (blockPredicatesChecker != null && displayComponent.shouldDisplay(DataComponentTypes.CAN_BREAK)) {
+        BlockPredicatesComponent blockPredicatesComponent = this.get(DataComponentTypes.CAN_BREAK);
+        if (blockPredicatesComponent != null && displayComponent.shouldDisplay(DataComponentTypes.CAN_BREAK)) {
             textConsumer.accept(ScreenTexts.EMPTY);
-            textConsumer.accept(BlockPredicatesChecker.CAN_BREAK_TEXT);
-            blockPredicatesChecker.addTooltips(textConsumer);
+            textConsumer.accept(BlockPredicatesComponent.CAN_BREAK_TEXT);
+            blockPredicatesComponent.addTooltips(textConsumer);
         }
 
-        BlockPredicatesChecker blockPredicatesChecker2 = this.get(DataComponentTypes.CAN_PLACE_ON);
-        if (blockPredicatesChecker2 != null && displayComponent.shouldDisplay(DataComponentTypes.CAN_PLACE_ON)) {
+        BlockPredicatesComponent blockPredicatesComponent2 = this.get(DataComponentTypes.CAN_PLACE_ON);
+        if (blockPredicatesComponent2 != null && displayComponent.shouldDisplay(DataComponentTypes.CAN_PLACE_ON)) {
             textConsumer.accept(ScreenTexts.EMPTY);
-            textConsumer.accept(BlockPredicatesChecker.CAN_PLACE_TEXT);
-            blockPredicatesChecker2.addTooltips(textConsumer);
+            textConsumer.accept(BlockPredicatesComponent.CAN_PLACE_TEXT);
+            blockPredicatesComponent2.addTooltips(textConsumer);
         }
 
         if (type.isAdvanced()) {
@@ -1369,13 +1370,13 @@ public final class ItemStack implements ComponentHolder {
     }
 
     public boolean canPlaceOn(CachedBlockPosition pos) {
-        BlockPredicatesChecker blockPredicatesChecker = this.get(DataComponentTypes.CAN_PLACE_ON);
-        return blockPredicatesChecker != null && blockPredicatesChecker.check(pos);
+        BlockPredicatesComponent blockPredicatesComponent = this.get(DataComponentTypes.CAN_PLACE_ON);
+        return blockPredicatesComponent != null && blockPredicatesComponent.check(pos);
     }
 
     public boolean canBreak(CachedBlockPosition pos) {
-        BlockPredicatesChecker blockPredicatesChecker = this.get(DataComponentTypes.CAN_BREAK);
-        return blockPredicatesChecker != null && blockPredicatesChecker.check(pos);
+        BlockPredicatesComponent blockPredicatesComponent = this.get(DataComponentTypes.CAN_BREAK);
+        return blockPredicatesComponent != null && blockPredicatesComponent.check(pos);
     }
 
     public int getBobbingAnimationTime() {

@@ -11,6 +11,7 @@ public class TestManager {
     @Nullable
     private TestRunContext runContext;
     private TestManager.State state = TestManager.State.IDLE;
+    private volatile boolean shouldTick = false;
 
     private TestManager() {
     }
@@ -39,8 +40,12 @@ public class TestManager {
         this.runContext = runContext;
     }
 
+    public void startTicking() {
+        this.shouldTick = true;
+    }
+
     public void tick() {
-        if (this.runContext != null) {
+        if (this.runContext != null && this.shouldTick) {
             this.state = TestManager.State.RUNNING;
             this.tests.forEach(test -> test.tick(this.runContext));
             this.tests.removeIf(GameTestState::isCompleted);

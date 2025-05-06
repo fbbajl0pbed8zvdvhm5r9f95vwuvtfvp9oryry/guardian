@@ -8,6 +8,7 @@ import com.mojang.blaze3d.shaders.ShaderType;
 import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.logging.LogUtils;
 import java.nio.ByteBuffer;
@@ -25,6 +26,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.texture.GlTexture;
+import net.minecraft.client.texture.GlTextureView;
 import net.minecraft.client.util.TextureAllocationException;
 import net.minecraft.util.Identifier;
 import org.apache.commons.lang3.StringUtils;
@@ -73,6 +75,7 @@ public class GlBackend implements GpuDevice {
         this.defaultShaderSourceGetter = shaderSourceGetter;
         this.commandEncoder = new GlCommandEncoder(this);
         this.uniformOffsetAlignment = GL11.glGetInteger(GL31.GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT);
+        GL11.glEnable(34895);
     }
 
     public DebugLabelManager getDebugLabelManager() {
@@ -85,14 +88,39 @@ public class GlBackend implements GpuDevice {
     }
 
     @Override
-    public GpuTexture createTexture(@Nullable Supplier<String> labelGetter, int usage, TextureFormat format, int width, int height, int mipLevels) {
-        return this.createTexture(this.debugLabelManager.isUsable() && labelGetter != null ? labelGetter.get() : null, usage, format, width, height, mipLevels);
+    public GpuTexture createTexture(
+        @Nullable Supplier<String> labelGetter, int usage, TextureFormat format, int width, int height, int depthOrLayers, int mipLevels
+    ) {
+        return this.createTexture(
+            this.debugLabelManager.isUsable() && labelGetter != null ? labelGetter.get() : null, usage, format, width, height, depthOrLayers, mipLevels
+        );
     }
 
     @Override
-    public GpuTexture createTexture(@Nullable String label, int usage, TextureFormat format, int width, int height, int mipLevels) {
+    public GpuTexture createTexture(@Nullable String label, int usage, TextureFormat format, int width, int height, int depthOrLayers, int mipLevels) {
         if (mipLevels < 1) {
             throw new IllegalArgumentException("mipLevels must be at least 1");
+        }
+
+        if (depthOrLayers < 1) {
+            throw new IllegalArgumentException("depthOrLayers must be at least 1");
+        }
+
+        boolean bl = (usage & 16) != 0;
+        if (bl) {
+            if (width != height) {
+                throw new IllegalArgumentException("Cubemap compatible textures must be square, but size is " + width + "x" + height);
+            }
+
+            if (depthOrLayers % 6 != 0) {
+                throw new IllegalArgumentException("Cubemap compatible textures must have a layer count with a multiple of 6, was " + depthOrLayers);
+            }
+
+            if (depthOrLayers > 6) {
+                throw new UnsupportedOperationException("Array textures are not yet supported");
+            }
+        } else if (depthOrLayers > 1) {
+            throw new UnsupportedOperationException("Array or 3D textures are not yet supported");
         }
 
         GlStateManager.clearGlErrors();
@@ -101,40 +129,73 @@ public class GlBackend implements GpuDevice {
             label = String.valueOf(i);
         }
 
-        GlStateManager._bindTexture(i);
-        GlStateManager._texParameter(GlConst.GL_TEXTURE_2D, GL12.GL_TEXTURE_MAX_LEVEL, mipLevels - 1);
-        GlStateManager._texParameter(GlConst.GL_TEXTURE_2D, GL12.GL_TEXTURE_MIN_LOD, 0);
-        GlStateManager._texParameter(GlConst.GL_TEXTURE_2D, GL12.GL_TEXTURE_MAX_LOD, mipLevels - 1);
+        int j;
+        if (bl) {
+            GL11.glBindTexture(34067, i);
+            j = 34067;
+        } else {
+            GlStateManager._bindTexture(i);
+            j = GlConst.GL_TEXTURE_2D;
+        }
+
+        GlStateManager._texParameter(j, GL12.GL_TEXTURE_MAX_LEVEL, mipLevels - 1);
+        GlStateManager._texParameter(j, GL12.GL_TEXTURE_MIN_LOD, 0);
+        GlStateManager._texParameter(j, GL12.GL_TEXTURE_MAX_LOD, mipLevels - 1);
         if (format.hasDepthAspect()) {
-            GlStateManager._texParameter(GlConst.GL_TEXTURE_2D, GlConst.GL_TEXTURE_COMPARE_MODE, 0);
+            GlStateManager._texParameter(j, GlConst.GL_TEXTURE_COMPARE_MODE, 0);
         }
 
-        for (int j = 0; j < mipLevels; j++) {
-            GlStateManager._texImage2D(
-                GlConst.GL_TEXTURE_2D,
-                j,
-                GlConst.toGlInternalId(format),
-                width >> j,
-                height >> j,
-                0,
-                GlConst.toGlExternalId(format),
-                GlConst.toGlType(format),
-                null
-            );
+        if (bl) {
+            for (int l : GlConst.CUBEMAP_TARGETS) {
+                for (int m = 0; m < mipLevels; m++) {
+                    GlStateManager._texImage2D(
+                        l, m, GlConst.toGlInternalId(format), width >> m, height >> m, 0, GlConst.toGlExternalId(format), GlConst.toGlType(format), null
+                    );
+                }
+            }
+        } else {
+            for (int n = 0; n < mipLevels; n++) {
+                GlStateManager._texImage2D(
+                    j, n, GlConst.toGlInternalId(format), width >> n, height >> n, 0, GlConst.toGlExternalId(format), GlConst.toGlType(format), null
+                );
+            }
         }
 
-        int k = GlStateManager._getError();
-        if (k == GlConst.GL_OUT_OF_MEMORY) {
+        int o = GlStateManager._getError();
+        if (o == GlConst.GL_OUT_OF_MEMORY) {
             throw new TextureAllocationException("Could not allocate texture of " + width + "x" + height + " for " + label);
         }
 
-        if (k != 0) {
-            throw new IllegalStateException("OpenGL error " + k);
+        if (o != 0) {
+            throw new IllegalStateException("OpenGL error " + o);
         }
 
-        GlTexture glTexture = new GlTexture(usage, label, format, width, height, mipLevels, i);
+        GlTexture glTexture = new GlTexture(usage, label, format, width, height, depthOrLayers, mipLevels, i);
         this.debugLabelManager.labelGlTexture(glTexture);
         return glTexture;
+    }
+
+    @Override
+    public GpuTextureView createTextureView(GpuTexture texture) {
+        return this.createTextureView(texture, 0, texture.getMipLevels());
+    }
+
+    @Override
+    public GpuTextureView createTextureView(GpuTexture texture, int baseMipLevel, int mipLevels) {
+        if (texture.isClosed()) {
+            throw new IllegalArgumentException("Can't create texture view with closed texture");
+        } else if (baseMipLevel >= 0 && baseMipLevel + mipLevels <= texture.getMipLevels()) {
+            return new GlTextureView((GlTexture)texture, baseMipLevel, mipLevels);
+        } else {
+            throw new IllegalArgumentException(
+                mipLevels
+                    + " mip levels starting from "
+                    + baseMipLevel
+                    + " would be out of range for texture with only "
+                    + texture.getMipLevels()
+                    + " mip levels"
+            );
+        }
     }
 
     @Override

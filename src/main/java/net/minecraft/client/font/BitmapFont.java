@@ -89,6 +89,7 @@ public class BitmapFont implements Font {
                                 texture,
                                 BitmapFontGlyph.this.image,
                                 0,
+                                0,
                                 x,
                                 y,
                                 BitmapFontGlyph.this.width,

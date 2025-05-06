@@ -45,7 +45,12 @@ public class TestStructurePlacer implements TestRunContext.TestStructureSpawner 
     public Optional<GameTestState> spawnStructure(GameTestState oldState) {
         BlockPos blockPos = new BlockPos(this.mutablePos);
         oldState.setTestBlockPos(blockPos);
-        oldState.init().startCountdown(1);
+        GameTestState gameTestState = oldState.init();
+        if (gameTestState == null) {
+            return Optional.empty();
+        }
+
+        gameTestState.startCountdown(1);
         Box box = oldState.getTestInstanceBlockEntity().getBox();
         this.box = this.box.union(box);
         this.mutablePos.move((int)box.getLengthX() + 5, 0, 0);

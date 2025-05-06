@@ -235,7 +235,7 @@ public class TestRunContext {
     }
 
     public interface TestStructureSpawner {
-        TestRunContext.TestStructureSpawner REUSE = oldState -> Optional.of(oldState.init().startCountdown(1));
+        TestRunContext.TestStructureSpawner REUSE = oldState -> Optional.ofNullable(oldState.init()).map(gameTestState -> gameTestState.startCountdown(1));
         TestRunContext.TestStructureSpawner NOOP = oldState -> Optional.empty();
 
         Optional<GameTestState> spawnStructure(GameTestState oldState);

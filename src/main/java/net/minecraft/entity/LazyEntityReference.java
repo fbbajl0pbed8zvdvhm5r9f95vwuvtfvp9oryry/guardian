@@ -15,7 +15,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.entity.EntityQueriable;
 import net.minecraft.world.entity.UniquelyIdentifiable;
 
-public class LazyEntityReference<StoredEntityType extends UniquelyIdentifiable> {
+public final class LazyEntityReference<StoredEntityType extends UniquelyIdentifiable> {
     private static final Codec<? extends LazyEntityReference<?>> CODEC = Uuids.INT_STREAM_CODEC.xmap(LazyEntityReference::new, LazyEntityReference::getUuid);
     private static final PacketCodec<ByteBuf, ? extends LazyEntityReference<?>> PACKET_CODEC = Uuids.PACKET_CODEC
         .xmap(LazyEntityReference::new, LazyEntityReference::getUuid);
@@ -78,6 +78,12 @@ public class LazyEntityReference<StoredEntityType extends UniquelyIdentifiable> 
         view.put(key, Uuids.INT_STREAM_CODEC, this.getUuid());
     }
 
+    public static void writeData(@Nullable LazyEntityReference<?> entityRef, WriteView view, String key) {
+        if (entityRef != null) {
+            entityRef.writeData(view, key);
+        }
+    }
+
     @Nullable
     public static <StoredEntityType extends UniquelyIdentifiable> StoredEntityType resolve(
         @Nullable LazyEntityReference<StoredEntityType> entity, EntityQueriable<? super StoredEntityType> world, Class<StoredEntityType> type
@@ -101,6 +107,16 @@ public class LazyEntityReference<StoredEntityType extends UniquelyIdentifiable> 
                 .map(name -> ServerConfigHandler.getPlayerUuidByName(world.getServer(), name))
                 .map(LazyEntityReference::new)
                 .orElse(null);
+    }
+
+    @Override
+    public boolean equals(Object object) {
+        return object == this ? true : object instanceof LazyEntityReference<?> lazyEntityReference && this.getUuid().equals(lazyEntityReference.getUuid());
+    }
+
+    @Override
+    public int hashCode() {
+        return this.getUuid().hashCode();
     }
 }
 

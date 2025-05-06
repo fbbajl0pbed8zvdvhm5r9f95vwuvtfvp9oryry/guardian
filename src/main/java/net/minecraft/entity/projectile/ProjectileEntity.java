@@ -2,14 +2,13 @@ package net.minecraft.entity.projectile;
 
 import com.google.common.base.MoreObjects;
 import it.unimi.dsi.fastutil.doubles.DoubleDoubleImmutablePair;
-import java.util.Objects;
-import java.util.UUID;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LazyEntityReference;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.Ownable;
 import net.minecraft.entity.ProjectileDeflection;
@@ -26,7 +25,6 @@ import net.minecraft.server.network.EntityTrackerEntry;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
-import net.minecraft.util.Uuids;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
@@ -42,9 +40,7 @@ public abstract class ProjectileEntity extends Entity implements Ownable {
     private static final boolean DEFAULT_LEFT_OWNER = false;
     private static final boolean DEFAULT_SHOT = false;
     @Nullable
-    private UUID ownerUuid;
-    @Nullable
-    private Entity owner;
+    protected LazyEntityReference<Entity> owner;
     private boolean leftOwner = false;
     private boolean shot = false;
     @Nullable
@@ -54,29 +50,18 @@ public abstract class ProjectileEntity extends Entity implements Ownable {
         super(entityType, world);
     }
 
-    public void setOwner(@Nullable Entity entity) {
-        if (entity != null) {
-            this.ownerUuid = entity.getUuid();
-            this.owner = entity;
-        }
+    protected void setOwner(@Nullable LazyEntityReference<Entity> owner) {
+        this.owner = owner;
+    }
+
+    public void setOwner(@Nullable Entity owner) {
+        this.setOwner(owner != null ? new LazyEntityReference<>(owner) : null);
     }
 
     @Nullable
     @Override
     public Entity getOwner() {
-        if (this.owner != null && !this.owner.isRemoved()) {
-            return this.owner;
-        } else if (this.ownerUuid != null) {
-            this.owner = this.getEntity(this.ownerUuid);
-            return this.owner;
-        } else {
-            return null;
-        }
-    }
-
-    @Nullable
-    protected Entity getEntity(UUID uuid) {
-        return this.getWorld() instanceof ServerWorld serverWorld ? serverWorld.getEntity(uuid) : null;
+        return LazyEntityReference.resolve(this.owner, this.getWorld(), Entity.class);
     }
 
     /**
@@ -90,7 +75,7 @@ public abstract class ProjectileEntity extends Entity implements Ownable {
 
     @Override
     protected void writeCustomData(WriteView view) {
-        view.putNullable("Owner", Uuids.INT_STREAM_CODEC, this.ownerUuid);
+        LazyEntityReference.writeData(this.owner, view, "Owner");
         if (this.leftOwner) {
             view.putBoolean("LeftOwner", true);
         }
@@ -99,28 +84,20 @@ public abstract class ProjectileEntity extends Entity implements Ownable {
     }
 
     protected boolean isOwner(Entity entity) {
-        return entity.getUuid().equals(this.ownerUuid);
+        return this.owner != null && this.owner.uuidEquals(entity);
     }
 
     @Override
     protected void readCustomData(ReadView view) {
-        this.setOwner(view.read("Owner", Uuids.INT_STREAM_CODEC).orElse(null));
+        this.setOwner(LazyEntityReference.fromData(view, "Owner"));
         this.leftOwner = view.getBoolean("LeftOwner", false);
         this.shot = view.getBoolean("HasBeenShot", false);
-    }
-
-    protected void setOwner(@Nullable UUID ownerUuid) {
-        if (!Objects.equals(this.ownerUuid, ownerUuid)) {
-            this.ownerUuid = ownerUuid;
-            this.owner = ownerUuid != null ? this.getEntity(ownerUuid) : null;
-        }
     }
 
     @Override
     public void copyFrom(Entity original) {
         super.copyFrom(original);
         if (original instanceof ProjectileEntity projectileEntity) {
-            this.ownerUuid = projectileEntity.ownerUuid;
             this.owner = projectileEntity.owner;
         }
     }

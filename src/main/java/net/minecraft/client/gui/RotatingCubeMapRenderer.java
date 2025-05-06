@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.client.texture.TextureManager;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
@@ -31,6 +32,10 @@ public class RotatingCubeMapRenderer {
 
     private static float wrapOnce(float a, float b) {
         return a > b ? a - b : a;
+    }
+
+    public void registerTextures(TextureManager textureManager) {
+        this.cubeMap.registerTextures(textureManager);
     }
 }
 

@@ -10,7 +10,7 @@ import com.mojang.blaze3d.platform.GLX;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.datafixers.DataFixUtils;
 import it.unimi.dsi.fastutil.longs.LongSet;
@@ -101,7 +101,7 @@ import org.joml.Vector4f;
 
 @Environment(EnvType.CLIENT)
 public class DebugHud {
-    private static final float field_59832 = 0.007F;
+    private static final float DEBUG_CROSSHAIR_SCALE = 0.01F;
     private static final int field_57920 = 18;
     private static final int TEXT_COLOR = -2039584;
     private static final int field_32188 = 2;
@@ -719,12 +719,12 @@ public class DebugHud {
         matrix4fStack.translate(0.0F, 0.0F, -1.0F);
         matrix4fStack.rotateX(camera.getPitch() * (float) (Math.PI / 180.0));
         matrix4fStack.rotateY(camera.getYaw() * (float) (Math.PI / 180.0));
-        float f = 0.007F * this.client.getWindow().getScaleFactor();
+        float f = 0.01F * this.client.getWindow().getScaleFactor();
         matrix4fStack.scale(-f, f, -f);
         RenderPipeline renderPipeline = RenderPipelines.LINES;
         Framebuffer framebuffer = MinecraftClient.getInstance().getFramebuffer();
-        GpuTexture gpuTexture = framebuffer.getColorAttachment();
-        GpuTexture gpuTexture2 = framebuffer.getDepthAttachment();
+        GpuTextureView gpuTextureView = framebuffer.getColorAttachmentView();
+        GpuTextureView gpuTextureView2 = framebuffer.getDepthAttachmentView();
         GpuBuffer gpuBuffer = this.debugCrosshairIndexBuffer.getIndexBuffer(18);
         GpuBufferSlice[] gpuBufferSlices = RenderSystem.getDynamicUniforms()
             .writeAll(
@@ -734,7 +734,7 @@ public class DebugHud {
 
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .createCommandEncoder()
-                .createRenderPass(() -> "3d crosshair", gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
+                .createRenderPass(() -> "3d crosshair", gpuTextureView, OptionalInt.empty(), gpuTextureView2, OptionalDouble.empty())) {
             renderPass.setPipeline(renderPipeline);
             RenderSystem.bindDefaultUniforms(renderPass);
             renderPass.setVertexBuffer(0, this.debugCrosshairBuffer);

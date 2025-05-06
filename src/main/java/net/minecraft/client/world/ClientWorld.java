@@ -1053,8 +1053,8 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
             return this.flatWorld ? world.getBottomY() : 63.0;
         }
 
-        public float getHorizonShadingRatio() {
-            return this.flatWorld ? 1.0F : 0.03125F;
+        public float getVoidDarknessRange() {
+            return this.flatWorld ? 1.0F : 32.0F;
         }
     }
 }

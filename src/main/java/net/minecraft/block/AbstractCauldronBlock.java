@@ -2,7 +2,6 @@ package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.cauldron.CauldronBehavior;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.pathing.NavigationType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.fluid.Fluid;
@@ -34,7 +33,7 @@ import net.minecraft.world.World;
 public abstract class AbstractCauldronBlock extends Block {
     protected static final int field_30988 = 4;
     private static final VoxelShape RAYCAST_SHAPE = Block.createColumnShape(12.0, 4.0, 16.0);
-    private static final VoxelShape OUTLINE_SHAPE = Util.make(
+    protected static final VoxelShape OUTLINE_SHAPE = Util.make(
         () -> {
             int i = 4;
             int j = 3;
@@ -69,10 +68,6 @@ public abstract class AbstractCauldronBlock extends Block {
 
     protected double getFluidHeight(BlockState state) {
         return 0.0;
-    }
-
-    protected boolean isEntityTouchingFluid(BlockState state, BlockPos pos, Entity entity) {
-        return entity.getY() < pos.getY() + this.getFluidHeight(state) && entity.getBoundingBox().maxY > pos.getY() + 0.25;
     }
 
     @Override

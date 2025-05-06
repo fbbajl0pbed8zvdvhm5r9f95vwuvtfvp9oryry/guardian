@@ -7,14 +7,13 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BeaconBlockEntity;
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.hud.InGameHud;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.PressableWidget;
-import net.minecraft.client.texture.Sprite;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
@@ -238,7 +237,7 @@ public class BeaconScreen extends HandledScreen<BeaconScreenHandler> {
         private final boolean primary;
         protected final int level;
         private RegistryEntry<StatusEffect> effect;
-        private Sprite sprite;
+        private Identifier sprite;
 
         public EffectButtonWidget(final int x, final int y, final RegistryEntry<StatusEffect> effect, final boolean primary, final int level) {
             super(x, y);
@@ -249,7 +248,7 @@ public class BeaconScreen extends HandledScreen<BeaconScreenHandler> {
 
         protected void init(RegistryEntry<StatusEffect> effect) {
             this.effect = effect;
-            this.sprite = MinecraftClient.getInstance().getStatusEffectSpriteManager().getSprite(effect);
+            this.sprite = InGameHud.getEffectTexture(effect);
             this.setTooltip(Tooltip.of(this.getEffectName(effect), null));
         }
 
@@ -272,7 +271,7 @@ public class BeaconScreen extends HandledScreen<BeaconScreenHandler> {
 
         @Override
         protected void renderExtra(DrawContext context) {
-            context.drawSpriteStretched(RenderPipelines.GUI_TEXTURED, this.sprite, this.getX() + 2, this.getY() + 2, 18, 18);
+            context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, this.sprite, this.getX() + 2, this.getY() + 2, 18, 18);
         }
 
         @Override

@@ -48,6 +48,14 @@ public class RunArgs {
     }
 
     @Environment(EnvType.CLIENT)
+    public record DisabledQuickPlay() implements RunArgs.QuickPlayVariant {
+        @Override
+        public boolean isEnabled() {
+            return false;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
     public static class Game {
         public final boolean demo;
         public final String version;
@@ -77,6 +85,14 @@ public class RunArgs {
     }
 
     @Environment(EnvType.CLIENT)
+    public record MultiplayerQuickPlay(String serverAddress) implements RunArgs.QuickPlayVariant {
+        @Override
+        public boolean isEnabled() {
+            return !StringHelper.isBlank(this.serverAddress);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
     public static class Network {
         public final Session session;
         public final PropertyMap userProperties;
@@ -92,9 +108,36 @@ public class RunArgs {
     }
 
     @Environment(EnvType.CLIENT)
-    public record QuickPlay(@Nullable String path, @Nullable String singleplayer, @Nullable String multiplayer, @Nullable String realms) {
+    public record QuickPlay(@Nullable String logPath, RunArgs.QuickPlayVariant variant) {
         public boolean isEnabled() {
-            return !StringHelper.isBlank(this.singleplayer) || !StringHelper.isBlank(this.multiplayer) || !StringHelper.isBlank(this.realms);
+            return this.variant.isEnabled();
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public sealed interface QuickPlayVariant
+        permits RunArgs.SingleplayerQuickPlay,
+        RunArgs.MultiplayerQuickPlay,
+        RunArgs.RealmsQuickPlay,
+        RunArgs.DisabledQuickPlay {
+        RunArgs.QuickPlayVariant DEFAULT = new RunArgs.DisabledQuickPlay();
+
+        boolean isEnabled();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public record RealmsQuickPlay(String realmId) implements RunArgs.QuickPlayVariant {
+        @Override
+        public boolean isEnabled() {
+            return !StringHelper.isBlank(this.realmId);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public record SingleplayerQuickPlay(@Nullable String worldId) implements RunArgs.QuickPlayVariant {
+        @Override
+        public boolean isEnabled() {
+            return true;
         }
     }
 }

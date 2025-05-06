@@ -9,6 +9,7 @@ import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.OptionalInt;
@@ -62,6 +63,7 @@ public class LightmapTextureManager implements AutoCloseable {
         .putVec3()
         .get();
     private final GpuTexture glTexture;
+    private final GpuTextureView glTextureView;
     private boolean dirty;
     private float flickerIntensity;
     private final GameRenderer renderer;
@@ -72,19 +74,21 @@ public class LightmapTextureManager implements AutoCloseable {
         this.renderer = renderer;
         this.client = client;
         GpuDevice gpuDevice = RenderSystem.getDevice();
-        this.glTexture = gpuDevice.createTexture("Light Texture", 12, TextureFormat.RGBA8, 16, 16, 1);
+        this.glTexture = gpuDevice.createTexture("Light Texture", 12, TextureFormat.RGBA8, 16, 16, 1, 1);
         this.glTexture.setTextureFilter(FilterMode.LINEAR, false);
+        this.glTextureView = gpuDevice.createTextureView(this.glTexture);
         gpuDevice.createCommandEncoder().clearColorTexture(this.glTexture, -1);
         this.buffer = new MappableRingBuffer(() -> "Lightmap UBO", 130, UBO_SIZE);
     }
 
-    public GpuTexture getGlTexture() {
-        return this.glTexture;
+    public GpuTextureView getGlTextureView() {
+        return this.glTextureView;
     }
 
     @Override
     public void close() {
         this.glTexture.close();
+        this.glTextureView.close();
         this.buffer.close();
     }
 
@@ -99,7 +103,7 @@ public class LightmapTextureManager implements AutoCloseable {
     }
 
     public void enable() {
-        RenderSystem.setShaderTexture(2, this.glTexture);
+        RenderSystem.setShaderTexture(2, this.glTextureView);
     }
 
     private float getDarkness(LivingEntity entity, float factor, float tickProgress) {
@@ -157,7 +161,7 @@ public class LightmapTextureManager implements AutoCloseable {
                         .putVec3(vector3f);
                 }
 
-                try (RenderPass renderPass = commandEncoder.createRenderPass(() -> "Update light", this.glTexture, OptionalInt.empty())) {
+                try (RenderPass renderPass = commandEncoder.createRenderPass(() -> "Update light", this.glTextureView, OptionalInt.empty())) {
                     renderPass.setPipeline(RenderPipelines.BILT_SCREEN_LIGHTMAP);
                     RenderSystem.bindDefaultUniforms(renderPass);
                     renderPass.setUniform("LightmapInfo", this.buffer.getBlocking());

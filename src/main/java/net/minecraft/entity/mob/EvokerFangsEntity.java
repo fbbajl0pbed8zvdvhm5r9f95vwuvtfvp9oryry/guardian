@@ -1,11 +1,11 @@
 package net.minecraft.entity.mob;
 
-import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityStatuses;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LazyEntityReference;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.Ownable;
 import net.minecraft.entity.damage.DamageSource;
@@ -15,7 +15,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
-import net.minecraft.util.Uuids;
 import net.minecraft.world.World;
 
 public class EvokerFangsEntity extends Entity implements Ownable {
@@ -28,9 +27,7 @@ public class EvokerFangsEntity extends Entity implements Ownable {
     private int ticksLeft = 22;
     private boolean playingAnimation;
     @Nullable
-    private LivingEntity owner;
-    @Nullable
-    private UUID ownerUuid;
+    private LazyEntityReference<LivingEntity> owner;
 
     public EvokerFangsEntity(EntityType<? extends EvokerFangsEntity> entityType, World world) {
         super(entityType, world);
@@ -49,32 +46,24 @@ public class EvokerFangsEntity extends Entity implements Ownable {
     }
 
     public void setOwner(@Nullable LivingEntity owner) {
-        this.owner = owner;
-        this.ownerUuid = owner == null ? null : owner.getUuid();
+        this.owner = owner != null ? new LazyEntityReference<>(owner) : null;
     }
 
     @Nullable
     public LivingEntity getOwner() {
-        if (this.owner == null && this.ownerUuid != null && this.getWorld() instanceof ServerWorld) {
-            Entity entity = ((ServerWorld)this.getWorld()).getEntity(this.ownerUuid);
-            if (entity instanceof LivingEntity) {
-                this.owner = (LivingEntity)entity;
-            }
-        }
-
-        return this.owner;
+        return LazyEntityReference.resolve(this.owner, this.getWorld(), LivingEntity.class);
     }
 
     @Override
     protected void readCustomData(ReadView view) {
         this.warmup = view.getInt("Warmup", 0);
-        this.ownerUuid = view.read("Owner", Uuids.INT_STREAM_CODEC).orElse(null);
+        this.owner = LazyEntityReference.fromData(view, "Owner");
     }
 
     @Override
     protected void writeCustomData(WriteView view) {
         view.putInt("Warmup", this.warmup);
-        view.putNullable("Owner", Uuids.INT_STREAM_CODEC, this.ownerUuid);
+        LazyEntityReference.writeData(this.owner, view, "Owner");
     }
 
     @Override

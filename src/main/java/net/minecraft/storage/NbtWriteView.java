@@ -216,8 +216,8 @@ public class NbtWriteView implements WriteView {
         private final DynamicOps<NbtElement> ops;
         private final NbtList list;
 
-        NbtListView(String keyt, ErrorReporter reporter, DynamicOps<NbtElement> ops, NbtList list) {
-            this.key = keyt;
+        NbtListView(String key, ErrorReporter reporter, DynamicOps<NbtElement> ops, NbtList list) {
+            this.key = key;
             this.reporter = reporter;
             this.ops = ops;
             this.list = list;

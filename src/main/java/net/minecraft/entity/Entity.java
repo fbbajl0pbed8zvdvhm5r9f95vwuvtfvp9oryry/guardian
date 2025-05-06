@@ -233,8 +233,21 @@ import org.slf4j.Logger;
 public abstract class Entity implements DataTracked, Nameable, EntityLike, ScoreHolder, ComponentsAccess {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final String ID_KEY = "id";
+    public static final String UUID_KEY = "UUID";
     public static final String PASSENGERS_KEY = "Passengers";
-    private static final String CUSTOM_DATA_NBT_KEY = "data";
+    public static final String CUSTOM_DATA_KEY = "data";
+    public static final String POS_KEY = "Pos";
+    public static final String MOTION_KEY = "Motion";
+    public static final String ROTATION_KEY = "Rotation";
+    public static final String PORTAL_COOLDOWN_KEY = "PortalCooldown";
+    public static final String NO_GRAVITY_KEY = "NoGravity";
+    public static final String AIR_KEY = "Air";
+    public static final String ON_GROUND_KEY = "OnGround";
+    public static final String FALL_DISTANCE_KEY = "fall_distance";
+    public static final String FIRE_KEY = "Fire";
+    public static final String SILENT_KEY = "Silent";
+    public static final String GLOWING_KEY = "Glowing";
+    public static final String INVULNERABLE_KEY = "Invulnerable";
     /**
      * A generator of unique entity {@link #id network IDs}. The generated
      * ID for client entities are useless and discarded subsequently through
@@ -274,7 +287,6 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
     private static final double SPEED_IN_WATER = 0.014;
     private static final double SPEED_IN_LAVA_IN_NETHER = 0.007;
     private static final double SPEED_IN_LAVA = 0.0023333333333333335;
-    public static final String UUID_KEY = "UUID";
     private static double renderDistanceMultiplier = 1.0;
     private final EntityType<?> type;
     private boolean alwaysSyncAbsolute;
@@ -344,7 +356,7 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
     public boolean noClip;
     protected final Random random = Random.create();
     public int age;
-    private int fireTicks = -this.getBurningDuration();
+    private int fireTicks;
     protected boolean touchingWater;
     protected Object2DoubleMap<TagKey<Fluid>> fluidHeight = new Object2DoubleArrayMap<>(2);
     protected boolean submergedInWater;
@@ -731,9 +743,6 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
             if (this.fireTicks > 0) {
                 if (this.isFireImmune()) {
                     this.setFireTicks(this.fireTicks - 4);
-                    if (this.fireTicks < 0) {
-                        this.extinguish();
-                    }
                 } else {
                     if (this.fireTicks % 20 == 0 && !this.isInLava()) {
                         this.damage(serverWorld, this.getDamageSources().onFire(), 1.0F);
@@ -1121,6 +1130,7 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
 
             boolean bl = this.isOnFire();
             boolean bl2 = this.shouldEscapePowderSnow();
+            int i = this.getFireTicks();
             this.checkBlockCollision(checks, this.collisionHandler);
             this.collisionHandler.runCallbacks(this);
             if (this.isBeingRainedOn()) {
@@ -1131,7 +1141,8 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
                 this.playExtinguishSound();
             }
 
-            if (bl && !this.isOnFire() && this.fireTicks <= 0) {
+            boolean bl3 = this.getFireTicks() > i;
+            if (!this.world.isClient && !this.isOnFire() && !bl3) {
                 this.setFireTicks(-this.getBurningDuration());
             }
         }
@@ -2743,7 +2754,7 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
      * @see #isCollidable
      */
     public boolean collidesWith(Entity other) {
-        return other.isCollidable() && !this.isConnectedThroughVehicle(other);
+        return other.isCollidable(this) && !this.isConnectedThroughVehicle(other);
     }
 
     /**
@@ -2755,7 +2766,7 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
      * 
      * @see #collidesWith
      */
-    public boolean isCollidable() {
+    public boolean isCollidable(@Nullable Entity entity) {
         return false;
     }
 
@@ -4002,7 +4013,6 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
         try (ErrorReporter.Logging logging = new ErrorReporter.Logging(this.getErrorReporterContext(), LOGGER)) {
             NbtWriteView nbtWriteView = NbtWriteView.create(logging, original.getRegistryManager());
             original.writeData(nbtWriteView);
-            nbtWriteView.remove("Dimension");
             this.readData(NbtReadView.create(logging, this.getRegistryManager(), nbtWriteView.getNbt()));
         }
 
@@ -4985,7 +4995,7 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
     }
 
     protected int getBurningDuration() {
-        return 1;
+        return 0;
     }
 
     /**

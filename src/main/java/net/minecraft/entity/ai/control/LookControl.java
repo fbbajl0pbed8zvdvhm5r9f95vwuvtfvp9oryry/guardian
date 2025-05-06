@@ -2,7 +2,6 @@ package net.minecraft.entity.ai.control;
 
 import java.util.Optional;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -28,11 +27,11 @@ public class LookControl implements Control {
     }
 
     public void lookAt(Entity entity) {
-        this.lookAt(entity.getX(), getLookingHeightFor(entity), entity.getZ());
+        this.lookAt(entity.getX(), entity.getEyeY(), entity.getZ());
     }
 
     public void lookAt(Entity entity, float maxYawChange, float maxPitchChange) {
-        this.lookAt(entity.getX(), getLookingHeightFor(entity), entity.getZ(), maxYawChange, maxPitchChange);
+        this.lookAt(entity.getX(), entity.getEyeY(), entity.getZ(), maxYawChange, maxPitchChange);
     }
 
     public void lookAt(double x, double y, double z) {
@@ -106,10 +105,6 @@ public class LookControl implements Control {
         return !(Math.abs(e) > 1.0E-5F) && !(Math.abs(d) > 1.0E-5F)
             ? Optional.empty()
             : Optional.of((float)(MathHelper.atan2(e, d) * 180.0F / (float)Math.PI) - 90.0F);
-    }
-
-    private static double getLookingHeightFor(Entity entity) {
-        return entity instanceof LivingEntity ? entity.getEyeY() : (entity.getBoundingBox().minY + entity.getBoundingBox().maxY) / 2.0;
     }
 }
 

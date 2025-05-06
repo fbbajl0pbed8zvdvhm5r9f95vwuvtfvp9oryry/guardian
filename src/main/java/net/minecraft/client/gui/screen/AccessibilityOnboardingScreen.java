@@ -157,7 +157,7 @@ public class AccessibilityOnboardingScreen extends Screen {
 
     @Override
     protected void renderPanoramaBackground(DrawContext context, float deltaTicks) {
-        ROTATING_PANORAMA_RENDERER.render(context, this.width, this.height, false);
+        this.client.gameRenderer.getRotatingPanoramaRenderer().render(context, this.width, this.height, false);
     }
 
     private void tickNarratorPrompt() {

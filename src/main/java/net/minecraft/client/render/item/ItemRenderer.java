@@ -57,7 +57,7 @@ public class ItemRenderer {
                 MatrixUtil.scale(entry.getPositionMatrix(), 0.75F);
             }
 
-            vertexConsumer = method_71138(vertexConsumers, layer, entry);
+            vertexConsumer = getSpecialItemGlintConsumer(vertexConsumers, layer, entry);
         } else {
             vertexConsumer = getItemGlintConsumer(vertexConsumers, layer, true, glint != ItemRenderState.Glint.NONE);
         }
@@ -69,18 +69,18 @@ public class ItemRenderer {
         return glint ? VertexConsumers.union(provider.getBuffer(RenderLayer.getArmorEntityGlint()), provider.getBuffer(layer)) : provider.getBuffer(layer);
     }
 
-    private static VertexConsumer method_71138(VertexConsumerProvider vertexConsumerProvider, RenderLayer renderLayer, MatrixStack.Entry entry) {
+    private static VertexConsumer getSpecialItemGlintConsumer(VertexConsumerProvider consumers, RenderLayer layer, MatrixStack.Entry matrix) {
         return VertexConsumers.union(
             new OverlayVertexConsumer(
-                vertexConsumerProvider.getBuffer(method_71139(renderLayer) ? RenderLayer.getGlintTranslucent() : RenderLayer.getGlint()), entry, 0.0078125F
+                consumers.getBuffer(useTranslucentGlint(layer) ? RenderLayer.getGlintTranslucent() : RenderLayer.getGlint()), matrix, 0.0078125F
             ),
-            vertexConsumerProvider.getBuffer(renderLayer)
+            consumers.getBuffer(layer)
         );
     }
 
     public static VertexConsumer getItemGlintConsumer(VertexConsumerProvider vertexConsumers, RenderLayer layer, boolean solid, boolean glint) {
         if (glint) {
-            return method_71139(layer)
+            return useTranslucentGlint(layer)
                 ? VertexConsumers.union(vertexConsumers.getBuffer(RenderLayer.getGlintTranslucent()), vertexConsumers.getBuffer(layer))
                 : VertexConsumers.union(
                     vertexConsumers.getBuffer(solid ? RenderLayer.getGlint() : RenderLayer.getEntityGlint()), vertexConsumers.getBuffer(layer)
@@ -90,7 +90,7 @@ public class ItemRenderer {
         }
     }
 
-    private static boolean method_71139(RenderLayer renderLayer) {
+    private static boolean useTranslucentGlint(RenderLayer renderLayer) {
         return MinecraftClient.isFabulousGraphicsOrBetter() && renderLayer == TexturedRenderLayers.getItemEntityTranslucentCull();
     }
 
@@ -149,6 +149,7 @@ public class ItemRenderer {
     ) {
         this.itemModelManager.clearAndUpdate(this.itemRenderState, stack, displayContext, world, entity, seed);
         this.itemRenderState.render(matrices, vertexConsumers, light, overlay);
+        this.itemRenderState.clearModelKey();
     }
 }
 

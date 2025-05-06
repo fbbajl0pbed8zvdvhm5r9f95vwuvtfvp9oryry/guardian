@@ -77,7 +77,11 @@ public class TestBootstrap {
 
             LevelStorage.Session session = LevelStorage.create(Paths.get(string)).createSessionWithoutSymlinkCheck("gametestworld");
             ResourcePackManager resourcePackManager = VanillaDataPackProvider.createManager(session);
-            MinecraftServer.startServer(thread -> TestServer.create(thread, session, resourcePackManager, get(optionSet, TESTS), optionSet.has(VERIFY)));
+            MinecraftServer.startServer(thread -> {
+                TestServer testServer = TestServer.create(thread, session, resourcePackManager, get(optionSet, TESTS), optionSet.has(VERIFY));
+                TestManager.INSTANCE.startTicking();
+                return testServer;
+            });
         }
     }
 

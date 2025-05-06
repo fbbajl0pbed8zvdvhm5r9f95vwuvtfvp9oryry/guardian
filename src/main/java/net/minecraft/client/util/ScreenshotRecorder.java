@@ -16,6 +16,7 @@ import net.minecraft.text.ClickEvent;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Util;
+import net.minecraft.util.math.ColorHelper;
 import org.slf4j.Logger;
 
 /**
@@ -28,12 +29,15 @@ public class ScreenshotRecorder {
     public static final String SCREENSHOTS_DIRECTORY = "screenshots";
 
     public static void saveScreenshot(File gameDirectory, Framebuffer framebuffer, Consumer<Text> messageReceiver) {
-        saveScreenshot(gameDirectory, null, framebuffer, messageReceiver);
+        saveScreenshot(gameDirectory, null, framebuffer, 1, messageReceiver);
     }
 
-    public static void saveScreenshot(File gameDirectory, @Nullable String fileName, Framebuffer framebuffer, Consumer<Text> messageReceiver) {
+    public static void saveScreenshot(
+        File gameDirectory, @Nullable String fileName, Framebuffer framebuffer, int downscaleFactor, Consumer<Text> messageReceiver
+    ) {
         takeScreenshot(
             framebuffer,
+            downscaleFactor,
             image -> {
                 File file2 = new File(gameDirectory, "screenshots");
                 file2.mkdir();
@@ -64,6 +68,10 @@ public class ScreenshotRecorder {
     }
 
     public static void takeScreenshot(Framebuffer framebuffer, Consumer<NativeImage> callback) {
+        takeScreenshot(framebuffer, 1, callback);
+    }
+
+    public static void takeScreenshot(Framebuffer framebuffer, int downscaleFactor, Consumer<NativeImage> callback) {
         int i = framebuffer.textureWidth;
         int j = framebuffer.textureHeight;
         GpuTexture gpuTexture = framebuffer.getColorAttachment();
@@ -71,24 +79,57 @@ public class ScreenshotRecorder {
             throw new IllegalStateException("Tried to capture screenshot of an incomplete framebuffer");
         }
 
-        GpuBuffer gpuBuffer = RenderSystem.getDevice().createBuffer(() -> "Screenshot buffer", 9, i * j * gpuTexture.getFormat().pixelSize());
-        CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
-        RenderSystem.getDevice().createCommandEncoder().copyTextureToBuffer(gpuTexture, gpuBuffer, 0, () -> {
-            try (GpuBuffer.MappedView mappedView = commandEncoder.mapBuffer(gpuBuffer, true, false)) {
-                NativeImage nativeImage = new NativeImage(i, j, false);
+        if (i % downscaleFactor == 0 && j % downscaleFactor == 0) {
+            GpuBuffer gpuBuffer = RenderSystem.getDevice().createBuffer(() -> "Screenshot buffer", 9, i * j * gpuTexture.getFormat().pixelSize());
+            CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
+            RenderSystem.getDevice()
+                .createCommandEncoder()
+                .copyTextureToBuffer(
+                    gpuTexture,
+                    gpuBuffer,
+                    0,
+                    () -> {
+                        try (GpuBuffer.MappedView mappedView = commandEncoder.mapBuffer(gpuBuffer, true, false)) {
+                            int l = j / downscaleFactor;
+                            int m = i / downscaleFactor;
+                            NativeImage nativeImage = new NativeImage(m, l, false);
 
-                for (int k = 0; k < j; k++) {
-                    for (int l = 0; l < i; l++) {
-                        int m = mappedView.data().getInt((l + k * i) * gpuTexture.getFormat().pixelSize());
-                        nativeImage.setColor(l, j - k - 1, m | 0xFF000000);
-                    }
-                }
+                            for (int n = 0; n < l; n++) {
+                                for (int o = 0; o < m; o++) {
+                                    if (downscaleFactor == 1) {
+                                        int p = mappedView.data().getInt((o + n * i) * gpuTexture.getFormat().pixelSize());
+                                        nativeImage.setColor(o, j - n - 1, p | 0xFF000000);
+                                    } else {
+                                        int q = 0;
+                                        int r = 0;
+                                        int s = 0;
 
-                callback.accept(nativeImage);
-            }
+                                        for (int t = 0; t < downscaleFactor; t++) {
+                                            for (int u = 0; u < downscaleFactor; u++) {
+                                                int v = mappedView.data()
+                                                    .getInt((o * downscaleFactor + t + (n * downscaleFactor + u) * i) * gpuTexture.getFormat().pixelSize());
+                                                q += ColorHelper.getRed(v);
+                                                r += ColorHelper.getGreen(v);
+                                                s += ColorHelper.getBlue(v);
+                                            }
+                                        }
 
-            gpuBuffer.close();
-        }, 0);
+                                        int w = downscaleFactor * downscaleFactor;
+                                        nativeImage.setColor(o, l - n - 1, ColorHelper.getArgb(255, q / w, r / w, s / w));
+                                    }
+                                }
+                            }
+
+                            callback.accept(nativeImage);
+                        }
+
+                        gpuBuffer.close();
+                    },
+                    0
+                );
+        } else {
+            throw new IllegalArgumentException("Image size is not divisible by downscale factor");
+        }
     }
 
     private static File getScreenshotFilename(File directory) {

@@ -1,4 +1,4 @@
-package net.minecraft.item;
+package net.minecraft.component.type;
 
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
@@ -22,22 +22,22 @@ import net.minecraft.util.dynamic.Codecs;
 import org.slf4j.Logger;
 
 /**
- * Checks if a block predicate stored inside {@link ItemStack}'s NBT
- * matches the block in a world. The predicate must be stored inside
- * the {@code key} sub NBT of the item stack.
+ * Stores a list of block predicates to match against a given
+ * block in a world.
  * 
  * <p>The result is cached to reduce cost for successive lookups
  * on the same block.
  * 
- * @apiNote This is used to implement checks for restrictions specified
- * using {@code CanPlaceOn} or {@code CanDestroy}.
+ * @apiNote This class is used to store the data and implement
+ * the functionality of the {@code minecraft:can_place_on} and
+ * {@code minecraft:can_break} components.
  */
-public class BlockPredicatesChecker {
+public class BlockPredicatesComponent {
     private static final Logger LOGGER = LogUtils.getLogger();
-    public static final Codec<BlockPredicatesChecker> CODEC = Codecs.listOrSingle(BlockPredicate.CODEC, Codecs.nonEmptyList(BlockPredicate.CODEC.listOf()))
-        .xmap(BlockPredicatesChecker::new, checker -> checker.predicates);
-    public static final PacketCodec<RegistryByteBuf, BlockPredicatesChecker> PACKET_CODEC = PacketCodec.tuple(
-        BlockPredicate.PACKET_CODEC.collect(PacketCodecs.toList()), blockPredicatesChecker -> blockPredicatesChecker.predicates, BlockPredicatesChecker::new
+    public static final Codec<BlockPredicatesComponent> CODEC = Codecs.listOrSingle(BlockPredicate.CODEC, Codecs.nonEmptyList(BlockPredicate.CODEC.listOf()))
+        .xmap(BlockPredicatesComponent::new, checker -> checker.predicates);
+    public static final PacketCodec<RegistryByteBuf, BlockPredicatesComponent> PACKET_CODEC = PacketCodec.tuple(
+        BlockPredicate.PACKET_CODEC.collect(PacketCodecs.toList()), blockPredicatesChecker -> blockPredicatesChecker.predicates, BlockPredicatesComponent::new
     );
     public static final Text CAN_BREAK_TEXT = Text.translatable("item.canBreak").formatted(Formatting.GRAY);
     public static final Text CAN_PLACE_TEXT = Text.translatable("item.canPlace").formatted(Formatting.GRAY);
@@ -50,7 +50,7 @@ public class BlockPredicatesChecker {
     private boolean lastResult;
     private boolean nbtAware;
 
-    public BlockPredicatesChecker(List<BlockPredicate> predicates) {
+    public BlockPredicatesComponent(List<BlockPredicate> predicates) {
         this.predicates = predicates;
     }
 
@@ -86,7 +86,7 @@ public class BlockPredicatesChecker {
     }
 
     /**
-     * {@return true if any of the predicates in the {@code stack}'s NBT
+     * {@return true if any of the predicates in this component
      * matched against the block at {@code pos}, false otherwise}
      */
     public boolean check(CachedBlockPosition cachedPos) {
@@ -140,7 +140,7 @@ public class BlockPredicatesChecker {
         if (this == o) {
             return true;
         } else {
-            return o instanceof BlockPredicatesChecker blockPredicatesChecker ? this.predicates.equals(blockPredicatesChecker.predicates) : false;
+            return o instanceof BlockPredicatesComponent blockPredicatesComponent ? this.predicates.equals(blockPredicatesComponent.predicates) : false;
         }
     }
 

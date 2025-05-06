@@ -35,6 +35,8 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
@@ -59,14 +61,19 @@ public class HappyGhastEntity extends AnimalEntity {
     public static final int field_59687 = 600;
     public static final int field_59688 = 4;
     private static final float field_59691 = 0.09F;
+    private static final int field_60551 = 10;
+    private static final int field_60552 = 5;
     public static final float field_59689 = 2.0F;
     public static final Predicate<ItemStack> FOOD_PREDICATE = stack -> stack.isIn(ItemTags.HAPPY_GHAST_FOOD);
     private int ropeRemovalTimer = 0;
+    private int stillTimeout = 0;
     private static final TrackedData<Boolean> HAS_ROPES = DataTracker.registerData(HappyGhastEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    private static final TrackedData<Boolean> STAYING_STILL = DataTracker.registerData(HappyGhastEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    private static final float field_60550 = 1.0F;
 
     public HappyGhastEntity(EntityType<? extends HappyGhastEntity> entityType, World world) {
         super(entityType, world);
-        this.moveControl = new GhastEntity.GhastMoveControl(this, true, 0.09F);
+        this.moveControl = new GhastEntity.GhastMoveControl(this, true, 0.09F, this::shouldStayStill);
         this.lookControl = new HappyGhastEntity.HappyGhastLookControl();
     }
 
@@ -92,7 +99,7 @@ public class HappyGhastEntity extends AnimalEntity {
     }
 
     private void initAdultHappyGhast() {
-        this.moveControl = new GhastEntity.GhastMoveControl(this, true, 0.09F);
+        this.moveControl = new GhastEntity.GhastMoveControl(this, true, 0.09F, this::shouldStayStill);
         this.lookControl = new HappyGhastEntity.HappyGhastLookControl();
         this.navigation = this.createNavigation(this.getWorld());
         if (this.getWorld() instanceof ServerWorld serverWorld) {
@@ -107,6 +114,7 @@ public class HappyGhastEntity extends AnimalEntity {
         this.moveControl = new FlightMoveControl(this, 180, true);
         this.lookControl = new LookControl(this);
         this.navigation = this.createGhastlingNavigation(this.getWorld());
+        this.stillTimeout = 0;
         this.clearGoals(goal -> true);
     }
 
@@ -129,6 +137,11 @@ public class HappyGhastEntity extends AnimalEntity {
             .add(EntityAttributes.MOVEMENT_SPEED, 0.05)
             .add(EntityAttributes.FOLLOW_RANGE, 16.0)
             .add(EntityAttributes.CAMERA_DISTANCE, 8.0);
+    }
+
+    @Override
+    protected float clampScale(float scale) {
+        return Math.min(scale, 1.0F);
     }
 
     @Override
@@ -308,7 +321,7 @@ public class HappyGhastEntity extends AnimalEntity {
     @Nullable
     @Override
     public LivingEntity getControllingPassenger() {
-        return !this.isAiDisabled() && !this.hasPlayerOnTop() && this.getFirstPassenger() instanceof PlayerEntity playerEntity
+        return this.isWearingBodyArmor() && !this.isAiDisabled() && !this.shouldStayStill() && this.getFirstPassenger() instanceof PlayerEntity playerEntity
             ? playerEntity
             : super.getControllingPassenger();
     }
@@ -365,6 +378,15 @@ public class HappyGhastEntity extends AnimalEntity {
 
     @Override
     protected void mobTick(ServerWorld world) {
+        if (this.stillTimeout > 0) {
+            this.stillTimeout--;
+        }
+
+        if (this.stillTimeout < 5 && this.hasPlayerOnTop()) {
+            this.stillTimeout = 10;
+        }
+
+        this.syncStayingStill();
         if (this.isBaby()) {
             Profiler profiler = Profilers.get();
             profiler.push("happyGhastBrain");
@@ -375,6 +397,7 @@ public class HappyGhastEntity extends AnimalEntity {
             profiler.pop();
         }
 
+        this.setAlwaysSyncAbsolute(this.shouldStayStill());
         this.updatePositionTarget();
         if (this.ropeRemovalTimer > 0) {
             this.ropeRemovalTimer--;
@@ -423,6 +446,7 @@ public class HappyGhastEntity extends AnimalEntity {
     protected void initDataTracker(DataTracker.Builder builder) {
         super.initDataTracker(builder);
         builder.add(HAS_ROPES, false);
+        builder.add(STAYING_STILL, false);
     }
 
     private void setHasRopes(boolean hasRopes) {
@@ -431,6 +455,14 @@ public class HappyGhastEntity extends AnimalEntity {
 
     public boolean hasRopes() {
         return this.dataTracker.get(HAS_ROPES);
+    }
+
+    private void syncStayingStill() {
+        this.dataTracker.set(STAYING_STILL, this.stillTimeout > 0);
+    }
+
+    public boolean isStayingStill() {
+        return this.dataTracker.get(STAYING_STILL);
     }
 
     @Override
@@ -466,7 +498,23 @@ public class HappyGhastEntity extends AnimalEntity {
         }
     }
 
-    public boolean hasPlayerOnTop() {
+    @Override
+    public void writeCustomData(WriteView view) {
+        super.writeCustomData(view);
+        view.putInt("still_timeout", this.stillTimeout);
+    }
+
+    @Override
+    public void readCustomData(ReadView view) {
+        super.readCustomData(view);
+        this.stillTimeout = view.getInt("still_timeout", 0);
+    }
+
+    public boolean shouldStayStill() {
+        return this.isStayingStill() || this.stillTimeout > 0;
+    }
+
+    private boolean hasPlayerOnTop() {
         Box box = this.getBoundingBox();
         Box box2 = new Box(box.minX - 1.0, box.maxY, box.minZ - 1.0, box.maxX + 1.0, box.maxY + box.getLengthY() / 2.0, box.maxZ + 1.0);
 
@@ -485,8 +533,12 @@ public class HappyGhastEntity extends AnimalEntity {
     }
 
     @Override
-    public boolean isCollidable() {
-        return !this.isBaby() && this.hasPlayerOnTop();
+    public boolean isCollidable(@Nullable Entity entity) {
+        if (this.isBaby()) {
+            return false;
+        } else {
+            return this.getWorld().isClient() && entity instanceof PlayerEntity ? entity.getPos().y >= this.getBoundingBox().maxY : this.shouldStayStill();
+        }
     }
 
     @Override
@@ -531,7 +583,7 @@ public class HappyGhastEntity extends AnimalEntity {
 
         @Override
         public void tick() {
-            if (HappyGhastEntity.this.hasPlayerOnTop()) {
+            if (HappyGhastEntity.this.shouldStayStill()) {
                 float f = getYawToSubtract(HappyGhastEntity.this.getYaw());
                 HappyGhastEntity.this.setYaw(HappyGhastEntity.this.getYaw() - f);
                 HappyGhastEntity.this.setHeadYaw(HappyGhastEntity.this.getYaw());
@@ -568,7 +620,7 @@ public class HappyGhastEntity extends AnimalEntity {
 
         @Override
         public boolean canStart() {
-            return !HappyGhastEntity.this.hasPlayerOnTop() && super.canStart();
+            return !HappyGhastEntity.this.shouldStayStill() && super.canStart();
         }
     }
 }

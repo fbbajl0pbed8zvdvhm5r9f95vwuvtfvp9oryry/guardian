@@ -58,7 +58,7 @@ public class ChatScreen extends Screen {
         this.chatField.setText(this.originalChatText);
         this.chatField.setChangedListener(this::onChatFieldUpdate);
         this.chatField.setFocusUnlocked(false);
-        this.addSelectableChild(this.chatField);
+        this.addDrawableChild(this.chatField);
         this.chatInputSuggestor = new ChatInputSuggestor(this.client, this, this.chatField, this.textRenderer, false, false, 1, 10, true, -805306368);
         this.chatInputSuggestor.setCanLeave(false);
         this.chatInputSuggestor.refresh();
@@ -188,7 +188,7 @@ public class ChatScreen extends Screen {
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         context.fill(2, this.height - 14, this.width - 2, this.height - 2, this.client.options.getTextBackgroundColor(Integer.MIN_VALUE));
         this.client.inGameHud.getChatHud().render(context, this.client.inGameHud.getTicks(), mouseX, mouseY, true);
-        this.chatField.render(context, mouseX, mouseY, deltaTicks);
+        super.render(context, mouseX, mouseY, deltaTicks);
         this.chatInputSuggestor.render(context, mouseX, mouseY);
         MessageIndicator messageIndicator = this.client.inGameHud.getChatHud().getIndicatorAt(mouseX, mouseY);
         if (messageIndicator != null && messageIndicator.text() != null) {

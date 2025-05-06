@@ -152,7 +152,7 @@ public class PufferfishEntity extends FishEntity {
         int i = this.getPuffState();
         if (player instanceof ServerPlayerEntity serverPlayerEntity
             && i > 0
-            && player.damage(serverPlayerEntity.getServerWorld(), this.getDamageSources().mobAttack(this), 1 + i)) {
+            && player.damage(serverPlayerEntity.getWorld(), this.getDamageSources().mobAttack(this), 1 + i)) {
             if (!this.isSilent()) {
                 serverPlayerEntity.networkHandler
                     .sendPacket(new GameStateChangeS2CPacket(GameStateChangeS2CPacket.PUFFERFISH_STING, GameStateChangeS2CPacket.DEMO_OPEN_SCREEN));

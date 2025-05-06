@@ -24,8 +24,8 @@ import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.option.Perspective;
 import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.RenderTickCounter;
+import net.minecraft.client.texture.MissingSprite;
 import net.minecraft.client.texture.Sprite;
-import net.minecraft.client.texture.StatusEffectSpriteManager;
 import net.minecraft.client.util.Window;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.EquippableComponent;
@@ -40,6 +40,7 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.HungerManager;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.scoreboard.Scoreboard;
@@ -479,7 +480,6 @@ public class InGameHud {
         if (!collection.isEmpty() && (this.client.currentScreen == null || !this.client.currentScreen.shouldHideStatusEffectHud())) {
             int i = 0;
             int j = 0;
-            StatusEffectSpriteManager statusEffectSpriteManager = this.client.getStatusEffectSpriteManager();
 
             for (StatusEffectInstance statusEffectInstance : Ordering.natural().reverse().sortedCopy(collection)) {
                 RegistryEntry<StatusEffect> registryEntry = statusEffectInstance.getEffectType();
@@ -513,12 +513,14 @@ public class InGameHud {
                         }
                     }
 
-                    context.drawSpriteStretched(
-                        RenderPipelines.GUI_TEXTURED, statusEffectSpriteManager.getSprite(registryEntry), k + 3, l + 3, 18, 18, ColorHelper.getWhite(f)
-                    );
+                    context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, getEffectTexture(registryEntry), k + 3, l + 3, 18, 18, ColorHelper.getWhite(f));
                 }
             }
         }
+    }
+
+    public static Identifier getEffectTexture(RegistryEntry<StatusEffect> effect) {
+        return effect.getKey().map(RegistryKey::getValue).map(id -> id.withPrefixedPath("mob_effect/")).orElseGet(MissingSprite::getMissingSpriteId);
     }
 
     private void renderMainHud(DrawContext context, RenderTickCounter tickCounter) {

@@ -209,7 +209,7 @@ public abstract class RenderPhase {
                 TextureManager textureManager = MinecraftClient.getInstance().getTextureManager();
                 AbstractTexture abstractTexture = textureManager.getTexture(id);
                 abstractTexture.setUseMipmaps(mipmap);
-                RenderSystem.setShaderTexture(0, abstractTexture.getGlTexture());
+                RenderSystem.setShaderTexture(0, abstractTexture.getGlTextureView());
             }, () -> {});
             this.id = Optional.of(id);
             this.mipmap = mipmap;
@@ -252,7 +252,7 @@ public abstract class RenderPhase {
                     TextureManager textureManager = MinecraftClient.getInstance().getTextureManager();
                     AbstractTexture abstractTexture = textureManager.getTexture(textureEntry.id);
                     abstractTexture.setUseMipmaps(textureEntry.mipmap);
-                    RenderSystem.setShaderTexture(i, abstractTexture.getGlTexture());
+                    RenderSystem.setShaderTexture(i, abstractTexture.getGlTextureView());
                 }
             }, () -> {});
             this.id = textures.isEmpty() ? Optional.empty() : Optional.of(textures.getFirst().id);

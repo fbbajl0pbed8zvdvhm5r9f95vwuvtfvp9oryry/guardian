@@ -4,7 +4,6 @@ import com.google.common.collect.Maps;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.component.ComponentType;
@@ -22,7 +21,6 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
-import net.minecraft.util.Uuids;
 import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -59,9 +57,7 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
     private float radiusOnUse = 0.0F;
     private float radiusGrowth = 0.0F;
     @Nullable
-    private LivingEntity owner;
-    @Nullable
-    private UUID ownerUuid;
+    private LazyEntityReference<LivingEntity> owner;
 
     public AreaEffectCloudEntity(EntityType<? extends AreaEffectCloudEntity> entityType, World world) {
         super(entityType, world);
@@ -306,21 +302,12 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
     }
 
     public void setOwner(@Nullable LivingEntity owner) {
-        this.owner = owner;
-        this.ownerUuid = owner == null ? null : owner.getUuid();
+        this.owner = owner != null ? new LazyEntityReference<>(owner) : null;
     }
 
     @Nullable
     public LivingEntity getOwner() {
-        if (this.owner != null && !this.owner.isRemoved()) {
-            return this.owner;
-        }
-
-        if (this.ownerUuid != null && this.getWorld() instanceof ServerWorld serverWorld) {
-            this.owner = serverWorld.getEntity(this.ownerUuid) instanceof LivingEntity livingEntity ? livingEntity : null;
-        }
-
-        return this.owner;
+        return LazyEntityReference.resolve(this.owner, this.getWorld(), LivingEntity.class);
     }
 
     @Override
@@ -333,7 +320,7 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
         this.radiusOnUse = view.getFloat("RadiusOnUse", 0.0F);
         this.radiusGrowth = view.getFloat("RadiusPerTick", 0.0F);
         this.setRadius(view.getFloat("Radius", 3.0F));
-        this.ownerUuid = view.read("Owner", Uuids.INT_STREAM_CODEC).orElse(null);
+        this.owner = LazyEntityReference.fromData(view, "Owner");
         this.setParticleType(view.read("custom_particle", ParticleTypes.TYPE_CODEC).orElse(null));
         this.setPotionContents(view.read("potion_contents", PotionContentsComponent.CODEC).orElse(PotionContentsComponent.DEFAULT));
         this.potionDurationScale = view.getFloat("potion_duration_scale", 1.0F);
@@ -350,7 +337,7 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
         view.putFloat("RadiusPerTick", this.radiusGrowth);
         view.putFloat("Radius", this.getRadius());
         view.putNullable("custom_particle", ParticleTypes.TYPE_CODEC, this.customParticle);
-        view.putNullable("Owner", Uuids.INT_STREAM_CODEC, this.ownerUuid);
+        LazyEntityReference.writeData(this.owner, view, "Owner");
         if (!this.potionContentsComponent.equals(PotionContentsComponent.DEFAULT)) {
             view.put("potion_contents", PotionContentsComponent.CODEC, this.potionContentsComponent);
         }

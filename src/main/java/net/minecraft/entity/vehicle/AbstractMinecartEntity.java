@@ -28,6 +28,7 @@ import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.entity.passive.WanderingTraderEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.resource.featuretoggle.FeatureFlags;
 import net.minecraft.server.world.ServerWorld;
@@ -332,6 +333,13 @@ public abstract class AbstractMinecartEntity extends VehicleEntity {
     @Override
     public PositionInterpolator getInterpolator() {
         return this.controller.getInterpolator();
+    }
+
+    @Override
+    public void onSpawnPacket(EntitySpawnS2CPacket packet) {
+        super.onSpawnPacket(packet);
+        Vec3d vec3d = this.getVelocity();
+        this.controller.setLerpTargetVelocity(vec3d.x, vec3d.y, vec3d.z);
     }
 
     @Override

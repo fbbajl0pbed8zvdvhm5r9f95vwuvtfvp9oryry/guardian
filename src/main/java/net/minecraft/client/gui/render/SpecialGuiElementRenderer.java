@@ -1,9 +1,11 @@
 package net.minecraft.client.gui.render;
 
+import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.ProjectionType;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.textures.TextureFormat;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -23,9 +25,13 @@ public abstract class SpecialGuiElementRenderer<T extends SpecialGuiElementRende
     private static final Matrix3x2f POSE_MATRIX = new Matrix3x2f();
     protected final VertexConsumerProvider.Immediate vertexConsumers;
     @Nullable
-    private GpuTexture outputColorTextureOverride;
+    private GpuTexture texture;
     @Nullable
-    private GpuTexture outputDepthTextureOverride;
+    private GpuTextureView textureView;
+    @Nullable
+    private GpuTexture depthTexture;
+    @Nullable
+    private GpuTextureView depthTextureView;
     private final ProjectionMatrix2 projectionMatrix = new ProjectionMatrix2("PIP - " + this.getClass().getSimpleName(), -1000.0F, 1000.0F, true);
 
     protected SpecialGuiElementRenderer(VertexConsumerProvider.Immediate vertexConsumers) {
@@ -36,8 +42,8 @@ public abstract class SpecialGuiElementRenderer<T extends SpecialGuiElementRende
         int i = (elementState.x2() - elementState.x1()) * windowScaleFactor;
         int j = (elementState.y2() - elementState.y1()) * windowScaleFactor;
         this.prepareTextures(i, j);
-        RenderSystem.outputColorTextureOverride = this.outputColorTextureOverride;
-        RenderSystem.outputDepthTextureOverride = this.outputDepthTextureOverride;
+        RenderSystem.outputColorTextureOverride = this.textureView;
+        RenderSystem.outputDepthTextureOverride = this.depthTextureView;
         MatrixStack matrixStack = new MatrixStack();
         matrixStack.translate(i / 2.0F, this.getYOffset(j, windowScaleFactor), 0.0F);
         float f = windowScaleFactor * elementState.scale();
@@ -49,7 +55,7 @@ public abstract class SpecialGuiElementRenderer<T extends SpecialGuiElementRende
         guiState.forceAddSimpleElementToCurrentLayer(
             new TexturedQuadGuiElementRenderState(
                 RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
-                TextureSetup.withoutGlTexture(this.outputColorTextureOverride),
+                TextureSetup.withoutGlTexture(this.textureView),
                 POSE_MATRIX,
                 elementState.x1(),
                 elementState.y1(),
@@ -67,23 +73,27 @@ public abstract class SpecialGuiElementRenderer<T extends SpecialGuiElementRende
     }
 
     private void prepareTextures(int width, int height) {
-        if (this.outputColorTextureOverride != null
-            && (this.outputColorTextureOverride.getWidth(0) != width || this.outputColorTextureOverride.getHeight(0) != height)) {
-            this.outputColorTextureOverride.close();
-            this.outputColorTextureOverride = null;
-            this.outputDepthTextureOverride.close();
-            this.outputDepthTextureOverride = null;
+        if (this.texture != null && (this.texture.getWidth(0) != width || this.texture.getHeight(0) != height)) {
+            this.texture.close();
+            this.texture = null;
+            this.textureView.close();
+            this.textureView = null;
+            this.depthTexture.close();
+            this.depthTexture = null;
+            this.depthTextureView.close();
+            this.depthTextureView = null;
         }
 
-        if (this.outputColorTextureOverride == null) {
-            this.outputColorTextureOverride = RenderSystem.getDevice()
-                .createTexture(() -> "UI " + this.getName() + " texture", 12, TextureFormat.RGBA8, width, height, 1);
-            this.outputColorTextureOverride.setTextureFilter(FilterMode.NEAREST, false);
-            this.outputDepthTextureOverride = RenderSystem.getDevice()
-                .createTexture(() -> "UI " + this.getName() + " depth texture", 8, TextureFormat.DEPTH32, width, height, 1);
+        GpuDevice gpuDevice = RenderSystem.getDevice();
+        if (this.texture == null) {
+            this.texture = gpuDevice.createTexture(() -> "UI " + this.getName() + " texture", 12, TextureFormat.RGBA8, width, height, 1, 1);
+            this.texture.setTextureFilter(FilterMode.NEAREST, false);
+            this.textureView = gpuDevice.createTextureView(this.texture);
+            this.depthTexture = gpuDevice.createTexture(() -> "UI " + this.getName() + " depth texture", 8, TextureFormat.DEPTH32, width, height, 1, 1);
+            this.depthTextureView = gpuDevice.createTextureView(this.depthTexture);
         }
 
-        RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(this.outputColorTextureOverride, 0, this.outputDepthTextureOverride, 1.0);
+        gpuDevice.createCommandEncoder().clearColorAndDepthTextures(this.texture, 0, this.depthTexture, 1.0);
         RenderSystem.setProjectionMatrix(this.projectionMatrix.set(width, height), ProjectionType.ORTHOGRAPHIC);
     }
 
@@ -93,12 +103,20 @@ public abstract class SpecialGuiElementRenderer<T extends SpecialGuiElementRende
 
     @Override
     public void close() {
-        if (this.outputColorTextureOverride != null) {
-            this.outputColorTextureOverride.close();
+        if (this.texture != null) {
+            this.texture.close();
         }
 
-        if (this.outputDepthTextureOverride != null) {
-            this.outputDepthTextureOverride.close();
+        if (this.textureView != null) {
+            this.textureView.close();
+        }
+
+        if (this.depthTexture != null) {
+            this.depthTexture.close();
+        }
+
+        if (this.depthTextureView != null) {
+            this.depthTextureView.close();
         }
 
         this.projectionMatrix.close();

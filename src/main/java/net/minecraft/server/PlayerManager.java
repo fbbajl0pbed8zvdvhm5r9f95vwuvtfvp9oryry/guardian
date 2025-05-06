@@ -326,7 +326,7 @@ public abstract class PlayerManager {
     }
 
     public void remove(ServerPlayerEntity player) {
-        ServerWorld serverWorld = player.getServerWorld();
+        ServerWorld serverWorld = player.getWorld();
         player.incrementStat(Stats.LEAVE_GAME);
         this.savePlayerData(player);
         if (player.hasVehicle()) {
@@ -418,7 +418,7 @@ public abstract class PlayerManager {
 
     public ServerPlayerEntity respawnPlayer(ServerPlayerEntity player, boolean alive, Entity.RemovalReason removalReason) {
         this.players.remove(player);
-        player.getServerWorld().removePlayer(player, removalReason);
+        player.getWorld().removePlayer(player, removalReason);
         TeleportTarget teleportTarget = player.getRespawnTarget(!alive, TeleportTarget.NO_OP);
         ServerWorld serverWorld = teleportTarget.world();
         ServerPlayerEntity serverPlayerEntity = new ServerPlayerEntity(this.server, serverWorld, player.getGameProfile(), player.getClientOptions());
@@ -442,7 +442,7 @@ public abstract class PlayerManager {
         }
 
         byte b = alive ? PlayerRespawnS2CPacket.KEEP_ATTRIBUTES : 0;
-        ServerWorld serverWorld2 = serverPlayerEntity.getServerWorld();
+        ServerWorld serverWorld2 = serverPlayerEntity.getWorld();
         WorldProperties worldProperties = serverWorld2.getLevelProperties();
         serverPlayerEntity.networkHandler.sendPacket(new PlayerRespawnS2CPacket(serverPlayerEntity.createCommonPlayerSpawnInfo(serverWorld2), b));
         serverPlayerEntity.networkHandler

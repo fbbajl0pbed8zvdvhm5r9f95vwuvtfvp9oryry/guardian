@@ -197,10 +197,10 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
             Items.YELLOW_HARNESS,
             Items.WHITE_HARNESS
         );
-        this.offerDyeableRecipes(list, list2, "wool");
-        this.offerDyeableRecipes(list, list3, "bed");
-        this.offerDyeableRecipes(list, list4, "carpet");
-        this.offerDyeableRecipes(list, list5, "harness");
+        this.offerDyeableRecipes(list, list2, "wool", RecipeCategory.BUILDING_BLOCKS);
+        this.offerDyeableRecipes(list, list3, "bed_dye", RecipeCategory.DECORATIONS);
+        this.offerDyeableRecipes(list, list4, "carpet_dye", RecipeCategory.DECORATIONS);
+        this.offerDyeableRecipes(list, list5, "harness_dye", RecipeCategory.COMBAT);
         this.offerCarpetRecipe(Blocks.BLACK_CARPET, Blocks.BLACK_WOOL);
         this.offerBedRecipe(Items.BLACK_BED, Blocks.BLACK_WOOL);
         this.offerBannerRecipe(Items.BLACK_BANNER, Blocks.BLACK_WOOL);

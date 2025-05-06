@@ -5,7 +5,7 @@ import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -127,14 +127,14 @@ public class WorldBorderRendering {
             RenderPipeline renderPipeline = RenderPipelines.RENDERTYPE_WORLD_BORDER;
             Framebuffer framebuffer = MinecraftClient.getInstance().getFramebuffer();
             Framebuffer framebuffer2 = MinecraftClient.getInstance().worldRenderer.getWeatherFramebuffer();
-            GpuTexture gpuTexture;
-            GpuTexture gpuTexture2;
+            GpuTextureView gpuTextureView;
+            GpuTextureView gpuTextureView2;
             if (framebuffer2 != null) {
-                gpuTexture = framebuffer2.getColorAttachment();
-                gpuTexture2 = framebuffer2.getDepthAttachment();
+                gpuTextureView = framebuffer2.getColorAttachmentView();
+                gpuTextureView2 = framebuffer2.getDepthAttachmentView();
             } else {
-                gpuTexture = framebuffer.getColorAttachment();
-                gpuTexture2 = framebuffer.getDepthAttachment();
+                gpuTextureView = framebuffer.getColorAttachmentView();
+                gpuTextureView2 = framebuffer.getDepthAttachmentView();
             }
 
             GpuBuffer gpuBuffer = this.indexBuffer.getIndexBuffer(6);
@@ -149,12 +149,12 @@ public class WorldBorderRendering {
 
             try (RenderPass renderPass = RenderSystem.getDevice()
                     .createCommandEncoder()
-                    .createRenderPass(() -> "World border", gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
+                    .createRenderPass(() -> "World border", gpuTextureView, OptionalInt.empty(), gpuTextureView2, OptionalDouble.empty())) {
                 renderPass.setPipeline(renderPipeline);
                 RenderSystem.bindDefaultUniforms(renderPass);
                 renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
                 renderPass.setIndexBuffer(gpuBuffer, this.indexBuffer.getIndexType());
-                renderPass.bindSampler("Sampler0", abstractTexture.getGlTexture());
+                renderPass.bindSampler("Sampler0", abstractTexture.getGlTextureView());
                 renderPass.setVertexBuffer(0, this.vertexBuffer);
                 ArrayList<RenderPass.RenderObject> arrayList = new ArrayList<>();
 

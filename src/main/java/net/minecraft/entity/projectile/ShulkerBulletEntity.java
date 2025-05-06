@@ -3,11 +3,11 @@ package net.minecraft.entity.projectile;
 import com.google.common.base.MoreObjects;
 import com.google.common.collect.Lists;
 import java.util.List;
-import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LazyEntityReference;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
@@ -36,15 +36,13 @@ import net.minecraft.world.event.GameEvent;
 public class ShulkerBulletEntity extends ProjectileEntity {
     private static final double field_30666 = 0.15;
     @Nullable
-    private Entity target;
+    private LazyEntityReference<Entity> target;
     @Nullable
     private Direction direction;
     private int stepCount;
     private double targetX;
     private double targetY;
     private double targetZ;
-    @Nullable
-    private UUID targetUuid;
 
     public ShulkerBulletEntity(EntityType<? extends ShulkerBulletEntity> entityType, World world) {
         super(entityType, world);
@@ -56,9 +54,9 @@ public class ShulkerBulletEntity extends ProjectileEntity {
         this.setOwner(owner);
         Vec3d vec3d = owner.getBoundingBox().getCenter();
         this.refreshPositionAndAngles(vec3d.x, vec3d.y, vec3d.z, this.getYaw(), this.getPitch());
-        this.target = target;
+        this.target = new LazyEntityReference<>(target);
         this.direction = Direction.UP;
-        this.changeTargetDirection(axis);
+        this.changeTargetDirection(axis, target);
     }
 
     @Override
@@ -88,7 +86,7 @@ public class ShulkerBulletEntity extends ProjectileEntity {
         this.targetY = view.getDouble("TYD", 0.0);
         this.targetZ = view.getDouble("TZD", 0.0);
         this.direction = view.read("Dir", Direction.INDEX_CODEC).orElse(null);
-        this.targetUuid = view.read("Target", Uuids.INT_STREAM_CODEC).orElse(null);
+        this.target = LazyEntityReference.fromData(view, "Target");
     }
 
     @Override
@@ -104,14 +102,14 @@ public class ShulkerBulletEntity extends ProjectileEntity {
         this.direction = direction;
     }
 
-    private void changeTargetDirection(@Nullable Direction.Axis axis) {
+    private void changeTargetDirection(@Nullable Direction.Axis axis, @Nullable Entity target) {
         double d = 0.5;
         BlockPos blockPos;
-        if (this.target == null) {
+        if (target == null) {
             blockPos = this.getBlockPos().down();
         } else {
-            d = this.target.getHeight() * 0.5;
-            blockPos = BlockPos.ofFloored(this.target.getX(), this.target.getY() + d, this.target.getZ());
+            d = target.getHeight() * 0.5;
+            blockPos = BlockPos.ofFloored(target.getX(), target.getY() + d, target.getZ());
         }
 
         double e = blockPos.getX() + 0.5;
@@ -193,16 +191,14 @@ public class ShulkerBulletEntity extends ProjectileEntity {
     @Override
     public void tick() {
         super.tick();
+        Entity entity = !this.getWorld().isClient() ? LazyEntityReference.resolve(this.target, this.getWorld(), Entity.class) : null;
         HitResult hitResult = null;
         if (!this.getWorld().isClient) {
-            if (this.target == null && this.targetUuid != null) {
-                this.target = ((ServerWorld)this.getWorld()).getEntity(this.targetUuid);
-                if (this.target == null) {
-                    this.targetUuid = null;
-                }
+            if (entity == null) {
+                this.target = null;
             }
 
-            if (this.target == null || !this.target.isAlive() || this.target instanceof PlayerEntity && this.target.isSpectator()) {
+            if (entity == null || !entity.isAlive() || entity instanceof PlayerEntity && entity.isSpectator()) {
                 this.applyGravity();
             } else {
                 this.targetX = MathHelper.clamp(this.targetX * 1.025, -1.0, 1.0);
@@ -230,11 +226,11 @@ public class ShulkerBulletEntity extends ProjectileEntity {
         if (this.getWorld().isClient) {
             this.getWorld()
                 .addParticleClient(ParticleTypes.END_ROD, this.getX() - vec3d2.x, this.getY() - vec3d2.y + 0.15, this.getZ() - vec3d2.z, 0.0, 0.0, 0.0);
-        } else if (this.target != null && !this.target.isRemoved()) {
+        } else if (entity != null) {
             if (this.stepCount > 0) {
                 this.stepCount--;
                 if (this.stepCount == 0) {
-                    this.changeTargetDirection(this.direction == null ? null : this.direction.getAxis());
+                    this.changeTargetDirection(this.direction == null ? null : this.direction.getAxis(), entity);
                 }
             }
 
@@ -242,13 +238,13 @@ public class ShulkerBulletEntity extends ProjectileEntity {
                 BlockPos blockPos = this.getBlockPos();
                 Direction.Axis axis = this.direction.getAxis();
                 if (this.getWorld().isTopSolid(blockPos.offset(this.direction), this)) {
-                    this.changeTargetDirection(axis);
+                    this.changeTargetDirection(axis, entity);
                 } else {
-                    BlockPos blockPos2 = this.target.getBlockPos();
+                    BlockPos blockPos2 = entity.getBlockPos();
                     if (axis == Direction.Axis.X && blockPos.getX() == blockPos2.getX()
                         || axis == Direction.Axis.Z && blockPos.getZ() == blockPos2.getZ()
                         || axis == Direction.Axis.Y && blockPos.getY() == blockPos2.getY()) {
-                        this.changeTargetDirection(axis);
+                        this.changeTargetDirection(axis, entity);
                     }
                 }
             }

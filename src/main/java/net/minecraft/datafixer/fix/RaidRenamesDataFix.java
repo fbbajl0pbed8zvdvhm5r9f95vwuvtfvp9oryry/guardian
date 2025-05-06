@@ -40,7 +40,8 @@ public class RaidRenamesDataFix extends DataFix {
             .renameField("PostRaidTicks", "post_raid_ticks")
             .renameField("TotalHealth", "total_health")
             .renameField("NumGroups", "group_count")
-            .renameField("Status", "status");
+            .renameField("Status", "status")
+            .renameField("HeroesOfTheVillage", "heroes_of_the_village");
     }
 }
 

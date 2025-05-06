@@ -138,6 +138,10 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
     private static final boolean DEFAULT_LEFT_HANDED = false;
     private static final boolean DEFAULT_NO_AI = false;
     protected static final Identifier RANDOM_SPAWN_BONUS_MODIFIER_ID = Identifier.ofVanilla("random_spawn_bonus");
+    public static final String DROP_CHANCES_KEY = "drop_chances";
+    public static final String LEFT_HANDED_KEY = "LeftHanded";
+    public static final String CAN_PICK_UP_LOOT_KEY = "CanPickUpLoot";
+    public static final String NO_AI_KEY = "NoAI";
     public int ambientSoundChance;
     protected int experiencePoints;
     protected LookControl lookControl;
@@ -468,6 +472,7 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         this.setUpwardSpeed(0.0F);
         this.setMovementSpeed(0.0F);
         this.setVelocity(0.0, 0.0, 0.0);
+        this.resetLeashMomentum();
     }
 
     @Override
@@ -1254,6 +1259,12 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
     @Override
     public Leashable.LeashData getLeashData() {
         return this.leashData;
+    }
+
+    private void resetLeashMomentum() {
+        if (this.leashData != null) {
+            this.leashData.momentum = 0.0;
+        }
     }
 
     @Override

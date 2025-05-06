@@ -1,5 +1,6 @@
 package net.minecraft.client.texture;
 
+import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.TextureFormat;
@@ -36,13 +37,17 @@ public class NativeImageBackedTexture extends AbstractTexture implements Dynamic
     }
 
     private void createTexture(Supplier<String> nameSupplier) {
-        this.glTexture = RenderSystem.getDevice().createTexture(nameSupplier, 5, TextureFormat.RGBA8, this.image.getWidth(), this.image.getHeight(), 1);
+        GpuDevice gpuDevice = RenderSystem.getDevice();
+        this.glTexture = gpuDevice.createTexture(nameSupplier, 5, TextureFormat.RGBA8, this.image.getWidth(), this.image.getHeight(), 1, 1);
         this.glTexture.setTextureFilter(FilterMode.NEAREST, false);
+        this.glTextureView = gpuDevice.createTextureView(this.glTexture);
     }
 
     private void createTexture(String name) {
-        this.glTexture = RenderSystem.getDevice().createTexture(name, 5, TextureFormat.RGBA8, this.image.getWidth(), this.image.getHeight(), 1);
+        GpuDevice gpuDevice = RenderSystem.getDevice();
+        this.glTexture = gpuDevice.createTexture(name, 5, TextureFormat.RGBA8, this.image.getWidth(), this.image.getHeight(), 1, 1);
         this.glTexture.setTextureFilter(FilterMode.NEAREST, false);
+        this.glTextureView = gpuDevice.createTextureView(this.glTexture);
     }
 
     public void upload() {

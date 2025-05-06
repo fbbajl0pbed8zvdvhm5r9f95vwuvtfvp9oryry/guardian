@@ -69,6 +69,7 @@ public class TooltipDisplayComponentFix extends DataFix {
                 dynamic = fixAndInlineComponent(dynamic, "minecraft:attribute_modifiers", "modifiers", set);
                 dynamic = fixAndInlineComponent(dynamic, "minecraft:enchantments", "levels", set);
                 dynamic = fixAndInlineComponent(dynamic, "minecraft:stored_enchantments", "levels", set);
+                dynamic = fixAndInlineComponent(dynamic, "minecraft:jukebox_playable", "song", set);
                 boolean bl = dynamic.get("minecraft:hide_tooltip").result().isPresent();
                 dynamic = dynamic.remove("minecraft:hide_tooltip");
                 boolean bl2 = dynamic.get("minecraft:hide_additional_tooltip").result().isPresent();

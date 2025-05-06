@@ -177,7 +177,6 @@ public class EntityTrackerEntry {
                     packet2 = new EntityS2CPacket.RotateAndMoveRelative(this.entity.getId(), (short)l, (short)m, (short)n, b, c, this.entity.isOnGround());
                     bl4 = true;
                     bl5 = true;
-                    this.entity.setAlwaysSyncAbsolute(false);
                 }
 
                 if (this.entity.velocityDirty || this.alwaysUpdateVelocity || this.entity instanceof LivingEntity && ((LivingEntity)this.entity).isGliding()) {
@@ -295,27 +294,18 @@ public class EntityTrackerEntry {
             sender.accept(new EntityTrackerUpdateS2CPacket(this.entity.getId(), this.changedEntries));
         }
 
-        boolean bl = this.alwaysUpdateVelocity;
-        if (this.entity instanceof LivingEntity) {
-            Collection<EntityAttributeInstance> collection = ((LivingEntity)this.entity).getAttributes().getAttributesToSend();
+        if (this.entity instanceof LivingEntity livingEntity) {
+            Collection<EntityAttributeInstance> collection = livingEntity.getAttributes().getAttributesToSend();
             if (!collection.isEmpty()) {
                 sender.accept(new EntityAttributesS2CPacket(this.entity.getId(), collection));
             }
-
-            if (((LivingEntity)this.entity).isGliding()) {
-                bl = true;
-            }
         }
 
-        if (bl && !(this.entity instanceof LivingEntity)) {
-            sender.accept(new EntityVelocityUpdateS2CPacket(this.entity.getId(), this.velocity));
-        }
-
-        if (this.entity instanceof LivingEntity livingEntity) {
+        if (this.entity instanceof LivingEntity livingEntity2) {
             List<Pair<EquipmentSlot, ItemStack>> list = Lists.newArrayList();
 
             for (EquipmentSlot equipmentSlot : EquipmentSlot.VALUES) {
-                ItemStack itemStack = livingEntity.getEquippedStack(equipmentSlot);
+                ItemStack itemStack = livingEntity2.getEquippedStack(equipmentSlot);
                 if (!itemStack.isEmpty()) {
                     list.add(Pair.of(equipmentSlot, itemStack.copy()));
                 }

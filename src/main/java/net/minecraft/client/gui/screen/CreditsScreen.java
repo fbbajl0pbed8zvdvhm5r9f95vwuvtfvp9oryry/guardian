@@ -277,8 +277,8 @@ public class CreditsScreen extends Screen {
         if (this.endCredits) {
             TextureManager textureManager = MinecraftClient.getInstance().getTextureManager();
             TextureSetup textureSetup = TextureSetup.of(
-                textureManager.getTexture(EndPortalBlockEntityRenderer.SKY_TEXTURE).getGlTexture(),
-                textureManager.getTexture(EndPortalBlockEntityRenderer.PORTAL_TEXTURE).getGlTexture()
+                textureManager.getTexture(EndPortalBlockEntityRenderer.SKY_TEXTURE).getGlTextureView(),
+                textureManager.getTexture(EndPortalBlockEntityRenderer.PORTAL_TEXTURE).getGlTextureView()
             );
             context.fill(RenderPipelines.END_PORTAL, textureSetup, 0, 0, this.width, this.height);
         } else {

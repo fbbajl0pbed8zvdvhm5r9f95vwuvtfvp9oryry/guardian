@@ -1081,7 +1081,7 @@ public class BlockSoundGroup {
         SoundEvents.BLOCK_DRIED_GHAST_BREAK,
         SoundEvents.BLOCK_DRIED_GHAST_STEP,
         SoundEvents.INTENTIONALLY_EMPTY,
-        SoundEvents.BLOCK_DRIED_GHAST_HIT,
+        SoundEvents.INTENTIONALLY_EMPTY,
         SoundEvents.BLOCK_DRIED_GHAST_FALL
     );
     public final float volume;

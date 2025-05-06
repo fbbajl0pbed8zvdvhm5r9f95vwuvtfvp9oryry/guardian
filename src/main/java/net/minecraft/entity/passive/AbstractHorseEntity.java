@@ -795,9 +795,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
         view.putBoolean("Bred", this.isBred());
         view.putInt("Temper", this.getTemper());
         view.putBoolean("Tame", this.isTame());
-        if (this.ownerReference != null) {
-            this.ownerReference.writeData(view, "Owner");
-        }
+        LazyEntityReference.writeData(this.ownerReference, view, "Owner");
     }
 
     @Override

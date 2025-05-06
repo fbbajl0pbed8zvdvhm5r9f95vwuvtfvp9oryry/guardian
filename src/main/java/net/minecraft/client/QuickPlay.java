@@ -1,5 +1,9 @@
 package net.minecraft.client;
 
+import com.mojang.logging.LogUtils;
+import java.util.List;
+import java.util.concurrent.ExecutionException;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.DisconnectedScreen;
@@ -21,9 +25,13 @@ import net.minecraft.client.realms.task.RealmsPrepareConnectionTask;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.text.Text;
 import net.minecraft.util.StringHelper;
+import net.minecraft.world.level.storage.LevelStorage;
+import net.minecraft.world.level.storage.LevelSummary;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class QuickPlay {
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final Text ERROR_TITLE = Text.translatable("quickplay.error.title");
     private static final Text ERROR_INVALID_IDENTIFIER = Text.translatable("quickplay.error.invalid_identifier");
     private static final Text ERROR_REALM_CONNECT = Text.translatable("quickplay.error.realm_connect");
@@ -32,25 +40,58 @@ public class QuickPlay {
     private static final Text TO_WORLD = Text.translatable("gui.toWorld");
     private static final Text TO_REALMS = Text.translatable("gui.toRealms");
 
-    public static void startQuickPlay(MinecraftClient client, RunArgs.QuickPlay quickPlay, RealmsClient realmsClient) {
-        String string = quickPlay.singleplayer();
-        String string2 = quickPlay.multiplayer();
-        String string3 = quickPlay.realms();
-        if (!StringHelper.isBlank(string)) {
-            startSingleplayer(client, string);
-        } else if (!StringHelper.isBlank(string2)) {
-            startMultiplayer(client, string2);
-        } else if (!StringHelper.isBlank(string3)) {
-            startRealms(client, realmsClient, string3);
+    public static void startQuickPlay(MinecraftClient client, RunArgs.QuickPlayVariant variant, RealmsClient realmsClient) {
+        if (!variant.isEnabled()) {
+            LOGGER.error("Quick play disabled");
+            client.setScreen(new TitleScreen());
+        } else {
+            switch (variant) {
+                case RunArgs.MultiplayerQuickPlay multiplayerQuickPlay:
+                    startMultiplayer(client, multiplayerQuickPlay.serverAddress());
+                    break;
+                case RunArgs.RealmsQuickPlay realmsQuickPlay:
+                    startRealms(client, realmsClient, realmsQuickPlay.realmId());
+                    break;
+                case RunArgs.SingleplayerQuickPlay singleplayerQuickPlay:
+                    String string = singleplayerQuickPlay.worldId();
+                    if (StringHelper.isBlank(string)) {
+                        string = getLatestLevelName(client.getLevelStorage());
+                    }
+
+                    startSingleplayer(client, string);
+                    break;
+                case RunArgs.DisabledQuickPlay disabledQuickPlay:
+                    LOGGER.error("Quick play disabled");
+                    client.setScreen(new TitleScreen());
+                    break;
+                default:
+                    throw new MatchException(null, null);
+            }
         }
     }
 
-    private static void startSingleplayer(MinecraftClient client, String levelName) {
-        if (!client.getLevelStorage().levelExists(levelName)) {
+    @Nullable
+    private static String getLatestLevelName(LevelStorage storage) {
+        try {
+            List<LevelSummary> list = storage.loadSummaries(storage.getLevelList()).get();
+            if (list.isEmpty()) {
+                LOGGER.warn("no latest singleplayer world found");
+                return null;
+            } else {
+                return list.getFirst().getName();
+            }
+        } catch (InterruptedException | ExecutionException exception) {
+            LOGGER.error("failed to load singleplayer world summaries", exception);
+            return null;
+        }
+    }
+
+    private static void startSingleplayer(MinecraftClient client, @Nullable String levelName) {
+        if (!StringHelper.isBlank(levelName) && client.getLevelStorage().levelExists(levelName)) {
+            client.createIntegratedServerLoader().start(levelName, () -> client.setScreen(new TitleScreen()));
+        } else {
             Screen screen = new SelectWorldScreen(new TitleScreen());
             client.setScreen(new DisconnectedScreen(screen, ERROR_TITLE, ERROR_INVALID_IDENTIFIER, TO_WORLD));
-        } else {
-            client.createIntegratedServerLoader().start(levelName, () -> client.setScreen(new TitleScreen()));
         }
     }
 

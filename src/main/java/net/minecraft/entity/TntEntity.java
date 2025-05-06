@@ -43,7 +43,7 @@ public class TntEntity extends Entity implements Ownable {
         }
     };
     @Nullable
-    private LivingEntity causingEntity;
+    private LazyEntityReference<LivingEntity> causingEntity;
     private boolean teleported;
     private float explosionPower = 4.0F;
 
@@ -61,7 +61,7 @@ public class TntEntity extends Entity implements Ownable {
         this.lastX = x;
         this.lastY = y;
         this.lastZ = z;
-        this.causingEntity = igniter;
+        this.causingEntity = igniter != null ? new LazyEntityReference<>(igniter) : null;
     }
 
     @Override
@@ -135,6 +135,8 @@ public class TntEntity extends Entity implements Ownable {
         if (this.explosionPower != 4.0F) {
             view.putFloat("explosion_power", this.explosionPower);
         }
+
+        LazyEntityReference.writeData(this.causingEntity, view, "owner");
     }
 
     @Override
@@ -142,11 +144,12 @@ public class TntEntity extends Entity implements Ownable {
         this.setFuse(view.getShort("fuse", (short)80));
         this.setBlockState(view.read("block_state", BlockState.CODEC).orElse(DEFAULT_BLOCK_STATE));
         this.explosionPower = MathHelper.clamp(view.getFloat("explosion_power", 4.0F), 0.0F, 128.0F);
+        this.causingEntity = LazyEntityReference.fromData(view, "owner");
     }
 
     @Nullable
     public LivingEntity getOwner() {
-        return this.causingEntity;
+        return LazyEntityReference.resolve(this.causingEntity, this.getWorld(), LivingEntity.class);
     }
 
     @Override

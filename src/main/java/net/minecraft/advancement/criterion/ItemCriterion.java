@@ -35,7 +35,7 @@ public class ItemCriterion extends AbstractCriterion<ItemCriterion.Conditions> {
     }
 
     public void trigger(ServerPlayerEntity player, BlockPos pos, ItemStack stack) {
-        ServerWorld serverWorld = player.getServerWorld();
+        ServerWorld serverWorld = player.getWorld();
         BlockState blockState = serverWorld.getBlockState(pos);
         LootWorldContext lootWorldContext = new LootWorldContext.Builder(serverWorld)
             .add(LootContextParameters.ORIGIN, pos.toCenterPos())

@@ -22,7 +22,7 @@ public class DefaultBlockUseCriterion extends AbstractCriterion<DefaultBlockUseC
     }
 
     public void trigger(ServerPlayerEntity player, BlockPos pos) {
-        ServerWorld serverWorld = player.getServerWorld();
+        ServerWorld serverWorld = player.getWorld();
         BlockState blockState = serverWorld.getBlockState(pos);
         LootWorldContext lootWorldContext = new LootWorldContext.Builder(serverWorld)
             .add(LootContextParameters.ORIGIN, pos.toCenterPos())

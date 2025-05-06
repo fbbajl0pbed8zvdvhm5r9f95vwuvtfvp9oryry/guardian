@@ -1,10 +1,10 @@
 package net.minecraft.entity;
 
+import javax.annotation.Nullable;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.particle.ParticleTypes;
@@ -12,7 +12,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -20,10 +19,11 @@ import net.minecraft.world.WorldEvents;
 
 public class EyeOfEnderEntity extends Entity implements FlyingItemEntity {
     private static final float field_52507 = 12.25F;
+    private static final float field_60555 = 8.0F;
+    private static final float field_60556 = 12.0F;
     private static final TrackedData<ItemStack> ITEM = DataTracker.registerData(EyeOfEnderEntity.class, TrackedDataHandlerRegistry.ITEM_STACK);
-    private double targetX;
-    private double targetY;
-    private double targetZ;
+    @Nullable
+    private Vec3d targetPos;
     private int lifespan;
     private boolean dropsItem;
 
@@ -72,24 +72,14 @@ public class EyeOfEnderEntity extends Entity implements FlyingItemEntity {
     /**
      * Sets where the eye will fly towards.
      * If close enough, it will fly directly towards it, otherwise, it will fly upwards, in the direction of the BlockPos.
-     * 
-     * @param pos the block the eye of ender is drawn towards
      */
-    public void initTargetPos(BlockPos pos) {
-        double d = pos.getX();
-        int i = pos.getY();
-        double e = pos.getZ();
-        double f = d - this.getX();
-        double g = e - this.getZ();
-        double h = Math.sqrt(f * f + g * g);
-        if (h > 12.0) {
-            this.targetX = this.getX() + f / h * 12.0;
-            this.targetZ = this.getZ() + g / h * 12.0;
-            this.targetY = this.getY() + 8.0;
+    public void initTargetPos(Vec3d pos) {
+        Vec3d vec3d = pos.subtract(this.getPos());
+        double d = vec3d.horizontalLength();
+        if (d > 12.0) {
+            this.targetPos = this.getPos().add(vec3d.x / d * 12.0, 8.0, vec3d.z / d * 12.0);
         } else {
-            this.targetX = d;
-            this.targetY = i;
-            this.targetZ = e;
+            this.targetPos = pos;
         }
 
         this.lifespan = 0;
@@ -97,64 +87,20 @@ public class EyeOfEnderEntity extends Entity implements FlyingItemEntity {
     }
 
     @Override
-    public void setVelocityClient(double x, double y, double z) {
-        this.setVelocity(x, y, z);
-        if (this.lastPitch == 0.0F && this.lastYaw == 0.0F) {
-            double d = Math.sqrt(x * x + z * z);
-            this.setYaw((float)(MathHelper.atan2(x, z) * 180.0F / (float)Math.PI));
-            this.setPitch((float)(MathHelper.atan2(y, d) * 180.0F / (float)Math.PI));
-            this.lastYaw = this.getYaw();
-            this.lastPitch = this.getPitch();
-        }
-    }
-
-    @Override
     public void tick() {
         super.tick();
-        Vec3d vec3d = this.getVelocity();
-        double d = this.getX() + vec3d.x;
-        double e = this.getY() + vec3d.y;
-        double f = this.getZ() + vec3d.z;
-        double g = vec3d.horizontalLength();
-        this.setPitch(ProjectileEntity.updateRotation(this.lastPitch, (float)(MathHelper.atan2(vec3d.y, g) * 180.0F / (float)Math.PI)));
-        this.setYaw(ProjectileEntity.updateRotation(this.lastYaw, (float)(MathHelper.atan2(vec3d.x, vec3d.z) * 180.0F / (float)Math.PI)));
-        if (!this.getWorld().isClient) {
-            double h = this.targetX - d;
-            double i = this.targetZ - f;
-            float j = (float)Math.sqrt(h * h + i * i);
-            float k = (float)MathHelper.atan2(i, h);
-            double l = MathHelper.lerp(0.0025, g, j);
-            double m = vec3d.y;
-            if (j < 1.0F) {
-                l *= 0.8;
-                m *= 0.8;
-            }
-
-            int n = this.getY() < this.targetY ? 1 : -1;
-            vec3d = new Vec3d(Math.cos(k) * l, m + (n - m) * 0.015F, Math.sin(k) * l);
-            this.setVelocity(vec3d);
+        Vec3d vec3d = this.getPos().add(this.getVelocity());
+        if (!this.getWorld().isClient() && this.targetPos != null) {
+            this.setVelocity(updateVelocity(this.getVelocity(), vec3d, this.targetPos));
         }
 
-        float o = 0.25F;
-        if (this.isTouchingWater()) {
-            for (int p = 0; p < 4; p++) {
-                this.getWorld().addParticleClient(ParticleTypes.BUBBLE, d - vec3d.x * 0.25, e - vec3d.y * 0.25, f - vec3d.z * 0.25, vec3d.x, vec3d.y, vec3d.z);
-            }
-        } else {
-            this.getWorld()
-                .addParticleClient(
-                    ParticleTypes.PORTAL,
-                    d - vec3d.x * 0.25 + this.random.nextDouble() * 0.6 - 0.3,
-                    e - vec3d.y * 0.25 - 0.5,
-                    f - vec3d.z * 0.25 + this.random.nextDouble() * 0.6 - 0.3,
-                    vec3d.x,
-                    vec3d.y,
-                    vec3d.z
-                );
+        if (this.getWorld().isClient()) {
+            Vec3d vec3d2 = vec3d.subtract(this.getVelocity().multiply(0.25));
+            this.addParticles(vec3d2, this.getVelocity());
         }
 
-        if (!this.getWorld().isClient) {
-            this.setPosition(d, e, f);
+        this.setPosition(vec3d);
+        if (!this.getWorld().isClient()) {
             this.lifespan++;
             if (this.lifespan > 80 && !this.getWorld().isClient) {
                 this.playSound(SoundEvents.ENTITY_ENDER_EYE_DEATH, 1.0F, 1.0F);
@@ -165,9 +111,40 @@ public class EyeOfEnderEntity extends Entity implements FlyingItemEntity {
                     this.getWorld().syncWorldEvent(WorldEvents.EYE_OF_ENDER_BREAKS, this.getBlockPos(), 0);
                 }
             }
-        } else {
-            this.setPosition(d, e, f);
         }
+    }
+
+    private void addParticles(Vec3d pos, Vec3d velocity) {
+        if (this.isTouchingWater()) {
+            for (int i = 0; i < 4; i++) {
+                this.getWorld().addParticleClient(ParticleTypes.BUBBLE, pos.x, pos.y, pos.z, velocity.x, velocity.y, velocity.z);
+            }
+        } else {
+            this.getWorld()
+                .addParticleClient(
+                    ParticleTypes.PORTAL,
+                    pos.x + this.random.nextDouble() * 0.6 - 0.3,
+                    pos.y - 0.5,
+                    pos.z + this.random.nextDouble() * 0.6 - 0.3,
+                    velocity.x,
+                    velocity.y,
+                    velocity.z
+                );
+        }
+    }
+
+    private static Vec3d updateVelocity(Vec3d velocity, Vec3d currentPos, Vec3d targetPos) {
+        Vec3d vec3d = new Vec3d(targetPos.x - currentPos.x, 0.0, targetPos.z - currentPos.z);
+        double d = vec3d.length();
+        double e = MathHelper.lerp(0.0025, velocity.horizontalLength(), d);
+        double f = velocity.y;
+        if (d < 1.0) {
+            e *= 0.8;
+            f *= 0.8;
+        }
+
+        double g = currentPos.y - velocity.y < targetPos.y ? 1.0 : -1.0;
+        return vec3d.multiply(e / d).add(0.0, f + (g - f) * 0.015, 0.0);
     }
 
     @Override

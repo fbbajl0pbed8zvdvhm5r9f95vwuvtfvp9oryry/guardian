@@ -141,6 +141,10 @@ public class AtlasDefinitionProvider implements DataProvider {
         );
     }
 
+    private static List<AtlasSource> createGuiAtlasSources() {
+        return List.of(new DirectoryAtlasSource("gui/sprites", ""), new DirectoryAtlasSource("mob_effect", "mob_effect/"));
+    }
+
     @Override
     public CompletableFuture<?> run(DataWriter writer) {
         return CompletableFuture.allOf(
@@ -150,9 +154,8 @@ public class AtlasDefinitionProvider implements DataProvider {
             this.runForAtlas(writer, Atlases.BLOCKS, createBlocksAtlasSources()),
             this.runForAtlas(writer, Atlases.CHESTS, createAtlasSources(TexturedRenderLayers.CHEST_SPRITE_MAPPER)),
             this.runForAtlas(writer, Atlases.DECORATED_POT, createAtlasSources(TexturedRenderLayers.DECORATED_POT_SPRITE_MAPPER)),
-            this.runForAtlas(writer, Atlases.GUI, createAtlasSources("gui/sprites")),
+            this.runForAtlas(writer, Atlases.GUI, createGuiAtlasSources()),
             this.runForAtlas(writer, Atlases.MAP_DECORATIONS, createAtlasSources("map/decorations")),
-            this.runForAtlas(writer, Atlases.MOB_EFFECTS, createAtlasSources("mob_effect")),
             this.runForAtlas(writer, Atlases.PAINTINGS, createAtlasSources("painting")),
             this.runForAtlas(writer, Atlases.PARTICLES, createAtlasSources("particle")),
             this.runForAtlas(writer, Atlases.SHIELD_PATTERNS, createShieldAtlasSources()),

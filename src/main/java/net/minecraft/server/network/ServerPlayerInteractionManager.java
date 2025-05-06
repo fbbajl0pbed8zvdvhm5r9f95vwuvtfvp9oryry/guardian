@@ -45,7 +45,7 @@ public class ServerPlayerInteractionManager {
 
     public ServerPlayerInteractionManager(ServerPlayerEntity player) {
         this.player = player;
-        this.world = player.getServerWorld();
+        this.world = player.getWorld();
     }
 
     /**
@@ -60,7 +60,7 @@ public class ServerPlayerInteractionManager {
 
         this.setGameMode(gameMode, this.previousGameMode);
         this.player.sendAbilitiesUpdate();
-        this.player.server.getPlayerManager().sendToAll(new PlayerListS2CPacket(PlayerListS2CPacket.Action.UPDATE_GAME_MODE, this.player));
+        this.world.getServer().getPlayerManager().sendToAll(new PlayerListS2CPacket(PlayerListS2CPacket.Action.UPDATE_GAME_MODE, this.player));
         this.world.updateSleepingPlayers();
         if (gameMode == GameMode.CREATIVE) {
             this.player.clearCurrentExplosion();

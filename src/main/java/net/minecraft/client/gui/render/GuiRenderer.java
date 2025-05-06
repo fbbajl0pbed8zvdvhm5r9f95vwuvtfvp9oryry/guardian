@@ -6,11 +6,13 @@ import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.CommandEncoder;
+import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.ProjectionType;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
@@ -97,7 +99,11 @@ public class GuiRenderer implements AutoCloseable {
     @Nullable
     private GpuTexture itemAtlasTexture;
     @Nullable
+    private GpuTextureView itemAtlasTextureView;
+    @Nullable
     private GpuTexture itemAtlasDepthTexture;
+    @Nullable
+    private GpuTextureView itemAtlasDepthTextureView;
     private int itemAtlasX;
     private int itemAtlasY;
     private int windowScaleFactor;
@@ -215,9 +221,9 @@ public class GuiRenderer implements AutoCloseable {
                 .createCommandEncoder()
                 .createRenderPass(
                     nameSupplier,
-                    framebuffer.getColorAttachment(),
+                    framebuffer.getColorAttachmentView(),
                     OptionalInt.empty(),
-                    framebuffer.useDepthAttachment ? framebuffer.getDepthAttachment() : null,
+                    framebuffer.useDepthAttachment ? framebuffer.getDepthAttachmentView() : null,
                     OptionalDouble.empty()
                 )) {
             RenderSystem.bindDefaultUniforms(renderPass);
@@ -317,8 +323,8 @@ public class GuiRenderer implements AutoCloseable {
                 this.createItemAtlas(l);
             }
 
-            RenderSystem.outputColorTextureOverride = this.itemAtlasTexture;
-            RenderSystem.outputDepthTextureOverride = this.itemAtlasDepthTexture;
+            RenderSystem.outputColorTextureOverride = this.itemAtlasTextureView;
+            RenderSystem.outputDepthTextureOverride = this.itemAtlasDepthTextureView;
             RenderSystem.setProjectionMatrix(this.itemsProjectionMatrix.set(l, l), ProjectionType.ORTHOGRAPHIC);
             MinecraftClient.getInstance().gameRenderer.getDiffuseLighting().setShaderLights(DiffuseLighting.Type.ITEMS_3D);
             MatrixStack matrixStack = new MatrixStack();
@@ -409,7 +415,7 @@ public class GuiRenderer implements AutoCloseable {
             .forceAddSimpleElementToCurrentLayer(
                 new TexturedQuadGuiElementRenderState(
                     RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
-                    TextureSetup.withoutGlTexture(this.itemAtlasTexture),
+                    TextureSetup.withoutGlTexture(this.itemAtlasTextureView),
                     state.pose(),
                     state.x(),
                     state.y(),
@@ -427,10 +433,13 @@ public class GuiRenderer implements AutoCloseable {
     }
 
     private void createItemAtlas(int sideLength) {
-        this.itemAtlasTexture = RenderSystem.getDevice().createTexture("UI items atlas", 12, TextureFormat.RGBA8, sideLength, sideLength, 1);
+        GpuDevice gpuDevice = RenderSystem.getDevice();
+        this.itemAtlasTexture = gpuDevice.createTexture("UI items atlas", 12, TextureFormat.RGBA8, sideLength, sideLength, 1, 1);
         this.itemAtlasTexture.setTextureFilter(FilterMode.NEAREST, false);
-        this.itemAtlasDepthTexture = RenderSystem.getDevice().createTexture("UI items atlas depth", 8, TextureFormat.DEPTH32, sideLength, sideLength, 1);
-        RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(this.itemAtlasTexture, 0, this.itemAtlasDepthTexture, 1.0);
+        this.itemAtlasTextureView = gpuDevice.createTextureView(this.itemAtlasTexture);
+        this.itemAtlasDepthTexture = gpuDevice.createTexture("UI items atlas depth", 8, TextureFormat.DEPTH32, sideLength, sideLength, 1, 1);
+        this.itemAtlasDepthTextureView = gpuDevice.createTextureView(this.itemAtlasDepthTexture);
+        gpuDevice.createCommandEncoder().clearColorAndDepthTextures(this.itemAtlasTexture, 0, this.itemAtlasDepthTexture, 1.0);
     }
 
     private int calcItemAtlasSideLength(int itemCount, int pixelsPerItem) {
@@ -485,9 +494,19 @@ public class GuiRenderer implements AutoCloseable {
             this.itemAtlasTexture = null;
         }
 
+        if (this.itemAtlasTextureView != null) {
+            this.itemAtlasTextureView.close();
+            this.itemAtlasTextureView = null;
+        }
+
         if (this.itemAtlasDepthTexture != null) {
             this.itemAtlasDepthTexture.close();
             this.itemAtlasDepthTexture = null;
+        }
+
+        if (this.itemAtlasDepthTextureView != null) {
+            this.itemAtlasDepthTextureView.close();
+            this.itemAtlasDepthTextureView = null;
         }
     }
 
@@ -625,8 +644,16 @@ public class GuiRenderer implements AutoCloseable {
             this.itemAtlasTexture.close();
         }
 
+        if (this.itemAtlasTextureView != null) {
+            this.itemAtlasTextureView.close();
+        }
+
         if (this.itemAtlasDepthTexture != null) {
             this.itemAtlasDepthTexture.close();
+        }
+
+        if (this.itemAtlasDepthTextureView != null) {
+            this.itemAtlasDepthTextureView.close();
         }
 
         this.specialElementRenderers.values().forEach(SpecialGuiElementRenderer::close);

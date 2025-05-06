@@ -1,6 +1,7 @@
 package net.minecraft.entity.mob;
 
 import java.util.EnumSet;
+import java.util.function.BooleanSupplier;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.EntityType;
@@ -49,7 +50,7 @@ public class GhastEntity extends MobEntity implements Monster {
     public GhastEntity(EntityType<? extends GhastEntity> entityType, World world) {
         super(entityType, world);
         this.experiencePoints = 5;
-        this.moveControl = new GhastEntity.GhastMoveControl(this, false, 0.1F);
+        this.moveControl = new GhastEntity.GhastMoveControl(this, false, 0.1F, () -> false);
     }
 
     @Override
@@ -315,21 +316,22 @@ public class GhastEntity extends MobEntity implements Monster {
         private final MobEntity ghast;
         private int collisionCheckCooldown;
         private final boolean happy;
-        private double addedVelocityMultiplier;
+        private final double addedVelocityMultiplier;
+        private final BooleanSupplier shouldStayStill;
 
-        public GhastMoveControl(MobEntity ghast, boolean happy, float addedVelocityMultiplier) {
+        public GhastMoveControl(MobEntity ghast, boolean happy, float addedVelocityMultiplier, BooleanSupplier shouldStayStill) {
             super(ghast);
             this.ghast = ghast;
             this.happy = happy;
             this.addedVelocityMultiplier = addedVelocityMultiplier;
+            this.shouldStayStill = shouldStayStill;
         }
 
         @Override
         public void tick() {
-            if (this.ghast.isCollidable()) {
+            if (this.shouldStayStill.getAsBoolean()) {
                 this.state = MoveControl.State.WAIT;
                 this.ghast.stopMovement();
-                this.ghast.setAlwaysSyncAbsolute(true);
             }
 
             if (this.state == MoveControl.State.MOVE_TO) {

@@ -8,6 +8,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.projectile.ProjectileUtil;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -43,12 +44,13 @@ public class SplashPotionEntity extends PotionEntity {
         Box box = this.getBoundingBox().offset(hitResult.getPos().subtract(this.getPos()));
         Box box2 = box.expand(4.0, 2.0, 4.0);
         List<LivingEntity> list = this.getWorld().getNonSpectatingEntities(LivingEntity.class, box2);
+        float g = ProjectileUtil.getToleranceMargin(this);
         if (!list.isEmpty()) {
             Entity entity = this.getEffectCause();
 
             for (LivingEntity livingEntity : list) {
                 if (livingEntity.isAffectedBySplashPotions()) {
-                    double d = box.squaredMagnitude(livingEntity.getBoundingBox().expand(0.3F));
+                    double d = box.squaredMagnitude(livingEntity.getBoundingBox().expand(g));
                     if (d < 16.0) {
                         double e = 1.0 - Math.sqrt(d) / 4.0;
 
@@ -57,7 +59,7 @@ public class SplashPotionEntity extends PotionEntity {
                             if (registryEntry.value().isInstant()) {
                                 registryEntry.value().applyInstantEffect(world, this, this.getOwner(), livingEntity, statusEffectInstance.getAmplifier(), e);
                             } else {
-                                int i = statusEffectInstance.mapDuration(ix -> (int)(e * ix * f + 0.5));
+                                int i = statusEffectInstance.mapDuration(baseDuration -> (int)(e * baseDuration * f + 0.5));
                                 StatusEffectInstance statusEffectInstance2 = new StatusEffectInstance(
                                     registryEntry,
                                     i,

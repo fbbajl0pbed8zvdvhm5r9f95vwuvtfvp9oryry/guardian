@@ -31,7 +31,7 @@ public class HungerManager {
     }
 
     public void update(ServerPlayerEntity player) {
-        ServerWorld serverWorld = player.getServerWorld();
+        ServerWorld serverWorld = player.getWorld();
         Difficulty difficulty = serverWorld.getDifficulty();
         if (this.exhaustion > 4.0F) {
             this.exhaustion -= 4.0F;

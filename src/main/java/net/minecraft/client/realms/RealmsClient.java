@@ -49,6 +49,7 @@ import net.minecraft.client.realms.exception.RealmsServiceException;
 import net.minecraft.client.realms.exception.RetryCallException;
 import net.minecraft.client.realms.gui.screen.RealmsMainScreen;
 import net.minecraft.client.realms.util.UploadTokenCache;
+import net.minecraft.client.session.Session;
 import net.minecraft.util.LenientJsonParser;
 import net.minecraft.util.Util;
 import org.slf4j.Logger;
@@ -151,6 +152,11 @@ public class RealmsClient {
     }
 
     private Set<String> fetchFeatureFlags() {
+        Session session = MinecraftClient.getInstance().getSession();
+        if (session.getAccountType() != Session.AccountType.MSA) {
+            return Set.of();
+        }
+
         String string = url("feature/v1", null, false);
 
         try {

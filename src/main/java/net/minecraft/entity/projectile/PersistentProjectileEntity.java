@@ -8,7 +8,6 @@ import java.util.Objects;
 import javax.annotation.Nullable;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
@@ -185,7 +184,7 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
             this.shake--;
         }
 
-        if (this.isTouchingWaterOrRain() || blockState.isOf(Blocks.POWDER_SNOW)) {
+        if (this.isTouchingWaterOrRain()) {
             this.extinguish();
         }
 
@@ -598,10 +597,10 @@ public abstract class PersistentProjectileEntity extends ProjectileEntity {
     }
 
     @Override
-    public void setOwner(@Nullable Entity entity) {
-        super.setOwner(entity);
+    public void setOwner(@Nullable Entity owner) {
+        super.setOwner(owner);
 
-        this.pickupType = switch (entity) {
+        this.pickupType = switch (owner) {
             case PlayerEntity playerEntity when this.pickupType == PersistentProjectileEntity.PickupPermission.DISALLOWED -> PersistentProjectileEntity.PickupPermission.ALLOWED;
             case OminousItemSpawnerEntity ominousItemSpawnerEntity -> PersistentProjectileEntity.PickupPermission.DISALLOWED;
             case null, default -> this.pickupType;

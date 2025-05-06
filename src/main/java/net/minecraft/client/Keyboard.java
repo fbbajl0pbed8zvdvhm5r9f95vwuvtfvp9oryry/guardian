@@ -22,7 +22,7 @@ import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.option.NarratorMode;
-import net.minecraft.client.render.BackgroundRenderer;
+import net.minecraft.client.render.fog.FogRenderer;
 import net.minecraft.client.util.Clipboard;
 import net.minecraft.client.util.GlfwUtil;
 import net.minecraft.client.util.InputUtil;
@@ -78,7 +78,7 @@ public class Keyboard {
                 this.debugFormattedLog("SectionPath: {0}", this.client.debugChunkInfo ? "shown" : "hidden");
                 return true;
             case 70:
-                boolean bl2 = BackgroundRenderer.toggleFog();
+                boolean bl2 = FogRenderer.toggleFog();
                 this.debugFormattedLog("Fog: {0}", bl2 ? "enabled" : "disabled");
                 return true;
             case 71:
@@ -357,7 +357,6 @@ public class Keyboard {
         if (nbt != null) {
             nbt.remove("UUID");
             nbt.remove("Pos");
-            nbt.remove("Dimension");
             String string = NbtHelper.toPrettyPrintedText(nbt).getString();
             string2 = String.format(Locale.ROOT, "/summon %s %.2f %.2f %.2f %s", id, pos.x, pos.y, pos.z, string);
         } else {

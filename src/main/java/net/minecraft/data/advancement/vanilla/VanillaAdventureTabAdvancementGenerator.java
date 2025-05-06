@@ -1,11 +1,18 @@
 package net.minecraft.data.advancement.vanilla;
 
+import com.google.common.collect.Sets;
 import com.mojang.datafixers.util.Pair;
+import com.mojang.logging.LogUtils;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.minecraft.advancement.Advancement;
 import net.minecraft.advancement.AdvancementCriterion;
@@ -46,6 +53,7 @@ import net.minecraft.block.enums.CreakingHeartState;
 import net.minecraft.data.advancement.AdvancementTabGenerator;
 import net.minecraft.data.recipe.VanillaRecipeGenerator;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.SpawnGroup;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -77,6 +85,7 @@ import net.minecraft.registry.RegistryEntryLookup;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.DamageTypeTags;
@@ -94,13 +103,18 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.BiomeKeys;
 import net.minecraft.world.biome.source.MultiNoiseBiomeSourceParameterList;
 import net.minecraft.world.gen.structure.StructureKeys;
+import org.slf4j.Logger;
 
 public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGenerator {
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final int OVERWORLD_HEIGHT = 384;
     private static final int OVERWORLD_MAX_Y = 320;
     private static final int OVERWORLD_MIN_Y = -64;
     private static final int OVERWORLD_BEDROCK_LAYER_HEIGHT = 5;
-    protected static final List<EntityType<?>> MONSTERS = Arrays.asList(
+    private static final Map<SpawnGroup, Set<EntityType<?>>> EXCEPTIONS = Map.of(
+        SpawnGroup.MONSTER, Set.of(EntityType.GIANT, EntityType.ILLUSIONER, EntityType.WARDEN)
+    );
+    private static final List<EntityType<?>> MONSTERS = Arrays.asList(
         EntityType.BLAZE,
         EntityType.BOGGED,
         EntityType.BREEZE,
@@ -162,9 +176,9 @@ public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGe
 
     @Override
     public void accept(RegistryWrapper.WrapperLookup registries, Consumer<AdvancementEntry> exporter) {
-        RegistryEntryLookup<EntityType<?>> registryEntryLookup = registries.getOrThrow(RegistryKeys.ENTITY_TYPE);
-        RegistryEntryLookup<Item> registryEntryLookup2 = registries.getOrThrow(RegistryKeys.ITEM);
-        RegistryEntryLookup<Block> registryEntryLookup3 = registries.getOrThrow(RegistryKeys.BLOCK);
+        RegistryWrapper<EntityType<?>> registryWrapper = registries.getOrThrow(RegistryKeys.ENTITY_TYPE);
+        RegistryWrapper<Item> registryWrapper2 = registries.getOrThrow(RegistryKeys.ITEM);
+        RegistryWrapper<Block> registryWrapper3 = registries.getOrThrow(RegistryKeys.BLOCK);
         AdvancementEntry advancementEntry = Advancement.Builder.create()
             .display(
                 Items.MAP,
@@ -228,7 +242,9 @@ public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGe
                 )
             )
             .build(exporter, "adventure/trade_at_world_height");
-        AdvancementEntry advancementEntry4 = createKillMobAdvancements(advancementEntry, exporter, registryEntryLookup, MONSTERS);
+        AdvancementEntry advancementEntry4 = createKillMobAdvancements(
+            advancementEntry, exporter, registryWrapper, validateKillAllMobsTypeList(MONSTERS, registryWrapper)
+        );
         AdvancementEntry advancementEntry5 = Advancement.Builder.create()
             .parent(advancementEntry4)
             .display(
@@ -248,7 +264,7 @@ public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGe
                         .type(
                             DamageSourcePredicate.Builder.create()
                                 .tag(TagPredicate.expected(DamageTypeTags.IS_PROJECTILE))
-                                .directEntity(EntityPredicate.Builder.create().type(registryEntryLookup, EntityTypeTags.ARROWS))
+                                .directEntity(EntityPredicate.Builder.create().type(registryWrapper, EntityTypeTags.ARROWS))
                         )
                 )
             )
@@ -272,7 +288,7 @@ public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGe
                         .type(
                             DamageSourcePredicate.Builder.create()
                                 .tag(TagPredicate.expected(DamageTypeTags.IS_PROJECTILE))
-                                .directEntity(EntityPredicate.Builder.create().type(registryEntryLookup, EntityType.TRIDENT))
+                                .directEntity(EntityPredicate.Builder.create().type(registryWrapper, EntityType.TRIDENT))
                         )
                 )
             )
@@ -290,8 +306,7 @@ public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGe
                 false
             )
             .criterion(
-                "struck_villager",
-                ChanneledLightningCriterion.Conditions.create(EntityPredicate.Builder.create().type(registryEntryLookup, EntityType.VILLAGER))
+                "struck_villager", ChanneledLightningCriterion.Conditions.create(EntityPredicate.Builder.create().type(registryWrapper, EntityType.VILLAGER))
             )
             .build(exporter, "adventure/very_very_frightening");
         Advancement.Builder.create()
@@ -307,7 +322,7 @@ public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGe
                 false
             )
             .criterion(
-                "summoned_golem", SummonedEntityCriterion.Conditions.create(EntityPredicate.Builder.create().type(registryEntryLookup, EntityType.IRON_GOLEM))
+                "summoned_golem", SummonedEntityCriterion.Conditions.create(EntityPredicate.Builder.create().type(registryWrapper, EntityType.IRON_GOLEM))
             )
             .build(exporter, "adventure/summon_iron_golem");
         Advancement.Builder.create()
@@ -327,7 +342,7 @@ public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGe
                 "killed_skeleton",
                 OnKilledCriterion.Conditions.createPlayerKilledEntity(
                     EntityPredicate.Builder.create()
-                        .type(registryEntryLookup, EntityType.SKELETON)
+                        .type(registryWrapper, EntityType.SKELETON)
                         .distance(DistancePredicate.horizontal(NumberRange.DoubleRange.atLeast(50.0))),
                     DamageSourcePredicate.Builder.create().tag(TagPredicate.expected(DamageTypeTags.IS_PROJECTILE))
                 )
@@ -345,7 +360,7 @@ public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGe
                 true,
                 false
             )
-            .criterion("used_totem", UsedTotemCriterion.Conditions.create(registryEntryLookup2, Items.TOTEM_OF_UNDYING))
+            .criterion("used_totem", UsedTotemCriterion.Conditions.create(registryWrapper2, Items.TOTEM_OF_UNDYING))
             .build(exporter, "adventure/totem_of_undying");
         AdvancementEntry advancementEntry7 = Advancement.Builder.create()
             .parent(advancementEntry)
@@ -359,7 +374,7 @@ public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGe
                 true,
                 false
             )
-            .criterion("shot_crossbow", ShotCrossbowCriterion.Conditions.create(registryEntryLookup2, Items.CROSSBOW))
+            .criterion("shot_crossbow", ShotCrossbowCriterion.Conditions.create(registryWrapper2, Items.CROSSBOW))
             .build(exporter, "adventure/ol_betsy");
         Advancement.Builder.create()
             .parent(advancementEntry7)
@@ -375,9 +390,7 @@ public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGe
             )
             .criterion(
                 "kill_pillager",
-                KilledByArrowCriterion.Conditions.createCrossbow(
-                    registryEntryLookup2, EntityPredicate.Builder.create().type(registryEntryLookup, EntityType.PILLAGER)
-                )
+                KilledByArrowCriterion.Conditions.createCrossbow(registryWrapper2, EntityPredicate.Builder.create().type(registryWrapper, EntityType.PILLAGER))
             )
             .build(exporter, "adventure/whos_the_pillager_now");
         Advancement.Builder.create()
@@ -396,9 +409,9 @@ public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGe
             .criterion(
                 "two_birds",
                 KilledByArrowCriterion.Conditions.createCrossbow(
-                    registryEntryLookup2,
-                    EntityPredicate.Builder.create().type(registryEntryLookup, EntityType.PHANTOM),
-                    EntityPredicate.Builder.create().type(registryEntryLookup, EntityType.PHANTOM)
+                    registryWrapper2,
+                    EntityPredicate.Builder.create().type(registryWrapper, EntityType.PHANTOM),
+                    EntityPredicate.Builder.create().type(registryWrapper, EntityType.PHANTOM)
                 )
             )
             .build(exporter, "adventure/two_birds_one_arrow");
@@ -415,7 +428,7 @@ public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGe
                 true
             )
             .rewards(AdvancementRewards.Builder.experience(85))
-            .criterion("arbalistic", KilledByArrowCriterion.Conditions.createCrossbow(registryEntryLookup2, NumberRange.IntRange.exactly(5)))
+            .criterion("arbalistic", KilledByArrowCriterion.Conditions.createCrossbow(registryWrapper2, NumberRange.IntRange.exactly(5)))
             .build(exporter, "adventure/arbalistic");
         RegistryWrapper.Impl<BannerPattern> impl = registries.getOrThrow(RegistryKeys.BANNER_PATTERN);
         AdvancementEntry advancementEntry8 = Advancement.Builder.create()
@@ -434,8 +447,8 @@ public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGe
                 "voluntary_exile",
                 OnKilledCriterion.Conditions.createPlayerKilledEntity(
                     EntityPredicate.Builder.create()
-                        .type(registryEntryLookup, EntityTypeTags.RAIDERS)
-                        .equipment(EntityEquipmentPredicate.ominousBannerOnHead(registryEntryLookup2, impl))
+                        .type(registryWrapper, EntityTypeTags.RAIDERS)
+                        .equipment(EntityEquipmentPredicate.ominousBannerOnHead(registryWrapper2, impl))
                 )
             )
             .build(exporter, "adventure/voluntary_exile");
@@ -507,7 +520,7 @@ public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGe
             )
             .criterion(
                 "walk_on_powder_snow_with_leather_boots",
-                TickCriterion.Conditions.createLocation(registryEntryLookup3, registryEntryLookup2, Blocks.POWDER_SNOW, Items.LEATHER_BOOTS)
+                TickCriterion.Conditions.createLocation(registryWrapper3, registryWrapper2, Blocks.POWDER_SNOW, Items.LEATHER_BOOTS)
             )
             .build(exporter, "adventure/walk_on_powder_snow_with_leather_boots");
         Advancement.Builder.create()
@@ -525,7 +538,7 @@ public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGe
             .criterion(
                 "lightning_rod_with_villager_no_fire",
                 createLightningStrike(
-                    NumberRange.IntRange.exactly(0), Optional.of(EntityPredicate.Builder.create().type(registryEntryLookup, EntityType.VILLAGER).build())
+                    NumberRange.IntRange.exactly(0), Optional.of(EntityPredicate.Builder.create().type(registryWrapper, EntityType.VILLAGER).build())
                 )
             )
             .build(exporter, "adventure/lightning_rod_with_villager_no_fire");
@@ -544,8 +557,8 @@ public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGe
             .criterion(
                 "spyglass_at_parrot",
                 createLookingAtEntityUsing(
-                    EntityPredicate.Builder.create().type(registryEntryLookup, EntityType.PARROT),
-                    ItemPredicate.Builder.create().items(registryEntryLookup2, Items.SPYGLASS)
+                    EntityPredicate.Builder.create().type(registryWrapper, EntityType.PARROT),
+                    ItemPredicate.Builder.create().items(registryWrapper2, Items.SPYGLASS)
                 )
             )
             .build(exporter, "adventure/spyglass_at_parrot");
@@ -564,8 +577,8 @@ public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGe
             .criterion(
                 "spyglass_at_ghast",
                 createLookingAtEntityUsing(
-                    EntityPredicate.Builder.create().type(registryEntryLookup, EntityType.GHAST),
-                    ItemPredicate.Builder.create().items(registryEntryLookup2, Items.SPYGLASS)
+                    EntityPredicate.Builder.create().type(registryWrapper, EntityType.GHAST),
+                    ItemPredicate.Builder.create().items(registryWrapper2, Items.SPYGLASS)
                 )
             )
             .build(exporter, "adventure/spyglass_at_ghast");
@@ -586,7 +599,7 @@ public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGe
                 ItemCriterion.Conditions.createItemUsedOnBlock(
                     LocationPredicate.Builder.create()
                         .biome(RegistryEntryList.of(registries.getOrThrow(RegistryKeys.BIOME).getOrThrow(BiomeKeys.MEADOW)))
-                        .block(BlockPredicate.Builder.create().blocks(registryEntryLookup3, Blocks.JUKEBOX)),
+                        .block(BlockPredicate.Builder.create().blocks(registryWrapper3, Blocks.JUKEBOX)),
                     ItemPredicate.Builder.create()
                         .components(
                             ComponentsPredicate.Builder.create().partial(ComponentPredicateTypes.JUKEBOX_PLAYABLE, JukeboxPlayablePredicate.empty()).build()
@@ -609,8 +622,8 @@ public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGe
             .criterion(
                 "spyglass_at_dragon",
                 createLookingAtEntityUsing(
-                    EntityPredicate.Builder.create().type(registryEntryLookup, EntityType.ENDER_DRAGON),
-                    ItemPredicate.Builder.create().items(registryEntryLookup2, Items.SPYGLASS)
+                    EntityPredicate.Builder.create().type(registryWrapper, EntityType.ENDER_DRAGON),
+                    ItemPredicate.Builder.create().items(registryWrapper2, Items.SPYGLASS)
                 )
             )
             .build(exporter, "adventure/spyglass_at_dragon");
@@ -663,7 +676,7 @@ public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGe
             )
             .criterion("avoid_vibration", TickCriterion.Conditions.createAvoidVibration())
             .build(exporter, "adventure/avoid_vibration");
-        AdvancementEntry advancementEntry11 = requireSalvagedSherd(registryEntryLookup2, Advancement.Builder.create())
+        AdvancementEntry advancementEntry11 = requireSalvagedSherd(registryWrapper2, Advancement.Builder.create())
             .parent(advancementEntry)
             .display(
                 Items.BRUSH,
@@ -695,10 +708,10 @@ public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGe
                 RecipeCraftedCriterion.Conditions.create(
                     RegistryKey.of(RegistryKeys.RECIPE, Identifier.ofVanilla("decorated_pot")),
                     List.of(
-                        ItemPredicate.Builder.create().tag(registryEntryLookup2, ItemTags.DECORATED_POT_SHERDS),
-                        ItemPredicate.Builder.create().tag(registryEntryLookup2, ItemTags.DECORATED_POT_SHERDS),
-                        ItemPredicate.Builder.create().tag(registryEntryLookup2, ItemTags.DECORATED_POT_SHERDS),
-                        ItemPredicate.Builder.create().tag(registryEntryLookup2, ItemTags.DECORATED_POT_SHERDS)
+                        ItemPredicate.Builder.create().tag(registryWrapper2, ItemTags.DECORATED_POT_SHERDS),
+                        ItemPredicate.Builder.create().tag(registryWrapper2, ItemTags.DECORATED_POT_SHERDS),
+                        ItemPredicate.Builder.create().tag(registryWrapper2, ItemTags.DECORATED_POT_SHERDS),
+                        ItemPredicate.Builder.create().tag(registryWrapper2, ItemTags.DECORATED_POT_SHERDS)
                     )
                 )
             )
@@ -743,8 +756,8 @@ public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGe
                 false
             )
             .criteriaMerger(AdvancementRequirements.CriterionMerger.OR)
-            .criterion("chiseled_bookshelf", requirePlacedBlockReadByComparator(registryEntryLookup3, Blocks.CHISELED_BOOKSHELF))
-            .criterion("comparator", requirePlacedComparatorReadingBlock(registryEntryLookup3, Blocks.CHISELED_BOOKSHELF))
+            .criterion("chiseled_bookshelf", requirePlacedBlockReadByComparator(registryWrapper3, Blocks.CHISELED_BOOKSHELF))
+            .criterion("comparator", requirePlacedComparatorReadingBlock(registryWrapper3, Blocks.CHISELED_BOOKSHELF))
             .build(exporter, "adventure/read_power_of_chiseled_bookshelf");
         Advancement.Builder.create()
             .parent(advancementEntry)
@@ -761,9 +774,9 @@ public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGe
             .criterion(
                 "brush_armadillo",
                 PlayerInteractedWithEntityCriterion.Conditions.create(
-                    ItemPredicate.Builder.create().items(registryEntryLookup2, Items.BRUSH),
+                    ItemPredicate.Builder.create().items(registryWrapper2, Items.BRUSH),
                     Optional.of(
-                        EntityPredicate.contextPredicateFromEntityPredicate(EntityPredicate.Builder.create().type(registryEntryLookup, EntityType.ARMADILLO))
+                        EntityPredicate.contextPredicateFromEntityPredicate(EntityPredicate.Builder.create().type(registryWrapper, EntityType.ARMADILLO))
                     )
                 )
             )
@@ -806,7 +819,7 @@ public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGe
                         .block(
                             BlockPredicate.Builder.create()
                                 .blocks(
-                                    registryEntryLookup3,
+                                    registryWrapper3,
                                     Blocks.OXIDIZED_COPPER_BULB,
                                     Blocks.WEATHERED_COPPER_BULB,
                                     Blocks.EXPOSED_COPPER_BULB,
@@ -816,7 +829,7 @@ public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGe
                                 )
                                 .state(StatePredicate.Builder.create().exactMatch(BulbBlock.LIT, true))
                         ),
-                    ItemPredicate.Builder.create().items(registryEntryLookup2, VanillaHusbandryTabAdvancementGenerator.AXE_ITEMS)
+                    ItemPredicate.Builder.create().items(registryWrapper2, VanillaHusbandryTabAdvancementGenerator.AXE_ITEMS)
                 )
             )
             .build(exporter, "adventure/lighten_up");
@@ -838,10 +851,10 @@ public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGe
                     LocationPredicate.Builder.create()
                         .block(
                             BlockPredicate.Builder.create()
-                                .blocks(registryEntryLookup3, Blocks.VAULT)
+                                .blocks(registryWrapper3, Blocks.VAULT)
                                 .state(StatePredicate.Builder.create().exactMatch(VaultBlock.OMINOUS, false))
                         ),
-                    ItemPredicate.Builder.create().items(registryEntryLookup2, Items.TRIAL_KEY)
+                    ItemPredicate.Builder.create().items(registryWrapper2, Items.TRIAL_KEY)
                 )
             )
             .build(exporter, "adventure/under_lock_and_key");
@@ -863,10 +876,10 @@ public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGe
                     LocationPredicate.Builder.create()
                         .block(
                             BlockPredicate.Builder.create()
-                                .blocks(registryEntryLookup3, Blocks.VAULT)
+                                .blocks(registryWrapper3, Blocks.VAULT)
                                 .state(StatePredicate.Builder.create().exactMatch(VaultBlock.OMINOUS, true))
                         ),
-                    ItemPredicate.Builder.create().items(registryEntryLookup2, Items.OMINOUS_TRIAL_KEY)
+                    ItemPredicate.Builder.create().items(registryWrapper2, Items.OMINOUS_TRIAL_KEY)
                 )
             )
             .build(exporter, "adventure/revaulting");
@@ -886,10 +899,10 @@ public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGe
             .criterion(
                 "blowback",
                 OnKilledCriterion.Conditions.createPlayerKilledEntity(
-                    EntityPredicate.Builder.create().type(registryEntryLookup, EntityType.BREEZE),
+                    EntityPredicate.Builder.create().type(registryWrapper, EntityType.BREEZE),
                     DamageSourcePredicate.Builder.create()
                         .tag(TagPredicate.expected(DamageTypeTags.IS_PROJECTILE))
-                        .directEntity(EntityPredicate.Builder.create().type(registryEntryLookup, EntityType.BREEZE_WIND_CHARGE))
+                        .directEntity(EntityPredicate.Builder.create().type(registryWrapper, EntityType.BREEZE_WIND_CHARGE))
                 )
             )
             .build(exporter, "adventure/blowback");
@@ -925,8 +938,8 @@ public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGe
             .criterion(
                 "use_lodestone",
                 ItemCriterion.Conditions.createItemUsedOnBlock(
-                    LocationPredicate.Builder.create().block(BlockPredicate.Builder.create().blocks(registryEntryLookup3, Blocks.LODESTONE)),
-                    ItemPredicate.Builder.create().items(registryEntryLookup2, Items.COMPASS)
+                    LocationPredicate.Builder.create().block(BlockPredicate.Builder.create().blocks(registryWrapper3, Blocks.LODESTONE)),
+                    ItemPredicate.Builder.create().items(registryWrapper2, Items.COMPASS)
                 )
             )
             .build(exporter, "adventure/use_lodestone");
@@ -945,8 +958,7 @@ public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGe
             .criterion(
                 "who_needs_rockets",
                 FallAfterExplosionCriterion.Conditions.create(
-                    DistancePredicate.y(NumberRange.DoubleRange.atLeast(7.0)),
-                    EntityPredicate.Builder.create().type(registryEntryLookup, EntityType.WIND_CHARGE)
+                    DistancePredicate.y(NumberRange.DoubleRange.atLeast(7.0)), EntityPredicate.Builder.create().type(registryWrapper, EntityType.WIND_CHARGE)
                 )
             )
             .build(exporter, "adventure/who_needs_rockets");
@@ -973,10 +985,10 @@ public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGe
                                 .tag(TagPredicate.expected(DamageTypeTags.MACE_SMASH))
                                 .directEntity(
                                     EntityPredicate.Builder.create()
-                                        .type(registryEntryLookup, EntityType.PLAYER)
+                                        .type(registryWrapper, EntityType.PLAYER)
                                         .equipment(
                                             EntityEquipmentPredicate.Builder.create()
-                                                .mainhand(ItemPredicate.Builder.create().items(registryEntryLookup2, Items.MACE))
+                                                .mainhand(ItemPredicate.Builder.create().items(registryWrapper2, Items.MACE))
                                         )
                                 )
                         )
@@ -1004,7 +1016,7 @@ public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGe
                 "place_creaking_heart_awake",
                 ItemCriterion.Conditions.createPlacedWithState(Blocks.CREAKING_HEART, Properties.CREAKING_HEART_STATE, CreakingHeartState.AWAKE)
             )
-            .criterion("place_pale_oak_log", requirePlacedPaleOakLog(registryEntryLookup3, BlockTags.PALE_OAK_LOGS))
+            .criterion("place_pale_oak_log", requirePlacedPaleOakLog(registryWrapper3, BlockTags.PALE_OAK_LOGS))
             .build(exporter, "adventure/heart_transplanter");
     }
 
@@ -1193,6 +1205,49 @@ public class VanillaAdventureTabAdvancementGenerator implements AdvancementTabGe
         }
 
         return builder;
+    }
+
+    private static List<EntityType<?>> validateKillAllMobsTypeList(List<EntityType<?>> mobTypes, RegistryWrapper<EntityType<?>> entityTypeRegistry) {
+        List<String> list = new ArrayList<>();
+        Set<? extends EntityType<?>> set = Set.copyOf(mobTypes);
+        Set<SpawnGroup> set2 = set.stream().map(EntityType::getSpawnGroup).collect(Collectors.toSet());
+        Set<SpawnGroup> set3 = Sets.symmetricDifference(EXCEPTIONS.keySet(), set2);
+        if (!set3.isEmpty()) {
+            list.add(
+                "Found EntityType with MobCategory only in either expected exceptions or kill_all_mobs advancement: %s"
+                    .formatted(set3.stream().map(Object::toString).sorted().collect(Collectors.joining(", ")))
+            );
+        }
+
+        Set<EntityType<?>> set4 = Sets.intersection(EXCEPTIONS.values().stream().flatMap(Collection::stream).collect(Collectors.toSet()), set);
+        if (!set4.isEmpty()) {
+            list.add(
+                "Found EntityType in both expected exceptions and kill_all_mobs advancement: %s"
+                    .formatted(set4.stream().map(Object::toString).sorted().collect(Collectors.joining(", ")))
+            );
+        }
+
+        Map<SpawnGroup, Set<EntityType<?>>> map = entityTypeRegistry.streamEntries()
+            .map(RegistryEntry.Reference::value)
+            .filter(Predicate.not(set::contains))
+            .collect(Collectors.groupingBy(EntityType::getSpawnGroup, Collectors.toSet()));
+        EXCEPTIONS.forEach(
+            (group, types) -> {
+                Set<EntityType<?>> setx = Sets.difference(map.getOrDefault(group, Set.of()), (Set<?>)types);
+                if (!setx.isEmpty()) {
+                    list.add(
+                        "Found (new?) EntityType with MobCategory %s which are in neither expected exceptions nor kill_all_mobs advancement: %s"
+                            .formatted(group, setx.stream().map(Object::toString).sorted().collect(Collectors.joining(", ")))
+                    );
+                }
+            }
+        );
+        if (!list.isEmpty()) {
+            list.forEach(LOGGER::error);
+            throw new IllegalStateException("Found inconsistencies with kill_all_mobs advancement");
+        } else {
+            return mobTypes;
+        }
     }
 }
 

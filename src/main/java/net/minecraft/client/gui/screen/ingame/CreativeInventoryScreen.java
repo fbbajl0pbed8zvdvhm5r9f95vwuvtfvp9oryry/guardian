@@ -817,11 +817,9 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
         }
 
         context.drawGuiTexture(RenderPipelines.GUI_TEXTURED, identifiers[MathHelper.clamp(i, 0, identifiers.length)], j, k, 26, 32);
-        j += 5;
-        k += 8 + (bl2 ? 1 : -1);
-        ItemStack itemStack = group.getIcon();
-        context.drawItem(itemStack, j, k);
-        context.drawStackOverlay(this.textRenderer, itemStack, j, k);
+        int l = j + 13 - 8;
+        int m = k + 16 - 8 + (bl2 ? 1 : -1);
+        context.drawItem(group.getIcon(), l, m);
     }
 
     public boolean isInventoryTabSelected() {

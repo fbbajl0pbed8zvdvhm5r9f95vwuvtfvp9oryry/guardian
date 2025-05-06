@@ -152,7 +152,6 @@ import net.minecraft.client.texture.MapTextureManager;
 import net.minecraft.client.texture.PaintingManager;
 import net.minecraft.client.texture.PlayerSkinProvider;
 import net.minecraft.client.texture.Sprite;
-import net.minecraft.client.texture.StatusEffectSpriteManager;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.client.toast.SystemToast;
 import net.minecraft.client.toast.ToastManager;
@@ -201,6 +200,7 @@ import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.server.integrated.IntegratedServerLoader;
 import net.minecraft.sound.MusicSound;
 import net.minecraft.sound.MusicType;
+import net.minecraft.test.TestManager;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.KeybindTranslations;
 import net.minecraft.text.Text;
@@ -376,7 +376,6 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     private final BakedModelManager bakedModelManager;
     private final BlockRenderManager blockRenderManager;
     private final PaintingManager paintingManager;
-    private final StatusEffectSpriteManager statusEffectSpriteManager;
     private final MapTextureManager mapTextureManager;
     private final MapDecorationsAtlasManager mapDecorationsAtlasManager;
     private final GuiAtlasManager guiAtlasManager;
@@ -671,8 +670,6 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.resourceManager.registerReloader(this.particleManager);
         this.paintingManager = new PaintingManager(this.textureManager);
         this.resourceManager.registerReloader(this.paintingManager);
-        this.statusEffectSpriteManager = new StatusEffectSpriteManager(this.textureManager);
-        this.resourceManager.registerReloader(this.statusEffectSpriteManager);
         this.guiAtlasManager = new GuiAtlasManager(this.textureManager);
         this.resourceManager.registerReloader(this.guiAtlasManager);
         this.waypointStyleAssetManager = new WaypointStyleAssetManager();
@@ -732,6 +729,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.abuseReportContext = AbuseReportContext.create(ReporterEnvironment.ofIntegratedServer(), this.userApiService);
         TitleScreen.registerTextures(this.textureManager);
         SplashOverlay.init(this.textureManager);
+        this.gameRenderer.getRotatingPanoramaRenderer().registerTextures(this.textureManager);
         this.setScreen(new MessageScreen(Text.translatable("gui.loadingMinecraft")));
         List<ResourcePack> list2 = this.resourcePackManager.createResourcePacks();
         this.resourceReloadLogger.reload(ResourceReloadLogger.ReloadReason.INITIAL, list2);
@@ -750,7 +748,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                 }), false
             )
         );
-        this.quickPlayLogger = QuickPlayLogger.create(args.quickPlay.path());
+        this.quickPlayLogger = QuickPlayLogger.create(args.quickPlay.logPath());
         this.inactivityFpsLimiter = new InactivityFpsLimiter(this.options, this);
         this.tickTimeTracker = new TickTimeTracker(Util.nanoTimeSupplier, () -> this.trackingTick, this.inactivityFpsLimiter::shouldDisableProfilerTimeout);
         if (TracyClient.isAvailable() && args.game.tracyEnabled) {
@@ -785,8 +783,8 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         List<Function<Runnable, Screen>> list = new ArrayList<>();
         boolean bl = this.createInitScreens(list);
         Runnable runnable = () -> {
-            if (loadingContext != null && loadingContext.quickPlayData().isEnabled()) {
-                QuickPlay.startQuickPlay(this, loadingContext.quickPlayData(), loadingContext.realmsClient());
+            if (loadingContext != null && loadingContext.quickPlayData.isEnabled()) {
+                QuickPlay.startQuickPlay(this, loadingContext.quickPlayData.variant(), loadingContext.realmsClient());
             } else {
                 this.setScreen(new TitleScreen(true, new LogoDrawer(bl)));
             }
@@ -1272,7 +1270,6 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             this.worldRenderer.close();
             this.soundManager.close();
             this.particleManager.clearAtlas();
-            this.statusEffectSpriteManager.close();
             this.paintingManager.close();
             this.mapDecorationsAtlasManager.close();
             this.guiAtlasManager.close();
@@ -2120,6 +2117,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             }
         }
 
+        TestManager.INSTANCE.startTicking();
         profiler.pop();
         Duration duration = Duration.between(instant, Instant.now());
         SocketAddress socketAddress = this.server.getNetworkIo().bindLocal();
@@ -2702,10 +2700,6 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         return this.paintingManager;
     }
 
-    public StatusEffectSpriteManager getStatusEffectSpriteManager() {
-        return this.statusEffectSpriteManager;
-    }
-
     public MapTextureManager getMapTextureManager() {
         return this.mapTextureManager;
     }
@@ -2733,24 +2727,27 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
      * 
      * @return a user-oriented piece of text for screenshot result
      */
-    public Text takePanorama(File directory, int width, int height) {
-        int i = this.window.getFramebufferWidth();
-        int j = this.window.getFramebufferHeight();
+    public Text takePanorama(File directory) {
+        int i = 4;
+        int j = 4096;
+        int k = 4096;
+        int l = this.window.getFramebufferWidth();
+        int m = this.window.getFramebufferHeight();
         Framebuffer framebuffer = this.getFramebuffer();
         float f = this.player.getPitch();
         float g = this.player.getYaw();
         float h = this.player.lastPitch;
-        float k = this.player.lastYaw;
+        float n = this.player.lastYaw;
         this.gameRenderer.setBlockOutlineEnabled(false);
 
         try {
             this.gameRenderer.setRenderingPanorama(true);
-            this.window.setFramebufferWidth(width);
-            this.window.setFramebufferHeight(height);
-            framebuffer.resize(width, height);
+            this.window.setFramebufferWidth(4096);
+            this.window.setFramebufferHeight(4096);
+            framebuffer.resize(4096, 4096);
 
-            for (int l = 0; l < 6; l++) {
-                switch (l) {
+            for (int o = 0; o < 6; o++) {
+                switch (o) {
                     case 0:
                         this.player.setYaw(g);
                         this.player.setPitch(0.0F);
@@ -2783,10 +2780,10 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
                 try {
                     Thread.sleep(10L);
-                } catch (InterruptedException var17) {
+                } catch (InterruptedException var18) {
                 }
 
-                ScreenshotRecorder.saveScreenshot(directory, "panorama_" + l + ".png", framebuffer, message -> {});
+                ScreenshotRecorder.saveScreenshot(directory, "panorama_" + o + ".png", framebuffer, 4, message -> {});
             }
 
             Text text = Text.literal(directory.getName())
@@ -2800,11 +2797,11 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             this.player.setPitch(f);
             this.player.setYaw(g);
             this.player.lastPitch = h;
-            this.player.lastYaw = k;
+            this.player.lastYaw = n;
             this.gameRenderer.setBlockOutlineEnabled(true);
-            this.window.setFramebufferWidth(i);
-            this.window.setFramebufferHeight(j);
-            framebuffer.resize(i, j);
+            this.window.setFramebufferWidth(l);
+            this.window.setFramebufferHeight(m);
+            framebuffer.resize(l, m);
             this.gameRenderer.setRenderingPanorama(false);
         }
     }
