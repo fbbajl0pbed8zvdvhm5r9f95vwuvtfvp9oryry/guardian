@@ -1,6 +1,6 @@
 package net.minecraft.world.entity.projectile;
 
-import net.minecraft.core.BlockPos;
+import javax.annotation.Nullable;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -21,10 +21,11 @@ import net.minecraft.world.phys.Vec3;
 
 public class EyeOfEnder extends Entity implements ItemSupplier {
     private static final float MIN_CAMERA_DISTANCE_SQUARED = 12.25F;
+    private static final float TOO_FAR_SIGNAL_HEIGHT = 8.0F;
+    private static final float TOO_FAR_DISTANCE = 12.0F;
     private static final EntityDataAccessor<ItemStack> DATA_ITEM_STACK = SynchedEntityData.defineId(EyeOfEnder.class, EntityDataSerializers.ITEM_STACK);
-    private double tx;
-    private double ty;
-    private double tz;
+    @Nullable
+    private Vec3 target;
     private int life;
     private boolean surviveAfterDeath;
 
@@ -70,21 +71,13 @@ public class EyeOfEnder extends Entity implements ItemSupplier {
         return d < e * e;
     }
 
-    public void signalTo(BlockPos blockPos) {
-        double d = blockPos.getX();
-        int i = blockPos.getY();
-        double e = blockPos.getZ();
-        double f = d - this.getX();
-        double g = e - this.getZ();
-        double h = Math.sqrt(f * f + g * g);
-        if (h > 12.0) {
-            this.tx = this.getX() + f / h * 12.0;
-            this.tz = this.getZ() + g / h * 12.0;
-            this.ty = this.getY() + 8.0;
+    public void signalTo(Vec3 vec3) {
+        Vec3 vec32 = vec3.subtract(this.position());
+        double d = vec32.horizontalDistance();
+        if (d > 12.0) {
+            this.target = this.position().add(vec32.x / d * 12.0, 8.0, vec32.z / d * 12.0);
         } else {
-            this.tx = d;
-            this.ty = i;
-            this.tz = e;
+            this.target = vec3;
         }
 
         this.life = 0;
@@ -92,64 +85,20 @@ public class EyeOfEnder extends Entity implements ItemSupplier {
     }
 
     @Override
-    public void lerpMotion(double d, double e, double f) {
-        this.setDeltaMovement(d, e, f);
-        if (this.xRotO == 0.0F && this.yRotO == 0.0F) {
-            double g = Math.sqrt(d * d + f * f);
-            this.setYRot((float)(Mth.atan2(d, f) * 180.0F / (float)Math.PI));
-            this.setXRot((float)(Mth.atan2(e, g) * 180.0F / (float)Math.PI));
-            this.yRotO = this.getYRot();
-            this.xRotO = this.getXRot();
-        }
-    }
-
-    @Override
     public void tick() {
         super.tick();
-        Vec3 vec3 = this.getDeltaMovement();
-        double d = this.getX() + vec3.x;
-        double e = this.getY() + vec3.y;
-        double f = this.getZ() + vec3.z;
-        double g = vec3.horizontalDistance();
-        this.setXRot(Projectile.lerpRotation(this.xRotO, (float)(Mth.atan2(vec3.y, g) * 180.0F / (float)Math.PI)));
-        this.setYRot(Projectile.lerpRotation(this.yRotO, (float)(Mth.atan2(vec3.x, vec3.z) * 180.0F / (float)Math.PI)));
-        if (!this.level().isClientSide) {
-            double h = this.tx - d;
-            double i = this.tz - f;
-            float j = (float)Math.sqrt(h * h + i * i);
-            float k = (float)Mth.atan2(i, h);
-            double l = Mth.lerp(0.0025, g, j);
-            double m = vec3.y;
-            if (j < 1.0F) {
-                l *= 0.8;
-                m *= 0.8;
-            }
-
-            int n = this.getY() < this.ty ? 1 : -1;
-            vec3 = new Vec3(Math.cos(k) * l, m + (n - m) * 0.015F, Math.sin(k) * l);
-            this.setDeltaMovement(vec3);
+        Vec3 vec3 = this.position().add(this.getDeltaMovement());
+        if (!this.level().isClientSide() && this.target != null) {
+            this.setDeltaMovement(updateDeltaMovement(this.getDeltaMovement(), vec3, this.target));
         }
 
-        float o = 0.25F;
-        if (this.isInWater()) {
-            for (int p = 0; p < 4; p++) {
-                this.level().addParticle(ParticleTypes.BUBBLE, d - vec3.x * 0.25, e - vec3.y * 0.25, f - vec3.z * 0.25, vec3.x, vec3.y, vec3.z);
-            }
-        } else {
-            this.level()
-                .addParticle(
-                    ParticleTypes.PORTAL,
-                    d - vec3.x * 0.25 + this.random.nextDouble() * 0.6 - 0.3,
-                    e - vec3.y * 0.25 - 0.5,
-                    f - vec3.z * 0.25 + this.random.nextDouble() * 0.6 - 0.3,
-                    vec3.x,
-                    vec3.y,
-                    vec3.z
-                );
+        if (this.level().isClientSide()) {
+            Vec3 vec32 = vec3.subtract(this.getDeltaMovement().scale(0.25));
+            this.spawnParticles(vec32, this.getDeltaMovement());
         }
 
-        if (!this.level().isClientSide) {
-            this.setPos(d, e, f);
+        this.setPos(vec3);
+        if (!this.level().isClientSide()) {
             this.life++;
             if (this.life > 80 && !this.level().isClientSide) {
                 this.playSound(SoundEvents.ENDER_EYE_DEATH, 1.0F, 1.0F);
@@ -160,9 +109,40 @@ public class EyeOfEnder extends Entity implements ItemSupplier {
                     this.level().levelEvent(2003, this.blockPosition(), 0);
                 }
             }
-        } else {
-            this.setPos(d, e, f);
         }
+    }
+
+    private void spawnParticles(Vec3 vec3, Vec3 vec32) {
+        if (this.isInWater()) {
+            for (int i = 0; i < 4; i++) {
+                this.level().addParticle(ParticleTypes.BUBBLE, vec3.x, vec3.y, vec3.z, vec32.x, vec32.y, vec32.z);
+            }
+        } else {
+            this.level()
+                .addParticle(
+                    ParticleTypes.PORTAL,
+                    vec3.x + this.random.nextDouble() * 0.6 - 0.3,
+                    vec3.y - 0.5,
+                    vec3.z + this.random.nextDouble() * 0.6 - 0.3,
+                    vec32.x,
+                    vec32.y,
+                    vec32.z
+                );
+        }
+    }
+
+    private static Vec3 updateDeltaMovement(Vec3 vec3, Vec3 vec32, Vec3 vec33) {
+        Vec3 vec34 = new Vec3(vec33.x - vec32.x, 0.0, vec33.z - vec32.z);
+        double d = vec34.length();
+        double e = Mth.lerp(0.0025, vec3.horizontalDistance(), d);
+        double f = vec3.y;
+        if (d < 1.0) {
+            e *= 0.8;
+            f *= 0.8;
+        }
+
+        double g = vec32.y - vec3.y < vec33.y ? 1.0 : -1.0;
+        return vec34.scale(e / d).add(0.0, f + (g - f) * 0.015, 0.0);
     }
 
     @Override

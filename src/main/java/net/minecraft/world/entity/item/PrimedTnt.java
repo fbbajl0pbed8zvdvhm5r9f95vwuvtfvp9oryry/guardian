@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
@@ -52,7 +53,7 @@ public class PrimedTnt extends Entity implements TraceableEntity {
         }
     };
     @Nullable
-    private LivingEntity owner;
+    private EntityReference<LivingEntity> owner;
     private boolean usedPortal;
     private float explosionPower = 4.0F;
 
@@ -70,7 +71,7 @@ public class PrimedTnt extends Entity implements TraceableEntity {
         this.xo = d;
         this.yo = e;
         this.zo = f;
-        this.owner = livingEntity;
+        this.owner = livingEntity != null ? new EntityReference<>(livingEntity) : null;
     }
 
     @Override
@@ -144,6 +145,8 @@ public class PrimedTnt extends Entity implements TraceableEntity {
         if (this.explosionPower != 4.0F) {
             valueOutput.putFloat("explosion_power", this.explosionPower);
         }
+
+        EntityReference.store(this.owner, valueOutput, "owner");
     }
 
     @Override
@@ -151,11 +154,12 @@ public class PrimedTnt extends Entity implements TraceableEntity {
         this.setFuse(valueInput.getShortOr("fuse", (short)80));
         this.setBlockState(valueInput.read("block_state", BlockState.CODEC).orElse(DEFAULT_BLOCK_STATE));
         this.explosionPower = Mth.clamp(valueInput.getFloatOr("explosion_power", 4.0F), 0.0F, 128.0F);
+        this.owner = EntityReference.read(valueInput, "owner");
     }
 
     @Nullable
     public LivingEntity getOwner() {
-        return this.owner;
+        return EntityReference.get(this.owner, this.level(), LivingEntity.class);
     }
 
     @Override

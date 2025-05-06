@@ -25,14 +25,14 @@ public final class ProjectileUtil {
         Vec3 vec3 = entity.getDeltaMovement();
         Level level = entity.level();
         Vec3 vec32 = entity.position();
-        return getHitResult(vec32, entity, predicate, vec3, level, 0.3F, ClipContext.Block.COLLIDER);
+        return getHitResult(vec32, entity, predicate, vec3, level, computeMargin(entity), ClipContext.Block.COLLIDER);
     }
 
     public static HitResult getHitResultOnMoveVector(Entity entity, Predicate<Entity> predicate, ClipContext.Block block) {
         Vec3 vec3 = entity.getDeltaMovement();
         Level level = entity.level();
         Vec3 vec32 = entity.position();
-        return getHitResult(vec32, entity, predicate, vec3, level, 0.3F, block);
+        return getHitResult(vec32, entity, predicate, vec3, level, computeMargin(entity), block);
     }
 
     public static HitResult getHitResultOnViewVector(Entity entity, Predicate<Entity> predicate, double d) {
@@ -95,8 +95,12 @@ public final class ProjectileUtil {
     }
 
     @Nullable
-    public static EntityHitResult getEntityHitResult(Level level, Entity entity, Vec3 vec3, Vec3 vec32, AABB aABB, Predicate<Entity> predicate) {
-        return getEntityHitResult(level, entity, vec3, vec32, aABB, predicate, 0.3F);
+    public static EntityHitResult getEntityHitResult(Level level, Projectile projectile, Vec3 vec3, Vec3 vec32, AABB aABB, Predicate<Entity> predicate) {
+        return getEntityHitResult(level, projectile, vec3, vec32, aABB, predicate, computeMargin(projectile));
+    }
+
+    public static float computeMargin(Entity entity) {
+        return Math.max(0.0F, Math.min(0.3F, (entity.tickCount - 2) / 20.0F));
     }
 
     @Nullable

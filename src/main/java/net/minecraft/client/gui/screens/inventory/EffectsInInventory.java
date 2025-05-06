@@ -8,10 +8,9 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.MobEffectTextureManager;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -97,13 +96,12 @@ public class EffectsInInventory {
     }
 
     private void renderIcons(GuiGraphics guiGraphics, int i, int j, Iterable<MobEffectInstance> iterable, boolean bl) {
-        MobEffectTextureManager mobEffectTextureManager = this.minecraft.getMobEffectTextures();
         int k = this.screen.topPos;
 
         for (MobEffectInstance mobEffectInstance : iterable) {
             Holder<MobEffect> holder = mobEffectInstance.getEffect();
-            TextureAtlasSprite textureAtlasSprite = mobEffectTextureManager.get(holder);
-            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, textureAtlasSprite, i + (bl ? 6 : 7), k + 7, 18, 18);
+            ResourceLocation resourceLocation = Gui.getMobEffectSprite(holder);
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, i + (bl ? 6 : 7), k + 7, 18, 18);
             k += j;
         }
     }

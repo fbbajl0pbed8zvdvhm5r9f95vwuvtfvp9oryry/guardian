@@ -1,7 +1,7 @@
 package net.minecraft.client.gui;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
-import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
@@ -563,15 +563,15 @@ public class GuiGraphics {
     private void innerBlit(
         RenderPipeline renderPipeline, ResourceLocation resourceLocation, int i, int j, int k, int l, float f, float g, float h, float m, int n
     ) {
-        GpuTexture gpuTexture = this.minecraft.getTextureManager().getTexture(resourceLocation).getTexture();
-        this.submitBlit(renderPipeline, gpuTexture, i, k, j, l, f, g, h, m, n);
+        GpuTextureView gpuTextureView = this.minecraft.getTextureManager().getTexture(resourceLocation).getTextureView();
+        this.submitBlit(renderPipeline, gpuTextureView, i, k, j, l, f, g, h, m, n);
     }
 
-    private void submitBlit(RenderPipeline renderPipeline, GpuTexture gpuTexture, int i, int j, int k, int l, float f, float g, float h, float m, int n) {
+    private void submitBlit(RenderPipeline renderPipeline, GpuTextureView gpuTextureView, int i, int j, int k, int l, float f, float g, float h, float m, int n) {
         this.guiRenderState
             .submitGuiElement(
                 new BlitRenderState(
-                    renderPipeline, TextureSetup.singleTexture(gpuTexture), new Matrix3x2f(this.pose), i, j, k, l, f, g, h, m, n, this.scissorStack.peek()
+                    renderPipeline, TextureSetup.singleTexture(gpuTextureView), new Matrix3x2f(this.pose), i, j, k, l, f, g, h, m, n, this.scissorStack.peek()
                 )
             );
     }
@@ -825,8 +825,8 @@ public class GuiGraphics {
     public void submitMapRenderState(MapRenderState mapRenderState) {
         Minecraft minecraft = Minecraft.getInstance();
         TextureManager textureManager = minecraft.getTextureManager();
-        GpuTexture gpuTexture = textureManager.getTexture(mapRenderState.texture).getTexture();
-        this.submitBlit(RenderPipelines.GUI_TEXTURED, gpuTexture, 0, 0, 128, 128, 0.0F, 1.0F, 0.0F, 1.0F, -1);
+        GpuTextureView gpuTextureView = textureManager.getTexture(mapRenderState.texture).getTextureView();
+        this.submitBlit(RenderPipelines.GUI_TEXTURED, gpuTextureView, 0, 0, 128, 128, 0.0F, 1.0F, 0.0F, 1.0F, -1);
 
         for (MapRenderState.MapDecorationRenderState mapDecorationRenderState : mapRenderState.decorations) {
             if (mapDecorationRenderState.renderOnFrame) {
@@ -837,10 +837,10 @@ public class GuiGraphics {
                 this.pose.translate(-0.125F, 0.125F);
                 TextureAtlasSprite textureAtlasSprite = mapDecorationRenderState.atlasSprite;
                 if (textureAtlasSprite != null) {
-                    GpuTexture gpuTexture2 = textureManager.getTexture(textureAtlasSprite.atlasLocation()).getTexture();
+                    GpuTextureView gpuTextureView2 = textureManager.getTexture(textureAtlasSprite.atlasLocation()).getTextureView();
                     this.submitBlit(
                         RenderPipelines.GUI_TEXTURED,
-                        gpuTexture2,
+                        gpuTextureView2,
                         -1,
                         -1,
                         1,

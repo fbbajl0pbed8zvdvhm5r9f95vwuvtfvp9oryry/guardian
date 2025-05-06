@@ -84,7 +84,6 @@ public class TitleScreen extends Screen {
         textureManager.registerForNextReload(LogoRenderer.MINECRAFT_LOGO);
         textureManager.registerForNextReload(LogoRenderer.MINECRAFT_EDITION);
         textureManager.registerForNextReload(PanoramaRenderer.PANORAMA_OVERLAY);
-        CUBE_MAP.registerTextures(textureManager);
     }
 
     @Override

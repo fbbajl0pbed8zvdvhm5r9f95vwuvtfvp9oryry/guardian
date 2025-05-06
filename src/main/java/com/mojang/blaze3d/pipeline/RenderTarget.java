@@ -1,11 +1,13 @@
 package com.mojang.blaze3d.pipeline;
 
 import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.AddressMode;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.OptionalInt;
@@ -26,7 +28,11 @@ public abstract class RenderTarget {
     @Nullable
     protected GpuTexture colorTexture;
     @Nullable
+    protected GpuTextureView colorTextureView;
+    @Nullable
     protected GpuTexture depthTexture;
+    @Nullable
+    protected GpuTextureView depthTextureView;
     public FilterMode filterMode;
 
     public RenderTarget(@Nullable String string, boolean bl) {
@@ -47,9 +53,19 @@ public abstract class RenderTarget {
             this.depthTexture = null;
         }
 
+        if (this.depthTextureView != null) {
+            this.depthTextureView.close();
+            this.depthTextureView = null;
+        }
+
         if (this.colorTexture != null) {
             this.colorTexture.close();
             this.colorTexture = null;
+        }
+
+        if (this.colorTextureView != null) {
+            this.colorTextureView.close();
+            this.colorTextureView = null;
         }
     }
 
@@ -70,19 +86,22 @@ public abstract class RenderTarget {
 
     public void createBuffers(int i, int j) {
         RenderSystem.assertOnRenderThread();
-        int k = RenderSystem.getDevice().getMaxTextureSize();
+        GpuDevice gpuDevice = RenderSystem.getDevice();
+        int k = gpuDevice.getMaxTextureSize();
         if (i > 0 && i <= k && j > 0 && j <= k) {
             this.viewWidth = i;
             this.viewHeight = j;
             this.width = i;
             this.height = j;
             if (this.useDepth) {
-                this.depthTexture = RenderSystem.getDevice().createTexture(() -> this.label + " / Depth", 15, TextureFormat.DEPTH32, i, j, 1);
+                this.depthTexture = gpuDevice.createTexture(() -> this.label + " / Depth", 15, TextureFormat.DEPTH32, i, j, 1, 1);
+                this.depthTextureView = gpuDevice.createTextureView(this.depthTexture);
                 this.depthTexture.setTextureFilter(FilterMode.NEAREST, false);
                 this.depthTexture.setAddressMode(AddressMode.CLAMP_TO_EDGE);
             }
 
-            this.colorTexture = RenderSystem.getDevice().createTexture(() -> this.label + " / Color", 15, TextureFormat.RGBA8, i, j, 1);
+            this.colorTexture = gpuDevice.createTexture(() -> this.label + " / Color", 15, TextureFormat.RGBA8, i, j, 1, 1);
+            this.colorTextureView = gpuDevice.createTextureView(this.colorTexture);
             this.colorTexture.setAddressMode(AddressMode.CLAMP_TO_EDGE);
             this.setFilterMode(FilterMode.NEAREST, true);
         } else {
@@ -110,10 +129,10 @@ public abstract class RenderTarget {
             throw new IllegalStateException("Can't blit to screen, color texture doesn't exist yet");
         }
 
-        RenderSystem.getDevice().createCommandEncoder().presentTexture(this.colorTexture);
+        RenderSystem.getDevice().createCommandEncoder().presentTexture(this.colorTextureView);
     }
 
-    public void blitAndBlendToTexture(GpuTexture gpuTexture) {
+    public void blitAndBlendToTexture(GpuTextureView gpuTextureView) {
         RenderSystem.assertOnRenderThread();
         RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
         GpuBuffer gpuBuffer = autoStorageIndexBuffer.getBuffer(6);
@@ -121,12 +140,12 @@ public abstract class RenderTarget {
 
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .createCommandEncoder()
-                .createRenderPass(() -> "Blit render target", gpuTexture, OptionalInt.empty())) {
+                .createRenderPass(() -> "Blit render target", gpuTextureView, OptionalInt.empty())) {
             renderPass.setPipeline(RenderPipelines.ENTITY_OUTLINE_BLIT);
             RenderSystem.bindDefaultUniforms(renderPass);
             renderPass.setVertexBuffer(0, gpuBuffer2);
             renderPass.setIndexBuffer(gpuBuffer, autoStorageIndexBuffer.type());
-            renderPass.bindSampler("InSampler", this.colorTexture);
+            renderPass.bindSampler("InSampler", this.colorTextureView);
             renderPass.drawIndexed(0, 0, 6, 1);
         }
     }
@@ -137,8 +156,18 @@ public abstract class RenderTarget {
     }
 
     @Nullable
+    public GpuTextureView getColorTextureView() {
+        return this.colorTextureView;
+    }
+
+    @Nullable
     public GpuTexture getDepthTexture() {
         return this.depthTexture;
+    }
+
+    @Nullable
+    public GpuTextureView getDepthTextureView() {
+        return this.depthTextureView;
     }
 }
 

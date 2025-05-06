@@ -9,6 +9,7 @@ import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.OptionalInt;
@@ -42,6 +43,7 @@ public class LightTexture implements AutoCloseable {
         .putVec3()
         .get();
     private final GpuTexture texture;
+    private final GpuTextureView textureView;
     private boolean updateLightTexture;
     private float blockLightRedFlicker;
     private final GameRenderer renderer;
@@ -52,19 +54,21 @@ public class LightTexture implements AutoCloseable {
         this.renderer = gameRenderer;
         this.minecraft = minecraft;
         GpuDevice gpuDevice = RenderSystem.getDevice();
-        this.texture = gpuDevice.createTexture("Light Texture", 12, TextureFormat.RGBA8, 16, 16, 1);
+        this.texture = gpuDevice.createTexture("Light Texture", 12, TextureFormat.RGBA8, 16, 16, 1, 1);
         this.texture.setTextureFilter(FilterMode.LINEAR, false);
+        this.textureView = gpuDevice.createTextureView(this.texture);
         gpuDevice.createCommandEncoder().clearColorTexture(this.texture, -1);
         this.ubo = new MappableRingBuffer(() -> "Lightmap UBO", 130, LIGHTMAP_UBO_SIZE);
     }
 
-    public GpuTexture getTexture() {
-        return this.texture;
+    public GpuTextureView getTextureView() {
+        return this.textureView;
     }
 
     @Override
     public void close() {
         this.texture.close();
+        this.textureView.close();
         this.ubo.close();
     }
 
@@ -79,7 +83,7 @@ public class LightTexture implements AutoCloseable {
     }
 
     public void turnOnLightLayer() {
-        RenderSystem.setShaderTexture(2, this.texture);
+        RenderSystem.setShaderTexture(2, this.textureView);
     }
 
     private float calculateDarknessScale(LivingEntity livingEntity, float f, float g) {
@@ -137,7 +141,7 @@ public class LightTexture implements AutoCloseable {
                         .putVec3(vector3f);
                 }
 
-                try (RenderPass renderPass = commandEncoder.createRenderPass(() -> "Update light", this.texture, OptionalInt.empty())) {
+                try (RenderPass renderPass = commandEncoder.createRenderPass(() -> "Update light", this.textureView, OptionalInt.empty())) {
                     renderPass.setPipeline(RenderPipelines.LIGHTMAP);
                     RenderSystem.bindDefaultUniforms(renderPass);
                     renderPass.setUniform("LightmapInfo", this.ubo.currentBuffer());

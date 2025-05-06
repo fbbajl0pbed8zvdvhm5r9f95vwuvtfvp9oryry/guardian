@@ -11,6 +11,7 @@ import net.minecraft.commands.functions.CommandFunction;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -36,26 +37,27 @@ public record AdvancementRewards(int experience, List<ResourceKey<LootTable>> lo
 
     public void grant(ServerPlayer serverPlayer) {
         serverPlayer.giveExperiencePoints(this.experience);
-        LootParams lootParams = new LootParams.Builder(serverPlayer.serverLevel())
+        ServerLevel serverLevel = serverPlayer.level();
+        MinecraftServer minecraftServer = serverLevel.getServer();
+        LootParams lootParams = new LootParams.Builder(serverLevel)
             .withParameter(LootContextParams.THIS_ENTITY, serverPlayer)
             .withParameter(LootContextParams.ORIGIN, serverPlayer.position())
             .create(LootContextParamSets.ADVANCEMENT_REWARD);
         boolean bl = false;
 
         for (ResourceKey<LootTable> resourceKey : this.loot) {
-            for (ItemStack itemStack : serverPlayer.server.reloadableRegistries().getLootTable(resourceKey).getRandomItems(lootParams)) {
+            for (ItemStack itemStack : minecraftServer.reloadableRegistries().getLootTable(resourceKey).getRandomItems(lootParams)) {
                 if (serverPlayer.addItem(itemStack)) {
-                    serverPlayer.level()
-                        .playSound(
-                            null,
-                            serverPlayer.getX(),
-                            serverPlayer.getY(),
-                            serverPlayer.getZ(),
-                            SoundEvents.ITEM_PICKUP,
-                            SoundSource.PLAYERS,
-                            0.2F,
-                            ((serverPlayer.getRandom().nextFloat() - serverPlayer.getRandom().nextFloat()) * 0.7F + 1.0F) * 2.0F
-                        );
+                    serverLevel.playSound(
+                        null,
+                        serverPlayer.getX(),
+                        serverPlayer.getY(),
+                        serverPlayer.getZ(),
+                        SoundEvents.ITEM_PICKUP,
+                        SoundSource.PLAYERS,
+                        0.2F,
+                        ((serverPlayer.getRandom().nextFloat() - serverPlayer.getRandom().nextFloat()) * 0.7F + 1.0F) * 2.0F
+                    );
                     bl = true;
                 } else {
                     ItemEntity itemEntity = serverPlayer.drop(itemStack, false);
@@ -75,7 +77,6 @@ public record AdvancementRewards(int experience, List<ResourceKey<LootTable>> lo
             serverPlayer.awardRecipesByKey(this.recipes);
         }
 
-        MinecraftServer minecraftServer = serverPlayer.server;
         this.function
             .flatMap(cacheableFunction -> cacheableFunction.get(minecraftServer.getFunctions()))
             .ifPresent(

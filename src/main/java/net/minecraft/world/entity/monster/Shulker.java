@@ -459,7 +459,7 @@ public class Shulker extends AbstractGolem implements Enemy {
     }
 
     @Override
-    public boolean canBeCollidedWith() {
+    public boolean canBeCollidedWith(@Nullable Entity entity) {
         return this.isAlive();
     }
 

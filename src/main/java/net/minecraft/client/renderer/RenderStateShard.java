@@ -212,7 +212,7 @@ public abstract class RenderStateShard {
                     TextureManager textureManager = Minecraft.getInstance().getTextureManager();
                     AbstractTexture abstractTexture = textureManager.getTexture(entry.id);
                     abstractTexture.setUseMipmaps(entry.mipmap);
-                    RenderSystem.setShaderTexture(i, abstractTexture.getTexture());
+                    RenderSystem.setShaderTexture(i, abstractTexture.getTextureView());
                 }
             }, () -> {});
             this.cutoutTexture = list.isEmpty() ? Optional.empty() : Optional.of(list.getFirst().id);
@@ -292,7 +292,7 @@ public abstract class RenderStateShard {
                 TextureManager textureManager = Minecraft.getInstance().getTextureManager();
                 AbstractTexture abstractTexture = textureManager.getTexture(resourceLocation);
                 abstractTexture.setUseMipmaps(bl);
-                RenderSystem.setShaderTexture(0, abstractTexture.getTexture());
+                RenderSystem.setShaderTexture(0, abstractTexture.getTextureView());
             }, () -> {});
             this.texture = Optional.of(resourceLocation);
             this.mipmap = bl;

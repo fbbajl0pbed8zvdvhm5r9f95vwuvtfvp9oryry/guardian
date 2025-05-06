@@ -112,11 +112,11 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
     }
 
     public static boolean canVehicleCollide(Entity entity, Entity entity2) {
-        return (entity2.canBeCollidedWith() || entity2.isPushable()) && !entity.isPassengerOfSameVehicle(entity2);
+        return (entity2.canBeCollidedWith(entity) || entity2.isPushable()) && !entity.isPassengerOfSameVehicle(entity2);
     }
 
     @Override
-    public boolean canBeCollidedWith() {
+    public boolean canBeCollidedWith(@Nullable Entity entity) {
         return true;
     }
 

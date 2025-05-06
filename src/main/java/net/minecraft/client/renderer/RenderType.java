@@ -7,7 +7,7 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.List;
@@ -1055,25 +1055,27 @@ public abstract class RenderType extends RenderStateShard {
                 }
 
                 RenderTarget renderTarget = this.state.outputState.getRenderTarget();
-                GpuTexture gpuTexture = RenderSystem.outputColorTextureOverride != null
+                GpuTextureView gpuTextureView = RenderSystem.outputColorTextureOverride != null
                     ? RenderSystem.outputColorTextureOverride
-                    : renderTarget.getColorTexture();
-                GpuTexture gpuTexture2 = renderTarget.useDepth
-                    ? (RenderSystem.outputDepthTextureOverride != null ? RenderSystem.outputDepthTextureOverride : renderTarget.getDepthTexture())
+                    : renderTarget.getColorTextureView();
+                GpuTextureView gpuTextureView2 = renderTarget.useDepth
+                    ? (RenderSystem.outputDepthTextureOverride != null ? RenderSystem.outputDepthTextureOverride : renderTarget.getDepthTextureView())
                     : null;
 
                 try (RenderPass renderPass = RenderSystem.getDevice()
                         .createCommandEncoder()
-                        .createRenderPass(() -> "Immediate draw for " + this.getName(), gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
+                        .createRenderPass(
+                            () -> "Immediate draw for " + this.getName(), gpuTextureView, OptionalInt.empty(), gpuTextureView2, OptionalDouble.empty()
+                        )) {
                     renderPass.setPipeline(renderPipeline);
                     RenderSystem.bindDefaultUniforms(renderPass);
                     renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
                     renderPass.setVertexBuffer(0, gpuBuffer);
 
                     for (int i = 0; i < 12; i++) {
-                        GpuTexture gpuTexture3 = RenderSystem.getShaderTexture(i);
-                        if (gpuTexture3 != null) {
-                            renderPass.bindSampler("Sampler" + i, gpuTexture3);
+                        GpuTextureView gpuTextureView3 = RenderSystem.getShaderTexture(i);
+                        if (gpuTextureView3 != null) {
+                            renderPass.bindSampler("Sampler" + i, gpuTextureView3);
                         }
                     }
 

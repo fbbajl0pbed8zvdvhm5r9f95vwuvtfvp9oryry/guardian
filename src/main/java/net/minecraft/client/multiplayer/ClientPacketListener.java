@@ -596,7 +596,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
                     entity.snapTo(vec3, f, g);
                 }
 
-                if (entity.isInterpolating() && entity.hasIndirectPassenger(this.minecraft.player)) {
+                if (!entity.isInterpolating() && entity.hasIndirectPassenger(this.minecraft.player)) {
                     entity.positionRider(this.minecraft.player);
                     this.minecraft.player.setOldPosAndRot();
                 }
@@ -2524,6 +2524,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     @Override
     public void handleWaypoint(ClientboundTrackedWaypointPacket clientboundTrackedWaypointPacket) {
+        PacketUtils.ensureRunningOnSameThread(clientboundTrackedWaypointPacket, this, this.minecraft);
         clientboundTrackedWaypointPacket.apply(this.waypointManager);
     }
 

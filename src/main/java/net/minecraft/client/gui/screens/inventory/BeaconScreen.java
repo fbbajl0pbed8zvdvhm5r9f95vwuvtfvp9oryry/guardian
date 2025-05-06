@@ -6,14 +6,13 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -191,7 +190,7 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
         private final boolean isPrimary;
         protected final int tier;
         private Holder<MobEffect> effect;
-        private TextureAtlasSprite sprite;
+        private ResourceLocation sprite;
 
         public BeaconPowerButton(final int i, final int j, final Holder<MobEffect> holder, final boolean bl, final int k) {
             super(i, j);
@@ -202,7 +201,7 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
 
         protected void setEffect(Holder<MobEffect> holder) {
             this.effect = holder;
-            this.sprite = Minecraft.getInstance().getMobEffectTextures().get(holder);
+            this.sprite = Gui.getMobEffectSprite(holder);
             this.setTooltip(Tooltip.create(this.createEffectDescription(holder), null));
         }
 

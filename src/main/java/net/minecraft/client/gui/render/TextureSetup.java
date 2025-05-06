@@ -1,26 +1,26 @@
 package net.minecraft.client.gui.render;
 
-import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 
 @Environment(EnvType.CLIENT)
-public record TextureSetup(@Nullable GpuTexture texure0, @Nullable GpuTexture texure1, @Nullable GpuTexture texure2) {
+public record TextureSetup(@Nullable GpuTextureView texure0, @Nullable GpuTextureView texure1, @Nullable GpuTextureView texure2) {
     private static final TextureSetup NO_TEXTURE_SETUP = new TextureSetup(null, null, null);
     private static int sortKeySeed;
 
-    public static TextureSetup singleTexture(GpuTexture gpuTexture) {
-        return new TextureSetup(gpuTexture, null, null);
+    public static TextureSetup singleTexture(GpuTextureView gpuTextureView) {
+        return new TextureSetup(gpuTextureView, null, null);
     }
 
-    public static TextureSetup singleTextureWithLightmap(GpuTexture gpuTexture) {
-        return new TextureSetup(gpuTexture, null, Minecraft.getInstance().gameRenderer.lightTexture().getTexture());
+    public static TextureSetup singleTextureWithLightmap(GpuTextureView gpuTextureView) {
+        return new TextureSetup(gpuTextureView, null, Minecraft.getInstance().gameRenderer.lightTexture().getTextureView());
     }
 
-    public static TextureSetup doubleTexture(GpuTexture gpuTexture, GpuTexture gpuTexture2) {
-        return new TextureSetup(gpuTexture, gpuTexture2, null);
+    public static TextureSetup doubleTexture(GpuTextureView gpuTextureView, GpuTextureView gpuTextureView2) {
+        return new TextureSetup(gpuTextureView, gpuTextureView2, null);
     }
 
     public static TextureSetup noTexture() {

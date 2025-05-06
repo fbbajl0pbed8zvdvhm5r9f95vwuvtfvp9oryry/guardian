@@ -816,11 +816,9 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
         }
 
         guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocations[Mth.clamp(i, 0, resourceLocations.length)], j, k, 26, 32);
-        j += 5;
-        k += 8 + (bl2 ? 1 : -1);
-        ItemStack itemStack = creativeModeTab.getIconItem();
-        guiGraphics.renderItem(itemStack, j, k);
-        guiGraphics.renderItemDecorations(this.font, itemStack, j, k);
+        int l = j + 13 - 8;
+        int m = k + 16 - 8 + (bl2 ? 1 : -1);
+        guiGraphics.renderItem(creativeModeTab.getIconItem(), l, m);
     }
 
     public boolean isInventoryOpen() {

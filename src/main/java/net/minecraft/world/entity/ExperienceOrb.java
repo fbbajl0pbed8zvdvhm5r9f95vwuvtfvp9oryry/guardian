@@ -286,7 +286,7 @@ public class ExperienceOrb extends Entity {
         );
         if (optional.isPresent()) {
             ItemStack itemStack = optional.get().itemStack();
-            int j = EnchantmentHelper.modifyDurabilityToRepairFromXp(serverPlayer.serverLevel(), itemStack, i);
+            int j = EnchantmentHelper.modifyDurabilityToRepairFromXp(serverPlayer.level(), itemStack, i);
             int k = Math.min(j, itemStack.getDamageValue());
             itemStack.setDamageValue(itemStack.getDamageValue() - k);
             if (k > 0) {

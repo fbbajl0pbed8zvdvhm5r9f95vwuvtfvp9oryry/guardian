@@ -145,9 +145,22 @@ import org.slf4j.Logger;
 
 public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess, ScoreHolder, DataComponentGetter {
     private static final Logger LOGGER = LogUtils.getLogger();
-    public static final String ID_TAG = "id";
-    public static final String PASSENGERS_TAG = "Passengers";
-    private static final String DATA_TAG = "data";
+    public static final String TAG_ID = "id";
+    public static final String TAG_UUID = "UUID";
+    public static final String TAG_PASSENGERS = "Passengers";
+    public static final String TAG_DATA = "data";
+    public static final String TAG_POS = "Pos";
+    public static final String TAG_MOTION = "Motion";
+    public static final String TAG_ROTATION = "Rotation";
+    public static final String TAG_PORTAL_COOLDOWN = "PortalCooldown";
+    public static final String TAG_NO_GRAVITY = "NoGravity";
+    public static final String TAG_AIR = "Air";
+    public static final String TAG_ON_GROUND = "OnGround";
+    public static final String TAG_FALL_DISTANCE = "fall_distance";
+    public static final String TAG_FIRE = "Fire";
+    public static final String TAG_SILENT = "Silent";
+    public static final String TAG_GLOWING = "Glowing";
+    public static final String TAG_INVULNERABLE = "Invulnerable";
     private static final AtomicInteger ENTITY_COUNTER = new AtomicInteger();
     public static final int CONTENTS_SLOT_INDEX = 0;
     public static final int BOARDING_COOLDOWN = 60;
@@ -166,7 +179,6 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     private static final double WATER_FLOW_SCALE = 0.014;
     private static final double LAVA_FAST_FLOW_SCALE = 0.007;
     private static final double LAVA_SLOW_FLOW_SCALE = 0.0023333333333333335;
-    public static final String UUID_TAG = "UUID";
     private static double viewScale = 1.0;
     private final EntityType<?> type;
     private boolean requiresPrecisePosition;
@@ -210,7 +222,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     public boolean noPhysics;
     protected final RandomSource random = RandomSource.create();
     public int tickCount;
-    private int remainingFireTicks = -this.getFireImmuneTicks();
+    private int remainingFireTicks;
     protected boolean wasTouchingWater;
     protected Object2DoubleMap<TagKey<Fluid>> fluidHeight = new Object2DoubleArrayMap<>(2);
     protected boolean wasEyeInWater;
@@ -480,9 +492,6 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
             if (this.remainingFireTicks > 0) {
                 if (this.fireImmune()) {
                     this.setRemainingFireTicks(this.remainingFireTicks - 4);
-                    if (this.remainingFireTicks < 0) {
-                        this.clearFire();
-                    }
                 } else {
                     if (this.remainingFireTicks % 20 == 0 && !this.isInLava()) {
                         this.hurtServer(serverLevel, this.damageSources().onFire(), 1.0F);
@@ -815,6 +824,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
 
             boolean bl = this.isOnFire();
             boolean bl2 = this.isFreezing();
+            int i = this.getRemainingFireTicks();
             this.checkInsideBlocks(list, this.insideEffectCollector);
             this.insideEffectCollector.applyAndClear(this);
             if (this.isInRain()) {
@@ -825,7 +835,8 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
                 this.playEntityOnFireExtinguishedSound();
             }
 
-            if (bl && !this.isOnFire() && this.remainingFireTicks <= 0) {
+            boolean bl3 = this.getRemainingFireTicks() > i;
+            if (!this.level.isClientSide && !this.isOnFire() && !bl3) {
                 this.setRemainingFireTicks(-this.getFireImmuneTicks());
             }
         }
@@ -2103,10 +2114,10 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     }
 
     public boolean canCollideWith(Entity entity) {
-        return entity.canBeCollidedWith() && !this.isPassengerOfSameVehicle(entity);
+        return entity.canBeCollidedWith(this) && !this.isPassengerOfSameVehicle(entity);
     }
 
-    public boolean canBeCollidedWith() {
+    public boolean canBeCollidedWith(@Nullable Entity entity) {
         return false;
     }
 
@@ -2762,7 +2773,6 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(this.problemPath(), LOGGER)) {
             TagValueOutput tagValueOutput = TagValueOutput.createWithContext(scopedCollector, entity.registryAccess());
             entity.saveWithoutId(tagValueOutput);
-            tagValueOutput.discard("Dimension");
             this.load(TagValueInput.create(scopedCollector, this.registryAccess(), tagValueOutput.buildResult()));
         }
 
@@ -3354,7 +3364,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     }
 
     protected int getFireImmuneTicks() {
-        return 1;
+        return 0;
     }
 
     public CommandSourceStack createCommandSourceStackForNameResolution(ServerLevel serverLevel) {

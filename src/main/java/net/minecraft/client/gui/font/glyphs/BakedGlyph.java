@@ -1,6 +1,6 @@
 package net.minecraft.client.gui.font.glyphs;
 
-import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -20,7 +20,7 @@ public class BakedGlyph {
     public static final float Z_FIGHTER = 0.001F;
     private final GlyphRenderTypes renderTypes;
     @Nullable
-    private final GpuTexture texture;
+    private final GpuTextureView textureView;
     private final float u0;
     private final float u1;
     private final float v0;
@@ -31,10 +31,10 @@ public class BakedGlyph {
     private final float down;
 
     public BakedGlyph(
-        GlyphRenderTypes glyphRenderTypes, @Nullable GpuTexture gpuTexture, float f, float g, float h, float i, float j, float k, float l, float m
+        GlyphRenderTypes glyphRenderTypes, @Nullable GpuTextureView gpuTextureView, float f, float g, float h, float i, float j, float k, float l, float m
     ) {
         this.renderTypes = glyphRenderTypes;
-        this.texture = gpuTexture;
+        this.textureView = gpuTextureView;
         this.u0 = f;
         this.u1 = g;
         this.v0 = h;
@@ -150,7 +150,7 @@ public class BakedGlyph {
         guiRenderState.submitGuiElementToCurrentLayer(
             new GlyphRenderState(
                 renderType.getRenderPipeline(),
-                TextureSetup.singleTextureWithLightmap(this.texture),
+                TextureSetup.singleTextureWithLightmap(this.textureView),
                 guiTextRenderState.pose(),
                 h - o,
                 k - o,
@@ -174,7 +174,7 @@ public class BakedGlyph {
         guiRenderState.submitGuiElementToCurrentLayer(
             new GlyphRenderState(
                 renderType.getRenderPipeline(),
-                TextureSetup.singleTextureWithLightmap(this.texture),
+                TextureSetup.singleTextureWithLightmap(this.textureView),
                 guiTextRenderState.pose(),
                 effect.x0 + f,
                 effect.y0 + f,
@@ -197,7 +197,7 @@ public class BakedGlyph {
         guiRenderState.submitGuiElementToCurrentLayer(
             new GlyphRenderState(
                 renderType.getRenderPipeline(),
-                TextureSetup.singleTextureWithLightmap(this.texture),
+                TextureSetup.singleTextureWithLightmap(this.textureView),
                 guiTextRenderState.pose(),
                 effect.x0,
                 effect.y0,

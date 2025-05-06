@@ -31,9 +31,10 @@ public abstract class ReloadableTexture extends AbstractTexture {
         }
     }
 
-    private void doLoad(NativeImage nativeImage, boolean bl, boolean bl2) {
+    protected void doLoad(NativeImage nativeImage, boolean bl, boolean bl2) {
         GpuDevice gpuDevice = RenderSystem.getDevice();
-        this.texture = gpuDevice.createTexture(this.resourceId::toString, 5, TextureFormat.RGBA8, nativeImage.getWidth(), nativeImage.getHeight(), 1);
+        this.texture = gpuDevice.createTexture(this.resourceId::toString, 5, TextureFormat.RGBA8, nativeImage.getWidth(), nativeImage.getHeight(), 1, 1);
+        this.textureView = gpuDevice.createTextureView(this.texture);
         this.setFilter(bl, false);
         this.setClamp(bl2);
         gpuDevice.createCommandEncoder().writeToTexture(this.texture, nativeImage);

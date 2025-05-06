@@ -30,7 +30,7 @@ public class FoodData {
     }
 
     public void tick(ServerPlayer serverPlayer) {
-        ServerLevel serverLevel = serverPlayer.serverLevel();
+        ServerLevel serverLevel = serverPlayer.level();
         Difficulty difficulty = serverLevel.getDifficulty();
         if (this.exhaustionLevel > 4.0F) {
             this.exhaustionLevel -= 4.0F;

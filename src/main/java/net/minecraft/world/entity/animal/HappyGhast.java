@@ -45,6 +45,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
@@ -60,14 +62,19 @@ public class HappyGhast extends Animal {
     public static final int SLOW_HEALING_TICKS = 600;
     public static final int MAX_PASSANGERS = 4;
     private static final float FLY_SPEED = 0.09F;
+    private static final int MAX_STILL_TIMEOUT = 10;
+    private static final int MIN_STILL_TIMEOUT_CHECK = 5;
     public static final float SPEED_MULTIPLIER_WHEN_PANICKING = 2.0F;
     public static final Predicate<ItemStack> IS_FOOD = itemStack -> itemStack.is(ItemTags.HAPPY_GHAST_FOOD);
     private int leashHolderTime = 0;
+    private int serverStillTimeout = 0;
     private static final EntityDataAccessor<Boolean> IS_LEASH_HOLDER = SynchedEntityData.defineId(HappyGhast.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> STAYS_STILL = SynchedEntityData.defineId(HappyGhast.class, EntityDataSerializers.BOOLEAN);
+    private static final float MAX_SCALE = 1.0F;
 
     public HappyGhast(EntityType<? extends HappyGhast> entityType, Level level) {
         super(entityType, level);
-        this.moveControl = new Ghast.GhastMoveControl(this, true, 0.09F);
+        this.moveControl = new Ghast.GhastMoveControl(this, true, 0.09F, this::isPlayerAboveGhast);
         this.lookControl = new HappyGhast.HappyGhastLookControl();
     }
 
@@ -93,7 +100,7 @@ public class HappyGhast extends Animal {
     }
 
     private void adultGhastSetup() {
-        this.moveControl = new Ghast.GhastMoveControl(this, true, 0.09F);
+        this.moveControl = new Ghast.GhastMoveControl(this, true, 0.09F, this::isPlayerAboveGhast);
         this.lookControl = new HappyGhast.HappyGhastLookControl();
         this.navigation = this.createNavigation(this.level());
         if (this.level() instanceof ServerLevel serverLevel) {
@@ -108,6 +115,7 @@ public class HappyGhast extends Animal {
         this.moveControl = new FlyingMoveControl(this, 180, true);
         this.lookControl = new LookControl(this);
         this.navigation = this.createBabyNavigation(this.level());
+        this.serverStillTimeout = 0;
         this.removeAllGoals(goal -> true);
     }
 
@@ -130,6 +138,11 @@ public class HappyGhast extends Animal {
             .add(Attributes.MOVEMENT_SPEED, 0.05)
             .add(Attributes.FOLLOW_RANGE, 16.0)
             .add(Attributes.CAMERA_DISTANCE, 8.0);
+    }
+
+    @Override
+    protected float sanitizeScale(float f) {
+        return Math.min(f, 1.0F);
     }
 
     @Override
@@ -305,7 +318,9 @@ public class HappyGhast extends Animal {
     @Nullable
     @Override
     public LivingEntity getControllingPassenger() {
-        return !this.isNoAi() && !this.isPlayerAboveGhast() && this.getFirstPassenger() instanceof Player player ? player : super.getControllingPassenger();
+        return this.isWearingBodyArmor() && !this.isNoAi() && !this.isPlayerAboveGhast() && this.getFirstPassenger() instanceof Player player
+            ? player
+            : super.getControllingPassenger();
     }
 
     @Override
@@ -360,6 +375,15 @@ public class HappyGhast extends Animal {
 
     @Override
     protected void customServerAiStep(ServerLevel serverLevel) {
+        if (this.serverStillTimeout > 0) {
+            this.serverStillTimeout--;
+        }
+
+        if (this.serverStillTimeout < 5 && this.scanPlayerAboveGhast()) {
+            this.serverStillTimeout = 10;
+        }
+
+        this.syncStayStillFlag();
         if (this.isBaby()) {
             ProfilerFiller profilerFiller = Profiler.get();
             profilerFiller.push("happyGhastBrain");
@@ -370,6 +394,7 @@ public class HappyGhast extends Animal {
             profilerFiller.pop();
         }
 
+        this.setRequiresPrecisePosition(this.isPlayerAboveGhast());
         this.checkRestriction();
         if (this.leashHolderTime > 0) {
             this.leashHolderTime--;
@@ -418,6 +443,7 @@ public class HappyGhast extends Animal {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(IS_LEASH_HOLDER, false);
+        builder.define(STAYS_STILL, false);
     }
 
     private void setLeashHolder(boolean bl) {
@@ -426,6 +452,14 @@ public class HappyGhast extends Animal {
 
     public boolean isLeashHolder() {
         return this.entityData.get(IS_LEASH_HOLDER);
+    }
+
+    private void syncStayStillFlag() {
+        this.entityData.set(STAYS_STILL, this.serverStillTimeout > 0);
+    }
+
+    public boolean staysStill() {
+        return this.entityData.get(STAYS_STILL);
     }
 
     @Override
@@ -461,7 +495,23 @@ public class HappyGhast extends Animal {
         }
     }
 
+    @Override
+    public void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.putInt("still_timeout", this.serverStillTimeout);
+    }
+
+    @Override
+    public void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        this.serverStillTimeout = valueInput.getIntOr("still_timeout", 0);
+    }
+
     public boolean isPlayerAboveGhast() {
+        return this.staysStill() || this.serverStillTimeout > 0;
+    }
+
+    private boolean scanPlayerAboveGhast() {
         AABB aABB = this.getBoundingBox();
         AABB aABB2 = new AABB(aABB.minX - 1.0, aABB.maxY, aABB.minZ - 1.0, aABB.maxX + 1.0, aABB.maxY + aABB.getYsize() / 2.0, aABB.maxZ + 1.0);
 
@@ -480,8 +530,12 @@ public class HappyGhast extends Animal {
     }
 
     @Override
-    public boolean canBeCollidedWith() {
-        return !this.isBaby() && this.isPlayerAboveGhast();
+    public boolean canBeCollidedWith(@Nullable Entity entity) {
+        if (this.isBaby()) {
+            return false;
+        } else {
+            return this.level().isClientSide() && entity instanceof Player ? entity.position().y >= this.getBoundingBox().maxY : this.isPlayerAboveGhast();
+        }
     }
 
     @Override

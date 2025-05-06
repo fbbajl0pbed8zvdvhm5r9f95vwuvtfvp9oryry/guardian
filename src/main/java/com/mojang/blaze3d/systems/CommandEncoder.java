@@ -6,6 +6,7 @@ import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.buffers.GpuFence;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import java.nio.ByteBuffer;
 import java.nio.IntBuffer;
 import java.util.OptionalDouble;
@@ -18,10 +19,14 @@ import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
 @DontObfuscate
 public interface CommandEncoder {
-    RenderPass createRenderPass(Supplier<String> supplier, GpuTexture gpuTexture, OptionalInt optionalInt);
+    RenderPass createRenderPass(Supplier<String> supplier, GpuTextureView gpuTextureView, OptionalInt optionalInt);
 
     RenderPass createRenderPass(
-        Supplier<String> supplier, GpuTexture gpuTexture, OptionalInt optionalInt, @Nullable GpuTexture gpuTexture2, OptionalDouble optionalDouble
+        Supplier<String> supplier,
+        GpuTextureView gpuTextureView,
+        OptionalInt optionalInt,
+        @Nullable GpuTextureView gpuTextureView2,
+        OptionalDouble optionalDouble
     );
 
     void clearColorTexture(GpuTexture gpuTexture, int i);
@@ -40,9 +45,9 @@ public interface CommandEncoder {
 
     void writeToTexture(GpuTexture gpuTexture, NativeImage nativeImage);
 
-    void writeToTexture(GpuTexture gpuTexture, NativeImage nativeImage, int i, int j, int k, int l, int m, int n, int o);
+    void writeToTexture(GpuTexture gpuTexture, NativeImage nativeImage, int i, int j, int k, int l, int m, int n, int o, int p);
 
-    void writeToTexture(GpuTexture gpuTexture, IntBuffer intBuffer, NativeImage.Format format, int i, int j, int k, int l, int m);
+    void writeToTexture(GpuTexture gpuTexture, IntBuffer intBuffer, NativeImage.Format format, int i, int j, int k, int l, int m, int n);
 
     void copyTextureToBuffer(GpuTexture gpuTexture, GpuBuffer gpuBuffer, int i, Runnable runnable, int j);
 
@@ -50,7 +55,7 @@ public interface CommandEncoder {
 
     void copyTextureToTexture(GpuTexture gpuTexture, GpuTexture gpuTexture2, int i, int j, int k, int l, int m, int n, int o);
 
-    void presentTexture(GpuTexture gpuTexture);
+    void presentTexture(GpuTextureView gpuTextureView);
 
     GpuFence createFence();
 }

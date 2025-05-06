@@ -148,7 +148,6 @@ import net.minecraft.client.resources.FoliageColorReloadListener;
 import net.minecraft.client.resources.GrassColorReloadListener;
 import net.minecraft.client.resources.MapDecorationTextureManager;
 import net.minecraft.client.resources.MapTextureManager;
-import net.minecraft.client.resources.MobEffectTextureManager;
 import net.minecraft.client.resources.PaintingTextureManager;
 import net.minecraft.client.resources.SkinManager;
 import net.minecraft.client.resources.SplashManager;
@@ -170,6 +169,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.GameTestTicker;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.CommonComponents;
@@ -316,7 +316,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     private final ModelManager modelManager;
     private final BlockRenderDispatcher blockRenderer;
     private final PaintingTextureManager paintingTextures;
-    private final MobEffectTextureManager mobEffectTextures;
     private final MapTextureManager mapTextureManager;
     private final MapDecorationTextureManager mapDecorationTextures;
     private final GuiSpriteManager guiSprites;
@@ -576,8 +575,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.resourceManager.registerReloadListener(this.particleEngine);
         this.paintingTextures = new PaintingTextureManager(this.textureManager);
         this.resourceManager.registerReloadListener(this.paintingTextures);
-        this.mobEffectTextures = new MobEffectTextureManager(this.textureManager);
-        this.resourceManager.registerReloadListener(this.mobEffectTextures);
         this.guiSprites = new GuiSpriteManager(this.textureManager);
         this.resourceManager.registerReloadListener(this.guiSprites);
         this.waypointStyles = new WaypointStyleManager();
@@ -637,6 +634,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.reportingContext = ReportingContext.create(ReportEnvironment.local(), this.userApiService);
         TitleScreen.registerTextures(this.textureManager);
         LoadingOverlay.registerTextures(this.textureManager);
+        this.gameRenderer.getPanorama().registerTextures(this.textureManager);
         this.setScreen(new GenericMessageScreen(Component.translatable("gui.loadingMinecraft")));
         List<PackResources> list2 = this.resourcePackRepository.openAllSelected();
         this.reloadStateTracker.startReload(ResourceLoadStateTracker.ReloadReason.INITIAL, list2);
@@ -656,7 +654,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 }), false
             )
         );
-        this.quickPlayLog = QuickPlayLog.of(gameConfig.quickPlay.path());
+        this.quickPlayLog = QuickPlayLog.of(gameConfig.quickPlay.logPath());
         this.framerateLimitTracker = new FramerateLimitTracker(this.options, this);
         this.fpsPieProfiler = new ContinuousProfiler(Util.timeSource, () -> this.fpsPieRenderTicks, this.framerateLimitTracker::isHeavilyThrottled);
         if (TracyClient.isAvailable() && gameConfig.game.captureTracyImages) {
@@ -691,8 +689,8 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         List<Function<Runnable, Screen>> list = new ArrayList<>();
         boolean bl = this.addInitialScreens(list);
         Runnable runnable = () -> {
-            if (gameLoadCookie != null && gameLoadCookie.quickPlayData().isEnabled()) {
-                QuickPlay.connect(this, gameLoadCookie.quickPlayData(), gameLoadCookie.realmsClient());
+            if (gameLoadCookie != null && gameLoadCookie.quickPlayData.isEnabled()) {
+                QuickPlay.connect(this, gameLoadCookie.quickPlayData.variant(), gameLoadCookie.realmsClient());
             } else {
                 this.setScreen(new TitleScreen(true, new LogoRenderer(bl)));
             }
@@ -1164,7 +1162,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             this.levelRenderer.close();
             this.soundManager.destroy();
             this.particleEngine.close();
-            this.mobEffectTextures.close();
             this.paintingTextures.close();
             this.mapDecorationTextures.close();
             this.guiSprites.close();
@@ -2001,6 +1998,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             }
         }
 
+        GameTestTicker.SINGLETON.startTicking();
         profilerFiller.pop();
         Duration duration = Duration.between(instant, Instant.now());
         SocketAddress socketAddress = this.singleplayerServer.getConnection().startMemoryChannel();
@@ -2557,10 +2555,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         return this.paintingTextures;
     }
 
-    public MobEffectTextureManager getMobEffectTextures() {
-        return this.mobEffectTextures;
-    }
-
     public MapTextureManager getMapTextureManager() {
         return this.mapTextureManager;
     }
@@ -2582,24 +2576,27 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.windowActive = bl;
     }
 
-    public Component grabPanoramixScreenshot(File file, int i, int j) {
-        int k = this.window.getWidth();
-        int l = this.window.getHeight();
+    public Component grabPanoramixScreenshot(File file) {
+        int i = 4;
+        int j = 4096;
+        int k = 4096;
+        int l = this.window.getWidth();
+        int m = this.window.getHeight();
         RenderTarget renderTarget = this.getMainRenderTarget();
         float f = this.player.getXRot();
         float g = this.player.getYRot();
         float h = this.player.xRotO;
-        float m = this.player.yRotO;
+        float n = this.player.yRotO;
         this.gameRenderer.setRenderBlockOutline(false);
 
         try {
             this.gameRenderer.setPanoramicMode(true);
-            this.window.setWidth(i);
-            this.window.setHeight(j);
-            renderTarget.resize(i, j);
+            this.window.setWidth(4096);
+            this.window.setHeight(4096);
+            renderTarget.resize(4096, 4096);
 
-            for (int n = 0; n < 6; n++) {
-                switch (n) {
+            for (int o = 0; o < 6; o++) {
+                switch (o) {
                     case 0:
                         this.player.setYRot(g);
                         this.player.setXRot(0.0F);
@@ -2632,10 +2629,10 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
 
                 try {
                     Thread.sleep(10L);
-                } catch (InterruptedException var17) {
+                } catch (InterruptedException var18) {
                 }
 
-                Screenshot.grab(file, "panorama_" + n + ".png", renderTarget, component -> {});
+                Screenshot.grab(file, "panorama_" + o + ".png", renderTarget, 4, component -> {});
             }
 
             Component component = Component.literal(file.getName())
@@ -2649,11 +2646,11 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             this.player.setXRot(f);
             this.player.setYRot(g);
             this.player.xRotO = h;
-            this.player.yRotO = m;
+            this.player.yRotO = n;
             this.gameRenderer.setRenderBlockOutline(true);
-            this.window.setWidth(k);
-            this.window.setHeight(l);
-            renderTarget.resize(k, l);
+            this.window.setWidth(l);
+            this.window.setHeight(m);
+            renderTarget.resize(l, m);
             this.gameRenderer.setPanoramicMode(false);
         }
     }

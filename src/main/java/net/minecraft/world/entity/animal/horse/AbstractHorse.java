@@ -792,9 +792,7 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
         valueOutput.putBoolean("Bred", this.isBred());
         valueOutput.putInt("Temper", this.getTemper());
         valueOutput.putBoolean("Tame", this.isTamed());
-        if (this.owner != null) {
-            this.owner.store(valueOutput, "Owner");
-        }
+        EntityReference.store(this.owner, valueOutput, "Owner");
     }
 
     @Override

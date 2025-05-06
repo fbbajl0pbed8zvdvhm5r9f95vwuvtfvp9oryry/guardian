@@ -54,10 +54,7 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
     protected void addAdditionalSaveData(ValueOutput valueOutput) {
         super.addAdditionalSaveData(valueOutput);
         EntityReference<LivingEntity> entityReference = this.getOwnerReference();
-        if (entityReference != null) {
-            entityReference.store(valueOutput, "Owner");
-        }
-
+        EntityReference.store(entityReference, valueOutput, "Owner");
         valueOutput.putBoolean("Sitting", this.orderedToSit);
     }
 

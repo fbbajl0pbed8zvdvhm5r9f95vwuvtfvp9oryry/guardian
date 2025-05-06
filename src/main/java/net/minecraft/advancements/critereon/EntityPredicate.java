@@ -86,7 +86,7 @@ public record EntityPredicate(
     }
 
     public boolean matches(ServerPlayer serverPlayer, @Nullable Entity entity) {
-        return this.matches(serverPlayer.serverLevel(), serverPlayer.position(), entity);
+        return this.matches(serverPlayer.level(), serverPlayer.position(), entity);
     }
 
     public boolean matches(ServerLevel serverLevel, @Nullable Vec3 vec3, @Nullable Entity entity) {
@@ -180,7 +180,7 @@ public record EntityPredicate(
     }
 
     public static LootContext createContext(ServerPlayer serverPlayer, Entity entity) {
-        LootParams lootParams = new LootParams.Builder(serverPlayer.serverLevel())
+        LootParams lootParams = new LootParams.Builder(serverPlayer.level())
             .withParameter(LootContextParams.THIS_ENTITY, entity)
             .withParameter(LootContextParams.ORIGIN, serverPlayer.position())
             .create(LootContextParamSets.ADVANCEMENT_ENTITY);

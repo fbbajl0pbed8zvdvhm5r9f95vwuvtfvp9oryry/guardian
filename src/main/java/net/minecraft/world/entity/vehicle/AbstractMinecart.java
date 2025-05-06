@@ -12,6 +12,7 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -334,6 +335,13 @@ public abstract class AbstractMinecart extends VehicleEntity {
     @Override
     public InterpolationHandler getInterpolation() {
         return this.behavior.getInterpolation();
+    }
+
+    @Override
+    public void recreateFromPacket(ClientboundAddEntityPacket clientboundAddEntityPacket) {
+        super.recreateFromPacket(clientboundAddEntityPacket);
+        Vec3 vec3 = this.getDeltaMovement();
+        this.behavior.lerpMotion(vec3.x, vec3.y, vec3.z);
     }
 
     @Override

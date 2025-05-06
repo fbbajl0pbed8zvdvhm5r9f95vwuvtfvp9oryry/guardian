@@ -2,12 +2,9 @@ package net.minecraft.world.entity.projectile;
 
 import com.google.common.base.MoreObjects;
 import it.unimi.dsi.fastutil.doubles.DoubleDoubleImmutablePair;
-import java.util.Objects;
-import java.util.UUID;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
@@ -17,6 +14,7 @@ import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -41,9 +39,7 @@ public abstract class Projectile extends Entity implements TraceableEntity {
     private static final boolean DEFAULT_LEFT_OWNER = false;
     private static final boolean DEFAULT_HAS_BEEN_SHOT = false;
     @Nullable
-    private UUID ownerUUID;
-    @Nullable
-    private Entity cachedOwner;
+    protected EntityReference<Entity> owner;
     private boolean leftOwner = false;
     private boolean hasBeenShot = false;
     @Nullable
@@ -53,29 +49,18 @@ public abstract class Projectile extends Entity implements TraceableEntity {
         super(entityType, level);
     }
 
+    protected void setOwner(@Nullable EntityReference<Entity> entityReference) {
+        this.owner = entityReference;
+    }
+
     public void setOwner(@Nullable Entity entity) {
-        if (entity != null) {
-            this.ownerUUID = entity.getUUID();
-            this.cachedOwner = entity;
-        }
+        this.setOwner(entity != null ? new EntityReference<>(entity) : null);
     }
 
     @Nullable
     @Override
     public Entity getOwner() {
-        if (this.cachedOwner != null && !this.cachedOwner.isRemoved()) {
-            return this.cachedOwner;
-        } else if (this.ownerUUID != null) {
-            this.cachedOwner = this.findOwner(this.ownerUUID);
-            return this.cachedOwner;
-        } else {
-            return null;
-        }
-    }
-
-    @Nullable
-    protected Entity findOwner(UUID uUID) {
-        return this.level() instanceof ServerLevel serverLevel ? serverLevel.getEntity(uUID) : null;
+        return EntityReference.get(this.owner, this.level(), Entity.class);
     }
 
     public Entity getEffectSource() {
@@ -84,7 +69,7 @@ public abstract class Projectile extends Entity implements TraceableEntity {
 
     @Override
     protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        valueOutput.storeNullable("Owner", UUIDUtil.CODEC, this.ownerUUID);
+        EntityReference.store(this.owner, valueOutput, "Owner");
         if (this.leftOwner) {
             valueOutput.putBoolean("LeftOwner", true);
         }
@@ -93,29 +78,21 @@ public abstract class Projectile extends Entity implements TraceableEntity {
     }
 
     protected boolean ownedBy(Entity entity) {
-        return entity.getUUID().equals(this.ownerUUID);
+        return this.owner != null && this.owner.matches(entity);
     }
 
     @Override
     protected void readAdditionalSaveData(ValueInput valueInput) {
-        this.setOwnerThroughUUID(valueInput.read("Owner", UUIDUtil.CODEC).orElse(null));
+        this.setOwner(EntityReference.read(valueInput, "Owner"));
         this.leftOwner = valueInput.getBooleanOr("LeftOwner", false);
         this.hasBeenShot = valueInput.getBooleanOr("HasBeenShot", false);
-    }
-
-    protected void setOwnerThroughUUID(@Nullable UUID uUID) {
-        if (!Objects.equals(this.ownerUUID, uUID)) {
-            this.ownerUUID = uUID;
-            this.cachedOwner = uUID != null ? this.findOwner(uUID) : null;
-        }
     }
 
     @Override
     public void restoreFrom(Entity entity) {
         super.restoreFrom(entity);
         if (entity instanceof Projectile projectile) {
-            this.ownerUUID = projectile.ownerUUID;
-            this.cachedOwner = projectile.cachedOwner;
+            this.owner = projectile.owner;
         }
     }
 

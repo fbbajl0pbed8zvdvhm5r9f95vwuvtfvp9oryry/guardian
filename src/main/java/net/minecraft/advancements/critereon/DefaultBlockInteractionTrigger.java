@@ -19,7 +19,7 @@ public class DefaultBlockInteractionTrigger extends SimpleCriterionTrigger<Defau
     }
 
     public void trigger(ServerPlayer serverPlayer, BlockPos blockPos) {
-        ServerLevel serverLevel = serverPlayer.serverLevel();
+        ServerLevel serverLevel = serverPlayer.level();
         BlockState blockState = serverLevel.getBlockState(blockPos);
         LootParams lootParams = new LootParams.Builder(serverLevel)
             .withParameter(LootContextParams.ORIGIN, blockPos.getCenter())

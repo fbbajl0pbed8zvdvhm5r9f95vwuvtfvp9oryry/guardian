@@ -9,7 +9,7 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
@@ -199,21 +199,21 @@ public class CloudRenderer extends SimplePreparableReloadListener<Optional<Cloud
                     .writeTransform(RenderSystem.getModelViewMatrix(), new Vector4f(1.0F, 1.0F, 1.0F, 1.0F), new Vector3f(), new Matrix4f(), 0.0F);
                 RenderTarget renderTarget = Minecraft.getInstance().getMainRenderTarget();
                 RenderTarget renderTarget2 = Minecraft.getInstance().levelRenderer.getCloudsTarget();
-                GpuTexture gpuTexture;
-                GpuTexture gpuTexture2;
+                GpuTextureView gpuTextureView;
+                GpuTextureView gpuTextureView2;
                 if (renderTarget2 != null) {
-                    gpuTexture = renderTarget2.getColorTexture();
-                    gpuTexture2 = renderTarget2.getDepthTexture();
+                    gpuTextureView = renderTarget2.getColorTextureView();
+                    gpuTextureView2 = renderTarget2.getDepthTextureView();
                 } else {
-                    gpuTexture = renderTarget.getColorTexture();
-                    gpuTexture2 = renderTarget.getDepthTexture();
+                    gpuTextureView = renderTarget.getColorTextureView();
+                    gpuTextureView2 = renderTarget.getDepthTextureView();
                 }
 
                 GpuBuffer gpuBuffer = this.indices.getBuffer(6);
 
                 try (RenderPass renderPass = RenderSystem.getDevice()
                         .createCommandEncoder()
-                        .createRenderPass(() -> "Clouds", gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
+                        .createRenderPass(() -> "Clouds", gpuTextureView, OptionalInt.empty(), gpuTextureView2, OptionalDouble.empty())) {
                     renderPass.setPipeline(renderPipeline);
                     RenderSystem.bindDefaultUniforms(renderPass);
                     renderPass.setUniform("DynamicTransforms", gpuBufferSlice);

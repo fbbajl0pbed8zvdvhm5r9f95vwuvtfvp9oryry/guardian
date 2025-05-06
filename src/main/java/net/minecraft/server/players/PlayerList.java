@@ -328,7 +328,7 @@ public abstract class PlayerList {
     }
 
     public void remove(ServerPlayer serverPlayer) {
-        ServerLevel serverLevel = serverPlayer.serverLevel();
+        ServerLevel serverLevel = serverPlayer.level();
         serverPlayer.awardStat(Stats.LEAVE_GAME);
         this.save(serverPlayer);
         if (serverPlayer.isPassenger()) {
@@ -424,7 +424,7 @@ public abstract class PlayerList {
 
     public ServerPlayer respawn(ServerPlayer serverPlayer, boolean bl, Entity.RemovalReason removalReason) {
         this.players.remove(serverPlayer);
-        serverPlayer.serverLevel().removePlayerImmediately(serverPlayer, removalReason);
+        serverPlayer.level().removePlayerImmediately(serverPlayer, removalReason);
         TeleportTransition teleportTransition = serverPlayer.findRespawnPositionAndUseSpawnBlock(!bl, TeleportTransition.DO_NOTHING);
         ServerLevel serverLevel = teleportTransition.newLevel();
         ServerPlayer serverPlayer2 = new ServerPlayer(this.server, serverLevel, serverPlayer.getGameProfile(), serverPlayer.clientInformation());
@@ -447,7 +447,7 @@ public abstract class PlayerList {
         }
 
         byte b = (byte)(bl ? 1 : 0);
-        ServerLevel serverLevel2 = serverPlayer2.serverLevel();
+        ServerLevel serverLevel2 = serverPlayer2.level();
         LevelData levelData = serverLevel2.getLevelData();
         serverPlayer2.connection.send(new ClientboundRespawnPacket(serverPlayer2.createCommonSpawnInfo(serverLevel2), b));
         serverPlayer2.connection.teleport(serverPlayer2.getX(), serverPlayer2.getY(), serverPlayer2.getZ(), serverPlayer2.getYRot(), serverPlayer2.getXRot());

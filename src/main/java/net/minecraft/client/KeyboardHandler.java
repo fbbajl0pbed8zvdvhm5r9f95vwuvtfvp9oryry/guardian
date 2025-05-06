@@ -25,7 +25,7 @@ import net.minecraft.client.gui.screens.options.VideoSettingsScreen;
 import net.minecraft.client.gui.screens.options.controls.KeyBindsScreen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.FogRenderer;
+import net.minecraft.client.renderer.fog.FogRenderer;
 import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -357,7 +357,6 @@ public class KeyboardHandler {
         if (compoundTag != null) {
             compoundTag.remove("UUID");
             compoundTag.remove("Pos");
-            compoundTag.remove("Dimension");
             String string = NbtUtils.toPrettyComponent(compoundTag).getString();
             string2 = String.format(Locale.ROOT, "/summon %s %.2f %.2f %.2f %s", resourceLocation, vec3.x, vec3.y, vec3.z, string);
         } else {

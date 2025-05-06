@@ -113,7 +113,7 @@ public class Raids extends SavedData {
             return null;
         }
 
-        ServerLevel serverLevel = serverPlayer.serverLevel();
+        ServerLevel serverLevel = serverPlayer.level();
         if (serverLevel.getGameRules().getBoolean(GameRules.RULE_DISABLE_RAIDS)) {
             return null;
         }

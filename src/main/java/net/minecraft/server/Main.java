@@ -29,6 +29,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestTicker;
 import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.ReportedNbtException;
 import net.minecraft.network.chat.Component;
@@ -265,6 +266,7 @@ public class Main {
                         dedicatedServerx.showGui();
                     }
 
+                    GameTestTicker.SINGLETON.startTicking();
                     return dedicatedServerx;
                 }
             );

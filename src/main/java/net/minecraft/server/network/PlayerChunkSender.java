@@ -53,7 +53,7 @@ public class PlayerChunkSender {
             this.batchQuota = Math.min(this.batchQuota + this.desiredChunksPerTick, f);
             if (!(this.batchQuota < 1.0F)) {
                 if (!this.pendingChunks.isEmpty()) {
-                    ServerLevel serverLevel = serverPlayer.serverLevel();
+                    ServerLevel serverLevel = serverPlayer.level();
                     ChunkMap chunkMap = serverLevel.getChunkSource().chunkMap;
                     List<LevelChunk> list = this.collectChunksToSend(chunkMap, serverPlayer.chunkPosition());
                     if (!list.isEmpty()) {

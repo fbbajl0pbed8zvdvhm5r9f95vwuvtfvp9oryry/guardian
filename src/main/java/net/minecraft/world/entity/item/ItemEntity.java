@@ -17,6 +17,7 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MoverType;
@@ -48,9 +49,7 @@ public class ItemEntity extends Entity implements TraceableEntity {
     private int pickupDelay = 0;
     private int health = 5;
     @Nullable
-    private UUID thrower;
-    @Nullable
-    private Entity cachedThrower;
+    private EntityReference<Entity> thrower;
     @Nullable
     private UUID target;
     public final float bobOffs;
@@ -88,21 +87,14 @@ public class ItemEntity extends Entity implements TraceableEntity {
     @Nullable
     @Override
     public Entity getOwner() {
-        if (this.cachedThrower != null && !this.cachedThrower.isRemoved()) {
-            return this.cachedThrower;
-        } else if (this.thrower != null && this.level() instanceof ServerLevel serverLevel) {
-            this.cachedThrower = serverLevel.getEntity(this.thrower);
-            return this.cachedThrower;
-        } else {
-            return null;
-        }
+        return EntityReference.get(this.thrower, this.level(), Entity.class);
     }
 
     @Override
     public void restoreFrom(Entity entity) {
         super.restoreFrom(entity);
         if (entity instanceof ItemEntity itemEntity) {
-            this.cachedThrower = itemEntity.cachedThrower;
+            this.thrower = itemEntity.thrower;
         }
     }
 
@@ -321,7 +313,7 @@ public class ItemEntity extends Entity implements TraceableEntity {
         valueOutput.putShort("Health", (short)this.health);
         valueOutput.putShort("Age", (short)this.age);
         valueOutput.putShort("PickupDelay", (short)this.pickupDelay);
-        valueOutput.storeNullable("Thrower", UUIDUtil.CODEC, this.thrower);
+        EntityReference.store(this.thrower, valueOutput, "Thrower");
         valueOutput.storeNullable("Owner", UUIDUtil.CODEC, this.target);
         if (!this.getItem().isEmpty()) {
             valueOutput.store("Item", ItemStack.CODEC, this.getItem());
@@ -334,8 +326,7 @@ public class ItemEntity extends Entity implements TraceableEntity {
         this.age = valueInput.getShortOr("Age", (short)0);
         this.pickupDelay = valueInput.getShortOr("PickupDelay", (short)0);
         this.target = valueInput.read("Owner", UUIDUtil.CODEC).orElse(null);
-        this.thrower = valueInput.read("Thrower", UUIDUtil.CODEC).orElse(null);
-        this.cachedThrower = null;
+        this.thrower = EntityReference.read(valueInput, "Thrower");
         this.setItem(valueInput.read("Item", ItemStack.CODEC).orElse(ItemStack.EMPTY));
         if (this.getItem().isEmpty()) {
             this.discard();
@@ -404,8 +395,7 @@ public class ItemEntity extends Entity implements TraceableEntity {
     }
 
     public void setThrower(Entity entity) {
-        this.thrower = entity.getUUID();
-        this.cachedThrower = entity;
+        this.thrower = new EntityReference<>(entity);
     }
 
     public int getAge() {

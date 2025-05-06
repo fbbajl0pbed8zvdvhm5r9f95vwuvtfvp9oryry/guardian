@@ -26,7 +26,7 @@ public record DamageSourcePredicate(
     );
 
     public boolean matches(ServerPlayer serverPlayer, DamageSource damageSource) {
-        return this.matches(serverPlayer.serverLevel(), serverPlayer.position(), damageSource);
+        return this.matches(serverPlayer.level(), serverPlayer.position(), damageSource);
     }
 
     public boolean matches(ServerLevel serverLevel, Vec3 vec3, DamageSource damageSource) {

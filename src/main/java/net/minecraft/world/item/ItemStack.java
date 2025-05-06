@@ -477,7 +477,7 @@ public final class ItemStack implements DataComponentHolder {
 
     public void hurtWithoutBreaking(int i, Player player) {
         if (player instanceof ServerPlayer serverPlayer) {
-            int j = this.processDurabilityChange(i, serverPlayer.serverLevel(), serverPlayer);
+            int j = this.processDurabilityChange(i, serverPlayer.level(), serverPlayer);
             if (j == 0) {
                 return;
             }

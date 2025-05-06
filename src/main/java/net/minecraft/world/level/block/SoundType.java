@@ -809,7 +809,7 @@ public class SoundType {
         1.0F, 1.0F, SoundEvents.IRON_BREAK, SoundEvents.IRON_STEP, SoundEvents.IRON_PLACE, SoundEvents.IRON_HIT, SoundEvents.IRON_FALL
     );
     public static final SoundType DRIED_GHAST = new SoundType(
-        1.0F, 1.0F, SoundEvents.DRIED_GHAST_BREAK, SoundEvents.DRIED_GHAST_STEP, SoundEvents.EMPTY, SoundEvents.DRIED_GHAST_HIT, SoundEvents.DRIED_GHAST_FALL
+        1.0F, 1.0F, SoundEvents.DRIED_GHAST_BREAK, SoundEvents.DRIED_GHAST_STEP, SoundEvents.EMPTY, SoundEvents.EMPTY, SoundEvents.DRIED_GHAST_FALL
     );
     public final float volume;
     public final float pitch;

@@ -10,7 +10,7 @@ import com.mojang.blaze3d.buffers.Std140SizeCalculator;
 import com.mojang.blaze3d.opengl.GlDevice;
 import com.mojang.blaze3d.platform.GLX;
 import com.mojang.blaze3d.shaders.ShaderType;
-import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -75,7 +75,7 @@ public class RenderSystem {
     private static final Matrix4fStack modelViewStack = new Matrix4fStack(16);
     private static Matrix4f textureMatrix = new Matrix4f();
     public static final int TEXTURE_COUNT = 12;
-    private static final GpuTexture[] shaderTextures = new GpuTexture[12];
+    private static final GpuTextureView[] shaderTextures = new GpuTextureView[12];
     @Nullable
     private static GpuBufferSlice shaderFog = null;
     @Nullable
@@ -93,9 +93,9 @@ public class RenderSystem {
     private static GpuBuffer QUAD_VERTEX_BUFFER;
     private static final ArrayListDeque<RenderSystem.GpuAsyncTask> PENDING_FENCES = new ArrayListDeque<>();
     @Nullable
-    public static GpuTexture outputColorTextureOverride;
+    public static GpuTextureView outputColorTextureOverride;
     @Nullable
-    public static GpuTexture outputDepthTextureOverride;
+    public static GpuTextureView outputDepthTextureOverride;
     @Nullable
     private static GpuBuffer globalSettingsUniform;
     @Nullable
@@ -225,9 +225,9 @@ public class RenderSystem {
         textureMatrix.identity();
     }
 
-    public static void setupOverlayColor(@Nullable GpuTexture gpuTexture) {
+    public static void setupOverlayColor(@Nullable GpuTextureView gpuTextureView) {
         assertOnRenderThread();
-        setShaderTexture(1, gpuTexture);
+        setShaderTexture(1, gpuTextureView);
     }
 
     public static void teardownOverlayColor() {
@@ -235,15 +235,15 @@ public class RenderSystem {
         setShaderTexture(1, null);
     }
 
-    public static void setShaderTexture(int i, @Nullable GpuTexture gpuTexture) {
+    public static void setShaderTexture(int i, @Nullable GpuTextureView gpuTextureView) {
         assertOnRenderThread();
         if (i >= 0 && i < shaderTextures.length) {
-            shaderTextures[i] = gpuTexture;
+            shaderTextures[i] = gpuTextureView;
         }
     }
 
     @Nullable
-    public static GpuTexture getShaderTexture(int i) {
+    public static GpuTextureView getShaderTexture(int i) {
         assertOnRenderThread();
         return i >= 0 && i < shaderTextures.length ? shaderTextures[i] : null;
     }
