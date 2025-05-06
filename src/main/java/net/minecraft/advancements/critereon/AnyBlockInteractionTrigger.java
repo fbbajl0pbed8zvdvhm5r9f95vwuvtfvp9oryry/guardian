@@ -20,7 +20,7 @@ public class AnyBlockInteractionTrigger extends SimpleCriterionTrigger<AnyBlockI
     }
 
     public void trigger(ServerPlayer serverPlayer, BlockPos blockPos, ItemStack itemStack) {
-        ServerLevel serverLevel = serverPlayer.serverLevel();
+        ServerLevel serverLevel = serverPlayer.level();
         BlockState blockState = serverLevel.getBlockState(blockPos);
         LootParams lootParams = new LootParams.Builder(serverLevel)
             .withParameter(LootContextParams.ORIGIN, blockPos.getCenter())

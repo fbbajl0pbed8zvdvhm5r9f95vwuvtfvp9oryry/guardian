@@ -3,7 +3,6 @@ package net.minecraft.world.entity.projectile;
 import com.google.common.base.MoreObjects;
 import com.google.common.collect.Lists;
 import java.util.List;
-import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -20,6 +19,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -36,15 +36,13 @@ import net.minecraft.world.phys.Vec3;
 public class ShulkerBullet extends Projectile {
     private static final double SPEED = 0.15;
     @Nullable
-    private Entity finalTarget;
+    private EntityReference<Entity> finalTarget;
     @Nullable
     private Direction currentMoveDirection;
     private int flightSteps;
     private double targetDeltaX;
     private double targetDeltaY;
     private double targetDeltaZ;
-    @Nullable
-    private UUID targetId;
 
     public ShulkerBullet(EntityType<? extends ShulkerBullet> entityType, Level level) {
         super(entityType, level);
@@ -56,9 +54,9 @@ public class ShulkerBullet extends Projectile {
         this.setOwner(livingEntity);
         Vec3 vec3 = livingEntity.getBoundingBox().getCenter();
         this.snapTo(vec3.x, vec3.y, vec3.z, this.getYRot(), this.getXRot());
-        this.finalTarget = entity;
+        this.finalTarget = new EntityReference<>(entity);
         this.currentMoveDirection = Direction.UP;
-        this.selectNextMoveDirection(axis);
+        this.selectNextMoveDirection(axis, entity);
     }
 
     @Override
@@ -88,7 +86,7 @@ public class ShulkerBullet extends Projectile {
         this.targetDeltaY = valueInput.getDoubleOr("TYD", 0.0);
         this.targetDeltaZ = valueInput.getDoubleOr("TZD", 0.0);
         this.currentMoveDirection = valueInput.read("Dir", Direction.LEGACY_ID_CODEC).orElse(null);
-        this.targetId = valueInput.read("Target", UUIDUtil.CODEC).orElse(null);
+        this.finalTarget = EntityReference.read(valueInput, "Target");
     }
 
     @Override
@@ -104,14 +102,14 @@ public class ShulkerBullet extends Projectile {
         this.currentMoveDirection = direction;
     }
 
-    private void selectNextMoveDirection(@Nullable Direction.Axis axis) {
+    private void selectNextMoveDirection(@Nullable Direction.Axis axis, @Nullable Entity entity) {
         double d = 0.5;
         BlockPos blockPos;
-        if (this.finalTarget == null) {
+        if (entity == null) {
             blockPos = this.blockPosition().below();
         } else {
-            d = this.finalTarget.getBbHeight() * 0.5;
-            blockPos = BlockPos.containing(this.finalTarget.getX(), this.finalTarget.getY() + d, this.finalTarget.getZ());
+            d = entity.getBbHeight() * 0.5;
+            blockPos = BlockPos.containing(entity.getX(), entity.getY() + d, entity.getZ());
         }
 
         double e = blockPos.getX() + 0.5;
@@ -193,16 +191,14 @@ public class ShulkerBullet extends Projectile {
     @Override
     public void tick() {
         super.tick();
+        Entity entity = !this.level().isClientSide() ? EntityReference.get(this.finalTarget, this.level(), Entity.class) : null;
         HitResult hitResult = null;
         if (!this.level().isClientSide) {
-            if (this.finalTarget == null && this.targetId != null) {
-                this.finalTarget = ((ServerLevel)this.level()).getEntity(this.targetId);
-                if (this.finalTarget == null) {
-                    this.targetId = null;
-                }
+            if (entity == null) {
+                this.finalTarget = null;
             }
 
-            if (this.finalTarget == null || !this.finalTarget.isAlive() || this.finalTarget instanceof Player && this.finalTarget.isSpectator()) {
+            if (entity == null || !entity.isAlive() || entity instanceof Player && entity.isSpectator()) {
                 this.applyGravity();
             } else {
                 this.targetDeltaX = Mth.clamp(this.targetDeltaX * 1.025, -1.0, 1.0);
@@ -229,11 +225,11 @@ public class ShulkerBullet extends Projectile {
         ProjectileUtil.rotateTowardsMovement(this, 0.5F);
         if (this.level().isClientSide) {
             this.level().addParticle(ParticleTypes.END_ROD, this.getX() - vec32.x, this.getY() - vec32.y + 0.15, this.getZ() - vec32.z, 0.0, 0.0, 0.0);
-        } else if (this.finalTarget != null && !this.finalTarget.isRemoved()) {
+        } else if (entity != null) {
             if (this.flightSteps > 0) {
                 this.flightSteps--;
                 if (this.flightSteps == 0) {
-                    this.selectNextMoveDirection(this.currentMoveDirection == null ? null : this.currentMoveDirection.getAxis());
+                    this.selectNextMoveDirection(this.currentMoveDirection == null ? null : this.currentMoveDirection.getAxis(), entity);
                 }
             }
 
@@ -241,13 +237,13 @@ public class ShulkerBullet extends Projectile {
                 BlockPos blockPos = this.blockPosition();
                 Direction.Axis axis = this.currentMoveDirection.getAxis();
                 if (this.level().loadedAndEntityCanStandOn(blockPos.relative(this.currentMoveDirection), this)) {
-                    this.selectNextMoveDirection(axis);
+                    this.selectNextMoveDirection(axis, entity);
                 } else {
-                    BlockPos blockPos2 = this.finalTarget.blockPosition();
+                    BlockPos blockPos2 = entity.blockPosition();
                     if (axis == Direction.Axis.X && blockPos.getX() == blockPos2.getX()
                         || axis == Direction.Axis.Z && blockPos.getZ() == blockPos2.getZ()
                         || axis == Direction.Axis.Y && blockPos.getY() == blockPos2.getY()) {
-                        this.selectNextMoveDirection(axis);
+                        this.selectNextMoveDirection(axis, entity);
                     }
                 }
             }

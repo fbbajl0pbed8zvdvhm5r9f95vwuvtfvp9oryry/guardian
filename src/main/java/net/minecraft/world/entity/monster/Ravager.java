@@ -223,38 +223,29 @@ public class Ravager extends Raider {
     }
 
     private void roar() {
-        if (this.isAlive()) {
-            if (this.level() instanceof ServerLevel serverLevel) {
-                Predicate<Entity> predicate = serverLevel.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)
-                    ? ROAR_TARGET_WITH_GRIEFING
-                    : ROAR_TARGET_WITHOUT_GRIEFING;
+        if (this.isAlive() && this.level() instanceof ServerLevel serverLevel) {
+            Predicate<Entity> predicate = serverLevel.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)
+                ? ROAR_TARGET_WITH_GRIEFING
+                : ROAR_TARGET_WITHOUT_GRIEFING;
 
-                for (LivingEntity livingEntity : this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(4.0), predicate)) {
-                    if (!(livingEntity instanceof AbstractIllager)) {
-                        livingEntity.hurtServer(serverLevel, this.damageSources().mobAttack(this), 6.0F);
-                    }
-
-                    if (!(livingEntity instanceof Player)) {
-                        this.strongKnockback(livingEntity);
-                    }
+            for (LivingEntity livingEntity : this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(4.0), predicate)) {
+                if (!(livingEntity instanceof AbstractIllager)) {
+                    livingEntity.hurtServer(serverLevel, this.damageSources().mobAttack(this), 6.0F);
                 }
 
-                this.gameEvent(GameEvent.ENTITY_ACTION);
-            } else {
-                for (LivingEntity livingEntity2 : this.level()
-                    .getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(4.0), ROAR_TARGET_ON_CLIENT)) {
-                    this.strongKnockback(livingEntity2);
-                }
-
-                Vec3 vec3 = this.getBoundingBox().getCenter();
-
-                for (int i = 0; i < 40; i++) {
-                    double d = this.random.nextGaussian() * 0.2;
-                    double e = this.random.nextGaussian() * 0.2;
-                    double f = this.random.nextGaussian() * 0.2;
-                    this.level().addParticle(ParticleTypes.POOF, vec3.x, vec3.y, vec3.z, d, e, f);
+                if (!(livingEntity instanceof Player)) {
+                    this.strongKnockback(livingEntity);
                 }
             }
+
+            this.gameEvent(GameEvent.ENTITY_ACTION);
+            serverLevel.broadcastEntityEvent(this, (byte)69);
+        }
+    }
+
+    private void applyRoarKnockbackClient() {
+        for (LivingEntity livingEntity : this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(4.0), ROAR_TARGET_ON_CLIENT)) {
+            this.strongKnockback(livingEntity);
         }
     }
 
@@ -272,9 +263,23 @@ public class Ravager extends Raider {
             this.playSound(SoundEvents.RAVAGER_ATTACK, 1.0F, 1.0F);
         } else if (b == 39) {
             this.stunnedTick = 40;
+        } else if (b == 69) {
+            this.addRoarParticleEffects();
+            this.applyRoarKnockbackClient();
         }
 
         super.handleEntityEvent(b);
+    }
+
+    private void addRoarParticleEffects() {
+        Vec3 vec3 = this.getBoundingBox().getCenter();
+
+        for (int i = 0; i < 40; i++) {
+            double d = this.random.nextGaussian() * 0.2;
+            double e = this.random.nextGaussian() * 0.2;
+            double f = this.random.nextGaussian() * 0.2;
+            this.level().addParticle(ParticleTypes.POOF, vec3.x, vec3.y, vec3.z, d, e, f);
+        }
     }
 
     public int getAttackTick() {

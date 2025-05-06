@@ -166,15 +166,7 @@ public abstract class AbstractSignRenderer implements BlockEntityRenderer<SignBl
 
     public static int getDarkColor(SignText signText) {
         int i = signText.getColor().getTextColor();
-        if (i == DyeColor.BLACK.getTextColor() && signText.hasGlowingText()) {
-            return -988212;
-        }
-
-        double d = 0.4;
-        int j = (int)(ARGB.red(i) * 0.4);
-        int k = (int)(ARGB.green(i) * 0.4);
-        int l = (int)(ARGB.blue(i) * 0.4);
-        return ARGB.color(0, j, k, l);
+        return i == DyeColor.BLACK.getTextColor() && signText.hasGlowingText() ? -988212 : ARGB.scaleRGB(i, 0.4F);
     }
 }
 

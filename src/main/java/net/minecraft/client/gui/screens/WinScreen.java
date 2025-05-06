@@ -275,8 +275,8 @@ public class WinScreen extends Screen {
         if (this.poem) {
             TextureManager textureManager = Minecraft.getInstance().getTextureManager();
             TextureSetup textureSetup = TextureSetup.doubleTexture(
-                textureManager.getTexture(TheEndPortalRenderer.END_SKY_LOCATION).getTexture(),
-                textureManager.getTexture(TheEndPortalRenderer.END_PORTAL_LOCATION).getTexture()
+                textureManager.getTexture(TheEndPortalRenderer.END_SKY_LOCATION).getTextureView(),
+                textureManager.getTexture(TheEndPortalRenderer.END_PORTAL_LOCATION).getTextureView()
             );
             guiGraphics.fill(RenderPipelines.END_PORTAL, textureSetup, 0, 0, this.width, this.height);
         } else {

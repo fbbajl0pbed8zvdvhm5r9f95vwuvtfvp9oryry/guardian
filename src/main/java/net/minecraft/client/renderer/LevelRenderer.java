@@ -15,7 +15,7 @@ import com.mojang.blaze3d.resource.RenderTargetDescriptor;
 import com.mojang.blaze3d.resource.ResourceHandle;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.SheetedDecalTextureGenerator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -60,6 +60,7 @@ import net.minecraft.client.renderer.chunk.RenderRegionCache;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.client.renderer.fog.FogRenderer;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -210,7 +211,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
     public void doEntityOutline() {
         if (this.shouldShowEntityOutlines()) {
-            this.entityOutlineTarget.blitAndBlendToTexture(this.minecraft.getMainRenderTarget().getColorTexture());
+            this.entityOutlineTarget.blitAndBlendToTexture(this.minecraft.getMainRenderTarget().getColorTextureView());
         }
     }
 
@@ -442,12 +443,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         }
 
         profilerFiller.popPush("fog");
-        float h = gameRenderer.getRenderDistance();
         boolean bl3 = this.minecraft.level.effects().isFoggyAt(Mth.floor(d), Mth.floor(e)) || this.minecraft.gui.getBossOverlay().shouldCreateWorldFog();
-        Vector4f vector4f = FogRenderer.computeFogColor(
-            camera, f, this.minecraft.level, this.minecraft.options.getEffectiveRenderDistance(), gameRenderer.getDarkenWorldAmount(f)
-        );
-        this.fogRenderer.setupFog(camera, vector4f, h, bl3, f);
+        Vector4f vector4f = this.fogRenderer
+            .setupFog(camera, this.minecraft.options.getEffectiveRenderDistance(), bl3, deltaTracker, gameRenderer.getDarkenWorldAmount(f), this.level);
         GpuBufferSlice gpuBufferSlice = this.fogRenderer.getBuffer(FogRenderer.FogMode.WORLD);
         profilerFiller.popPush("cullEntities");
         boolean bl4 = this.collectVisibleEntities(camera, frustum, this.visibleEntities);
@@ -504,9 +502,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         if (cloudStatus != CloudStatus.OFF) {
             Optional<Integer> optional = this.level.dimensionType().cloudHeight();
             if (optional.isPresent()) {
-                float k = this.ticks + f;
-                int l = this.level.getCloudColor(f);
-                this.addCloudsPass(frameGraphBuilder, cloudStatus, camera.getPosition(), k, l, optional.get().intValue() + 0.33F);
+                float h = this.ticks + f;
+                int k = this.level.getCloudColor(f);
+                this.addCloudsPass(frameGraphBuilder, cloudStatus, camera.getPosition(), h, k, optional.get().intValue() + 0.33F);
             }
         }
 
@@ -583,19 +581,17 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
                 while (objectListIterator.hasNext()) {
                     SectionRenderDispatcher.RenderSection renderSection = objectListIterator.next();
-                    if (renderSection.getCompiled().hasRenderableLayers()) {
-                        BlockPos blockPos = renderSection.getRenderOrigin();
-                        list.add(
-                            new DynamicUniforms.Transform(
-                                matrix4f,
-                                vector4f,
-                                new Vector3f((float)(blockPos.getX() - d), (float)(blockPos.getY() - e), (float)(blockPos.getZ() - g)),
-                                matrix4f2,
-                                1.0F
-                            )
-                        );
-                        renderSection.setDynamicTransformIndex(list.size() - 1);
-                    }
+                    BlockPos blockPos = renderSection.getRenderOrigin();
+                    list.add(
+                        new DynamicUniforms.Transform(
+                            matrix4f,
+                            vector4f,
+                            new Vector3f((float)(blockPos.getX() - d), (float)(blockPos.getY() - e), (float)(blockPos.getZ() - g)),
+                            matrix4f2,
+                            1.0F
+                        )
+                    );
+                    renderSection.setDynamicTransformIndex(list.size() - 1);
                 }
 
                 GpuBufferSlice[] gpuBufferSlices = RenderSystem.getDynamicUniforms().writeTransforms(list.toArray(new DynamicUniforms.Transform[0]));
@@ -1011,18 +1007,18 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 .createCommandEncoder()
                 .createRenderPass(
                     () -> "Section layers for " + renderType.getName(),
-                    renderType.getRenderTarget().getColorTexture(),
+                    renderType.getRenderTarget().getColorTextureView(),
                     OptionalInt.empty(),
-                    renderType.getRenderTarget().getDepthTexture(),
+                    renderType.getRenderTarget().getDepthTextureView(),
                     OptionalDouble.empty()
                 )) {
             renderPass.setPipeline(renderPipeline);
             RenderSystem.bindDefaultUniforms(renderPass);
 
             for (int j = 0; j < 12; j++) {
-                GpuTexture gpuTexture = RenderSystem.getShaderTexture(j);
-                if (gpuTexture != null) {
-                    renderPass.bindSampler("Sampler" + j, gpuTexture);
+                GpuTextureView gpuTextureView = RenderSystem.getShaderTexture(j);
+                if (gpuTextureView != null) {
+                    renderPass.bindSampler("Sampler" + j, gpuTextureView);
                 }
             }
 

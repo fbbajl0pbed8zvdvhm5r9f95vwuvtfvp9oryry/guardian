@@ -17,7 +17,7 @@ public class DistanceTrigger extends SimpleCriterionTrigger<DistanceTrigger.Trig
 
     public void trigger(ServerPlayer serverPlayer, Vec3 vec3) {
         Vec3 vec32 = serverPlayer.position();
-        this.trigger(serverPlayer, triggerInstance -> triggerInstance.matches(serverPlayer.serverLevel(), vec3, vec32));
+        this.trigger(serverPlayer, triggerInstance -> triggerInstance.matches(serverPlayer.level(), vec3, vec32));
     }
 
     public record TriggerInstance(Optional<ContextAwarePredicate> player, Optional<LocationPredicate> startPosition, Optional<DistancePredicate> distance)

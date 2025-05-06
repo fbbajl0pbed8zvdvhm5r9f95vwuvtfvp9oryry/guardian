@@ -6,6 +6,7 @@ import com.mojang.blaze3d.pipeline.CompiledRenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.shaders.ShaderType;
 import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.textures.TextureFormat;
 import java.nio.ByteBuffer;
 import java.util.List;
@@ -21,9 +22,13 @@ import net.minecraft.resources.ResourceLocation;
 public interface GpuDevice {
     CommandEncoder createCommandEncoder();
 
-    GpuTexture createTexture(@Nullable Supplier<String> supplier, int i, TextureFormat textureFormat, int j, int k, int l);
+    GpuTexture createTexture(@Nullable Supplier<String> supplier, int i, TextureFormat textureFormat, int j, int k, int l, int m);
 
-    GpuTexture createTexture(@Nullable String string, int i, TextureFormat textureFormat, int j, int k, int l);
+    GpuTexture createTexture(@Nullable String string, int i, TextureFormat textureFormat, int j, int k, int l, int m);
+
+    GpuTextureView createTextureView(GpuTexture gpuTexture);
+
+    GpuTextureView createTextureView(GpuTexture gpuTexture, int i, int j);
 
     GpuBuffer createBuffer(@Nullable Supplier<String> supplier, int i, int j);
 

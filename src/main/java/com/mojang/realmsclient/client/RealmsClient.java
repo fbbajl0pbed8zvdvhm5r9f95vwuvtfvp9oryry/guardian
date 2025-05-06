@@ -51,6 +51,7 @@ import net.fabricmc.api.EnvType;
 import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.User;
 import net.minecraft.util.LenientJsonParser;
 import org.slf4j.Logger;
 
@@ -152,6 +153,11 @@ public class RealmsClient {
     }
 
     private Set<String> fetchFeatureFlags() {
+        User user = Minecraft.getInstance().getUser();
+        if (user.getType() != User.Type.MSA) {
+            return Set.of();
+        }
+
         String string = url("feature/v1", null, false);
 
         try {

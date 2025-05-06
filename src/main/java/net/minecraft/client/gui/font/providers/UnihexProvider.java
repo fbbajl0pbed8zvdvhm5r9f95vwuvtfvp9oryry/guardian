@@ -346,7 +346,7 @@ public class UnihexProvider implements GlyphProvider {
                         intBuffer.rewind();
                         RenderSystem.getDevice()
                             .createCommandEncoder()
-                            .writeToTexture(gpuTexture, intBuffer, NativeImage.Format.RGBA, 0, i, j, Glyph.this.width(), 16);
+                            .writeToTexture(gpuTexture, intBuffer, NativeImage.Format.RGBA, 0, 0, i, j, Glyph.this.width(), 16);
                         MemoryUtil.memFree(intBuffer);
                     }
 

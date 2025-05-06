@@ -5,7 +5,7 @@ import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -114,12 +114,12 @@ public class SkyRenderer implements AutoCloseable {
     public void renderSkyDisc(float f, float g, float h) {
         GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
             .writeTransform(RenderSystem.getModelViewMatrix(), new Vector4f(f, g, h, 1.0F), new Vector3f(), new Matrix4f(), 0.0F);
-        GpuTexture gpuTexture = Minecraft.getInstance().getMainRenderTarget().getColorTexture();
-        GpuTexture gpuTexture2 = Minecraft.getInstance().getMainRenderTarget().getDepthTexture();
+        GpuTextureView gpuTextureView = Minecraft.getInstance().getMainRenderTarget().getColorTextureView();
+        GpuTextureView gpuTextureView2 = Minecraft.getInstance().getMainRenderTarget().getDepthTextureView();
 
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .createCommandEncoder()
-                .createRenderPass(() -> "Sky disc", gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
+                .createRenderPass(() -> "Sky disc", gpuTextureView, OptionalInt.empty(), gpuTextureView2, OptionalDouble.empty())) {
             renderPass.setPipeline(RenderPipelines.SKY);
             RenderSystem.bindDefaultUniforms(renderPass);
             renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
@@ -134,12 +134,12 @@ public class SkyRenderer implements AutoCloseable {
         matrix4fStack.translate(0.0F, 12.0F, 0.0F);
         GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
             .writeTransform(matrix4fStack, new Vector4f(0.0F, 0.0F, 0.0F, 1.0F), new Vector3f(), new Matrix4f(), 0.0F);
-        GpuTexture gpuTexture = Minecraft.getInstance().getMainRenderTarget().getColorTexture();
-        GpuTexture gpuTexture2 = Minecraft.getInstance().getMainRenderTarget().getDepthTexture();
+        GpuTextureView gpuTextureView = Minecraft.getInstance().getMainRenderTarget().getColorTextureView();
+        GpuTextureView gpuTextureView2 = Minecraft.getInstance().getMainRenderTarget().getDepthTextureView();
 
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .createCommandEncoder()
-                .createRenderPass(() -> "Sky dark", gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
+                .createRenderPass(() -> "Sky dark", gpuTextureView, OptionalInt.empty(), gpuTextureView2, OptionalDouble.empty())) {
             renderPass.setPipeline(RenderPipelines.SKY);
             RenderSystem.bindDefaultUniforms(renderPass);
             renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
@@ -199,15 +199,15 @@ public class SkyRenderer implements AutoCloseable {
         matrix4fStack.pushMatrix();
         matrix4fStack.mul(poseStack.last().pose());
         RenderPipeline renderPipeline = RenderPipelines.STARS;
-        GpuTexture gpuTexture = Minecraft.getInstance().getMainRenderTarget().getColorTexture();
-        GpuTexture gpuTexture2 = Minecraft.getInstance().getMainRenderTarget().getDepthTexture();
+        GpuTextureView gpuTextureView = Minecraft.getInstance().getMainRenderTarget().getColorTextureView();
+        GpuTextureView gpuTextureView2 = Minecraft.getInstance().getMainRenderTarget().getDepthTextureView();
         GpuBuffer gpuBuffer = this.starIndices.getBuffer(this.starIndexCount);
         GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
             .writeTransform(matrix4fStack, new Vector4f(f, f, f, f), new Vector3f(), new Matrix4f(), 0.0F);
 
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .createCommandEncoder()
-                .createRenderPass(() -> "Stars", gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
+                .createRenderPass(() -> "Stars", gpuTextureView, OptionalInt.empty(), gpuTextureView2, OptionalDouble.empty())) {
             renderPass.setPipeline(renderPipeline);
             RenderSystem.bindDefaultUniforms(renderPass);
             renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
@@ -286,18 +286,18 @@ public class SkyRenderer implements AutoCloseable {
         abstractTexture.setUseMipmaps(false);
         RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
         GpuBuffer gpuBuffer = autoStorageIndexBuffer.getBuffer(36);
-        GpuTexture gpuTexture = Minecraft.getInstance().getMainRenderTarget().getColorTexture();
-        GpuTexture gpuTexture2 = Minecraft.getInstance().getMainRenderTarget().getDepthTexture();
+        GpuTextureView gpuTextureView = Minecraft.getInstance().getMainRenderTarget().getColorTextureView();
+        GpuTextureView gpuTextureView2 = Minecraft.getInstance().getMainRenderTarget().getDepthTextureView();
         GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
             .writeTransform(RenderSystem.getModelViewMatrix(), new Vector4f(1.0F, 1.0F, 1.0F, 1.0F), new Vector3f(), new Matrix4f(), 0.0F);
 
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .createCommandEncoder()
-                .createRenderPass(() -> "End sky", gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
+                .createRenderPass(() -> "End sky", gpuTextureView, OptionalInt.empty(), gpuTextureView2, OptionalDouble.empty())) {
             renderPass.setPipeline(RenderPipelines.END_SKY);
             RenderSystem.bindDefaultUniforms(renderPass);
             renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
-            renderPass.bindSampler("Sampler0", abstractTexture.getTexture());
+            renderPass.bindSampler("Sampler0", abstractTexture.getTextureView());
             renderPass.setVertexBuffer(0, this.endSkyBuffer);
             renderPass.setIndexBuffer(gpuBuffer, autoStorageIndexBuffer.type());
             renderPass.drawIndexed(0, 0, 36, 1);

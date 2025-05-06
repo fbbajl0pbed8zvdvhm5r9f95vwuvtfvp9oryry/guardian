@@ -4866,7 +4866,7 @@ public class Blocks {
     public static final Block DRIED_GHAST = register(
         "dried_ghast",
         DriedGhastBlock::new,
-        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).instabreak().sound(SoundType.DRIED_GHAST).noOcclusion().randomTicks()
+        BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).forceSolidOn().instabreak().sound(SoundType.DRIED_GHAST).noOcclusion().randomTicks()
     );
     public static final Block DEAD_TUBE_CORAL_BLOCK = register(
         "dead_tube_coral_block",

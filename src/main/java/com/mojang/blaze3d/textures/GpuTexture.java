@@ -11,9 +11,11 @@ public abstract class GpuTexture implements AutoCloseable {
     public static final int USAGE_COPY_SRC = 2;
     public static final int USAGE_TEXTURE_BINDING = 4;
     public static final int USAGE_RENDER_ATTACHMENT = 8;
+    public static final int USAGE_CUBEMAP_COMPATIBLE = 16;
     private final TextureFormat format;
     private final int width;
     private final int height;
+    private final int depthOrLayers;
     private final int mipLevels;
     private final int usage;
     private final String label;
@@ -23,13 +25,14 @@ public abstract class GpuTexture implements AutoCloseable {
     protected FilterMode magFilter = FilterMode.LINEAR;
     protected boolean useMipmaps = true;
 
-    public GpuTexture(int i, String string, TextureFormat textureFormat, int j, int k, int l) {
+    public GpuTexture(int i, String string, TextureFormat textureFormat, int j, int k, int l, int m) {
         this.usage = i;
         this.label = string;
         this.format = textureFormat;
         this.width = j;
         this.height = k;
-        this.mipLevels = l;
+        this.depthOrLayers = l;
+        this.mipLevels = m;
     }
 
     public int getWidth(int i) {
@@ -38,6 +41,10 @@ public abstract class GpuTexture implements AutoCloseable {
 
     public int getHeight(int i) {
         return this.height >> i;
+    }
+
+    public int getDepthOrLayers() {
+        return this.depthOrLayers;
     }
 
     public int getMipLevels() {

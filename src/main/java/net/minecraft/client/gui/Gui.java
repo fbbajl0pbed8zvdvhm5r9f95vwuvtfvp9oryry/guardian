@@ -31,8 +31,8 @@ import net.minecraft.client.gui.contextualbar.LocatorBarRenderer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.MobEffectTextureManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
@@ -40,6 +40,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.numbers.NumberFormat;
 import net.minecraft.network.chat.numbers.StyledFormat;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.sounds.SoundEvents;
@@ -475,7 +476,6 @@ public class Gui {
         if (!collection.isEmpty() && (this.minecraft.screen == null || !this.minecraft.screen.showsActiveEffects())) {
             int i = 0;
             int j = 0;
-            MobEffectTextureManager mobEffectTextureManager = this.minecraft.getMobEffectTextures();
 
             for (MobEffectInstance mobEffectInstance : Ordering.natural().reverse().sortedCopy(collection)) {
                 Holder<MobEffect> holder = mobEffectInstance.getEffect();
@@ -509,10 +509,17 @@ public class Gui {
                         }
                     }
 
-                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, mobEffectTextureManager.get(holder), k + 3, l + 3, 18, 18, ARGB.white(f));
+                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, getMobEffectSprite(holder), k + 3, l + 3, 18, 18, ARGB.white(f));
                 }
             }
         }
+    }
+
+    public static ResourceLocation getMobEffectSprite(Holder<MobEffect> holder) {
+        return holder.unwrapKey()
+            .map(ResourceKey::location)
+            .map(resourceLocation -> resourceLocation.withPrefix("mob_effect/"))
+            .orElseGet(MissingTextureAtlasSprite::getLocation);
     }
 
     private void renderHotbarAndDecorations(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {

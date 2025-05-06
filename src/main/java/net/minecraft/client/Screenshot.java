@@ -16,6 +16,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.ARGB;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -24,12 +25,13 @@ public class Screenshot {
     public static final String SCREENSHOT_DIR = "screenshots";
 
     public static void grab(File file, RenderTarget renderTarget, Consumer<Component> consumer) {
-        grab(file, null, renderTarget, consumer);
+        grab(file, null, renderTarget, 1, consumer);
     }
 
-    public static void grab(File file, @Nullable String string, RenderTarget renderTarget, Consumer<Component> consumer) {
+    public static void grab(File file, @Nullable String string, RenderTarget renderTarget, int i, Consumer<Component> consumer) {
         takeScreenshot(
             renderTarget,
+            i,
             nativeImage -> {
                 File file2 = new File(file, "screenshots");
                 file2.mkdir();
@@ -60,31 +62,59 @@ public class Screenshot {
     }
 
     public static void takeScreenshot(RenderTarget renderTarget, Consumer<NativeImage> consumer) {
-        int i = renderTarget.width;
-        int j = renderTarget.height;
+        takeScreenshot(renderTarget, 1, consumer);
+    }
+
+    public static void takeScreenshot(RenderTarget renderTarget, int i, Consumer<NativeImage> consumer) {
+        int j = renderTarget.width;
+        int k = renderTarget.height;
         GpuTexture gpuTexture = renderTarget.getColorTexture();
         if (gpuTexture == null) {
             throw new IllegalStateException("Tried to capture screenshot of an incomplete framebuffer");
         }
 
-        GpuBuffer gpuBuffer = RenderSystem.getDevice().createBuffer(() -> "Screenshot buffer", 9, i * j * gpuTexture.getFormat().pixelSize());
-        CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
-        RenderSystem.getDevice().createCommandEncoder().copyTextureToBuffer(gpuTexture, gpuBuffer, 0, () -> {
-            try (GpuBuffer.MappedView mappedView = commandEncoder.mapBuffer(gpuBuffer, true, false)) {
-                NativeImage nativeImage = new NativeImage(i, j, false);
+        if (j % i == 0 && k % i == 0) {
+            GpuBuffer gpuBuffer = RenderSystem.getDevice().createBuffer(() -> "Screenshot buffer", 9, j * k * gpuTexture.getFormat().pixelSize());
+            CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
+            RenderSystem.getDevice().createCommandEncoder().copyTextureToBuffer(gpuTexture, gpuBuffer, 0, () -> {
+                try (GpuBuffer.MappedView mappedView = commandEncoder.mapBuffer(gpuBuffer, true, false)) {
+                    int l = k / i;
+                    int m = j / i;
+                    NativeImage nativeImage = new NativeImage(m, l, false);
 
-                for (int k = 0; k < j; k++) {
-                    for (int l = 0; l < i; l++) {
-                        int m = mappedView.data().getInt((l + k * i) * gpuTexture.getFormat().pixelSize());
-                        nativeImage.setPixelABGR(l, j - k - 1, m | 0xFF000000);
+                    for (int n = 0; n < l; n++) {
+                        for (int o = 0; o < m; o++) {
+                            if (i == 1) {
+                                int p = mappedView.data().getInt((o + n * j) * gpuTexture.getFormat().pixelSize());
+                                nativeImage.setPixelABGR(o, k - n - 1, p | 0xFF000000);
+                            } else {
+                                int q = 0;
+                                int r = 0;
+                                int s = 0;
+
+                                for (int t = 0; t < i; t++) {
+                                    for (int u = 0; u < i; u++) {
+                                        int v = mappedView.data().getInt((o * i + t + (n * i + u) * j) * gpuTexture.getFormat().pixelSize());
+                                        q += ARGB.red(v);
+                                        r += ARGB.green(v);
+                                        s += ARGB.blue(v);
+                                    }
+                                }
+
+                                int w = i * i;
+                                nativeImage.setPixelABGR(o, l - n - 1, ARGB.color(255, q / w, r / w, s / w));
+                            }
+                        }
                     }
+
+                    consumer.accept(nativeImage);
                 }
 
-                consumer.accept(nativeImage);
-            }
-
-            gpuBuffer.close();
-        }, 0);
+                gpuBuffer.close();
+            }, 0);
+        } else {
+            throw new IllegalArgumentException("Image size is not divisible by downscale factor");
+        }
     }
 
     private static File getFile(File file) {

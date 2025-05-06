@@ -287,8 +287,8 @@ public abstract class RecipeProvider {
             .save(this.output);
     }
 
-    protected void colorItemWithDye(List<Item> list, List<Item> list2, String string) {
-        this.colorWithDye(list, list2, null, string, RecipeCategory.BUILDING_BLOCKS);
+    protected void colorItemWithDye(List<Item> list, List<Item> list2, String string, RecipeCategory recipeCategory) {
+        this.colorWithDye(list, list2, null, string, recipeCategory);
     }
 
     protected void colorWithDye(List<Item> list, List<Item> list2, @Nullable Item item, String string, RecipeCategory recipeCategory) {
@@ -366,7 +366,7 @@ public abstract class RecipeProvider {
     }
 
     protected void harness(ItemLike itemLike, ItemLike itemLike2) {
-        this.shaped(RecipeCategory.TRANSPORTATION, itemLike)
+        this.shaped(RecipeCategory.COMBAT, itemLike)
             .define('#', itemLike2)
             .define('G', Items.GLASS)
             .define('L', Items.LEATHER)

@@ -1,9 +1,11 @@
 package net.minecraft.client.gui.render.pip;
 
 import com.mojang.blaze3d.ProjectionType;
+import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import javax.annotation.Nullable;
@@ -25,7 +27,11 @@ public abstract class PictureInPictureRenderer<T extends PictureInPictureRenderS
     @Nullable
     private GpuTexture texture;
     @Nullable
+    private GpuTextureView textureView;
+    @Nullable
     private GpuTexture depthTexture;
+    @Nullable
+    private GpuTextureView depthTextureView;
     private final CachedOrthoProjectionMatrixBuffer projectionMatrixBuffer = new CachedOrthoProjectionMatrixBuffer(
         "PIP - " + this.getClass().getSimpleName(), -1000.0F, 1000.0F, true
     );
@@ -38,8 +44,8 @@ public abstract class PictureInPictureRenderer<T extends PictureInPictureRenderS
         int j = (pictureInPictureRenderState.x1() - pictureInPictureRenderState.x0()) * i;
         int k = (pictureInPictureRenderState.y1() - pictureInPictureRenderState.y0()) * i;
         this.prepareTexturesAndProjection(j, k);
-        RenderSystem.outputColorTextureOverride = this.texture;
-        RenderSystem.outputDepthTextureOverride = this.depthTexture;
+        RenderSystem.outputColorTextureOverride = this.textureView;
+        RenderSystem.outputDepthTextureOverride = this.depthTextureView;
         PoseStack poseStack = new PoseStack();
         poseStack.translate(j / 2.0F, this.getTranslateY(k, i), 0.0F);
         float f = i * pictureInPictureRenderState.scale();
@@ -51,7 +57,7 @@ public abstract class PictureInPictureRenderer<T extends PictureInPictureRenderS
         guiRenderState.submitGuiElementToCurrentLayer(
             new BlitRenderState(
                 RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
-                TextureSetup.singleTexture(this.texture),
+                TextureSetup.singleTexture(this.textureView),
                 IDENTITY_POSE,
                 pictureInPictureRenderState.x0(),
                 pictureInPictureRenderState.y0(),
@@ -72,18 +78,24 @@ public abstract class PictureInPictureRenderer<T extends PictureInPictureRenderS
         if (this.texture != null && (this.texture.getWidth(0) != i || this.texture.getHeight(0) != j)) {
             this.texture.close();
             this.texture = null;
+            this.textureView.close();
+            this.textureView = null;
             this.depthTexture.close();
             this.depthTexture = null;
+            this.depthTextureView.close();
+            this.depthTextureView = null;
         }
 
+        GpuDevice gpuDevice = RenderSystem.getDevice();
         if (this.texture == null) {
-            this.texture = RenderSystem.getDevice().createTexture(() -> "UI " + this.getTextureLabel() + " texture", 12, TextureFormat.RGBA8, i, j, 1);
+            this.texture = gpuDevice.createTexture(() -> "UI " + this.getTextureLabel() + " texture", 12, TextureFormat.RGBA8, i, j, 1, 1);
             this.texture.setTextureFilter(FilterMode.NEAREST, false);
-            this.depthTexture = RenderSystem.getDevice()
-                .createTexture(() -> "UI " + this.getTextureLabel() + " depth texture", 8, TextureFormat.DEPTH32, i, j, 1);
+            this.textureView = gpuDevice.createTextureView(this.texture);
+            this.depthTexture = gpuDevice.createTexture(() -> "UI " + this.getTextureLabel() + " depth texture", 8, TextureFormat.DEPTH32, i, j, 1, 1);
+            this.depthTextureView = gpuDevice.createTextureView(this.depthTexture);
         }
 
-        RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(this.texture, 0, this.depthTexture, 1.0);
+        gpuDevice.createCommandEncoder().clearColorAndDepthTextures(this.texture, 0, this.depthTexture, 1.0);
         RenderSystem.setProjectionMatrix(this.projectionMatrixBuffer.getBuffer(i, j), ProjectionType.ORTHOGRAPHIC);
     }
 
@@ -97,8 +109,16 @@ public abstract class PictureInPictureRenderer<T extends PictureInPictureRenderS
             this.texture.close();
         }
 
+        if (this.textureView != null) {
+            this.textureView.close();
+        }
+
         if (this.depthTexture != null) {
             this.depthTexture.close();
+        }
+
+        if (this.depthTextureView != null) {
+            this.depthTextureView.close();
         }
 
         this.projectionMatrixBuffer.close();

@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
 
 @Environment(EnvType.CLIENT)
@@ -31,6 +32,10 @@ public class PanoramaRenderer {
 
     private static float wrap(float f, float g) {
         return f > g ? f - g : f;
+    }
+
+    public void registerTextures(TextureManager textureManager) {
+        this.cubeMap.registerTextures(textureManager);
     }
 }
 

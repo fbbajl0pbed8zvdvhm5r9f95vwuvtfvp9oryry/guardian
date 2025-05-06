@@ -43,12 +43,13 @@ public class ThrownSplashPotion extends AbstractThrownPotion {
         AABB aABB = this.getBoundingBox().move(hitResult.getLocation().subtract(this.position()));
         AABB aABB2 = aABB.inflate(4.0, 2.0, 4.0);
         List<LivingEntity> list = this.level().getEntitiesOfClass(LivingEntity.class, aABB2);
+        float g = ProjectileUtil.computeMargin(this);
         if (!list.isEmpty()) {
             Entity entity = this.getEffectSource();
 
             for (LivingEntity livingEntity : list) {
                 if (livingEntity.isAffectedByPotions()) {
-                    double d = aABB.distanceToSqr(livingEntity.getBoundingBox().inflate(0.3F));
+                    double d = aABB.distanceToSqr(livingEntity.getBoundingBox().inflate(g));
                     if (d < 16.0) {
                         double e = 1.0 - Math.sqrt(d) / 4.0;
 

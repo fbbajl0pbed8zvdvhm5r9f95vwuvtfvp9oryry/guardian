@@ -11,7 +11,7 @@ import com.mojang.blaze3d.platform.GLX;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -100,7 +100,7 @@ import org.joml.Vector4f;
 
 @Environment(EnvType.CLIENT)
 public class DebugScreenOverlay {
-    private static final float CROSSHAIR_SCALE = 0.007F;
+    private static final float CROSSHAIR_SCALE = 0.01F;
     private static final int CROSHAIR_INDEX_COUNT = 18;
     private static final int COLOR_GREY = -2039584;
     private static final int MARGIN_RIGHT = 2;
@@ -714,12 +714,12 @@ public class DebugScreenOverlay {
         matrix4fStack.translate(0.0F, 0.0F, -1.0F);
         matrix4fStack.rotateX(camera.getXRot() * (float) (Math.PI / 180.0));
         matrix4fStack.rotateY(camera.getYRot() * (float) (Math.PI / 180.0));
-        float f = 0.007F * this.minecraft.getWindow().getGuiScale();
+        float f = 0.01F * this.minecraft.getWindow().getGuiScale();
         matrix4fStack.scale(-f, f, -f);
         RenderPipeline renderPipeline = RenderPipelines.LINES;
         RenderTarget renderTarget = Minecraft.getInstance().getMainRenderTarget();
-        GpuTexture gpuTexture = renderTarget.getColorTexture();
-        GpuTexture gpuTexture2 = renderTarget.getDepthTexture();
+        GpuTextureView gpuTextureView = renderTarget.getColorTextureView();
+        GpuTextureView gpuTextureView2 = renderTarget.getDepthTextureView();
         GpuBuffer gpuBuffer = this.crosshairIndicies.getBuffer(18);
         GpuBufferSlice[] gpuBufferSlices = RenderSystem.getDynamicUniforms()
             .writeTransforms(
@@ -729,7 +729,7 @@ public class DebugScreenOverlay {
 
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .createCommandEncoder()
-                .createRenderPass(() -> "3d crosshair", gpuTexture, OptionalInt.empty(), gpuTexture2, OptionalDouble.empty())) {
+                .createRenderPass(() -> "3d crosshair", gpuTextureView, OptionalInt.empty(), gpuTextureView2, OptionalDouble.empty())) {
             renderPass.setPipeline(renderPipeline);
             RenderSystem.bindDefaultUniforms(renderPass);
             renderPass.setVertexBuffer(0, this.crosshairBuffer);

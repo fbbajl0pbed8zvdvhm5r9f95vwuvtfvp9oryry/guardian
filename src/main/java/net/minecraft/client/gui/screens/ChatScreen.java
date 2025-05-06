@@ -48,7 +48,7 @@ public class ChatScreen extends Screen {
         this.input.setValue(this.initial);
         this.input.setResponder(this::onEdited);
         this.input.setCanLoseFocus(false);
-        this.addWidget(this.input);
+        this.addRenderableWidget(this.input);
         this.commandSuggestions = new CommandSuggestions(this.minecraft, this, this.input, this.font, false, false, 1, 10, true, -805306368);
         this.commandSuggestions.setAllowHiding(false);
         this.commandSuggestions.updateCommandInfo();
@@ -178,7 +178,7 @@ public class ChatScreen extends Screen {
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
         guiGraphics.fill(2, this.height - 14, this.width - 2, this.height - 2, this.minecraft.options.getBackgroundColor(Integer.MIN_VALUE));
         this.minecraft.gui.getChat().render(guiGraphics, this.minecraft.gui.getGuiTicks(), i, j, true);
-        this.input.render(guiGraphics, i, j, f);
+        super.render(guiGraphics, i, j, f);
         this.commandSuggestions.render(guiGraphics, i, j);
         GuiMessageTag guiMessageTag = this.minecraft.gui.getChat().getMessageTagAt(i, j);
         if (guiMessageTag != null && guiMessageTag.text() != null) {

@@ -3,9 +3,11 @@ package com.mojang.blaze3d;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.CommandEncoder;
+import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.jtracy.TracyClient;
@@ -24,6 +26,7 @@ public class TracyFrameCapture implements AutoCloseable {
     private int width;
     private int height;
     private GpuTexture frameBuffer;
+    private GpuTextureView frameBufferView;
     private GpuBuffer pixelbuffer;
     private int lastCaptureDelay;
     private boolean capturedThisFrame;
@@ -32,8 +35,10 @@ public class TracyFrameCapture implements AutoCloseable {
     public TracyFrameCapture() {
         this.width = 320;
         this.height = 180;
-        this.frameBuffer = RenderSystem.getDevice().createTexture("Tracy Frame Capture", 10, TextureFormat.RGBA8, this.width, this.height, 1);
-        this.pixelbuffer = RenderSystem.getDevice().createBuffer(() -> "Tracy Frame Capture buffer", 9, this.width * this.height * 4);
+        GpuDevice gpuDevice = RenderSystem.getDevice();
+        this.frameBuffer = gpuDevice.createTexture("Tracy Frame Capture", 10, TextureFormat.RGBA8, this.width, this.height, 1, 1);
+        this.frameBufferView = gpuDevice.createTextureView(this.frameBuffer);
+        this.pixelbuffer = gpuDevice.createBuffer(() -> "Tracy Frame Capture buffer", 9, this.width * this.height * 4);
     }
 
     private void resize(int i, int j) {
@@ -53,10 +58,13 @@ public class TracyFrameCapture implements AutoCloseable {
         if (this.width != i || this.height != j) {
             this.width = i;
             this.height = j;
+            GpuDevice gpuDevice = RenderSystem.getDevice();
             this.frameBuffer.close();
-            this.frameBuffer = RenderSystem.getDevice().createTexture("Tracy Frame Capture", 10, TextureFormat.RGBA8, i, j, 1);
+            this.frameBuffer = gpuDevice.createTexture("Tracy Frame Capture", 10, TextureFormat.RGBA8, i, j, 1, 1);
+            this.frameBufferView.close();
+            this.frameBufferView = gpuDevice.createTextureView(this.frameBuffer);
             this.pixelbuffer.close();
-            this.pixelbuffer = RenderSystem.getDevice().createBuffer(() -> "Tracy Frame Capture buffer", 9, i * j * 4);
+            this.pixelbuffer = gpuDevice.createBuffer(() -> "Tracy Frame Capture buffer", 9, i * j * 4);
         }
     }
 
@@ -76,11 +84,11 @@ public class TracyFrameCapture implements AutoCloseable {
 
             try (RenderPass renderPass = RenderSystem.getDevice()
                     .createCommandEncoder()
-                    .createRenderPass(() -> "Tracy blit", this.frameBuffer, OptionalInt.empty())) {
+                    .createRenderPass(() -> "Tracy blit", this.frameBufferView, OptionalInt.empty())) {
                 renderPass.setPipeline(RenderPipelines.TRACY_BLIT);
                 renderPass.setVertexBuffer(0, RenderSystem.getQuadVertexBuffer());
                 renderPass.setIndexBuffer(gpuBuffer, autoStorageIndexBuffer.type());
-                renderPass.bindSampler("InSampler", renderTarget.getColorTexture());
+                renderPass.bindSampler("InSampler", renderTarget.getColorTextureView());
                 renderPass.drawIndexed(0, 0, 6, 1);
             }
 
@@ -108,6 +116,7 @@ public class TracyFrameCapture implements AutoCloseable {
     @Override
     public void close() {
         this.frameBuffer.close();
+        this.frameBufferView.close();
         this.pixelbuffer.close();
     }
 

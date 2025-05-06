@@ -1,5 +1,8 @@
 package net.minecraft.world.entity;
 
+import java.util.Set;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
@@ -75,6 +78,7 @@ public enum ConversionType {
         }
     };
 
+    private static final Set<DataComponentType<?>> COMPONENTS_TO_COPY = Set.of(DataComponents.CUSTOM_NAME, DataComponents.CUSTOM_DATA);
     private final boolean discardAfterConversion;
 
     ConversionType(final boolean bl) {
@@ -120,17 +124,18 @@ public enum ConversionType {
             mob2.setPersistenceRequired();
         }
 
-        if (mob.hasCustomName()) {
-            mob2.setCustomName(mob.getCustomName());
-            mob2.setCustomNameVisible(mob.isCustomNameVisible());
-        }
-
+        mob2.setCustomNameVisible(mob.isCustomNameVisible());
         mob2.setSharedFlagOnFire(mob.isOnFire());
         mob2.setInvulnerable(mob.isInvulnerable());
         mob2.setNoGravity(mob.isNoGravity());
         mob2.setPortalCooldown(mob.getPortalCooldown());
         mob2.setSilent(mob.isSilent());
         mob.getTags().forEach(mob2::addTag);
+
+        for (DataComponentType<?> dataComponentType : COMPONENTS_TO_COPY) {
+            copyComponent(mob, mob2, dataComponentType);
+        }
+
         if (conversionParams.team() != null) {
             Scoreboard scoreboard = mob2.level().getScoreboard();
             scoreboard.addPlayerToTeam(mob2.getStringUUID(), conversionParams.team());
@@ -141,6 +146,13 @@ public enum ConversionType {
 
         if (mob instanceof Zombie zombie && zombie.canBreakDoors() && mob2 instanceof Zombie zombie2) {
             zombie2.setCanBreakDoors(true);
+        }
+    }
+
+    private static <T> void copyComponent(Mob mob, Mob mob2, DataComponentType<T> dataComponentType) {
+        T object = mob.get(dataComponentType);
+        if (object != null) {
+            mob2.setComponent(dataComponentType, object);
         }
     }
 }

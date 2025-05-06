@@ -42,6 +42,7 @@ import net.minecraft.client.gui.render.state.GuiRenderState;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.fog.FogRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
@@ -112,6 +113,8 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
     private final LightTexture lightTexture;
     private final OverlayTexture overlayTexture = new OverlayTexture();
     private boolean panoramicMode;
+    protected final CubeMap cubeMap = new CubeMap(ResourceLocation.withDefaultNamespace("textures/gui/title/background/panorama"));
+    protected final PanoramaRenderer panorama = new PanoramaRenderer(this.cubeMap);
     private final CrossFrameResourcePool resourcePool = new CrossFrameResourcePool(3);
     private final GuiRenderer guiRenderer;
     private final GuiRenderState guiRenderState;
@@ -156,6 +159,7 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
         this.levelProjectionMatrixBuffer.close();
         this.hud3dProjectionMatrixBuffer.close();
         this.lighting.close();
+        this.cubeMap.close();
     }
 
     public void setRenderBlockOutline(boolean bl) {
@@ -748,6 +752,10 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
         if (clientLevel != null) {
             this.lighting.updateLevel(clientLevel.effects().constantAmbientLight());
         }
+    }
+
+    public PanoramaRenderer getPanorama() {
+        return this.panorama;
     }
 }
 

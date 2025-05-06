@@ -142,6 +142,10 @@ public class AtlasProvider implements DataProvider {
         return List.of(forMaterial(ModelBakery.SHIELD_BASE), forMaterial(ModelBakery.NO_PATTERN_SHIELD), forMapper(Sheets.SHIELD_MAPPER));
     }
 
+    private static List<SpriteSource> guiSprites() {
+        return List.of(new DirectoryLister("gui/sprites", ""), new DirectoryLister("mob_effect", "mob_effect/"));
+    }
+
     @Override
     public CompletableFuture<?> run(CachedOutput cachedOutput) {
         return CompletableFuture.allOf(
@@ -151,9 +155,8 @@ public class AtlasProvider implements DataProvider {
             this.storeAtlas(cachedOutput, AtlasIds.BLOCKS, blocksList()),
             this.storeAtlas(cachedOutput, AtlasIds.CHESTS, simpleMapper(Sheets.CHEST_MAPPER)),
             this.storeAtlas(cachedOutput, AtlasIds.DECORATED_POT, simpleMapper(Sheets.DECORATED_POT_MAPPER)),
-            this.storeAtlas(cachedOutput, AtlasIds.GUI, noPrefixMapper("gui/sprites")),
+            this.storeAtlas(cachedOutput, AtlasIds.GUI, guiSprites()),
             this.storeAtlas(cachedOutput, AtlasIds.MAP_DECORATIONS, noPrefixMapper("map/decorations")),
-            this.storeAtlas(cachedOutput, AtlasIds.MOB_EFFECTS, noPrefixMapper("mob_effect")),
             this.storeAtlas(cachedOutput, AtlasIds.PAINTINGS, noPrefixMapper("painting")),
             this.storeAtlas(cachedOutput, AtlasIds.PARTICLES, noPrefixMapper("particle")),
             this.storeAtlas(cachedOutput, AtlasIds.SHIELD_PATTERNS, shieldPatterns()),

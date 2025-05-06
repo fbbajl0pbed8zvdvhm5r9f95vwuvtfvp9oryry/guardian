@@ -15,7 +15,7 @@ import net.minecraft.world.level.entity.UniquelyIdentifyable;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
-public class EntityReference<StoredEntityType extends UniquelyIdentifyable> {
+public final class EntityReference<StoredEntityType extends UniquelyIdentifyable> {
     private static final Codec<? extends EntityReference<?>> CODEC = UUIDUtil.CODEC.xmap(EntityReference::new, EntityReference::getUUID);
     private static final StreamCodec<ByteBuf, ? extends EntityReference<?>> STREAM_CODEC = UUIDUtil.STREAM_CODEC
         .map(EntityReference::new, EntityReference::getUUID);
@@ -78,6 +78,12 @@ public class EntityReference<StoredEntityType extends UniquelyIdentifyable> {
         valueOutput.store(string, UUIDUtil.CODEC, this.getUUID());
     }
 
+    public static void store(@Nullable EntityReference<?> entityReference, ValueOutput valueOutput, String string) {
+        if (entityReference != null) {
+            entityReference.store(valueOutput, string);
+        }
+    }
+
     @Nullable
     public static <StoredEntityType extends UniquelyIdentifyable> StoredEntityType get(
         @Nullable EntityReference<StoredEntityType> entityReference, UUIDLookup<? super StoredEntityType> uUIDLookup, Class<StoredEntityType> class_
@@ -101,6 +107,16 @@ public class EntityReference<StoredEntityType extends UniquelyIdentifyable> {
                 .map(stringx -> OldUsersConverter.convertMobOwnerIfNecessary(level.getServer(), stringx))
                 .map(EntityReference::new)
                 .orElse(null);
+    }
+
+    @Override
+    public boolean equals(Object object) {
+        return object == this ? true : object instanceof EntityReference<?> entityReference && this.getUUID().equals(entityReference.getUUID());
+    }
+
+    @Override
+    public int hashCode() {
+        return this.getUUID().hashCode();
     }
 }
 

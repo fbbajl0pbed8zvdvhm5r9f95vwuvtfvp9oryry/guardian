@@ -1,6 +1,7 @@
 package net.minecraft.world.entity.monster;
 
 import java.util.EnumSet;
+import java.util.function.BooleanSupplier;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -49,7 +50,7 @@ public class Ghast extends Mob implements Enemy {
     public Ghast(EntityType<? extends Ghast> entityType, Level level) {
         super(entityType, level);
         this.xpReward = 5;
-        this.moveControl = new Ghast.GhastMoveControl(this, false, 0.1F);
+        this.moveControl = new Ghast.GhastMoveControl(this, false, 0.1F, () -> false);
     }
 
     @Override
@@ -237,21 +238,22 @@ public class Ghast extends Mob implements Enemy {
         private final Mob ghast;
         private int floatDuration;
         private final boolean careful;
-        private double speed;
+        private final double speed;
+        private final BooleanSupplier shouldBeStopped;
 
-        public GhastMoveControl(Mob mob, boolean bl, float f) {
+        public GhastMoveControl(Mob mob, boolean bl, float f, BooleanSupplier booleanSupplier) {
             super(mob);
             this.ghast = mob;
             this.careful = bl;
             this.speed = f;
+            this.shouldBeStopped = booleanSupplier;
         }
 
         @Override
         public void tick() {
-            if (this.ghast.canBeCollidedWith()) {
+            if (this.shouldBeStopped.getAsBoolean()) {
                 this.operation = MoveControl.Operation.WAIT;
                 this.ghast.stopInPlace();
-                this.ghast.setRequiresPrecisePosition(true);
             }
 
             if (this.operation == MoveControl.Operation.MOVE_TO) {

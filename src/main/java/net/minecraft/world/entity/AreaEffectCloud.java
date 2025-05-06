@@ -4,9 +4,7 @@ import com.google.common.collect.Maps;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import javax.annotation.Nullable;
-import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
@@ -59,9 +57,7 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
     private float radiusOnUse = 0.0F;
     private float radiusPerTick = 0.0F;
     @Nullable
-    private LivingEntity owner;
-    @Nullable
-    private UUID ownerUUID;
+    private EntityReference<LivingEntity> owner;
 
     public AreaEffectCloud(EntityType<? extends AreaEffectCloud> entityType, Level level) {
         super(entityType, level);
@@ -308,21 +304,12 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
     }
 
     public void setOwner(@Nullable LivingEntity livingEntity) {
-        this.owner = livingEntity;
-        this.ownerUUID = livingEntity == null ? null : livingEntity.getUUID();
+        this.owner = livingEntity != null ? new EntityReference<>(livingEntity) : null;
     }
 
     @Nullable
     public LivingEntity getOwner() {
-        if (this.owner != null && !this.owner.isRemoved()) {
-            return this.owner;
-        }
-
-        if (this.ownerUUID != null && this.level() instanceof ServerLevel serverLevel) {
-            this.owner = serverLevel.getEntity(this.ownerUUID) instanceof LivingEntity livingEntity ? livingEntity : null;
-        }
-
-        return this.owner;
+        return EntityReference.get(this.owner, this.level(), LivingEntity.class);
     }
 
     @Override
@@ -335,7 +322,7 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
         this.radiusOnUse = valueInput.getFloatOr("RadiusOnUse", 0.0F);
         this.radiusPerTick = valueInput.getFloatOr("RadiusPerTick", 0.0F);
         this.setRadius(valueInput.getFloatOr("Radius", 3.0F));
-        this.ownerUUID = valueInput.read("Owner", UUIDUtil.CODEC).orElse(null);
+        this.owner = EntityReference.read(valueInput, "Owner");
         this.setCustomParticle(valueInput.read("custom_particle", ParticleTypes.CODEC).orElse(null));
         this.setPotionContents(valueInput.read("potion_contents", PotionContents.CODEC).orElse(PotionContents.EMPTY));
         this.potionDurationScale = valueInput.getFloatOr("potion_duration_scale", 1.0F);
@@ -352,7 +339,7 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
         valueOutput.putFloat("RadiusPerTick", this.radiusPerTick);
         valueOutput.putFloat("Radius", this.getRadius());
         valueOutput.storeNullable("custom_particle", ParticleTypes.CODEC, this.customParticle);
-        valueOutput.storeNullable("Owner", UUIDUtil.CODEC, this.ownerUUID);
+        EntityReference.store(this.owner, valueOutput, "Owner");
         if (!this.potionContents.equals(PotionContents.EMPTY)) {
             valueOutput.store("potion_contents", PotionContents.CODEC, this.potionContents);
         }

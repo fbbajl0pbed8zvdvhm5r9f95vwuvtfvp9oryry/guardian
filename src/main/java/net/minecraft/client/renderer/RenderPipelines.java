@@ -679,12 +679,12 @@ public class RenderPipelines {
     public static final RenderPipeline PANORAMA = register(
         RenderPipeline.builder(MATRICES_PROJECTION_SNIPPET)
             .withLocation("pipeline/panorama")
-            .withVertexShader("core/position_tex")
+            .withVertexShader("core/panorama")
             .withFragmentShader("core/panorama")
             .withSampler("Sampler0")
             .withDepthWrite(false)
             .withColorWrite(true, false)
-            .withVertexFormat(DefaultVertexFormat.POSITION_TEX, VertexFormat.Mode.QUADS)
+            .withVertexFormat(DefaultVertexFormat.POSITION, VertexFormat.Mode.QUADS)
             .build()
     );
     public static final RenderPipeline OUTLINE_CULL = register(RenderPipeline.builder(OUTLINE_SNIPPET).withLocation("pipeline/outline_cull").build());

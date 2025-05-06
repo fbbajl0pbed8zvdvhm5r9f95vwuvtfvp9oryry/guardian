@@ -154,7 +154,7 @@ public class AccessibilityOnboardingScreen extends Screen {
 
     @Override
     protected void renderPanorama(GuiGraphics guiGraphics, float f) {
-        PANORAMA.render(guiGraphics, this.width, this.height, false);
+        this.minecraft.gameRenderer.getPanorama().render(guiGraphics, this.width, this.height, false);
     }
 
     private void handleInitialNarrationDelay() {

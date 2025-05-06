@@ -13,6 +13,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -47,7 +48,7 @@ public class Vex extends Monster implements TraceableEntity {
     protected static final EntityDataAccessor<Byte> DATA_FLAGS_ID = SynchedEntityData.defineId(Vex.class, EntityDataSerializers.BYTE);
     private static final int FLAG_IS_CHARGING = 1;
     @Nullable
-    Mob owner;
+    private EntityReference<Mob> owner;
     @Nullable
     private BlockPos boundOrigin;
     private boolean hasLimitedLife;
@@ -109,13 +110,14 @@ public class Vex extends Monster implements TraceableEntity {
         super.readAdditionalSaveData(valueInput);
         this.boundOrigin = valueInput.read("bound_pos", BlockPos.CODEC).orElse(null);
         valueInput.getInt("life_ticks").ifPresentOrElse(this::setLimitedLife, () -> this.hasLimitedLife = false);
+        this.owner = EntityReference.read(valueInput, "owner");
     }
 
     @Override
     public void restoreFrom(Entity entity) {
         super.restoreFrom(entity);
         if (entity instanceof Vex vex) {
-            this.owner = vex.getOwner();
+            this.owner = vex.owner;
         }
     }
 
@@ -126,11 +128,13 @@ public class Vex extends Monster implements TraceableEntity {
         if (this.hasLimitedLife) {
             valueOutput.putInt("life_ticks", this.limitedLifeTicks);
         }
+
+        EntityReference.store(this.owner, valueOutput, "owner");
     }
 
     @Nullable
     public Mob getOwner() {
-        return this.owner;
+        return EntityReference.get(this.owner, this.level(), Mob.class);
     }
 
     @Nullable
@@ -167,7 +171,7 @@ public class Vex extends Monster implements TraceableEntity {
     }
 
     public void setOwner(Mob mob) {
-        this.owner = mob;
+        this.owner = new EntityReference<>(mob);
     }
 
     public void setLimitedLife(int i) {
@@ -285,12 +289,14 @@ public class Vex extends Monster implements TraceableEntity {
 
         @Override
         public boolean canUse() {
-            return Vex.this.owner != null && Vex.this.owner.getTarget() != null && this.canAttack(Vex.this.owner.getTarget(), this.copyOwnerTargeting);
+            Mob mob = Vex.this.getOwner();
+            return mob != null && mob.getTarget() != null && this.canAttack(mob.getTarget(), this.copyOwnerTargeting);
         }
 
         @Override
         public void start() {
-            Vex.this.setTarget(Vex.this.owner.getTarget());
+            Mob mob = Vex.this.getOwner();
+            Vex.this.setTarget(mob != null ? mob.getTarget() : null);
             super.start();
         }
     }

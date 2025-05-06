@@ -203,10 +203,10 @@ public class VanillaRecipeProvider extends RecipeProvider {
             Items.YELLOW_HARNESS,
             Items.WHITE_HARNESS
         );
-        this.colorItemWithDye(list, list2, "wool");
-        this.colorItemWithDye(list, list3, "bed");
-        this.colorItemWithDye(list, list4, "carpet");
-        this.colorItemWithDye(list, list5, "harness");
+        this.colorItemWithDye(list, list2, "wool", RecipeCategory.BUILDING_BLOCKS);
+        this.colorItemWithDye(list, list3, "bed_dye", RecipeCategory.DECORATIONS);
+        this.colorItemWithDye(list, list4, "carpet_dye", RecipeCategory.DECORATIONS);
+        this.colorItemWithDye(list, list5, "harness_dye", RecipeCategory.COMBAT);
         this.carpet(Blocks.BLACK_CARPET, Blocks.BLACK_WOOL);
         this.bedFromPlanksAndWool(Items.BLACK_BED, Blocks.BLACK_WOOL);
         this.banner(Items.BLACK_BANNER, Blocks.BLACK_WOOL);

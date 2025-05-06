@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -44,16 +45,9 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
     }
 
     @Override
-    protected void setOwnerThroughUUID(@Nullable UUID uUID) {
+    protected void setOwner(@Nullable EntityReference<Entity> entityReference) {
         this.deregisterFromCurrentOwner();
-        super.setOwnerThroughUUID(uUID);
-        this.registerToCurrentOwner();
-    }
-
-    @Override
-    public void setOwner(@Nullable Entity entity) {
-        this.deregisterFromCurrentOwner();
-        super.setOwner(entity);
+        super.setOwner(entityReference);
         this.registerToCurrentOwner();
     }
 
@@ -71,26 +65,29 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
 
     @Nullable
     @Override
-    protected Entity findOwner(UUID uUID) {
-        if (this.level() instanceof ServerLevel serverLevel) {
-            Entity entity = super.findOwner(uUID);
-            if (entity != null) {
-                return entity;
-            }
+    public Entity getOwner() {
+        return this.owner != null && this.level() instanceof ServerLevel serverLevel
+            ? this.owner.getEntity(uUID -> findOwnerInAnyDimension(serverLevel, uUID), Entity.class)
+            : super.getOwner();
+    }
 
-            for (ServerLevel serverLevel3 : serverLevel.getServer().getAllLevels()) {
-                if (serverLevel3 != serverLevel) {
-                    entity = serverLevel3.getEntity(uUID);
-                    if (entity != null) {
-                        return entity;
-                    }
+    @Nullable
+    private static Entity findOwnerInAnyDimension(ServerLevel serverLevel, UUID uUID) {
+        Entity entity = serverLevel.getEntity(uUID);
+        if (entity != null) {
+            return entity;
+        }
+
+        for (ServerLevel serverLevel2 : serverLevel.getServer().getAllLevels()) {
+            if (serverLevel2 != serverLevel) {
+                entity = serverLevel2.getEntity(uUID);
+                if (entity != null) {
+                    return entity;
                 }
             }
-
-            return null;
-        } else {
-            return null;
         }
+
+        return null;
     }
 
     @Override
@@ -142,7 +139,7 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
                         if (serverPlayer2 != null) {
                             serverPlayer2.resetFallDistance();
                             serverPlayer2.resetCurrentImpulseContext();
-                            serverPlayer2.hurtServer(serverPlayer.serverLevel(), this.damageSources().enderPearl(), 5.0F);
+                            serverPlayer2.hurtServer(serverPlayer.level(), this.damageSources().enderPearl(), 5.0F);
                         }
 
                         this.playSound(serverLevel, vec3);
@@ -180,7 +177,7 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
         Entity entity = this.getOwner();
         if (entity instanceof ServerPlayer serverPlayer
             && !entity.isAlive()
-            && serverPlayer.serverLevel().getGameRules().getBoolean(GameRules.RULE_ENDER_PEARLS_VANISH_ON_DEATH)) {
+            && serverPlayer.level().getGameRules().getBoolean(GameRules.RULE_ENDER_PEARLS_VANISH_ON_DEATH)) {
             this.discard();
         } else {
             super.tick();

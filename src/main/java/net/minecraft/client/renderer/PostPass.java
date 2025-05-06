@@ -14,7 +14,7 @@ import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
-import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.datafixers.util.Pair;
 import java.util.HashMap;
@@ -92,13 +92,13 @@ public class PostPass implements AutoCloseable {
                 RenderSystem.backupProjectionMatrix();
                 RenderSystem.setProjectionMatrix(gpuBufferSlice, ProjectionType.ORTHOGRAPHIC);
                 CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
-                List<Pair<String, GpuTexture>> list = this.inputs.stream().map(inputxx -> Pair.of(inputxx.samplerName(), inputxx.texture(map))).toList();
+                List<Pair<String, GpuTextureView>> list = this.inputs.stream().map(inputxx -> Pair.of(inputxx.samplerName(), inputxx.texture(map))).toList();
 
                 try (GpuBuffer.MappedView mappedView = commandEncoder.mapBuffer(this.infoUbo.currentBuffer(), false, true)) {
                     Std140Builder std140Builder = Std140Builder.intoBuffer(mappedView.data());
                     std140Builder.putVec2(renderTarget.width, renderTarget.height);
 
-                    for (Pair<String, GpuTexture> pair : list) {
+                    for (Pair<String, GpuTextureView> pair : list) {
                         std140Builder.putVec2(pair.getSecond().getWidth(0), pair.getSecond().getHeight(0));
                     }
                 }
@@ -109,9 +109,9 @@ public class PostPass implements AutoCloseable {
 
                 try (RenderPass renderPass = commandEncoder.createRenderPass(
                         () -> "Post pass " + this.name,
-                        renderTarget.getColorTexture(),
+                        renderTarget.getColorTextureView(),
                         OptionalInt.empty(),
-                        renderTarget.useDepth ? renderTarget.getDepthTexture() : null,
+                        renderTarget.useDepth ? renderTarget.getDepthTextureView() : null,
                         OptionalDouble.empty()
                     )) {
                     renderPass.setPipeline(this.pipeline);
@@ -125,7 +125,7 @@ public class PostPass implements AutoCloseable {
                     renderPass.setVertexBuffer(0, gpuBuffer);
                     renderPass.setIndexBuffer(gpuBuffer2, autoStorageIndexBuffer.type());
 
-                    for (Pair<String, GpuTexture> pair2 : list) {
+                    for (Pair<String, GpuTextureView> pair2 : list) {
                         renderPass.bindSampler(pair2.getFirst() + "Sampler", pair2.getSecond());
                     }
 
@@ -158,7 +158,7 @@ public class PostPass implements AutoCloseable {
         default void cleanup(Map<ResourceLocation, ResourceHandle<RenderTarget>> map) {
         }
 
-        GpuTexture texture(Map<ResourceLocation, ResourceHandle<RenderTarget>> map);
+        GpuTextureView texture(Map<ResourceLocation, ResourceHandle<RenderTarget>> map);
 
         String samplerName();
     }
@@ -187,15 +187,15 @@ public class PostPass implements AutoCloseable {
         }
 
         @Override
-        public GpuTexture texture(Map<ResourceLocation, ResourceHandle<RenderTarget>> map) {
+        public GpuTextureView texture(Map<ResourceLocation, ResourceHandle<RenderTarget>> map) {
             ResourceHandle<RenderTarget> resourceHandle = this.getHandle(map);
             RenderTarget renderTarget = resourceHandle.get();
             renderTarget.setFilterMode(this.bilinear ? FilterMode.LINEAR : FilterMode.NEAREST);
-            GpuTexture gpuTexture = this.depthBuffer ? renderTarget.getDepthTexture() : renderTarget.getColorTexture();
-            if (gpuTexture == null) {
+            GpuTextureView gpuTextureView = this.depthBuffer ? renderTarget.getDepthTextureView() : renderTarget.getColorTextureView();
+            if (gpuTextureView == null) {
                 throw new IllegalStateException("Missing " + (this.depthBuffer ? "depth" : "color") + "texture for target " + this.targetId);
             } else {
-                return gpuTexture;
+                return gpuTextureView;
             }
         }
     }
@@ -207,8 +207,8 @@ public class PostPass implements AutoCloseable {
         }
 
         @Override
-        public GpuTexture texture(Map<ResourceLocation, ResourceHandle<RenderTarget>> map) {
-            return this.texture.getTexture();
+        public GpuTextureView texture(Map<ResourceLocation, ResourceHandle<RenderTarget>> map) {
+            return this.texture.getTextureView();
         }
     }
 }

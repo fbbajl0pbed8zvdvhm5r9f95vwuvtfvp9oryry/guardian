@@ -6,6 +6,7 @@ import com.google.common.collect.Sets;
 import com.google.common.collect.Table;
 import com.google.common.collect.Tables;
 import com.google.common.collect.Sets.SetView;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
@@ -15,8 +16,8 @@ import net.minecraft.world.waypoints.WaypointManager;
 import net.minecraft.world.waypoints.WaypointTransmitter;
 
 public class ServerWaypointManager implements WaypointManager<WaypointTransmitter> {
-    private final Set<WaypointTransmitter> waypoints = Sets.newHashSet();
-    private final Set<ServerPlayer> players = Sets.newHashSet();
+    private final Set<WaypointTransmitter> waypoints = new HashSet<>();
+    private final Set<ServerPlayer> players = new HashSet<>();
     private final Table<ServerPlayer, WaypointTransmitter, WaypointTransmitter.Connection> connections = HashBasedTable.create();
 
     public void trackWaypoint(WaypointTransmitter waypointTransmitter) {
@@ -98,10 +99,13 @@ public class ServerWaypointManager implements WaypointManager<WaypointTransmitte
         return this.waypoints;
     }
 
+    private static boolean isLocatorBarEnabledFor(ServerPlayer serverPlayer) {
+        return serverPlayer.level().getServer().getGameRules().getBoolean(GameRules.RULE_LOCATOR_BAR);
+    }
+
     private void createConnection(ServerPlayer serverPlayer, WaypointTransmitter waypointTransmitter) {
         if (serverPlayer != waypointTransmitter) {
-            boolean bl = serverPlayer.server.getGameRules().getBoolean(GameRules.RULE_LOCATOR_BAR);
-            if (bl) {
+            if (isLocatorBarEnabledFor(serverPlayer)) {
                 waypointTransmitter.makeWaypointConnectionWith(serverPlayer).ifPresentOrElse(connection -> {
                     this.connections.put(serverPlayer, waypointTransmitter, connection);
                     connection.connect();
@@ -117,8 +121,7 @@ public class ServerWaypointManager implements WaypointManager<WaypointTransmitte
 
     private void updateConnection(ServerPlayer serverPlayer, WaypointTransmitter waypointTransmitter, WaypointTransmitter.Connection connection) {
         if (serverPlayer != waypointTransmitter) {
-            boolean bl = serverPlayer.server.getGameRules().getBoolean(GameRules.RULE_LOCATOR_BAR);
-            if (bl) {
+            if (isLocatorBarEnabledFor(serverPlayer)) {
                 if (!connection.isBroken()) {
                     connection.update();
                 } else {
@@ -131,39 +134,6 @@ public class ServerWaypointManager implements WaypointManager<WaypointTransmitte
                     });
                 }
             }
-        }
-    }
-
-    static final class NullWaypointManager extends ServerWaypointManager {
-        private NullWaypointManager() {
-        }
-
-        @Override
-        public void trackWaypoint(WaypointTransmitter waypointTransmitter) {
-        }
-
-        @Override
-        public void updateWaypoint(WaypointTransmitter waypointTransmitter) {
-        }
-
-        @Override
-        public void untrackWaypoint(WaypointTransmitter waypointTransmitter) {
-        }
-
-        @Override
-        public void addPlayer(ServerPlayer serverPlayer) {
-        }
-
-        @Override
-        public void updatePlayer(ServerPlayer serverPlayer) {
-        }
-
-        @Override
-        public void removePlayer(ServerPlayer serverPlayer) {
-        }
-
-        @Override
-        public void breakAllConnections() {
         }
     }
 }

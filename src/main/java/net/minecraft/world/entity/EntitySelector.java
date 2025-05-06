@@ -15,7 +15,7 @@ public final class EntitySelector {
         entity instanceof Player player && (entity.isSpectator() || player.isCreative())
     );
     public static final Predicate<Entity> NO_SPECTATORS = entity -> !entity.isSpectator();
-    public static final Predicate<Entity> CAN_BE_COLLIDED_WITH = NO_SPECTATORS.and(Entity::canBeCollidedWith);
+    public static final Predicate<Entity> CAN_BE_COLLIDED_WITH = NO_SPECTATORS.and(entity -> entity.canBeCollidedWith(null));
     public static final Predicate<Entity> CAN_BE_PICKED = NO_SPECTATORS.and(Entity::isPickable);
 
     private EntitySelector() {
