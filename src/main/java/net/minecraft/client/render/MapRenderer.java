@@ -63,8 +63,8 @@ public class MapRenderer {
                     float g = MathHelper.clamp(25.0F / f, 0.0F, 6.0F / 9.0F);
                     matrices.push();
                     matrices.translate(decoration.x / 2.0F + 64.0F - f * g / 2.0F, decoration.z / 2.0F + 64.0F + 4.0F, -0.025F);
-                    matrices.scale(g, g, 1.0F);
-                    matrices.translate(0.0F, 0.0F, -0.1F);
+                    matrices.scale(g, g, -1.0F);
+                    matrices.translate(0.0F, 0.0F, 0.1F);
                     textRenderer.draw(
                         decoration.name,
                         0.0F,
@@ -75,8 +75,7 @@ public class MapRenderer {
                         vertexConsumers,
                         TextRenderer.TextLayerType.NORMAL,
                         Integer.MIN_VALUE,
-                        light,
-                        false
+                        light
                     );
                     matrices.pop();
                 }

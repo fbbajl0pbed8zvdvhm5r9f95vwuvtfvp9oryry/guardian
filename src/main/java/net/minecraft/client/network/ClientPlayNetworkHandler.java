@@ -7,6 +7,10 @@ import com.google.common.hash.HashCode;
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.ParseResults;
+import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.builder.ArgumentBuilder;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import it.unimi.dsi.fastutil.objects.Object2IntMap.Entry;
@@ -34,11 +38,13 @@ import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.hud.ChatHud;
+import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.CreditsScreen;
 import net.minecraft.client.gui.screen.DeathScreen;
 import net.minecraft.client.gui.screen.DemoScreen;
 import net.minecraft.client.gui.screen.DownloadingTerrainScreen;
 import net.minecraft.client.gui.screen.ReconfiguringScreen;
+import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.StatsScreen;
 import net.minecraft.client.gui.screen.ingame.BookScreen;
 import net.minecraft.client.gui.screen.ingame.CommandBlockScreen;
@@ -69,8 +75,8 @@ import net.minecraft.client.world.ClientWaypointHandler;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.client.world.DataCache;
 import net.minecraft.command.CommandRegistryAccess;
-import net.minecraft.command.CommandSource;
 import net.minecraft.command.argument.SignedArgumentList;
+import net.minecraft.command.suggestion.SuggestionProviders;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.MapIdComponent;
 import net.minecraft.entity.Entity;
@@ -313,6 +319,7 @@ import net.minecraft.stat.StatHandler;
 import net.minecraft.storage.NbtReadView;
 import net.minecraft.text.Text;
 import net.minecraft.util.ErrorReporter;
+import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.dynamic.HashCodeOps;
@@ -343,8 +350,38 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     private static final Text INVALID_PACKET_TEXT = Text.translatable("multiplayer.disconnect.invalid_packet");
     private static final Text RECONFIGURING_TEXT = Text.translatable("connect.reconfiguring");
     private static final Text BAD_CHAT_INDEX_TEXT = Text.translatable("multiplayer.disconnect.bad_chat_index");
+    private static final Text CONFIRM_COMMAND_TITLE_TEXT = Text.translatable("multiplayer.confirm_command.title");
     private static final int ACKNOWLEDGMENT_BATCH_SIZE = 64;
     public static final int field_54852 = 64;
+    private static final CommandTreeS2CPacket.NodeFactory<ClientCommandSource> COMMAND_NODE_FACTORY = new CommandTreeS2CPacket.NodeFactory<ClientCommandSource>() {
+        @Override
+        public ArgumentBuilder<ClientCommandSource, ?> literal(String name) {
+            return LiteralArgumentBuilder.literal(name);
+        }
+
+        @Override
+        public ArgumentBuilder<ClientCommandSource, ?> argument(String name, ArgumentType<?> type, @Nullable Identifier suggestionProviderId) {
+            RequiredArgumentBuilder<ClientCommandSource, ?> requiredArgumentBuilder = RequiredArgumentBuilder.argument(name, type);
+            if (suggestionProviderId != null) {
+                requiredArgumentBuilder.suggests(SuggestionProviders.byId(suggestionProviderId));
+            }
+
+            return requiredArgumentBuilder;
+        }
+
+        @Override
+        public ArgumentBuilder<ClientCommandSource, ?> modifyNode(ArgumentBuilder<ClientCommandSource, ?> arg, boolean disableExecution, boolean requireTrusted) {
+            if (disableExecution) {
+                arg.executes(context -> 0);
+            }
+
+            if (requireTrusted) {
+                arg.requires(ClientCommandSource::isTrusted);
+            }
+
+            return arg;
+        }
+    };
     private final GameProfile profile;
     private ClientWorld world;
     private ClientWorld.Properties worldProperties;
@@ -352,11 +389,15 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     private final Set<PlayerListEntry> listedPlayerListEntries = new ReferenceOpenHashSet<>();
     private final ClientAdvancementManager advancementHandler;
     private final ClientCommandSource commandSource;
+    /**
+     * A {@link CommandSource} that always has a permission level of 0.
+     */
+    private final ClientCommandSource restrictedCommandSource;
     private final DataQueryHandler dataQueryHandler = new DataQueryHandler(this);
     private int chunkLoadDistance = 3;
     private int simulationDistance = 3;
     private final Random random = Random.createThreadSafe();
-    private CommandDispatcher<CommandSource> commandDispatcher = new CommandDispatcher<>();
+    private CommandDispatcher<ClientCommandSource> commandDispatcher = new CommandDispatcher<>();
     private ClientRecipeManager recipeManager = new ClientRecipeManager(Map.of(), CuttingRecipeDisplay.Grouping.empty());
     private final UUID sessionId = UUID.randomUUID();
     private Set<RegistryKey<World>> worldKeys;
@@ -399,7 +440,8 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
             .asInt();
         this.enabledFeatures = clientConnectionState.enabledFeatures();
         this.advancementHandler = new ClientAdvancementManager(client, this.worldSession);
-        this.commandSource = new ClientCommandSource(this, client);
+        this.commandSource = new ClientCommandSource(this, client, true);
+        this.restrictedCommandSource = new ClientCommandSource(this, client, false);
         this.pingMeasurer = new PingMeasurer(this, client.getDebugHud().getPingLog());
         this.debugSampleSubscriber = new DebugSampleSubscriber(this, client.getDebugHud());
         if (clientConnectionState.chatState() != null) {
@@ -1611,7 +1653,9 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     @Override
     public void onCommandTree(CommandTreeS2CPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.client);
-        this.commandDispatcher = new CommandDispatcher<>(packet.getCommandTree(CommandRegistryAccess.of(this.combinedDynamicRegistries, this.enabledFeatures)));
+        this.commandDispatcher = new CommandDispatcher<>(
+            packet.getCommandTree(CommandRegistryAccess.of(this.combinedDynamicRegistries, this.enabledFeatures), COMMAND_NODE_FACTORY)
+        );
     }
 
     @Override
@@ -1776,8 +1820,8 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     @Override
     public void onDifficulty(DifficultyS2CPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.client);
-        this.worldProperties.setDifficulty(packet.getDifficulty());
-        this.worldProperties.setDifficultyLocked(packet.isDifficultyLocked());
+        this.worldProperties.setDifficulty(packet.difficulty());
+        this.worldProperties.setDifficultyLocked(packet.difficultyLocked());
     }
 
     @Override
@@ -2380,16 +2424,16 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         this.world.enqueueChunkUpdate(() -> this.readLightData(i, j, lightData, true));
     }
 
-    private void readLightData(int x, int z, LightData data, boolean bl) {
+    private void readLightData(int x, int z, LightData data, boolean scheduleBlockRenders) {
         LightingProvider lightingProvider = this.world.getChunkManager().getLightingProvider();
         BitSet bitSet = data.getInitedSky();
         BitSet bitSet2 = data.getUninitedSky();
         Iterator<byte[]> iterator = data.getSkyNibbles().iterator();
-        this.updateLighting(x, z, lightingProvider, LightType.SKY, bitSet, bitSet2, iterator, bl);
+        this.updateLighting(x, z, lightingProvider, LightType.SKY, bitSet, bitSet2, iterator, scheduleBlockRenders);
         BitSet bitSet3 = data.getInitedBlock();
         BitSet bitSet4 = data.getUninitedBlock();
         Iterator<byte[]> iterator2 = data.getBlockNibbles().iterator();
-        this.updateLighting(x, z, lightingProvider, LightType.BLOCK, bitSet3, bitSet4, iterator2, bl);
+        this.updateLighting(x, z, lightingProvider, LightType.BLOCK, bitSet3, bitSet4, iterator2, scheduleBlockRenders);
         lightingProvider.setColumnEnabled(new ChunkPos(x, z), true);
     }
 
@@ -2486,17 +2530,24 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     }
 
     private void updateLighting(
-        int chunkX, int chunkZ, LightingProvider provider, LightType type, BitSet inited, BitSet uninited, Iterator<byte[]> nibbles, boolean bl
+        int chunkX,
+        int chunkZ,
+        LightingProvider provider,
+        LightType type,
+        BitSet inited,
+        BitSet uninited,
+        Iterator<byte[]> nibbles,
+        boolean scheduleBlockRenders
     ) {
         for (int i = 0; i < provider.getHeight(); i++) {
             int j = provider.getBottomY() + i;
-            boolean bl2 = inited.get(i);
-            boolean bl3 = uninited.get(i);
-            if (bl2 || bl3) {
+            boolean bl = inited.get(i);
+            boolean bl2 = uninited.get(i);
+            if (bl || bl2) {
                 provider.enqueueSectionData(
-                    type, ChunkSectionPos.from(chunkX, j, chunkZ), bl2 ? new ChunkNibbleArray((byte[])nibbles.next().clone()) : new ChunkNibbleArray()
+                    type, ChunkSectionPos.from(chunkX, j, chunkZ), bl ? new ChunkNibbleArray((byte[])nibbles.next().clone()) : new ChunkNibbleArray()
                 );
-                if (bl) {
+                if (scheduleBlockRenders) {
                     this.world.scheduleBlockRenders(chunkX, j, chunkZ);
                 }
             }
@@ -2548,7 +2599,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         return this.advancementHandler;
     }
 
-    public CommandDispatcher<CommandSource> getCommandDispatcher() {
+    public CommandDispatcher<ClientCommandSource> getCommandDispatcher() {
         return this.commandDispatcher;
     }
 
@@ -2594,7 +2645,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
     }
 
     public void sendChatCommand(String command) {
-        SignedArgumentList<CommandSource> signedArgumentList = SignedArgumentList.of(this.parse(command));
+        SignedArgumentList<ClientCommandSource> signedArgumentList = SignedArgumentList.of(this.commandDispatcher.parse(command, this.commandSource));
         if (signedArgumentList.arguments().isEmpty()) {
             this.sendPacket(new CommandExecutionC2SPacket(command));
         } else {
@@ -2609,17 +2660,53 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         }
     }
 
-    public boolean sendCommand(String command) {
-        if (!SignedArgumentList.isNotEmpty(this.parse(command))) {
-            this.sendPacket(new CommandExecutionC2SPacket(command));
-            return true;
-        } else {
-            return false;
+    public void runClickEventCommand(String command, boolean closeScreenOnRun) {
+        switch (this.parseCommand(command)) {
+            case NO_ISSUES:
+                this.sendPacket(new CommandExecutionC2SPacket(command));
+                break;
+            case PARSE_ERRORS:
+                this.openConfirmCommandScreen(command, "multiplayer.confirm_command.parse_errors", closeScreenOnRun);
+                break;
+            case SIGNATURE_REQUIRED:
+                LOGGER.error("Not allowed to run command with signed argument from click event: '{}'", command);
+                break;
+            case PERMISSIONS_REQUIRED:
+                this.openConfirmCommandScreen(command, "multiplayer.confirm_command.permissions_required", closeScreenOnRun);
         }
     }
 
-    private ParseResults<CommandSource> parse(String command) {
-        return this.commandDispatcher.parse(command, this.commandSource);
+    private ClientPlayNetworkHandler.CommandRunResult parseCommand(String command) {
+        ParseResults<ClientCommandSource> parseResults = this.commandDispatcher.parse(command, this.commandSource);
+        if (!validate(parseResults)) {
+            return ClientPlayNetworkHandler.CommandRunResult.PARSE_ERRORS;
+        }
+
+        if (SignedArgumentList.isNotEmpty(parseResults)) {
+            return ClientPlayNetworkHandler.CommandRunResult.SIGNATURE_REQUIRED;
+        }
+
+        ParseResults<ClientCommandSource> parseResults2 = this.commandDispatcher.parse(command, this.restrictedCommandSource);
+        return !validate(parseResults2) ? ClientPlayNetworkHandler.CommandRunResult.PERMISSIONS_REQUIRED : ClientPlayNetworkHandler.CommandRunResult.NO_ISSUES;
+    }
+
+    private static boolean validate(ParseResults<?> parseResults) {
+        return !parseResults.getReader().canRead() && parseResults.getExceptions().isEmpty() && parseResults.getContext().getLastChild().getCommand() != null;
+    }
+
+    private void openConfirmCommandScreen(String command, String message, boolean closeScreenOnRun) {
+        Screen screen = this.client.currentScreen;
+        this.client.setScreen(new ConfirmScreen(confirmed -> {
+            if (confirmed) {
+                this.sendPacket(new CommandExecutionC2SPacket(command));
+            }
+
+            if (closeScreenOnRun && confirmed) {
+                this.client.setScreen(null);
+            } else {
+                this.client.setScreen(screen);
+            }
+        }, CONFIRM_COMMAND_TITLE_TEXT, Text.translatable(message, Text.literal(command).formatted(Formatting.YELLOW))));
     }
 
     public void syncOptions(SyncedClientOptions syncedOptions) {
@@ -2717,6 +2804,14 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     public ClientWaypointHandler getWaypointHandler() {
         return this.waypointHandler;
+    }
+
+    @Environment(EnvType.CLIENT)
+    enum CommandRunResult {
+        NO_ISSUES,
+        PARSE_ERRORS,
+        SIGNATURE_REQUIRED,
+        PERMISSIONS_REQUIRED;
     }
 }
 

@@ -21,7 +21,7 @@ public class BanCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(
             CommandManager.literal("ban")
-                .requires(source -> source.hasPermissionLevel(3))
+                .requires(CommandManager.requirePermissionLevel(3))
                 .then(
                     CommandManager.argument("targets", GameProfileArgumentType.gameProfile())
                         .executes(context -> ban(context.getSource(), GameProfileArgumentType.getProfileArgument(context, "targets"), null))

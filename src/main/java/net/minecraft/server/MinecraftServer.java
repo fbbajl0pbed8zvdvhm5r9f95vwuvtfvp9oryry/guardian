@@ -2133,6 +2133,10 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     public void subscribeToDebugSample(ServerPlayerEntity player, DebugSampleType type) {
     }
 
+    public void handleCustomClickAction(Identifier id, Optional<String> payload) {
+        LOGGER.debug("Received custom click action {} with payload {}", id, payload.orElse(null));
+    }
+
     public boolean acceptsTransfers() {
         return false;
     }

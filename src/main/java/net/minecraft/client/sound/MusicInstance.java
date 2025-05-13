@@ -12,7 +12,7 @@ public record MusicInstance(@Nullable MusicSound music, float volume) {
     }
 
     public boolean shouldReplace(SoundInstance sound) {
-        return this.music == null ? false : this.music.shouldReplaceCurrentMusic() && !this.music.getSound().value().id().equals(sound.getId());
+        return this.music == null ? false : this.music.replaceCurrentMusic() && !this.music.sound().value().id().equals(sound.getId());
     }
 }
 

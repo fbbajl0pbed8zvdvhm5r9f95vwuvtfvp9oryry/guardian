@@ -19,7 +19,6 @@ import net.minecraft.client.gui.render.state.ColoredQuadGuiElementRenderState;
 import net.minecraft.client.gui.render.state.GuiRenderState;
 import net.minecraft.client.gui.render.state.ItemGuiElementRenderState;
 import net.minecraft.client.gui.render.state.TextGuiElementRenderState;
-import net.minecraft.client.gui.render.state.TextRenderState;
 import net.minecraft.client.gui.render.state.TexturedQuadGuiElementRenderState;
 import net.minecraft.client.gui.render.state.special.BannerResultGuiElementRenderState;
 import net.minecraft.client.gui.render.state.special.BookModelGuiElementRenderState;
@@ -59,6 +58,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.Language;
 import net.minecraft.util.Util;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -75,7 +75,7 @@ import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class DrawContext {
-    private static final int field_44655 = 2;
+    private static final int BACKGROUND_MARGIN = 2;
     private final MinecraftClient client;
     private final Matrix3x2fStack matrices;
     private final DrawContext.ScissorStack scissorStack = new DrawContext.ScissorStack();
@@ -202,10 +202,9 @@ public class DrawContext {
         this.drawText(textRenderer, text, x, y, color, true);
     }
 
-    public void drawText(TextRenderer textRenderer, @Nullable String text, int x, int y, int color, boolean shadow) {
-        if (text != null) {
-            TextRenderState textRenderState = textRenderer.buildState(text, x, y, color, shadow, TextRenderer.TextLayerType.NORMAL, 0, 15728880);
-            this.drawText(textRenderState, x, y);
+    public void drawText(TextRenderer textRenderer, @Nullable String string, int x, int y, int color, boolean shadow) {
+        if (string != null) {
+            this.drawText(textRenderer, Language.getInstance().reorder(StringVisitable.plain(string)), x, y, color, shadow);
         }
     }
 
@@ -215,13 +214,9 @@ public class DrawContext {
 
     public void drawText(TextRenderer textRenderer, OrderedText text, int x, int y, int color, boolean shadow) {
         if (ColorHelper.getAlpha(color) != 0) {
-            TextRenderState textRenderState = textRenderer.buildState(text, x, y, color, shadow, TextRenderer.TextLayerType.NORMAL, 0, 15728880);
-            this.drawText(textRenderState, x, y);
+            this.state
+                .addText(new TextGuiElementRenderState(textRenderer, text, new Matrix3x2f(this.matrices), x, y, color, 0, shadow, this.scissorStack.peekLast()));
         }
-    }
-
-    private void drawText(TextRenderState state, int x, int y) {
-        this.state.addText(new TextGuiElementRenderState(state, new Matrix3x2f(this.matrices), x, y, this.scissorStack.peekLast()));
     }
 
     public void drawTextWithShadow(TextRenderer textRenderer, Text text, int x, int y, int color) {
@@ -892,10 +887,20 @@ public class DrawContext {
                     this.matrices.pushMatrix();
                     this.matrices.translate(decoration.x / 2.0F + 64.0F - f * g / 2.0F, decoration.z / 2.0F + 64.0F + 4.0F);
                     this.matrices.scale(g, g);
-                    TextRenderState textRenderState = textRenderer.buildState(
-                        decoration.name.asOrderedText(), 0.0F, 0.0F, -1, false, TextRenderer.TextLayerType.NORMAL, Integer.MIN_VALUE, 15728880
-                    );
-                    this.drawText(textRenderState, 0, 0);
+                    this.state
+                        .addText(
+                            new TextGuiElementRenderState(
+                                textRenderer,
+                                decoration.name.asOrderedText(),
+                                new Matrix3x2f(this.matrices),
+                                0,
+                                0,
+                                -1,
+                                Integer.MIN_VALUE,
+                                false,
+                                this.scissorStack.peekLast()
+                            )
+                        );
                     this.matrices.popMatrix();
                 }
             }

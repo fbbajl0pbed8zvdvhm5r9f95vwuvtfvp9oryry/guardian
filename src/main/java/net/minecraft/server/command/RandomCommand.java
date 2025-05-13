@@ -38,7 +38,7 @@ public class RandomCommand {
                 .then(random("roll", true))
                 .then(
                     CommandManager.literal("reset")
-                        .requires(source -> source.hasPermissionLevel(2))
+                        .requires(CommandManager.requirePermissionLevel(2))
                         .then(
                             CommandManager.literal("*")
                                 .executes(context -> executeReset(context.getSource()))
@@ -124,7 +124,7 @@ public class RandomCommand {
                     .then(
                         CommandManager.argument("sequence", IdentifierArgumentType.identifier())
                             .suggests(RandomCommand::suggestSequences)
-                            .requires(source -> source.hasPermissionLevel(2))
+                            .requires(CommandManager.requirePermissionLevel(2))
                             .executes(
                                 context -> execute(
                                     context.getSource(),

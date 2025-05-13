@@ -108,7 +108,6 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
     private int angryTicks;
     public int tailWagTicks;
     public int field_6958;
-    protected boolean inAir;
     protected SimpleInventory items;
     protected int temper = 0;
     protected float jumpStrength;
@@ -185,10 +184,6 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
 
     public void setTame(boolean tame) {
         this.setHorseFlag(TAMED_FLAG, tame);
-    }
-
-    public void setInAir(boolean inAir) {
-        this.inAir = inAir;
     }
 
     @Override
@@ -497,7 +492,7 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
 
     protected void putPlayerOnBack(PlayerEntity player) {
         this.setEatingGrass(false);
-        this.setAngry(false);
+        this.setNotAngry();
         if (!this.getWorld().isClient) {
             player.setYaw(this.getYaw());
             player.setPitch(this.getPitch());
@@ -585,9 +580,8 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
             this.setHorseFlag(EATING_FLAG, false);
         }
 
-        if (this.canActVoluntarily() && this.angryTicks > 0 && ++this.angryTicks > 20) {
-            this.angryTicks = 0;
-            this.setAngry(false);
+        if (this.angryTicks > 0 && --this.angryTicks <= 0) {
+            this.setNotAngry();
         }
 
         if (this.tailWagTicks > 0 && ++this.tailWagTicks > 8) {
@@ -687,12 +681,15 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
         this.setHorseFlag(EATING_GRASS_FLAG, eatingGrass);
     }
 
-    public void setAngry(boolean angry) {
-        if (angry) {
-            this.setEatingGrass(false);
-        }
+    public void setAngry(int ticks) {
+        this.setEatingGrass(false);
+        this.setHorseFlag(ANGRY_FLAG, true);
+        this.angryTicks = ticks;
+    }
 
-        this.setHorseFlag(ANGRY_FLAG, angry);
+    public void setNotAngry() {
+        this.setHorseFlag(ANGRY_FLAG, false);
+        this.angryTicks = 0;
     }
 
     @Nullable
@@ -701,14 +698,13 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
     }
 
     public void updateAnger() {
-        if (this.shouldAmbientStand() && this.canActVoluntarily()) {
-            this.angryTicks = 1;
-            this.setAngry(true);
+        if (this.shouldAmbientStand() && (this.canActVoluntarily() || !this.getWorld().isClient)) {
+            this.setAngry(20);
         }
     }
 
     public void playAngrySound() {
-        if (!this.isAngry()) {
+        if (!this.isAngry() && !this.getWorld().isClient) {
             this.updateAnger();
             this.playSound(this.getAngrySound());
         }
@@ -737,7 +733,6 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
             }
 
             if (this.isOnGround()) {
-                this.setInAir(false);
                 if (this.jumpStrength > 0.0F && !this.isJumping()) {
                     this.jump(this.jumpStrength, movementInput);
                 }
@@ -775,7 +770,6 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
         double d = this.getJumpVelocity(strength);
         Vec3d vec3d = this.getVelocity();
         this.setVelocity(vec3d.x, d, vec3d.z);
-        this.setInAir(true);
         this.velocityDirty = true;
         if (movementInput.z > 0.0) {
             float f = MathHelper.sin(this.getYaw() * (float) (Math.PI / 180.0));

@@ -1,5 +1,6 @@
 package net.minecraft.network.listener;
 
+import net.minecraft.network.packet.s2c.common.ClearDialogS2CPacket;
 import net.minecraft.network.packet.s2c.common.CommonPingS2CPacket;
 import net.minecraft.network.packet.s2c.common.CustomPayloadS2CPacket;
 import net.minecraft.network.packet.s2c.common.CustomReportDetailsS2CPacket;
@@ -9,6 +10,7 @@ import net.minecraft.network.packet.s2c.common.ResourcePackRemoveS2CPacket;
 import net.minecraft.network.packet.s2c.common.ResourcePackSendS2CPacket;
 import net.minecraft.network.packet.s2c.common.ServerLinksS2CPacket;
 import net.minecraft.network.packet.s2c.common.ServerTransferS2CPacket;
+import net.minecraft.network.packet.s2c.common.ShowDialogS2CPacket;
 import net.minecraft.network.packet.s2c.common.StoreCookieS2CPacket;
 import net.minecraft.network.packet.s2c.common.SynchronizeTagsS2CPacket;
 
@@ -34,5 +36,9 @@ public interface ClientCommonPacketListener extends ClientCookieRequestPacketLis
     void onCustomReportDetails(CustomReportDetailsS2CPacket packet);
 
     void onServerLinks(ServerLinksS2CPacket packet);
+
+    void onClearDialog(ClearDialogS2CPacket packet);
+
+    void onShowDialog(ShowDialogS2CPacket packet);
 }
 

@@ -46,7 +46,7 @@ public class CloneCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess commandRegistryAccess) {
         dispatcher.register(
             CommandManager.literal("clone")
-                .requires(source -> source.hasPermissionLevel(2))
+                .requires(CommandManager.requirePermissionLevel(2))
                 .then(createSourceArgs(commandRegistryAccess, context -> context.getSource().getWorld()))
                 .then(
                     CommandManager.literal("from")

@@ -13,7 +13,7 @@ public class WeatherCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(
             CommandManager.literal("weather")
-                .requires(source -> source.hasPermissionLevel(2))
+                .requires(CommandManager.requirePermissionLevel(2))
                 .then(
                     CommandManager.literal("clear")
                         .executes(context -> executeClear(context.getSource(), -1))

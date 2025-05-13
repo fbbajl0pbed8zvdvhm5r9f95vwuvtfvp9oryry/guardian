@@ -20,7 +20,7 @@ public class TagCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(
             CommandManager.literal("tag")
-                .requires(source -> source.hasPermissionLevel(2))
+                .requires(CommandManager.requirePermissionLevel(2))
                 .then(
                     CommandManager.argument("targets", EntityArgumentType.entities())
                         .then(

@@ -29,6 +29,7 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.EnchantmentEffectComponentTypes;
 import net.minecraft.component.type.BlocksAttacksComponent;
 import net.minecraft.component.type.EquippableComponent;
+import net.minecraft.dialog.type.Dialog;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityAttachmentType;
@@ -75,6 +76,7 @@ import net.minecraft.particle.ParticleTypes;
 import net.minecraft.recipe.Recipe;
 import net.minecraft.recipe.RecipeEntry;
 import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.registry.tag.EntityTypeTags;
@@ -996,6 +998,9 @@ public abstract class PlayerEntity extends LivingEntity {
 
     public OptionalInt openHandledScreen(@Nullable NamedScreenHandlerFactory factory) {
         return OptionalInt.empty();
+    }
+
+    public void openDialog(RegistryEntry<Dialog> dialog) {
     }
 
     public void sendTradeOffers(int syncId, TradeOfferList offers, int levelProgress, int experience, boolean leveled, boolean refreshable) {

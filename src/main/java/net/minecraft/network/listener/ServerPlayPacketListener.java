@@ -8,6 +8,7 @@ import net.minecraft.network.packet.c2s.play.BoatPaddleStateC2SPacket;
 import net.minecraft.network.packet.c2s.play.BookUpdateC2SPacket;
 import net.minecraft.network.packet.c2s.play.BundleItemSelectedC2SPacket;
 import net.minecraft.network.packet.c2s.play.ButtonClickC2SPacket;
+import net.minecraft.network.packet.c2s.play.ChangeGameModeC2SPacket;
 import net.minecraft.network.packet.c2s.play.ChatCommandSignedC2SPacket;
 import net.minecraft.network.packet.c2s.play.ChatMessageC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClickSlotC2SPacket;
@@ -18,6 +19,7 @@ import net.minecraft.network.packet.c2s.play.CloseHandledScreenC2SPacket;
 import net.minecraft.network.packet.c2s.play.CommandExecutionC2SPacket;
 import net.minecraft.network.packet.c2s.play.CraftRequestC2SPacket;
 import net.minecraft.network.packet.c2s.play.CreativeInventoryActionC2SPacket;
+import net.minecraft.network.packet.c2s.play.CustomClickActionC2SPacket;
 import net.minecraft.network.packet.c2s.play.DebugSampleSubscriptionC2SPacket;
 import net.minecraft.network.packet.c2s.play.HandSwingC2SPacket;
 import net.minecraft.network.packet.c2s.play.JigsawGeneratingC2SPacket;
@@ -161,6 +163,8 @@ public interface ServerPlayPacketListener extends ServerCommonPacketListener, Se
 
     void onUpdateDifficulty(UpdateDifficultyC2SPacket packet);
 
+    void onChangeGameMode(ChangeGameModeC2SPacket packet);
+
     void onUpdateDifficultyLock(UpdateDifficultyLockC2SPacket packet);
 
     void onPlayerSession(PlayerSessionC2SPacket packet);
@@ -172,5 +176,7 @@ public interface ServerPlayPacketListener extends ServerCommonPacketListener, Se
     void onDebugSampleSubscription(DebugSampleSubscriptionC2SPacket packet);
 
     void onClientTickEnd(ClientTickEndC2SPacket packet);
+
+    void onCustomClickAction(CustomClickActionC2SPacket packet);
 }
 

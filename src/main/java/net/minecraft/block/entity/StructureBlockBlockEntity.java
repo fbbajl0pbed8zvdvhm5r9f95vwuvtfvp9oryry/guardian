@@ -149,7 +149,7 @@ public class StructureBlockBlockEntity extends BlockEntity implements StructureB
             return false;
         }
 
-        if (player.getEntityWorld().isClient) {
+        if (player.getWorld().isClient) {
             player.openStructureBlockScreen(this);
         }
 

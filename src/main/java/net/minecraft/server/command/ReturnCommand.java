@@ -17,8 +17,8 @@ import net.minecraft.command.SingleCommandAction;
 public class ReturnCommand {
     public static <T extends AbstractServerCommandSource<T>> void register(CommandDispatcher<T> dispatcher) {
         dispatcher.register(
-            (LiteralArgumentBuilder<T>)LiteralArgumentBuilder.<AbstractServerCommandSource>literal("return")
-                .requires(source -> source.hasPermissionLevel(2))
+            LiteralArgumentBuilder.<T>literal("return")
+                .requires(CommandManager.requirePermissionLevel(2))
                 .then(RequiredArgumentBuilder.<T, Integer>argument("value", IntegerArgumentType.integer()).executes(new ReturnCommand.ValueCommand<>()))
                 .then(LiteralArgumentBuilder.<T>literal("fail").executes(new ReturnCommand.FailCommand<>()))
                 .then(LiteralArgumentBuilder.<T>literal("run").forward(dispatcher.getRoot(), new ReturnCommand.ReturnRunRedirector<>(), false))

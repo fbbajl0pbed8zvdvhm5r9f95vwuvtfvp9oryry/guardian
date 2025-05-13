@@ -4,7 +4,6 @@ import com.google.gson.JsonElement;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.Lifecycle;
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -101,12 +100,8 @@ public class ReloadableRegistries {
             this.registries = registries;
         }
 
-        public RegistryEntryLookup.RegistryLookup createRegistryLookup() {
+        public RegistryWrapper.WrapperLookup createRegistryLookup() {
             return this.registries;
-        }
-
-        public Collection<Identifier> getIds(RegistryKey<? extends Registry<?>> registryRef) {
-            return this.registries.getOrThrow(registryRef).streamKeys().map(RegistryKey::getValue).toList();
         }
 
         public LootTable getLootTable(RegistryKey<LootTable> key) {

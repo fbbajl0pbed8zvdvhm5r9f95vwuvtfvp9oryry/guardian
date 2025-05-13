@@ -19,6 +19,7 @@ import net.minecraft.client.realms.ServiceQuality;
 import net.minecraft.client.realms.dto.RealmsRegion;
 import net.minecraft.client.realms.dto.RealmsRegionSelectionPreference;
 import net.minecraft.client.realms.dto.RealmsServer;
+import net.minecraft.client.realms.dto.RegionSelectionMethod;
 import net.minecraft.client.realms.gui.RealmsPopups;
 import net.minecraft.client.realms.gui.screen.RealmsConfigureWorldScreen;
 import net.minecraft.client.realms.gui.screen.RealmsRegionPreferenceScreen;
@@ -101,7 +102,7 @@ public class RealmsSettingsTab extends GridScreenTab implements RealmsUpdatableT
     }
 
     private static MutableText getRegionText(RealmsSettingsTab.Region region) {
-        return (region.preference().equals(RealmsRegionSelectionPreference.SelectionMethod.MANUAL) && region.region() != null
+        return (region.preference().equals(RegionSelectionMethod.MANUAL) && region.region() != null
                 ? Text.translatable(region.region().translationKey)
                 : Text.translatable(region.preference().translationKey))
             .formatted(Formatting.GRAY);
@@ -120,7 +121,7 @@ public class RealmsSettingsTab extends GridScreenTab implements RealmsUpdatableT
         this.client.setScreen(new RealmsRegionPreferenceScreen(this.screen, this::onRegionChanged, this.availableRegions, this.region));
     }
 
-    private void onRegionChanged(RealmsRegionSelectionPreference.SelectionMethod selectionMethod, RealmsRegion region) {
+    private void onRegionChanged(RegionSelectionMethod selectionMethod, RealmsRegion region) {
         this.region = new RealmsSettingsTab.Region(selectionMethod, region);
         this.refreshRegionText();
     }
@@ -128,7 +129,7 @@ public class RealmsSettingsTab extends GridScreenTab implements RealmsUpdatableT
     private void refreshRegionText() {
         this.regionText.setMessage(getRegionText(this.region));
         this.serviceQualityIcon.setTexture(getQualityIcon(this.region, this.availableRegions));
-        this.serviceQualityIcon.visible = this.region.preference.equals(RealmsRegionSelectionPreference.SelectionMethod.MANUAL);
+        this.serviceQualityIcon.visible = this.region.preference == RegionSelectionMethod.MANUAL;
     }
 
     @Override
@@ -143,8 +144,7 @@ public class RealmsSettingsTab extends GridScreenTab implements RealmsUpdatableT
             server.regionSelectionPreference = RealmsRegionSelectionPreference.DEFAULT;
         }
 
-        if (server.regionSelectionPreference.selectionMethod == RealmsRegionSelectionPreference.SelectionMethod.MANUAL
-            && server.regionSelectionPreference.preferredRegion == null) {
+        if (server.regionSelectionPreference.selectionMethod == RegionSelectionMethod.MANUAL && server.regionSelectionPreference.preferredRegion == null) {
             Optional<RealmsRegion> optional = this.availableRegions.keySet().stream().findFirst();
             optional.ifPresent(region -> server.regionSelectionPreference.preferredRegion = region);
         }
@@ -174,7 +174,7 @@ public class RealmsSettingsTab extends GridScreenTab implements RealmsUpdatableT
     }
 
     @Environment(EnvType.CLIENT)
-    public record Region(RealmsRegionSelectionPreference.SelectionMethod preference, @Nullable RealmsRegion region) {
+    public record Region(RegionSelectionMethod preference, @Nullable RealmsRegion region) {
     }
 }
 

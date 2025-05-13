@@ -42,13 +42,17 @@ import net.minecraft.command.argument.EntityAnchorArgumentType;
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.ComponentsAccess;
 import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.EnchantmentEffectComponentTypes;
+import net.minecraft.component.type.EquippableComponent;
 import net.minecraft.component.type.NbtComponent;
+import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.DamageSources;
 import net.minecraft.entity.data.DataTracked;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerPosition;
 import net.minecraft.entity.projectile.ProjectileEntity;
@@ -2588,6 +2592,18 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
         return this.dropStack(world, stack, 0.0F);
     }
 
+    @Nullable
+    public ItemEntity dropStack(ServerWorld world, ItemStack stack, Vec3d offset) {
+        if (stack.isEmpty()) {
+            return null;
+        }
+
+        ItemEntity itemEntity = new ItemEntity(world, this.getX() + offset.x, this.getY() + offset.y, this.getZ() + offset.z, stack);
+        itemEntity.setToDefaultPickupDelay();
+        world.spawnEntity(itemEntity);
+        return itemEntity;
+    }
+
     /**
      * Drops {@code stack} at the entity's position with the given Y offset.
      * 
@@ -2600,14 +2616,7 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
      */
     @Nullable
     public ItemEntity dropStack(ServerWorld world, ItemStack stack, float yOffset) {
-        if (stack.isEmpty()) {
-            return null;
-        }
-
-        ItemEntity itemEntity = new ItemEntity(world, this.getX(), this.getY() + yOffset, this.getZ(), stack);
-        itemEntity.setToDefaultPickupDelay();
-        world.spawnEntity(itemEntity);
-        return itemEntity;
+        return this.dropStack(world, stack, new Vec3d(0.0, yOffset, 0.0));
     }
 
     /**
@@ -2654,10 +2663,11 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
      * @param hand the hand the player used to interact with this entity
      */
     public ActionResult interact(PlayerEntity player, Hand hand) {
-        if (this.isAlive()
+        if (!this.getWorld().isClient
             && player.shouldCancelInteraction()
             && this instanceof Leashable leashable
             && leashable.canBeLeashed()
+            && this.isAlive()
             && !(this instanceof LivingEntity livingEntity && livingEntity.isBaby())) {
             List<Leashable> list = Leashable.collectLeashablesAround(this, leashablex -> leashablex.getLeashHolder() == player);
             if (!list.isEmpty()) {
@@ -2672,7 +2682,7 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
 
                 if (bl) {
                     this.getWorld().emitGameEvent(GameEvent.ENTITY_ACTION, this.getBlockPos(), GameEvent.Emitter.of(player));
-                    return ActionResult.SUCCESS.noIncrementStat();
+                    return ActionResult.SUCCESS_SERVER.noIncrementStat();
                 }
             }
         }
@@ -2681,39 +2691,45 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
         if (itemStack.isOf(Items.SHEARS) && this.snipAllHeldLeashes(player)) {
             itemStack.damage(1, player, hand);
             return ActionResult.SUCCESS;
-        }
+        } else if (this instanceof MobEntity mobEntity
+            && itemStack.isOf(Items.SHEARS)
+            && mobEntity.canRemoveSaddle(player)
+            && !player.shouldCancelInteraction()
+            && this.shearEquipment(player, hand, itemStack, mobEntity)) {
+            return ActionResult.SUCCESS;
+        } else {
+            if (this.isAlive() && this instanceof Leashable leashable3) {
+                if (leashable3.getLeashHolder() == player) {
+                    if (!this.getWorld().isClient()) {
+                        if (player.isInCreativeMode()) {
+                            leashable3.detachLeashWithoutDrop();
+                        } else {
+                            leashable3.detachLeash();
+                        }
 
-        if (this.isAlive() && this instanceof Leashable leashable3) {
-            if (leashable3.getLeashHolder() == player) {
-                if (!this.getWorld().isClient()) {
-                    if (player.isInCreativeMode()) {
-                        leashable3.detachLeashWithoutDrop();
-                    } else {
-                        leashable3.detachLeash();
+                        this.emitGameEvent(GameEvent.ENTITY_INTERACT, player);
                     }
 
-                    this.emitGameEvent(GameEvent.ENTITY_INTERACT, player);
+                    return ActionResult.SUCCESS.noIncrementStat();
                 }
 
-                return ActionResult.SUCCESS.noIncrementStat();
-            }
+                ItemStack itemStack2 = player.getStackInHand(hand);
+                if (itemStack2.isOf(Items.LEAD) && !(leashable3.getLeashHolder() instanceof PlayerEntity)) {
+                    if (!this.getWorld().isClient() && leashable3.canBeLeashedTo(player)) {
+                        if (leashable3.isLeashed()) {
+                            leashable3.detachLeash();
+                        }
 
-            ItemStack itemStack2 = player.getStackInHand(hand);
-            if (itemStack2.isOf(Items.LEAD) && leashable3.canBeLeashedTo(player) && !(leashable3.getLeashHolder() instanceof PlayerEntity)) {
-                if (!this.getWorld().isClient()) {
-                    if (leashable3.isLeashed()) {
-                        leashable3.detachLeash();
+                        leashable3.attachLeash(player, true);
+                        itemStack2.decrement(1);
                     }
 
-                    leashable3.attachLeash(player, true);
+                    return ActionResult.SUCCESS;
                 }
-
-                itemStack2.decrement(1);
-                return ActionResult.SUCCESS;
             }
-        }
 
-        return ActionResult.PASS;
+            return ActionResult.PASS;
+        }
     }
 
     public boolean snipAllHeldLeashes(@Nullable PlayerEntity player) {
@@ -2743,6 +2759,28 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
         } else {
             return false;
         }
+    }
+
+    private boolean shearEquipment(PlayerEntity player, Hand hand, ItemStack shears, MobEntity entity) {
+        for (EquipmentSlot equipmentSlot : EquipmentSlot.VALUES) {
+            ItemStack itemStack = entity.getEquippedStack(equipmentSlot);
+            EquippableComponent equippableComponent = itemStack.get(DataComponentTypes.EQUIPPABLE);
+            if (equippableComponent != null
+                && equippableComponent.canBeSheared()
+                && (!EnchantmentHelper.hasAnyEnchantmentsWith(itemStack, EnchantmentEffectComponentTypes.PREVENT_ARMOR_CHANGE) || player.isCreative())) {
+                shears.damage(1, player, LivingEntity.getSlotForHand(hand));
+                Vec3d vec3d = this.dimensions.attachments().getPointOrDefault(EntityAttachmentType.PASSENGER);
+                entity.equipLootStack(equipmentSlot, ItemStack.EMPTY);
+                this.playSoundIfNotSilent(equippableComponent.shearingSound().value());
+                if (this.getWorld() instanceof ServerWorld serverWorld) {
+                    this.dropStack(serverWorld, itemStack, vec3d);
+                }
+
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -4608,10 +4646,6 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
      */
     public StackReference getStackReference(int mappedIndex) {
         return StackReference.EMPTY;
-    }
-
-    public World getEntityWorld() {
-        return this.getWorld();
     }
 
     /**

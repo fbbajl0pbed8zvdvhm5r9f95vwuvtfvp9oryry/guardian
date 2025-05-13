@@ -4,6 +4,7 @@ import java.util.List;
 import net.minecraft.block.entity.BannerPatterns;
 import net.minecraft.block.jukebox.JukeboxSongs;
 import net.minecraft.block.spawner.TrialSpawnerConfigs;
+import net.minecraft.dialog.Dialogs;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.enchantment.provider.EnchantmentProviders;
 import net.minecraft.entity.damage.DamageTypes;
@@ -80,7 +81,8 @@ public class BuiltinRegistries {
         .addRegistry(RegistryKeys.TEST_ENVIRONMENT, TestEnvironments::bootstrap)
         .addRegistry(RegistryKeys.TEST_INSTANCE, TestInstances::bootstrap)
         .addRegistry(RegistryKeys.FROG_VARIANT, FrogVariants::bootstrap)
-        .addRegistry(RegistryKeys.CAT_VARIANT, CatVariants::bootstrap);
+        .addRegistry(RegistryKeys.CAT_VARIANT, CatVariants::bootstrap)
+        .addRegistry(RegistryKeys.DIALOG, Dialogs::bootstrap);
 
     private static void validate(RegistryWrapper.WrapperLookup registries) {
         validate(registries.getOrThrow(RegistryKeys.PLACED_FEATURE), registries.getOrThrow(RegistryKeys.BIOME));

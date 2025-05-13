@@ -200,6 +200,7 @@ import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.server.integrated.IntegratedServerLoader;
 import net.minecraft.sound.MusicSound;
 import net.minecraft.sound.MusicType;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.test.TestManager;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.KeybindTranslations;
@@ -522,9 +523,9 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.server = null;
         KeybindTranslations.setFactory(KeyBinding::getLocalizedName);
         this.dataFixer = Schemas.getFixer();
-        this.toastManager = new ToastManager(this);
         this.thread = Thread.currentThread();
         this.options = new GameOptions(this, this.runDirectory);
+        this.toastManager = new ToastManager(this, this.options);
         boolean bl = this.options.startedCleanly;
         this.options.startedCleanly = false;
         this.options.write();
@@ -1383,9 +1384,14 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         profiler.pop();
         this.window.setPhase("Post render");
         this.fpsCounter++;
+        boolean bl3 = this.paused;
         this.paused = this.isIntegratedServerRunning()
             && (this.currentScreen != null && this.currentScreen.shouldPause() || this.overlay != null && this.overlay.pausesGame())
             && !this.server.isRemote();
+        if (!bl3 && this.paused) {
+            this.soundManager.pauseAllExcept(SoundCategory.MUSIC);
+        }
+
         this.renderTickCounter.tick(this.paused);
         this.renderTickCounter.setTickFrozen(!this.shouldTick());
         long m = Util.getMeasuringTimeNano();
@@ -1641,7 +1647,6 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             boolean bl = this.isIntegratedServerRunning() && !this.server.isRemote();
             if (bl) {
                 this.setScreen(new GameMenuScreen(!pauseOnly));
-                this.soundManager.pauseAll();
             } else {
                 this.setScreen(new GameMenuScreen(true));
             }
@@ -1876,10 +1881,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             this.gameRenderer.clearPostProcessor();
         }
 
-        if (!this.paused) {
-            this.musicTracker.tick();
-        }
-
+        this.musicTracker.tick();
         this.soundManager.tick(this.paused);
         if (this.world != null) {
             if (!this.paused) {

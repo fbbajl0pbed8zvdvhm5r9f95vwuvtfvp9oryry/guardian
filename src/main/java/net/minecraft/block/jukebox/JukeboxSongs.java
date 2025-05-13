@@ -30,6 +30,7 @@ public interface JukeboxSongs {
     RegistryKey<JukeboxSong> PRECIPICE = of("precipice");
     RegistryKey<JukeboxSong> CREATOR = of("creator");
     RegistryKey<JukeboxSong> CREATOR_MUSIC_BOX = of("creator_music_box");
+    RegistryKey<JukeboxSong> TEARS = of("tears");
 
     private static RegistryKey<JukeboxSong> of(String id) {
         return RegistryKey.of(RegistryKeys.JUKEBOX_SONG, Identifier.ofVanilla(id));
@@ -67,6 +68,7 @@ public interface JukeboxSongs {
         register(registry, PRECIPICE, SoundEvents.MUSIC_DISC_PRECIPICE, 299, 13);
         register(registry, CREATOR, SoundEvents.MUSIC_DISC_CREATOR, 176, 12);
         register(registry, CREATOR_MUSIC_BOX, SoundEvents.MUSIC_DISC_CREATOR_MUSIC_BOX, 73, 11);
+        register(registry, TEARS, SoundEvents.MUSIC_DISC_TEARS, 175, 10);
     }
 }
 

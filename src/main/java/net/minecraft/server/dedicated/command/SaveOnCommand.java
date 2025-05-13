@@ -11,7 +11,7 @@ public class SaveOnCommand {
     private static final SimpleCommandExceptionType ALREADY_ON_EXCEPTION = new SimpleCommandExceptionType(Text.translatable("commands.save.alreadyOn"));
 
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
-        dispatcher.register(CommandManager.literal("save-on").requires(source -> source.hasPermissionLevel(4)).executes(context -> {
+        dispatcher.register(CommandManager.literal("save-on").requires(CommandManager.requirePermissionLevel(4)).executes(context -> {
             ServerCommandSource serverCommandSource = context.getSource();
             boolean bl = false;
 

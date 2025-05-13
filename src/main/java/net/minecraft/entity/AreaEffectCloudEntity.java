@@ -192,7 +192,7 @@ public class AreaEffectCloudEntity extends Entity implements Ownable {
     }
 
     private void serverTick(ServerWorld world) {
-        if (this.duration != -1 && this.age >= this.waitTime + this.duration) {
+        if (this.duration != -1 && this.age - this.waitTime >= this.duration) {
             this.discard();
         } else {
             boolean bl = this.isWaiting();

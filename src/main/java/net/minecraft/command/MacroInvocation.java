@@ -6,7 +6,7 @@ import java.util.List;
 import net.minecraft.server.function.CommandFunction;
 
 public record MacroInvocation(List<String> segments, List<String> variables) {
-    public static MacroInvocation parse(String command, int lineNumber) {
+    public static MacroInvocation parse(String command) {
         Builder<String> builder = ImmutableList.builder();
         Builder<String> builder2 = ImmutableList.builder();
         int i = command.length();
@@ -18,12 +18,12 @@ public record MacroInvocation(List<String> segments, List<String> variables) {
                 builder.add(command.substring(j, k));
                 int l = command.indexOf(41, k + 1);
                 if (l == -1) {
-                    throw new IllegalArgumentException("Unterminated macro variable in macro '" + command + "' on line " + lineNumber);
+                    throw new IllegalArgumentException("Unterminated macro variable");
                 }
 
                 String string = command.substring(k + 2, l);
                 if (!isValidMacroName(string)) {
-                    throw new IllegalArgumentException("Invalid macro variable name '" + string + "' on line " + lineNumber);
+                    throw new IllegalArgumentException("Invalid macro variable name '" + string + "'");
                 }
 
                 builder2.add(string);
@@ -35,7 +35,7 @@ public record MacroInvocation(List<String> segments, List<String> variables) {
         }
 
         if (j == 0) {
-            throw new IllegalArgumentException("Macro without variables on line " + lineNumber);
+            throw new IllegalArgumentException("No variables in macro");
         }
 
         if (j != i) {
@@ -45,7 +45,7 @@ public record MacroInvocation(List<String> segments, List<String> variables) {
         return new MacroInvocation(builder.build(), builder2.build());
     }
 
-    private static boolean isValidMacroName(String name) {
+    public static boolean isValidMacroName(String name) {
         for (int i = 0; i < name.length(); i++) {
             char c = name.charAt(i);
             if (!Character.isLetterOrDigit(c) && c != '_') {
@@ -65,7 +65,7 @@ public record MacroInvocation(List<String> segments, List<String> variables) {
         }
 
         if (this.segments.size() > this.variables.size()) {
-            stringBuilder.append(this.segments.get(this.segments.size() - 1));
+            stringBuilder.append(this.segments.getLast());
         }
 
         CommandFunction.validateCommandLength(stringBuilder);

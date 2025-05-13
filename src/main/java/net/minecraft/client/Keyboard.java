@@ -31,6 +31,7 @@ import net.minecraft.command.argument.BlockArgumentParser;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtHelper;
+import net.minecraft.network.packet.c2s.play.ChangeGameModeC2SPacket;
 import net.minecraft.registry.Registries;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.server.command.VersionCommand;
@@ -228,12 +229,10 @@ public class Keyboard {
                 if (!this.client.player.hasPermissionLevel(2)) {
                     this.debugLog("debug.creative_spectator.error");
                 } else if (!this.client.player.isSpectator()) {
-                    this.client.player.networkHandler.sendCommand("gamemode spectator");
+                    this.client.player.networkHandler.sendPacket(new ChangeGameModeC2SPacket(GameMode.SPECTATOR));
                 } else {
-                    this.client
-                        .player
-                        .networkHandler
-                        .sendCommand("gamemode " + MoreObjects.firstNonNull(this.client.interactionManager.getPreviousGameMode(), GameMode.CREATIVE).getId());
+                    GameMode gameMode = MoreObjects.firstNonNull(this.client.interactionManager.getPreviousGameMode(), GameMode.CREATIVE);
+                    this.client.player.networkHandler.sendPacket(new ChangeGameModeC2SPacket(gameMode));
                 }
 
                 return true;

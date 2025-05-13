@@ -9,12 +9,14 @@ import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.LightType;
 import net.minecraft.world.biome.Biome;
 
 @Environment(EnvType.CLIENT)
 public class AtmosphericFogModifier extends StandardFogModifier {
-    private static final float field_60587 = -400.0F;
+    private static final int field_60795 = 8;
+    private static final float field_60587 = -160.0F;
     private static final float field_60588 = -256.0F;
     private float fogMultiplier;
 
@@ -25,10 +27,10 @@ public class AtmosphericFogModifier extends StandardFogModifier {
         Biome biome = world.getBiome(cameraPos).value();
         float f = tickCounter.getDynamicDeltaTicks();
         boolean bl = biome.hasPrecipitation();
-        float g = world.getLightingProvider().get(LightType.SKY).getLightLevel(cameraPos) / 15.0F;
+        float g = MathHelper.clamp((world.getLightingProvider().get(LightType.SKY).getLightLevel(cameraPos) - 8.0F) / 7.0F, 0.0F, 1.0F);
         float h = world.getRainGradient(tickCounter.getTickProgress(false)) * g * (bl ? 1.0F : 0.5F);
         this.fogMultiplier = this.fogMultiplier + (h - this.fogMultiplier) * f * 0.2F;
-        data.environmentalStart = this.fogMultiplier * -400.0F;
+        data.environmentalStart = this.fogMultiplier * -160.0F;
         data.environmentalEnd = 1024.0F + -256.0F * this.fogMultiplier;
         data.skyEnd = viewDistance;
         data.cloudEnd = MinecraftClient.getInstance().options.getCloudRenderDistance().getValue() * 16;

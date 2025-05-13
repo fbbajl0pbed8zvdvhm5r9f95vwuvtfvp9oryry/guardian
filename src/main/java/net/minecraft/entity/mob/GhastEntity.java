@@ -45,12 +45,11 @@ public class GhastEntity extends MobEntity implements Monster {
     private static final TrackedData<Boolean> SHOOTING = DataTracker.registerData(GhastEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final byte DEFAULT_FIREBALL_STRENGTH = 1;
     private int fireballStrength = 1;
-    private final float field_59702 = 0.1F;
 
     public GhastEntity(EntityType<? extends GhastEntity> entityType, World world) {
         super(entityType, world);
         this.experiencePoints = 5;
-        this.moveControl = new GhastEntity.GhastMoveControl(this, false, 0.1F, () -> false);
+        this.moveControl = new GhastEntity.GhastMoveControl(this, false, () -> false);
     }
 
     @Override
@@ -129,7 +128,8 @@ public class GhastEntity extends MobEntity implements Monster {
         return MobEntity.createMobAttributes()
             .add(EntityAttributes.MAX_HEALTH, 10.0)
             .add(EntityAttributes.FOLLOW_RANGE, 100.0)
-            .add(EntityAttributes.CAMERA_DISTANCE, 8.0);
+            .add(EntityAttributes.CAMERA_DISTANCE, 8.0)
+            .add(EntityAttributes.FLYING_SPEED, 0.06);
     }
 
     @Override
@@ -316,14 +316,12 @@ public class GhastEntity extends MobEntity implements Monster {
         private final MobEntity ghast;
         private int collisionCheckCooldown;
         private final boolean happy;
-        private final double addedVelocityMultiplier;
         private final BooleanSupplier shouldStayStill;
 
-        public GhastMoveControl(MobEntity ghast, boolean happy, float addedVelocityMultiplier, BooleanSupplier shouldStayStill) {
+        public GhastMoveControl(MobEntity ghast, boolean happy, BooleanSupplier shouldStayStill) {
             super(ghast);
             this.ghast = ghast;
             this.happy = happy;
-            this.addedVelocityMultiplier = addedVelocityMultiplier;
             this.shouldStayStill = shouldStayStill;
         }
 
@@ -339,7 +337,12 @@ public class GhastEntity extends MobEntity implements Monster {
                     this.collisionCheckCooldown = this.collisionCheckCooldown + this.ghast.getRandom().nextInt(5) + 2;
                     Vec3d vec3d = new Vec3d(this.targetX - this.ghast.getX(), this.targetY - this.ghast.getY(), this.targetZ - this.ghast.getZ());
                     if (this.willCollide(vec3d)) {
-                        this.ghast.setVelocity(this.ghast.getVelocity().add(vec3d.normalize().multiply(this.addedVelocityMultiplier)));
+                        this.ghast
+                            .setVelocity(
+                                this.ghast
+                                    .getVelocity()
+                                    .add(vec3d.normalize().multiply(this.ghast.getAttributeValue(EntityAttributes.FLYING_SPEED) * 5.0 / 3.0))
+                            );
                     } else {
                         this.state = MoveControl.State.WAIT;
                     }

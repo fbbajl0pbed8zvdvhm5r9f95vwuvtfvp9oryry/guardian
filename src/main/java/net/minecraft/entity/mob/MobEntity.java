@@ -552,6 +552,10 @@ public abstract class MobEntity extends LivingEntity implements EquipmentHolder,
         this.persistent = true;
     }
 
+    protected boolean canRemoveSaddle(PlayerEntity player) {
+        return !this.hasPassengers();
+    }
+
     public void setDropGuaranteed(EquipmentSlot slot) {
         this.equipmentDropChances = this.equipmentDropChances.withGuaranteed(slot);
     }

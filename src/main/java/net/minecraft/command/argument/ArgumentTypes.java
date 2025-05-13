@@ -109,6 +109,7 @@ public class ArgumentTypes {
             RegistryEntryArgumentType.LootFunctionArgumentType.class,
             ConstantArgumentSerializer.of(RegistryEntryArgumentType::lootFunction)
         );
+        register(registry, "dialog", RegistryEntryArgumentType.DialogArgumentType.class, ConstantArgumentSerializer.of(RegistryEntryArgumentType::dialog));
         return register(registry, "uuid", UuidArgumentType.class, ConstantArgumentSerializer.of(UuidArgumentType::uuid));
     }
 

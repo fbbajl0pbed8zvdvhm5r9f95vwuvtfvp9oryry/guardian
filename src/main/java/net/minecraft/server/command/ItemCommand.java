@@ -8,7 +8,6 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.Dynamic3CommandExceptionType;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
-import com.mojang.brigadier.suggestion.SuggestionProvider;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -16,7 +15,6 @@ import java.util.Optional;
 import java.util.Map.Entry;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.command.CommandRegistryAccess;
-import net.minecraft.command.CommandSource;
 import net.minecraft.command.argument.BlockPosArgumentType;
 import net.minecraft.command.argument.EntityArgumentType;
 import net.minecraft.command.argument.ItemSlotArgumentType;
@@ -31,8 +29,6 @@ import net.minecraft.loot.context.LootContextParameters;
 import net.minecraft.loot.context.LootContextTypes;
 import net.minecraft.loot.context.LootWorldContext;
 import net.minecraft.loot.function.LootFunction;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.ReloadableRegistries;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -58,15 +54,11 @@ public class ItemCommand {
     private static final Dynamic2CommandExceptionType KNOWN_ITEM_EXCEPTION = new Dynamic2CommandExceptionType(
         (itemName, slot) -> Text.stringifiedTranslatable("commands.item.target.no_changed.known_item", itemName, slot)
     );
-    private static final SuggestionProvider<ServerCommandSource> MODIFIER_SUGGESTION_PROVIDER = (context, builder) -> {
-        ReloadableRegistries.Lookup lookup = context.getSource().getServer().getReloadableRegistries();
-        return CommandSource.suggestIdentifiers(lookup.getIds(RegistryKeys.ITEM_MODIFIER), builder);
-    };
 
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess commandRegistryAccess) {
         dispatcher.register(
             CommandManager.literal("item")
-                .requires(source -> source.hasPermissionLevel(2))
+                .requires(CommandManager.requirePermissionLevel(2))
                 .then(
                     CommandManager.literal("replace")
                         .then(
@@ -123,7 +115,6 @@ public class ItemCommand {
                                                                                             "modifier",
                                                                                             RegistryEntryArgumentType.lootFunction(commandRegistryAccess)
                                                                                         )
-                                                                                        .suggests(MODIFIER_SUGGESTION_PROVIDER)
                                                                                         .executes(
                                                                                             context -> executeBlockCopyBlock(
                                                                                                 (ServerCommandSource)context.getSource(),
@@ -158,7 +149,6 @@ public class ItemCommand {
                                                                                             "modifier",
                                                                                             RegistryEntryArgumentType.lootFunction(commandRegistryAccess)
                                                                                         )
-                                                                                        .suggests(MODIFIER_SUGGESTION_PROVIDER)
                                                                                         .executes(
                                                                                             context -> executeBlockCopyEntity(
                                                                                                 (ServerCommandSource)context.getSource(),
@@ -231,7 +221,6 @@ public class ItemCommand {
                                                                                             "modifier",
                                                                                             RegistryEntryArgumentType.lootFunction(commandRegistryAccess)
                                                                                         )
-                                                                                        .suggests(MODIFIER_SUGGESTION_PROVIDER)
                                                                                         .executes(
                                                                                             context -> executeEntityCopyBlock(
                                                                                                 (ServerCommandSource)context.getSource(),
@@ -266,7 +255,6 @@ public class ItemCommand {
                                                                                             "modifier",
                                                                                             RegistryEntryArgumentType.lootFunction(commandRegistryAccess)
                                                                                         )
-                                                                                        .suggests(MODIFIER_SUGGESTION_PROVIDER)
                                                                                         .executes(
                                                                                             context -> executeEntityCopyEntity(
                                                                                                 (ServerCommandSource)context.getSource(),
@@ -296,7 +284,6 @@ public class ItemCommand {
                                             CommandManager.argument("slot", ItemSlotArgumentType.itemSlot())
                                                 .then(
                                                     CommandManager.argument("modifier", RegistryEntryArgumentType.lootFunction(commandRegistryAccess))
-                                                        .suggests(MODIFIER_SUGGESTION_PROVIDER)
                                                         .executes(
                                                             context -> executeBlockModify(
                                                                 (ServerCommandSource)context.getSource(),
@@ -317,7 +304,6 @@ public class ItemCommand {
                                             CommandManager.argument("slot", ItemSlotArgumentType.itemSlot())
                                                 .then(
                                                     CommandManager.argument("modifier", RegistryEntryArgumentType.lootFunction(commandRegistryAccess))
-                                                        .suggests(MODIFIER_SUGGESTION_PROVIDER)
                                                         .executes(
                                                             context -> executeEntityModify(
                                                                 (ServerCommandSource)context.getSource(),

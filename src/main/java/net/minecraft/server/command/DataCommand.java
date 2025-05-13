@@ -65,7 +65,7 @@ public class DataCommand {
         .collect(ImmutableList.toImmutableList());
 
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
-        LiteralArgumentBuilder<ServerCommandSource> literalArgumentBuilder = CommandManager.literal("data").requires(source -> source.hasPermissionLevel(2));
+        LiteralArgumentBuilder<ServerCommandSource> literalArgumentBuilder = CommandManager.literal("data").requires(CommandManager.requirePermissionLevel(2));
 
         for (DataCommand.ObjectType objectType : TARGET_OBJECT_TYPES) {
             literalArgumentBuilder.then(

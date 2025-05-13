@@ -113,9 +113,7 @@ public class RegistryKeyArgumentType<T> implements ArgumentType<RegistryKey<T>> 
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-        return context.getSource() instanceof CommandSource commandSource
-            ? commandSource.listIdSuggestions(this.registryRef, CommandSource.SuggestedIdType.ELEMENTS, builder, context)
-            : builder.buildFuture();
+        return CommandSource.listSuggestions(context, builder, this.registryRef, CommandSource.SuggestedIdType.ELEMENTS);
     }
 
     @Override

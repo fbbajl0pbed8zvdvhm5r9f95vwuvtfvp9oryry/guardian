@@ -1962,6 +1962,9 @@ public class Items {
     public static final Item MUSIC_DISC_PRECIPICE = register(
         "music_disc_precipice", new Item.Settings().maxCount(1).rarity(Rarity.UNCOMMON).jukeboxPlayable(JukeboxSongs.PRECIPICE)
     );
+    public static final Item MUSIC_DISC_TEARS = register(
+        "music_disc_tears", new Item.Settings().maxCount(1).rarity(Rarity.UNCOMMON).jukeboxPlayable(JukeboxSongs.TEARS)
+    );
     public static final Item DISC_FRAGMENT_5 = register("disc_fragment_5", DiscFragmentItem::new, new Item.Settings().rarity(Rarity.UNCOMMON));
     public static final Item TRIDENT = register(
         "trident",

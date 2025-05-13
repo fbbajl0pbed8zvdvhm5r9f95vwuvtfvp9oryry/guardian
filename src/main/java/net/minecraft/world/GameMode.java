@@ -1,10 +1,13 @@
 package net.minecraft.world;
 
 import com.mojang.serialization.Codec;
+import io.netty.buffer.ByteBuf;
 import java.util.Arrays;
 import java.util.function.IntFunction;
 import javax.annotation.Nullable;
 import net.minecraft.entity.player.PlayerAbilities;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.text.Text;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.function.ValueLists;
@@ -21,6 +24,7 @@ public enum GameMode implements StringIdentifiable {
     private static final IntFunction<GameMode> INDEX_MAPPER = ValueLists.createIndexToValueFunction(
         GameMode::getIndex, values(), ValueLists.OutOfBoundsHandling.ZERO
     );
+    public static final PacketCodec<ByteBuf, GameMode> PACKET_CODEC = PacketCodecs.indexed(INDEX_MAPPER, GameMode::getIndex);
     @Deprecated
     public static final Codec<GameMode> INDEX_CODEC = Codec.INT.xmap(GameMode::byIndex, GameMode::getIndex);
     private static final int UNKNOWN = -1;

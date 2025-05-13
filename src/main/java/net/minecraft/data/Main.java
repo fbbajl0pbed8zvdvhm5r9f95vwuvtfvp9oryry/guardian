@@ -30,6 +30,7 @@ import net.minecraft.data.tag.vanilla.VanillaBannerPatternTagProvider;
 import net.minecraft.data.tag.vanilla.VanillaBiomeTagProvider;
 import net.minecraft.data.tag.vanilla.VanillaBlockTagProvider;
 import net.minecraft.data.tag.vanilla.VanillaDamageTypeTagProvider;
+import net.minecraft.data.tag.vanilla.VanillaDialogTagProvider;
 import net.minecraft.data.tag.vanilla.VanillaEnchantmentTagProvider;
 import net.minecraft.data.tag.vanilla.VanillaEntityTypeTagProvider;
 import net.minecraft.data.tag.vanilla.VanillaFlatLevelGeneratorPresetTagProvider;
@@ -110,6 +111,7 @@ public class Main {
         TagProvider<BannerPattern> tagProvider4 = pack2.addProvider(toFactory(VanillaBannerPatternTagProvider::new, completableFuture));
         TagProvider<Structure> tagProvider5 = pack2.addProvider(toFactory(VanillaStructureTagProvider::new, completableFuture));
         pack2.addProvider(toFactory(VanillaDamageTypeTagProvider::new, completableFuture));
+        pack2.addProvider(toFactory(VanillaDialogTagProvider::new, completableFuture));
         pack2.addProvider(toFactory(VanillaEntityTypeTagProvider::new, completableFuture));
         pack2.addProvider(toFactory(VanillaFlatLevelGeneratorPresetTagProvider::new, completableFuture));
         pack2.addProvider(toFactory(VanillaFluidTagProvider::new, completableFuture));

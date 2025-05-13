@@ -955,6 +955,7 @@ public class SoundEvents {
     public static final RegistryEntry.Reference<SoundEvent> MUSIC_DISC_CREATOR = registerReference("music_disc.creator");
     public static final RegistryEntry.Reference<SoundEvent> MUSIC_DISC_CREATOR_MUSIC_BOX = registerReference("music_disc.creator_music_box");
     public static final RegistryEntry.Reference<SoundEvent> MUSIC_DISC_PRECIPICE = registerReference("music_disc.precipice");
+    public static final RegistryEntry.Reference<SoundEvent> MUSIC_DISC_TEARS = registerReference("music_disc.tears");
     public static final RegistryEntry.Reference<SoundEvent> MUSIC_DRAGON = registerReference("music.dragon");
     public static final RegistryEntry.Reference<SoundEvent> MUSIC_END = registerReference("music.end");
     public static final RegistryEntry.Reference<SoundEvent> MUSIC_GAME = registerReference("music.game");

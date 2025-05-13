@@ -131,8 +131,7 @@ public class QuickPlay {
             client.setScreen(new DisconnectedScreen(screen3, ERROR_TITLE, ERROR_REALM_PERMISSION, TO_REALMS));
         } else {
             TitleScreen titleScreen = new TitleScreen();
-            RealmsPrepareConnectionTask realmsPrepareConnectionTask = new RealmsPrepareConnectionTask(titleScreen, realmsServer);
-            client.setScreen(new RealmsLongRunningMcoTaskScreen(titleScreen, realmsPrepareConnectionTask));
+            client.setScreen(new RealmsLongRunningMcoTaskScreen(titleScreen, new RealmsPrepareConnectionTask(titleScreen, realmsServer)));
         }
     }
 }

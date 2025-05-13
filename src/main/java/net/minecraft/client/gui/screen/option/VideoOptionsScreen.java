@@ -7,7 +7,7 @@ import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.screen.DialogScreen;
+import net.minecraft.client.gui.screen.GraphicsWarningScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.CyclingButtonWidget;
@@ -167,13 +167,15 @@ public class VideoOptionsScreen extends GameOptionsScreen {
 
                 this.client
                     .setScreen(
-                        new DialogScreen(
-                            GRAPHICS_WARNING_TITLE_TEXT, list, ImmutableList.of(new DialogScreen.ChoiceButton(GRAPHICS_WARNING_ACCEPT_TEXT, buttonx -> {
+                        new GraphicsWarningScreen(
+                            GRAPHICS_WARNING_TITLE_TEXT,
+                            list,
+                            ImmutableList.of(new GraphicsWarningScreen.ChoiceButton(GRAPHICS_WARNING_ACCEPT_TEXT, buttonx -> {
                                 this.gameOptions.getGraphicsMode().setValue(GraphicsMode.FABULOUS);
                                 MinecraftClient.getInstance().worldRenderer.reload();
                                 this.warningManager.acceptAfterWarnings();
                                 this.client.setScreen(this);
-                            }), new DialogScreen.ChoiceButton(GRAPHICS_WARNING_CANCEL_TEXT, buttonx -> {
+                            }), new GraphicsWarningScreen.ChoiceButton(GRAPHICS_WARNING_CANCEL_TEXT, buttonx -> {
                                 this.warningManager.cancelAfterWarnings();
                                 this.client.setScreen(this);
                             }))

@@ -47,6 +47,13 @@ public class RenderPipelines {
         .withSampler("Sampler2")
         .withVertexFormat(VertexFormats.POSITION_COLOR_TEXTURE_OVERLAY_LIGHT_NORMAL, VertexFormat.DrawMode.QUADS)
         .buildSnippet();
+    private static final RenderPipeline.Snippet ENTITY_EMISSIVE_SNIPPET = RenderPipeline.builder(TRANSFORMS_PROJECTION_FOG_LIGHTING_SNIPPET)
+        .withVertexShader("core/entity")
+        .withFragmentShader("core/entity")
+        .withSampler("Sampler0")
+        .withVertexFormat(VertexFormats.POSITION_COLOR_TEXTURE_OVERLAY_LIGHT_NORMAL, VertexFormat.DrawMode.QUADS)
+        .withShaderDefine("EMISSIVE")
+        .buildSnippet();
     private static final RenderPipeline.Snippet RENDERTYPE_BEACON_BEAM_SNIPPET = RenderPipeline.builder(TRANSFORMS_PROJECTION_FOG_SNIPPET)
         .withVertexShader("core/rendertype_beacon_beam")
         .withFragmentShader("core/rendertype_beacon_beam")
@@ -217,10 +224,9 @@ public class RenderPipelines {
             .build()
     );
     public static final RenderPipeline ENTITY_TRANSLUCENT_EMISSIVE = register(
-        RenderPipeline.builder(ENTITY_SNIPPET)
+        RenderPipeline.builder(ENTITY_EMISSIVE_SNIPPET)
             .withLocation("pipeline/entity_translucent_emissive")
             .withShaderDefine("ALPHA_CUTOUT", 0.1F)
-            .withShaderDefine("EMISSIVE")
             .withSampler("Sampler1")
             .withBlend(BlendFunction.TRANSLUCENT)
             .withCull(false)

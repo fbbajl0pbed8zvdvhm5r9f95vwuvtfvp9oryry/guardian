@@ -10,7 +10,7 @@ public class TimeCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(
             CommandManager.literal("time")
-                .requires(source -> source.hasPermissionLevel(2))
+                .requires(CommandManager.requirePermissionLevel(2))
                 .then(
                     CommandManager.literal("set")
                         .then(CommandManager.literal("day").executes(context -> executeSet(context.getSource(), 1000)))

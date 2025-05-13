@@ -6,7 +6,7 @@ import net.minecraft.text.Texts;
 
 public class SeedCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, boolean dedicated) {
-        dispatcher.register(CommandManager.literal("seed").requires(source -> !dedicated || source.hasPermissionLevel(2)).executes(context -> {
+        dispatcher.register(CommandManager.literal("seed").requires(CommandManager.requirePermissionLevel(dedicated ? 2 : 0)).executes(context -> {
             long l = context.getSource().getWorld().getSeed();
             Text text = Texts.bracketedCopyable(String.valueOf(l));
             context.getSource().sendFeedback(() -> Text.translatable("commands.seed.success", text), false);

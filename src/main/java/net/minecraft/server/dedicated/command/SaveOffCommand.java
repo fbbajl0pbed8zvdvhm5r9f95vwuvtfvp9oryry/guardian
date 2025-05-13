@@ -11,7 +11,7 @@ public class SaveOffCommand {
     private static final SimpleCommandExceptionType ALREADY_OFF_EXCEPTION = new SimpleCommandExceptionType(Text.translatable("commands.save.alreadyOff"));
 
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
-        dispatcher.register(CommandManager.literal("save-off").requires(source -> source.hasPermissionLevel(4)).executes(context -> {
+        dispatcher.register(CommandManager.literal("save-off").requires(CommandManager.requirePermissionLevel(4)).executes(context -> {
             ServerCommandSource serverCommandSource = context.getSource();
             boolean bl = false;
 

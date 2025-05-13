@@ -1,10 +1,13 @@
 package net.minecraft.client.sound;
 
+import com.mojang.serialization.Codec;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.sound.MusicSound;
+import net.minecraft.util.StringIdentifiable;
+import net.minecraft.util.TranslatableOption;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
 
@@ -15,11 +18,13 @@ public class MusicTracker {
     private final MinecraftClient client;
     @Nullable
     private SoundInstance current;
+    private MusicTracker.MusicFrequency musicFrequency;
     private float volume = 1.0F;
     private int timeUntilNextSong = 100;
 
     public MusicTracker(MinecraftClient client) {
         this.client = client;
+        this.musicFrequency = client.options.getMusicFrequency().getValue();
     }
 
     public void tick() {
@@ -39,18 +44,16 @@ public class MusicTracker {
             if (this.current != null) {
                 if (musicInstance.shouldReplace(this.current)) {
                     this.client.getSoundManager().stop(this.current);
-                    this.timeUntilNextSong = MathHelper.nextInt(this.random, 0, musicSound.getMinDelay() / 2);
+                    this.timeUntilNextSong = MathHelper.nextInt(this.random, 0, musicSound.minDelay() / 2);
                 }
 
                 if (!this.client.getSoundManager().isPlaying(this.current)) {
                     this.current = null;
-                    this.timeUntilNextSong = Math.min(
-                        this.timeUntilNextSong, MathHelper.nextInt(this.random, musicSound.getMinDelay(), musicSound.getMaxDelay())
-                    );
+                    this.timeUntilNextSong = Math.min(this.timeUntilNextSong, this.musicFrequency.getDelayBeforePlaying(musicSound, this.random));
                 }
             }
 
-            this.timeUntilNextSong = Math.min(this.timeUntilNextSong, musicSound.getMaxDelay());
+            this.timeUntilNextSong = Math.min(this.timeUntilNextSong, this.musicFrequency.getDelayBeforePlaying(musicSound, this.random));
             if (this.current == null && this.timeUntilNextSong-- <= 0) {
                 this.play(musicInstance);
             }
@@ -58,10 +61,11 @@ public class MusicTracker {
     }
 
     public void play(MusicInstance music) {
-        this.current = PositionedSoundInstance.music(music.music().getSound().value());
+        this.current = PositionedSoundInstance.music(music.music().sound().value());
         if (this.current.getSound() != SoundManager.MISSING_SOUND) {
             this.client.getSoundManager().play(this.current);
             this.client.getSoundManager().setVolume(this.current, music.volume());
+            this.client.getToastManager().onMusicTrackStart();
         }
 
         this.timeUntilNextSong = Integer.MAX_VALUE;
@@ -78,6 +82,7 @@ public class MusicTracker {
         if (this.current != null) {
             this.client.getSoundManager().stop(this.current);
             this.current = null;
+            this.client.getToastManager().onMusicTrackStop();
         }
 
         this.timeUntilNextSong += 100;
@@ -115,7 +120,72 @@ public class MusicTracker {
     }
 
     public boolean isPlayingType(MusicSound type) {
-        return this.current == null ? false : type.getSound().value().id().equals(this.current.getId());
+        return this.current == null ? false : type.sound().value().id().equals(this.current.getId());
+    }
+
+    @Nullable
+    public String getCurrentMusicTranslationKey() {
+        if (this.current != null) {
+            Sound sound = this.current.getSound();
+            if (sound != null) {
+                return sound.getIdentifier().toShortTranslationKey();
+            }
+        }
+
+        return null;
+    }
+
+    public void setMusicFrequency(MusicTracker.MusicFrequency musicFrequency) {
+        this.musicFrequency = musicFrequency;
+        this.timeUntilNextSong = this.musicFrequency.getDelayBeforePlaying(this.client.getMusicInstance().music(), this.random);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum MusicFrequency implements TranslatableOption, StringIdentifiable {
+        DEFAULT(20),
+        FREQUENT(10),
+        CONSTANT(0);
+
+        public static final Codec<MusicTracker.MusicFrequency> CODEC = StringIdentifiable.createCodec(MusicTracker.MusicFrequency::values);
+        private static final String TRANSLATION_KEY_PREFIX = "options.music_frequency.";
+        private final int index;
+        private final int delayBetweenTracks;
+        private final String translationKey;
+
+        MusicFrequency(final int index) {
+            this.index = index;
+            this.delayBetweenTracks = index * 1200;
+            this.translationKey = "options.music_frequency." + this.name().toLowerCase();
+        }
+
+        int getDelayBeforePlaying(@Nullable MusicSound music, Random random) {
+            if (music == null) {
+                return this.delayBetweenTracks;
+            }
+
+            if (this == CONSTANT) {
+                return 100;
+            }
+
+            int i = Math.min(music.minDelay(), this.delayBetweenTracks);
+            int j = Math.min(music.maxDelay(), this.delayBetweenTracks);
+            return MathHelper.nextInt(random, i, j);
+        }
+
+        @Override
+        public int getId() {
+            return this.index;
+        }
+
+        @Override
+        public String getTranslationKey() {
+            return this.translationKey;
+        }
+
+        @Override
+        public String asString() {
+            return this.name();
+        }
     }
 }
 

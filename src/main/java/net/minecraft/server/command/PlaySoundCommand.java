@@ -30,7 +30,7 @@ public class PlaySoundCommand {
 
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         RequiredArgumentBuilder<ServerCommandSource, Identifier> requiredArgumentBuilder = CommandManager.argument("sound", IdentifierArgumentType.identifier())
-            .suggests(SuggestionProviders.AVAILABLE_SOUNDS)
+            .suggests(SuggestionProviders.cast(SuggestionProviders.AVAILABLE_SOUNDS))
             .executes(
                 context -> execute(
                     context.getSource(),
@@ -48,7 +48,7 @@ public class PlaySoundCommand {
             requiredArgumentBuilder.then(makeArgumentsForCategory(soundCategory));
         }
 
-        dispatcher.register(CommandManager.literal("playsound").requires(source -> source.hasPermissionLevel(2)).then(requiredArgumentBuilder));
+        dispatcher.register(CommandManager.literal("playsound").requires(CommandManager.requirePermissionLevel(2)).then(requiredArgumentBuilder));
     }
 
     private static LiteralArgumentBuilder<ServerCommandSource> makeArgumentsForCategory(SoundCategory category) {

@@ -25,6 +25,7 @@ import net.minecraft.network.packet.c2s.play.BoatPaddleStateC2SPacket;
 import net.minecraft.network.packet.c2s.play.BookUpdateC2SPacket;
 import net.minecraft.network.packet.c2s.play.BundleItemSelectedC2SPacket;
 import net.minecraft.network.packet.c2s.play.ButtonClickC2SPacket;
+import net.minecraft.network.packet.c2s.play.ChangeGameModeC2SPacket;
 import net.minecraft.network.packet.c2s.play.ChatCommandSignedC2SPacket;
 import net.minecraft.network.packet.c2s.play.ChatMessageC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClickSlotC2SPacket;
@@ -35,6 +36,7 @@ import net.minecraft.network.packet.c2s.play.CloseHandledScreenC2SPacket;
 import net.minecraft.network.packet.c2s.play.CommandExecutionC2SPacket;
 import net.minecraft.network.packet.c2s.play.CraftRequestC2SPacket;
 import net.minecraft.network.packet.c2s.play.CreativeInventoryActionC2SPacket;
+import net.minecraft.network.packet.c2s.play.CustomClickActionC2SPacket;
 import net.minecraft.network.packet.c2s.play.DebugSampleSubscriptionC2SPacket;
 import net.minecraft.network.packet.c2s.play.HandSwingC2SPacket;
 import net.minecraft.network.packet.c2s.play.JigsawGeneratingC2SPacket;
@@ -73,6 +75,7 @@ import net.minecraft.network.packet.c2s.play.UpdateSignC2SPacket;
 import net.minecraft.network.packet.c2s.play.UpdateStructureBlockC2SPacket;
 import net.minecraft.network.packet.c2s.play.VehicleMoveC2SPacket;
 import net.minecraft.network.packet.c2s.query.QueryPingC2SPacket;
+import net.minecraft.network.packet.s2c.common.ClearDialogS2CPacket;
 import net.minecraft.network.packet.s2c.common.CommonPingS2CPacket;
 import net.minecraft.network.packet.s2c.common.CookieRequestS2CPacket;
 import net.minecraft.network.packet.s2c.common.CustomPayloadS2CPacket;
@@ -83,6 +86,7 @@ import net.minecraft.network.packet.s2c.common.ResourcePackRemoveS2CPacket;
 import net.minecraft.network.packet.s2c.common.ResourcePackSendS2CPacket;
 import net.minecraft.network.packet.s2c.common.ServerLinksS2CPacket;
 import net.minecraft.network.packet.s2c.common.ServerTransferS2CPacket;
+import net.minecraft.network.packet.s2c.common.ShowDialogS2CPacket;
 import net.minecraft.network.packet.s2c.common.StoreCookieS2CPacket;
 import net.minecraft.network.packet.s2c.common.SynchronizeTagsS2CPacket;
 import net.minecraft.network.packet.s2c.play.AdvancementUpdateS2CPacket;
@@ -231,6 +235,7 @@ public class PlayStateFactories {
             .add(PlayPackets.BLOCK_ENTITY_TAG_QUERY, QueryBlockNbtC2SPacket.CODEC)
             .add(PlayPackets.BUNDLE_ITEM_SELECTED, BundleItemSelectedC2SPacket.CODEC)
             .add(PlayPackets.CHANGE_DIFFICULTY_C2S, UpdateDifficultyC2SPacket.CODEC)
+            .add(PlayPackets.CHANGE_GAME_MODE, ChangeGameModeC2SPacket.CODEC)
             .add(PlayPackets.CHAT_ACK, MessageAcknowledgmentC2SPacket.CODEC)
             .add(PlayPackets.CHAT_COMMAND, CommandExecutionC2SPacket.CODEC)
             .add(PlayPackets.CHAT_COMMAND_SIGNED, ChatCommandSignedC2SPacket.CODEC)
@@ -291,6 +296,7 @@ public class PlayStateFactories {
             .add(PlayPackets.TEST_INSTANCE_BLOCK_ACTION, TestInstanceBlockActionC2SPacket.CODEC)
             .add(PlayPackets.USE_ITEM_ON, PlayerInteractBlockC2SPacket.CODEC)
             .add(PlayPackets.USE_ITEM, PlayerInteractItemC2SPacket.CODEC)
+            .add(PlayPackets.CUSTOM_CLICK_ACTION, CustomClickActionC2SPacket.CODEC)
     );
     public static final NetworkStateFactory<ClientPlayPacketListener, RegistryByteBuf> S2C = NetworkStateBuilder.s2c(
         NetworkPhase.PLAY,
@@ -426,6 +432,8 @@ public class PlayStateFactories {
             .add(CommonPackets.CUSTOM_REPORT_DETAILS, CustomReportDetailsS2CPacket.CODEC)
             .add(CommonPackets.SERVER_LINKS, ServerLinksS2CPacket.CODEC)
             .add(PlayPackets.WAYPOINT, WaypointS2CPacket.CODEC)
+            .add(CommonPackets.CLEAR_DIALOG, ClearDialogS2CPacket.CODEC)
+            .add(CommonPackets.SHOW_DIALOG, ShowDialogS2CPacket.REGISTRY_CODEC)
     );
 
     public interface PacketCodecModifierContext {

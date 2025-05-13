@@ -32,6 +32,10 @@ public class FlatChunkGeneratorLayer {
         return this.block.getDefaultState();
     }
 
+    public FlatChunkGeneratorLayer withMaxThickness(int maxThickness) {
+        return this.thickness > maxThickness ? new FlatChunkGeneratorLayer(maxThickness, this.block) : this;
+    }
+
     @Override
     public String toString() {
         return (this.thickness != 1 ? this.thickness + "*" : "") + Registries.BLOCK.getId(this.block);

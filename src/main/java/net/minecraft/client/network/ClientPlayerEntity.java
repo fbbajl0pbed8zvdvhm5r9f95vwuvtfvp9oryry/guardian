@@ -48,6 +48,7 @@ import net.minecraft.client.util.ClientPlayerTickable;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.WritableBookContentComponent;
+import net.minecraft.dialog.type.Dialog;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityStatuses;
@@ -73,6 +74,7 @@ import net.minecraft.network.packet.c2s.play.UpdatePlayerAbilitiesC2SPacket;
 import net.minecraft.network.packet.c2s.play.VehicleMoveC2SPacket;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.recipe.NetworkRecipeId;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
@@ -580,6 +582,11 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
     @Override
     public void openJigsawScreen(JigsawBlockEntity jigsaw) {
         this.client.setScreen(new JigsawBlockScreen(jigsaw));
+    }
+
+    @Override
+    public void openDialog(RegistryEntry<Dialog> dialog) {
+        this.networkHandler.showDialog(dialog);
     }
 
     @Override

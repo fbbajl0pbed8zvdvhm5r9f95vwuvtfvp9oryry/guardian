@@ -4,25 +4,18 @@ import com.google.common.collect.Lists;
 import it.unimi.dsi.fastutil.objects.Object2BooleanLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2BooleanMap;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.Element;
-import net.minecraft.client.gui.ScreenRect;
-import net.minecraft.client.gui.Selectable;
-import net.minecraft.client.gui.navigation.NavigationDirection;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.ClickableWidget;
-import net.minecraft.client.gui.widget.ContainerWidget;
 import net.minecraft.client.gui.widget.DirectionalLayoutWidget;
 import net.minecraft.client.gui.widget.LayoutWidget;
 import net.minecraft.client.gui.widget.MultilineTextWidget;
+import net.minecraft.client.gui.widget.ScrollableLayoutWidget;
 import net.minecraft.client.gui.widget.ThreePartsLayoutWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.resource.ResourcePackManager;
@@ -44,7 +37,7 @@ public class ExperimentsScreen extends Screen {
     private final Consumer<ResourcePackManager> applier;
     private final Object2BooleanMap<ResourcePackProfile> experiments = new Object2BooleanLinkedOpenHashMap<>();
     @Nullable
-    private ExperimentsScreen.ExperimentsListWidget experimentsList;
+    private ScrollableLayoutWidget experimentsList;
 
     public ExperimentsScreen(Screen parent, ResourcePackManager resourcePackManager, Consumer<ResourcePackManager> applier) {
         super(TITLE);
@@ -73,7 +66,8 @@ public class ExperimentsScreen extends Screen {
                     .tooltip(pack.getDescription())
             );
         LayoutWidget layoutWidget = builder.build().getLayout();
-        this.experimentsList = new ExperimentsScreen.ExperimentsListWidget(layoutWidget, 310, 130);
+        this.experimentsList = new ScrollableLayoutWidget(this.client, layoutWidget, 130);
+        this.experimentsList.setWidth(310);
         directionalLayoutWidget.add(this.experimentsList);
         DirectionalLayoutWidget directionalLayoutWidget2 = this.experimentToggleList.addFooter(DirectionalLayoutWidget.horizontal().spacing(8));
         directionalLayoutWidget2.add(ButtonWidget.builder(ScreenTexts.DONE, button -> this.applyAndClose()).build());
@@ -95,7 +89,6 @@ public class ExperimentsScreen extends Screen {
         this.experimentToggleList.refreshPositions();
         int i = this.height - this.experimentToggleList.getFooterHeight() - this.experimentsList.getNavigationFocus().getBottom();
         this.experimentsList.setHeight(this.experimentsList.getHeight() + i);
-        this.experimentsList.refreshScroll();
     }
 
     @Override
@@ -120,100 +113,6 @@ public class ExperimentsScreen extends Screen {
         list.addAll(Lists.reverse(list2));
         this.resourcePackManager.setEnabledProfiles(list.stream().map(ResourcePackProfile::getId).toList());
         this.applier.accept(this.resourcePackManager);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public class ExperimentsListWidget extends ContainerWidget {
-        private final List<ClickableWidget> children = new ArrayList<>();
-        private final LayoutWidget layout;
-
-        public ExperimentsListWidget(final LayoutWidget layout, final int width, final int height) {
-            super(0, 0, width, height, ScreenTexts.EMPTY);
-            this.layout = layout;
-            layout.forEachChild(this::add);
-        }
-
-        public void add(ClickableWidget child) {
-            this.children.add(child);
-        }
-
-        @Override
-        protected int getContentsHeightWithPadding() {
-            return this.layout.getHeight();
-        }
-
-        @Override
-        protected double getDeltaYPerScroll() {
-            return 10.0;
-        }
-
-        @Override
-        protected void renderWidget(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
-            context.enableScissor(this.getX(), this.getY(), this.getX() + this.width, this.getY() + this.height);
-
-            for (ClickableWidget clickableWidget : this.children) {
-                clickableWidget.render(context, mouseX, mouseY, deltaTicks);
-            }
-
-            context.disableScissor();
-            this.drawScrollbar(context);
-        }
-
-        @Override
-        protected void appendClickableNarrations(NarrationMessageBuilder builder) {
-        }
-
-        @Override
-        public ScreenRect getBorder(NavigationDirection direction) {
-            return new ScreenRect(this.getX(), this.getY(), this.width, this.getContentsHeightWithPadding());
-        }
-
-        @Override
-        public void setFocused(@Nullable Element focused) {
-            super.setFocused(focused);
-            if (focused != null && ExperimentsScreen.this.client.getNavigationType().isKeyboard()) {
-                ScreenRect screenRect = this.getNavigationFocus();
-                ScreenRect screenRect2 = focused.getNavigationFocus();
-                int i = screenRect2.getTop() - screenRect.getTop();
-                int j = screenRect2.getBottom() - screenRect.getBottom();
-                if (i < 0) {
-                    this.setScrollY(this.getScrollY() + i - 14.0);
-                } else if (j > 0) {
-                    this.setScrollY(this.getScrollY() + j + 14.0);
-                }
-            }
-        }
-
-        @Override
-        public void setScrollY(double scrollY) {
-            super.setScrollY(scrollY);
-            this.layout.setY(this.getNavigationFocus().getTop() - (int)this.getScrollY());
-            this.layout.refreshPositions();
-        }
-
-        @Override
-        public List<? extends Element> children() {
-            return this.children;
-        }
-
-        @Override
-        public void setX(int x) {
-            super.setX(x);
-            this.layout.setX(x);
-            this.layout.refreshPositions();
-        }
-
-        @Override
-        public void setY(int y) {
-            super.setY(y);
-            this.layout.setY(y);
-            this.layout.refreshPositions();
-        }
-
-        @Override
-        public Collection<? extends Selectable> getNarratedParts() {
-            return this.children;
-        }
     }
 }
 

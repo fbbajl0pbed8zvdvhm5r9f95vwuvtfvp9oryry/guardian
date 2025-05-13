@@ -787,6 +787,8 @@ public class Item implements ToggleableFeature, ItemConvertible {
                         .equipSound(material.equipSound())
                         .model(material.assetId())
                         .allowedEntities(RegistryEntryList.of(EntityType.WOLF.getRegistryEntry()))
+                        .canBeSheared(true)
+                        .shearingSound(Registries.SOUND_EVENT.getEntry(SoundEvents.ITEM_ARMOR_UNEQUIP_WOLF))
                         .build()
                 )
                 .component(DataComponentTypes.BREAK_SOUND, SoundEvents.ITEM_WOLF_ARMOR_BREAK)
@@ -803,6 +805,7 @@ public class Item implements ToggleableFeature, ItemConvertible {
                         .model(material.assetId())
                         .allowedEntities(registryEntryLookup.getOrThrow(EntityTypeTags.CAN_WEAR_HORSE_ARMOR))
                         .damageOnHurt(false)
+                        .canBeSheared(true)
                         .build()
                 )
                 .maxCount(1);

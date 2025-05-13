@@ -11,6 +11,7 @@ import java.util.UUID;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.entity.decoration.LeashKnotEntity;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.Items;
 import net.minecraft.network.packet.s2c.play.EntityAttachS2CPacket;
 import net.minecraft.server.world.ServerWorld;
@@ -216,16 +217,20 @@ public interface Leashable {
 
         Leashable.Elasticity elasticity = Leashable.Elasticity.sumOf(list).multiply(bl ? 0.25 : 1.0);
         leashData.momentum = leashData.momentum + 10.0 * elasticity.torque();
-        Vec3d vec3d = leashHolder.getMovement().subtract(((Entity)this).getMovement());
+        Vec3d vec3d = getLeashHolderMovement(leashHolder).subtract(((Entity)this).getMovement());
         ((Entity)this).addVelocityInternal(elasticity.force().multiply(ELASTICITY_MULTIPLIER).add(vec3d.multiply(0.11)));
         return true;
+    }
+
+    private static Vec3d getLeashHolderMovement(Entity leashHolder) {
+        return leashHolder instanceof MobEntity mobEntity && mobEntity.isAiDisabled() ? Vec3d.ZERO : leashHolder.getMovement();
     }
 
     private static <E extends Entity & Leashable> List<Leashable.Elasticity> calculateLeashElasticities(
         E heldEntity, Entity leashHolder, List<Vec3d> heldEntityAttachmentPoints, List<Vec3d> leashHolderAttachmentPoints
     ) {
         double d = heldEntity.getElasticLeashDistance();
-        Vec3d vec3d = heldEntity.getMovement();
+        Vec3d vec3d = getLeashHolderMovement(heldEntity);
         float f = heldEntity.getYaw() * (float) (Math.PI / 180.0);
         Vec3d vec3d2 = new Vec3d(heldEntity.getWidth(), heldEntity.getHeight(), heldEntity.getWidth());
         float g = leashHolder.getYaw() * (float) (Math.PI / 180.0);

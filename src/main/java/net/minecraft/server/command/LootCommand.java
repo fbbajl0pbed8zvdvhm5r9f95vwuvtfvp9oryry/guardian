@@ -7,14 +7,12 @@ import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
-import com.mojang.brigadier.suggestion.SuggestionProvider;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.command.CommandRegistryAccess;
-import net.minecraft.command.CommandSource;
 import net.minecraft.command.argument.BlockPosArgumentType;
 import net.minecraft.command.argument.EntityArgumentType;
 import net.minecraft.command.argument.ItemSlotArgumentType;
@@ -34,8 +32,6 @@ import net.minecraft.loot.context.LootContextParameters;
 import net.minecraft.loot.context.LootContextTypes;
 import net.minecraft.loot.context.LootWorldContext;
 import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.ReloadableRegistries;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -44,10 +40,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
 public class LootCommand {
-    public static final SuggestionProvider<ServerCommandSource> SUGGESTION_PROVIDER = (context, builder) -> {
-        ReloadableRegistries.Lookup lookup = context.getSource().getServer().getReloadableRegistries();
-        return CommandSource.suggestIdentifiers(lookup.getIds(RegistryKeys.LOOT_TABLE), builder);
-    };
     private static final DynamicCommandExceptionType NO_HELD_ITEMS_EXCEPTION = new DynamicCommandExceptionType(
         entityName -> Text.stringifiedTranslatable("commands.drop.no_held_items", entityName)
     );
@@ -61,12 +53,11 @@ public class LootCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess commandRegistryAccess) {
         dispatcher.register(
             addTargetArguments(
-                CommandManager.literal("loot").requires(source -> source.hasPermissionLevel(2)),
+                CommandManager.literal("loot").requires(CommandManager.requirePermissionLevel(2)),
                 (builder, constructor) -> builder.then(
                         CommandManager.literal("fish")
                             .then(
                                 CommandManager.argument("loot_table", RegistryEntryArgumentType.lootTable(commandRegistryAccess))
-                                    .suggests(SUGGESTION_PROVIDER)
                                     .then(
                                         CommandManager.argument("pos", BlockPosArgumentType.blockPos())
                                             .executes(
@@ -121,7 +112,6 @@ public class LootCommand {
                         CommandManager.literal("loot")
                             .then(
                                 CommandManager.argument("loot_table", RegistryEntryArgumentType.lootTable(commandRegistryAccess))
-                                    .suggests(SUGGESTION_PROVIDER)
                                     .executes(context -> executeLoot(context, RegistryEntryArgumentType.getLootTable(context, "loot_table"), constructor))
                             )
                     )

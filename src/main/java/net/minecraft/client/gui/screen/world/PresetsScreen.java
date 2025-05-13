@@ -126,8 +126,11 @@ public class PresetsScreen extends Screen {
                 return Collections.emptyList();
             }
 
-            list.add(flatChunkGeneratorLayer);
-            i += flatChunkGeneratorLayer.getThickness();
+            int j = DimensionType.MAX_HEIGHT - i;
+            if (j > 0) {
+                list.add(flatChunkGeneratorLayer.withMaxThickness(j));
+                i += flatChunkGeneratorLayer.getThickness();
+            }
         }
 
         return list;

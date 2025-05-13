@@ -40,6 +40,7 @@ import net.minecraft.client.realms.dto.RealmsSettingDto;
 import net.minecraft.client.realms.dto.RealmsWorldOptions;
 import net.minecraft.client.realms.dto.RealmsWorldResetDto;
 import net.minecraft.client.realms.dto.RegionData;
+import net.minecraft.client.realms.dto.RegionSelectionMethod;
 import net.minecraft.client.realms.dto.Subscription;
 import net.minecraft.client.realms.dto.UploadInfo;
 import net.minecraft.client.realms.dto.WorldDownload;
@@ -270,7 +271,7 @@ public class RealmsClient {
     public RealmsServerAddress join(long worldId) throws RealmsServiceException {
         String string = this.url("worlds" + "/v1/$ID/join/pc".replace("$ID", worldId + ""));
         String string2 = this.execute(Request.get(string, 5000, 30000));
-        return RealmsServerAddress.parse(string2);
+        return RealmsServerAddress.parse(JSON, string2);
     }
 
     public void initializeWorld(long worldId, String name, String motd) throws RealmsServiceException {
@@ -309,12 +310,12 @@ public class RealmsClient {
         this.execute(Request.delete(string));
     }
 
-    public RealmsServer invite(long worldId, String profileName) throws RealmsServiceException {
+    public List<PlayerInfo> invite(long worldId, String profileName) throws RealmsServiceException {
         PlayerInfo playerInfo = new PlayerInfo();
         playerInfo.setName(profileName);
         String string = this.url("invites" + "/$WORLD_ID".replace("$WORLD_ID", String.valueOf(worldId)));
         String string2 = this.execute(Request.post(string, JSON.toJson(playerInfo)));
-        return RealmsServer.parse(JSON, string2);
+        return RealmsServer.parse(JSON, string2).players;
     }
 
     public BackupList backupsFor(long worldId) throws RealmsServiceException {
@@ -334,7 +335,7 @@ public class RealmsClient {
     ) throws RealmsServiceException {
         RealmsRegionSelectionPreference realmsRegionSelectionPreference = regionSelectionPreference != null
             ? regionSelectionPreference
-            : new RealmsRegionSelectionPreference(RealmsRegionSelectionPreference.SelectionMethod.DEFAULT, null);
+            : new RealmsRegionSelectionPreference(RegionSelectionMethod.DEFAULT, null);
         RealmsDescriptionDto realmsDescriptionDto = new RealmsDescriptionDto(name, description);
         RealmsOptionsDto realmsOptionsDto = new RealmsOptionsDto(slotId, options, RealmsSettingDto.isHardcore(settings));
         RealmsConfigurationDto realmsConfigurationDto = new RealmsConfigurationDto(
@@ -513,14 +514,21 @@ public class RealmsClient {
                 String string = r.text();
                 if (i >= 200 && i < 300) {
                     return string;
-                } else if (i == 401) {
+                }
+
+                if (i == 401) {
                     String string2 = r.getHeader("WWW-Authenticate");
                     LOGGER.info("Could not authorize you against Realms server: {}", string2);
                     throw new RealmsServiceException(new RealmsError.AuthenticationError(string2));
-                } else {
-                    RealmsError realmsError = RealmsError.ofHttp(i, string);
-                    throw new RealmsServiceException(realmsError);
                 }
+
+                String string3 = r.connection.getContentType();
+                if (string3 != null && string3.startsWith("text/html")) {
+                    throw new RealmsServiceException(RealmsError.SimpleHttpError.unreadableHtmlBody(i, string));
+                }
+
+                RealmsError realmsError = RealmsError.ofHttp(i, string);
+                throw new RealmsServiceException(realmsError);
             } else {
                 int j = r.getRetryAfterHeader();
                 throw new RetryCallException(j, i);

@@ -13,18 +13,18 @@ import net.minecraft.text.Texts;
 import net.minecraft.util.Colors;
 
 @Environment(EnvType.CLIENT)
-public class DialogScreen extends Screen {
+public class GraphicsWarningScreen extends Screen {
     private static final int BUTTON_PADDING = 20;
     private static final int BUTTON_MARGIN = 5;
     private static final int BUTTON_HEIGHT = 20;
     private final Text narrationMessage;
     private final List<Text> message;
-    private final ImmutableList<DialogScreen.ChoiceButton> choiceButtons;
+    private final ImmutableList<GraphicsWarningScreen.ChoiceButton> choiceButtons;
     private MultilineText lines = MultilineText.EMPTY;
     private int linesY;
     private int buttonWidth;
 
-    protected DialogScreen(Text title, List<Text> messages, ImmutableList<DialogScreen.ChoiceButton> choiceButtons) {
+    protected GraphicsWarningScreen(Text title, List<Text> messages, ImmutableList<GraphicsWarningScreen.ChoiceButton> choiceButtons) {
         super(title);
         this.message = messages;
         this.narrationMessage = ScreenTexts.joinSentences(title, Texts.join(messages, ScreenTexts.EMPTY));
@@ -38,7 +38,7 @@ public class DialogScreen extends Screen {
 
     @Override
     public void init() {
-        for (DialogScreen.ChoiceButton choiceButton : this.choiceButtons) {
+        for (GraphicsWarningScreen.ChoiceButton choiceButton : this.choiceButtons) {
             this.buttonWidth = Math.max(this.buttonWidth, 20 + this.textRenderer.getWidth(choiceButton.message) + 20);
         }
 
@@ -50,7 +50,7 @@ public class DialogScreen extends Screen {
         int l = this.linesY + k + 9 * 2;
         int m = (int)(this.width / 2.0 - j / 2.0);
 
-        for (DialogScreen.ChoiceButton choiceButton2 : this.choiceButtons) {
+        for (GraphicsWarningScreen.ChoiceButton choiceButton2 : this.choiceButtons) {
             this.addDrawableChild(ButtonWidget.builder(choiceButton2.message, choiceButton2.pressAction).dimensions(m, l, this.buttonWidth, 20).build());
             m += i;
         }

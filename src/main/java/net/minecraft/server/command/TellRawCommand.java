@@ -10,7 +10,7 @@ public class TellRawCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess registryAccess) {
         dispatcher.register(
             CommandManager.literal("tellraw")
-                .requires(source -> source.hasPermissionLevel(2))
+                .requires(CommandManager.requirePermissionLevel(2))
                 .then(
                     CommandManager.argument("targets", EntityArgumentType.players())
                         .then(CommandManager.argument("message", TextArgumentType.text(registryAccess)).executes(context -> {

@@ -1,15 +1,12 @@
 package net.minecraft.client.font;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.render.state.GlyphGuiElementRenderState;
-import net.minecraft.client.gui.render.state.GuiRenderState;
-import net.minecraft.client.gui.render.state.TextGuiElementRenderState;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.texture.TextureSetup;
 import net.minecraft.text.Style;
 import org.joml.Matrix4f;
 
@@ -52,6 +49,29 @@ public class BakedGlyph {
         this.maxY = maxY;
     }
 
+    public float getEffectiveMinX(BakedGlyph.DrawnGlyph glyph) {
+        return glyph.x
+            + this.minX
+            + (glyph.style.isItalic() ? Math.min(this.getItalicOffsetAtMinY(), this.getItalicOffsetAtMaxY()) : 0.0F)
+            - getXExpansion(glyph.style.isBold());
+    }
+
+    public float getEffectiveMinY(BakedGlyph.DrawnGlyph glyph) {
+        return glyph.y + this.minY - getXExpansion(glyph.style.isBold());
+    }
+
+    public float getEffectiveMaxX(BakedGlyph.DrawnGlyph glyph) {
+        return glyph.x
+            + this.maxX
+            + (glyph.hasShadow() ? glyph.shadowOffset : 0.0F)
+            + (glyph.style.isItalic() ? Math.max(this.getItalicOffsetAtMinY(), this.getItalicOffsetAtMaxY()) : 0.0F)
+            + getXExpansion(glyph.style.isBold());
+    }
+
+    public float getEffectiveMaxY(BakedGlyph.DrawnGlyph glyph) {
+        return glyph.y + this.maxY + (glyph.hasShadow() ? glyph.shadowOffset : 0.0F) + getXExpansion(glyph.style.isBold());
+    }
+
     public void draw(BakedGlyph.DrawnGlyph glyph, Matrix4f matrix, VertexConsumer vertexConsumer, int light) {
         Style style = glyph.style();
         boolean bl = style.isItalic();
@@ -86,13 +106,25 @@ public class BakedGlyph {
         float g = x + this.maxX;
         float h = y + this.minY;
         float i = y + this.maxY;
-        float j = italic ? 1.0F - 0.25F * this.minY : 0.0F;
-        float k = italic ? 1.0F - 0.25F * this.maxY : 0.0F;
-        float l = bold ? 0.1F : 0.0F;
+        float j = italic ? this.getItalicOffsetAtMinY() : 0.0F;
+        float k = italic ? this.getItalicOffsetAtMaxY() : 0.0F;
+        float l = getXExpansion(bold);
         vertexConsumer.vertex(matrix, f + j - l, h - l, z).color(color).texture(this.minU, this.minV).light(light);
         vertexConsumer.vertex(matrix, f + k - l, i + l, z).color(color).texture(this.minU, this.maxV).light(light);
         vertexConsumer.vertex(matrix, g + k + l, i + l, z).color(color).texture(this.maxU, this.maxV).light(light);
         vertexConsumer.vertex(matrix, g + j + l, h - l, z).color(color).texture(this.maxU, this.minV).light(light);
+    }
+
+    private static float getXExpansion(boolean bold) {
+        return bold ? 0.1F : 0.0F;
+    }
+
+    private float getItalicOffsetAtMaxY() {
+        return 1.0F - 0.25F * this.maxY;
+    }
+
+    private float getItalicOffsetAtMinY() {
+        return 1.0F - 0.25F * this.minY;
     }
 
     public void drawRectangle(BakedGlyph.Rectangle rectangle, Matrix4f matrix, VertexConsumer vertexConsumer, int light) {
@@ -125,108 +157,13 @@ public class BakedGlyph {
             .light(light);
     }
 
-    public void addGlyphToGui(
-        GuiRenderState guiState, RenderLayer layer, BakedGlyph.DrawnGlyph drawnGlyph, boolean shadow, TextGuiElementRenderState textElementState
-    ) {
-        Style style = drawnGlyph.style();
-        boolean bl = style.isItalic();
-        float f = drawnGlyph.x() + (shadow ? drawnGlyph.shadowOffset() : 0.0F);
-        float g = drawnGlyph.y() + (shadow ? drawnGlyph.shadowOffset() : 0.0F);
-        int i = shadow ? drawnGlyph.shadowColor() : drawnGlyph.color();
-        boolean bl2 = style.isBold();
-        this.addGlyphToGui(guiState, layer, bl, f, g, i, shadow, bl2, textElementState);
-        if (bl2) {
-            this.addGlyphToGui(guiState, layer, bl, f + drawnGlyph.boldOffset(), g, i, shadow, true, textElementState);
-        }
+    @Nullable
+    public GpuTextureView getTexture() {
+        return this.gpuTexture;
     }
 
-    private void addGlyphToGui(
-        GuiRenderState guiState,
-        RenderLayer layer,
-        boolean italic,
-        float x,
-        float y,
-        int color,
-        boolean shadow,
-        boolean bold,
-        TextGuiElementRenderState textElementState
-    ) {
-        float f = x + this.minX;
-        float g = x + this.maxX;
-        float h = y + this.minY;
-        float i = y + this.maxY;
-        float j = italic ? 1.0F - 0.25F * this.minY : 0.0F;
-        float k = italic ? 1.0F - 0.25F * this.maxY : 0.0F;
-        float l = bold ? 0.1F : 0.0F;
-        guiState.forceAddSimpleElementToCurrentLayer(
-            new GlyphGuiElementRenderState(
-                layer.getPipeline(),
-                TextureSetup.of(this.gpuTexture),
-                textElementState.pose(),
-                f - l,
-                h - l,
-                g + l,
-                i + l,
-                j,
-                k,
-                this.minU,
-                this.maxU,
-                this.minV,
-                this.maxV,
-                color,
-                textElementState.textRenderState().packedLightCoords(),
-                textElementState.scissorArea()
-            )
-        );
-    }
-
-    public void addEffectToGui(
-        GuiRenderState guiState, RenderLayer layer, BakedGlyph.Rectangle rect, boolean shadow, TextGuiElementRenderState textElementState
-    ) {
-        float f = shadow ? rect.shadowOffset() : 0.0F;
-        guiState.forceAddSimpleElementToCurrentLayer(
-            new GlyphGuiElementRenderState(
-                layer.getPipeline(),
-                TextureSetup.of(this.gpuTexture),
-                textElementState.pose(),
-                rect.minX + f,
-                rect.minY + f,
-                rect.maxX + f,
-                rect.maxY + f,
-                0.0F,
-                0.0F,
-                this.minU,
-                this.maxU,
-                this.minV,
-                this.maxV,
-                shadow ? rect.shadowColor() : rect.color(),
-                textElementState.textRenderState().packedLightCoords(),
-                textElementState.scissorArea()
-            )
-        );
-    }
-
-    public void addBackgroundToGui(GuiRenderState guiState, RenderLayer layer, BakedGlyph.Rectangle rect, TextGuiElementRenderState textElementState) {
-        guiState.forceAddSimpleElementToCurrentLayer(
-            new GlyphGuiElementRenderState(
-                layer.getPipeline(),
-                TextureSetup.of(this.gpuTexture),
-                textElementState.pose(),
-                rect.minX,
-                rect.minY,
-                rect.maxX,
-                rect.maxY,
-                0.0F,
-                0.0F,
-                this.minU,
-                this.maxU,
-                this.minV,
-                this.maxV,
-                rect.color,
-                textElementState.textRenderState().packedLightCoords(),
-                textElementState.scissorArea()
-            )
-        );
+    public RenderPipeline getPipeline() {
+        return this.textRenderLayers.guiPipeline();
     }
 
     public RenderLayer getLayer(TextRenderer.TextLayerType layerType) {
@@ -235,6 +172,22 @@ public class BakedGlyph {
 
     @Environment(EnvType.CLIENT)
     public record DrawnGlyph(float x, float y, int color, int shadowColor, BakedGlyph glyph, Style style, float boldOffset, float shadowOffset) {
+        public float getEffectiveMinX() {
+            return this.glyph.getEffectiveMinX(this);
+        }
+
+        public float getEffectiveMinY() {
+            return this.glyph.getEffectiveMinY(this);
+        }
+
+        public float getEffectiveMaxX() {
+            return this.glyph.getEffectiveMaxX(this);
+        }
+
+        public float getEffectiveMaxY() {
+            return this.glyph.getEffectiveMaxY(this);
+        }
+
         boolean hasShadow() {
             return this.shadowColor() != 0;
         }
@@ -244,6 +197,22 @@ public class BakedGlyph {
     public record Rectangle(float minX, float minY, float maxX, float maxY, float zIndex, int color, int shadowColor, float shadowOffset) {
         public Rectangle(float minX, float minY, float maxX, float maxY, float zIndex, int color) {
             this(minX, minY, maxX, maxY, zIndex, color, 0, 0.0F);
+        }
+
+        public float getEffectiveMinX() {
+            return this.minX;
+        }
+
+        public float getEffectiveMinY() {
+            return this.minY;
+        }
+
+        public float getEffectiveMaxX() {
+            return this.maxX + (this.hasShadow() ? this.shadowOffset : 0.0F);
+        }
+
+        public float getEffectiveMaxY() {
+            return this.maxY + (this.hasShadow() ? this.shadowOffset : 0.0F);
         }
 
         boolean hasShadow() {

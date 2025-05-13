@@ -48,11 +48,13 @@ public class PaintingEntity extends AbstractDecorationEntity {
 
     @Override
     protected void initDataTracker(DataTracker.Builder builder) {
+        super.initDataTracker(builder);
         builder.add(VARIANT, Variants.getDefaultOrThrow(this.getRegistryManager(), RegistryKeys.PAINTING_VARIANT));
     }
 
     @Override
     public void onTrackedDataSet(TrackedData<?> data) {
+        super.onTrackedDataSet(data);
         if (VARIANT.equals(data)) {
             this.updateAttachmentPosition();
         }
@@ -133,16 +135,16 @@ public class PaintingEntity extends AbstractDecorationEntity {
 
     @Override
     protected void writeCustomData(WriteView view) {
-        view.put("facing", Direction.HORIZONTAL_QUARTER_TURNS_CODEC, this.facing);
+        view.put("facing", Direction.HORIZONTAL_QUARTER_TURNS_CODEC, this.getHorizontalFacing());
         super.writeCustomData(view);
         Variants.writeVariantToNbt(view, this.getVariant());
     }
 
     @Override
     protected void readCustomData(ReadView view) {
-        this.facing = view.read("facing", Direction.HORIZONTAL_QUARTER_TURNS_CODEC).orElse(Direction.SOUTH);
+        Direction direction = view.read("facing", Direction.HORIZONTAL_QUARTER_TURNS_CODEC).orElse(Direction.SOUTH);
         super.readCustomData(view);
-        this.setFacing(this.facing);
+        this.setFacing(direction);
         Variants.readVariantFromNbt(view, RegistryKeys.PAINTING_VARIANT).ifPresent(this::setVariant);
     }
 
@@ -193,7 +195,7 @@ public class PaintingEntity extends AbstractDecorationEntity {
 
     @Override
     public Packet<ClientPlayPacketListener> createSpawnPacket(EntityTrackerEntry entityTrackerEntry) {
-        return new EntitySpawnS2CPacket(this, this.facing.getIndex(), this.getAttachedBlockPos());
+        return new EntitySpawnS2CPacket(this, this.getHorizontalFacing().getIndex(), this.getAttachedBlockPos());
     }
 
     @Override

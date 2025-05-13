@@ -20,6 +20,8 @@ import java.util.stream.Stream;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.registry.tag.TagKey;
 import net.minecraft.resource.featuretoggle.FeatureSet;
 import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
@@ -57,21 +59,27 @@ public interface CommandSource {
 
     FeatureSet getEnabledFeatures();
 
-    default void suggestIdentifiers(Registry<?> registry, CommandSource.SuggestedIdType suggestedIdType, SuggestionsBuilder builder) {
+    default void suggestIdentifiers(RegistryWrapper<?> registry, CommandSource.SuggestedIdType suggestedIdType, SuggestionsBuilder builder) {
         if (suggestedIdType.canSuggestTags()) {
-            suggestIdentifiers(registry.streamTags().map(tag -> tag.getTag().id()), builder, "#");
+            suggestIdentifiers(registry.streamTagKeys().map(TagKey::id), builder, "#");
         }
 
         if (suggestedIdType.canSuggestElements()) {
-            suggestIdentifiers(registry.getIds(), builder);
+            suggestIdentifiers(registry.streamKeys().map(RegistryKey::getValue), builder);
         }
+    }
+
+    static <S> CompletableFuture<Suggestions> listSuggestions(
+        CommandContext<S> context, SuggestionsBuilder builder, RegistryKey<? extends Registry<?>> registryRef, CommandSource.SuggestedIdType suggestedIdType
+    ) {
+        return context.getSource() instanceof CommandSource commandSource
+            ? commandSource.listIdSuggestions(registryRef, suggestedIdType, builder, context)
+            : builder.buildFuture();
     }
 
     CompletableFuture<Suggestions> listIdSuggestions(
         RegistryKey<? extends Registry<?>> registryRef, CommandSource.SuggestedIdType suggestedIdType, SuggestionsBuilder builder, CommandContext<?> context
     );
-
-    boolean hasPermissionLevel(int level);
 
     static <T> void forEachMatching(Iterable<T> candidates, String remaining, Function<T, Identifier> identifier, Consumer<T> action) {
         boolean bl = remaining.indexOf(58) > -1;

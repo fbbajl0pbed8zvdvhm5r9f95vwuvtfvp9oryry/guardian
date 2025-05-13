@@ -211,25 +211,22 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
                     gpuTextureView2 = framebuffer.getDepthAttachmentView();
                 }
 
-                GpuBuffer gpuBuffer = this.indexBuffer.getIndexBuffer(6);
-
                 try (RenderPass renderPass = RenderSystem.getDevice()
                         .createCommandEncoder()
                         .createRenderPass(() -> "Clouds", gpuTextureView, OptionalInt.empty(), gpuTextureView2, OptionalDouble.empty())) {
                     renderPass.setPipeline(renderPipeline);
                     RenderSystem.bindDefaultUniforms(renderPass);
                     renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
-                    renderPass.setIndexBuffer(gpuBuffer, this.indexBuffer.getIndexType());
                     renderPass.setVertexBuffer(0, RenderSystem.getQuadVertexBuffer());
                     renderPass.setUniform("CloudInfo", this.cloudInfoBuffer.getBlocking());
                     renderPass.setUniform("CloudFaces", this.cloudFacesBuffer.getBlocking());
                     if (bl) {
                         renderPass.setPipeline(RenderPipelines.CLOUDS_DEPTH_ONLY);
-                        renderPass.drawIndexed(0, 0, 6, this.instanceCount);
+                        renderPass.draw(0, 6 * this.instanceCount);
                     }
 
                     renderPass.setPipeline(renderPipeline);
-                    renderPass.drawIndexed(0, 0, 6, this.instanceCount);
+                    renderPass.draw(0, 6 * this.instanceCount);
                 }
             }
         }
@@ -306,7 +303,7 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
         this.rebuild = true;
     }
 
-    public void method_71099() {
+    public void rotate() {
         this.cloudInfoBuffer.rotate();
     }
 

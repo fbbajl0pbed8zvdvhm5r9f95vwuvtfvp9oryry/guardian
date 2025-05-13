@@ -14,6 +14,7 @@ public interface SoundInstance {
     @Nullable
     WeightedSoundSet getSoundSet(SoundManager soundManager);
 
+    @Nullable
     Sound getSound();
 
     SoundCategory getCategory();

@@ -22,7 +22,7 @@ public class StopSoundCommand {
                 CommandManager.literal("*")
                     .then(
                         CommandManager.argument("sound", IdentifierArgumentType.identifier())
-                            .suggests(SuggestionProviders.AVAILABLE_SOUNDS)
+                            .suggests(SuggestionProviders.cast(SuggestionProviders.AVAILABLE_SOUNDS))
                             .executes(
                                 context -> execute(
                                     context.getSource(),
@@ -40,7 +40,7 @@ public class StopSoundCommand {
                     .executes(context -> execute(context.getSource(), EntityArgumentType.getPlayers(context, "targets"), soundCategory, null))
                     .then(
                         CommandManager.argument("sound", IdentifierArgumentType.identifier())
-                            .suggests(SuggestionProviders.AVAILABLE_SOUNDS)
+                            .suggests(SuggestionProviders.cast(SuggestionProviders.AVAILABLE_SOUNDS))
                             .executes(
                                 context -> execute(
                                     context.getSource(),
@@ -53,7 +53,7 @@ public class StopSoundCommand {
             );
         }
 
-        dispatcher.register(CommandManager.literal("stopsound").requires(source -> source.hasPermissionLevel(2)).then(requiredArgumentBuilder));
+        dispatcher.register(CommandManager.literal("stopsound").requires(CommandManager.requirePermissionLevel(2)).then(requiredArgumentBuilder));
     }
 
     private static int execute(ServerCommandSource source, Collection<ServerPlayerEntity> targets, @Nullable SoundCategory category, @Nullable Identifier sound) {

@@ -48,7 +48,9 @@ public class FogRenderer implements AutoCloseable {
 
         try (MemoryStack memoryStack = MemoryStack.stackPush()) {
             ByteBuffer byteBuffer = memoryStack.malloc(FOG_UBO_SIZE);
-            this.applyFog(byteBuffer, 0, new Vector4f(0.0F), Float.MAX_VALUE, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F);
+            this.applyFog(
+                byteBuffer, 0, new Vector4f(0.0F), Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE
+            );
             this.emptyBuffer = gpuDevice.createBuffer(() -> "Empty fog", 128, byteBuffer.flip());
         }
 

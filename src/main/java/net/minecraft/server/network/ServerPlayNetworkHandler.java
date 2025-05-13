@@ -96,6 +96,7 @@ import net.minecraft.network.packet.c2s.play.BoatPaddleStateC2SPacket;
 import net.minecraft.network.packet.c2s.play.BookUpdateC2SPacket;
 import net.minecraft.network.packet.c2s.play.BundleItemSelectedC2SPacket;
 import net.minecraft.network.packet.c2s.play.ButtonClickC2SPacket;
+import net.minecraft.network.packet.c2s.play.ChangeGameModeC2SPacket;
 import net.minecraft.network.packet.c2s.play.ChatCommandSignedC2SPacket;
 import net.minecraft.network.packet.c2s.play.ChatMessageC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClickSlotC2SPacket;
@@ -106,6 +107,7 @@ import net.minecraft.network.packet.c2s.play.CloseHandledScreenC2SPacket;
 import net.minecraft.network.packet.c2s.play.CommandExecutionC2SPacket;
 import net.minecraft.network.packet.c2s.play.CraftRequestC2SPacket;
 import net.minecraft.network.packet.c2s.play.CreativeInventoryActionC2SPacket;
+import net.minecraft.network.packet.c2s.play.CustomClickActionC2SPacket;
 import net.minecraft.network.packet.c2s.play.DebugSampleSubscriptionC2SPacket;
 import net.minecraft.network.packet.c2s.play.HandSwingC2SPacket;
 import net.minecraft.network.packet.c2s.play.JigsawGeneratingC2SPacket;
@@ -176,6 +178,7 @@ import net.minecraft.screen.MerchantScreenHandler;
 import net.minecraft.screen.sync.ItemStackHash;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.CommandManager;
+import net.minecraft.server.command.GameModeCommand;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.filter.FilteredMessage;
 import net.minecraft.server.filter.TextStream;
@@ -1971,8 +1974,28 @@ public class ServerPlayNetworkHandler
     @Override
     public void onUpdateDifficulty(UpdateDifficultyC2SPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.player.getWorld());
-        if (this.player.hasPermissionLevel(2) || this.isHost()) {
-            this.server.setDifficulty(packet.getDifficulty(), false);
+        if (!this.player.hasPermissionLevel(2) && !this.isHost()) {
+            LOGGER.warn(
+                "Player {} tried to change difficulty to {} without required permissions",
+                this.player.getGameProfile().getName(),
+                packet.difficulty().getTranslatableName()
+            );
+        } else {
+            this.server.setDifficulty(packet.difficulty(), false);
+        }
+    }
+
+    @Override
+    public void onChangeGameMode(ChangeGameModeC2SPacket packet) {
+        NetworkThreadUtils.forceMainThread(packet, this, this.player.getWorld());
+        if (!this.player.hasPermissionLevel(2)) {
+            LOGGER.warn(
+                "Player {} tried to change game mode to {} without required permissions",
+                this.player.getGameProfile().getName(),
+                packet.mode().getSimpleTranslatableName()
+            );
+        } else {
+            GameModeCommand.execute(this.player, packet.mode());
         }
     }
 
@@ -2056,6 +2079,12 @@ public class ServerPlayNetworkHandler
         }
 
         this.movedThisTick = false;
+    }
+
+    @Override
+    public void onCustomClickAction(CustomClickActionC2SPacket packet) {
+        NetworkThreadUtils.forceMainThread(packet, this, this.player.getWorld());
+        this.server.handleCustomClickAction(packet.id(), packet.payload());
     }
 
     private void handleMovement(Vec3d movement) {

@@ -331,14 +331,13 @@ public class TestCommand {
             context -> TestFinder.builder().failed(context, BoolArgumentType.getBool(context, "onlyRequiredTests"))
         );
         LiteralArgumentBuilder<ServerCommandSource> literalArgumentBuilder = CommandManager.literal("test")
-            .requires(source -> source.hasPermissionLevel(2))
+            .requires(CommandManager.requirePermissionLevel(2))
             .then(
                 CommandManager.literal("run")
                     .then(
                         testAttemptAndPlacementConfig(
                             CommandManager.argument("tests", RegistrySelectorArgumentType.selector(registryAccess, RegistryKeys.TEST_INSTANCE)),
-                            context -> TestFinder.builder()
-                                .selector(context, RegistrySelectorArgumentType.getEntries(context, "tests", RegistryKeys.TEST_INSTANCE))
+                            context -> TestFinder.builder().selector(context, RegistrySelectorArgumentType.getEntries(context, "tests"))
                         )
                     )
             )
@@ -348,8 +347,7 @@ public class TestCommand {
                         CommandManager.argument("tests", RegistrySelectorArgumentType.selector(registryAccess, RegistryKeys.TEST_INSTANCE))
                             .executes(
                                 context -> start(
-                                    TestFinder.builder()
-                                        .selector(context, RegistrySelectorArgumentType.getEntries(context, "tests", RegistryKeys.TEST_INSTANCE)),
+                                    TestFinder.builder().selector(context, RegistrySelectorArgumentType.getEntries(context, "tests")),
                                     TestAttemptConfig.once(),
                                     0,
                                     8
@@ -361,7 +359,7 @@ public class TestCommand {
                                         context -> start(
                                             TestFinder.builder()
                                                 .repeat(IntegerArgumentType.getInteger(context, "amount"))
-                                                .selector(context, RegistrySelectorArgumentType.getEntries(context, "tests", RegistryKeys.TEST_INSTANCE)),
+                                                .selector(context, RegistrySelectorArgumentType.getEntries(context, "tests")),
                                             TestAttemptConfig.once(),
                                             0,
                                             8
@@ -378,24 +376,14 @@ public class TestCommand {
                 CommandManager.literal("verify")
                     .then(
                         CommandManager.argument("tests", RegistrySelectorArgumentType.selector(registryAccess, RegistryKeys.TEST_INSTANCE))
-                            .executes(
-                                context -> start(
-                                    TestFinder.builder()
-                                        .selector(context, RegistrySelectorArgumentType.getEntries(context, "tests", RegistryKeys.TEST_INSTANCE))
-                                )
-                            )
+                            .executes(context -> start(TestFinder.builder().selector(context, RegistrySelectorArgumentType.getEntries(context, "tests"))))
                     )
             )
             .then(
                 CommandManager.literal("locate")
                     .then(
                         CommandManager.argument("tests", RegistrySelectorArgumentType.selector(registryAccess, RegistryKeys.TEST_INSTANCE))
-                            .executes(
-                                context -> locate(
-                                    TestFinder.builder()
-                                        .selector(context, RegistrySelectorArgumentType.getEntries(context, "tests", RegistryKeys.TEST_INSTANCE))
-                                )
-                            )
+                            .executes(context -> locate(TestFinder.builder().selector(context, RegistrySelectorArgumentType.getEntries(context, "tests"))))
                     )
             )
             .then(CommandManager.literal("resetclosest").executes(context -> reset(TestFinder.builder().nearest(context))))

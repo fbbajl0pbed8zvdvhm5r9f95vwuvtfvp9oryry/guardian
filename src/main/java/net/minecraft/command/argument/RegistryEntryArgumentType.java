@@ -7,13 +7,18 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DynamicOps;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
 import net.minecraft.command.CommandRegistryAccess;
+import net.minecraft.command.CommandSource;
+import net.minecraft.dialog.type.Dialog;
 import net.minecraft.loot.LootTable;
 import net.minecraft.loot.condition.LootCondition;
 import net.minecraft.loot.function.LootFunction;
@@ -49,10 +54,12 @@ public class RegistryEntryArgumentType<T> implements ArgumentType<RegistryEntry<
     private final Optional<? extends RegistryWrapper.Impl<T>> registry;
     private final Codec<T> entryCodec;
     private final PackratParser<RegistryEntryArgumentType.EntryParser<T, NbtElement>> parser;
+    private final RegistryKey<? extends Registry<T>> registryRef;
 
     protected RegistryEntryArgumentType(CommandRegistryAccess registryAccess, RegistryKey<? extends Registry<T>> registry, Codec<T> entryCodec) {
         this.registries = registryAccess;
         this.registry = registryAccess.getOptional(registry);
+        this.registryRef = registry;
         this.entryCodec = entryCodec;
         this.parser = createParser(registry, OPS);
     }
@@ -103,6 +110,14 @@ public class RegistryEntryArgumentType<T> implements ArgumentType<RegistryEntry<
         return getArgument(context, argument);
     }
 
+    public static RegistryEntryArgumentType.DialogArgumentType dialog(CommandRegistryAccess registryAccess) {
+        return new RegistryEntryArgumentType.DialogArgumentType(registryAccess);
+    }
+
+    public static RegistryEntry<Dialog> getDialog(CommandContext<ServerCommandSource> context, String argument) {
+        return getArgument(context, argument);
+    }
+
     private static <T> RegistryEntry<T> getArgument(CommandContext<ServerCommandSource> context, String argument) {
         return context.getArgument(argument, RegistryEntry.class);
     }
@@ -119,8 +134,19 @@ public class RegistryEntryArgumentType<T> implements ArgumentType<RegistryEntry<
     }
 
     @Override
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder suggestionsBuilder) {
+        return CommandSource.listSuggestions(context, suggestionsBuilder, this.registryRef, CommandSource.SuggestedIdType.ELEMENTS);
+    }
+
+    @Override
     public Collection<String> getExamples() {
         return EXAMPLES;
+    }
+
+    public static class DialogArgumentType extends RegistryEntryArgumentType<Dialog> {
+        protected DialogArgumentType(CommandRegistryAccess registryAccess) {
+            super(registryAccess, RegistryKeys.DIALOG, Dialog.CODEC);
+        }
     }
 
     public record DirectParser<T, O>(O value) implements RegistryEntryArgumentType.EntryParser<T, O> {

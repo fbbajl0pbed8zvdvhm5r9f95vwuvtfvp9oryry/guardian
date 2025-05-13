@@ -14,7 +14,6 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
-import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import com.mojang.logging.LogUtils;
@@ -38,7 +37,6 @@ import net.minecraft.block.pattern.CachedBlockPosition;
 import net.minecraft.command.ArgumentGetter;
 import net.minecraft.command.CommandFunctionAction;
 import net.minecraft.command.CommandRegistryAccess;
-import net.minecraft.command.CommandSource;
 import net.minecraft.command.DataCommandObject;
 import net.minecraft.command.ExecutionControl;
 import net.minecraft.command.ExecutionFlags;
@@ -96,7 +94,6 @@ import net.minecraft.nbt.NbtShort;
 import net.minecraft.predicate.NumberRange;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.ReloadableRegistries;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.scoreboard.ReadableScoreboardScore;
 import net.minecraft.scoreboard.ScoreAccess;
@@ -136,18 +133,14 @@ public class ExecuteCommand {
     public static final Dynamic2CommandExceptionType INSTANTIATION_FAILURE_EXCEPTION = new Dynamic2CommandExceptionType(
         (function, message) -> Text.stringifiedTranslatable("commands.execute.function.instantiationFailure", function, message)
     );
-    private static final SuggestionProvider<ServerCommandSource> LOOT_CONDITIONS = (context, builder) -> {
-        ReloadableRegistries.Lookup lookup = context.getSource().getServer().getReloadableRegistries();
-        return CommandSource.suggestIdentifiers(lookup.getIds(RegistryKeys.PREDICATE), builder);
-    };
 
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess commandRegistryAccess) {
         LiteralCommandNode<ServerCommandSource> literalCommandNode = dispatcher.register(
-            CommandManager.literal("execute").requires(source -> source.hasPermissionLevel(2))
+            CommandManager.literal("execute").requires(CommandManager.requirePermissionLevel(2))
         );
         dispatcher.register(
             CommandManager.literal("execute")
-                .requires(source -> source.hasPermissionLevel(2))
+                .requires(CommandManager.requirePermissionLevel(2))
                 .then(CommandManager.literal("run").redirect(dispatcher.getRoot()))
                 .then(addConditionArguments(literalCommandNode, CommandManager.literal("if"), true, commandRegistryAccess))
                 .then(addConditionArguments(literalCommandNode, CommandManager.literal("unless"), false, commandRegistryAccess))
@@ -310,7 +303,7 @@ public class ExecuteCommand {
                     CommandManager.literal("summon")
                         .then(
                             CommandManager.argument("entity", RegistryEntryReferenceArgumentType.registryEntry(commandRegistryAccess, RegistryKeys.ENTITY_TYPE))
-                                .suggests(SuggestionProviders.SUMMONABLE_ENTITIES)
+                                .suggests(SuggestionProviders.cast(SuggestionProviders.SUMMONABLE_ENTITIES))
                                 .redirect(
                                     literalCommandNode,
                                     context -> summon(context.getSource(), RegistryEntryReferenceArgumentType.getSummonableEntityType(context, "entity"))
@@ -705,7 +698,7 @@ public class ExecuteCommand {
                     .then(
                         addConditionLogic(
                             root,
-                            CommandManager.argument("predicate", RegistryEntryArgumentType.lootCondition(commandRegistryAccess)).suggests(LOOT_CONDITIONS),
+                            CommandManager.argument("predicate", RegistryEntryArgumentType.lootCondition(commandRegistryAccess)),
                             positive,
                             context -> testLootCondition(context.getSource(), RegistryEntryArgumentType.getLootCondition(context, "predicate"))
                         )

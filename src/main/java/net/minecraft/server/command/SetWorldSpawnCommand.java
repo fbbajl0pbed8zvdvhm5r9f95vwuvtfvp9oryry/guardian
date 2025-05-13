@@ -12,7 +12,7 @@ public class SetWorldSpawnCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(
             CommandManager.literal("setworldspawn")
-                .requires(source -> source.hasPermissionLevel(2))
+                .requires(CommandManager.requirePermissionLevel(2))
                 .executes(context -> execute(context.getSource(), BlockPos.ofFloored(context.getSource().getPosition()), 0.0F))
                 .then(
                     CommandManager.argument("pos", BlockPosArgumentType.blockPos())

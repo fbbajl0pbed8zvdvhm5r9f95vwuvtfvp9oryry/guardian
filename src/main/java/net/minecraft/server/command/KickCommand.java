@@ -20,7 +20,7 @@ public class KickCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(
             CommandManager.literal("kick")
-                .requires(source -> source.hasPermissionLevel(3))
+                .requires(CommandManager.requirePermissionLevel(3))
                 .then(
                     CommandManager.argument("targets", EntityArgumentType.players())
                         .executes(

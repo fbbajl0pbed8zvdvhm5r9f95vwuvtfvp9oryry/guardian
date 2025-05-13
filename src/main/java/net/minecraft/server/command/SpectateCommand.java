@@ -19,7 +19,7 @@ public class SpectateCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(
             CommandManager.literal("spectate")
-                .requires(source -> source.hasPermissionLevel(2))
+                .requires(CommandManager.requirePermissionLevel(2))
                 .executes(context -> execute(context.getSource(), null, context.getSource().getPlayerOrThrow()))
                 .then(
                     CommandManager.argument("target", EntityArgumentType.entity())

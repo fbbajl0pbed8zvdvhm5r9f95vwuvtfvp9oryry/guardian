@@ -8,6 +8,7 @@ import net.minecraft.network.packet.c2s.common.CommonPongC2SPacket;
 import net.minecraft.network.packet.c2s.common.CustomPayloadC2SPacket;
 import net.minecraft.network.packet.c2s.common.KeepAliveC2SPacket;
 import net.minecraft.network.packet.c2s.common.ResourcePackStatusC2SPacket;
+import net.minecraft.network.packet.s2c.common.ClearDialogS2CPacket;
 import net.minecraft.network.packet.s2c.common.CommonPingS2CPacket;
 import net.minecraft.network.packet.s2c.common.CustomPayloadS2CPacket;
 import net.minecraft.network.packet.s2c.common.CustomReportDetailsS2CPacket;
@@ -17,11 +18,13 @@ import net.minecraft.network.packet.s2c.common.ResourcePackRemoveS2CPacket;
 import net.minecraft.network.packet.s2c.common.ResourcePackSendS2CPacket;
 import net.minecraft.network.packet.s2c.common.ServerLinksS2CPacket;
 import net.minecraft.network.packet.s2c.common.ServerTransferS2CPacket;
+import net.minecraft.network.packet.s2c.common.ShowDialogS2CPacket;
 import net.minecraft.network.packet.s2c.common.StoreCookieS2CPacket;
 import net.minecraft.network.packet.s2c.common.SynchronizeTagsS2CPacket;
 import net.minecraft.util.Identifier;
 
 public class CommonPackets {
+    public static final PacketType<ClearDialogS2CPacket> CLEAR_DIALOG = s2c("clear_dialog");
     public static final PacketType<CustomPayloadS2CPacket> CUSTOM_PAYLOAD_S2C = s2c("custom_payload");
     public static final PacketType<CustomReportDetailsS2CPacket> CUSTOM_REPORT_DETAILS = s2c("custom_report_details");
     public static final PacketType<DisconnectS2CPacket> DISCONNECT = s2c("disconnect");
@@ -30,6 +33,7 @@ public class CommonPackets {
     public static final PacketType<ResourcePackRemoveS2CPacket> RESOURCE_PACK_POP = s2c("resource_pack_pop");
     public static final PacketType<ResourcePackSendS2CPacket> RESOURCE_PACK_PUSH = s2c("resource_pack_push");
     public static final PacketType<ServerLinksS2CPacket> SERVER_LINKS = s2c("server_links");
+    public static final PacketType<ShowDialogS2CPacket> SHOW_DIALOG = s2c("show_dialog");
     public static final PacketType<StoreCookieS2CPacket> STORE_COOKIE = s2c("store_cookie");
     public static final PacketType<ServerTransferS2CPacket> TRANSFER = s2c("transfer");
     public static final PacketType<SynchronizeTagsS2CPacket> UPDATE_TAGS = s2c("update_tags");

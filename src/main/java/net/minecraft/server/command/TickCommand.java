@@ -18,7 +18,7 @@ public class TickCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(
             CommandManager.literal("tick")
-                .requires(source -> source.hasPermissionLevel(3))
+                .requires(CommandManager.requirePermissionLevel(3))
                 .then(CommandManager.literal("query").executes(context -> executeQuery(context.getSource())))
                 .then(
                     CommandManager.literal("rate")

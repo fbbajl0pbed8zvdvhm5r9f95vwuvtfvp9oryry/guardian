@@ -17,7 +17,7 @@ import net.minecraft.client.gui.widget.TextWidget;
 import net.minecraft.client.gui.widget.ThreePartsLayoutWidget;
 import net.minecraft.client.realms.ServiceQuality;
 import net.minecraft.client.realms.dto.RealmsRegion;
-import net.minecraft.client.realms.dto.RealmsRegionSelectionPreference;
+import net.minecraft.client.realms.dto.RegionSelectionMethod;
 import net.minecraft.client.realms.gui.screen.tab.RealmsSettingsTab;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
@@ -29,7 +29,7 @@ public class RealmsRegionPreferenceScreen extends Screen {
     private static final int field_60254 = 8;
     private final ThreePartsLayoutWidget layout = new ThreePartsLayoutWidget(this);
     private final Screen parent;
-    private final BiConsumer<RealmsRegionSelectionPreference.SelectionMethod, RealmsRegion> onRegionChanged;
+    private final BiConsumer<RegionSelectionMethod, RealmsRegion> onRegionChanged;
     final Map<RealmsRegion, ServiceQuality> availableRegions;
     @Nullable
     private RealmsRegionPreferenceScreen.RegionListWidget regionList;
@@ -39,7 +39,7 @@ public class RealmsRegionPreferenceScreen extends Screen {
 
     public RealmsRegionPreferenceScreen(
         Screen parent,
-        BiConsumer<RealmsRegionSelectionPreference.SelectionMethod, RealmsRegion> onRegionChanged,
+        BiConsumer<RegionSelectionMethod, RealmsRegion> onRegionChanged,
         Map<RealmsRegion, ServiceQuality> availableRegions,
         RealmsSettingsTab.Region textSupplier
     ) {
@@ -89,12 +89,12 @@ public class RealmsRegionPreferenceScreen extends Screen {
     class RegionListWidget extends AlwaysSelectedEntryListWidget<RealmsRegionPreferenceScreen.RegionListWidget.RegionEntry> {
         RegionListWidget() {
             super(RealmsRegionPreferenceScreen.this.client, RealmsRegionPreferenceScreen.this.width, RealmsRegionPreferenceScreen.this.height - 77, 40, 16);
-            this.addEntry(new RealmsRegionPreferenceScreen.RegionListWidget.RegionEntry(RealmsRegionSelectionPreference.SelectionMethod.AUTOMATIC_PLAYER, null));
-            this.addEntry(new RealmsRegionPreferenceScreen.RegionListWidget.RegionEntry(RealmsRegionSelectionPreference.SelectionMethod.AUTOMATIC_OWNER, null));
+            this.addEntry(new RealmsRegionPreferenceScreen.RegionListWidget.RegionEntry(RegionSelectionMethod.AUTOMATIC_PLAYER, null));
+            this.addEntry(new RealmsRegionPreferenceScreen.RegionListWidget.RegionEntry(RegionSelectionMethod.AUTOMATIC_OWNER, null));
             RealmsRegionPreferenceScreen.this.availableRegions
                 .keySet()
                 .stream()
-                .map(region -> new RealmsRegionPreferenceScreen.RegionListWidget.RegionEntry(RealmsRegionSelectionPreference.SelectionMethod.MANUAL, region))
+                .map(region -> new RealmsRegionPreferenceScreen.RegionListWidget.RegionEntry(RegionSelectionMethod.MANUAL, region))
                 .forEach(entry -> this.addEntry(entry));
         }
 
@@ -112,13 +112,13 @@ public class RealmsRegionPreferenceScreen extends Screen {
             final RealmsSettingsTab.Region region;
             private final Text name;
 
-            public RegionEntry(final RealmsRegionSelectionPreference.SelectionMethod selectionMethod, @Nullable final RealmsRegion region) {
+            public RegionEntry(final RegionSelectionMethod selectionMethod, @Nullable final RealmsRegion region) {
                 this(new RealmsSettingsTab.Region(selectionMethod, region));
             }
 
             public RegionEntry(final RealmsSettingsTab.Region region) {
                 this.region = region;
-                if (region.preference() == RealmsRegionSelectionPreference.SelectionMethod.MANUAL) {
+                if (region.preference() == RegionSelectionMethod.MANUAL) {
                     if (region.region() != null) {
                         this.name = Text.translatable(region.region().translationKey);
                     } else {

@@ -10,7 +10,7 @@ import net.minecraft.world.GameRules;
 public class GameRuleCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess commandRegistryAccess) {
         final LiteralArgumentBuilder<ServerCommandSource> literalArgumentBuilder = CommandManager.literal("gamerule")
-            .requires(source -> source.hasPermissionLevel(2));
+            .requires(CommandManager.requirePermissionLevel(2));
         new GameRules(commandRegistryAccess.getEnabledFeatures())
             .accept(
                 new GameRules.Visitor() {

@@ -149,9 +149,8 @@ public class DeathScreen extends Screen {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (this.message != null && mouseY > 85.0 && mouseY < 85 + 9) {
             Style style = this.getTextComponentUnderMouse((int)mouseX);
-            if (style != null && style.getClickEvent() != null && style.getClickEvent().getAction() == ClickEvent.Action.OPEN_URL) {
-                this.handleTextClick(style);
-                return false;
+            if (style != null && style.getClickEvent() instanceof ClickEvent.OpenUrl openUrl) {
+                return handleOpenUri(this.client, this, openUrl.uri());
             }
         }
 

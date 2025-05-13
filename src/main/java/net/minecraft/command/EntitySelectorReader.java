@@ -115,7 +115,7 @@ public class EntitySelectorReader {
     }
 
     public static <S> boolean shouldAllowAtSelectors(S source) {
-        return source instanceof CommandSource commandSource && commandSource.hasPermissionLevel(2);
+        return source instanceof PermissionLevelSource permissionLevelSource && permissionLevelSource.hasElevatedPermissions();
     }
 
     public EntitySelector build() {

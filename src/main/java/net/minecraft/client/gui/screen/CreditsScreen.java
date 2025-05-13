@@ -21,6 +21,7 @@ import net.minecraft.client.render.block.entity.EndPortalBlockEntityRenderer;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.client.texture.TextureSetup;
 import net.minecraft.client.util.NarratorManager;
+import net.minecraft.screen.ScreenTexts;
 import net.minecraft.sound.MusicSound;
 import net.minecraft.sound.MusicType;
 import net.minecraft.text.OrderedText;
@@ -50,6 +51,7 @@ public class CreditsScreen extends Screen {
     private final Runnable finishAction;
     private float time;
     private List<OrderedText> credits;
+    private List<Text> narratedCredits;
     private IntSet centeredLines;
     private int creditsHeight;
     private boolean spaceKeyPressed;
@@ -132,6 +134,7 @@ public class CreditsScreen extends Screen {
     protected void init() {
         if (this.credits == null) {
             this.credits = Lists.newArrayList();
+            this.narratedCredits = Lists.newArrayList();
             this.centeredLines = new IntOpenHashSet();
             if (this.endCredits) {
                 this.load(END_POEM_TEXT_LOCATION, this::readPoem);
@@ -144,6 +147,11 @@ public class CreditsScreen extends Screen {
 
             this.creditsHeight = this.credits.size() * 12;
         }
+    }
+
+    @Override
+    public Text getNarratedTitle() {
+        return ScreenTexts.joinSentences(this.narratedCredits.toArray(Text[]::new));
     }
 
     private void load(Identifier fileLocation, CreditsScreen.CreditsReader reader) {
@@ -182,9 +190,9 @@ public class CreditsScreen extends Screen {
         for (JsonElement jsonElement : JsonHelper.deserializeArray(reader)) {
             JsonObject jsonObject = jsonElement.getAsJsonObject();
             String string = jsonObject.get("section").getAsString();
-            this.addText(SEPARATOR_LINE, true);
-            this.addText(Text.literal(string).formatted(Formatting.YELLOW), true);
-            this.addText(SEPARATOR_LINE, true);
+            this.addText(SEPARATOR_LINE, true, false);
+            this.addText(Text.literal(string).formatted(Formatting.YELLOW), true, true);
+            this.addText(SEPARATOR_LINE, true, false);
             this.addEmptyLine();
             this.addEmptyLine();
 
@@ -192,7 +200,7 @@ public class CreditsScreen extends Screen {
                 JsonObject jsonObject2 = jsonElement2.getAsJsonObject();
                 String string2 = jsonObject2.get("discipline").getAsString();
                 if (StringUtils.isNotEmpty(string2)) {
-                    this.addText(Text.literal(string2).formatted(Formatting.YELLOW), true);
+                    this.addText(Text.literal(string2).formatted(Formatting.YELLOW), true, true);
                     this.addEmptyLine();
                     this.addEmptyLine();
                 }
@@ -201,11 +209,11 @@ public class CreditsScreen extends Screen {
                     JsonObject jsonObject3 = jsonElement3.getAsJsonObject();
                     String string3 = jsonObject3.get("title").getAsString();
                     JsonArray jsonArray4 = jsonObject3.getAsJsonArray("names");
-                    this.addText(Text.literal(string3).formatted(Formatting.GRAY), false);
+                    this.addText(Text.literal(string3).formatted(Formatting.GRAY), false, true);
 
                     for (JsonElement jsonElement4 : jsonArray4) {
                         String string4 = jsonElement4.getAsString();
-                        this.addText(Text.literal("           ").append(string4).formatted(Formatting.WHITE), false);
+                        this.addText(Text.literal("           ").append(string4).formatted(Formatting.WHITE), false, true);
                     }
 
                     this.addEmptyLine();
@@ -217,18 +225,24 @@ public class CreditsScreen extends Screen {
 
     private void addEmptyLine() {
         this.credits.add(OrderedText.EMPTY);
+        this.narratedCredits.add(ScreenTexts.EMPTY);
     }
 
     private void addText(String text) {
-        this.credits.addAll(this.client.textRenderer.wrapLines(Text.literal(text), 256));
+        Text text2 = Text.literal(text);
+        this.credits.addAll(this.client.textRenderer.wrapLines(text2, 256));
+        this.narratedCredits.add(text2);
     }
 
-    private void addText(Text text, boolean centered) {
+    private void addText(Text text, boolean centered, boolean narrate) {
         if (centered) {
             this.centeredLines.add(this.credits.size());
         }
 
         this.credits.add(text.asOrderedText());
+        if (narrate) {
+            this.narratedCredits.add(text);
+        }
     }
 
     @Override

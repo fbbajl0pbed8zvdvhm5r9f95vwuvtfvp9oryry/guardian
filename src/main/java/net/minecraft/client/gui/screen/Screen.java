@@ -35,6 +35,7 @@ import net.minecraft.client.util.InputUtil;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.tooltip.TooltipType;
+import net.minecraft.network.packet.c2s.play.CustomClickActionC2SPacket;
 import net.minecraft.sound.MusicSound;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.Style;
@@ -251,61 +252,81 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
     protected void insertText(String text, boolean override) {
     }
 
-    public boolean handleTextClick(@Nullable Style style) {
-        if (style == null) {
-            return false;
-        }
-
+    public boolean handleTextClick(Style style) {
         ClickEvent clickEvent = style.getClickEvent();
         if (hasShiftDown()) {
             if (style.getInsertion() != null) {
                 this.insertText(style.getInsertion(), false);
             }
         } else if (clickEvent != null) {
-            switch (clickEvent) {
-                case ClickEvent.OpenUrl(URI uRI):
-                    if (!this.client.options.getChatLinks().getValue()) {
-                        return false;
-                    }
-
-                    if (this.client.options.getChatLinksPrompt().getValue()) {
-                        this.client.setScreen(new ConfirmLinkScreen(confirmed -> {
-                            if (confirmed) {
-                                Util.getOperatingSystem().open(uRI);
-                            }
-
-                            this.client.setScreen(this);
-                        }, uRI.toString(), false));
-                    } else {
-                        Util.getOperatingSystem().open(uRI);
-                    }
-                    break;
-                case ClickEvent.OpenFile openFile:
-                    Util.getOperatingSystem().open(openFile.file());
-                    break;
-                case ClickEvent.SuggestCommand(String string):
-                    this.insertText(string, true);
-                    break;
-                case ClickEvent.RunCommand(String string2):
-                    if (string2.startsWith("/")) {
-                        string2 = string2.substring(1);
-                    }
-
-                    if (!this.client.player.networkHandler.sendCommand(string2)) {
-                        LOGGER.error("Not allowed to run command with signed argument from click event: '{}'", string2);
-                    }
-                    break;
-                case ClickEvent.CopyToClipboard(String string3):
-                    this.client.keyboard.setClipboard(string3);
-                    break;
-                default:
-                    LOGGER.error("Don't know how to handle {}", clickEvent);
-            }
-
-            return true;
+            return this.handleClickEvent(clickEvent);
         }
 
         return false;
+    }
+
+    protected boolean handleClickEvent(ClickEvent clickEvent) {
+        return handleClickEvent(clickEvent, this.client, this);
+    }
+
+    protected static boolean handleClickEvent(ClickEvent clickEvent, MinecraftClient client, @Nullable Screen screen) {
+        switch (clickEvent) {
+            case ClickEvent.OpenUrl(URI uRI):
+                handleOpenUri(client, screen, uRI);
+                break;
+            case ClickEvent.OpenFile openFile:
+                Util.getOperatingSystem().open(openFile.file());
+                break;
+            case ClickEvent.SuggestCommand(String string):
+                if (screen != null) {
+                    screen.insertText(string, true);
+                }
+                break;
+            case ClickEvent.RunCommand(String string2):
+                handleRunCommand(client, string2, false);
+                break;
+            case ClickEvent.ShowDialog showDialog:
+                client.player.openDialog(showDialog.dialog());
+                break;
+            case ClickEvent.Custom custom:
+                client.player.networkHandler.sendPacket(new CustomClickActionC2SPacket(custom.id(), custom.payload()));
+                break;
+            case ClickEvent.CopyToClipboard(String string3):
+                client.keyboard.setClipboard(string3);
+                break;
+            default:
+                LOGGER.error("Don't know how to handle {}", clickEvent);
+        }
+
+        return true;
+    }
+
+    protected static boolean handleOpenUri(MinecraftClient client, @Nullable Screen screen, URI uri) {
+        if (!client.options.getChatLinks().getValue()) {
+            return false;
+        }
+
+        if (client.options.getChatLinksPrompt().getValue()) {
+            client.setScreen(new ConfirmLinkScreen(confirmed -> {
+                if (confirmed) {
+                    Util.getOperatingSystem().open(uri);
+                }
+
+                client.setScreen(screen);
+            }, uri.toString(), false));
+        } else {
+            Util.getOperatingSystem().open(uri);
+        }
+
+        return true;
+    }
+
+    protected static void handleRunCommand(MinecraftClient client, String command, boolean closeScreenOnRun) {
+        if (command.startsWith("/")) {
+            command = command.substring(1);
+        }
+
+        client.player.networkHandler.runClickEventCommand(command, closeScreenOnRun);
     }
 
     public final void init(MinecraftClient client, int width, int height) {

@@ -93,7 +93,12 @@ public abstract class BlockAttachedEntity extends Entity {
 
     @Override
     public boolean isImmuneToExplosion(Explosion explosion) {
-        return explosion.preservesDecorativeEntities() ? super.isImmuneToExplosion(explosion) : true;
+        Entity entity = explosion.getEntity();
+        if (entity != null && entity.isTouchingWater()) {
+            return true;
+        } else {
+            return explosion.preservesDecorativeEntities() ? super.isImmuneToExplosion(explosion) : true;
+        }
     }
 
     @Override

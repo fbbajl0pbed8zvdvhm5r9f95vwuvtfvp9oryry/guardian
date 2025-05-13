@@ -7,9 +7,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.component.ComponentType;
 import net.minecraft.component.ComponentsAccess;
 import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.EnchantmentEffectComponentTypes;
 import net.minecraft.component.type.FoodComponent;
-import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityStatuses;
 import net.minecraft.entity.EntityType;
@@ -460,6 +458,11 @@ public class WolfEntity extends TameableEntity implements Angerable {
     }
 
     @Override
+    protected boolean canRemoveSaddle(PlayerEntity player) {
+        return this.isOwner(player);
+    }
+
+    @Override
     public ActionResult interactMob(PlayerEntity player, Hand hand) {
         ItemStack itemStack = player.getStackInHand(hand);
         Item item = itemStack.getItem();
@@ -479,45 +482,29 @@ public class WolfEntity extends TameableEntity implements Angerable {
                     return ActionResult.SUCCESS;
                 }
 
-                if (!itemStack.isOf(Items.SHEARS)
-                    || !this.isOwner(player)
-                    || !this.isWearingBodyArmor()
-                    || EnchantmentHelper.hasAnyEnchantmentsWith(this.getBodyArmor(), EnchantmentEffectComponentTypes.PREVENT_ARMOR_CHANGE)
-                        && !player.isCreative()) {
-                    if (this.isInSittingPose()
-                        && this.isWearingBodyArmor()
-                        && this.isOwner(player)
-                        && this.getBodyArmor().isDamaged()
-                        && this.getBodyArmor().canRepairWith(itemStack)) {
-                        itemStack.decrement(1);
-                        this.playSoundIfNotSilent(SoundEvents.ITEM_WOLF_ARMOR_REPAIR);
-                        ItemStack itemStack3 = this.getBodyArmor();
-                        int i = (int)(itemStack3.getMaxDamage() * 0.125F);
-                        itemStack3.setDamage(Math.max(0, itemStack3.getDamage() - i));
-                        return ActionResult.SUCCESS;
-                    }
-
-                    ActionResult actionResult = super.interactMob(player, hand);
-                    if (!actionResult.isAccepted() && this.isOwner(player)) {
-                        this.setSitting(!this.isSitting());
-                        this.jumping = false;
-                        this.navigation.stop();
-                        this.setTarget(null);
-                        return ActionResult.SUCCESS.noIncrementStat();
-                    }
-
-                    return actionResult;
+                if (this.isInSittingPose()
+                    && this.isWearingBodyArmor()
+                    && this.isOwner(player)
+                    && this.getBodyArmor().isDamaged()
+                    && this.getBodyArmor().canRepairWith(itemStack)) {
+                    itemStack.decrement(1);
+                    this.playSoundIfNotSilent(SoundEvents.ITEM_WOLF_ARMOR_REPAIR);
+                    ItemStack itemStack2 = this.getBodyArmor();
+                    int i = (int)(itemStack2.getMaxDamage() * 0.125F);
+                    itemStack2.setDamage(Math.max(0, itemStack2.getDamage() - i));
+                    return ActionResult.SUCCESS;
                 }
 
-                itemStack.damage(1, player, getSlotForHand(hand));
-                this.playSoundIfNotSilent(SoundEvents.ITEM_ARMOR_UNEQUIP_WOLF);
-                ItemStack itemStack2 = this.getBodyArmor();
-                this.equipBodyArmor(ItemStack.EMPTY);
-                if (this.getWorld() instanceof ServerWorld serverWorld) {
-                    this.dropStack(serverWorld, itemStack2);
+                ActionResult actionResult = super.interactMob(player, hand);
+                if (!actionResult.isAccepted() && this.isOwner(player)) {
+                    this.setSitting(!this.isSitting());
+                    this.jumping = false;
+                    this.navigation.stop();
+                    this.setTarget(null);
+                    return ActionResult.SUCCESS.noIncrementStat();
                 }
 
-                return ActionResult.SUCCESS;
+                return actionResult;
             }
 
             DyeColor dyeColor = dyeItem.getColor();

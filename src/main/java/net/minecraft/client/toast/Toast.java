@@ -32,6 +32,14 @@ public interface Toast {
         return TYPE;
     }
 
+    default float getXPos(int scaledWindowWidth, float visibleWidthPortion) {
+        return scaledWindowWidth - this.getWidth() * visibleWidthPortion;
+    }
+
+    default float getYPos(int topIndex) {
+        return topIndex * this.getHeight();
+    }
+
     default int getWidth() {
         return 160;
     }

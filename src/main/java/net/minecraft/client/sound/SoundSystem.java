@@ -116,13 +116,7 @@ public class SoundSystem {
             } else {
                 this.sources.forEach((source, sourceManager) -> {
                     float f = this.getAdjustedVolume(source);
-                    sourceManager.run(sourcex -> {
-                        if (f <= 0.0F) {
-                            sourcex.stop();
-                        } else {
-                            sourcex.setVolume(f);
-                        }
-                    });
+                    sourceManager.run(sourcex -> sourcex.setVolume(f));
                 });
             }
         }
@@ -221,6 +215,8 @@ public class SoundSystem {
 
         if (!paused) {
             this.tick();
+        } else {
+            this.tickPaused();
         }
 
         this.channel.tick();
@@ -260,11 +256,7 @@ public class SoundSystem {
             Entry<SoundInstance, Channel.SourceManager> entry = iterator.next();
             Channel.SourceManager sourceManager2 = entry.getValue();
             SoundInstance soundInstance = entry.getKey();
-            float h = this.settings.getSoundVolume(soundInstance.getCategory());
-            if (h <= 0.0F) {
-                sourceManager2.run(Source::stop);
-                iterator.remove();
-            } else if (sourceManager2.isStopped()) {
+            if (sourceManager2.isStopped()) {
                 int i = this.soundEndTicks.get(soundInstance);
                 if (i <= this.ticks) {
                     if (shouldDelayRepeat(soundInstance)) {
@@ -277,7 +269,7 @@ public class SoundSystem {
 
                     try {
                         this.sounds.remove(soundInstance.getCategory(), soundInstance);
-                    } catch (RuntimeException var8) {
+                    } catch (RuntimeException var7) {
                     }
 
                     if (soundInstance instanceof TickableSoundInstance) {
@@ -299,6 +291,22 @@ public class SoundSystem {
 
                 this.play(soundInstance2);
                 iterator2.remove();
+            }
+        }
+    }
+
+    private void tickPaused() {
+        Iterator<Entry<SoundInstance, Channel.SourceManager>> iterator = this.sources.entrySet().iterator();
+
+        while (iterator.hasNext()) {
+            Entry<SoundInstance, Channel.SourceManager> entry = iterator.next();
+            Channel.SourceManager sourceManager = entry.getValue();
+            SoundInstance soundInstance = entry.getKey();
+            if (soundInstance.getCategory() == SoundCategory.MUSIC && sourceManager.isStopped()) {
+                iterator.remove();
+                LOGGER.debug(MARKER, "Removed channel {} because it's not playing anymore", sourceManager);
+                this.soundEndTicks.remove(soundInstance);
+                this.sounds.remove(soundInstance.getCategory(), soundInstance);
             }
         }
     }
@@ -359,7 +367,7 @@ public class SoundSystem {
                                     }
                                 }
 
-                                if (this.listener.getVolume() <= 0.0F) {
+                                if (this.listener.getVolume() <= 0.0F && soundCategory != SoundCategory.MUSIC) {
                                     LOGGER.debug(MARKER, "Skipped playing soundEvent: {}, master volume was zero", identifier);
                                 } else {
                                     boolean bl2 = shouldRepeatInstantly(sound);
@@ -434,9 +442,13 @@ public class SoundSystem {
         return MathHelper.clamp(volume * this.getSoundVolume(category), 0.0F, 1.0F);
     }
 
-    public void pauseAll() {
+    public void pauseAllExcept(SoundCategory... categories) {
         if (this.started) {
-            this.channel.execute(sources -> sources.forEach(Source::pause));
+            for (Entry<SoundInstance, Channel.SourceManager> entry : this.sources.entrySet()) {
+                if (!List.of(categories).contains(entry.getKey().getCategory())) {
+                    entry.getValue().run(Source::pause);
+                }
+            }
         }
     }
 

@@ -17,7 +17,6 @@ import net.minecraft.component.type.WrittenBookContentComponent;
 import net.minecraft.item.ItemStack;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.ClickEvent;
-import net.minecraft.text.MutableText;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.StringVisitable;
 import net.minecraft.text.Style;
@@ -33,7 +32,7 @@ public class BookScreen extends Screen {
     public static final int field_32330 = 30;
     private static final int field_52807 = 256;
     private static final int field_52808 = 256;
-    private static final MutableText TITLE_TEXT = Text.translatable("book.view.title");
+    private static final Text TITLE_TEXT = Text.translatable("book.view.title");
     public static final BookScreen.Contents EMPTY_PROVIDER = new BookScreen.Contents(List.of());
     public static final Identifier BOOK_TEXTURE = Identifier.ofVanilla("textures/gui/book.png");
     protected static final int MAX_TEXT_WIDTH = 114;
@@ -202,20 +201,15 @@ public class BookScreen extends Screen {
     }
 
     @Override
-    public boolean handleTextClick(Style style) {
-        ClickEvent clickEvent = style.getClickEvent();
-        if (clickEvent == null) {
-            return false;
-        } else if (clickEvent instanceof ClickEvent.ChangePage(int i)) {
-            return this.jumpToPage(i - 1);
-        } else {
-            boolean bl = super.handleTextClick(style);
-            if (bl && clickEvent.getAction() == ClickEvent.Action.RUN_COMMAND) {
-                this.closeScreen();
+    protected boolean handleClickEvent(ClickEvent clickEvent) {
+        return switch (clickEvent) {
+            case ClickEvent.ChangePage(int i) -> this.jumpToPage(i - 1);
+            case ClickEvent.RunCommand(String string) -> {
+                handleRunCommand(this.client, string, true);
+                yield true;
             }
-
-            return bl;
-        }
+            default -> handleClickEvent(clickEvent, this.client, this);
+        };
     }
 
     protected void closeScreen() {

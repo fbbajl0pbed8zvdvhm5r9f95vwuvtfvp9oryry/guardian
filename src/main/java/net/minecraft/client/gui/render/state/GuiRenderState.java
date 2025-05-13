@@ -158,8 +158,7 @@ public class GuiRenderState {
         MutableInt mutableInt = new MutableInt(0);
         this.forEachLayer(layer -> {
             if (layer.simpleElementRenderStates != null) {
-                mutableInt.increment();
-                int i = mutableInt.intValue();
+                int i = mutableInt.incrementAndGet();
 
                 for (SimpleGuiElementRenderState simpleGuiElementRenderState : layer.simpleElementRenderStates) {
                     simpleElementStateConsumer.accept(simpleGuiElementRenderState, i);

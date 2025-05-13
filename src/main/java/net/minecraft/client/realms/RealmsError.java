@@ -121,6 +121,8 @@ public interface RealmsError {
     record SimpleHttpError(int httpCode, @Nullable Text payload) implements RealmsError {
         public static final RealmsError.SimpleHttpError SERVICE_BUSY = new RealmsError.SimpleHttpError(429, Text.translatable("mco.errorMessage.serviceBusy"));
         public static final Text RETRY_TEXT = Text.translatable("mco.errorMessage.retry");
+        public static final String BODY_HTML_OPENING_TAG = "<body>";
+        public static final String BODY_HTML_CLOSING_TAG = "</body>";
 
         public static RealmsError.SimpleHttpError unknownCompatibility(String response) {
             return new RealmsError.SimpleHttpError(500, Text.translatable("mco.errorMessage.realmsService.unknownCompatibility", response));
@@ -139,6 +141,17 @@ public interface RealmsError {
         }
 
         public static RealmsError.SimpleHttpError statusCodeOnly(int statusCode) {
+            return new RealmsError.SimpleHttpError(statusCode, null);
+        }
+
+        public static RealmsError.SimpleHttpError unreadableHtmlBody(int statusCode, String html) {
+            int i = html.indexOf("<body>");
+            int j = html.indexOf("</body>");
+            if (i >= 0 && j > i) {
+                return new RealmsError.SimpleHttpError(statusCode, Text.literal(html.substring(i + "<body>".length(), j).trim()));
+            }
+
+            LOGGER.error("Got an error with an unreadable html body {}", html);
             return new RealmsError.SimpleHttpError(statusCode, null);
         }
 

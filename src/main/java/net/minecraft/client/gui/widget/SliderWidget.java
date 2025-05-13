@@ -25,6 +25,7 @@ public abstract class SliderWidget extends ClickableWidget {
     private static final Identifier HANDLE_TEXTURE = Identifier.ofVanilla("widget/slider_handle");
     private static final Identifier HANDLE_HIGHLIGHTED_TEXTURE = Identifier.ofVanilla("widget/slider_handle_highlighted");
     protected static final int field_43054 = 2;
+    public static final int field_60708 = 20;
     private static final int field_41790 = 8;
     private static final int field_41789 = 4;
     protected double value;

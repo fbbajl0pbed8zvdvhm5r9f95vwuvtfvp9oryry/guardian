@@ -13,7 +13,7 @@ import net.minecraft.util.math.ColorHelper;
 
 @Environment(EnvType.CLIENT)
 public class NarratedMultilineTextWidget extends MultilineTextWidget {
-    private static final int DEFAULT_MARGIN = 4;
+    public static final int DEFAULT_MARGIN = 4;
     private final boolean alwaysShowBorders;
     private final boolean fillBackground;
     private final int margin;

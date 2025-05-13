@@ -74,7 +74,7 @@ public class FunctionCommand {
 
         dispatcher.register(
             CommandManager.literal("function")
-                .requires(source -> source.hasPermissionLevel(2))
+                .requires(CommandManager.requirePermissionLevel(2))
                 .then(
                     CommandManager.argument("name", CommandFunctionArgumentType.commandFunction())
                         .suggests(SUGGESTION_PROVIDER)

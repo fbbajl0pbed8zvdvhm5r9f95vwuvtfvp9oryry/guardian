@@ -38,6 +38,7 @@ import net.minecraft.component.Component;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.MapIdComponent;
 import net.minecraft.component.type.WrittenBookContentComponent;
+import net.minecraft.dialog.type.Dialog;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityPose;
@@ -82,6 +83,7 @@ import net.minecraft.network.message.MessageType;
 import net.minecraft.network.message.SentMessage;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.c2s.common.SyncedClientOptions;
+import net.minecraft.network.packet.s2c.common.ShowDialogS2CPacket;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.BlockUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.CloseScreenS2CPacket;
@@ -1236,6 +1238,11 @@ public class ServerPlayerEntity extends PlayerEntity {
     public void openEditSignScreen(SignBlockEntity sign, boolean front) {
         this.networkHandler.sendPacket(new BlockUpdateS2CPacket(this.getWorld(), sign.getPos()));
         this.networkHandler.sendPacket(new SignEditorOpenS2CPacket(sign.getPos(), front));
+    }
+
+    @Override
+    public void openDialog(RegistryEntry<Dialog> dialog) {
+        this.networkHandler.sendPacket(new ShowDialogS2CPacket(dialog));
     }
 
     private void incrementScreenHandlerSyncId() {

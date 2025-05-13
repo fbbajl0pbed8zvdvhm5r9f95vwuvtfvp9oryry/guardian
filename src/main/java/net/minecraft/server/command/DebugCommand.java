@@ -46,12 +46,12 @@ public class DebugCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(
             CommandManager.literal("debug")
-                .requires(source -> source.hasPermissionLevel(3))
+                .requires(CommandManager.requirePermissionLevel(3))
                 .then(CommandManager.literal("start").executes(context -> executeStart(context.getSource())))
                 .then(CommandManager.literal("stop").executes(context -> executeStop(context.getSource())))
                 .then(
                     CommandManager.literal("function")
-                        .requires(source -> source.hasPermissionLevel(3))
+                        .requires(CommandManager.requirePermissionLevel(3))
                         .then(
                             CommandManager.argument("name", CommandFunctionArgumentType.commandFunction())
                                 .suggests(FunctionCommand.SUGGESTION_PROVIDER)

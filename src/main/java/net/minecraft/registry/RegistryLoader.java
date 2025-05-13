@@ -23,6 +23,7 @@ import java.util.stream.Collectors;
 import net.minecraft.block.entity.BannerPattern;
 import net.minecraft.block.jukebox.JukeboxSong;
 import net.minecraft.block.spawner.TrialSpawnerConfig;
+import net.minecraft.dialog.type.Dialog;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.provider.EnchantmentProvider;
 import net.minecraft.entity.damage.DamageType;
@@ -116,7 +117,8 @@ public class RegistryLoader {
         new RegistryLoader.Entry<>(RegistryKeys.JUKEBOX_SONG, JukeboxSong.CODEC),
         new RegistryLoader.Entry<>(RegistryKeys.INSTRUMENT, Instrument.CODEC),
         new RegistryLoader.Entry<>(RegistryKeys.TEST_ENVIRONMENT, TestEnvironmentDefinition.CODEC),
-        new RegistryLoader.Entry<>(RegistryKeys.TEST_INSTANCE, TestInstance.CODEC)
+        new RegistryLoader.Entry<>(RegistryKeys.TEST_INSTANCE, TestInstance.CODEC),
+        new RegistryLoader.Entry<>(RegistryKeys.DIALOG, Dialog.CODEC)
     );
     public static final List<RegistryLoader.Entry<?>> DIMENSION_REGISTRIES = List.of(new RegistryLoader.Entry<>(RegistryKeys.DIMENSION, DimensionOptions.CODEC));
     public static final List<RegistryLoader.Entry<?>> SYNCED_REGISTRIES = List.of(
@@ -139,7 +141,8 @@ public class RegistryLoader {
         new RegistryLoader.Entry<>(RegistryKeys.JUKEBOX_SONG, JukeboxSong.CODEC),
         new RegistryLoader.Entry<>(RegistryKeys.INSTRUMENT, Instrument.CODEC),
         new RegistryLoader.Entry<>(RegistryKeys.TEST_ENVIRONMENT, TestEnvironmentDefinition.CODEC),
-        new RegistryLoader.Entry<>(RegistryKeys.TEST_INSTANCE, TestInstance.CODEC)
+        new RegistryLoader.Entry<>(RegistryKeys.TEST_INSTANCE, TestInstance.CODEC),
+        new RegistryLoader.Entry<>(RegistryKeys.DIALOG, Dialog.CODEC)
     );
 
     public static DynamicRegistryManager.Immutable loadFromResource(

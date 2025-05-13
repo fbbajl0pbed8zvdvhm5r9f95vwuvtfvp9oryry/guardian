@@ -7,6 +7,9 @@ import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.data.DataTracker;
+import net.minecraft.entity.data.TrackedData;
+import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.BlockMirror;
@@ -21,7 +24,8 @@ import org.apache.commons.lang3.Validate;
 
 public abstract class AbstractDecorationEntity extends BlockAttachedEntity {
     protected static final Predicate<Entity> PREDICATE = entity -> entity instanceof AbstractDecorationEntity;
-    protected Direction facing = Direction.SOUTH;
+    private static final TrackedData<Direction> FACING = DataTracker.registerData(AbstractDecorationEntity.class, TrackedDataHandlerRegistry.FACING);
+    private static final Direction DEFAULT_FACING = Direction.SOUTH;
 
     protected AbstractDecorationEntity(EntityType<? extends AbstractDecorationEntity> entityType, World world) {
         super(entityType, world);
@@ -32,21 +36,44 @@ public abstract class AbstractDecorationEntity extends BlockAttachedEntity {
         this.attachedBlockPos = pos;
     }
 
+    @Override
+    protected void initDataTracker(DataTracker.Builder builder) {
+        builder.add(FACING, DEFAULT_FACING);
+    }
+
+    @Override
+    public void onTrackedDataSet(TrackedData<?> data) {
+        super.onTrackedDataSet(data);
+        if (data.equals(FACING)) {
+            this.setFacing(this.getHorizontalFacing());
+        }
+    }
+
+    @Override
+    public Direction getHorizontalFacing() {
+        return this.dataTracker.get(FACING);
+    }
+
+    protected void setFacingInternal(Direction facing) {
+        this.dataTracker.set(FACING, facing);
+    }
+
     protected void setFacing(Direction facing) {
         Objects.requireNonNull(facing);
         Validate.isTrue(facing.getAxis().isHorizontal());
-        this.facing = facing;
-        this.setYaw(this.facing.getHorizontalQuarterTurns() * 90);
+        this.setFacingInternal(facing);
+        this.setYaw(facing.getHorizontalQuarterTurns() * 90);
         this.lastYaw = this.getYaw();
         this.updateAttachmentPosition();
     }
 
     @Override
     protected final void updateAttachmentPosition() {
-        if (this.facing != null) {
-            Box box = this.calculateBoundingBox(this.attachedBlockPos, this.facing);
+        if (this.getHorizontalFacing() != null) {
+            Box box = this.calculateBoundingBox(this.attachedBlockPos, this.getHorizontalFacing());
             Vec3d vec3d = box.getCenter();
             this.setPos(vec3d.x, vec3d.y, vec3d.z);
+            this.updateTrackedPosition(this.getX(), this.getY(), this.getZ());
             this.setBoundingBox(box);
         }
     }
@@ -67,12 +94,7 @@ public abstract class AbstractDecorationEntity extends BlockAttachedEntity {
     }
 
     protected Box getAttachmentBox() {
-        return this.getBoundingBox().offset(this.facing.getUnitVector().mul(-0.5F)).contract(1.0E-7);
-    }
-
-    @Override
-    public Direction getHorizontalFacing() {
-        return this.facing;
+        return this.getBoundingBox().offset(this.getHorizontalFacing().getUnitVector().mul(-0.5F)).contract(1.0E-7);
     }
 
     public abstract void onPlace();
@@ -80,7 +102,11 @@ public abstract class AbstractDecorationEntity extends BlockAttachedEntity {
     @Override
     public ItemEntity dropStack(ServerWorld world, ItemStack stack, float yOffset) {
         ItemEntity itemEntity = new ItemEntity(
-            this.getWorld(), this.getX() + this.facing.getOffsetX() * 0.15F, this.getY() + yOffset, this.getZ() + this.facing.getOffsetZ() * 0.15F, stack
+            this.getWorld(),
+            this.getX() + this.getHorizontalFacing().getOffsetX() * 0.15F,
+            this.getY() + yOffset,
+            this.getZ() + this.getHorizontalFacing().getOffsetZ() * 0.15F,
+            stack
         );
         itemEntity.setToDefaultPickupDelay();
         this.getWorld().spawnEntity(itemEntity);
@@ -89,17 +115,20 @@ public abstract class AbstractDecorationEntity extends BlockAttachedEntity {
 
     @Override
     public float applyRotation(BlockRotation rotation) {
-        if (this.facing.getAxis() != Direction.Axis.Y) {
+        Direction direction = this.getHorizontalFacing();
+        if (direction.getAxis() != Direction.Axis.Y) {
             switch (rotation) {
                 case CLOCKWISE_180:
-                    this.facing = this.facing.getOpposite();
+                    direction = direction.getOpposite();
                     break;
                 case COUNTERCLOCKWISE_90:
-                    this.facing = this.facing.rotateYCounterclockwise();
+                    direction = direction.rotateYCounterclockwise();
                     break;
                 case CLOCKWISE_90:
-                    this.facing = this.facing.rotateYClockwise();
+                    direction = direction.rotateYClockwise();
             }
+
+            this.setFacing(direction);
         }
 
         float f = MathHelper.wrapDegrees(this.getYaw());
@@ -114,7 +143,7 @@ public abstract class AbstractDecorationEntity extends BlockAttachedEntity {
 
     @Override
     public float applyMirror(BlockMirror mirror) {
-        return this.applyRotation(mirror.getRotation(this.facing));
+        return this.applyRotation(mirror.getRotation(this.getHorizontalFacing()));
     }
 }
 

@@ -1,51 +1,34 @@
 package net.minecraft.client.gui.render.state;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
+import java.util.Objects;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.font.BakedGlyph;
 import net.minecraft.client.gui.ScreenRect;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.texture.TextureSetup;
 import org.joml.Matrix3x2f;
+import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
-public record GlyphGuiElementRenderState(
-    RenderPipeline pipeline,
-    TextureSetup textureSetup,
-    Matrix3x2f pose,
-    float x1,
-    float y1,
-    float x2,
-    float y2,
-    float shearY1,
-    float shearY2,
-    float u1,
-    float u2,
-    float v1,
-    float v2,
-    int color,
-    int packedLightCoords,
-    @Nullable ScreenRect scissorArea
-) implements SimpleGuiElementRenderState {
+public record GlyphGuiElementRenderState(Matrix3x2f pose, BakedGlyph.DrawnGlyph instance, @Nullable ScreenRect scissorArea)
+    implements SimpleGuiElementRenderState {
     @Override
     public void setupVertices(VertexConsumer vertices, float depth) {
-        vertices.vertex(this.pose(), this.x1() + this.shearY1(), this.y1(), depth)
-            .texture(this.u1(), this.v1())
-            .light(this.packedLightCoords())
-            .color(this.color());
-        vertices.vertex(this.pose(), this.x1() + this.shearY2(), this.y2(), depth)
-            .texture(this.u1(), this.v2())
-            .light(this.packedLightCoords())
-            .color(this.color());
-        vertices.vertex(this.pose(), this.x2() + this.shearY2(), this.y2(), depth)
-            .texture(this.u2(), this.v2())
-            .light(this.packedLightCoords())
-            .color(this.color());
-        vertices.vertex(this.pose(), this.x2() + this.shearY1(), this.y1(), depth)
-            .texture(this.u2(), this.v1())
-            .light(this.packedLightCoords())
-            .color(this.color());
+        Matrix4f matrix4f = new Matrix4f().mul(this.pose).translate(0.0F, 0.0F, depth).scale(1.0F, 1.0F, 0.0F);
+        this.instance.glyph().draw(this.instance, matrix4f, vertices, 15728880);
+    }
+
+    @Override
+    public RenderPipeline pipeline() {
+        return this.instance.glyph().getPipeline();
+    }
+
+    @Override
+    public TextureSetup textureSetup() {
+        return TextureSetup.of(Objects.requireNonNull(this.instance.glyph().getTexture()));
     }
 
     @Nullable

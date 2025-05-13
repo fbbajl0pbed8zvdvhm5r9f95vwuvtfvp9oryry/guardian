@@ -89,12 +89,12 @@ public class InGameOverlayRenderer {
             float j = 10.25F * h * g - 24.95F * g * g + 25.5F * h - 13.8F * g + 4.0F * f;
             float k = j * (float) Math.PI;
             float l = (float)this.client.getWindow().getFramebufferWidth() / this.client.getWindow().getFramebufferHeight();
-            float m = this.floatingItemOffsetX * 15.0F * l;
-            float n = this.floatingItemOffsetY * 15.0F;
+            float m = this.floatingItemOffsetX * 0.3F * l;
+            float n = this.floatingItemOffsetY * 0.3F;
             matrices.push();
-            matrices.translate(m * MathHelper.abs(MathHelper.sin(k * 2.0F)), n * MathHelper.abs(MathHelper.sin(k * 2.0F)), -50.0F);
-            float o = 11.0F + 38.5F * MathHelper.sin(k);
-            matrices.scale(o, o, o);
+            matrices.translate(m * MathHelper.abs(MathHelper.sin(k * 2.0F)), n * MathHelper.abs(MathHelper.sin(k * 2.0F)), -10.0F + 9.0F * MathHelper.sin(k));
+            float o = 0.8F;
+            matrices.scale(0.8F, 0.8F, 0.8F);
             matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(900.0F * MathHelper.abs(MathHelper.sin(k))));
             matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(6.0F * MathHelper.cos(f * 8.0F)));
             matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(6.0F * MathHelper.cos(f * 8.0F)));

@@ -1,5 +1,6 @@
 package net.minecraft.client.sound;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.sound.SoundCategory;
@@ -9,6 +10,7 @@ import net.minecraft.util.math.random.Random;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractSoundInstance implements SoundInstance {
+    @Nullable
     protected Sound sound;
     protected final SoundCategory category;
     protected final Identifier id;
@@ -38,6 +40,7 @@ public abstract class AbstractSoundInstance implements SoundInstance {
         return this.id;
     }
 
+    @Nullable
     @Override
     public WeightedSoundSet getSoundSet(SoundManager soundManager) {
         if (this.id.equals(SoundManager.INTENTIONALLY_EMPTY_ID)) {
@@ -55,6 +58,7 @@ public abstract class AbstractSoundInstance implements SoundInstance {
         return weightedSoundSet;
     }
 
+    @Nullable
     @Override
     public Sound getSound() {
         return this.sound;

@@ -178,7 +178,7 @@ public abstract class CommandBlockExecutor implements CommandOutput {
             return ActionResult.PASS;
         }
 
-        if (player.getEntityWorld().isClient) {
+        if (player.getWorld().isClient) {
             player.openCommandBlockMinecartScreen(this);
         }
 

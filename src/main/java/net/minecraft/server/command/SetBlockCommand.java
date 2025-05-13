@@ -23,7 +23,7 @@ public class SetBlockCommand {
         Predicate<CachedBlockPosition> predicate = pos -> pos.getWorld().isAir(pos.getBlockPos());
         dispatcher.register(
             CommandManager.literal("setblock")
-                .requires(source -> source.hasPermissionLevel(2))
+                .requires(CommandManager.requirePermissionLevel(2))
                 .then(
                     CommandManager.argument("pos", BlockPosArgumentType.blockPos())
                         .then(

@@ -25,12 +25,15 @@ import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.DisconnectedScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.TitleScreen;
+import net.minecraft.client.gui.screen.dialog.DialogScreen;
+import net.minecraft.client.gui.screen.dialog.DialogScreens;
 import net.minecraft.client.gui.screen.multiplayer.ConnectScreen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.option.ServerList;
 import net.minecraft.client.realms.gui.screen.DisconnectedRealmsScreen;
 import net.minecraft.client.resource.server.ServerResourcePackLoader;
 import net.minecraft.client.session.telemetry.WorldSession;
+import net.minecraft.dialog.type.Dialog;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.DisconnectionInfo;
 import net.minecraft.network.NetworkThreadUtils;
@@ -44,6 +47,7 @@ import net.minecraft.network.packet.c2s.common.CommonPongC2SPacket;
 import net.minecraft.network.packet.c2s.common.CookieResponseC2SPacket;
 import net.minecraft.network.packet.c2s.common.KeepAliveC2SPacket;
 import net.minecraft.network.packet.c2s.common.ResourcePackStatusC2SPacket;
+import net.minecraft.network.packet.s2c.common.ClearDialogS2CPacket;
 import net.minecraft.network.packet.s2c.common.CommonPingS2CPacket;
 import net.minecraft.network.packet.s2c.common.CookieRequestS2CPacket;
 import net.minecraft.network.packet.s2c.common.CustomPayloadS2CPacket;
@@ -54,7 +58,9 @@ import net.minecraft.network.packet.s2c.common.ResourcePackRemoveS2CPacket;
 import net.minecraft.network.packet.s2c.common.ResourcePackSendS2CPacket;
 import net.minecraft.network.packet.s2c.common.ServerLinksS2CPacket;
 import net.minecraft.network.packet.s2c.common.ServerTransferS2CPacket;
+import net.minecraft.network.packet.s2c.common.ShowDialogS2CPacket;
 import net.minecraft.network.packet.s2c.common.StoreCookieS2CPacket;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.server.ServerLinks;
 import net.minecraft.text.Text;
@@ -234,6 +240,36 @@ public abstract class ClientCommonNetworkHandler implements ClientCommonPacketLi
         }
 
         this.serverLinks = new ServerLinks(builder.build());
+    }
+
+    @Override
+    public void onShowDialog(ShowDialogS2CPacket packet) {
+        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        this.showDialog(packet.dialog());
+    }
+
+    public void showDialog(RegistryEntry<Dialog> dialog) {
+        Screen screen;
+        if (this.client.currentScreen instanceof DialogScreen<?> dialogScreen) {
+            screen = dialogScreen.getParentScreen();
+        } else {
+            screen = this.client.currentScreen;
+        }
+
+        Screen screen3 = DialogScreens.create(dialog.value(), screen);
+        if (screen3 != null) {
+            this.client.setScreen(screen3);
+        } else {
+            LOGGER.warn("Failed to show dialog for data {}", dialog);
+        }
+    }
+
+    @Override
+    public void onClearDialog(ClearDialogS2CPacket packet) {
+        NetworkThreadUtils.forceMainThread(packet, this, this.client);
+        if (this.client.currentScreen instanceof DialogScreen<?> dialogScreen) {
+            this.client.setScreen(dialogScreen.getParentScreen());
+        }
     }
 
     @Override

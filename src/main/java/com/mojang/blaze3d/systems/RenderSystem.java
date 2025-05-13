@@ -142,7 +142,7 @@ public class RenderSystem {
         }
 
         dynamicUniforms.clear();
-        MinecraftClient.getInstance().worldRenderer.method_71118();
+        MinecraftClient.getInstance().worldRenderer.rotate();
         pollEvents();
     }
 

@@ -91,7 +91,6 @@ public class RealmsMainScreen extends RealmsScreen {
     private static final Identifier NEWS_ICON_TEXTURE = Identifier.ofVanilla("icon/news");
     public static final Identifier HARDCORE_ICON_TEXTURE = Identifier.ofVanilla("hud/heart/hardcore_full");
     static final Logger LOGGER = LogUtils.getLogger();
-    private static final Identifier REALMS_TITLE_TEXTURE = Identifier.ofVanilla("textures/gui/title/realms.png");
     private static final Identifier NO_REALMS_TEXTURE = Identifier.ofVanilla("textures/gui/realms/no_realms.png");
     private static final Text MENU_TEXT = Text.translatable("menu.online");
     private static final Text LOADING_TEXT = Text.translatable("mco.selectServer.loading");
@@ -117,10 +116,6 @@ public class RealmsMainScreen extends RealmsScreen {
     private static final int field_45209 = 3;
     private static final int field_45210 = 4;
     private static final int field_45211 = 308;
-    private static final int field_44509 = 128;
-    private static final int field_44510 = 34;
-    private static final int field_44511 = 128;
-    private static final int field_44512 = 64;
     private static final int field_44513 = 5;
     private static final int field_44514 = 44;
     private static final int field_45212 = 11;
@@ -286,7 +281,7 @@ public class RealmsMainScreen extends RealmsScreen {
         DirectionalLayoutWidget directionalLayoutWidget2 = DirectionalLayoutWidget.horizontal();
         directionalLayoutWidget2.getMainPositioner().alignVerticalCenter();
         directionalLayoutWidget2.add(EmptyWidget.ofWidth(90));
-        directionalLayoutWidget2.add(IconWidget.create(128, 34, REALMS_TITLE_TEXTURE, 128, 64), Positioner::alignHorizontalCenter);
+        directionalLayoutWidget2.add(createRealmsLogoIconWidget(), Positioner::alignHorizontalCenter);
         directionalLayoutWidget2.add(new SimplePositioningWidget(90, 44)).add(directionalLayoutWidget, Positioner::alignRight);
         return directionalLayoutWidget2;
     }

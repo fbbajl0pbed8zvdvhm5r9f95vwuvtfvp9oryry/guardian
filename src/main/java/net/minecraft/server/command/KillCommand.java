@@ -11,7 +11,7 @@ public class KillCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(
             CommandManager.literal("kill")
-                .requires(source -> source.hasPermissionLevel(2))
+                .requires(CommandManager.requirePermissionLevel(2))
                 .executes(context -> execute(context.getSource(), ImmutableList.of(context.getSource().getEntityOrThrow())))
                 .then(
                     CommandManager.argument("targets", EntityArgumentType.entities())

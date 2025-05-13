@@ -12,6 +12,10 @@ import net.minecraft.block.jukebox.JukeboxSong;
 import net.minecraft.block.spawner.TrialSpawnerConfig;
 import net.minecraft.command.argument.serialize.ArgumentSerializer;
 import net.minecraft.component.ComponentType;
+import net.minecraft.dialog.body.DialogBody;
+import net.minecraft.dialog.input.InputControl;
+import net.minecraft.dialog.submit.SubmitMethod;
+import net.minecraft.dialog.type.Dialog;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentLevelBasedValue;
 import net.minecraft.enchantment.effect.EnchantmentEntityEffect;
@@ -142,6 +146,8 @@ public class RegistryKeys {
     public static final RegistryKey<Registry<ComponentType<?>>> DATA_COMPONENT_TYPE = of("data_component_type");
     public static final RegistryKey<Registry<DecoratedPotPattern>> DECORATED_POT_PATTERN = of("decorated_pot_pattern");
     public static final RegistryKey<Registry<MapCodec<? extends DensityFunction>>> DENSITY_FUNCTION_TYPE = of("worldgen/density_function_type");
+    public static final RegistryKey<Registry<MapCodec<? extends DialogBody>>> DIALOG_BODY_TYPE = of("dialog_body_type");
+    public static final RegistryKey<Registry<MapCodec<? extends Dialog>>> DIALOG_TYPE = of("dialog_type");
     public static final RegistryKey<Registry<ComponentType<?>>> ENCHANTMENT_EFFECT_COMPONENT_TYPE = of("enchantment_effect_component_type");
     public static final RegistryKey<Registry<MapCodec<? extends EnchantmentEntityEffect>>> ENCHANTMENT_ENTITY_EFFECT_TYPE = of("enchantment_entity_effect_type");
     public static final RegistryKey<Registry<MapCodec<? extends EnchantmentLevelBasedValue>>> ENCHANTMENT_LEVEL_BASED_VALUE_TYPE = of(
@@ -161,6 +167,7 @@ public class RegistryKeys {
     public static final RegistryKey<Registry<FoliagePlacerType<?>>> FOLIAGE_PLACER_TYPE = of("worldgen/foliage_placer_type");
     public static final RegistryKey<Registry<GameEvent>> GAME_EVENT = of("game_event");
     public static final RegistryKey<Registry<HeightProviderType<?>>> HEIGHT_PROVIDER_TYPE = of("height_provider_type");
+    public static final RegistryKey<Registry<MapCodec<? extends InputControl>>> INPUT_CONTROL_TYPE = of("input_control_type");
     public static final RegistryKey<Registry<IntProviderType<?>>> INT_PROVIDER_TYPE = of("int_provider_type");
     public static final RegistryKey<Registry<Item>> ITEM = of("item");
     public static final RegistryKey<Registry<LootConditionType>> LOOT_CONDITION_TYPE = of("loot_condition_type");
@@ -201,6 +208,7 @@ public class RegistryKeys {
     public static final RegistryKey<Registry<StructurePoolElementType<?>>> STRUCTURE_POOL_ELEMENT = of("worldgen/structure_pool_element");
     public static final RegistryKey<Registry<StructureProcessorType<?>>> STRUCTURE_PROCESSOR = of("worldgen/structure_processor");
     public static final RegistryKey<Registry<StructureType<?>>> STRUCTURE_TYPE = of("worldgen/structure_type");
+    public static final RegistryKey<Registry<MapCodec<? extends SubmitMethod>>> SUBMIT_METHOD_TYPE = of("submit_method_type");
     public static final RegistryKey<Registry<MapCodec<? extends TestEnvironmentDefinition>>> TEST_ENVIRONMENT_DEFINITION_TYPE = of(
         "test_environment_definition_type"
     );
@@ -221,6 +229,7 @@ public class RegistryKeys {
     public static final RegistryKey<Registry<CowVariant>> COW_VARIANT = of("cow_variant");
     public static final RegistryKey<Registry<DamageType>> DAMAGE_TYPE = of("damage_type");
     public static final RegistryKey<Registry<DensityFunction>> DENSITY_FUNCTION = of("worldgen/density_function");
+    public static final RegistryKey<Registry<Dialog>> DIALOG = of("dialog");
     public static final RegistryKey<Registry<DimensionType>> DIMENSION_TYPE = of("dimension_type");
     public static final RegistryKey<Registry<EnchantmentProvider>> ENCHANTMENT_PROVIDER = of("enchantment_provider");
     public static final RegistryKey<Registry<Enchantment>> ENCHANTMENT = of("enchantment");

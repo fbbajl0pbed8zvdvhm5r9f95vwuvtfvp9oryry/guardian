@@ -323,9 +323,8 @@ public class ExplosionImpl implements Explosion {
     @Override
     public boolean preservesDecorativeEntities() {
         boolean bl = this.world.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING);
-        boolean bl2 = this.entity == null || !this.entity.isTouchingWater();
-        boolean bl3 = this.entity == null || this.entity.getType() != EntityType.BREEZE_WIND_CHARGE && this.entity.getType() != EntityType.WIND_CHARGE;
-        return bl ? bl2 && bl3 : this.destructionType.destroysBlocks() && bl2 && bl3;
+        boolean bl2 = this.entity == null || this.entity.getType() != EntityType.BREEZE_WIND_CHARGE && this.entity.getType() != EntityType.WIND_CHARGE;
+        return bl ? bl2 : this.destructionType.destroysBlocks() && bl2;
     }
 
     public boolean isSmall() {

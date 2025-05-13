@@ -20,7 +20,7 @@ public class DifficultyCommand {
             literalArgumentBuilder.then(CommandManager.literal(difficulty.getName()).executes(context -> execute(context.getSource(), difficulty)));
         }
 
-        dispatcher.register(literalArgumentBuilder.requires(source -> source.hasPermissionLevel(2)).executes(context -> {
+        dispatcher.register(literalArgumentBuilder.requires(CommandManager.requirePermissionLevel(2)).executes(context -> {
             Difficulty difficultyx = context.getSource().getWorld().getDifficulty();
             context.getSource().sendFeedback(() -> Text.translatable("commands.difficulty.query", difficultyx.getTranslatableName()), false);
             return difficultyx.getId();

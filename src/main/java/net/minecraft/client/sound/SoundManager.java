@@ -157,8 +157,8 @@ public class SoundManager extends SinglePreparationResourceReloader<SoundManager
         this.soundSystem.updateListenerPosition(camera);
     }
 
-    public void pauseAll() {
-        this.soundSystem.pauseAll();
+    public void pauseAllExcept(SoundCategory... categories) {
+        this.soundSystem.pauseAllExcept(categories);
     }
 
     public void stopAll() {
@@ -181,12 +181,8 @@ public class SoundManager extends SinglePreparationResourceReloader<SoundManager
         this.soundSystem.resumeAll();
     }
 
-    public void updateSoundVolume(SoundCategory category, float volume) {
-        if (category == SoundCategory.MASTER && volume <= 0.0F) {
-            this.stopAll();
-        }
-
-        this.soundSystem.updateSoundVolume(category, volume);
+    public void updateSoundVolume(SoundCategory soundCategory, float volume) {
+        this.soundSystem.updateSoundVolume(soundCategory, volume);
     }
 
     public void stop(SoundInstance sound) {

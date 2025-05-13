@@ -15,6 +15,7 @@ import net.minecraft.client.util.InputUtil;
 import net.minecraft.client.util.NarratorManager;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.network.packet.c2s.play.ChangeGameModeC2SPacket;
 import net.minecraft.text.Text;
 import net.minecraft.util.Colors;
 import net.minecraft.util.Formatting;
@@ -74,7 +75,7 @@ public class GameModeSwitcherScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         if (!this.checkForClose()) {
-            context.drawCenteredTextWithShadow(this.textRenderer, this.gameMode.getText(), this.width / 2, this.height / 2 - 31 - 20, Colors.WHITE);
+            context.drawCenteredTextWithShadow(this.textRenderer, this.gameMode.text, this.width / 2, this.height / 2 - 31 - 20, Colors.WHITE);
             context.drawCenteredTextWithShadow(this.textRenderer, SELECT_NEXT_TEXT, this.width / 2, this.height / 2 + 5, Colors.WHITE);
             if (!this.mouseUsedForSelection) {
                 this.lastMouseX = mouseX;
@@ -110,9 +111,8 @@ public class GameModeSwitcherScreen extends Screen {
             GameModeSwitcherScreen.GameModeSelection gameModeSelection2 = GameModeSwitcherScreen.GameModeSelection.of(
                 client.interactionManager.getCurrentGameMode()
             );
-            GameModeSwitcherScreen.GameModeSelection gameModeSelection3 = gameModeSelection;
-            if (client.player.hasPermissionLevel(2) && gameModeSelection3 != gameModeSelection2) {
-                client.player.networkHandler.sendCommand(gameModeSelection3.getCommand());
+            if (client.player.hasPermissionLevel(2) && gameModeSelection != gameModeSelection2) {
+                client.player.networkHandler.sendPacket(new ChangeGameModeC2SPacket(gameModeSelection.gameMode));
             }
         }
     }
@@ -149,7 +149,7 @@ public class GameModeSwitcherScreen extends Screen {
         private boolean selected;
 
         public ButtonWidget(GameModeSwitcherScreen.GameModeSelection gameMode, int x, int y) {
-            super(x, y, 26, 26, gameMode.getText());
+            super(x, y, 26, 26, gameMode.text);
             this.gameMode = gameMode;
         }
 
@@ -188,34 +188,26 @@ public class GameModeSwitcherScreen extends Screen {
 
     @Environment(EnvType.CLIENT)
     enum GameModeSelection {
-        CREATIVE(Text.translatable("gameMode.creative"), "gamemode creative", new ItemStack(Blocks.GRASS_BLOCK)),
-        SURVIVAL(Text.translatable("gameMode.survival"), "gamemode survival", new ItemStack(Items.IRON_SWORD)),
-        ADVENTURE(Text.translatable("gameMode.adventure"), "gamemode adventure", new ItemStack(Items.MAP)),
-        SPECTATOR(Text.translatable("gameMode.spectator"), "gamemode spectator", new ItemStack(Items.ENDER_EYE));
+        CREATIVE(Text.translatable("gameMode.creative"), GameMode.CREATIVE, new ItemStack(Blocks.GRASS_BLOCK)),
+        SURVIVAL(Text.translatable("gameMode.survival"), GameMode.SURVIVAL, new ItemStack(Items.IRON_SWORD)),
+        ADVENTURE(Text.translatable("gameMode.adventure"), GameMode.ADVENTURE, new ItemStack(Items.MAP)),
+        SPECTATOR(Text.translatable("gameMode.spectator"), GameMode.SPECTATOR, new ItemStack(Items.ENDER_EYE));
 
-        protected static final GameModeSwitcherScreen.GameModeSelection[] VALUES = values();
+        static final GameModeSwitcherScreen.GameModeSelection[] VALUES = values();
         private static final int field_32317 = 16;
-        protected static final int field_32316 = 5;
+        private static final int field_32316 = 5;
         final Text text;
-        final String command;
-        final ItemStack icon;
+        final GameMode gameMode;
+        private final ItemStack icon;
 
-        GameModeSelection(final Text text, final String command, final ItemStack icon) {
+        GameModeSelection(final Text text, final GameMode gameMode, final ItemStack icon) {
             this.text = text;
-            this.command = command;
+            this.gameMode = gameMode;
             this.icon = icon;
         }
 
         void renderIcon(DrawContext context, int x, int y) {
             context.drawItem(this.icon, x, y);
-        }
-
-        Text getText() {
-            return this.text;
-        }
-
-        String getCommand() {
-            return this.command;
         }
 
         GameModeSwitcherScreen.GameModeSelection next() {

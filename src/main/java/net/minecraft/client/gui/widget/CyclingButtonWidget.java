@@ -308,13 +308,17 @@ public class CyclingButtonWidget<T> extends PressableWidget {
             return this;
         }
 
+        public CyclingButtonWidget.Builder<T> optionTextOmitted(boolean optionTextOmitted) {
+            this.optionTextOmitted = optionTextOmitted;
+            return this;
+        }
+
         /**
          * Makes the built button omit the option and only display the current value
          * for its text, such as showing "Jump Mode" than "Mode: Jump Mode".
          */
         public CyclingButtonWidget.Builder<T> omitKeyText() {
-            this.optionTextOmitted = true;
-            return this;
+            return this.optionTextOmitted(true);
         }
 
         public CyclingButtonWidget<T> build(Text optionText, CyclingButtonWidget.UpdateCallback<T> callback) {
@@ -359,6 +363,7 @@ public class CyclingButtonWidget<T> extends PressableWidget {
         }
     }
 
+    @FunctionalInterface
     @Environment(EnvType.CLIENT)
     public interface UpdateCallback<T> {
         void onValueChange(CyclingButtonWidget<T> button, T value);

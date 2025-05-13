@@ -1,6 +1,5 @@
 package net.minecraft.entity.passive;
 
-import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
 import net.minecraft.component.ComponentType;
@@ -42,9 +41,7 @@ import net.minecraft.storage.WriteView;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Hand;
-import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.ColorHelper;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
@@ -55,30 +52,10 @@ import net.minecraft.world.event.GameEvent;
 public class SheepEntity extends AnimalEntity implements Shearable {
     private static final int MAX_GRASS_TIMER = 40;
     private static final TrackedData<Byte> COLOR = DataTracker.registerData(SheepEntity.class, TrackedDataHandlerRegistry.BYTE);
-    private static final Map<DyeColor, Integer> COLORS = Util.mapEnum(DyeColor.class, SheepEntity::getDyedColor);
     private static final DyeColor DEFAULT_COLOR = DyeColor.WHITE;
     private static final boolean DEFAULT_SHEARED = false;
     private int eatGrassTimer;
     private EatGrassGoal eatGrassGoal;
-
-    private static int getDyedColor(DyeColor color) {
-        if (color == DyeColor.WHITE) {
-            return -1644826;
-        }
-
-        int i = color.getEntityColor();
-        float f = 0.75F;
-        return ColorHelper.getArgb(
-            255,
-            MathHelper.floor(ColorHelper.getRed(i) * 0.75F),
-            MathHelper.floor(ColorHelper.getGreen(i) * 0.75F),
-            MathHelper.floor(ColorHelper.getBlue(i) * 0.75F)
-        );
-    }
-
-    public static int getRgbColor(DyeColor dyeColor) {
-        return COLORS.get(dyeColor);
-    }
 
     public SheepEntity(EntityType<? extends SheepEntity> entityType, World world) {
         super(entityType, world);

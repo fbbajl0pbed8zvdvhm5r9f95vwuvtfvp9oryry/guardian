@@ -2,6 +2,7 @@ package net.minecraft.client.realms.gui.screen;
 
 import com.mojang.logging.LogUtils;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import javax.annotation.Nullable;
@@ -24,12 +25,14 @@ import net.minecraft.client.gui.widget.ThreePartsLayoutWidget;
 import net.minecraft.client.realms.RealmsClient;
 import net.minecraft.client.realms.RealmsError;
 import net.minecraft.client.realms.ServiceQuality;
+import net.minecraft.client.realms.dto.PlayerInfo;
 import net.minecraft.client.realms.dto.RealmsRegion;
 import net.minecraft.client.realms.dto.RealmsRegionDataList;
 import net.minecraft.client.realms.dto.RealmsRegionSelectionPreference;
 import net.minecraft.client.realms.dto.RealmsServer;
 import net.minecraft.client.realms.dto.RealmsSlot;
 import net.minecraft.client.realms.dto.RegionData;
+import net.minecraft.client.realms.dto.RegionSelectionMethod;
 import net.minecraft.client.realms.exception.RealmsServiceException;
 import net.minecraft.client.realms.gui.screen.tab.RealmsPlayerTab;
 import net.minecraft.client.realms.gui.screen.tab.RealmsSettingsTab;
@@ -261,16 +264,14 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
         this.client.setScreen(this);
     }
 
-    public void saveSettings(
-        String name, String description, RealmsRegionSelectionPreference.SelectionMethod regionSelectionMethod, @Nullable RealmsRegion region
-    ) {
+    public void saveSettings(String name, String description, RegionSelectionMethod regionSelectionMethod, @Nullable RealmsRegion region) {
         String string = StringHelper.isBlank(description) ? "" : description;
         String string2 = StringHelper.isBlank(name) ? "" : name;
         RealmsClient realmsClient = RealmsClient.create();
 
         try {
             RealmsSlot realmsSlot = this.server.slots.get(this.server.activeSlot);
-            RealmsRegion realmsRegion = regionSelectionMethod == RealmsRegionSelectionPreference.SelectionMethod.MANUAL ? region : null;
+            RealmsRegion realmsRegion = regionSelectionMethod == RegionSelectionMethod.MANUAL ? region : null;
             RealmsRegionSelectionPreference realmsRegionSelectionPreference = new RealmsRegionSelectionPreference(regionSelectionMethod, realmsRegion);
             realmsClient.configure(this.server.id, string2, string, realmsRegionSelectionPreference, realmsSlot.slotId, realmsSlot.options, realmsSlot.settings);
             this.server.regionSelectionPreference = realmsRegionSelectionPreference;
@@ -314,7 +315,13 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
         RealmsClient realmsClient = RealmsClient.create();
 
         try {
-            this.server = realmsClient.invite(worldId, profileName);
+            List<PlayerInfo> list = realmsClient.invite(worldId, profileName);
+            if (this.server != null) {
+                this.server.players = list;
+            } else {
+                this.server = realmsClient.getOwnWorld(worldId);
+            }
+
             this.stateChanged();
             return true;
         } catch (RealmsServiceException realmsServiceException) {

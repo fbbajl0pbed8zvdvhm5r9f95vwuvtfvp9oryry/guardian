@@ -22,9 +22,9 @@ import net.minecraft.client.realms.exception.RealmsServiceException;
 import net.minecraft.client.realms.exception.RetryCallException;
 import net.minecraft.client.realms.gui.RealmsPopups;
 import net.minecraft.client.realms.gui.screen.RealmsBrokenWorldScreen;
+import net.minecraft.client.realms.gui.screen.RealmsConnectingScreen;
 import net.minecraft.client.realms.gui.screen.RealmsGenericErrorScreen;
 import net.minecraft.client.realms.gui.screen.RealmsLongRunningMcoTaskScreen;
-import net.minecraft.client.realms.gui.screen.RealmsLongRunningTickableTaskScreen;
 import net.minecraft.client.realms.gui.screen.RealmsTermsScreen;
 import net.minecraft.client.resource.server.ServerResourcePackLoader;
 import net.minecraft.text.Text;
@@ -80,10 +80,10 @@ public class RealmsPrepareConnectionTask extends LongRunningTask {
             return;
         }
 
-        if (realmsServerAddress.address == null) {
+        if (realmsServerAddress.address() == null) {
             this.error(Text.translatable("mco.errorMessage.connectionFailure"));
         } else {
-            boolean bl2 = realmsServerAddress.resourcePackUrl != null && realmsServerAddress.resourcePackHash != null;
+            boolean bl2 = realmsServerAddress.resourcePackUrl() != null && realmsServerAddress.resourcePackHash() != null;
             Screen screen = bl2
                 ? this.createResourcePackConfirmationScreen(realmsServerAddress, getResourcePackId(this.server), this::createConnectingScreen)
                 : this.createConnectingScreen(realmsServerAddress);
@@ -121,7 +121,7 @@ public class RealmsPrepareConnectionTask extends LongRunningTask {
     }
 
     public RealmsLongRunningMcoTaskScreen createConnectingScreen(RealmsServerAddress address) {
-        return new RealmsLongRunningTickableTaskScreen(this.lastScreen, new RealmsConnectTask(this.lastScreen, this.server, address));
+        return new RealmsConnectingScreen(this.lastScreen, address, new RealmsConnectTask(this.lastScreen, this.server, address));
     }
 
     private PopupScreen createResourcePackConfirmationScreen(
@@ -141,18 +141,18 @@ public class RealmsPrepareConnectionTask extends LongRunningTask {
 
     private CompletableFuture<?> downloadResourcePack(RealmsServerAddress address, UUID id) {
         try {
-            if (address.resourcePackUrl == null) {
+            if (address.resourcePackUrl() == null) {
                 return CompletableFuture.failedFuture(new IllegalStateException("resourcePackUrl was null"));
             }
 
-            if (address.resourcePackHash == null) {
+            if (address.resourcePackHash() == null) {
                 return CompletableFuture.failedFuture(new IllegalStateException("resourcePackHash was null"));
             }
 
             ServerResourcePackLoader serverResourcePackLoader = MinecraftClient.getInstance().getServerResourcePackProvider();
             CompletableFuture<Void> completableFuture = serverResourcePackLoader.getPackLoadFuture(id);
             serverResourcePackLoader.acceptAll();
-            serverResourcePackLoader.addResourcePack(id, new URL(address.resourcePackUrl), address.resourcePackHash);
+            serverResourcePackLoader.addResourcePack(id, new URL(address.resourcePackUrl()), address.resourcePackHash());
             return completableFuture;
         } catch (Exception exception) {
             return CompletableFuture.failedFuture(exception);

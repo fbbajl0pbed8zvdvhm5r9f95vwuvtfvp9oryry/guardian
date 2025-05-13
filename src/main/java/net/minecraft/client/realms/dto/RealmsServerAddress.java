@@ -1,37 +1,44 @@
 package net.minecraft.client.realms.dto;
 
-import com.google.gson.JsonObject;
+import com.google.gson.annotations.SerializedName;
 import com.mojang.logging.LogUtils;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.realms.util.JsonUtils;
-import net.minecraft.util.LenientJsonParser;
+import net.minecraft.client.realms.CheckedGson;
+import net.minecraft.client.realms.RealmsSerializable;
+import net.minecraft.client.realms.ServiceQuality;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class RealmsServerAddress extends ValueObject {
+public record RealmsServerAddress(
+    @Nullable @SerializedName("address") String address,
+    @Nullable @SerializedName("resourcePackUrl") String resourcePackUrl,
+    @Nullable @SerializedName("resourcePackHash") String resourcePackHash,
+    @Nullable @SerializedName("sessionRegionData") RealmsServerAddress.RegionData regionData
+) implements RealmsSerializable {
     private static final Logger LOGGER = LogUtils.getLogger();
-    @Nullable
-    public String address;
-    @Nullable
-    public String resourcePackUrl;
-    @Nullable
-    public String resourcePackHash;
+    private static final RealmsServerAddress NULL = new RealmsServerAddress(null, null, null, null);
 
-    public static RealmsServerAddress parse(String json) {
-        RealmsServerAddress realmsServerAddress = new RealmsServerAddress();
-
+    public static RealmsServerAddress parse(CheckedGson gson, String json) {
         try {
-            JsonObject jsonObject = LenientJsonParser.parse(json).getAsJsonObject();
-            realmsServerAddress.address = JsonUtils.getNullableStringOr("address", jsonObject, null);
-            realmsServerAddress.resourcePackUrl = JsonUtils.getNullableStringOr("resourcePackUrl", jsonObject, null);
-            realmsServerAddress.resourcePackHash = JsonUtils.getNullableStringOr("resourcePackHash", jsonObject, null);
+            RealmsServerAddress realmsServerAddress = gson.fromJson(json, RealmsServerAddress.class);
+            if (realmsServerAddress == null) {
+                LOGGER.error("Could not parse RealmsServerAddress: {}", json);
+                return NULL;
+            } else {
+                return realmsServerAddress;
+            }
         } catch (Exception exception) {
             LOGGER.error("Could not parse RealmsServerAddress: {}", exception.getMessage());
+            return NULL;
         }
+    }
 
-        return realmsServerAddress;
+    @Environment(EnvType.CLIENT)
+    public record RegionData(
+        @Nullable @SerializedName("regionName") RealmsRegion region, @Nullable @SerializedName("serviceQuality") ServiceQuality serviceQuality
+    ) implements RealmsSerializable {
     }
 }
 

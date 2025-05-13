@@ -65,9 +65,7 @@ public class RegistryPredicateArgumentType<T> implements ArgumentType<RegistryPr
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-        return context.getSource() instanceof CommandSource commandSource
-            ? commandSource.listIdSuggestions(this.registryRef, CommandSource.SuggestedIdType.ALL, builder, context)
-            : builder.buildFuture();
+        return CommandSource.listSuggestions(context, builder, this.registryRef, CommandSource.SuggestedIdType.ALL);
     }
 
     @Override

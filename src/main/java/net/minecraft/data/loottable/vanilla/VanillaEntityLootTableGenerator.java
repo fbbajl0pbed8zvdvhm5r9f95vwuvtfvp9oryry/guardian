@@ -334,6 +334,20 @@ public class VanillaEntityLootTableGenerator extends EntityLootTableGenerator {
                                 .apply(EnchantedCountIncreaseLootFunction.builder(this.registries, UniformLootNumberProvider.create(0.0F, 1.0F)))
                         )
                 )
+                .pool(
+                    LootPool.builder()
+                        .rolls(ConstantLootNumberProvider.create(1.0F))
+                        .with(ItemEntry.builder(Items.MUSIC_DISC_TEARS))
+                        .apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0F)))
+                        .conditionally(
+                            DamageSourcePropertiesLootCondition.builder(
+                                DamageSourcePredicate.Builder.create()
+                                    .tag(TagPredicate.expected(DamageTypeTags.IS_PROJECTILE))
+                                    .directEntity(EntityPredicate.Builder.create().type(registryEntryLookup, EntityType.FIREBALL))
+                            )
+                        )
+                        .conditionally(KilledByPlayerLootCondition.builder())
+                )
         );
         this.register(EntityType.HAPPY_GHAST, LootTable.builder());
         this.register(EntityType.GIANT, LootTable.builder());

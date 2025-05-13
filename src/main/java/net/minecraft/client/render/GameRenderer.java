@@ -1,5 +1,6 @@
 package net.minecraft.client.render;
 
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.shaders.ShaderType;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.ProjectionType;
@@ -86,6 +87,7 @@ import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.joml.Vector4f;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -125,6 +127,7 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
     protected final CubeMapRenderer panoramaRenderer = new CubeMapRenderer(Identifier.ofVanilla("textures/gui/title/background/panorama"));
     protected final RotatingCubeMapRenderer rotatingPanoramaRenderer = new RotatingCubeMapRenderer(this.panoramaRenderer);
     private final Pool pool = new Pool(3);
+    private final FogRenderer fogRenderer = new FogRenderer();
     private final GuiRenderer guiRenderer;
     private final GuiRenderState guiState;
     @Nullable
@@ -169,6 +172,7 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
         this.hudProjectionMatrix.close();
         this.diffuseLighting.close();
         this.panoramaRenderer.close();
+        this.fogRenderer.close();
     }
 
     public void setBlockOutlineEnabled(boolean blockOutlineEnabled) {
@@ -479,7 +483,7 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
             int i = (int)this.client.mouse.getScaledX(this.client.getWindow());
             int j = (int)this.client.mouse.getScaledY(this.client.getWindow());
             if (bl && tick && this.client.world != null) {
-                profiler.push("level");
+                profiler.push("world");
                 this.renderWorld(tickCounter);
                 this.updateWorldIcon();
                 this.client.worldRenderer.drawEntityOutlinesFramebuffer();
@@ -494,6 +498,7 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
                 }
             }
 
+            this.fogRenderer.rotate();
             Framebuffer framebuffer = this.client.getFramebuffer();
             RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(framebuffer.getDepthAttachment(), 1.0);
             this.client.gameRenderer.getDiffuseLighting().setShaderLights(DiffuseLighting.Type.ITEMS_3D);
@@ -546,7 +551,7 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
                 }
             }
 
-            this.guiRenderer.render(this.client.worldRenderer.getFogRenderer().getFogBuffer(FogRenderer.FogType.NONE));
+            this.guiRenderer.render(this.fogRenderer.getFogBuffer(FogRenderer.FogType.NONE));
             this.guiRenderer.incrementFrame();
             this.pool.decrementLifespan();
         }
@@ -671,21 +676,29 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
         Quaternionf quaternionf = camera.getRotation().conjugate(new Quaternionf());
         Matrix4f matrix4f3 = new Matrix4f().rotation(quaternionf);
         this.client.worldRenderer.setupFrustum(camera.getPos(), matrix4f3, matrix4f2);
-        this.client.worldRenderer.render(this.pool, renderTickCounter, bl, camera, this, matrix4f3, matrix4f);
-        boolean bl2 = this.client.getCameraEntity() instanceof LivingEntity && ((LivingEntity)this.client.getCameraEntity()).isSleeping();
+        profiler.swap("fog");
+        boolean bl2 = this.client.world.getDimensionEffects().useThickFog(camera.getBlockPos().getX(), camera.getBlockPos().getZ())
+            || this.client.inGameHud.getBossBarHud().shouldThickenFog();
+        Vector4f vector4f = this.fogRenderer
+            .applyFog(camera, this.client.options.getClampedViewDistance(), bl2, renderTickCounter, this.getSkyDarkness(f), this.client.world);
+        GpuBufferSlice gpuBufferSlice = this.fogRenderer.getFogBuffer(FogRenderer.FogType.WORLD);
+        profiler.swap("level");
+        this.client.worldRenderer.render(this.pool, renderTickCounter, bl, camera, matrix4f3, matrix4f, gpuBufferSlice, vector4f, !bl2);
+        profiler.swap("hand");
+        boolean bl3 = this.client.getCameraEntity() instanceof LivingEntity && ((LivingEntity)this.client.getCameraEntity()).isSleeping();
         RenderSystem.setProjectionMatrix(
             this.hudProjectionMatrix
                 .set(this.client.getWindow().getFramebufferWidth(), this.client.getWindow().getFramebufferHeight(), this.getFov(camera, f, false)),
             ProjectionType.PERSPECTIVE
         );
-        profiler.swap("hand");
         RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(this.client.getFramebuffer().getDepthAttachment(), 1.0);
-        this.renderHand(f, bl2, matrix4f3);
+        this.renderHand(f, bl3, matrix4f3);
         profiler.swap("screen effects");
         VertexConsumerProvider.Immediate immediate = this.buffers.getEntityVertexConsumers();
-        this.overlayRenderer.renderOverlays(bl2, f);
+        this.overlayRenderer.renderOverlays(bl3, f);
         immediate.draw();
         profiler.pop();
+        RenderSystem.setShaderFog(this.fogRenderer.getFogBuffer(FogRenderer.FogType.NONE));
         if (this.client.inGameHud.shouldRenderCrosshair()) {
             this.client.getDebugHud().renderDebugCrosshair(camera);
         }

@@ -43,6 +43,7 @@ import net.minecraft.client.gui.hud.ChatHud;
 import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.render.ChunkBuilderMode;
 import net.minecraft.client.resource.VideoWarningManager;
+import net.minecraft.client.sound.MusicTracker;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.client.sound.SoundManager;
 import net.minecraft.client.sound.SoundSystem;
@@ -846,6 +847,25 @@ public class GameOptions {
         }
     );
     public boolean onboardAccessibility = true;
+    private static final Text MUSIC_FREQUENCY_TOOLTIP = Text.translatable("options.music_frequency.tooltip");
+    private final SimpleOption<MusicTracker.MusicFrequency> musicFrequency = new SimpleOption<>(
+        "options.music_frequency",
+        SimpleOption.constantTooltip(MUSIC_FREQUENCY_TOOLTIP),
+        SimpleOption.enumValueText(),
+        new SimpleOption.PotentialValuesBasedCallbacks<>(Arrays.asList(MusicTracker.MusicFrequency.values()), MusicTracker.MusicFrequency.CODEC),
+        MusicTracker.MusicFrequency.DEFAULT,
+        value -> MinecraftClient.getInstance().getMusicTracker().setMusicFrequency(value)
+    );
+    private static final Text SHOW_NOW_PLAYING_TOAST_TOOLTIP = Text.translatable("options.showNowPlayingToast.tooltip");
+    private final SimpleOption<Boolean> showNowPlayingToast = SimpleOption.ofBoolean(
+        "options.showNowPlayingToast", SimpleOption.constantTooltip(SHOW_NOW_PLAYING_TOAST_TOOLTIP), false, value -> {
+            if (value) {
+                this.client.getToastManager().showNowPlayingToast();
+            } else {
+                this.client.getToastManager().hideNowPlayingToast();
+            }
+        }
+    );
     public boolean syncChunkWrites;
     public boolean startedCleanly = true;
 
@@ -1218,6 +1238,14 @@ public class GameOptions {
         this.write();
     }
 
+    public SimpleOption<MusicTracker.MusicFrequency> getMusicFrequency() {
+        return this.musicFrequency;
+    }
+
+    public SimpleOption<Boolean> getShowNowPlayingToast() {
+        return this.showNowPlayingToast;
+    }
+
     public GameOptions(MinecraftClient client, File optionsFile) {
         this.client = client;
         this.optionsFile = new File(optionsFile, "options.txt");
@@ -1353,6 +1381,8 @@ public class GameOptions {
         this.onboardAccessibility = visitor.visitBoolean("onboardAccessibility", this.onboardAccessibility);
         visitor.accept("menuBackgroundBlurriness", this.menuBackgroundBlurriness);
         this.startedCleanly = visitor.visitBoolean("startedCleanly", this.startedCleanly);
+        visitor.accept("showNowPlayingToast", this.showNowPlayingToast);
+        visitor.accept("musicFrequency", this.musicFrequency);
 
         for (KeyBinding keyBinding : this.allKeys) {
             String string = keyBinding.getBoundKeyTranslationKey();

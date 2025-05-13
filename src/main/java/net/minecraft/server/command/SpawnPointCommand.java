@@ -16,7 +16,7 @@ public class SpawnPointCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(
             CommandManager.literal("spawnpoint")
-                .requires(source -> source.hasPermissionLevel(2))
+                .requires(CommandManager.requirePermissionLevel(2))
                 .executes(
                     context -> execute(
                         context.getSource(),

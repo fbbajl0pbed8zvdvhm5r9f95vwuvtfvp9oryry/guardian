@@ -1427,6 +1427,7 @@ public class ItemGroups {
                         entries.add(Items.MUSIC_DISC_RELIC);
                         entries.add(Items.MUSIC_DISC_5);
                         entries.add(Items.MUSIC_DISC_PIGSTEP);
+                        entries.add(Items.MUSIC_DISC_TEARS);
                     }
                 )
                 .build()

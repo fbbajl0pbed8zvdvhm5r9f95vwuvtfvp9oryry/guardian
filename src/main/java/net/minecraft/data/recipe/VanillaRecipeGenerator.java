@@ -1242,6 +1242,13 @@ public class VanillaRecipeGenerator extends RecipeGenerator {
             .pattern("X X")
             .criterion("has_leather", this.conditionsFromItem(Items.LEATHER))
             .offerTo(this.exporter);
+        this.createShaped(RecipeCategory.COMBAT, Items.SADDLE)
+            .input('X', Items.LEATHER)
+            .input('#', Items.IRON_INGOT)
+            .pattern(" X ")
+            .pattern("X#X")
+            .criterion("has_leather", this.conditionsFromItem(Items.LEATHER))
+            .offerTo(this.exporter);
         this.createShaped(RecipeCategory.REDSTONE, Blocks.LECTERN)
             .input('S', ItemTags.WOODEN_SLABS)
             .input('B', Blocks.BOOKSHELF)

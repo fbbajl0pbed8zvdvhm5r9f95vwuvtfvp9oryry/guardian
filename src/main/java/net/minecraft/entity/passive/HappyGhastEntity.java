@@ -3,8 +3,6 @@ package net.minecraft.entity.passive;
 import com.mojang.serialization.Dynamic;
 import java.util.function.Predicate;
 import net.minecraft.block.BlockState;
-import net.minecraft.component.EnchantmentEffectComponentTypes;
-import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.EquipmentSlot;
@@ -28,7 +26,6 @@ import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.GhastEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.network.DebugInfoSender;
 import net.minecraft.server.world.ServerWorld;
@@ -60,7 +57,6 @@ public class HappyGhastEntity extends AnimalEntity {
     public static final int field_59686 = 20;
     public static final int field_59687 = 600;
     public static final int field_59688 = 4;
-    private static final float field_59691 = 0.09F;
     private static final int field_60551 = 10;
     private static final int field_60552 = 5;
     public static final float field_59689 = 2.0F;
@@ -73,7 +69,7 @@ public class HappyGhastEntity extends AnimalEntity {
 
     public HappyGhastEntity(EntityType<? extends HappyGhastEntity> entityType, World world) {
         super(entityType, world);
-        this.moveControl = new GhastEntity.GhastMoveControl(this, true, 0.09F, this::shouldStayStill);
+        this.moveControl = new GhastEntity.GhastMoveControl(this, true, this::shouldStayStill);
         this.lookControl = new HappyGhastEntity.HappyGhastLookControl();
     }
 
@@ -99,7 +95,7 @@ public class HappyGhastEntity extends AnimalEntity {
     }
 
     private void initAdultHappyGhast() {
-        this.moveControl = new GhastEntity.GhastMoveControl(this, true, 0.09F, this::shouldStayStill);
+        this.moveControl = new GhastEntity.GhastMoveControl(this, true, this::shouldStayStill);
         this.lookControl = new HappyGhastEntity.HappyGhastLookControl();
         this.navigation = this.createNavigation(this.getWorld());
         if (this.getWorld() instanceof ServerWorld serverWorld) {
@@ -155,7 +151,8 @@ public class HappyGhastEntity extends AnimalEntity {
 
     @Override
     public void travel(Vec3d movementInput) {
-        this.travelFlying(movementInput, 0.09F, 0.09F, 0.09F);
+        float f = (float)this.getAttributeValue(EntityAttributes.FLYING_SPEED) * 5.0F / 3.0F;
+        this.travelFlying(movementInput, f, f, f);
     }
 
     @Override
@@ -262,26 +259,11 @@ public class HappyGhastEntity extends AnimalEntity {
             }
         }
 
-        if (!itemStack.isOf(Items.SHEARS)
-            || this.hasPassengers()
-            || !this.isWearingBodyArmor()
-            || EnchantmentHelper.hasAnyEnchantmentsWith(this.getBodyArmor(), EnchantmentEffectComponentTypes.PREVENT_ARMOR_CHANGE) && !player.isCreative()) {
-            if (this.isWearingBodyArmor() && !player.shouldCancelInteraction()) {
-                this.addPassenger(player);
-                return ActionResult.SUCCESS;
-            } else {
-                return super.interactMob(player, hand);
-            }
-        } else {
-            itemStack.damage(1, player, getSlotForHand(hand));
-            this.playSoundIfNotSilent(SoundEvents.ENTITY_HAPPY_GHAST_UNEQUIP);
-            ItemStack itemStack2 = this.getBodyArmor();
-            this.equipBodyArmor(ItemStack.EMPTY);
-            if (this.getWorld() instanceof ServerWorld serverWorld) {
-                this.dropStack(serverWorld, itemStack2, this.getHeight() + 0.5F);
-            }
-
+        if (this.isWearingBodyArmor() && !player.shouldCancelInteraction()) {
+            this.addPassenger(player);
             return ActionResult.SUCCESS;
+        } else {
+            return super.interactMob(player, hand);
         }
     }
 
@@ -347,7 +329,7 @@ public class HappyGhastEntity extends AnimalEntity {
             h += 0.5F;
         }
 
-        return new Vec3d(f, h, g).multiply(0.18F);
+        return new Vec3d(f, h, g).multiply(3.9F * this.getAttributeValue(EntityAttributes.FLYING_SPEED));
     }
 
     protected Vec2f getGhastRotation(LivingEntity controllingEntity) {
@@ -378,15 +360,6 @@ public class HappyGhastEntity extends AnimalEntity {
 
     @Override
     protected void mobTick(ServerWorld world) {
-        if (this.stillTimeout > 0) {
-            this.stillTimeout--;
-        }
-
-        if (this.stillTimeout < 5 && this.hasPlayerOnTop()) {
-            this.stillTimeout = 10;
-        }
-
-        this.syncStayingStill();
         if (this.isBaby()) {
             Profiler profiler = Profilers.get();
             profiler.push("happyGhastBrain");
@@ -399,12 +372,28 @@ public class HappyGhastEntity extends AnimalEntity {
 
         this.setAlwaysSyncAbsolute(this.shouldStayStill());
         this.updatePositionTarget();
-        if (this.ropeRemovalTimer > 0) {
-            this.ropeRemovalTimer--;
-        }
-
-        this.setHasRopes(this.ropeRemovalTimer > 0);
         super.mobTick(world);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!this.getWorld().isClient()) {
+            if (this.ropeRemovalTimer > 0) {
+                this.ropeRemovalTimer--;
+            }
+
+            this.setHasRopes(this.ropeRemovalTimer > 0);
+            if (this.stillTimeout > 0) {
+                this.stillTimeout--;
+            }
+
+            if (this.stillTimeout < 5 && this.hasPlayerOnTop()) {
+                this.stillTimeout = 10;
+            }
+
+            this.syncStayingStill();
+        }
     }
 
     @Override
@@ -473,6 +462,11 @@ public class HappyGhastEntity extends AnimalEntity {
     @Override
     public Vec3d[] getHeldQuadLeashOffsets() {
         return Leashable.createQuadLeashOffsets(this, -0.03125, 0.4375, 0.46875, 0.03125);
+    }
+
+    @Override
+    public Vec3d getLeashOffset() {
+        return Vec3d.ZERO;
     }
 
     @Override

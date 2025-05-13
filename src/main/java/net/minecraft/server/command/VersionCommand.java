@@ -13,7 +13,7 @@ public class VersionCommand {
     private static final Text STABLE_NO_TEXT = Text.translatable("commands.version.stable.no");
 
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, boolean dedicated) {
-        dispatcher.register(CommandManager.literal("version").requires(source -> !dedicated || source.hasPermissionLevel(2)).executes(context -> {
+        dispatcher.register(CommandManager.literal("version").requires(CommandManager.requirePermissionLevel(dedicated ? 2 : 0)).executes(context -> {
             ServerCommandSource serverCommandSource = context.getSource();
             serverCommandSource.sendMessage(HEADER_TEXT);
             acceptInfo(serverCommandSource::sendMessage);

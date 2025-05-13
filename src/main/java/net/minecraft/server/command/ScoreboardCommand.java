@@ -66,7 +66,7 @@ public class ScoreboardCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess registryAccess) {
         dispatcher.register(
             CommandManager.literal("scoreboard")
-                .requires(source -> source.hasPermissionLevel(2))
+                .requires(CommandManager.requirePermissionLevel(2))
                 .then(
                     CommandManager.literal("objectives")
                         .then(CommandManager.literal("list").executes(context -> executeListObjectives(context.getSource())))

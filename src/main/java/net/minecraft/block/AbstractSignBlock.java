@@ -15,6 +15,7 @@ import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.SignChangingItem;
 import net.minecraft.screen.ScreenTexts;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.stat.Stats;
 import net.minecraft.state.property.BooleanProperty;
@@ -86,14 +87,16 @@ public abstract class AbstractSignBlock extends BlockWithEntity implements Water
         if (world.getBlockEntity(pos) instanceof SignBlockEntity signBlockEntity) {
             SignChangingItem signChangingItem2 = stack.getItem() instanceof SignChangingItem signChangingItem ? signChangingItem : null;
             boolean bl = signChangingItem2 != null && player.canModifyBlocks();
-            if (!world.isClient) {
+            if (world instanceof ServerWorld serverWorld) {
                 if (bl && !signBlockEntity.isWaxed() && !this.isOtherPlayerEditing(player, signBlockEntity)) {
                     boolean bl2 = signBlockEntity.isPlayerFacingFront(player);
                     if (signChangingItem2.canUseOnSignText(signBlockEntity.getText(bl2), player)
-                        && signChangingItem2.useOnSign(world, signBlockEntity, bl2, player)) {
-                        signBlockEntity.runCommandClickEvent(player, world, pos, bl2);
+                        && signChangingItem2.useOnSign(serverWorld, signBlockEntity, bl2, player)) {
+                        signBlockEntity.runCommandClickEvent(serverWorld, player, pos, bl2);
                         player.incrementStat(Stats.USED.getOrCreateStat(stack.getItem()));
-                        world.emitGameEvent(GameEvent.BLOCK_CHANGE, signBlockEntity.getPos(), GameEvent.Emitter.of(player, signBlockEntity.getCachedState()));
+                        serverWorld.emitGameEvent(
+                            GameEvent.BLOCK_CHANGE, signBlockEntity.getPos(), GameEvent.Emitter.of(player, signBlockEntity.getCachedState())
+                        );
                         stack.decrementUnlessCreative(1, player);
                         return ActionResult.SUCCESS;
                     } else {
@@ -113,24 +116,25 @@ public abstract class AbstractSignBlock extends BlockWithEntity implements Water
     @Override
     protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
         if (world.getBlockEntity(pos) instanceof SignBlockEntity signBlockEntity) {
-            if (world.isClient) {
-                Util.getFatalOrPause(new IllegalStateException("Expected to only call this on server"));
-            }
-
-            boolean bl = signBlockEntity.isPlayerFacingFront(player);
-            boolean bl2 = signBlockEntity.runCommandClickEvent(player, world, pos, bl);
-            if (signBlockEntity.isWaxed()) {
-                world.playSound(null, signBlockEntity.getPos(), signBlockEntity.getInteractionFailSound(), SoundCategory.BLOCKS);
-                return ActionResult.SUCCESS_SERVER;
-            } else if (bl2) {
-                return ActionResult.SUCCESS_SERVER;
-            } else if (!this.isOtherPlayerEditing(player, signBlockEntity)
-                && player.canModifyBlocks()
-                && this.isTextLiteralOrEmpty(player, signBlockEntity, bl)) {
-                this.openEditScreen(player, signBlockEntity, bl);
-                return ActionResult.SUCCESS_SERVER;
+            if (world instanceof ServerWorld serverWorld) {
+                boolean bl = signBlockEntity.isPlayerFacingFront(player);
+                boolean bl2 = signBlockEntity.runCommandClickEvent(serverWorld, player, pos, bl);
+                if (signBlockEntity.isWaxed()) {
+                    serverWorld.playSound(null, signBlockEntity.getPos(), signBlockEntity.getInteractionFailSound(), SoundCategory.BLOCKS);
+                    return ActionResult.SUCCESS_SERVER;
+                } else if (bl2) {
+                    return ActionResult.SUCCESS_SERVER;
+                } else if (!this.isOtherPlayerEditing(player, signBlockEntity)
+                    && player.canModifyBlocks()
+                    && this.isTextLiteralOrEmpty(player, signBlockEntity, bl)) {
+                    this.openEditScreen(player, signBlockEntity, bl);
+                    return ActionResult.SUCCESS_SERVER;
+                } else {
+                    return ActionResult.PASS;
+                }
             } else {
-                return ActionResult.PASS;
+                Util.getFatalOrPause(new IllegalStateException("Expected to only call this on server"));
+                return ActionResult.CONSUME;
             }
         } else {
             return ActionResult.PASS;

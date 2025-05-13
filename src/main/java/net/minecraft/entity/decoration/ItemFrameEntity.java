@@ -72,6 +72,7 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
 
     @Override
     protected void initDataTracker(DataTracker.Builder builder) {
+        super.initDataTracker(builder);
         builder.add(ITEM_STACK, ItemStack.EMPTY);
         builder.add(ROTATION, 0);
     }
@@ -79,10 +80,10 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
     @Override
     protected void setFacing(Direction facing) {
         Validate.notNull(facing);
-        this.facing = facing;
+        super.setFacingInternal(facing);
         if (facing.getAxis().isHorizontal()) {
             this.setPitch(0.0F);
-            this.setYaw(this.facing.getHorizontalQuarterTurns() * 90);
+            this.setYaw(facing.getHorizontalQuarterTurns() * 90);
         } else {
             this.setPitch(-90 * facing.getDirection().offset());
             this.setYaw(0.0F);
@@ -114,8 +115,8 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
             return false;
         }
 
-        BlockState blockState = this.getWorld().getBlockState(this.attachedBlockPos.offset(this.facing.getOpposite()));
-        return blockState.isSolid() || this.facing.getAxis().isHorizontal() && AbstractRedstoneGateBlock.isRedstoneGate(blockState)
+        BlockState blockState = this.getWorld().getBlockState(this.attachedBlockPos.offset(this.getHorizontalFacing().getOpposite()));
+        return blockState.isSolid() || this.getHorizontalFacing().getAxis().isHorizontal() && AbstractRedstoneGateBlock.isRedstoneGate(blockState)
             ? this.getWorld().getOtherEntities(this, this.getBoundingBox(), PREDICATE).isEmpty()
             : false;
     }
@@ -284,6 +285,7 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
 
     @Override
     public void onTrackedDataSet(TrackedData<?> data) {
+        super.onTrackedDataSet(data);
         if (data.equals(ITEM_STACK)) {
             this.setAsStackHolder(this.getHeldItemStack());
         }
@@ -322,7 +324,7 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
 
         view.putByte("ItemRotation", (byte)this.getRotation());
         view.putFloat("ItemDropChance", this.itemDropChance);
-        view.put("Facing", Direction.INDEX_CODEC, this.facing);
+        view.put("Facing", Direction.INDEX_CODEC, this.getHorizontalFacing());
         view.putBoolean("Invisible", this.isInvisible());
         view.putBoolean("Fixed", this.fixed);
     }
@@ -389,7 +391,7 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
 
     @Override
     public Packet<ClientPlayPacketListener> createSpawnPacket(EntityTrackerEntry entityTrackerEntry) {
-        return new EntitySpawnS2CPacket(this, this.facing.getIndex(), this.getAttachedBlockPos());
+        return new EntitySpawnS2CPacket(this, this.getHorizontalFacing().getIndex(), this.getAttachedBlockPos());
     }
 
     @Override

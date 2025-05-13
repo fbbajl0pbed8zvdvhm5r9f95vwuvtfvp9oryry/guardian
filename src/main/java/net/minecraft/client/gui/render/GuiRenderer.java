@@ -34,14 +34,16 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.BakedGlyph;
+import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.MappableRingBuffer;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.ScreenRect;
+import net.minecraft.client.gui.render.state.GlyphEffectGuiElementRenderState;
+import net.minecraft.client.gui.render.state.GlyphGuiElementRenderState;
 import net.minecraft.client.gui.render.state.GuiRenderState;
 import net.minecraft.client.gui.render.state.ItemGuiElementRenderState;
 import net.minecraft.client.gui.render.state.SimpleGuiElementRenderState;
-import net.minecraft.client.gui.render.state.TextRenderState;
 import net.minecraft.client.gui.render.state.TexturedQuadGuiElementRenderState;
 import net.minecraft.client.gui.render.state.special.SpecialGuiElementRenderState;
 import net.minecraft.client.render.BufferBuilder;
@@ -49,7 +51,6 @@ import net.minecraft.client.render.BuiltBuffer;
 import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.ProjectionMatrix2;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.item.ItemRenderState;
 import net.minecraft.client.texture.TextureSetup;
@@ -58,6 +59,7 @@ import net.minecraft.client.util.Window;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.MathHelper;
 import org.apache.commons.lang3.mutable.MutableBoolean;
+import org.joml.Matrix3x2f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
@@ -86,7 +88,7 @@ public class GuiRenderer implements AutoCloseable {
         .thenComparing(SimpleGuiElementRenderState::pipeline, Comparator.comparing(RenderPipeline::getSortKey))
         .thenComparing(SimpleGuiElementRenderState::textureSetup, TEXTURE_SETUP_COMPARATOR);
     private final Map<Object, GuiRenderer.RenderedItem> renderedItems = new Object2ObjectOpenHashMap<>();
-    private final GuiRenderState state;
+    final GuiRenderState state;
     private final List<GuiRenderer.Draw> draws = new ArrayList<>();
     private final List<GuiRenderer.Preparation> preparations = new ArrayList<>();
     private final BufferAllocator allocator = new BufferAllocator(786432);
@@ -259,56 +261,28 @@ public class GuiRenderer implements AutoCloseable {
         this.state
             .forEachTextElement(
                 state -> {
-                    this.state.goDownLayer();
-                    TextRenderState textRenderState = state.textRenderState();
-                    BakedGlyph bakedGlyph = textRenderState.whiteGlyph();
-                    boolean bl = textRenderState.effects() != null;
-                    if (textRenderState.backgroundColor() != 0) {
-                        BakedGlyph.Rectangle rectangle = new BakedGlyph.Rectangle(
-                            state.x() - 1,
-                            state.y() - 1,
-                            textRenderState.endX(),
-                            state.y() + textRenderState.lineHeight(),
-                            0.0F,
-                            textRenderState.backgroundColor()
+                    final Matrix3x2f matrix3x2f = state.matrix;
+                    final ScreenRect screenRect = state.clipBounds;
+                    state.prepare()
+                        .draw(
+                            new TextRenderer.GlyphDrawer() {
+                                @Override
+                                public void drawGlyph(BakedGlyph.DrawnGlyph glyph) {
+                                    if (glyph.glyph().getTexture() != null) {
+                                        GuiRenderer.this.state
+                                            .forceAddSimpleElementToCurrentLayer(new GlyphGuiElementRenderState(matrix3x2f, glyph, screenRect));
+                                    }
+                                }
+
+                                @Override
+                                public void drawRectangle(BakedGlyph bakedGlyph, BakedGlyph.Rectangle rect) {
+                                    if (bakedGlyph.getTexture() != null) {
+                                        GuiRenderer.this.state
+                                            .forceAddSimpleElementToCurrentLayer(new GlyphEffectGuiElementRenderState(matrix3x2f, bakedGlyph, rect, screenRect));
+                                    }
+                                }
+                            }
                         );
-                        RenderLayer renderLayer = bakedGlyph.getLayer(textRenderState.mode());
-                        bakedGlyph.addBackgroundToGui(this.state, renderLayer, rectangle, state);
-                    }
-
-                    this.state.goUpLayer();
-
-                    for (BakedGlyph.DrawnGlyph drawnGlyph : textRenderState.glyphInstances()) {
-                        BakedGlyph bakedGlyph2 = drawnGlyph.glyph();
-                        RenderLayer renderLayer2 = bakedGlyph2.getLayer(textRenderState.mode());
-                        bakedGlyph2.addGlyphToGui(this.state, renderLayer2, drawnGlyph, true, state);
-                    }
-
-                    if (bl) {
-                        this.state.goUpLayer();
-                        RenderLayer renderLayer3 = bakedGlyph.getLayer(textRenderState.mode());
-
-                        for (BakedGlyph.Rectangle rectangle2 : textRenderState.effects()) {
-                            bakedGlyph.addEffectToGui(this.state, renderLayer3, rectangle2, true, state);
-                        }
-                    }
-
-                    this.state.goUpLayer();
-
-                    for (BakedGlyph.DrawnGlyph drawnGlyph2 : textRenderState.glyphInstances()) {
-                        BakedGlyph bakedGlyph3 = drawnGlyph2.glyph();
-                        RenderLayer renderLayer4 = bakedGlyph3.getLayer(textRenderState.mode());
-                        bakedGlyph3.addGlyphToGui(this.state, renderLayer4, drawnGlyph2, false, state);
-                    }
-
-                    if (bl) {
-                        this.state.goUpLayer();
-                        RenderLayer renderLayer5 = bakedGlyph.getLayer(textRenderState.mode());
-
-                        for (BakedGlyph.Rectangle rectangle3 : textRenderState.effects()) {
-                            bakedGlyph.addEffectToGui(this.state, renderLayer5, rectangle3, false, state);
-                        }
-                    }
                 }
             );
     }

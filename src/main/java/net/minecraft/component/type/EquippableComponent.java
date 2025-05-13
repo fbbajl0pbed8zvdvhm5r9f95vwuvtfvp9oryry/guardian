@@ -40,7 +40,9 @@ public record EquippableComponent(
     boolean dispensable,
     boolean swappable,
     boolean damageOnHurt,
-    boolean equipOnInteract
+    boolean equipOnInteract,
+    boolean canBeSheared,
+    RegistryEntry<SoundEvent> shearingSound
 ) {
     public static final Codec<EquippableComponent> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
@@ -52,7 +54,11 @@ public record EquippableComponent(
                 Codec.BOOL.optionalFieldOf("dispensable", true).forGetter(EquippableComponent::dispensable),
                 Codec.BOOL.optionalFieldOf("swappable", true).forGetter(EquippableComponent::swappable),
                 Codec.BOOL.optionalFieldOf("damage_on_hurt", true).forGetter(EquippableComponent::damageOnHurt),
-                Codec.BOOL.optionalFieldOf("equip_on_interact", false).forGetter(EquippableComponent::equipOnInteract)
+                Codec.BOOL.optionalFieldOf("equip_on_interact", false).forGetter(EquippableComponent::equipOnInteract),
+                Codec.BOOL.optionalFieldOf("can_be_sheared", false).forGetter(EquippableComponent::canBeSheared),
+                SoundEvent.ENTRY_CODEC
+                    .optionalFieldOf("shearing_sound", Registries.SOUND_EVENT.getEntry(SoundEvents.ITEM_SHEARS_SNIP))
+                    .forGetter(EquippableComponent::shearingSound)
             )
             .apply(instance, EquippableComponent::new)
     );
@@ -75,6 +81,10 @@ public record EquippableComponent(
         EquippableComponent::damageOnHurt,
         PacketCodecs.BOOLEAN,
         EquippableComponent::equipOnInteract,
+        PacketCodecs.BOOLEAN,
+        EquippableComponent::canBeSheared,
+        SoundEvent.ENTRY_PACKET_CODEC,
+        EquippableComponent::shearingSound,
         EquippableComponent::new
     );
 
@@ -83,6 +93,7 @@ public record EquippableComponent(
             .equipSound(SoundEvents.ENTITY_LLAMA_SWAG)
             .model(EquipmentAssetKeys.CARPET_FROM_COLOR.get(color))
             .allowedEntities(EntityType.LLAMA, EntityType.TRADER_LLAMA)
+            .canBeSheared(true)
             .build();
     }
 
@@ -93,6 +104,7 @@ public record EquippableComponent(
             .model(EquipmentAssetKeys.SADDLE)
             .allowedEntities(registryEntryLookup.getOrThrow(EntityTypeTags.CAN_EQUIP_SADDLE))
             .equipOnInteract(true)
+            .canBeSheared(true)
             .build();
     }
 
@@ -103,6 +115,8 @@ public record EquippableComponent(
             .model(EquipmentAssetKeys.HARNESS_FROM_COLOR.get(color))
             .allowedEntities(registryEntryLookup.getOrThrow(EntityTypeTags.CAN_EQUIP_HARNESS))
             .equipOnInteract(true)
+            .canBeSheared(true)
+            .shearingSound(Registries.SOUND_EVENT.getEntry(SoundEvents.ENTITY_HAPPY_GHAST_UNEQUIP))
             .build();
     }
 
@@ -171,6 +185,8 @@ public record EquippableComponent(
         private boolean swappable = true;
         private boolean damageOnHurt = true;
         private boolean equipOnInteract;
+        private boolean canBeSheared;
+        private RegistryEntry<SoundEvent> shearingSound = Registries.SOUND_EVENT.getEntry(SoundEvents.ITEM_SHEARS_SNIP);
 
         Builder(EquipmentSlot slot) {
             this.slot = slot;
@@ -220,6 +236,16 @@ public record EquippableComponent(
             return this;
         }
 
+        public EquippableComponent.Builder canBeSheared(boolean canBeSheared) {
+            this.canBeSheared = canBeSheared;
+            return this;
+        }
+
+        public EquippableComponent.Builder shearingSound(RegistryEntry<SoundEvent> shearingSound) {
+            this.shearingSound = shearingSound;
+            return this;
+        }
+
         public EquippableComponent build() {
             return new EquippableComponent(
                 this.slot,
@@ -230,7 +256,9 @@ public record EquippableComponent(
                 this.dispensable,
                 this.swappable,
                 this.damageOnHurt,
-                this.equipOnInteract
+                this.equipOnInteract,
+                this.canBeSheared,
+                this.shearingSound
             );
         }
     }

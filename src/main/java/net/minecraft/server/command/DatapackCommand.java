@@ -92,7 +92,7 @@ public class DatapackCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess registryAccess) {
         dispatcher.register(
             CommandManager.literal("datapack")
-                .requires(source -> source.hasPermissionLevel(2))
+                .requires(CommandManager.requirePermissionLevel(2))
                 .then(
                     CommandManager.literal("enable")
                         .then(
@@ -167,7 +167,7 @@ public class DatapackCommand {
                 )
                 .then(
                     CommandManager.literal("create")
-                        .requires(source -> source.hasPermissionLevel(4))
+                        .requires(CommandManager.requirePermissionLevel(4))
                         .then(
                             CommandManager.argument("id", StringArgumentType.string())
                                 .then(

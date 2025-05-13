@@ -23,23 +23,21 @@ public class PublishCommand {
     public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
         dispatcher.register(
             CommandManager.literal("publish")
-                .requires(source -> source.hasPermissionLevel(4))
+                .requires(CommandManager.requirePermissionLevel(4))
                 .executes(context -> execute(context.getSource(), NetworkUtils.findLocalPort(), false, null))
                 .then(
                     CommandManager.argument("allowCommands", BoolArgumentType.bool())
                         .executes(
-                            commandContext -> execute(
-                                commandContext.getSource(), NetworkUtils.findLocalPort(), BoolArgumentType.getBool(commandContext, "allowCommands"), null
-                            )
+                            context -> execute(context.getSource(), NetworkUtils.findLocalPort(), BoolArgumentType.getBool(context, "allowCommands"), null)
                         )
                         .then(
                             CommandManager.argument("gamemode", GameModeArgumentType.gameMode())
                                 .executes(
-                                    commandContext -> execute(
-                                        commandContext.getSource(),
+                                    context -> execute(
+                                        context.getSource(),
                                         NetworkUtils.findLocalPort(),
-                                        BoolArgumentType.getBool(commandContext, "allowCommands"),
-                                        GameModeArgumentType.getGameMode(commandContext, "gamemode")
+                                        BoolArgumentType.getBool(context, "allowCommands"),
+                                        GameModeArgumentType.getGameMode(context, "gamemode")
                                     )
                                 )
                                 .then(

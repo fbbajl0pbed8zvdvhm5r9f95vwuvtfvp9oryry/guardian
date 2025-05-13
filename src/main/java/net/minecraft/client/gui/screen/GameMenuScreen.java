@@ -1,17 +1,20 @@
 package net.minecraft.client.gui.screen;
 
 import java.net.URI;
+import java.util.Optional;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.advancement.AdvancementsScreen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.screen.multiplayer.SocialInteractionsScreen;
 import net.minecraft.client.gui.screen.option.OptionsScreen;
+import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.GridWidget;
 import net.minecraft.client.gui.widget.SimplePositioningWidget;
@@ -19,6 +22,14 @@ import net.minecraft.client.gui.widget.TextWidget;
 import net.minecraft.client.gui.widget.ThreePartsLayoutWidget;
 import net.minecraft.client.network.ServerInfo;
 import net.minecraft.client.realms.gui.screen.RealmsMainScreen;
+import net.minecraft.client.toast.NowPlayingToast;
+import net.minecraft.dialog.Dialogs;
+import net.minecraft.dialog.type.Dialog;
+import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.registry.entry.RegistryEntryList;
+import net.minecraft.registry.tag.DialogTags;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.server.ServerLinks;
 import net.minecraft.text.Text;
@@ -39,14 +50,13 @@ public class GameMenuScreen extends Screen {
     private static final Text SEND_FEEDBACK_TEXT = Text.translatable("menu.sendFeedback");
     private static final Text REPORT_BUGS_TEXT = Text.translatable("menu.reportBugs");
     private static final Text FEEDBACK_TEXT = Text.translatable("menu.feedback");
-    private static final Text SERVER_LINKS_TEXT = Text.translatable("menu.server_links");
     private static final Text OPTIONS_TEXT = Text.translatable("menu.options");
     private static final Text SHARE_TO_LAN_TEXT = Text.translatable("menu.shareToLan");
     private static final Text PLAYER_REPORTING_TEXT = Text.translatable("menu.playerReporting");
-    private static final Text RETURN_TO_MENU_TEXT = Text.translatable("menu.returnToMenu");
     private static final Text SAVING_LEVEL_TEXT = Text.translatable("menu.savingLevel");
     private static final Text GAME_TEXT = Text.translatable("menu.game");
     private static final Text PAUSED_TEXT = Text.translatable("menu.paused");
+    private static final Tooltip CUSTOM_OPTIONS_TOOLTIP = Tooltip.of(Text.translatable("menu.custom_options.tooltip"));
     private final boolean showMenu;
     @Nullable
     private ButtonWidget exitButton;
@@ -79,12 +89,11 @@ public class GameMenuScreen extends Screen {
         }).width(204).build(), 2, gridWidget.copyPositioner().marginTop(50));
         adder.add(this.createButton(ADVANCEMENTS_TEXT, () -> new AdvancementsScreen(this.client.player.networkHandler.getAdvancementHandler(), this)));
         adder.add(this.createButton(STATS_TEXT, () -> new StatsScreen(this, this.client.player.getStatHandler())));
-        ServerLinks serverLinks = this.client.player.networkHandler.getServerLinks();
-        if (serverLinks.isEmpty()) {
+        Optional<? extends RegistryEntry<Dialog>> optional = this.getCustomOptionsDialog();
+        if (optional.isEmpty()) {
             addFeedbackAndBugsButtons(this, adder);
         } else {
-            adder.add(this.createButton(FEEDBACK_TEXT, () -> new GameMenuScreen.FeedbackScreen(this)));
-            adder.add(this.createButton(SERVER_LINKS_TEXT, () -> new ServerLinksScreen(this, serverLinks)));
+            this.addFeedbackAndCustomOptionsButtons(this.client, (RegistryEntry<Dialog>)optional.get(), adder);
         }
 
         adder.add(this.createButton(OPTIONS_TEXT, () -> new OptionsScreen(this, this.client.options)));
@@ -94,14 +103,31 @@ public class GameMenuScreen extends Screen {
             adder.add(this.createButton(PLAYER_REPORTING_TEXT, () -> new SocialInteractionsScreen(this)));
         }
 
-        Text text = this.client.isInSingleplayer() ? RETURN_TO_MENU_TEXT : ScreenTexts.DISCONNECT;
-        this.exitButton = adder.add(ButtonWidget.builder(text, button -> {
+        this.exitButton = adder.add(ButtonWidget.builder(ScreenTexts.returnToMenuOrDisconnect(this.client.isInSingleplayer()), button -> {
             button.active = false;
             this.client.getAbuseReportContext().tryShowDraftScreen(this.client, this, this::disconnect, true);
         }).width(204).build(), 2);
         gridWidget.refreshPositions();
         SimplePositioningWidget.setPos(gridWidget, 0, 0, this.width, this.height, 0.5F, 0.25F);
         gridWidget.forEachChild(this::addDrawableChild);
+    }
+
+    private Optional<? extends RegistryEntry<Dialog>> getCustomOptionsDialog() {
+        Registry<Dialog> registry = this.client.player.networkHandler.getRegistryManager().getOrThrow(RegistryKeys.DIALOG);
+        Optional<? extends RegistryEntryList<Dialog>> optional = registry.getOptional(DialogTags.PAUSE_SCREEN_ADDITIONS);
+        if (optional.isPresent()) {
+            RegistryEntryList<Dialog> registryEntryList = (RegistryEntryList<Dialog>)optional.get();
+            if (registryEntryList.size() > 0) {
+                if (registryEntryList.size() == 1) {
+                    return Optional.of(registryEntryList.get(0));
+                }
+
+                return registry.getOptional(Dialogs.CUSTOM_OPTIONS);
+            }
+        }
+
+        ServerLinks serverLinks = this.client.player.networkHandler.getServerLinks();
+        return !serverLinks.isEmpty() ? registry.getOptional(Dialogs.SERVER_LINKS) : Optional.empty();
     }
 
     static void addFeedbackAndBugsButtons(Screen parentScreen, GridWidget.Adder gridAdder) {
@@ -111,6 +137,16 @@ public class GameMenuScreen extends Screen {
         gridAdder.add(createUrlButton(parentScreen, REPORT_BUGS_TEXT, Urls.SNAPSHOT_BUGS)).active = !SharedConstants.getGameVersion()
             .dataVersion()
             .isNotMainSeries();
+    }
+
+    private void addFeedbackAndCustomOptionsButtons(MinecraftClient client, RegistryEntry<Dialog> customOptions, GridWidget.Adder gridAdder) {
+        gridAdder.add(this.createButton(FEEDBACK_TEXT, () -> new GameMenuScreen.FeedbackScreen(this)));
+        gridAdder.add(
+            ButtonWidget.builder(customOptions.value().common().getExternalTitle(), button -> client.player.openDialog(customOptions))
+                .width(98)
+                .tooltip(CUSTOM_OPTIONS_TOOLTIP)
+                .build()
+        );
     }
 
     private void disconnect() {
@@ -135,12 +171,18 @@ public class GameMenuScreen extends Screen {
 
     @Override
     public void tick() {
-        super.tick();
+        if (this.shouldShowNowPlayingToast()) {
+            NowPlayingToast.tick();
+        }
     }
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
+        if (this.shouldShowNowPlayingToast()) {
+            NowPlayingToast.draw(context, this.textRenderer);
+        }
+
         if (this.showMenu && this.client != null && this.client.getAbuseReportContext().hasDraft() && this.exitButton != null) {
             context.drawGuiTexture(
                 RenderPipelines.GUI_TEXTURED,
@@ -158,6 +200,10 @@ public class GameMenuScreen extends Screen {
         if (this.showMenu) {
             super.renderBackground(context, mouseX, mouseY, deltaTicks);
         }
+    }
+
+    public boolean shouldShowNowPlayingToast() {
+        return this.client.options.getShowNowPlayingToast().getValue() && this.showMenu;
     }
 
     private ButtonWidget createButton(Text text, Supplier<Screen> screenSupplier) {

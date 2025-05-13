@@ -184,24 +184,37 @@ public class SignBlockEntity extends BlockEntity {
         return this.isWaxed() && this.getText(front).hasRunCommandClickEvent(player);
     }
 
-    public boolean runCommandClickEvent(PlayerEntity player, World world, BlockPos pos, boolean front) {
+    public boolean runCommandClickEvent(ServerWorld world, PlayerEntity player, BlockPos pos, boolean front) {
         boolean bl = false;
 
         for (Text text : this.getText(front).getMessages(player.shouldFilterText())) {
             Style style = text.getStyle();
-            if (style.getClickEvent() instanceof ClickEvent.RunCommand(String string)) {
-                player.getServer().getCommandManager().executeWithPrefix(createCommandSource(player, world, pos), string);
-                bl = true;
+            ClickEvent clickEvent = style.getClickEvent();
+            switch (clickEvent) {
+                case ClickEvent.RunCommand runCommand:
+                    world.getServer().getCommandManager().executeWithPrefix(createCommandSource(player, world, pos), runCommand.command());
+                    bl = true;
+                    break;
+                case ClickEvent.ShowDialog showDialog:
+                    player.openDialog(showDialog.dialog());
+                    bl = true;
+                    break;
+                case ClickEvent.Custom custom:
+                    world.getServer().handleCustomClickAction(custom.id(), custom.payload());
+                    bl = true;
+                    break;
+                case null:
+                default:
             }
         }
 
         return bl;
     }
 
-    private static ServerCommandSource createCommandSource(@Nullable PlayerEntity player, World world, BlockPos pos) {
+    private static ServerCommandSource createCommandSource(@Nullable PlayerEntity player, ServerWorld world, BlockPos pos) {
         String string = player == null ? "Sign" : player.getName().getString();
         Text text = player == null ? Text.literal("Sign") : player.getDisplayName();
-        return new ServerCommandSource(CommandOutput.DUMMY, Vec3d.ofCenter(pos), Vec2f.ZERO, (ServerWorld)world, 2, string, text, world.getServer(), player);
+        return new ServerCommandSource(CommandOutput.DUMMY, Vec3d.ofCenter(pos), Vec2f.ZERO, world, 2, string, text, world.getServer(), player);
     }
 
     public BlockEntityUpdateS2CPacket toUpdatePacket() {
