@@ -33,6 +33,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -68,7 +69,7 @@ public class CommandSuggestions {
     private int commandUsagePosition;
     private int commandUsageWidth;
     @Nullable
-    private ParseResults<SharedSuggestionProvider> currentParse;
+    private ParseResults<ClientSuggestionProvider> currentParse;
     @Nullable
     private CompletableFuture<Suggestions> pendingSuggestions;
     @Nullable
@@ -201,7 +202,7 @@ public class CommandSuggestions {
         boolean bl2 = this.commandsOnly || bl;
         int i = this.input.getCursorPosition();
         if (bl2) {
-            CommandDispatcher<SharedSuggestionProvider> commandDispatcher = this.minecraft.player.connection.getCommands();
+            CommandDispatcher<ClientSuggestionProvider> commandDispatcher = this.minecraft.player.connection.getCommands();
             if (this.currentParse == null) {
                 this.currentParse = commandDispatcher.parse(stringReader, this.minecraft.player.connection.getSuggestionsProvider());
             }
@@ -252,7 +253,7 @@ public class CommandSuggestions {
             if (this.pendingSuggestions.join().isEmpty() && !this.currentParse.getExceptions().isEmpty()) {
                 int i = 0;
 
-                for (Entry<CommandNode<SharedSuggestionProvider>, CommandSyntaxException> entry : this.currentParse.getExceptions().entrySet()) {
+                for (Entry<CommandNode<ClientSuggestionProvider>, CommandSyntaxException> entry : this.currentParse.getExceptions().entrySet()) {
                     CommandSyntaxException commandSyntaxException = entry.getValue();
                     if (commandSyntaxException.getType() == CommandSyntaxException.BUILT_IN_EXCEPTIONS.literalIncorrect()) {
                         i++;
@@ -282,9 +283,9 @@ public class CommandSuggestions {
     }
 
     private boolean fillNodeUsage(ChatFormatting chatFormatting) {
-        CommandContextBuilder<SharedSuggestionProvider> commandContextBuilder = this.currentParse.getContext();
-        SuggestionContext<SharedSuggestionProvider> suggestionContext = commandContextBuilder.findSuggestionContext(this.input.getCursorPosition());
-        Map<CommandNode<SharedSuggestionProvider>, String> map = this.minecraft
+        CommandContextBuilder<ClientSuggestionProvider> commandContextBuilder = this.currentParse.getContext();
+        SuggestionContext<ClientSuggestionProvider> suggestionContext = commandContextBuilder.findSuggestionContext(this.input.getCursorPosition());
+        Map<CommandNode<ClientSuggestionProvider>, String> map = this.minecraft
             .player
             .connection
             .getCommands()
@@ -293,7 +294,7 @@ public class CommandSuggestions {
         int i = 0;
         Style style = Style.EMPTY.withColor(chatFormatting);
 
-        for (Entry<CommandNode<SharedSuggestionProvider>, String> entry : map.entrySet()) {
+        for (Entry<CommandNode<ClientSuggestionProvider>, String> entry : map.entrySet()) {
             if (!(entry.getKey() instanceof LiteralCommandNode)) {
                 list.add(FormattedCharSequence.forward(entry.getValue(), style));
                 i = Math.max(i, this.font.width(entry.getValue()));
@@ -321,13 +322,13 @@ public class CommandSuggestions {
         return string2.startsWith(string) ? string2.substring(string.length()) : null;
     }
 
-    private static FormattedCharSequence formatText(ParseResults<SharedSuggestionProvider> parseResults, String string, int i) {
+    private static FormattedCharSequence formatText(ParseResults<ClientSuggestionProvider> parseResults, String string, int i) {
         List<FormattedCharSequence> list = Lists.newArrayList();
         int j = 0;
         int k = -1;
-        CommandContextBuilder<SharedSuggestionProvider> commandContextBuilder = parseResults.getContext().getLastChild();
+        CommandContextBuilder<ClientSuggestionProvider> commandContextBuilder = parseResults.getContext().getLastChild();
 
-        for (ParsedArgument<SharedSuggestionProvider, ?> parsedArgument : commandContextBuilder.getArguments().values()) {
+        for (ParsedArgument<ClientSuggestionProvider, ?> parsedArgument : commandContextBuilder.getArguments().values()) {
             if (++k >= ARGUMENT_STYLES.size()) {
                 k = 0;
             }

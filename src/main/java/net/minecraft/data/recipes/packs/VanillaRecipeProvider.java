@@ -1244,6 +1244,13 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .pattern("X X")
             .unlockedBy("has_leather", this.has(Items.LEATHER))
             .save(this.output);
+        this.shaped(RecipeCategory.COMBAT, Items.SADDLE)
+            .define('X', Items.LEATHER)
+            .define('#', Items.IRON_INGOT)
+            .pattern(" X ")
+            .pattern("X#X")
+            .unlockedBy("has_leather", this.has(Items.LEATHER))
+            .save(this.output);
         this.shaped(RecipeCategory.REDSTONE, Blocks.LECTERN)
             .define('S', ItemTags.WOODEN_SLABS)
             .define('B', Blocks.BOOKSHELF)

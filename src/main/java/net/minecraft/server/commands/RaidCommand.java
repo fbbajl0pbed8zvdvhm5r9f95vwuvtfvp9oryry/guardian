@@ -29,7 +29,7 @@ public class RaidCommand {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher, CommandBuildContext commandBuildContext) {
         commandDispatcher.register(
             Commands.literal("raid")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(3))
+                .requires(Commands.hasPermission(3))
                 .then(
                     Commands.literal("start")
                         .then(

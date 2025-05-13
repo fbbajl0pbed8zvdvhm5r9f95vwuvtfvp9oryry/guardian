@@ -32,6 +32,10 @@ public class FlatLayerInfo {
         return this.block.defaultBlockState();
     }
 
+    public FlatLayerInfo heightLimited(int i) {
+        return this.height > i ? new FlatLayerInfo(i, this.block) : this;
+    }
+
     @Override
     public String toString() {
         return (this.height != 1 ? this.height + "*" : "") + BuiltInRegistries.BLOCK.getKey(this.block);

@@ -21,7 +21,7 @@ public class BanPlayerCommands {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register(
             Commands.literal("ban")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(3))
+                .requires(Commands.hasPermission(3))
                 .then(
                     Commands.argument("targets", GameProfileArgument.gameProfile())
                         .executes(

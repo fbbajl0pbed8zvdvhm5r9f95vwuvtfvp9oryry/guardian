@@ -329,16 +329,14 @@ public class TestCommand {
             commandContext -> TestFinder.builder().failedTests(commandContext, BoolArgumentType.getBool(commandContext, "onlyRequiredTests"))
         );
         LiteralArgumentBuilder<CommandSourceStack> literalArgumentBuilder = Commands.literal("test")
-            .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+            .requires(Commands.hasPermission(2))
             .then(
                 Commands.literal("run")
                     .then(
                         runWithRetryOptionsAndBuildInfo(
                             Commands.argument("tests", ResourceSelectorArgument.resourceSelector(commandBuildContext, Registries.TEST_INSTANCE)),
                             commandContext -> TestFinder.builder()
-                                .byResourceSelection(
-                                    commandContext, ResourceSelectorArgument.getSelectedResources(commandContext, "tests", Registries.TEST_INSTANCE)
-                                )
+                                .byResourceSelection(commandContext, ResourceSelectorArgument.getSelectedResources(commandContext, "tests"))
                         )
                     )
             )
@@ -349,9 +347,7 @@ public class TestCommand {
                             .executes(
                                 commandContext -> run(
                                     TestFinder.builder()
-                                        .byResourceSelection(
-                                            commandContext, ResourceSelectorArgument.getSelectedResources(commandContext, "tests", Registries.TEST_INSTANCE)
-                                        ),
+                                        .byResourceSelection(commandContext, ResourceSelectorArgument.getSelectedResources(commandContext, "tests")),
                                     RetryOptions.noRetries(),
                                     0,
                                     8
@@ -363,10 +359,7 @@ public class TestCommand {
                                         commandContext -> run(
                                             TestFinder.builder()
                                                 .createMultipleCopies(IntegerArgumentType.getInteger(commandContext, "amount"))
-                                                .byResourceSelection(
-                                                    commandContext,
-                                                    ResourceSelectorArgument.getSelectedResources(commandContext, "tests", Registries.TEST_INSTANCE)
-                                                ),
+                                                .byResourceSelection(commandContext, ResourceSelectorArgument.getSelectedResources(commandContext, "tests")),
                                             RetryOptions.noRetries(),
                                             0,
                                             8
@@ -386,9 +379,7 @@ public class TestCommand {
                             .executes(
                                 commandContext -> verify(
                                     TestFinder.builder()
-                                        .byResourceSelection(
-                                            commandContext, ResourceSelectorArgument.getSelectedResources(commandContext, "tests", Registries.TEST_INSTANCE)
-                                        )
+                                        .byResourceSelection(commandContext, ResourceSelectorArgument.getSelectedResources(commandContext, "tests"))
                                 )
                             )
                     )
@@ -400,9 +391,7 @@ public class TestCommand {
                             .executes(
                                 commandContext -> locate(
                                     TestFinder.builder()
-                                        .byResourceSelection(
-                                            commandContext, ResourceSelectorArgument.getSelectedResources(commandContext, "tests", Registries.TEST_INSTANCE)
-                                        )
+                                        .byResourceSelection(commandContext, ResourceSelectorArgument.getSelectedResources(commandContext, "tests"))
                                 )
                             )
                     )

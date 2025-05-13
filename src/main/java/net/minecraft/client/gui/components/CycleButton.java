@@ -222,9 +222,13 @@ public class CycleButton<T> extends AbstractButton {
             return this;
         }
 
-        public CycleButton.Builder<T> displayOnlyValue() {
-            this.displayOnlyValue = true;
+        public CycleButton.Builder<T> displayOnlyValue(boolean bl) {
+            this.displayOnlyValue = bl;
             return this;
+        }
+
+        public CycleButton.Builder<T> displayOnlyValue() {
+            return this.displayOnlyValue(true);
         }
 
         public CycleButton<T> create(Component component, CycleButton.OnValueChange<T> onValueChange) {
@@ -263,6 +267,7 @@ public class CycleButton<T> extends AbstractButton {
         }
     }
 
+    @FunctionalInterface
     @Environment(EnvType.CLIENT)
     public interface OnValueChange<T> {
         void onValueChange(CycleButton<T> cycleButton, T object);

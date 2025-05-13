@@ -192,7 +192,7 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
     }
 
     private void serverTick(ServerLevel serverLevel) {
-        if (this.duration != -1 && this.tickCount >= this.waitTime + this.duration) {
+        if (this.duration != -1 && this.tickCount - this.waitTime >= this.duration) {
             this.discard();
         } else {
             boolean bl = this.isWaiting();

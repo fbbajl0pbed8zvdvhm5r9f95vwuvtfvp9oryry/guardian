@@ -60,7 +60,6 @@ import net.minecraft.client.renderer.chunk.RenderRegionCache;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
-import net.minecraft.client.renderer.fog.FogRenderer;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -114,7 +113,6 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     private final EntityRenderDispatcher entityRenderDispatcher;
     private final BlockEntityRenderDispatcher blockEntityRenderDispatcher;
     private final RenderBuffers renderBuffers;
-    private final FogRenderer fogRenderer = new FogRenderer();
     private final SkyRenderer skyRenderer = new SkyRenderer();
     private final CloudRenderer cloudRenderer = new CloudRenderer();
     private final WorldBorderRenderer worldBorderRenderer = new WorldBorderRenderer();
@@ -176,7 +174,6 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             this.entityOutlineTarget.destroyBuffers();
         }
 
-        this.fogRenderer.close();
         this.skyRenderer.close();
         this.cloudRenderer.close();
     }
@@ -416,15 +413,17 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         DeltaTracker deltaTracker,
         boolean bl,
         Camera camera,
-        GameRenderer gameRenderer,
         Matrix4f matrix4f,
-        Matrix4f matrix4f2
+        Matrix4f matrix4f2,
+        GpuBufferSlice gpuBufferSlice,
+        Vector4f vector4f,
+        boolean bl2
     ) {
         float f = deltaTracker.getGameTimeDeltaPartialTick(false);
         this.blockEntityRenderDispatcher.prepare(this.level, camera, this.minecraft.hitResult);
         this.entityRenderDispatcher.prepare(this.level, camera, this.minecraft.crosshairPickEntity);
         final ProfilerFiller profilerFiller = Profiler.get();
-        profilerFiller.popPush("light_update_queue");
+        profilerFiller.push("light_update_queue");
         this.level.pollLightUpdates();
         profilerFiller.popPush("light_updates");
         this.level.getChunkSource().getLightEngine().runLightUpdates();
@@ -433,25 +432,20 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         double e = vec3.y();
         double g = vec3.z();
         profilerFiller.popPush("culling");
-        boolean bl2 = this.capturedFrustum != null;
-        Frustum frustum = bl2 ? this.capturedFrustum : this.cullingFrustum;
-        Profiler.get().popPush("captureFrustum");
+        boolean bl3 = this.capturedFrustum != null;
+        Frustum frustum = bl3 ? this.capturedFrustum : this.cullingFrustum;
+        profilerFiller.popPush("captureFrustum");
         if (this.captureFrustum) {
-            this.capturedFrustum = bl2 ? new Frustum(matrix4f, matrix4f2) : frustum;
+            this.capturedFrustum = bl3 ? new Frustum(matrix4f, matrix4f2) : frustum;
             this.capturedFrustum.prepare(d, e, g);
             this.captureFrustum = false;
         }
 
-        profilerFiller.popPush("fog");
-        boolean bl3 = this.minecraft.level.effects().isFoggyAt(Mth.floor(d), Mth.floor(e)) || this.minecraft.gui.getBossOverlay().shouldCreateWorldFog();
-        Vector4f vector4f = this.fogRenderer
-            .setupFog(camera, this.minecraft.options.getEffectiveRenderDistance(), bl3, deltaTracker, gameRenderer.getDarkenWorldAmount(f), this.level);
-        GpuBufferSlice gpuBufferSlice = this.fogRenderer.getBuffer(FogRenderer.FogMode.WORLD);
         profilerFiller.popPush("cullEntities");
         boolean bl4 = this.collectVisibleEntities(camera, frustum, this.visibleEntities);
         this.visibleEntityCount = this.visibleEntities.size();
         profilerFiller.popPush("terrain_setup");
-        this.setupRender(camera, frustum, bl2, this.minecraft.player.isSpectator());
+        this.setupRender(camera, frustum, bl3, this.minecraft.player.isSpectator());
         profilerFiller.popPush("compile_sections");
         this.compileSections(camera);
         Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
@@ -487,7 +481,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     );
             }
         );
-        if (!bl3) {
+        if (bl2) {
             this.addSkyPass(frameGraphBuilder, camera, f, gpuBufferSlice);
         }
 
@@ -529,7 +523,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         this.visibleEntities.clear();
         this.targets.clear();
         matrix4fStack.popMatrix();
-        RenderSystem.setShaderFog(this.fogRenderer.getBuffer(FogRenderer.FogMode.NONE));
+        profilerFiller.pop();
     }
 
     private void addMainPass(
@@ -1030,7 +1024,6 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     }
 
     public void endFrame() {
-        this.fogRenderer.endFrame();
         this.cloudRenderer.endFrame();
     }
 
@@ -1410,10 +1403,6 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
     public CloudRenderer getCloudRenderer() {
         return this.cloudRenderer;
-    }
-
-    public FogRenderer getFogRenderer() {
-        return this.fogRenderer;
     }
 
     @FunctionalInterface

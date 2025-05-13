@@ -1987,6 +1987,10 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     public void subscribeToDebugSample(ServerPlayer serverPlayer, RemoteDebugSampleType remoteDebugSampleType) {
     }
 
+    public void handleCustomClickAction(ResourceLocation resourceLocation, Optional<String> optional) {
+        LOGGER.debug("Received custom click action {} with payload {}", resourceLocation, optional.orElse(null));
+    }
+
     public boolean acceptsTransfers() {
         return false;
     }

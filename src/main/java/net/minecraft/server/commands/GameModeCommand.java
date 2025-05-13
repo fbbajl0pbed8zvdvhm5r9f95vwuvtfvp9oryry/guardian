@@ -19,7 +19,7 @@ public class GameModeCommand {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register(
             Commands.literal("gamemode")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+                .requires(Commands.hasPermission(2))
                 .then(
                     Commands.argument("gamemode", GameModeArgument.gameMode())
                         .executes(
@@ -60,13 +60,25 @@ public class GameModeCommand {
         int i = 0;
 
         for (ServerPlayer serverPlayer : collection) {
-            if (serverPlayer.setGameMode(gameType)) {
-                logGamemodeChange(commandContext.getSource(), serverPlayer, gameType);
+            if (setGameMode(commandContext.getSource(), serverPlayer, gameType)) {
                 i++;
             }
         }
 
         return i;
+    }
+
+    public static void setGameMode(ServerPlayer serverPlayer, GameType gameType) {
+        setGameMode(serverPlayer.createCommandSourceStack(), serverPlayer, gameType);
+    }
+
+    private static boolean setGameMode(CommandSourceStack commandSourceStack, ServerPlayer serverPlayer, GameType gameType) {
+        if (serverPlayer.setGameMode(gameType)) {
+            logGamemodeChange(commandSourceStack, serverPlayer, gameType);
+            return true;
+        } else {
+            return false;
+        }
     }
 }
 

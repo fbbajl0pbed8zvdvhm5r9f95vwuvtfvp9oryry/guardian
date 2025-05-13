@@ -31,10 +31,13 @@ import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.dialog.DialogScreen;
+import net.minecraft.client.gui.screens.dialog.DialogScreens;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.client.resources.server.DownloadedPackSource;
 import net.minecraft.client.telemetry.WorldSessionTelemetryManager;
+import net.minecraft.core.Holder;
 import net.minecraft.network.Connection;
 import net.minecraft.network.DisconnectionDetails;
 import net.minecraft.network.ServerboundPacketListener;
@@ -43,6 +46,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketUtils;
 import net.minecraft.network.protocol.common.ClientCommonPacketListener;
+import net.minecraft.network.protocol.common.ClientboundClearDialogPacket;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.ClientboundCustomReportDetailsPacket;
 import net.minecraft.network.protocol.common.ClientboundDisconnectPacket;
@@ -51,6 +55,7 @@ import net.minecraft.network.protocol.common.ClientboundPingPacket;
 import net.minecraft.network.protocol.common.ClientboundResourcePackPopPacket;
 import net.minecraft.network.protocol.common.ClientboundResourcePackPushPacket;
 import net.minecraft.network.protocol.common.ClientboundServerLinksPacket;
+import net.minecraft.network.protocol.common.ClientboundShowDialogPacket;
 import net.minecraft.network.protocol.common.ClientboundStoreCookiePacket;
 import net.minecraft.network.protocol.common.ClientboundTransferPacket;
 import net.minecraft.network.protocol.common.ServerboundKeepAlivePacket;
@@ -64,6 +69,7 @@ import net.minecraft.network.protocol.cookie.ServerboundCookieResponsePacket;
 import net.minecraft.realms.DisconnectedRealmsScreen;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.ServerLinks;
+import net.minecraft.server.dialog.Dialog;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -235,6 +241,36 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
         }
 
         this.serverLinks = new ServerLinks(builder.build());
+    }
+
+    @Override
+    public void handleShowDialog(ClientboundShowDialogPacket clientboundShowDialogPacket) {
+        PacketUtils.ensureRunningOnSameThread(clientboundShowDialogPacket, this, this.minecraft);
+        this.showDialog(clientboundShowDialogPacket.dialog());
+    }
+
+    public void showDialog(Holder<Dialog> holder) {
+        Screen screen;
+        if (this.minecraft.screen instanceof DialogScreen<?> dialogScreen) {
+            screen = dialogScreen.previousScreen();
+        } else {
+            screen = this.minecraft.screen;
+        }
+
+        Screen screen3 = DialogScreens.createFromData(holder.value(), screen);
+        if (screen3 != null) {
+            this.minecraft.setScreen(screen3);
+        } else {
+            LOGGER.warn("Failed to show dialog for data {}", holder);
+        }
+    }
+
+    @Override
+    public void handleClearDialog(ClientboundClearDialogPacket clientboundClearDialogPacket) {
+        PacketUtils.ensureRunningOnSameThread(clientboundClearDialogPacket, this, this.minecraft);
+        if (this.minecraft.screen instanceof DialogScreen<?> dialogScreen) {
+            this.minecraft.setScreen(dialogScreen.previousScreen());
+        }
     }
 
     @Override

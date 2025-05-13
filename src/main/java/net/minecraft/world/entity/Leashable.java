@@ -217,14 +217,18 @@ public interface Leashable {
 
         Leashable.Wrench wrench = Leashable.Wrench.accumulate(list).scale(bl ? 0.25 : 1.0);
         leashData.angularMomentum = leashData.angularMomentum + 10.0 * wrench.torque();
-        Vec3 vec3 = entity.getKnownMovement().subtract(((Entity)this).getKnownMovement());
+        Vec3 vec3 = getHolderMovement(entity).subtract(((Entity)this).getKnownMovement());
         ((Entity)this).addDeltaMovement(wrench.force().multiply(AXIS_SPECIFIC_ELASTICITY).add(vec3.scale(0.11)));
         return true;
     }
 
+    private static Vec3 getHolderMovement(Entity entity) {
+        return entity instanceof Mob mob && mob.isNoAi() ? Vec3.ZERO : entity.getKnownMovement();
+    }
+
     private static <E extends Entity & Leashable> List<Leashable.Wrench> computeElasticInteraction(E entity, Entity entity2, List<Vec3> list, List<Vec3> list2) {
         double d = entity.leashElasticDistance();
-        Vec3 vec3 = entity.getKnownMovement();
+        Vec3 vec3 = getHolderMovement(entity);
         float f = entity.getYRot() * (float) (Math.PI / 180.0);
         Vec3 vec32 = new Vec3(entity.getBbWidth(), entity.getBbHeight(), entity.getBbWidth());
         float g = entity2.getYRot() * (float) (Math.PI / 180.0);

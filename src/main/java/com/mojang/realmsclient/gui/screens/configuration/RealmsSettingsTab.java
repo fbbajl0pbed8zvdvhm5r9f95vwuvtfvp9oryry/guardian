@@ -2,6 +2,7 @@ package com.mojang.realmsclient.gui.screens.configuration;
 
 import com.mojang.realmsclient.dto.RealmsRegion;
 import com.mojang.realmsclient.dto.RealmsServer;
+import com.mojang.realmsclient.dto.RegionSelectionPreference;
 import com.mojang.realmsclient.dto.RegionSelectionPreferenceDto;
 import com.mojang.realmsclient.dto.ServiceQuality;
 import com.mojang.realmsclient.gui.screens.RealmsPopups;
@@ -103,7 +104,7 @@ public class RealmsSettingsTab extends GridLayoutTab implements RealmsConfigurat
     }
 
     private static MutableComponent getTranslatableFromPreference(RealmsSettingsTab.RegionSelection regionSelection) {
-        return (regionSelection.preference().equals(RegionSelectionPreferenceDto.RegionSelectionPreference.MANUAL) && regionSelection.region() != null
+        return (regionSelection.preference().equals(RegionSelectionPreference.MANUAL) && regionSelection.region() != null
                 ? Component.translatable(regionSelection.region().translationKey)
                 : Component.translatable(regionSelection.preference().translationKey))
             .withStyle(ChatFormatting.GRAY);
@@ -127,7 +128,7 @@ public class RealmsSettingsTab extends GridLayoutTab implements RealmsConfigurat
             );
     }
 
-    private void applyRegionPreferenceSelection(RegionSelectionPreferenceDto.RegionSelectionPreference regionSelectionPreference, RealmsRegion realmsRegion) {
+    private void applyRegionPreferenceSelection(RegionSelectionPreference regionSelectionPreference, RealmsRegion realmsRegion) {
         this.preferredRegionSelection = new RealmsSettingsTab.RegionSelection(regionSelectionPreference, realmsRegion);
         this.updateRegionPreferenceValues();
     }
@@ -135,7 +136,7 @@ public class RealmsSettingsTab extends GridLayoutTab implements RealmsConfigurat
     private void updateRegionPreferenceValues() {
         this.selectedRegionStringWidget.setMessage(getTranslatableFromPreference(this.preferredRegionSelection));
         this.selectedRegionImageWidget.updateResource(getServiceQualityIcon(this.preferredRegionSelection, this.regionServiceQuality));
-        this.selectedRegionImageWidget.visible = this.preferredRegionSelection.preference.equals(RegionSelectionPreferenceDto.RegionSelectionPreference.MANUAL);
+        this.selectedRegionImageWidget.visible = this.preferredRegionSelection.preference == RegionSelectionPreference.MANUAL;
     }
 
     @Override
@@ -150,7 +151,7 @@ public class RealmsSettingsTab extends GridLayoutTab implements RealmsConfigurat
             realmsServer.regionSelectionPreference = RegionSelectionPreferenceDto.DEFAULT;
         }
 
-        if (realmsServer.regionSelectionPreference.regionSelectionPreference == RegionSelectionPreferenceDto.RegionSelectionPreference.MANUAL
+        if (realmsServer.regionSelectionPreference.regionSelectionPreference == RegionSelectionPreference.MANUAL
             && realmsServer.regionSelectionPreference.preferredRegion == null) {
             Optional<RealmsRegion> optional = this.regionServiceQuality.keySet().stream().findFirst();
             optional.ifPresent(realmsRegion -> realmsServer.regionSelectionPreference.preferredRegion = realmsRegion);
@@ -186,7 +187,7 @@ public class RealmsSettingsTab extends GridLayoutTab implements RealmsConfigurat
     }
 
     @Environment(EnvType.CLIENT)
-    public record RegionSelection(RegionSelectionPreferenceDto.RegionSelectionPreference preference, @Nullable RealmsRegion region) {
+    public record RegionSelection(RegionSelectionPreference preference, @Nullable RealmsRegion region) {
     }
 }
 

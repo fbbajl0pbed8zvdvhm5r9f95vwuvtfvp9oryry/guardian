@@ -77,8 +77,6 @@ import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -456,6 +454,11 @@ public class Wolf extends TamableAnimal implements NeutralMob {
     }
 
     @Override
+    protected boolean canShearEquipment(Player player) {
+        return this.isOwnedBy(player);
+    }
+
+    @Override
     public InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
         ItemStack itemStack = player.getItemInHand(interactionHand);
         Item item = itemStack.getItem();
@@ -475,44 +478,29 @@ public class Wolf extends TamableAnimal implements NeutralMob {
                     return InteractionResult.SUCCESS;
                 }
 
-                if (!itemStack.is(Items.SHEARS)
-                    || !this.isOwnedBy(player)
-                    || !this.isWearingBodyArmor()
-                    || EnchantmentHelper.has(this.getBodyArmorItem(), EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE) && !player.isCreative()) {
-                    if (this.isInSittingPose()
-                        && this.isWearingBodyArmor()
-                        && this.isOwnedBy(player)
-                        && this.getBodyArmorItem().isDamaged()
-                        && this.getBodyArmorItem().isValidRepairItem(itemStack)) {
-                        itemStack.shrink(1);
-                        this.playSound(SoundEvents.WOLF_ARMOR_REPAIR);
-                        ItemStack itemStack3 = this.getBodyArmorItem();
-                        int i = (int)(itemStack3.getMaxDamage() * 0.125F);
-                        itemStack3.setDamageValue(Math.max(0, itemStack3.getDamageValue() - i));
-                        return InteractionResult.SUCCESS;
-                    }
-
-                    InteractionResult interactionResult = super.mobInteract(player, interactionHand);
-                    if (!interactionResult.consumesAction() && this.isOwnedBy(player)) {
-                        this.setOrderedToSit(!this.isOrderedToSit());
-                        this.jumping = false;
-                        this.navigation.stop();
-                        this.setTarget(null);
-                        return InteractionResult.SUCCESS.withoutItem();
-                    }
-
-                    return interactionResult;
+                if (this.isInSittingPose()
+                    && this.isWearingBodyArmor()
+                    && this.isOwnedBy(player)
+                    && this.getBodyArmorItem().isDamaged()
+                    && this.getBodyArmorItem().isValidRepairItem(itemStack)) {
+                    itemStack.shrink(1);
+                    this.playSound(SoundEvents.WOLF_ARMOR_REPAIR);
+                    ItemStack itemStack2 = this.getBodyArmorItem();
+                    int i = (int)(itemStack2.getMaxDamage() * 0.125F);
+                    itemStack2.setDamageValue(Math.max(0, itemStack2.getDamageValue() - i));
+                    return InteractionResult.SUCCESS;
                 }
 
-                itemStack.hurtAndBreak(1, player, getSlotForHand(interactionHand));
-                this.playSound(SoundEvents.ARMOR_UNEQUIP_WOLF);
-                ItemStack itemStack2 = this.getBodyArmorItem();
-                this.setBodyArmorItem(ItemStack.EMPTY);
-                if (this.level() instanceof ServerLevel serverLevel) {
-                    this.spawnAtLocation(serverLevel, itemStack2);
+                InteractionResult interactionResult = super.mobInteract(player, interactionHand);
+                if (!interactionResult.consumesAction() && this.isOwnedBy(player)) {
+                    this.setOrderedToSit(!this.isOrderedToSit());
+                    this.jumping = false;
+                    this.navigation.stop();
+                    this.setTarget(null);
+                    return InteractionResult.SUCCESS.withoutItem();
                 }
 
-                return InteractionResult.SUCCESS;
+                return interactionResult;
             }
 
             DyeColor dyeColor = dyeItem.getDyeColor();

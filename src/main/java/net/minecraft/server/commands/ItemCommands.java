@@ -8,7 +8,6 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.Dynamic3CommandExceptionType;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
-import com.mojang.brigadier.suggestion.SuggestionProvider;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -17,7 +16,6 @@ import java.util.Map.Entry;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.ResourceOrIdArgument;
 import net.minecraft.commands.arguments.SlotArgument;
@@ -25,9 +23,7 @@ import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.commands.arguments.item.ItemArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.ReloadableServerRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
@@ -60,15 +56,11 @@ public class ItemCommands {
     private static final Dynamic2CommandExceptionType ERROR_TARGET_NO_CHANGES_KNOWN_ITEM = new Dynamic2CommandExceptionType(
         (object, object2) -> Component.translatableEscape("commands.item.target.no_changed.known_item", object, object2)
     );
-    private static final SuggestionProvider<CommandSourceStack> SUGGEST_MODIFIER = (commandContext, suggestionsBuilder) -> {
-        ReloadableServerRegistries.Holder holder = commandContext.getSource().getServer().reloadableRegistries();
-        return SharedSuggestionProvider.suggestResource(holder.getKeys(Registries.ITEM_MODIFIER), suggestionsBuilder);
-    };
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher, CommandBuildContext commandBuildContext) {
         commandDispatcher.register(
             Commands.literal("item")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+                .requires(Commands.hasPermission(2))
                 .then(
                     Commands.literal("replace")
                         .then(
@@ -126,7 +118,6 @@ public class ItemCommands {
                                                                                     Commands.argument(
                                                                                             "modifier", ResourceOrIdArgument.lootModifier(commandBuildContext)
                                                                                         )
-                                                                                        .suggests(SUGGEST_MODIFIER)
                                                                                         .executes(
                                                                                             commandContext -> blockToBlock(
                                                                                                 (CommandSourceStack)commandContext.getSource(),
@@ -160,7 +151,6 @@ public class ItemCommands {
                                                                                     Commands.argument(
                                                                                             "modifier", ResourceOrIdArgument.lootModifier(commandBuildContext)
                                                                                         )
-                                                                                        .suggests(SUGGEST_MODIFIER)
                                                                                         .executes(
                                                                                             commandContext -> entityToBlock(
                                                                                                 (CommandSourceStack)commandContext.getSource(),
@@ -234,7 +224,6 @@ public class ItemCommands {
                                                                                     Commands.argument(
                                                                                             "modifier", ResourceOrIdArgument.lootModifier(commandBuildContext)
                                                                                         )
-                                                                                        .suggests(SUGGEST_MODIFIER)
                                                                                         .executes(
                                                                                             commandContext -> blockToEntities(
                                                                                                 (CommandSourceStack)commandContext.getSource(),
@@ -268,7 +257,6 @@ public class ItemCommands {
                                                                                     Commands.argument(
                                                                                             "modifier", ResourceOrIdArgument.lootModifier(commandBuildContext)
                                                                                         )
-                                                                                        .suggests(SUGGEST_MODIFIER)
                                                                                         .executes(
                                                                                             commandContext -> entityToEntities(
                                                                                                 (CommandSourceStack)commandContext.getSource(),
@@ -298,7 +286,6 @@ public class ItemCommands {
                                             Commands.argument("slot", SlotArgument.slot())
                                                 .then(
                                                     Commands.argument("modifier", ResourceOrIdArgument.lootModifier(commandBuildContext))
-                                                        .suggests(SUGGEST_MODIFIER)
                                                         .executes(
                                                             commandContext -> modifyBlockItem(
                                                                 (CommandSourceStack)commandContext.getSource(),
@@ -319,7 +306,6 @@ public class ItemCommands {
                                             Commands.argument("slot", SlotArgument.slot())
                                                 .then(
                                                     Commands.argument("modifier", ResourceOrIdArgument.lootModifier(commandBuildContext))
-                                                        .suggests(SUGGEST_MODIFIER)
                                                         .executes(
                                                             commandContext -> modifyEntityItem(
                                                                 (CommandSourceStack)commandContext.getSource(),

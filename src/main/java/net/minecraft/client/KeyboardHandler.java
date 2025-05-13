@@ -34,6 +34,7 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ServerboundChangeGameModePacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.commands.VersionCommand;
 import net.minecraft.util.Mth;
@@ -226,14 +227,10 @@ public class KeyboardHandler {
                 if (!this.minecraft.player.hasPermissions(2)) {
                     this.debugFeedbackTranslated("debug.creative_spectator.error");
                 } else if (!this.minecraft.player.isSpectator()) {
-                    this.minecraft.player.connection.sendUnsignedCommand("gamemode spectator");
+                    this.minecraft.player.connection.send(new ServerboundChangeGameModePacket(GameType.SPECTATOR));
                 } else {
-                    this.minecraft
-                        .player
-                        .connection
-                        .sendUnsignedCommand(
-                            "gamemode " + MoreObjects.firstNonNull(this.minecraft.gameMode.getPreviousPlayerMode(), GameType.CREATIVE).getName()
-                        );
+                    GameType gameType = MoreObjects.firstNonNull(this.minecraft.gameMode.getPreviousPlayerMode(), GameType.CREATIVE);
+                    this.minecraft.player.connection.send(new ServerboundChangeGameModePacket(gameType));
                 }
 
                 return true;

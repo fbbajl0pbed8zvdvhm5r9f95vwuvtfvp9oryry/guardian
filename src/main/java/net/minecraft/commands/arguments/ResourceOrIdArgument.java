@@ -7,14 +7,18 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DynamicOps;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
@@ -25,6 +29,7 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.dialog.Dialog;
 import net.minecraft.util.parsing.packrat.Atom;
 import net.minecraft.util.parsing.packrat.Dictionary;
 import net.minecraft.util.parsing.packrat.NamedRule;
@@ -49,10 +54,12 @@ public class ResourceOrIdArgument<T> implements ArgumentType<Holder<T>> {
     private final Optional<? extends HolderLookup.RegistryLookup<T>> elementLookup;
     private final Codec<T> codec;
     private final Grammar<ResourceOrIdArgument.Result<T, Tag>> grammar;
+    private final ResourceKey<? extends Registry<T>> registryKey;
 
     protected ResourceOrIdArgument(CommandBuildContext commandBuildContext, ResourceKey<? extends Registry<T>> resourceKey, Codec<T> codec) {
         this.registryLookup = commandBuildContext;
         this.elementLookup = commandBuildContext.lookup(resourceKey);
+        this.registryKey = resourceKey;
         this.codec = codec;
         this.grammar = createGrammar(resourceKey, OPS);
     }
@@ -103,6 +110,14 @@ public class ResourceOrIdArgument<T> implements ArgumentType<Holder<T>> {
         return getResource(commandContext, string);
     }
 
+    public static ResourceOrIdArgument.DialogArgument dialog(CommandBuildContext commandBuildContext) {
+        return new ResourceOrIdArgument.DialogArgument(commandBuildContext);
+    }
+
+    public static Holder<Dialog> getDialog(CommandContext<CommandSourceStack> commandContext, String string) {
+        return getResource(commandContext, string);
+    }
+
     private static <T> Holder<T> getResource(CommandContext<CommandSourceStack> commandContext, String string) {
         return commandContext.getArgument(string, Holder.class);
     }
@@ -121,8 +136,21 @@ public class ResourceOrIdArgument<T> implements ArgumentType<Holder<T>> {
     }
 
     @Override
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
+        return SharedSuggestionProvider.listSuggestions(
+            commandContext, suggestionsBuilder, this.registryKey, SharedSuggestionProvider.ElementSuggestionType.ELEMENTS
+        );
+    }
+
+    @Override
     public Collection<String> getExamples() {
         return EXAMPLES;
+    }
+
+    public static class DialogArgument extends ResourceOrIdArgument<Dialog> {
+        protected DialogArgument(CommandBuildContext commandBuildContext) {
+            super(commandBuildContext, Registries.DIALOG, Dialog.DIRECT_CODEC);
+        }
     }
 
     public record InlineResult<T, O>(O value) implements ResourceOrIdArgument.Result<T, O> {

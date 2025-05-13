@@ -109,7 +109,6 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
     private int standCounter;
     public int tailCounter;
     public int sprintCounter;
-    protected boolean isJumping;
     protected SimpleContainer inventory;
     protected int temper = 0;
     protected float playerJumpPendingScale;
@@ -186,10 +185,6 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
 
     public void setTamed(boolean bl) {
         this.setFlag(2, bl);
-    }
-
-    public void setIsJumping(boolean bl) {
-        this.isJumping = bl;
     }
 
     @Override
@@ -498,7 +493,7 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
 
     protected void doPlayerRide(Player player) {
         this.setEating(false);
-        this.setStanding(false);
+        this.clearStanding();
         if (!this.level().isClientSide) {
             player.setYRot(this.getYRot());
             player.setXRot(this.getXRot());
@@ -586,9 +581,8 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
             this.setFlag(64, false);
         }
 
-        if (this.isEffectiveAi() && this.standCounter > 0 && ++this.standCounter > 20) {
-            this.standCounter = 0;
-            this.setStanding(false);
+        if (this.standCounter > 0 && --this.standCounter <= 0) {
+            this.clearStanding();
         }
 
         if (this.tailCounter > 0 && ++this.tailCounter > 8) {
@@ -684,12 +678,15 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
         this.setFlag(16, bl);
     }
 
-    public void setStanding(boolean bl) {
-        if (bl) {
-            this.setEating(false);
-        }
+    public void setStanding(int i) {
+        this.setEating(false);
+        this.setFlag(32, true);
+        this.standCounter = i;
+    }
 
-        this.setFlag(32, bl);
+    public void clearStanding() {
+        this.setFlag(32, false);
+        this.standCounter = 0;
     }
 
     @Nullable
@@ -698,14 +695,13 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
     }
 
     public void standIfPossible() {
-        if (this.canPerformRearing() && this.isEffectiveAi()) {
-            this.standCounter = 1;
-            this.setStanding(true);
+        if (this.canPerformRearing() && (this.isEffectiveAi() || !this.level().isClientSide)) {
+            this.setStanding(20);
         }
     }
 
     public void makeMad() {
-        if (!this.isStanding()) {
+        if (!this.isStanding() && !this.level().isClientSide) {
             this.standIfPossible();
             this.makeSound(this.getAngrySound());
         }
@@ -734,7 +730,6 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
             }
 
             if (this.onGround()) {
-                this.setIsJumping(false);
                 if (this.playerJumpPendingScale > 0.0F && !this.isJumping()) {
                     this.executeRidersJump(this.playerJumpPendingScale, vec3);
                 }
@@ -772,7 +767,6 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
         double d = this.getJumpPower(f);
         Vec3 vec32 = this.getDeltaMovement();
         this.setDeltaMovement(vec32.x, d, vec32.z);
-        this.setIsJumping(true);
         this.hasImpulse = true;
         if (vec3.z > 0.0) {
             float g = Mth.sin(this.getYRot() * (float) (Math.PI / 180.0));

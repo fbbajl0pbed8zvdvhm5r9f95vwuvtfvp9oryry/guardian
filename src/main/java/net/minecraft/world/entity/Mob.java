@@ -505,6 +505,10 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         this.persistenceRequired = true;
     }
 
+    protected boolean canShearEquipment(Player player) {
+        return !this.isVehicle();
+    }
+
     public void setGuaranteedDrop(EquipmentSlot equipmentSlot) {
         this.dropChances = this.dropChances.withGuaranteedDrop(equipmentSlot);
     }

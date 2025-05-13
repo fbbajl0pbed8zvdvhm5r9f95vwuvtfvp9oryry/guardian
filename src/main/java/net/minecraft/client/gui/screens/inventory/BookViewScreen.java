@@ -15,7 +15,6 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
@@ -31,7 +30,7 @@ public class BookViewScreen extends Screen {
     public static final int PAGE_TEXT_Y_OFFSET = 30;
     private static final int BACKGROUND_TEXTURE_WIDTH = 256;
     private static final int BACKGROUND_TEXTURE_HEIGHT = 256;
-    private static final MutableComponent TITLE = Component.translatable("book.view.title");
+    private static final Component TITLE = Component.translatable("book.view.title");
     public static final BookViewScreen.BookAccess EMPTY_ACCESS = new BookViewScreen.BookAccess(List.of());
     public static final ResourceLocation BOOK_LOCATION = ResourceLocation.withDefaultNamespace("textures/gui/book.png");
     protected static final int TEXT_WIDTH = 114;
@@ -200,20 +199,15 @@ public class BookViewScreen extends Screen {
     }
 
     @Override
-    public boolean handleComponentClicked(Style style) {
-        ClickEvent clickEvent = style.getClickEvent();
-        if (clickEvent == null) {
-            return false;
-        } else if (clickEvent instanceof ClickEvent.ChangePage(int i)) {
-            return this.forcePage(i - 1);
-        } else {
-            boolean bl = super.handleComponentClicked(style);
-            if (bl && clickEvent.action() == ClickEvent.Action.RUN_COMMAND) {
-                this.closeScreen();
+    protected boolean handleClickEvent(ClickEvent clickEvent) {
+        return switch (clickEvent) {
+            case ClickEvent.ChangePage(int i) -> this.forcePage(i - 1);
+            case ClickEvent.RunCommand(String string) -> {
+                clickCommandAction(this.minecraft, string, true);
+                yield true;
             }
-
-            return bl;
-        }
+            default -> defaultHandleClickEvent(clickEvent, this.minecraft, this);
+        };
     }
 
     protected void closeScreen() {

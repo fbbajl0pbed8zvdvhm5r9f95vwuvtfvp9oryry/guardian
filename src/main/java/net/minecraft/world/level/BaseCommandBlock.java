@@ -172,7 +172,7 @@ public abstract class BaseCommandBlock implements CommandSource {
             return InteractionResult.PASS;
         }
 
-        if (player.getCommandSenderWorld().isClientSide) {
+        if (player.level().isClientSide) {
             player.openMinecartCommandBlock(this);
         }
 

@@ -117,8 +117,11 @@ public class PresetFlatWorldScreen extends Screen {
                 return Collections.emptyList();
             }
 
-            list.add(flatLayerInfo);
-            i += flatLayerInfo.getHeight();
+            int j = DimensionType.Y_SIZE - i;
+            if (j > 0) {
+                list.add(flatLayerInfo.heightLimited(j));
+                i += flatLayerInfo.getHeight();
+            }
         }
 
         return list;

@@ -11,26 +11,24 @@ public class SaveOffCommand {
     private static final SimpleCommandExceptionType ERROR_ALREADY_OFF = new SimpleCommandExceptionType(Component.translatable("commands.save.alreadyOff"));
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
-        commandDispatcher.register(
-            Commands.literal("save-off").requires(commandSourceStack -> commandSourceStack.hasPermission(4)).executes(commandContext -> {
-                CommandSourceStack commandSourceStack = commandContext.getSource();
-                boolean bl = false;
+        commandDispatcher.register(Commands.literal("save-off").requires(Commands.hasPermission(4)).executes(commandContext -> {
+            CommandSourceStack commandSourceStack = commandContext.getSource();
+            boolean bl = false;
 
-                for (ServerLevel serverLevel : commandSourceStack.getServer().getAllLevels()) {
-                    if (serverLevel != null && !serverLevel.noSave) {
-                        serverLevel.noSave = true;
-                        bl = true;
-                    }
+            for (ServerLevel serverLevel : commandSourceStack.getServer().getAllLevels()) {
+                if (serverLevel != null && !serverLevel.noSave) {
+                    serverLevel.noSave = true;
+                    bl = true;
                 }
+            }
 
-                if (!bl) {
-                    throw ERROR_ALREADY_OFF.create();
-                }
+            if (!bl) {
+                throw ERROR_ALREADY_OFF.create();
+            }
 
-                commandSourceStack.sendSuccess(() -> Component.translatable("commands.save.disabled"), true);
-                return 1;
-            })
-        );
+            commandSourceStack.sendSuccess(() -> Component.translatable("commands.save.disabled"), true);
+            return 1;
+        }));
     }
 }
 

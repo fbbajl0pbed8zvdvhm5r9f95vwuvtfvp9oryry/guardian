@@ -7,6 +7,10 @@ import com.google.common.hash.HashCode;
 import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.ParseResults;
+import com.mojang.brigadier.arguments.ArgumentType;
+import com.mojang.brigadier.builder.ArgumentBuilder;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import it.unimi.dsi.fastutil.objects.Object2IntMap.Entry;
@@ -28,6 +32,7 @@ import java.util.concurrent.CompletableFuture;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.client.ClientRecipeBook;
 import net.minecraft.client.DebugQueryHandler;
@@ -36,10 +41,12 @@ import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.components.toasts.RecipeToast;
 import net.minecraft.client.gui.components.toasts.SystemToast;
+import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.client.gui.screens.DemoIntroScreen;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.gui.screens.ReceivingLevelScreen;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.WinScreen;
 import net.minecraft.client.gui.screens.achievement.StatsScreen;
 import net.minecraft.client.gui.screens.inventory.BookViewScreen;
@@ -64,8 +71,8 @@ import net.minecraft.client.resources.sounds.MinecartSoundInstance;
 import net.minecraft.client.resources.sounds.SnifferSoundInstance;
 import net.minecraft.client.waypoints.ClientWaypointManager;
 import net.minecraft.commands.CommandBuildContext;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.ArgumentSignatures;
+import net.minecraft.commands.synchronization.SuggestionProviders;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -340,8 +347,40 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     private static final Component INVALID_PACKET = Component.translatable("multiplayer.disconnect.invalid_packet");
     private static final Component RECONFIGURE_SCREEN_MESSAGE = Component.translatable("connect.reconfiguring");
     private static final Component BAD_CHAT_INDEX = Component.translatable("multiplayer.disconnect.bad_chat_index");
+    private static final Component COMMAND_SEND_CONFIRM_TITLE = Component.translatable("multiplayer.confirm_command.title");
     private static final int PENDING_OFFSET_THRESHOLD = 64;
     public static final int TELEPORT_INTERPOLATION_THRESHOLD = 64;
+    private static final ClientboundCommandsPacket.NodeBuilder<ClientSuggestionProvider> COMMAND_NODE_BUILDER = new ClientboundCommandsPacket.NodeBuilder<ClientSuggestionProvider>() {
+        @Override
+        public ArgumentBuilder<ClientSuggestionProvider, ?> createLiteral(String string) {
+            return LiteralArgumentBuilder.literal(string);
+        }
+
+        @Override
+        public ArgumentBuilder<ClientSuggestionProvider, ?> createArgument(
+            String string, ArgumentType<?> argumentType, @Nullable ResourceLocation resourceLocation
+        ) {
+            RequiredArgumentBuilder<ClientSuggestionProvider, ?> requiredArgumentBuilder = RequiredArgumentBuilder.argument(string, argumentType);
+            if (resourceLocation != null) {
+                requiredArgumentBuilder.suggests(SuggestionProviders.getProvider(resourceLocation));
+            }
+
+            return requiredArgumentBuilder;
+        }
+
+        @Override
+        public ArgumentBuilder<ClientSuggestionProvider, ?> configure(ArgumentBuilder<ClientSuggestionProvider, ?> argumentBuilder, boolean bl, boolean bl2) {
+            if (bl) {
+                argumentBuilder.executes(commandContext -> 0);
+            }
+
+            if (bl2) {
+                argumentBuilder.requires(ClientSuggestionProvider::allowsRestrictedCommands);
+            }
+
+            return argumentBuilder;
+        }
+    };
     private final GameProfile localGameProfile;
     private ClientLevel level;
     private ClientLevel.ClientLevelData levelData;
@@ -349,11 +388,12 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     private final Set<PlayerInfo> listedPlayers = new ReferenceOpenHashSet<>();
     private final ClientAdvancements advancements;
     private final ClientSuggestionProvider suggestionsProvider;
+    private final ClientSuggestionProvider restrictedSuggestionsProvider;
     private final DebugQueryHandler debugQueryHandler = new DebugQueryHandler(this);
     private int serverChunkRadius = 3;
     private int serverSimulationDistance = 3;
     private final RandomSource random = RandomSource.createThreadSafe();
-    private CommandDispatcher<SharedSuggestionProvider> commands = new CommandDispatcher<>();
+    private CommandDispatcher<ClientSuggestionProvider> commands = new CommandDispatcher<>();
     private ClientRecipeContainer recipes = new ClientRecipeContainer(Map.of(), SelectableRecipe.SingleInputSet.empty());
     private final UUID id = UUID.randomUUID();
     private Set<ResourceKey<Level>> levels;
@@ -396,7 +436,8 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
             .asInt();
         this.enabledFeatures = commonListenerCookie.enabledFeatures();
         this.advancements = new ClientAdvancements(minecraft, this.telemetryManager);
-        this.suggestionsProvider = new ClientSuggestionProvider(this, minecraft);
+        this.suggestionsProvider = new ClientSuggestionProvider(this, minecraft, true);
+        this.restrictedSuggestionsProvider = new ClientSuggestionProvider(this, minecraft, false);
         this.pingDebugMonitor = new PingDebugMonitor(this, minecraft.getDebugOverlay().getPingLogger());
         this.debugSampleSubscriber = new DebugSampleSubscriber(this, minecraft.getDebugOverlay());
         if (commonListenerCookie.chatState() != null) {
@@ -1622,7 +1663,9 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     @Override
     public void handleCommands(ClientboundCommandsPacket clientboundCommandsPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundCommandsPacket, this, this.minecraft);
-        this.commands = new CommandDispatcher<>(clientboundCommandsPacket.getRoot(CommandBuildContext.simple(this.registryAccess, this.enabledFeatures)));
+        this.commands = new CommandDispatcher<>(
+            clientboundCommandsPacket.getRoot(CommandBuildContext.simple(this.registryAccess, this.enabledFeatures), COMMAND_NODE_BUILDER)
+        );
     }
 
     @Override
@@ -1795,8 +1838,8 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     @Override
     public void handleChangeDifficulty(ClientboundChangeDifficultyPacket clientboundChangeDifficultyPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundChangeDifficultyPacket, this, this.minecraft);
-        this.levelData.setDifficulty(clientboundChangeDifficultyPacket.getDifficulty());
-        this.levelData.setDifficultyLocked(clientboundChangeDifficultyPacket.isLocked());
+        this.levelData.setDifficulty(clientboundChangeDifficultyPacket.difficulty());
+        this.levelData.setDifficultyLocked(clientboundChangeDifficultyPacket.locked());
     }
 
     @Override
@@ -2589,7 +2632,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         return this.advancements;
     }
 
-    public CommandDispatcher<SharedSuggestionProvider> getCommands() {
+    public CommandDispatcher<ClientSuggestionProvider> getCommands() {
         return this.commands;
     }
 
@@ -2635,7 +2678,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     }
 
     public void sendCommand(String string) {
-        SignableCommand<SharedSuggestionProvider> signableCommand = SignableCommand.of(this.parseCommand(string));
+        SignableCommand<ClientSuggestionProvider> signableCommand = SignableCommand.of(this.commands.parse(string, this.suggestionsProvider));
         if (signableCommand.arguments().isEmpty()) {
             this.send(new ServerboundChatCommandPacket(string));
         } else {
@@ -2650,17 +2693,55 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         }
     }
 
-    public boolean sendUnsignedCommand(String string) {
-        if (!SignableCommand.hasSignableArguments(this.parseCommand(string))) {
-            this.send(new ServerboundChatCommandPacket(string));
-            return true;
-        } else {
-            return false;
+    public void sendUnattendedCommand(String string, boolean bl) {
+        switch (this.verifyCommand(string)) {
+            case NO_ISSUES:
+                this.send(new ServerboundChatCommandPacket(string));
+                break;
+            case PARSE_ERRORS:
+                this.openCommandSendConfirmationWindow(string, "multiplayer.confirm_command.parse_errors", bl);
+                break;
+            case SIGNATURE_REQUIRED:
+                LOGGER.error("Not allowed to run command with signed argument from click event: '{}'", string);
+                break;
+            case PERMISSIONS_REQUIRED:
+                this.openCommandSendConfirmationWindow(string, "multiplayer.confirm_command.permissions_required", bl);
         }
     }
 
-    private ParseResults<SharedSuggestionProvider> parseCommand(String string) {
-        return this.commands.parse(string, this.suggestionsProvider);
+    private ClientPacketListener.CommandCheckResult verifyCommand(String string) {
+        ParseResults<ClientSuggestionProvider> parseResults = this.commands.parse(string, this.suggestionsProvider);
+        if (!isValidCommand(parseResults)) {
+            return ClientPacketListener.CommandCheckResult.PARSE_ERRORS;
+        }
+
+        if (SignableCommand.hasSignableArguments(parseResults)) {
+            return ClientPacketListener.CommandCheckResult.SIGNATURE_REQUIRED;
+        }
+
+        ParseResults<ClientSuggestionProvider> parseResults2 = this.commands.parse(string, this.restrictedSuggestionsProvider);
+        return !isValidCommand(parseResults2)
+            ? ClientPacketListener.CommandCheckResult.PERMISSIONS_REQUIRED
+            : ClientPacketListener.CommandCheckResult.NO_ISSUES;
+    }
+
+    private static boolean isValidCommand(ParseResults<?> parseResults) {
+        return !parseResults.getReader().canRead() && parseResults.getExceptions().isEmpty() && parseResults.getContext().getLastChild().getCommand() != null;
+    }
+
+    private void openCommandSendConfirmationWindow(String string, String string2, boolean bl) {
+        Screen screen = this.minecraft.screen;
+        this.minecraft.setScreen(new ConfirmScreen(bl2 -> {
+            if (bl2) {
+                this.send(new ServerboundChatCommandPacket(string));
+            }
+
+            if (bl && bl2) {
+                this.minecraft.setScreen(null);
+            } else {
+                this.minecraft.setScreen(screen);
+            }
+        }, COMMAND_SEND_CONFIRM_TITLE, Component.translatable(string2, Component.literal(string).withStyle(ChatFormatting.YELLOW))));
     }
 
     public void broadcastClientInformation(ClientInformation clientInformation) {
@@ -2758,6 +2839,14 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     public ClientWaypointManager getWaypointManager() {
         return this.waypointManager;
+    }
+
+    @Environment(EnvType.CLIENT)
+    enum CommandCheckResult {
+        NO_ISSUES,
+        PARSE_ERRORS,
+        SIGNATURE_REQUIRED,
+        PERMISSIONS_REQUIRED;
     }
 }
 

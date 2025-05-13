@@ -148,9 +148,8 @@ public class DeathScreen extends Screen {
     public boolean mouseClicked(double d, double e, int i) {
         if (this.causeOfDeath != null && e > 85.0 && e < 85 + 9) {
             Style style = this.getClickedComponentStyleAt((int)d);
-            if (style != null && style.getClickEvent() != null && style.getClickEvent().action() == ClickEvent.Action.OPEN_URL) {
-                this.handleComponentClicked(style);
-                return false;
+            if (style != null && style.getClickEvent() instanceof ClickEvent.OpenUrl openUrl) {
+                return clickUrlAction(this.minecraft, this, openUrl.uri());
             }
         }
 

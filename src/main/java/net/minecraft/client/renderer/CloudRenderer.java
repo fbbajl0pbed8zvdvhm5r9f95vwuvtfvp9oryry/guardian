@@ -60,7 +60,7 @@ public class CloudRenderer extends SimplePreparableReloadListener<Optional<Cloud
     private CloudStatus prevType;
     @Nullable
     private CloudRenderer.TextureData texture;
-    private int instanceCount = 0;
+    private int quadCount = 0;
     private final RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
     private final MappableRingBuffer ubo = new MappableRingBuffer(() -> "Cloud UBO", 130, UBO_SIZE);
     @Nullable
@@ -183,11 +183,11 @@ public class CloudRenderer extends SimplePreparableReloadListener<Optional<Cloud
 
                 try (GpuBuffer.MappedView mappedView = RenderSystem.getDevice().createCommandEncoder().mapBuffer(this.utb.currentBuffer(), false, true)) {
                     this.buildMesh(relativeCameraPos, mappedView.data(), p, q, bl, k);
-                    this.instanceCount = mappedView.data().position() / 3;
+                    this.quadCount = mappedView.data().position() / 3;
                 }
             }
 
-            if (this.instanceCount != 0) {
+            if (this.quadCount != 0) {
                 try (GpuBuffer.MappedView mappedView2 = RenderSystem.getDevice().createCommandEncoder().mapBuffer(this.ubo.currentBuffer(), false, true)) {
                     Std140Builder.intoBuffer(mappedView2.data())
                         .putVec4(ARGB.redFloat(i), ARGB.greenFloat(i), ARGB.blueFloat(i), 1.0F)
@@ -209,25 +209,22 @@ public class CloudRenderer extends SimplePreparableReloadListener<Optional<Cloud
                     gpuTextureView2 = renderTarget.getDepthTextureView();
                 }
 
-                GpuBuffer gpuBuffer = this.indices.getBuffer(6);
-
                 try (RenderPass renderPass = RenderSystem.getDevice()
                         .createCommandEncoder()
                         .createRenderPass(() -> "Clouds", gpuTextureView, OptionalInt.empty(), gpuTextureView2, OptionalDouble.empty())) {
                     renderPass.setPipeline(renderPipeline);
                     RenderSystem.bindDefaultUniforms(renderPass);
                     renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
-                    renderPass.setIndexBuffer(gpuBuffer, this.indices.type());
                     renderPass.setVertexBuffer(0, RenderSystem.getQuadVertexBuffer());
                     renderPass.setUniform("CloudInfo", this.ubo.currentBuffer());
                     renderPass.setUniform("CloudFaces", this.utb.currentBuffer());
                     if (bl) {
                         renderPass.setPipeline(RenderPipelines.CLOUDS_DEPTH_ONLY);
-                        renderPass.drawIndexed(0, 0, 6, this.instanceCount);
+                        renderPass.draw(0, 6 * this.quadCount);
                     }
 
                     renderPass.setPipeline(renderPipeline);
-                    renderPass.drawIndexed(0, 0, 6, this.instanceCount);
+                    renderPass.draw(0, 6 * this.quadCount);
                 }
             }
         }

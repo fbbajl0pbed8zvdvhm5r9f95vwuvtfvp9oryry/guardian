@@ -1,6 +1,7 @@
 package net.minecraft.client.renderer;
 
 import com.mojang.blaze3d.ProjectionType;
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.platform.NativeImage;
@@ -83,6 +84,7 @@ import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.joml.Vector4f;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -116,6 +118,7 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
     protected final CubeMap cubeMap = new CubeMap(ResourceLocation.withDefaultNamespace("textures/gui/title/background/panorama"));
     protected final PanoramaRenderer panorama = new PanoramaRenderer(this.cubeMap);
     private final CrossFrameResourcePool resourcePool = new CrossFrameResourcePool(3);
+    private final FogRenderer fogRenderer = new FogRenderer();
     private final GuiRenderer guiRenderer;
     private final GuiRenderState guiRenderState;
     @Nullable
@@ -160,6 +163,7 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
         this.hud3dProjectionMatrixBuffer.close();
         this.lighting.close();
         this.cubeMap.close();
+        this.fogRenderer.close();
     }
 
     public void setRenderBlockOutline(boolean bl) {
@@ -465,7 +469,7 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
             int i = (int)this.minecraft.mouseHandler.getScaledXPos(this.minecraft.getWindow());
             int j = (int)this.minecraft.mouseHandler.getScaledYPos(this.minecraft.getWindow());
             if (bl2 && bl && this.minecraft.level != null) {
-                profilerFiller.push("level");
+                profilerFiller.push("world");
                 this.renderLevel(deltaTracker);
                 this.tryTakeScreenshotIfNeeded();
                 this.minecraft.levelRenderer.doEntityOutline();
@@ -478,6 +482,7 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
                 }
             }
 
+            this.fogRenderer.endFrame();
             RenderTarget renderTarget = this.minecraft.getMainRenderTarget();
             RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(renderTarget.getDepthTexture(), 1.0);
             this.minecraft.gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_3D);
@@ -530,7 +535,7 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
                 }
             }
 
-            this.guiRenderer.render(this.minecraft.levelRenderer.getFogRenderer().getBuffer(FogRenderer.FogMode.NONE));
+            this.guiRenderer.render(this.fogRenderer.getBuffer(FogRenderer.FogMode.NONE));
             this.guiRenderer.incrementFrameNumber();
             this.resourcePool.endFrame();
         }
@@ -658,21 +663,29 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
         Quaternionf quaternionf = camera.rotation().conjugate(new Quaternionf());
         Matrix4f matrix4f3 = new Matrix4f().rotation(quaternionf);
         this.minecraft.levelRenderer.prepareCullFrustum(camera.getPosition(), matrix4f3, matrix4f2);
-        this.minecraft.levelRenderer.renderLevel(this.resourcePool, deltaTracker, bl, camera, this, matrix4f3, matrix4f);
-        boolean bl2 = this.minecraft.getCameraEntity() instanceof LivingEntity && ((LivingEntity)this.minecraft.getCameraEntity()).isSleeping();
+        profilerFiller.popPush("fog");
+        boolean bl2 = this.minecraft.level.effects().isFoggyAt(camera.getBlockPosition().getX(), camera.getBlockPosition().getZ())
+            || this.minecraft.gui.getBossOverlay().shouldCreateWorldFog();
+        Vector4f vector4f = this.fogRenderer
+            .setupFog(camera, this.minecraft.options.getEffectiveRenderDistance(), bl2, deltaTracker, this.getDarkenWorldAmount(f), this.minecraft.level);
+        GpuBufferSlice gpuBufferSlice = this.fogRenderer.getBuffer(FogRenderer.FogMode.WORLD);
+        profilerFiller.popPush("level");
+        this.minecraft.levelRenderer.renderLevel(this.resourcePool, deltaTracker, bl, camera, matrix4f3, matrix4f, gpuBufferSlice, vector4f, !bl2);
+        profilerFiller.popPush("hand");
+        boolean bl3 = this.minecraft.getCameraEntity() instanceof LivingEntity && ((LivingEntity)this.minecraft.getCameraEntity()).isSleeping();
         RenderSystem.setProjectionMatrix(
             this.hud3dProjectionMatrixBuffer
                 .getBuffer(this.minecraft.getWindow().getWidth(), this.minecraft.getWindow().getHeight(), this.getFov(camera, f, false)),
             ProjectionType.PERSPECTIVE
         );
-        profilerFiller.popPush("hand");
         RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(this.minecraft.getMainRenderTarget().getDepthTexture(), 1.0);
-        this.renderItemInHand(f, bl2, matrix4f3);
+        this.renderItemInHand(f, bl3, matrix4f3);
         profilerFiller.popPush("screen effects");
         MultiBufferSource.BufferSource bufferSource = this.renderBuffers.bufferSource();
-        this.screenEffectRenderer.renderScreenEffect(bl2, f);
+        this.screenEffectRenderer.renderScreenEffect(bl3, f);
         bufferSource.endBatch();
         profilerFiller.pop();
+        RenderSystem.setShaderFog(this.fogRenderer.getBuffer(FogRenderer.FogMode.NONE));
         if (this.minecraft.gui.shouldRenderDebugCrosshair()) {
             this.minecraft.getDebugOverlay().render3dCrosshair(camera);
         }

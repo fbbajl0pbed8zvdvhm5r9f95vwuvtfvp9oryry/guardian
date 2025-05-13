@@ -38,7 +38,9 @@ public record Equippable(
     boolean dispensable,
     boolean swappable,
     boolean damageOnHurt,
-    boolean equipOnInteract
+    boolean equipOnInteract,
+    boolean canBeSheared,
+    Holder<SoundEvent> shearingSound
 ) {
     public static final Codec<Equippable> CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
@@ -50,7 +52,11 @@ public record Equippable(
                 Codec.BOOL.optionalFieldOf("dispensable", true).forGetter(Equippable::dispensable),
                 Codec.BOOL.optionalFieldOf("swappable", true).forGetter(Equippable::swappable),
                 Codec.BOOL.optionalFieldOf("damage_on_hurt", true).forGetter(Equippable::damageOnHurt),
-                Codec.BOOL.optionalFieldOf("equip_on_interact", false).forGetter(Equippable::equipOnInteract)
+                Codec.BOOL.optionalFieldOf("equip_on_interact", false).forGetter(Equippable::equipOnInteract),
+                Codec.BOOL.optionalFieldOf("can_be_sheared", false).forGetter(Equippable::canBeSheared),
+                SoundEvent.CODEC
+                    .optionalFieldOf("shearing_sound", BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.SHEARS_SNIP))
+                    .forGetter(Equippable::shearingSound)
             )
             .apply(instance, Equippable::new)
     );
@@ -73,6 +79,10 @@ public record Equippable(
         Equippable::damageOnHurt,
         ByteBufCodecs.BOOL,
         Equippable::equipOnInteract,
+        ByteBufCodecs.BOOL,
+        Equippable::canBeSheared,
+        SoundEvent.STREAM_CODEC,
+        Equippable::shearingSound,
         Equippable::new
     );
 
@@ -81,6 +91,7 @@ public record Equippable(
             .setEquipSound(SoundEvents.LLAMA_SWAG)
             .setAsset(EquipmentAssets.CARPETS.get(dyeColor))
             .setAllowedEntities(EntityType.LLAMA, EntityType.TRADER_LLAMA)
+            .setCanBeSheared(true)
             .build();
     }
 
@@ -91,6 +102,7 @@ public record Equippable(
             .setAsset(EquipmentAssets.SADDLE)
             .setAllowedEntities(holderGetter.getOrThrow(EntityTypeTags.CAN_EQUIP_SADDLE))
             .setEquipOnInteract(true)
+            .setCanBeSheared(true)
             .build();
     }
 
@@ -101,6 +113,8 @@ public record Equippable(
             .setAsset(EquipmentAssets.HARNESSES.get(dyeColor))
             .setAllowedEntities(holderGetter.getOrThrow(EntityTypeTags.CAN_EQUIP_HARNESS))
             .setEquipOnInteract(true)
+            .setCanBeSheared(true)
+            .setShearingSound(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.HARNESS_UNEQUIP))
             .build();
     }
 
@@ -169,6 +183,8 @@ public record Equippable(
         private boolean swappable = true;
         private boolean damageOnHurt = true;
         private boolean equipOnInteract;
+        private boolean canBeSheared;
+        private Holder<SoundEvent> shearingSound = BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.SHEARS_SNIP);
 
         Builder(EquipmentSlot equipmentSlot) {
             this.slot = equipmentSlot;
@@ -218,6 +234,16 @@ public record Equippable(
             return this;
         }
 
+        public Equippable.Builder setCanBeSheared(boolean bl) {
+            this.canBeSheared = bl;
+            return this;
+        }
+
+        public Equippable.Builder setShearingSound(Holder<SoundEvent> holder) {
+            this.shearingSound = holder;
+            return this;
+        }
+
         public Equippable build() {
             return new Equippable(
                 this.slot,
@@ -228,7 +254,9 @@ public record Equippable(
                 this.dispensable,
                 this.swappable,
                 this.damageOnHurt,
-                this.equipOnInteract
+                this.equipOnInteract,
+                this.canBeSheared,
+                this.shearingSound
             );
         }
     }

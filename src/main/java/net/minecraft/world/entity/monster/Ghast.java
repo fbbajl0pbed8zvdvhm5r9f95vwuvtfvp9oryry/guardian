@@ -45,12 +45,11 @@ public class Ghast extends Mob implements Enemy {
     private static final EntityDataAccessor<Boolean> DATA_IS_CHARGING = SynchedEntityData.defineId(Ghast.class, EntityDataSerializers.BOOLEAN);
     private static final byte DEFAULT_EXPLOSION_POWER = 1;
     private int explosionPower = 1;
-    private final float MOVEMENT_SPEED = 0.1F;
 
     public Ghast(EntityType<? extends Ghast> entityType, Level level) {
         super(entityType, level);
         this.xpReward = 5;
-        this.moveControl = new Ghast.GhastMoveControl(this, false, 0.1F, () -> false);
+        this.moveControl = new Ghast.GhastMoveControl(this, false, () -> false);
     }
 
     @Override
@@ -125,7 +124,11 @@ public class Ghast extends Mob implements Enemy {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 10.0).add(Attributes.FOLLOW_RANGE, 100.0).add(Attributes.CAMERA_DISTANCE, 8.0);
+        return Mob.createMobAttributes()
+            .add(Attributes.MAX_HEALTH, 10.0)
+            .add(Attributes.FOLLOW_RANGE, 100.0)
+            .add(Attributes.CAMERA_DISTANCE, 8.0)
+            .add(Attributes.FLYING_SPEED, 0.06);
     }
 
     @Override
@@ -238,14 +241,12 @@ public class Ghast extends Mob implements Enemy {
         private final Mob ghast;
         private int floatDuration;
         private final boolean careful;
-        private final double speed;
         private final BooleanSupplier shouldBeStopped;
 
-        public GhastMoveControl(Mob mob, boolean bl, float f, BooleanSupplier booleanSupplier) {
+        public GhastMoveControl(Mob mob, boolean bl, BooleanSupplier booleanSupplier) {
             super(mob);
             this.ghast = mob;
             this.careful = bl;
-            this.speed = f;
             this.shouldBeStopped = booleanSupplier;
         }
 
@@ -261,7 +262,10 @@ public class Ghast extends Mob implements Enemy {
                     this.floatDuration = this.floatDuration + this.ghast.getRandom().nextInt(5) + 2;
                     Vec3 vec3 = new Vec3(this.wantedX - this.ghast.getX(), this.wantedY - this.ghast.getY(), this.wantedZ - this.ghast.getZ());
                     if (this.canReach(vec3)) {
-                        this.ghast.setDeltaMovement(this.ghast.getDeltaMovement().add(vec3.normalize().scale(this.speed)));
+                        this.ghast
+                            .setDeltaMovement(
+                                this.ghast.getDeltaMovement().add(vec3.normalize().scale(this.ghast.getAttributeValue(Attributes.FLYING_SPEED) * 5.0 / 3.0))
+                            );
                     } else {
                         this.operation = MoveControl.Operation.WAIT;
                     }

@@ -91,7 +91,12 @@ public abstract class BlockAttachedEntity extends Entity {
 
     @Override
     public boolean ignoreExplosion(Explosion explosion) {
-        return explosion.shouldAffectBlocklikeEntities() ? super.ignoreExplosion(explosion) : true;
+        Entity entity = explosion.getDirectSourceEntity();
+        if (entity != null && entity.isInWater()) {
+            return true;
+        } else {
+            return explosion.shouldAffectBlocklikeEntities() ? super.ignoreExplosion(explosion) : true;
+        }
     }
 
     @Override

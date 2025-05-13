@@ -47,11 +47,13 @@ public class Painting extends HangingEntity {
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
         builder.define(DATA_PAINTING_VARIANT_ID, VariantUtils.getAny(this.registryAccess(), Registries.PAINTING_VARIANT));
     }
 
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> entityDataAccessor) {
+        super.onSyncedDataUpdated(entityDataAccessor);
         if (DATA_PAINTING_VARIANT_ID.equals(entityDataAccessor)) {
             this.recalculateBoundingBox();
         }
@@ -134,16 +136,16 @@ public class Painting extends HangingEntity {
 
     @Override
     protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        valueOutput.store("facing", Direction.LEGACY_ID_CODEC_2D, this.direction);
+        valueOutput.store("facing", Direction.LEGACY_ID_CODEC_2D, this.getDirection());
         super.addAdditionalSaveData(valueOutput);
         VariantUtils.writeVariant(valueOutput, this.getVariant());
     }
 
     @Override
     protected void readAdditionalSaveData(ValueInput valueInput) {
-        this.direction = valueInput.read("facing", Direction.LEGACY_ID_CODEC_2D).orElse(Direction.SOUTH);
+        Direction direction = valueInput.read("facing", Direction.LEGACY_ID_CODEC_2D).orElse(Direction.SOUTH);
         super.readAdditionalSaveData(valueInput);
-        this.setDirection(this.direction);
+        this.setDirection(direction);
         VariantUtils.readVariant(valueInput, Registries.PAINTING_VARIANT).ifPresent(this::setVariant);
     }
 
@@ -194,7 +196,7 @@ public class Painting extends HangingEntity {
 
     @Override
     public Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity serverEntity) {
-        return new ClientboundAddEntityPacket(this, this.direction.get3DDataValue(), this.getPos());
+        return new ClientboundAddEntityPacket(this, this.getDirection().get3DDataValue(), this.getPos());
     }
 
     @Override

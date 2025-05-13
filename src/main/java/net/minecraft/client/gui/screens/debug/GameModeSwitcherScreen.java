@@ -15,6 +15,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ServerboundChangeGameModePacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -73,7 +74,7 @@ public class GameModeSwitcherScreen extends Screen {
     @Override
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
         if (!this.checkToClose()) {
-            guiGraphics.drawCenteredString(this.font, this.currentlyHovered.getName(), this.width / 2, this.height / 2 - 31 - 20, -1);
+            guiGraphics.drawCenteredString(this.font, this.currentlyHovered.name, this.width / 2, this.height / 2 - 31 - 20, -1);
             guiGraphics.drawCenteredString(this.font, SELECT_KEY, this.width / 2, this.height / 2 + 5, -1);
             if (!this.setFirstMousePos) {
                 this.firstMouseX = i;
@@ -107,9 +108,8 @@ public class GameModeSwitcherScreen extends Screen {
     private static void switchToHoveredGameMode(Minecraft minecraft, GameModeSwitcherScreen.GameModeIcon gameModeIcon) {
         if (minecraft.gameMode != null && minecraft.player != null) {
             GameModeSwitcherScreen.GameModeIcon gameModeIcon2 = GameModeSwitcherScreen.GameModeIcon.getFromGameType(minecraft.gameMode.getPlayerMode());
-            GameModeSwitcherScreen.GameModeIcon gameModeIcon3 = gameModeIcon;
-            if (minecraft.player.hasPermissions(2) && gameModeIcon3 != gameModeIcon2) {
-                minecraft.player.connection.sendUnsignedCommand(gameModeIcon3.getCommand());
+            if (minecraft.player.hasPermissions(2) && gameModeIcon != gameModeIcon2) {
+                minecraft.player.connection.send(new ServerboundChangeGameModePacket(gameModeIcon.mode));
             }
         }
     }
@@ -142,34 +142,26 @@ public class GameModeSwitcherScreen extends Screen {
 
     @Environment(EnvType.CLIENT)
     enum GameModeIcon {
-        CREATIVE(Component.translatable("gameMode.creative"), "gamemode creative", new ItemStack(Blocks.GRASS_BLOCK)),
-        SURVIVAL(Component.translatable("gameMode.survival"), "gamemode survival", new ItemStack(Items.IRON_SWORD)),
-        ADVENTURE(Component.translatable("gameMode.adventure"), "gamemode adventure", new ItemStack(Items.MAP)),
-        SPECTATOR(Component.translatable("gameMode.spectator"), "gamemode spectator", new ItemStack(Items.ENDER_EYE));
+        CREATIVE(Component.translatable("gameMode.creative"), GameType.CREATIVE, new ItemStack(Blocks.GRASS_BLOCK)),
+        SURVIVAL(Component.translatable("gameMode.survival"), GameType.SURVIVAL, new ItemStack(Items.IRON_SWORD)),
+        ADVENTURE(Component.translatable("gameMode.adventure"), GameType.ADVENTURE, new ItemStack(Items.MAP)),
+        SPECTATOR(Component.translatable("gameMode.spectator"), GameType.SPECTATOR, new ItemStack(Items.ENDER_EYE));
 
-        protected static final GameModeSwitcherScreen.GameModeIcon[] VALUES = values();
+        static final GameModeSwitcherScreen.GameModeIcon[] VALUES = values();
         private static final int ICON_AREA = 16;
-        protected static final int ICON_TOP_LEFT = 5;
+        private static final int ICON_TOP_LEFT = 5;
         final Component name;
-        final String command;
-        final ItemStack renderStack;
+        final GameType mode;
+        private final ItemStack renderStack;
 
-        GameModeIcon(final Component component, final String string, final ItemStack itemStack) {
+        GameModeIcon(final Component component, final GameType gameType, final ItemStack itemStack) {
             this.name = component;
-            this.command = string;
+            this.mode = gameType;
             this.renderStack = itemStack;
         }
 
         void drawIcon(GuiGraphics guiGraphics, int i, int j) {
             guiGraphics.renderItem(this.renderStack, i, j);
-        }
-
-        Component getName() {
-            return this.name;
-        }
-
-        String getCommand() {
-            return this.command;
         }
 
         GameModeSwitcherScreen.GameModeIcon getNext() {
@@ -197,7 +189,7 @@ public class GameModeSwitcherScreen extends Screen {
         private boolean isSelected;
 
         public GameModeSlot(GameModeSwitcherScreen.GameModeIcon gameModeIcon, int i, int j) {
-            super(i, j, 26, 26, gameModeIcon.getName());
+            super(i, j, 26, 26, gameModeIcon.name);
             this.icon = gameModeIcon;
         }
 

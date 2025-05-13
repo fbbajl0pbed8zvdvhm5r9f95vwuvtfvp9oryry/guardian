@@ -50,12 +50,12 @@ public class DebugCommand {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register(
             Commands.literal("debug")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(3))
+                .requires(Commands.hasPermission(3))
                 .then(Commands.literal("start").executes(commandContext -> start(commandContext.getSource())))
                 .then(Commands.literal("stop").executes(commandContext -> stop(commandContext.getSource())))
                 .then(
                     Commands.literal("function")
-                        .requires(commandSourceStack -> commandSourceStack.hasPermission(3))
+                        .requires(Commands.hasPermission(3))
                         .then(
                             Commands.argument("name", FunctionArgument.functions())
                                 .suggests(FunctionCommand.SUGGEST_FUNCTION)

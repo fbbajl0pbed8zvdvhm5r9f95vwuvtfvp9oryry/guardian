@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.font.glyphs;
 
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import javax.annotation.Nullable;
@@ -7,10 +8,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.font.GlyphRenderTypes;
-import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.gui.render.state.GlyphRenderState;
-import net.minecraft.client.gui.render.state.GuiRenderState;
-import net.minecraft.client.gui.render.state.GuiTextRenderState;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Style;
 import org.joml.Matrix4f;
@@ -43,6 +40,29 @@ public class BakedGlyph {
         this.right = k;
         this.up = l;
         this.down = m;
+    }
+
+    public float left(BakedGlyph.GlyphInstance glyphInstance) {
+        return glyphInstance.x
+            + this.left
+            + (glyphInstance.style.isItalic() ? Math.min(this.shearTop(), this.shearBottom()) : 0.0F)
+            - extraThickness(glyphInstance.style.isBold());
+    }
+
+    public float top(BakedGlyph.GlyphInstance glyphInstance) {
+        return glyphInstance.y + this.up - extraThickness(glyphInstance.style.isBold());
+    }
+
+    public float right(BakedGlyph.GlyphInstance glyphInstance) {
+        return glyphInstance.x
+            + this.right
+            + (glyphInstance.hasShadow() ? glyphInstance.shadowOffset : 0.0F)
+            + (glyphInstance.style.isItalic() ? Math.max(this.shearTop(), this.shearBottom()) : 0.0F)
+            + extraThickness(glyphInstance.style.isBold());
+    }
+
+    public float bottom(BakedGlyph.GlyphInstance glyphInstance) {
+        return glyphInstance.y + this.down + (glyphInstance.hasShadow() ? glyphInstance.shadowOffset : 0.0F) + extraThickness(glyphInstance.style.isBold());
     }
 
     public void renderChar(BakedGlyph.GlyphInstance glyphInstance, Matrix4f matrix4f, VertexConsumer vertexConsumer, int i) {
@@ -89,13 +109,25 @@ public class BakedGlyph {
         float l = f + this.right;
         float m = g + this.up;
         float n = g + this.down;
-        float o = bl ? 1.0F - 0.25F * this.up : 0.0F;
-        float p = bl ? 1.0F - 0.25F * this.down : 0.0F;
-        float q = bl2 ? 0.1F : 0.0F;
+        float o = bl ? this.shearTop() : 0.0F;
+        float p = bl ? this.shearBottom() : 0.0F;
+        float q = extraThickness(bl2);
         vertexConsumer.addVertex(matrix4f, k + o - q, m - q, h).setColor(i).setUv(this.u0, this.v0).setLight(j);
         vertexConsumer.addVertex(matrix4f, k + p - q, n + q, h).setColor(i).setUv(this.u0, this.v1).setLight(j);
         vertexConsumer.addVertex(matrix4f, l + p + q, n + q, h).setColor(i).setUv(this.u1, this.v1).setLight(j);
         vertexConsumer.addVertex(matrix4f, l + o + q, m - q, h).setColor(i).setUv(this.u1, this.v0).setLight(j);
+    }
+
+    private static float extraThickness(boolean bl) {
+        return bl ? 0.1F : 0.0F;
+    }
+
+    private float shearBottom() {
+        return 1.0F - 0.25F * this.down;
+    }
+
+    private float shearTop() {
+        return 1.0F - 0.25F * this.up;
     }
 
     public void renderEffect(BakedGlyph.Effect effect, Matrix4f matrix4f, VertexConsumer vertexConsumer, int i) {
@@ -114,106 +146,13 @@ public class BakedGlyph {
         vertexConsumer.addVertex(matrix4f, effect.x0 + f, effect.y0 + f, effect.depth + g).setColor(i).setUv(this.u1, this.v0).setLight(j);
     }
 
-    public void extractChar(
-        GuiRenderState guiRenderState, RenderType renderType, BakedGlyph.GlyphInstance glyphInstance, boolean bl, GuiTextRenderState guiTextRenderState
-    ) {
-        Style style = glyphInstance.style();
-        boolean bl2 = style.isItalic();
-        float f = glyphInstance.x() + (bl ? glyphInstance.shadowOffset() : 0.0F);
-        float g = glyphInstance.y() + (bl ? glyphInstance.shadowOffset() : 0.0F);
-        int i = bl ? glyphInstance.shadowColor() : glyphInstance.color();
-        boolean bl3 = style.isBold();
-        this.extract(guiRenderState, renderType, bl2, f, g, i, bl, bl3, guiTextRenderState);
-        if (bl3) {
-            this.extract(guiRenderState, renderType, bl2, f + glyphInstance.boldOffset(), g, i, bl, true, guiTextRenderState);
-        }
+    @Nullable
+    public GpuTextureView textureView() {
+        return this.textureView;
     }
 
-    private void extract(
-        GuiRenderState guiRenderState,
-        RenderType renderType,
-        boolean bl,
-        float f,
-        float g,
-        int i,
-        boolean bl2,
-        boolean bl3,
-        GuiTextRenderState guiTextRenderState
-    ) {
-        float h = f + this.left;
-        float j = f + this.right;
-        float k = g + this.up;
-        float l = g + this.down;
-        float m = bl ? 1.0F - 0.25F * this.up : 0.0F;
-        float n = bl ? 1.0F - 0.25F * this.down : 0.0F;
-        float o = bl3 ? 0.1F : 0.0F;
-        guiRenderState.submitGuiElementToCurrentLayer(
-            new GlyphRenderState(
-                renderType.getRenderPipeline(),
-                TextureSetup.singleTextureWithLightmap(this.textureView),
-                guiTextRenderState.pose(),
-                h - o,
-                k - o,
-                j + o,
-                l + o,
-                m,
-                n,
-                this.u0,
-                this.u1,
-                this.v0,
-                this.v1,
-                i,
-                guiTextRenderState.textRenderState().packedLightCoords(),
-                guiTextRenderState.scissorArea()
-            )
-        );
-    }
-
-    public void extractEffect(GuiRenderState guiRenderState, RenderType renderType, BakedGlyph.Effect effect, boolean bl, GuiTextRenderState guiTextRenderState) {
-        float f = bl ? effect.shadowOffset() : 0.0F;
-        guiRenderState.submitGuiElementToCurrentLayer(
-            new GlyphRenderState(
-                renderType.getRenderPipeline(),
-                TextureSetup.singleTextureWithLightmap(this.textureView),
-                guiTextRenderState.pose(),
-                effect.x0 + f,
-                effect.y0 + f,
-                effect.x1 + f,
-                effect.y1 + f,
-                0.0F,
-                0.0F,
-                this.u0,
-                this.u1,
-                this.v0,
-                this.v1,
-                bl ? effect.shadowColor() : effect.color(),
-                guiTextRenderState.textRenderState().packedLightCoords(),
-                guiTextRenderState.scissorArea()
-            )
-        );
-    }
-
-    public void extractBackground(GuiRenderState guiRenderState, RenderType renderType, BakedGlyph.Effect effect, GuiTextRenderState guiTextRenderState) {
-        guiRenderState.submitGuiElementToCurrentLayer(
-            new GlyphRenderState(
-                renderType.getRenderPipeline(),
-                TextureSetup.singleTextureWithLightmap(this.textureView),
-                guiTextRenderState.pose(),
-                effect.x0,
-                effect.y0,
-                effect.x1,
-                effect.y1,
-                0.0F,
-                0.0F,
-                this.u0,
-                this.u1,
-                this.v0,
-                this.v1,
-                effect.color,
-                guiTextRenderState.textRenderState().packedLightCoords(),
-                guiTextRenderState.scissorArea()
-            )
-        );
+    public RenderPipeline guiPipeline() {
+        return this.renderTypes.guiPipeline();
     }
 
     public RenderType renderType(Font.DisplayMode displayMode) {
@@ -226,6 +165,22 @@ public class BakedGlyph {
             this(f, g, h, i, j, k, 0, 0.0F);
         }
 
+        public float left() {
+            return this.x0;
+        }
+
+        public float top() {
+            return this.y0;
+        }
+
+        public float right() {
+            return this.x1 + (this.hasShadow() ? this.shadowOffset : 0.0F);
+        }
+
+        public float bottom() {
+            return this.y1 + (this.hasShadow() ? this.shadowOffset : 0.0F);
+        }
+
         boolean hasShadow() {
             return this.shadowColor() != 0;
         }
@@ -233,6 +188,22 @@ public class BakedGlyph {
 
     @Environment(EnvType.CLIENT)
     public record GlyphInstance(float x, float y, int color, int shadowColor, BakedGlyph glyph, Style style, float boldOffset, float shadowOffset) {
+        public float left() {
+            return this.glyph.left(this);
+        }
+
+        public float top() {
+            return this.glyph.top(this);
+        }
+
+        public float right() {
+            return this.glyph.right(this);
+        }
+
+        public float bottom() {
+            return this.glyph.bottom(this);
+        }
+
         boolean hasShadow() {
             return this.shadowColor() != 0;
         }

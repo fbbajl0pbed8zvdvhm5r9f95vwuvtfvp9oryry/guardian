@@ -78,7 +78,7 @@ public class FunctionCommand {
 
         commandDispatcher.register(
             Commands.literal("function")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+                .requires(Commands.hasPermission(2))
                 .then(
                     Commands.argument("name", FunctionArgument.functions()).suggests(SUGGEST_FUNCTION).executes(new FunctionCommand.FunctionCustomExecutor() {
                         @Nullable

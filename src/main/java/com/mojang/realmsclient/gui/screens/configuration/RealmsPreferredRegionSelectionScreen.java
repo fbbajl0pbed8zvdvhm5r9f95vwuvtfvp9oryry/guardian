@@ -1,7 +1,7 @@
 package com.mojang.realmsclient.gui.screens.configuration;
 
 import com.mojang.realmsclient.dto.RealmsRegion;
-import com.mojang.realmsclient.dto.RegionSelectionPreferenceDto;
+import com.mojang.realmsclient.dto.RegionSelectionPreference;
 import com.mojang.realmsclient.dto.ServiceQuality;
 import java.util.Map;
 import java.util.Objects;
@@ -27,7 +27,7 @@ public class RealmsPreferredRegionSelectionScreen extends Screen {
     private static final int SPACING = 8;
     private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
     private final Screen parent;
-    private final BiConsumer<RegionSelectionPreferenceDto.RegionSelectionPreference, RealmsRegion> applySettings;
+    private final BiConsumer<RegionSelectionPreference, RealmsRegion> applySettings;
     final Map<RealmsRegion, ServiceQuality> regionServiceQuality;
     @Nullable
     private RealmsPreferredRegionSelectionScreen.RegionSelectionList list;
@@ -37,7 +37,7 @@ public class RealmsPreferredRegionSelectionScreen extends Screen {
 
     public RealmsPreferredRegionSelectionScreen(
         Screen screen,
-        BiConsumer<RegionSelectionPreferenceDto.RegionSelectionPreference, RealmsRegion> biConsumer,
+        BiConsumer<RegionSelectionPreference, RealmsRegion> biConsumer,
         Map<RealmsRegion, ServiceQuality> map,
         RealmsSettingsTab.RegionSelection regionSelection
     ) {
@@ -92,22 +92,12 @@ public class RealmsPreferredRegionSelectionScreen extends Screen {
                 40,
                 16
             );
-            this.addEntry(
-                new RealmsPreferredRegionSelectionScreen.RegionSelectionList.Entry(
-                    RegionSelectionPreferenceDto.RegionSelectionPreference.AUTOMATIC_PLAYER, null
-                )
-            );
-            this.addEntry(
-                new RealmsPreferredRegionSelectionScreen.RegionSelectionList.Entry(RegionSelectionPreferenceDto.RegionSelectionPreference.AUTOMATIC_OWNER, null)
-            );
+            this.addEntry(new RealmsPreferredRegionSelectionScreen.RegionSelectionList.Entry(RegionSelectionPreference.AUTOMATIC_PLAYER, null));
+            this.addEntry(new RealmsPreferredRegionSelectionScreen.RegionSelectionList.Entry(RegionSelectionPreference.AUTOMATIC_OWNER, null));
             RealmsPreferredRegionSelectionScreen.this.regionServiceQuality
                 .keySet()
                 .stream()
-                .map(
-                    realmsRegion -> new RealmsPreferredRegionSelectionScreen.RegionSelectionList.Entry(
-                        RegionSelectionPreferenceDto.RegionSelectionPreference.MANUAL, realmsRegion
-                    )
-                )
+                .map(realmsRegion -> new RealmsPreferredRegionSelectionScreen.RegionSelectionList.Entry(RegionSelectionPreference.MANUAL, realmsRegion))
                 .forEach(entry -> this.addEntry(entry));
         }
 
@@ -125,13 +115,13 @@ public class RealmsPreferredRegionSelectionScreen extends Screen {
             final RealmsSettingsTab.RegionSelection regionSelection;
             private final Component name;
 
-            public Entry(final RegionSelectionPreferenceDto.RegionSelectionPreference regionSelectionPreference, @Nullable final RealmsRegion realmsRegion) {
+            public Entry(final RegionSelectionPreference regionSelectionPreference, @Nullable final RealmsRegion realmsRegion) {
                 this(new RealmsSettingsTab.RegionSelection(regionSelectionPreference, realmsRegion));
             }
 
             public Entry(final RealmsSettingsTab.RegionSelection regionSelection) {
                 this.regionSelection = regionSelection;
-                if (regionSelection.preference() == RegionSelectionPreferenceDto.RegionSelectionPreference.MANUAL) {
+                if (regionSelection.preference() == RegionSelectionPreference.MANUAL) {
                     if (regionSelection.region() != null) {
                         this.name = Component.translatable(regionSelection.region().translationKey);
                     } else {
