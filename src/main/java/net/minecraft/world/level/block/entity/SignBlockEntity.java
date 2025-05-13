@@ -185,25 +185,38 @@ public class SignBlockEntity extends BlockEntity {
         return this.isWaxed() && this.getText(bl).hasAnyClickCommands(player);
     }
 
-    public boolean executeClickCommandsIfPresent(Player player, Level level, BlockPos blockPos, boolean bl) {
+    public boolean executeClickCommandsIfPresent(ServerLevel serverLevel, Player player, BlockPos blockPos, boolean bl) {
         boolean bl2 = false;
 
         for (Component component : this.getText(bl).getMessages(player.isTextFilteringEnabled())) {
             Style style = component.getStyle();
-            if (style.getClickEvent() instanceof ClickEvent.RunCommand(String string)) {
-                player.getServer().getCommands().performPrefixedCommand(createCommandSourceStack(player, level, blockPos), string);
-                bl2 = true;
+            ClickEvent clickEvent = style.getClickEvent();
+            switch (clickEvent) {
+                case ClickEvent.RunCommand runCommand:
+                    serverLevel.getServer().getCommands().performPrefixedCommand(createCommandSourceStack(player, serverLevel, blockPos), runCommand.command());
+                    bl2 = true;
+                    break;
+                case ClickEvent.ShowDialog showDialog:
+                    player.openDialog(showDialog.dialog());
+                    bl2 = true;
+                    break;
+                case ClickEvent.Custom custom:
+                    serverLevel.getServer().handleCustomClickAction(custom.id(), custom.payload());
+                    bl2 = true;
+                    break;
+                case null:
+                default:
             }
         }
 
         return bl2;
     }
 
-    private static CommandSourceStack createCommandSourceStack(@Nullable Player player, Level level, BlockPos blockPos) {
+    private static CommandSourceStack createCommandSourceStack(@Nullable Player player, ServerLevel serverLevel, BlockPos blockPos) {
         String string = player == null ? "Sign" : player.getName().getString();
         Component component = player == null ? Component.literal("Sign") : player.getDisplayName();
         return new CommandSourceStack(
-            CommandSource.NULL, Vec3.atCenterOf(blockPos), Vec2.ZERO, (ServerLevel)level, 2, string, component, level.getServer(), player
+            CommandSource.NULL, Vec3.atCenterOf(blockPos), Vec2.ZERO, serverLevel, 2, string, component, serverLevel.getServer(), player
         );
     }
 

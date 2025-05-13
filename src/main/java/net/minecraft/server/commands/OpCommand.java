@@ -18,7 +18,7 @@ public class OpCommand {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register(
             Commands.literal("op")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(3))
+                .requires(Commands.hasPermission(3))
                 .then(
                     Commands.argument("targets", GameProfileArgument.gameProfile())
                         .suggests(

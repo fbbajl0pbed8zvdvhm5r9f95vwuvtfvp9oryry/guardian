@@ -1,0 +1,21 @@
+package net.minecraft.client.gui.screens.dialog;
+
+import java.util.stream.Stream;
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.server.dialog.ClickAction;
+import net.minecraft.server.dialog.MultiActionDialog;
+
+@Environment(EnvType.CLIENT)
+public class MultiButtonDialogScreen extends ButtonListDialogScreen<MultiActionDialog> {
+    public MultiButtonDialogScreen(@Nullable Screen screen, MultiActionDialog multiActionDialog) {
+        super(screen, multiActionDialog);
+    }
+
+    protected Stream<ClickAction> createListActions(MultiActionDialog multiActionDialog) {
+        return multiActionDialog.actions().stream();
+    }
+}
+

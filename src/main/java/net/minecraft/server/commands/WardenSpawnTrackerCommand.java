@@ -14,7 +14,7 @@ public class WardenSpawnTrackerCommand {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register(
             Commands.literal("warden_spawn_tracker")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+                .requires(Commands.hasPermission(2))
                 .then(
                     Commands.literal("clear")
                         .executes(

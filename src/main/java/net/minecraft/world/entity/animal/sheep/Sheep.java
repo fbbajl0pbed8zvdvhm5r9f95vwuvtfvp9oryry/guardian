@@ -1,8 +1,6 @@
 package net.minecraft.world.entity.animal.sheep;
 
-import java.util.Map;
 import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentGetter;
@@ -16,7 +14,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
@@ -56,25 +53,10 @@ import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 public class Sheep extends Animal implements Shearable {
     private static final int EAT_ANIMATION_TICKS = 40;
     private static final EntityDataAccessor<Byte> DATA_WOOL_ID = SynchedEntityData.defineId(Sheep.class, EntityDataSerializers.BYTE);
-    private static final Map<DyeColor, Integer> COLOR_BY_DYE = Util.makeEnumMap(DyeColor.class, Sheep::createSheepColor);
     private static final DyeColor DEFAULT_COLOR = DyeColor.WHITE;
     private static final boolean DEFAULT_SHEARED = false;
     private int eatAnimationTick;
     private EatBlockGoal eatBlockGoal;
-
-    private static int createSheepColor(DyeColor dyeColor) {
-        if (dyeColor == DyeColor.WHITE) {
-            return -1644826;
-        }
-
-        int i = dyeColor.getTextureDiffuseColor();
-        float f = 0.75F;
-        return ARGB.color(255, Mth.floor(ARGB.red(i) * 0.75F), Mth.floor(ARGB.green(i) * 0.75F), Mth.floor(ARGB.blue(i) * 0.75F));
-    }
-
-    public static int getColor(DyeColor dyeColor) {
-        return COLOR_BY_DYE.get(dyeColor);
-    }
 
     public Sheep(EntityType<? extends Sheep> entityType, Level level) {
         super(entityType, level);

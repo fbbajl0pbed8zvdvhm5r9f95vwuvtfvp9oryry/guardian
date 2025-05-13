@@ -13,7 +13,7 @@ public record MusicInfo(@Nullable Music music, float volume) {
     }
 
     public boolean canReplace(SoundInstance soundInstance) {
-        return this.music == null ? false : this.music.replaceCurrentMusic() && !this.music.getEvent().value().location().equals(soundInstance.getLocation());
+        return this.music == null ? false : this.music.replaceCurrentMusic() && !this.music.event().value().location().equals(soundInstance.getLocation());
     }
 }
 

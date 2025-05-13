@@ -86,12 +86,12 @@ public class ScreenEffectRenderer {
             float k = 10.25F * j * h - 24.95F * h * h + 25.5F * j - 13.8F * h + 4.0F * g;
             float l = k * (float) Math.PI;
             float m = (float)this.minecraft.getWindow().getWidth() / this.minecraft.getWindow().getHeight();
-            float n = this.itemActivationOffX * 15.0F * m;
-            float o = this.itemActivationOffY * 15.0F;
+            float n = this.itemActivationOffX * 0.3F * m;
+            float o = this.itemActivationOffY * 0.3F;
             poseStack.pushPose();
-            poseStack.translate(n * Mth.abs(Mth.sin(l * 2.0F)), o * Mth.abs(Mth.sin(l * 2.0F)), -50.0F);
-            float p = 11.0F + 38.5F * Mth.sin(l);
-            poseStack.scale(p, p, p);
+            poseStack.translate(n * Mth.abs(Mth.sin(l * 2.0F)), o * Mth.abs(Mth.sin(l * 2.0F)), -10.0F + 9.0F * Mth.sin(l));
+            float p = 0.8F;
+            poseStack.scale(0.8F, 0.8F, 0.8F);
             poseStack.mulPose(Axis.YP.rotationDegrees(900.0F * Mth.abs(Mth.sin(l))));
             poseStack.mulPose(Axis.XP.rotationDegrees(6.0F * Mth.cos(g * 8.0F)));
             poseStack.mulPose(Axis.ZP.rotationDegrees(6.0F * Mth.cos(g * 8.0F)));

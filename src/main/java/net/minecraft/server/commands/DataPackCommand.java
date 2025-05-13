@@ -94,7 +94,7 @@ public class DataPackCommand {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher, CommandBuildContext commandBuildContext) {
         commandDispatcher.register(
             Commands.literal("datapack")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+                .requires(Commands.hasPermission(2))
                 .then(
                     Commands.literal("enable")
                         .then(
@@ -165,7 +165,7 @@ public class DataPackCommand {
                 )
                 .then(
                     Commands.literal("create")
-                        .requires(commandSourceStack -> commandSourceStack.hasPermission(4))
+                        .requires(Commands.hasPermission(4))
                         .then(
                             Commands.argument("id", StringArgumentType.string())
                                 .then(

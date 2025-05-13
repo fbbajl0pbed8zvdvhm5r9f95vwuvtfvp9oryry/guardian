@@ -75,7 +75,7 @@ public class SpawnArmorTrimsCommand {
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         commandDispatcher.register(
             Commands.literal("spawn_armor_trims")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+                .requires(Commands.hasPermission(2))
                 .then(
                     Commands.literal("*_lag_my_game")
                         .executes(commandContext -> spawnAllArmorTrims(commandContext.getSource(), commandContext.getSource().getPlayerOrException()))

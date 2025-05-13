@@ -133,8 +133,7 @@ public class QuickPlay {
             minecraft.setScreen(new DisconnectedScreen(screen3, ERROR_TITLE, REALM_PERMISSION, TO_REALMS_LIST));
         } else {
             TitleScreen titleScreen = new TitleScreen();
-            GetServerDetailsTask getServerDetailsTask = new GetServerDetailsTask(titleScreen, realmsServer);
-            minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(titleScreen, getServerDetailsTask));
+            minecraft.setScreen(new RealmsLongRunningMcoTaskScreen(titleScreen, new GetServerDetailsTask(titleScreen, realmsServer)));
         }
     }
 }

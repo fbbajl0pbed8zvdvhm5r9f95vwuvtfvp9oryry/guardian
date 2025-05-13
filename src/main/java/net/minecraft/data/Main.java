@@ -35,6 +35,7 @@ import net.minecraft.data.structures.StructureUpdater;
 import net.minecraft.data.tags.BannerPatternTagsProvider;
 import net.minecraft.data.tags.BiomeTagsProvider;
 import net.minecraft.data.tags.DamageTypeTagsProvider;
+import net.minecraft.data.tags.DialogTagsProvider;
 import net.minecraft.data.tags.EntityTypeTagsProvider;
 import net.minecraft.data.tags.FlatLevelGeneratorPresetTagsProvider;
 import net.minecraft.data.tags.FluidTagsProvider;
@@ -110,6 +111,7 @@ public class Main {
         TagsProvider<BannerPattern> tagsProvider4 = packGenerator2.addProvider(bindRegistries(BannerPatternTagsProvider::new, completableFuture));
         TagsProvider<Structure> tagsProvider5 = packGenerator2.addProvider(bindRegistries(StructureTagsProvider::new, completableFuture));
         packGenerator2.addProvider(bindRegistries(DamageTypeTagsProvider::new, completableFuture));
+        packGenerator2.addProvider(bindRegistries(DialogTagsProvider::new, completableFuture));
         packGenerator2.addProvider(bindRegistries(EntityTypeTagsProvider::new, completableFuture));
         packGenerator2.addProvider(bindRegistries(FlatLevelGeneratorPresetTagsProvider::new, completableFuture));
         packGenerator2.addProvider(bindRegistries(FluidTagsProvider::new, completableFuture));

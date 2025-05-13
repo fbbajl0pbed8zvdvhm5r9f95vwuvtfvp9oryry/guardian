@@ -16,7 +16,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.commands.PermissionSource;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -33,17 +33,19 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
-public class ClientSuggestionProvider implements SharedSuggestionProvider {
+public class ClientSuggestionProvider implements PermissionSource, SharedSuggestionProvider {
     private final ClientPacketListener connection;
     private final Minecraft minecraft;
     private int pendingSuggestionsId = -1;
     @Nullable
     private CompletableFuture<Suggestions> pendingSuggestionsFuture;
     private final Set<String> customCompletionSuggestions = new HashSet<>();
+    private final boolean allowsRestrictedCommands;
 
-    public ClientSuggestionProvider(ClientPacketListener clientPacketListener, Minecraft minecraft) {
+    public ClientSuggestionProvider(ClientPacketListener clientPacketListener, Minecraft minecraft, boolean bl) {
         this.connection = clientPacketListener;
         this.minecraft = minecraft;
+        this.allowsRestrictedCommands = bl;
     }
 
     @Override
@@ -87,8 +89,12 @@ public class ClientSuggestionProvider implements SharedSuggestionProvider {
 
     @Override
     public boolean hasPermission(int i) {
-        LocalPlayer localPlayer = this.minecraft.player;
-        return localPlayer != null ? localPlayer.hasPermissions(i) : i == 0;
+        return this.allowsRestrictedCommands || i == 0;
+    }
+
+    @Override
+    public boolean allowsSelectors() {
+        return this.allowsRestrictedCommands;
     }
 
     @Override
@@ -99,7 +105,7 @@ public class ClientSuggestionProvider implements SharedSuggestionProvider {
         CommandContext<?> commandContext
     ) {
         return this.registryAccess().lookup(resourceKey).map(registry -> {
-            this.suggestRegistryElements((Registry<?>)registry, elementSuggestionType, suggestionsBuilder);
+            this.suggestRegistryElements(registry, elementSuggestionType, suggestionsBuilder);
             return suggestionsBuilder.buildFuture();
         }).orElseGet(() -> this.customSuggestion(commandContext));
     }
@@ -183,6 +189,10 @@ public class ClientSuggestionProvider implements SharedSuggestionProvider {
                 this.customCompletionSuggestions.clear();
                 this.customCompletionSuggestions.addAll(list);
         }
+    }
+
+    public boolean allowsRestrictedCommands() {
+        return this.allowsRestrictedCommands;
     }
 }
 

@@ -3,24 +3,68 @@ package net.minecraft.client.gui.render.state;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.util.FormattedCharSequence;
 import org.joml.Matrix3x2f;
 
 @Environment(EnvType.CLIENT)
-public record GuiTextRenderState(
-    TextRenderState textRenderState, Matrix3x2f pose, int x, int y, @Nullable ScreenRectangle scissorArea, @Nullable ScreenRectangle bounds
-) implements ScreenArea {
-    public GuiTextRenderState(TextRenderState textRenderState, Matrix3x2f matrix3x2f, int i, int j, @Nullable ScreenRectangle screenRectangle) {
-        this(textRenderState, matrix3x2f, i, j, screenRectangle, getBounds(i, j, textRenderState, matrix3x2f, screenRectangle));
+public final class GuiTextRenderState implements ScreenArea {
+    public final Font font;
+    public final FormattedCharSequence text;
+    public final Matrix3x2f pose;
+    public final int x;
+    public final int y;
+    public final int color;
+    public final int backgroundColor;
+    public final boolean dropShadow;
+    @Nullable
+    public final ScreenRectangle scissor;
+    @Nullable
+    private Font.PreparedText preparedText;
+    @Nullable
+    private ScreenRectangle bounds;
+
+    public GuiTextRenderState(
+        Font font,
+        FormattedCharSequence formattedCharSequence,
+        Matrix3x2f matrix3x2f,
+        int i,
+        int j,
+        int k,
+        int l,
+        boolean bl,
+        @Nullable ScreenRectangle screenRectangle
+    ) {
+        this.font = font;
+        this.text = formattedCharSequence;
+        this.pose = matrix3x2f;
+        this.x = i;
+        this.y = j;
+        this.color = k;
+        this.backgroundColor = l;
+        this.dropShadow = bl;
+        this.scissor = screenRectangle;
+    }
+
+    public Font.PreparedText ensurePrepared() {
+        if (this.preparedText == null) {
+            this.preparedText = this.font.prepareText(this.text, this.x, this.y, this.color, this.dropShadow, this.backgroundColor);
+            ScreenRectangle screenRectangle = this.preparedText.bounds();
+            if (screenRectangle != null) {
+                screenRectangle = screenRectangle.transformMaxBounds(this.pose);
+                this.bounds = this.scissor != null ? this.scissor.intersection(screenRectangle) : screenRectangle;
+            }
+        }
+
+        return this.preparedText;
     }
 
     @Nullable
-    public static ScreenRectangle getBounds(int i, int j, TextRenderState textRenderState, Matrix3x2f matrix3x2f, @Nullable ScreenRectangle screenRectangle) {
-        ScreenRectangle screenRectangle2 = new ScreenRectangle(
-                i - 1, j - 1, (int)Math.ceil(textRenderState.endX()) - (i - 1), j + textRenderState.lineHeight() - (j - 1)
-            )
-            .transformMaxBounds(matrix3x2f);
-        return screenRectangle != null ? screenRectangle.intersection(screenRectangle2) : screenRectangle2;
+    @Override
+    public ScreenRectangle bounds() {
+        this.ensurePrepared();
+        return this.bounds;
     }
 }
 

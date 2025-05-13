@@ -119,11 +119,9 @@ public class ResourceKeyArgument<T> implements ArgumentType<ResourceKey<T>> {
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        return commandContext.getSource() instanceof SharedSuggestionProvider sharedSuggestionProvider
-            ? sharedSuggestionProvider.suggestRegistryElements(
-                this.registryKey, SharedSuggestionProvider.ElementSuggestionType.ELEMENTS, suggestionsBuilder, commandContext
-            )
-            : suggestionsBuilder.buildFuture();
+        return SharedSuggestionProvider.listSuggestions(
+            commandContext, suggestionsBuilder, this.registryKey, SharedSuggestionProvider.ElementSuggestionType.ELEMENTS
+        );
     }
 
     @Override

@@ -51,6 +51,21 @@ public class EntityAttachments {
         }
     }
 
+    public Vec3 getAverage(EntityAttachment entityAttachment) {
+        List<Vec3> list = this.attachments.get(entityAttachment);
+        if (list != null && !list.isEmpty()) {
+            Vec3 vec3 = Vec3.ZERO;
+
+            for (Vec3 vec32 : list) {
+                vec3 = vec3.add(vec32);
+            }
+
+            return vec3.scale(1.0F / list.size());
+        } else {
+            throw new IllegalStateException("No attachment points of type: PASSENGER");
+        }
+    }
+
     public Vec3 getClamped(EntityAttachment entityAttachment, int i, float f) {
         List<Vec3> list = this.attachments.get(entityAttachment);
         if (list.isEmpty()) {

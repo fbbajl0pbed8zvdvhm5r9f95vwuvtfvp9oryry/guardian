@@ -315,9 +315,8 @@ public class ServerExplosion implements Explosion {
     @Override
     public boolean shouldAffectBlocklikeEntities() {
         boolean bl = this.level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
-        boolean bl2 = this.source == null || !this.source.isInWater();
-        boolean bl3 = this.source == null || this.source.getType() != EntityType.BREEZE_WIND_CHARGE && this.source.getType() != EntityType.WIND_CHARGE;
-        return bl ? bl2 && bl3 : this.blockInteraction.shouldAffectBlocklikeEntities() && bl2 && bl3;
+        boolean bl2 = this.source == null || this.source.getType() != EntityType.BREEZE_WIND_CHARGE && this.source.getType() != EntityType.WIND_CHARGE;
+        return bl ? bl2 : this.blockInteraction.shouldAffectBlocklikeEntities() && bl2;
     }
 
     public boolean isSmall() {

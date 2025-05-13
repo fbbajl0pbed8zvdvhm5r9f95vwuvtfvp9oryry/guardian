@@ -123,13 +123,7 @@ public class SoundEngine {
             } else {
                 this.instanceToChannel.forEach((soundInstance, channelHandle) -> {
                     float fx = this.calculateVolume(soundInstance);
-                    channelHandle.execute(channel -> {
-                        if (fx <= 0.0F) {
-                            channel.stop();
-                        } else {
-                            channel.setVolume(fx);
-                        }
-                    });
+                    channelHandle.execute(channel -> channel.setVolume(fx));
                 });
             }
         }
@@ -227,13 +221,15 @@ public class SoundEngine {
         }
 
         if (!bl) {
-            this.tickNonPaused();
+            this.tickInGameSound();
+        } else {
+            this.tickMusicWhenPaused();
         }
 
         this.channelAccess.scheduleTick();
     }
 
-    private void tickNonPaused() {
+    private void tickInGameSound() {
         this.tickCount++;
         this.queuedTickableSounds.stream().filter(SoundInstance::canPlaySound).forEach(this::play);
         this.queuedTickableSounds.clear();
@@ -267,11 +263,7 @@ public class SoundEngine {
             Entry<SoundInstance, ChannelAccess.ChannelHandle> entry = iterator.next();
             ChannelAccess.ChannelHandle channelHandle2 = entry.getValue();
             SoundInstance soundInstance = entry.getKey();
-            float h = this.options.getSoundSourceVolume(soundInstance.getSource());
-            if (h <= 0.0F) {
-                channelHandle2.execute(Channel::stop);
-                iterator.remove();
-            } else if (channelHandle2.isStopped()) {
+            if (channelHandle2.isStopped()) {
                 int i = this.soundDeleteTime.get(soundInstance);
                 if (i <= this.tickCount) {
                     if (shouldLoopManually(soundInstance)) {
@@ -284,7 +276,7 @@ public class SoundEngine {
 
                     try {
                         this.instanceBySource.remove(soundInstance.getSource(), soundInstance);
-                    } catch (RuntimeException var8) {
+                    } catch (RuntimeException var7) {
                     }
 
                     if (soundInstance instanceof TickableSoundInstance) {
@@ -306,6 +298,22 @@ public class SoundEngine {
 
                 this.play(soundInstance2);
                 iterator2.remove();
+            }
+        }
+    }
+
+    private void tickMusicWhenPaused() {
+        Iterator<Entry<SoundInstance, ChannelAccess.ChannelHandle>> iterator = this.instanceToChannel.entrySet().iterator();
+
+        while (iterator.hasNext()) {
+            Entry<SoundInstance, ChannelAccess.ChannelHandle> entry = iterator.next();
+            ChannelAccess.ChannelHandle channelHandle = entry.getValue();
+            SoundInstance soundInstance = entry.getKey();
+            if (soundInstance.getSource() == SoundSource.MUSIC && channelHandle.isStopped()) {
+                iterator.remove();
+                LOGGER.debug(MARKER, "Removed channel {} because it's not playing anymore", channelHandle);
+                this.soundDeleteTime.remove(soundInstance);
+                this.instanceBySource.remove(soundInstance.getSource(), soundInstance);
             }
         }
     }
@@ -368,7 +376,7 @@ public class SoundEngine {
                                     }
                                 }
 
-                                if (this.listener.getGain() <= 0.0F) {
+                                if (this.listener.getGain() <= 0.0F && soundSource != SoundSource.MUSIC) {
                                     LOGGER.debug(MARKER, "Skipped playing soundEvent: {}, master volume was zero", resourceLocation);
                                 } else {
                                     boolean bl2 = shouldLoopAutomatically(soundInstance);
@@ -443,9 +451,13 @@ public class SoundEngine {
         return Mth.clamp(f * this.getVolume(soundSource), 0.0F, 1.0F);
     }
 
-    public void pause() {
+    public void pauseAllExcept(SoundSource... soundSources) {
         if (this.loaded) {
-            this.channelAccess.executeOnChannels(stream -> stream.forEach(Channel::pause));
+            for (Entry<SoundInstance, ChannelAccess.ChannelHandle> entry : this.instanceToChannel.entrySet()) {
+                if (!List.of(soundSources).contains(entry.getKey().getSource())) {
+                    entry.getValue().execute(Channel::pause);
+                }
+            }
         }
     }
 

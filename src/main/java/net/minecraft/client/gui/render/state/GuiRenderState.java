@@ -158,8 +158,7 @@ public class GuiRenderState {
         MutableInt mutableInt = new MutableInt(0);
         this.traverse(node -> {
             if (node.elementStates != null) {
-                mutableInt.increment();
-                int i = mutableInt.intValue();
+                int i = mutableInt.incrementAndGet();
 
                 for (GuiElementRenderState guiElementRenderState : node.elementStates) {
                     layeredElementConsumer.accept(guiElementRenderState, i);

@@ -106,6 +106,8 @@ public interface ServerGamePacketListener extends ServerCommonPacketListener, Se
 
     void handleChangeDifficulty(ServerboundChangeDifficultyPacket serverboundChangeDifficultyPacket);
 
+    void handleChangeGameMode(ServerboundChangeGameModePacket serverboundChangeGameModePacket);
+
     void handleLockDifficulty(ServerboundLockDifficultyPacket serverboundLockDifficultyPacket);
 
     void handleChatSessionUpdate(ServerboundChatSessionUpdatePacket serverboundChatSessionUpdatePacket);
@@ -117,5 +119,7 @@ public interface ServerGamePacketListener extends ServerCommonPacketListener, Se
     void handleDebugSampleSubscription(ServerboundDebugSampleSubscriptionPacket serverboundDebugSampleSubscriptionPacket);
 
     void handleClientTickEnd(ServerboundClientTickEndPacket serverboundClientTickEndPacket);
+
+    void handleCustomClickAction(ServerboundCustomClickActionPacket serverboundCustomClickActionPacket);
 }
 

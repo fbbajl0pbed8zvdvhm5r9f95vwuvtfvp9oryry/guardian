@@ -68,11 +68,9 @@ public class ResourceOrTagKeyArgument<T> implements ArgumentType<ResourceOrTagKe
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        return commandContext.getSource() instanceof SharedSuggestionProvider sharedSuggestionProvider
-            ? sharedSuggestionProvider.suggestRegistryElements(
-                this.registryKey, SharedSuggestionProvider.ElementSuggestionType.ALL, suggestionsBuilder, commandContext
-            )
-            : suggestionsBuilder.buildFuture();
+        return SharedSuggestionProvider.listSuggestions(
+            commandContext, suggestionsBuilder, this.registryKey, SharedSuggestionProvider.ElementSuggestionType.ALL
+        );
     }
 
     @Override

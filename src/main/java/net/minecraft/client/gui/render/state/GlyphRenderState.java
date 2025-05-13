@@ -2,50 +2,32 @@ package net.minecraft.client.gui.render.state;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.Objects;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.font.glyphs.BakedGlyph;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
 import org.joml.Matrix3x2f;
+import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
-public record GlyphRenderState(
-    RenderPipeline pipeline,
-    TextureSetup textureSetup,
-    Matrix3x2f pose,
-    float x0,
-    float y0,
-    float x1,
-    float y1,
-    float shearY0,
-    float shearY1,
-    float u0,
-    float u1,
-    float v0,
-    float v1,
-    int color,
-    int packedLightCoords,
-    @Nullable ScreenRectangle scissorArea
-) implements GuiElementRenderState {
+public record GlyphRenderState(Matrix3x2f pose, BakedGlyph.GlyphInstance instance, @Nullable ScreenRectangle scissorArea) implements GuiElementRenderState {
     @Override
     public void buildVertices(VertexConsumer vertexConsumer, float f) {
-        vertexConsumer.addVertexWith2DPose(this.pose(), this.x0() + this.shearY0(), this.y0(), f)
-            .setUv(this.u0(), this.v0())
-            .setLight(this.packedLightCoords())
-            .setColor(this.color());
-        vertexConsumer.addVertexWith2DPose(this.pose(), this.x0() + this.shearY1(), this.y1(), f)
-            .setUv(this.u0(), this.v1())
-            .setLight(this.packedLightCoords())
-            .setColor(this.color());
-        vertexConsumer.addVertexWith2DPose(this.pose(), this.x1() + this.shearY1(), this.y1(), f)
-            .setUv(this.u1(), this.v1())
-            .setLight(this.packedLightCoords())
-            .setColor(this.color());
-        vertexConsumer.addVertexWith2DPose(this.pose(), this.x1() + this.shearY0(), this.y0(), f)
-            .setUv(this.u1(), this.v0())
-            .setLight(this.packedLightCoords())
-            .setColor(this.color());
+        Matrix4f matrix4f = new Matrix4f().mul(this.pose).translate(0.0F, 0.0F, f).scale(1.0F, 1.0F, 0.0F);
+        this.instance.glyph().renderChar(this.instance, matrix4f, vertexConsumer, 15728880);
+    }
+
+    @Override
+    public RenderPipeline pipeline() {
+        return this.instance.glyph().guiPipeline();
+    }
+
+    @Override
+    public TextureSetup textureSetup() {
+        return TextureSetup.singleTextureWithLightmap(Objects.requireNonNull(this.instance.glyph().textureView()));
     }
 
     @Nullable

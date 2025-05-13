@@ -14,7 +14,6 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
-import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import com.mojang.logging.LogUtils;
@@ -38,7 +37,6 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.ExecutionCommandSource;
 import net.minecraft.commands.FunctionInstantiationException;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -83,7 +81,6 @@ import net.minecraft.nbt.LongTag;
 import net.minecraft.nbt.ShortTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.ReloadableServerRegistries;
 import net.minecraft.server.bossevents.CustomBossEvent;
 import net.minecraft.server.commands.data.DataAccessor;
 import net.minecraft.server.commands.data.DataCommands;
@@ -139,18 +136,12 @@ public class ExecuteCommand {
     public static final Dynamic2CommandExceptionType ERROR_FUNCTION_CONDITION_INSTANTATION_FAILURE = new Dynamic2CommandExceptionType(
         (object, object2) -> Component.translatableEscape("commands.execute.function.instantiationFailure", object, object2)
     );
-    private static final SuggestionProvider<CommandSourceStack> SUGGEST_PREDICATE = (commandContext, suggestionsBuilder) -> {
-        ReloadableServerRegistries.Holder holder = commandContext.getSource().getServer().reloadableRegistries();
-        return SharedSuggestionProvider.suggestResource(holder.getKeys(Registries.PREDICATE), suggestionsBuilder);
-    };
 
     public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher, CommandBuildContext commandBuildContext) {
-        LiteralCommandNode<CommandSourceStack> literalCommandNode = commandDispatcher.register(
-            Commands.literal("execute").requires(commandSourceStack -> commandSourceStack.hasPermission(2))
-        );
+        LiteralCommandNode<CommandSourceStack> literalCommandNode = commandDispatcher.register(Commands.literal("execute").requires(Commands.hasPermission(2)));
         commandDispatcher.register(
             Commands.literal("execute")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+                .requires(Commands.hasPermission(2))
                 .then(Commands.literal("run").redirect(commandDispatcher.getRoot()))
                 .then(addConditionals(literalCommandNode, Commands.literal("if"), true, commandBuildContext))
                 .then(addConditionals(literalCommandNode, Commands.literal("unless"), false, commandBuildContext))
@@ -305,7 +296,7 @@ public class ExecuteCommand {
                     Commands.literal("summon")
                         .then(
                             Commands.argument("entity", ResourceArgument.resource(commandBuildContext, Registries.ENTITY_TYPE))
-                                .suggests(SuggestionProviders.SUMMONABLE_ENTITIES)
+                                .suggests(SuggestionProviders.cast(SuggestionProviders.SUMMONABLE_ENTITIES))
                                 .redirect(
                                     literalCommandNode,
                                     commandContext -> spawnEntityAndRedirect(
@@ -702,7 +693,7 @@ public class ExecuteCommand {
                     .then(
                         addConditional(
                             commandNode,
-                            Commands.argument("predicate", ResourceOrIdArgument.lootPredicate(commandBuildContext)).suggests(SUGGEST_PREDICATE),
+                            Commands.argument("predicate", ResourceOrIdArgument.lootPredicate(commandBuildContext)),
                             bl,
                             commandContext -> checkCustomPredicate(
                                 commandContext.getSource(), ResourceOrIdArgument.getLootPredicate(commandContext, "predicate")

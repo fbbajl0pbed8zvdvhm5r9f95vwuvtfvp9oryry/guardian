@@ -38,6 +38,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
+import net.minecraft.network.protocol.game.ServerboundCustomClickActionPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.Music;
 import net.minecraft.world.item.Item;
@@ -237,61 +238,81 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     protected void insertText(String string, boolean bl) {
     }
 
-    public boolean handleComponentClicked(@Nullable Style style) {
-        if (style == null) {
-            return false;
-        }
-
+    public boolean handleComponentClicked(Style style) {
         ClickEvent clickEvent = style.getClickEvent();
         if (hasShiftDown()) {
             if (style.getInsertion() != null) {
                 this.insertText(style.getInsertion(), false);
             }
         } else if (clickEvent != null) {
-            switch (clickEvent) {
-                case ClickEvent.OpenUrl(URI uRI):
-                    if (!this.minecraft.options.chatLinks().get()) {
-                        return false;
-                    }
-
-                    if (this.minecraft.options.chatLinksPrompt().get()) {
-                        this.minecraft.setScreen(new ConfirmLinkScreen(bl -> {
-                            if (bl) {
-                                Util.getPlatform().openUri(uRI);
-                            }
-
-                            this.minecraft.setScreen(this);
-                        }, uRI.toString(), false));
-                    } else {
-                        Util.getPlatform().openUri(uRI);
-                    }
-                    break;
-                case ClickEvent.OpenFile openFile:
-                    Util.getPlatform().openFile(openFile.file());
-                    break;
-                case ClickEvent.SuggestCommand(String string):
-                    this.insertText(string, true);
-                    break;
-                case ClickEvent.RunCommand(String string2):
-                    if (string2.startsWith("/")) {
-                        string2 = string2.substring(1);
-                    }
-
-                    if (!this.minecraft.player.connection.sendUnsignedCommand(string2)) {
-                        LOGGER.error("Not allowed to run command with signed argument from click event: '{}'", string2);
-                    }
-                    break;
-                case ClickEvent.CopyToClipboard(String string3):
-                    this.minecraft.keyboardHandler.setClipboard(string3);
-                    break;
-                default:
-                    LOGGER.error("Don't know how to handle {}", clickEvent);
-            }
-
-            return true;
+            return this.handleClickEvent(clickEvent);
         }
 
         return false;
+    }
+
+    protected boolean handleClickEvent(ClickEvent clickEvent) {
+        return defaultHandleClickEvent(clickEvent, this.minecraft, this);
+    }
+
+    protected static boolean defaultHandleClickEvent(ClickEvent clickEvent, Minecraft minecraft, @Nullable Screen screen) {
+        switch (clickEvent) {
+            case ClickEvent.OpenUrl(URI uRI):
+                clickUrlAction(minecraft, screen, uRI);
+                break;
+            case ClickEvent.OpenFile openFile:
+                Util.getPlatform().openFile(openFile.file());
+                break;
+            case ClickEvent.SuggestCommand(String string):
+                if (screen != null) {
+                    screen.insertText(string, true);
+                }
+                break;
+            case ClickEvent.RunCommand(String string2):
+                clickCommandAction(minecraft, string2, false);
+                break;
+            case ClickEvent.ShowDialog showDialog:
+                minecraft.player.openDialog(showDialog.dialog());
+                break;
+            case ClickEvent.Custom custom:
+                minecraft.player.connection.send(new ServerboundCustomClickActionPacket(custom.id(), custom.payload()));
+                break;
+            case ClickEvent.CopyToClipboard(String string3):
+                minecraft.keyboardHandler.setClipboard(string3);
+                break;
+            default:
+                LOGGER.error("Don't know how to handle {}", clickEvent);
+        }
+
+        return true;
+    }
+
+    protected static boolean clickUrlAction(Minecraft minecraft, @Nullable Screen screen, URI uRI) {
+        if (!minecraft.options.chatLinks().get()) {
+            return false;
+        }
+
+        if (minecraft.options.chatLinksPrompt().get()) {
+            minecraft.setScreen(new ConfirmLinkScreen(bl -> {
+                if (bl) {
+                    Util.getPlatform().openUri(uRI);
+                }
+
+                minecraft.setScreen(screen);
+            }, uRI.toString(), false));
+        } else {
+            Util.getPlatform().openUri(uRI);
+        }
+
+        return true;
+    }
+
+    protected static void clickCommandAction(Minecraft minecraft, String string, boolean bl) {
+        if (string.startsWith("/")) {
+            string = string.substring(1);
+        }
+
+        minecraft.player.connection.sendUnattendedCommand(string, bl);
     }
 
     public final void init(Minecraft minecraft, int i, int j) {

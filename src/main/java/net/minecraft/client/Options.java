@@ -46,6 +46,7 @@ import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.renderer.GpuWarnlistManager;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.sounds.MusicManager;
 import net.minecraft.client.sounds.SoundEngine;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.client.tutorial.TutorialSteps;
@@ -736,6 +737,25 @@ public class Options {
         }
     );
     public boolean onboardAccessibility = true;
+    private static final Component MUSIC_FREQUENCY_TOOLTIP = Component.translatable("options.music_frequency.tooltip");
+    private final OptionInstance<MusicManager.MusicFrequency> musicFrequency = new OptionInstance<>(
+        "options.music_frequency",
+        OptionInstance.cachedConstantTooltip(MUSIC_FREQUENCY_TOOLTIP),
+        OptionInstance.forOptionEnum(),
+        new OptionInstance.Enum<>(Arrays.asList(MusicManager.MusicFrequency.values()), MusicManager.MusicFrequency.CODEC),
+        MusicManager.MusicFrequency.DEFAULT,
+        musicFrequency -> Minecraft.getInstance().getMusicManager().setMinutesBetweenSongs(musicFrequency)
+    );
+    private static final Component NOW_PLAYING_TOAST_TOOLTIP = Component.translatable("options.showNowPlayingToast.tooltip");
+    private final OptionInstance<Boolean> showNowPlayingToast = OptionInstance.createBoolean(
+        "options.showNowPlayingToast", OptionInstance.cachedConstantTooltip(NOW_PLAYING_TOAST_TOOLTIP), false, boolean_ -> {
+            if (boolean_) {
+                this.minecraft.getToastManager().createNowPlayingToast();
+            } else {
+                this.minecraft.getToastManager().removeNowPlayingToast();
+            }
+        }
+    );
     public boolean syncWrites;
     public boolean startedCleanly = true;
 
@@ -1108,6 +1128,14 @@ public class Options {
         this.save();
     }
 
+    public OptionInstance<MusicManager.MusicFrequency> musicFrequency() {
+        return this.musicFrequency;
+    }
+
+    public OptionInstance<Boolean> showNowPlayingToast() {
+        return this.showNowPlayingToast;
+    }
+
     public Options(Minecraft minecraft, File file) {
         this.minecraft = minecraft;
         this.optionsFile = new File(file, "options.txt");
@@ -1243,6 +1271,8 @@ public class Options {
         this.onboardAccessibility = fieldAccess.process("onboardAccessibility", this.onboardAccessibility);
         fieldAccess.process("menuBackgroundBlurriness", this.menuBackgroundBlurriness);
         this.startedCleanly = fieldAccess.process("startedCleanly", this.startedCleanly);
+        fieldAccess.process("showNowPlayingToast", this.showNowPlayingToast);
+        fieldAccess.process("musicFrequency", this.musicFrequency);
 
         for (KeyMapping keyMapping : this.keyMappings) {
             String string = keyMapping.saveString();

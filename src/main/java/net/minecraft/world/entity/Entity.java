@@ -95,6 +95,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ClipContext;
@@ -1988,15 +1991,20 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     }
 
     @Nullable
-    public ItemEntity spawnAtLocation(ServerLevel serverLevel, ItemStack itemStack, float f) {
+    public ItemEntity spawnAtLocation(ServerLevel serverLevel, ItemStack itemStack, Vec3 vec3) {
         if (itemStack.isEmpty()) {
             return null;
         }
 
-        ItemEntity itemEntity = new ItemEntity(serverLevel, this.getX(), this.getY() + f, this.getZ(), itemStack);
+        ItemEntity itemEntity = new ItemEntity(serverLevel, this.getX() + vec3.x, this.getY() + vec3.y, this.getZ() + vec3.z, itemStack);
         itemEntity.setDefaultPickUpDelay();
         serverLevel.addFreshEntity(itemEntity);
         return itemEntity;
+    }
+
+    @Nullable
+    public ItemEntity spawnAtLocation(ServerLevel serverLevel, ItemStack itemStack, float f) {
+        return this.spawnAtLocation(serverLevel, itemStack, new Vec3(0.0, f, 0.0));
     }
 
     public boolean isAlive() {
@@ -2022,10 +2030,11 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     }
 
     public InteractionResult interact(Player player, InteractionHand interactionHand) {
-        if (this.isAlive()
+        if (!this.level().isClientSide
             && player.isSecondaryUseActive()
             && this instanceof Leashable leashable
             && leashable.canBeLeashed()
+            && this.isAlive()
             && !(this instanceof LivingEntity livingEntity && livingEntity.isBaby())) {
             List<Leashable> list = Leashable.leashableInArea(this, leashablex -> leashablex.getLeashHolder() == player);
             if (!list.isEmpty()) {
@@ -2040,7 +2049,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
 
                 if (bl) {
                     this.level().gameEvent(GameEvent.ENTITY_ACTION, this.blockPosition(), GameEvent.Context.of(player));
-                    return InteractionResult.SUCCESS.withoutItem();
+                    return InteractionResult.SUCCESS_SERVER.withoutItem();
                 }
             }
         }
@@ -2049,39 +2058,45 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         if (itemStack.is(Items.SHEARS) && this.shearOffAllLeashConnections(player)) {
             itemStack.hurtAndBreak(1, player, interactionHand);
             return InteractionResult.SUCCESS;
-        }
+        } else if (this instanceof Mob mob
+            && itemStack.is(Items.SHEARS)
+            && mob.canShearEquipment(player)
+            && !player.isSecondaryUseActive()
+            && this.attemptToShearEquipment(player, interactionHand, itemStack, mob)) {
+            return InteractionResult.SUCCESS;
+        } else {
+            if (this.isAlive() && this instanceof Leashable leashable3) {
+                if (leashable3.getLeashHolder() == player) {
+                    if (!this.level().isClientSide()) {
+                        if (player.hasInfiniteMaterials()) {
+                            leashable3.removeLeash();
+                        } else {
+                            leashable3.dropLeash();
+                        }
 
-        if (this.isAlive() && this instanceof Leashable leashable3) {
-            if (leashable3.getLeashHolder() == player) {
-                if (!this.level().isClientSide()) {
-                    if (player.hasInfiniteMaterials()) {
-                        leashable3.removeLeash();
-                    } else {
-                        leashable3.dropLeash();
+                        this.gameEvent(GameEvent.ENTITY_INTERACT, player);
                     }
 
-                    this.gameEvent(GameEvent.ENTITY_INTERACT, player);
+                    return InteractionResult.SUCCESS.withoutItem();
                 }
 
-                return InteractionResult.SUCCESS.withoutItem();
-            }
+                ItemStack itemStack2 = player.getItemInHand(interactionHand);
+                if (itemStack2.is(Items.LEAD) && !(leashable3.getLeashHolder() instanceof Player)) {
+                    if (!this.level().isClientSide() && leashable3.canHaveALeashAttachedTo(player)) {
+                        if (leashable3.isLeashed()) {
+                            leashable3.dropLeash();
+                        }
 
-            ItemStack itemStack2 = player.getItemInHand(interactionHand);
-            if (itemStack2.is(Items.LEAD) && leashable3.canHaveALeashAttachedTo(player) && !(leashable3.getLeashHolder() instanceof Player)) {
-                if (!this.level().isClientSide()) {
-                    if (leashable3.isLeashed()) {
-                        leashable3.dropLeash();
+                        leashable3.setLeashedTo(player, true);
+                        itemStack2.shrink(1);
                     }
 
-                    leashable3.setLeashedTo(player, true);
+                    return InteractionResult.SUCCESS;
                 }
-
-                itemStack2.shrink(1);
-                return InteractionResult.SUCCESS;
             }
-        }
 
-        return InteractionResult.PASS;
+            return InteractionResult.PASS;
+        }
     }
 
     public boolean shearOffAllLeashConnections(@Nullable Player player) {
@@ -2111,6 +2126,28 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         } else {
             return false;
         }
+    }
+
+    private boolean attemptToShearEquipment(Player player, InteractionHand interactionHand, ItemStack itemStack, Mob mob) {
+        for (EquipmentSlot equipmentSlot : EquipmentSlot.VALUES) {
+            ItemStack itemStack2 = mob.getItemBySlot(equipmentSlot);
+            Equippable equippable = itemStack2.get(DataComponents.EQUIPPABLE);
+            if (equippable != null
+                && equippable.canBeSheared()
+                && (!EnchantmentHelper.has(itemStack2, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE) || player.isCreative())) {
+                itemStack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(interactionHand));
+                Vec3 vec3 = this.dimensions.attachments().getAverage(EntityAttachment.PASSENGER);
+                mob.setItemSlotAndDropWhenKilled(equipmentSlot, ItemStack.EMPTY);
+                this.playSound(equippable.shearingSound().value());
+                if (this.level() instanceof ServerLevel serverLevel) {
+                    this.spawnAtLocation(serverLevel, itemStack2, vec3);
+                }
+
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public boolean canCollideWith(Entity entity) {
@@ -3175,10 +3212,6 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
 
     public SlotAccess getSlot(int i) {
         return SlotAccess.NULL;
-    }
-
-    public Level getCommandSenderWorld() {
-        return this.level();
     }
 
     @Nullable

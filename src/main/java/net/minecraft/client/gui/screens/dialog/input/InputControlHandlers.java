@@ -1,0 +1,138 @@
+package net.minecraft.client.gui.screens.dialog.input;
+
+import com.mojang.logging.LogUtils;
+import com.mojang.serialization.MapCodec;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Optional;
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.components.AbstractSliderButton;
+import net.minecraft.client.gui.components.Checkbox;
+import net.minecraft.client.gui.components.CycleButton;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.layouts.CommonLayouts;
+import net.minecraft.client.gui.layouts.LayoutElement;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.dialog.input.BooleanInput;
+import net.minecraft.server.dialog.input.InputControl;
+import net.minecraft.server.dialog.input.NumberRangeInput;
+import net.minecraft.server.dialog.input.SingleOptionInput;
+import net.minecraft.server.dialog.input.TextInput;
+import org.slf4j.Logger;
+
+@Environment(EnvType.CLIENT)
+public class InputControlHandlers {
+    private static final Logger LOGGER = LogUtils.getLogger();
+    private static final Map<MapCodec<? extends InputControl>, InputControlHandler<?>> HANDLERS = new HashMap<>();
+
+    private static <T extends InputControl> void register(MapCodec<T> mapCodec, InputControlHandler<? super T> inputControlHandler) {
+        HANDLERS.put(mapCodec, inputControlHandler);
+    }
+
+    @Nullable
+    private static <T extends InputControl> InputControlHandler<T> get(T inputControl) {
+        return (InputControlHandler<T>)HANDLERS.get(inputControl.mapCodec());
+    }
+
+    public static <T extends InputControl> void createHandler(T inputControl, Screen screen, InputControlHandler.Output output) {
+        InputControlHandler<T> inputControlHandler = get(inputControl);
+        if (inputControlHandler == null) {
+            LOGGER.warn("Unrecognized input control {}", inputControl);
+        } else {
+            inputControlHandler.addControl(inputControl, screen, output);
+        }
+    }
+
+    public static void bootstrap() {
+        register(TextInput.MAP_CODEC, new InputControlHandlers.TextInputHandler());
+        register(SingleOptionInput.MAP_CODEC, new InputControlHandlers.SingleOptionHandler());
+        register(BooleanInput.MAP_CODEC, new InputControlHandlers.BooleanHandler());
+        register(NumberRangeInput.MAP_CODEC, new InputControlHandlers.NumberRangeHandler());
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class BooleanHandler implements InputControlHandler<BooleanInput> {
+        public void addControl(BooleanInput booleanInput, Screen screen, InputControlHandler.Output output) {
+            Font font = screen.getFont();
+            Checkbox checkbox = Checkbox.builder(booleanInput.label(), font).selected(booleanInput.initial()).build();
+            output.accept(checkbox, () -> checkbox.selected() ? booleanInput.onTrue() : booleanInput.onFalse());
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class NumberRangeHandler implements InputControlHandler<NumberRangeInput> {
+        public void addControl(NumberRangeInput numberRangeInput, Screen screen, InputControlHandler.Output output) {
+            double d = numberRangeInput.rangeInfo().initialSliderValue();
+            InputControlHandlers.NumberRangeHandler.SliderImpl sliderImpl = new InputControlHandlers.NumberRangeHandler.SliderImpl(numberRangeInput, d);
+            output.accept(sliderImpl, sliderImpl::valueToSend);
+        }
+
+        @Environment(EnvType.CLIENT)
+        static class SliderImpl extends AbstractSliderButton {
+            private final NumberRangeInput input;
+
+            SliderImpl(NumberRangeInput numberRangeInput, double d) {
+                super(0, 0, numberRangeInput.width(), 20, computeMessage(numberRangeInput, d), d);
+                this.input = numberRangeInput;
+            }
+
+            @Override
+            protected void updateMessage() {
+                this.setMessage(computeMessage(this.input, this.value));
+            }
+
+            @Override
+            protected void applyValue() {
+            }
+
+            public String valueToSend() {
+                return sliderValueToString(this.input, this.value);
+            }
+
+            private static String sliderValueToString(NumberRangeInput numberRangeInput, double d) {
+                return valueToString(numberRangeInput.rangeInfo().computeScaledValue(d));
+            }
+
+            private static Component computeMessage(NumberRangeInput numberRangeInput, double d) {
+                return numberRangeInput.computeLabel(sliderValueToString(numberRangeInput, d));
+            }
+
+            private static String valueToString(double d) {
+                long l = (long)d;
+                return l == d ? Long.toString(l) : Double.toString(d);
+            }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class SingleOptionHandler implements InputControlHandler<SingleOptionInput> {
+        public void addControl(SingleOptionInput singleOptionInput, Screen screen, InputControlHandler.Output output) {
+            CycleButton.Builder<SingleOptionInput.Entry> builder = CycleButton.builder(SingleOptionInput.Entry::displayOrDefault)
+                .withValues(singleOptionInput.entries())
+                .displayOnlyValue(!singleOptionInput.labelVisible());
+            Optional<SingleOptionInput.Entry> optional = singleOptionInput.initial();
+            if (optional.isPresent()) {
+                builder = builder.withInitialValue(optional.get());
+            }
+
+            CycleButton<SingleOptionInput.Entry> cycleButton = builder.create(0, 0, singleOptionInput.width(), 20, singleOptionInput.label());
+            output.accept(cycleButton, () -> cycleButton.getValue().id());
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class TextInputHandler implements InputControlHandler<TextInput> {
+        public void addControl(TextInput textInput, Screen screen, InputControlHandler.Output output) {
+            Font font = screen.getFont();
+            EditBox editBox = new EditBox(font, textInput.width(), 20, textInput.label());
+            editBox.setValue(textInput.initial());
+            LayoutElement layoutElement = textInput.labelVisible() ? CommonLayouts.labeledElement(font, editBox, textInput.label()) : editBox;
+            output.accept(layoutElement, editBox::getValue);
+        }
+    }
+}
+

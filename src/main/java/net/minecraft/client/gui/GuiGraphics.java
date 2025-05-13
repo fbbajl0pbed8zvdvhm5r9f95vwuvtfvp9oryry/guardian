@@ -23,7 +23,6 @@ import net.minecraft.client.gui.render.state.ColoredRectangleRenderState;
 import net.minecraft.client.gui.render.state.GuiItemRenderState;
 import net.minecraft.client.gui.render.state.GuiRenderState;
 import net.minecraft.client.gui.render.state.GuiTextRenderState;
-import net.minecraft.client.gui.render.state.TextRenderState;
 import net.minecraft.client.gui.render.state.pip.GuiBannerResultRenderState;
 import net.minecraft.client.gui.render.state.pip.GuiBookModelRenderState;
 import net.minecraft.client.gui.render.state.pip.GuiEntityRenderState;
@@ -48,6 +47,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.metadata.gui.GuiSpriteScaling;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.HoverEvent;
@@ -202,8 +202,7 @@ public class GuiGraphics {
 
     public void drawString(Font font, @Nullable String string, int i, int j, int k, boolean bl) {
         if (string != null) {
-            TextRenderState textRenderState = font.extractTextRenderState(string, i, j, k, bl, Font.DisplayMode.NORMAL, 0, 15728880);
-            this.submitText(textRenderState, i, j);
+            this.drawString(font, Language.getInstance().getVisualOrder(FormattedText.of(string)), i, j, k, bl);
         }
     }
 
@@ -213,13 +212,9 @@ public class GuiGraphics {
 
     public void drawString(Font font, FormattedCharSequence formattedCharSequence, int i, int j, int k, boolean bl) {
         if (ARGB.alpha(k) != 0) {
-            TextRenderState textRenderState = font.extractTextRenderState(formattedCharSequence, i, j, k, bl, Font.DisplayMode.NORMAL, 0, 15728880);
-            this.submitText(textRenderState, i, j);
+            this.guiRenderState
+                .submitText(new GuiTextRenderState(font, formattedCharSequence, new Matrix3x2f(this.pose), i, j, k, 0, bl, this.scissorStack.peek()));
         }
-    }
-
-    private void submitText(TextRenderState textRenderState, int i, int j) {
-        this.guiRenderState.submitText(new GuiTextRenderState(textRenderState, new Matrix3x2f(this.pose), i, j, this.scissorStack.peek()));
     }
 
     public void drawString(Font font, Component component, int i, int j, int k) {
@@ -861,10 +856,20 @@ public class GuiGraphics {
                     this.pose.pushMatrix();
                     this.pose.translate(mapDecorationRenderState.x / 2.0F + 64.0F - f * g / 2.0F, mapDecorationRenderState.y / 2.0F + 64.0F + 4.0F);
                     this.pose.scale(g, g);
-                    TextRenderState textRenderState = font.extractTextRenderState(
-                        mapDecorationRenderState.name.getVisualOrderText(), 0.0F, 0.0F, -1, false, Font.DisplayMode.NORMAL, Integer.MIN_VALUE, 15728880
-                    );
-                    this.submitText(textRenderState, 0, 0);
+                    this.guiRenderState
+                        .submitText(
+                            new GuiTextRenderState(
+                                font,
+                                mapDecorationRenderState.name.getVisualOrderText(),
+                                new Matrix3x2f(this.pose),
+                                0,
+                                0,
+                                -1,
+                                Integer.MIN_VALUE,
+                                false,
+                                this.scissorStack.peek()
+                            )
+                        );
                     this.pose.popMatrix();
                 }
             }

@@ -163,8 +163,8 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
         this.soundEngine.updateSource(camera);
     }
 
-    public void pause() {
-        this.soundEngine.pause();
+    public void pauseAllExcept(SoundSource... soundSources) {
+        this.soundEngine.pauseAllExcept(soundSources);
     }
 
     public void stop() {
@@ -188,10 +188,6 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
     }
 
     public void updateSourceVolume(SoundSource soundSource, float f) {
-        if (soundSource == SoundSource.MASTER && f <= 0.0F) {
-            this.stop();
-        }
-
         this.soundEngine.updateCategoryVolume(soundSource, f);
     }
 

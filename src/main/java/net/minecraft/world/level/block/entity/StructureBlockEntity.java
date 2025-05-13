@@ -148,7 +148,7 @@ public class StructureBlockEntity extends BlockEntity implements BoundingBoxRend
             return false;
         }
 
-        if (player.getCommandSenderWorld().isClientSide) {
+        if (player.level().isClientSide) {
             player.openStructureBlock(this);
         }
 

@@ -73,6 +73,8 @@ public interface RealmsError {
     record CustomError(int httpCode, @Nullable Component payload) implements RealmsError {
         public static final RealmsError.CustomError SERVICE_BUSY = new RealmsError.CustomError(429, Component.translatable("mco.errorMessage.serviceBusy"));
         public static final Component RETRY_MESSAGE = Component.translatable("mco.errorMessage.retry");
+        public static final String BODY_TAG = "<body>";
+        public static final String CLOSING_BODY_TAG = "</body>";
 
         public static RealmsError.CustomError unknownCompatibilityResponse(String string) {
             return new RealmsError.CustomError(500, Component.translatable("mco.errorMessage.realmsService.unknownCompatibility", string));
@@ -91,6 +93,17 @@ public interface RealmsError {
         }
 
         public static RealmsError.CustomError noPayload(int i) {
+            return new RealmsError.CustomError(i, null);
+        }
+
+        public static RealmsError.CustomError htmlPayload(int i, String string) {
+            int j = string.indexOf("<body>");
+            int k = string.indexOf("</body>");
+            if (j >= 0 && k > j) {
+                return new RealmsError.CustomError(i, Component.literal(string.substring(j + "<body>".length(), k).trim()));
+            }
+
+            LOGGER.error("Got an error with an unreadable html body {}", string);
             return new RealmsError.CustomError(i, null);
         }
 

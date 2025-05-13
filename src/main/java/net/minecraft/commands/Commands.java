@@ -1,6 +1,5 @@
 package net.minecraft.commands;
 
-import com.google.common.collect.Maps;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.StringReader;
@@ -11,9 +10,12 @@ import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.context.ContextChain;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.suggestion.SuggestionProvider;
+import com.mojang.brigadier.tree.ArgumentCommandNode;
 import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.RootCommandNode;
 import com.mojang.logging.LogUtils;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -43,6 +45,7 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.game.ClientboundCommandsPacket;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.commands.AdvancementCommands;
 import net.minecraft.server.commands.AttributeCommand;
@@ -60,6 +63,7 @@ import net.minecraft.server.commands.DebugConfigCommand;
 import net.minecraft.server.commands.DebugMobSpawningCommand;
 import net.minecraft.server.commands.DebugPathCommand;
 import net.minecraft.server.commands.DefaultGameModeCommands;
+import net.minecraft.server.commands.DialogCommand;
 import net.minecraft.server.commands.DifficultyCommand;
 import net.minecraft.server.commands.EffectCommands;
 import net.minecraft.server.commands.EmoteCommands;
@@ -87,6 +91,7 @@ import net.minecraft.server.commands.PardonCommand;
 import net.minecraft.server.commands.PardonIpCommand;
 import net.minecraft.server.commands.ParticleCommand;
 import net.minecraft.server.commands.PerfCommand;
+import net.minecraft.server.commands.PermissionCheck;
 import net.minecraft.server.commands.PlaceCommand;
 import net.minecraft.server.commands.PlaySoundCommand;
 import net.minecraft.server.commands.PublishCommand;
@@ -149,6 +154,24 @@ public class Commands {
     public static final int LEVEL_GAMEMASTERS = 2;
     public static final int LEVEL_ADMINS = 3;
     public static final int LEVEL_OWNERS = 4;
+    private static final ClientboundCommandsPacket.NodeInspector<CommandSourceStack> COMMAND_NODE_INSPECTOR = new ClientboundCommandsPacket.NodeInspector<CommandSourceStack>() {
+        @Nullable
+        @Override
+        public ResourceLocation suggestionId(ArgumentCommandNode<CommandSourceStack, ?> argumentCommandNode) {
+            SuggestionProvider<CommandSourceStack> suggestionProvider = argumentCommandNode.getCustomSuggestions();
+            return suggestionProvider != null ? SuggestionProviders.getName(suggestionProvider) : null;
+        }
+
+        @Override
+        public boolean isExecutable(CommandNode<CommandSourceStack> commandNode) {
+            return commandNode.getCommand() != null;
+        }
+
+        @Override
+        public boolean isRestricted(CommandNode<CommandSourceStack> commandNode) {
+            return commandNode.getRequirement() instanceof PermissionCheck<?> permissionCheck && permissionCheck.requiredLevel() > 0;
+        }
+    };
     private final CommandDispatcher<CommandSourceStack> dispatcher = new CommandDispatcher<>();
 
     public Commands(Commands.CommandSelection commandSelection, CommandBuildContext commandBuildContext) {
@@ -163,6 +186,7 @@ public class Commands {
         DataPackCommand.register(this.dispatcher, commandBuildContext);
         DebugCommand.register(this.dispatcher);
         DefaultGameModeCommands.register(this.dispatcher);
+        DialogCommand.register(this.dispatcher, commandBuildContext);
         DifficultyCommand.register(this.dispatcher);
         EffectCommands.register(this.dispatcher, commandBuildContext);
         EmoteCommands.register(this.dispatcher);
@@ -366,41 +390,26 @@ public class Commands {
     }
 
     public void sendCommands(ServerPlayer serverPlayer) {
-        Map<CommandNode<CommandSourceStack>, CommandNode<SharedSuggestionProvider>> map = Maps.newHashMap();
-        RootCommandNode<SharedSuggestionProvider> rootCommandNode = new RootCommandNode<>();
+        Map<CommandNode<CommandSourceStack>, CommandNode<CommandSourceStack>> map = new HashMap<>();
+        RootCommandNode<CommandSourceStack> rootCommandNode = new RootCommandNode<>();
         map.put(this.dispatcher.getRoot(), rootCommandNode);
-        this.fillUsableCommands(this.dispatcher.getRoot(), rootCommandNode, serverPlayer.createCommandSourceStack(), map);
-        serverPlayer.connection.send(new ClientboundCommandsPacket(rootCommandNode));
+        fillUsableCommands(this.dispatcher.getRoot(), rootCommandNode, serverPlayer.createCommandSourceStack(), map);
+        serverPlayer.connection.send(new ClientboundCommandsPacket(rootCommandNode, COMMAND_NODE_INSPECTOR));
     }
 
-    private void fillUsableCommands(
-        CommandNode<CommandSourceStack> commandNode,
-        CommandNode<SharedSuggestionProvider> commandNode2,
-        CommandSourceStack commandSourceStack,
-        Map<CommandNode<CommandSourceStack>, CommandNode<SharedSuggestionProvider>> map
-    ) {
-        for (CommandNode<CommandSourceStack> commandNode3 : commandNode.getChildren()) {
-            if (commandNode3.canUse(commandSourceStack)) {
-                ArgumentBuilder<SharedSuggestionProvider, ?> argumentBuilder = commandNode3.createBuilder();
-                argumentBuilder.requires(sharedSuggestionProvider -> true);
-                if (argumentBuilder.getCommand() != null) {
-                    argumentBuilder.executes(commandContext -> 0);
-                }
-
-                if (argumentBuilder instanceof RequiredArgumentBuilder<SharedSuggestionProvider, ?> requiredArgumentBuilder
-                    && requiredArgumentBuilder.getSuggestionsProvider() != null) {
-                    requiredArgumentBuilder.suggests(SuggestionProviders.safelySwap(requiredArgumentBuilder.getSuggestionsProvider()));
-                }
-
+    private static <S> void fillUsableCommands(CommandNode<S> commandNode, CommandNode<S> commandNode2, S object, Map<CommandNode<S>, CommandNode<S>> map) {
+        for (CommandNode<S> commandNode3 : commandNode.getChildren()) {
+            if (commandNode3.canUse(object)) {
+                ArgumentBuilder<S, ?> argumentBuilder = commandNode3.createBuilder();
                 if (argumentBuilder.getRedirect() != null) {
                     argumentBuilder.redirect(map.get(argumentBuilder.getRedirect()));
                 }
 
-                CommandNode<SharedSuggestionProvider> commandNode4 = argumentBuilder.build();
+                CommandNode<S> commandNode4 = argumentBuilder.build();
                 map.put(commandNode3, commandNode4);
                 commandNode2.addChild(commandNode4);
                 if (!commandNode3.getChildren().isEmpty()) {
-                    this.fillUsableCommands(commandNode3, commandNode4, commandSourceStack, map);
+                    fillUsableCommands(commandNode3, commandNode4, object, map);
                 }
             }
         }
@@ -511,6 +520,10 @@ public class Commands {
             );
             throw new IllegalStateException("Unregistered argument types");
         }
+    }
+
+    public static <T extends PermissionSource> PermissionCheck<T> hasPermission(int i) {
+        return new PermissionSource.Check<>(i);
     }
 
     public enum CommandSelection {

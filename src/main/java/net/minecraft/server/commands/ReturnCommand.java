@@ -6,6 +6,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.ContextChain;
 import java.util.List;
+import net.minecraft.commands.Commands;
 import net.minecraft.commands.ExecutionCommandSource;
 import net.minecraft.commands.execution.ChainModifiers;
 import net.minecraft.commands.execution.CustomCommandExecutor;
@@ -18,8 +19,8 @@ import net.minecraft.commands.execution.tasks.FallthroughTask;
 public class ReturnCommand {
     public static <T extends ExecutionCommandSource<T>> void register(CommandDispatcher<T> commandDispatcher) {
         commandDispatcher.register(
-            (LiteralArgumentBuilder<T>)LiteralArgumentBuilder.<ExecutionCommandSource>literal("return")
-                .requires(executionCommandSource -> executionCommandSource.hasPermission(2))
+            LiteralArgumentBuilder.<T>literal("return")
+                .requires(Commands.hasPermission(2))
                 .then(
                     RequiredArgumentBuilder.<T, Integer>argument("value", IntegerArgumentType.integer())
                         .executes(new ReturnCommand.ReturnValueCustomExecutor<>())

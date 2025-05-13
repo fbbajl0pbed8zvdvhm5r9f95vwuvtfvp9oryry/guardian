@@ -2,29 +2,39 @@ package net.minecraft.client.gui.screens;
 
 import com.mojang.realmsclient.RealmsMainScreen;
 import java.net.URI;
+import java.util.Optional;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.StringWidget;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.toasts.NowPlayingToast;
 import net.minecraft.client.gui.layouts.FrameLayout;
 import net.minecraft.client.gui.layouts.GridLayout;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.screens.achievement.StatsScreen;
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
-import net.minecraft.client.gui.screens.multiplayer.ServerLinksScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.social.SocialInteractionsScreen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.ServerLinks;
+import net.minecraft.server.dialog.Dialog;
+import net.minecraft.server.dialog.Dialogs;
+import net.minecraft.tags.DialogTags;
 import net.minecraft.util.CommonLinks;
 
 @Environment(EnvType.CLIENT)
@@ -41,14 +51,13 @@ public class PauseScreen extends Screen {
     private static final Component SEND_FEEDBACK = Component.translatable("menu.sendFeedback");
     private static final Component REPORT_BUGS = Component.translatable("menu.reportBugs");
     private static final Component FEEDBACK_SUBSCREEN = Component.translatable("menu.feedback");
-    private static final Component SERVER_LINKS = Component.translatable("menu.server_links");
     private static final Component OPTIONS = Component.translatable("menu.options");
     private static final Component SHARE_TO_LAN = Component.translatable("menu.shareToLan");
     private static final Component PLAYER_REPORTING = Component.translatable("menu.playerReporting");
-    private static final Component RETURN_TO_MENU = Component.translatable("menu.returnToMenu");
     private static final Component SAVING_LEVEL = Component.translatable("menu.savingLevel");
     private static final Component GAME = Component.translatable("menu.game");
     private static final Component PAUSED = Component.translatable("menu.paused");
+    private static final Tooltip CUSTOM_OPTIONS_TOOLTIP = Tooltip.create(Component.translatable("menu.custom_options.tooltip"));
     private final boolean showPauseMenu;
     @Nullable
     private Button disconnectButton;
@@ -81,12 +90,11 @@ public class PauseScreen extends Screen {
         }).width(204).build(), 2, gridLayout.newCellSettings().paddingTop(50));
         rowHelper.addChild(this.openScreenButton(ADVANCEMENTS, () -> new AdvancementsScreen(this.minecraft.player.connection.getAdvancements(), this)));
         rowHelper.addChild(this.openScreenButton(STATS, () -> new StatsScreen(this, this.minecraft.player.getStats())));
-        ServerLinks serverLinks = this.minecraft.player.connection.serverLinks();
-        if (serverLinks.isEmpty()) {
+        Optional<? extends Holder<Dialog>> optional = this.getCustomAdditions();
+        if (optional.isEmpty()) {
             addFeedbackButtons(this, rowHelper);
         } else {
-            rowHelper.addChild(this.openScreenButton(FEEDBACK_SUBSCREEN, () -> new PauseScreen.FeedbackSubScreen(this)));
-            rowHelper.addChild(this.openScreenButton(SERVER_LINKS, () -> new ServerLinksScreen(this, serverLinks)));
+            this.addFeedbackSubscreenAndCustomDialogButtons(this.minecraft, (Holder<Dialog>)optional.get(), rowHelper);
         }
 
         rowHelper.addChild(this.openScreenButton(OPTIONS, () -> new OptionsScreen(this, this.minecraft.options)));
@@ -96,14 +104,31 @@ public class PauseScreen extends Screen {
             rowHelper.addChild(this.openScreenButton(PLAYER_REPORTING, () -> new SocialInteractionsScreen(this)));
         }
 
-        Component component = this.minecraft.isLocalServer() ? RETURN_TO_MENU : CommonComponents.GUI_DISCONNECT;
-        this.disconnectButton = rowHelper.addChild(Button.builder(component, button -> {
+        this.disconnectButton = rowHelper.addChild(Button.builder(CommonComponents.disconnectButtonLabel(this.minecraft.isLocalServer()), button -> {
             button.active = false;
             this.minecraft.getReportingContext().draftReportHandled(this.minecraft, this, this::onDisconnect, true);
         }).width(204).build(), 2);
         gridLayout.arrangeElements();
         FrameLayout.alignInRectangle(gridLayout, 0, 0, this.width, this.height, 0.5F, 0.25F);
         gridLayout.visitWidgets(this::addRenderableWidget);
+    }
+
+    private Optional<? extends Holder<Dialog>> getCustomAdditions() {
+        Registry<Dialog> registry = this.minecraft.player.connection.registryAccess().lookupOrThrow(Registries.DIALOG);
+        Optional<? extends HolderSet<Dialog>> optional = registry.get(DialogTags.PAUSE_SCREEN_ADDITIONS);
+        if (optional.isPresent()) {
+            HolderSet<Dialog> holderSet = (HolderSet<Dialog>)optional.get();
+            if (holderSet.size() > 0) {
+                if (holderSet.size() == 1) {
+                    return Optional.of(holderSet.get(0));
+                }
+
+                return registry.get(Dialogs.CUSTOM_OPTIONS);
+            }
+        }
+
+        ServerLinks serverLinks = this.minecraft.player.connection.serverLinks();
+        return !serverLinks.isEmpty() ? registry.get(Dialogs.SERVER_LINKS) : Optional.empty();
     }
 
     static void addFeedbackButtons(Screen screen, GridLayout.RowHelper rowHelper) {
@@ -113,6 +138,16 @@ public class PauseScreen extends Screen {
         rowHelper.addChild(openLinkButton(screen, REPORT_BUGS, CommonLinks.SNAPSHOT_BUGS_FEEDBACK)).active = !SharedConstants.getCurrentVersion()
             .dataVersion()
             .isSideSeries();
+    }
+
+    private void addFeedbackSubscreenAndCustomDialogButtons(Minecraft minecraft, Holder<Dialog> holder, GridLayout.RowHelper rowHelper) {
+        rowHelper.addChild(this.openScreenButton(FEEDBACK_SUBSCREEN, () -> new PauseScreen.FeedbackSubScreen(this)));
+        rowHelper.addChild(
+            Button.builder(holder.value().common().computeExternalTitle(), button -> minecraft.player.openDialog(holder))
+                .width(98)
+                .tooltip(CUSTOM_OPTIONS_TOOLTIP)
+                .build()
+        );
     }
 
     private void onDisconnect() {
@@ -137,12 +172,18 @@ public class PauseScreen extends Screen {
 
     @Override
     public void tick() {
-        super.tick();
+        if (this.rendersNowPlayingToast()) {
+            NowPlayingToast.tickMusicNotes();
+        }
     }
 
     @Override
     public void render(GuiGraphics guiGraphics, int i, int j, float f) {
         super.render(guiGraphics, i, j, f);
+        if (this.rendersNowPlayingToast()) {
+            NowPlayingToast.renderToast(guiGraphics, this.font);
+        }
+
         if (this.showPauseMenu && this.minecraft != null && this.minecraft.getReportingContext().hasDraftReport() && this.disconnectButton != null) {
             guiGraphics.blitSprite(
                 RenderPipelines.GUI_TEXTURED,
@@ -160,6 +201,10 @@ public class PauseScreen extends Screen {
         if (this.showPauseMenu) {
             super.renderBackground(guiGraphics, i, j, f);
         }
+    }
+
+    public boolean rendersNowPlayingToast() {
+        return this.minecraft.options.showNowPlayingToast().get() && this.showPauseMenu;
     }
 
     private Button openScreenButton(Component component, Supplier<Screen> supplier) {

@@ -4,6 +4,9 @@ import java.util.Objects;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -21,7 +24,8 @@ import org.apache.commons.lang3.Validate;
 
 public abstract class HangingEntity extends BlockAttachedEntity {
     protected static final Predicate<Entity> HANGING_ENTITY = entity -> entity instanceof HangingEntity;
-    protected Direction direction = Direction.SOUTH;
+    private static final EntityDataAccessor<Direction> DATA_DIRECTION = SynchedEntityData.defineId(HangingEntity.class, EntityDataSerializers.DIRECTION);
+    private static final Direction DEFAULT_DIRECTION = Direction.SOUTH;
 
     protected HangingEntity(EntityType<? extends HangingEntity> entityType, Level level) {
         super(entityType, level);
@@ -32,21 +36,44 @@ public abstract class HangingEntity extends BlockAttachedEntity {
         this.pos = blockPos;
     }
 
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(DATA_DIRECTION, DEFAULT_DIRECTION);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> entityDataAccessor) {
+        super.onSyncedDataUpdated(entityDataAccessor);
+        if (entityDataAccessor.equals(DATA_DIRECTION)) {
+            this.setDirection(this.getDirection());
+        }
+    }
+
+    @Override
+    public Direction getDirection() {
+        return this.entityData.get(DATA_DIRECTION);
+    }
+
+    protected void setDirectionRaw(Direction direction) {
+        this.entityData.set(DATA_DIRECTION, direction);
+    }
+
     protected void setDirection(Direction direction) {
         Objects.requireNonNull(direction);
         Validate.isTrue(direction.getAxis().isHorizontal());
-        this.direction = direction;
-        this.setYRot(this.direction.get2DDataValue() * 90);
+        this.setDirectionRaw(direction);
+        this.setYRot(direction.get2DDataValue() * 90);
         this.yRotO = this.getYRot();
         this.recalculateBoundingBox();
     }
 
     @Override
     protected final void recalculateBoundingBox() {
-        if (this.direction != null) {
-            AABB aABB = this.calculateBoundingBox(this.pos, this.direction);
+        if (this.getDirection() != null) {
+            AABB aABB = this.calculateBoundingBox(this.pos, this.getDirection());
             Vec3 vec3 = aABB.getCenter();
             this.setPosRaw(vec3.x, vec3.y, vec3.z);
+            this.syncPacketPositionCodec(this.getX(), this.getY(), this.getZ());
             this.setBoundingBox(aABB);
         }
     }
@@ -67,12 +94,7 @@ public abstract class HangingEntity extends BlockAttachedEntity {
     }
 
     protected AABB calculateSupportBox() {
-        return this.getBoundingBox().move(this.direction.step().mul(-0.5F)).deflate(1.0E-7);
-    }
-
-    @Override
-    public Direction getDirection() {
-        return this.direction;
+        return this.getBoundingBox().move(this.getDirection().step().mul(-0.5F)).deflate(1.0E-7);
     }
 
     public abstract void playPlacementSound();
@@ -80,7 +102,11 @@ public abstract class HangingEntity extends BlockAttachedEntity {
     @Override
     public ItemEntity spawnAtLocation(ServerLevel serverLevel, ItemStack itemStack, float f) {
         ItemEntity itemEntity = new ItemEntity(
-            this.level(), this.getX() + this.direction.getStepX() * 0.15F, this.getY() + f, this.getZ() + this.direction.getStepZ() * 0.15F, itemStack
+            this.level(),
+            this.getX() + this.getDirection().getStepX() * 0.15F,
+            this.getY() + f,
+            this.getZ() + this.getDirection().getStepZ() * 0.15F,
+            itemStack
         );
         itemEntity.setDefaultPickUpDelay();
         this.level().addFreshEntity(itemEntity);
@@ -89,17 +115,20 @@ public abstract class HangingEntity extends BlockAttachedEntity {
 
     @Override
     public float rotate(Rotation rotation) {
-        if (this.direction.getAxis() != Direction.Axis.Y) {
+        Direction direction = this.getDirection();
+        if (direction.getAxis() != Direction.Axis.Y) {
             switch (rotation) {
                 case CLOCKWISE_180:
-                    this.direction = this.direction.getOpposite();
+                    direction = direction.getOpposite();
                     break;
                 case COUNTERCLOCKWISE_90:
-                    this.direction = this.direction.getCounterClockWise();
+                    direction = direction.getCounterClockWise();
                     break;
                 case CLOCKWISE_90:
-                    this.direction = this.direction.getClockWise();
+                    direction = direction.getClockWise();
             }
+
+            this.setDirection(direction);
         }
 
         float f = Mth.wrapDegrees(this.getYRot());
@@ -114,7 +143,7 @@ public abstract class HangingEntity extends BlockAttachedEntity {
 
     @Override
     public float mirror(Mirror mirror) {
-        return this.rotate(mirror.getRotation(this.direction));
+        return this.rotate(mirror.getRotation(this.getDirection()));
     }
 }
 

@@ -199,6 +199,7 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.players.GameProfileCache;
 import net.minecraft.sounds.Music;
 import net.minecraft.sounds.Musics;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.CommonLinks;
 import net.minecraft.util.FileZipper;
@@ -435,9 +436,9 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.singleplayerServer = null;
         KeybindResolver.setKeyResolver(KeyMapping::createNameSupplier);
         this.fixerUpper = DataFixers.getDataFixer();
-        this.toastManager = new ToastManager(this);
         this.gameThread = Thread.currentThread();
         this.options = new Options(this, this.gameDirectory);
+        this.toastManager = new ToastManager(this, this.options);
         boolean bl = this.options.startedCleanly;
         this.options.startedCleanly = false;
         this.options.save();
@@ -1276,9 +1277,14 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         profilerFiller.pop();
         this.window.setErrorSection("Post render");
         this.frames++;
+        boolean bl4 = this.pause;
         this.pause = this.hasSingleplayerServer()
             && (this.screen != null && this.screen.isPauseScreen() || this.overlay != null && this.overlay.isPauseScreen())
             && !this.singleplayerServer.isPublished();
+        if (!bl4 && this.pause) {
+            this.soundManager.pauseAllExcept(SoundSource.MUSIC);
+        }
+
         this.deltaTracker.updatePauseState(this.pause);
         this.deltaTracker.updateFrozenState(!this.isLevelRunningNormally());
         long m = Util.getNanos();
@@ -1523,7 +1529,6 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             boolean bl2 = this.hasSingleplayerServer() && !this.singleplayerServer.isPublished();
             if (bl2) {
                 this.setScreen(new PauseScreen(!bl));
-                this.soundManager.pause();
             } else {
                 this.setScreen(new PauseScreen(true));
             }
@@ -1758,10 +1763,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             this.gameRenderer.clearPostEffect();
         }
 
-        if (!this.pause) {
-            this.musicManager.tick();
-        }
-
+        this.musicManager.tick();
         this.soundManager.tick(this.pause);
         if (this.level != null) {
             if (!this.pause) {

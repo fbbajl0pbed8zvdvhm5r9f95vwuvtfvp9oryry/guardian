@@ -16,6 +16,7 @@ public interface SoundInstance {
     @Nullable
     WeighedSoundEvents resolve(SoundManager soundManager);
 
+    @Nullable
     Sound getSound();
 
     SoundSource getSource();

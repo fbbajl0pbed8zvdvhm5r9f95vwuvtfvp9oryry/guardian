@@ -22,6 +22,7 @@ import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.blockentity.TheEndPortalRenderer;
 import net.minecraft.client.renderer.texture.TextureManager;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.Music;
@@ -48,6 +49,7 @@ public class WinScreen extends Screen {
     private final Runnable onFinished;
     private float scroll;
     private List<FormattedCharSequence> lines;
+    private List<Component> narratorComponents;
     private IntSet centeredLines;
     private int totalScrollLength;
     private boolean speedupActive;
@@ -130,6 +132,7 @@ public class WinScreen extends Screen {
     protected void init() {
         if (this.lines == null) {
             this.lines = Lists.newArrayList();
+            this.narratorComponents = Lists.newArrayList();
             this.centeredLines = new IntOpenHashSet();
             if (this.poem) {
                 this.wrapCreditsIO(END_POEM_LOCATION, this::addPoemFile);
@@ -142,6 +145,11 @@ public class WinScreen extends Screen {
 
             this.totalScrollLength = this.lines.size() * 12;
         }
+    }
+
+    @Override
+    public Component getNarrationMessage() {
+        return CommonComponents.joinForNarration(this.narratorComponents.toArray(Component[]::new));
     }
 
     private void wrapCreditsIO(ResourceLocation resourceLocation, WinScreen.CreditsReader creditsReader) {
@@ -180,9 +188,9 @@ public class WinScreen extends Screen {
         for (JsonElement jsonElement : GsonHelper.parseArray(reader)) {
             JsonObject jsonObject = jsonElement.getAsJsonObject();
             String string = jsonObject.get("section").getAsString();
-            this.addCreditsLine(SECTION_HEADING, true);
-            this.addCreditsLine(Component.literal(string).withStyle(ChatFormatting.YELLOW), true);
-            this.addCreditsLine(SECTION_HEADING, true);
+            this.addCreditsLine(SECTION_HEADING, true, false);
+            this.addCreditsLine(Component.literal(string).withStyle(ChatFormatting.YELLOW), true, true);
+            this.addCreditsLine(SECTION_HEADING, true, false);
             this.addEmptyLine();
             this.addEmptyLine();
 
@@ -190,7 +198,7 @@ public class WinScreen extends Screen {
                 JsonObject jsonObject2 = jsonElement2.getAsJsonObject();
                 String string2 = jsonObject2.get("discipline").getAsString();
                 if (StringUtils.isNotEmpty(string2)) {
-                    this.addCreditsLine(Component.literal(string2).withStyle(ChatFormatting.YELLOW), true);
+                    this.addCreditsLine(Component.literal(string2).withStyle(ChatFormatting.YELLOW), true, true);
                     this.addEmptyLine();
                     this.addEmptyLine();
                 }
@@ -199,11 +207,11 @@ public class WinScreen extends Screen {
                     JsonObject jsonObject3 = jsonElement3.getAsJsonObject();
                     String string3 = jsonObject3.get("title").getAsString();
                     JsonArray jsonArray4 = jsonObject3.getAsJsonArray("names");
-                    this.addCreditsLine(Component.literal(string3).withStyle(ChatFormatting.GRAY), false);
+                    this.addCreditsLine(Component.literal(string3).withStyle(ChatFormatting.GRAY), false, true);
 
                     for (JsonElement jsonElement4 : jsonArray4) {
                         String string4 = jsonElement4.getAsString();
-                        this.addCreditsLine(Component.literal("           ").append(string4).withStyle(ChatFormatting.WHITE), false);
+                        this.addCreditsLine(Component.literal("           ").append(string4).withStyle(ChatFormatting.WHITE), false, true);
                     }
 
                     this.addEmptyLine();
@@ -215,18 +223,24 @@ public class WinScreen extends Screen {
 
     private void addEmptyLine() {
         this.lines.add(FormattedCharSequence.EMPTY);
+        this.narratorComponents.add(CommonComponents.EMPTY);
     }
 
     private void addPoemLines(String string) {
-        this.lines.addAll(this.minecraft.font.split(Component.literal(string), 256));
+        Component component = Component.literal(string);
+        this.lines.addAll(this.minecraft.font.split(component, 256));
+        this.narratorComponents.add(component);
     }
 
-    private void addCreditsLine(Component component, boolean bl) {
+    private void addCreditsLine(Component component, boolean bl, boolean bl2) {
         if (bl) {
             this.centeredLines.add(this.lines.size());
         }
 
         this.lines.add(component.getVisualOrderText());
+        if (bl2) {
+            this.narratorComponents.add(component);
+        }
     }
 
     @Override

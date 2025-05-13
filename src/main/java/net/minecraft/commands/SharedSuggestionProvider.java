@@ -17,10 +17,12 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.level.Level;
 
@@ -58,15 +60,26 @@ public interface SharedSuggestionProvider {
     FeatureFlagSet enabledFeatures();
 
     default void suggestRegistryElements(
-        Registry<?> registry, SharedSuggestionProvider.ElementSuggestionType elementSuggestionType, SuggestionsBuilder suggestionsBuilder
+        HolderLookup<?> holderLookup, SharedSuggestionProvider.ElementSuggestionType elementSuggestionType, SuggestionsBuilder suggestionsBuilder
     ) {
         if (elementSuggestionType.shouldSuggestTags()) {
-            suggestResource(registry.getTags().map(named -> named.key().location()), suggestionsBuilder, "#");
+            suggestResource(holderLookup.listTagIds().map(TagKey::location), suggestionsBuilder, "#");
         }
 
         if (elementSuggestionType.shouldSuggestElements()) {
-            suggestResource(registry.keySet(), suggestionsBuilder);
+            suggestResource(holderLookup.listElementIds().map(ResourceKey::location), suggestionsBuilder);
         }
+    }
+
+    static <S> CompletableFuture<Suggestions> listSuggestions(
+        CommandContext<S> commandContext,
+        SuggestionsBuilder suggestionsBuilder,
+        ResourceKey<? extends Registry<?>> resourceKey,
+        SharedSuggestionProvider.ElementSuggestionType elementSuggestionType
+    ) {
+        return commandContext.getSource() instanceof SharedSuggestionProvider sharedSuggestionProvider
+            ? sharedSuggestionProvider.suggestRegistryElements(resourceKey, elementSuggestionType, suggestionsBuilder, commandContext)
+            : suggestionsBuilder.buildFuture();
     }
 
     CompletableFuture<Suggestions> suggestRegistryElements(
@@ -75,8 +88,6 @@ public interface SharedSuggestionProvider {
         SuggestionsBuilder suggestionsBuilder,
         CommandContext<?> commandContext
     );
-
-    boolean hasPermission(int i);
 
     static <T> void filterResources(Iterable<T> iterable, String string, Function<T, ResourceLocation> function, Consumer<T> consumer) {
         boolean bl = string.indexOf(58) > -1;

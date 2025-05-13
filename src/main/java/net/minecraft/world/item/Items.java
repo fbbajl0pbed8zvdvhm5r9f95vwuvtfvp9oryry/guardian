@@ -1997,6 +1997,9 @@ public class Items {
     public static final Item MUSIC_DISC_PRECIPICE = registerItem(
         "music_disc_precipice", new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON).jukeboxPlayable(JukeboxSongs.PRECIPICE)
     );
+    public static final Item MUSIC_DISC_TEARS = registerItem(
+        "music_disc_tears", new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON).jukeboxPlayable(JukeboxSongs.TEARS)
+    );
     public static final Item DISC_FRAGMENT_5 = registerItem("disc_fragment_5", DiscFragmentItem::new, new Item.Properties().rarity(Rarity.UNCOMMON));
     public static final Item TRIDENT = registerItem(
         "trident",
