@@ -49,6 +49,7 @@ import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.WinScreen;
 import net.minecraft.client.gui.screens.achievement.StatsScreen;
+import net.minecraft.client.gui.screens.dialog.DialogConnectionAccess;
 import net.minecraft.client.gui.screens.inventory.BookViewScreen;
 import net.minecraft.client.gui.screens.inventory.CommandBlockEditScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
@@ -99,6 +100,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketUtils;
 import net.minecraft.network.protocol.common.ClientboundUpdateTagsPacket;
 import net.minecraft.network.protocol.common.ServerboundClientInformationPacket;
+import net.minecraft.network.protocol.common.ServerboundCustomClickActionPacket;
 import net.minecraft.network.protocol.common.custom.BeeDebugPayload;
 import net.minecraft.network.protocol.common.custom.BrainDebugPayload;
 import net.minecraft.network.protocol.common.custom.BreezeDebugPayload;
@@ -260,6 +262,7 @@ import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.ServerLinks;
+import net.minecraft.server.dialog.Dialog;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -950,7 +953,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
                         this.serverCookies,
                         state,
                         this.customReportDetails,
-                        this.serverLinks
+                        this.serverLinks()
                     )
                 )
             );
@@ -2693,19 +2696,20 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         }
     }
 
-    public void sendUnattendedCommand(String string, boolean bl) {
+    public void sendUnattendedCommand(String string, @Nullable Screen screen) {
         switch (this.verifyCommand(string)) {
             case NO_ISSUES:
                 this.send(new ServerboundChatCommandPacket(string));
+                this.minecraft.setScreen(screen);
                 break;
             case PARSE_ERRORS:
-                this.openCommandSendConfirmationWindow(string, "multiplayer.confirm_command.parse_errors", bl);
+                this.openCommandSendConfirmationWindow(string, "multiplayer.confirm_command.parse_errors", screen);
                 break;
             case SIGNATURE_REQUIRED:
                 LOGGER.error("Not allowed to run command with signed argument from click event: '{}'", string);
                 break;
             case PERMISSIONS_REQUIRED:
-                this.openCommandSendConfirmationWindow(string, "multiplayer.confirm_command.permissions_required", bl);
+                this.openCommandSendConfirmationWindow(string, "multiplayer.confirm_command.permissions_required", screen);
         }
     }
 
@@ -2729,17 +2733,17 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         return !parseResults.getReader().canRead() && parseResults.getExceptions().isEmpty() && parseResults.getContext().getLastChild().getCommand() != null;
     }
 
-    private void openCommandSendConfirmationWindow(String string, String string2, boolean bl) {
-        Screen screen = this.minecraft.screen;
-        this.minecraft.setScreen(new ConfirmScreen(bl2 -> {
-            if (bl2) {
+    private void openCommandSendConfirmationWindow(String string, String string2, @Nullable Screen screen) {
+        Screen screen2 = this.minecraft.screen;
+        this.minecraft.setScreen(new ConfirmScreen(bl -> {
+            if (bl) {
                 this.send(new ServerboundChatCommandPacket(string));
             }
 
-            if (bl && bl2) {
-                this.minecraft.setScreen(null);
-            } else {
+            if (bl) {
                 this.minecraft.setScreen(screen);
+            } else {
+                this.minecraft.setScreen(screen2);
             }
         }, COMMAND_SEND_CONFIRM_TITLE, Component.translatable(string2, Component.literal(string).withStyle(ChatFormatting.YELLOW))));
     }
@@ -2792,6 +2796,36 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         }
     }
 
+    @Override
+    protected DialogConnectionAccess createDialogAccess() {
+        return new DialogConnectionAccess() {
+            @Override
+            public void disconnect(Component component) {
+                ClientPacketListener.this.getConnection().disconnect(component);
+            }
+
+            @Override
+            public void runCommand(String string, @Nullable Screen screen) {
+                ClientPacketListener.this.sendUnattendedCommand(string, screen);
+            }
+
+            @Override
+            public void openDialog(Holder<Dialog> holder) {
+                ClientPacketListener.this.showDialog(holder);
+            }
+
+            @Override
+            public void sendCustomAction(ResourceLocation resourceLocation, Optional<String> optional) {
+                ClientPacketListener.this.send(new ServerboundCustomClickActionPacket(resourceLocation, optional));
+            }
+
+            @Override
+            public ServerLinks serverLinks() {
+                return ClientPacketListener.this.serverLinks();
+            }
+        };
+    }
+
     @Nullable
     public ServerData getServerData() {
         return this.serverData;
@@ -2823,10 +2857,6 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
     public SessionSearchTrees searchTrees() {
         return this.searchTrees;
-    }
-
-    public ServerLinks serverLinks() {
-        return this.serverLinks;
     }
 
     public void registerForCleaning(CacheSlot<?, ?> cacheSlot) {

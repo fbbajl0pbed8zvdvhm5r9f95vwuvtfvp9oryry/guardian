@@ -181,7 +181,7 @@ public class BeaconRenderer<T extends BlockEntity & BeaconBeamOwner> implements 
     }
 
     @Override
-    public boolean shouldRenderOffScreen(T blockEntity) {
+    public boolean shouldRenderOffScreen() {
         return true;
     }
 

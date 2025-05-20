@@ -92,6 +92,7 @@ public record Equippable(
             .setAsset(EquipmentAssets.CARPETS.get(dyeColor))
             .setAllowedEntities(EntityType.LLAMA, EntityType.TRADER_LLAMA)
             .setCanBeSheared(true)
+            .setShearingSound(SoundEvents.LLAMA_CARPET_UNEQUIP)
             .build();
     }
 
@@ -103,6 +104,7 @@ public record Equippable(
             .setAllowedEntities(holderGetter.getOrThrow(EntityTypeTags.CAN_EQUIP_SADDLE))
             .setEquipOnInteract(true)
             .setCanBeSheared(true)
+            .setShearingSound(SoundEvents.SADDLE_UNEQUIP)
             .build();
     }
 

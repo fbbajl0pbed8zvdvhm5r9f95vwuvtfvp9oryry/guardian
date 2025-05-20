@@ -119,7 +119,5 @@ public interface ServerGamePacketListener extends ServerCommonPacketListener, Se
     void handleDebugSampleSubscription(ServerboundDebugSampleSubscriptionPacket serverboundDebugSampleSubscriptionPacket);
 
     void handleClientTickEnd(ServerboundClientTickEndPacket serverboundClientTickEndPacket);
-
-    void handleCustomClickAction(ServerboundCustomClickActionPacket serverboundCustomClickActionPacket);
 }
 

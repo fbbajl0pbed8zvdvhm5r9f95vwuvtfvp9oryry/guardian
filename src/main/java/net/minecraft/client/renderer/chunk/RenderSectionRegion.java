@@ -15,29 +15,40 @@ import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.FluidState;
 
 @Environment(EnvType.CLIENT)
-public class RenderChunkRegion implements BlockAndTintGetter {
+public class RenderSectionRegion implements BlockAndTintGetter {
     public static final int RADIUS = 1;
     public static final int SIZE = 3;
-    private final int minChunkX;
-    private final int minChunkZ;
-    protected final RenderChunk[] chunks;
-    protected final Level level;
+    private final int minSectionX;
+    private final int minSectionY;
+    private final int minSectionZ;
+    private final SectionCopy[] sections;
+    private final Level level;
 
-    RenderChunkRegion(Level level, int i, int j, RenderChunk[] renderChunks) {
+    RenderSectionRegion(Level level, int i, int j, int k, SectionCopy[] sectionCopys) {
         this.level = level;
-        this.minChunkX = i;
-        this.minChunkZ = j;
-        this.chunks = renderChunks;
+        this.minSectionX = i;
+        this.minSectionY = j;
+        this.minSectionZ = k;
+        this.sections = sectionCopys;
     }
 
     @Override
     public BlockState getBlockState(BlockPos blockPos) {
-        return this.getChunk(SectionPos.blockToSectionCoord(blockPos.getX()), SectionPos.blockToSectionCoord(blockPos.getZ())).getBlockState(blockPos);
+        return this.getSection(
+                SectionPos.blockToSectionCoord(blockPos.getX()),
+                SectionPos.blockToSectionCoord(blockPos.getY()),
+                SectionPos.blockToSectionCoord(blockPos.getZ())
+            )
+            .getBlockState(blockPos);
     }
 
     @Override
     public FluidState getFluidState(BlockPos blockPos) {
-        return this.getChunk(SectionPos.blockToSectionCoord(blockPos.getX()), SectionPos.blockToSectionCoord(blockPos.getZ()))
+        return this.getSection(
+                SectionPos.blockToSectionCoord(blockPos.getX()),
+                SectionPos.blockToSectionCoord(blockPos.getY()),
+                SectionPos.blockToSectionCoord(blockPos.getZ())
+            )
             .getBlockState(blockPos)
             .getFluidState();
     }
@@ -55,11 +66,16 @@ public class RenderChunkRegion implements BlockAndTintGetter {
     @Nullable
     @Override
     public BlockEntity getBlockEntity(BlockPos blockPos) {
-        return this.getChunk(SectionPos.blockToSectionCoord(blockPos.getX()), SectionPos.blockToSectionCoord(blockPos.getZ())).getBlockEntity(blockPos);
+        return this.getSection(
+                SectionPos.blockToSectionCoord(blockPos.getX()),
+                SectionPos.blockToSectionCoord(blockPos.getY()),
+                SectionPos.blockToSectionCoord(blockPos.getZ())
+            )
+            .getBlockEntity(blockPos);
     }
 
-    private RenderChunk getChunk(int i, int j) {
-        return this.chunks[index(this.minChunkX, this.minChunkZ, i, j)];
+    private SectionCopy getSection(int i, int j, int k) {
+        return this.sections[index(this.minSectionX, this.minSectionY, this.minSectionZ, i, j, k)];
     }
 
     @Override
@@ -77,8 +93,8 @@ public class RenderChunkRegion implements BlockAndTintGetter {
         return this.level.getHeight();
     }
 
-    public static int index(int i, int j, int k, int l) {
-        return k - i + (l - j) * 3;
+    public static int index(int i, int j, int k, int l, int m, int n) {
+        return l - i + (m - j) * 3 + (n - k) * 3 * 3;
     }
 }
 

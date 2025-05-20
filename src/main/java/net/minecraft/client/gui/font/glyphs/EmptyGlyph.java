@@ -16,7 +16,7 @@ public class EmptyGlyph extends BakedGlyph {
     }
 
     @Override
-    public void renderChar(BakedGlyph.GlyphInstance glyphInstance, Matrix4f matrix4f, VertexConsumer vertexConsumer, int i) {
+    public void renderChar(BakedGlyph.GlyphInstance glyphInstance, Matrix4f matrix4f, VertexConsumer vertexConsumer, int i, boolean bl) {
     }
 }
 

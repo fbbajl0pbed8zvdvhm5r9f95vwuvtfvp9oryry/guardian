@@ -1,21 +1,15 @@
 package net.minecraft.world.entity.animal.frog;
 
-import java.util.Optional;
 import net.minecraft.core.ClientAsset;
-import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.TagKey;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.animal.TemperatureVariants;
 import net.minecraft.world.entity.variant.BiomeCheck;
-import net.minecraft.world.entity.variant.PriorityProvider;
-import net.minecraft.world.entity.variant.SpawnContext;
 import net.minecraft.world.entity.variant.SpawnPrioritySelectors;
 import net.minecraft.world.level.biome.Biome;
 
@@ -43,10 +37,6 @@ public interface FrogVariants {
         BootstrapContext<FrogVariant> bootstrapContext, ResourceKey<FrogVariant> resourceKey, String string, SpawnPrioritySelectors spawnPrioritySelectors
     ) {
         bootstrapContext.register(resourceKey, new FrogVariant(new ClientAsset(ResourceLocation.withDefaultNamespace(string)), spawnPrioritySelectors));
-    }
-
-    static Optional<Holder.Reference<FrogVariant>> selectVariantToSpawn(RandomSource randomSource, RegistryAccess registryAccess, SpawnContext spawnContext) {
-        return PriorityProvider.pick(registryAccess.lookupOrThrow(Registries.FROG_VARIANT).listElements(), Holder::value, randomSource, spawnContext);
     }
 }
 

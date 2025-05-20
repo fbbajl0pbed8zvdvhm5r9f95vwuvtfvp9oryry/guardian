@@ -495,6 +495,7 @@ public class Item implements FeatureElement, ItemLike {
                         .setAllowedEntities(holderGetter.getOrThrow(EntityTypeTags.CAN_WEAR_HORSE_ARMOR))
                         .setDamageOnHurt(false)
                         .setCanBeSheared(true)
+                        .setShearingSound(SoundEvents.HORSE_ARMOR_UNEQUIP)
                         .build()
                 )
                 .stacksTo(1);

@@ -5,6 +5,7 @@ import com.mojang.serialization.MapCodec;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -13,9 +14,11 @@ import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Checkbox;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.MultiLineEditBox;
 import net.minecraft.client.gui.layouts.CommonLayouts;
 import net.minecraft.client.gui.layouts.LayoutElement;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.dialog.input.BooleanInput;
 import net.minecraft.server.dialog.input.InputControl;
@@ -66,8 +69,8 @@ public class InputControlHandlers {
     @Environment(EnvType.CLIENT)
     static class NumberRangeHandler implements InputControlHandler<NumberRangeInput> {
         public void addControl(NumberRangeInput numberRangeInput, Screen screen, InputControlHandler.Output output) {
-            double d = numberRangeInput.rangeInfo().initialSliderValue();
-            InputControlHandlers.NumberRangeHandler.SliderImpl sliderImpl = new InputControlHandlers.NumberRangeHandler.SliderImpl(numberRangeInput, d);
+            float f = numberRangeInput.rangeInfo().initialSliderValue();
+            InputControlHandlers.NumberRangeHandler.SliderImpl sliderImpl = new InputControlHandlers.NumberRangeHandler.SliderImpl(numberRangeInput, f);
             output.accept(sliderImpl, sliderImpl::valueToSend);
         }
 
@@ -94,16 +97,16 @@ public class InputControlHandlers {
             }
 
             private static String sliderValueToString(NumberRangeInput numberRangeInput, double d) {
-                return valueToString(numberRangeInput.rangeInfo().computeScaledValue(d));
+                return valueToString(numberRangeInput.rangeInfo().computeScaledValue((float)d));
             }
 
             private static Component computeMessage(NumberRangeInput numberRangeInput, double d) {
                 return numberRangeInput.computeLabel(sliderValueToString(numberRangeInput, d));
             }
 
-            private static String valueToString(double d) {
-                long l = (long)d;
-                return l == d ? Long.toString(l) : Double.toString(d);
+            private static String valueToString(float f) {
+                int i = (int)f;
+                return i == f ? Integer.toString(i) : Float.toString(f);
             }
         }
     }
@@ -128,10 +131,30 @@ public class InputControlHandlers {
     static class TextInputHandler implements InputControlHandler<TextInput> {
         public void addControl(TextInput textInput, Screen screen, InputControlHandler.Output output) {
             Font font = screen.getFont();
-            EditBox editBox = new EditBox(font, textInput.width(), 20, textInput.label());
-            editBox.setValue(textInput.initial());
-            LayoutElement layoutElement = textInput.labelVisible() ? CommonLayouts.labeledElement(font, editBox, textInput.label()) : editBox;
-            output.accept(layoutElement, editBox::getValue);
+            LayoutElement layoutElement;
+            Supplier<String> supplier;
+            if (textInput.multiline().isPresent()) {
+                TextInput.MultilineOptions multilineOptions = textInput.multiline().get();
+                int i = multilineOptions.height().orElseGet(() -> {
+                    int ix = multilineOptions.maxLines().orElse(4);
+                    return 9 * ix + 8;
+                });
+                MultiLineEditBox multiLineEditBox = MultiLineEditBox.builder().build(font, textInput.width(), i, CommonComponents.EMPTY);
+                multiLineEditBox.setValue(textInput.initial());
+                multiLineEditBox.setCharacterLimit(textInput.maxLength());
+                multilineOptions.maxLines().ifPresent(multiLineEditBox::setLineLimit);
+                layoutElement = multiLineEditBox;
+                supplier = multiLineEditBox::getValue;
+            } else {
+                EditBox editBox = new EditBox(font, textInput.width(), 20, textInput.label());
+                editBox.setValue(textInput.initial());
+                editBox.setMaxLength(textInput.maxLength());
+                layoutElement = editBox;
+                supplier = editBox::getValue;
+            }
+
+            LayoutElement layoutElement3 = textInput.labelVisible() ? CommonLayouts.labeledElement(font, layoutElement, textInput.label()) : layoutElement;
+            output.accept(layoutElement3, supplier);
         }
     }
 }

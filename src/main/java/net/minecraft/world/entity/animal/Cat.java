@@ -368,8 +368,7 @@ public class Cat extends TamableAnimal {
         @Nullable SpawnGroupData spawnGroupData
     ) {
         spawnGroupData = super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
-        CatVariants.selectVariantToSpawn(this.random, this.registryAccess(), SpawnContext.create(serverLevelAccessor, this.blockPosition()))
-            .ifPresent(this::setVariant);
+        VariantUtils.selectVariantToSpawn(SpawnContext.create(serverLevelAccessor, this.blockPosition()), Registries.CAT_VARIANT).ifPresent(this::setVariant);
         return spawnGroupData;
     }
 

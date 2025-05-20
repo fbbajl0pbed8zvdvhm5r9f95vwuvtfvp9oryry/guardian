@@ -24,8 +24,9 @@ public class TestInstanceRenderer implements BlockEntityRenderer<TestInstanceBlo
         this.box.render(testInstanceBlockEntity, f, poseStack, multiBufferSource, i, j, vec3);
     }
 
-    public boolean shouldRenderOffScreen(TestInstanceBlockEntity testInstanceBlockEntity) {
-        return this.beacon.shouldRenderOffScreen(testInstanceBlockEntity) || this.box.shouldRenderOffScreen(testInstanceBlockEntity);
+    @Override
+    public boolean shouldRenderOffScreen() {
+        return this.beacon.shouldRenderOffScreen() || this.box.shouldRenderOffScreen();
     }
 
     @Override

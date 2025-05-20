@@ -14,6 +14,7 @@ import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.objects.Object2DoubleArrayMap;
 import it.unimi.dsi.fastutil.objects.Object2DoubleMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -274,7 +275,8 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     private boolean hasVisualFire;
     @Nullable
     private BlockState inBlockState = null;
-    private final List<List<Entity.Movement>> movementThisTick = new ObjectArrayList<>();
+    public static final int MAX_MOVEMENTS_HANDELED_PER_TICK = 100;
+    private final ArrayDeque<List<Entity.Movement>> movementThisTick = new ArrayDeque<>(100);
     private final List<Entity.Movement> finalMovementsThisTick = new ObjectArrayList<>();
     private final LongSet visitedBlocks = new LongOpenHashSet();
     private final InsideBlockEffectApplier.StepBasedCollector insideEffectCollector = new InsideBlockEffectApplier.StepBasedCollector();
@@ -705,7 +707,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
                     }
                 }
 
-                this.movementThisTick.add(list);
+                this.addMovementThisTick(list);
                 this.setPos(vec33);
             }
 
@@ -807,10 +809,22 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         this.applyEffectsFromBlocks(this.finalMovementsThisTick);
     }
 
+    private void addMovementThisTick(List<Entity.Movement> list) {
+        if (this.movementThisTick.size() >= 100) {
+            throw new IllegalStateException("Too many movements of entity in one tick");
+        }
+
+        this.movementThisTick.add(list);
+    }
+
     public void removeLatestMovementRecordingBatch() {
         if (!this.movementThisTick.isEmpty()) {
             this.movementThisTick.removeLast();
         }
+    }
+
+    protected void clearMovementThisTick() {
+        this.movementThisTick.clear();
     }
 
     public void applyEffectsFromBlocks(Vec3 vec3, Vec3 vec32) {
@@ -2049,6 +2063,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
 
                 if (bl) {
                     this.level().gameEvent(GameEvent.ENTITY_ACTION, this.blockPosition(), GameEvent.Context.of(player));
+                    this.playSound(SoundEvents.LEAD_TIED);
                     return InteractionResult.SUCCESS_SERVER.withoutItem();
                 }
             }
@@ -2075,6 +2090,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
                         }
 
                         this.gameEvent(GameEvent.ENTITY_INTERACT, player);
+                        this.playSound(SoundEvents.LEAD_UNTIED);
                     }
 
                     return InteractionResult.SUCCESS.withoutItem();
@@ -2088,6 +2104,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
                         }
 
                         leashable3.setLeashedTo(player, true);
+                        this.playSound(SoundEvents.LEAD_TIED);
                         itemStack2.shrink(1);
                     }
 
@@ -2939,7 +2956,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         this.reapplyPosition();
         this.setOldPosAndRot();
         this.setDeltaMovement(positionMoveRotation3.deltaMovement());
-        this.movementThisTick.clear();
+        this.clearMovementThisTick();
     }
 
     public void forceSetRotation(float f, float g) {

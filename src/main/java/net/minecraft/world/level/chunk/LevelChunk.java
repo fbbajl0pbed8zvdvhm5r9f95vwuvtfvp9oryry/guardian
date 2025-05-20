@@ -402,6 +402,7 @@ public class LevelChunk extends ChunkAccess {
                 this.addGameEventListener(blockEntity, serverLevel);
             }
 
+            this.level.onBlockEntityAdded(blockEntity);
             this.updateBlockEntityTicker(blockEntity);
         }
     }
@@ -662,6 +663,7 @@ public class LevelChunk extends ChunkAccess {
                 this.addGameEventListener(blockEntity, serverLevel);
             }
 
+            this.level.onBlockEntityAdded(blockEntity);
             this.updateBlockEntityTicker(blockEntity);
         });
     }

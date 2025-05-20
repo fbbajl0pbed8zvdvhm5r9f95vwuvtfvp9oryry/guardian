@@ -16,12 +16,12 @@ public class SwitchMinigameTask extends LongRunningTask {
     private static final Component TITLE = Component.translatable("mco.minigame.world.starting.screen.title");
     private final long realmId;
     private final WorldTemplate worldTemplate;
-    private final RealmsConfigureWorldScreen lastScreen;
+    private final RealmsConfigureWorldScreen nextScreen;
 
     public SwitchMinigameTask(long l, WorldTemplate worldTemplate, RealmsConfigureWorldScreen realmsConfigureWorldScreen) {
         this.realmId = l;
         this.worldTemplate = worldTemplate;
-        this.lastScreen = realmsConfigureWorldScreen;
+        this.nextScreen = realmsConfigureWorldScreen;
     }
 
     @Override
@@ -35,7 +35,7 @@ public class SwitchMinigameTask extends LongRunningTask {
                 }
 
                 if (realmsClient.putIntoMinigameMode(this.realmId, this.worldTemplate.id)) {
-                    setScreen(this.lastScreen);
+                    setScreen(this.nextScreen);
                     break;
                 }
             } catch (RetryCallException retryCallException) {

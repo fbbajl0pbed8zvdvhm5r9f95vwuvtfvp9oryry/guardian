@@ -8,7 +8,6 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.network.protocol.game.ServerboundCustomClickActionPacket;
 import net.minecraft.server.dialog.submit.CommandTemplate;
 import net.minecraft.server.dialog.submit.CustomForm;
 import net.minecraft.server.dialog.submit.CustomSubmitMethod;
@@ -52,9 +51,9 @@ public class SubmitMethodHandlers {
     static class SendCommand implements SubmitMethodHandler<CommandTemplate> {
         public SubmitMethodHandler.Callback createCallback(CommandTemplate commandTemplate) {
             ParsedTemplate parsedTemplate = commandTemplate.template();
-            return (clientPacketListener, map) -> {
+            return (dialogConnectionAccess, map, dialogScreen) -> {
                 String string = parsedTemplate.instantiate(map);
-                clientPacketListener.sendUnattendedCommand(string, true);
+                dialogConnectionAccess.runCommand(string, dialogScreen.previousScreen());
             };
         }
     }
@@ -62,9 +61,9 @@ public class SubmitMethodHandlers {
     @Environment(EnvType.CLIENT)
     static class SendCustom implements SubmitMethodHandler<CustomSubmitMethod> {
         public SubmitMethodHandler.Callback createCallback(CustomSubmitMethod customSubmitMethod) {
-            return (clientPacketListener, map) -> {
+            return (dialogConnectionAccess, map, dialogScreen) -> {
                 String string = customSubmitMethod.payload(map);
-                clientPacketListener.send(new ServerboundCustomClickActionPacket(customSubmitMethod.id(), Optional.of(string)));
+                dialogConnectionAccess.sendCustomAction(customSubmitMethod.id(), Optional.of(string));
             };
         }
     }

@@ -9,6 +9,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.Sound;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.Music;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.util.OptionEnum;
 import net.minecraft.util.RandomSource;
@@ -24,6 +25,7 @@ public class MusicManager {
     private MusicManager.MusicFrequency gameMusicFrequency;
     private float currentGain = 1.0F;
     private int nextSongDelay = 100;
+    private boolean toastShown = false;
 
     public MusicManager(Minecraft minecraft) {
         this.minecraft = minecraft;
@@ -64,15 +66,26 @@ public class MusicManager {
     }
 
     public void startPlaying(MusicInfo musicInfo) {
-        this.currentMusic = SimpleSoundInstance.forMusic(musicInfo.music().event().value());
-        if (this.currentMusic.getSound() != SoundManager.EMPTY_SOUND) {
-            this.minecraft.getSoundManager().play(this.currentMusic);
-            this.minecraft.getSoundManager().setVolume(this.currentMusic, musicInfo.volume());
-            this.minecraft.getToastManager().showNowPlayingToast();
+        SoundEvent soundEvent = musicInfo.music().event().value();
+        this.currentMusic = SimpleSoundInstance.forMusic(soundEvent, musicInfo.volume());
+        switch (this.minecraft.getSoundManager().play(this.currentMusic)) {
+            case STARTED:
+                this.minecraft.getToastManager().showNowPlayingToast();
+                this.toastShown = true;
+                break;
+            case STARTED_SILENTLY:
+                this.toastShown = false;
         }
 
         this.nextSongDelay = Integer.MAX_VALUE;
         this.currentGain = musicInfo.volume();
+    }
+
+    public void showNowPlayingToastIfNeeded() {
+        if (!this.toastShown) {
+            this.minecraft.getToastManager().showNowPlayingToast();
+            this.toastShown = true;
+        }
     }
 
     public void stopPlaying(Music music) {

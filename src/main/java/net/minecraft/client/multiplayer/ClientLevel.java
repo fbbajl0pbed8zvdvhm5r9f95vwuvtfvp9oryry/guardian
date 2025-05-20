@@ -6,6 +6,7 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Queues;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
+import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import java.util.Arrays;
 import java.util.Deque;
 import java.util.List;
@@ -29,6 +30,7 @@ import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.client.renderer.LevelEventHandler;
 import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.resources.sounds.EntityBoundSoundInstance;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
@@ -78,6 +80,7 @@ import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.FuelValues;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -142,12 +145,25 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
     private final Deque<Runnable> lightUpdateQueue = Queues.newArrayDeque();
     private int serverSimulationDistance;
     private final BlockStatePredictionHandler blockStatePredictionHandler = new BlockStatePredictionHandler();
+    private final Set<BlockEntity> globallyRenderedBlockEntities = new ReferenceOpenHashSet<>();
     private final int seaLevel;
     private boolean tickDayTime;
     private static final Set<Item> MARKER_PARTICLE_ITEMS = Set.of(Items.BARRIER, Items.LIGHT);
 
     public void handleBlockChangedAck(int i) {
         this.blockStatePredictionHandler.endPredictionsUpTo(i, this);
+    }
+
+    @Override
+    public void onBlockEntityAdded(BlockEntity blockEntity) {
+        BlockEntityRenderer<BlockEntity> blockEntityRenderer = this.minecraft.getBlockEntityRenderDispatcher().getRenderer(blockEntity);
+        if (blockEntityRenderer != null && blockEntityRenderer.shouldRenderOffScreen()) {
+            this.globallyRenderedBlockEntities.add(blockEntity);
+        }
+    }
+
+    public Set<BlockEntity> getGloballyRenderedBlockEntities() {
+        return this.globallyRenderedBlockEntities;
     }
 
     public void setServerVerifiedBlockState(BlockPos blockPos, BlockState blockState, int i) {

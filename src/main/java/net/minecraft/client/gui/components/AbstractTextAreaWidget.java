@@ -14,6 +14,7 @@ public abstract class AbstractTextAreaWidget extends AbstractScrollArea {
         ResourceLocation.withDefaultNamespace("widget/text_field"), ResourceLocation.withDefaultNamespace("widget/text_field_highlighted")
     );
     private static final int INNER_PADDING = 4;
+    public static final int DEFAULT_TOTAL_PADDING = 8;
     private boolean showBackground = true;
     private boolean showDecorations = true;
 

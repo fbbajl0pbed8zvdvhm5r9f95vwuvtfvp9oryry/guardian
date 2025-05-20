@@ -147,6 +147,7 @@ import net.minecraft.world.level.GameRules;
 import org.slf4j.Logger;
 
 public class Commands {
+    public static final String COMMAND_PREFIX = "/";
     private static final ThreadLocal<ExecutionContext<CommandSourceStack>> CURRENT_EXECUTION_CONTEXT = new ThreadLocal<>();
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final int LEVEL_ALL = 0;
@@ -253,7 +254,7 @@ public class Commands {
             SpawnArmorTrimsCommand.register(this.dispatcher);
             ServerPackCommand.register(this.dispatcher);
             if (commandSelection.includeDedicated) {
-                DebugConfigCommand.register(this.dispatcher);
+                DebugConfigCommand.register(this.dispatcher, commandBuildContext);
             }
         }
 
@@ -289,8 +290,12 @@ public class Commands {
     }
 
     public void performPrefixedCommand(CommandSourceStack commandSourceStack, String string) {
-        string = string.startsWith("/") ? string.substring(1) : string;
+        string = trimOptionalPrefix(string);
         this.performCommand(this.dispatcher.parse(string, commandSourceStack), string);
+    }
+
+    public static String trimOptionalPrefix(String string) {
+        return string.startsWith("/") ? string.substring(1) : string;
     }
 
     public void performCommand(ParseResults<CommandSourceStack> parseResults, String string) {

@@ -13,24 +13,28 @@ import net.minecraft.server.dialog.SimpleInputFormDialog;
 public class SimpleInputFormDialogScreen extends DialogScreen<SimpleInputFormDialog> {
     private InputFormControlSet inputSet;
 
-    public SimpleInputFormDialogScreen(@Nullable Screen screen, SimpleInputFormDialog simpleInputFormDialog) {
-        super(screen, simpleInputFormDialog);
+    public SimpleInputFormDialogScreen(@Nullable Screen screen, SimpleInputFormDialog simpleInputFormDialog, DialogConnectionAccess dialogConnectionAccess) {
+        super(screen, simpleInputFormDialog, dialogConnectionAccess);
     }
 
-    protected void dialogInit(SimpleInputFormDialog simpleInputFormDialog) {
-        this.inputSet = new InputFormControlSet(this.minecraft, this);
+    protected void dialogInit(SimpleInputFormDialog simpleInputFormDialog, DialogConnectionAccess dialogConnectionAccess) {
+        super.dialogInit(simpleInputFormDialog, dialogConnectionAccess);
+        this.inputSet = new InputFormControlSet(this);
     }
 
-    protected void populateBodyElements(LinearLayout linearLayout, SimpleInputFormDialog simpleInputFormDialog) {
-        super.populateBodyElements(linearLayout, simpleInputFormDialog);
+    protected void populateBodyElements(LinearLayout linearLayout, SimpleInputFormDialog simpleInputFormDialog, DialogConnectionAccess dialogConnectionAccess) {
+        super.populateBodyElements(linearLayout, simpleInputFormDialog, dialogConnectionAccess);
 
         for (InputFormDialog.Input input : simpleInputFormDialog.inputs()) {
             this.inputSet.addInput(input, linearLayout::addChild);
         }
     }
 
-    protected void updateHeaderAndFooter(HeaderAndFooterLayout headerAndFooterLayout, SimpleInputFormDialog simpleInputFormDialog) {
-        headerAndFooterLayout.addToFooter(this.inputSet.createActionButton(simpleInputFormDialog.action()).build());
+    protected void updateHeaderAndFooter(
+        HeaderAndFooterLayout headerAndFooterLayout, SimpleInputFormDialog simpleInputFormDialog, DialogConnectionAccess dialogConnectionAccess
+    ) {
+        super.updateHeaderAndFooter(headerAndFooterLayout, simpleInputFormDialog, dialogConnectionAccess);
+        headerAndFooterLayout.addToFooter(this.inputSet.createActionButton(simpleInputFormDialog.action(), dialogConnectionAccess, this).build());
     }
 }
 

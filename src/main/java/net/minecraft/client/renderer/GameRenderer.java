@@ -486,6 +486,7 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
             RenderTarget renderTarget = this.minecraft.getMainRenderTarget();
             RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(renderTarget.getDepthTexture(), 1.0);
             this.minecraft.gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_3D);
+            this.guiRenderState.reset();
             GuiGraphics guiGraphics = new GuiGraphics(this.minecraft, this.guiRenderState);
             if (bl2 && bl && this.minecraft.level != null) {
                 profilerFiller.popPush("gui");

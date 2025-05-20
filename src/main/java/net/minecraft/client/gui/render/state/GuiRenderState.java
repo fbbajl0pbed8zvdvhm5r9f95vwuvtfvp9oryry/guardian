@@ -146,8 +146,12 @@ public class GuiRenderState {
         return false;
     }
 
-    public void submitGuiElementToCurrentLayer(GuiElementRenderState guiElementRenderState) {
-        this.current.submitGuiElement(guiElementRenderState);
+    public void submitBlitToCurrentLayer(BlitRenderState blitRenderState) {
+        this.current.submitGuiElement(blitRenderState);
+    }
+
+    public void submitGlyphToCurrentLayer(GuiElementRenderState guiElementRenderState) {
+        this.current.submitGlyph(guiElementRenderState);
     }
 
     public Set<Object> getItemModelIdentities() {
@@ -157,11 +161,18 @@ public class GuiRenderState {
     public void forEachElement(GuiRenderState.LayeredElementConsumer layeredElementConsumer, GuiRenderState.TraverseRange traverseRange) {
         MutableInt mutableInt = new MutableInt(0);
         this.traverse(node -> {
-            if (node.elementStates != null) {
+            if (node.elementStates != null || node.glyphStates != null) {
                 int i = mutableInt.incrementAndGet();
+                if (node.elementStates != null) {
+                    for (GuiElementRenderState guiElementRenderState : node.elementStates) {
+                        layeredElementConsumer.accept(guiElementRenderState, i);
+                    }
+                }
 
-                for (GuiElementRenderState guiElementRenderState : node.elementStates) {
-                    layeredElementConsumer.accept(guiElementRenderState, i);
+                if (node.glyphStates != null) {
+                    for (GuiElementRenderState guiElementRenderState2 : node.glyphStates) {
+                        layeredElementConsumer.accept(guiElementRenderState2, i);
+                    }
                 }
             }
         }, traverseRange);
@@ -265,6 +276,8 @@ public class GuiRenderState {
         @Nullable
         public List<GuiElementRenderState> elementStates;
         @Nullable
+        public List<GuiElementRenderState> glyphStates;
+        @Nullable
         public List<GuiItemRenderState> itemStates;
         @Nullable
         public List<GuiTextRenderState> textStates;
@@ -305,6 +318,14 @@ public class GuiRenderState {
             }
 
             this.elementStates.add(guiElementRenderState);
+        }
+
+        public void submitGlyph(GuiElementRenderState guiElementRenderState) {
+            if (this.glyphStates == null) {
+                this.glyphStates = new ArrayList<>();
+            }
+
+            this.glyphStates.add(guiElementRenderState);
         }
     }
 

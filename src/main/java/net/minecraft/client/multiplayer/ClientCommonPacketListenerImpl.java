@@ -31,6 +31,7 @@ import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.dialog.DialogConnectionAccess;
 import net.minecraft.client.gui.screens.dialog.DialogScreen;
 import net.minecraft.client.gui.screens.dialog.DialogScreens;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
@@ -89,7 +90,7 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
     private final List<ClientCommonPacketListenerImpl.DeferredPacket> deferredPackets = new ArrayList<>();
     protected final Map<ResourceLocation, byte[]> serverCookies;
     protected Map<String, String> customReportDetails;
-    protected ServerLinks serverLinks;
+    private ServerLinks serverLinks;
 
     protected ClientCommonPacketListenerImpl(Minecraft minecraft, Connection connection, CommonListenerCookie commonListenerCookie) {
         this.minecraft = minecraft;
@@ -101,6 +102,10 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
         this.serverCookies = commonListenerCookie.serverCookies();
         this.customReportDetails = commonListenerCookie.customReportDetails();
         this.serverLinks = commonListenerCookie.serverLinks();
+    }
+
+    public ServerLinks serverLinks() {
+        return this.serverLinks;
     }
 
     @Override
@@ -249,26 +254,44 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
         this.showDialog(clientboundShowDialogPacket.dialog());
     }
 
-    public void showDialog(Holder<Dialog> holder) {
-        Screen screen;
-        if (this.minecraft.screen instanceof DialogScreen<?> dialogScreen) {
-            screen = dialogScreen.previousScreen();
-        } else {
-            screen = this.minecraft.screen;
-        }
+    protected abstract DialogConnectionAccess createDialogAccess();
 
-        Screen screen3 = DialogScreens.createFromData(holder.value(), screen);
-        if (screen3 != null) {
-            this.minecraft.setScreen(screen3);
+    public void showDialog(Holder<Dialog> holder) {
+        if (this.minecraft.screen instanceof DialogScreen.WarningScreen warningScreen) {
+            DialogScreen<?> dialogScreen = warningScreen.returnScreen();
+            DialogScreen<?> dialogScreen2 = DialogScreens.createFromData(holder.value(), dialogScreen.previousScreen(), this.createDialogAccess());
+            if (dialogScreen2 != null) {
+                warningScreen.updateReturnScreen(dialogScreen2);
+            } else {
+                LOGGER.warn("Failed to show dialog for data {}", holder);
+            }
         } else {
-            LOGGER.warn("Failed to show dialog for data {}", holder);
+            Screen screen;
+            if (this.minecraft.screen instanceof DialogScreen<?> dialogScreen3) {
+                screen = dialogScreen3.previousScreen();
+            } else {
+                screen = this.minecraft.screen;
+            }
+
+            Screen screen3 = DialogScreens.createFromData(holder.value(), screen, this.createDialogAccess());
+            if (screen3 != null) {
+                this.minecraft.setScreen(screen3);
+            } else {
+                LOGGER.warn("Failed to show dialog for data {}", holder);
+            }
         }
     }
 
     @Override
     public void handleClearDialog(ClientboundClearDialogPacket clientboundClearDialogPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundClearDialogPacket, this, this.minecraft);
-        if (this.minecraft.screen instanceof DialogScreen<?> dialogScreen) {
+        this.clearDialog();
+    }
+
+    public void clearDialog() {
+        if (this.minecraft.screen instanceof DialogScreen.WarningScreen warningScreen) {
+            warningScreen.clearReturnScreen();
+        } else if (this.minecraft.screen instanceof DialogScreen<?> dialogScreen) {
             this.minecraft.setScreen(dialogScreen.previousScreen());
         }
     }

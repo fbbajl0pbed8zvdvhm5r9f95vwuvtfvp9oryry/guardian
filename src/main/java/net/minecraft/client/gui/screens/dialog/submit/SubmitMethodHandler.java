@@ -3,7 +3,8 @@ package net.minecraft.client.gui.screens.dialog.submit;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.client.gui.screens.dialog.DialogConnectionAccess;
+import net.minecraft.client.gui.screens.dialog.DialogScreen;
 import net.minecraft.server.dialog.submit.SubmitMethod;
 
 @FunctionalInterface
@@ -14,9 +15,9 @@ public interface SubmitMethodHandler<T extends SubmitMethod> {
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     interface Callback {
-        SubmitMethodHandler.Callback NOP = (clientPacketListener, map) -> {};
+        SubmitMethodHandler.Callback NOP = (dialogConnectionAccess, map, dialogScreen) -> {};
 
-        void run(ClientPacketListener clientPacketListener, Map<String, String> map);
+        void run(DialogConnectionAccess dialogConnectionAccess, Map<String, String> map, DialogScreen<?> dialogScreen);
     }
 }
 

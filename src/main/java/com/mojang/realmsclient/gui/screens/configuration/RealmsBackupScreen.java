@@ -261,7 +261,7 @@ public class RealmsBackupScreen extends RealmsScreen {
                             .setScreen(
                                 new RealmsLongRunningMcoTaskScreen(
                                     RealmsBackupScreen.this.lastScreen.getNewScreen(),
-                                    new RestoreTask(this.backup, RealmsBackupScreen.this.serverData.id, RealmsBackupScreen.this.lastScreen)
+                                    new RestoreTask(this.backup, RealmsBackupScreen.this.serverData, RealmsBackupScreen.this.lastScreen)
                                 )
                             )
                     )

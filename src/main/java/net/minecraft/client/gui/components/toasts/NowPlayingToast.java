@@ -4,6 +4,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
 import net.minecraft.client.color.ColorLerper;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -26,6 +27,8 @@ public class NowPlayingToast implements Toast {
     private static int musicNoteColorTick;
     private static long lastMusicNoteColorChange;
     private static int musicNoteColor = -1;
+    private boolean updateToast;
+    private double notificationDisplayTimeMultiplier;
     @Nullable
     private static String currentSong;
     private final Minecraft minecraft;
@@ -60,15 +63,28 @@ public class NowPlayingToast implements Toast {
         return string == null ? Component.empty() : Component.translatable(string.replace("/", "."));
     }
 
+    public void showToast(Options options) {
+        this.updateToast = true;
+        this.notificationDisplayTimeMultiplier = options.notificationDisplayTime().get();
+        this.setWantedVisibility(Toast.Visibility.SHOW);
+    }
+
     @Override
     public void update(ToastManager toastManager, long l) {
-        this.wantedVisibility = l < 5000.0 * toastManager.getNotificationDisplayTimeMultiplier() ? Toast.Visibility.SHOW : Toast.Visibility.HIDE;
-        tickMusicNotes();
+        if (this.updateToast) {
+            this.wantedVisibility = l < 5000.0 * this.notificationDisplayTimeMultiplier ? Toast.Visibility.SHOW : Toast.Visibility.HIDE;
+            tickMusicNotes();
+        }
     }
 
     @Override
     public void render(GuiGraphics guiGraphics, Font font, long l) {
         renderToast(guiGraphics, font);
+    }
+
+    @Override
+    public void onFinishedRendering() {
+        this.updateToast = false;
     }
 
     @Override

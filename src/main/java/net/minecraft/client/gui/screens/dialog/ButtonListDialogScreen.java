@@ -21,16 +21,19 @@ public abstract class ButtonListDialogScreen<T extends ButtonListDialog> extends
     public static final CommonButtonData DEFAULT_CANCEL_BUTTON_DATA = new CommonButtonData(CommonComponents.GUI_CANCEL, 200);
     public static final CommonButtonData DEFAULT_BACK_BUTTON_DATA = new CommonButtonData(CommonComponents.GUI_BACK, 200);
 
-    public ButtonListDialogScreen(@Nullable Screen screen, T buttonListDialog) {
-        super(screen, buttonListDialog);
+    public ButtonListDialogScreen(@Nullable Screen screen, T buttonListDialog, DialogConnectionAccess dialogConnectionAccess) {
+        super(screen, buttonListDialog, dialogConnectionAccess);
     }
 
-    protected void populateBodyElements(LinearLayout linearLayout, T buttonListDialog) {
-        List<Button> list = this.createListActions(buttonListDialog).map(clickAction -> this.createClickActionButton(clickAction).build()).toList();
+    protected void populateBodyElements(LinearLayout linearLayout, T buttonListDialog, DialogConnectionAccess dialogConnectionAccess) {
+        super.populateBodyElements(linearLayout, buttonListDialog, dialogConnectionAccess);
+        List<Button> list = this.createListActions(buttonListDialog, dialogConnectionAccess)
+            .map(clickAction -> this.createClickActionButton(clickAction).build())
+            .toList();
         linearLayout.addChild(packControlsIntoColumns(list, buttonListDialog.columns()));
     }
 
-    protected abstract Stream<ClickAction> createListActions(T buttonListDialog);
+    protected abstract Stream<ClickAction> createListActions(T buttonListDialog, DialogConnectionAccess dialogConnectionAccess);
 
     protected ClickAction createCancelAction(T buttonListDialog) {
         Optional<ClickEvent> optional = buttonListDialog.onCancel();
@@ -38,7 +41,8 @@ public abstract class ButtonListDialogScreen<T extends ButtonListDialog> extends
         return new ClickAction(bl ? DEFAULT_CANCEL_BUTTON_DATA : DEFAULT_BACK_BUTTON_DATA, optional);
     }
 
-    protected void updateHeaderAndFooter(HeaderAndFooterLayout headerAndFooterLayout, T buttonListDialog) {
+    protected void updateHeaderAndFooter(HeaderAndFooterLayout headerAndFooterLayout, T buttonListDialog, DialogConnectionAccess dialogConnectionAccess) {
+        super.updateHeaderAndFooter(headerAndFooterLayout, buttonListDialog, dialogConnectionAccess);
         headerAndFooterLayout.addToFooter(this.createClickActionButton(this.createCancelAction(buttonListDialog)).build());
     }
 }

@@ -24,6 +24,8 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class ExperienceOrb extends Entity {
     protected static final EntityDataAccessor<Integer> DATA_VALUE = SynchedEntityData.defineId(ExperienceOrb.class, EntityDataSerializers.INT);
@@ -50,17 +52,21 @@ public class ExperienceOrb extends Entity {
     public ExperienceOrb(Level level, Vec3 vec3, Vec3 vec32, int i) {
         this(EntityType.EXPERIENCE_ORB, level);
         this.setPos(vec3);
-        if (!this.level().isClientSide) {
-            this.setYRot((float)(this.random.nextDouble() * 360.0));
+        if (!level.isClientSide) {
+            this.setYRot(this.random.nextFloat() * 360.0F);
             Vec3 vec33 = new Vec3(
-                (this.random.nextDouble() * 0.2F - 0.1F) * 2.0, this.random.nextDouble() * 0.2 * 2.0, (this.random.nextDouble() * 0.2F - 0.1F) * 2.0
+                (this.random.nextDouble() * 0.2 - 0.1) * 2.0, this.random.nextDouble() * 0.2 * 2.0, (this.random.nextDouble() * 0.2 - 0.1) * 2.0
             );
             if (vec32.lengthSqr() > 0.0 && vec32.dot(vec33) < 0.0) {
                 vec33 = vec33.scale(-1.0);
             }
 
+            double d = this.getBoundingBox().getSize();
+            this.setPos(vec3.add(vec32.normalize().scale(d * 0.5)));
             this.setDeltaMovement(vec33);
-            this.setPos(vec3.add(vec32.normalize().scale(this.getBoundingBox().getSize() * 0.5)));
+            if (!level.noCollision(this.getBoundingBox())) {
+                this.unstuckIfPossible(d);
+            }
         }
 
         this.setValue(i);
@@ -68,6 +74,14 @@ public class ExperienceOrb extends Entity {
 
     public ExperienceOrb(EntityType<? extends ExperienceOrb> entityType, Level level) {
         super(entityType, level);
+    }
+
+    protected void unstuckIfPossible(double d) {
+        Vec3 vec3 = this.position().add(0.0, this.getBbHeight() / 2.0, 0.0);
+        VoxelShape voxelShape = Shapes.create(AABB.ofSize(vec3, d, d, d));
+        this.level()
+            .findFreePosition(this, voxelShape, vec3, this.getBbWidth(), this.getBbHeight(), this.getBbWidth())
+            .ifPresent(vec3x -> this.setPos(vec3x.add(0.0, -this.getBbHeight() / 2.0, 0.0)));
     }
 
     @Override

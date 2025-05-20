@@ -132,11 +132,6 @@ public class StatsScreen extends Screen {
         }
     }
 
-    @Override
-    public boolean isPauseScreen() {
-        return !this.isLoading;
-    }
-
     public void setActiveList(@Nullable ObjectSelectionList<?> objectSelectionList) {
         if (this.activeList != null) {
             this.removeWidget(this.activeList);

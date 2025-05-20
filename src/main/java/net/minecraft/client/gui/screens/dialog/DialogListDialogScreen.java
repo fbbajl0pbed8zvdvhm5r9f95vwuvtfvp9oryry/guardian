@@ -15,11 +15,11 @@ import net.minecraft.server.dialog.DialogListDialog;
 
 @Environment(EnvType.CLIENT)
 public class DialogListDialogScreen extends ButtonListDialogScreen<DialogListDialog> {
-    public DialogListDialogScreen(@Nullable Screen screen, DialogListDialog dialogListDialog) {
-        super(screen, dialogListDialog);
+    public DialogListDialogScreen(@Nullable Screen screen, DialogListDialog dialogListDialog, DialogConnectionAccess dialogConnectionAccess) {
+        super(screen, dialogListDialog, dialogConnectionAccess);
     }
 
-    protected Stream<ClickAction> createListActions(DialogListDialog dialogListDialog) {
+    protected Stream<ClickAction> createListActions(DialogListDialog dialogListDialog, DialogConnectionAccess dialogConnectionAccess) {
         return dialogListDialog.dialogs().stream().map(holder -> createDialogClickAction(dialogListDialog, (Holder<Dialog>)holder));
     }
 

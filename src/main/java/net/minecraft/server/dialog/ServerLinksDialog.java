@@ -12,7 +12,7 @@ public record ServerLinksDialog(CommonDialogData common, Optional<ClickEvent> on
                 CommonDialogData.MAP_CODEC.forGetter(ServerLinksDialog::common),
                 ClickEvent.CODEC.optionalFieldOf("on_cancel").forGetter(ServerLinksDialog::onCancel),
                 ExtraCodecs.POSITIVE_INT.optionalFieldOf("columns", 2).forGetter(ServerLinksDialog::columns),
-                ExtraCodecs.POSITIVE_INT.optionalFieldOf("button_width", 150).forGetter(ServerLinksDialog::buttonWidth)
+                WIDTH_CODEC.optionalFieldOf("button_width", 150).forGetter(ServerLinksDialog::buttonWidth)
             )
             .apply(instance, ServerLinksDialog::new)
     );

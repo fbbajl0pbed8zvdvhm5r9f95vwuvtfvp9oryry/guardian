@@ -15,7 +15,6 @@ import com.mojang.blaze3d.resource.RenderTargetDescriptor;
 import com.mojang.blaze3d.resource.ResourceHandle;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.SheetedDecalTextureGenerator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -30,7 +29,6 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectMap.Entry;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectListIterator;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
@@ -56,8 +54,13 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.renderer.chunk.CompiledSectionMesh;
 import net.minecraft.client.renderer.chunk.RenderRegionCache;
+import net.minecraft.client.renderer.chunk.SectionBuffers;
+import net.minecraft.client.renderer.chunk.SectionMesh;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
+import net.minecraft.client.renderer.chunk.TranslucencyPointOfView;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.resources.model.ModelBakery;
@@ -122,7 +125,6 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     private final SectionOcclusionGraph sectionOcclusionGraph = new SectionOcclusionGraph();
     private final ObjectArrayList<SectionRenderDispatcher.RenderSection> visibleSections = new ObjectArrayList<>(10000);
     private final ObjectArrayList<SectionRenderDispatcher.RenderSection> nearbyVisibleSections = new ObjectArrayList<>(50);
-    private final Set<BlockEntity> globalBlockEntities = Sets.newHashSet();
     @Nullable
     private ViewArea viewArea;
     private int ticks;
@@ -235,7 +237,6 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             }
 
             this.sectionRenderDispatcher = null;
-            this.globalBlockEntities.clear();
             this.sectionOcclusionGraph.waitAndReset(null);
             this.clearVisibleSections();
         }
@@ -269,11 +270,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 this.viewArea.releaseAllBuffers();
             }
 
-            this.sectionRenderDispatcher.blockUntilClear();
-            synchronized (this.globalBlockEntities) {
-                this.globalBlockEntities.clear();
-            }
-
+            this.sectionRenderDispatcher.clearCompileQueue();
             this.viewArea = new ViewArea(this.sectionRenderDispatcher, this.level, this.minecraft.options.getEffectiveRenderDistance(), this);
             this.sectionOcclusionGraph.waitAndReset(this.viewArea);
             this.clearVisibleSections();
@@ -319,7 +316,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         int i = 0;
 
         for (SectionRenderDispatcher.RenderSection renderSection : this.visibleSections) {
-            if (renderSection.getCompiled().hasRenderableLayers()) {
+            if (renderSection.getSectionMesh().hasRenderableLayers()) {
                 i++;
             }
         }
@@ -350,7 +347,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             this.worldBorderRenderer.invalidate();
         }
 
-        this.sectionRenderDispatcher.setCamera(vec3);
+        this.sectionRenderDispatcher.setCameraPosition(vec3);
         profilerFiller.popPush("cull");
         double d = Math.floor(vec3.x / 8.0);
         double e = Math.floor(vec3.y / 8.0);
@@ -589,9 +586,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 }
 
                 GpuBufferSlice[] gpuBufferSlices = RenderSystem.getDynamicUniforms().writeTransforms(list.toArray(new DynamicUniforms.Transform[0]));
-                this.renderSectionLayer(RenderType.solid(), gpuBufferSlices);
-                this.renderSectionLayer(RenderType.cutoutMipped(), gpuBufferSlices);
-                this.renderSectionLayer(RenderType.cutout(), gpuBufferSlices);
+                this.renderSectionLayer(ChunkSectionLayer.SOLID, gpuBufferSlices);
+                this.renderSectionLayer(ChunkSectionLayer.CUTOUT_MIPPED, gpuBufferSlices);
+                this.renderSectionLayer(ChunkSectionLayer.CUTOUT, gpuBufferSlices);
                 this.minecraft.gameRenderer.getLighting().setupFor(Lighting.Entry.LEVEL);
                 if (resourceHandle3 != null) {
                     resourceHandle3.get().copyDepthFrom(this.minecraft.getMainRenderTarget());
@@ -652,9 +649,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 }
 
                 profilerFiller.popPush("translucent");
-                this.renderSectionLayer(RenderType.translucent(), gpuBufferSlices);
+                this.renderSectionLayer(ChunkSectionLayer.TRANSLUCENT, gpuBufferSlices);
                 profilerFiller.popPush("string");
-                this.renderSectionLayer(RenderType.tripwire(), gpuBufferSlices);
+                this.renderSectionLayer(ChunkSectionLayer.TRIPWIRE, gpuBufferSlices);
                 if (bl) {
                     this.renderBlockOutline(camera, bufferSource, poseStack, true);
                 }
@@ -805,7 +802,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         double g = vec3.z();
 
         for (SectionRenderDispatcher.RenderSection renderSection : this.visibleSections) {
-            List<BlockEntity> list = renderSection.getCompiled().getRenderableBlockEntities();
+            List<BlockEntity> list = renderSection.getSectionMesh().getRenderableBlockEntities();
             if (!list.isEmpty()) {
                 for (BlockEntity blockEntity : list) {
                     BlockPos blockPos = blockEntity.getBlockPos();
@@ -833,8 +830,13 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             }
         }
 
-        synchronized (this.globalBlockEntities) {
-            for (BlockEntity blockEntity2 : this.globalBlockEntities) {
+        Iterator<BlockEntity> iterator = this.level.getGloballyRenderedBlockEntities().iterator();
+
+        while (iterator.hasNext()) {
+            BlockEntity blockEntity2 = iterator.next();
+            if (blockEntity2.isRemoved()) {
+                iterator.remove();
+            } else {
                 BlockPos blockPos2 = blockEntity2.getBlockPos();
                 poseStack.pushPose();
                 poseStack.translate(blockPos2.getX() - d, blockPos2.getY() - e, blockPos2.getZ() - g);
@@ -915,7 +917,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             BlockPos blockPos = BlockPos.containing(vec3);
             boolean bl = !blockPos.equals(this.lastTranslucentSortBlockPos);
             Profiler.get().push("translucent_sort");
-            SectionRenderDispatcher.TranslucencyPointOfView translucencyPointOfView = new SectionRenderDispatcher.TranslucencyPointOfView();
+            TranslucencyPointOfView translucencyPointOfView = new TranslucencyPointOfView();
 
             for (SectionRenderDispatcher.RenderSection renderSection : this.nearbyVisibleSections) {
                 this.scheduleResort(renderSection, translucencyPointOfView, vec3, bl, true);
@@ -935,36 +937,31 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     }
 
     private void scheduleResort(
-        SectionRenderDispatcher.RenderSection renderSection,
-        SectionRenderDispatcher.TranslucencyPointOfView translucencyPointOfView,
-        Vec3 vec3,
-        boolean bl,
-        boolean bl2
+        SectionRenderDispatcher.RenderSection renderSection, TranslucencyPointOfView translucencyPointOfView, Vec3 vec3, boolean bl, boolean bl2
     ) {
         translucencyPointOfView.set(vec3, renderSection.getSectionNode());
-        boolean bl3 = !translucencyPointOfView.equals(renderSection.pointOfView.get());
+        boolean bl3 = renderSection.getSectionMesh().isDifferentPointOfView(translucencyPointOfView);
         boolean bl4 = bl && (translucencyPointOfView.isAxisAligned() || bl2);
         if ((bl4 || bl3) && !renderSection.transparencyResortingScheduled() && renderSection.hasTranslucentGeometry()) {
             renderSection.resortTransparency(this.sectionRenderDispatcher);
         }
     }
 
-    private void renderSectionLayer(RenderType renderType, GpuBufferSlice[] gpuBufferSlices) {
+    private void renderSectionLayer(ChunkSectionLayer chunkSectionLayer, GpuBufferSlice[] gpuBufferSlices) {
         RenderSystem.assertOnRenderThread();
-        Zone zone = Profiler.get().zone(() -> "render_" + renderType.name);
-        zone.addText(renderType::toString);
-        boolean bl = renderType != RenderType.translucent();
+        Zone zone = Profiler.get().zone(() -> "render_" + chunkSectionLayer.label());
+        boolean bl = chunkSectionLayer != ChunkSectionLayer.TRANSLUCENT;
         ObjectListIterator<SectionRenderDispatcher.RenderSection> objectListIterator = this.visibleSections.listIterator(bl ? 0 : this.visibleSections.size());
-        renderType.setupRenderState();
-        RenderPipeline renderPipeline = renderType.getRenderPipeline();
+        RenderPipeline renderPipeline = chunkSectionLayer.pipeline();
         ArrayList<RenderPass.Draw> arrayList = new ArrayList<>();
-        RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(renderType.mode());
+        RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(renderPipeline.getVertexFormatMode());
         int i = 0;
 
         while (bl ? objectListIterator.hasNext() : objectListIterator.hasPrevious()) {
             SectionRenderDispatcher.RenderSection renderSection = bl ? objectListIterator.next() : objectListIterator.previous();
-            SectionRenderDispatcher.SectionBuffers sectionBuffers = renderSection.getBuffers(renderType);
-            if (!renderSection.getCompiled().isEmpty(renderType) && sectionBuffers != null) {
+            SectionMesh sectionMesh = renderSection.getSectionMesh();
+            SectionBuffers sectionBuffers = sectionMesh.getBuffers(chunkSectionLayer);
+            if (sectionBuffers != null) {
                 GpuBuffer gpuBuffer;
                 VertexFormat.IndexType indexType;
                 if (sectionBuffers.getIndexBuffer() == null) {
@@ -996,31 +993,25 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
         GpuBuffer gpuBuffer3 = i == 0 ? null : autoStorageIndexBuffer.getBuffer(i);
         VertexFormat.IndexType indexType3 = i == 0 ? null : autoStorageIndexBuffer.type();
+        RenderTarget renderTarget = chunkSectionLayer.outputTarget();
 
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .createCommandEncoder()
                 .createRenderPass(
-                    () -> "Section layers for " + renderType.getName(),
-                    renderType.getRenderTarget().getColorTextureView(),
+                    () -> "Section layers for " + chunkSectionLayer.label(),
+                    renderTarget.getColorTextureView(),
                     OptionalInt.empty(),
-                    renderType.getRenderTarget().getDepthTextureView(),
+                    renderTarget.getDepthTextureView(),
                     OptionalDouble.empty()
                 )) {
             renderPass.setPipeline(renderPipeline);
             RenderSystem.bindDefaultUniforms(renderPass);
-
-            for (int j = 0; j < 12; j++) {
-                GpuTextureView gpuTextureView = RenderSystem.getShaderTexture(j);
-                if (gpuTextureView != null) {
-                    renderPass.bindSampler("Sampler" + j, gpuTextureView);
-                }
-            }
-
+            renderPass.bindSampler("Sampler0", chunkSectionLayer.textureView());
+            renderPass.bindSampler("Sampler2", this.minecraft.gameRenderer.lightTexture().getTextureView());
             renderPass.drawMultipleIndexed(arrayList, gpuBuffer3, indexType3, List.of("DynamicTransforms"));
         }
 
         zone.close();
-        renderType.clearRenderState();
     }
 
     public void endFrame() {
@@ -1122,7 +1113,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         List<SectionRenderDispatcher.RenderSection> list = Lists.newArrayList();
 
         for (SectionRenderDispatcher.RenderSection renderSection : this.visibleSections) {
-            if (renderSection.isDirty() && renderSection.hasAllNeighbors()) {
+            if (renderSection.isDirty() && (renderSection.getSectionMesh() != CompiledSectionMesh.UNCOMPILED || renderSection.hasAllNeighbors())) {
                 boolean bl = false;
                 if (this.minecraft.options.prioritizeChunkUpdates().get() == PrioritizeChunkUpdates.NEARBY) {
                     BlockPos blockPos2 = SectionPos.of(renderSection.getSectionNode()).center();
@@ -1147,7 +1138,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         profilerFiller.popPush("schedule_async_compile");
 
         for (SectionRenderDispatcher.RenderSection renderSection2 : list) {
-            renderSection2.rebuildSectionAsync(this.sectionRenderDispatcher, renderRegionCache);
+            renderSection2.rebuildSectionAsync(renderRegionCache);
             renderSection2.setNotDirty();
         }
 
@@ -1322,13 +1313,6 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         this.cloudRenderer.markForRebuild();
     }
 
-    public void updateGlobalBlockEntities(Collection<BlockEntity> collection, Collection<BlockEntity> collection2) {
-        synchronized (this.globalBlockEntities) {
-            this.globalBlockEntities.removeAll(collection);
-            this.globalBlockEntities.addAll(collection2);
-        }
-    }
-
     public static int getLightColor(BlockAndTintGetter blockAndTintGetter, BlockPos blockPos) {
         return getLightColor(LevelRenderer.BrightnessGetter.DEFAULT, blockAndTintGetter, blockAndTintGetter.getBlockState(blockPos), blockPos);
     }
@@ -1353,7 +1337,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
     public boolean isSectionCompiled(BlockPos blockPos) {
         SectionRenderDispatcher.RenderSection renderSection = this.viewArea.getRenderSectionAt(blockPos);
-        return renderSection != null && renderSection.compiled.get() != SectionRenderDispatcher.CompiledSection.UNCOMPILED;
+        return renderSection != null && renderSection.sectionMesh.get() != CompiledSectionMesh.UNCOMPILED;
     }
 
     @Nullable

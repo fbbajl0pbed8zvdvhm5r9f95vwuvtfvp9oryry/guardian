@@ -1,8 +1,6 @@
 package net.minecraft.client.renderer.chunk;
 
 import com.google.common.collect.ImmutableMap;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -11,6 +9,7 @@ import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -21,25 +20,26 @@ import net.minecraft.world.level.chunk.PalettedContainer;
 import net.minecraft.world.level.levelgen.DebugLevelSource;
 
 @Environment(EnvType.CLIENT)
-class RenderChunk {
+class SectionCopy {
     private final Map<BlockPos, BlockEntity> blockEntities;
     @Nullable
-    private final List<PalettedContainer<BlockState>> sections;
+    private final PalettedContainer<BlockState> section;
     private final boolean debug;
-    private final LevelChunk wrapped;
+    private final LevelHeightAccessor levelHeightAccessor;
 
-    RenderChunk(LevelChunk levelChunk) {
-        this.wrapped = levelChunk;
+    SectionCopy(LevelChunk levelChunk, int i) {
+        this.levelHeightAccessor = levelChunk;
         this.debug = levelChunk.getLevel().isDebug();
         this.blockEntities = ImmutableMap.copyOf(levelChunk.getBlockEntities());
         if (levelChunk instanceof EmptyLevelChunk) {
-            this.sections = null;
+            this.section = null;
         } else {
             LevelChunkSection[] levelChunkSections = levelChunk.getSections();
-            this.sections = new ArrayList<>(levelChunkSections.length);
-
-            for (LevelChunkSection levelChunkSection : levelChunkSections) {
-                this.sections.add(levelChunkSection.hasOnlyAir() ? null : levelChunkSection.getStates().copy());
+            if (i >= 0 && i < levelChunkSections.length) {
+                LevelChunkSection levelChunkSection = levelChunkSections[i];
+                this.section = levelChunkSection.hasOnlyAir() ? null : levelChunkSection.getStates().copy();
+            } else {
+                this.section = null;
             }
         }
     }
@@ -65,24 +65,16 @@ class RenderChunk {
 
             return blockState == null ? Blocks.AIR.defaultBlockState() : blockState;
         } else {
-            if (this.sections == null) {
+            if (this.section == null) {
                 return Blocks.AIR.defaultBlockState();
             }
 
             try {
-                int l = this.wrapped.getSectionIndex(j);
-                if (l >= 0 && l < this.sections.size()) {
-                    PalettedContainer<BlockState> palettedContainer = this.sections.get(l);
-                    if (palettedContainer != null) {
-                        return palettedContainer.get(i & 15, j & 15, k & 15);
-                    }
-                }
-
-                return Blocks.AIR.defaultBlockState();
+                return this.section.get(i & 15, j & 15, k & 15);
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.forThrowable(throwable, "Getting block state");
                 CrashReportCategory crashReportCategory = crashReport.addCategory("Block being got");
-                crashReportCategory.setDetail("Location", () -> CrashReportCategory.formatLocation(this.wrapped, i, j, k));
+                crashReportCategory.setDetail("Location", () -> CrashReportCategory.formatLocation(this.levelHeightAccessor, i, j, k));
                 throw new ReportedException(crashReport);
             }
         }

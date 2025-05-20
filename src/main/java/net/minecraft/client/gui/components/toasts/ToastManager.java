@@ -150,7 +150,7 @@ public class ToastManager {
     public void showNowPlayingToast() {
         if (this.nowPlayingToast != null) {
             this.nowPlayingToast.resetToast();
-            this.nowPlayingToast.getToast().setWantedVisibility(Toast.Visibility.SHOW);
+            this.nowPlayingToast.getToast().showToast(this.minecraft.options);
         }
     }
 
@@ -187,7 +187,7 @@ public class ToastManager {
         Toast.Visibility visibility;
         private long fullyVisibleFor;
         private float visiblePortion;
-        private boolean hasFinishedRendering;
+        protected boolean hasFinishedRendering;
 
         ToastInstance(final T toast, final int i, final int j) {
             this.toast = toast;
@@ -243,14 +243,20 @@ public class ToastManager {
                 this.visibility = visibility;
             }
 
+            boolean bl = this.hasFinishedRendering;
             this.hasFinishedRendering = this.visibility == Toast.Visibility.HIDE && l - this.animationStartTime > 600L;
+            if (this.hasFinishedRendering && !bl) {
+                this.toast.onFinishedRendering();
+            }
         }
 
         public void render(GuiGraphics guiGraphics, int i) {
-            guiGraphics.pose().pushMatrix();
-            guiGraphics.pose().translate(this.toast.xPos(i, this.visiblePortion), this.toast.yPos(this.firstSlotIndex));
-            this.toast.render(guiGraphics, ToastManager.this.minecraft.font, this.fullyVisibleFor);
-            guiGraphics.pose().popMatrix();
+            if (!this.hasFinishedRendering) {
+                guiGraphics.pose().pushMatrix();
+                guiGraphics.pose().translate(this.toast.xPos(i, this.visiblePortion), this.toast.yPos(this.firstSlotIndex));
+                this.toast.render(guiGraphics, ToastManager.this.minecraft.font, this.fullyVisibleFor);
+                guiGraphics.pose().popMatrix();
+            }
         }
     }
 }

@@ -6,7 +6,6 @@ import java.util.function.Consumer;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.layouts.LayoutElement;
 import net.minecraft.client.gui.screens.Screen;
@@ -18,12 +17,10 @@ import net.minecraft.server.dialog.InputFormDialog;
 @Environment(EnvType.CLIENT)
 public class InputFormControlSet {
     public static final String ACTION_KEY = "action";
-    private final Minecraft minecraft;
     private final Screen screen;
     private final Map<String, Supplier<String>> valueGetters = new HashMap<>();
 
-    public InputFormControlSet(Minecraft minecraft, Screen screen) {
-        this.minecraft = minecraft;
+    public InputFormControlSet(Screen screen) {
         this.screen = screen;
     }
 
@@ -35,14 +32,16 @@ public class InputFormControlSet {
         });
     }
 
-    public Button.Builder createActionButton(InputFormDialog.SubmitAction submitAction) {
+    public Button.Builder createActionButton(
+        InputFormDialog.SubmitAction submitAction, DialogConnectionAccess dialogConnectionAccess, DialogScreen<?> dialogScreen
+    ) {
         SubmitMethodHandler.Callback callback = SubmitMethodHandlers.createCallback(submitAction.method());
         return DialogScreen.createDialogButton(submitAction.buttonData(), button -> {
             Map<String, String> map = new HashMap<>(this.valueGetters.size());
             this.valueGetters.forEach((string, supplier) -> map.put(string, supplier.get()));
             map.put("action", submitAction.id());
-            callback.run(this.minecraft.player.connection, map);
-            this.screen.onClose();
+            callback.run(dialogConnectionAccess, map, dialogScreen);
+            dialogScreen.onClose();
         });
     }
 }

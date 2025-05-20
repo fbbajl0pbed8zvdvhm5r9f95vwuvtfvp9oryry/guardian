@@ -2,6 +2,7 @@ package net.minecraft.client.model;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.animation.KeyframeAnimation;
 import net.minecraft.client.animation.definitions.FrogAnimation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -26,9 +27,21 @@ public class FrogModel extends EntityModel<FrogRenderState> {
     private final ModelPart leftLeg = this.root.getChild("left_leg");
     private final ModelPart rightLeg = this.root.getChild("right_leg");
     private final ModelPart croakingBody = this.body.getChild("croaking_body");
+    private final KeyframeAnimation jumpAnimation;
+    private final KeyframeAnimation croakAnimation;
+    private final KeyframeAnimation tongueAnimation;
+    private final KeyframeAnimation swimAnimation;
+    private final KeyframeAnimation walkAnimation;
+    private final KeyframeAnimation idleWaterAnimation;
 
     public FrogModel(ModelPart modelPart) {
         super(modelPart.getChild("root"));
+        this.jumpAnimation = FrogAnimation.FROG_JUMP.bake(modelPart);
+        this.croakAnimation = FrogAnimation.FROG_CROAK.bake(modelPart);
+        this.tongueAnimation = FrogAnimation.FROG_TONGUE.bake(modelPart);
+        this.swimAnimation = FrogAnimation.FROG_SWIM.bake(modelPart);
+        this.walkAnimation = FrogAnimation.FROG_WALK.bake(modelPart);
+        this.idleWaterAnimation = FrogAnimation.FROG_IDLE_WATER.bake(modelPart);
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -89,16 +102,16 @@ public class FrogModel extends EntityModel<FrogRenderState> {
 
     public void setupAnim(FrogRenderState frogRenderState) {
         super.setupAnim(frogRenderState);
-        this.animate(frogRenderState.jumpAnimationState, FrogAnimation.FROG_JUMP, frogRenderState.ageInTicks);
-        this.animate(frogRenderState.croakAnimationState, FrogAnimation.FROG_CROAK, frogRenderState.ageInTicks);
-        this.animate(frogRenderState.tongueAnimationState, FrogAnimation.FROG_TONGUE, frogRenderState.ageInTicks);
+        this.jumpAnimation.apply(frogRenderState.jumpAnimationState, frogRenderState.ageInTicks);
+        this.croakAnimation.apply(frogRenderState.croakAnimationState, frogRenderState.ageInTicks);
+        this.tongueAnimation.apply(frogRenderState.tongueAnimationState, frogRenderState.ageInTicks);
         if (frogRenderState.isSwimming) {
-            this.animateWalk(FrogAnimation.FROG_SWIM, frogRenderState.walkAnimationPos, frogRenderState.walkAnimationSpeed, 1.0F, 2.5F);
+            this.swimAnimation.applyWalk(frogRenderState.walkAnimationPos, frogRenderState.walkAnimationSpeed, 1.0F, 2.5F);
         } else {
-            this.animateWalk(FrogAnimation.FROG_WALK, frogRenderState.walkAnimationPos, frogRenderState.walkAnimationSpeed, 1.5F, 2.5F);
+            this.walkAnimation.applyWalk(frogRenderState.walkAnimationPos, frogRenderState.walkAnimationSpeed, 1.5F, 2.5F);
         }
 
-        this.animate(frogRenderState.swimIdleAnimationState, FrogAnimation.FROG_IDLE_WATER, frogRenderState.ageInTicks);
+        this.idleWaterAnimation.apply(frogRenderState.swimIdleAnimationState, frogRenderState.ageInTicks);
         this.croakingBody.visible = frogRenderState.croakAnimationState.isStarted();
     }
 }

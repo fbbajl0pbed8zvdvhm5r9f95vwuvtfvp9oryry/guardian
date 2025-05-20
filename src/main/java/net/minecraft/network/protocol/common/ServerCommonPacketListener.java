@@ -12,5 +12,7 @@ public interface ServerCommonPacketListener extends ServerCookiePacketListener {
     void handleResourcePackResponse(ServerboundResourcePackPacket serverboundResourcePackPacket);
 
     void handleClientInformation(ServerboundClientInformationPacket serverboundClientInformationPacket);
+
+    void handleCustomClickAction(ServerboundCustomClickActionPacket serverboundCustomClickActionPacket);
 }
 

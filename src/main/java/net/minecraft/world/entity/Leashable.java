@@ -14,6 +14,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.protocol.game.ClientboundSetEntityLinkPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
@@ -157,6 +159,7 @@ public interface Leashable {
                 double d = entity.leashDistanceTo(entity2);
                 entity.whenLeashedTo(entity2);
                 if (d > entity.leashSnapDistance()) {
+                    serverLevel.playSound(null, entity2, SoundEvents.LEAD_BREAK, SoundSource.NEUTRAL, 1.0F, 1.0F);
                     entity.leashTooFarBehaviour();
                 } else if (d > entity.leashElasticDistance() - entity2.getBbWidth() - entity.getBbWidth()
                     && entity.checkElasticInteractions(entity2, leashData)) {

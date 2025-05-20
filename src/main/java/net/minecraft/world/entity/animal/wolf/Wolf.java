@@ -263,8 +263,8 @@ public class Wolf extends TamableAnimal implements NeutralMob {
         if (spawnGroupData instanceof Wolf.WolfPackData wolfPackData) {
             this.setVariant(wolfPackData.type);
         } else {
-            Optional<? extends Holder<WolfVariant>> optional = WolfVariants.selectVariantToSpawn(
-                this.random, this.registryAccess(), SpawnContext.create(serverLevelAccessor, this.blockPosition())
+            Optional<? extends Holder<WolfVariant>> optional = VariantUtils.selectVariantToSpawn(
+                SpawnContext.create(serverLevelAccessor, this.blockPosition()), Registries.WOLF_VARIANT
             );
             if (optional.isPresent()) {
                 this.setVariant((Holder<WolfVariant>)optional.get());
@@ -272,7 +272,7 @@ public class Wolf extends TamableAnimal implements NeutralMob {
             }
         }
 
-        this.setSoundVariant(WolfSoundVariants.pickRandomSoundVariant(this.registryAccess(), this.random));
+        this.setSoundVariant(WolfSoundVariants.pickRandomSoundVariant(this.registryAccess(), serverLevelAccessor.getRandom()));
         return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
     }
 

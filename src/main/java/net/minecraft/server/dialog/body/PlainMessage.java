@@ -5,14 +5,14 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
-import net.minecraft.util.ExtraCodecs;
+import net.minecraft.server.dialog.Dialog;
 
 public record PlainMessage(Component contents, int width) implements DialogBody {
     public static final int DEFAULT_WIDTH = 200;
     public static final MapCodec<PlainMessage> MAP_CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
                 ComponentSerialization.CODEC.fieldOf("contents").forGetter(PlainMessage::contents),
-                ExtraCodecs.POSITIVE_INT.optionalFieldOf("width", 200).forGetter(PlainMessage::width)
+                Dialog.WIDTH_CODEC.optionalFieldOf("width", 200).forGetter(PlainMessage::width)
             )
             .apply(instance, PlainMessage::new)
     );

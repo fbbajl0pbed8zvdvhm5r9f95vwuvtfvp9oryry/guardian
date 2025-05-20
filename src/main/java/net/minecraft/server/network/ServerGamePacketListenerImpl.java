@@ -98,7 +98,6 @@ import net.minecraft.network.protocol.game.ServerboundContainerButtonClickPacket
 import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
 import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
 import net.minecraft.network.protocol.game.ServerboundContainerSlotStateChangedPacket;
-import net.minecraft.network.protocol.game.ServerboundCustomClickActionPacket;
 import net.minecraft.network.protocol.game.ServerboundDebugSampleSubscriptionPacket;
 import net.minecraft.network.protocol.game.ServerboundEditBookPacket;
 import net.minecraft.network.protocol.game.ServerboundEntityTagQueryPacket;
@@ -2107,12 +2106,6 @@ public class ServerGamePacketListenerImpl
         }
 
         this.receivedMovementThisTick = false;
-    }
-
-    @Override
-    public void handleCustomClickAction(ServerboundCustomClickActionPacket serverboundCustomClickActionPacket) {
-        PacketUtils.ensureRunningOnSameThread(serverboundCustomClickActionPacket, this, this.player.level());
-        this.server.handleCustomClickAction(serverboundCustomClickActionPacket.id(), serverboundCustomClickActionPacket.payload());
     }
 
     private void handlePlayerKnownMovement(Vec3 vec3) {
