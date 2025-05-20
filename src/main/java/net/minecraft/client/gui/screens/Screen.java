@@ -8,6 +8,7 @@ import java.net.URI;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 import javax.annotation.Nullable;
@@ -34,11 +35,13 @@ import net.minecraft.client.gui.narration.ScreenNarrationCollector;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.navigation.ScreenDirection;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import net.minecraft.network.protocol.game.ServerboundCustomClickActionPacket;
+import net.minecraft.network.protocol.common.ServerboundCustomClickActionPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.Music;
 import net.minecraft.world.item.Item;
@@ -245,17 +248,35 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
                 this.insertText(style.getInsertion(), false);
             }
         } else if (clickEvent != null) {
-            return this.handleClickEvent(clickEvent);
+            this.handleClickEvent(this.minecraft, clickEvent);
+            return true;
         }
 
         return false;
     }
 
-    protected boolean handleClickEvent(ClickEvent clickEvent) {
-        return defaultHandleClickEvent(clickEvent, this.minecraft, this);
+    protected void handleClickEvent(Minecraft minecraft, ClickEvent clickEvent) {
+        defaultHandleGameClickEvent(clickEvent, minecraft, this);
     }
 
-    protected static boolean defaultHandleClickEvent(ClickEvent clickEvent, Minecraft minecraft, @Nullable Screen screen) {
+    protected static void defaultHandleGameClickEvent(ClickEvent clickEvent, Minecraft minecraft, @Nullable Screen screen) {
+        LocalPlayer localPlayer = Objects.requireNonNull(minecraft.player, "Player not available");
+        switch (clickEvent) {
+            case ClickEvent.RunCommand(String string):
+                clickCommandAction(localPlayer, string, screen);
+                break;
+            case ClickEvent.ShowDialog showDialog:
+                localPlayer.openDialog(showDialog.dialog());
+                break;
+            case ClickEvent.Custom custom:
+                localPlayer.connection.send(new ServerboundCustomClickActionPacket(custom.id(), custom.payload()));
+                break;
+            default:
+                defaultHandleClickEvent(clickEvent, minecraft, screen);
+        }
+    }
+
+    protected static void defaultHandleClickEvent(ClickEvent clickEvent, Minecraft minecraft, @Nullable Screen screen) {
         switch (clickEvent) {
             case ClickEvent.OpenUrl(URI uRI):
                 clickUrlAction(minecraft, screen, uRI);
@@ -268,23 +289,12 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
                     screen.insertText(string, true);
                 }
                 break;
-            case ClickEvent.RunCommand(String string2):
-                clickCommandAction(minecraft, string2, false);
-                break;
-            case ClickEvent.ShowDialog showDialog:
-                minecraft.player.openDialog(showDialog.dialog());
-                break;
-            case ClickEvent.Custom custom:
-                minecraft.player.connection.send(new ServerboundCustomClickActionPacket(custom.id(), custom.payload()));
-                break;
-            case ClickEvent.CopyToClipboard(String string3):
-                minecraft.keyboardHandler.setClipboard(string3);
+            case ClickEvent.CopyToClipboard(String string2):
+                minecraft.keyboardHandler.setClipboard(string2);
                 break;
             default:
                 LOGGER.error("Don't know how to handle {}", clickEvent);
         }
-
-        return true;
     }
 
     protected static boolean clickUrlAction(Minecraft minecraft, @Nullable Screen screen, URI uRI) {
@@ -307,12 +317,8 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         return true;
     }
 
-    protected static void clickCommandAction(Minecraft minecraft, String string, boolean bl) {
-        if (string.startsWith("/")) {
-            string = string.substring(1);
-        }
-
-        minecraft.player.connection.sendUnattendedCommand(string, bl);
+    protected static void clickCommandAction(LocalPlayer localPlayer, String string, @Nullable Screen screen) {
+        localPlayer.connection.sendUnattendedCommand(Commands.trimOptionalPrefix(string), screen);
     }
 
     public final void init(Minecraft minecraft, int i, int j) {

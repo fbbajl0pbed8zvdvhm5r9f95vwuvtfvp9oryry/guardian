@@ -56,7 +56,7 @@ public class LeashFenceKnotEntity extends BlockAttachedEntity {
 
     @Override
     public void dropItem(ServerLevel serverLevel, @Nullable Entity entity) {
-        this.playSound(SoundEvents.LEASH_KNOT_BREAK, 1.0F, 1.0F);
+        this.playSound(SoundEvents.LEAD_UNTIED, 1.0F, 1.0F);
     }
 
     @Override
@@ -104,6 +104,7 @@ public class LeashFenceKnotEntity extends BlockAttachedEntity {
         }
 
         this.gameEvent(GameEvent.BLOCK_ATTACH, player);
+        this.playSound(SoundEvents.LEAD_TIED);
         return InteractionResult.SUCCESS;
     }
 
@@ -138,7 +139,7 @@ public class LeashFenceKnotEntity extends BlockAttachedEntity {
     }
 
     public void playPlacementSound() {
-        this.playSound(SoundEvents.LEASH_KNOT_PLACE, 1.0F, 1.0F);
+        this.playSound(SoundEvents.LEAD_TIED, 1.0F, 1.0F);
     }
 
     @Override

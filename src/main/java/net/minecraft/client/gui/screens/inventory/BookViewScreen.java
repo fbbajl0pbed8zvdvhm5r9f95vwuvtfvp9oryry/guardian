@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screens.inventory;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -9,6 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.ClickEvent;
@@ -199,15 +201,18 @@ public class BookViewScreen extends Screen {
     }
 
     @Override
-    protected boolean handleClickEvent(ClickEvent clickEvent) {
-        return switch (clickEvent) {
-            case ClickEvent.ChangePage(int i) -> this.forcePage(i - 1);
-            case ClickEvent.RunCommand(String string) -> {
-                clickCommandAction(this.minecraft, string, true);
-                yield true;
-            }
-            default -> defaultHandleClickEvent(clickEvent, this.minecraft, this);
-        };
+    protected void handleClickEvent(Minecraft minecraft, ClickEvent clickEvent) {
+        LocalPlayer localPlayer = Objects.requireNonNull(minecraft.player, "Player not available");
+        switch (clickEvent) {
+            case ClickEvent.ChangePage(int i):
+                this.forcePage(i - 1);
+                break;
+            case ClickEvent.RunCommand(String string):
+                clickCommandAction(localPlayer, string, null);
+                break;
+            default:
+                defaultHandleGameClickEvent(clickEvent, minecraft, this);
+        }
     }
 
     protected void closeScreen() {

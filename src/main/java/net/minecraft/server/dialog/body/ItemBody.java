@@ -15,8 +15,8 @@ public record ItemBody(ItemStack item, Optional<PlainMessage> description, boole
                 PlainMessage.CODEC.optionalFieldOf("description").forGetter(ItemBody::description),
                 Codec.BOOL.optionalFieldOf("show_decorations", true).forGetter(ItemBody::showDecorations),
                 Codec.BOOL.optionalFieldOf("show_tooltip", true).forGetter(ItemBody::showTooltip),
-                ExtraCodecs.POSITIVE_INT.optionalFieldOf("width", 16).forGetter(ItemBody::width),
-                ExtraCodecs.POSITIVE_INT.optionalFieldOf("height", 16).forGetter(ItemBody::height)
+                ExtraCodecs.intRange(1, 256).optionalFieldOf("width", 16).forGetter(ItemBody::width),
+                ExtraCodecs.intRange(1, 256).optionalFieldOf("height", 16).forGetter(ItemBody::height)
             )
             .apply(instance, ItemBody::new)
     );

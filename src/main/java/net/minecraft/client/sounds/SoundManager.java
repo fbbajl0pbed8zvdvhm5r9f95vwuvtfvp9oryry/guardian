@@ -59,8 +59,8 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
     private final SoundEngine soundEngine;
     private final Map<ResourceLocation, Resource> soundCache = new HashMap<>();
 
-    public SoundManager(Options options) {
-        this.soundEngine = new SoundEngine(this, options, ResourceProvider.fromMap(this.soundCache));
+    public SoundManager(Options options, MusicManager musicManager) {
+        this.soundEngine = new SoundEngine(musicManager, this, options, ResourceProvider.fromMap(this.soundCache));
     }
 
     protected SoundManager.Preparations prepare(ResourceManager resourceManager, ProfilerFiller profilerFiller) {
@@ -151,8 +151,8 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
         this.soundEngine.queueTickingSound(tickableSoundInstance);
     }
 
-    public void play(SoundInstance soundInstance) {
-        this.soundEngine.play(soundInstance);
+    public SoundEngine.PlayResult play(SoundInstance soundInstance) {
+        return this.soundEngine.play(soundInstance);
     }
 
     public void playDelayed(SoundInstance soundInstance, int i) {
@@ -187,8 +187,8 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
         this.soundEngine.resume();
     }
 
-    public void updateSourceVolume(SoundSource soundSource, float f) {
-        this.soundEngine.updateCategoryVolume(soundSource, f);
+    public void updateSourceVolume(SoundSource soundSource) {
+        this.soundEngine.updateCategoryVolume(soundSource);
     }
 
     public void stop(SoundInstance soundInstance) {

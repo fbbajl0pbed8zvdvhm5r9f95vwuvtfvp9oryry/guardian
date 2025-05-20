@@ -23,7 +23,7 @@ import net.minecraft.network.chat.Component;
 
 @Environment(EnvType.CLIENT)
 class RealmsWorldsTab extends GridLayoutTab implements RealmsConfigurationTab {
-    private static final Component TITLE = Component.translatable("mco.configure.worlds.title");
+    static final Component TITLE = Component.translatable("mco.configure.worlds.title");
     private final RealmsConfigureWorldScreen configurationScreen;
     private final Minecraft minecraft;
     private RealmsServer serverData;
@@ -99,11 +99,11 @@ class RealmsWorldsTab extends GridLayoutTab implements RealmsConfigurationTab {
     private void templateSelectionCallback(@Nullable WorldTemplate worldTemplate) {
         if (worldTemplate != null && WorldTemplate.WorldTemplateType.MINIGAME == worldTemplate.type) {
             this.configurationScreen.stateChanged();
+            RealmsConfigureWorldScreen realmsConfigureWorldScreen = this.configurationScreen.getNewScreen();
             this.minecraft
                 .setScreen(
                     new RealmsLongRunningMcoTaskScreen(
-                        this.configurationScreen.getLastScreen(),
-                        new SwitchMinigameTask(this.serverData.id, worldTemplate, this.configurationScreen.getNewScreen())
+                        realmsConfigureWorldScreen, new SwitchMinigameTask(this.serverData.id, worldTemplate, realmsConfigureWorldScreen)
                     )
                 );
         } else {
@@ -188,14 +188,10 @@ class RealmsWorldsTab extends GridLayoutTab implements RealmsConfigurationTab {
                         this.configurationScreen.stateChanged();
                         this.minecraft
                             .setScreen(
-                                new RealmsLongRunningMcoTaskScreen(
-                                    this.configurationScreen.getLastScreen(),
-                                    new SwitchSlotTask(
-                                        realmsServer.id,
-                                        i,
-                                        () -> this.minecraft.execute(() -> this.minecraft.setScreen(this.configurationScreen.getNewScreen()))
-                                    )
-                                )
+                                new RealmsLongRunningMcoTaskScreen(this.configurationScreen.getNewScreen(), new SwitchSlotTask(realmsServer.id, i, () -> {
+                                    realmsServer.activeSlot = i;
+                                    this.minecraft.execute(() -> this.minecraft.setScreen(this.configurationScreen.getNewScreenWithKnownData(realmsServer)));
+                                }))
                             );
                     }
                 )

@@ -11,11 +11,12 @@ import net.minecraft.server.dialog.SimpleDialog;
 
 @Environment(EnvType.CLIENT)
 public class SimpleDialogScreen<T extends SimpleDialog> extends DialogScreen<T> {
-    public SimpleDialogScreen(@Nullable Screen screen, T simpleDialog) {
-        super(screen, simpleDialog);
+    public SimpleDialogScreen(@Nullable Screen screen, T simpleDialog, DialogConnectionAccess dialogConnectionAccess) {
+        super(screen, simpleDialog, dialogConnectionAccess);
     }
 
-    protected void updateHeaderAndFooter(HeaderAndFooterLayout headerAndFooterLayout, T simpleDialog) {
+    protected void updateHeaderAndFooter(HeaderAndFooterLayout headerAndFooterLayout, T simpleDialog, DialogConnectionAccess dialogConnectionAccess) {
+        super.updateHeaderAndFooter(headerAndFooterLayout, simpleDialog, dialogConnectionAccess);
         LinearLayout linearLayout = LinearLayout.horizontal().spacing(8);
 
         for (ClickAction clickAction : simpleDialog.mainActions()) {

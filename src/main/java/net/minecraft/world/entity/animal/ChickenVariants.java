@@ -1,20 +1,14 @@
 package net.minecraft.world.entity.animal;
 
-import java.util.Optional;
-import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.TagKey;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.variant.BiomeCheck;
 import net.minecraft.world.entity.variant.ModelAndTexture;
-import net.minecraft.world.entity.variant.PriorityProvider;
-import net.minecraft.world.entity.variant.SpawnContext;
 import net.minecraft.world.entity.variant.SpawnPrioritySelectors;
 import net.minecraft.world.level.biome.Biome;
 
@@ -54,12 +48,6 @@ public class ChickenVariants {
     ) {
         ResourceLocation resourceLocation = ResourceLocation.withDefaultNamespace("entity/chicken/" + string);
         bootstrapContext.register(resourceKey, new ChickenVariant(new ModelAndTexture<>(modelType, resourceLocation), spawnPrioritySelectors));
-    }
-
-    public static Optional<Holder.Reference<ChickenVariant>> selectVariantToSpawn(
-        RandomSource randomSource, RegistryAccess registryAccess, SpawnContext spawnContext
-    ) {
-        return PriorityProvider.pick(registryAccess.lookupOrThrow(Registries.CHICKEN_VARIANT).listElements(), Holder::value, randomSource, spawnContext);
     }
 }
 

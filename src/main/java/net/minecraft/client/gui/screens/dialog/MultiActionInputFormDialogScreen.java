@@ -15,13 +15,17 @@ import net.minecraft.server.dialog.MultiActionInputFormDialog;
 public class MultiActionInputFormDialogScreen extends DialogScreen<MultiActionInputFormDialog> {
     public static final int FOOTER_MARGIN = 5;
 
-    public MultiActionInputFormDialogScreen(@Nullable Screen screen, MultiActionInputFormDialog multiActionInputFormDialog) {
-        super(screen, multiActionInputFormDialog);
+    public MultiActionInputFormDialogScreen(
+        @Nullable Screen screen, MultiActionInputFormDialog multiActionInputFormDialog, DialogConnectionAccess dialogConnectionAccess
+    ) {
+        super(screen, multiActionInputFormDialog, dialogConnectionAccess);
     }
 
-    protected void populateBodyElements(LinearLayout linearLayout, MultiActionInputFormDialog multiActionInputFormDialog) {
-        super.populateBodyElements(linearLayout, multiActionInputFormDialog);
-        InputFormControlSet inputFormControlSet = new InputFormControlSet(this.minecraft, this);
+    protected void populateBodyElements(
+        LinearLayout linearLayout, MultiActionInputFormDialog multiActionInputFormDialog, DialogConnectionAccess dialogConnectionAccess
+    ) {
+        super.populateBodyElements(linearLayout, multiActionInputFormDialog, dialogConnectionAccess);
+        InputFormControlSet inputFormControlSet = new InputFormControlSet(this);
 
         for (InputFormDialog.Input input : multiActionInputFormDialog.inputs()) {
             inputFormControlSet.addInput(input, linearLayout::addChild);
@@ -29,12 +33,15 @@ public class MultiActionInputFormDialogScreen extends DialogScreen<MultiActionIn
 
         List<Button> list = multiActionInputFormDialog.actions()
             .stream()
-            .map(submitAction -> inputFormControlSet.createActionButton(submitAction).build())
+            .map(submitAction -> inputFormControlSet.createActionButton(submitAction, dialogConnectionAccess, this).build())
             .toList();
-        linearLayout.addChild(packControlsIntoColumns(list, 2));
+        linearLayout.addChild(packControlsIntoColumns(list, multiActionInputFormDialog.columns()));
     }
 
-    protected void updateHeaderAndFooter(HeaderAndFooterLayout headerAndFooterLayout, MultiActionInputFormDialog multiActionInputFormDialog) {
+    protected void updateHeaderAndFooter(
+        HeaderAndFooterLayout headerAndFooterLayout, MultiActionInputFormDialog multiActionInputFormDialog, DialogConnectionAccess dialogConnectionAccess
+    ) {
+        super.updateHeaderAndFooter(headerAndFooterLayout, multiActionInputFormDialog, dialogConnectionAccess);
         headerAndFooterLayout.setFooterHeight(5);
     }
 }

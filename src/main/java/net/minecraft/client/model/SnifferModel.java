@@ -2,6 +2,7 @@ package net.minecraft.client.model;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.animation.KeyframeAnimation;
 import net.minecraft.client.animation.definitions.SnifferAnimation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -19,10 +20,26 @@ public class SnifferModel extends EntityModel<SnifferRenderState> {
     private static final float WALK_ANIMATION_SPEED_MAX = 9.0F;
     private static final float WALK_ANIMATION_SCALE_FACTOR = 100.0F;
     private final ModelPart head;
+    private final KeyframeAnimation sniffSearchAnimation;
+    private final KeyframeAnimation walkAnimation;
+    private final KeyframeAnimation digAnimation;
+    private final KeyframeAnimation longSniffAnimation;
+    private final KeyframeAnimation standUpAnimation;
+    private final KeyframeAnimation happyAnimation;
+    private final KeyframeAnimation sniffSniffAnimation;
+    private final KeyframeAnimation babyTransform;
 
     public SnifferModel(ModelPart modelPart) {
         super(modelPart);
         this.head = modelPart.getChild("bone").getChild("body").getChild("head");
+        this.sniffSearchAnimation = SnifferAnimation.SNIFFER_SNIFF_SEARCH.bake(modelPart);
+        this.walkAnimation = SnifferAnimation.SNIFFER_DIG.bake(modelPart);
+        this.digAnimation = SnifferAnimation.SNIFFER_DIG.bake(modelPart);
+        this.longSniffAnimation = SnifferAnimation.SNIFFER_LONGSNIFF.bake(modelPart);
+        this.standUpAnimation = SnifferAnimation.SNIFFER_STAND_UP.bake(modelPart);
+        this.happyAnimation = SnifferAnimation.SNIFFER_HAPPY.bake(modelPart);
+        this.sniffSniffAnimation = SnifferAnimation.SNIFFER_SNIFFSNIFF.bake(modelPart);
+        this.babyTransform = SnifferAnimation.BABY_TRANSFORM.bake(modelPart);
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -107,18 +124,18 @@ public class SnifferModel extends EntityModel<SnifferRenderState> {
         this.head.xRot = snifferRenderState.xRot * (float) (Math.PI / 180.0);
         this.head.yRot = snifferRenderState.yRot * (float) (Math.PI / 180.0);
         if (snifferRenderState.isSearching) {
-            this.animateWalk(SnifferAnimation.SNIFFER_SNIFF_SEARCH, snifferRenderState.walkAnimationPos, snifferRenderState.walkAnimationSpeed, 9.0F, 100.0F);
+            this.sniffSearchAnimation.applyWalk(snifferRenderState.walkAnimationPos, snifferRenderState.walkAnimationSpeed, 9.0F, 100.0F);
         } else {
-            this.animateWalk(SnifferAnimation.SNIFFER_WALK, snifferRenderState.walkAnimationPos, snifferRenderState.walkAnimationSpeed, 9.0F, 100.0F);
+            this.walkAnimation.applyWalk(snifferRenderState.walkAnimationPos, snifferRenderState.walkAnimationSpeed, 9.0F, 100.0F);
         }
 
-        this.animate(snifferRenderState.diggingAnimationState, SnifferAnimation.SNIFFER_DIG, snifferRenderState.ageInTicks);
-        this.animate(snifferRenderState.sniffingAnimationState, SnifferAnimation.SNIFFER_LONGSNIFF, snifferRenderState.ageInTicks);
-        this.animate(snifferRenderState.risingAnimationState, SnifferAnimation.SNIFFER_STAND_UP, snifferRenderState.ageInTicks);
-        this.animate(snifferRenderState.feelingHappyAnimationState, SnifferAnimation.SNIFFER_HAPPY, snifferRenderState.ageInTicks);
-        this.animate(snifferRenderState.scentingAnimationState, SnifferAnimation.SNIFFER_SNIFFSNIFF, snifferRenderState.ageInTicks);
+        this.digAnimation.apply(snifferRenderState.diggingAnimationState, snifferRenderState.ageInTicks);
+        this.longSniffAnimation.apply(snifferRenderState.sniffingAnimationState, snifferRenderState.ageInTicks);
+        this.standUpAnimation.apply(snifferRenderState.risingAnimationState, snifferRenderState.ageInTicks);
+        this.happyAnimation.apply(snifferRenderState.feelingHappyAnimationState, snifferRenderState.ageInTicks);
+        this.sniffSniffAnimation.apply(snifferRenderState.scentingAnimationState, snifferRenderState.ageInTicks);
         if (snifferRenderState.isBaby) {
-            this.applyStatic(SnifferAnimation.BABY_TRANSFORM);
+            this.babyTransform.applyStatic();
         }
     }
 }

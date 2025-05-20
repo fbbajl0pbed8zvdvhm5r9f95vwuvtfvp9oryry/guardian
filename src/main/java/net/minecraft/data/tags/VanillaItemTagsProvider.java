@@ -408,7 +408,7 @@ public class VanillaItemTagsProvider extends IntrinsicHolderTagsProvider<Item> {
         this.tag(ItemTags.OCELOT_FOOD).add(Items.COD, Items.SALMON);
         this.tag(ItemTags.CAT_FOOD).add(Items.COD, Items.SALMON);
         this.tag(ItemTags.HORSE_FOOD)
-            .add(Items.WHEAT, Items.SUGAR, Items.HAY_BLOCK, Items.APPLE, Items.GOLDEN_CARROT, Items.GOLDEN_APPLE, Items.ENCHANTED_GOLDEN_APPLE);
+            .add(Items.WHEAT, Items.SUGAR, Items.HAY_BLOCK, Items.APPLE, Items.CARROT, Items.GOLDEN_CARROT, Items.GOLDEN_APPLE, Items.ENCHANTED_GOLDEN_APPLE);
         this.tag(ItemTags.HORSE_TEMPT_ITEMS).add(Items.GOLDEN_CARROT, Items.GOLDEN_APPLE, Items.ENCHANTED_GOLDEN_APPLE);
         this.tag(ItemTags.HARNESSES)
             .add(

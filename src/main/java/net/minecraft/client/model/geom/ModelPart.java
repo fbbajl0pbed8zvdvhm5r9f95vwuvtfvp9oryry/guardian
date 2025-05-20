@@ -2,11 +2,15 @@ package net.minecraft.client.model.geom;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Set;
-import java.util.stream.Stream;
+import java.util.Map.Entry;
+import java.util.function.BiConsumer;
+import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.Direction;
@@ -196,8 +200,28 @@ public final class ModelPart {
         this.zScale = this.zScale + vector3f.z();
     }
 
-    public Stream<ModelPart> getAllParts() {
-        return Stream.concat(Stream.of(this), this.children.values().stream().flatMap(ModelPart::getAllParts));
+    public List<ModelPart> getAllParts() {
+        List<ModelPart> list = new ArrayList<>();
+        list.add(this);
+        this.addAllChildren((string, modelPart) -> list.add(modelPart));
+        return List.copyOf(list);
+    }
+
+    public Function<String, ModelPart> createPartLookup() {
+        Map<String, ModelPart> map = new HashMap<>();
+        map.put("root", this);
+        this.addAllChildren(map::putIfAbsent);
+        return map::get;
+    }
+
+    private void addAllChildren(BiConsumer<String, ModelPart> biConsumer) {
+        for (Entry<String, ModelPart> entry : this.children.entrySet()) {
+            biConsumer.accept(entry.getKey(), entry.getValue());
+        }
+
+        for (ModelPart modelPart : this.children.values()) {
+            modelPart.addAllChildren(biConsumer);
+        }
     }
 
     @Environment(EnvType.CLIENT)

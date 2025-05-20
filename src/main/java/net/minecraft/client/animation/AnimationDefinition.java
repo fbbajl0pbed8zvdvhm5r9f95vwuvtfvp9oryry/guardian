@@ -6,9 +6,14 @@ import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.model.geom.ModelPart;
 
 @Environment(EnvType.CLIENT)
 public record AnimationDefinition(float lengthInSeconds, boolean looping, Map<String, List<AnimationChannel>> boneAnimations) {
+    public KeyframeAnimation bake(ModelPart modelPart) {
+        return KeyframeAnimation.bake(modelPart, this);
+    }
+
     @Environment(EnvType.CLIENT)
     public static class Builder {
         private final float length;

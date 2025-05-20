@@ -266,10 +266,6 @@ public abstract class ChunkAccess implements BiomeManager.NoiseBiomeSource, Ligh
         return true;
     }
 
-    public boolean isSectionEmpty(int i) {
-        return this.getSection(this.getSectionIndexFromSectionY(i)).hasOnlyAir();
-    }
-
     public void markUnsaved() {
         this.unsaved = true;
     }

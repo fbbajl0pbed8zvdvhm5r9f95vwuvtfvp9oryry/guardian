@@ -306,8 +306,7 @@ public class Pig extends Animal implements ItemSteerable {
         EntitySpawnReason entitySpawnReason,
         @Nullable SpawnGroupData spawnGroupData
     ) {
-        PigVariants.selectVariantToSpawn(this.random, this.registryAccess(), SpawnContext.create(serverLevelAccessor, this.blockPosition()))
-            .ifPresent(this::setVariant);
+        VariantUtils.selectVariantToSpawn(SpawnContext.create(serverLevelAccessor, this.blockPosition()), Registries.PIG_VARIANT).ifPresent(this::setVariant);
         return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
     }
 }

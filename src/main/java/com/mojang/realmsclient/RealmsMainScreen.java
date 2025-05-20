@@ -320,15 +320,16 @@ public class RealmsMainScreen extends RealmsScreen {
     void updateButtonStates() {
         RealmsServer realmsServer = this.getSelectedServer();
         this.addRealmButton.active = this.activeLayoutState != RealmsMainScreen.LayoutState.LOADING;
-        this.playButton.active = realmsServer != null && this.shouldPlayButtonBeActive(realmsServer);
-        this.renewButton.active = realmsServer != null && this.shouldRenewButtonBeActive(realmsServer);
-        this.leaveButton.active = realmsServer != null && this.shouldLeaveButtonBeActive(realmsServer);
-        this.configureButton.active = realmsServer != null && this.shouldConfigureButtonBeActive(realmsServer);
-    }
+        if (realmsServer != null) {
+            this.playButton.active = realmsServer.shouldPlayButtonBeActive();
+            if (!this.playButton.active && realmsServer.state == RealmsServer.State.CLOSED) {
+                this.playButton.setTooltip(Tooltip.create(RealmsServer.WORLD_CLOSED_COMPONENT));
+            }
 
-    boolean shouldPlayButtonBeActive(RealmsServer realmsServer) {
-        boolean bl = !realmsServer.expired && realmsServer.state == RealmsServer.State.OPEN;
-        return bl && (realmsServer.isCompatible() || realmsServer.needsUpgrade() || isSelfOwnedServer(realmsServer));
+            this.renewButton.active = this.shouldRenewButtonBeActive(realmsServer);
+            this.leaveButton.active = this.shouldLeaveButtonBeActive(realmsServer);
+            this.configureButton.active = this.shouldConfigureButtonBeActive(realmsServer);
+        }
     }
 
     private boolean shouldRenewButtonBeActive(RealmsServer realmsServer) {
@@ -1293,7 +1294,7 @@ public class RealmsMainScreen extends RealmsScreen {
         public boolean mouseClicked(double d, double e, int i) {
             if (this.serverData.state == RealmsServer.State.UNINITIALIZED) {
                 this.createUnitializedRealm();
-            } else if (RealmsMainScreen.this.shouldPlayButtonBeActive(this.serverData)) {
+            } else if (this.serverData.shouldPlayButtonBeActive()) {
                 if (Util.getMillis() - RealmsMainScreen.this.lastClickTime < 250L && this.isFocused()) {
                     this.playRealm();
                 }
@@ -1312,7 +1313,7 @@ public class RealmsMainScreen extends RealmsScreen {
                     return true;
                 }
 
-                if (RealmsMainScreen.this.shouldPlayButtonBeActive(this.serverData)) {
+                if (this.serverData.shouldPlayButtonBeActive()) {
                     this.playRealm();
                     return true;
                 }

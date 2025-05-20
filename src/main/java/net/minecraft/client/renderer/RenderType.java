@@ -10,7 +10,6 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import java.util.List;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
@@ -32,7 +31,7 @@ public abstract class RenderType extends RenderStateShard {
     public static final int TRANSIENT_BUFFER_SIZE = 1536;
     private static final RenderType SOLID = create(
         "solid",
-        4194304,
+        1536,
         true,
         false,
         RenderPipelines.SOLID,
@@ -40,7 +39,7 @@ public abstract class RenderType extends RenderStateShard {
     );
     private static final RenderType CUTOUT_MIPPED = create(
         "cutout_mipped",
-        4194304,
+        1536,
         true,
         false,
         RenderPipelines.CUTOUT_MIPPED,
@@ -48,23 +47,11 @@ public abstract class RenderType extends RenderStateShard {
     );
     private static final RenderType CUTOUT = create(
         "cutout",
-        786432,
+        1536,
         true,
         false,
         RenderPipelines.CUTOUT,
         RenderType.CompositeState.builder().setLightmapState(LIGHTMAP).setTextureState(BLOCK_SHEET).createCompositeState(true)
-    );
-    private static final RenderType TRANSLUCENT = create(
-        "translucent",
-        786432,
-        true,
-        true,
-        RenderPipelines.TRANSLUCENT,
-        RenderType.CompositeState.builder()
-            .setLightmapState(LIGHTMAP)
-            .setTextureState(BLOCK_SHEET_MIPPED)
-            .setOutputState(TRANSLUCENT_TARGET)
-            .createCompositeState(true)
     );
     private static final RenderType TRANSLUCENT_MOVING_BLOCK = create(
         "translucent_moving_block",
@@ -589,7 +576,6 @@ public abstract class RenderType extends RenderStateShard {
             RenderType.CompositeState.builder().setTextureState(new RenderStateShard.TextureStateShard(resourceLocation, false)).createCompositeState(false)
         )
     );
-    private static final ImmutableList<RenderType> CHUNK_BUFFER_LAYERS = ImmutableList.of(solid(), cutoutMipped(), cutout(), translucent(), tripwire());
     private final int bufferSize;
     private final boolean affectsCrumbling;
     private final boolean sortOnUpload;
@@ -604,10 +590,6 @@ public abstract class RenderType extends RenderStateShard {
 
     public static RenderType cutout() {
         return CUTOUT;
-    }
-
-    public static RenderType translucent() {
-        return TRANSLUCENT;
     }
 
     public static RenderType translucentMovingBlock() {
@@ -932,14 +914,6 @@ public abstract class RenderType extends RenderStateShard {
 
     public abstract void draw(MeshData meshData);
 
-    public abstract RenderTarget getRenderTarget();
-
-    public abstract RenderPipeline getRenderPipeline();
-
-    public static List<RenderType> chunkBufferLayers() {
-        return CHUNK_BUFFER_LAYERS;
-    }
-
     public int bufferSize() {
         return this.bufferSize;
     }
@@ -1014,11 +988,6 @@ public abstract class RenderType extends RenderStateShard {
         }
 
         @Override
-        public RenderPipeline getRenderPipeline() {
-            return this.renderPipeline;
-        }
-
-        @Override
         public VertexFormat format() {
             return this.renderPipeline.getVertexFormat();
         }
@@ -1030,7 +999,6 @@ public abstract class RenderType extends RenderStateShard {
 
         @Override
         public void draw(MeshData meshData) {
-            RenderPipeline renderPipeline = this.getRenderPipeline();
             this.setupRenderState();
             GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
                 .writeTransform(
@@ -1042,7 +1010,7 @@ public abstract class RenderType extends RenderStateShard {
                 );
 
             try (meshData) {
-                GpuBuffer gpuBuffer = renderPipeline.getVertexFormat().uploadImmediateVertexBuffer(meshData.vertexBuffer());
+                GpuBuffer gpuBuffer = this.renderPipeline.getVertexFormat().uploadImmediateVertexBuffer(meshData.vertexBuffer());
                 GpuBuffer gpuBuffer2;
                 VertexFormat.IndexType indexType;
                 if (meshData.indexBuffer() == null) {
@@ -1050,7 +1018,7 @@ public abstract class RenderType extends RenderStateShard {
                     gpuBuffer2 = autoStorageIndexBuffer.getBuffer(meshData.drawState().indexCount());
                     indexType = autoStorageIndexBuffer.type();
                 } else {
-                    gpuBuffer2 = renderPipeline.getVertexFormat().uploadImmediateIndexBuffer(meshData.indexBuffer());
+                    gpuBuffer2 = this.renderPipeline.getVertexFormat().uploadImmediateIndexBuffer(meshData.indexBuffer());
                     indexType = meshData.drawState().indexType();
                 }
 
@@ -1067,7 +1035,7 @@ public abstract class RenderType extends RenderStateShard {
                         .createRenderPass(
                             () -> "Immediate draw for " + this.getName(), gpuTextureView, OptionalInt.empty(), gpuTextureView2, OptionalDouble.empty()
                         )) {
-                    renderPass.setPipeline(renderPipeline);
+                    renderPass.setPipeline(this.renderPipeline);
                     RenderSystem.bindDefaultUniforms(renderPass);
                     renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
                     renderPass.setVertexBuffer(0, gpuBuffer);
@@ -1085,11 +1053,6 @@ public abstract class RenderType extends RenderStateShard {
             }
 
             this.clearRenderState();
-        }
-
-        @Override
-        public RenderTarget getRenderTarget() {
-            return this.state.outputState.getRenderTarget();
         }
 
         @Override

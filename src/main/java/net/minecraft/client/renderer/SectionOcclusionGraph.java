@@ -24,6 +24,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.Camera;
+import net.minecraft.client.renderer.chunk.CompiledSectionMesh;
+import net.minecraft.client.renderer.chunk.SectionMesh;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
@@ -257,7 +259,7 @@ public class SectionOcclusionGraph {
                     consumer.accept(node.section);
                 }
             } else {
-                node.section.compiled.compareAndSet(SectionRenderDispatcher.CompiledSection.UNCOMPILED, SectionRenderDispatcher.CompiledSection.EMPTY);
+                node.section.sectionMesh.compareAndSet(CompiledSectionMesh.UNCOMPILED, CompiledSectionMesh.EMPTY);
             }
 
             long m = renderSection.getSectionNode();
@@ -269,11 +271,11 @@ public class SectionOcclusionGraph {
                 SectionRenderDispatcher.RenderSection renderSection2 = this.getRelativeFrom(l, renderSection, direction);
                 if (renderSection2 != null && (!bl || !node.hasDirection(direction.getOpposite()))) {
                     if (bl && node.hasSourceDirections()) {
-                        SectionRenderDispatcher.CompiledSection compiledSection = renderSection.getCompiled();
+                        SectionMesh sectionMesh = renderSection.getSectionMesh();
                         boolean bl3 = false;
 
                         for (int i = 0; i < DIRECTIONS.length; i++) {
-                            if (node.hasSourceDirection(i) && compiledSection.facesCanSeeEachother(DIRECTIONS[i].getOpposite(), direction)) {
+                            if (node.hasSourceDirection(i) && sectionMesh.facesCanSeeEachother(DIRECTIONS[i].getOpposite(), direction)) {
                                 bl3 = true;
                                 break;
                             }

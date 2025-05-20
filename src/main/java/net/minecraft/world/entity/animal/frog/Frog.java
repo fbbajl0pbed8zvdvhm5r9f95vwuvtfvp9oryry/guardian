@@ -301,8 +301,7 @@ public class Frog extends Animal {
         EntitySpawnReason entitySpawnReason,
         @Nullable SpawnGroupData spawnGroupData
     ) {
-        FrogVariants.selectVariantToSpawn(this.random, this.registryAccess(), SpawnContext.create(serverLevelAccessor, this.blockPosition()))
-            .ifPresent(this::setVariant);
+        VariantUtils.selectVariantToSpawn(SpawnContext.create(serverLevelAccessor, this.blockPosition()), Registries.FROG_VARIANT).ifPresent(this::setVariant);
         FrogAi.initMemories(this, serverLevelAccessor.getRandom());
         return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
     }

@@ -509,11 +509,11 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.skinManager = new SkinManager(file.toPath().resolve("skins"), this.minecraftSessionService, this);
         this.levelSource = new LevelStorageSource(path.resolve("saves"), path.resolve("backups"), this.directoryValidator, this.fixerUpper);
         this.commandHistory = new CommandHistory(path);
-        this.soundManager = new SoundManager(this.options);
+        this.musicManager = new MusicManager(this);
+        this.soundManager = new SoundManager(this.options, this.musicManager);
         this.resourceManager.registerReloadListener(this.soundManager);
         this.splashManager = new SplashManager(this.user);
         this.resourceManager.registerReloadListener(this.splashManager);
-        this.musicManager = new MusicManager(this);
         this.fontManager = new FontManager(this.textureManager);
         this.font = this.fontManager.createFont();
         this.fontFilterFishy = this.fontManager.createFontFilterFishy();

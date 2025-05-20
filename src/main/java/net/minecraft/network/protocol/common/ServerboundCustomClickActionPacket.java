@@ -1,4 +1,4 @@
-package net.minecraft.network.protocol.game;
+package net.minecraft.network.protocol.common;
 
 import io.netty.buffer.ByteBuf;
 import java.util.Optional;
@@ -8,7 +8,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketType;
 import net.minecraft.resources.ResourceLocation;
 
-public record ServerboundCustomClickActionPacket(ResourceLocation id, Optional<String> payload) implements Packet<ServerGamePacketListener> {
+public record ServerboundCustomClickActionPacket(ResourceLocation id, Optional<String> payload) implements Packet<ServerCommonPacketListener> {
     public static final StreamCodec<ByteBuf, ServerboundCustomClickActionPacket> STREAM_CODEC = StreamCodec.composite(
         ResourceLocation.STREAM_CODEC,
         ServerboundCustomClickActionPacket::id,
@@ -19,11 +19,11 @@ public record ServerboundCustomClickActionPacket(ResourceLocation id, Optional<S
 
     @Override
     public PacketType<ServerboundCustomClickActionPacket> type() {
-        return GamePacketTypes.SERVERBOUND_CUSTOM_CLICK_ACTION;
+        return CommonPacketTypes.SERVERBOUND_CUSTOM_CLICK_ACTION;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handleCustomClickAction(this);
+    public void handle(ServerCommonPacketListener serverCommonPacketListener) {
+        serverCommonPacketListener.handleCustomClickAction(this);
     }
 }
 

@@ -65,43 +65,41 @@ public class BakedGlyph {
         return glyphInstance.y + this.down + (glyphInstance.hasShadow() ? glyphInstance.shadowOffset : 0.0F) + extraThickness(glyphInstance.style.isBold());
     }
 
-    public void renderChar(BakedGlyph.GlyphInstance glyphInstance, Matrix4f matrix4f, VertexConsumer vertexConsumer, int i) {
+    public void renderChar(BakedGlyph.GlyphInstance glyphInstance, Matrix4f matrix4f, VertexConsumer vertexConsumer, int i, boolean bl) {
         Style style = glyphInstance.style();
-        boolean bl = style.isItalic();
+        boolean bl2 = style.isItalic();
         float f = glyphInstance.x();
         float g = glyphInstance.y();
         int j = glyphInstance.color();
-        int k = glyphInstance.shadowColor();
-        boolean bl2 = style.isBold();
+        boolean bl3 = style.isBold();
+        float h = bl ? 0.0F : 0.001F;
+        float l;
         if (glyphInstance.hasShadow()) {
-            this.render(bl, f + glyphInstance.shadowOffset(), g + glyphInstance.shadowOffset(), matrix4f, vertexConsumer, k, bl2, i);
-            this.render(bl, f, g, 0.003F, matrix4f, vertexConsumer, j, bl2, i);
-        } else {
-            this.render(bl, f, g, matrix4f, vertexConsumer, j, bl2, i);
-        }
-
-        if (bl2) {
-            if (glyphInstance.hasShadow()) {
+            int k = glyphInstance.shadowColor();
+            this.render(bl2, f + glyphInstance.shadowOffset(), g + glyphInstance.shadowOffset(), 0.0F, matrix4f, vertexConsumer, k, bl3, i);
+            if (bl3) {
                 this.render(
-                    bl,
+                    bl2,
                     f + glyphInstance.boldOffset() + glyphInstance.shadowOffset(),
                     g + glyphInstance.shadowOffset(),
-                    0.001F,
+                    h,
                     matrix4f,
                     vertexConsumer,
                     k,
                     true,
                     i
                 );
-                this.render(bl, f + glyphInstance.boldOffset(), g, 0.003F, matrix4f, vertexConsumer, j, true, i);
-            } else {
-                this.render(bl, f + glyphInstance.boldOffset(), g, matrix4f, vertexConsumer, j, true, i);
             }
-        }
-    }
 
-    private void render(boolean bl, float f, float g, Matrix4f matrix4f, VertexConsumer vertexConsumer, int i, boolean bl2, int j) {
-        this.render(bl, f, g, 0.0F, matrix4f, vertexConsumer, i, bl2, j);
+            l = bl ? 0.0F : 0.003F;
+        } else {
+            l = 0.0F;
+        }
+
+        this.render(bl2, f, g, l, matrix4f, vertexConsumer, j, bl3, i);
+        if (bl3) {
+            this.render(bl2, f + glyphInstance.boldOffset(), g, l + h, matrix4f, vertexConsumer, j, true, i);
+        }
     }
 
     private void render(boolean bl, float f, float g, float h, Matrix4f matrix4f, VertexConsumer vertexConsumer, int i, boolean bl2, int j) {
@@ -130,20 +128,21 @@ public class BakedGlyph {
         return 1.0F - 0.25F * this.up;
     }
 
-    public void renderEffect(BakedGlyph.Effect effect, Matrix4f matrix4f, VertexConsumer vertexConsumer, int i) {
+    public void renderEffect(BakedGlyph.Effect effect, Matrix4f matrix4f, VertexConsumer vertexConsumer, int i, boolean bl) {
+        float f = bl ? 0.0F : effect.depth;
         if (effect.hasShadow()) {
-            this.buildEffect(effect, effect.shadowOffset(), 0.0F, effect.shadowColor(), vertexConsumer, i, matrix4f);
-            this.buildEffect(effect, 0.0F, 0.003F, effect.color, vertexConsumer, i, matrix4f);
-        } else {
-            this.buildEffect(effect, 0.0F, 0.0F, effect.color, vertexConsumer, i, matrix4f);
+            this.buildEffect(effect, effect.shadowOffset(), f, effect.shadowColor(), vertexConsumer, i, matrix4f);
+            f += bl ? 0.0F : 0.003F;
         }
+
+        this.buildEffect(effect, 0.0F, f, effect.color, vertexConsumer, i, matrix4f);
     }
 
     private void buildEffect(BakedGlyph.Effect effect, float f, float g, int i, VertexConsumer vertexConsumer, int j, Matrix4f matrix4f) {
-        vertexConsumer.addVertex(matrix4f, effect.x0 + f, effect.y1 + f, effect.depth + g).setColor(i).setUv(this.u0, this.v0).setLight(j);
-        vertexConsumer.addVertex(matrix4f, effect.x1 + f, effect.y1 + f, effect.depth + g).setColor(i).setUv(this.u0, this.v1).setLight(j);
-        vertexConsumer.addVertex(matrix4f, effect.x1 + f, effect.y0 + f, effect.depth + g).setColor(i).setUv(this.u1, this.v1).setLight(j);
-        vertexConsumer.addVertex(matrix4f, effect.x0 + f, effect.y0 + f, effect.depth + g).setColor(i).setUv(this.u1, this.v0).setLight(j);
+        vertexConsumer.addVertex(matrix4f, effect.x0 + f, effect.y1 + f, g).setColor(i).setUv(this.u0, this.v0).setLight(j);
+        vertexConsumer.addVertex(matrix4f, effect.x1 + f, effect.y1 + f, g).setColor(i).setUv(this.u0, this.v1).setLight(j);
+        vertexConsumer.addVertex(matrix4f, effect.x1 + f, effect.y0 + f, g).setColor(i).setUv(this.u1, this.v1).setLight(j);
+        vertexConsumer.addVertex(matrix4f, effect.x0 + f, effect.y0 + f, g).setColor(i).setUv(this.u1, this.v0).setLight(j);
     }
 
     @Nullable

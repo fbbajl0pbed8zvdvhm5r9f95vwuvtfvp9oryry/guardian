@@ -16,8 +16,8 @@ import org.joml.Matrix4f;
 public record GlyphRenderState(Matrix3x2f pose, BakedGlyph.GlyphInstance instance, @Nullable ScreenRectangle scissorArea) implements GuiElementRenderState {
     @Override
     public void buildVertices(VertexConsumer vertexConsumer, float f) {
-        Matrix4f matrix4f = new Matrix4f().mul(this.pose).translate(0.0F, 0.0F, f).scale(1.0F, 1.0F, 0.0F);
-        this.instance.glyph().renderChar(this.instance, matrix4f, vertexConsumer, 15728880);
+        Matrix4f matrix4f = new Matrix4f().mul(this.pose).translate(0.0F, 0.0F, f);
+        this.instance.glyph().renderChar(this.instance, matrix4f, vertexConsumer, 15728880, true);
     }
 
     @Override

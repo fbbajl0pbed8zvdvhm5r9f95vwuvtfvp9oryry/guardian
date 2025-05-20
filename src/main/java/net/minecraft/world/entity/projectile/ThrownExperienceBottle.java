@@ -38,14 +38,14 @@ public class ThrownExperienceBottle extends ThrowableItemProjectile {
     @Override
     protected void onHit(HitResult hitResult) {
         super.onHit(hitResult);
-        if (this.level() instanceof ServerLevel) {
-            this.level().levelEvent(2002, this.blockPosition(), -13083194);
-            int i = 3 + this.level().random.nextInt(5) + this.level().random.nextInt(5);
+        if (this.level() instanceof ServerLevel serverLevel) {
+            serverLevel.levelEvent(2002, this.blockPosition(), -13083194);
+            int i = 3 + serverLevel.random.nextInt(5) + serverLevel.random.nextInt(5);
             if (hitResult instanceof BlockHitResult blockHitResult) {
                 Vec3 vec3 = blockHitResult.getDirection().getUnitVec3();
-                ExperienceOrb.awardWithDirection((ServerLevel)this.level(), hitResult.getLocation(), vec3, i);
+                ExperienceOrb.awardWithDirection(serverLevel, hitResult.getLocation(), vec3, i);
             } else {
-                ExperienceOrb.awardWithDirection((ServerLevel)this.level(), hitResult.getLocation(), this.getDeltaMovement().scale(-1.0), i);
+                ExperienceOrb.awardWithDirection(serverLevel, hitResult.getLocation(), this.getDeltaMovement().scale(-1.0), i);
             }
 
             this.discard();

@@ -447,6 +447,10 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
             f = 3.0F;
             i = 60;
             j = 3;
+        } else if (itemStack.is(Items.CARROT)) {
+            f = 3.0F;
+            i = 60;
+            j = 3;
         } else if (itemStack.is(Items.GOLDEN_CARROT)) {
             f = 4.0F;
             i = 60;

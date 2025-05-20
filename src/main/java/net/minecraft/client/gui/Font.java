@@ -215,13 +215,13 @@ public class Font {
                 public void acceptGlyph(BakedGlyph.GlyphInstance glyphInstance) {
                     BakedGlyph bakedGlyph = glyphInstance.glyph();
                     VertexConsumer vertexConsumer = multiBufferSource.getBuffer(bakedGlyph.renderType(displayMode));
-                    bakedGlyph.renderChar(glyphInstance, matrix4f, vertexConsumer, i);
+                    bakedGlyph.renderChar(glyphInstance, matrix4f, vertexConsumer, i, false);
                 }
 
                 @Override
                 public void acceptEffect(BakedGlyph bakedGlyph, BakedGlyph.Effect effect) {
                     VertexConsumer vertexConsumer = multiBufferSource.getBuffer(bakedGlyph.renderType(displayMode));
-                    bakedGlyph.renderEffect(effect, matrix4f, vertexConsumer, i);
+                    bakedGlyph.renderEffect(effect, matrix4f, vertexConsumer, i, false);
                 }
             };
         }
@@ -384,8 +384,8 @@ public class Font {
             if (!(this.left >= this.right) && !(this.top >= this.bottom)) {
                 int i = Mth.floor(this.left);
                 int j = Mth.floor(this.top);
-                int k = Mth.floor(this.right) + 1;
-                int l = Mth.floor(this.bottom) + 1;
+                int k = Mth.ceil(this.right);
+                int l = Mth.ceil(this.bottom);
                 return new ScreenRectangle(i, j, k - i, l - j);
             } else {
                 return null;

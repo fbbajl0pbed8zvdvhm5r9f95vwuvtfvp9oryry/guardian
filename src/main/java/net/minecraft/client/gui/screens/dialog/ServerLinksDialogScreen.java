@@ -14,18 +14,12 @@ import net.minecraft.server.dialog.ServerLinksDialog;
 
 @Environment(EnvType.CLIENT)
 public class ServerLinksDialogScreen extends ButtonListDialogScreen<ServerLinksDialog> {
-    private ServerLinks links = ServerLinks.EMPTY;
-
-    public ServerLinksDialogScreen(@Nullable Screen screen, ServerLinksDialog serverLinksDialog) {
-        super(screen, serverLinksDialog);
+    public ServerLinksDialogScreen(@Nullable Screen screen, ServerLinksDialog serverLinksDialog, DialogConnectionAccess dialogConnectionAccess) {
+        super(screen, serverLinksDialog, dialogConnectionAccess);
     }
 
-    protected void dialogInit(ServerLinksDialog serverLinksDialog) {
-        this.links = this.minecraft.player.connection.serverLinks();
-    }
-
-    protected Stream<ClickAction> createListActions(ServerLinksDialog serverLinksDialog) {
-        return this.links.entries().stream().map(entry -> createDialogClickAction(serverLinksDialog, entry));
+    protected Stream<ClickAction> createListActions(ServerLinksDialog serverLinksDialog, DialogConnectionAccess dialogConnectionAccess) {
+        return dialogConnectionAccess.serverLinks().entries().stream().map(entry -> createDialogClickAction(serverLinksDialog, entry));
     }
 
     private static ClickAction createDialogClickAction(ServerLinksDialog serverLinksDialog, ServerLinks.Entry entry) {

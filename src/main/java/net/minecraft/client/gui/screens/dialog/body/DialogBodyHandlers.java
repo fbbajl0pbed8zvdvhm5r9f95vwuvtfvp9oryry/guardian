@@ -67,7 +67,6 @@ public class DialogBodyHandlers {
                     itemBody.showDecorations(),
                     itemBody.showTooltip()
                 );
-                itemDisplayWidget.active = false;
                 linearLayout.addChild(itemDisplayWidget);
                 linearLayout.addChild(new FocusableTextWidget(plainMessage.width(), plainMessage.contents(), screen.getFont(), false, false, 4));
                 return linearLayout;

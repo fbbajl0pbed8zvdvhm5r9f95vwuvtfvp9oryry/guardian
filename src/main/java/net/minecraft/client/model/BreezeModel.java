@@ -2,6 +2,7 @@ package net.minecraft.client.model;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.animation.KeyframeAnimation;
 import net.minecraft.client.animation.definitions.BreezeAnimation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -25,6 +26,12 @@ public class BreezeModel extends EntityModel<BreezeRenderState> {
     private final ModelPart windMid;
     private final ModelPart windBottom;
     private final ModelPart rods;
+    private final KeyframeAnimation idleAnimation;
+    private final KeyframeAnimation shootAnimation;
+    private final KeyframeAnimation slideAnimation;
+    private final KeyframeAnimation slideBackAnimation;
+    private final KeyframeAnimation inhaleAnimation;
+    private final KeyframeAnimation jumpAnimation;
 
     public BreezeModel(ModelPart modelPart) {
         super(modelPart, RenderType::entityTranslucent);
@@ -35,6 +42,12 @@ public class BreezeModel extends EntityModel<BreezeRenderState> {
         this.head = modelPart.getChild("body").getChild("head");
         this.eyes = this.head.getChild("eyes");
         this.rods = modelPart.getChild("body").getChild("rods");
+        this.idleAnimation = BreezeAnimation.IDLE.bake(modelPart);
+        this.shootAnimation = BreezeAnimation.SHOOT.bake(modelPart);
+        this.slideAnimation = BreezeAnimation.SLIDE.bake(modelPart);
+        this.slideBackAnimation = BreezeAnimation.SLIDE_BACK.bake(modelPart);
+        this.inhaleAnimation = BreezeAnimation.INHALE.bake(modelPart);
+        this.jumpAnimation = BreezeAnimation.JUMP.bake(modelPart);
     }
 
     public static LayerDefinition createBodyLayer(int i, int j) {
@@ -108,12 +121,12 @@ public class BreezeModel extends EntityModel<BreezeRenderState> {
 
     public void setupAnim(BreezeRenderState breezeRenderState) {
         super.setupAnim(breezeRenderState);
-        this.animate(breezeRenderState.idle, BreezeAnimation.IDLE, breezeRenderState.ageInTicks);
-        this.animate(breezeRenderState.shoot, BreezeAnimation.SHOOT, breezeRenderState.ageInTicks);
-        this.animate(breezeRenderState.slide, BreezeAnimation.SLIDE, breezeRenderState.ageInTicks);
-        this.animate(breezeRenderState.slideBack, BreezeAnimation.SLIDE_BACK, breezeRenderState.ageInTicks);
-        this.animate(breezeRenderState.inhale, BreezeAnimation.INHALE, breezeRenderState.ageInTicks);
-        this.animate(breezeRenderState.longJump, BreezeAnimation.JUMP, breezeRenderState.ageInTicks);
+        this.idleAnimation.apply(breezeRenderState.idle, breezeRenderState.ageInTicks);
+        this.shootAnimation.apply(breezeRenderState.shoot, breezeRenderState.ageInTicks);
+        this.slideAnimation.apply(breezeRenderState.slide, breezeRenderState.ageInTicks);
+        this.slideBackAnimation.apply(breezeRenderState.slideBack, breezeRenderState.ageInTicks);
+        this.inhaleAnimation.apply(breezeRenderState.inhale, breezeRenderState.ageInTicks);
+        this.jumpAnimation.apply(breezeRenderState.longJump, breezeRenderState.ageInTicks);
     }
 
     public ModelPart head() {
