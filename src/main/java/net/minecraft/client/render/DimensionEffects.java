@@ -99,7 +99,7 @@ public abstract class DimensionEffects {
 
     @Environment(EnvType.CLIENT)
     public static class Overworld extends DimensionEffects {
-        private static final float field_53064 = 0.4F;
+        private static final float SUN_RISE_SET_THRESHOLD = 0.4F;
 
         public Overworld() {
             super(DimensionEffects.SkyType.NORMAL, false, false);

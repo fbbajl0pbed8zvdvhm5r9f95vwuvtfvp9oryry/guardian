@@ -25,6 +25,7 @@ import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.DisconnectedScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.TitleScreen;
+import net.minecraft.client.gui.screen.dialog.DialogNetworkAccess;
 import net.minecraft.client.gui.screen.dialog.DialogScreen;
 import net.minecraft.client.gui.screen.dialog.DialogScreens;
 import net.minecraft.client.gui.screen.multiplayer.ConnectScreen;
@@ -89,7 +90,7 @@ public abstract class ClientCommonNetworkHandler implements ClientCommonPacketLi
     private final List<ClientCommonNetworkHandler.QueuedPacket> queuedPackets = new ArrayList<>();
     protected final Map<Identifier, byte[]> serverCookies;
     protected Map<String, String> customReportDetails;
-    protected ServerLinks serverLinks;
+    private ServerLinks serverLinks;
 
     protected ClientCommonNetworkHandler(MinecraftClient client, ClientConnection connection, ClientConnectionState connectionState) {
         this.client = client;
@@ -101,6 +102,10 @@ public abstract class ClientCommonNetworkHandler implements ClientCommonPacketLi
         this.serverCookies = connectionState.serverCookies();
         this.customReportDetails = connectionState.customReportDetails();
         this.serverLinks = connectionState.serverLinks();
+    }
+
+    public ServerLinks getServerLinks() {
+        return this.serverLinks;
     }
 
     @Override
@@ -248,26 +253,44 @@ public abstract class ClientCommonNetworkHandler implements ClientCommonPacketLi
         this.showDialog(packet.dialog());
     }
 
-    public void showDialog(RegistryEntry<Dialog> dialog) {
-        Screen screen;
-        if (this.client.currentScreen instanceof DialogScreen<?> dialogScreen) {
-            screen = dialogScreen.getParentScreen();
-        } else {
-            screen = this.client.currentScreen;
-        }
+    protected abstract DialogNetworkAccess createDialogNetworkAccess();
 
-        Screen screen3 = DialogScreens.create(dialog.value(), screen);
-        if (screen3 != null) {
-            this.client.setScreen(screen3);
+    public void showDialog(RegistryEntry<Dialog> dialog) {
+        if (this.client.currentScreen instanceof DialogScreen.WarningScreen warningScreen) {
+            DialogScreen<?> dialogScreen = warningScreen.getDialogScreen();
+            DialogScreen<?> dialogScreen2 = DialogScreens.create(dialog.value(), dialogScreen.getParentScreen(), this.createDialogNetworkAccess());
+            if (dialogScreen2 != null) {
+                warningScreen.setDialogScreen(dialogScreen2);
+            } else {
+                LOGGER.warn("Failed to show dialog for data {}", dialog);
+            }
         } else {
-            LOGGER.warn("Failed to show dialog for data {}", dialog);
+            Screen screen;
+            if (this.client.currentScreen instanceof DialogScreen<?> dialogScreen3) {
+                screen = dialogScreen3.getParentScreen();
+            } else {
+                screen = this.client.currentScreen;
+            }
+
+            Screen screen3 = DialogScreens.create(dialog.value(), screen, this.createDialogNetworkAccess());
+            if (screen3 != null) {
+                this.client.setScreen(screen3);
+            } else {
+                LOGGER.warn("Failed to show dialog for data {}", dialog);
+            }
         }
     }
 
     @Override
     public void onClearDialog(ClearDialogS2CPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.client);
-        if (this.client.currentScreen instanceof DialogScreen<?> dialogScreen) {
+        this.clearDialog();
+    }
+
+    public void clearDialog() {
+        if (this.client.currentScreen instanceof DialogScreen.WarningScreen warningScreen) {
+            warningScreen.clearDialogScreen();
+        } else if (this.client.currentScreen instanceof DialogScreen<?> dialogScreen) {
             this.client.setScreen(dialogScreen.getParentScreen());
         }
     }

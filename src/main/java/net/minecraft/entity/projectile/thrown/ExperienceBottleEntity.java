@@ -39,14 +39,14 @@ public class ExperienceBottleEntity extends ThrownItemEntity {
     @Override
     protected void onCollision(HitResult hitResult) {
         super.onCollision(hitResult);
-        if (this.getWorld() instanceof ServerWorld) {
-            this.getWorld().syncWorldEvent(WorldEvents.SPLASH_POTION_SPLASHED, this.getBlockPos(), -13083194);
-            int i = 3 + this.getWorld().random.nextInt(5) + this.getWorld().random.nextInt(5);
+        if (this.getWorld() instanceof ServerWorld serverWorld) {
+            serverWorld.syncWorldEvent(WorldEvents.SPLASH_POTION_SPLASHED, this.getBlockPos(), -13083194);
+            int i = 3 + serverWorld.random.nextInt(5) + serverWorld.random.nextInt(5);
             if (hitResult instanceof BlockHitResult blockHitResult) {
                 Vec3d vec3d = blockHitResult.getSide().getDoubleVector();
-                ExperienceOrbEntity.spawn((ServerWorld)this.getWorld(), hitResult.getPos(), vec3d, i);
+                ExperienceOrbEntity.spawn(serverWorld, hitResult.getPos(), vec3d, i);
             } else {
-                ExperienceOrbEntity.spawn((ServerWorld)this.getWorld(), hitResult.getPos(), this.getVelocity().multiply(-1.0), i);
+                ExperienceOrbEntity.spawn(serverWorld, hitResult.getPos(), this.getVelocity().multiply(-1.0), i);
             }
 
             this.discard();

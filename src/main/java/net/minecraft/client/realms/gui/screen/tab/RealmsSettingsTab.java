@@ -33,7 +33,7 @@ public class RealmsSettingsTab extends GridScreenTab implements RealmsUpdatableT
     private static final int field_60267 = 212;
     private static final int field_60268 = 2;
     private static final int field_60269 = 6;
-    private static final Text TITLE_TEXT = Text.translatable("mco.configure.world.settings.title");
+    static final Text TITLE_TEXT = Text.translatable("mco.configure.world.settings.title");
     private static final Text WORLD_NAME_TEXT = Text.translatable("mco.configure.world.name");
     private static final Text DESCRIPTION_TEXT = Text.translatable("mco.configure.world.description");
     private static final Text REGION_PREFERENCE_TEXT = Text.translatable("mco.configure.world.region_preference");

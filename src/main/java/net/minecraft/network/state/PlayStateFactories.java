@@ -15,6 +15,7 @@ import net.minecraft.network.packet.PlayPackets;
 import net.minecraft.network.packet.c2s.common.ClientOptionsC2SPacket;
 import net.minecraft.network.packet.c2s.common.CommonPongC2SPacket;
 import net.minecraft.network.packet.c2s.common.CookieResponseC2SPacket;
+import net.minecraft.network.packet.c2s.common.CustomClickActionC2SPacket;
 import net.minecraft.network.packet.c2s.common.CustomPayloadC2SPacket;
 import net.minecraft.network.packet.c2s.common.KeepAliveC2SPacket;
 import net.minecraft.network.packet.c2s.common.ResourcePackStatusC2SPacket;
@@ -36,7 +37,6 @@ import net.minecraft.network.packet.c2s.play.CloseHandledScreenC2SPacket;
 import net.minecraft.network.packet.c2s.play.CommandExecutionC2SPacket;
 import net.minecraft.network.packet.c2s.play.CraftRequestC2SPacket;
 import net.minecraft.network.packet.c2s.play.CreativeInventoryActionC2SPacket;
-import net.minecraft.network.packet.c2s.play.CustomClickActionC2SPacket;
 import net.minecraft.network.packet.c2s.play.DebugSampleSubscriptionC2SPacket;
 import net.minecraft.network.packet.c2s.play.HandSwingC2SPacket;
 import net.minecraft.network.packet.c2s.play.JigsawGeneratingC2SPacket;
@@ -296,7 +296,7 @@ public class PlayStateFactories {
             .add(PlayPackets.TEST_INSTANCE_BLOCK_ACTION, TestInstanceBlockActionC2SPacket.CODEC)
             .add(PlayPackets.USE_ITEM_ON, PlayerInteractBlockC2SPacket.CODEC)
             .add(PlayPackets.USE_ITEM, PlayerInteractItemC2SPacket.CODEC)
-            .add(PlayPackets.CUSTOM_CLICK_ACTION, CustomClickActionC2SPacket.CODEC)
+            .add(CommonPackets.CUSTOM_CLICK_ACTION, CustomClickActionC2SPacket.CODEC)
     );
     public static final NetworkStateFactory<ClientPlayPacketListener, RegistryByteBuf> S2C = NetworkStateBuilder.s2c(
         NetworkPhase.PLAY,

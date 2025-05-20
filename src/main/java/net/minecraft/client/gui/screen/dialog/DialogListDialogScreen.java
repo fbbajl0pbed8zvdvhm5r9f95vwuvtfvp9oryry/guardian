@@ -15,11 +15,11 @@ import net.minecraft.text.ClickEvent;
 
 @Environment(EnvType.CLIENT)
 public class DialogListDialogScreen extends ColumnsDialogScreen<DialogListDialog> {
-    public DialogListDialogScreen(@Nullable Screen parent, DialogListDialog dialog) {
-        super(parent, dialog);
+    public DialogListDialogScreen(@Nullable Screen parent, DialogListDialog dialog, DialogNetworkAccess networkAccess) {
+        super(parent, dialog, networkAccess);
     }
 
-    protected Stream<DialogButton> streamButtons(DialogListDialog dialogListDialog) {
+    protected Stream<DialogButton> streamButtons(DialogListDialog dialogListDialog, DialogNetworkAccess dialogNetworkAccess) {
         return dialogListDialog.dialogs().stream().map(entry -> createButton(dialogListDialog, (RegistryEntry<Dialog>)entry));
     }
 

@@ -11,11 +11,12 @@ import net.minecraft.dialog.type.SimpleDialog;
 
 @Environment(EnvType.CLIENT)
 public class SimpleDialogScreen<T extends SimpleDialog> extends DialogScreen<T> {
-    public SimpleDialogScreen(@Nullable Screen parent, T dialog) {
-        super(parent, dialog);
+    public SimpleDialogScreen(@Nullable Screen parent, T dialog, DialogNetworkAccess networkAccess) {
+        super(parent, dialog, networkAccess);
     }
 
-    protected void initHeaderAndFooter(ThreePartsLayoutWidget threePartsLayoutWidget, T simpleDialog) {
+    protected void initHeaderAndFooter(ThreePartsLayoutWidget threePartsLayoutWidget, T simpleDialog, DialogNetworkAccess dialogNetworkAccess) {
+        super.initHeaderAndFooter(threePartsLayoutWidget, simpleDialog, dialogNetworkAccess);
         DirectionalLayoutWidget directionalLayoutWidget = DirectionalLayoutWidget.horizontal().spacing(8);
 
         for (DialogButton dialogButton : simpleDialog.getButtons()) {

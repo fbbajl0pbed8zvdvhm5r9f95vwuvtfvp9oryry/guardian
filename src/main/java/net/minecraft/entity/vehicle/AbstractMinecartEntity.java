@@ -390,10 +390,11 @@ public abstract class AbstractMinecartEntity extends VehicleEntity {
 
     @Override
     public void tickBlockCollision() {
-        if (!areMinecartImprovementsEnabled(this.getWorld())) {
-            this.tickBlockCollision(this.getPos(), this.getPos());
-        } else {
+        if (areMinecartImprovementsEnabled(this.getWorld())) {
             super.tickBlockCollision();
+        } else {
+            this.tickBlockCollision(this.getPos(), this.getPos());
+            this.clearQueuedCollisionChecks();
         }
     }
 
@@ -466,7 +467,7 @@ public abstract class AbstractMinecartEntity extends VehicleEntity {
 
     @Override
     protected void writeCustomData(WriteView view) {
-        this.getCustomBlockState().ifPresent(blockState -> view.put("DisplayState", BlockState.CODEC, blockState));
+        this.getCustomBlockState().ifPresent(state -> view.put("DisplayState", BlockState.CODEC, state));
         int i = this.getBlockOffset();
         if (i != this.getDefaultBlockOffset()) {
             view.putInt("DisplayOffset", i);

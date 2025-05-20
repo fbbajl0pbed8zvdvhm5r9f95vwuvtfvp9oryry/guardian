@@ -14,6 +14,7 @@ import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.objects.Object2DoubleArrayMap;
 import it.unimi.dsi.fastutil.objects.Object2DoubleMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -407,7 +408,8 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
     private boolean hasVisualFire;
     @Nullable
     private BlockState stateAtPos = null;
-    private final List<List<Entity.QueuedCollisionCheck>> queuedCollisionChecks = new ObjectArrayList<>();
+    public static final int MAX_QUEUED_COLLISION_CHECKS = 100;
+    private final ArrayDeque<List<Entity.QueuedCollisionCheck>> queuedCollisionChecks = new ArrayDeque<>(100);
     private final List<Entity.QueuedCollisionCheck> currentlyCheckedCollisions = new ObjectArrayList<>();
     private final LongSet collidedBlockPositions = new LongOpenHashSet();
     private final EntityCollisionHandler.Impl collisionHandler = new EntityCollisionHandler.Impl();
@@ -1012,7 +1014,7 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
                     }
                 }
 
-                this.queuedCollisionChecks.add(list);
+                this.addQueuedCollisionChecks(list);
                 this.setPosition(vec3d2);
             }
 
@@ -1114,10 +1116,22 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
         this.tickBlockCollisions(this.currentlyCheckedCollisions);
     }
 
+    private void addQueuedCollisionChecks(List<Entity.QueuedCollisionCheck> queuedCollisionChecks) {
+        if (this.queuedCollisionChecks.size() >= 100) {
+            throw new IllegalStateException("Too many movements of entity in one tick");
+        }
+
+        this.queuedCollisionChecks.add(queuedCollisionChecks);
+    }
+
     public void popQueuedCollisionCheck() {
         if (!this.queuedCollisionChecks.isEmpty()) {
             this.queuedCollisionChecks.removeLast();
         }
+    }
+
+    protected void clearQueuedCollisionChecks() {
+        this.queuedCollisionChecks.clear();
     }
 
     public void tickBlockCollision(Vec3d lastRenderPos, Vec3d pos) {
@@ -2682,6 +2696,7 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
 
                 if (bl) {
                     this.getWorld().emitGameEvent(GameEvent.ENTITY_ACTION, this.getBlockPos(), GameEvent.Emitter.of(player));
+                    this.playSoundIfNotSilent(SoundEvents.ITEM_LEAD_TIED);
                     return ActionResult.SUCCESS_SERVER.noIncrementStat();
                 }
             }
@@ -2708,6 +2723,7 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
                         }
 
                         this.emitGameEvent(GameEvent.ENTITY_INTERACT, player);
+                        this.playSoundIfNotSilent(SoundEvents.ITEM_LEAD_UNTIED);
                     }
 
                     return ActionResult.SUCCESS.noIncrementStat();
@@ -2721,6 +2737,7 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
                         }
 
                         leashable3.attachLeash(player, true);
+                        this.playSoundIfNotSilent(SoundEvents.ITEM_LEAD_TIED);
                         itemStack2.decrement(1);
                     }
 
@@ -4185,7 +4202,7 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
         this.refreshPosition();
         this.resetPosition();
         this.setVelocity(playerPosition2.deltaMovement());
-        this.queuedCollisionChecks.clear();
+        this.clearQueuedCollisionChecks();
     }
 
     public void rotate(float yaw, float pitch) {

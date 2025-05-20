@@ -8,7 +8,6 @@ import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import java.util.List;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
@@ -46,7 +45,7 @@ public abstract class RenderLayer extends RenderPhase {
     public static final int DEFAULT_BUFFER_SIZE = 1536;
     private static final RenderLayer SOLID = of(
         "solid",
-        4194304,
+        1536,
         true,
         false,
         RenderPipelines.SOLID,
@@ -54,7 +53,7 @@ public abstract class RenderLayer extends RenderPhase {
     );
     private static final RenderLayer CUTOUT_MIPPED = of(
         "cutout_mipped",
-        4194304,
+        1536,
         true,
         false,
         RenderPipelines.CUTOUT_MIPPED,
@@ -62,19 +61,11 @@ public abstract class RenderLayer extends RenderPhase {
     );
     private static final RenderLayer CUTOUT = of(
         "cutout",
-        786432,
+        1536,
         true,
         false,
         RenderPipelines.CUTOUT,
         RenderLayer.MultiPhaseParameters.builder().lightmap(ENABLE_LIGHTMAP).texture(BLOCK_ATLAS_TEXTURE).build(true)
-    );
-    private static final RenderLayer TRANSLUCENT = of(
-        "translucent",
-        786432,
-        true,
-        true,
-        RenderPipelines.TRANSLUCENT,
-        RenderLayer.MultiPhaseParameters.builder().lightmap(ENABLE_LIGHTMAP).texture(MIPMAP_BLOCK_ATLAS_TEXTURE).target(TRANSLUCENT_TARGET).build(true)
     );
     private static final RenderLayer TRANSLUCENT_MOVING_BLOCK = of(
         "translucent_moving_block",
@@ -553,7 +544,6 @@ public abstract class RenderLayer extends RenderPhase {
             RenderLayer.MultiPhaseParameters.builder().texture(new RenderPhase.Texture(texture, false)).build(false)
         )
     );
-    private static final ImmutableList<RenderLayer> BLOCK_LAYERS = ImmutableList.of(getSolid(), getCutoutMipped(), getCutout(), getTranslucent(), getTripwire());
     private final int expectedBufferSize;
     private final boolean hasCrumbling;
     private final boolean translucent;
@@ -568,10 +558,6 @@ public abstract class RenderLayer extends RenderPhase {
 
     public static RenderLayer getCutout() {
         return CUTOUT;
-    }
-
-    public static RenderLayer getTranslucent() {
-        return TRANSLUCENT;
     }
 
     public static RenderLayer getTranslucentMovingBlock() {
@@ -896,14 +882,6 @@ public abstract class RenderLayer extends RenderPhase {
 
     public abstract void draw(BuiltBuffer buffer);
 
-    public abstract Framebuffer getTarget();
-
-    public abstract RenderPipeline getPipeline();
-
-    public static List<RenderLayer> getBlockLayers() {
-        return BLOCK_LAYERS;
-    }
-
     public int getExpectedBufferSize() {
         return this.expectedBufferSize;
     }
@@ -978,11 +956,6 @@ public abstract class RenderLayer extends RenderPhase {
         }
 
         @Override
-        public RenderPipeline getPipeline() {
-            return this.pipeline;
-        }
-
-        @Override
         public VertexFormat getVertexFormat() {
             return this.pipeline.getVertexFormat();
         }
@@ -994,7 +967,6 @@ public abstract class RenderLayer extends RenderPhase {
 
         @Override
         public void draw(BuiltBuffer buffer) {
-            RenderPipeline renderPipeline = this.getPipeline();
             this.startDrawing();
             GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
                 .write(
@@ -1006,7 +978,7 @@ public abstract class RenderLayer extends RenderPhase {
                 );
 
             try (buffer) {
-                GpuBuffer gpuBuffer = renderPipeline.getVertexFormat().uploadImmediateVertexBuffer(buffer.getBuffer());
+                GpuBuffer gpuBuffer = this.pipeline.getVertexFormat().uploadImmediateVertexBuffer(buffer.getBuffer());
                 GpuBuffer gpuBuffer2;
                 VertexFormat.IndexType indexType;
                 if (buffer.getSortedBuffer() == null) {
@@ -1014,7 +986,7 @@ public abstract class RenderLayer extends RenderPhase {
                     gpuBuffer2 = shapeIndexBuffer.getIndexBuffer(buffer.getDrawParameters().indexCount());
                     indexType = shapeIndexBuffer.getIndexType();
                 } else {
-                    gpuBuffer2 = renderPipeline.getVertexFormat().uploadImmediateIndexBuffer(buffer.getSortedBuffer());
+                    gpuBuffer2 = this.pipeline.getVertexFormat().uploadImmediateIndexBuffer(buffer.getSortedBuffer());
                     indexType = buffer.getDrawParameters().indexType();
                 }
 
@@ -1031,7 +1003,7 @@ public abstract class RenderLayer extends RenderPhase {
                         .createRenderPass(
                             () -> "Immediate draw for " + this.getName(), gpuTextureView, OptionalInt.empty(), gpuTextureView2, OptionalDouble.empty()
                         )) {
-                    renderPass.setPipeline(renderPipeline);
+                    renderPass.setPipeline(this.pipeline);
                     RenderSystem.bindDefaultUniforms(renderPass);
                     renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
                     renderPass.setVertexBuffer(0, gpuBuffer);
@@ -1049,11 +1021,6 @@ public abstract class RenderLayer extends RenderPhase {
             }
 
             this.endDrawing();
-        }
-
-        @Override
-        public Framebuffer getTarget() {
-            return this.phases.target.get();
         }
 
         @Override

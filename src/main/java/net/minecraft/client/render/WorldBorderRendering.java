@@ -43,37 +43,37 @@ public class WorldBorderRendering {
         .createBuffer(() -> "World border vertex buffer", 40, 16 * VertexFormats.POSITION_TEXTURE.getVertexSize());
     private final RenderSystem.ShapeIndexBuffer indexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
 
-    private void refreshDirectionBuffer(WorldBorder border, double viewDistanceBlocks, double z, double x, float farPlaneDistance, float f, float g) {
+    private void refreshDirectionBuffer(WorldBorder border, double viewDistanceBlocks, double z, double x, float farPlaneDistance, float vMin, float vMax) {
         try (BufferAllocator bufferAllocator = new BufferAllocator(VertexFormats.POSITION_TEXTURE.getVertexSize() * 4)) {
             double d = border.getBoundWest();
             double e = border.getBoundEast();
-            double h = border.getBoundNorth();
-            double i = border.getBoundSouth();
-            double j = Math.max(MathHelper.floor(z - viewDistanceBlocks), h);
-            double k = Math.min(MathHelper.ceil(z + viewDistanceBlocks), i);
-            float l = (MathHelper.floor(j) & 1) * 0.5F;
-            float m = (float)(k - j) / 2.0F;
-            double n = Math.max(MathHelper.floor(x - viewDistanceBlocks), d);
-            double o = Math.min(MathHelper.ceil(x + viewDistanceBlocks), e);
-            float p = (MathHelper.floor(n) & 1) * 0.5F;
-            float q = (float)(o - n) / 2.0F;
+            double f = border.getBoundNorth();
+            double g = border.getBoundSouth();
+            double h = Math.max(MathHelper.floor(z - viewDistanceBlocks), f);
+            double i = Math.min(MathHelper.ceil(z + viewDistanceBlocks), g);
+            float j = (MathHelper.floor(h) & 1) * 0.5F;
+            float k = (float)(i - h) / 2.0F;
+            double l = Math.max(MathHelper.floor(x - viewDistanceBlocks), d);
+            double m = Math.min(MathHelper.ceil(x + viewDistanceBlocks), e);
+            float n = (MathHelper.floor(l) & 1) * 0.5F;
+            float o = (float)(m - l) / 2.0F;
             BufferBuilder bufferBuilder = new BufferBuilder(bufferAllocator, VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
-            bufferBuilder.vertex(0.0F, -farPlaneDistance, (float)(i - j)).texture(p, f);
-            bufferBuilder.vertex((float)(o - n), -farPlaneDistance, (float)(i - j)).texture(q + p, f);
-            bufferBuilder.vertex((float)(o - n), farPlaneDistance, (float)(i - j)).texture(q + p, g);
-            bufferBuilder.vertex(0.0F, farPlaneDistance, (float)(i - j)).texture(p, g);
-            bufferBuilder.vertex(0.0F, -farPlaneDistance, 0.0F).texture(l, f);
-            bufferBuilder.vertex(0.0F, -farPlaneDistance, (float)(k - j)).texture(m + l, f);
-            bufferBuilder.vertex(0.0F, farPlaneDistance, (float)(k - j)).texture(m + l, g);
-            bufferBuilder.vertex(0.0F, farPlaneDistance, 0.0F).texture(l, g);
-            bufferBuilder.vertex((float)(o - n), -farPlaneDistance, 0.0F).texture(p, f);
-            bufferBuilder.vertex(0.0F, -farPlaneDistance, 0.0F).texture(q + p, f);
-            bufferBuilder.vertex(0.0F, farPlaneDistance, 0.0F).texture(q + p, g);
-            bufferBuilder.vertex((float)(o - n), farPlaneDistance, 0.0F).texture(p, g);
-            bufferBuilder.vertex((float)(e - n), -farPlaneDistance, (float)(k - j)).texture(l, f);
-            bufferBuilder.vertex((float)(e - n), -farPlaneDistance, 0.0F).texture(m + l, f);
-            bufferBuilder.vertex((float)(e - n), farPlaneDistance, 0.0F).texture(m + l, g);
-            bufferBuilder.vertex((float)(e - n), farPlaneDistance, (float)(k - j)).texture(l, g);
+            bufferBuilder.vertex(0.0F, -farPlaneDistance, (float)(g - h)).texture(n, vMin);
+            bufferBuilder.vertex((float)(m - l), -farPlaneDistance, (float)(g - h)).texture(o + n, vMin);
+            bufferBuilder.vertex((float)(m - l), farPlaneDistance, (float)(g - h)).texture(o + n, vMax);
+            bufferBuilder.vertex(0.0F, farPlaneDistance, (float)(g - h)).texture(n, vMax);
+            bufferBuilder.vertex(0.0F, -farPlaneDistance, 0.0F).texture(j, vMin);
+            bufferBuilder.vertex(0.0F, -farPlaneDistance, (float)(i - h)).texture(k + j, vMin);
+            bufferBuilder.vertex(0.0F, farPlaneDistance, (float)(i - h)).texture(k + j, vMax);
+            bufferBuilder.vertex(0.0F, farPlaneDistance, 0.0F).texture(j, vMax);
+            bufferBuilder.vertex((float)(m - l), -farPlaneDistance, 0.0F).texture(n, vMin);
+            bufferBuilder.vertex(0.0F, -farPlaneDistance, 0.0F).texture(o + n, vMin);
+            bufferBuilder.vertex(0.0F, farPlaneDistance, 0.0F).texture(o + n, vMax);
+            bufferBuilder.vertex((float)(m - l), farPlaneDistance, 0.0F).texture(n, vMax);
+            bufferBuilder.vertex((float)(e - l), -farPlaneDistance, (float)(i - h)).texture(j, vMin);
+            bufferBuilder.vertex((float)(e - l), -farPlaneDistance, 0.0F).texture(k + j, vMin);
+            bufferBuilder.vertex((float)(e - l), farPlaneDistance, 0.0F).texture(k + j, vMax);
+            bufferBuilder.vertex((float)(e - l), farPlaneDistance, (float)(i - h)).texture(j, vMax);
 
             try (BuiltBuffer builtBuffer = bufferBuilder.end()) {
                 RenderSystem.getDevice().createCommandEncoder().writeToBuffer(this.vertexBuffer.slice(), builtBuffer.getBuffer());
@@ -81,10 +81,10 @@ public class WorldBorderRendering {
 
             this.lastXMin = d;
             this.lastXMax = e;
-            this.lastZMin = h;
-            this.lastZMax = i;
-            this.lastUploadedBoundWest = n;
-            this.lastUploadedBoundNorth = j;
+            this.lastZMin = f;
+            this.lastZMax = g;
+            this.lastUploadedBoundWest = l;
+            this.lastUploadedBoundNorth = h;
             this.forceRefreshBuffers = false;
         }
     }

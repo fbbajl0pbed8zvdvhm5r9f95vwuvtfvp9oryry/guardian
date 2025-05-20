@@ -71,11 +71,6 @@ public class EmptyChunk extends WorldChunk {
     }
 
     @Override
-    public boolean isSectionEmpty(int sectionCoord) {
-        return true;
-    }
-
-    @Override
     public ChunkLevelType getLevelType() {
         return ChunkLevelType.FULL;
     }

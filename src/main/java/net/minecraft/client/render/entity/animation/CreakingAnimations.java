@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class CreakingAnimations {
-    public static final Animation WALKING = Animation.Builder.create(1.125F)
+    public static final AnimationDefinition WALKING = AnimationDefinition.Builder.create(1.125F)
         .looping()
         .addBoneAnimation(
             "upper_body",
@@ -109,7 +109,7 @@ public class CreakingAnimations {
             )
         )
         .build();
-    public static final Animation ATTACKING = Animation.Builder.create(0.7083F)
+    public static final AnimationDefinition ATTACKING = AnimationDefinition.Builder.create(0.7083F)
         .looping()
         .addBoneAnimation(
             "upper_body",
@@ -264,7 +264,7 @@ public class CreakingAnimations {
             )
         )
         .build();
-    public static final Animation INVULNERABLE = Animation.Builder.create(0.2917F)
+    public static final AnimationDefinition INVULNERABLE = AnimationDefinition.Builder.create(0.2917F)
         .addBoneAnimation(
             "upper_body",
             new Transformation(
@@ -321,7 +321,7 @@ public class CreakingAnimations {
             )
         )
         .build();
-    public static final Animation CRUMBLING = Animation.Builder.create(2.25F)
+    public static final AnimationDefinition CRUMBLING = AnimationDefinition.Builder.create(2.25F)
         .addBoneAnimation(
             "upper_body",
             new Transformation(

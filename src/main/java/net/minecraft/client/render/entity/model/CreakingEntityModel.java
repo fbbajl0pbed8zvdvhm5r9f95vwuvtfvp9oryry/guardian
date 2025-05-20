@@ -9,6 +9,7 @@ import net.minecraft.client.model.ModelPartBuilder;
 import net.minecraft.client.model.ModelPartData;
 import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
+import net.minecraft.client.render.entity.animation.Animation;
 import net.minecraft.client.render.entity.animation.CreakingAnimations;
 import net.minecraft.client.render.entity.state.CreakingEntityRenderState;
 
@@ -17,6 +18,10 @@ public class CreakingEntityModel extends EntityModel<CreakingEntityRenderState> 
     public static final List<ModelPart> INACTIVE_EMISSIVE_PARTS = List.of();
     private final ModelPart head;
     private final List<ModelPart> activeEmissiveParts;
+    private final Animation walkingAnimation;
+    private final Animation attackingAnimation;
+    private final Animation invulnerableAnimation;
+    private final Animation crumblingAnimation;
 
     public CreakingEntityModel(ModelPart modelPart) {
         super(modelPart);
@@ -24,6 +29,10 @@ public class CreakingEntityModel extends EntityModel<CreakingEntityRenderState> 
         ModelPart modelPart3 = modelPart2.getChild(EntityModelPartNames.UPPER_BODY);
         this.head = modelPart3.getChild(EntityModelPartNames.HEAD);
         this.activeEmissiveParts = List.of(this.head);
+        this.walkingAnimation = CreakingAnimations.WALKING.createAnimation(modelPart2);
+        this.attackingAnimation = CreakingAnimations.ATTACKING.createAnimation(modelPart2);
+        this.invulnerableAnimation = CreakingAnimations.INVULNERABLE.createAnimation(modelPart2);
+        this.crumblingAnimation = CreakingAnimations.CRUMBLING.createAnimation(modelPart2);
     }
 
     private static ModelData getModelData() {
@@ -96,14 +105,12 @@ public class CreakingEntityModel extends EntityModel<CreakingEntityRenderState> 
         this.head.pitch = creakingEntityRenderState.pitch * (float) (Math.PI / 180.0);
         this.head.yaw = creakingEntityRenderState.relativeHeadYaw * (float) (Math.PI / 180.0);
         if (creakingEntityRenderState.unrooted) {
-            this.animateWalking(
-                CreakingAnimations.WALKING, creakingEntityRenderState.limbSwingAnimationProgress, creakingEntityRenderState.limbSwingAmplitude, 1.0F, 1.0F
-            );
+            this.walkingAnimation.applyWalking(creakingEntityRenderState.limbSwingAnimationProgress, creakingEntityRenderState.limbSwingAmplitude, 1.0F, 1.0F);
         }
 
-        this.animate(creakingEntityRenderState.attackAnimationState, CreakingAnimations.ATTACKING, creakingEntityRenderState.age);
-        this.animate(creakingEntityRenderState.invulnerableAnimationState, CreakingAnimations.INVULNERABLE, creakingEntityRenderState.age);
-        this.animate(creakingEntityRenderState.crumblingAnimationState, CreakingAnimations.CRUMBLING, creakingEntityRenderState.age);
+        this.attackingAnimation.apply(creakingEntityRenderState.attackAnimationState, creakingEntityRenderState.age);
+        this.invulnerableAnimation.apply(creakingEntityRenderState.invulnerableAnimationState, creakingEntityRenderState.age);
+        this.crumblingAnimation.apply(creakingEntityRenderState.crumblingAnimationState, creakingEntityRenderState.age);
     }
 
     public List<ModelPart> getEmissiveParts(CreakingEntityRenderState state) {

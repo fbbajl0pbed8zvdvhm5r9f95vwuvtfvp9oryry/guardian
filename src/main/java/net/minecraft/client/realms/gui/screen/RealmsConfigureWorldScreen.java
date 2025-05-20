@@ -13,7 +13,7 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.ScreenRect;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.world.CreateWorldScreen;
-import net.minecraft.client.gui.tab.GridScreenTab;
+import net.minecraft.client.gui.tab.LoadingTab;
 import net.minecraft.client.gui.tab.Tab;
 import net.minecraft.client.gui.tab.TabManager;
 import net.minecraft.client.gui.tooltip.Tooltip;
@@ -63,13 +63,21 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
         ClickableWidget var10000 = this.addDrawableChild(loadedWidget);
     }, unloadedWidget -> this.remove(unloadedWidget), this::onTabLoaded, this::onTabUnloaded);
     @Nullable
+    private ButtonWidget playButton;
+    @Nullable
     private TabNavigationWidget tabNavigation;
     private final ThreePartsLayoutWidget layout = new ThreePartsLayoutWidget(this);
 
-    public RealmsConfigureWorldScreen(RealmsMainScreen parent, long serverId) {
+    public RealmsConfigureWorldScreen(RealmsMainScreen parent, long serverId, @Nullable RealmsServer server, @Nullable RealmsRegionDataList regionDataList) {
         super(Text.empty());
         this.parent = parent;
         this.serverId = serverId;
+        this.server = server;
+        this.regionDataList = regionDataList;
+    }
+
+    public RealmsConfigureWorldScreen(RealmsMainScreen parent, long serverId) {
+        this(parent, serverId, null, null);
     }
 
     @Override
@@ -82,13 +90,22 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
             this.fetchRegionDataList();
         }
 
-        this.tabNavigation = TabNavigationWidget.builder(this.tabManager, this.width).tabs(new GridScreenTab(Text.empty())).build();
+        Text text = Text.translatable("mco.configure.world.loading");
+        this.tabNavigation = TabNavigationWidget.builder(this.tabManager, this.width)
+            .tabs(
+                new LoadingTab(this.getTextRenderer(), RealmsWorldsTab.TITLE_TEXT, text),
+                new LoadingTab(this.getTextRenderer(), RealmsPlayerTab.TITLE, text),
+                new LoadingTab(this.getTextRenderer(), RealmsSubscriptionInfoTab.SUBSCRIPTION_TITLE, text),
+                new LoadingTab(this.getTextRenderer(), RealmsSettingsTab.TITLE_TEXT, text)
+            )
+            .build();
         this.addDrawableChild(this.tabNavigation);
         DirectionalLayoutWidget directionalLayoutWidget = this.layout.addFooter(DirectionalLayoutWidget.horizontal().spacing(8));
-        directionalLayoutWidget.add(ButtonWidget.builder(PLAY_BUTTON_TEXT, button -> {
+        this.playButton = directionalLayoutWidget.add(ButtonWidget.builder(PLAY_BUTTON_TEXT, button -> {
             this.close();
             RealmsMainScreen.play(this.server, this);
         }).width(150).build());
+        this.playButton.active = false;
         directionalLayoutWidget.add(ButtonWidget.builder(ScreenTexts.BACK, button -> this.close()).build());
         this.layout.forEachChild(child -> {
             child.setNavigationOrder(1);
@@ -96,6 +113,9 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
         });
         this.tabNavigation.selectTab(0, false);
         this.refreshWidgetPositions();
+        if (this.server != null && this.regionDataList != null) {
+            this.refresh();
+        }
     }
 
     private void onTabLoaded(Tab tab) {
@@ -132,6 +152,15 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
             this.tabManager.setTabArea(screenRect);
             this.layout.setHeaderHeight(i);
             this.layout.refreshPositions();
+        }
+    }
+
+    private void updatePlayButton() {
+        if (this.server != null && this.playButton != null) {
+            this.playButton.active = this.server.shouldAllowPlay();
+            if (!this.playButton.active && this.server.state == RealmsServer.State.CLOSED) {
+                this.playButton.setTooltip(Tooltip.of(RealmsServer.REALM_CLOSED_TEXT));
+            }
         }
     }
 
@@ -176,14 +205,6 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
                 RealmsRegionDataList realmsRegionDataList = realmsClient.getRegionDataList();
                 this.client.execute(() -> {
                     this.regionDataList = realmsRegionDataList;
-                    this.regions.clear();
-
-                    for (RegionData regionData : realmsRegionDataList.regionData()) {
-                        if (regionData.region() != RealmsRegion.INVALID_REGION) {
-                            this.regions.put(regionData.region(), regionData.serviceQuality());
-                        }
-                    }
-
                     this.refresh();
                 });
             } catch (RealmsServiceException realmsServiceException) {
@@ -212,6 +233,14 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
 
     private void refresh() {
         if (this.server != null && this.regionDataList != null) {
+            this.regions.clear();
+
+            for (RegionData regionData : this.regionDataList.regionData()) {
+                if (regionData.region() != RealmsRegion.INVALID_REGION) {
+                    this.regions.put(regionData.region(), regionData.serviceQuality());
+                }
+            }
+
             if (this.tabNavigation != null) {
                 this.remove(this.tabNavigation);
             }
@@ -233,6 +262,7 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
                 this.tabNavigation.setTabTooltip(3, null);
             }
 
+            this.updatePlayButton();
             this.refreshWidgetPositions();
         }
     }
@@ -288,16 +318,14 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     }
 
     public void openTheWorld(boolean join) {
-        RealmsConfigureWorldScreen realmsConfigureWorldScreen = this.getNewScreen();
+        RealmsConfigureWorldScreen realmsConfigureWorldScreen = this.method_71975(this.server);
         this.client
-            .setScreen(
-                new RealmsLongRunningMcoTaskScreen(realmsConfigureWorldScreen, new OpenServerTask(this.server, realmsConfigureWorldScreen, join, this.client))
-            );
+            .setScreen(new RealmsLongRunningMcoTaskScreen(this.getNewScreen(), new OpenServerTask(this.server, realmsConfigureWorldScreen, join, this.client)));
     }
 
     public void closeTheWorld() {
-        RealmsConfigureWorldScreen realmsConfigureWorldScreen = this.getNewScreen();
-        this.client.setScreen(new RealmsLongRunningMcoTaskScreen(realmsConfigureWorldScreen, new CloseServerTask(this.server, realmsConfigureWorldScreen)));
+        RealmsConfigureWorldScreen realmsConfigureWorldScreen = this.method_71975(this.server);
+        this.client.setScreen(new RealmsLongRunningMcoTaskScreen(this.getNewScreen(), new CloseServerTask(this.server, realmsConfigureWorldScreen)));
     }
 
     public void stateChanged() {
@@ -332,6 +360,12 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
 
     public RealmsConfigureWorldScreen getNewScreen() {
         RealmsConfigureWorldScreen realmsConfigureWorldScreen = new RealmsConfigureWorldScreen(this.parent, this.serverId);
+        realmsConfigureWorldScreen.stateChanged = this.stateChanged;
+        return realmsConfigureWorldScreen;
+    }
+
+    public RealmsConfigureWorldScreen method_71975(RealmsServer realmsServer) {
+        RealmsConfigureWorldScreen realmsConfigureWorldScreen = new RealmsConfigureWorldScreen(this.parent, this.serverId, realmsServer, this.regionDataList);
         realmsConfigureWorldScreen.stateChanged = this.stateChanged;
         return realmsConfigureWorldScreen;
     }

@@ -42,8 +42,8 @@ public class OpenServerTask extends LongRunningTask {
                 boolean bl = realmsClient.open(this.serverData.id);
                 if (bl) {
                     this.client.execute(() -> {
-                        if (this.returnScreen instanceof RealmsConfigureWorldScreen) {
-                            ((RealmsConfigureWorldScreen)this.returnScreen).stateChanged();
+                        if (this.returnScreen instanceof RealmsConfigureWorldScreen realmsConfigureWorldScreen) {
+                            realmsConfigureWorldScreen.stateChanged();
                         }
 
                         this.serverData.state = RealmsServer.State.OPEN;

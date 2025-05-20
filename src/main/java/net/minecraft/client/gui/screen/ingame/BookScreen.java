@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screen.ingame;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -11,6 +12,7 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.PageTurnWidget;
+import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.WritableBookContentComponent;
 import net.minecraft.component.type.WrittenBookContentComponent;
@@ -201,15 +203,18 @@ public class BookScreen extends Screen {
     }
 
     @Override
-    protected boolean handleClickEvent(ClickEvent clickEvent) {
-        return switch (clickEvent) {
-            case ClickEvent.ChangePage(int i) -> this.jumpToPage(i - 1);
-            case ClickEvent.RunCommand(String string) -> {
-                handleRunCommand(this.client, string, true);
-                yield true;
-            }
-            default -> handleClickEvent(clickEvent, this.client, this);
-        };
+    protected void handleClickEvent(MinecraftClient client, ClickEvent clickEvent) {
+        ClientPlayerEntity clientPlayerEntity = Objects.requireNonNull(client.player, "Player not available");
+        switch (clickEvent) {
+            case ClickEvent.ChangePage(int i):
+                this.jumpToPage(i - 1);
+                break;
+            case ClickEvent.RunCommand(String string):
+                handleRunCommand(clientPlayerEntity, string, null);
+                break;
+            default:
+                handleClickEvent(clickEvent, client, this);
+        }
     }
 
     protected void closeScreen() {

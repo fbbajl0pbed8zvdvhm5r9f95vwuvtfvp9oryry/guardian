@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class ArmadilloAnimations {
-    public static final Animation ROLLING = Animation.Builder.create(0.5F)
+    public static final AnimationDefinition ROLLING = AnimationDefinition.Builder.create(0.5F)
         .addBoneAnimation(
             "body",
             new Transformation(
@@ -174,7 +174,7 @@ public class ArmadilloAnimations {
             )
         )
         .build();
-    public static final Animation IDLE = Animation.Builder.create(1.4583F)
+    public static final AnimationDefinition WALKING = AnimationDefinition.Builder.create(1.4583F)
         .looping()
         .addBoneAnimation(
             "body",
@@ -331,7 +331,7 @@ public class ArmadilloAnimations {
             )
         )
         .build();
-    public static final Animation SCARED = Animation.Builder.create(2.5F)
+    public static final AnimationDefinition SCARED = AnimationDefinition.Builder.create(2.5F)
         .addBoneAnimation(
             "head",
             new Transformation(
@@ -475,7 +475,7 @@ public class ArmadilloAnimations {
             )
         )
         .build();
-    public static final Animation UNROLLING = Animation.Builder.create(1.5F)
+    public static final AnimationDefinition UNROLLING = AnimationDefinition.Builder.create(1.5F)
         .addBoneAnimation(
             "head",
             new Transformation(

@@ -806,6 +806,7 @@ public class Item implements ToggleableFeature, ItemConvertible {
                         .allowedEntities(registryEntryLookup.getOrThrow(EntityTypeTags.CAN_WEAR_HORSE_ARMOR))
                         .damageOnHurt(false)
                         .canBeSheared(true)
+                        .shearingSound(SoundEvents.ITEM_HORSE_ARMOR_UNEQUIP)
                         .build()
                 )
                 .maxCount(1);

@@ -67,7 +67,6 @@ public class DialogBodyHandlers {
                     itemDialogBody.showDecorations(),
                     itemDialogBody.showTooltip()
                 );
-                itemStackWidget.active = false;
                 directionalLayoutWidget.add(itemStackWidget);
                 directionalLayoutWidget.add(
                     new NarratedMultilineTextWidget(

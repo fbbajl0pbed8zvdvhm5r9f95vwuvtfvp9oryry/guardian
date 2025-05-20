@@ -1,25 +1,19 @@
 package net.minecraft.client.model;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.entity.animation.Animation;
-import net.minecraft.client.render.entity.animation.AnimationHelper;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.AnimationState;
 import net.minecraft.util.Identifier;
-import org.joml.Vector3f;
 
 /**
  * Represents a dynamic model which has its own render layers and custom rendering.
  */
 @Environment(EnvType.CLIENT)
 public abstract class Model {
-    private static final Vector3f ANIMATION_VEC = new Vector3f();
     protected final ModelPart root;
     protected final Function<Identifier, RenderLayer> layerFactory;
     private final List<ModelPart> parts;
@@ -27,7 +21,7 @@ public abstract class Model {
     public Model(ModelPart root, Function<Identifier, RenderLayer> layerFactory) {
         this.root = root;
         this.layerFactory = layerFactory;
-        this.parts = root.traverse().toList();
+        this.parts = root.traverse();
     }
 
     /**
@@ -51,12 +45,6 @@ public abstract class Model {
         return this.root;
     }
 
-    public Optional<ModelPart> getPart(String name) {
-        return name.equals("root")
-            ? Optional.of(this.getRootPart())
-            : this.getRootPart().traverse().filter(part -> part.hasChild(name)).findFirst().map(partx -> partx.getChild(name));
-    }
-
     public final List<ModelPart> getParts() {
         return this.parts;
     }
@@ -65,26 +53,6 @@ public abstract class Model {
         for (ModelPart modelPart : this.parts) {
             modelPart.resetTransform();
         }
-    }
-
-    protected void animate(AnimationState animationState, Animation animation, float age) {
-        this.animate(animationState, animation, age, 1.0F);
-    }
-
-    protected void animateWalking(Animation animation, float limbSwingAnimationProgress, float limbSwingAmplitude, float f, float g) {
-        long l = (long)(limbSwingAnimationProgress * 50.0F * f);
-        float h = Math.min(limbSwingAmplitude * g, 1.0F);
-        AnimationHelper.animate(this, animation, l, h, ANIMATION_VEC);
-    }
-
-    protected void animate(AnimationState animationState, Animation animation, float age, float speedMultiplier) {
-        animationState.run(
-            state -> AnimationHelper.animate(this, animation, (long)((float)state.getTimeInMilliseconds(age) * speedMultiplier), 1.0F, ANIMATION_VEC)
-        );
-    }
-
-    protected void animate(Animation animation) {
-        AnimationHelper.animate(this, animation, 0L, 1.0F, ANIMATION_VEC);
     }
 
     @Environment(EnvType.CLIENT)

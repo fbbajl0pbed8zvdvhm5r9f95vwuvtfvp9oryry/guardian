@@ -16,12 +16,12 @@ public class SwitchMinigameTask extends LongRunningTask {
     private static final Text TITLE = Text.translatable("mco.minigame.world.starting.screen.title");
     private final long worldId;
     private final WorldTemplate worldTemplate;
-    private final RealmsConfigureWorldScreen lastScreen;
+    private final RealmsConfigureWorldScreen field_60863;
 
     public SwitchMinigameTask(long worldId, WorldTemplate worldTemplate, RealmsConfigureWorldScreen lastScreen) {
         this.worldId = worldId;
         this.worldTemplate = worldTemplate;
-        this.lastScreen = lastScreen;
+        this.field_60863 = lastScreen;
     }
 
     @Override
@@ -35,7 +35,7 @@ public class SwitchMinigameTask extends LongRunningTask {
                 }
 
                 if (realmsClient.putIntoMinigameMode(this.worldId, this.worldTemplate.id)) {
-                    setScreen(this.lastScreen);
+                    setScreen(this.field_60863);
                     break;
                 }
             } catch (RetryCallException retryCallException) {

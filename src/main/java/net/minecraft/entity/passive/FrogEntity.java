@@ -290,7 +290,7 @@ public class FrogEntity extends AnimalEntity {
 
     @Override
     public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
-        FrogVariants.select(this.random, this.getRegistryManager(), SpawnContext.of(world, this.getBlockPos())).ifPresent(this::setVariant);
+        Variants.select(SpawnContext.of(world, this.getBlockPos()), RegistryKeys.FROG_VARIANT).ifPresent(this::setVariant);
         FrogBrain.coolDownLongJump(this, world.getRandom());
         return super.initialize(world, difficulty, spawnReason, entityData);
     }

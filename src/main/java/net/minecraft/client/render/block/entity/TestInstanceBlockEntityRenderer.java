@@ -30,9 +30,9 @@ public class TestInstanceBlockEntityRenderer implements BlockEntityRenderer<Test
         this.structureBlockBlockEntityRenderer.render(testInstanceBlockEntity, f, matrixStack, vertexConsumerProvider, i, j, vec3d);
     }
 
-    public boolean rendersOutsideBoundingBox(TestInstanceBlockEntity testInstanceBlockEntity) {
-        return this.beaconBlockEntityRenderer.rendersOutsideBoundingBox(testInstanceBlockEntity)
-            || this.structureBlockBlockEntityRenderer.rendersOutsideBoundingBox(testInstanceBlockEntity);
+    @Override
+    public boolean rendersOutsideBoundingBox() {
+        return this.beaconBlockEntityRenderer.rendersOutsideBoundingBox() || this.structureBlockBlockEntityRenderer.rendersOutsideBoundingBox();
     }
 
     @Override

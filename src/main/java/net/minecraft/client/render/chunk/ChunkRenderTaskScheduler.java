@@ -13,9 +13,11 @@ public class ChunkRenderTaskScheduler {
     private static final int field_53953 = 2;
     private int remainingPrioritizableTasks = 2;
     private final List<ChunkBuilder.BuiltChunk.Task> queue = new ObjectArrayList<>();
+    private volatile int size = 0;
 
     public synchronized void enqueue(ChunkBuilder.BuiltChunk.Task task) {
         this.queue.add(task);
+        this.size++;
     }
 
     @Nullable
@@ -57,12 +59,17 @@ public class ChunkRenderTaskScheduler {
     }
 
     public int size() {
-        return this.queue.size();
+        return this.size;
     }
 
     @Nullable
     private ChunkBuilder.BuiltChunk.Task remove(int index) {
-        return index >= 0 ? this.queue.remove(index) : null;
+        if (index >= 0) {
+            this.size--;
+            return this.queue.remove(index);
+        } else {
+            return null;
+        }
     }
 
     public synchronized void cancelAll() {
@@ -71,6 +78,7 @@ public class ChunkRenderTaskScheduler {
         }
 
         this.queue.clear();
+        this.size = 0;
     }
 }
 

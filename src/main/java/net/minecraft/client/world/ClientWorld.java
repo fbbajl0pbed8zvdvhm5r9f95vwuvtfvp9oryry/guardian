@@ -6,6 +6,7 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Queues;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
+import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import java.util.Arrays;
 import java.util.Deque;
 import java.util.List;
@@ -17,6 +18,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.color.world.BiomeColors;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
@@ -26,6 +28,7 @@ import net.minecraft.client.network.PendingUpdateManager;
 import net.minecraft.client.particle.FireworksSparkParticle;
 import net.minecraft.client.render.DimensionEffects;
 import net.minecraft.client.render.WorldRenderer;
+import net.minecraft.client.render.block.entity.BlockEntityRenderer;
 import net.minecraft.client.sound.EntityTrackingSoundInstance;
 import net.minecraft.client.sound.PositionedSoundInstance;
 import net.minecraft.component.type.FireworkExplosionComponent;
@@ -133,12 +136,25 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
     private final Deque<Runnable> chunkUpdaters = Queues.newArrayDeque();
     private int simulationDistance;
     private final PendingUpdateManager pendingUpdateManager = new PendingUpdateManager();
+    private final Set<BlockEntity> field_60919 = new ReferenceOpenHashSet<>();
     private final int seaLevel;
     private boolean shouldTickTimeOfDay;
     private static final Set<Item> BLOCK_MARKER_ITEMS = Set.of(Items.BARRIER, Items.LIGHT);
 
     public void handlePlayerActionResponse(int sequence) {
         this.pendingUpdateManager.processPendingUpdates(sequence, this);
+    }
+
+    @Override
+    public void method_71970(BlockEntity blockEntity) {
+        BlockEntityRenderer<BlockEntity> blockEntityRenderer = this.client.getBlockEntityRenderDispatcher().get(blockEntity);
+        if (blockEntityRenderer != null && blockEntityRenderer.rendersOutsideBoundingBox()) {
+            this.field_60919.add(blockEntity);
+        }
+    }
+
+    public Set<BlockEntity> method_72019() {
+        return this.field_60919;
     }
 
     public void handleBlockUpdate(BlockPos pos, BlockState state, int flags) {
@@ -178,7 +194,7 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
     }
 
     public ClientWorld(
-        ClientPlayNetworkHandler networkHandler,
+        ClientPlayNetworkHandler clientPlayNetworkHandler,
         ClientWorld.Properties properties,
         RegistryKey<World> registryRef,
         RegistryEntry<DimensionType> dimensionType,
@@ -189,8 +205,8 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
         long seed,
         int seaLevel
     ) {
-        super(properties, registryRef, networkHandler.getRegistryManager(), dimensionType, true, debugWorld, seed, 1000000);
-        this.networkHandler = networkHandler;
+        super(properties, registryRef, clientPlayNetworkHandler.getRegistryManager(), dimensionType, true, debugWorld, seed, 1000000);
+        this.networkHandler = clientPlayNetworkHandler;
         this.chunkManager = new ClientChunkManager(this, loadDistance);
         this.tickManager = new TickManager();
         this.clientWorldProperties = properties;

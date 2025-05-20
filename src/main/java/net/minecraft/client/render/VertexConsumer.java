@@ -192,8 +192,8 @@ public interface VertexConsumer {
      * @throws IllegalStateException if a color has been set in {@link
      * #fixedColor}.
      */
-    default void quad(MatrixStack.Entry matrixEntry, BakedQuad quad, float red, float green, float blue, float f, int i, int j) {
-        this.quad(matrixEntry, quad, new float[]{1.0F, 1.0F, 1.0F, 1.0F}, red, green, blue, f, new int[]{i, i, i, i}, j, false);
+    default void quad(MatrixStack.Entry matrixEntry, BakedQuad quad, float red, float green, float blue, float alpha, int light, int overlay) {
+        this.quad(matrixEntry, quad, new float[]{1.0F, 1.0F, 1.0F, 1.0F}, red, green, blue, alpha, new int[]{light, light, light, light}, overlay, false);
     }
 
     /**
@@ -204,49 +204,58 @@ public interface VertexConsumer {
      * #fixedColor}.
      */
     default void quad(
-        MatrixStack.Entry matrixEntry, BakedQuad quad, float[] brightnesses, float red, float green, float blue, float f, int[] is, int i, boolean bl
+        MatrixStack.Entry matrixEntry,
+        BakedQuad quad,
+        float[] brightnesses,
+        float red,
+        float green,
+        float blue,
+        float alpha,
+        int[] lights,
+        int overlay,
+        boolean colorize
     ) {
-        int[] js = quad.vertexData();
+        int[] is = quad.vertexData();
         Vector3fc vector3fc = quad.face().getFloatVector();
         Matrix4f matrix4f = matrixEntry.getPositionMatrix();
         Vector3f vector3f = matrixEntry.transformNormal(vector3fc, new Vector3f());
-        int j = 8;
-        int k = js.length / 8;
-        int l = (int)(f * 255.0F);
-        int m = quad.lightEmission();
+        int i = 8;
+        int j = is.length / 8;
+        int k = (int)(alpha * 255.0F);
+        int l = quad.lightEmission();
 
         try (MemoryStack memoryStack = MemoryStack.stackPush()) {
             ByteBuffer byteBuffer = memoryStack.malloc(VertexFormats.POSITION_COLOR_TEXTURE_LIGHT_NORMAL.getVertexSize());
             IntBuffer intBuffer = byteBuffer.asIntBuffer();
 
-            for (int n = 0; n < k; n++) {
+            for (int m = 0; m < j; m++) {
                 intBuffer.clear();
-                intBuffer.put(js, n * 8, 8);
-                float g = byteBuffer.getFloat(0);
-                float h = byteBuffer.getFloat(4);
-                float o = byteBuffer.getFloat(8);
+                intBuffer.put(is, m * 8, 8);
+                float f = byteBuffer.getFloat(0);
+                float g = byteBuffer.getFloat(4);
+                float h = byteBuffer.getFloat(8);
+                float q;
+                float r;
                 float s;
-                float t;
-                float u;
-                if (bl) {
-                    float p = byteBuffer.get(12) & 0xFF;
-                    float q = byteBuffer.get(13) & 0xFF;
-                    float r = byteBuffer.get(14) & 0xFF;
-                    s = p * brightnesses[n] * red;
-                    t = q * brightnesses[n] * green;
-                    u = r * brightnesses[n] * blue;
+                if (colorize) {
+                    float n = byteBuffer.get(12) & 0xFF;
+                    float o = byteBuffer.get(13) & 0xFF;
+                    float p = byteBuffer.get(14) & 0xFF;
+                    q = n * brightnesses[m] * red;
+                    r = o * brightnesses[m] * green;
+                    s = p * brightnesses[m] * blue;
                 } else {
-                    s = brightnesses[n] * red * 255.0F;
-                    t = brightnesses[n] * green * 255.0F;
-                    u = brightnesses[n] * blue * 255.0F;
+                    q = brightnesses[m] * red * 255.0F;
+                    r = brightnesses[m] * green * 255.0F;
+                    s = brightnesses[m] * blue * 255.0F;
                 }
 
-                int y = ColorHelper.getArgb(l, (int)s, (int)t, (int)u);
-                int z = LightmapTextureManager.applyEmission(is[n], m);
-                float ab = byteBuffer.getFloat(16);
-                float bb = byteBuffer.getFloat(20);
-                Vector3f vector3f2 = matrix4f.transformPosition(g, h, o, new Vector3f());
-                this.vertex(vector3f2.x(), vector3f2.y(), vector3f2.z(), y, ab, bb, i, z, vector3f.x(), vector3f.y(), vector3f.z());
+                int w = ColorHelper.getArgb(k, (int)q, (int)r, (int)s);
+                int x = LightmapTextureManager.applyEmission(lights[m], l);
+                float y = byteBuffer.getFloat(16);
+                float z = byteBuffer.getFloat(20);
+                Vector3f vector3f2 = matrix4f.transformPosition(f, g, h, new Vector3f());
+                this.vertex(vector3f2.x(), vector3f2.y(), vector3f2.z(), w, y, z, overlay, x, vector3f.x(), vector3f.y(), vector3f.z());
             }
         }
     }

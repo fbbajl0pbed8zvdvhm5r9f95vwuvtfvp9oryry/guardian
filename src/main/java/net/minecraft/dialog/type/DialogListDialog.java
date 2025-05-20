@@ -16,7 +16,7 @@ public record DialogListDialog(DialogCommonData common, RegistryEntryList<Dialog
                 Dialog.ENTRY_LIST_CODEC.fieldOf("dialogs").forGetter(DialogListDialog::dialogs),
                 ClickEvent.CODEC.optionalFieldOf("on_cancel").forGetter(DialogListDialog::onCancel),
                 Codecs.POSITIVE_INT.optionalFieldOf("columns", 2).forGetter(DialogListDialog::columns),
-                Codecs.POSITIVE_INT.optionalFieldOf("button_width", 150).forGetter(DialogListDialog::buttonWidth)
+                WIDTH_CODEC.optionalFieldOf("button_width", 150).forGetter(DialogListDialog::buttonWidth)
             )
             .apply(instance, DialogListDialog::new)
     );

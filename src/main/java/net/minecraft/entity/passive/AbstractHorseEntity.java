@@ -445,6 +445,10 @@ public abstract class AbstractHorseEntity extends AnimalEntity implements Rideab
             f = 3.0F;
             i = 60;
             j = 3;
+        } else if (item.isOf(Items.CARROT)) {
+            f = 3.0F;
+            i = 60;
+            j = 3;
         } else if (item.isOf(Items.GOLDEN_CARROT)) {
             f = 4.0F;
             i = 60;

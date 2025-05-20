@@ -5,6 +5,7 @@ import net.minecraft.network.listener.ClientCommonPacketListener;
 import net.minecraft.network.listener.ServerCommonPacketListener;
 import net.minecraft.network.packet.c2s.common.ClientOptionsC2SPacket;
 import net.minecraft.network.packet.c2s.common.CommonPongC2SPacket;
+import net.minecraft.network.packet.c2s.common.CustomClickActionC2SPacket;
 import net.minecraft.network.packet.c2s.common.CustomPayloadC2SPacket;
 import net.minecraft.network.packet.c2s.common.KeepAliveC2SPacket;
 import net.minecraft.network.packet.c2s.common.ResourcePackStatusC2SPacket;
@@ -42,6 +43,7 @@ public class CommonPackets {
     public static final PacketType<KeepAliveC2SPacket> KEEP_ALIVE_C2S = c2s("keep_alive");
     public static final PacketType<CommonPongC2SPacket> PONG = c2s("pong");
     public static final PacketType<ResourcePackStatusC2SPacket> RESOURCE_PACK = c2s("resource_pack");
+    public static final PacketType<CustomClickActionC2SPacket> CUSTOM_CLICK_ACTION = c2s("custom_click_action");
 
     private static <T extends Packet<ClientCommonPacketListener>> PacketType<T> s2c(String id) {
         return new PacketType<>(NetworkSide.CLIENTBOUND, Identifier.ofVanilla(id));

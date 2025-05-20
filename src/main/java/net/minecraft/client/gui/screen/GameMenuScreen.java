@@ -21,6 +21,7 @@ import net.minecraft.client.gui.widget.SimplePositioningWidget;
 import net.minecraft.client.gui.widget.TextWidget;
 import net.minecraft.client.gui.widget.ThreePartsLayoutWidget;
 import net.minecraft.client.network.ServerInfo;
+import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.realms.gui.screen.RealmsMainScreen;
 import net.minecraft.client.toast.NowPlayingToast;
 import net.minecraft.dialog.Dialogs;
@@ -32,6 +33,7 @@ import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.registry.tag.DialogTags;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.server.ServerLinks;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Urls;
@@ -203,7 +205,8 @@ public class GameMenuScreen extends Screen {
     }
 
     public boolean shouldShowNowPlayingToast() {
-        return this.client.options.getShowNowPlayingToast().getValue() && this.showMenu;
+        GameOptions gameOptions = this.client.options;
+        return gameOptions.getShowNowPlayingToast().getValue() && gameOptions.getSoundVolume(SoundCategory.MUSIC) > 0.0F && this.showMenu;
     }
 
     private ButtonWidget createButton(Text text, Supplier<Screen> screenSupplier) {

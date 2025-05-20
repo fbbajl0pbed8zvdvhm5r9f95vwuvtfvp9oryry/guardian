@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class CamelAnimations {
-    public static final Animation WALKING = Animation.Builder.create(1.5F)
+    public static final AnimationDefinition WALKING = AnimationDefinition.Builder.create(1.5F)
         .looping()
         .addBoneAnimation(
             "root",
@@ -137,7 +137,7 @@ public class CamelAnimations {
             )
         )
         .build();
-    public static final Animation SITTING_TRANSITION = Animation.Builder.create(2.0F)
+    public static final AnimationDefinition SITTING_TRANSITION = AnimationDefinition.Builder.create(2.0F)
         .addBoneAnimation(
             "body",
             new Transformation(
@@ -269,7 +269,7 @@ public class CamelAnimations {
             )
         )
         .build();
-    public static final Animation SITTING = Animation.Builder.create(1.0F)
+    public static final AnimationDefinition SITTING = AnimationDefinition.Builder.create(1.0F)
         .addBoneAnimation(
             "body",
             new Transformation(
@@ -367,7 +367,7 @@ public class CamelAnimations {
             )
         )
         .build();
-    public static final Animation STANDING_TRANSITION = Animation.Builder.create(2.6F)
+    public static final AnimationDefinition STANDING_TRANSITION = AnimationDefinition.Builder.create(2.6F)
         .addBoneAnimation(
             "body",
             new Transformation(
@@ -516,7 +516,7 @@ public class CamelAnimations {
             )
         )
         .build();
-    public static final Animation DASHING = Animation.Builder.create(0.5F)
+    public static final AnimationDefinition DASHING = AnimationDefinition.Builder.create(0.5F)
         .looping()
         .addBoneAnimation(
             "body",
@@ -609,7 +609,7 @@ public class CamelAnimations {
             )
         )
         .build();
-    public static final Animation IDLING = Animation.Builder.create(4.0F)
+    public static final AnimationDefinition IDLING = AnimationDefinition.Builder.create(4.0F)
         .addBoneAnimation(
             "tail",
             new Transformation(

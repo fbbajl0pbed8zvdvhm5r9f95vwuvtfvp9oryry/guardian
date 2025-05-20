@@ -16,6 +16,7 @@ public abstract class ScrollableTextFieldWidget extends ScrollableWidget {
         Identifier.ofVanilla("widget/text_field"), Identifier.ofVanilla("widget/text_field_highlighted")
     );
     private static final int field_55261 = 4;
+    public static final int field_60867 = 8;
     private boolean hasBackground = true;
     private boolean hasOverlay = true;
 

@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class BreezeAnimations {
-    public static final Animation IDLE = Animation.Builder.create(2.0F)
+    public static final AnimationDefinition IDLING = AnimationDefinition.Builder.create(2.0F)
         .looping()
         .addBoneAnimation(
             "wind_top",
@@ -57,7 +57,7 @@ public class BreezeAnimations {
             )
         )
         .build();
-    public static final Animation SHOOTING = Animation.Builder.create(1.125F)
+    public static final AnimationDefinition SHOOTING = AnimationDefinition.Builder.create(1.125F)
         .addBoneAnimation(
             "head",
             new Transformation(
@@ -162,7 +162,7 @@ public class BreezeAnimations {
             )
         )
         .build();
-    public static final Animation LONG_JUMPING = Animation.Builder.create(0.5F)
+    public static final AnimationDefinition LONG_JUMPING = AnimationDefinition.Builder.create(0.5F)
         .addBoneAnimation(
             "body",
             new Transformation(
@@ -250,7 +250,7 @@ public class BreezeAnimations {
             )
         )
         .build();
-    public static final Animation INHALING = Animation.Builder.create(2.0F)
+    public static final AnimationDefinition INHALING = AnimationDefinition.Builder.create(2.0F)
         .addBoneAnimation(
             "body",
             new Transformation(
@@ -338,7 +338,7 @@ public class BreezeAnimations {
             )
         )
         .build();
-    public static final Animation SLIDING = Animation.Builder.create(0.2F)
+    public static final AnimationDefinition SLIDING = AnimationDefinition.Builder.create(0.2F)
         .addBoneAnimation(
             "body",
             new Transformation(
@@ -364,7 +364,7 @@ public class BreezeAnimations {
             )
         )
         .build();
-    public static final Animation SLIDING_BACK = Animation.Builder.create(0.1F)
+    public static final AnimationDefinition SLIDING_BACK = AnimationDefinition.Builder.create(0.1F)
         .addBoneAnimation(
             "body",
             new Transformation(

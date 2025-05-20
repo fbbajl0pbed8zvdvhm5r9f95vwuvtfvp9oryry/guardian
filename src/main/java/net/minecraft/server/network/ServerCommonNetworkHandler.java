@@ -11,6 +11,7 @@ import net.minecraft.network.listener.ServerCommonPacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.c2s.common.CommonPongC2SPacket;
 import net.minecraft.network.packet.c2s.common.CookieResponseC2SPacket;
+import net.minecraft.network.packet.c2s.common.CustomClickActionC2SPacket;
 import net.minecraft.network.packet.c2s.common.CustomPayloadC2SPacket;
 import net.minecraft.network.packet.c2s.common.KeepAliveC2SPacket;
 import net.minecraft.network.packet.c2s.common.ResourcePackStatusC2SPacket;
@@ -90,6 +91,12 @@ public abstract class ServerCommonNetworkHandler implements ServerCommonPacketLi
 
     @Override
     public void onCustomPayload(CustomPayloadC2SPacket packet) {
+    }
+
+    @Override
+    public void onCustomClickAction(CustomClickActionC2SPacket packet) {
+        NetworkThreadUtils.forceMainThread(packet, this, this.server);
+        this.server.handleCustomClickAction(packet.id(), packet.payload());
     }
 
     @Override

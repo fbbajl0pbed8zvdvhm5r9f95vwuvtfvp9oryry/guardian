@@ -196,7 +196,7 @@ public class BeaconBlockEntityRenderer<T extends BlockEntity & BeamEmitter> impl
     }
 
     @Override
-    public boolean rendersOutsideBoundingBox(T blockEntity) {
+    public boolean rendersOutsideBoundingBox() {
         return true;
     }
 

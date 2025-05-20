@@ -1,6 +1,8 @@
 package net.minecraft.entity;
 
 import java.util.Optional;
+import java.util.stream.Stream;
+import net.minecraft.entity.spawn.SpawnContext;
 import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
@@ -8,6 +10,7 @@ import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.minecraft.util.Identifier;
+import net.minecraft.world.ServerWorldAccess;
 
 public class Variants {
     public static final String VARIANT_NBT_KEY = "variant";
@@ -27,6 +30,14 @@ public class Variants {
 
     public static <T> Optional<RegistryEntry<T>> readVariantFromNbt(ReadView view, RegistryKey<? extends Registry<T>> registryRef) {
         return view.read("variant", Identifier.CODEC).map(id -> RegistryKey.of(registryRef, id)).flatMap(view.getRegistries()::getOptionalEntry);
+    }
+
+    public static <T extends VariantSelectorProvider<SpawnContext, ?>> Optional<RegistryEntry.Reference<T>> select(
+        SpawnContext context, RegistryKey<Registry<T>> registryRef
+    ) {
+        ServerWorldAccess serverWorldAccess = context.world();
+        Stream<RegistryEntry.Reference<T>> stream = serverWorldAccess.getRegistryManager().getOrThrow(registryRef).streamEntries();
+        return VariantSelectorProvider.select(stream, RegistryEntry::value, serverWorldAccess.getRandom(), context);
     }
 }
 

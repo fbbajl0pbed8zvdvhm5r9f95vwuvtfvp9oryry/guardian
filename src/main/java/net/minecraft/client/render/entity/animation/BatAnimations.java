@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class BatAnimations {
-    public static final Animation ROOSTING = Animation.Builder.create(0.5F)
+    public static final AnimationDefinition ROOSTING = AnimationDefinition.Builder.create(0.5F)
         .looping()
         .addBoneAnimation(
             "head",
@@ -85,7 +85,7 @@ public class BatAnimations {
             )
         )
         .build();
-    public static final Animation FLYING = Animation.Builder.create(0.5F)
+    public static final AnimationDefinition FLYING = AnimationDefinition.Builder.create(0.5F)
         .looping()
         .addBoneAnimation(
             "head",

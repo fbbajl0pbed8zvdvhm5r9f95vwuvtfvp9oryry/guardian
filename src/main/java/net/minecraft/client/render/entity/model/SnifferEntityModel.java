@@ -9,6 +9,7 @@ import net.minecraft.client.model.ModelPartBuilder;
 import net.minecraft.client.model.ModelPartData;
 import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
+import net.minecraft.client.render.entity.animation.Animation;
 import net.minecraft.client.render.entity.animation.SnifferAnimations;
 import net.minecraft.client.render.entity.state.SnifferEntityRenderState;
 
@@ -18,10 +19,26 @@ public class SnifferEntityModel extends EntityModel<SnifferEntityRenderState> {
     private static final float LIMB_ANGLE_SCALE = 9.0F;
     private static final float LIMB_DISTANCE_SCALE = 100.0F;
     private final ModelPart head;
+    private final Animation searchingAnimation;
+    private final Animation walkingAnimation;
+    private final Animation diggingAnimation;
+    private final Animation sniffingAnimation;
+    private final Animation risingAnimation;
+    private final Animation feelingHappyAnimation;
+    private final Animation scentingAnimation;
+    private final Animation babyGrowthAnimation;
 
     public SnifferEntityModel(ModelPart modelPart) {
         super(modelPart);
         this.head = modelPart.getChild(EntityModelPartNames.BONE).getChild(EntityModelPartNames.BODY).getChild(EntityModelPartNames.HEAD);
+        this.searchingAnimation = SnifferAnimations.SEARCHING.createAnimation(modelPart);
+        this.walkingAnimation = SnifferAnimations.DIGGING.createAnimation(modelPart);
+        this.diggingAnimation = SnifferAnimations.DIGGING.createAnimation(modelPart);
+        this.sniffingAnimation = SnifferAnimations.SNIFFING.createAnimation(modelPart);
+        this.risingAnimation = SnifferAnimations.RISING.createAnimation(modelPart);
+        this.feelingHappyAnimation = SnifferAnimations.FEELING_HAPPY.createAnimation(modelPart);
+        this.scentingAnimation = SnifferAnimations.SCENTING.createAnimation(modelPart);
+        this.babyGrowthAnimation = SnifferAnimations.BABY_GROWTH.createAnimation(modelPart);
     }
 
     public static TexturedModelData getTexturedModelData() {
@@ -106,22 +123,19 @@ public class SnifferEntityModel extends EntityModel<SnifferEntityRenderState> {
         this.head.pitch = snifferEntityRenderState.pitch * (float) (Math.PI / 180.0);
         this.head.yaw = snifferEntityRenderState.relativeHeadYaw * (float) (Math.PI / 180.0);
         if (snifferEntityRenderState.searching) {
-            this.animateWalking(
-                SnifferAnimations.SEARCHING, snifferEntityRenderState.limbSwingAnimationProgress, snifferEntityRenderState.limbSwingAmplitude, 9.0F, 100.0F
-            );
+            this.searchingAnimation
+                .applyWalking(snifferEntityRenderState.limbSwingAnimationProgress, snifferEntityRenderState.limbSwingAmplitude, 9.0F, 100.0F);
         } else {
-            this.animateWalking(
-                SnifferAnimations.WALKING, snifferEntityRenderState.limbSwingAnimationProgress, snifferEntityRenderState.limbSwingAmplitude, 9.0F, 100.0F
-            );
+            this.walkingAnimation.applyWalking(snifferEntityRenderState.limbSwingAnimationProgress, snifferEntityRenderState.limbSwingAmplitude, 9.0F, 100.0F);
         }
 
-        this.animate(snifferEntityRenderState.diggingAnimationState, SnifferAnimations.DIGGING, snifferEntityRenderState.age);
-        this.animate(snifferEntityRenderState.sniffingAnimationState, SnifferAnimations.SNIFFING, snifferEntityRenderState.age);
-        this.animate(snifferEntityRenderState.risingAnimationState, SnifferAnimations.RISING, snifferEntityRenderState.age);
-        this.animate(snifferEntityRenderState.feelingHappyAnimationState, SnifferAnimations.FEELING_HAPPY, snifferEntityRenderState.age);
-        this.animate(snifferEntityRenderState.scentingAnimationState, SnifferAnimations.SCENTING, snifferEntityRenderState.age);
+        this.diggingAnimation.apply(snifferEntityRenderState.diggingAnimationState, snifferEntityRenderState.age);
+        this.sniffingAnimation.apply(snifferEntityRenderState.sniffingAnimationState, snifferEntityRenderState.age);
+        this.risingAnimation.apply(snifferEntityRenderState.risingAnimationState, snifferEntityRenderState.age);
+        this.feelingHappyAnimation.apply(snifferEntityRenderState.feelingHappyAnimationState, snifferEntityRenderState.age);
+        this.scentingAnimation.apply(snifferEntityRenderState.scentingAnimationState, snifferEntityRenderState.age);
         if (snifferEntityRenderState.baby) {
-            this.animate(SnifferAnimations.BABY_GROWTH);
+            this.babyGrowthAnimation.applyStatic();
         }
     }
 }

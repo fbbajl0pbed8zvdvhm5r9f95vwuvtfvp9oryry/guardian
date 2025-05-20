@@ -10,6 +10,7 @@ import net.minecraft.network.packet.CookiePackets;
 import net.minecraft.network.packet.c2s.common.ClientOptionsC2SPacket;
 import net.minecraft.network.packet.c2s.common.CommonPongC2SPacket;
 import net.minecraft.network.packet.c2s.common.CookieResponseC2SPacket;
+import net.minecraft.network.packet.c2s.common.CustomClickActionC2SPacket;
 import net.minecraft.network.packet.c2s.common.CustomPayloadC2SPacket;
 import net.minecraft.network.packet.c2s.common.KeepAliveC2SPacket;
 import net.minecraft.network.packet.c2s.common.ResourcePackStatusC2SPacket;
@@ -46,6 +47,7 @@ public class ConfigurationStates {
             .add(CommonPackets.PONG, CommonPongC2SPacket.CODEC)
             .add(CommonPackets.RESOURCE_PACK, ResourcePackStatusC2SPacket.CODEC)
             .add(ConfigPackets.SELECT_KNOWN_PACKS_C2S, SelectKnownPacksC2SPacket.CODEC)
+            .add(CommonPackets.CUSTOM_CLICK_ACTION, CustomClickActionC2SPacket.CODEC)
     );
     public static final NetworkState<ServerConfigurationPacketListener> C2S = C2S_FACTORY.bind(PacketByteBuf::new);
     public static final NetworkStateFactory<ClientConfigurationPacketListener, PacketByteBuf> S2C_FACTORY = NetworkStateBuilder.s2c(

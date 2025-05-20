@@ -56,7 +56,7 @@ public class LeashKnotEntity extends BlockAttachedEntity {
 
     @Override
     public void onBreak(ServerWorld world, @Nullable Entity breaker) {
-        this.playSound(SoundEvents.ENTITY_LEASH_KNOT_BREAK, 1.0F, 1.0F);
+        this.playSound(SoundEvents.ITEM_LEAD_UNTIED, 1.0F, 1.0F);
     }
 
     @Override
@@ -104,6 +104,7 @@ public class LeashKnotEntity extends BlockAttachedEntity {
         }
 
         this.emitGameEvent(GameEvent.BLOCK_ATTACH, player);
+        this.playSoundIfNotSilent(SoundEvents.ITEM_LEAD_TIED);
         return ActionResult.SUCCESS;
     }
 
@@ -138,7 +139,7 @@ public class LeashKnotEntity extends BlockAttachedEntity {
     }
 
     public void onPlace() {
-        this.playSound(SoundEvents.ENTITY_LEASH_KNOT_PLACE, 1.0F, 1.0F);
+        this.playSound(SoundEvents.ITEM_LEAD_TIED, 1.0F, 1.0F);
     }
 
     @Override

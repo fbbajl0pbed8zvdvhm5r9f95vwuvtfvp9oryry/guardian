@@ -190,15 +190,16 @@ public class SkyRendering implements AutoCloseable {
         vertexConsumer.vertex(matrix4f, -20.0F, -100.0F, -20.0F).texture(k, h).color(n);
     }
 
-    private void renderStars(float f, MatrixStack matrixStack) {
+    private void renderStars(float brightness, MatrixStack matrices) {
         Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
         matrix4fStack.pushMatrix();
-        matrix4fStack.mul(matrixStack.peek().getPositionMatrix());
+        matrix4fStack.mul(matrices.peek().getPositionMatrix());
         RenderPipeline renderPipeline = RenderPipelines.POSITION_STARS;
         GpuTextureView gpuTextureView = MinecraftClient.getInstance().getFramebuffer().getColorAttachmentView();
         GpuTextureView gpuTextureView2 = MinecraftClient.getInstance().getFramebuffer().getDepthAttachmentView();
         GpuBuffer gpuBuffer = this.indexBuffer.getIndexBuffer(this.starIndexCount);
-        GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms().write(matrix4fStack, new Vector4f(f, f, f, f), new Vector3f(), new Matrix4f(), 0.0F);
+        GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
+            .write(matrix4fStack, new Vector4f(brightness, brightness, brightness, brightness), new Vector3f(), new Matrix4f(), 0.0F);
 
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .createCommandEncoder()

@@ -423,8 +423,8 @@ public class TextRenderer {
             if (!(this.minX >= this.maxX) && !(this.minY >= this.maxY)) {
                 int i = MathHelper.floor(this.minX);
                 int j = MathHelper.floor(this.minY);
-                int k = MathHelper.floor(this.maxX) + 1;
-                int l = MathHelper.floor(this.maxY) + 1;
+                int k = MathHelper.ceil(this.maxX);
+                int l = MathHelper.ceil(this.maxY);
                 return new ScreenRect(i, j, k - i, l - j);
             } else {
                 return null;
@@ -450,13 +450,13 @@ public class TextRenderer {
                 public void drawGlyph(BakedGlyph.DrawnGlyph glyph) {
                     BakedGlyph bakedGlyph = glyph.glyph();
                     VertexConsumer vertexConsumer = vertexConsumers.getBuffer(bakedGlyph.getLayer(layerType));
-                    bakedGlyph.draw(glyph, matrix, vertexConsumer, light);
+                    bakedGlyph.draw(glyph, matrix, vertexConsumer, light, false);
                 }
 
                 @Override
                 public void drawRectangle(BakedGlyph bakedGlyph, BakedGlyph.Rectangle rect) {
                     VertexConsumer vertexConsumer = vertexConsumers.getBuffer(bakedGlyph.getLayer(layerType));
-                    bakedGlyph.drawRectangle(rect, matrix, vertexConsumer, light);
+                    bakedGlyph.drawRectangle(rect, matrix, vertexConsumer, light, false);
                 }
             };
         }

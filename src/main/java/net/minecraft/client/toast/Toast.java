@@ -52,6 +52,9 @@ public interface Toast {
         return MathHelper.ceilDiv(this.getHeight(), 32);
     }
 
+    default void onFinishedRendering() {
+    }
+
     @Environment(EnvType.CLIENT)
     enum Visibility {
         SHOW(SoundEvents.UI_TOAST_IN),

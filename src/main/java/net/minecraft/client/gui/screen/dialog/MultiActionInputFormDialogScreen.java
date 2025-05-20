@@ -15,23 +15,31 @@ import net.minecraft.dialog.type.MultiActionInputFormDialog;
 public class MultiActionInputFormDialogScreen extends DialogScreen<MultiActionInputFormDialog> {
     public static final int FOOTER_HEIGHT = 5;
 
-    public MultiActionInputFormDialogScreen(@Nullable Screen parent, MultiActionInputFormDialog dialog) {
-        super(parent, dialog);
+    public MultiActionInputFormDialogScreen(@Nullable Screen parent, MultiActionInputFormDialog dialog, DialogNetworkAccess networkAccess) {
+        super(parent, dialog, networkAccess);
     }
 
-    protected void initBody(DirectionalLayoutWidget directionalLayoutWidget, MultiActionInputFormDialog multiActionInputFormDialog) {
-        super.initBody(directionalLayoutWidget, multiActionInputFormDialog);
-        InputFormControls inputFormControls = new InputFormControls(this.client, this);
+    protected void initBody(
+        DirectionalLayoutWidget directionalLayoutWidget, MultiActionInputFormDialog multiActionInputFormDialog, DialogNetworkAccess dialogNetworkAccess
+    ) {
+        super.initBody(directionalLayoutWidget, multiActionInputFormDialog, dialogNetworkAccess);
+        InputFormControls inputFormControls = new InputFormControls(this);
 
         for (InputFormDialog.DialogInput dialogInput : multiActionInputFormDialog.inputs()) {
             inputFormControls.addInput(dialogInput, directionalLayoutWidget::add);
         }
 
-        List<ButtonWidget> list = multiActionInputFormDialog.actions().stream().map(action -> inputFormControls.createButtonWidget(action).build()).toList();
-        directionalLayoutWidget.add(createGridWidget(list, 2));
+        List<ButtonWidget> list = multiActionInputFormDialog.actions()
+            .stream()
+            .map(action -> inputFormControls.createButtonWidget(action, dialogNetworkAccess, this).build())
+            .toList();
+        directionalLayoutWidget.add(createGridWidget(list, multiActionInputFormDialog.columns()));
     }
 
-    protected void initHeaderAndFooter(ThreePartsLayoutWidget threePartsLayoutWidget, MultiActionInputFormDialog multiActionInputFormDialog) {
+    protected void initHeaderAndFooter(
+        ThreePartsLayoutWidget threePartsLayoutWidget, MultiActionInputFormDialog multiActionInputFormDialog, DialogNetworkAccess dialogNetworkAccess
+    ) {
+        super.initHeaderAndFooter(threePartsLayoutWidget, multiActionInputFormDialog, dialogNetworkAccess);
         threePartsLayoutWidget.setFooterHeight(5);
     }
 }

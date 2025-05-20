@@ -39,7 +39,7 @@ class RealmsSubscriptionInfoTab extends GridScreenTab implements RealmsUpdatable
     private static final int field_60284 = 200;
     private static final int field_60285 = 2;
     private static final int field_60286 = 6;
-    private static final Text SUBSCRIPTION_TITLE = Text.translatable("mco.configure.world.subscription.tab");
+    static final Text SUBSCRIPTION_TITLE = Text.translatable("mco.configure.world.subscription.tab");
     private static final Text SUBSCRIPTION_START_LABEL_TEXT = Text.translatable("mco.configure.world.subscription.start");
     private static final Text TIME_LEFT_LABEL_TEXT = Text.translatable("mco.configure.world.subscription.timeleft");
     private static final Text DAYS_LEFT_LABEL_TEXT = Text.translatable("mco.configure.world.subscription.recurring.daysleft");

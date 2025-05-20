@@ -25,9 +25,9 @@ public class DialogScreens {
     }
 
     @Nullable
-    public static <T extends Dialog> DialogScreen<T> create(T dialog, @Nullable Screen parent) {
+    public static <T extends Dialog> DialogScreen<T> create(T dialog, @Nullable Screen parent, DialogNetworkAccess networkAccess) {
         DialogScreens.Factory<T> factory = (DialogScreens.Factory<T>)DIALOG_SCREEN_FACTORIES.get(dialog.getCodec());
-        return factory != null ? factory.create(parent, dialog) : null;
+        return factory != null ? factory.create(parent, dialog, networkAccess) : null;
     }
 
     public static void bootstrap() {
@@ -43,7 +43,7 @@ public class DialogScreens {
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     public interface Factory<T extends Dialog> {
-        DialogScreen<T> create(@Nullable Screen parent, T dialog);
+        DialogScreen<T> create(@Nullable Screen parent, T dialog, DialogNetworkAccess networkAccess);
     }
 }
 

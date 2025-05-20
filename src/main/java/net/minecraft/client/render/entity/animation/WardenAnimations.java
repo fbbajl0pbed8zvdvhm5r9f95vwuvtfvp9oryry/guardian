@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class WardenAnimations {
-    public static final Animation EMERGING = Animation.Builder.create(6.68F)
+    public static final AnimationDefinition EMERGING = AnimationDefinition.Builder.create(6.68F)
         .addBoneAnimation(
             "body",
             new Transformation(
@@ -95,66 +95,6 @@ public class WardenAnimations {
                 new Keyframe(4.12F, AnimationHelper.createTranslationalVector(0.0F, -1.0F, 1.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(4.24F, AnimationHelper.createTranslationalVector(0.0F, -1.0F, 1.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(5.0F, AnimationHelper.createTranslationalVector(0.0F, -1.0F, 1.0F), Transformation.Interpolations.CUBIC),
-                new Keyframe(6.64F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)
-            )
-        )
-        .addBoneAnimation(
-            "right_ear",
-            new Transformation(
-                Transformation.Targets.ROTATE,
-                new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
-                new Keyframe(0.52F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
-                new Keyframe(2.28F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
-                new Keyframe(2.88F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
-                new Keyframe(3.36F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
-                new Keyframe(4.56F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
-                new Keyframe(5.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
-                new Keyframe(5.8F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
-                new Keyframe(6.64F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)
-            )
-        )
-        .addBoneAnimation(
-            "right_ear",
-            new Transformation(
-                Transformation.Targets.MOVE_ORIGIN,
-                new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
-                new Keyframe(0.52F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
-                new Keyframe(2.28F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
-                new Keyframe(2.88F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
-                new Keyframe(3.36F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
-                new Keyframe(4.56F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
-                new Keyframe(5.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
-                new Keyframe(5.8F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
-                new Keyframe(6.64F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)
-            )
-        )
-        .addBoneAnimation(
-            "left_ear",
-            new Transformation(
-                Transformation.Targets.ROTATE,
-                new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
-                new Keyframe(0.52F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
-                new Keyframe(2.28F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
-                new Keyframe(2.88F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
-                new Keyframe(3.36F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
-                new Keyframe(4.56F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
-                new Keyframe(5.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
-                new Keyframe(5.8F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
-                new Keyframe(6.64F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)
-            )
-        )
-        .addBoneAnimation(
-            "left_ear",
-            new Transformation(
-                Transformation.Targets.MOVE_ORIGIN,
-                new Keyframe(0.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
-                new Keyframe(0.52F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
-                new Keyframe(2.28F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
-                new Keyframe(2.88F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
-                new Keyframe(3.36F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
-                new Keyframe(4.56F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
-                new Keyframe(5.0F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
-                new Keyframe(5.8F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
                 new Keyframe(6.64F, AnimationHelper.createTranslationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)
             )
         )
@@ -339,7 +279,7 @@ public class WardenAnimations {
             )
         )
         .build();
-    public static final Animation DIGGING = Animation.Builder.create(5.0F)
+    public static final AnimationDefinition DIGGING = AnimationDefinition.Builder.create(5.0F)
         .addBoneAnimation(
             "body",
             new Transformation(
@@ -521,7 +461,7 @@ public class WardenAnimations {
             )
         )
         .build();
-    public static final Animation ROARING = Animation.Builder.create(4.2F)
+    public static final AnimationDefinition ROARING = AnimationDefinition.Builder.create(4.2F)
         .addBoneAnimation(
             "body",
             new Transformation(
@@ -574,34 +514,6 @@ public class WardenAnimations {
             )
         )
         .addBoneAnimation(
-            "right_ear",
-            new Transformation(
-                Transformation.Targets.ROTATE,
-                new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
-                new Keyframe(1.24F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
-                new Keyframe(1.76F, AnimationHelper.createRotationalVector(0.0F, 0.0F, -10.85F), Transformation.Interpolations.CUBIC),
-                new Keyframe(2.08F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 12.5F), Transformation.Interpolations.CUBIC),
-                new Keyframe(2.4F, AnimationHelper.createRotationalVector(0.0F, 0.0F, -10.85F), Transformation.Interpolations.CUBIC),
-                new Keyframe(2.72F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 12.5F), Transformation.Interpolations.CUBIC),
-                new Keyframe(3.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, -10.85F), Transformation.Interpolations.CUBIC),
-                new Keyframe(4.2F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)
-            )
-        )
-        .addBoneAnimation(
-            "left_ear",
-            new Transformation(
-                Transformation.Targets.ROTATE,
-                new Keyframe(0.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
-                new Keyframe(1.24F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC),
-                new Keyframe(1.76F, AnimationHelper.createRotationalVector(0.0F, 0.0F, -15.85F), Transformation.Interpolations.CUBIC),
-                new Keyframe(2.08F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 12.5F), Transformation.Interpolations.CUBIC),
-                new Keyframe(2.4F, AnimationHelper.createRotationalVector(0.0F, 0.0F, -15.85F), Transformation.Interpolations.CUBIC),
-                new Keyframe(2.72F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 12.5F), Transformation.Interpolations.CUBIC),
-                new Keyframe(3.0F, AnimationHelper.createRotationalVector(0.0F, 0.0F, -15.85F), Transformation.Interpolations.CUBIC),
-                new Keyframe(4.2F, AnimationHelper.createRotationalVector(0.0F, 0.0F, 0.0F), Transformation.Interpolations.CUBIC)
-            )
-        )
-        .addBoneAnimation(
             "right_arm",
             new Transformation(
                 Transformation.Targets.ROTATE,
@@ -650,7 +562,7 @@ public class WardenAnimations {
             )
         )
         .build();
-    public static final Animation SNIFFING = Animation.Builder.create(4.16F)
+    public static final AnimationDefinition SNIFFING = AnimationDefinition.Builder.create(4.16F)
         .addBoneAnimation(
             "body",
             new Transformation(
@@ -701,7 +613,7 @@ public class WardenAnimations {
             )
         )
         .build();
-    public static final Animation ATTACKING = Animation.Builder.create(0.33333F)
+    public static final AnimationDefinition ATTACKING = AnimationDefinition.Builder.create(0.33333F)
         .addBoneAnimation(
             "body",
             new Transformation(
@@ -783,7 +695,7 @@ public class WardenAnimations {
             )
         )
         .build();
-    public static final Animation CHARGING_SONIC_BOOM = Animation.Builder.create(3.0F)
+    public static final AnimationDefinition CHARGING_SONIC_BOOM = AnimationDefinition.Builder.create(3.0F)
         .addBoneAnimation(
             "body",
             new Transformation(

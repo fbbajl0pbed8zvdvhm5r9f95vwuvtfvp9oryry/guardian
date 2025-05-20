@@ -257,16 +257,14 @@ public class WolfEntity extends TameableEntity implements Angerable {
         if (entityData instanceof WolfEntity.WolfData wolfData) {
             this.setVariant(wolfData.variant);
         } else {
-            Optional<? extends RegistryEntry<WolfVariant>> optional = WolfVariants.select(
-                this.random, this.getRegistryManager(), SpawnContext.of(world, this.getBlockPos())
-            );
+            Optional<? extends RegistryEntry<WolfVariant>> optional = Variants.select(SpawnContext.of(world, this.getBlockPos()), RegistryKeys.WOLF_VARIANT);
             if (optional.isPresent()) {
                 this.setVariant((RegistryEntry<WolfVariant>)optional.get());
                 entityData = new WolfEntity.WolfData((RegistryEntry<WolfVariant>)optional.get());
             }
         }
 
-        this.setSoundVariant(WolfSoundVariants.select(this.getRegistryManager(), this.random));
+        this.setSoundVariant(WolfSoundVariants.select(this.getRegistryManager(), world.getRandom()));
         return super.initialize(world, difficulty, spawnReason, entityData);
     }
 

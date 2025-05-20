@@ -60,6 +60,9 @@ public enum Formatting implements StringIdentifiable {
     @Nullable
     private final Integer colorValue;
 
+    /**
+     * @return The formatting's name in lowercase and with all non-letter characters removed.
+     */
     private static String sanitize(String name) {
         return name.toLowerCase(Locale.ROOT).replaceAll("[^a-z]", "");
     }
@@ -82,14 +85,14 @@ public enum Formatting implements StringIdentifiable {
     }
 
     /**
-     * {@return the code to be placed after the {@value FORMATTING_CODE_PREFIX} when this format is converted to a string}
+     * @return The code placed after the {@value FORMATTING_CODE_PREFIX} when this formatting is converted to a String.
      */
     public char getCode() {
         return this.code;
     }
 
     /**
-     * {@return the color index for the formatting, or {@code -1} to indicate no color}
+     * @return The color index of the formatting, or {@code -1} if none is present.
      * 
      * @apiNote This is also used to calculate scoreboard team display slot IDs.
      */
@@ -97,23 +100,16 @@ public enum Formatting implements StringIdentifiable {
         return this.colorIndex;
     }
 
-    /**
-     * {@return true if the formatting is a modifier, false otherwise}
-     */
     public boolean isModifier() {
         return this.modifier;
     }
 
-    /**
-     * {@return true if the formatting is associated with a color, false otherwise}
-     */
     public boolean isColor() {
         return !this.modifier && this != RESET;
     }
 
     /**
-     * {@return the color of the formatted text, or {@code null} if the formatting
-     * has no associated color}
+     * @return This formatting's color value (hex code) or {@code null} if not present
      */
     @Nullable
     public Integer getColorValue() {
@@ -121,7 +117,7 @@ public enum Formatting implements StringIdentifiable {
     }
 
     /**
-     * {@return the name of the formatting}
+     * @return The name of this formatting in lowercase.
      */
     public String getName() {
         return this.name().toLowerCase(Locale.ROOT);
@@ -133,7 +129,7 @@ public enum Formatting implements StringIdentifiable {
     }
 
     /**
-     * {@return the {@code text} with all formatting codes removed}
+     * @return {@code text} with all formatting codes removed.
      * 
      * @see StringHelper#stripTextFormat
      */
@@ -143,17 +139,14 @@ public enum Formatting implements StringIdentifiable {
         return string == null ? null : FORMATTING_CODE_PATTERN.matcher(string).replaceAll("");
     }
 
-    /**
-     * {@return the formatting with the name {@code name}, or {@code null} if there is none}
-     */
     @Nullable
     public static Formatting byName(@Nullable String name) {
         return name == null ? null : BY_NAME.get(sanitize(name));
     }
 
     /**
-     * {@return the formatting with the color index {@code colorIndex},
-     * or {@code null} if there is none}
+     * @return The formatting with the color index specified by {@code colorIndex},
+     * otherwise {@link #RESET} if negative, or {@code null} if none exists with the given index.
      */
     @Nullable
     public static Formatting byColorIndex(int colorIndex) {
@@ -170,9 +163,6 @@ public enum Formatting implements StringIdentifiable {
         return null;
     }
 
-    /**
-     * {@return the formatting with the code {@code code}, or {@code null} if there is none}
-     */
     @Nullable
     public static Formatting byCode(char code) {
         char c = Character.toLowerCase(code);
@@ -187,7 +177,7 @@ public enum Formatting implements StringIdentifiable {
     }
 
     /**
-     * {@return the list of formattings matching the given condition}
+     * @return The list of formattings matching the given conditions.
      * 
      * @param colors whether or not to include color formattings
      * @param modifiers whether or not to include modifier formattings

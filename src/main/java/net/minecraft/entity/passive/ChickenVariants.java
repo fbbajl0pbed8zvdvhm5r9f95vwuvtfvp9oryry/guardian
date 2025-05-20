@@ -1,21 +1,15 @@
 package net.minecraft.entity.passive;
 
-import java.util.Optional;
-import net.minecraft.entity.VariantSelectorProvider;
 import net.minecraft.entity.spawn.BiomeSpawnCondition;
 import net.minecraft.entity.spawn.SpawnConditionSelectors;
-import net.minecraft.entity.spawn.SpawnContext;
-import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.Registerable;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.registry.tag.BiomeTags;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.ModelAndTexture;
-import net.minecraft.util.math.random.Random;
 import net.minecraft.world.biome.Biome;
 
 public class ChickenVariants {
@@ -50,10 +44,6 @@ public class ChickenVariants {
     ) {
         Identifier identifier = Identifier.ofVanilla("entity/chicken/" + textureName);
         registry.register(key, new ChickenVariant(new ModelAndTexture<>(model, identifier), spawnConditions));
-    }
-
-    public static Optional<RegistryEntry.Reference<ChickenVariant>> select(Random random, DynamicRegistryManager registries, SpawnContext context) {
-        return VariantSelectorProvider.select(registries.getOrThrow(RegistryKeys.CHICKEN_VARIANT).streamEntries(), RegistryEntry::value, random, context);
     }
 }
 

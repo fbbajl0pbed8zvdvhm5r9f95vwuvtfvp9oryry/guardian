@@ -36,7 +36,7 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 class RealmsPlayerTab extends GridScreenTab implements RealmsUpdatableTab {
     static final Logger LOGGER = LogUtils.getLogger();
-    private static final Text TITLE = Text.translatable("mco.configure.world.players.title");
+    static final Text TITLE = Text.translatable("mco.configure.world.players.title");
     static final Text QUESTION_TEXT = Text.translatable("mco.question");
     private static final int field_49462 = 8;
     final RealmsConfigureWorldScreen screen;

@@ -10,6 +10,7 @@ import net.minecraft.client.model.ModelPartData;
 import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.entity.animation.Animation;
 import net.minecraft.client.render.entity.animation.BreezeAnimations;
 import net.minecraft.client.render.entity.state.BreezeEntityRenderState;
 
@@ -25,6 +26,12 @@ public class BreezeEntityModel extends EntityModel<BreezeEntityRenderState> {
     private final ModelPart windMid;
     private final ModelPart windBottom;
     private final ModelPart rods;
+    private final Animation idlingAnimation;
+    private final Animation shootingAnimation;
+    private final Animation slidingAnimation;
+    private final Animation slidingBackAnimation;
+    private final Animation inhalingAnimation;
+    private final Animation longJumpingAnimation;
 
     public BreezeEntityModel(ModelPart modelPart) {
         super(modelPart, RenderLayer::getEntityTranslucent);
@@ -35,6 +42,12 @@ public class BreezeEntityModel extends EntityModel<BreezeEntityRenderState> {
         this.head = modelPart.getChild(EntityModelPartNames.BODY).getChild(EntityModelPartNames.HEAD);
         this.eyes = this.head.getChild(EntityModelPartNames.EYES);
         this.rods = modelPart.getChild(EntityModelPartNames.BODY).getChild(EntityModelPartNames.RODS);
+        this.idlingAnimation = BreezeAnimations.IDLING.createAnimation(modelPart);
+        this.shootingAnimation = BreezeAnimations.SHOOTING.createAnimation(modelPart);
+        this.slidingAnimation = BreezeAnimations.SLIDING.createAnimation(modelPart);
+        this.slidingBackAnimation = BreezeAnimations.SLIDING_BACK.createAnimation(modelPart);
+        this.inhalingAnimation = BreezeAnimations.INHALING.createAnimation(modelPart);
+        this.longJumpingAnimation = BreezeAnimations.LONG_JUMPING.createAnimation(modelPart);
     }
 
     public static TexturedModelData getTexturedModelData(int textureWidth, int textureHeight) {
@@ -110,12 +123,12 @@ public class BreezeEntityModel extends EntityModel<BreezeEntityRenderState> {
 
     public void setAngles(BreezeEntityRenderState breezeEntityRenderState) {
         super.setAngles(breezeEntityRenderState);
-        this.animate(breezeEntityRenderState.idleAnimationState, BreezeAnimations.IDLE, breezeEntityRenderState.age);
-        this.animate(breezeEntityRenderState.shootingAnimationState, BreezeAnimations.SHOOTING, breezeEntityRenderState.age);
-        this.animate(breezeEntityRenderState.slidingAnimationState, BreezeAnimations.SLIDING, breezeEntityRenderState.age);
-        this.animate(breezeEntityRenderState.slidingBackAnimationState, BreezeAnimations.SLIDING_BACK, breezeEntityRenderState.age);
-        this.animate(breezeEntityRenderState.inhalingAnimationState, BreezeAnimations.INHALING, breezeEntityRenderState.age);
-        this.animate(breezeEntityRenderState.longJumpingAnimationState, BreezeAnimations.LONG_JUMPING, breezeEntityRenderState.age);
+        this.idlingAnimation.apply(breezeEntityRenderState.idleAnimationState, breezeEntityRenderState.age);
+        this.shootingAnimation.apply(breezeEntityRenderState.shootingAnimationState, breezeEntityRenderState.age);
+        this.slidingAnimation.apply(breezeEntityRenderState.slidingAnimationState, breezeEntityRenderState.age);
+        this.slidingBackAnimation.apply(breezeEntityRenderState.slidingBackAnimationState, breezeEntityRenderState.age);
+        this.inhalingAnimation.apply(breezeEntityRenderState.inhalingAnimationState, breezeEntityRenderState.age);
+        this.longJumpingAnimation.apply(breezeEntityRenderState.longJumpingAnimationState, breezeEntityRenderState.age);
     }
 
     public ModelPart getHead() {

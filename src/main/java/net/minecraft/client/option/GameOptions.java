@@ -1119,6 +1119,12 @@ public class GameOptions {
     }
 
     public final float getSoundVolume(SoundCategory category) {
+        return category == SoundCategory.MASTER
+            ? this.getCategorySoundVolume(category)
+            : this.getCategorySoundVolume(category) * this.getCategorySoundVolume(SoundCategory.MASTER);
+    }
+
+    public final float getCategorySoundVolume(SoundCategory category) {
         return this.getSoundVolumeOption(category).getValue().floatValue();
     }
 
@@ -1133,7 +1139,7 @@ public class GameOptions {
             GameOptions::getPercentValueOrOffText,
             SimpleOption.DoubleSliderCallbacks.INSTANCE,
             1.0,
-            value -> MinecraftClient.getInstance().getSoundManager().updateSoundVolume(category, value.floatValue())
+            value -> MinecraftClient.getInstance().getSoundManager().updateSoundVolume(category)
         );
     }
 

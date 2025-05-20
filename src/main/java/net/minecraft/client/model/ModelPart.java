@@ -1,10 +1,14 @@
 package net.minecraft.client.model;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Set;
-import java.util.stream.Stream;
+import java.util.Map.Entry;
+import java.util.function.BiConsumer;
+import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.VertexConsumer;
@@ -196,8 +200,28 @@ public final class ModelPart {
         this.zScale = this.zScale + vec3f.z();
     }
 
-    public Stream<ModelPart> traverse() {
-        return Stream.concat(Stream.of(this), this.children.values().stream().flatMap(ModelPart::traverse));
+    public List<ModelPart> traverse() {
+        List<ModelPart> list = new ArrayList<>();
+        list.add(this);
+        this.forEachChild((key, part) -> list.add(part));
+        return List.copyOf(list);
+    }
+
+    public Function<String, ModelPart> createPartGetter() {
+        Map<String, ModelPart> map = new HashMap<>();
+        map.put("root", this);
+        this.forEachChild(map::putIfAbsent);
+        return map::get;
+    }
+
+    private void forEachChild(BiConsumer<String, ModelPart> partBiConsumer) {
+        for (Entry<String, ModelPart> entry : this.children.entrySet()) {
+            partBiConsumer.accept(entry.getKey(), entry.getValue());
+        }
+
+        for (ModelPart modelPart : this.children.values()) {
+            modelPart.forEachChild(partBiConsumer);
+        }
     }
 
     @Environment(EnvType.CLIENT)

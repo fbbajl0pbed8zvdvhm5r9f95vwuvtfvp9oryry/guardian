@@ -11,7 +11,7 @@ import net.minecraft.util.math.Vec3d;
 public interface BlockEntityRenderer<T extends BlockEntity> {
     void render(T entity, float tickProgress, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay, Vec3d cameraPos);
 
-    default boolean rendersOutsideBoundingBox(T blockEntity) {
+    default boolean rendersOutsideBoundingBox() {
         return false;
     }
 

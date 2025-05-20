@@ -46,6 +46,7 @@ import net.minecraft.client.gui.screen.DownloadingTerrainScreen;
 import net.minecraft.client.gui.screen.ReconfiguringScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.StatsScreen;
+import net.minecraft.client.gui.screen.dialog.DialogNetworkAccess;
 import net.minecraft.client.gui.screen.ingame.BookScreen;
 import net.minecraft.client.gui.screen.ingame.CommandBlockScreen;
 import net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen;
@@ -79,6 +80,7 @@ import net.minecraft.command.argument.SignedArgumentList;
 import net.minecraft.command.suggestion.SuggestionProviders;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.MapIdComponent;
+import net.minecraft.dialog.type.Dialog;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ExperienceOrbEntity;
@@ -131,6 +133,7 @@ import net.minecraft.network.message.SignedMessage;
 import net.minecraft.network.packet.CustomPayload;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.c2s.common.ClientOptionsC2SPacket;
+import net.minecraft.network.packet.c2s.common.CustomClickActionC2SPacket;
 import net.minecraft.network.packet.c2s.common.SyncedClientOptions;
 import net.minecraft.network.packet.c2s.play.AcknowledgeChunksC2SPacket;
 import net.minecraft.network.packet.c2s.play.AcknowledgeReconfigurationC2SPacket;
@@ -945,7 +948,7 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
                         this.serverCookies,
                         chatState,
                         this.customReportDetails,
-                        this.serverLinks
+                        this.getServerLinks()
                     )
                 )
             );
@@ -2660,19 +2663,20 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         }
     }
 
-    public void runClickEventCommand(String command, boolean closeScreenOnRun) {
+    public void runClickEventCommand(String command, @Nullable Screen screenAfterRun) {
         switch (this.parseCommand(command)) {
             case NO_ISSUES:
                 this.sendPacket(new CommandExecutionC2SPacket(command));
+                this.client.setScreen(screenAfterRun);
                 break;
             case PARSE_ERRORS:
-                this.openConfirmCommandScreen(command, "multiplayer.confirm_command.parse_errors", closeScreenOnRun);
+                this.openConfirmCommandScreen(command, "multiplayer.confirm_command.parse_errors", screenAfterRun);
                 break;
             case SIGNATURE_REQUIRED:
                 LOGGER.error("Not allowed to run command with signed argument from click event: '{}'", command);
                 break;
             case PERMISSIONS_REQUIRED:
-                this.openConfirmCommandScreen(command, "multiplayer.confirm_command.permissions_required", closeScreenOnRun);
+                this.openConfirmCommandScreen(command, "multiplayer.confirm_command.permissions_required", screenAfterRun);
         }
     }
 
@@ -2694,15 +2698,15 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         return !parseResults.getReader().canRead() && parseResults.getExceptions().isEmpty() && parseResults.getContext().getLastChild().getCommand() != null;
     }
 
-    private void openConfirmCommandScreen(String command, String message, boolean closeScreenOnRun) {
+    private void openConfirmCommandScreen(String command, String message, @Nullable Screen screenAfterRun) {
         Screen screen = this.client.currentScreen;
         this.client.setScreen(new ConfirmScreen(confirmed -> {
             if (confirmed) {
                 this.sendPacket(new CommandExecutionC2SPacket(command));
             }
 
-            if (closeScreenOnRun && confirmed) {
-                this.client.setScreen(null);
+            if (confirmed) {
+                this.client.setScreen(screenAfterRun);
             } else {
                 this.client.setScreen(screen);
             }
@@ -2757,6 +2761,36 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         }
     }
 
+    @Override
+    protected DialogNetworkAccess createDialogNetworkAccess() {
+        return new DialogNetworkAccess() {
+            @Override
+            public void disconnect(Text reason) {
+                ClientPlayNetworkHandler.this.getConnection().disconnect(reason);
+            }
+
+            @Override
+            public void runClickEventCommand(String command, @Nullable Screen screenAfterRun) {
+                ClientPlayNetworkHandler.this.runClickEventCommand(command, screenAfterRun);
+            }
+
+            @Override
+            public void showDialog(RegistryEntry<Dialog> dialog) {
+                ClientPlayNetworkHandler.this.showDialog(dialog);
+            }
+
+            @Override
+            public void sendCustomClickActionPacket(Identifier id, Optional<String> payload) {
+                ClientPlayNetworkHandler.this.sendPacket(new CustomClickActionC2SPacket(id, payload));
+            }
+
+            @Override
+            public ServerLinks getServerLinks() {
+                return ClientPlayNetworkHandler.this.getServerLinks();
+            }
+        };
+    }
+
     @Nullable
     public ServerInfo getServerInfo() {
         return this.serverInfo;
@@ -2788,10 +2822,6 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
 
     public SearchManager getSearchManager() {
         return this.searchManager;
-    }
-
-    public ServerLinks getServerLinks() {
-        return this.serverLinks;
     }
 
     public void registerForCleaning(DataCache<?, ?> dataCache) {

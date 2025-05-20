@@ -26,7 +26,7 @@ import net.minecraft.text.Text;
 
 @Environment(EnvType.CLIENT)
 class RealmsWorldsTab extends GridScreenTab implements RealmsUpdatableTab {
-    private static final Text TITLE_TEXT = Text.translatable("mco.configure.worlds.title");
+    static final Text TITLE_TEXT = Text.translatable("mco.configure.worlds.title");
     private final RealmsConfigureWorldScreen screen;
     private final MinecraftClient client;
     private RealmsServer server;
@@ -93,9 +93,10 @@ class RealmsWorldsTab extends GridScreenTab implements RealmsUpdatableTab {
     private void switchMinigame(@Nullable WorldTemplate template) {
         if (template != null && WorldTemplate.WorldTemplateType.MINIGAME == template.type) {
             this.screen.stateChanged();
+            RealmsConfigureWorldScreen realmsConfigureWorldScreen = this.screen.getNewScreen();
             this.client
                 .setScreen(
-                    new RealmsLongRunningMcoTaskScreen(this.screen.getParent(), new SwitchMinigameTask(this.server.id, template, this.screen.getNewScreen()))
+                    new RealmsLongRunningMcoTaskScreen(realmsConfigureWorldScreen, new SwitchMinigameTask(this.server.id, template, realmsConfigureWorldScreen))
                 );
         } else {
             this.client.setScreen(this.screen);
@@ -168,23 +169,13 @@ class RealmsWorldsTab extends GridScreenTab implements RealmsUpdatableTab {
     }
 
     private void switchWorld(int slotId, RealmsServer server) {
-        this.client
-            .setScreen(
-                RealmsPopups.createInfoPopup(
-                    this.screen,
-                    Text.translatable("mco.configure.world.slot.switch.question.line1"),
-                    popup -> {
-                        this.screen.stateChanged();
-                        this.client
-                            .setScreen(
-                                new RealmsLongRunningMcoTaskScreen(
-                                    this.screen.getParent(),
-                                    new SwitchSlotTask(server.id, slotId, () -> this.client.execute(() -> this.client.setScreen(this.screen.getNewScreen())))
-                                )
-                            );
-                    }
-                )
-            );
+        this.client.setScreen(RealmsPopups.createInfoPopup(this.screen, Text.translatable("mco.configure.world.slot.switch.question.line1"), popup -> {
+            this.screen.stateChanged();
+            this.client.setScreen(new RealmsLongRunningMcoTaskScreen(this.screen.getNewScreen(), new SwitchSlotTask(server.id, slotId, () -> {
+                server.activeSlot = slotId;
+                this.client.execute(() -> this.client.setScreen(this.screen.method_71975(server)));
+            })));
+        }));
     }
 
     private void createWorld(int slotId, RealmsServer server) {

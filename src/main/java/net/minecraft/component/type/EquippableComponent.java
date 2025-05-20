@@ -94,6 +94,7 @@ public record EquippableComponent(
             .model(EquipmentAssetKeys.CARPET_FROM_COLOR.get(color))
             .allowedEntities(EntityType.LLAMA, EntityType.TRADER_LLAMA)
             .canBeSheared(true)
+            .shearingSound(SoundEvents.ITEM_LLAMA_CARPET_UNEQUIP)
             .build();
     }
 
@@ -105,6 +106,7 @@ public record EquippableComponent(
             .allowedEntities(registryEntryLookup.getOrThrow(EntityTypeTags.CAN_EQUIP_SADDLE))
             .equipOnInteract(true)
             .canBeSheared(true)
+            .shearingSound(SoundEvents.ITEM_SADDLE_UNEQUIP)
             .build();
     }
 

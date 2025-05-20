@@ -596,11 +596,11 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.skinProvider = new PlayerSkinProvider(file.toPath().resolve("skins"), this.sessionService, this);
         this.levelStorage = new LevelStorage(path.resolve("saves"), path.resolve("backups"), this.symlinkFinder, this.dataFixer);
         this.commandHistoryManager = new CommandHistoryManager(path);
-        this.soundManager = new SoundManager(this.options);
+        this.musicTracker = new MusicTracker(this);
+        this.soundManager = new SoundManager(this.options, this.musicTracker);
         this.resourceManager.registerReloader(this.soundManager);
         this.splashTextLoader = new SplashTextResourceSupplier(this.session);
         this.resourceManager.registerReloader(this.splashTextLoader);
-        this.musicTracker = new MusicTracker(this);
         this.fontManager = new FontManager(this.textureManager);
         this.textRenderer = this.fontManager.createTextRenderer();
         this.advanceValidatingTextRenderer = this.fontManager.createAdvanceValidatingTextRenderer();

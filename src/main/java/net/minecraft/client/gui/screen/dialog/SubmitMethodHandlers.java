@@ -14,7 +14,6 @@ import net.minecraft.dialog.submit.CustomSubmitMethod;
 import net.minecraft.dialog.submit.CustomTemplateSubmitMethod;
 import net.minecraft.dialog.submit.ParsedTemplate;
 import net.minecraft.dialog.submit.SubmitMethod;
-import net.minecraft.network.packet.c2s.play.CustomClickActionC2SPacket;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -52,9 +51,9 @@ public class SubmitMethodHandlers {
     static class CommandTemplateSubmitMethodHandler implements SubmitMethodHandler<CommandTemplateSubmitMethod> {
         public SubmitMethodHandler.Callback createCallback(CommandTemplateSubmitMethod commandTemplateSubmitMethod) {
             ParsedTemplate parsedTemplate = commandTemplateSubmitMethod.template();
-            return (networkHandler, data) -> {
+            return (networkAccess, data, dialogScreen) -> {
                 String string = parsedTemplate.apply(data);
-                networkHandler.runClickEventCommand(string, true);
+                networkAccess.runClickEventCommand(string, dialogScreen.getParentScreen());
             };
         }
     }
@@ -62,9 +61,9 @@ public class SubmitMethodHandlers {
     @Environment(EnvType.CLIENT)
     static class CustomSubmitMethodHandler implements SubmitMethodHandler<CustomSubmitMethod> {
         public SubmitMethodHandler.Callback createCallback(CustomSubmitMethod customSubmitMethod) {
-            return (networkHandler, data) -> {
+            return (networkAccess, data, dialogScreen) -> {
                 String string = customSubmitMethod.getSentValue(data);
-                networkHandler.sendPacket(new CustomClickActionC2SPacket(customSubmitMethod.id(), Optional.of(string)));
+                networkAccess.sendCustomClickActionPacket(customSubmitMethod.id(), Optional.of(string));
             };
         }
     }

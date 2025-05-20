@@ -6,6 +6,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.dialog.type.Dialog;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextCodecs;
 import net.minecraft.util.dynamic.Codecs;
@@ -13,7 +14,7 @@ import net.minecraft.util.dynamic.Codecs;
 public record SingleOptionInputControl(int width, List<SingleOptionInputControl.Entry> entries, Text label, boolean labelVisible) implements InputControl {
     public static final MapCodec<SingleOptionInputControl> CODEC = RecordCodecBuilder.<SingleOptionInputControl>mapCodec(
             instance -> instance.group(
-                    Codecs.POSITIVE_INT.optionalFieldOf("width", 200).forGetter(SingleOptionInputControl::width),
+                    Dialog.WIDTH_CODEC.optionalFieldOf("width", 200).forGetter(SingleOptionInputControl::width),
                     Codecs.nonEmptyList(SingleOptionInputControl.Entry.CODEC.listOf()).fieldOf("options").forGetter(SingleOptionInputControl::entries),
                     TextCodecs.CODEC.fieldOf("label").forGetter(SingleOptionInputControl::label),
                     Codec.BOOL.optionalFieldOf("label_visible", true).forGetter(SingleOptionInputControl::labelVisible)

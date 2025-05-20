@@ -21,7 +21,6 @@ import net.minecraft.network.packet.c2s.play.CloseHandledScreenC2SPacket;
 import net.minecraft.network.packet.c2s.play.CommandExecutionC2SPacket;
 import net.minecraft.network.packet.c2s.play.CraftRequestC2SPacket;
 import net.minecraft.network.packet.c2s.play.CreativeInventoryActionC2SPacket;
-import net.minecraft.network.packet.c2s.play.CustomClickActionC2SPacket;
 import net.minecraft.network.packet.c2s.play.DebugSampleSubscriptionC2SPacket;
 import net.minecraft.network.packet.c2s.play.HandSwingC2SPacket;
 import net.minecraft.network.packet.c2s.play.JigsawGeneratingC2SPacket;
@@ -314,7 +313,6 @@ public class PlayPackets {
     public static final PacketType<ClickSlotC2SPacket> CONTAINER_CLICK = c2s("container_click");
     public static final PacketType<CloseHandledScreenC2SPacket> CONTAINER_CLOSE_C2S = c2s("container_close");
     public static final PacketType<SlotChangedStateC2SPacket> CONTAINER_SLOT_STATE_CHANGED = c2s("container_slot_state_changed");
-    public static final PacketType<CustomClickActionC2SPacket> CUSTOM_CLICK_ACTION = c2s("custom_click_action");
     public static final PacketType<DebugSampleSubscriptionC2SPacket> DEBUG_SAMPLE_SUBSCRIPTION = c2s("debug_sample_subscription");
     public static final PacketType<BookUpdateC2SPacket> EDIT_BOOK = c2s("edit_book");
     public static final PacketType<QueryEntityNbtC2SPacket> ENTITY_TAG_QUERY = c2s("entity_tag_query");

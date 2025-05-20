@@ -1,23 +1,11 @@
 package net.minecraft.client.render.chunk;
 
-import com.google.common.collect.Lists;
 import com.google.common.collect.Queues;
-import com.google.common.collect.Sets;
-import com.mojang.blaze3d.buffers.GpuBuffer;
-import com.mojang.blaze3d.systems.CommandEncoder;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.systems.VertexSorter;
-import com.mojang.blaze3d.vertex.VertexFormat;
-import it.unimi.dsi.fastutil.objects.ObjectArraySet;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Queue;
-import java.util.Set;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
@@ -26,24 +14,21 @@ import java.util.concurrent.atomic.AtomicReference;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.BlockRenderLayer;
 import net.minecraft.client.render.BufferBuilderStorage;
 import net.minecraft.client.render.BuiltBuffer;
-import net.minecraft.client.render.Camera;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.render.block.BlockRenderManager;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.util.BufferAllocator;
 import net.minecraft.client.world.ClientWorld;
-import net.minecraft.util.Util;
+import net.minecraft.util.annotation.Debug;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkSectionPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.profiler.Profilers;
 import net.minecraft.util.profiler.ScopedProfiler;
@@ -58,13 +43,12 @@ public class ChunkBuilder {
     final Queue<Runnable> uploadQueue = Queues.newConcurrentLinkedQueue();
     final BlockBufferAllocatorStorage buffers;
     private final BlockBufferBuilderPool buffersPool;
-    private volatile int queuedTaskCount;
     volatile boolean stopped;
     private final SimpleConsecutiveExecutor consecutiveExecutor;
     private final NameableExecutor executor;
     ClientWorld world;
     final WorldRenderer worldRenderer;
-    private Vec3d cameraPosition = Vec3d.ZERO;
+    Vec3d cameraPosition = Vec3d.ZERO;
     final SectionBuilder sectionBuilder;
 
     public ChunkBuilder(
@@ -91,10 +75,9 @@ public class ChunkBuilder {
 
     private void scheduleRunTasks() {
         if (!this.stopped && !this.buffersPool.hasNoAvailableBuilder()) {
-            ChunkBuilder.BuiltChunk.Task task = this.scheduler.dequeueNearest(this.getCameraPosition());
+            ChunkBuilder.BuiltChunk.Task task = this.scheduler.dequeueNearest(this.cameraPosition);
             if (task != null) {
                 BlockBufferAllocatorStorage blockBufferAllocatorStorage = Objects.requireNonNull(this.buffersPool.acquire());
-                this.queuedTaskCount = this.scheduler.size();
                 CompletableFuture.<CompletableFuture<ChunkBuilder.Result>>supplyAsync(
                         () -> task.run(blockBufferAllocatorStorage), this.executor.named(task.getName())
                     )
@@ -120,30 +103,8 @@ public class ChunkBuilder {
         }
     }
 
-    public String getDebugString() {
-        return String.format(
-            Locale.ROOT, "pC: %03d, pU: %02d, aB: %02d", this.queuedTaskCount, this.uploadQueue.size(), this.buffersPool.getAvailableBuilderCount()
-        );
-    }
-
-    public int getToBatchCount() {
-        return this.queuedTaskCount;
-    }
-
-    public int getChunksToUpload() {
-        return this.uploadQueue.size();
-    }
-
-    public int getFreeBufferCount() {
-        return this.buffersPool.getAvailableBuilderCount();
-    }
-
     public void setCameraPosition(Vec3d cameraPosition) {
         this.cameraPosition = cameraPosition;
-    }
-
-    public Vec3d getCameraPosition() {
-        return this.cameraPosition;
     }
 
     public void upload() {
@@ -157,112 +118,68 @@ public class ChunkBuilder {
         chunk.rebuild(builder);
     }
 
-    public void reset() {
-        this.clear();
-    }
-
     public void send(ChunkBuilder.BuiltChunk.Task task) {
         if (!this.stopped) {
             this.consecutiveExecutor.send(() -> {
                 if (!this.stopped) {
                     this.scheduler.enqueue(task);
-                    this.queuedTaskCount = this.scheduler.size();
                     this.scheduleRunTasks();
                 }
             });
         }
     }
 
-    private void clear() {
+    public void cancelAllTasks() {
         this.scheduler.cancelAll();
-        this.queuedTaskCount = 0;
     }
 
     public boolean isEmpty() {
-        return this.queuedTaskCount == 0 && this.uploadQueue.isEmpty();
+        return this.scheduler.size() == 0 && this.uploadQueue.isEmpty();
     }
 
     public void stop() {
         this.stopped = true;
-        this.clear();
+        this.cancelAllTasks();
         this.upload();
     }
 
-    @Environment(EnvType.CLIENT)
-    public static final class Buffers implements AutoCloseable {
-        GpuBuffer vertexBuffer;
-        @Nullable
-        GpuBuffer indexBuffer;
-        private int indexCount;
-        private VertexFormat.IndexType indexType;
+    @Debug
+    public String getDebugString() {
+        return String.format(
+            Locale.ROOT, "pC: %03d, pU: %02d, aB: %02d", this.scheduler.size(), this.uploadQueue.size(), this.buffersPool.getAvailableBuilderCount()
+        );
+    }
 
-        public Buffers(GpuBuffer vertexBuffer, @Nullable GpuBuffer indexBuffer, int indexCount, VertexFormat.IndexType indexType) {
-            this.vertexBuffer = vertexBuffer;
-            this.indexBuffer = indexBuffer;
-            this.indexCount = indexCount;
-            this.indexType = indexType;
-        }
+    @Debug
+    public int getScheduledTaskCount() {
+        return this.scheduler.size();
+    }
 
-        public GpuBuffer getVertexBuffer() {
-            return this.vertexBuffer;
-        }
+    @Debug
+    public int getChunksToUpload() {
+        return this.uploadQueue.size();
+    }
 
-        @Nullable
-        public GpuBuffer getIndexBuffer() {
-            return this.indexBuffer;
-        }
-
-        public void setIndexBuffer(@Nullable GpuBuffer indexBuffer) {
-            this.indexBuffer = indexBuffer;
-        }
-
-        public int getIndexCount() {
-            return this.indexCount;
-        }
-
-        public VertexFormat.IndexType getIndexType() {
-            return this.indexType;
-        }
-
-        public void setIndexType(VertexFormat.IndexType indexType) {
-            this.indexType = indexType;
-        }
-
-        public void setIndexCount(int indexCount) {
-            this.indexCount = indexCount;
-        }
-
-        public void setVertexBuffer(GpuBuffer vertexBuffer) {
-            this.vertexBuffer = vertexBuffer;
-        }
-
-        @Override
-        public void close() {
-            this.vertexBuffer.close();
-            if (this.indexBuffer != null) {
-                this.indexBuffer.close();
-            }
-        }
+    @Debug
+    public int getFreeBufferCount() {
+        return this.buffersPool.getAvailableBuilderCount();
     }
 
     @Environment(EnvType.CLIENT)
     public class BuiltChunk {
         public static final int CHUNK_SIZE = 16;
         public final int index;
-        public final AtomicReference<ChunkBuilder.ChunkData> data = new AtomicReference<>(ChunkBuilder.ChunkData.UNPROCESSED);
-        public final AtomicReference<ChunkBuilder.NormalizedRelativePos> relativePos = new AtomicReference<>(null);
+        public final AtomicReference<AbstractChunkRenderData> currentRenderData = new AtomicReference<>(ChunkRenderData.HIDDEN);
         @Nullable
         private ChunkBuilder.BuiltChunk.RebuildTask rebuildTask;
         @Nullable
         private ChunkBuilder.BuiltChunk.SortTask sortTask;
-        private final Set<BlockEntity> blockEntities = Sets.newHashSet();
-        private final Map<RenderLayer, ChunkBuilder.Buffers> buffers = new HashMap<>();
         private Box boundingBox;
         private boolean needsRebuild = true;
         volatile long sectionPos = ChunkSectionPos.asLong(-1, -1, -1);
         final BlockPos.Mutable origin = new BlockPos.Mutable(-1, -1, -1);
         private boolean needsImportantRebuild;
-        private int field_60151;
+        private int renderIndex;
 
         public BuiltChunk(final int index, final long sectionPos) {
             this.index = index;
@@ -275,178 +192,45 @@ public class ChunkBuilder {
         }
 
         public boolean shouldBuild() {
-            int i = 24;
-            return !(this.getSquaredCameraDistance() > 576.0)
-                ? true
-                : this.isChunkNonEmpty(ChunkSectionPos.offset(this.sectionPos, Direction.WEST))
-                    && this.isChunkNonEmpty(ChunkSectionPos.offset(this.sectionPos, Direction.NORTH))
-                    && this.isChunkNonEmpty(ChunkSectionPos.offset(this.sectionPos, Direction.EAST))
-                    && this.isChunkNonEmpty(ChunkSectionPos.offset(this.sectionPos, Direction.SOUTH))
-                    && this.isChunkNonEmpty(ChunkSectionPos.offset(this.sectionPos, -1, 0, -1))
-                    && this.isChunkNonEmpty(ChunkSectionPos.offset(this.sectionPos, -1, 0, 1))
-                    && this.isChunkNonEmpty(ChunkSectionPos.offset(this.sectionPos, 1, 0, -1))
-                    && this.isChunkNonEmpty(ChunkSectionPos.offset(this.sectionPos, 1, 0, 1));
+            return this.isChunkNonEmpty(ChunkSectionPos.offset(this.sectionPos, Direction.WEST))
+                && this.isChunkNonEmpty(ChunkSectionPos.offset(this.sectionPos, Direction.NORTH))
+                && this.isChunkNonEmpty(ChunkSectionPos.offset(this.sectionPos, Direction.EAST))
+                && this.isChunkNonEmpty(ChunkSectionPos.offset(this.sectionPos, Direction.SOUTH))
+                && this.isChunkNonEmpty(ChunkSectionPos.offset(this.sectionPos, -1, 0, -1))
+                && this.isChunkNonEmpty(ChunkSectionPos.offset(this.sectionPos, -1, 0, 1))
+                && this.isChunkNonEmpty(ChunkSectionPos.offset(this.sectionPos, 1, 0, -1))
+                && this.isChunkNonEmpty(ChunkSectionPos.offset(this.sectionPos, 1, 0, 1));
         }
 
         public Box getBoundingBox() {
             return this.boundingBox;
         }
 
-        @Nullable
-        public ChunkBuilder.Buffers getBuffers(RenderLayer layer) {
-            return this.buffers.get(layer);
-        }
-
-        public CompletableFuture<Void> uploadLayer(RenderLayer layer, BuiltBuffer buffer) {
+        public CompletableFuture<Void> uploadLayer(Map<BlockRenderLayer, BuiltBuffer> buffersByLayer, ChunkRenderData renderData) {
             if (ChunkBuilder.this.stopped) {
-                buffer.close();
+                buffersByLayer.values().forEach(BuiltBuffer::close);
                 return CompletableFuture.completedFuture(null);
             } else {
-                return CompletableFuture.runAsync(
-                    () -> {
-                        try (ScopedProfiler scopedProfiler = Profilers.get().scoped("Upload Section Layer")) {
-                            CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
-                            if (this.buffers.containsKey(layer)) {
-                                ChunkBuilder.Buffers buffers = this.buffers.get(layer);
-                                if (buffers.vertexBuffer.size() < buffer.getBuffer().remaining()) {
-                                    buffers.vertexBuffer.close();
-                                    buffers.setVertexBuffer(
-                                        RenderSystem.getDevice()
-                                            .createBuffer(
-                                                () -> "Section vertex buffer - layer: "
-                                                    + layer.getName()
-                                                    + "; cords: "
-                                                    + ChunkSectionPos.unpackX(this.sectionPos)
-                                                    + ", "
-                                                    + ChunkSectionPos.unpackY(this.sectionPos)
-                                                    + ", "
-                                                    + ChunkSectionPos.unpackZ(this.sectionPos),
-                                                40,
-                                                buffer.getBuffer()
-                                            )
-                                    );
-                                } else if (!buffers.vertexBuffer.isClosed()) {
-                                    commandEncoder.writeToBuffer(buffers.vertexBuffer.slice(), buffer.getBuffer());
-                                }
-
-                                if (buffer.getSortedBuffer() != null) {
-                                    if (buffers.indexBuffer != null && buffers.indexBuffer.size() >= buffer.getSortedBuffer().remaining()) {
-                                        if (!buffers.indexBuffer.isClosed()) {
-                                            commandEncoder.writeToBuffer(buffers.indexBuffer.slice(), buffer.getSortedBuffer());
-                                        }
-                                    } else {
-                                        if (buffers.indexBuffer != null) {
-                                            buffers.indexBuffer.close();
-                                        }
-
-                                        buffers.setIndexBuffer(
-                                            RenderSystem.getDevice()
-                                                .createBuffer(
-                                                    () -> "Section index buffer - layer: "
-                                                        + layer.getName()
-                                                        + "; cords: "
-                                                        + ChunkSectionPos.unpackX(this.sectionPos)
-                                                        + ", "
-                                                        + ChunkSectionPos.unpackY(this.sectionPos)
-                                                        + ", "
-                                                        + ChunkSectionPos.unpackZ(this.sectionPos),
-                                                    72,
-                                                    buffer.getSortedBuffer()
-                                                )
-                                        );
-                                    }
-                                } else if (buffers.indexBuffer != null) {
-                                    buffers.indexBuffer.close();
-                                    buffers.setIndexBuffer(null);
-                                }
-
-                                buffers.setIndexCount(buffer.getDrawParameters().indexCount());
-                                buffers.setIndexType(buffer.getDrawParameters().indexType());
-                            } else {
-                                GpuBuffer gpuBuffer = RenderSystem.getDevice()
-                                    .createBuffer(
-                                        () -> "Section vertex buffer - layer: "
-                                            + layer.getName()
-                                            + "; cords: "
-                                            + ChunkSectionPos.unpackX(this.sectionPos)
-                                            + ", "
-                                            + ChunkSectionPos.unpackY(this.sectionPos)
-                                            + ", "
-                                            + ChunkSectionPos.unpackZ(this.sectionPos),
-                                        40,
-                                        buffer.getBuffer()
-                                    );
-                                GpuBuffer gpuBuffer2 = buffer.getSortedBuffer() != null
-                                    ? RenderSystem.getDevice()
-                                        .createBuffer(
-                                            () -> "Section index buffer - layer: "
-                                                + layer.getName()
-                                                + "; cords: "
-                                                + ChunkSectionPos.unpackX(this.sectionPos)
-                                                + ", "
-                                                + ChunkSectionPos.unpackY(this.sectionPos)
-                                                + ", "
-                                                + ChunkSectionPos.unpackZ(this.sectionPos),
-                                            72,
-                                            buffer.getSortedBuffer()
-                                        )
-                                    : null;
-                                ChunkBuilder.Buffers buffers2 = new ChunkBuilder.Buffers(
-                                    gpuBuffer, gpuBuffer2, buffer.getDrawParameters().indexCount(), buffer.getDrawParameters().indexType()
-                                );
-                                this.buffers.put(layer, buffers2);
-                            }
-
-                            buffer.close();
-                        }
-                    },
-                    ChunkBuilder.this.uploadQueue::add
-                );
+                return CompletableFuture.runAsync(() -> buffersByLayer.forEach((layer, buffer) -> {
+                    try (ScopedProfiler scopedProfiler = Profilers.get().scoped("Upload Section Layer")) {
+                        renderData.upload(layer, buffer, this.sectionPos);
+                        buffer.close();
+                    }
+                }), ChunkBuilder.this.uploadQueue::add);
             }
         }
 
-        public CompletableFuture<Void> uploadIndices(BufferAllocator.CloseableBuffer buffer, RenderLayer layer) {
+        public CompletableFuture<Void> uploadIndices(ChunkRenderData data, BufferAllocator.CloseableBuffer buffer, BlockRenderLayer layer) {
             if (ChunkBuilder.this.stopped) {
                 buffer.close();
                 return CompletableFuture.completedFuture(null);
             } else {
-                return CompletableFuture.runAsync(
-                    () -> {
-                        try (ScopedProfiler scopedProfiler = Profilers.get().scoped("Upload Section Indices")) {
-                            ChunkBuilder.Buffers buffers = this.getBuffers(layer);
-                            if (buffers != null && !ChunkBuilder.this.stopped) {
-                                if (buffers.indexBuffer == null) {
-                                    buffers.setIndexBuffer(
-                                        RenderSystem.getDevice()
-                                            .createBuffer(
-                                                () -> "Section index buffer - layer: "
-                                                    + layer.getName()
-                                                    + "; cords: "
-                                                    + ChunkSectionPos.unpackX(this.sectionPos)
-                                                    + ", "
-                                                    + ChunkSectionPos.unpackY(this.sectionPos)
-                                                    + ", "
-                                                    + ChunkSectionPos.unpackZ(this.sectionPos),
-                                                72,
-                                                buffer.getBuffer()
-                                            )
-                                    );
-                                } else {
-                                    CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
-                                    if (!buffers.indexBuffer.isClosed()) {
-                                        commandEncoder.writeToBuffer(buffers.indexBuffer.slice(), buffer.getBuffer());
-                                    }
-                                }
-
-                                buffer.close();
-                                return;
-                            }
-
-                            buffer.close();
-                        }
-                    },
-                    ChunkBuilder.this.uploadQueue::add
-                );
+                return CompletableFuture.runAsync(() -> {
+                    try (ScopedProfiler scopedProfiler = Profilers.get().scoped("Upload Section Indices")) {
+                        data.uploadIndexBuffer(layer, buffer, this.sectionPos);
+                        buffer.close();
+                    }
+                }, ChunkBuilder.this.uploadQueue::add);
             }
         }
 
@@ -460,33 +244,22 @@ public class ChunkBuilder {
             this.boundingBox = new Box(i, j, k, i + 16, j + 16, k + 16);
         }
 
-        protected double getSquaredCameraDistance() {
-            Camera camera = MinecraftClient.getInstance().gameRenderer.getCamera();
-            double d = this.boundingBox.minX + 8.0 - camera.getPos().x;
-            double e = this.boundingBox.minY + 8.0 - camera.getPos().y;
-            double f = this.boundingBox.minZ + 8.0 - camera.getPos().z;
-            return d * d + e * e + f * f;
+        public AbstractChunkRenderData getCurrentRenderData() {
+            return this.currentRenderData.get();
         }
 
-        public ChunkBuilder.ChunkData getData() {
-            return this.data.get();
+        public void setRenderIndex(int index) {
+            this.renderIndex = index;
         }
 
-        public void method_71136(int i) {
-            this.field_60151 = i;
-        }
-
-        public int method_71137() {
-            return this.field_60151;
+        public int getRenderIndex() {
+            return this.renderIndex;
         }
 
         public void clear() {
             this.cancel();
-            this.data.set(ChunkBuilder.ChunkData.UNPROCESSED);
-            this.relativePos.set(null);
+            this.currentRenderData.getAndSet(ChunkRenderData.HIDDEN).close();
             this.needsRebuild = true;
-            this.buffers.values().forEach(ChunkBuilder.Buffers::close);
-            this.buffers.clear();
         }
 
         public BlockPos getOrigin() {
@@ -521,12 +294,14 @@ public class ChunkBuilder {
         }
 
         public void scheduleSort(ChunkBuilder builder) {
-            this.sortTask = new ChunkBuilder.BuiltChunk.SortTask(this.getData());
-            builder.send(this.sortTask);
+            if (this.getCurrentRenderData() instanceof ChunkRenderData chunkRenderData) {
+                this.sortTask = new ChunkBuilder.BuiltChunk.SortTask(chunkRenderData);
+                builder.send(this.sortTask);
+            }
         }
 
         public boolean hasTranslucentLayer() {
-            return this.getData().nonEmptyLayers.contains(RenderLayer.getTranslucent());
+            return this.getCurrentRenderData().hasTranslucentLayers();
         }
 
         public boolean isCurrentlySorting() {
@@ -547,29 +322,15 @@ public class ChunkBuilder {
 
         public ChunkBuilder.BuiltChunk.Task createRebuildTask(ChunkRendererRegionBuilder builder) {
             this.cancel();
-            ChunkRendererRegion chunkRendererRegion = builder.build(ChunkBuilder.this.world, ChunkSectionPos.from(this.sectionPos));
-            boolean bl = this.data.get() != ChunkBuilder.ChunkData.UNPROCESSED;
+            ChunkRendererRegion chunkRendererRegion = builder.build(ChunkBuilder.this.world, this.sectionPos);
+            boolean bl = this.currentRenderData.get() != ChunkRenderData.HIDDEN;
             this.rebuildTask = new ChunkBuilder.BuiltChunk.RebuildTask(chunkRendererRegion, bl);
             return this.rebuildTask;
         }
 
-        public void scheduleRebuild(ChunkBuilder chunkRenderer, ChunkRendererRegionBuilder builder) {
+        public void scheduleRebuild(ChunkRendererRegionBuilder builder) {
             ChunkBuilder.BuiltChunk.Task task = this.createRebuildTask(builder);
-            chunkRenderer.send(task);
-        }
-
-        void setNoCullingBlockEntities(Collection<BlockEntity> blockEntities) {
-            Set<BlockEntity> set = Sets.newHashSet(blockEntities);
-            Set<BlockEntity> set2;
-            synchronized (this.blockEntities) {
-                set2 = Sets.newHashSet(this.blockEntities);
-                set.removeAll(this.blockEntities);
-                set2.removeAll(blockEntities);
-                this.blockEntities.clear();
-                this.blockEntities.addAll(blockEntities);
-            }
-
-            ChunkBuilder.this.worldRenderer.updateNoCullingBlockEntities(set2, set);
+            ChunkBuilder.this.send(task);
         }
 
         public void rebuild(ChunkRendererRegionBuilder builder) {
@@ -577,13 +338,14 @@ public class ChunkBuilder {
             task.run(ChunkBuilder.this.buffers);
         }
 
-        void setData(ChunkBuilder.ChunkData chunkData) {
-            this.data.set(chunkData);
+        void setCurrentRenderData(AbstractChunkRenderData data) {
+            AbstractChunkRenderData abstractChunkRenderData = this.currentRenderData.getAndSet(data);
+            abstractChunkRenderData.close();
             ChunkBuilder.this.worldRenderer.addBuiltChunk(this);
         }
 
         VertexSorter getVertexSorter(ChunkSectionPos sectionPos) {
-            Vec3d vec3d = ChunkBuilder.this.getCameraPosition();
+            Vec3d vec3d = ChunkBuilder.this.cameraPosition;
             return VertexSorter.byDistance(
                 (float)(vec3d.x - sectionPos.getMinX()), (float)(vec3d.y - sectionPos.getMinY()), (float)(vec3d.z - sectionPos.getMinZ())
             );
@@ -591,10 +353,9 @@ public class ChunkBuilder {
 
         @Environment(EnvType.CLIENT)
         class RebuildTask extends ChunkBuilder.BuiltChunk.Task {
-            @Nullable
-            protected volatile ChunkRendererRegion region;
+            protected final ChunkRendererRegion region;
 
-            public RebuildTask(@Nullable final ChunkRendererRegion region, final boolean prioritized) {
+            public RebuildTask(final ChunkRendererRegion region, final boolean prioritized) {
                 super(prioritized);
                 this.region = region;
             }
@@ -610,13 +371,6 @@ public class ChunkBuilder {
                     return CompletableFuture.completedFuture(ChunkBuilder.Result.CANCELLED);
                 }
 
-                ChunkRendererRegion chunkRendererRegion = this.region;
-                this.region = null;
-                if (chunkRendererRegion == null) {
-                    BuiltChunk.this.setData(ChunkBuilder.ChunkData.EMPTY);
-                    return CompletableFuture.completedFuture(ChunkBuilder.Result.SUCCESSFUL);
-                }
-
                 long l = BuiltChunk.this.sectionPos;
                 ChunkSectionPos chunkSectionPos = ChunkSectionPos.from(l);
                 if (this.cancelled.get()) {
@@ -626,43 +380,34 @@ public class ChunkBuilder {
                 SectionBuilder.RenderData renderData;
                 try (ScopedProfiler scopedProfiler = Profilers.get().scoped("Compile Section")) {
                     renderData = ChunkBuilder.this.sectionBuilder
-                        .build(chunkSectionPos, chunkRendererRegion, BuiltChunk.this.getVertexSorter(chunkSectionPos), buffers);
+                        .build(chunkSectionPos, this.region, BuiltChunk.this.getVertexSorter(chunkSectionPos), buffers);
                 }
 
-                ChunkBuilder.NormalizedRelativePos normalizedRelativePos = ChunkBuilder.NormalizedRelativePos.of(ChunkBuilder.this.getCameraPosition(), l);
-                BuiltChunk.this.setNoCullingBlockEntities(renderData.noCullingBlockEntities);
+                NormalizedRelativePos normalizedRelativePos = NormalizedRelativePos.of(ChunkBuilder.this.cameraPosition, l);
                 if (this.cancelled.get()) {
                     renderData.close();
                     return CompletableFuture.completedFuture(ChunkBuilder.Result.CANCELLED);
                 } else {
-                    ChunkBuilder.ChunkData chunkData = new ChunkBuilder.ChunkData();
-                    chunkData.occlusionGraph = renderData.chunkOcclusionData;
-                    chunkData.blockEntities.addAll(renderData.blockEntities);
-                    chunkData.transparentSortingData = renderData.translucencySortingData;
-                    List<CompletableFuture<Void>> list = new ArrayList<>(renderData.buffers.size());
-                    renderData.buffers.forEach((renderLayer, buffer) -> {
-                        list.add(BuiltChunk.this.uploadLayer(renderLayer, buffer));
-                        chunkData.nonEmptyLayers.add(renderLayer);
-                    });
-                    return Util.combine(list).handle((v, throwable) -> {
+                    ChunkRenderData chunkRenderData = new ChunkRenderData(normalizedRelativePos, renderData);
+                    CompletableFuture<Void> completableFuture = BuiltChunk.this.uploadLayer(renderData.buffers, chunkRenderData);
+                    return completableFuture.handle((void_, throwable) -> {
                         if (throwable != null && !(throwable instanceof CancellationException) && !(throwable instanceof InterruptedException)) {
                             MinecraftClient.getInstance().setCrashReportSupplierAndAddDetails(CrashReport.create(throwable, "Rendering section"));
                         }
 
-                        if (this.cancelled.get()) {
+                        if (!this.cancelled.get() && !ChunkBuilder.this.stopped) {
+                            BuiltChunk.this.setCurrentRenderData(chunkRenderData);
+                            return ChunkBuilder.Result.SUCCESSFUL;
+                        } else {
+                            chunkRenderData.close();
                             return ChunkBuilder.Result.CANCELLED;
                         }
-
-                        BuiltChunk.this.setData(chunkData);
-                        BuiltChunk.this.relativePos.set(normalizedRelativePos);
-                        return ChunkBuilder.Result.SUCCESSFUL;
                     });
                 }
             }
 
             @Override
             public void cancel() {
-                this.region = null;
                 if (this.cancelled.compareAndSet(false, true)) {
                     BuiltChunk.this.scheduleRebuild(false);
                 }
@@ -671,11 +416,11 @@ public class ChunkBuilder {
 
         @Environment(EnvType.CLIENT)
         class SortTask extends ChunkBuilder.BuiltChunk.Task {
-            private final ChunkBuilder.ChunkData data;
+            private final ChunkRenderData renderData;
 
-            public SortTask(final ChunkBuilder.ChunkData data) {
+            public SortTask(final ChunkRenderData data) {
                 super(true);
-                this.data = data;
+                this.renderData = data;
             }
 
             @Override
@@ -689,26 +434,25 @@ public class ChunkBuilder {
                     return CompletableFuture.completedFuture(ChunkBuilder.Result.CANCELLED);
                 }
 
-                BuiltBuffer.SortState sortState = this.data.transparentSortingData;
-                if (sortState != null && !this.data.isEmpty(RenderLayer.getTranslucent())) {
+                BuiltBuffer.SortState sortState = this.renderData.getTranslucencySortingData();
+                if (sortState != null && !this.renderData.containsLayer(BlockRenderLayer.TRANSLUCENT)) {
                     long l = BuiltChunk.this.sectionPos;
                     VertexSorter vertexSorter = BuiltChunk.this.getVertexSorter(ChunkSectionPos.from(l));
-                    ChunkBuilder.NormalizedRelativePos normalizedRelativePos = ChunkBuilder.NormalizedRelativePos.of(ChunkBuilder.this.getCameraPosition(), l);
-                    if (normalizedRelativePos.equals(BuiltChunk.this.relativePos.get()) && !normalizedRelativePos.isOnCameraAxis()) {
+                    NormalizedRelativePos normalizedRelativePos = NormalizedRelativePos.of(ChunkBuilder.this.cameraPosition, l);
+                    if (!this.renderData.hasPosition(normalizedRelativePos) && !normalizedRelativePos.isOnCameraAxis()) {
                         return CompletableFuture.completedFuture(ChunkBuilder.Result.CANCELLED);
                     } else {
-                        BufferAllocator.CloseableBuffer closeableBuffer = sortState.sortAndStore(buffers.get(RenderLayer.getTranslucent()), vertexSorter);
+                        BufferAllocator.CloseableBuffer closeableBuffer = sortState.sortAndStore(buffers.get(BlockRenderLayer.TRANSLUCENT), vertexSorter);
                         if (closeableBuffer == null) {
                             return CompletableFuture.completedFuture(ChunkBuilder.Result.CANCELLED);
                         } else if (this.cancelled.get()) {
                             closeableBuffer.close();
                             return CompletableFuture.completedFuture(ChunkBuilder.Result.CANCELLED);
                         } else {
-                            CompletableFuture<ChunkBuilder.Result> completableFuture = BuiltChunk.this.uploadIndices(
-                                    closeableBuffer, RenderLayer.getTranslucent()
-                                )
-                                .thenApply(v -> ChunkBuilder.Result.CANCELLED);
-                            return completableFuture.handle((result, throwable) -> {
+                            CompletableFuture<Void> completableFuture = BuiltChunk.this.uploadIndices(
+                                this.renderData, closeableBuffer, BlockRenderLayer.TRANSLUCENT
+                            );
+                            return completableFuture.handle((void_, throwable) -> {
                                 if (throwable != null && !(throwable instanceof CancellationException) && !(throwable instanceof InterruptedException)) {
                                     MinecraftClient.getInstance().setCrashReportSupplierAndAddDetails(CrashReport.create(throwable, "Rendering section"));
                                 }
@@ -717,7 +461,7 @@ public class ChunkBuilder {
                                     return ChunkBuilder.Result.CANCELLED;
                                 }
 
-                                BuiltChunk.this.relativePos.set(normalizedRelativePos);
+                                this.renderData.setPos(normalizedRelativePos);
                                 return ChunkBuilder.Result.SUCCESSFUL;
                             });
                         }
@@ -755,81 +499,6 @@ public class ChunkBuilder {
 
             public BlockPos getOrigin() {
                 return BuiltChunk.this.origin;
-            }
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static class ChunkData {
-        public static final ChunkBuilder.ChunkData UNPROCESSED = new ChunkBuilder.ChunkData() {
-            @Override
-            public boolean isVisibleThrough(Direction from, Direction to) {
-                return false;
-            }
-        };
-        public static final ChunkBuilder.ChunkData EMPTY = new ChunkBuilder.ChunkData() {
-            @Override
-            public boolean isVisibleThrough(Direction from, Direction to) {
-                return true;
-            }
-        };
-        final Set<RenderLayer> nonEmptyLayers = new ObjectArraySet<>(RenderLayer.getBlockLayers().size());
-        final List<BlockEntity> blockEntities = Lists.newArrayList();
-        ChunkOcclusionData occlusionGraph = new ChunkOcclusionData();
-        @Nullable
-        BuiltBuffer.SortState transparentSortingData;
-
-        public boolean hasNonEmptyLayers() {
-            return !this.nonEmptyLayers.isEmpty();
-        }
-
-        public boolean isEmpty(RenderLayer layer) {
-            return !this.nonEmptyLayers.contains(layer);
-        }
-
-        public List<BlockEntity> getBlockEntities() {
-            return this.blockEntities;
-        }
-
-        public boolean isVisibleThrough(Direction from, Direction to) {
-            return this.occlusionGraph.isVisibleThrough(from, to);
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static final class NormalizedRelativePos {
-        private int x;
-        private int y;
-        private int z;
-
-        public static ChunkBuilder.NormalizedRelativePos of(Vec3d cameraPos, long sectionPos) {
-            return new ChunkBuilder.NormalizedRelativePos().with(cameraPos, sectionPos);
-        }
-
-        public ChunkBuilder.NormalizedRelativePos with(Vec3d cameraPos, long sectionPos) {
-            this.x = normalize(cameraPos.getX(), ChunkSectionPos.unpackX(sectionPos));
-            this.y = normalize(cameraPos.getY(), ChunkSectionPos.unpackY(sectionPos));
-            this.z = normalize(cameraPos.getZ(), ChunkSectionPos.unpackZ(sectionPos));
-            return this;
-        }
-
-        private static int normalize(double cameraCoord, int sectionCoord) {
-            int i = ChunkSectionPos.getSectionCoordFloored(cameraCoord) - sectionCoord;
-            return MathHelper.clamp(i, -1, 1);
-        }
-
-        public boolean isOnCameraAxis() {
-            return this.x == 0 || this.y == 0 || this.z == 0;
-        }
-
-        @Override
-        public boolean equals(Object o) {
-            if (o == this) {
-                return true;
-            } else {
-                return !(o instanceof ChunkBuilder.NormalizedRelativePos normalizedRelativePos)
-                    ? false
-                    : this.x == normalizedRelativePos.x && this.y == normalizedRelativePos.y && this.z == normalizedRelativePos.z;
             }
         }
     }

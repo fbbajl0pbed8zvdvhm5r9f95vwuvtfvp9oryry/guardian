@@ -7,7 +7,6 @@ import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
@@ -18,7 +17,6 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectMap.Entry;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectListIterator;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
@@ -45,8 +43,12 @@ import net.minecraft.client.option.CloudRenderMode;
 import net.minecraft.client.option.GraphicsMode;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
+import net.minecraft.client.render.chunk.AbstractChunkRenderData;
+import net.minecraft.client.render.chunk.Buffers;
 import net.minecraft.client.render.chunk.ChunkBuilder;
+import net.minecraft.client.render.chunk.ChunkRenderData;
 import net.minecraft.client.render.chunk.ChunkRendererRegionBuilder;
+import net.minecraft.client.render.chunk.NormalizedRelativePos;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.model.ModelBaker;
 import net.minecraft.client.util.Handle;
@@ -115,7 +117,6 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
     private final ChunkRenderingDataPreparer chunkRenderingDataPreparer = new ChunkRenderingDataPreparer();
     private final ObjectArrayList<ChunkBuilder.BuiltChunk> builtChunks = new ObjectArrayList<>(10000);
     private final ObjectArrayList<ChunkBuilder.BuiltChunk> nearbyChunks = new ObjectArrayList<>(50);
-    private final Set<BlockEntity> noCullingBlockEntities = Sets.newHashSet();
     @Nullable
     private BuiltChunkStorage chunks;
     private int ticks;
@@ -230,7 +231,6 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             }
 
             this.chunkBuilder = null;
-            this.noCullingBlockEntities.clear();
             this.chunkRenderingDataPreparer.setStorage(null);
             this.clear();
         }
@@ -264,11 +264,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 this.chunks.clear();
             }
 
-            this.chunkBuilder.reset();
-            synchronized (this.noCullingBlockEntities) {
-                this.noCullingBlockEntities.clear();
-            }
-
+            this.chunkBuilder.cancelAllTasks();
             this.chunks = new BuiltChunkStorage(this.chunkBuilder, this.world, this.client.options.getClampedViewDistance(), this);
             this.chunkRenderingDataPreparer.setStorage(this.chunks);
             this.clear();
@@ -314,7 +310,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         int i = 0;
 
         for (ChunkBuilder.BuiltChunk builtChunk : this.builtChunks) {
-            if (builtChunk.getData().hasNonEmptyLayers()) {
+            if (builtChunk.getCurrentRenderData().hasData()) {
                 i++;
             }
         }
@@ -584,13 +580,13 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                             1.0F
                         )
                     );
-                    builtChunk.method_71136(list.size() - 1);
+                    builtChunk.setRenderIndex(list.size() - 1);
                 }
 
                 GpuBufferSlice[] gpuBufferSlices = RenderSystem.getDynamicUniforms().writeAll(list.toArray(new DynamicUniforms.UniformValue[0]));
-                this.renderLayer(RenderLayer.getSolid(), gpuBufferSlices);
-                this.renderLayer(RenderLayer.getCutoutMipped(), gpuBufferSlices);
-                this.renderLayer(RenderLayer.getCutout(), gpuBufferSlices);
+                this.renderLayer(BlockRenderLayer.SOLID, gpuBufferSlices);
+                this.renderLayer(BlockRenderLayer.CUTOUT_MIPPED, gpuBufferSlices);
+                this.renderLayer(BlockRenderLayer.CUTOUT, gpuBufferSlices);
                 this.client.gameRenderer.getDiffuseLighting().setShaderLights(DiffuseLighting.Type.LEVEL);
                 if (handle3 != null) {
                     handle3.get().copyDepthFrom(this.client.getFramebuffer());
@@ -651,9 +647,9 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 }
 
                 profiler.swap("translucent");
-                this.renderLayer(RenderLayer.getTranslucent(), gpuBufferSlices);
+                this.renderLayer(BlockRenderLayer.TRANSLUCENT, gpuBufferSlices);
                 profiler.swap("string");
-                this.renderLayer(RenderLayer.getTripwire(), gpuBufferSlices);
+                this.renderLayer(BlockRenderLayer.TRIPWIRE, gpuBufferSlices);
                 if (renderBlockOutline) {
                     this.renderTargetBlockOutline(camera, immediate, matrixStack, true);
                 }
@@ -685,7 +681,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         });
     }
 
-    private void renderClouds(FrameGraphBuilder frameGraphBuilder, CloudRenderMode mode, Vec3d cameraPos, float f, int color, float cloudHeight) {
+    private void renderClouds(FrameGraphBuilder frameGraphBuilder, CloudRenderMode mode, Vec3d cameraPos, float cloudPhase, int color, float cloudHeight) {
         FramePass framePass = frameGraphBuilder.createPass("clouds");
         if (this.framebufferSet.cloudsFramebuffer != null) {
             this.framebufferSet.cloudsFramebuffer = framePass.transfer(this.framebufferSet.cloudsFramebuffer);
@@ -693,7 +689,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             this.framebufferSet.mainFramebuffer = framePass.transfer(this.framebufferSet.mainFramebuffer);
         }
 
-        framePass.setRenderer(() -> this.cloudRenderer.renderClouds(color, mode, cloudHeight, cameraPos, f));
+        framePass.setRenderer(() -> this.cloudRenderer.renderClouds(color, mode, cloudHeight, cameraPos, cloudPhase));
     }
 
     private void renderWeather(FrameGraphBuilder frameGraphBuilder, Vec3d cameraPos, float tickProgress, GpuBufferSlice fog) {
@@ -810,7 +806,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         double f = vec3d.getZ();
 
         for (ChunkBuilder.BuiltChunk builtChunk : this.builtChunks) {
-            List<BlockEntity> list = builtChunk.getData().getBlockEntities();
+            List<BlockEntity> list = builtChunk.getCurrentRenderData().getBlockEntities();
             if (!list.isEmpty()) {
                 for (BlockEntity blockEntity : list) {
                     BlockPos blockPos = blockEntity.getPos();
@@ -838,8 +834,13 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             }
         }
 
-        synchronized (this.noCullingBlockEntities) {
-            for (BlockEntity blockEntity2 : this.noCullingBlockEntities) {
+        Iterator<BlockEntity> iterator = this.world.method_72019().iterator();
+
+        while (iterator.hasNext()) {
+            BlockEntity blockEntity2 = iterator.next();
+            if (blockEntity2.isRemoved()) {
+                iterator.remove();
+            } else {
                 BlockPos blockPos2 = blockEntity2.getPos();
                 matrices.push();
                 matrices.translate(blockPos2.getX() - d, blockPos2.getY() - e, blockPos2.getZ() - f);
@@ -931,7 +932,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             BlockPos blockPos = BlockPos.ofFloored(cameraPos);
             boolean bl = !blockPos.equals(this.lastTranslucencySortCameraPos);
             Profilers.get().push("translucent_sort");
-            ChunkBuilder.NormalizedRelativePos normalizedRelativePos = new ChunkBuilder.NormalizedRelativePos();
+            NormalizedRelativePos normalizedRelativePos = new NormalizedRelativePos();
 
             for (ChunkBuilder.BuiltChunk builtChunk : this.nearbyChunks) {
                 this.scheduleChunkTranslucencySort(builtChunk, normalizedRelativePos, cameraPos, bl, true);
@@ -951,32 +952,31 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
     }
 
     private void scheduleChunkTranslucencySort(
-        ChunkBuilder.BuiltChunk chunk, ChunkBuilder.NormalizedRelativePos relativePos, Vec3d cameraPos, boolean needsUpdate, boolean ignoreCameraAlignment
+        ChunkBuilder.BuiltChunk chunk, NormalizedRelativePos relativePos, Vec3d cameraPos, boolean needsUpdate, boolean ignoreCameraAlignment
     ) {
         relativePos.with(cameraPos, chunk.getSectionPos());
-        boolean bl = !relativePos.equals(chunk.relativePos.get());
+        boolean bl = chunk.getCurrentRenderData().hasPosition(relativePos);
         boolean bl2 = needsUpdate && (relativePos.isOnCameraAxis() || ignoreCameraAlignment);
         if ((bl2 || bl) && !chunk.isCurrentlySorting() && chunk.hasTranslucentLayer()) {
             chunk.scheduleSort(this.chunkBuilder);
         }
     }
 
-    private void renderLayer(RenderLayer renderLayer, GpuBufferSlice[] gpuBufferSlices) {
+    private void renderLayer(BlockRenderLayer layer, GpuBufferSlice[] gpuBufferSlices) {
         RenderSystem.assertOnRenderThread();
-        ScopedProfiler scopedProfiler = Profilers.get().scoped(() -> "render_" + renderLayer.name);
-        scopedProfiler.addLabel(renderLayer::toString);
-        boolean bl = renderLayer != RenderLayer.getTranslucent();
+        ScopedProfiler scopedProfiler = Profilers.get().scoped(() -> "render_" + layer.getName());
+        boolean bl = layer != BlockRenderLayer.TRANSLUCENT;
         ObjectListIterator<ChunkBuilder.BuiltChunk> objectListIterator = this.builtChunks.listIterator(bl ? 0 : this.builtChunks.size());
-        renderLayer.startDrawing();
-        RenderPipeline renderPipeline = renderLayer.getPipeline();
+        RenderPipeline renderPipeline = layer.getPipeline();
         ArrayList<RenderPass.RenderObject> arrayList = new ArrayList<>();
-        RenderSystem.ShapeIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(renderLayer.getDrawMode());
+        RenderSystem.ShapeIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(renderPipeline.getVertexFormatMode());
         int i = 0;
 
         while (bl ? objectListIterator.hasNext() : objectListIterator.hasPrevious()) {
             ChunkBuilder.BuiltChunk builtChunk = bl ? objectListIterator.next() : objectListIterator.previous();
-            ChunkBuilder.Buffers buffers = builtChunk.getBuffers(renderLayer);
-            if (!builtChunk.getData().isEmpty(renderLayer) && buffers != null) {
+            AbstractChunkRenderData abstractChunkRenderData = builtChunk.getCurrentRenderData();
+            Buffers buffers = abstractChunkRenderData.getBuffersForLayer(layer);
+            if (buffers != null) {
                 GpuBuffer gpuBuffer;
                 VertexFormat.IndexType indexType;
                 if (buffers.getIndexBuffer() == null) {
@@ -991,7 +991,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                     indexType = buffers.getIndexType();
                 }
 
-                GpuBufferSlice gpuBufferSlice = gpuBufferSlices[builtChunk.method_71137()];
+                GpuBufferSlice gpuBufferSlice = gpuBufferSlices[builtChunk.getRenderIndex()];
                 arrayList.add(
                     new RenderPass.RenderObject(
                         0,
@@ -1000,7 +1000,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                         indexType,
                         0,
                         buffers.getIndexCount(),
-                        uniformUploader -> uniformUploader.upload("DynamicTransforms", gpuBufferSlice)
+                        worldRenderer -> worldRenderer.upload("DynamicTransforms", gpuBufferSlice)
                     )
                 );
             }
@@ -1008,31 +1008,25 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
 
         GpuBuffer gpuBuffer3 = i == 0 ? null : shapeIndexBuffer.getIndexBuffer(i);
         VertexFormat.IndexType indexType3 = i == 0 ? null : shapeIndexBuffer.getIndexType();
+        Framebuffer framebuffer = layer.getFramebuffer();
 
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .createCommandEncoder()
                 .createRenderPass(
-                    () -> "Section layers for " + renderLayer.getName(),
-                    renderLayer.getTarget().getColorAttachmentView(),
+                    () -> "Section layers for " + layer.getName(),
+                    framebuffer.getColorAttachmentView(),
                     OptionalInt.empty(),
-                    renderLayer.getTarget().getDepthAttachmentView(),
+                    framebuffer.getDepthAttachmentView(),
                     OptionalDouble.empty()
                 )) {
             renderPass.setPipeline(renderPipeline);
             RenderSystem.bindDefaultUniforms(renderPass);
-
-            for (int j = 0; j < 12; j++) {
-                GpuTextureView gpuTextureView = RenderSystem.getShaderTexture(j);
-                if (gpuTextureView != null) {
-                    renderPass.bindSampler("Sampler" + j, gpuTextureView);
-                }
-            }
-
+            renderPass.bindSampler("Sampler0", layer.getTextureView());
+            renderPass.bindSampler("Sampler2", this.client.gameRenderer.getLightmapTextureManager().getGlTextureView());
             renderPass.drawMultipleIndexed(arrayList, gpuBuffer3, indexType3, List.of("DynamicTransforms"));
         }
 
         scopedProfiler.close();
-        renderLayer.endDrawing();
     }
 
     public void rotate() {
@@ -1136,7 +1130,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         List<ChunkBuilder.BuiltChunk> list = Lists.newArrayList();
 
         for (ChunkBuilder.BuiltChunk builtChunk : this.builtChunks) {
-            if (builtChunk.needsRebuild() && builtChunk.shouldBuild()) {
+            if (builtChunk.needsRebuild() && (builtChunk.getCurrentRenderData() != ChunkRenderData.HIDDEN || builtChunk.shouldBuild())) {
                 boolean bl = false;
                 if (this.client.options.getChunkBuilderMode().getValue() == ChunkBuilderMode.NEARBY) {
                     BlockPos blockPos2 = ChunkSectionPos.from(builtChunk.getSectionPos()).getCenterPos();
@@ -1161,7 +1155,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         profiler.swap("schedule_async_compile");
 
         for (ChunkBuilder.BuiltChunk builtChunk2 : list) {
-            builtChunk2.scheduleRebuild(this.chunkBuilder, chunkRendererRegionBuilder);
+            builtChunk2.scheduleRebuild(chunkRendererRegionBuilder);
             builtChunk2.cancelRebuild();
         }
 
@@ -1351,13 +1345,6 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         this.cloudRenderer.scheduleTerrainUpdate();
     }
 
-    public void updateNoCullingBlockEntities(Collection<BlockEntity> removed, Collection<BlockEntity> added) {
-        synchronized (this.noCullingBlockEntities) {
-            this.noCullingBlockEntities.removeAll(removed);
-            this.noCullingBlockEntities.addAll(added);
-        }
-    }
-
     public static int getLightmapCoordinates(BlockRenderView world, BlockPos pos) {
         return getLightmapCoordinates(WorldRenderer.BrightnessGetter.DEFAULT, world, world.getBlockState(pos), pos);
     }
@@ -1380,7 +1367,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
 
     public boolean isRenderingReady(BlockPos pos) {
         ChunkBuilder.BuiltChunk builtChunk = this.chunks.getRenderedChunk(pos);
-        return builtChunk != null && builtChunk.data.get() != ChunkBuilder.ChunkData.UNPROCESSED;
+        return builtChunk != null && builtChunk.currentRenderData.get() != ChunkRenderData.HIDDEN;
     }
 
     @Nullable

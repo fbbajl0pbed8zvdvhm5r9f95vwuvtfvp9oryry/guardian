@@ -135,7 +135,7 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
         return (packed >> 0 & 1L) != 0L;
     }
 
-    public void renderClouds(int color, CloudRenderMode mode, float cloudHeight, Vec3d cameraPos, float cloudsHeight) {
+    public void renderClouds(int color, CloudRenderMode mode, float cloudHeight, Vec3d cameraPos, float cloudPhase) {
         if (this.cells != null) {
             int i = Math.min(MinecraftClient.getInstance().options.getCloudRenderDistance().getValue(), 128) * 16;
             int j = MathHelper.ceil(i / 12.0F);
@@ -159,7 +159,7 @@ public class CloudRenderer extends SinglePreparationResourceReloader<Optional<Cl
                 viewMode = CloudRenderer.ViewMode.INSIDE_CLOUDS;
             }
 
-            double d = cameraPos.x + cloudsHeight * 0.030000001F;
+            double d = cameraPos.x + cloudPhase * 0.030000001F;
             double e = cameraPos.z + 3.96F;
             double h = this.cells.width * 12.0;
             double l = this.cells.height * 12.0;

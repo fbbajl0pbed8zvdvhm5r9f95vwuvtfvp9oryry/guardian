@@ -23,6 +23,8 @@ import net.minecraft.util.dynamic.Codecs;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.shape.VoxelShape;
+import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.World;
 
 public class ExperienceOrbEntity extends Entity {
@@ -50,17 +52,21 @@ public class ExperienceOrbEntity extends Entity {
     public ExperienceOrbEntity(World world, Vec3d pos, Vec3d velocity, int amount) {
         this(EntityType.EXPERIENCE_ORB, world);
         this.setPosition(pos);
-        if (!this.getWorld().isClient) {
-            this.setYaw((float)(this.random.nextDouble() * 360.0));
+        if (!world.isClient) {
+            this.setYaw(this.random.nextFloat() * 360.0F);
             Vec3d vec3d = new Vec3d(
-                (this.random.nextDouble() * 0.2F - 0.1F) * 2.0, this.random.nextDouble() * 0.2 * 2.0, (this.random.nextDouble() * 0.2F - 0.1F) * 2.0
+                (this.random.nextDouble() * 0.2 - 0.1) * 2.0, this.random.nextDouble() * 0.2 * 2.0, (this.random.nextDouble() * 0.2 - 0.1) * 2.0
             );
             if (velocity.lengthSquared() > 0.0 && velocity.dotProduct(vec3d) < 0.0) {
                 vec3d = vec3d.multiply(-1.0);
             }
 
+            double d = this.getBoundingBox().getAverageSideLength();
+            this.setPosition(pos.add(velocity.normalize().multiply(d * 0.5)));
             this.setVelocity(vec3d);
-            this.setPosition(pos.add(velocity.normalize().multiply(this.getBoundingBox().getAverageSideLength() * 0.5)));
+            if (!world.isSpaceEmpty(this.getBoundingBox())) {
+                this.tryMoveToOpenSpace(d);
+            }
         }
 
         this.setValue(amount);
@@ -68,6 +74,14 @@ public class ExperienceOrbEntity extends Entity {
 
     public ExperienceOrbEntity(EntityType<? extends ExperienceOrbEntity> entityType, World world) {
         super(entityType, world);
+    }
+
+    protected void tryMoveToOpenSpace(double boundingBoxLength) {
+        Vec3d vec3d = this.getPos().add(0.0, this.getHeight() / 2.0, 0.0);
+        VoxelShape voxelShape = VoxelShapes.cuboid(Box.of(vec3d, boundingBoxLength, boundingBoxLength, boundingBoxLength));
+        this.getWorld()
+            .findClosestCollision(this, voxelShape, vec3d, this.getWidth(), this.getHeight(), this.getWidth())
+            .ifPresent(pos -> this.setPosition(pos.add(0.0, -this.getHeight() / 2.0, 0.0)));
     }
 
     @Override

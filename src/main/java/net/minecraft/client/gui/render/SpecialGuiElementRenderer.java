@@ -52,7 +52,7 @@ public abstract class SpecialGuiElementRenderer<T extends SpecialGuiElementRende
         this.vertexConsumers.draw();
         RenderSystem.outputColorTextureOverride = null;
         RenderSystem.outputDepthTextureOverride = null;
-        guiState.forceAddSimpleElementToCurrentLayer(
+        guiState.addSimpleElementToCurrentLayer(
             new TexturedQuadGuiElementRenderState(
                 RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
                 TextureSetup.withoutGlTexture(this.textureView),

@@ -17,7 +17,7 @@ public interface ParsingRule<S, T> {
     @FunctionalInterface
     interface RuleAction<S, T> {
         @Nullable
-        T run(ParsingState<S> state);
+        T run(ParsingState<S> parsingState);
     }
 
     record SimpleRule<S, T>(ParsingRule.RuleAction<S, T> action, Term<S> child) implements ParsingRule<S, T> {
@@ -37,11 +37,11 @@ public interface ParsingRule<S, T> {
 
     @FunctionalInterface
     interface StatelessAction<S, T> extends ParsingRule.RuleAction<S, T> {
-        T run(ParseResults results);
+        T run(ParseResults parseResults);
 
         @Override
-        default T run(ParsingState<S> state) {
-            return this.run(state.getResults());
+        default T run(ParsingState<S> parsingState) {
+            return this.run(parsingState.getResults());
         }
     }
 }

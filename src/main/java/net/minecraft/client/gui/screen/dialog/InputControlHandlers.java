@@ -5,6 +5,7 @@ import com.mojang.serialization.MapCodec;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -12,6 +13,7 @@ import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.CheckboxWidget;
 import net.minecraft.client.gui.widget.CyclingButtonWidget;
+import net.minecraft.client.gui.widget.EditBoxWidget;
 import net.minecraft.client.gui.widget.LayoutWidgets;
 import net.minecraft.client.gui.widget.SliderWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
@@ -21,6 +23,7 @@ import net.minecraft.dialog.input.InputControl;
 import net.minecraft.dialog.input.NumberRangeInputControl;
 import net.minecraft.dialog.input.SingleOptionInputControl;
 import net.minecraft.dialog.input.TextInputControl;
+import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import org.slf4j.Logger;
 
@@ -66,9 +69,9 @@ public class InputControlHandlers {
     @Environment(EnvType.CLIENT)
     static class NumberRangeInputControlHandler implements InputControlHandler<NumberRangeInputControl> {
         public void addControl(NumberRangeInputControl numberRangeInputControl, Screen screen, InputControlHandler.Output output) {
-            double d = numberRangeInputControl.rangeInfo().getInitialValue();
+            float f = numberRangeInputControl.rangeInfo().getInitialSliderProgress();
             InputControlHandlers.NumberRangeInputControlHandler.RangeSliderWidget rangeSliderWidget = new InputControlHandlers.NumberRangeInputControlHandler.RangeSliderWidget(
-                numberRangeInputControl, d
+                numberRangeInputControl, f
             );
             output.accept(rangeSliderWidget, rangeSliderWidget::getValueForLabel);
         }
@@ -96,16 +99,16 @@ public class InputControlHandlers {
             }
 
             private static String lerpValueForLabel(NumberRangeInputControl inputControl, double value) {
-                return valueToString(inputControl.rangeInfo().lerp(value));
+                return valueToString(inputControl.rangeInfo().sliderProgressToValue((float)value));
             }
 
             private static Text getFormattedLabel(NumberRangeInputControl inputControl, double value) {
                 return inputControl.getFormattedLabel(lerpValueForLabel(inputControl, value));
             }
 
-            private static String valueToString(double value) {
-                long l = (long)value;
-                return l == value ? Long.toString(l) : Double.toString(value);
+            private static String valueToString(float value) {
+                int i = (int)value;
+                return i == value ? Integer.toString(i) : Float.toString(value);
             }
         }
     }
@@ -132,12 +135,30 @@ public class InputControlHandlers {
     static class TextInputControlHandler implements InputControlHandler<TextInputControl> {
         public void addControl(TextInputControl textInputControl, Screen screen, InputControlHandler.Output output) {
             TextRenderer textRenderer = screen.getTextRenderer();
-            TextFieldWidget textFieldWidget = new TextFieldWidget(textRenderer, textInputControl.width(), 20, textInputControl.label());
-            textFieldWidget.setText(textInputControl.initial());
-            Widget widget = textInputControl.labelVisible()
-                ? LayoutWidgets.createLabeledWidget(textRenderer, textFieldWidget, textInputControl.label())
-                : textFieldWidget;
-            output.accept(widget, textFieldWidget::getText);
+            Widget widget;
+            Supplier<String> supplier;
+            if (textInputControl.multiline().isPresent()) {
+                TextInputControl.Multiline multiline = textInputControl.multiline().get();
+                int i = multiline.height().orElseGet(() -> {
+                    int ix = multiline.maxLines().orElse(4);
+                    return 9 * ix + 8;
+                });
+                EditBoxWidget editBoxWidget = EditBoxWidget.builder().build(textRenderer, textInputControl.width(), i, ScreenTexts.EMPTY);
+                editBoxWidget.setText(textInputControl.initial());
+                editBoxWidget.setMaxLength(textInputControl.maxLength());
+                multiline.maxLines().ifPresent(editBoxWidget::setMaxLines);
+                widget = editBoxWidget;
+                supplier = editBoxWidget::getText;
+            } else {
+                TextFieldWidget textFieldWidget = new TextFieldWidget(textRenderer, textInputControl.width(), 20, textInputControl.label());
+                textFieldWidget.setText(textInputControl.initial());
+                textFieldWidget.setMaxLength(textInputControl.maxLength());
+                widget = textFieldWidget;
+                supplier = textFieldWidget::getText;
+            }
+
+            Widget widget3 = textInputControl.labelVisible() ? LayoutWidgets.createLabeledWidget(textRenderer, widget, textInputControl.label()) : widget;
+            output.accept(widget3, supplier);
         }
     }
 }

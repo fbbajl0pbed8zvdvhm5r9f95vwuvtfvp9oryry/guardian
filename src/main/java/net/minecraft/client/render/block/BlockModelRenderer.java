@@ -191,32 +191,32 @@ public class BlockModelRenderer {
         MatrixStack.Entry matrixEntry,
         BakedQuad quad,
         BlockModelRenderer.LightmapCache lightmap,
-        int i
+        int light
     ) {
-        int j = quad.tintIndex();
+        int i = quad.tintIndex();
         float f;
         float g;
         float h;
-        if (j != -1) {
-            int k;
-            if (lightmap.field_58164 == j) {
-                k = lightmap.field_58165;
+        if (i != -1) {
+            int j;
+            if (lightmap.lastTintIndex == i) {
+                j = lightmap.colorOfLastTintIndex;
             } else {
-                k = this.colors.getColor(state, world, pos, j);
-                lightmap.field_58164 = j;
-                lightmap.field_58165 = k;
+                j = this.colors.getColor(state, world, pos, i);
+                lightmap.lastTintIndex = i;
+                lightmap.colorOfLastTintIndex = j;
             }
 
-            f = ColorHelper.getRedFloat(k);
-            g = ColorHelper.getGreenFloat(k);
-            h = ColorHelper.getBlueFloat(k);
+            f = ColorHelper.getRedFloat(j);
+            g = ColorHelper.getGreenFloat(j);
+            h = ColorHelper.getBlueFloat(j);
         } else {
             f = 1.0F;
             g = 1.0F;
             h = 1.0F;
         }
 
-        vertexConsumer.quad(matrixEntry, quad, lightmap.fs, f, g, h, 1.0F, lightmap.is, i, true);
+        vertexConsumer.quad(matrixEntry, quad, lightmap.fs, f, g, h, 1.0F, lightmap.is, light, true);
     }
 
     private static void getQuadDimensions(
@@ -350,7 +350,7 @@ public class BlockModelRenderer {
 
     @Environment(EnvType.CLIENT)
     static class AmbientOcclusionCalculator extends BlockModelRenderer.LightmapCache {
-        final float[] field_58158 = new float[BlockModelRenderer.NeighborOrientation.size];
+        final float[] field_58158 = new float[BlockModelRenderer.NeighborOrientation.SIZE];
 
         public AmbientOcclusionCalculator() {
         }
@@ -603,8 +603,8 @@ public class BlockModelRenderer {
         public boolean field_58161;
         public final float[] fs = new float[4];
         public final int[] is = new int[4];
-        public int field_58164 = -1;
-        public int field_58165;
+        public int lastTintIndex = -1;
+        public int colorOfLastTintIndex;
         public final BlockModelRenderer.BrightnessCache brightnessCache = BlockModelRenderer.BRIGHTNESS_CACHE.get();
     }
 
@@ -933,7 +933,7 @@ public class BlockModelRenderer {
         FLIP_WEST(10),
         FLIP_EAST(11);
 
-        public static final int size = values().length;
+        public static final int SIZE = values().length;
         final int index;
 
         NeighborOrientation(final int index) {

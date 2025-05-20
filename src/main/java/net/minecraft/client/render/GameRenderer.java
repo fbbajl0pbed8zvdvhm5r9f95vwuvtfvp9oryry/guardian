@@ -502,6 +502,7 @@ public class GameRenderer implements TrackedWaypoint.PitchProvider, AutoCloseabl
             Framebuffer framebuffer = this.client.getFramebuffer();
             RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(framebuffer.getDepthAttachment(), 1.0);
             this.client.gameRenderer.getDiffuseLighting().setShaderLights(DiffuseLighting.Type.ITEMS_3D);
+            this.guiState.clear();
             DrawContext drawContext = new DrawContext(this.client, this.guiState);
             if (bl && tick && this.client.world != null) {
                 profiler.swap("gui");

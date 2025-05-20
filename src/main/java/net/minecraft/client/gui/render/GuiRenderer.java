@@ -258,33 +258,25 @@ public class GuiRenderer implements AutoCloseable {
     }
 
     private void prepareTextElements() {
-        this.state
-            .forEachTextElement(
-                state -> {
-                    final Matrix3x2f matrix3x2f = state.matrix;
-                    final ScreenRect screenRect = state.clipBounds;
-                    state.prepare()
-                        .draw(
-                            new TextRenderer.GlyphDrawer() {
-                                @Override
-                                public void drawGlyph(BakedGlyph.DrawnGlyph glyph) {
-                                    if (glyph.glyph().getTexture() != null) {
-                                        GuiRenderer.this.state
-                                            .forceAddSimpleElementToCurrentLayer(new GlyphGuiElementRenderState(matrix3x2f, glyph, screenRect));
-                                    }
-                                }
-
-                                @Override
-                                public void drawRectangle(BakedGlyph bakedGlyph, BakedGlyph.Rectangle rect) {
-                                    if (bakedGlyph.getTexture() != null) {
-                                        GuiRenderer.this.state
-                                            .forceAddSimpleElementToCurrentLayer(new GlyphEffectGuiElementRenderState(matrix3x2f, bakedGlyph, rect, screenRect));
-                                    }
-                                }
-                            }
-                        );
+        this.state.forEachTextElement(state -> {
+            final Matrix3x2f matrix3x2f = state.matrix;
+            final ScreenRect screenRect = state.clipBounds;
+            state.prepare().draw(new TextRenderer.GlyphDrawer() {
+                @Override
+                public void drawGlyph(BakedGlyph.DrawnGlyph glyph) {
+                    if (glyph.glyph().getTexture() != null) {
+                        GuiRenderer.this.state.addPreparedTextElement(new GlyphGuiElementRenderState(matrix3x2f, glyph, screenRect));
+                    }
                 }
-            );
+
+                @Override
+                public void drawRectangle(BakedGlyph bakedGlyph, BakedGlyph.Rectangle rect) {
+                    if (bakedGlyph.getTexture() != null) {
+                        GuiRenderer.this.state.addPreparedTextElement(new GlyphEffectGuiElementRenderState(matrix3x2f, bakedGlyph, rect, screenRect));
+                    }
+                }
+            });
+        });
     }
 
     private void prepareItemElements() {
@@ -386,7 +378,7 @@ public class GuiRenderer implements AutoCloseable {
         float f = u + (float)pixelsPerItem / itemAtlasSideLength;
         float g = v + (float)(-pixelsPerItem) / itemAtlasSideLength;
         this.state
-            .forceAddSimpleElementToCurrentLayer(
+            .addSimpleElementToCurrentLayer(
                 new TexturedQuadGuiElementRenderState(
                     RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
                     TextureSetup.withoutGlTexture(this.itemAtlasTextureView),

@@ -269,10 +269,6 @@ public abstract class Chunk implements BiomeAccess.Storage, LightSourceView, Str
         return true;
     }
 
-    public boolean isSectionEmpty(int sectionCoord) {
-        return this.getSection(this.sectionCoordToIndex(sectionCoord)).isEmpty();
-    }
-
     public void markNeedsSaving() {
         this.needsSaving = true;
     }

@@ -62,13 +62,13 @@ public class ChunkDebugRenderer implements DebugRenderer.Renderer {
                         }
                     }
 
-                    if (this.client.debugChunkOcclusion && builtChunk.getData().hasNonEmptyLayers()) {
+                    if (this.client.debugChunkOcclusion && builtChunk.getCurrentRenderData().hasData()) {
                         VertexConsumer vertexConsumer2 = vertexConsumers.getBuffer(RenderLayer.getLines());
                         int n = 0;
 
                         for (Direction direction2 : DIRECTIONS) {
                             for (Direction direction3 : DIRECTIONS) {
-                                boolean bl = builtChunk.getData().isVisibleThrough(direction2, direction3);
+                                boolean bl = builtChunk.getCurrentRenderData().isVisibleThrough(direction2, direction3);
                                 if (!bl) {
                                     n++;
                                     vertexConsumer2.vertex(

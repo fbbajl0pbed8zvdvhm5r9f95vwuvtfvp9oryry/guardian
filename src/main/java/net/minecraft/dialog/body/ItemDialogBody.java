@@ -15,8 +15,8 @@ public record ItemDialogBody(ItemStack item, Optional<PlainMessageDialogBody> de
                 PlainMessageDialogBody.ALTERNATIVE_CODEC.optionalFieldOf("description").forGetter(ItemDialogBody::description),
                 Codec.BOOL.optionalFieldOf("show_decorations", true).forGetter(ItemDialogBody::showDecorations),
                 Codec.BOOL.optionalFieldOf("show_tooltip", true).forGetter(ItemDialogBody::showTooltip),
-                Codecs.POSITIVE_INT.optionalFieldOf("width", 16).forGetter(ItemDialogBody::width),
-                Codecs.POSITIVE_INT.optionalFieldOf("height", 16).forGetter(ItemDialogBody::height)
+                Codecs.rangedInt(1, 256).optionalFieldOf("width", 16).forGetter(ItemDialogBody::width),
+                Codecs.rangedInt(1, 256).optionalFieldOf("height", 16).forGetter(ItemDialogBody::height)
             )
             .apply(instance, ItemDialogBody::new)
     );

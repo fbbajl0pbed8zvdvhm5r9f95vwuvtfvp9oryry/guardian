@@ -5,17 +5,23 @@ import com.mojang.brigadier.CommandDispatcher;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
+import javax.annotation.Nullable;
+import net.minecraft.command.CommandRegistryAccess;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.argument.EntityArgumentType;
+import net.minecraft.command.argument.RegistryEntryArgumentType;
 import net.minecraft.command.argument.UuidArgumentType;
+import net.minecraft.dialog.type.Dialog;
 import net.minecraft.network.ClientConnection;
+import net.minecraft.network.packet.s2c.common.ShowDialogS2CPacket;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerConfigurationNetworkHandler;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
 
 public class DebugConfigCommand {
-    public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
+    public static void register(CommandDispatcher<ServerCommandSource> dispatcher, CommandRegistryAccess registryAccess) {
         dispatcher.register(
             CommandManager.literal("debugconfig")
                 .requires(CommandManager.requirePermissionLevel(3))
@@ -36,6 +42,27 @@ public class DebugConfigCommand {
                                     )
                                 )
                                 .executes(context -> executeUnconfig(context.getSource(), UuidArgumentType.getUuid(context, "target")))
+                        )
+                )
+                .then(
+                    CommandManager.literal("dialog")
+                        .then(
+                            CommandManager.argument("target", UuidArgumentType.uuid())
+                                .suggests(
+                                    (context, suggestionsBuilder) -> CommandSource.suggestMatching(
+                                        collectConfiguringPlayers(context.getSource().getServer()), suggestionsBuilder
+                                    )
+                                )
+                                .then(
+                                    CommandManager.argument("dialog", RegistryEntryArgumentType.dialog(registryAccess))
+                                        .executes(
+                                            context -> executeDialog(
+                                                (ServerCommandSource)context.getSource(),
+                                                UuidArgumentType.getUuid(context, "target"),
+                                                RegistryEntryArgumentType.getDialog(context, "dialog")
+                                            )
+                                        )
+                                )
                         )
                 )
         );
@@ -60,16 +87,38 @@ public class DebugConfigCommand {
         return 1;
     }
 
-    private static int executeUnconfig(ServerCommandSource source, UUID uuid) {
-        for (ClientConnection clientConnection : source.getServer().getNetworkIo().getConnections()) {
+    @Nullable
+    private static ServerConfigurationNetworkHandler findConfigurationNetworkHandler(MinecraftServer server, UUID uuid) {
+        for (ClientConnection clientConnection : server.getNetworkIo().getConnections()) {
             if (clientConnection.getPacketListener() instanceof ServerConfigurationNetworkHandler serverConfigurationNetworkHandler
                 && serverConfigurationNetworkHandler.getDebugProfile().getId().equals(uuid)) {
-                serverConfigurationNetworkHandler.endConfiguration();
+                return serverConfigurationNetworkHandler;
             }
         }
 
-        source.sendError(Text.literal("Can't find player to unconfig"));
-        return 0;
+        return null;
+    }
+
+    private static int executeUnconfig(ServerCommandSource source, UUID uuid) {
+        ServerConfigurationNetworkHandler serverConfigurationNetworkHandler = findConfigurationNetworkHandler(source.getServer(), uuid);
+        if (serverConfigurationNetworkHandler != null) {
+            serverConfigurationNetworkHandler.endConfiguration();
+            return 1;
+        } else {
+            source.sendError(Text.literal("Can't find player to unconfig"));
+            return 0;
+        }
+    }
+
+    private static int executeDialog(ServerCommandSource source, UUID uuid, RegistryEntry<Dialog> dialog) {
+        ServerConfigurationNetworkHandler serverConfigurationNetworkHandler = findConfigurationNetworkHandler(source.getServer(), uuid);
+        if (serverConfigurationNetworkHandler != null) {
+            serverConfigurationNetworkHandler.sendPacket(new ShowDialogS2CPacket(dialog));
+            return 1;
+        } else {
+            source.sendError(Text.literal("Can't find player to talk to"));
+            return 0;
+        }
     }
 }
 

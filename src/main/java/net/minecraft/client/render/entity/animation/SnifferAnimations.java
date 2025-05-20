@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class SnifferAnimations {
-    public static final Animation BABY_GROWTH = Animation.Builder.create(0.0F)
+    public static final AnimationDefinition BABY_GROWTH = AnimationDefinition.Builder.create(0.0F)
         .addBoneAnimation(
             "head",
             new Transformation(
@@ -20,7 +20,7 @@ public class SnifferAnimations {
             )
         )
         .build();
-    public static final Animation SCENTING = Animation.Builder.create(8.0F)
+    public static final AnimationDefinition SCENTING = AnimationDefinition.Builder.create(8.0F)
         .looping()
         .addBoneAnimation(
             "nose",
@@ -38,7 +38,7 @@ public class SnifferAnimations {
             )
         )
         .build();
-    public static final Animation SNIFFING = Animation.Builder.create(1.0F)
+    public static final AnimationDefinition SNIFFING = AnimationDefinition.Builder.create(1.0F)
         .addBoneAnimation(
             "nose",
             new Transformation(
@@ -63,7 +63,7 @@ public class SnifferAnimations {
             )
         )
         .build();
-    public static final Animation WALKING = Animation.Builder.create(2.0F)
+    public static final AnimationDefinition WALKING = AnimationDefinition.Builder.create(2.0F)
         .looping()
         .addBoneAnimation(
             "right_front_leg",
@@ -270,7 +270,7 @@ public class SnifferAnimations {
             )
         )
         .build();
-    public static final Animation SEARCHING = Animation.Builder.create(2.0F)
+    public static final AnimationDefinition SEARCHING = AnimationDefinition.Builder.create(2.0F)
         .looping()
         .addBoneAnimation(
             "right_front_leg",
@@ -501,7 +501,7 @@ public class SnifferAnimations {
             )
         )
         .build();
-    public static final Animation DIGGING = Animation.Builder.create(8.0F)
+    public static final AnimationDefinition DIGGING = AnimationDefinition.Builder.create(8.0F)
         .addBoneAnimation(
             "body",
             new Transformation(
@@ -733,7 +733,7 @@ public class SnifferAnimations {
             )
         )
         .build();
-    public static final Animation RISING = Animation.Builder.create(3.0F)
+    public static final AnimationDefinition RISING = AnimationDefinition.Builder.create(3.0F)
         .addBoneAnimation(
             "body",
             new Transformation(
@@ -894,7 +894,7 @@ public class SnifferAnimations {
             )
         )
         .build();
-    public static final Animation field_42872 = Animation.Builder.create(4.0F)
+    public static final AnimationDefinition field_42872 = AnimationDefinition.Builder.create(4.0F)
         .addBoneAnimation(
             "bone",
             new Transformation(
@@ -1108,7 +1108,7 @@ public class SnifferAnimations {
             )
         )
         .build();
-    public static final Animation FEELING_HAPPY = Animation.Builder.create(2.0F)
+    public static final AnimationDefinition FEELING_HAPPY = AnimationDefinition.Builder.create(2.0F)
         .looping()
         .addBoneAnimation(
             "head",

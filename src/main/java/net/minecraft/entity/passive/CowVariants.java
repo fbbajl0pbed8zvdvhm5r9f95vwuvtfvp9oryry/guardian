@@ -1,21 +1,15 @@
 package net.minecraft.entity.passive;
 
-import java.util.Optional;
-import net.minecraft.entity.VariantSelectorProvider;
 import net.minecraft.entity.spawn.BiomeSpawnCondition;
 import net.minecraft.entity.spawn.SpawnConditionSelectors;
-import net.minecraft.entity.spawn.SpawnContext;
-import net.minecraft.registry.DynamicRegistryManager;
 import net.minecraft.registry.Registerable;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.registry.tag.BiomeTags;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.ModelAndTexture;
-import net.minecraft.util.math.random.Random;
 import net.minecraft.world.biome.Biome;
 
 public class CowVariants {
@@ -46,10 +40,6 @@ public class CowVariants {
     ) {
         Identifier identifier = Identifier.ofVanilla("entity/cow/" + textureName);
         registry.register(key, new CowVariant(new ModelAndTexture<>(model, identifier), spawnConditions));
-    }
-
-    public static Optional<RegistryEntry.Reference<CowVariant>> select(Random random, DynamicRegistryManager registries, SpawnContext context) {
-        return VariantSelectorProvider.select(registries.getOrThrow(RegistryKeys.COW_VARIANT).streamEntries(), RegistryEntry::value, random, context);
     }
 }
 

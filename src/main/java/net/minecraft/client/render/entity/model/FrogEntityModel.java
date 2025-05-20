@@ -9,6 +9,7 @@ import net.minecraft.client.model.ModelPartBuilder;
 import net.minecraft.client.model.ModelPartData;
 import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
+import net.minecraft.client.render.entity.animation.Animation;
 import net.minecraft.client.render.entity.animation.FrogAnimations;
 import net.minecraft.client.render.entity.state.FrogEntityRenderState;
 
@@ -26,9 +27,21 @@ public class FrogEntityModel extends EntityModel<FrogEntityRenderState> {
     private final ModelPart leftLeg = this.root.getChild(EntityModelPartNames.LEFT_LEG);
     private final ModelPart rightLeg = this.root.getChild(EntityModelPartNames.RIGHT_LEG);
     private final ModelPart croakingBody = this.body.getChild(EntityModelPartNames.CROAKING_BODY);
+    private final Animation longJumpingAnimation;
+    private final Animation croakingAnimation;
+    private final Animation usingTongueAnimation;
+    private final Animation swimmingAnimation;
+    private final Animation walkingAnimation;
+    private final Animation idlingInWaterAnimation;
 
     public FrogEntityModel(ModelPart modelPart) {
         super(modelPart.getChild(EntityModelPartNames.ROOT));
+        this.longJumpingAnimation = FrogAnimations.LONG_JUMPING.createAnimation(modelPart);
+        this.croakingAnimation = FrogAnimations.CROAKING.createAnimation(modelPart);
+        this.usingTongueAnimation = FrogAnimations.USING_TONGUE.createAnimation(modelPart);
+        this.swimmingAnimation = FrogAnimations.SWIMMING.createAnimation(modelPart);
+        this.walkingAnimation = FrogAnimations.WALKING.createAnimation(modelPart);
+        this.idlingInWaterAnimation = FrogAnimations.IDLING_IN_WATER.createAnimation(modelPart);
     }
 
     public static TexturedModelData getTexturedModelData() {
@@ -111,16 +124,16 @@ public class FrogEntityModel extends EntityModel<FrogEntityRenderState> {
 
     public void setAngles(FrogEntityRenderState frogEntityRenderState) {
         super.setAngles(frogEntityRenderState);
-        this.animate(frogEntityRenderState.longJumpingAnimationState, FrogAnimations.LONG_JUMPING, frogEntityRenderState.age);
-        this.animate(frogEntityRenderState.croakingAnimationState, FrogAnimations.CROAKING, frogEntityRenderState.age);
-        this.animate(frogEntityRenderState.usingTongueAnimationState, FrogAnimations.USING_TONGUE, frogEntityRenderState.age);
+        this.longJumpingAnimation.apply(frogEntityRenderState.longJumpingAnimationState, frogEntityRenderState.age);
+        this.croakingAnimation.apply(frogEntityRenderState.croakingAnimationState, frogEntityRenderState.age);
+        this.usingTongueAnimation.apply(frogEntityRenderState.usingTongueAnimationState, frogEntityRenderState.age);
         if (frogEntityRenderState.insideWaterOrBubbleColumn) {
-            this.animateWalking(FrogAnimations.SWIMMING, frogEntityRenderState.limbSwingAnimationProgress, frogEntityRenderState.limbSwingAmplitude, 1.0F, 2.5F);
+            this.swimmingAnimation.applyWalking(frogEntityRenderState.limbSwingAnimationProgress, frogEntityRenderState.limbSwingAmplitude, 1.0F, 2.5F);
         } else {
-            this.animateWalking(FrogAnimations.WALKING, frogEntityRenderState.limbSwingAnimationProgress, frogEntityRenderState.limbSwingAmplitude, 1.5F, 2.5F);
+            this.walkingAnimation.applyWalking(frogEntityRenderState.limbSwingAnimationProgress, frogEntityRenderState.limbSwingAmplitude, 1.5F, 2.5F);
         }
 
-        this.animate(frogEntityRenderState.idlingInWaterAnimationState, FrogAnimations.IDLING_IN_WATER, frogEntityRenderState.age);
+        this.idlingInWaterAnimation.apply(frogEntityRenderState.idlingInWaterAnimationState, frogEntityRenderState.age);
         this.croakingBody.visible = frogEntityRenderState.croakingAnimationState.isRunning();
     }
 }

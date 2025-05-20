@@ -922,6 +922,9 @@ public abstract class World implements WorldAccess, EntityQueriable<Entity>, Aut
         }
     }
 
+    public void method_71970(BlockEntity blockEntity) {
+    }
+
     public void disconnect() {
     }
 

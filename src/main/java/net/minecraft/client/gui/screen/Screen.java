@@ -7,6 +7,7 @@ import java.net.URI;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 import javax.annotation.Nullable;
@@ -30,12 +31,14 @@ import net.minecraft.client.gui.screen.narration.NarrationPart;
 import net.minecraft.client.gui.screen.narration.ScreenNarrator;
 import net.minecraft.client.gui.widget.ClickableWidget;
 import net.minecraft.client.gui.widget.CyclingButtonWidget;
+import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.option.NarratorMode;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.tooltip.TooltipType;
-import net.minecraft.network.packet.c2s.play.CustomClickActionC2SPacket;
+import net.minecraft.network.packet.c2s.common.CustomClickActionC2SPacket;
+import net.minecraft.server.command.CommandManager;
 import net.minecraft.sound.MusicSound;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.Style;
@@ -259,17 +262,35 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
                 this.insertText(style.getInsertion(), false);
             }
         } else if (clickEvent != null) {
-            return this.handleClickEvent(clickEvent);
+            this.handleClickEvent(this.client, clickEvent);
+            return true;
         }
 
         return false;
     }
 
-    protected boolean handleClickEvent(ClickEvent clickEvent) {
-        return handleClickEvent(clickEvent, this.client, this);
+    protected void handleClickEvent(MinecraftClient client, ClickEvent clickEvent) {
+        handleClickEvent(clickEvent, client, this);
     }
 
-    protected static boolean handleClickEvent(ClickEvent clickEvent, MinecraftClient client, @Nullable Screen screen) {
+    protected static void handleClickEvent(ClickEvent clickEvent, MinecraftClient client, @Nullable Screen screen) {
+        ClientPlayerEntity clientPlayerEntity = Objects.requireNonNull(client.player, "Player not available");
+        switch (clickEvent) {
+            case ClickEvent.RunCommand(String string):
+                handleRunCommand(clientPlayerEntity, string, screen);
+                break;
+            case ClickEvent.ShowDialog showDialog:
+                clientPlayerEntity.openDialog(showDialog.dialog());
+                break;
+            case ClickEvent.Custom custom:
+                clientPlayerEntity.networkHandler.sendPacket(new CustomClickActionC2SPacket(custom.id(), custom.payload()));
+                break;
+            default:
+                handleBasicClickEvent(clickEvent, client, screen);
+        }
+    }
+
+    protected static void handleBasicClickEvent(ClickEvent clickEvent, MinecraftClient client, @Nullable Screen screen) {
         switch (clickEvent) {
             case ClickEvent.OpenUrl(URI uRI):
                 handleOpenUri(client, screen, uRI);
@@ -282,23 +303,12 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
                     screen.insertText(string, true);
                 }
                 break;
-            case ClickEvent.RunCommand(String string2):
-                handleRunCommand(client, string2, false);
-                break;
-            case ClickEvent.ShowDialog showDialog:
-                client.player.openDialog(showDialog.dialog());
-                break;
-            case ClickEvent.Custom custom:
-                client.player.networkHandler.sendPacket(new CustomClickActionC2SPacket(custom.id(), custom.payload()));
-                break;
-            case ClickEvent.CopyToClipboard(String string3):
-                client.keyboard.setClipboard(string3);
+            case ClickEvent.CopyToClipboard(String string2):
+                client.keyboard.setClipboard(string2);
                 break;
             default:
                 LOGGER.error("Don't know how to handle {}", clickEvent);
         }
-
-        return true;
     }
 
     protected static boolean handleOpenUri(MinecraftClient client, @Nullable Screen screen, URI uri) {
@@ -321,12 +331,8 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
         return true;
     }
 
-    protected static void handleRunCommand(MinecraftClient client, String command, boolean closeScreenOnRun) {
-        if (command.startsWith("/")) {
-            command = command.substring(1);
-        }
-
-        client.player.networkHandler.runClickEventCommand(command, closeScreenOnRun);
+    protected static void handleRunCommand(ClientPlayerEntity player, String command, @Nullable Screen screenAfterRun) {
+        player.networkHandler.runClickEventCommand(CommandManager.stripLeadingSlash(command), screenAfterRun);
     }
 
     public final void init(MinecraftClient client, int width, int height) {

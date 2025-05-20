@@ -17,8 +17,8 @@ public record GlyphEffectGuiElementRenderState(Matrix3x2f pose, BakedGlyph white
     implements SimpleGuiElementRenderState {
     @Override
     public void setupVertices(VertexConsumer vertices, float depth) {
-        Matrix4f matrix4f = new Matrix4f().mul(this.pose).translate(0.0F, 0.0F, depth).scale(1.0F, 1.0F, 0.0F);
-        this.whiteGlyph.drawRectangle(this.effect, matrix4f, vertices, 15728880);
+        Matrix4f matrix4f = new Matrix4f().mul(this.pose).translate(0.0F, 0.0F, depth);
+        this.whiteGlyph.drawRectangle(this.effect, matrix4f, vertices, 15728880, true);
     }
 
     @Override

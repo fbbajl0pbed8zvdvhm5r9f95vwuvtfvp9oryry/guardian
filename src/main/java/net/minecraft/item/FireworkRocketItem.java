@@ -4,6 +4,8 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.FireworkRocketEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
@@ -56,7 +58,10 @@ public class FireworkRocketItem extends Item implements ProjectileItem {
         if (user.isGliding()) {
             ItemStack itemStack = user.getStackInHand(hand);
             if (world instanceof ServerWorld serverWorld) {
-                user.detachAllHeldLeashes(null);
+                if (user.detachAllHeldLeashes(null)) {
+                    world.playSoundFromEntity(null, user, SoundEvents.ITEM_LEAD_BREAK, SoundCategory.NEUTRAL, 1.0F, 1.0F);
+                }
+
                 ProjectileEntity.spawn(new FireworkRocketEntity(world, itemStack, user), serverWorld, itemStack);
                 itemStack.decrementUnlessCreative(1, user);
                 user.incrementStat(Stats.USED.getOrCreateStat(this));

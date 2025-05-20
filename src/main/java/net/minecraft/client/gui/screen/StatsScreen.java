@@ -136,11 +136,6 @@ public class StatsScreen extends Screen {
         }
     }
 
-    @Override
-    public boolean shouldPause() {
-        return !this.downloadingStats;
-    }
-
     public void selectStatList(@Nullable AlwaysSelectedEntryListWidget<?> list) {
         if (this.selectedList != null) {
             this.remove(this.selectedList);

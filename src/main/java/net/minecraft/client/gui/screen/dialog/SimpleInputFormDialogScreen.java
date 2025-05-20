@@ -13,24 +13,30 @@ import net.minecraft.dialog.type.SimpleInputFormDialog;
 public class SimpleInputFormDialogScreen extends DialogScreen<SimpleInputFormDialog> {
     private InputFormControls controls;
 
-    public SimpleInputFormDialogScreen(@Nullable Screen parent, SimpleInputFormDialog dialog) {
-        super(parent, dialog);
+    public SimpleInputFormDialogScreen(@Nullable Screen parent, SimpleInputFormDialog dialog, DialogNetworkAccess networkAccess) {
+        super(parent, dialog, networkAccess);
     }
 
-    protected void initDialog(SimpleInputFormDialog simpleInputFormDialog) {
-        this.controls = new InputFormControls(this.client, this);
+    protected void initDialog(SimpleInputFormDialog simpleInputFormDialog, DialogNetworkAccess dialogNetworkAccess) {
+        super.initDialog(simpleInputFormDialog, dialogNetworkAccess);
+        this.controls = new InputFormControls(this);
     }
 
-    protected void initBody(DirectionalLayoutWidget directionalLayoutWidget, SimpleInputFormDialog simpleInputFormDialog) {
-        super.initBody(directionalLayoutWidget, simpleInputFormDialog);
+    protected void initBody(
+        DirectionalLayoutWidget directionalLayoutWidget, SimpleInputFormDialog simpleInputFormDialog, DialogNetworkAccess dialogNetworkAccess
+    ) {
+        super.initBody(directionalLayoutWidget, simpleInputFormDialog, dialogNetworkAccess);
 
         for (InputFormDialog.DialogInput dialogInput : simpleInputFormDialog.inputs()) {
             this.controls.addInput(dialogInput, directionalLayoutWidget::add);
         }
     }
 
-    protected void initHeaderAndFooter(ThreePartsLayoutWidget threePartsLayoutWidget, SimpleInputFormDialog simpleInputFormDialog) {
-        threePartsLayoutWidget.addFooter(this.controls.createButtonWidget(simpleInputFormDialog.action()).build());
+    protected void initHeaderAndFooter(
+        ThreePartsLayoutWidget threePartsLayoutWidget, SimpleInputFormDialog simpleInputFormDialog, DialogNetworkAccess dialogNetworkAccess
+    ) {
+        super.initHeaderAndFooter(threePartsLayoutWidget, simpleInputFormDialog, dialogNetworkAccess);
+        threePartsLayoutWidget.addFooter(this.controls.createButtonWidget(simpleInputFormDialog.action(), dialogNetworkAccess, this).build());
     }
 }
 

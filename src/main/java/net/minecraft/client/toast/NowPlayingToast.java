@@ -7,6 +7,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.util.ColorLerper;
 import net.minecraft.text.Text;
 import net.minecraft.util.DyeColor;
@@ -26,6 +27,8 @@ public class NowPlayingToast implements Toast {
     private static int musicNoteColorChanges;
     private static long lastMusicNoteColorChangeTime;
     private static int musicNotesIconColor = -1;
+    private boolean showing;
+    private double displayTimeMultiplier;
     @Nullable
     private static String musicTranslationKey;
     private final MinecraftClient client;
@@ -60,15 +63,28 @@ public class NowPlayingToast implements Toast {
         return translationKey == null ? Text.empty() : Text.translatable(translationKey.replace("/", "."));
     }
 
+    public void show(GameOptions options) {
+        this.showing = true;
+        this.displayTimeMultiplier = options.getNotificationDisplayTime().getValue();
+        this.setVisibility(Toast.Visibility.SHOW);
+    }
+
     @Override
     public void update(ToastManager manager, long time) {
-        this.visibility = time < 5000.0 * manager.getNotificationDisplayTimeMultiplier() ? Toast.Visibility.SHOW : Toast.Visibility.HIDE;
-        tick();
+        if (this.showing) {
+            this.visibility = time < 5000.0 * this.displayTimeMultiplier ? Toast.Visibility.SHOW : Toast.Visibility.HIDE;
+            tick();
+        }
     }
 
     @Override
     public void draw(DrawContext context, TextRenderer textRenderer, long startTime) {
         draw(context, textRenderer);
+    }
+
+    @Override
+    public void onFinishedRendering() {
+        this.showing = false;
     }
 
     @Override

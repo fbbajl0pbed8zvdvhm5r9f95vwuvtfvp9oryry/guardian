@@ -419,7 +419,7 @@ public class VanillaItemTagProvider extends ValueLookupTagProvider<Item> {
         this.builder(ItemTags.OCELOT_FOOD).add(Items.COD, Items.SALMON);
         this.builder(ItemTags.CAT_FOOD).add(Items.COD, Items.SALMON);
         this.builder(ItemTags.HORSE_FOOD)
-            .add(Items.WHEAT, Items.SUGAR, Items.HAY_BLOCK, Items.APPLE, Items.GOLDEN_CARROT, Items.GOLDEN_APPLE, Items.ENCHANTED_GOLDEN_APPLE);
+            .add(Items.WHEAT, Items.SUGAR, Items.HAY_BLOCK, Items.APPLE, Items.CARROT, Items.GOLDEN_CARROT, Items.GOLDEN_APPLE, Items.ENCHANTED_GOLDEN_APPLE);
         this.builder(ItemTags.HORSE_TEMPT_ITEMS).add(Items.GOLDEN_CARROT, Items.GOLDEN_APPLE, Items.ENCHANTED_GOLDEN_APPLE);
         this.builder(ItemTags.HARNESSES)
             .add(

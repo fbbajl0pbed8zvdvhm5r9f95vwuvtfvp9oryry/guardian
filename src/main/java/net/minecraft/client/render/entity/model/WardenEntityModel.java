@@ -11,6 +11,7 @@ import net.minecraft.client.model.ModelPartData;
 import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.entity.animation.Animation;
 import net.minecraft.client.render.entity.animation.WardenAnimations;
 import net.minecraft.client.render.entity.state.WardenEntityRenderState;
 import net.minecraft.util.math.MathHelper;
@@ -34,6 +35,12 @@ public class WardenEntityModel extends EntityModel<WardenEntityRenderState> {
     private final List<ModelPart> justBody;
     private final List<ModelPart> headAndLimbs;
     private final List<ModelPart> bodyHeadAndLimbs;
+    private final Animation attackingAnimation;
+    private final Animation chargingSonicBoomAnimation;
+    private final Animation diggingAnimation;
+    private final Animation emergingAnimation;
+    private final Animation roaringAnimation;
+    private final Animation sniffingAnimation;
 
     public WardenEntityModel(ModelPart modelPart) {
         super(modelPart, RenderLayer::getEntityCutoutNoCull);
@@ -52,6 +59,12 @@ public class WardenEntityModel extends EntityModel<WardenEntityRenderState> {
         this.justBody = ImmutableList.of(this.body);
         this.headAndLimbs = ImmutableList.of(this.head, this.leftArm, this.rightArm, this.leftLeg, this.rightLeg);
         this.bodyHeadAndLimbs = ImmutableList.of(this.body, this.head, this.leftArm, this.rightArm, this.leftLeg, this.rightLeg);
+        this.attackingAnimation = WardenAnimations.ATTACKING.createAnimation(modelPart);
+        this.chargingSonicBoomAnimation = WardenAnimations.CHARGING_SONIC_BOOM.createAnimation(modelPart);
+        this.diggingAnimation = WardenAnimations.DIGGING.createAnimation(modelPart);
+        this.emergingAnimation = WardenAnimations.EMERGING.createAnimation(modelPart);
+        this.roaringAnimation = WardenAnimations.ROARING.createAnimation(modelPart);
+        this.sniffingAnimation = WardenAnimations.SNIFFING.createAnimation(modelPart);
     }
 
     public static TexturedModelData getTexturedModelData() {
@@ -117,12 +130,12 @@ public class WardenEntityModel extends EntityModel<WardenEntityRenderState> {
         this.setLimbAngles(wardenEntityRenderState.limbSwingAnimationProgress, wardenEntityRenderState.limbSwingAmplitude);
         this.setHeadAndBodyAngles(wardenEntityRenderState.age);
         this.setTendrilPitches(wardenEntityRenderState, wardenEntityRenderState.age);
-        this.animate(wardenEntityRenderState.attackingAnimationState, WardenAnimations.ATTACKING, wardenEntityRenderState.age);
-        this.animate(wardenEntityRenderState.chargingSonicBoomAnimationState, WardenAnimations.CHARGING_SONIC_BOOM, wardenEntityRenderState.age);
-        this.animate(wardenEntityRenderState.diggingAnimationState, WardenAnimations.DIGGING, wardenEntityRenderState.age);
-        this.animate(wardenEntityRenderState.emergingAnimationState, WardenAnimations.EMERGING, wardenEntityRenderState.age);
-        this.animate(wardenEntityRenderState.roaringAnimationState, WardenAnimations.ROARING, wardenEntityRenderState.age);
-        this.animate(wardenEntityRenderState.sniffingAnimationState, WardenAnimations.SNIFFING, wardenEntityRenderState.age);
+        this.attackingAnimation.apply(wardenEntityRenderState.attackingAnimationState, wardenEntityRenderState.age);
+        this.chargingSonicBoomAnimation.apply(wardenEntityRenderState.chargingSonicBoomAnimationState, wardenEntityRenderState.age);
+        this.diggingAnimation.apply(wardenEntityRenderState.diggingAnimationState, wardenEntityRenderState.age);
+        this.emergingAnimation.apply(wardenEntityRenderState.emergingAnimationState, wardenEntityRenderState.age);
+        this.roaringAnimation.apply(wardenEntityRenderState.roaringAnimationState, wardenEntityRenderState.age);
+        this.sniffingAnimation.apply(wardenEntityRenderState.sniffingAnimationState, wardenEntityRenderState.age);
     }
 
     private void setHeadAngle(float yaw, float pitch) {

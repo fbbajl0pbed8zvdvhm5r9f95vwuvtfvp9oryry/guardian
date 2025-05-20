@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class FrogAnimations {
-    public static final Animation CROAKING = Animation.Builder.create(3.0F)
+    public static final AnimationDefinition CROAKING = AnimationDefinition.Builder.create(3.0F)
         .addBoneAnimation(
             "croaking_body",
             new Transformation(
@@ -41,7 +41,7 @@ public class FrogAnimations {
             )
         )
         .build();
-    public static final Animation WALKING = Animation.Builder.create(1.25F)
+    public static final AnimationDefinition WALKING = AnimationDefinition.Builder.create(1.25F)
         .looping()
         .addBoneAnimation(
             "left_arm",
@@ -147,7 +147,7 @@ public class FrogAnimations {
             )
         )
         .build();
-    public static final Animation LONG_JUMPING = Animation.Builder.create(0.5F)
+    public static final AnimationDefinition LONG_JUMPING = AnimationDefinition.Builder.create(0.5F)
         .addBoneAnimation(
             "body",
             new Transformation(
@@ -229,7 +229,7 @@ public class FrogAnimations {
             )
         )
         .build();
-    public static final Animation USING_TONGUE = Animation.Builder.create(0.5F)
+    public static final AnimationDefinition USING_TONGUE = AnimationDefinition.Builder.create(0.5F)
         .addBoneAnimation(
             "head",
             new Transformation(
@@ -270,7 +270,7 @@ public class FrogAnimations {
             )
         )
         .build();
-    public static final Animation SWIMMING = Animation.Builder.create(1.04167F)
+    public static final AnimationDefinition SWIMMING = AnimationDefinition.Builder.create(1.04167F)
         .looping()
         .addBoneAnimation(
             "body",
@@ -379,7 +379,7 @@ public class FrogAnimations {
             )
         )
         .build();
-    public static final Animation IDLING_IN_WATER = Animation.Builder.create(3.0F)
+    public static final AnimationDefinition IDLING_IN_WATER = AnimationDefinition.Builder.create(3.0F)
         .looping()
         .addBoneAnimation(
             "body",

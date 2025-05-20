@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.sound.MusicSound;
+import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.TranslatableOption;
 import net.minecraft.util.math.MathHelper;
@@ -21,6 +22,7 @@ public class MusicTracker {
     private MusicTracker.MusicFrequency musicFrequency;
     private float volume = 1.0F;
     private int timeUntilNextSong = 100;
+    private boolean shownToast = false;
 
     public MusicTracker(MinecraftClient client) {
         this.client = client;
@@ -60,16 +62,27 @@ public class MusicTracker {
         }
     }
 
-    public void play(MusicInstance music) {
-        this.current = PositionedSoundInstance.music(music.music().sound().value());
-        if (this.current.getSound() != SoundManager.MISSING_SOUND) {
-            this.client.getSoundManager().play(this.current);
-            this.client.getSoundManager().setVolume(this.current, music.volume());
-            this.client.getToastManager().onMusicTrackStart();
+    public void play(MusicInstance instance) {
+        SoundEvent soundEvent = instance.music().sound().value();
+        this.current = PositionedSoundInstance.music(soundEvent, instance.volume());
+        switch (this.client.getSoundManager().play(this.current)) {
+            case STARTED:
+                this.client.getToastManager().onMusicTrackStart();
+                this.shownToast = true;
+                break;
+            case STARTED_SILENTLY:
+                this.shownToast = false;
         }
 
         this.timeUntilNextSong = Integer.MAX_VALUE;
-        this.volume = music.volume();
+        this.volume = instance.volume();
+    }
+
+    public void tryShowToast() {
+        if (!this.shownToast) {
+            this.client.getToastManager().onMusicTrackStart();
+            this.shownToast = true;
+        }
     }
 
     public void stop(MusicSound type) {

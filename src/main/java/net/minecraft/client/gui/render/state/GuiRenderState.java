@@ -146,8 +146,12 @@ public class GuiRenderState {
         return false;
     }
 
-    public void forceAddSimpleElementToCurrentLayer(SimpleGuiElementRenderState state) {
+    public void addSimpleElementToCurrentLayer(TexturedQuadGuiElementRenderState state) {
         this.currentLayer.addSimpleElement(state);
+    }
+
+    public void addPreparedTextElement(SimpleGuiElementRenderState state) {
+        this.currentLayer.addPreparedText(state);
     }
 
     public Set<Object> getItemModelKeys() {
@@ -157,11 +161,18 @@ public class GuiRenderState {
     public void forEachSimpleElement(GuiRenderState.SimpleElementStateConsumer simpleElementStateConsumer, GuiRenderState.LayerFilter filter) {
         MutableInt mutableInt = new MutableInt(0);
         this.forEachLayer(layer -> {
-            if (layer.simpleElementRenderStates != null) {
+            if (layer.simpleElementRenderStates != null || layer.preparedTextElementRenderStates != null) {
                 int i = mutableInt.incrementAndGet();
+                if (layer.simpleElementRenderStates != null) {
+                    for (SimpleGuiElementRenderState simpleGuiElementRenderState : layer.simpleElementRenderStates) {
+                        simpleElementStateConsumer.accept(simpleGuiElementRenderState, i);
+                    }
+                }
 
-                for (SimpleGuiElementRenderState simpleGuiElementRenderState : layer.simpleElementRenderStates) {
-                    simpleElementStateConsumer.accept(simpleGuiElementRenderState, i);
+                if (layer.preparedTextElementRenderStates != null) {
+                    for (SimpleGuiElementRenderState simpleGuiElementRenderState2 : layer.preparedTextElementRenderStates) {
+                        simpleElementStateConsumer.accept(simpleGuiElementRenderState2, i);
+                    }
                 }
             }
         }, filter);
@@ -260,6 +271,8 @@ public class GuiRenderState {
         @Nullable
         public List<SimpleGuiElementRenderState> simpleElementRenderStates;
         @Nullable
+        public List<SimpleGuiElementRenderState> preparedTextElementRenderStates;
+        @Nullable
         public List<ItemGuiElementRenderState> itemElementRenderStates;
         @Nullable
         public List<TextGuiElementRenderState> textElementRenderStates;
@@ -300,6 +313,14 @@ public class GuiRenderState {
             }
 
             this.simpleElementRenderStates.add(state);
+        }
+
+        public void addPreparedText(SimpleGuiElementRenderState state) {
+            if (this.preparedTextElementRenderStates == null) {
+                this.preparedTextElementRenderStates = new ArrayList<>();
+            }
+
+            this.preparedTextElementRenderStates.add(state);
         }
     }
 

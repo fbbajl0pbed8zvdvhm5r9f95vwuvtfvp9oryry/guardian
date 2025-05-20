@@ -19,10 +19,12 @@ import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ServerInfo;
 import net.minecraft.client.realms.CheckedGson;
 import net.minecraft.client.realms.RealmsSerializable;
 import net.minecraft.client.realms.util.DontSerialize;
+import net.minecraft.text.Text;
 import net.minecraft.util.Util;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.slf4j.Logger;
@@ -31,6 +33,7 @@ import org.slf4j.Logger;
 public class RealmsServer extends ValueObject implements RealmsSerializable {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int NO_PARENT = -1;
+    public static final Text REALM_CLOSED_TEXT = Text.translatable("mco.play.button.realm.closed");
     @SerializedName("id")
     public long id = -1L;
     @Nullable
@@ -199,6 +202,15 @@ public class RealmsServer extends ValueObject implements RealmsSerializable {
 
     public boolean needsDowngrade() {
         return this.compatibility.needsDowngrade();
+    }
+
+    public boolean shouldAllowPlay() {
+        boolean bl = !this.expired && this.state == RealmsServer.State.OPEN;
+        return bl && (this.isCompatible() || this.needsUpgrade() || this.isPlayerOwner());
+    }
+
+    private boolean isPlayerOwner() {
+        return MinecraftClient.getInstance().uuidEquals(this.ownerUUID);
     }
 
     @Override

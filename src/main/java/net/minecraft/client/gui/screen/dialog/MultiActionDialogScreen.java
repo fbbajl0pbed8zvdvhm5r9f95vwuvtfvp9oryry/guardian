@@ -10,11 +10,11 @@ import net.minecraft.dialog.type.MultiActionDialog;
 
 @Environment(EnvType.CLIENT)
 public class MultiActionDialogScreen extends ColumnsDialogScreen<MultiActionDialog> {
-    public MultiActionDialogScreen(@Nullable Screen parent, MultiActionDialog dialog) {
-        super(parent, dialog);
+    public MultiActionDialogScreen(@Nullable Screen parent, MultiActionDialog dialog, DialogNetworkAccess networkAccess) {
+        super(parent, dialog, networkAccess);
     }
 
-    protected Stream<DialogButton> streamButtons(MultiActionDialog multiActionDialog) {
+    protected Stream<DialogButton> streamButtons(MultiActionDialog multiActionDialog, DialogNetworkAccess dialogNetworkAccess) {
         return multiActionDialog.actions().stream();
     }
 }

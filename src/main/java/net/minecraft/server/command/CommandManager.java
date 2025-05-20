@@ -75,6 +75,7 @@ import net.minecraft.world.GameRules;
 import org.slf4j.Logger;
 
 public class CommandManager {
+    public static final String field_60859 = "/";
     private static final ThreadLocal<CommandExecutionContext<ServerCommandSource>> CURRENT_CONTEXT = new ThreadLocal<>();
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final int field_31837 = 0;
@@ -181,7 +182,7 @@ public class CommandManager {
             SpawnArmorTrimsCommand.register(this.dispatcher);
             ServerPackCommand.register(this.dispatcher);
             if (environment.dedicated) {
-                DebugConfigCommand.register(this.dispatcher);
+                DebugConfigCommand.register(this.dispatcher, commandRegistryAccess);
             }
         }
 
@@ -225,8 +226,12 @@ public class CommandManager {
      * with a slash.
      */
     public void executeWithPrefix(ServerCommandSource source, String command) {
-        command = command.startsWith("/") ? command.substring(1) : command;
+        command = stripLeadingSlash(command);
         this.execute(this.dispatcher.parse(command, source), command);
+    }
+
+    public static String stripLeadingSlash(String command) {
+        return command.startsWith("/") ? command.substring(1) : command;
     }
 
     /**

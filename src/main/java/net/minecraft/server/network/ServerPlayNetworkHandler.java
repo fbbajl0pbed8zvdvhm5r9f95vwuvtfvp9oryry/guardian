@@ -107,7 +107,6 @@ import net.minecraft.network.packet.c2s.play.CloseHandledScreenC2SPacket;
 import net.minecraft.network.packet.c2s.play.CommandExecutionC2SPacket;
 import net.minecraft.network.packet.c2s.play.CraftRequestC2SPacket;
 import net.minecraft.network.packet.c2s.play.CreativeInventoryActionC2SPacket;
-import net.minecraft.network.packet.c2s.play.CustomClickActionC2SPacket;
 import net.minecraft.network.packet.c2s.play.DebugSampleSubscriptionC2SPacket;
 import net.minecraft.network.packet.c2s.play.HandSwingC2SPacket;
 import net.minecraft.network.packet.c2s.play.JigsawGeneratingC2SPacket;
@@ -2079,12 +2078,6 @@ public class ServerPlayNetworkHandler
         }
 
         this.movedThisTick = false;
-    }
-
-    @Override
-    public void onCustomClickAction(CustomClickActionC2SPacket packet) {
-        NetworkThreadUtils.forceMainThread(packet, this, this.player.getWorld());
-        this.server.handleCustomClickAction(packet.id(), packet.payload());
     }
 
     private void handleMovement(Vec3d movement) {

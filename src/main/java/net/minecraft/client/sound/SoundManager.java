@@ -53,8 +53,8 @@ public class SoundManager extends SinglePreparationResourceReloader<SoundManager
     private final SoundSystem soundSystem;
     private final Map<Identifier, Resource> soundResources = new HashMap<>();
 
-    public SoundManager(GameOptions gameOptions) {
-        this.soundSystem = new SoundSystem(this, gameOptions, ResourceFactory.fromMap(this.soundResources));
+    public SoundManager(GameOptions gameOptions, MusicTracker musicTracker) {
+        this.soundSystem = new SoundSystem(musicTracker, this, gameOptions, ResourceFactory.fromMap(this.soundResources));
     }
 
     protected SoundManager.SoundList prepare(ResourceManager resourceManager, Profiler profiler) {
@@ -145,8 +145,8 @@ public class SoundManager extends SinglePreparationResourceReloader<SoundManager
         this.soundSystem.playNextTick(sound);
     }
 
-    public void play(SoundInstance sound) {
-        this.soundSystem.play(sound);
+    public SoundSystem.PlayResult play(SoundInstance sound) {
+        return this.soundSystem.play(sound);
     }
 
     public void play(SoundInstance sound, int delay) {
@@ -181,8 +181,8 @@ public class SoundManager extends SinglePreparationResourceReloader<SoundManager
         this.soundSystem.resumeAll();
     }
 
-    public void updateSoundVolume(SoundCategory soundCategory, float volume) {
-        this.soundSystem.updateSoundVolume(soundCategory, volume);
+    public void updateSoundVolume(SoundCategory soundCategory) {
+        this.soundSystem.updateSoundVolume(soundCategory);
     }
 
     public void stop(SoundInstance sound) {

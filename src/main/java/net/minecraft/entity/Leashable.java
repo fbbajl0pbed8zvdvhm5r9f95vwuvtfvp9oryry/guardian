@@ -15,6 +15,8 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.item.Items;
 import net.minecraft.network.packet.s2c.play.EntityAttachS2CPacket;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.minecraft.util.Uuids;
@@ -158,6 +160,7 @@ public interface Leashable {
                 double d = entity.getDistanceToCenter(entity2);
                 entity.beforeLeashTick(entity2);
                 if (d > entity.getLeashSnappingDistance()) {
+                    world.playSoundFromEntity(null, entity2, SoundEvents.ITEM_LEAD_BREAK, SoundCategory.NEUTRAL, 1.0F, 1.0F);
                     entity.snapLongLeash();
                 } else if (d > entity.getElasticLeashDistance() - entity2.getWidth() - entity.getWidth() && entity.applyElasticity(entity2, leashData)) {
                     entity.onLongLeashTick();

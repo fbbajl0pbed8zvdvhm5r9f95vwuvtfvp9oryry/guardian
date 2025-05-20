@@ -22,7 +22,9 @@ import java.util.function.Consumer;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.chunk.AbstractChunkRenderData;
 import net.minecraft.client.render.chunk.ChunkBuilder;
+import net.minecraft.client.render.chunk.ChunkRenderData;
 import net.minecraft.client.render.chunk.Octree;
 import net.minecraft.server.network.ChunkFilter;
 import net.minecraft.util.Util;
@@ -143,7 +145,7 @@ public class ChunkRenderingDataPreparer {
         }, Util.getMainWorkerExecutor());
     }
 
-    private void updateNow(boolean bl, Frustum frustum, List<ChunkBuilder.BuiltChunk> builtChunks, Vec3d cameraPos, LongOpenHashSet activeSections) {
+    private void updateNow(boolean cullChunks, Frustum frustum, List<ChunkBuilder.BuiltChunk> builtChunks, Vec3d cameraPos, LongOpenHashSet activeSections) {
         ChunkRenderingDataPreparer.PreparerState preparerState = this.state.get();
         this.scheduleNew(preparerState);
         if (!preparerState.events.sectionsToPropagateFrom.isEmpty()) {
@@ -163,7 +165,7 @@ public class ChunkRenderingDataPreparer {
                     this.needsUpdate.set(true);
                 }
             };
-            this.update(preparerState.storage, cameraPos, queue, bl, consumer, activeSections);
+            this.update(preparerState.storage, cameraPos, queue, cullChunks, consumer, activeSections);
         }
     }
 
@@ -260,7 +262,7 @@ public class ChunkRenderingDataPreparer {
                     consumer.accept(chunkInfo.chunk);
                 }
             } else {
-                chunkInfo.chunk.data.compareAndSet(ChunkBuilder.ChunkData.UNPROCESSED, ChunkBuilder.ChunkData.EMPTY);
+                chunkInfo.chunk.currentRenderData.compareAndSet(ChunkRenderData.HIDDEN, ChunkRenderData.READY);
             }
 
             long m = builtChunk.getSectionPos();
@@ -272,11 +274,11 @@ public class ChunkRenderingDataPreparer {
                 ChunkBuilder.BuiltChunk builtChunk2 = this.getRenderedChunk(l, builtChunk, direction);
                 if (builtChunk2 != null && (!cullChunks || !chunkInfo.canCull(direction.getOpposite()))) {
                     if (cullChunks && chunkInfo.hasAnyDirection()) {
-                        ChunkBuilder.ChunkData chunkData = builtChunk.getData();
+                        AbstractChunkRenderData abstractChunkRenderData = builtChunk.getCurrentRenderData();
                         boolean bl2 = false;
 
                         for (int i = 0; i < DIRECTIONS.length; i++) {
-                            if (chunkInfo.hasDirection(i) && chunkData.isVisibleThrough(DIRECTIONS[i].getOpposite(), direction)) {
+                            if (chunkInfo.hasDirection(i) && abstractChunkRenderData.isVisibleThrough(DIRECTIONS[i].getOpposite(), direction)) {
                                 bl2 = true;
                                 break;
                             }

@@ -21,16 +21,17 @@ public abstract class ColumnsDialogScreen<T extends ColumnsDialog> extends Dialo
     public static final DialogButtonData CANCEL_BUTTON_DATA = new DialogButtonData(ScreenTexts.CANCEL, 200);
     public static final DialogButtonData BACK_BUTTON_DATA = new DialogButtonData(ScreenTexts.BACK, 200);
 
-    public ColumnsDialogScreen(@Nullable Screen parent, T dialog) {
-        super(parent, dialog);
+    public ColumnsDialogScreen(@Nullable Screen parent, T dialog, DialogNetworkAccess networkAccess) {
+        super(parent, dialog, networkAccess);
     }
 
-    protected void initBody(DirectionalLayoutWidget directionalLayoutWidget, T columnsDialog) {
-        List<ButtonWidget> list = this.streamButtons(columnsDialog).map(button -> this.createButtonWidget(button).build()).toList();
+    protected void initBody(DirectionalLayoutWidget directionalLayoutWidget, T columnsDialog, DialogNetworkAccess dialogNetworkAccess) {
+        super.initBody(directionalLayoutWidget, columnsDialog, dialogNetworkAccess);
+        List<ButtonWidget> list = this.streamButtons(columnsDialog, dialogNetworkAccess).map(button -> this.createButtonWidget(button).build()).toList();
         directionalLayoutWidget.add(createGridWidget(list, columnsDialog.columns()));
     }
 
-    protected abstract Stream<DialogButton> streamButtons(T dialog);
+    protected abstract Stream<DialogButton> streamButtons(T dialog, DialogNetworkAccess networkAccess);
 
     protected DialogButton createFooterButton(T dialog) {
         Optional<ClickEvent> optional = dialog.onCancel();
@@ -38,7 +39,8 @@ public abstract class ColumnsDialogScreen<T extends ColumnsDialog> extends Dialo
         return new DialogButton(bl ? CANCEL_BUTTON_DATA : BACK_BUTTON_DATA, optional);
     }
 
-    protected void initHeaderAndFooter(ThreePartsLayoutWidget threePartsLayoutWidget, T columnsDialog) {
+    protected void initHeaderAndFooter(ThreePartsLayoutWidget threePartsLayoutWidget, T columnsDialog, DialogNetworkAccess dialogNetworkAccess) {
+        super.initHeaderAndFooter(threePartsLayoutWidget, columnsDialog, dialogNetworkAccess);
         threePartsLayoutWidget.addFooter(this.createButtonWidget(this.createFooterButton(columnsDialog)).build());
     }
 }

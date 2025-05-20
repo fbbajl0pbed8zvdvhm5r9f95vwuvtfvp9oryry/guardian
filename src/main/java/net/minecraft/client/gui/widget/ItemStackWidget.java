@@ -8,6 +8,7 @@ import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.screen.narration.NarrationPart;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
+import net.minecraft.util.Colors;
 
 @Environment(EnvType.CLIENT)
 public class ItemStackWidget extends ClickableWidget {
@@ -33,6 +34,10 @@ public class ItemStackWidget extends ClickableWidget {
         context.drawItem(this.stack, this.getX() + this.xOffset, this.getY() + this.yOffset, 0);
         if (this.drawOverlay) {
             context.drawStackOverlay(this.client.textRenderer, this.stack, this.getX() + this.xOffset, this.getY() + this.yOffset, null);
+        }
+
+        if (this.isFocused()) {
+            context.drawBorder(this.getX(), this.getY(), this.getWidth(), this.getHeight(), Colors.WHITE);
         }
 
         if (this.hasTooltip && this.isSelected()) {

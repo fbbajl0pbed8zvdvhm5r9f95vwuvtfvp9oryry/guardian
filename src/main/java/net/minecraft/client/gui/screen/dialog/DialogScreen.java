@@ -5,6 +5,7 @@ import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.ButtonTextures;
 import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.Screen;
@@ -22,9 +23,11 @@ import net.minecraft.dialog.DialogButtonData;
 import net.minecraft.dialog.body.DialogBody;
 import net.minecraft.dialog.type.Dialog;
 import net.minecraft.screen.ScreenTexts;
+import net.minecraft.server.command.CommandManager;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
+import org.apache.commons.lang3.mutable.MutableObject;
 
 @Environment(EnvType.CLIENT)
 public abstract class DialogScreen<T extends Dialog> extends Screen {
@@ -42,11 +45,13 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
     @Nullable
     private ScrollableLayoutWidget contents;
     private ButtonWidget warningButton;
+    private final DialogNetworkAccess networkAccess;
 
-    public DialogScreen(@Nullable Screen parent, T dialog) {
+    public DialogScreen(@Nullable Screen parent, T dialog, DialogNetworkAccess networkAccess) {
         super(dialog.common().title());
         this.dialog = dialog;
         this.parent = parent;
+        this.networkAccess = networkAccess;
     }
 
     @Override
@@ -56,7 +61,7 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
         this.warningButton.setNavigationOrder(-10);
         DirectionalLayoutWidget directionalLayoutWidget = DirectionalLayoutWidget.vertical().spacing(10);
         directionalLayoutWidget.getMainPositioner().alignHorizontalCenter();
-        this.initDialog(this.dialog);
+        this.initDialog(this.dialog, this.networkAccess);
         this.layout.addHeader(this.createHeader());
 
         for (DialogBody dialogBody : this.dialog.common().body()) {
@@ -66,10 +71,10 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
             }
         }
 
-        this.initBody(directionalLayoutWidget, this.dialog);
+        this.initBody(directionalLayoutWidget, this.dialog, this.networkAccess);
         this.contents = new ScrollableLayoutWidget(this.client, directionalLayoutWidget, this.layout.getContentHeight());
         this.layout.addBody(this.contents);
-        this.initHeaderAndFooter(this.layout, this.dialog);
+        this.initHeaderAndFooter(this.layout, this.dialog, this.networkAccess);
         this.layout.forEachChild(child -> {
             if (child != this.warningButton) {
                 this.addDrawableChild(child);
@@ -79,13 +84,13 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
         this.refreshWidgetPositions();
     }
 
-    protected void initDialog(T dialog) {
+    protected void initDialog(T dialog, DialogNetworkAccess networkAccess) {
     }
 
-    protected void initBody(DirectionalLayoutWidget bodyLayout, T dialog) {
+    protected void initBody(DirectionalLayoutWidget bodyLayout, T dialog, DialogNetworkAccess networkAccess) {
     }
 
-    protected void initHeaderAndFooter(ThreePartsLayoutWidget layout, T dialog) {
+    protected void initHeaderAndFooter(ThreePartsLayoutWidget layout, T dialog, DialogNetworkAccess networkAccess) {
     }
 
     @Override
@@ -95,15 +100,11 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
         this.resetWarningButtonPosition();
     }
 
-    protected Widget getWarningButton() {
-        return this.warningButton;
-    }
-
     protected Widget createHeader() {
         DirectionalLayoutWidget directionalLayoutWidget = DirectionalLayoutWidget.horizontal().spacing(10);
         directionalLayoutWidget.getMainPositioner().alignHorizontalCenter().alignVerticalCenter();
         directionalLayoutWidget.add(new TextWidget(this.title, this.textRenderer));
-        directionalLayoutWidget.add(this.getWarningButton());
+        directionalLayoutWidget.add(this.warningButton);
         return directionalLayoutWidget;
     }
 
@@ -112,7 +113,7 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
         int j = this.warningButton.getY();
         if (i < 0 || j < 0 || i > this.width - 20 || j > this.height - 20) {
             this.warningButton.setX(Math.max(0, this.width - 40));
-            this.warningButton.setX(Math.min(5, this.height));
+            this.warningButton.setY(Math.min(5, this.height));
         }
     }
 
@@ -123,23 +124,7 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
             20,
             20,
             WARNING_BUTTON_TEXTURES,
-            button -> this.client
-                .setScreen(
-                    new ConfirmScreen(
-                        yes -> {
-                            if (yes) {
-                                this.client.setScreen(null);
-                                this.client.player.networkHandler.getConnection().disconnect(CUSTOM_SCREEN_REJECTED_DISCONNECT_TEXT);
-                            } else {
-                                this.client.setScreen(this);
-                            }
-                        },
-                        Text.translatable("menu.custom_screen_info.title"),
-                        Text.translatable("menu.custom_screen_info.contents"),
-                        ScreenTexts.returnToMenuOrDisconnect(this.client.isInSingleplayer()),
-                        ScreenTexts.BACK
-                    )
-                ),
+            button -> this.client.setScreen(DialogScreen.WarningScreen.create(this.client, this.networkAccess, this)),
             Text.translatable("menu.custom_screen_info.button_narration")
         );
         texturedButtonWidget.setTooltip(Tooltip.of(Text.translatable("menu.custom_screen_info.tooltip")));
@@ -171,9 +156,25 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
     }
 
     private void onButtonClick(Optional<ClickEvent> clickEvent) {
-        clickEvent.ifPresent(event -> handleClickEvent(event, this.client, this.parent));
+        clickEvent.ifPresent(this::handleClickEvent);
         if (this.client.currentScreen == this) {
             this.client.setScreen(this.parent);
+        }
+    }
+
+    private void handleClickEvent(ClickEvent clickEvent) {
+        switch (clickEvent) {
+            case ClickEvent.RunCommand(String string):
+                this.networkAccess.runClickEventCommand(CommandManager.stripLeadingSlash(string), this.parent);
+                break;
+            case ClickEvent.ShowDialog showDialog:
+                this.networkAccess.showDialog(showDialog.dialog());
+                break;
+            case ClickEvent.Custom custom:
+                this.networkAccess.sendCustomClickActionPacket(custom.id(), custom.payload());
+                break;
+            default:
+                handleBasicClickEvent(clickEvent, this.client, this.parent);
         }
     }
 
@@ -202,10 +203,49 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
                 directionalLayoutWidget.add(widgets.get(m));
             }
 
-            gridWidget.add(directionalLayoutWidget, j + 1, 0, 1, columns);
+            gridWidget.add(directionalLayoutWidget, j, 0, 1, columns);
         }
 
         return gridWidget;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class WarningScreen extends ConfirmScreen {
+        private final MutableObject<DialogScreen<?>> dialogScreen;
+
+        public static Screen create(MinecraftClient client, DialogNetworkAccess networkAccess, DialogScreen<?> dialogScreen) {
+            return new DialogScreen.WarningScreen(client, networkAccess, new MutableObject<>(dialogScreen));
+        }
+
+        private WarningScreen(MinecraftClient client, DialogNetworkAccess networkAccess, MutableObject<DialogScreen<?>> dialogScreen) {
+            super(
+                disconnect -> {
+                    if (disconnect) {
+                        client.setScreen(null);
+                        networkAccess.disconnect(DialogScreen.CUSTOM_SCREEN_REJECTED_DISCONNECT_TEXT);
+                    } else {
+                        client.setScreen(dialogScreen.getValue());
+                    }
+                },
+                Text.translatable("menu.custom_screen_info.title"),
+                Text.translatable("menu.custom_screen_info.contents"),
+                ScreenTexts.returnToMenuOrDisconnect(client.isInSingleplayer()),
+                ScreenTexts.BACK
+            );
+            this.dialogScreen = dialogScreen;
+        }
+
+        public DialogScreen<?> getDialogScreen() {
+            return this.dialogScreen.getValue();
+        }
+
+        public void setDialogScreen(DialogScreen<?> dialogScreen) {
+            this.dialogScreen.setValue(dialogScreen);
+        }
+
+        public void clearDialogScreen() {
+            this.dialogScreen.setValue(null);
+        }
     }
 }
 

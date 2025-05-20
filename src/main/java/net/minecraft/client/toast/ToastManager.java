@@ -150,7 +150,7 @@ public class ToastManager {
     public void onMusicTrackStart() {
         if (this.nowPlayingToast != null) {
             this.nowPlayingToast.init();
-            this.nowPlayingToast.getInstance().setVisibility(Toast.Visibility.SHOW);
+            this.nowPlayingToast.getInstance().show(this.client.options);
         }
     }
 
@@ -187,7 +187,7 @@ public class ToastManager {
         Toast.Visibility visibility;
         private long showTime;
         private float visibleWidthPortion;
-        private boolean finishedRendering;
+        protected boolean finishedRendering;
 
         Entry(final T instance, final int topIndex, final int requiredSpaceCount) {
             this.instance = instance;
@@ -243,14 +243,20 @@ public class ToastManager {
                 this.visibility = visibility;
             }
 
+            boolean bl = this.finishedRendering;
             this.finishedRendering = this.visibility == Toast.Visibility.HIDE && l - this.startTime > 600L;
+            if (this.finishedRendering && !bl) {
+                this.instance.onFinishedRendering();
+            }
         }
 
         public void draw(DrawContext context, int scaledWindowWidth) {
-            context.getMatrices().pushMatrix();
-            context.getMatrices().translate(this.instance.getXPos(scaledWindowWidth, this.visibleWidthPortion), this.instance.getYPos(this.topIndex));
-            this.instance.draw(context, ToastManager.this.client.textRenderer, this.showTime);
-            context.getMatrices().popMatrix();
+            if (!this.finishedRendering) {
+                context.getMatrices().pushMatrix();
+                context.getMatrices().translate(this.instance.getXPos(scaledWindowWidth, this.visibleWidthPortion), this.instance.getYPos(this.topIndex));
+                this.instance.draw(context, ToastManager.this.client.textRenderer, this.showTime);
+                context.getMatrices().popMatrix();
+            }
         }
     }
 }

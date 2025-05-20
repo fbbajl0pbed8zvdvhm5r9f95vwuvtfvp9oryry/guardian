@@ -3,8 +3,8 @@ package net.minecraft.client.render.chunk;
 import com.mojang.blaze3d.systems.VertexSorter;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import it.unimi.dsi.fastutil.objects.Reference2ObjectArrayMap;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -14,9 +14,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.client.render.BlockRenderLayer;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.BuiltBuffer;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.render.block.BlockModelRenderer;
@@ -50,7 +50,7 @@ public class SectionBuilder {
         ChunkOcclusionDataBuilder chunkOcclusionDataBuilder = new ChunkOcclusionDataBuilder();
         MatrixStack matrixStack = new MatrixStack();
         BlockModelRenderer.enableBrightnessCache();
-        Map<RenderLayer, BufferBuilder> map = new Reference2ObjectArrayMap<>(RenderLayer.getBlockLayers().size());
+        Map<BlockRenderLayer, BufferBuilder> map = new EnumMap<>(BlockRenderLayer.class);
         Random random = Random.create();
         List<BlockModelPart> list = new ObjectArrayList<>();
 
@@ -69,14 +69,14 @@ public class SectionBuilder {
 
             FluidState fluidState = blockState.getFluidState();
             if (!fluidState.isEmpty()) {
-                RenderLayer renderLayer = RenderLayers.getFluidLayer(fluidState);
-                BufferBuilder bufferBuilder = this.beginBufferBuilding(map, allocatorStorage, renderLayer);
+                BlockRenderLayer blockRenderLayer = RenderLayers.getFluidLayer(fluidState);
+                BufferBuilder bufferBuilder = this.beginBufferBuilding(map, allocatorStorage, blockRenderLayer);
                 this.blockRenderManager.renderFluid(blockPos3, renderRegion, bufferBuilder, blockState, fluidState);
             }
 
             if (blockState.getRenderType() == BlockRenderType.MODEL) {
-                RenderLayer renderLayer2 = RenderLayers.getBlockLayer(blockState);
-                BufferBuilder bufferBuilder2 = this.beginBufferBuilding(map, allocatorStorage, renderLayer2);
+                BlockRenderLayer blockRenderLayer2 = RenderLayers.getBlockLayer(blockState);
+                BufferBuilder bufferBuilder2 = this.beginBufferBuilding(map, allocatorStorage, blockRenderLayer2);
                 random.setSeed(blockState.getRenderingSeed(blockPos3));
                 this.blockRenderManager.getModel(blockState).addParts(random, list);
                 matrixStack.push();
@@ -91,15 +91,15 @@ public class SectionBuilder {
             }
         }
 
-        for (Entry<RenderLayer, BufferBuilder> entry : map.entrySet()) {
-            RenderLayer renderLayer3 = entry.getKey();
+        for (Entry<BlockRenderLayer, BufferBuilder> entry : map.entrySet()) {
+            BlockRenderLayer blockRenderLayer3 = entry.getKey();
             BuiltBuffer builtBuffer = entry.getValue().endNullable();
             if (builtBuffer != null) {
-                if (renderLayer3 == RenderLayer.getTranslucent()) {
-                    renderData.translucencySortingData = builtBuffer.sortQuads(allocatorStorage.get(RenderLayer.getTranslucent()), vertexSorter);
+                if (blockRenderLayer3 == BlockRenderLayer.TRANSLUCENT) {
+                    renderData.translucencySortingData = builtBuffer.sortQuads(allocatorStorage.get(blockRenderLayer3), vertexSorter);
                 }
 
-                renderData.buffers.put(renderLayer3, builtBuffer);
+                renderData.buffers.put(blockRenderLayer3, builtBuffer);
             }
         }
 
@@ -108,7 +108,9 @@ public class SectionBuilder {
         return renderData;
     }
 
-    private BufferBuilder beginBufferBuilding(Map<RenderLayer, BufferBuilder> builders, BlockBufferAllocatorStorage allocatorStorage, RenderLayer layer) {
+    private BufferBuilder beginBufferBuilding(
+        Map<BlockRenderLayer, BufferBuilder> builders, BlockBufferAllocatorStorage allocatorStorage, BlockRenderLayer layer
+    ) {
         BufferBuilder bufferBuilder = builders.get(layer);
         if (bufferBuilder == null) {
             BufferAllocator bufferAllocator = allocatorStorage.get(layer);
@@ -121,19 +123,15 @@ public class SectionBuilder {
 
     private <E extends BlockEntity> void addBlockEntity(SectionBuilder.RenderData data, E blockEntity) {
         BlockEntityRenderer<E> blockEntityRenderer = this.blockEntityRenderDispatcher.get(blockEntity);
-        if (blockEntityRenderer != null) {
+        if (blockEntityRenderer != null && !blockEntityRenderer.rendersOutsideBoundingBox()) {
             data.blockEntities.add(blockEntity);
-            if (blockEntityRenderer.rendersOutsideBoundingBox(blockEntity)) {
-                data.noCullingBlockEntities.add(blockEntity);
-            }
         }
     }
 
     @Environment(EnvType.CLIENT)
     public static final class RenderData {
-        public final List<BlockEntity> noCullingBlockEntities = new ArrayList<>();
         public final List<BlockEntity> blockEntities = new ArrayList<>();
-        public final Map<RenderLayer, BuiltBuffer> buffers = new Reference2ObjectArrayMap<>();
+        public final Map<BlockRenderLayer, BuiltBuffer> buffers = new EnumMap<>(BlockRenderLayer.class);
         public ChunkOcclusionData chunkOcclusionData = new ChunkOcclusionData();
         @Nullable
         public BuiltBuffer.SortState translucencySortingData;

@@ -122,7 +122,7 @@ public class StructureBlockBlockEntityRenderer<T extends BlockEntity & Structure
     }
 
     @Override
-    public boolean rendersOutsideBoundingBox(T blockEntity) {
+    public boolean rendersOutsideBoundingBox() {
         return true;
     }
 

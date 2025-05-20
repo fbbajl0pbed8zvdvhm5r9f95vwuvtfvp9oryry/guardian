@@ -12,7 +12,7 @@ import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class BakedGlyph {
-    public static final float field_55098 = 0.001F;
+    public static final float Z_OFFSET = 0.001F;
     private final TextRenderLayerSet textRenderLayers;
     @Nullable
     private final GpuTextureView gpuTexture;
@@ -72,33 +72,31 @@ public class BakedGlyph {
         return glyph.y + this.maxY + (glyph.hasShadow() ? glyph.shadowOffset : 0.0F) + getXExpansion(glyph.style.isBold());
     }
 
-    public void draw(BakedGlyph.DrawnGlyph glyph, Matrix4f matrix, VertexConsumer vertexConsumer, int light) {
+    public void draw(BakedGlyph.DrawnGlyph glyph, Matrix4f matrix, VertexConsumer vertexConsumer, int light, boolean fixedZ) {
         Style style = glyph.style();
         boolean bl = style.isItalic();
         float f = glyph.x();
         float g = glyph.y();
         int i = glyph.color();
-        int j = glyph.shadowColor();
         boolean bl2 = style.isBold();
+        float h = fixedZ ? 0.0F : 0.001F;
+        float k;
         if (glyph.hasShadow()) {
-            this.draw(bl, f + glyph.shadowOffset(), g + glyph.shadowOffset(), matrix, vertexConsumer, j, bl2, light);
-            this.draw(bl, f, g, 0.003F, matrix, vertexConsumer, i, bl2, light);
-        } else {
-            this.draw(bl, f, g, matrix, vertexConsumer, i, bl2, light);
-        }
-
-        if (bl2) {
-            if (glyph.hasShadow()) {
-                this.draw(bl, f + glyph.boldOffset() + glyph.shadowOffset(), g + glyph.shadowOffset(), 0.001F, matrix, vertexConsumer, j, true, light);
-                this.draw(bl, f + glyph.boldOffset(), g, 0.003F, matrix, vertexConsumer, i, true, light);
-            } else {
-                this.draw(bl, f + glyph.boldOffset(), g, matrix, vertexConsumer, i, true, light);
+            int j = glyph.shadowColor();
+            this.draw(bl, f + glyph.shadowOffset(), g + glyph.shadowOffset(), 0.0F, matrix, vertexConsumer, j, bl2, light);
+            if (bl2) {
+                this.draw(bl, f + glyph.boldOffset() + glyph.shadowOffset(), g + glyph.shadowOffset(), h, matrix, vertexConsumer, j, true, light);
             }
-        }
-    }
 
-    private void draw(boolean italic, float x, float y, Matrix4f matrix, VertexConsumer vertexConsumer, int color, boolean bold, int light) {
-        this.draw(italic, x, y, 0.0F, matrix, vertexConsumer, color, bold, light);
+            k = fixedZ ? 0.0F : 0.003F;
+        } else {
+            k = 0.0F;
+        }
+
+        this.draw(bl, f, g, k, matrix, vertexConsumer, i, bl2, light);
+        if (bl2) {
+            this.draw(bl, f + glyph.boldOffset(), g, k + h, matrix, vertexConsumer, i, true, light);
+        }
     }
 
     private void draw(boolean italic, float x, float y, float z, Matrix4f matrix, VertexConsumer vertexConsumer, int color, boolean bold, int light) {
@@ -127,31 +125,32 @@ public class BakedGlyph {
         return 1.0F - 0.25F * this.minY;
     }
 
-    public void drawRectangle(BakedGlyph.Rectangle rectangle, Matrix4f matrix, VertexConsumer vertexConsumer, int light) {
+    public void drawRectangle(BakedGlyph.Rectangle rectangle, Matrix4f matrix, VertexConsumer vertexConsumer, int light, boolean fixedZ) {
+        float f = fixedZ ? 0.0F : rectangle.zIndex;
         if (rectangle.hasShadow()) {
-            this.drawRectangle(rectangle, rectangle.shadowOffset(), 0.0F, rectangle.shadowColor(), vertexConsumer, light, matrix);
-            this.drawRectangle(rectangle, 0.0F, 0.003F, rectangle.color, vertexConsumer, light, matrix);
-        } else {
-            this.drawRectangle(rectangle, 0.0F, 0.0F, rectangle.color, vertexConsumer, light, matrix);
+            this.drawRectangle(rectangle, rectangle.shadowOffset(), f, rectangle.shadowColor(), vertexConsumer, light, matrix);
+            f += fixedZ ? 0.0F : 0.003F;
         }
+
+        this.drawRectangle(rectangle, 0.0F, f, rectangle.color, vertexConsumer, light, matrix);
     }
 
     private void drawRectangle(
         BakedGlyph.Rectangle rectangle, float shadowOffset, float zOffset, int color, VertexConsumer vertexConsumer, int light, Matrix4f matrix
     ) {
-        vertexConsumer.vertex(matrix, rectangle.minX + shadowOffset, rectangle.maxY + shadowOffset, rectangle.zIndex + zOffset)
+        vertexConsumer.vertex(matrix, rectangle.minX + shadowOffset, rectangle.maxY + shadowOffset, zOffset)
             .color(color)
             .texture(this.minU, this.minV)
             .light(light);
-        vertexConsumer.vertex(matrix, rectangle.maxX + shadowOffset, rectangle.maxY + shadowOffset, rectangle.zIndex + zOffset)
+        vertexConsumer.vertex(matrix, rectangle.maxX + shadowOffset, rectangle.maxY + shadowOffset, zOffset)
             .color(color)
             .texture(this.minU, this.maxV)
             .light(light);
-        vertexConsumer.vertex(matrix, rectangle.maxX + shadowOffset, rectangle.minY + shadowOffset, rectangle.zIndex + zOffset)
+        vertexConsumer.vertex(matrix, rectangle.maxX + shadowOffset, rectangle.minY + shadowOffset, zOffset)
             .color(color)
             .texture(this.maxU, this.maxV)
             .light(light);
-        vertexConsumer.vertex(matrix, rectangle.minX + shadowOffset, rectangle.minY + shadowOffset, rectangle.zIndex + zOffset)
+        vertexConsumer.vertex(matrix, rectangle.minX + shadowOffset, rectangle.minY + shadowOffset, zOffset)
             .color(color)
             .texture(this.maxU, this.minV)
             .light(light);
