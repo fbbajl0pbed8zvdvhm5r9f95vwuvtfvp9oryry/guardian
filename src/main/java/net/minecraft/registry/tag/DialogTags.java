@@ -6,6 +6,7 @@ import net.minecraft.util.Identifier;
 
 public class DialogTags {
     public static final TagKey<Dialog> PAUSE_SCREEN_ADDITIONS = of("pause_screen_additions");
+    public static final TagKey<Dialog> QUICK_ACTIONS = of("quick_actions");
 
     private DialogTags() {
     }

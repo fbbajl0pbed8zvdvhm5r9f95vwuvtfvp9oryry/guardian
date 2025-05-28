@@ -286,7 +286,7 @@ public class TestContext {
     }
 
     public PlayerEntity createMockPlayer(final GameMode gameMode) {
-        return new PlayerEntity(this.getWorld(), BlockPos.ORIGIN, 0.0F, new GameProfile(UUID.randomUUID(), "test-mock-player")) {
+        return new PlayerEntity(this.getWorld(), new GameProfile(UUID.randomUUID(), "test-mock-player")) {
             @Nonnull
             @Override
             public GameMode getGameMode() {

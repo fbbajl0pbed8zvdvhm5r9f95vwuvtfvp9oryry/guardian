@@ -57,12 +57,12 @@ public class HappyGhastEntity extends AnimalEntity {
     public static final int field_59686 = 20;
     public static final int field_59687 = 600;
     public static final int field_59688 = 4;
-    private static final int field_60551 = 10;
-    private static final int field_60552 = 5;
+    private static final int field_60551 = 40;
+    private static final int field_60981 = 10;
     public static final float field_59689 = 2.0F;
     public static final Predicate<ItemStack> FOOD_PREDICATE = stack -> stack.isIn(ItemTags.HAPPY_GHAST_FOOD);
     private int ropeRemovalTimer = 0;
-    private int stillTimeout = 0;
+    private int stillTimeout;
     private static final TrackedData<Boolean> HAS_ROPES = DataTracker.registerData(HappyGhastEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final TrackedData<Boolean> STAYING_STILL = DataTracker.registerData(HappyGhastEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
     private static final float field_60550 = 1.0F;
@@ -71,6 +71,11 @@ public class HappyGhastEntity extends AnimalEntity {
         super(entityType, world);
         this.moveControl = new GhastEntity.GhastMoveControl(this, true, this::shouldStayStill);
         this.lookControl = new HappyGhastEntity.HappyGhastLookControl();
+    }
+
+    private void setStillTimeout(int stillTimeout) {
+        this.stillTimeout = stillTimeout;
+        this.syncStayingStill();
     }
 
     private EntityNavigation createGhastlingNavigation(World world) {
@@ -110,7 +115,7 @@ public class HappyGhastEntity extends AnimalEntity {
         this.moveControl = new FlightMoveControl(this, 180, true);
         this.lookControl = new LookControl(this);
         this.navigation = this.createGhastlingNavigation(this.getWorld());
-        this.stillTimeout = 0;
+        this.setStillTimeout(0);
         this.clearGoals(goal -> true);
     }
 
@@ -283,11 +288,22 @@ public class HappyGhastEntity extends AnimalEntity {
         }
 
         super.addPassenger(passenger);
+        if (!this.getWorld().isClient) {
+            if (!this.hasPlayerOnTop()) {
+                this.setStillTimeout(0);
+            } else if (this.stillTimeout > 10) {
+                this.setStillTimeout(10);
+            }
+        }
     }
 
     @Override
     protected void removePassenger(Entity passenger) {
         super.removePassenger(passenger);
+        if (!this.getWorld().isClient) {
+            this.setStillTimeout(this.getPassengerList().isEmpty() ? 40 : 10);
+        }
+
         if (!this.hasPassengers()) {
             this.clearPositionTarget();
             this.getWorld()
@@ -385,14 +401,12 @@ public class HappyGhastEntity extends AnimalEntity {
 
             this.setHasRopes(this.ropeRemovalTimer > 0);
             if (this.stillTimeout > 0) {
-                this.stillTimeout--;
+                this.setStillTimeout(this.stillTimeout - 1);
             }
 
-            if (this.stillTimeout < 5 && this.hasPlayerOnTop()) {
-                this.stillTimeout = 10;
+            if (this.hasPlayerOnTop()) {
+                this.setStillTimeout(this.getPassengerList().isEmpty() ? 40 : 10);
             }
-
-            this.syncStayingStill();
         }
     }
 
@@ -501,7 +515,7 @@ public class HappyGhastEntity extends AnimalEntity {
     @Override
     public void readCustomData(ReadView view) {
         super.readCustomData(view);
-        this.stillTimeout = view.getInt("still_timeout", 0);
+        this.setStillTimeout(view.getInt("still_timeout", 0));
     }
 
     public boolean shouldStayStill() {
@@ -513,8 +527,11 @@ public class HappyGhastEntity extends AnimalEntity {
         Box box2 = new Box(box.minX - 1.0, box.maxY, box.minZ - 1.0, box.maxX + 1.0, box.maxY + box.getLengthY() / 2.0, box.maxZ + 1.0);
 
         for (PlayerEntity playerEntity : this.getWorld().getPlayers()) {
-            if (!playerEntity.isSpectator() && box2.contains(playerEntity.getX(), playerEntity.getY(), playerEntity.getZ())) {
-                return true;
+            if (!playerEntity.isSpectator()) {
+                Entity entity = playerEntity.getRootVehicle();
+                if (!(entity instanceof HappyGhastEntity) && box2.contains(entity.getPos())) {
+                    return true;
+                }
             }
         }
 
@@ -528,10 +545,12 @@ public class HappyGhastEntity extends AnimalEntity {
 
     @Override
     public boolean isCollidable(@Nullable Entity entity) {
-        if (this.isBaby()) {
+        if (this.isBaby() || !this.isAlive()) {
             return false;
+        } else if (this.getWorld().isClient() && entity instanceof PlayerEntity) {
+            return entity.getPos().y >= this.getBoundingBox().maxY;
         } else {
-            return this.getWorld().isClient() && entity instanceof PlayerEntity ? entity.getPos().y >= this.getBoundingBox().maxY : this.shouldStayStill();
+            return this.hasPassengers() && entity instanceof HappyGhastEntity ? true : this.shouldStayStill();
         }
     }
 

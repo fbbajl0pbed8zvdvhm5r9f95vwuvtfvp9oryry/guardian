@@ -1823,6 +1823,23 @@ public class ServerWorld extends World implements EntityLookupView, StructureWor
         return this.pathNodeTypeCache;
     }
 
+    public void method_72079(ChunkPos chunkPos, int i) {
+        List<ChunkPos> list = ChunkPos.stream(chunkPos, i).toList();
+        this.chunkManager.addTicket(ChunkTicketType.UNKNOWN, chunkPos, i);
+        list.forEach(chunkPosx -> this.getChunk(chunkPosx.x, chunkPosx.z));
+        this.server.runTasks(() -> {
+            this.entityManager.loadChunks();
+
+            for (ChunkPos chunkPosx : list) {
+                if (!this.isChunkLoaded(chunkPosx.toLong())) {
+                    return false;
+                }
+            }
+
+            return true;
+        });
+    }
+
     @Override
     public void close() throws IOException {
         super.close();

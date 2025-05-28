@@ -24,6 +24,7 @@ import net.minecraft.client.network.ServerInfo;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.realms.gui.screen.RealmsMainScreen;
 import net.minecraft.client.toast.NowPlayingToast;
+import net.minecraft.client.world.ClientWorld;
 import net.minecraft.dialog.Dialogs;
 import net.minecraft.dialog.type.Dialog;
 import net.minecraft.registry.Registry;
@@ -55,7 +56,6 @@ public class GameMenuScreen extends Screen {
     private static final Text OPTIONS_TEXT = Text.translatable("menu.options");
     private static final Text SHARE_TO_LAN_TEXT = Text.translatable("menu.shareToLan");
     private static final Text PLAYER_REPORTING_TEXT = Text.translatable("menu.playerReporting");
-    private static final Text SAVING_LEVEL_TEXT = Text.translatable("menu.savingLevel");
     private static final Text GAME_TEXT = Text.translatable("menu.game");
     private static final Text PAUSED_TEXT = Text.translatable("menu.paused");
     private static final Tooltip CUSTOM_OPTIONS_TOOLTIP = Tooltip.of(Text.translatable("menu.custom_options.tooltip"));
@@ -105,10 +105,20 @@ public class GameMenuScreen extends Screen {
             adder.add(this.createButton(PLAYER_REPORTING_TEXT, () -> new SocialInteractionsScreen(this)));
         }
 
-        this.exitButton = adder.add(ButtonWidget.builder(ScreenTexts.returnToMenuOrDisconnect(this.client.isInSingleplayer()), button -> {
-            button.active = false;
-            this.client.getAbuseReportContext().tryShowDraftScreen(this.client, this, this::disconnect, true);
-        }).width(204).build(), 2);
+        this.exitButton = adder.add(
+            ButtonWidget.builder(
+                    ScreenTexts.returnToMenuOrDisconnect(this.client.isInSingleplayer()),
+                    button -> {
+                        button.active = false;
+                        this.client
+                            .getAbuseReportContext()
+                            .tryShowDraftScreen(this.client, this, () -> disconnect(this.client, ClientWorld.QUITTING_MULTIPLAYER_TEXT), true);
+                    }
+                )
+                .width(204)
+                .build(),
+            2
+        );
         gridWidget.refreshPositions();
         SimplePositioningWidget.setPos(gridWidget, 0, 0, this.width, this.height, 0.5F, 0.25F);
         gridWidget.forEachChild(this::addDrawableChild);
@@ -141,33 +151,33 @@ public class GameMenuScreen extends Screen {
             .isNotMainSeries();
     }
 
-    private void addFeedbackAndCustomOptionsButtons(MinecraftClient client, RegistryEntry<Dialog> customOptions, GridWidget.Adder gridAdder) {
+    private void addFeedbackAndCustomOptionsButtons(MinecraftClient client, RegistryEntry<Dialog> dialog, GridWidget.Adder gridAdder) {
         gridAdder.add(this.createButton(FEEDBACK_TEXT, () -> new GameMenuScreen.FeedbackScreen(this)));
         gridAdder.add(
-            ButtonWidget.builder(customOptions.value().common().getExternalTitle(), button -> client.player.openDialog(customOptions))
+            ButtonWidget.builder(dialog.value().common().getExternalTitle(), button -> client.player.networkHandler.showDialog(dialog, this))
                 .width(98)
                 .tooltip(CUSTOM_OPTIONS_TOOLTIP)
                 .build()
         );
     }
 
-    private void disconnect() {
-        boolean bl = this.client.isInSingleplayer();
-        ServerInfo serverInfo = this.client.getCurrentServerEntry();
-        this.client.world.disconnect();
+    public static void disconnect(MinecraftClient client, Text disconnectReason) {
+        boolean bl = client.isInSingleplayer();
+        ServerInfo serverInfo = client.getCurrentServerEntry();
+        client.world.disconnect(disconnectReason);
         if (bl) {
-            this.client.disconnect(new MessageScreen(SAVING_LEVEL_TEXT));
+            client.disconnectWithSavingScreen();
         } else {
-            this.client.disconnect();
+            client.disconnectWithProgressScreen();
         }
 
         TitleScreen titleScreen = new TitleScreen();
         if (bl) {
-            this.client.setScreen(titleScreen);
+            client.setScreen(titleScreen);
         } else if (serverInfo != null && serverInfo.isRealm()) {
-            this.client.setScreen(new RealmsMainScreen(titleScreen));
+            client.setScreen(new RealmsMainScreen(titleScreen));
         } else {
-            this.client.setScreen(new MultiplayerScreen(titleScreen));
+            client.setScreen(new MultiplayerScreen(titleScreen));
         }
     }
 

@@ -5,7 +5,6 @@ import com.mojang.serialization.MapCodec;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
-import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -18,11 +17,15 @@ import net.minecraft.client.gui.widget.LayoutWidgets;
 import net.minecraft.client.gui.widget.SliderWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.gui.widget.Widget;
+import net.minecraft.dialog.action.DialogAction;
 import net.minecraft.dialog.input.BooleanInputControl;
 import net.minecraft.dialog.input.InputControl;
 import net.minecraft.dialog.input.NumberRangeInputControl;
 import net.minecraft.dialog.input.SingleOptionInputControl;
 import net.minecraft.dialog.input.TextInputControl;
+import net.minecraft.nbt.NbtByte;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtFloat;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import org.slf4j.Logger;
@@ -59,10 +62,22 @@ public class InputControlHandlers {
 
     @Environment(EnvType.CLIENT)
     static class BooleanInputControlHandler implements InputControlHandler<BooleanInputControl> {
-        public void addControl(BooleanInputControl booleanInputControl, Screen screen, InputControlHandler.Output output) {
+        public void addControl(final BooleanInputControl booleanInputControl, Screen screen, InputControlHandler.Output output) {
             TextRenderer textRenderer = screen.getTextRenderer();
-            CheckboxWidget checkboxWidget = CheckboxWidget.builder(booleanInputControl.label(), textRenderer).checked(booleanInputControl.initial()).build();
-            output.accept(checkboxWidget, () -> checkboxWidget.isChecked() ? booleanInputControl.onTrue() : booleanInputControl.onFalse());
+            final CheckboxWidget checkboxWidget = CheckboxWidget.builder(booleanInputControl.label(), textRenderer)
+                .checked(booleanInputControl.initial())
+                .build();
+            output.accept(checkboxWidget, new DialogAction.ValueGetter() {
+                @Override
+                public String get() {
+                    return checkboxWidget.isChecked() ? booleanInputControl.onTrue() : booleanInputControl.onFalse();
+                }
+
+                @Override
+                public NbtElement getAsNbt() {
+                    return NbtByte.of(checkboxWidget.isChecked());
+                }
+            });
         }
     }
 
@@ -70,10 +85,20 @@ public class InputControlHandlers {
     static class NumberRangeInputControlHandler implements InputControlHandler<NumberRangeInputControl> {
         public void addControl(NumberRangeInputControl numberRangeInputControl, Screen screen, InputControlHandler.Output output) {
             float f = numberRangeInputControl.rangeInfo().getInitialSliderProgress();
-            InputControlHandlers.NumberRangeInputControlHandler.RangeSliderWidget rangeSliderWidget = new InputControlHandlers.NumberRangeInputControlHandler.RangeSliderWidget(
+            final InputControlHandlers.NumberRangeInputControlHandler.RangeSliderWidget rangeSliderWidget = new InputControlHandlers.NumberRangeInputControlHandler.RangeSliderWidget(
                 numberRangeInputControl, f
             );
-            output.accept(rangeSliderWidget, rangeSliderWidget::getValueForLabel);
+            output.accept(rangeSliderWidget, new DialogAction.ValueGetter() {
+                @Override
+                public String get() {
+                    return rangeSliderWidget.getLabel();
+                }
+
+                @Override
+                public NbtElement getAsNbt() {
+                    return NbtFloat.of(rangeSliderWidget.getActualValue());
+                }
+            });
         }
 
         @Environment(EnvType.CLIENT)
@@ -94,16 +119,24 @@ public class InputControlHandlers {
             protected void applyValue() {
             }
 
-            public String getValueForLabel() {
-                return lerpValueForLabel(this.inputControl, this.value);
+            public String getLabel() {
+                return getLabel(this.inputControl, this.value);
             }
 
-            private static String lerpValueForLabel(NumberRangeInputControl inputControl, double value) {
-                return valueToString(inputControl.rangeInfo().sliderProgressToValue((float)value));
+            public float getActualValue() {
+                return getActualValue(this.inputControl, this.value);
             }
 
-            private static Text getFormattedLabel(NumberRangeInputControl inputControl, double value) {
-                return inputControl.getFormattedLabel(lerpValueForLabel(inputControl, value));
+            private static float getActualValue(NumberRangeInputControl inputControl, double sliderProgress) {
+                return inputControl.rangeInfo().sliderProgressToValue((float)sliderProgress);
+            }
+
+            private static String getLabel(NumberRangeInputControl inputControl, double sliderProgress) {
+                return valueToString(getActualValue(inputControl, sliderProgress));
+            }
+
+            private static Text getFormattedLabel(NumberRangeInputControl inputControl, double sliderProgress) {
+                return inputControl.getFormattedLabel(getLabel(inputControl, sliderProgress));
             }
 
             private static String valueToString(float value) {
@@ -127,7 +160,7 @@ public class InputControlHandlers {
             CyclingButtonWidget<SingleOptionInputControl.Entry> cyclingButtonWidget = builder.build(
                 0, 0, singleOptionInputControl.width(), 20, singleOptionInputControl.label()
             );
-            output.accept(cyclingButtonWidget, () -> cyclingButtonWidget.getValue().id());
+            output.accept(cyclingButtonWidget, DialogAction.ValueGetter.of(() -> cyclingButtonWidget.getValue().id()));
         }
     }
 
@@ -136,7 +169,7 @@ public class InputControlHandlers {
         public void addControl(TextInputControl textInputControl, Screen screen, InputControlHandler.Output output) {
             TextRenderer textRenderer = screen.getTextRenderer();
             Widget widget;
-            Supplier<String> supplier;
+            DialogAction.ValueGetter valueGetter;
             if (textInputControl.multiline().isPresent()) {
                 TextInputControl.Multiline multiline = textInputControl.multiline().get();
                 int i = multiline.height().orElseGet(() -> {
@@ -148,17 +181,17 @@ public class InputControlHandlers {
                 editBoxWidget.setMaxLength(textInputControl.maxLength());
                 multiline.maxLines().ifPresent(editBoxWidget::setMaxLines);
                 widget = editBoxWidget;
-                supplier = editBoxWidget::getText;
+                valueGetter = DialogAction.ValueGetter.of(editBoxWidget::getText);
             } else {
                 TextFieldWidget textFieldWidget = new TextFieldWidget(textRenderer, textInputControl.width(), 20, textInputControl.label());
                 textFieldWidget.setText(textInputControl.initial());
                 textFieldWidget.setMaxLength(textInputControl.maxLength());
                 widget = textFieldWidget;
-                supplier = textFieldWidget::getText;
+                valueGetter = DialogAction.ValueGetter.of(textFieldWidget::getText);
             }
 
             Widget widget3 = textInputControl.labelVisible() ? LayoutWidgets.createLabeledWidget(textRenderer, widget, textInputControl.label()) : widget;
-            output.accept(widget3, supplier);
+            output.accept(widget3, valueGetter);
         }
     }
 }

@@ -19,11 +19,11 @@ public class MinecraftVersion {
     private static GameVersion createCurrent() {
         return new GameVersion.Impl(
             UUID.randomUUID().toString().replaceAll("-", ""),
-            "25w21a",
-            new SaveVersion(4429, "main"),
+            "1.21.6-pre1",
+            new SaveVersion(4430, "main"),
             SharedConstants.getProtocolVersion(),
-            62,
-            78,
+            63,
+            79,
             new Date(),
             false
         );

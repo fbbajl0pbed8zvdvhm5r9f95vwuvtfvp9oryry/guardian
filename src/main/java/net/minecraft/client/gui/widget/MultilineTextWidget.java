@@ -1,11 +1,14 @@
 package net.minecraft.client.gui.widget;
 
 import java.util.OptionalInt;
+import java.util.function.Consumer;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.font.MultilineText;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.util.CachedMapper;
 import net.minecraft.util.Util;
@@ -16,6 +19,9 @@ public class MultilineTextWidget extends AbstractTextWidget {
     private OptionalInt maxRows = OptionalInt.empty();
     private final CachedMapper<MultilineTextWidget.CacheKey, MultilineText> cacheKeyToText;
     private boolean centered = false;
+    private boolean allowHoverEvents = false;
+    @Nullable
+    private Consumer<Style> onClick = null;
 
     public MultilineTextWidget(Text message, TextRenderer textRenderer) {
         this(0, 0, message, textRenderer);
@@ -51,6 +57,12 @@ public class MultilineTextWidget extends AbstractTextWidget {
         return this;
     }
 
+    public MultilineTextWidget setStyleConfig(boolean allowHoverEvents, @Nullable Consumer<Style> onClick) {
+        this.allowHoverEvents = allowHoverEvents;
+        this.onClick = onClick;
+        return this;
+    }
+
     @Override
     public int getWidth() {
         return this.cacheKeyToText.map(this.getCacheKey()).getMaxWidth();
@@ -73,6 +85,37 @@ public class MultilineTextWidget extends AbstractTextWidget {
         } else {
             multilineText.drawWithShadow(context, i, j, k, l);
         }
+
+        if (this.allowHoverEvents) {
+            Style style = this.getStyleAt(mouseX, mouseY);
+            if (this.isHovered()) {
+                context.drawHoverEvent(this.getTextRenderer(), style, mouseX, mouseY);
+            }
+        }
+    }
+
+    @Nullable
+    private Style getStyleAt(double mouseX, double mouseY) {
+        MultilineText multilineText = this.cacheKeyToText.map(this.getCacheKey());
+        int i = this.getX();
+        int j = this.getY();
+        int k = 9;
+        return this.centered
+            ? multilineText.getStyleAtCentered(i + this.getWidth() / 2, j, k, mouseX, mouseY)
+            : multilineText.getStyleAtLeftAligned(i, j, k, mouseX, mouseY);
+    }
+
+    @Override
+    public void onClick(double mouseX, double mouseY) {
+        if (this.onClick != null) {
+            Style style = this.getStyleAt(mouseX, mouseY);
+            if (style != null) {
+                this.onClick.accept(style);
+                return;
+            }
+        }
+
+        super.onClick(mouseX, mouseY);
     }
 
     private MultilineTextWidget.CacheKey getCacheKey() {

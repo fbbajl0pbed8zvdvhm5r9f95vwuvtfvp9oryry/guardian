@@ -66,7 +66,7 @@ public final class ComponentChanges {
             @Override
             public <T> PacketCodec<RegistryByteBuf, T> apply(ComponentType<T> type) {
                 PacketCodec<RegistryByteBuf, T> packetCodec = type.getPacketCodec().cast();
-                return packetCodec.collect(PacketCodecs.lengthPrepended(Integer.MAX_VALUE));
+                return packetCodec.collect(PacketCodecs.lengthPrependedRegistry(Integer.MAX_VALUE));
             }
         }
     );

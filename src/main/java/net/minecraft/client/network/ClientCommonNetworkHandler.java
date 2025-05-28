@@ -28,6 +28,7 @@ import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.gui.screen.dialog.DialogNetworkAccess;
 import net.minecraft.client.gui.screen.dialog.DialogScreen;
 import net.minecraft.client.gui.screen.dialog.DialogScreens;
+import net.minecraft.client.gui.screen.dialog.WaitingForResponseScreen;
 import net.minecraft.client.gui.screen.multiplayer.ConnectScreen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.option.ServerList;
@@ -250,15 +251,19 @@ public abstract class ClientCommonNetworkHandler implements ClientCommonPacketLi
     @Override
     public void onShowDialog(ShowDialogS2CPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.client);
-        this.showDialog(packet.dialog());
+        this.showDialog(packet.dialog(), this.client.currentScreen);
     }
 
     protected abstract DialogNetworkAccess createDialogNetworkAccess();
 
-    public void showDialog(RegistryEntry<Dialog> dialog) {
-        if (this.client.currentScreen instanceof DialogScreen.WarningScreen warningScreen) {
+    public void showDialog(RegistryEntry<Dialog> dialog, @Nullable Screen previousScreen) {
+        this.showDialog(dialog, this.createDialogNetworkAccess(), previousScreen);
+    }
+
+    protected void showDialog(RegistryEntry<Dialog> dialog, DialogNetworkAccess networkAccess, @Nullable Screen previousScreen) {
+        if (previousScreen instanceof DialogScreen.WarningScreen warningScreen) {
             DialogScreen<?> dialogScreen = warningScreen.getDialogScreen();
-            DialogScreen<?> dialogScreen2 = DialogScreens.create(dialog.value(), dialogScreen.getParentScreen(), this.createDialogNetworkAccess());
+            DialogScreen<?> dialogScreen2 = DialogScreens.create(dialog.value(), dialogScreen.getParentScreen(), networkAccess);
             if (dialogScreen2 != null) {
                 warningScreen.setDialogScreen(dialogScreen2);
             } else {
@@ -266,15 +271,17 @@ public abstract class ClientCommonNetworkHandler implements ClientCommonPacketLi
             }
         } else {
             Screen screen;
-            if (this.client.currentScreen instanceof DialogScreen<?> dialogScreen3) {
+            if (previousScreen instanceof DialogScreen<?> dialogScreen3) {
                 screen = dialogScreen3.getParentScreen();
+            } else if (previousScreen instanceof WaitingForResponseScreen waitingForResponseScreen) {
+                screen = waitingForResponseScreen.getParentScreen();
             } else {
-                screen = this.client.currentScreen;
+                screen = previousScreen;
             }
 
-            Screen screen3 = DialogScreens.create(dialog.value(), screen, this.createDialogNetworkAccess());
-            if (screen3 != null) {
-                this.client.setScreen(screen3);
+            Screen screen4 = DialogScreens.create(dialog.value(), screen, networkAccess);
+            if (screen4 != null) {
+                this.client.setScreen(screen4);
             } else {
                 LOGGER.warn("Failed to show dialog for data {}", dialog);
             }

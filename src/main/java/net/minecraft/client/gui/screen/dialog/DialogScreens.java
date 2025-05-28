@@ -11,10 +11,8 @@ import net.minecraft.dialog.type.ConfirmationDialog;
 import net.minecraft.dialog.type.Dialog;
 import net.minecraft.dialog.type.DialogListDialog;
 import net.minecraft.dialog.type.MultiActionDialog;
-import net.minecraft.dialog.type.MultiActionInputFormDialog;
 import net.minecraft.dialog.type.NoticeDialog;
 import net.minecraft.dialog.type.ServerLinksDialog;
-import net.minecraft.dialog.type.SimpleInputFormDialog;
 
 @Environment(EnvType.CLIENT)
 public class DialogScreens {
@@ -36,8 +34,6 @@ public class DialogScreens {
         register(DialogListDialog.CODEC, DialogListDialogScreen::new);
         register(MultiActionDialog.CODEC, MultiActionDialogScreen::new);
         register(ServerLinksDialog.CODEC, ServerLinksDialogScreen::new);
-        register(SimpleInputFormDialog.CODEC, SimpleInputFormDialogScreen::new);
-        register(MultiActionInputFormDialog.CODEC, MultiActionInputFormDialogScreen::new);
     }
 
     @FunctionalInterface

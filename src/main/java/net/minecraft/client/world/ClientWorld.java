@@ -106,6 +106,7 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class ClientWorld extends World implements DataCache.CacheContext<ClientWorld> {
     private static final Logger LOGGER = LogUtils.getLogger();
+    public static final Text QUITTING_MULTIPLAYER_TEXT = Text.translatable("multiplayer.status.quitting");
     /**
      * A minor offset applied when spawning particles.
      */
@@ -194,7 +195,7 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
     }
 
     public ClientWorld(
-        ClientPlayNetworkHandler clientPlayNetworkHandler,
+        ClientPlayNetworkHandler networkHandler,
         ClientWorld.Properties properties,
         RegistryKey<World> registryRef,
         RegistryEntry<DimensionType> dimensionType,
@@ -205,8 +206,8 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
         long seed,
         int seaLevel
     ) {
-        super(properties, registryRef, clientPlayNetworkHandler.getRegistryManager(), dimensionType, true, debugWorld, seed, 1000000);
-        this.networkHandler = clientPlayNetworkHandler;
+        super(properties, registryRef, networkHandler.getRegistryManager(), dimensionType, true, debugWorld, seed, 1000000);
+        this.networkHandler = networkHandler;
         this.chunkManager = new ClientChunkManager(this, loadDistance);
         this.tickManager = new TickManager();
         this.clientWorldProperties = properties;
@@ -380,9 +381,8 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
         return this.getEntityLookup().get(id);
     }
 
-    @Override
-    public void disconnect() {
-        this.networkHandler.getConnection().disconnect(Text.translatable("multiplayer.status.quitting"));
+    public void disconnect(Text reasonText) {
+        this.networkHandler.getConnection().disconnect(reasonText);
     }
 
     public void doRandomBlockDisplayTicks(int centerX, int centerY, int centerZ) {

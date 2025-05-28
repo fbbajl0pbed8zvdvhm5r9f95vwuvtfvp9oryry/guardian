@@ -14,6 +14,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.dialog.DialogNetworkAccess;
 import net.minecraft.client.resource.ClientDataPackManager;
 import net.minecraft.dialog.type.Dialog;
+import net.minecraft.nbt.NbtElement;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.DisconnectionInfo;
 import net.minecraft.network.NetworkThreadUtils;
@@ -177,17 +178,17 @@ public class ClientConfigurationNetworkHandler extends ClientCommonNetworkHandle
             }
 
             @Override
-            public void runClickEventCommand(String command, @Nullable Screen screenAfterRun) {
+            public void runClickEventCommand(String command, @Nullable Screen afterActionScreen) {
                 ClientConfigurationNetworkHandler.LOGGER.warn("Commands are not supported in configuration phase, trying to run '{}'", command);
             }
 
             @Override
-            public void showDialog(RegistryEntry<Dialog> dialog) {
-                ClientConfigurationNetworkHandler.this.showDialog(dialog);
+            public void showDialog(RegistryEntry<Dialog> dialog, @Nullable Screen afterActionScreen) {
+                ClientConfigurationNetworkHandler.this.showDialog(dialog, this, afterActionScreen);
             }
 
             @Override
-            public void sendCustomClickActionPacket(Identifier id, Optional<String> payload) {
+            public void sendCustomClickActionPacket(Identifier id, Optional<NbtElement> payload) {
                 ClientConfigurationNetworkHandler.this.sendPacket(new CustomClickActionC2SPacket(id, payload));
             }
 

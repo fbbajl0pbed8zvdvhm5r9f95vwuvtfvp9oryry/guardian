@@ -3,6 +3,7 @@ package net.minecraft.client.render.item.model.special;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.TexturedRenderLayers;
@@ -15,24 +16,30 @@ import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Direction;
+import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class ShulkerBoxModelRenderer implements SimpleSpecialModelRenderer {
     private final ShulkerBoxBlockEntityRenderer blockEntityRenderer;
     private final float openness;
-    private final Direction orientation;
+    private final Direction facing;
     private final SpriteIdentifier textureId;
 
     public ShulkerBoxModelRenderer(ShulkerBoxBlockEntityRenderer blockEntityRenderer, float openness, Direction facing, SpriteIdentifier textureId) {
         this.blockEntityRenderer = blockEntityRenderer;
         this.openness = openness;
-        this.orientation = facing;
+        this.facing = facing;
         this.textureId = textureId;
     }
 
     @Override
     public void render(ItemDisplayContext displayContext, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay, boolean glint) {
-        this.blockEntityRenderer.render(matrices, vertexConsumers, light, overlay, this.orientation, this.openness, this.textureId);
+        this.blockEntityRenderer.render(matrices, vertexConsumers, light, overlay, this.facing, this.openness, this.textureId);
+    }
+
+    @Override
+    public void collectVertices(Set<Vector3f> vertices) {
+        this.blockEntityRenderer.collectVertices(this.facing, this.openness, vertices);
     }
 
     @Environment(EnvType.CLIENT)

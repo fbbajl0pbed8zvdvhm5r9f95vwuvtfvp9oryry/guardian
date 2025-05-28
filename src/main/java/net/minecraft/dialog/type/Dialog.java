@@ -5,6 +5,7 @@ import com.mojang.serialization.MapCodec;
 import io.netty.buffer.ByteBuf;
 import java.util.Optional;
 import net.minecraft.dialog.DialogCommonData;
+import net.minecraft.dialog.action.DialogAction;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
 import net.minecraft.network.codec.PacketCodecs;
@@ -14,7 +15,6 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryElementCodec;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.entry.RegistryEntryList;
-import net.minecraft.text.ClickEvent;
 import net.minecraft.util.dynamic.Codecs;
 
 public interface Dialog {
@@ -31,6 +31,6 @@ public interface Dialog {
 
     MapCodec<? extends Dialog> getCodec();
 
-    Optional<ClickEvent> onCancel();
+    Optional<DialogAction> getCancelAction();
 }
 

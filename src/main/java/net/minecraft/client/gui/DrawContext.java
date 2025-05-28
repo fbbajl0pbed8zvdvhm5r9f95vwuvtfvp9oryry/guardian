@@ -202,9 +202,9 @@ public class DrawContext {
         this.drawText(textRenderer, text, x, y, color, true);
     }
 
-    public void drawText(TextRenderer textRenderer, @Nullable String string, int x, int y, int color, boolean shadow) {
-        if (string != null) {
-            this.drawText(textRenderer, Language.getInstance().reorder(StringVisitable.plain(string)), x, y, color, shadow);
+    public void drawText(TextRenderer textRenderer, @Nullable String text, int x, int y, int color, boolean shadow) {
+        if (text != null) {
+            this.drawText(textRenderer, Language.getInstance().reorder(StringVisitable.plain(text)), x, y, color, shadow);
         }
     }
 

@@ -4,11 +4,11 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.MapCodec;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.DirectionalLayoutWidget;
 import net.minecraft.client.gui.widget.ItemStackWidget;
 import net.minecraft.client.gui.widget.NarratedMultilineTextWidget;
@@ -17,6 +17,8 @@ import net.minecraft.dialog.body.DialogBody;
 import net.minecraft.dialog.body.ItemDialogBody;
 import net.minecraft.dialog.body.PlainMessageDialogBody;
 import net.minecraft.screen.ScreenTexts;
+import net.minecraft.text.ClickEvent;
+import net.minecraft.text.Style;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -34,13 +36,13 @@ public class DialogBodyHandlers {
     }
 
     @Nullable
-    public static <B extends DialogBody> Widget createWidget(Screen screen, B dialogBody) {
+    public static <B extends DialogBody> Widget createWidget(DialogScreen<?> dialogScreen, B dialogBody) {
         DialogBodyHandler<B> dialogBodyHandler = getHandler(dialogBody);
         if (dialogBodyHandler == null) {
             LOGGER.warn("Unrecognized dialog body {}", dialogBody);
             return null;
         } else {
-            return dialogBodyHandler.createWidget(screen, dialogBody);
+            return dialogBodyHandler.createWidget(dialogScreen, dialogBody);
         }
     }
 
@@ -49,9 +51,18 @@ public class DialogBodyHandlers {
         register(ItemDialogBody.CODEC, new DialogBodyHandlers.ItemDialogBodyHandler());
     }
 
+    static void runActionFromStyle(DialogScreen<?> dialogScreen, @Nullable Style style) {
+        if (style != null) {
+            ClickEvent clickEvent = style.getClickEvent();
+            if (clickEvent != null) {
+                dialogScreen.runAction(Optional.of(clickEvent));
+            }
+        }
+    }
+
     @Environment(EnvType.CLIENT)
     static class ItemDialogBodyHandler implements DialogBodyHandler<ItemDialogBody> {
-        public Widget createWidget(Screen screen, ItemDialogBody itemDialogBody) {
+        public Widget createWidget(DialogScreen<?> dialogScreen, ItemDialogBody itemDialogBody) {
             if (itemDialogBody.description().isPresent()) {
                 PlainMessageDialogBody plainMessageDialogBody = itemDialogBody.description().get();
                 DirectionalLayoutWidget directionalLayoutWidget = DirectionalLayoutWidget.horizontal().spacing(2);
@@ -70,8 +81,9 @@ public class DialogBodyHandlers {
                 directionalLayoutWidget.add(itemStackWidget);
                 directionalLayoutWidget.add(
                     new NarratedMultilineTextWidget(
-                        plainMessageDialogBody.width(), plainMessageDialogBody.contents(), screen.getTextRenderer(), false, false, 4
-                    )
+                            plainMessageDialogBody.width(), plainMessageDialogBody.contents(), dialogScreen.getTextRenderer(), false, false, 4
+                        )
+                        .setStyleConfig(true, style -> DialogBodyHandlers.runActionFromStyle(dialogScreen, style))
                 );
                 return directionalLayoutWidget;
             } else {
@@ -92,8 +104,11 @@ public class DialogBodyHandlers {
 
     @Environment(EnvType.CLIENT)
     static class PlainMessageDialogBodyHandler implements DialogBodyHandler<PlainMessageDialogBody> {
-        public Widget createWidget(Screen screen, PlainMessageDialogBody plainMessageDialogBody) {
-            return new NarratedMultilineTextWidget(plainMessageDialogBody.width(), plainMessageDialogBody.contents(), screen.getTextRenderer(), false, false, 4)
+        public Widget createWidget(DialogScreen<?> dialogScreen, PlainMessageDialogBody plainMessageDialogBody) {
+            return new NarratedMultilineTextWidget(
+                    plainMessageDialogBody.width(), plainMessageDialogBody.contents(), dialogScreen.getTextRenderer(), false, false, 4
+                )
+                .setStyleConfig(true, style -> DialogBodyHandlers.runActionFromStyle(dialogScreen, style))
                 .setCentered(true);
         }
     }

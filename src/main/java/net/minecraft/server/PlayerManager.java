@@ -35,7 +35,6 @@ import net.minecraft.network.message.MessageType;
 import net.minecraft.network.message.SentMessage;
 import net.minecraft.network.message.SignedMessage;
 import net.minecraft.network.packet.Packet;
-import net.minecraft.network.packet.c2s.common.SyncedClientOptions;
 import net.minecraft.network.packet.s2c.common.SynchronizeTagsS2CPacket;
 import net.minecraft.network.packet.s2c.play.ChunkLoadDistanceS2CPacket;
 import net.minecraft.network.packet.s2c.play.DifficultyS2CPacket;
@@ -164,6 +163,13 @@ public abstract class PlayerManager {
             }
 
             player.setServerWorld(serverWorld2);
+            if (optional2.isEmpty()) {
+                player.refreshPositionAndAngles(
+                    player.getWorldSpawnPos(serverWorld2, serverWorld2.getSpawnPos()).toBottomCenterPos(), serverWorld2.getSpawnAngle(), 0.0F
+                );
+            }
+
+            serverWorld2.method_72079(player.getChunkPos(), 1);
             String string3 = connection.getAddressAsString(this.server.shouldLogIps());
             LOGGER.info(
                 "{}[{}] logged in with entity id {} at ({}, {}, {})",
@@ -388,10 +394,6 @@ public abstract class PlayerManager {
                     : null;
             }
         }
-    }
-
-    public ServerPlayerEntity createPlayer(GameProfile profile, SyncedClientOptions syncedOptions) {
-        return new ServerPlayerEntity(this.server, this.server.getOverworld(), profile, syncedOptions);
     }
 
     public boolean disconnectDuplicateLogins(GameProfile profile) {

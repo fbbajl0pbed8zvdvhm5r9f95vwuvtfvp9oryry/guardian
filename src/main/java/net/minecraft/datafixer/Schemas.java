@@ -293,7 +293,6 @@ import net.minecraft.datafixer.schema.Schema1904;
 import net.minecraft.datafixer.schema.Schema1906;
 import net.minecraft.datafixer.schema.Schema1909;
 import net.minecraft.datafixer.schema.Schema1920;
-import net.minecraft.datafixer.schema.Schema1925;
 import net.minecraft.datafixer.schema.Schema1928;
 import net.minecraft.datafixer.schema.Schema1929;
 import net.minecraft.datafixer.schema.Schema1931;
@@ -745,7 +744,7 @@ public class Schemas {
         Schema schema83 = builder.addSchema(1920, Schema1920::new);
         builder.addFixer(new NewVillageFix(schema83, false));
         builder.addFixer(new ChoiceTypesFix(schema83, "Add campfire", TypeReferences.BLOCK_ENTITY));
-        Schema schema84 = builder.addSchema(1925, Schema1925::new);
+        Schema schema84 = builder.addSchema(1925, EMPTY_IDENTIFIER_NORMALIZE);
         builder.addFixer(new MapIdFix(schema84));
         Schema schema85 = builder.addSchema(1928, Schema1928::new);
         builder.addFixer(new EntityRavagerRenameFix(schema85, true));

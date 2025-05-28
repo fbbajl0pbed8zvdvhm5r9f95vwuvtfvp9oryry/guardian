@@ -6,8 +6,9 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.dialog.DialogButton;
+import net.minecraft.dialog.DialogActionButtonData;
 import net.minecraft.dialog.DialogButtonData;
+import net.minecraft.dialog.action.SimpleDialogAction;
 import net.minecraft.dialog.type.ServerLinksDialog;
 import net.minecraft.server.ServerLinks;
 import net.minecraft.text.ClickEvent;
@@ -18,12 +19,14 @@ public class ServerLinksDialogScreen extends ColumnsDialogScreen<ServerLinksDial
         super(parent, dialog, networkAccess);
     }
 
-    protected Stream<DialogButton> streamButtons(ServerLinksDialog serverLinksDialog, DialogNetworkAccess dialogNetworkAccess) {
+    protected Stream<DialogActionButtonData> streamActionButtonData(ServerLinksDialog serverLinksDialog, DialogNetworkAccess dialogNetworkAccess) {
         return dialogNetworkAccess.getServerLinks().entries().stream().map(entry -> createButton(serverLinksDialog, entry));
     }
 
-    private static DialogButton createButton(ServerLinksDialog dialog, ServerLinks.Entry entry) {
-        return new DialogButton(new DialogButtonData(entry.getText(), dialog.buttonWidth()), Optional.of(new ClickEvent.OpenUrl(entry.link())));
+    private static DialogActionButtonData createButton(ServerLinksDialog dialog, ServerLinks.Entry entry) {
+        return new DialogActionButtonData(
+            new DialogButtonData(entry.getText(), dialog.buttonWidth()), Optional.of(new SimpleDialogAction(new ClickEvent.OpenUrl(entry.link())))
+        );
     }
 }
 

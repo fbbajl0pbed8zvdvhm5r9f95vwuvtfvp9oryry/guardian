@@ -496,9 +496,6 @@ public class RenderPipelines {
         RenderPipeline.builder(RENDERTYPE_CLOUDS_SNIPPET).withLocation("pipeline/flat_clouds").withCull(false).build()
     );
     public static final RenderPipeline CLOUDS = register(RenderPipeline.builder(RENDERTYPE_CLOUDS_SNIPPET).withLocation("pipeline/clouds").build());
-    public static final RenderPipeline CLOUDS_DEPTH_ONLY = register(
-        RenderPipeline.builder(RENDERTYPE_CLOUDS_SNIPPET).withLocation("pipeline/clouds_depth_only").withColorWrite(false).build()
-    );
     public static final RenderPipeline LINES = register(RenderPipeline.builder(RENDERTYPE_LINES_SNIPPET).withLocation("pipeline/lines").build());
     public static final RenderPipeline SECOND_BLOCK_OUTLINE = register(
         RenderPipeline.builder(RENDERTYPE_LINES_SNIPPET).withLocation("pipeline/secondary_block_outline").withDepthWrite(false).build()

@@ -10,15 +10,18 @@ import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.NotDirectoryException;
 import java.nio.file.Path;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
+import net.minecraft.SharedConstants;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import net.minecraft.util.path.PathUtil;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 
 public class DirectoryResourcePack extends AbstractFileResourcePack {
@@ -77,7 +80,7 @@ public class DirectoryResourcePack extends AbstractFileResourcePack {
     public static void findResources(String namespace, Path path, List<String> prefixSegments, ResourcePack.ResultConsumer consumer) {
         Path path2 = PathUtil.getPath(path, prefixSegments);
 
-        try (Stream<Path> stream = Files.find(path2, Integer.MAX_VALUE, (path2x, attributes) -> attributes.isRegularFile())) {
+        try (Stream<Path> stream = Files.find(path2, Integer.MAX_VALUE, DirectoryResourcePack::isRegularFile)) {
             stream.forEach(foundPath -> {
                 String string2 = SEPARATOR_JOINER.join(path.relativize(foundPath));
                 Identifier identifier = Identifier.tryParse(namespace, string2);
@@ -91,6 +94,12 @@ public class DirectoryResourcePack extends AbstractFileResourcePack {
         } catch (IOException iOException) {
             LOGGER.error("Failed to list path {}", path2, iOException);
         }
+    }
+
+    private static boolean isRegularFile(Path path, BasicFileAttributes fileAttributes) {
+        return !SharedConstants.isDevelopment
+            ? fileAttributes.isRegularFile()
+            : fileAttributes.isRegularFile() && !StringUtils.equalsIgnoreCase(path.getFileName().toString(), ".ds_store");
     }
 
     @Override

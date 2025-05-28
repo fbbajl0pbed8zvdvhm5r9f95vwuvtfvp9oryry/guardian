@@ -43,7 +43,7 @@ public class MissingItemModel implements ItemModel {
         ItemRenderState.LayerRenderState layerRenderState = state.newLayer();
         layerRenderState.setRenderLayer(TexturedRenderLayers.getEntityCutout());
         this.settings.addSettings(layerRenderState, displayContext);
-        layerRenderState.setVector(this.vector);
+        layerRenderState.setVertices(this.vector);
         layerRenderState.getQuads().addAll(this.quads);
     }
 }

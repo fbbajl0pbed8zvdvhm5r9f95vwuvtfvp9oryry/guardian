@@ -290,7 +290,7 @@ public class ServerEntityManager<T extends EntityLike> implements AutoCloseable 
         this.pendingUnloads.removeIf(pos -> this.trackingStatuses.get(pos) != EntityTrackingStatus.HIDDEN ? true : this.unload(pos));
     }
 
-    private void loadChunks() {
+    public void loadChunks() {
         ChunkDataList<T> chunkDataList;
         while ((chunkDataList = this.loadingQueue.poll()) != null) {
             chunkDataList.stream().forEach(entity -> this.addEntity((T)entity, true));

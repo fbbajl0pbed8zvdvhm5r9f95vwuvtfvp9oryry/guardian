@@ -56,6 +56,7 @@ import net.minecraft.command.DataCommandStorage;
 import net.minecraft.entity.boss.BossBarManager;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.FuelRegistry;
+import net.minecraft.nbt.NbtElement;
 import net.minecraft.network.QueryableServer;
 import net.minecraft.network.encryption.NetworkEncryptionException;
 import net.minecraft.network.encryption.NetworkEncryptionUtils;
@@ -2133,7 +2134,7 @@ public abstract class MinecraftServer extends ReentrantThreadExecutor<ServerTask
     public void subscribeToDebugSample(ServerPlayerEntity player, DebugSampleType type) {
     }
 
-    public void handleCustomClickAction(Identifier id, Optional<String> payload) {
+    public void handleCustomClickAction(Identifier id, Optional<NbtElement> payload) {
         LOGGER.debug("Received custom click action {} with payload {}", id, payload.orElse(null));
     }
 

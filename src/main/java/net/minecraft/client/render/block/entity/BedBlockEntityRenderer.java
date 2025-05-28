@@ -1,5 +1,6 @@
 package net.minecraft.client.render.block.entity;
 
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BedBlock;
@@ -28,6 +29,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.RotationAxis;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class BedBlockEntityRenderer implements BlockEntityRenderer<BedBlockEntity> {
@@ -124,14 +126,27 @@ public class BedBlockEntityRenderer implements BlockEntityRenderer<BedBlockEntit
         boolean isFoot
     ) {
         matrices.push();
+        setTransforms(matrices, isFoot, direction);
+        VertexConsumer vertexConsumer = sprite.getVertexConsumer(vertexConsumers, RenderLayer::getEntitySolid);
+        model.render(matrices, vertexConsumer, light, overlay);
+        matrices.pop();
+    }
+
+    private static void setTransforms(MatrixStack matrices, boolean isFoot, Direction direction) {
         matrices.translate(0.0F, 0.5625F, isFoot ? -1.0F : 0.0F);
         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90.0F));
         matrices.translate(0.5F, 0.5F, 0.5F);
         matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180.0F + direction.getPositiveHorizontalDegrees()));
         matrices.translate(-0.5F, -0.5F, -0.5F);
-        VertexConsumer vertexConsumer = sprite.getVertexConsumer(vertexConsumers, RenderLayer::getEntitySolid);
-        model.render(matrices, vertexConsumer, light, overlay);
-        matrices.pop();
+    }
+
+    public void collectVertices(Set<Vector3f> vertices) {
+        MatrixStack matrixStack = new MatrixStack();
+        setTransforms(matrixStack, false, Direction.SOUTH);
+        this.bedHead.getRootPart().collectVertices(matrixStack, vertices);
+        matrixStack.loadIdentity();
+        setTransforms(matrixStack, true, Direction.SOUTH);
+        this.bedFoot.getRootPart().collectVertices(matrixStack, vertices);
     }
 }
 

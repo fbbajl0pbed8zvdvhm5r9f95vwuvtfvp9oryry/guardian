@@ -64,11 +64,7 @@ public abstract class ClickableWidget implements Drawable, Element, Widget, Sele
     @Override
     public final void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         if (this.visible) {
-            this.hovered = context.scissorContains(mouseX, mouseY)
-                && mouseX >= this.getX()
-                && mouseY >= this.getY()
-                && mouseX < this.getX() + this.width
-                && mouseY < this.getY() + this.height;
+            this.hovered = context.scissorContains(mouseX, mouseY) && this.method_72102(mouseX, mouseY);
             this.renderWidget(context, mouseX, mouseY, deltaTicks);
             this.tooltip.render(context, mouseX, mouseY, this.isHovered(), this.isFocused(), this.getNavigationFocus());
         }
@@ -186,7 +182,7 @@ public abstract class ClickableWidget implements Drawable, Element, Widget, Sele
 
     @Override
     public boolean isMouseOver(double mouseX, double mouseY) {
-        return this.active && this.visible && mouseX >= this.getX() && mouseY >= this.getY() && mouseX < this.getRight() && mouseY < this.getBottom();
+        return this.active && this.visible && this.method_72102(mouseX, mouseY);
     }
 
     public void playDownSound(SoundManager soundManager) {
@@ -314,6 +310,10 @@ public abstract class ClickableWidget implements Drawable, Element, Widget, Sele
     @Override
     public ScreenRect getNavigationFocus() {
         return Widget.super.getNavigationFocus();
+    }
+
+    private boolean method_72102(double d, double e) {
+        return d >= this.getX() && e >= this.getY() && d < this.getRight() && e < this.getBottom();
     }
 
     public void setDimensionsAndPosition(int width, int height, int x, int y) {

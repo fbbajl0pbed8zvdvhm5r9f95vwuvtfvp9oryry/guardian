@@ -2,6 +2,7 @@ package net.minecraft.client.render.item.model.special;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.TexturedRenderLayers;
@@ -13,6 +14,7 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.Identifier;
+import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class BedModelRenderer implements SimpleSpecialModelRenderer {
@@ -27,6 +29,11 @@ public class BedModelRenderer implements SimpleSpecialModelRenderer {
     @Override
     public void render(ItemDisplayContext displayContext, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay, boolean glint) {
         this.blockEntityRenderer.renderAsItem(matrices, vertexConsumers, light, overlay, this.textureId);
+    }
+
+    @Override
+    public void collectVertices(Set<Vector3f> vertices) {
+        this.blockEntityRenderer.collectVertices(vertices);
     }
 
     @Environment(EnvType.CLIENT)

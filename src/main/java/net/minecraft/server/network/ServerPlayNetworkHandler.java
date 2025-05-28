@@ -447,11 +447,11 @@ public class ServerPlayNetworkHandler
                     return;
                 }
 
-                boolean bl = serverWorld.isSpaceEmpty(entity, entity.getBoundingBox().contract(0.0625));
+                Box box = entity.getBoundingBox();
                 l = g - this.updatedRiddenX;
                 m = h - this.updatedRiddenY;
                 n = i - this.updatedRiddenZ;
-                boolean bl2 = entity.groundCollision;
+                boolean bl = entity.groundCollision;
                 if (entity instanceof LivingEntity livingEntity && livingEntity.isClimbing()) {
                     livingEntity.onLanding();
                 }
@@ -466,21 +466,20 @@ public class ServerPlayNetworkHandler
 
                 n = i - entity.getZ();
                 p = l * l + m * m + n * n;
-                boolean bl3 = false;
+                boolean bl2 = false;
                 if (p > 0.0625) {
-                    bl3 = true;
+                    bl2 = true;
                     LOGGER.warn("{} (vehicle of {}) moved wrongly! {}", entity.getName().getString(), this.player.getName().getString(), Math.sqrt(p));
                 }
 
-                entity.updatePositionAndAngles(g, h, i, j, k);
-                boolean bl4 = serverWorld.isSpaceEmpty(entity, entity.getBoundingBox().contract(0.0625));
-                if (bl && (bl3 || !bl4)) {
+                if (bl2 && serverWorld.isSpaceEmpty(entity, box) || this.isEntityNotCollidingWithBlocks(serverWorld, entity, box, g, h, i)) {
                     entity.updatePositionAndAngles(d, e, f, j, k);
                     this.sendPacket(VehicleMoveS2CPacket.fromVehicle(entity));
                     entity.popQueuedCollisionCheck();
                     return;
                 }
 
+                entity.updatePositionAndAngles(g, h, i, j, k);
                 this.player.getWorld().getChunkManager().updatePosition(this.player);
                 Vec3d vec3d = new Vec3d(entity.getX() - d, entity.getY() - e, entity.getZ() - f);
                 this.handleMovement(vec3d);
@@ -488,7 +487,7 @@ public class ServerPlayNetworkHandler
                 entity.handleFall(vec3d.x, vec3d.y, vec3d.z, packet.onGround());
                 this.player.increaseTravelMotionStats(vec3d.x, vec3d.y, vec3d.z);
                 this.vehicleFloating = q >= -0.03125
-                    && !bl2
+                    && !bl
                     && !this.server.isFlightEnabled()
                     && !entity.isFlyingVehicle()
                     && !entity.hasNoGravity()
@@ -1086,9 +1085,8 @@ public class ServerPlayNetworkHandler
 
                                 if (this.player.noClip
                                     || this.player.isSleeping()
-                                    || (!bl4 || !serverWorld.isSpaceEmpty(this.player, box)) && !this.isPlayerNotCollidingWithBlocks(serverWorld, box, d, e, h)
-                                    )
-                                 {
+                                    || (!bl4 || !serverWorld.isSpaceEmpty(this.player, box))
+                                        && !this.isEntityNotCollidingWithBlocks(serverWorld, this.player, box, d, e, h)) {
                                     this.player.updatePositionAndAngles(d, e, h, f, g);
                                     boolean bl5 = this.player.isUsingRiptide();
                                     this.floating = s >= -0.03125
@@ -1166,9 +1164,9 @@ public class ServerPlayNetworkHandler
         }
     }
 
-    private boolean isPlayerNotCollidingWithBlocks(WorldView world, Box box, double newX, double newY, double newZ) {
-        Box box2 = this.player.getBoundingBox().offset(newX - this.player.getX(), newY - this.player.getY(), newZ - this.player.getZ());
-        Iterable<VoxelShape> iterable = world.getCollisions(this.player, box2.contract(1.0E-5F), box.getHorizontalCenter());
+    private boolean isEntityNotCollidingWithBlocks(WorldView world, Entity entity, Box box, double newX, double newY, double newZ) {
+        Box box2 = entity.getBoundingBox().offset(newX - entity.getX(), newY - entity.getY(), newZ - entity.getZ());
+        Iterable<VoxelShape> iterable = world.getCollisions(entity, box2.contract(1.0E-5F), box.getHorizontalCenter());
         VoxelShape voxelShape = VoxelShapes.cuboid(box.contract(1.0E-5F));
 
         for (VoxelShape voxelShape2 : iterable) {

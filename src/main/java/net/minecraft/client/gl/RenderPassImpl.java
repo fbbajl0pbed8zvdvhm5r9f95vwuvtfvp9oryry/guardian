@@ -29,7 +29,7 @@ public class RenderPassImpl implements RenderPass {
     @Nullable
     protected GpuBuffer indexBuffer;
     protected VertexFormat.IndexType indexType = VertexFormat.IndexType.INT;
-    private final RenderPassImpl.ScissorState scissorState = new RenderPassImpl.ScissorState();
+    private final ScissorState scissorState = new ScissorState();
     protected final HashMap<String, GpuBufferSlice> simpleUniforms = new HashMap<>();
     protected final HashMap<String, GpuTextureView> samplerUniforms = new HashMap<>();
     protected final Set<String> setSimpleUniforms = new HashSet<>();
@@ -117,23 +117,23 @@ public class RenderPassImpl implements RenderPass {
     }
 
     public boolean isScissorEnabled() {
-        return this.scissorState.enabled;
+        return this.scissorState.method_72091();
     }
 
     public int getScissorX() {
-        return this.scissorState.x;
+        return this.scissorState.method_72092();
     }
 
     public int getScissorY() {
-        return this.scissorState.y;
+        return this.scissorState.method_72093();
     }
 
     public int getScissorWidth() {
-        return this.scissorState.width;
+        return this.scissorState.method_72094();
     }
 
     public int getScissorHeight() {
-        return this.scissorState.height;
+        return this.scissorState.method_72095();
     }
 
     @Override
@@ -161,17 +161,18 @@ public class RenderPassImpl implements RenderPass {
     }
 
     @Override
-    public void drawMultipleIndexed(
-        Collection<RenderPass.RenderObject> objects,
+    public <T> void drawMultipleIndexed(
+        Collection<RenderPass.RenderObject<T>> objects,
         @Nullable GpuBuffer buffer,
         @Nullable VertexFormat.IndexType indexType,
-        Collection<String> validationSkippedUniforms
+        Collection<String> validationSkippedUniforms,
+        T object
     ) {
         if (this.closed) {
             throw new IllegalStateException("Can't use a closed render pass");
         }
 
-        this.resourceManager.drawObjectsWithRenderPass(this, objects, buffer, indexType, validationSkippedUniforms);
+        this.resourceManager.drawObjectsWithRenderPass(this, objects, buffer, indexType, validationSkippedUniforms, object);
     }
 
     @Override
@@ -192,27 +193,6 @@ public class RenderPassImpl implements RenderPass {
 
             this.closed = true;
             this.resourceManager.closePass();
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    static class ScissorState {
-        boolean enabled;
-        int x;
-        int y;
-        int width;
-        int height;
-
-        public void enable(int x, int y, int width, int height) {
-            this.enabled = true;
-            this.x = x;
-            this.y = y;
-            this.width = width;
-            this.height = height;
-        }
-
-        public void disable() {
-            this.enabled = false;
         }
     }
 }

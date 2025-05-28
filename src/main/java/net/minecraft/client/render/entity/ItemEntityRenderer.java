@@ -41,16 +41,10 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRen
         itemEntityRenderState.update(itemEntity, itemEntity.getStack(), this.itemModelManager);
     }
 
-    private static Box getBoundingBox(ItemRenderState state) {
-        Box.Builder builder = new Box.Builder();
-        state.load(builder::encompass);
-        return builder.build();
-    }
-
     public void render(ItemEntityRenderState itemEntityRenderState, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {
         if (!itemEntityRenderState.itemRenderState.isEmpty()) {
             matrixStack.push();
-            Box box = getBoundingBox(itemEntityRenderState.itemRenderState);
+            Box box = itemEntityRenderState.itemRenderState.getModelBoundingBox();
             float f = -((float)box.minY) + 0.0625F;
             float g = MathHelper.sin(itemEntityRenderState.age / 10.0F + itemEntityRenderState.uniqueOffset) * 0.1F + 0.1F;
             matrixStack.translate(0.0F, g + f, 0.0F);
@@ -63,7 +57,7 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRen
     }
 
     public static void render(MatrixStack matrices, VertexConsumerProvider provider, int light, ItemStackEntityRenderState state, Random random) {
-        renderStack(matrices, provider, light, state, random, getBoundingBox(state.itemRenderState));
+        renderStack(matrices, provider, light, state, random, state.itemRenderState.getModelBoundingBox());
     }
 
     public static void renderStack(

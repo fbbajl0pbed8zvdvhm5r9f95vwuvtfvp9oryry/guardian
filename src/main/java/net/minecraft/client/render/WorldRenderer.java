@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.VertexFormat;
@@ -17,17 +16,17 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectMap.Entry;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectListIterator;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
-import java.util.OptionalDouble;
-import java.util.OptionalInt;
 import java.util.Set;
 import java.util.SortedSet;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11532;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.block.entity.BlockEntity;
@@ -84,13 +83,13 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.util.profiler.Profilers;
-import net.minecraft.util.profiler.ScopedProfiler;
 import net.minecraft.world.BlockRenderView;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.LightType;
 import net.minecraft.world.tick.TickManager;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
+import org.joml.Matrix4fc;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 import org.slf4j.Logger;
@@ -563,30 +562,8 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 double e = vec3d.getY();
                 double g = vec3d.getZ();
                 profiler.push("terrain");
-                List<DynamicUniforms.UniformValue> list = new ArrayList<>();
-                ObjectListIterator<ChunkBuilder.BuiltChunk> objectListIterator = this.builtChunks.listIterator(0);
-                Vector4f vector4f = new Vector4f(1.0F, 1.0F, 1.0F, 1.0F);
-                Matrix4f matrix4f2 = new Matrix4f();
-
-                while (objectListIterator.hasNext()) {
-                    ChunkBuilder.BuiltChunk builtChunk = objectListIterator.next();
-                    BlockPos blockPos = builtChunk.getOrigin();
-                    list.add(
-                        new DynamicUniforms.UniformValue(
-                            positionMatrix,
-                            vector4f,
-                            new Vector3f((float)(blockPos.getX() - d), (float)(blockPos.getY() - e), (float)(blockPos.getZ() - g)),
-                            matrix4f2,
-                            1.0F
-                        )
-                    );
-                    builtChunk.setRenderIndex(list.size() - 1);
-                }
-
-                GpuBufferSlice[] gpuBufferSlices = RenderSystem.getDynamicUniforms().writeAll(list.toArray(new DynamicUniforms.UniformValue[0]));
-                this.renderLayer(BlockRenderLayer.SOLID, gpuBufferSlices);
-                this.renderLayer(BlockRenderLayer.CUTOUT_MIPPED, gpuBufferSlices);
-                this.renderLayer(BlockRenderLayer.CUTOUT, gpuBufferSlices);
+                class_11532 record = this.method_72157(positionMatrix, d, e, g);
+                record.method_72170(BlockRenderLayerGroup.OPAQUE);
                 this.client.gameRenderer.getDiffuseLighting().setShaderLights(DiffuseLighting.Type.LEVEL);
                 if (handle3 != null) {
                     handle3.get().copyDepthFrom(this.client.getFramebuffer());
@@ -647,9 +624,9 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 }
 
                 profiler.swap("translucent");
-                this.renderLayer(BlockRenderLayer.TRANSLUCENT, gpuBufferSlices);
+                record.method_72170(BlockRenderLayerGroup.TRANSLUCENT);
                 profiler.swap("string");
-                this.renderLayer(BlockRenderLayer.TRIPWIRE, gpuBufferSlices);
+                record.method_72170(BlockRenderLayerGroup.TRIPWIRE);
                 if (renderBlockOutline) {
                     this.renderTargetBlockOutline(camera, immediate, matrixStack, true);
                 }
@@ -962,71 +939,69 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         }
     }
 
-    private void renderLayer(BlockRenderLayer layer, GpuBufferSlice[] gpuBufferSlices) {
-        RenderSystem.assertOnRenderThread();
-        ScopedProfiler scopedProfiler = Profilers.get().scoped(() -> "render_" + layer.getName());
-        boolean bl = layer != BlockRenderLayer.TRANSLUCENT;
-        ObjectListIterator<ChunkBuilder.BuiltChunk> objectListIterator = this.builtChunks.listIterator(bl ? 0 : this.builtChunks.size());
-        RenderPipeline renderPipeline = layer.getPipeline();
-        ArrayList<RenderPass.RenderObject> arrayList = new ArrayList<>();
-        RenderSystem.ShapeIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(renderPipeline.getVertexFormatMode());
+    private class_11532 method_72157(Matrix4fc matrix4fc, double d, double e, double f) {
+        ObjectListIterator<ChunkBuilder.BuiltChunk> objectListIterator = this.builtChunks.listIterator(0);
+        EnumMap<BlockRenderLayer, List<RenderPass.RenderObject<GpuBufferSlice[]>>> enumMap = new EnumMap<>(BlockRenderLayer.class);
         int i = 0;
 
-        while (bl ? objectListIterator.hasNext() : objectListIterator.hasPrevious()) {
-            ChunkBuilder.BuiltChunk builtChunk = bl ? objectListIterator.next() : objectListIterator.previous();
+        for (BlockRenderLayer blockRenderLayer : BlockRenderLayer.values()) {
+            enumMap.put(blockRenderLayer, new ArrayList<>());
+        }
+
+        List<DynamicUniforms.UniformValue> list = new ArrayList<>();
+        Vector4f vector4f = new Vector4f(1.0F, 1.0F, 1.0F, 1.0F);
+        Matrix4f matrix4f = new Matrix4f();
+
+        while (objectListIterator.hasNext()) {
+            ChunkBuilder.BuiltChunk builtChunk = objectListIterator.next();
             AbstractChunkRenderData abstractChunkRenderData = builtChunk.getCurrentRenderData();
-            Buffers buffers = abstractChunkRenderData.getBuffersForLayer(layer);
-            if (buffers != null) {
-                GpuBuffer gpuBuffer;
-                VertexFormat.IndexType indexType;
-                if (buffers.getIndexBuffer() == null) {
-                    if (buffers.getIndexCount() > i) {
-                        i = buffers.getIndexCount();
+
+            for (BlockRenderLayer blockRenderLayer2 : BlockRenderLayer.values()) {
+                Buffers buffers = abstractChunkRenderData.getBuffersForLayer(blockRenderLayer2);
+                if (buffers != null) {
+                    GpuBuffer gpuBuffer;
+                    VertexFormat.IndexType indexType;
+                    if (buffers.getIndexBuffer() == null) {
+                        if (buffers.getIndexCount() > i) {
+                            i = buffers.getIndexCount();
+                        }
+
+                        gpuBuffer = null;
+                        indexType = null;
+                    } else {
+                        gpuBuffer = buffers.getIndexBuffer();
+                        indexType = buffers.getIndexType();
                     }
 
-                    gpuBuffer = null;
-                    indexType = null;
-                } else {
-                    gpuBuffer = buffers.getIndexBuffer();
-                    indexType = buffers.getIndexType();
+                    BlockPos blockPos = builtChunk.getOrigin();
+                    int j = list.size();
+                    list.add(
+                        new DynamicUniforms.UniformValue(
+                            matrix4fc,
+                            vector4f,
+                            new Vector3f((float)(blockPos.getX() - d), (float)(blockPos.getY() - e), (float)(blockPos.getZ() - f)),
+                            matrix4f,
+                            1.0F
+                        )
+                    );
+                    enumMap.get(blockRenderLayer2)
+                        .add(
+                            new RenderPass.RenderObject<>(
+                                0,
+                                buffers.getVertexBuffer(),
+                                gpuBuffer,
+                                indexType,
+                                0,
+                                buffers.getIndexCount(),
+                                (gpuBufferSlicesx, uniformUploader) -> uniformUploader.upload("DynamicTransforms", gpuBufferSlicesx[j])
+                            )
+                        );
                 }
-
-                GpuBufferSlice gpuBufferSlice = gpuBufferSlices[builtChunk.getRenderIndex()];
-                arrayList.add(
-                    new RenderPass.RenderObject(
-                        0,
-                        buffers.getVertexBuffer(),
-                        gpuBuffer,
-                        indexType,
-                        0,
-                        buffers.getIndexCount(),
-                        worldRenderer -> worldRenderer.upload("DynamicTransforms", gpuBufferSlice)
-                    )
-                );
             }
         }
 
-        GpuBuffer gpuBuffer3 = i == 0 ? null : shapeIndexBuffer.getIndexBuffer(i);
-        VertexFormat.IndexType indexType3 = i == 0 ? null : shapeIndexBuffer.getIndexType();
-        Framebuffer framebuffer = layer.getFramebuffer();
-
-        try (RenderPass renderPass = RenderSystem.getDevice()
-                .createCommandEncoder()
-                .createRenderPass(
-                    () -> "Section layers for " + layer.getName(),
-                    framebuffer.getColorAttachmentView(),
-                    OptionalInt.empty(),
-                    framebuffer.getDepthAttachmentView(),
-                    OptionalDouble.empty()
-                )) {
-            renderPass.setPipeline(renderPipeline);
-            RenderSystem.bindDefaultUniforms(renderPass);
-            renderPass.bindSampler("Sampler0", layer.getTextureView());
-            renderPass.bindSampler("Sampler2", this.client.gameRenderer.getLightmapTextureManager().getGlTextureView());
-            renderPass.drawMultipleIndexed(arrayList, gpuBuffer3, indexType3, List.of("DynamicTransforms"));
-        }
-
-        scopedProfiler.close();
+        GpuBufferSlice[] gpuBufferSlices = RenderSystem.getDynamicUniforms().writeAll(list.toArray(new DynamicUniforms.UniformValue[0]));
+        return new class_11532(enumMap, i, gpuBufferSlices);
     }
 
     public void rotate() {

@@ -108,7 +108,7 @@ public class LecternScreen extends BookScreen implements ScreenHandlerProvider<L
     }
 
     @Override
-    protected void closeScreen() {
+    protected void method_72151() {
         this.client.player.closeHandledScreen();
     }
 }

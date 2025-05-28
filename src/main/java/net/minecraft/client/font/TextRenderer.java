@@ -267,6 +267,10 @@ public class TextRenderer {
         return Language.getInstance().reorder(this.handler.wrapLines(text, width, Style.EMPTY));
     }
 
+    public List<StringVisitable> wrapLinesWithoutLanguage(StringVisitable text, int width) {
+        return this.handler.wrapLines(text, width, Style.EMPTY);
+    }
+
     /**
      * Checks if the currently set language uses right to left writing.
      */
@@ -287,12 +291,12 @@ public class TextRenderer {
         float y;
         private float minX = Float.MAX_VALUE;
         private float minY = Float.MAX_VALUE;
-        private float maxX = Float.MIN_VALUE;
-        private float maxY = Float.MIN_VALUE;
+        private float maxX = -Float.MAX_VALUE;
+        private float maxY = -Float.MAX_VALUE;
         private float minBackgroundX = Float.MAX_VALUE;
         private float minBackgroundY = Float.MAX_VALUE;
-        private float maxBackgroundX = Float.MIN_VALUE;
-        private float maxBackgroundY = Float.MIN_VALUE;
+        private float maxBackgroundX = -Float.MAX_VALUE;
+        private float maxBackgroundY = -Float.MAX_VALUE;
         final List<BakedGlyph.DrawnGlyph> drawnGlyphs = new ArrayList<>();
         @Nullable
         private List<BakedGlyph.Rectangle> rectangles;
@@ -307,6 +311,7 @@ public class TextRenderer {
             this.shadow = shadow;
             this.color = color;
             this.backgroundColor = backgroundColor;
+            this.updateBackgroundBounds(x, y, 0.0F);
         }
 
         private void updateTextBounds(float minX, float minY, float maxX, float maxY) {

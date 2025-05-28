@@ -586,7 +586,7 @@ public class ClientPlayerEntity extends AbstractClientPlayerEntity {
 
     @Override
     public void openDialog(RegistryEntry<Dialog> dialog) {
-        this.networkHandler.showDialog(dialog);
+        this.networkHandler.showDialog(dialog, this.client.currentScreen);
     }
 
     @Override

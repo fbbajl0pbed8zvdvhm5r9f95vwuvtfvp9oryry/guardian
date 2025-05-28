@@ -365,14 +365,13 @@ public class ServerPlayerEntity extends PlayerEntity {
     public boolean notInAnyWorld;
 
     public ServerPlayerEntity(MinecraftServer server, ServerWorld world, GameProfile profile, SyncedClientOptions clientOptions) {
-        super(world, world.getSpawnPos(), world.getSpawnAngle(), profile);
+        super(world, profile);
         this.textStream = server.createFilterer(this);
         this.interactionManager = server.getPlayerInteractionManager(this);
         this.recipeBook = new ServerRecipeBook((key, adder) -> server.getRecipeManager().forEachRecipeDisplay(key, adder));
         this.server = server;
         this.statHandler = server.getPlayerManager().createStatHandler(this);
         this.advancementTracker = server.getPlayerManager().getAdvancementTracker(this);
-        this.refreshPositionAndAngles(this.getWorldSpawnPos(world, world.getSpawnPos()).toBottomCenterPos(), 0.0F, 0.0F);
         this.setClientOptions(clientOptions);
         this.field_49777 = null;
     }

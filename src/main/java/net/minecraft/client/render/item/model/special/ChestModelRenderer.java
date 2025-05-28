@@ -3,6 +3,7 @@ package net.minecraft.client.render.item.model.special;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.RenderLayer;
@@ -16,6 +17,7 @@ import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.util.Identifier;
+import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class ChestModelRenderer implements SimpleSpecialModelRenderer {
@@ -38,6 +40,13 @@ public class ChestModelRenderer implements SimpleSpecialModelRenderer {
         VertexConsumer vertexConsumer = this.textureId.getVertexConsumer(vertexConsumers, RenderLayer::getEntitySolid);
         this.model.setLockAndLidPitch(this.openness);
         this.model.render(matrices, vertexConsumer, light, overlay);
+    }
+
+    @Override
+    public void collectVertices(Set<Vector3f> vertices) {
+        MatrixStack matrixStack = new MatrixStack();
+        this.model.setLockAndLidPitch(this.openness);
+        this.model.getRootPart().collectVertices(matrixStack, vertices);
     }
 
     @Environment(EnvType.CLIENT)

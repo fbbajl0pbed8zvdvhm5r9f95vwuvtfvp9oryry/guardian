@@ -137,6 +137,20 @@ public final class ModelPart {
         this.setAngles(vector3f.x, vector3f.y, vector3f.z);
     }
 
+    public void collectVertices(MatrixStack matrices, Set<Vector3f> vertices) {
+        this.forEachCuboid(matrices, (matrix, path, index, cuboid) -> {
+            for (ModelPart.Quad quad : cuboid.sides) {
+                for (ModelPart.Vertex vertex : quad.vertices()) {
+                    float f = vertex.pos().x() / 16.0F;
+                    float g = vertex.pos().y() / 16.0F;
+                    float h = vertex.pos().z() / 16.0F;
+                    Vector3f vector3f = matrix.getPositionMatrix().transformPosition(f, g, h, new Vector3f());
+                    vertices.add(vector3f);
+                }
+            }
+        });
+    }
+
     public void forEachCuboid(MatrixStack matrices, ModelPart.CuboidConsumer consumer) {
         this.forEachCuboid(matrices, consumer, "");
     }
@@ -249,7 +263,7 @@ public final class ModelPart {
             boolean mirror,
             float textureWidth,
             float textureHeight,
-            Set<Direction> set
+            Set<Direction> sides
         ) {
             this.minX = x;
             this.minY = y;
@@ -257,7 +271,7 @@ public final class ModelPart {
             this.maxX = x + sizeX;
             this.maxY = y + sizeY;
             this.maxZ = z + sizeZ;
-            this.sides = new ModelPart.Quad[set.size()];
+            this.sides = new ModelPart.Quad[sides.size()];
             float f = x + sizeX;
             float g = y + sizeY;
             float h = z + sizeZ;
@@ -291,37 +305,37 @@ public final class ModelPart {
             float q = v + sizeZ;
             float r = v + sizeZ + sizeY;
             int s = 0;
-            if (set.contains(Direction.DOWN)) {
+            if (sides.contains(Direction.DOWN)) {
                 this.sides[s++] = new ModelPart.Quad(
                     new ModelPart.Vertex[]{vertex6, vertex5, vertex, vertex2}, k, p, l, q, textureWidth, textureHeight, mirror, Direction.DOWN
                 );
             }
 
-            if (set.contains(Direction.UP)) {
+            if (sides.contains(Direction.UP)) {
                 this.sides[s++] = new ModelPart.Quad(
                     new ModelPart.Vertex[]{vertex3, vertex4, vertex8, vertex7}, l, q, m, p, textureWidth, textureHeight, mirror, Direction.UP
                 );
             }
 
-            if (set.contains(Direction.WEST)) {
+            if (sides.contains(Direction.WEST)) {
                 this.sides[s++] = new ModelPart.Quad(
                     new ModelPart.Vertex[]{vertex, vertex5, vertex8, vertex4}, j, q, k, r, textureWidth, textureHeight, mirror, Direction.WEST
                 );
             }
 
-            if (set.contains(Direction.NORTH)) {
+            if (sides.contains(Direction.NORTH)) {
                 this.sides[s++] = new ModelPart.Quad(
                     new ModelPart.Vertex[]{vertex2, vertex, vertex4, vertex3}, k, q, l, r, textureWidth, textureHeight, mirror, Direction.NORTH
                 );
             }
 
-            if (set.contains(Direction.EAST)) {
+            if (sides.contains(Direction.EAST)) {
                 this.sides[s++] = new ModelPart.Quad(
                     new ModelPart.Vertex[]{vertex6, vertex2, vertex3, vertex7}, l, q, n, r, textureWidth, textureHeight, mirror, Direction.EAST
                 );
             }
 
-            if (set.contains(Direction.SOUTH)) {
+            if (sides.contains(Direction.SOUTH)) {
                 this.sides[s] = new ModelPart.Quad(
                     new ModelPart.Vertex[]{vertex5, vertex6, vertex7, vertex8}, n, q, o, r, textureWidth, textureHeight, mirror, Direction.SOUTH
                 );

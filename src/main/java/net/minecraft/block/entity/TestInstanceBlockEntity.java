@@ -232,7 +232,9 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeamEmitter,
         }
 
         if (this.world instanceof ServerWorld serverWorld) {
-            StructureBlockBlockEntity.saveStructure(serverWorld, optional2.get(), this.getStructurePos(), this.getSize(), this.shouldIgnoreEntities(), "", true);
+            StructureBlockBlockEntity.saveStructure(
+                serverWorld, optional2.get(), this.getStructurePos(), this.getSize(), this.shouldIgnoreEntities(), "", true, List.of(Blocks.AIR)
+            );
         }
 
         return optional2;

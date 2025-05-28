@@ -23,7 +23,7 @@ import java.util.Collections;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.Map.Entry;
-import java.util.function.Consumer;
+import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -762,19 +762,20 @@ public class GlCommandEncoder implements CommandEncoder {
         }
     }
 
-    protected void drawObjectsWithRenderPass(
+    protected <T> void drawObjectsWithRenderPass(
         RenderPassImpl pass,
-        Collection<RenderPass.RenderObject> objects,
+        Collection<RenderPass.RenderObject<T>> objects,
         @Nullable GpuBuffer indexBuffer,
         @Nullable VertexFormat.IndexType indexType,
-        Collection<String> validationSkippedUniforms
+        Collection<String> validationSkippedUniforms,
+        T object
     ) {
         if (this.setupRenderPass(pass, validationSkippedUniforms)) {
             if (indexType == null) {
                 indexType = VertexFormat.IndexType.SHORT;
             }
 
-            for (RenderPass.RenderObject renderObject : objects) {
+            for (RenderPass.RenderObject<T> renderObject : objects) {
                 VertexFormat.IndexType indexType2 = renderObject.indexType() == null ? indexType : renderObject.indexType();
                 pass.setIndexBuffer(renderObject.indexBuffer() == null ? indexBuffer : renderObject.indexBuffer(), indexType2);
                 pass.setVertexBuffer(renderObject.slot(), renderObject.vertexBuffer());
@@ -796,9 +797,10 @@ public class GlCommandEncoder implements CommandEncoder {
                     }
                 }
 
-                Consumer<RenderPass.UniformUploader> consumer = renderObject.uniformUploaderConsumer();
-                if (consumer != null) {
-                    consumer.accept(
+                BiConsumer<T, RenderPass.UniformUploader> biConsumer = renderObject.uniformUploaderConsumer();
+                if (biConsumer != null) {
+                    biConsumer.accept(
+                        object,
                         (name, gpuBufferSlice) -> {
                             if (pass.pipeline.program().getUniform(name) instanceof GlUniform.UniformBuffer(int j)) {
                                 GL32.glBindBufferRange(

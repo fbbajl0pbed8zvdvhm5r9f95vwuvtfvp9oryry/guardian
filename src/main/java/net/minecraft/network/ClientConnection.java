@@ -339,16 +339,16 @@ public class ClientConnection extends SimpleChannelInboundHandler<Packet<?>> {
         this.send(packet, null);
     }
 
-    public void send(Packet<?> packet, @Nullable PacketCallbacks callbacks) {
-        this.send(packet, callbacks, true);
+    public void send(Packet<?> packet, @Nullable ChannelFutureListener channelFutureListener) {
+        this.send(packet, channelFutureListener, true);
     }
 
-    public void send(Packet<?> packet, @Nullable PacketCallbacks callbacks, boolean flush) {
+    public void send(Packet<?> packet, @Nullable ChannelFutureListener channelFutureListener, boolean flush) {
         if (this.isOpen()) {
             this.handleQueuedTasks();
-            this.sendImmediately(packet, callbacks, flush);
+            this.sendImmediately(packet, channelFutureListener, flush);
         } else {
-            this.queuedTasks.add(connection -> connection.sendImmediately(packet, callbacks, flush));
+            this.queuedTasks.add(connection -> connection.sendImmediately(packet, channelFutureListener, flush));
         }
     }
 
@@ -361,32 +361,24 @@ public class ClientConnection extends SimpleChannelInboundHandler<Packet<?>> {
         }
     }
 
-    private void sendImmediately(Packet<?> packet, @Nullable PacketCallbacks callbacks, boolean flush) {
+    private void sendImmediately(Packet<?> packet, @Nullable ChannelFutureListener channelFutureListener, boolean flush) {
         this.packetsSentCounter++;
         if (this.channel.eventLoop().inEventLoop()) {
-            this.sendInternal(packet, callbacks, flush);
+            this.sendInternal(packet, channelFutureListener, flush);
         } else {
-            this.channel.eventLoop().execute(() -> this.sendInternal(packet, callbacks, flush));
+            this.channel.eventLoop().execute(() -> this.sendInternal(packet, channelFutureListener, flush));
         }
     }
 
-    private void sendInternal(Packet<?> packet, @Nullable PacketCallbacks callbacks, boolean flush) {
-        ChannelFuture channelFuture = flush ? this.channel.writeAndFlush(packet) : this.channel.write(packet);
-        if (callbacks != null) {
-            channelFuture.addListener(future -> {
-                if (future.isSuccess()) {
-                    callbacks.onSuccess();
-                } else {
-                    Packet<?> packetx = callbacks.getFailurePacket();
-                    if (packetx != null) {
-                        ChannelFuture channelFuturex = this.channel.writeAndFlush(packetx);
-                        channelFuturex.addListener(ChannelFutureListener.FIRE_EXCEPTION_ON_FAILURE);
-                    }
-                }
-            });
+    private void sendInternal(Packet<?> packet, @Nullable ChannelFutureListener channelFutureListener, boolean flush) {
+        if (channelFutureListener != null) {
+            ChannelFuture channelFuture = flush ? this.channel.writeAndFlush(packet) : this.channel.write(packet);
+            channelFuture.addListener(channelFutureListener);
+        } else if (flush) {
+            this.channel.writeAndFlush(packet, this.channel.voidPromise());
+        } else {
+            this.channel.write(packet, this.channel.voidPromise());
         }
-
-        channelFuture.addListener(ChannelFutureListener.FIRE_EXCEPTION_ON_FAILURE);
     }
 
     public void flush() {

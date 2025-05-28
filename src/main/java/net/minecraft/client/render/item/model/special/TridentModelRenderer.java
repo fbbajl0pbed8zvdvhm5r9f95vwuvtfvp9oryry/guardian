@@ -1,6 +1,7 @@
 package net.minecraft.client.render.item.model.special;
 
 import com.mojang.serialization.MapCodec;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.VertexConsumer;
@@ -11,6 +12,7 @@ import net.minecraft.client.render.entity.model.TridentEntityModel;
 import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemDisplayContext;
+import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class TridentModelRenderer implements SimpleSpecialModelRenderer {
@@ -27,6 +29,13 @@ public class TridentModelRenderer implements SimpleSpecialModelRenderer {
         VertexConsumer vertexConsumer = ItemRenderer.getItemGlintConsumer(vertexConsumers, this.model.getLayer(TridentEntityModel.TEXTURE), false, glint);
         this.model.render(matrices, vertexConsumer, light, overlay);
         matrices.pop();
+    }
+
+    @Override
+    public void collectVertices(Set<Vector3f> vertices) {
+        MatrixStack matrixStack = new MatrixStack();
+        matrixStack.scale(1.0F, -1.0F, -1.0F);
+        this.model.getRootPart().collectVertices(matrixStack, vertices);
     }
 
     @Environment(EnvType.CLIENT)

@@ -27,7 +27,7 @@ import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
 public class SignBlockEntityRenderer extends AbstractSignBlockEntityRenderer {
-    private static final float SCALE = 0.6666667F;
+    public static final float SCALE = 0.6666667F;
     private static final Vec3d TEXT_OFFSET = new Vec3d(0.0, 0.33333334F, 0.046666667F);
     private final Map<WoodType, SignBlockEntityRenderer.SignModelPair> typeToModelPair;
 
@@ -85,11 +85,15 @@ public class SignBlockEntityRenderer extends AbstractSignBlockEntityRenderer {
 
     public static void renderAsItem(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay, Model model, SpriteIdentifier texture) {
         matrices.push();
-        setAngles(matrices, 0.0F);
-        matrices.scale(0.6666667F, -0.6666667F, -0.6666667F);
+        setTransformsForItem(matrices);
         VertexConsumer vertexConsumer = texture.getVertexConsumer(vertexConsumers, model::getLayer);
         model.render(matrices, vertexConsumer, light, overlay);
         matrices.pop();
+    }
+
+    public static void setTransformsForItem(MatrixStack matrices) {
+        setAngles(matrices, 0.0F);
+        matrices.scale(0.6666667F, -0.6666667F, -0.6666667F);
     }
 
     public static Model createSignModel(LoadedEntityModels models, WoodType type, boolean standing) {

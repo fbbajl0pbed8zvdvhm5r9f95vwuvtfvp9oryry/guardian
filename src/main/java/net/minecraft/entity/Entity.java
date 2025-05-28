@@ -409,7 +409,7 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
     @Nullable
     private BlockState stateAtPos = null;
     public static final int MAX_QUEUED_COLLISION_CHECKS = 100;
-    private final ArrayDeque<List<Entity.QueuedCollisionCheck>> queuedCollisionChecks = new ArrayDeque<>(100);
+    private final ArrayDeque<Entity.QueuedCollisionCheck> queuedCollisionChecks = new ArrayDeque<>(100);
     private final List<Entity.QueuedCollisionCheck> currentlyCheckedCollisions = new ObjectArrayList<>();
     private final LongSet collidedBlockPositions = new LongOpenHashSet();
     private final EntityCollisionHandler.Impl collisionHandler = new EntityCollisionHandler.Impl();
@@ -1003,19 +1003,9 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
                 }
 
                 Vec3d vec3d2 = this.getPos();
-                List<Entity.QueuedCollisionCheck> list = new ObjectArrayList<>();
-
-                for (Direction.Axis axis : getAxisCheckOrder(vec3d)) {
-                    double e = vec3d.getComponentAlongAxis(axis);
-                    if (e != 0.0) {
-                        Vec3d vec3d3 = vec3d2.offset(axis.getPositiveDirection(), e);
-                        list.add(new Entity.QueuedCollisionCheck(vec3d2, vec3d3));
-                        vec3d2 = vec3d3;
-                    }
-                }
-
-                this.addQueuedCollisionChecks(list);
-                this.setPosition(vec3d2);
+                Vec3d vec3d3 = vec3d2.add(vec3d);
+                this.addQueuedCollisionChecks(new Entity.QueuedCollisionCheck(vec3d2, vec3d3, true));
+                this.setPosition(vec3d3);
             }
 
             profiler.pop();
@@ -1105,23 +1095,26 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
 
     protected void tickBlockCollision() {
         this.currentlyCheckedCollisions.clear();
-        this.queuedCollisionChecks.forEach(this.currentlyCheckedCollisions::addAll);
+        this.currentlyCheckedCollisions.addAll(this.queuedCollisionChecks);
         this.queuedCollisionChecks.clear();
         if (this.currentlyCheckedCollisions.isEmpty()) {
-            this.currentlyCheckedCollisions.add(new Entity.QueuedCollisionCheck(this.getLastRenderPos(), this.getPos()));
+            this.currentlyCheckedCollisions.add(new Entity.QueuedCollisionCheck(this.getLastRenderPos(), this.getPos(), false));
         } else if (this.currentlyCheckedCollisions.getLast().to.squaredDistanceTo(this.getPos()) > 9.9999994E-11F) {
-            this.currentlyCheckedCollisions.add(new Entity.QueuedCollisionCheck(this.currentlyCheckedCollisions.getLast().to, this.getPos()));
+            this.currentlyCheckedCollisions.add(new Entity.QueuedCollisionCheck(this.currentlyCheckedCollisions.getLast().to, this.getPos(), false));
         }
 
         this.tickBlockCollisions(this.currentlyCheckedCollisions);
     }
 
-    private void addQueuedCollisionChecks(List<Entity.QueuedCollisionCheck> queuedCollisionChecks) {
+    private void addQueuedCollisionChecks(Entity.QueuedCollisionCheck queuedCollisionCheck) {
         if (this.queuedCollisionChecks.size() >= 100) {
-            throw new IllegalStateException("Too many movements of entity in one tick");
+            Entity.QueuedCollisionCheck queuedCollisionCheck2 = this.queuedCollisionChecks.removeFirst();
+            Entity.QueuedCollisionCheck queuedCollisionCheck3 = this.queuedCollisionChecks.removeFirst();
+            Entity.QueuedCollisionCheck queuedCollisionCheck4 = new Entity.QueuedCollisionCheck(queuedCollisionCheck2.from(), queuedCollisionCheck3.to(), false);
+            this.queuedCollisionChecks.addFirst(queuedCollisionCheck4);
         }
 
-        this.queuedCollisionChecks.add(queuedCollisionChecks);
+        this.queuedCollisionChecks.add(queuedCollisionCheck);
     }
 
     public void popQueuedCollisionCheck() {
@@ -1135,7 +1128,7 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
     }
 
     public void tickBlockCollision(Vec3d lastRenderPos, Vec3d pos) {
-        this.tickBlockCollisions(List.of(new Entity.QueuedCollisionCheck(lastRenderPos, pos)));
+        this.tickBlockCollisions(List.of(new Entity.QueuedCollisionCheck(lastRenderPos, pos, false)));
     }
 
     private void tickBlockCollisions(List<Entity.QueuedCollisionCheck> checks) {
@@ -1149,7 +1142,7 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
             boolean bl = this.isOnFire();
             boolean bl2 = this.shouldEscapePowderSnow();
             int i = this.getFireTicks();
-            this.checkBlockCollision(checks, this.collisionHandler);
+            this.checkBlockCollisions(checks, this.collisionHandler);
             this.collisionHandler.runCallbacks(this);
             if (this.isBeingRainedOn()) {
                 this.extinguish();
@@ -1463,57 +1456,78 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
         return SoundEvents.ENTITY_GENERIC_SPLASH;
     }
 
-    private void checkBlockCollision(List<Entity.QueuedCollisionCheck> queuedCollisionChecks, EntityCollisionHandler.Impl collisionHandler) {
+    private void checkBlockCollisions(List<Entity.QueuedCollisionCheck> queuedCollisionChecks, EntityCollisionHandler.Impl collisionHandler) {
         if (this.shouldTickBlockCollision()) {
             LongSet longSet = this.collidedBlockPositions;
 
             for (Entity.QueuedCollisionCheck queuedCollisionCheck : queuedCollisionChecks) {
-                Vec3d vec3d = queuedCollisionCheck.from();
-                Vec3d vec3d2 = queuedCollisionCheck.to();
-                Box box = this.calculateDefaultBoundingBox(vec3d2).contract(1.0E-5F);
-                BlockView.collectCollisionsBetween(vec3d, vec3d2, box, (pos, version) -> {
-                    if (!this.isAlive()) {
-                        return false;
-                    }
+                if (queuedCollisionCheck.axisIndependant) {
+                    Vec3d vec3d = queuedCollisionCheck.from;
+                    Vec3d vec3d2 = queuedCollisionCheck.to().subtract(queuedCollisionCheck.from());
 
-                    BlockState blockState = this.getWorld().getBlockState(pos);
-                    if (blockState.isAir()) {
-                        return true;
-                    }
-
-                    if (!longSet.add(pos.asLong())) {
-                        return true;
-                    }
-
-                    VoxelShape voxelShape = blockState.getInsideCollisionShape(this.getWorld(), pos, this);
-                    boolean bl = voxelShape == VoxelShapes.fullCube() || this.collides(vec3d, vec3d2, voxelShape.offset(new Vec3d(pos)).getBoundingBoxes());
-                    if (bl) {
-                        try {
-                            collisionHandler.updateIfNecessary(version);
-                            blockState.onEntityCollision(this.getWorld(), pos, this, collisionHandler);
-                            this.onBlockCollision(blockState);
-                        } catch (Throwable throwable) {
-                            CrashReport crashReport = CrashReport.create(throwable, "Colliding entity with block");
-                            CrashReportSection crashReportSection = crashReport.addElement("Block being collided with");
-                            CrashReportSection.addBlockInfo(crashReportSection, this.getWorld(), pos, blockState);
-                            CrashReportSection crashReportSection2 = crashReport.addElement("Entity being checked for collision");
-                            this.populateCrashReport(crashReportSection2);
-                            throw new CrashException(crashReport);
+                    for (Direction.Axis axis : getAxisCheckOrder(vec3d2)) {
+                        double d = vec3d2.getComponentAlongAxis(axis);
+                        if (d != 0.0) {
+                            Vec3d vec3d3 = vec3d.offset(axis.getPositiveDirection(), d);
+                            this.checkBlockCollision(vec3d, vec3d3, collisionHandler, longSet);
+                            vec3d = vec3d3;
                         }
                     }
-
-                    boolean bl2 = this.collidesWithFluid(blockState.getFluidState(), pos, vec3d, vec3d2);
-                    if (bl2) {
-                        collisionHandler.updateIfNecessary(version);
-                        blockState.getFluidState().onEntityCollision(this.getWorld(), pos, this, collisionHandler);
-                    }
-
-                    return true;
-                });
+                } else {
+                    this.checkBlockCollision(queuedCollisionCheck.from(), queuedCollisionCheck.to(), collisionHandler, longSet);
+                }
             }
 
             longSet.clear();
         }
+    }
+
+    private void checkBlockCollision(Vec3d from, Vec3d to, EntityCollisionHandler.Impl collisionHandler, LongSet collidedBlockPositions) {
+        Box box = this.calculateDefaultBoundingBox(to).contract(1.0E-5F);
+        BlockView.collectCollisionsBetween(from, to, box, (pos, version) -> {
+            if (!this.isAlive()) {
+                return false;
+            }
+
+            BlockState blockState = this.getWorld().getBlockState(pos);
+            if (blockState.isAir()) {
+                this.afterCollisionCheck(pos, false, false);
+                return true;
+            }
+
+            if (!collidedBlockPositions.add(pos.asLong())) {
+                return true;
+            }
+
+            VoxelShape voxelShape = blockState.getInsideCollisionShape(this.getWorld(), pos, this);
+            boolean bl = voxelShape == VoxelShapes.fullCube() || this.collides(from, to, voxelShape.offset(new Vec3d(pos)).getBoundingBoxes());
+            if (bl) {
+                try {
+                    collisionHandler.updateIfNecessary(version);
+                    blockState.onEntityCollision(this.getWorld(), pos, this, collisionHandler);
+                    this.onBlockCollision(blockState);
+                } catch (Throwable throwable) {
+                    CrashReport crashReport = CrashReport.create(throwable, "Colliding entity with block");
+                    CrashReportSection crashReportSection = crashReport.addElement("Block being collided with");
+                    CrashReportSection.addBlockInfo(crashReportSection, this.getWorld(), pos, blockState);
+                    CrashReportSection crashReportSection2 = crashReport.addElement("Entity being checked for collision");
+                    this.populateCrashReport(crashReportSection2);
+                    throw new CrashException(crashReport);
+                }
+            }
+
+            boolean bl2 = this.collidesWithFluid(blockState.getFluidState(), pos, from, to);
+            if (bl2) {
+                collisionHandler.updateIfNecessary(version);
+                blockState.getFluidState().onEntityCollision(this.getWorld(), pos, this, collisionHandler);
+            }
+
+            this.afterCollisionCheck(pos, bl, bl2);
+            return true;
+        });
+    }
+
+    private void afterCollisionCheck(BlockPos pos, boolean blockCollision, boolean fluidCollision) {
     }
 
     public boolean collidesWithFluid(FluidState state, BlockPos fluidPos, Vec3d oldPos, Vec3d newPos) {
@@ -2788,6 +2802,7 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
                 shears.damage(1, player, LivingEntity.getSlotForHand(hand));
                 Vec3d vec3d = this.dimensions.attachments().getPointOrDefault(EntityAttachmentType.PASSENGER);
                 entity.equipLootStack(equipmentSlot, ItemStack.EMPTY);
+                this.emitGameEvent(GameEvent.SHEAR, player);
                 this.playSoundIfNotSilent(equippableComponent.shearingSound().value());
                 if (this.getWorld() instanceof ServerWorld serverWorld) {
                     this.dropStack(serverWorld, itemStack, vec3d);
@@ -5755,7 +5770,7 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
         void accept(Entity entity, double x, double y, double z);
     }
 
-    record QueuedCollisionCheck(Vec3d from, Vec3d to) {
+    record QueuedCollisionCheck(Vec3d from, Vec3d to, boolean axisIndependant) {
     }
 
     /**

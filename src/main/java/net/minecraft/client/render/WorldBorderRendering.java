@@ -156,16 +156,16 @@ public class WorldBorderRendering {
                 renderPass.setIndexBuffer(gpuBuffer, this.indexBuffer.getIndexType());
                 renderPass.bindSampler("Sampler0", abstractTexture.getGlTextureView());
                 renderPass.setVertexBuffer(0, this.vertexBuffer);
-                ArrayList<RenderPass.RenderObject> arrayList = new ArrayList<>();
+                ArrayList<RenderPass.RenderObject<WorldBorderRendering>> arrayList = new ArrayList<>();
 
                 for (WorldBorder.DistanceFromCamera distanceFromCamera : border.calculateDistancesFromCamera(i, j)) {
                     if (distanceFromCamera.distance() < viewDistanceBlocks) {
                         int s = distanceFromCamera.direction().getHorizontalQuarterTurns();
-                        arrayList.add(new RenderPass.RenderObject(0, this.vertexBuffer, gpuBuffer, this.indexBuffer.getIndexType(), 6 * s, 6));
+                        arrayList.add(new RenderPass.RenderObject<>(0, this.vertexBuffer, gpuBuffer, this.indexBuffer.getIndexType(), 6 * s, 6));
                     }
                 }
 
-                renderPass.drawMultipleIndexed(arrayList, null, null, Collections.emptyList());
+                renderPass.drawMultipleIndexed(arrayList, null, null, Collections.emptyList(), this);
             }
         }
     }

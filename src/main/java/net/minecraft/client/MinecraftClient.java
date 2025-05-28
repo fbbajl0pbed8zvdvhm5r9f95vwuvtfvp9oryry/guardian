@@ -168,6 +168,8 @@ import net.minecraft.client.util.WindowProvider;
 import net.minecraft.client.util.tracy.TracyFrameCapturer;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.datafixer.Schemas;
+import net.minecraft.dialog.Dialogs;
+import net.minecraft.dialog.type.Dialog;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.item.Item;
@@ -179,8 +181,11 @@ import net.minecraft.network.packet.c2s.login.LoginHelloC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClientTickEndC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerActionC2SPacket;
 import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.registry.tag.BiomeTags;
+import net.minecraft.registry.tag.DialogTags;
 import net.minecraft.resource.DefaultResourcePack;
 import net.minecraft.resource.FileResourcePackProvider;
 import net.minecraft.resource.ReloadableResourceManagerImpl;
@@ -307,6 +312,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     private static final Identifier REGIONAL_COMPLIANCIES_ID = Identifier.ofVanilla("regional_compliancies.json");
     private static final CompletableFuture<Unit> COMPLETED_UNIT_FUTURE = CompletableFuture.completedFuture(Unit.INSTANCE);
     private static final Text SOCIAL_INTERACTIONS_NOT_AVAILABLE = Text.translatable("multiplayer.socialInteractions.not_available");
+    private static final Text SAVING_LEVEL_TEXT = Text.translatable("menu.savingLevel");
     /**
      * A message, in English, displayed in a dialog when a GLFW error is encountered.
      * 
@@ -903,8 +909,8 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     private void onForcedResourceReloadFailure() {
         this.setOverlay(null);
         if (this.world != null) {
-            this.world.disconnect();
-            this.disconnect();
+            this.world.disconnect(ClientWorld.QUITTING_MULTIPLAYER_TEXT);
+            this.disconnectWithProgressScreen();
         }
 
         this.setScreen(new TitleScreen());
@@ -1235,10 +1241,10 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
 
             try {
                 if (this.world != null) {
-                    this.world.disconnect();
+                    this.world.disconnect(ClientWorld.QUITTING_MULTIPLAYER_TEXT);
                 }
 
-                this.disconnect();
+                this.disconnectWithProgressScreen();
             } catch (Throwable var6) {
             }
 
@@ -1512,7 +1518,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
                 this.server.stop(true);
             }
 
-            this.disconnect(new MessageScreen(Text.translatable("menu.savingLevel")));
+            this.disconnectWithSavingScreen();
         } catch (Throwable var2) {
         }
 
@@ -1999,6 +2005,10 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             this.setScreen(new AdvancementsScreen(this.player.networkHandler.getAdvancementHandler()));
         }
 
+        while (this.options.quickActionsKey.wasPressed()) {
+            this.getQuickActionsDialog().ifPresent(dialog -> this.player.networkHandler.showDialog((RegistryEntry<Dialog>)dialog, this.currentScreen));
+        }
+
         while (this.options.swapHandsKey.wasPressed()) {
             if (!this.player.isSpectator()) {
                 this.getNetworkHandler()
@@ -2055,6 +2065,17 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         this.handleBlockBreaking(this.currentScreen == null && !bl3 && this.options.attackKey.isPressed() && this.mouse.isCursorLocked());
     }
 
+    private Optional<RegistryEntry<Dialog>> getQuickActionsDialog() {
+        Registry<Dialog> registry = this.player.networkHandler.getRegistryManager().getOrThrow(RegistryKeys.DIALOG);
+        return registry.getOptional(DialogTags.QUICK_ACTIONS).flatMap(quickActionsDialogs -> {
+            if (quickActionsDialogs.size() == 0) {
+                return Optional.empty();
+            } else {
+                return quickActionsDialogs.size() == 1 ? Optional.of(quickActionsDialogs.get(0)) : registry.getOptional(Dialogs.QUICK_ACTIONS);
+            }
+        });
+    }
+
     public TelemetryManager getTelemetryManager() {
         return this.telemetryManager;
     }
@@ -2072,7 +2093,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
     }
 
     public void startIntegratedServer(LevelStorage.Session session, ResourcePackManager dataPackManager, SaveLoader saveLoader, boolean newWorld) {
-        this.disconnect();
+        this.disconnectWithProgressScreen();
         this.worldGenProgressTracker.set(null);
         Instant instant = Instant.now();
 
@@ -2143,12 +2164,12 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         }
     }
 
-    public void disconnect() {
-        this.disconnect(new ProgressScreen(true), false);
+    public void disconnectWithSavingScreen() {
+        this.disconnect(new MessageScreen(SAVING_LEVEL_TEXT), false);
     }
 
-    public void disconnect(Screen disconnectionScreen) {
-        this.disconnect(disconnectionScreen, false);
+    public void disconnectWithProgressScreen() {
+        this.disconnect(new ProgressScreen(true), false);
     }
 
     public void disconnect(Screen disconnectionScreen, boolean transferring) {

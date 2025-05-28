@@ -2,6 +2,7 @@ package net.minecraft.client.render.item.model.special;
 
 import com.mojang.serialization.MapCodec;
 import java.util.Objects;
+import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -21,6 +22,7 @@ import net.minecraft.component.type.BannerPatternsComponent;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.DyeColor;
+import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class ShieldModelRenderer implements SpecialModelRenderer<ComponentMap> {
@@ -78,6 +80,13 @@ public class ShieldModelRenderer implements SpecialModelRenderer<ComponentMap> {
         }
 
         matrixStack.pop();
+    }
+
+    @Override
+    public void collectVertices(Set<Vector3f> vertices) {
+        MatrixStack matrixStack = new MatrixStack();
+        matrixStack.scale(1.0F, -1.0F, -1.0F);
+        this.model.getRootPart().collectVertices(matrixStack, vertices);
     }
 
     @Environment(EnvType.CLIENT)

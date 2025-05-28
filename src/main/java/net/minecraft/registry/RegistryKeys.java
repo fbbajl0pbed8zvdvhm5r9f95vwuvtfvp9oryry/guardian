@@ -12,9 +12,9 @@ import net.minecraft.block.jukebox.JukeboxSong;
 import net.minecraft.block.spawner.TrialSpawnerConfig;
 import net.minecraft.command.argument.serialize.ArgumentSerializer;
 import net.minecraft.component.ComponentType;
+import net.minecraft.dialog.action.DialogAction;
 import net.minecraft.dialog.body.DialogBody;
 import net.minecraft.dialog.input.InputControl;
-import net.minecraft.dialog.submit.SubmitMethod;
 import net.minecraft.dialog.type.Dialog;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentLevelBasedValue;
@@ -208,7 +208,7 @@ public class RegistryKeys {
     public static final RegistryKey<Registry<StructurePoolElementType<?>>> STRUCTURE_POOL_ELEMENT = of("worldgen/structure_pool_element");
     public static final RegistryKey<Registry<StructureProcessorType<?>>> STRUCTURE_PROCESSOR = of("worldgen/structure_processor");
     public static final RegistryKey<Registry<StructureType<?>>> STRUCTURE_TYPE = of("worldgen/structure_type");
-    public static final RegistryKey<Registry<MapCodec<? extends SubmitMethod>>> SUBMIT_METHOD_TYPE = of("submit_method_type");
+    public static final RegistryKey<Registry<MapCodec<? extends DialogAction>>> DIALOG_ACTION_TYPE = of("dialog_action_type");
     public static final RegistryKey<Registry<MapCodec<? extends TestEnvironmentDefinition>>> TEST_ENVIRONMENT_DEFINITION_TYPE = of(
         "test_environment_definition_type"
     );

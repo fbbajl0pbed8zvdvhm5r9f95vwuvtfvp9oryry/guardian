@@ -48,6 +48,14 @@ public class PlayerInventory implements Inventory, Nameable {
      */
     public static final int OFF_HAND_SLOT = 40;
     /**
+     * Zero-based index of the body slot.
+     */
+    public static final int BODY_SLOT = 41;
+    /**
+     * Zero-based index of the saddle slot.
+     */
+    public static final int SADDLE_SLOT = 42;
+    /**
      * The slot index ({@value}) used to indicate no result
      * (item not present / no available space) when querying the inventory's contents
      * or to indicate no preference when inserting an item into the inventory.
@@ -64,7 +72,11 @@ public class PlayerInventory implements Inventory, Nameable {
             EquipmentSlot.HEAD.getOffsetEntitySlotId(36),
             EquipmentSlot.HEAD,
             40,
-            EquipmentSlot.OFFHAND
+            EquipmentSlot.OFFHAND,
+            41,
+            EquipmentSlot.BODY,
+            42,
+            EquipmentSlot.SADDLE
         )
     );
     private final DefaultedList<ItemStack> main = DefaultedList.ofSize(36, ItemStack.EMPTY);

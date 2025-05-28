@@ -106,15 +106,17 @@ public class SkullBlockEntityRenderer implements BlockEntityRenderer<SkullBlockE
     }
 
     public static RenderLayer getRenderLayer(SkullBlock.SkullType type, @Nullable ProfileComponent profile) {
-        return getRenderLayer(type, profile, null);
+        return type == SkullBlock.Type.PLAYER && profile != null
+            ? getTranslucentRenderLayer(MinecraftClient.getInstance().getSkinProvider().getSkinTextures(profile.gameProfile()).texture())
+            : getCutoutRenderLayer(type, null);
     }
 
-    public static RenderLayer getRenderLayer(SkullBlock.SkullType type, @Nullable ProfileComponent profile, @Nullable Identifier texture) {
-        return type == SkullBlock.Type.PLAYER && profile != null
-            ? RenderLayer.getEntityTranslucent(
-                texture != null ? texture : MinecraftClient.getInstance().getSkinProvider().getSkinTextures(profile.gameProfile()).texture()
-            )
-            : RenderLayer.getEntityCutoutNoCullZOffset(texture != null ? texture : TEXTURES.get(type));
+    public static RenderLayer getCutoutRenderLayer(SkullBlock.SkullType type, @Nullable Identifier texture) {
+        return RenderLayer.getEntityCutoutNoCullZOffset(texture != null ? texture : TEXTURES.get(type));
+    }
+
+    public static RenderLayer getTranslucentRenderLayer(Identifier texture) {
+        return RenderLayer.getEntityTranslucent(texture);
     }
 }
 

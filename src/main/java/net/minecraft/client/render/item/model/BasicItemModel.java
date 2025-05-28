@@ -95,7 +95,7 @@ public class BasicItemModel implements ItemModel {
             state.addModelKey(k);
         }
 
-        layerRenderState.setVector(this.vector);
+        layerRenderState.setVertices(this.vector);
         layerRenderState.setRenderLayer(RenderLayers.getItemLayer(stack));
         this.settings.addSettings(layerRenderState, displayContext);
         layerRenderState.getQuads().addAll(this.quads);

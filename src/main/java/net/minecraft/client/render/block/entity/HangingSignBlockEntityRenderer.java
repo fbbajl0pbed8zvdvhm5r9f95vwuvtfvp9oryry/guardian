@@ -38,7 +38,7 @@ public class HangingSignBlockEntityRenderer extends AbstractSignBlockEntityRende
     private static final String CHAIN_R1 = "chainR1";
     private static final String CHAIN_R2 = "chainR2";
     private static final String BOARD = "board";
-    private static final float MODEL_SCALE = 1.0F;
+    public static final float MODEL_SCALE = 1.0F;
     private static final float TEXT_SCALE = 0.9F;
     private static final Vec3d TEXT_OFFSET = new Vec3d(0.0, -0.32F, 0.073F);
     private final Map<HangingSignBlockEntityRenderer.Variant, Model> models;
@@ -72,7 +72,7 @@ public class HangingSignBlockEntityRenderer extends AbstractSignBlockEntityRende
         return 0.9F;
     }
 
-    private static void setAngles(MatrixStack matrices, float blockRotationDegrees) {
+    public static void setAngles(MatrixStack matrices, float blockRotationDegrees) {
         matrices.translate(0.5, 0.9375, 0.5);
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(blockRotationDegrees));
         matrices.translate(0.0F, -0.3125F, 0.0F);

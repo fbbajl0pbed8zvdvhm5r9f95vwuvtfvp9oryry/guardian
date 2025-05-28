@@ -28,10 +28,13 @@ public record ItemAsset(ItemModel.Unbaked model, ItemAsset.Properties properties
     }
 
     @Environment(EnvType.CLIENT)
-    public record Properties(boolean handAnimationOnSwap) {
-        public static final ItemAsset.Properties DEFAULT = new ItemAsset.Properties(true);
+    public record Properties(boolean handAnimationOnSwap, boolean oversizedInGui) {
+        public static final ItemAsset.Properties DEFAULT = new ItemAsset.Properties(true, false);
         public static final MapCodec<ItemAsset.Properties> CODEC = RecordCodecBuilder.mapCodec(
-            instance -> instance.group(Codec.BOOL.optionalFieldOf("hand_animation_on_swap", true).forGetter(ItemAsset.Properties::handAnimationOnSwap))
+            instance -> instance.group(
+                    Codec.BOOL.optionalFieldOf("hand_animation_on_swap", true).forGetter(ItemAsset.Properties::handAnimationOnSwap),
+                    Codec.BOOL.optionalFieldOf("oversized_in_gui", false).forGetter(ItemAsset.Properties::oversizedInGui)
+                )
                 .apply(instance, ItemAsset.Properties::new)
         );
     }

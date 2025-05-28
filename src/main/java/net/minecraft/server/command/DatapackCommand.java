@@ -62,6 +62,9 @@ public class DatapackCommand {
     private static final DynamicCommandExceptionType INVALID_NAME_EXCEPTION = new DynamicCommandExceptionType(
         name -> Text.stringifiedTranslatable("commands.datapack.create.invalid_name", name)
     );
+    private static final DynamicCommandExceptionType INVALID_FULL_NAME_EXCEPTION = new DynamicCommandExceptionType(
+        name -> Text.stringifiedTranslatable("commands.datapack.create.invalid_full_name", name)
+    );
     private static final DynamicCommandExceptionType ALREADY_EXISTS_EXCEPTION = new DynamicCommandExceptionType(
         name -> Text.stringifiedTranslatable("commands.datapack.create.already_exists", name)
     );
@@ -189,6 +192,10 @@ public class DatapackCommand {
         Path path = source.getServer().getSavePath(WorldSavePath.DATAPACKS);
         if (!PathUtil.isFileNameValid(id)) {
             throw INVALID_NAME_EXCEPTION.create(id);
+        }
+
+        if (!PathUtil.isNotReservedWindowsName(id)) {
+            throw INVALID_FULL_NAME_EXCEPTION.create(id);
         }
 
         Path path2 = path.resolve(id);

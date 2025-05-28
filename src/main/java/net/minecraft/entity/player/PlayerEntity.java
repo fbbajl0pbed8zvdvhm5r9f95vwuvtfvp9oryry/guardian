@@ -219,14 +219,13 @@ public abstract class PlayerEntity extends LivingEntity {
     private boolean ignoreFallDamageFromCurrentExplosion = false;
     private int currentExplosionResetGraceTime = 0;
 
-    public PlayerEntity(World world, BlockPos pos, float yaw, GameProfile profile) {
+    public PlayerEntity(World world, GameProfile profile) {
         super(EntityType.PLAYER, world);
         this.setUuid(profile.getId());
         this.gameProfile = profile;
         this.inventory = new PlayerInventory(this, this.equipment);
         this.playerScreenHandler = new PlayerScreenHandler(this.inventory, !world.isClient, this);
         this.currentScreenHandler = this.playerScreenHandler;
-        this.refreshPositionAndAngles(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, yaw, 0.0F);
     }
 
     @Override

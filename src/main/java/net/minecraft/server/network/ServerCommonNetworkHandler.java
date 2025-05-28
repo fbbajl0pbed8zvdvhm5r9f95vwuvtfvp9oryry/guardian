@@ -2,6 +2,7 @@ package net.minecraft.server.network;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
+import io.netty.channel.ChannelFutureListener;
 import javax.annotation.Nullable;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.DisconnectionInfo;
@@ -155,7 +156,7 @@ public abstract class ServerCommonNetworkHandler implements ServerCommonPacketLi
         this.send(packet, null);
     }
 
-    public void send(Packet<?> packet, @Nullable PacketCallbacks callbacks) {
+    public void send(Packet<?> packet, @Nullable ChannelFutureListener channelFutureListener) {
         if (packet.transitionsNetworkState()) {
             this.markTransitionTime();
         }
@@ -163,7 +164,7 @@ public abstract class ServerCommonNetworkHandler implements ServerCommonPacketLi
         boolean bl = !this.flushDisabled || !this.server.isOnThread();
 
         try {
-            this.connection.send(packet, callbacks, bl);
+            this.connection.send(packet, channelFutureListener, bl);
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.create(throwable, "Sending packet");
             CrashReportSection crashReportSection = crashReport.addElement("Packet being sent");

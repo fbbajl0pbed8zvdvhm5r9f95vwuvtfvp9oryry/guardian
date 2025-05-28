@@ -1,5 +1,6 @@
 package net.minecraft.client.render.block.entity;
 
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.ShulkerBoxBlock;
@@ -17,6 +18,7 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
+import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class ShulkerBoxBlockEntityRenderer implements BlockEntityRenderer<ShulkerBoxBlockEntity> {
@@ -50,6 +52,13 @@ public class ShulkerBoxBlockEntityRenderer implements BlockEntityRenderer<Shulke
         MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, int overlay, Direction facing, float openness, SpriteIdentifier textureId
     ) {
         matrices.push();
+        this.setTransforms(matrices, facing, openness);
+        VertexConsumer vertexConsumer = textureId.getVertexConsumer(vertexConsumers, this.model::getLayer);
+        this.model.render(matrices, vertexConsumer, light, overlay);
+        matrices.pop();
+    }
+
+    private void setTransforms(MatrixStack matrices, Direction facing, float openness) {
         matrices.translate(0.5F, 0.5F, 0.5F);
         float f = 0.9995F;
         matrices.scale(0.9995F, 0.9995F, 0.9995F);
@@ -57,9 +66,12 @@ public class ShulkerBoxBlockEntityRenderer implements BlockEntityRenderer<Shulke
         matrices.scale(1.0F, -1.0F, -1.0F);
         matrices.translate(0.0F, -1.0F, 0.0F);
         this.model.animateLid(openness);
-        VertexConsumer vertexConsumer = textureId.getVertexConsumer(vertexConsumers, this.model::getLayer);
-        this.model.render(matrices, vertexConsumer, light, overlay);
-        matrices.pop();
+    }
+
+    public void collectVertices(Direction facing, float openness, Set<Vector3f> vertices) {
+        MatrixStack matrixStack = new MatrixStack();
+        this.setTransforms(matrixStack, facing, openness);
+        this.model.getRootPart().collectVertices(matrixStack, vertices);
     }
 
     @Environment(EnvType.CLIENT)

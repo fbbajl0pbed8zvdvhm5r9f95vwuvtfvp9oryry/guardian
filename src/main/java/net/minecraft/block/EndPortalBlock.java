@@ -2,6 +2,7 @@ package net.minecraft.block;
 
 import com.mojang.serialization.MapCodec;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.EndPortalBlockEntity;
 import net.minecraft.entity.Entity;
@@ -66,6 +67,7 @@ public class EndPortalBlock extends BlockWithEntity implements Portal {
         }
     }
 
+    @Nullable
     @Override
     public TeleportTarget createTeleportTarget(ServerWorld world, Entity entity, BlockPos pos) {
         RegistryKey<World> registryKey = world.getRegistryKey() == World.END ? World.OVERWORLD : World.END;
@@ -87,7 +89,7 @@ public class EndPortalBlock extends BlockWithEntity implements Portal {
                 vec3d = vec3d.subtract(0.0, 1.0, 0.0);
             }
         } else {
-            f = 0.0F;
+            f = serverWorld.getSpawnAngle();
             set = PositionFlag.combine(PositionFlag.DELTA, PositionFlag.ROT);
             if (entity instanceof ServerPlayerEntity serverPlayerEntity) {
                 return serverPlayerEntity.getRespawnTarget(false, TeleportTarget.NO_OP);

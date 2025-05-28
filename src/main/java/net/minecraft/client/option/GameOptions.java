@@ -622,6 +622,11 @@ public class GameOptions {
      */
     public final KeyBinding advancementsKey = new KeyBinding("key.advancements", GLFW.GLFW_KEY_L, KeyBinding.MISC_CATEGORY);
     /**
+     * A key binding for opening the quick actions dialog, if any exist.
+     * Bound to {@linkplain org.lwjgl.glfw.GLFW#GLFW_KEY_G the G key} by default.
+     */
+    public final KeyBinding quickActionsKey = new KeyBinding("key.quickActions", GLFW.GLFW_KEY_G, KeyBinding.MISC_CATEGORY);
+    /**
      * Key bindings for selecting hotbar slots.
      * Bound to the corresponding number keys (from {@linkplain
      * org.lwjgl.glfw.GLFW#GLFW_KEY_1 the 1 key} to {@linkplain
@@ -681,7 +686,8 @@ public class GameOptions {
             this.swapHandsKey,
             this.saveToolbarActivatorKey,
             this.loadToolbarActivatorKey,
-            this.advancementsKey
+            this.advancementsKey,
+            this.quickActionsKey
         },
         this.hotbarKeys
     );

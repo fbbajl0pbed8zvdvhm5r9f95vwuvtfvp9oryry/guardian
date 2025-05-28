@@ -61,5 +61,9 @@ public class Colors {
      * Represents the color cyan, {@code 0xFF57FFE1}.
      */
     public static final int CYAN = -11010079;
+    /**
+     * Represents the color light pink, {@code 0xFFFFCCCC}.
+     */
+    public static final int LIGHT_PINK = -13108;
 }
 

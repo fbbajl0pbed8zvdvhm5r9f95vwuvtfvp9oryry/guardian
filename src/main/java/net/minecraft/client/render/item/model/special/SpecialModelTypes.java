@@ -29,14 +29,14 @@ public class SpecialModelTypes {
         .put(Blocks.CREEPER_HEAD, new HeadModelRenderer.Unbaked(SkullBlock.Type.CREEPER))
         .put(Blocks.DRAGON_HEAD, new HeadModelRenderer.Unbaked(SkullBlock.Type.DRAGON))
         .put(Blocks.PIGLIN_HEAD, new HeadModelRenderer.Unbaked(SkullBlock.Type.PIGLIN))
-        .put(Blocks.PLAYER_HEAD, new HeadModelRenderer.Unbaked(SkullBlock.Type.PLAYER))
+        .put(Blocks.PLAYER_HEAD, new PlayerHeadModelRenderer.Unbaked())
         .put(Blocks.WITHER_SKELETON_SKULL, new HeadModelRenderer.Unbaked(SkullBlock.Type.WITHER_SKELETON))
         .put(Blocks.SKELETON_WALL_SKULL, new HeadModelRenderer.Unbaked(SkullBlock.Type.SKELETON))
         .put(Blocks.ZOMBIE_WALL_HEAD, new HeadModelRenderer.Unbaked(SkullBlock.Type.ZOMBIE))
         .put(Blocks.CREEPER_WALL_HEAD, new HeadModelRenderer.Unbaked(SkullBlock.Type.CREEPER))
         .put(Blocks.DRAGON_WALL_HEAD, new HeadModelRenderer.Unbaked(SkullBlock.Type.DRAGON))
         .put(Blocks.PIGLIN_WALL_HEAD, new HeadModelRenderer.Unbaked(SkullBlock.Type.PIGLIN))
-        .put(Blocks.PLAYER_WALL_HEAD, new HeadModelRenderer.Unbaked(SkullBlock.Type.PLAYER))
+        .put(Blocks.PLAYER_WALL_HEAD, new PlayerHeadModelRenderer.Unbaked())
         .put(Blocks.WITHER_SKELETON_WALL_SKULL, new HeadModelRenderer.Unbaked(SkullBlock.Type.WITHER_SKELETON))
         .put(Blocks.WHITE_BANNER, new BannerModelRenderer.Unbaked(DyeColor.WHITE))
         .put(Blocks.ORANGE_BANNER, new BannerModelRenderer.Unbaked(DyeColor.ORANGE))
@@ -165,6 +165,7 @@ public class SpecialModelTypes {
         ID_MAPPER.put(Identifier.ofVanilla("conduit"), ConduitModelRenderer.Unbaked.CODEC);
         ID_MAPPER.put(Identifier.ofVanilla("chest"), ChestModelRenderer.Unbaked.CODEC);
         ID_MAPPER.put(Identifier.ofVanilla("head"), HeadModelRenderer.Unbaked.CODEC);
+        ID_MAPPER.put(Identifier.ofVanilla("player_head"), PlayerHeadModelRenderer.Unbaked.CODEC);
         ID_MAPPER.put(Identifier.ofVanilla("shulker_box"), ShulkerBoxModelRenderer.Unbaked.CODEC);
         ID_MAPPER.put(Identifier.ofVanilla("shield"), ShieldModelRenderer.Unbaked.CODEC);
         ID_MAPPER.put(Identifier.ofVanilla("trident"), TridentModelRenderer.Unbaked.CODEC);

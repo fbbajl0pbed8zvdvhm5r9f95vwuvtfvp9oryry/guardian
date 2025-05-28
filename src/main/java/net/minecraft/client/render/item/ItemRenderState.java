@@ -16,6 +16,7 @@ import net.minecraft.client.render.model.json.Transformation;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemDisplayContext;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.random.Random;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -26,7 +27,10 @@ public class ItemRenderState {
     ItemDisplayContext displayContext = ItemDisplayContext.NONE;
     private int layerCount;
     private boolean animated;
+    private boolean oversizedInGui;
     private final List<Object> modelKey = new ArrayList<>();
+    @Nullable
+    private Box cachedModelBoundingBox;
     private ItemRenderState.LayerRenderState[] layers = new ItemRenderState.LayerRenderState[]{new ItemRenderState.LayerRenderState()};
 
     public void addLayers(int add) {
@@ -55,6 +59,8 @@ public class ItemRenderState {
 
         this.layerCount = 0;
         this.animated = false;
+        this.oversizedInGui = false;
+        this.cachedModelBoundingBox = null;
     }
 
     public void markAnimated() {
@@ -102,7 +108,7 @@ public class ItemRenderState {
             ItemRenderState.LayerRenderState layerRenderState = this.layers[i];
             layerRenderState.transform.apply(this.displayContext.isLeftHand(), entry);
             Matrix4f matrix4f = entry.getPositionMatrix();
-            Vector3f[] vector3fs = layerRenderState.vector.get();
+            Vector3f[] vector3fs = layerRenderState.vertices.get();
 
             for (Vector3f vector3f2 : vector3fs) {
                 posConsumer.accept(vector3f.set(vector3f2).mulPosition(matrix4f));
@@ -116,6 +122,26 @@ public class ItemRenderState {
         for (int i = 0; i < this.layerCount; i++) {
             this.layers[i].render(matrices, vertexConsumers, light, overlay);
         }
+    }
+
+    public Box getModelBoundingBox() {
+        if (this.cachedModelBoundingBox != null) {
+            return this.cachedModelBoundingBox;
+        }
+
+        Box.Builder builder = new Box.Builder();
+        this.load(builder::encompass);
+        Box box = builder.build();
+        this.cachedModelBoundingBox = box;
+        return box;
+    }
+
+    public void setOversizedInGui(boolean oversizedInGui) {
+        this.oversizedInGui = oversizedInGui;
+    }
+
+    public boolean isOversizedInGui() {
+        return this.oversizedInGui;
     }
 
     @Environment(EnvType.CLIENT)
@@ -142,7 +168,7 @@ public class ItemRenderState {
         private SpecialModelRenderer<Object> specialModelType;
         @Nullable
         private Object data;
-        Supplier<Vector3f[]> vector = DEFAULT;
+        Supplier<Vector3f[]> vertices = DEFAULT;
 
         public void clear() {
             this.quads.clear();
@@ -154,7 +180,7 @@ public class ItemRenderState {
             this.useLight = false;
             this.particle = null;
             this.transform = Transformation.IDENTITY;
-            this.vector = DEFAULT;
+            this.vertices = DEFAULT;
         }
 
         public List<BakedQuad> getQuads() {
@@ -169,8 +195,8 @@ public class ItemRenderState {
             this.useLight = useLight;
         }
 
-        public void setVector(Supplier<Vector3f[]> vector) {
-            this.vector = vector;
+        public void setVertices(Supplier<Vector3f[]> vertices) {
+            this.vertices = vertices;
         }
 
         public void setParticle(Sprite particle) {

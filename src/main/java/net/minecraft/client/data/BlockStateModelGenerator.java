@@ -65,6 +65,7 @@ import net.minecraft.client.render.item.model.special.ChestModelRenderer;
 import net.minecraft.client.render.item.model.special.ConduitModelRenderer;
 import net.minecraft.client.render.item.model.special.DecoratedPotModelRenderer;
 import net.minecraft.client.render.item.model.special.HeadModelRenderer;
+import net.minecraft.client.render.item.model.special.PlayerHeadModelRenderer;
 import net.minecraft.client.render.item.model.special.ShulkerBoxModelRenderer;
 import net.minecraft.client.render.item.model.special.SpecialModelRenderer;
 import net.minecraft.client.render.item.tint.GrassTintSource;
@@ -3449,7 +3450,11 @@ public class BlockStateModelGenerator {
         WeightedVariant weightedVariant = createWeightedVariant(ModelIds.getMinecraftNamespacedBlock("skull"));
         this.blockStateCollector.accept(createSingletonBlockState(block, weightedVariant));
         this.blockStateCollector.accept(createSingletonBlockState(wallBlock, weightedVariant));
-        this.itemModelOutput.accept(block.asItem(), ItemModels.special(baseModelId, new HeadModelRenderer.Unbaked(type)));
+        if (type == SkullBlock.Type.PLAYER) {
+            this.itemModelOutput.accept(block.asItem(), ItemModels.special(baseModelId, new PlayerHeadModelRenderer.Unbaked()));
+        } else {
+            this.itemModelOutput.accept(block.asItem(), ItemModels.special(baseModelId, new HeadModelRenderer.Unbaked(type)));
+        }
     }
 
     private void registerSkulls() {

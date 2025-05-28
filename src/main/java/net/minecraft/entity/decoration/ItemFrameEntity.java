@@ -95,6 +95,12 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
     }
 
     @Override
+    protected final void updateAttachmentPosition() {
+        super.updateAttachmentPosition();
+        this.updateTrackedPosition(this.getX(), this.getY(), this.getZ());
+    }
+
+    @Override
     protected Box calculateBoundingBox(BlockPos pos, Direction side) {
         float f = 0.46875F;
         Vec3d vec3d = Vec3d.ofCenter(pos).offset(side, -0.46875);

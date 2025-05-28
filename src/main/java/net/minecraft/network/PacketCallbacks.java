@@ -1,28 +1,25 @@
 package net.minecraft.network;
 
+import com.mojang.logging.LogUtils;
+import io.netty.channel.ChannelFutureListener;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.minecraft.network.packet.Packet;
+import org.slf4j.Logger;
 
 /**
  * A set of callbacks for sending a packet.
  */
-public interface PacketCallbacks {
+public class PacketCallbacks {
+    private static final Logger LOGGER = LogUtils.getLogger();
+
     /**
      * {@return a callback that always runs {@code runnable}}
      */
-    static PacketCallbacks always(final Runnable runnable) {
-        return new PacketCallbacks() {
-            @Override
-            public void onSuccess() {
-                runnable.run();
-            }
-
-            @Nullable
-            @Override
-            public Packet<?> getFailurePacket() {
-                runnable.run();
-                return null;
+    public static ChannelFutureListener always(Runnable runnable) {
+        return channelFuture -> {
+            runnable.run();
+            if (!channelFuture.isSuccess()) {
+                channelFuture.channel().pipeline().fireExceptionCaught(channelFuture.cause());
             }
         };
     }
@@ -30,28 +27,18 @@ public interface PacketCallbacks {
     /**
      * {@return a callback that sends {@code failurePacket} when failed}
      */
-    static PacketCallbacks of(final Supplier<Packet<?>> failurePacket) {
-        return new PacketCallbacks() {
-            @Nullable
-            @Override
-            public Packet<?> getFailurePacket() {
-                return failurePacket.get();
+    public static ChannelFutureListener of(Supplier<Packet<?>> failurePacket) {
+        return channelFuture -> {
+            if (!channelFuture.isSuccess()) {
+                Packet<?> packet = failurePacket.get();
+                if (packet != null) {
+                    LOGGER.warn("Failed to deliver packet, sending fallback {}", packet.getPacketType(), channelFuture.cause());
+                    channelFuture.channel().writeAndFlush(packet, channelFuture.channel().voidPromise());
+                } else {
+                    channelFuture.channel().pipeline().fireExceptionCaught(channelFuture.cause());
+                }
             }
         };
-    }
-
-    /**
-     * Called when packet is sent successfully.
-     */
-    default void onSuccess() {
-    }
-
-    /**
-     * {@return the packet to send on failure, or {@code null} if there is none}
-     */
-    @Nullable
-    default Packet<?> getFailurePacket() {
-        return null;
     }
 }
 

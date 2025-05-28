@@ -28,7 +28,7 @@ public abstract class AbstractClientPlayerEntity extends PlayerEntity {
     public float distanceMoved;
 
     public AbstractClientPlayerEntity(ClientWorld world, GameProfile profile) {
-        super(world, world.getSpawnPos(), world.getSpawnAngle(), profile);
+        super(world, profile);
         this.clientWorld = world;
     }
 

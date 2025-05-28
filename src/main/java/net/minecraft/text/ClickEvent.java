@@ -10,6 +10,7 @@ import java.net.URI;
 import java.nio.file.Path;
 import java.util.Optional;
 import net.minecraft.dialog.type.Dialog;
+import net.minecraft.nbt.NbtElement;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.StringIdentifiable;
@@ -51,6 +52,10 @@ public interface ClickEvent {
             return this.name;
         }
 
+        public MapCodec<? extends ClickEvent> getCodec() {
+            return this.codec;
+        }
+
         public static DataResult<ClickEvent.Action> validate(ClickEvent.Action action) {
             return !action.isUserDefinable()
                 ? DataResult.error(() -> "Click event type not allowed: " + action)
@@ -81,11 +86,11 @@ public interface ClickEvent {
         }
     }
 
-    record Custom(Identifier id, Optional<String> payload) implements ClickEvent {
+    record Custom(Identifier id, Optional<NbtElement> payload) implements ClickEvent {
         public static final MapCodec<ClickEvent.Custom> CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
                     Identifier.CODEC.fieldOf("id").forGetter(ClickEvent.Custom::id),
-                    Codec.STRING.optionalFieldOf("payload").forGetter(ClickEvent.Custom::payload)
+                    Codecs.NBT_ELEMENT.optionalFieldOf("payload").forGetter(ClickEvent.Custom::payload)
                 )
                 .apply(instance, ClickEvent.Custom::new)
         );

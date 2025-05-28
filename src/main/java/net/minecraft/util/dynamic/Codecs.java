@@ -54,6 +54,8 @@ import java.util.function.ToIntFunction;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 import java.util.stream.Stream;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.registry.entry.RegistryEntryList;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.StringHelper;
@@ -87,6 +89,7 @@ public class Codecs {
      * @see RuntimeOps
      */
     public static final Codec<Object> BASIC_OBJECT = fromOps(JavaOps.INSTANCE);
+    public static final Codec<NbtElement> NBT_ELEMENT = fromOps(NbtOps.INSTANCE);
     public static final Codec<Vector2f> VECTOR_2F = Codec.FLOAT
         .listOf()
         .comapFlatMap(

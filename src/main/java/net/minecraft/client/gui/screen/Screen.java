@@ -273,41 +273,54 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
         handleClickEvent(clickEvent, client, this);
     }
 
-    protected static void handleClickEvent(ClickEvent clickEvent, MinecraftClient client, @Nullable Screen screen) {
+    protected static void handleClickEvent(ClickEvent clickEvent, MinecraftClient client, @Nullable Screen screenAfterRun) {
         ClientPlayerEntity clientPlayerEntity = Objects.requireNonNull(client.player, "Player not available");
         switch (clickEvent) {
             case ClickEvent.RunCommand(String string):
-                handleRunCommand(clientPlayerEntity, string, screen);
+                handleRunCommand(clientPlayerEntity, string, screenAfterRun);
                 break;
             case ClickEvent.ShowDialog showDialog:
-                clientPlayerEntity.openDialog(showDialog.dialog());
+                clientPlayerEntity.networkHandler.showDialog(showDialog.dialog(), screenAfterRun);
                 break;
             case ClickEvent.Custom custom:
                 clientPlayerEntity.networkHandler.sendPacket(new CustomClickActionC2SPacket(custom.id(), custom.payload()));
+                if (client.currentScreen != screenAfterRun) {
+                    client.setScreen(screenAfterRun);
+                }
                 break;
             default:
-                handleBasicClickEvent(clickEvent, client, screen);
+                handleBasicClickEvent(clickEvent, client, screenAfterRun);
         }
     }
 
-    protected static void handleBasicClickEvent(ClickEvent clickEvent, MinecraftClient client, @Nullable Screen screen) {
-        switch (clickEvent) {
-            case ClickEvent.OpenUrl(URI uRI):
-                handleOpenUri(client, screen, uRI);
-                break;
-            case ClickEvent.OpenFile openFile:
+    protected static void handleBasicClickEvent(ClickEvent clickEvent, MinecraftClient client, @Nullable Screen screenAfterRun) {
+        boolean bl = switch (clickEvent) {
+            case ClickEvent.OpenUrl(URI uRI) -> {
+                handleOpenUri(client, screenAfterRun, uRI);
+                yield false;
+            }
+            case ClickEvent.OpenFile openFile -> {
                 Util.getOperatingSystem().open(openFile.file());
-                break;
-            case ClickEvent.SuggestCommand(String string):
-                if (screen != null) {
-                    screen.insertText(string, true);
+                yield true;
+            }
+            case ClickEvent.SuggestCommand(String string) -> {
+                if (screenAfterRun != null) {
+                    screenAfterRun.insertText(string, true);
                 }
-                break;
-            case ClickEvent.CopyToClipboard(String string2):
+
+                yield true;
+            }
+            case ClickEvent.CopyToClipboard(String string2) -> {
                 client.keyboard.setClipboard(string2);
-                break;
-            default:
+                yield true;
+            }
+            default -> {
                 LOGGER.error("Don't know how to handle {}", clickEvent);
+                yield true;
+            }
+        };
+        if (bl && client.currentScreen != screenAfterRun) {
+            client.setScreen(screenAfterRun);
         }
     }
 

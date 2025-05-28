@@ -2,6 +2,8 @@ package net.minecraft.client.render.item.model;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.HashSet;
+import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -23,16 +25,6 @@ import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class SpecialItemModel<T> implements ItemModel {
-    private static final Vector3f[] EMPTY = new Vector3f[]{
-        new Vector3f(0.0F, 0.0F, 0.0F),
-        new Vector3f(0.0F, 0.0F, 1.0F),
-        new Vector3f(0.0F, 1.0F, 1.0F),
-        new Vector3f(0.0F, 1.0F, 0.0F),
-        new Vector3f(1.0F, 1.0F, 0.0F),
-        new Vector3f(1.0F, 1.0F, 1.0F),
-        new Vector3f(1.0F, 0.0F, 1.0F),
-        new Vector3f(1.0F, 0.0F, 0.0F)
-    };
     private final SpecialModelRenderer<T> specialModelType;
     private final ModelSettings settings;
 
@@ -60,8 +52,12 @@ public class SpecialItemModel<T> implements ItemModel {
             state.addModelKey(glint);
         }
 
-        layerRenderState.setVector(() -> EMPTY);
         T object = this.specialModelType.getData(stack);
+        layerRenderState.setVertices(() -> {
+            Set<Vector3f> set = new HashSet<>();
+            this.specialModelType.collectVertices(set);
+            return set.toArray(new Vector3f[0]);
+        });
         layerRenderState.setSpecialModel(this.specialModelType, object);
         if (object != null) {
             state.addModelKey(object);

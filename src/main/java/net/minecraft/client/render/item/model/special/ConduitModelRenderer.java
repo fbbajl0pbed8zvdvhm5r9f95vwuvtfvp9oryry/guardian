@@ -1,6 +1,7 @@
 package net.minecraft.client.render.item.model.special;
 
 import com.mojang.serialization.MapCodec;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.ModelPart;
@@ -12,6 +13,7 @@ import net.minecraft.client.render.entity.model.EntityModelLayers;
 import net.minecraft.client.render.entity.model.LoadedEntityModels;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemDisplayContext;
+import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class ConduitModelRenderer implements SimpleSpecialModelRenderer {
@@ -28,6 +30,13 @@ public class ConduitModelRenderer implements SimpleSpecialModelRenderer {
         matrices.translate(0.5F, 0.5F, 0.5F);
         this.shell.render(matrices, vertexConsumer, light, overlay);
         matrices.pop();
+    }
+
+    @Override
+    public void collectVertices(Set<Vector3f> vertices) {
+        MatrixStack matrixStack = new MatrixStack();
+        matrixStack.translate(0.5F, 0.5F, 0.5F);
+        this.shell.collectVertices(matrixStack, vertices);
     }
 
     @Environment(EnvType.CLIENT)

@@ -1,4 +1,4 @@
-package net.minecraft.dialog.submit;
+package net.minecraft.dialog.action;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;

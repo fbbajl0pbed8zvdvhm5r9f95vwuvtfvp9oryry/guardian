@@ -93,7 +93,7 @@ public class StructureTemplate {
         return this.author;
     }
 
-    public void saveFromWorld(World world, BlockPos start, Vec3i dimensions, boolean includeEntities, @Nullable Block ignoredBlock) {
+    public void saveFromWorld(World world, BlockPos start, Vec3i dimensions, boolean includeEntities, List<Block> ignoredBlocks) {
         if (dimensions.getX() >= 1 && dimensions.getY() >= 1 && dimensions.getZ() >= 1) {
             BlockPos blockPos = start.add(dimensions).add(-1, -1, -1);
             List<StructureTemplate.StructureBlockInfo> list = Lists.newArrayList();
@@ -111,7 +111,7 @@ public class StructureTemplate {
                 for (BlockPos blockPos4 : BlockPos.iterate(blockPos2, blockPos3)) {
                     BlockPos blockPos5 = blockPos4.subtract(blockPos2);
                     BlockState blockState = world.getBlockState(blockPos4);
-                    if (ignoredBlock == null || !blockState.isOf(ignoredBlock)) {
+                    if (!ignoredBlocks.stream().anyMatch(blockState::isOf)) {
                         BlockEntity blockEntity = world.getBlockEntity(blockPos4);
                         StructureTemplate.StructureBlockInfo structureBlockInfo;
                         if (blockEntity != null) {

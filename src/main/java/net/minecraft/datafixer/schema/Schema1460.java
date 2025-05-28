@@ -313,7 +313,7 @@ public class Schema1460 extends IdentifierNormalizingSchema {
         schema.registerType(
             false,
             TypeReferences.SAVED_DATA_MAP_DATA,
-            () -> DSL.optionalFields("banners", DSL.list(DSL.optionalFields("Name", TypeReferences.TEXT_COMPONENT.in(schema))))
+            () -> DSL.optionalFields("data", DSL.optionalFields("banners", DSL.list(DSL.optionalFields("Name", TypeReferences.TEXT_COMPONENT.in(schema)))))
         );
         schema.registerType(false, TypeReferences.SAVED_DATA_IDCOUNTS, DSL::remainder);
         schema.registerType(false, TypeReferences.SAVED_DATA_RAIDS, DSL::remainder);

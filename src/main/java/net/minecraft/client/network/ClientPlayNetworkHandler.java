@@ -112,6 +112,7 @@ import net.minecraft.item.ItemGroups;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.map.MapState;
+import net.minecraft.nbt.NbtElement;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.NetworkThreadUtils;
 import net.minecraft.network.encryption.ClientPlayerSession;
@@ -2663,20 +2664,20 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
         }
     }
 
-    public void runClickEventCommand(String command, @Nullable Screen screenAfterRun) {
+    public void runClickEventCommand(String command, @Nullable Screen afterActionScreen) {
         switch (this.parseCommand(command)) {
             case NO_ISSUES:
                 this.sendPacket(new CommandExecutionC2SPacket(command));
-                this.client.setScreen(screenAfterRun);
+                this.client.setScreen(afterActionScreen);
                 break;
             case PARSE_ERRORS:
-                this.openConfirmCommandScreen(command, "multiplayer.confirm_command.parse_errors", screenAfterRun);
+                this.openConfirmCommandScreen(command, "multiplayer.confirm_command.parse_errors", afterActionScreen);
                 break;
             case SIGNATURE_REQUIRED:
                 LOGGER.error("Not allowed to run command with signed argument from click event: '{}'", command);
                 break;
             case PERMISSIONS_REQUIRED:
-                this.openConfirmCommandScreen(command, "multiplayer.confirm_command.permissions_required", screenAfterRun);
+                this.openConfirmCommandScreen(command, "multiplayer.confirm_command.permissions_required", afterActionScreen);
         }
     }
 
@@ -2770,17 +2771,17 @@ public class ClientPlayNetworkHandler extends ClientCommonNetworkHandler impleme
             }
 
             @Override
-            public void runClickEventCommand(String command, @Nullable Screen screenAfterRun) {
-                ClientPlayNetworkHandler.this.runClickEventCommand(command, screenAfterRun);
+            public void runClickEventCommand(String command, @Nullable Screen afterActionScreen) {
+                ClientPlayNetworkHandler.this.runClickEventCommand(command, afterActionScreen);
             }
 
             @Override
-            public void showDialog(RegistryEntry<Dialog> dialog) {
-                ClientPlayNetworkHandler.this.showDialog(dialog);
+            public void showDialog(RegistryEntry<Dialog> dialog, @Nullable Screen afterActionScreen) {
+                ClientPlayNetworkHandler.this.showDialog(dialog, this, afterActionScreen);
             }
 
             @Override
-            public void sendCustomClickActionPacket(Identifier id, Optional<String> payload) {
+            public void sendCustomClickActionPacket(Identifier id, Optional<NbtElement> payload) {
                 ClientPlayNetworkHandler.this.sendPacket(new CustomClickActionC2SPacket(id, payload));
             }
 

@@ -6,7 +6,7 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.Collection;
-import java.util.function.Consumer;
+import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -38,11 +38,12 @@ public interface RenderPass extends AutoCloseable {
 
     void drawIndexed(int baseVertex, int firstIndex, int count, int instanceCount);
 
-    void drawMultipleIndexed(
-        Collection<RenderPass.RenderObject> objects,
+    <T> void drawMultipleIndexed(
+        Collection<RenderPass.RenderObject<T>> objects,
         @Nullable GpuBuffer buffer,
         @Nullable VertexFormat.IndexType indexType,
-        Collection<String> validationSkippedUniforms
+        Collection<String> validationSkippedUniforms,
+        T object
     );
 
     void draw(int offset, int count);
@@ -51,14 +52,14 @@ public interface RenderPass extends AutoCloseable {
     void close();
 
     @Environment(EnvType.CLIENT)
-    record RenderObject(
+    record RenderObject<T>(
         int slot,
         GpuBuffer vertexBuffer,
         @Nullable GpuBuffer indexBuffer,
         @Nullable VertexFormat.IndexType indexType,
         int firstIndex,
         int indexCount,
-        @Nullable Consumer<RenderPass.UniformUploader> uniformUploaderConsumer
+        @Nullable BiConsumer<T, RenderPass.UniformUploader> uniformUploaderConsumer
     ) {
         public RenderObject(int slot, GpuBuffer vertexBuffer, GpuBuffer indexBuffer, VertexFormat.IndexType indexType, int firstIndex, int indexCount) {
             this(slot, vertexBuffer, indexBuffer, indexType, firstIndex, indexCount, null);

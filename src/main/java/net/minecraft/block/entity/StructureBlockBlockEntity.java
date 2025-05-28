@@ -1,6 +1,7 @@
 package net.minecraft.block.entity;
 
 import java.util.Iterator;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -324,14 +325,14 @@ public class StructureBlockBlockEntity extends BlockEntity implements StructureB
     public boolean saveStructure(boolean toDisk) {
         if (this.templateName != null && this.world instanceof ServerWorld serverWorld) {
             BlockPos blockPos = this.getPos().add(this.offset);
-            return saveStructure(serverWorld, this.templateName, blockPos, this.size, this.ignoreEntities, this.author, toDisk);
+            return saveStructure(serverWorld, this.templateName, blockPos, this.size, this.ignoreEntities, this.author, toDisk, List.of());
         } else {
             return false;
         }
     }
 
     public static boolean saveStructure(
-        ServerWorld world, Identifier templateId, BlockPos start, Vec3i size, boolean ignoreEntities, String author, boolean toDisk
+        ServerWorld world, Identifier templateId, BlockPos start, Vec3i size, boolean ignoreEntities, String author, boolean toDisk, List<Block> list
     ) {
         StructureTemplateManager structureTemplateManager = world.getStructureTemplateManager();
 
@@ -342,7 +343,7 @@ public class StructureBlockBlockEntity extends BlockEntity implements StructureB
             return false;
         }
 
-        structureTemplate.saveFromWorld(world, start, size, !ignoreEntities, Blocks.STRUCTURE_VOID);
+        structureTemplate.saveFromWorld(world, start, size, !ignoreEntities, Stream.concat(list.stream(), Stream.of(Blocks.STRUCTURE_VOID)).toList());
         structureTemplate.setAuthor(author);
         if (toDisk) {
             try {

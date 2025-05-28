@@ -4,17 +4,18 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.dialog.DialogButton;
+import net.minecraft.dialog.DialogActionButtonData;
 import net.minecraft.dialog.DialogButtonData;
 import net.minecraft.dialog.DialogCommonData;
+import net.minecraft.dialog.action.DialogAction;
 import net.minecraft.screen.ScreenTexts;
-import net.minecraft.text.ClickEvent;
 
-public record NoticeDialog(DialogCommonData common, DialogButton button) implements SimpleDialog {
-    public static final DialogButton OK_BUTTON = new DialogButton(new DialogButtonData(ScreenTexts.OK, 150), Optional.empty());
+public record NoticeDialog(DialogCommonData common, DialogActionButtonData action) implements SimpleDialog {
+    public static final DialogActionButtonData OK_BUTTON = new DialogActionButtonData(new DialogButtonData(ScreenTexts.OK, 150), Optional.empty());
     public static final MapCodec<NoticeDialog> CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                DialogCommonData.CODEC.forGetter(NoticeDialog::common), DialogButton.CODEC.optionalFieldOf("action", OK_BUTTON).forGetter(NoticeDialog::button)
+                DialogCommonData.CODEC.forGetter(NoticeDialog::common),
+                DialogActionButtonData.CODEC.optionalFieldOf("action", OK_BUTTON).forGetter(NoticeDialog::action)
             )
             .apply(instance, NoticeDialog::new)
     );
@@ -25,13 +26,13 @@ public record NoticeDialog(DialogCommonData common, DialogButton button) impleme
     }
 
     @Override
-    public Optional<ClickEvent> onCancel() {
-        return this.button.onClick();
+    public Optional<DialogAction> getCancelAction() {
+        return this.action.action();
     }
 
     @Override
-    public List<DialogButton> getButtons() {
-        return List.of(this.button);
+    public List<DialogActionButtonData> getButtons() {
+        return List.of(this.action);
     }
 }
 

@@ -9,6 +9,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.world.ClientWorld;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.Style;
@@ -88,10 +89,10 @@ public class DeathScreen extends Screen {
 
     private void quitLevel() {
         if (this.client.world != null) {
-            this.client.world.disconnect();
+            this.client.world.disconnect(ClientWorld.QUITTING_MULTIPLAYER_TEXT);
         }
 
-        this.client.disconnect(new MessageScreen(Text.translatable("menu.savingLevel")));
+        this.client.disconnectWithSavingScreen();
         this.client.setScreen(new TitleScreen());
     }
 

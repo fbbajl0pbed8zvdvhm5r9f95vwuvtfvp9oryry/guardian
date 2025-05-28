@@ -5,9 +5,12 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.ScreenRect;
 import net.minecraft.client.gui.render.state.GuiElementRenderState;
+import org.joml.Matrix3x2f;
 
 @Environment(EnvType.CLIENT)
 public interface SpecialGuiElementRenderState extends GuiElementRenderState {
+    Matrix3x2f field_60999 = new Matrix3x2f();
+
     int x1();
 
     int x2();
@@ -17,6 +20,10 @@ public interface SpecialGuiElementRenderState extends GuiElementRenderState {
     int y2();
 
     float scale();
+
+    default Matrix3x2f method_72127() {
+        return field_60999;
+    }
 
     @Nullable
     ScreenRect scissorArea();

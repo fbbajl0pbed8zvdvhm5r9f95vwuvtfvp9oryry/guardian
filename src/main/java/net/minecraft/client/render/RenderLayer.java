@@ -17,6 +17,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.client.gl.ScissorState;
 import net.minecraft.client.render.block.entity.EndPortalBlockEntityRenderer;
 import net.minecraft.client.render.item.ItemRenderer;
 import net.minecraft.util.Identifier;
@@ -1004,6 +1005,13 @@ public abstract class RenderLayer extends RenderPhase {
                             () -> "Immediate draw for " + this.getName(), gpuTextureView, OptionalInt.empty(), gpuTextureView2, OptionalDouble.empty()
                         )) {
                     renderPass.setPipeline(this.pipeline);
+                    ScissorState scissorState = RenderSystem.getScissorStateForRenderTypeDraws();
+                    if (scissorState.method_72091()) {
+                        renderPass.enableScissor(
+                            scissorState.method_72092(), scissorState.method_72093(), scissorState.method_72094(), scissorState.method_72095()
+                        );
+                    }
+
                     RenderSystem.bindDefaultUniforms(renderPass);
                     renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
                     renderPass.setVertexBuffer(0, gpuBuffer);

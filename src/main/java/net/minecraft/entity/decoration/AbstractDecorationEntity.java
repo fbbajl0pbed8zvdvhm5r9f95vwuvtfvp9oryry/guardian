@@ -68,12 +68,11 @@ public abstract class AbstractDecorationEntity extends BlockAttachedEntity {
     }
 
     @Override
-    protected final void updateAttachmentPosition() {
+    protected void updateAttachmentPosition() {
         if (this.getHorizontalFacing() != null) {
             Box box = this.calculateBoundingBox(this.attachedBlockPos, this.getHorizontalFacing());
             Vec3d vec3d = box.getCenter();
             this.setPos(vec3d.x, vec3d.y, vec3d.z);
-            this.updateTrackedPosition(this.getX(), this.getY(), this.getZ());
             this.setBoundingBox(box);
         }
     }

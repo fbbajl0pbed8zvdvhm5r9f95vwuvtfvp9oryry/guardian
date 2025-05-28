@@ -139,7 +139,7 @@ public class ServerConfigurationNetworkHandler extends ServerCommonNetworkHandle
                 return;
             }
 
-            ServerPlayerEntity serverPlayerEntity = playerManager.createPlayer(this.profile, this.syncedOptions);
+            ServerPlayerEntity serverPlayerEntity = new ServerPlayerEntity(this.server, this.server.getOverworld(), this.profile, this.syncedOptions);
             playerManager.onPlayerConnect(this.connection, serverPlayerEntity, this.createClientData(this.syncedOptions));
         } catch (Exception exception) {
             LOGGER.error("Couldn't place player in world", exception);

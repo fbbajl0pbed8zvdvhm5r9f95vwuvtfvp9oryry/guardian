@@ -3,6 +3,7 @@ package net.minecraft.client.render.item.model.special;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Objects;
+import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -15,6 +16,7 @@ import net.minecraft.component.type.BannerPatternsComponent;
 import net.minecraft.item.ItemDisplayContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.DyeColor;
+import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class BannerModelRenderer implements SpecialModelRenderer<BannerPatternsComponent> {
@@ -44,6 +46,11 @@ public class BannerModelRenderer implements SpecialModelRenderer<BannerPatternsC
             .renderAsItem(
                 matrixStack, vertexConsumerProvider, i, j, this.baseColor, Objects.requireNonNullElse(bannerPatternsComponent, BannerPatternsComponent.DEFAULT)
             );
+    }
+
+    @Override
+    public void collectVertices(Set<Vector3f> vertices) {
+        this.blockEntityRenderer.collectVertices(vertices);
     }
 
     @Environment(EnvType.CLIENT)

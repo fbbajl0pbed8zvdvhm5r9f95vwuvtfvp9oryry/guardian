@@ -204,7 +204,17 @@ public class GlBackend implements GpuDevice {
             throw new IllegalArgumentException("Buffer size must be greater than zero");
         }
 
+        GlStateManager.clearGlErrors();
         GlGpuBuffer glGpuBuffer = this.gpuBufferManager.createBuffer(this.bufferManager, labelGetter, usage, size);
+        int i = GlStateManager._getError();
+        if (i == GlConst.GL_OUT_OF_MEMORY) {
+            throw new TextureAllocationException("Could not allocate buffer of " + size + " for " + labelGetter);
+        }
+
+        if (i != 0) {
+            throw new IllegalStateException("OpenGL error " + i);
+        }
+
         this.debugLabelManager.labelGlGpuBuffer(glGpuBuffer);
         return glGpuBuffer;
     }
@@ -215,7 +225,18 @@ public class GlBackend implements GpuDevice {
             throw new IllegalArgumentException("Buffer source must not be empty");
         }
 
+        GlStateManager.clearGlErrors();
+        long l = data.remaining();
         GlGpuBuffer glGpuBuffer = this.gpuBufferManager.createBuffer(this.bufferManager, labelGetter, usage, data);
+        int i = GlStateManager._getError();
+        if (i == GlConst.GL_OUT_OF_MEMORY) {
+            throw new TextureAllocationException("Could not allocate buffer of " + l + " for " + labelGetter);
+        }
+
+        if (i != 0) {
+            throw new IllegalStateException("OpenGL error " + i);
+        }
+
         this.debugLabelManager.labelGlGpuBuffer(glGpuBuffer);
         return glGpuBuffer;
     }

@@ -2,12 +2,14 @@ package net.minecraft.client.gui.screen.dialog;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.ButtonTextures;
 import net.minecraft.client.gui.screen.ConfirmScreen;
+import net.minecraft.client.gui.screen.GameMenuScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -18,10 +20,10 @@ import net.minecraft.client.gui.widget.TextWidget;
 import net.minecraft.client.gui.widget.TexturedButtonWidget;
 import net.minecraft.client.gui.widget.ThreePartsLayoutWidget;
 import net.minecraft.client.gui.widget.Widget;
-import net.minecraft.dialog.DialogButton;
-import net.minecraft.dialog.DialogButtonData;
+import net.minecraft.dialog.AfterAction;
 import net.minecraft.dialog.body.DialogBody;
 import net.minecraft.dialog.type.Dialog;
+import net.minecraft.dialog.type.DialogInput;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.text.ClickEvent;
@@ -46,6 +48,7 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
     private ScrollableLayoutWidget contents;
     private ButtonWidget warningButton;
     private final DialogNetworkAccess networkAccess;
+    private Supplier<Optional<ClickEvent>> cancelAction = DialogControls.EMPTY_ACTION_CLICK_EVENT;
 
     public DialogScreen(@Nullable Screen parent, T dialog, DialogNetworkAccess networkAccess) {
         super(dialog.common().title());
@@ -59,9 +62,9 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
         super.init();
         this.warningButton = this.createWarningButton();
         this.warningButton.setNavigationOrder(-10);
+        DialogControls dialogControls = new DialogControls(this);
         DirectionalLayoutWidget directionalLayoutWidget = DirectionalLayoutWidget.vertical().spacing(10);
         directionalLayoutWidget.getMainPositioner().alignHorizontalCenter();
-        this.initDialog(this.dialog, this.networkAccess);
         this.layout.addHeader(this.createHeader());
 
         for (DialogBody dialogBody : this.dialog.common().body()) {
@@ -71,10 +74,15 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
             }
         }
 
-        this.initBody(directionalLayoutWidget, this.dialog, this.networkAccess);
+        for (DialogInput dialogInput : this.dialog.common().inputs()) {
+            dialogControls.addInput(dialogInput, directionalLayoutWidget::add);
+        }
+
+        this.initBody(directionalLayoutWidget, dialogControls, this.dialog, this.networkAccess);
         this.contents = new ScrollableLayoutWidget(this.client, directionalLayoutWidget, this.layout.getContentHeight());
         this.layout.addBody(this.contents);
-        this.initHeaderAndFooter(this.layout, this.dialog, this.networkAccess);
+        this.initHeaderAndFooter(this.layout, dialogControls, this.dialog, this.networkAccess);
+        this.cancelAction = dialogControls.createClickEvent(this.dialog.getCancelAction());
         this.layout.forEachChild(child -> {
             if (child != this.warningButton) {
                 this.addDrawableChild(child);
@@ -84,13 +92,10 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
         this.refreshWidgetPositions();
     }
 
-    protected void initDialog(T dialog, DialogNetworkAccess networkAccess) {
+    protected void initBody(DirectionalLayoutWidget bodyLayout, DialogControls controls, T dialog, DialogNetworkAccess networkAccess) {
     }
 
-    protected void initBody(DirectionalLayoutWidget bodyLayout, T dialog, DialogNetworkAccess networkAccess) {
-    }
-
-    protected void initHeaderAndFooter(ThreePartsLayoutWidget layout, T dialog, DialogNetworkAccess networkAccess) {
+    protected void initHeaderAndFooter(ThreePartsLayoutWidget layout, DialogControls controls, T dialog, DialogNetworkAccess networkAccess) {
     }
 
     @Override
@@ -131,18 +136,9 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
         return texturedButtonWidget;
     }
 
-    public static ButtonWidget.Builder createButtonWidget(DialogButtonData dialogButtonData, ButtonWidget.PressAction pressAction) {
-        ButtonWidget.Builder builder = ButtonWidget.builder(dialogButtonData.label(), pressAction);
-        builder.width(dialogButtonData.width());
-        if (dialogButtonData.tooltip().isPresent()) {
-            builder = builder.tooltip(Tooltip.of(dialogButtonData.tooltip().get()));
-        }
-
-        return builder;
-    }
-
-    protected ButtonWidget.Builder createButtonWidget(DialogButton dialogButton) {
-        return createButtonWidget(dialogButton.buttonData(), button -> this.onButtonClick(dialogButton.onClick()));
+    @Override
+    public boolean shouldPause() {
+        return this.dialog.common().pause();
     }
 
     @Override
@@ -152,29 +148,40 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
 
     @Override
     public void close() {
-        this.onButtonClick(this.dialog.onCancel());
+        this.runAction(this.cancelAction.get(), AfterAction.CLOSE);
     }
 
-    private void onButtonClick(Optional<ClickEvent> clickEvent) {
-        clickEvent.ifPresent(this::handleClickEvent);
-        if (this.client.currentScreen == this) {
-            this.client.setScreen(this.parent);
+    public void runAction(Optional<ClickEvent> clickEvent) {
+        this.runAction(clickEvent, this.dialog.common().afterAction());
+    }
+
+    public void runAction(Optional<ClickEvent> clickEvent, AfterAction afterAction) {
+        Screen screen = switch (afterAction) {
+            case NONE -> this;
+            case CLOSE -> this.parent;
+            case WAIT_FOR_RESPONSE -> new WaitingForResponseScreen(this.parent);
+        };
+        if (clickEvent.isPresent()) {
+            this.handleClickEvent(clickEvent.get(), screen);
+        } else {
+            this.client.setScreen(screen);
         }
     }
 
-    private void handleClickEvent(ClickEvent clickEvent) {
+    private void handleClickEvent(ClickEvent clickEvent, @Nullable Screen afterActionScreen) {
         switch (clickEvent) {
             case ClickEvent.RunCommand(String string):
-                this.networkAccess.runClickEventCommand(CommandManager.stripLeadingSlash(string), this.parent);
+                this.networkAccess.runClickEventCommand(CommandManager.stripLeadingSlash(string), afterActionScreen);
                 break;
             case ClickEvent.ShowDialog showDialog:
-                this.networkAccess.showDialog(showDialog.dialog());
+                this.networkAccess.showDialog(showDialog.dialog(), afterActionScreen);
                 break;
             case ClickEvent.Custom custom:
                 this.networkAccess.sendCustomClickActionPacket(custom.id(), custom.payload());
+                this.client.setScreen(afterActionScreen);
                 break;
             default:
-                handleBasicClickEvent(clickEvent, this.client, this.parent);
+                handleBasicClickEvent(clickEvent, this.client, afterActionScreen);
         }
     }
 
@@ -219,10 +226,9 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
 
         private WarningScreen(MinecraftClient client, DialogNetworkAccess networkAccess, MutableObject<DialogScreen<?>> dialogScreen) {
             super(
-                disconnect -> {
-                    if (disconnect) {
-                        client.setScreen(null);
-                        networkAccess.disconnect(DialogScreen.CUSTOM_SCREEN_REJECTED_DISCONNECT_TEXT);
+                bl -> {
+                    if (bl) {
+                        GameMenuScreen.disconnect(client, DialogScreen.CUSTOM_SCREEN_REJECTED_DISCONNECT_TEXT);
                     } else {
                         client.setScreen(dialogScreen.getValue());
                     }

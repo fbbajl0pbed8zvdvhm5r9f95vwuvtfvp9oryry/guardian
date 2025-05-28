@@ -210,6 +210,7 @@ public class BookScreen extends Screen {
                 this.jumpToPage(i - 1);
                 break;
             case ClickEvent.RunCommand(String string):
+                this.method_72151();
                 handleRunCommand(clientPlayerEntity, string, null);
                 break;
             default:
@@ -217,8 +218,7 @@ public class BookScreen extends Screen {
         }
     }
 
-    protected void closeScreen() {
-        this.client.setScreen(null);
+    protected void method_72151() {
     }
 
     @Nullable

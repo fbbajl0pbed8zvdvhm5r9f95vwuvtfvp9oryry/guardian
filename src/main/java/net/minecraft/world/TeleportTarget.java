@@ -45,7 +45,7 @@ public record TeleportTarget(
     }
 
     public TeleportTarget(ServerWorld world, Entity entity, TeleportTarget.PostDimensionTransition postDimensionTransition) {
-        this(world, getWorldSpawnPos(world, entity), Vec3d.ZERO, 0.0F, 0.0F, false, false, Set.of(), postDimensionTransition);
+        this(world, getWorldSpawnPos(world, entity), Vec3d.ZERO, world.getSpawnAngle(), 0.0F, false, false, Set.of(), postDimensionTransition);
     }
 
     private static void sendTravelThroughPortalPacket(Entity entity) {
@@ -59,7 +59,9 @@ public record TeleportTarget(
     }
 
     public static TeleportTarget missingSpawnBlock(ServerWorld world, Entity entity, TeleportTarget.PostDimensionTransition postDimensionTransition) {
-        return new TeleportTarget(world, getWorldSpawnPos(world, entity), Vec3d.ZERO, 0.0F, 0.0F, true, false, Set.of(), postDimensionTransition);
+        return new TeleportTarget(
+            world, getWorldSpawnPos(world, entity), Vec3d.ZERO, world.getSpawnAngle(), 0.0F, true, false, Set.of(), postDimensionTransition
+        );
     }
 
     private static Vec3d getWorldSpawnPos(ServerWorld world, Entity entity) {

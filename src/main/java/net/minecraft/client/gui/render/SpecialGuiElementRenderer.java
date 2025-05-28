@@ -18,11 +18,9 @@ import net.minecraft.client.render.ProjectionMatrix2;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.texture.TextureSetup;
 import net.minecraft.client.util.math.MatrixStack;
-import org.joml.Matrix3x2f;
 
 @Environment(EnvType.CLIENT)
 public abstract class SpecialGuiElementRenderer<T extends SpecialGuiElementRenderState> implements AutoCloseable {
-    private static final Matrix3x2f POSE_MATRIX = new Matrix3x2f();
     protected final VertexConsumerProvider.Immediate vertexConsumers;
     @Nullable
     private GpuTexture texture;
@@ -38,42 +36,51 @@ public abstract class SpecialGuiElementRenderer<T extends SpecialGuiElementRende
         this.vertexConsumers = vertexConsumers;
     }
 
-    public void render(T elementState, GuiRenderState guiState, int windowScaleFactor) {
+    public void render(T elementState, GuiRenderState guiRenderState, int windowScaleFactor) {
         int i = (elementState.x2() - elementState.x1()) * windowScaleFactor;
         int j = (elementState.y2() - elementState.y1()) * windowScaleFactor;
-        this.prepareTextures(i, j);
-        RenderSystem.outputColorTextureOverride = this.textureView;
-        RenderSystem.outputDepthTextureOverride = this.depthTextureView;
-        MatrixStack matrixStack = new MatrixStack();
-        matrixStack.translate(i / 2.0F, this.getYOffset(j, windowScaleFactor), 0.0F);
-        float f = windowScaleFactor * elementState.scale();
-        matrixStack.scale(f, f, -f);
-        this.render(elementState, matrixStack);
-        this.vertexConsumers.draw();
-        RenderSystem.outputColorTextureOverride = null;
-        RenderSystem.outputDepthTextureOverride = null;
-        guiState.addSimpleElementToCurrentLayer(
+        boolean bl = this.texture == null || this.texture.getWidth(0) != i || this.texture.getHeight(0) != j;
+        if (!bl && this.method_72113(elementState)) {
+            this.method_72114(elementState, guiRenderState);
+        } else {
+            this.prepareTextures(bl, i, j);
+            RenderSystem.outputColorTextureOverride = this.textureView;
+            RenderSystem.outputDepthTextureOverride = this.depthTextureView;
+            MatrixStack matrixStack = new MatrixStack();
+            matrixStack.translate(i / 2.0F, this.getYOffset(j, windowScaleFactor), 0.0F);
+            float f = windowScaleFactor * elementState.scale();
+            matrixStack.scale(f, f, -f);
+            this.render(elementState, matrixStack);
+            this.vertexConsumers.draw();
+            RenderSystem.outputColorTextureOverride = null;
+            RenderSystem.outputDepthTextureOverride = null;
+            this.method_72114(elementState, guiRenderState);
+        }
+    }
+
+    protected void method_72114(T specialGuiElementRenderState, GuiRenderState guiRenderState) {
+        guiRenderState.addSimpleElementToCurrentLayer(
             new TexturedQuadGuiElementRenderState(
                 RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
                 TextureSetup.withoutGlTexture(this.textureView),
-                POSE_MATRIX,
-                elementState.x1(),
-                elementState.y1(),
-                elementState.x2(),
-                elementState.y2(),
+                specialGuiElementRenderState.method_72127(),
+                specialGuiElementRenderState.x1(),
+                specialGuiElementRenderState.y1(),
+                specialGuiElementRenderState.x2(),
+                specialGuiElementRenderState.y2(),
                 0.0F,
                 1.0F,
                 1.0F,
                 0.0F,
                 -1,
-                elementState.scissorArea(),
+                specialGuiElementRenderState.scissorArea(),
                 null
             )
         );
     }
 
-    private void prepareTextures(int width, int height) {
-        if (this.texture != null && (this.texture.getWidth(0) != width || this.texture.getHeight(0) != height)) {
+    private void prepareTextures(boolean bl, int i, int j) {
+        if (this.texture != null && bl) {
             this.texture.close();
             this.texture = null;
             this.textureView.close();
@@ -86,15 +93,19 @@ public abstract class SpecialGuiElementRenderer<T extends SpecialGuiElementRende
 
         GpuDevice gpuDevice = RenderSystem.getDevice();
         if (this.texture == null) {
-            this.texture = gpuDevice.createTexture(() -> "UI " + this.getName() + " texture", 12, TextureFormat.RGBA8, width, height, 1, 1);
+            this.texture = gpuDevice.createTexture(() -> "UI " + this.getName() + " texture", 12, TextureFormat.RGBA8, i, j, 1, 1);
             this.texture.setTextureFilter(FilterMode.NEAREST, false);
             this.textureView = gpuDevice.createTextureView(this.texture);
-            this.depthTexture = gpuDevice.createTexture(() -> "UI " + this.getName() + " depth texture", 8, TextureFormat.DEPTH32, width, height, 1, 1);
+            this.depthTexture = gpuDevice.createTexture(() -> "UI " + this.getName() + " depth texture", 8, TextureFormat.DEPTH32, i, j, 1, 1);
             this.depthTextureView = gpuDevice.createTextureView(this.depthTexture);
         }
 
         gpuDevice.createCommandEncoder().clearColorAndDepthTextures(this.texture, 0, this.depthTexture, 1.0);
-        RenderSystem.setProjectionMatrix(this.projectionMatrix.set(width, height), ProjectionType.ORTHOGRAPHIC);
+        RenderSystem.setProjectionMatrix(this.projectionMatrix.set(i, j), ProjectionType.ORTHOGRAPHIC);
+    }
+
+    protected boolean method_72113(T specialGuiElementRenderState) {
+        return false;
     }
 
     protected float getYOffset(int height, int windowScaleFactor) {

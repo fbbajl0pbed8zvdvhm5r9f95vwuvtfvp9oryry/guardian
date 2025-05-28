@@ -29,6 +29,7 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
+import net.minecraft.world.event.GameEvent;
 import net.minecraft.world.tick.ScheduledTickView;
 
 public class DriedGhastBlock extends HorizontalFacingBlock implements Waterloggable {
@@ -93,6 +94,7 @@ public class DriedGhastBlock extends HorizontalFacingBlock implements Waterlogga
             int i = this.getHydration(state);
             if (i > 0) {
                 world.setBlockState(pos, state.with(HYDRATION, i - 1), Block.NOTIFY_LISTENERS);
+                world.emitGameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Emitter.of(state));
             }
         }
     }
@@ -101,6 +103,7 @@ public class DriedGhastBlock extends HorizontalFacingBlock implements Waterlogga
         if (!this.isFullyHydrated(state)) {
             world.playSound(null, pos, SoundEvents.BLOCK_DRIED_GHAST_TRANSITION, SoundCategory.BLOCKS, 1.0F, 1.0F);
             world.setBlockState(pos, state.with(HYDRATION, this.getHydration(state) + 1), Block.NOTIFY_LISTENERS);
+            world.emitGameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Emitter.of(state));
         } else {
             this.spawnGhastling(world, pos, state);
         }
@@ -127,7 +130,7 @@ public class DriedGhastBlock extends HorizontalFacingBlock implements Waterlogga
         double f = pos.getZ() + 0.5;
         if (!state.get(WATERLOGGED)) {
             if (random.nextInt(40) == 0 && world.getBlockState(pos.down()).isIn(BlockTags.TRIGGERS_AMBIENT_DRIED_GHAST_BLOCK_SOUNDS)) {
-                world.playSoundClient(d, e, f, SoundEvents.BLOCK_DRIED_GHAST_AMBIENT, SoundCategory.AMBIENT, 1.0F, 1.0F, false);
+                world.playSoundClient(d, e, f, SoundEvents.BLOCK_DRIED_GHAST_AMBIENT, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
             }
 
             if (random.nextInt(6) == 0) {
@@ -135,7 +138,7 @@ public class DriedGhastBlock extends HorizontalFacingBlock implements Waterlogga
             }
         } else {
             if (random.nextInt(40) == 0) {
-                world.playSoundClient(d, e, f, SoundEvents.BLOCK_DRIED_GHAST_AMBIENT_WATER, SoundCategory.AMBIENT, 1.0F, 1.0F, false);
+                world.playSoundClient(d, e, f, SoundEvents.BLOCK_DRIED_GHAST_AMBIENT_WATER, SoundCategory.BLOCKS, 1.0F, 1.0F, false);
             }
 
             if (random.nextInt(6) == 0) {

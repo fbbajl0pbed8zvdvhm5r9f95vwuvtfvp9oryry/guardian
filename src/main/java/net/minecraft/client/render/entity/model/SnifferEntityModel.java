@@ -32,7 +32,7 @@ public class SnifferEntityModel extends EntityModel<SnifferEntityRenderState> {
         super(modelPart);
         this.head = modelPart.getChild(EntityModelPartNames.BONE).getChild(EntityModelPartNames.BODY).getChild(EntityModelPartNames.HEAD);
         this.searchingAnimation = SnifferAnimations.SEARCHING.createAnimation(modelPart);
-        this.walkingAnimation = SnifferAnimations.DIGGING.createAnimation(modelPart);
+        this.walkingAnimation = SnifferAnimations.WALKING.createAnimation(modelPart);
         this.diggingAnimation = SnifferAnimations.DIGGING.createAnimation(modelPart);
         this.sniffingAnimation = SnifferAnimations.SNIFFING.createAnimation(modelPart);
         this.risingAnimation = SnifferAnimations.RISING.createAnimation(modelPart);
