@@ -4,15 +4,15 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
 import java.util.Optional;
-import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.server.dialog.action.Action;
 
-public record NoticeDialog(CommonDialogData common, ClickAction button) implements SimpleDialog {
-    public static final ClickAction DEFAULT_ACTION = new ClickAction(new CommonButtonData(CommonComponents.GUI_OK, 150), Optional.empty());
+public record NoticeDialog(CommonDialogData common, ActionButton action) implements SimpleDialog {
+    public static final ActionButton DEFAULT_ACTION = new ActionButton(new CommonButtonData(CommonComponents.GUI_OK, 150), Optional.empty());
     public static final MapCodec<NoticeDialog> MAP_CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
                 CommonDialogData.MAP_CODEC.forGetter(NoticeDialog::common),
-                ClickAction.CODEC.optionalFieldOf("action", DEFAULT_ACTION).forGetter(NoticeDialog::button)
+                ActionButton.CODEC.optionalFieldOf("action", DEFAULT_ACTION).forGetter(NoticeDialog::action)
             )
             .apply(instance, NoticeDialog::new)
     );
@@ -23,13 +23,13 @@ public record NoticeDialog(CommonDialogData common, ClickAction button) implemen
     }
 
     @Override
-    public Optional<ClickEvent> onCancel() {
-        return this.button.onClick();
+    public Optional<Action> onCancel() {
+        return this.action.action();
     }
 
     @Override
-    public List<ClickAction> mainActions() {
-        return List.of(this.button);
+    public List<ActionButton> mainActions() {
+        return List.of(this.action);
     }
 }
 

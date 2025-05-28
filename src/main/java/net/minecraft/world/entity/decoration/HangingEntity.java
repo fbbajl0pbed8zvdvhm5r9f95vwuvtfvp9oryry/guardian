@@ -68,12 +68,11 @@ public abstract class HangingEntity extends BlockAttachedEntity {
     }
 
     @Override
-    protected final void recalculateBoundingBox() {
+    protected void recalculateBoundingBox() {
         if (this.getDirection() != null) {
             AABB aABB = this.calculateBoundingBox(this.pos, this.getDirection());
             Vec3 vec3 = aABB.getCenter();
             this.setPosRaw(vec3.x, vec3.y, vec3.z);
-            this.syncPacketPositionCodec(this.getX(), this.getY(), this.getZ());
             this.setBoundingBox(aABB);
         }
     }

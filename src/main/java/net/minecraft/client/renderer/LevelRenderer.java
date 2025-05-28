@@ -6,7 +6,6 @@ import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.framegraph.FrameGraphBuilder;
 import com.mojang.blaze3d.framegraph.FramePass;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.Lighting;
@@ -29,12 +28,11 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectMap.Entry;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectListIterator;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
-import java.util.OptionalDouble;
-import java.util.OptionalInt;
 import java.util.Set;
 import java.util.SortedSet;
 import javax.annotation.Nullable;
@@ -55,6 +53,8 @@ import net.minecraft.client.particle.Particle;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayerGroup;
+import net.minecraft.client.renderer.chunk.ChunkSectionsToRender;
 import net.minecraft.client.renderer.chunk.CompiledSectionMesh;
 import net.minecraft.client.renderer.chunk.RenderRegionCache;
 import net.minecraft.client.renderer.chunk.SectionBuffers;
@@ -81,7 +81,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.minecraft.util.profiling.Zone;
 import net.minecraft.world.TickRateManager;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -99,6 +98,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
+import org.joml.Matrix4fc;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 import org.slf4j.Logger;
@@ -565,30 +565,8 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 double e = vec3.y();
                 double g = vec3.z();
                 profilerFiller.push("terrain");
-                List<DynamicUniforms.Transform> list = new ArrayList<>();
-                ObjectListIterator<SectionRenderDispatcher.RenderSection> objectListIterator = this.visibleSections.listIterator(0);
-                Vector4f vector4f = new Vector4f(1.0F, 1.0F, 1.0F, 1.0F);
-                Matrix4f matrix4f2 = new Matrix4f();
-
-                while (objectListIterator.hasNext()) {
-                    SectionRenderDispatcher.RenderSection renderSection = objectListIterator.next();
-                    BlockPos blockPos = renderSection.getRenderOrigin();
-                    list.add(
-                        new DynamicUniforms.Transform(
-                            matrix4f,
-                            vector4f,
-                            new Vector3f((float)(blockPos.getX() - d), (float)(blockPos.getY() - e), (float)(blockPos.getZ() - g)),
-                            matrix4f2,
-                            1.0F
-                        )
-                    );
-                    renderSection.setDynamicTransformIndex(list.size() - 1);
-                }
-
-                GpuBufferSlice[] gpuBufferSlices = RenderSystem.getDynamicUniforms().writeTransforms(list.toArray(new DynamicUniforms.Transform[0]));
-                this.renderSectionLayer(ChunkSectionLayer.SOLID, gpuBufferSlices);
-                this.renderSectionLayer(ChunkSectionLayer.CUTOUT_MIPPED, gpuBufferSlices);
-                this.renderSectionLayer(ChunkSectionLayer.CUTOUT, gpuBufferSlices);
+                ChunkSectionsToRender chunkSectionsToRender = this.prepareChunkRenders(matrix4f, d, e, g);
+                chunkSectionsToRender.renderGroup(ChunkSectionLayerGroup.OPAQUE);
                 this.minecraft.gameRenderer.getLighting().setupFor(Lighting.Entry.LEVEL);
                 if (resourceHandle3 != null) {
                     resourceHandle3.get().copyDepthFrom(this.minecraft.getMainRenderTarget());
@@ -649,9 +627,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 }
 
                 profilerFiller.popPush("translucent");
-                this.renderSectionLayer(ChunkSectionLayer.TRANSLUCENT, gpuBufferSlices);
+                chunkSectionsToRender.renderGroup(ChunkSectionLayerGroup.TRANSLUCENT);
                 profilerFiller.popPush("string");
-                this.renderSectionLayer(ChunkSectionLayer.TRIPWIRE, gpuBufferSlices);
+                chunkSectionsToRender.renderGroup(ChunkSectionLayerGroup.TRIPWIRE);
                 if (bl) {
                     this.renderBlockOutline(camera, bufferSource, poseStack, true);
                 }
@@ -947,71 +925,69 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         }
     }
 
-    private void renderSectionLayer(ChunkSectionLayer chunkSectionLayer, GpuBufferSlice[] gpuBufferSlices) {
-        RenderSystem.assertOnRenderThread();
-        Zone zone = Profiler.get().zone(() -> "render_" + chunkSectionLayer.label());
-        boolean bl = chunkSectionLayer != ChunkSectionLayer.TRANSLUCENT;
-        ObjectListIterator<SectionRenderDispatcher.RenderSection> objectListIterator = this.visibleSections.listIterator(bl ? 0 : this.visibleSections.size());
-        RenderPipeline renderPipeline = chunkSectionLayer.pipeline();
-        ArrayList<RenderPass.Draw> arrayList = new ArrayList<>();
-        RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(renderPipeline.getVertexFormatMode());
+    private ChunkSectionsToRender prepareChunkRenders(Matrix4fc matrix4fc, double d, double e, double f) {
+        ObjectListIterator<SectionRenderDispatcher.RenderSection> objectListIterator = this.visibleSections.listIterator(0);
+        EnumMap<ChunkSectionLayer, List<RenderPass.Draw<GpuBufferSlice[]>>> enumMap = new EnumMap<>(ChunkSectionLayer.class);
         int i = 0;
 
-        while (bl ? objectListIterator.hasNext() : objectListIterator.hasPrevious()) {
-            SectionRenderDispatcher.RenderSection renderSection = bl ? objectListIterator.next() : objectListIterator.previous();
+        for (ChunkSectionLayer chunkSectionLayer : ChunkSectionLayer.values()) {
+            enumMap.put(chunkSectionLayer, new ArrayList<>());
+        }
+
+        List<DynamicUniforms.Transform> list = new ArrayList<>();
+        Vector4f vector4f = new Vector4f(1.0F, 1.0F, 1.0F, 1.0F);
+        Matrix4f matrix4f = new Matrix4f();
+
+        while (objectListIterator.hasNext()) {
+            SectionRenderDispatcher.RenderSection renderSection = objectListIterator.next();
             SectionMesh sectionMesh = renderSection.getSectionMesh();
-            SectionBuffers sectionBuffers = sectionMesh.getBuffers(chunkSectionLayer);
-            if (sectionBuffers != null) {
-                GpuBuffer gpuBuffer;
-                VertexFormat.IndexType indexType;
-                if (sectionBuffers.getIndexBuffer() == null) {
-                    if (sectionBuffers.getIndexCount() > i) {
-                        i = sectionBuffers.getIndexCount();
+
+            for (ChunkSectionLayer chunkSectionLayer2 : ChunkSectionLayer.values()) {
+                SectionBuffers sectionBuffers = sectionMesh.getBuffers(chunkSectionLayer2);
+                if (sectionBuffers != null) {
+                    GpuBuffer gpuBuffer;
+                    VertexFormat.IndexType indexType;
+                    if (sectionBuffers.getIndexBuffer() == null) {
+                        if (sectionBuffers.getIndexCount() > i) {
+                            i = sectionBuffers.getIndexCount();
+                        }
+
+                        gpuBuffer = null;
+                        indexType = null;
+                    } else {
+                        gpuBuffer = sectionBuffers.getIndexBuffer();
+                        indexType = sectionBuffers.getIndexType();
                     }
 
-                    gpuBuffer = null;
-                    indexType = null;
-                } else {
-                    gpuBuffer = sectionBuffers.getIndexBuffer();
-                    indexType = sectionBuffers.getIndexType();
+                    BlockPos blockPos = renderSection.getRenderOrigin();
+                    int j = list.size();
+                    list.add(
+                        new DynamicUniforms.Transform(
+                            matrix4fc,
+                            vector4f,
+                            new Vector3f((float)(blockPos.getX() - d), (float)(blockPos.getY() - e), (float)(blockPos.getZ() - f)),
+                            matrix4f,
+                            1.0F
+                        )
+                    );
+                    enumMap.get(chunkSectionLayer2)
+                        .add(
+                            new RenderPass.Draw<>(
+                                0,
+                                sectionBuffers.getVertexBuffer(),
+                                gpuBuffer,
+                                indexType,
+                                0,
+                                sectionBuffers.getIndexCount(),
+                                (gpuBufferSlicesx, uniformUploader) -> uniformUploader.upload("DynamicTransforms", gpuBufferSlicesx[j])
+                            )
+                        );
                 }
-
-                GpuBufferSlice gpuBufferSlice = gpuBufferSlices[renderSection.getDynamicTransformIndex()];
-                arrayList.add(
-                    new RenderPass.Draw(
-                        0,
-                        sectionBuffers.getVertexBuffer(),
-                        gpuBuffer,
-                        indexType,
-                        0,
-                        sectionBuffers.getIndexCount(),
-                        uniformUploader -> uniformUploader.upload("DynamicTransforms", gpuBufferSlice)
-                    )
-                );
             }
         }
 
-        GpuBuffer gpuBuffer3 = i == 0 ? null : autoStorageIndexBuffer.getBuffer(i);
-        VertexFormat.IndexType indexType3 = i == 0 ? null : autoStorageIndexBuffer.type();
-        RenderTarget renderTarget = chunkSectionLayer.outputTarget();
-
-        try (RenderPass renderPass = RenderSystem.getDevice()
-                .createCommandEncoder()
-                .createRenderPass(
-                    () -> "Section layers for " + chunkSectionLayer.label(),
-                    renderTarget.getColorTextureView(),
-                    OptionalInt.empty(),
-                    renderTarget.getDepthTextureView(),
-                    OptionalDouble.empty()
-                )) {
-            renderPass.setPipeline(renderPipeline);
-            RenderSystem.bindDefaultUniforms(renderPass);
-            renderPass.bindSampler("Sampler0", chunkSectionLayer.textureView());
-            renderPass.bindSampler("Sampler2", this.minecraft.gameRenderer.lightTexture().getTextureView());
-            renderPass.drawMultipleIndexed(arrayList, gpuBuffer3, indexType3, List.of("DynamicTransforms"));
-        }
-
-        zone.close();
+        GpuBufferSlice[] gpuBufferSlices = RenderSystem.getDynamicUniforms().writeTransforms(list.toArray(new DynamicUniforms.Transform[0]));
+        return new ChunkSectionsToRender(enumMap, i, gpuBufferSlices);
     }
 
     public void endFrame() {

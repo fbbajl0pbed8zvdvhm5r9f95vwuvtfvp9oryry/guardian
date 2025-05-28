@@ -58,12 +58,12 @@ public class HappyGhast extends Animal {
     public static final int FAST_HEALING_TICKS = 20;
     public static final int SLOW_HEALING_TICKS = 600;
     public static final int MAX_PASSANGERS = 4;
-    private static final int MAX_STILL_TIMEOUT = 10;
-    private static final int MIN_STILL_TIMEOUT_CHECK = 5;
+    private static final int MAX_STILL_TIMEOUT = 40;
+    private static final int MAX_STILL_TIMEOUT_WHEN_RIDDEN = 10;
     public static final float SPEED_MULTIPLIER_WHEN_PANICKING = 2.0F;
     public static final Predicate<ItemStack> IS_FOOD = itemStack -> itemStack.is(ItemTags.HAPPY_GHAST_FOOD);
     private int leashHolderTime = 0;
-    private int serverStillTimeout = 0;
+    private int serverStillTimeout;
     private static final EntityDataAccessor<Boolean> IS_LEASH_HOLDER = SynchedEntityData.defineId(HappyGhast.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> STAYS_STILL = SynchedEntityData.defineId(HappyGhast.class, EntityDataSerializers.BOOLEAN);
     private static final float MAX_SCALE = 1.0F;
@@ -72,6 +72,11 @@ public class HappyGhast extends Animal {
         super(entityType, level);
         this.moveControl = new Ghast.GhastMoveControl(this, true, this::isPlayerAboveGhast);
         this.lookControl = new HappyGhast.HappyGhastLookControl();
+    }
+
+    private void setServerStillTimeout(int i) {
+        this.serverStillTimeout = i;
+        this.syncStayStillFlag();
     }
 
     private PathNavigation createBabyNavigation(Level level) {
@@ -111,7 +116,7 @@ public class HappyGhast extends Animal {
         this.moveControl = new FlyingMoveControl(this, 180, true);
         this.lookControl = new LookControl(this);
         this.navigation = this.createBabyNavigation(this.level());
-        this.serverStillTimeout = 0;
+        this.setServerStillTimeout(0);
         this.removeAllGoals(goal -> true);
     }
 
@@ -281,11 +286,22 @@ public class HappyGhast extends Animal {
         }
 
         super.addPassenger(entity);
+        if (!this.level().isClientSide) {
+            if (!this.scanPlayerAboveGhast()) {
+                this.setServerStillTimeout(0);
+            } else if (this.serverStillTimeout > 10) {
+                this.setServerStillTimeout(10);
+            }
+        }
     }
 
     @Override
     protected void removePassenger(Entity entity) {
         super.removePassenger(entity);
+        if (!this.level().isClientSide) {
+            this.setServerStillTimeout(this.getPassengers().isEmpty() ? 40 : 10);
+        }
+
         if (!this.isVehicle()) {
             this.clearHome();
             this.level().playSound(null, this.getX(), this.getY(), this.getZ(), SoundEvents.HARNESS_GOGGLES_UP, this.getSoundSource(), 1.0F, 1.0F);
@@ -382,14 +398,12 @@ public class HappyGhast extends Animal {
 
             this.setLeashHolder(this.leashHolderTime > 0);
             if (this.serverStillTimeout > 0) {
-                this.serverStillTimeout--;
+                this.setServerStillTimeout(this.serverStillTimeout - 1);
             }
 
-            if (this.serverStillTimeout < 5 && this.scanPlayerAboveGhast()) {
-                this.serverStillTimeout = 10;
+            if (this.scanPlayerAboveGhast()) {
+                this.setServerStillTimeout(this.getPassengers().isEmpty() ? 40 : 10);
             }
-
-            this.syncStayStillFlag();
         }
     }
 
@@ -498,7 +512,7 @@ public class HappyGhast extends Animal {
     @Override
     public void readAdditionalSaveData(ValueInput valueInput) {
         super.readAdditionalSaveData(valueInput);
-        this.serverStillTimeout = valueInput.getIntOr("still_timeout", 0);
+        this.setServerStillTimeout(valueInput.getIntOr("still_timeout", 0));
     }
 
     public boolean isPlayerAboveGhast() {
@@ -510,8 +524,11 @@ public class HappyGhast extends Animal {
         AABB aABB2 = new AABB(aABB.minX - 1.0, aABB.maxY, aABB.minZ - 1.0, aABB.maxX + 1.0, aABB.maxY + aABB.getYsize() / 2.0, aABB.maxZ + 1.0);
 
         for (Player player : this.level().players()) {
-            if (!player.isSpectator() && aABB2.contains(player.getX(), player.getY(), player.getZ())) {
-                return true;
+            if (!player.isSpectator()) {
+                Entity entity = player.getRootVehicle();
+                if (!(entity instanceof HappyGhast) && aABB2.contains(entity.position())) {
+                    return true;
+                }
             }
         }
 
@@ -525,10 +542,12 @@ public class HappyGhast extends Animal {
 
     @Override
     public boolean canBeCollidedWith(@Nullable Entity entity) {
-        if (this.isBaby()) {
+        if (this.isBaby() || !this.isAlive()) {
             return false;
+        } else if (this.level().isClientSide() && entity instanceof Player) {
+            return entity.position().y >= this.getBoundingBox().maxY;
         } else {
-            return this.level().isClientSide() && entity instanceof Player ? entity.position().y >= this.getBoundingBox().maxY : this.isPlayerAboveGhast();
+            return this.isVehicle() && entity instanceof HappyGhast ? true : this.isPlayerAboveGhast();
         }
     }
 

@@ -137,6 +137,20 @@ public final class ModelPart {
         this.setRotation(vector3f.x, vector3f.y, vector3f.z);
     }
 
+    public void getExtentsForGui(PoseStack poseStack, Set<Vector3f> set) {
+        this.visit(poseStack, (pose, string, i, cube) -> {
+            for (ModelPart.Polygon polygon : cube.polygons) {
+                for (ModelPart.Vertex vertex : polygon.vertices()) {
+                    float f = vertex.pos().x() / 16.0F;
+                    float g = vertex.pos().y() / 16.0F;
+                    float h = vertex.pos().z() / 16.0F;
+                    Vector3f vector3f = pose.pose().transformPosition(f, g, h, new Vector3f());
+                    set.add(vector3f);
+                }
+            }
+        });
+    }
+
     public void visit(PoseStack poseStack, ModelPart.Visitor visitor) {
         this.visit(poseStack, visitor, "");
     }

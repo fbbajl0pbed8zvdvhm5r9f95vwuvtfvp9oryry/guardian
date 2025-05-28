@@ -208,6 +208,7 @@ public class BookViewScreen extends Screen {
                 this.forcePage(i - 1);
                 break;
             case ClickEvent.RunCommand(String string):
+                this.closeContainerOnServer();
                 clickCommandAction(localPlayer, string, null);
                 break;
             default:
@@ -215,8 +216,7 @@ public class BookViewScreen extends Screen {
         }
     }
 
-    protected void closeScreen() {
-        this.minecraft.setScreen(null);
+    protected void closeContainerOnServer() {
     }
 
     @Nullable

@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.Model;
@@ -15,6 +16,7 @@ import net.minecraft.client.resources.model.Material;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.state.properties.WoodType;
+import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class StandingSignSpecialRenderer implements NoDataSpecialModelRenderer {
@@ -29,6 +31,13 @@ public class StandingSignSpecialRenderer implements NoDataSpecialModelRenderer {
     @Override
     public void render(ItemDisplayContext itemDisplayContext, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, boolean bl) {
         SignRenderer.renderInHand(poseStack, multiBufferSource, i, j, this.model, this.material);
+    }
+
+    @Override
+    public void getExtents(Set<Vector3f> set) {
+        PoseStack poseStack = new PoseStack();
+        SignRenderer.applyInHandTransforms(poseStack);
+        this.model.root().getExtentsForGui(poseStack, set);
     }
 
     @Environment(EnvType.CLIENT)

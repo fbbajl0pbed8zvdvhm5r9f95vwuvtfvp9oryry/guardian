@@ -276,7 +276,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     @Nullable
     private BlockState inBlockState = null;
     public static final int MAX_MOVEMENTS_HANDELED_PER_TICK = 100;
-    private final ArrayDeque<List<Entity.Movement>> movementThisTick = new ArrayDeque<>(100);
+    private final ArrayDeque<Entity.Movement> movementThisTick = new ArrayDeque<>(100);
     private final List<Entity.Movement> finalMovementsThisTick = new ObjectArrayList<>();
     private final LongSet visitedBlocks = new LongOpenHashSet();
     private final InsideBlockEffectApplier.StepBasedCollector insideEffectCollector = new InsideBlockEffectApplier.StepBasedCollector();
@@ -696,19 +696,9 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
                 }
 
                 Vec3 vec33 = this.position();
-                List<Entity.Movement> list = new ObjectArrayList<>();
-
-                for (Direction.Axis axis : axisStepOrder(vec32)) {
-                    double e = vec32.get(axis);
-                    if (e != 0.0) {
-                        Vec3 vec34 = vec33.relative(axis.getPositive(), e);
-                        list.add(new Entity.Movement(vec33, vec34));
-                        vec33 = vec34;
-                    }
-                }
-
-                this.addMovementThisTick(list);
-                this.setPos(vec33);
+                Vec3 vec34 = vec33.add(vec32);
+                this.addMovementThisTick(new Entity.Movement(vec33, vec34, true));
+                this.setPos(vec34);
             }
 
             profilerFiller.pop();
@@ -798,26 +788,29 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
 
     protected void applyEffectsFromBlocks() {
         this.finalMovementsThisTick.clear();
-        this.movementThisTick.forEach(this.finalMovementsThisTick::addAll);
+        this.finalMovementsThisTick.addAll(this.movementThisTick);
         this.movementThisTick.clear();
         if (this.finalMovementsThisTick.isEmpty()) {
-            this.finalMovementsThisTick.add(new Entity.Movement(this.oldPosition(), this.position()));
+            this.finalMovementsThisTick.add(new Entity.Movement(this.oldPosition(), this.position(), false));
         } else if (this.finalMovementsThisTick.getLast().to.distanceToSqr(this.position()) > 9.9999994E-11F) {
-            this.finalMovementsThisTick.add(new Entity.Movement(this.finalMovementsThisTick.getLast().to, this.position()));
+            this.finalMovementsThisTick.add(new Entity.Movement(this.finalMovementsThisTick.getLast().to, this.position(), false));
         }
 
         this.applyEffectsFromBlocks(this.finalMovementsThisTick);
     }
 
-    private void addMovementThisTick(List<Entity.Movement> list) {
+    private void addMovementThisTick(Entity.Movement movement) {
         if (this.movementThisTick.size() >= 100) {
-            throw new IllegalStateException("Too many movements of entity in one tick");
+            Entity.Movement movement2 = this.movementThisTick.removeFirst();
+            Entity.Movement movement3 = this.movementThisTick.removeFirst();
+            Entity.Movement movement4 = new Entity.Movement(movement2.from(), movement3.to(), false);
+            this.movementThisTick.addFirst(movement4);
         }
 
-        this.movementThisTick.add(list);
+        this.movementThisTick.add(movement);
     }
 
-    public void removeLatestMovementRecordingBatch() {
+    public void removeLatestMovementRecording() {
         if (!this.movementThisTick.isEmpty()) {
             this.movementThisTick.removeLast();
         }
@@ -828,7 +821,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     }
 
     public void applyEffectsFromBlocks(Vec3 vec3, Vec3 vec32) {
-        this.applyEffectsFromBlocks(List.of(new Entity.Movement(vec3, vec32)));
+        this.applyEffectsFromBlocks(List.of(new Entity.Movement(vec3, vec32, false)));
     }
 
     private void applyEffectsFromBlocks(List<Entity.Movement> list) {
@@ -1126,52 +1119,73 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
             LongSet longSet = this.visitedBlocks;
 
             for (Entity.Movement movement : list) {
-                Vec3 vec3 = movement.from();
-                Vec3 vec32 = movement.to();
-                AABB aABB = this.makeBoundingBox(vec32).deflate(1.0E-5F);
-                BlockGetter.forEachBlockIntersectedBetween(vec3, vec32, aABB, (blockPos, i) -> {
-                    if (!this.isAlive()) {
-                        return false;
-                    }
+                if (movement.axisIndependant) {
+                    Vec3 vec3 = movement.from;
+                    Vec3 vec32 = movement.to().subtract(movement.from());
 
-                    BlockState blockState = this.level().getBlockState(blockPos);
-                    if (blockState.isAir()) {
-                        return true;
-                    }
-
-                    if (!longSet.add(blockPos.asLong())) {
-                        return true;
-                    }
-
-                    VoxelShape voxelShape = blockState.getEntityInsideCollisionShape(this.level(), blockPos, this);
-                    boolean bl = voxelShape == Shapes.block() || this.collidedWithShapeMovingFrom(vec3, vec32, voxelShape.move(new Vec3(blockPos)).toAabbs());
-                    if (bl) {
-                        try {
-                            stepBasedCollector.advanceStep(i);
-                            blockState.entityInside(this.level(), blockPos, this, stepBasedCollector);
-                            this.onInsideBlock(blockState);
-                        } catch (Throwable throwable) {
-                            CrashReport crashReport = CrashReport.forThrowable(throwable, "Colliding entity with block");
-                            CrashReportCategory crashReportCategory = crashReport.addCategory("Block being collided with");
-                            CrashReportCategory.populateBlockDetails(crashReportCategory, this.level(), blockPos, blockState);
-                            CrashReportCategory crashReportCategory2 = crashReport.addCategory("Entity being checked for collision");
-                            this.fillCrashReportCategory(crashReportCategory2);
-                            throw new ReportedException(crashReport);
+                    for (Direction.Axis axis : axisStepOrder(vec32)) {
+                        double d = vec32.get(axis);
+                        if (d != 0.0) {
+                            Vec3 vec33 = vec3.relative(axis.getPositive(), d);
+                            this.checkInsideBlocks(vec3, vec33, stepBasedCollector, longSet);
+                            vec3 = vec33;
                         }
                     }
-
-                    boolean bl2 = this.collidedWithFluid(blockState.getFluidState(), blockPos, vec3, vec32);
-                    if (bl2) {
-                        stepBasedCollector.advanceStep(i);
-                        blockState.getFluidState().entityInside(this.level(), blockPos, this, stepBasedCollector);
-                    }
-
-                    return true;
-                });
+                } else {
+                    this.checkInsideBlocks(movement.from(), movement.to(), stepBasedCollector, longSet);
+                }
             }
 
             longSet.clear();
         }
+    }
+
+    private void checkInsideBlocks(Vec3 vec3, Vec3 vec32, InsideBlockEffectApplier.StepBasedCollector stepBasedCollector, LongSet longSet) {
+        AABB aABB = this.makeBoundingBox(vec32).deflate(1.0E-5F);
+        BlockGetter.forEachBlockIntersectedBetween(vec3, vec32, aABB, (blockPos, i) -> {
+            if (!this.isAlive()) {
+                return false;
+            }
+
+            BlockState blockState = this.level().getBlockState(blockPos);
+            if (blockState.isAir()) {
+                this.debugBlockIntersection(blockPos, false, false);
+                return true;
+            }
+
+            if (!longSet.add(blockPos.asLong())) {
+                return true;
+            }
+
+            VoxelShape voxelShape = blockState.getEntityInsideCollisionShape(this.level(), blockPos, this);
+            boolean bl = voxelShape == Shapes.block() || this.collidedWithShapeMovingFrom(vec3, vec32, voxelShape.move(new Vec3(blockPos)).toAabbs());
+            if (bl) {
+                try {
+                    stepBasedCollector.advanceStep(i);
+                    blockState.entityInside(this.level(), blockPos, this, stepBasedCollector);
+                    this.onInsideBlock(blockState);
+                } catch (Throwable throwable) {
+                    CrashReport crashReport = CrashReport.forThrowable(throwable, "Colliding entity with block");
+                    CrashReportCategory crashReportCategory = crashReport.addCategory("Block being collided with");
+                    CrashReportCategory.populateBlockDetails(crashReportCategory, this.level(), blockPos, blockState);
+                    CrashReportCategory crashReportCategory2 = crashReport.addCategory("Entity being checked for collision");
+                    this.fillCrashReportCategory(crashReportCategory2);
+                    throw new ReportedException(crashReport);
+                }
+            }
+
+            boolean bl2 = this.collidedWithFluid(blockState.getFluidState(), blockPos, vec3, vec32);
+            if (bl2) {
+                stepBasedCollector.advanceStep(i);
+                blockState.getFluidState().entityInside(this.level(), blockPos, this, stepBasedCollector);
+            }
+
+            this.debugBlockIntersection(blockPos, bl, bl2);
+            return true;
+        });
+    }
+
+    private void debugBlockIntersection(BlockPos blockPos, boolean bl, boolean bl2) {
     }
 
     public boolean collidedWithFluid(FluidState fluidState, BlockPos blockPos, Vec3 vec3, Vec3 vec32) {
@@ -2155,6 +2169,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
                 itemStack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(interactionHand));
                 Vec3 vec3 = this.dimensions.attachments().getAverage(EntityAttachment.PASSENGER);
                 mob.setItemSlotAndDropWhenKilled(equipmentSlot, ItemStack.EMPTY);
+                this.gameEvent(GameEvent.SHEAR, player);
                 this.playSound(equippable.shearingSound().value());
                 if (this.level() instanceof ServerLevel serverLevel) {
                     this.spawnAtLocation(serverLevel, itemStack2, vec3);
@@ -3924,7 +3939,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         void accept(Entity entity, double d, double e, double f);
     }
 
-    record Movement(Vec3 from, Vec3 to) {
+    record Movement(Vec3 from, Vec3 to, boolean axisIndependant) {
     }
 
     public enum MovementEmission {

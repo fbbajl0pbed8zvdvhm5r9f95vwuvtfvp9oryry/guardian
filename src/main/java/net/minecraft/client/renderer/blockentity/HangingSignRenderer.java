@@ -38,7 +38,7 @@ public class HangingSignRenderer extends AbstractSignRenderer {
     private static final String CHAIN_R_1 = "chainR1";
     private static final String CHAIN_R_2 = "chainR2";
     private static final String BOARD = "board";
-    private static final float MODEL_RENDER_SCALE = 1.0F;
+    public static final float MODEL_RENDER_SCALE = 1.0F;
     private static final float TEXT_RENDER_SCALE = 0.9F;
     private static final Vec3 TEXT_OFFSET = new Vec3(0.0, -0.32F, 0.073F);
     private final Map<HangingSignRenderer.ModelKey, Model> hangingSignModels;
@@ -72,7 +72,7 @@ public class HangingSignRenderer extends AbstractSignRenderer {
         return 0.9F;
     }
 
-    private static void translateBase(PoseStack poseStack, float f) {
+    public static void translateBase(PoseStack poseStack, float f) {
         poseStack.translate(0.5, 0.9375, 0.5);
         poseStack.mulPose(Axis.YP.rotationDegrees(f));
         poseStack.translate(0.0F, -0.3125F, 0.0F);

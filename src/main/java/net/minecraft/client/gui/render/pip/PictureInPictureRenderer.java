@@ -18,11 +18,9 @@ import net.minecraft.client.gui.render.state.pip.PictureInPictureRenderState;
 import net.minecraft.client.renderer.CachedOrthoProjectionMatrixBuffer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderPipelines;
-import org.joml.Matrix3x2f;
 
 @Environment(EnvType.CLIENT)
 public abstract class PictureInPictureRenderer<T extends PictureInPictureRenderState> implements AutoCloseable {
-    private static final Matrix3x2f IDENTITY_POSE = new Matrix3x2f();
     protected final MultiBufferSource.BufferSource bufferSource;
     @Nullable
     private GpuTexture texture;
@@ -43,22 +41,31 @@ public abstract class PictureInPictureRenderer<T extends PictureInPictureRenderS
     public void prepare(T pictureInPictureRenderState, GuiRenderState guiRenderState, int i) {
         int j = (pictureInPictureRenderState.x1() - pictureInPictureRenderState.x0()) * i;
         int k = (pictureInPictureRenderState.y1() - pictureInPictureRenderState.y0()) * i;
-        this.prepareTexturesAndProjection(j, k);
-        RenderSystem.outputColorTextureOverride = this.textureView;
-        RenderSystem.outputDepthTextureOverride = this.depthTextureView;
-        PoseStack poseStack = new PoseStack();
-        poseStack.translate(j / 2.0F, this.getTranslateY(k, i), 0.0F);
-        float f = i * pictureInPictureRenderState.scale();
-        poseStack.scale(f, f, -f);
-        this.renderToTexture(pictureInPictureRenderState, poseStack);
-        this.bufferSource.endBatch();
-        RenderSystem.outputColorTextureOverride = null;
-        RenderSystem.outputDepthTextureOverride = null;
+        boolean bl = this.texture == null || this.texture.getWidth(0) != j || this.texture.getHeight(0) != k;
+        if (!bl && this.textureIsReadyToBlit(pictureInPictureRenderState)) {
+            this.blitTexture(pictureInPictureRenderState, guiRenderState);
+        } else {
+            this.prepareTexturesAndProjection(bl, j, k);
+            RenderSystem.outputColorTextureOverride = this.textureView;
+            RenderSystem.outputDepthTextureOverride = this.depthTextureView;
+            PoseStack poseStack = new PoseStack();
+            poseStack.translate(j / 2.0F, this.getTranslateY(k, i), 0.0F);
+            float f = i * pictureInPictureRenderState.scale();
+            poseStack.scale(f, f, -f);
+            this.renderToTexture(pictureInPictureRenderState, poseStack);
+            this.bufferSource.endBatch();
+            RenderSystem.outputColorTextureOverride = null;
+            RenderSystem.outputDepthTextureOverride = null;
+            this.blitTexture(pictureInPictureRenderState, guiRenderState);
+        }
+    }
+
+    protected void blitTexture(T pictureInPictureRenderState, GuiRenderState guiRenderState) {
         guiRenderState.submitBlitToCurrentLayer(
             new BlitRenderState(
                 RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
                 TextureSetup.singleTexture(this.textureView),
-                IDENTITY_POSE,
+                pictureInPictureRenderState.pose(),
                 pictureInPictureRenderState.x0(),
                 pictureInPictureRenderState.y0(),
                 pictureInPictureRenderState.x1(),
@@ -74,8 +81,8 @@ public abstract class PictureInPictureRenderer<T extends PictureInPictureRenderS
         );
     }
 
-    private void prepareTexturesAndProjection(int i, int j) {
-        if (this.texture != null && (this.texture.getWidth(0) != i || this.texture.getHeight(0) != j)) {
+    private void prepareTexturesAndProjection(boolean bl, int i, int j) {
+        if (this.texture != null && bl) {
             this.texture.close();
             this.texture = null;
             this.textureView.close();
@@ -97,6 +104,10 @@ public abstract class PictureInPictureRenderer<T extends PictureInPictureRenderS
 
         gpuDevice.createCommandEncoder().clearColorAndDepthTextures(this.texture, 0, this.depthTexture, 1.0);
         RenderSystem.setProjectionMatrix(this.projectionMatrixBuffer.getBuffer(i, j), ProjectionType.ORTHOGRAPHIC);
+    }
+
+    protected boolean textureIsReadyToBlit(T pictureInPictureRenderState) {
+        return false;
     }
 
     protected float getTranslateY(int i, int j) {

@@ -190,6 +190,10 @@ public class Font {
         return Language.getInstance().getVisualOrder(this.splitter.splitLines(formattedText, i, Style.EMPTY));
     }
 
+    public List<FormattedText> splitIgnoringLanguage(FormattedText formattedText, int i) {
+        return this.splitter.splitLines(formattedText, i, Style.EMPTY);
+    }
+
     public boolean isBidirectional() {
         return Language.getInstance().isDefaultRightToLeft();
     }
@@ -248,12 +252,12 @@ public class Font {
         float y;
         private float left = Float.MAX_VALUE;
         private float top = Float.MAX_VALUE;
-        private float right = Float.MIN_VALUE;
-        private float bottom = Float.MIN_VALUE;
+        private float right = -Float.MAX_VALUE;
+        private float bottom = -Float.MAX_VALUE;
         private float backgroundLeft = Float.MAX_VALUE;
         private float backgroundTop = Float.MAX_VALUE;
-        private float backgroundRight = Float.MIN_VALUE;
-        private float backgroundBottom = Float.MIN_VALUE;
+        private float backgroundRight = -Float.MAX_VALUE;
+        private float backgroundBottom = -Float.MAX_VALUE;
         final List<BakedGlyph.GlyphInstance> glyphs = new ArrayList<>();
         @Nullable
         private List<BakedGlyph.Effect> effects;
@@ -268,6 +272,7 @@ public class Font {
             this.drawShadow = bl;
             this.color = i;
             this.backgroundColor = j;
+            this.markBackground(f, g, 0.0F);
         }
 
         private void markSize(float f, float g, float h, float i) {

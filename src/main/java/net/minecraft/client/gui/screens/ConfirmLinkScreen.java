@@ -6,8 +6,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.StringWidget;
+import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -15,7 +16,8 @@ import net.minecraft.network.chat.MutableComponent;
 @Environment(EnvType.CLIENT)
 public class ConfirmLinkScreen extends ConfirmScreen {
     private static final Component COPY_BUTTON_TEXT = Component.translatable("chat.copy");
-    private static final Component WARNING_TEXT = Component.translatable("chat.link.warning");
+    private static final Component WARNING_TEXT = Component.translatable("chat.link.warning").withColor(-13108);
+    private static final int BUTTON_WIDTH = 100;
     private final String url;
     private final boolean showWarning;
 
@@ -37,8 +39,8 @@ public class ConfirmLinkScreen extends ConfirmScreen {
 
     public ConfirmLinkScreen(BooleanConsumer booleanConsumer, Component component, Component component2, String string, Component component3, boolean bl) {
         super(booleanConsumer, component, component2);
-        this.yesButton = bl ? Component.translatable("chat.link.open") : CommonComponents.GUI_YES;
-        this.noButton = component3;
+        this.yesButtonComponent = bl ? CommonComponents.GUI_OPEN_IN_BROWSER : CommonComponents.GUI_YES;
+        this.noButtonComponent = component3;
         this.showWarning = !bl;
         this.url = string;
     }
@@ -52,25 +54,24 @@ public class ConfirmLinkScreen extends ConfirmScreen {
     }
 
     @Override
-    protected void addButtons(int i) {
-        this.addRenderableWidget(Button.builder(this.yesButton, button -> this.callback.accept(true)).bounds(this.width / 2 - 50 - 105, i, 100, 20).build());
-        this.addRenderableWidget(Button.builder(COPY_BUTTON_TEXT, button -> {
+    protected void addAdditionalText() {
+        if (this.showWarning) {
+            this.layout.addChild(new StringWidget(WARNING_TEXT, this.font));
+        }
+    }
+
+    @Override
+    protected void addButtons(LinearLayout linearLayout) {
+        this.yesButton = linearLayout.addChild(Button.builder(this.yesButtonComponent, button -> this.callback.accept(true)).width(100).build());
+        linearLayout.addChild(Button.builder(COPY_BUTTON_TEXT, button -> {
             this.copyToClipboard();
             this.callback.accept(false);
-        }).bounds(this.width / 2 - 50, i, 100, 20).build());
-        this.addRenderableWidget(Button.builder(this.noButton, button -> this.callback.accept(false)).bounds(this.width / 2 - 50 + 105, i, 100, 20).build());
+        }).width(100).build());
+        this.noButton = linearLayout.addChild(Button.builder(this.noButtonComponent, button -> this.callback.accept(false)).width(100).build());
     }
 
     public void copyToClipboard() {
         this.minecraft.keyboardHandler.setClipboard(this.url);
-    }
-
-    @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        super.render(guiGraphics, i, j, f);
-        if (this.showWarning) {
-            guiGraphics.drawCenteredString(this.font, WARNING_TEXT, this.width / 2, 110, 16764108);
-        }
     }
 
     public static void confirmLinkNow(Screen screen, String string, boolean bl) {

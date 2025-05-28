@@ -15,6 +15,7 @@ public class DialogTagsProvider extends KeyTagProvider<Dialog> {
     @Override
     protected void addTags(HolderLookup.Provider provider) {
         this.tag(DialogTags.PAUSE_SCREEN_ADDITIONS);
+        this.tag(DialogTags.QUICK_ACTIONS);
     }
 }
 

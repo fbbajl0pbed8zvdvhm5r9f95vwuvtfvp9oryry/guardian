@@ -48,6 +48,7 @@ import net.minecraft.client.renderer.special.BedSpecialRenderer;
 import net.minecraft.client.renderer.special.ChestSpecialRenderer;
 import net.minecraft.client.renderer.special.ConduitSpecialRenderer;
 import net.minecraft.client.renderer.special.DecoratedPotSpecialRenderer;
+import net.minecraft.client.renderer.special.PlayerHeadSpecialRenderer;
 import net.minecraft.client.renderer.special.ShulkerBoxSpecialRenderer;
 import net.minecraft.client.renderer.special.SkullSpecialRenderer;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
@@ -3338,7 +3339,11 @@ public class BlockModelGenerators {
         MultiVariant multiVariant = plainVariant(ModelLocationUtils.decorateBlockModelLocation("skull"));
         this.blockStateOutput.accept(createSimpleBlock(block, multiVariant));
         this.blockStateOutput.accept(createSimpleBlock(block2, multiVariant));
-        this.itemModelOutput.accept(block.asItem(), ItemModelUtils.specialModel(resourceLocation, new SkullSpecialRenderer.Unbaked(type)));
+        if (type == SkullBlock.Types.PLAYER) {
+            this.itemModelOutput.accept(block.asItem(), ItemModelUtils.specialModel(resourceLocation, new PlayerHeadSpecialRenderer.Unbaked()));
+        } else {
+            this.itemModelOutput.accept(block.asItem(), ItemModelUtils.specialModel(resourceLocation, new SkullSpecialRenderer.Unbaked(type)));
+        }
     }
 
     private void createHeads() {

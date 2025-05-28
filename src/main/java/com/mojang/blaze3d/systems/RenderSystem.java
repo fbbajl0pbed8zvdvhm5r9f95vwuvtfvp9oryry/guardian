@@ -100,6 +100,7 @@ public class RenderSystem {
     private static GpuBuffer globalSettingsUniform;
     @Nullable
     private static DynamicUniforms dynamicUniforms;
+    private static ScissorState scissorStateForRenderTypeDraws = new ScissorState();
 
     public static void initRenderThread() {
         if (renderThread != null) {
@@ -184,6 +185,18 @@ public class RenderSystem {
     public static float getShaderLineWidth() {
         assertOnRenderThread();
         return shaderLineWidth;
+    }
+
+    public static void enableScissorForRenderTypeDraws(int i, int j, int k, int l) {
+        scissorStateForRenderTypeDraws.enable(i, j, k, l);
+    }
+
+    public static void disableScissorForRenderTypeDraws() {
+        scissorStateForRenderTypeDraws.disable();
+    }
+
+    public static ScissorState getScissorStateForRenderTypeDraws() {
+        return scissorStateForRenderTypeDraws;
     }
 
     public static String getBackendDescription() {

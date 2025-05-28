@@ -582,7 +582,7 @@ public class LocalPlayer extends AbstractClientPlayer {
 
     @Override
     public void openDialog(Holder<Dialog> holder) {
-        this.connection.showDialog(holder);
+        this.connection.showDialog(holder, this.minecraft.screen);
     }
 
     @Override

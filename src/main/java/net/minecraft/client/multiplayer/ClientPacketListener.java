@@ -82,6 +82,7 @@ import net.minecraft.core.RegistrySynchronization;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.HashedPatchMap;
 import net.minecraft.network.TickablePacketListener;
@@ -2810,12 +2811,12 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
             }
 
             @Override
-            public void openDialog(Holder<Dialog> holder) {
-                ClientPacketListener.this.showDialog(holder);
+            public void openDialog(Holder<Dialog> holder, @Nullable Screen screen) {
+                ClientPacketListener.this.showDialog(holder, this, screen);
             }
 
             @Override
-            public void sendCustomAction(ResourceLocation resourceLocation, Optional<String> optional) {
+            public void sendCustomAction(ResourceLocation resourceLocation, Optional<Tag> optional) {
                 ClientPacketListener.this.send(new ServerboundCustomClickActionPacket(resourceLocation, optional));
             }
 

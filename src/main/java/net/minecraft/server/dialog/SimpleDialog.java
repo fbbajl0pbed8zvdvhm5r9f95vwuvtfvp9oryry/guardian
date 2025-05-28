@@ -7,6 +7,6 @@ public interface SimpleDialog extends Dialog {
     @Override
     MapCodec<? extends SimpleDialog> codec();
 
-    List<ClickAction> mainActions();
+    List<ActionButton> mainActions();
 }
 

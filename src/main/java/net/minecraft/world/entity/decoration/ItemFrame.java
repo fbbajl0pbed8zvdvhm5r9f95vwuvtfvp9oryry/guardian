@@ -95,6 +95,12 @@ public class ItemFrame extends HangingEntity {
     }
 
     @Override
+    protected final void recalculateBoundingBox() {
+        super.recalculateBoundingBox();
+        this.syncPacketPositionCodec(this.getX(), this.getY(), this.getZ());
+    }
+
+    @Override
     protected AABB calculateBoundingBox(BlockPos blockPos, Direction direction) {
         float f = 0.46875F;
         Vec3 vec3 = Vec3.atCenterOf(blockPos).relative(direction, -0.46875);

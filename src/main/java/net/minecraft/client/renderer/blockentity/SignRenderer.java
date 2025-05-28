@@ -27,7 +27,7 @@ import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class SignRenderer extends AbstractSignRenderer {
-    private static final float RENDER_SCALE = 0.6666667F;
+    public static final float RENDER_SCALE = 0.6666667F;
     private static final Vec3 TEXT_OFFSET = new Vec3(0.0, 0.33333334F, 0.046666667F);
     private final Map<WoodType, SignRenderer.Models> signModels;
 
@@ -85,11 +85,15 @@ public class SignRenderer extends AbstractSignRenderer {
 
     public static void renderInHand(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Model model, Material material) {
         poseStack.pushPose();
-        translateBase(poseStack, 0.0F);
-        poseStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
+        applyInHandTransforms(poseStack);
         VertexConsumer vertexConsumer = material.buffer(multiBufferSource, model::renderType);
         model.renderToBuffer(poseStack, vertexConsumer, i, j);
         poseStack.popPose();
+    }
+
+    public static void applyInHandTransforms(PoseStack poseStack) {
+        translateBase(poseStack, 0.0F);
+        poseStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
     }
 
     public static Model createSignModel(EntityModelSet entityModelSet, WoodType woodType, boolean bl) {

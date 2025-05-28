@@ -295,7 +295,7 @@ public class V99 extends Schema {
         schema.registerType(
             false,
             References.SAVED_DATA_MAP_DATA,
-            () -> DSL.optionalFields("banners", DSL.list(DSL.optionalFields("Name", References.TEXT_COMPONENT.in(schema))))
+            () -> DSL.optionalFields("data", DSL.optionalFields("banners", DSL.list(DSL.optionalFields("Name", References.TEXT_COMPONENT.in(schema)))))
         );
         schema.registerType(false, References.SAVED_DATA_MAP_INDEX, DSL::remainder);
         schema.registerType(false, References.SAVED_DATA_RAIDS, DSL::remainder);

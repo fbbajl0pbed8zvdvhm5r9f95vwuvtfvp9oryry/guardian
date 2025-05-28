@@ -360,14 +360,13 @@ public class ServerPlayer extends Player {
     public boolean wonGame;
 
     public ServerPlayer(MinecraftServer minecraftServer, ServerLevel serverLevel, GameProfile gameProfile, ClientInformation clientInformation) {
-        super(serverLevel, serverLevel.getSharedSpawnPos(), serverLevel.getSharedSpawnAngle(), gameProfile);
+        super(serverLevel, gameProfile);
         this.textFilter = minecraftServer.createTextFilterForPlayer(this);
         this.gameMode = minecraftServer.createGameModeForPlayer(this);
         this.recipeBook = new ServerRecipeBook((resourceKey, consumer) -> minecraftServer.getRecipeManager().listDisplaysForRecipe(resourceKey, consumer));
         this.server = minecraftServer;
         this.stats = minecraftServer.getPlayerList().getPlayerStats(this);
         this.advancements = minecraftServer.getPlayerList().getPlayerAdvancements(this);
-        this.snapTo(this.adjustSpawnLocation(serverLevel, serverLevel.getSharedSpawnPos()).getBottomCenter(), 0.0F, 0.0F);
         this.updateOptions(clientInformation);
         this.object = null;
     }

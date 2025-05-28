@@ -14,6 +14,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.dialog.DialogConnectionAccess;
 import net.minecraft.core.Holder;
 import net.minecraft.core.RegistryAccess;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.DisconnectionDetails;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -181,12 +182,12 @@ public class ClientConfigurationPacketListenerImpl extends ClientCommonPacketLis
             }
 
             @Override
-            public void openDialog(Holder<Dialog> holder) {
-                ClientConfigurationPacketListenerImpl.this.showDialog(holder);
+            public void openDialog(Holder<Dialog> holder, @Nullable Screen screen) {
+                ClientConfigurationPacketListenerImpl.this.showDialog(holder, this, screen);
             }
 
             @Override
-            public void sendCustomAction(ResourceLocation resourceLocation, Optional<String> optional) {
+            public void sendCustomAction(ResourceLocation resourceLocation, Optional<Tag> optional) {
                 ClientConfigurationPacketListenerImpl.this.send(new ServerboundCustomClickActionPacket(resourceLocation, optional));
             }
 

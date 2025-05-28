@@ -199,6 +199,8 @@ public class CloudRenderer extends SimplePreparableReloadListener<Optional<Cloud
                     .writeTransform(RenderSystem.getModelViewMatrix(), new Vector4f(1.0F, 1.0F, 1.0F, 1.0F), new Vector3f(), new Matrix4f(), 0.0F);
                 RenderTarget renderTarget = Minecraft.getInstance().getMainRenderTarget();
                 RenderTarget renderTarget2 = Minecraft.getInstance().levelRenderer.getCloudsTarget();
+                RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
+                GpuBuffer gpuBuffer = autoStorageIndexBuffer.getBuffer(6 * this.quadCount);
                 GpuTextureView gpuTextureView;
                 GpuTextureView gpuTextureView2;
                 if (renderTarget2 != null) {
@@ -215,16 +217,12 @@ public class CloudRenderer extends SimplePreparableReloadListener<Optional<Cloud
                     renderPass.setPipeline(renderPipeline);
                     RenderSystem.bindDefaultUniforms(renderPass);
                     renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
+                    renderPass.setIndexBuffer(gpuBuffer, autoStorageIndexBuffer.type());
                     renderPass.setVertexBuffer(0, RenderSystem.getQuadVertexBuffer());
                     renderPass.setUniform("CloudInfo", this.ubo.currentBuffer());
                     renderPass.setUniform("CloudFaces", this.utb.currentBuffer());
-                    if (bl) {
-                        renderPass.setPipeline(RenderPipelines.CLOUDS_DEPTH_ONLY);
-                        renderPass.draw(0, 6 * this.quadCount);
-                    }
-
                     renderPass.setPipeline(renderPipeline);
-                    renderPass.draw(0, 6 * this.quadCount);
+                    renderPass.drawIndexed(0, 0, 6 * this.quadCount, 1);
                 }
             }
         }
@@ -236,19 +234,32 @@ public class CloudRenderer extends SimplePreparableReloadListener<Optional<Cloud
             int l = this.texture.width;
             int m = this.texture.height;
 
-            for (int n = -k; n <= k; n++) {
-                for (int o = -k; o <= k; o++) {
-                    int p = Math.floorMod(i + o, l);
-                    int q = Math.floorMod(j + n, m);
-                    long r = ls[p + q * l];
-                    if (r != 0L) {
-                        if (bl) {
-                            this.buildExtrudedCell(relativeCameraPos, byteBuffer, o, n, r);
-                        } else {
-                            this.buildFlatCell(byteBuffer, o, n);
+            for (int n = 0; n <= 2 * k; n++) {
+                for (int o = -n; o <= n; o++) {
+                    int p = n - Math.abs(o);
+                    if (p >= 0 && p <= k && o * o + p * p <= k * k) {
+                        if (p != 0) {
+                            this.tryBuildCell(relativeCameraPos, byteBuffer, i, j, bl, o, l, -p, m, ls);
                         }
+
+                        this.tryBuildCell(relativeCameraPos, byteBuffer, i, j, bl, o, l, p, m, ls);
                     }
                 }
+            }
+        }
+    }
+
+    private void tryBuildCell(
+        CloudRenderer.RelativeCameraPos relativeCameraPos, ByteBuffer byteBuffer, int i, int j, boolean bl, int k, int l, int m, int n, long[] ls
+    ) {
+        int o = Math.floorMod(i + k, l);
+        int p = Math.floorMod(j + m, n);
+        long q = ls[o + p * l];
+        if (q != 0L) {
+            if (bl) {
+                this.buildExtrudedCell(relativeCameraPos, byteBuffer, k, m, q);
+            } else {
+                this.buildFlatCell(byteBuffer, k, m);
             }
         }
     }

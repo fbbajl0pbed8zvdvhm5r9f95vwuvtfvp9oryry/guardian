@@ -8,10 +8,11 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.ClickEvent;
-import net.minecraft.server.dialog.ClickAction;
+import net.minecraft.server.dialog.ActionButton;
 import net.minecraft.server.dialog.CommonButtonData;
 import net.minecraft.server.dialog.Dialog;
 import net.minecraft.server.dialog.DialogListDialog;
+import net.minecraft.server.dialog.action.StaticAction;
 
 @Environment(EnvType.CLIENT)
 public class DialogListDialogScreen extends ButtonListDialogScreen<DialogListDialog> {
@@ -19,14 +20,14 @@ public class DialogListDialogScreen extends ButtonListDialogScreen<DialogListDia
         super(screen, dialogListDialog, dialogConnectionAccess);
     }
 
-    protected Stream<ClickAction> createListActions(DialogListDialog dialogListDialog, DialogConnectionAccess dialogConnectionAccess) {
+    protected Stream<ActionButton> createListActions(DialogListDialog dialogListDialog, DialogConnectionAccess dialogConnectionAccess) {
         return dialogListDialog.dialogs().stream().map(holder -> createDialogClickAction(dialogListDialog, (Holder<Dialog>)holder));
     }
 
-    private static ClickAction createDialogClickAction(DialogListDialog dialogListDialog, Holder<Dialog> holder) {
-        return new ClickAction(
+    private static ActionButton createDialogClickAction(DialogListDialog dialogListDialog, Holder<Dialog> holder) {
+        return new ActionButton(
             new CommonButtonData(holder.value().common().computeExternalTitle(), dialogListDialog.buttonWidth()),
-            Optional.of(new ClickEvent.ShowDialog(holder))
+            Optional.of(new StaticAction(new ClickEvent.ShowDialog(holder)))
         );
     }
 }
