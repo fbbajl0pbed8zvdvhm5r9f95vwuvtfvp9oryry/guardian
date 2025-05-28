@@ -21,8 +21,8 @@ public class SpectateCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("spectate")
-                .requires(source -> source.hasPermission(2))
-                .executes(context -> spectate(context.getSource(), null, context.getSource().getPlayerOrException()))
+                .requires(Commands.hasPermission(2))
+                .executes(commandContext -> spectate(commandContext.getSource(), null, commandContext.getSource().getPlayerOrException()))
                 .then(
                     Commands.argument("target", EntityArgument.entity())
                         .executes(

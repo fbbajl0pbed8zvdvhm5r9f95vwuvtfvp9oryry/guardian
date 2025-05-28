@@ -367,6 +367,14 @@ public class Mth {
         return i + 1;
     }
 
+    public static int smallestSquareSide(int i) {
+        if (i < 0) {
+            throw new IllegalArgumentException("itemCount must be greater than or equal to zero");
+        } else {
+            return ceil(Math.sqrt(i));
+        }
+    }
+
     /**
      * Is the given value a power of two?  (1, 2, 4, 8, 16, ...)
      */

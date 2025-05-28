@@ -23,7 +23,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponentGetter;
@@ -34,8 +33,6 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.component.PatchedDataComponentMap;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -64,7 +61,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -94,6 +90,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.Spawner;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
+import org.apache.commons.lang3.function.TriConsumer;
 import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.slf4j.Logger;
 
@@ -301,11 +298,6 @@ public final class ItemStack implements DataComponentHolder {
         return DataResult.success(Unit.INSTANCE);
     }
 
-    public static Optional<ItemStack> parse(HolderLookup.Provider lookupProvider, Tag tag) {
-        return CODEC.parse(lookupProvider.createSerializationContext(NbtOps.INSTANCE), tag)
-            .resultOrPartial(itemId -> LOGGER.error("Tried to load invalid item: '{}'", itemId));
-    }
-
     public boolean isEmpty() {
         return this == EMPTY || this.item == Items.AIR || this.count <= 0;
     }
@@ -427,22 +419,6 @@ public final class ItemStack implements DataComponentHolder {
         return itemStack;
     }
 
-    public Tag save(HolderLookup.Provider levelRegistryAccess, Tag outputTag) {
-        if (this.isEmpty()) {
-            throw new IllegalStateException("Cannot encode empty ItemStack");
-        } else {
-            return CODEC.encode(this, levelRegistryAccess.createSerializationContext(NbtOps.INSTANCE), outputTag).getOrThrow();
-        }
-    }
-
-    public Tag save(HolderLookup.Provider levelRegistryAccess) {
-        if (this.isEmpty()) {
-            throw new IllegalStateException("Cannot encode empty ItemStack");
-        } else {
-            return CODEC.encodeStart(levelRegistryAccess.createSerializationContext(NbtOps.INSTANCE), this).getOrThrow();
-        }
-    }
-
     /**
      * Returns maximum size of the stack.
      */
@@ -526,7 +502,7 @@ public final class ItemStack implements DataComponentHolder {
 
     public void hurtWithoutBreaking(int damage, Player player) {
         if (player instanceof ServerPlayer serverPlayer) {
-            int i = this.processDurabilityChange(damage, serverPlayer.serverLevel(), serverPlayer);
+            int i = this.processDurabilityChange(damage, serverPlayer.level(), serverPlayer);
             if (i == 0) {
                 return;
             }
@@ -534,6 +510,10 @@ public final class ItemStack implements DataComponentHolder {
             int j = Math.min(this.getDamageValue() + i, this.getMaxDamage() - 1);
             this.applyDamage(j, serverPlayer, item -> {});
         }
+    }
+
+    public void hurtAndBreak(int i, LivingEntity livingEntity, InteractionHand interactionHand) {
+        this.hurtAndBreak(i, livingEntity, LivingEntity.getSlotForHand(interactionHand));
     }
 
     public void hurtAndBreak(int amount, LivingEntity entity, EquipmentSlot slot) {
@@ -704,7 +684,7 @@ public final class ItemStack implements DataComponentHolder {
 
     public static MapCodec<ItemStack> lenientOptionalFieldOf(String fieldName) {
         return CODEC.lenientOptionalFieldOf(fieldName)
-            .xmap(optional -> optional.orElse(EMPTY), stack -> stack.isEmpty() ? Optional.empty() : Optional.of(stack));
+            .xmap(optional -> optional.orElse(EMPTY), itemStack -> itemStack.isEmpty() ? Optional.empty() : Optional.of(itemStack));
     }
 
     public static int hashItemAndComponents(@Nullable ItemStack stack) {
@@ -957,73 +937,23 @@ public final class ItemStack implements DataComponentHolder {
         if (tooltipDisplay.shows(DataComponents.ATTRIBUTE_MODIFIERS)) {
             for (EquipmentSlotGroup equipmentSlotGroup : EquipmentSlotGroup.values()) {
                 MutableBoolean mutableBoolean = new MutableBoolean(true);
-                this.forEachModifier(equipmentSlotGroup, (attribute, modifier) -> {
-                    if (mutableBoolean.isTrue()) {
-                        tooltipAdder.accept(CommonComponents.EMPTY);
-                        tooltipAdder.accept(Component.translatable("item.modifiers." + equipmentSlotGroup.getSerializedName()).withStyle(ChatFormatting.GRAY));
-                        mutableBoolean.setFalse();
+                this.forEachModifier(
+                    equipmentSlotGroup,
+                    (holder, attributeModifier, display) -> {
+                        if (display != ItemAttributeModifiers.Display.hidden()) {
+                            if (mutableBoolean.isTrue()) {
+                                tooltipAdder.accept(CommonComponents.EMPTY);
+                                tooltipAdder.accept(
+                                    Component.translatable("item.modifiers." + equipmentSlotGroup.getSerializedName()).withStyle(ChatFormatting.GRAY)
+                                );
+                                mutableBoolean.setFalse();
+                            }
+
+                            display.apply(tooltipAdder, player, holder, attributeModifier);
+                        }
                     }
-
-                    this.addModifierTooltip(tooltipAdder, player, attribute, modifier);
-                });
+                );
             }
-        }
-    }
-
-    private void addModifierTooltip(Consumer<Component> tooltipAdder, @Nullable Player player, Holder<Attribute> attribute, AttributeModifier modifier) {
-        double d = modifier.amount();
-        boolean bl = false;
-        if (player != null) {
-            if (modifier.is(Item.BASE_ATTACK_DAMAGE_ID)) {
-                d += player.getAttributeBaseValue(Attributes.ATTACK_DAMAGE);
-                bl = true;
-            } else if (modifier.is(Item.BASE_ATTACK_SPEED_ID)) {
-                d += player.getAttributeBaseValue(Attributes.ATTACK_SPEED);
-                bl = true;
-            }
-        }
-
-        double e;
-        if (modifier.operation() == AttributeModifier.Operation.ADD_MULTIPLIED_BASE || modifier.operation() == AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
-            )
-         {
-            e = d * 100.0;
-        } else if (attribute.is(Attributes.KNOCKBACK_RESISTANCE)) {
-            e = d * 10.0;
-        } else {
-            e = d;
-        }
-
-        if (bl) {
-            tooltipAdder.accept(
-                CommonComponents.space()
-                    .append(
-                        Component.translatable(
-                            "attribute.modifier.equals." + modifier.operation().id(),
-                            ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(e),
-                            Component.translatable(attribute.value().getDescriptionId())
-                        )
-                    )
-                    .withStyle(ChatFormatting.DARK_GREEN)
-            );
-        } else if (d > 0.0) {
-            tooltipAdder.accept(
-                Component.translatable(
-                        "attribute.modifier.plus." + modifier.operation().id(),
-                        ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(e),
-                        Component.translatable(attribute.value().getDescriptionId())
-                    )
-                    .withStyle(attribute.value().getStyle(true))
-            );
-        } else if (d < 0.0) {
-            tooltipAdder.accept(
-                Component.translatable(
-                        "attribute.modifier.take." + modifier.operation().id(),
-                        ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(-e),
-                        Component.translatable(attribute.value().getDescriptionId())
-                    )
-                    .withStyle(attribute.value().getStyle(false))
-            );
         }
     }
 
@@ -1058,7 +988,7 @@ public final class ItemStack implements DataComponentHolder {
     }
 
     public void enchant(Holder<Enchantment> enchantment, int level) {
-        EnchantmentHelper.updateEnchantments(this, enchantments -> enchantments.upgrade(enchantment, level));
+        EnchantmentHelper.updateEnchantments(this, mutable -> mutable.upgrade(enchantment, level));
     }
 
     /**
@@ -1101,10 +1031,16 @@ public final class ItemStack implements DataComponentHolder {
         return !this.isEmpty() ? this.entityRepresentation : null;
     }
 
-    public void forEachModifier(EquipmentSlotGroup slotGroup, BiConsumer<Holder<Attribute>, AttributeModifier> action) {
+    public void forEachModifier(
+        EquipmentSlotGroup equipmentSlotGroup, TriConsumer<Holder<Attribute>, AttributeModifier, ItemAttributeModifiers.Display> triConsumer
+    ) {
         ItemAttributeModifiers itemAttributeModifiers = this.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
-        itemAttributeModifiers.forEach(slotGroup, action);
-        EnchantmentHelper.forEachModifier(this, slotGroup, action);
+        itemAttributeModifiers.forEach(equipmentSlotGroup, triConsumer);
+        EnchantmentHelper.forEachModifier(
+            this,
+            equipmentSlotGroup,
+            (holder, attributeModifier) -> triConsumer.accept(holder, attributeModifier, ItemAttributeModifiers.Display.attributeModifiers())
+        );
     }
 
     public void forEachModifier(EquipmentSlot equipmentSLot, BiConsumer<Holder<Attribute>, AttributeModifier> action) {

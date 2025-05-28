@@ -196,7 +196,7 @@ public class TrueTypeGlyphProvider implements GlyphProvider {
                             if (nativeImage.copyFromFont(fT_Face, Glyph.this.index)) {
                                 RenderSystem.getDevice()
                                     .createCommandEncoder()
-                                    .writeToTexture(texture, nativeImage, 0, x, y, Glyph.this.width, Glyph.this.height, 0, 0);
+                                    .writeToTexture(texture, nativeImage, 0, 0, x, y, Glyph.this.width, Glyph.this.height, 0, 0);
                             }
                         }
                     }

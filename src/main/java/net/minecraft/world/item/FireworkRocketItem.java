@@ -4,6 +4,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
 import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -28,6 +30,11 @@ public class FireworkRocketItem extends Item implements ProjectileItem {
     @Override
     public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();
+        Player player = context.getPlayer();
+        if (player != null && player.isFallFlying()) {
+            return InteractionResult.PASS;
+        }
+
         if (level instanceof ServerLevel serverLevel) {
             ItemStack itemStack = context.getItemInHand();
             Vec3 vec3 = context.getClickLocation();
@@ -55,6 +62,10 @@ public class FireworkRocketItem extends Item implements ProjectileItem {
         if (player.isFallFlying()) {
             ItemStack itemStack = player.getItemInHand(hand);
             if (level instanceof ServerLevel serverLevel) {
+                if (player.dropAllLeashConnections(null)) {
+                    level.playSound(null, player, SoundEvents.LEAD_BREAK, SoundSource.NEUTRAL, 1.0F, 1.0F);
+                }
+
                 Projectile.spawnProjectile(new FireworkRocketEntity(level, itemStack, player), serverLevel, itemStack);
                 itemStack.consume(1, player);
                 player.awardStat(Stats.ITEM_USED.get(this));

@@ -10,7 +10,6 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -54,6 +53,8 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
@@ -156,23 +157,20 @@ public class Shulker extends AbstractGolem implements Enemy {
         return new Shulker.ShulkerBodyRotationControl(this);
     }
 
-    /**
-     * (abstract) Protected helper method to read subclass entity data from NBT.
-     */
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
-        super.readAdditionalSaveData(compound);
-        this.setAttachFace(compound.read("AttachFace", Direction.LEGACY_ID_CODEC).orElse(DEFAULT_ATTACH_FACE));
-        this.entityData.set(DATA_PEEK_ID, compound.getByteOr("Peek", (byte)0));
-        this.entityData.set(DATA_COLOR_ID, compound.getByteOr("Color", (byte)16));
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        this.setAttachFace(valueInput.read("AttachFace", Direction.LEGACY_ID_CODEC).orElse(DEFAULT_ATTACH_FACE));
+        this.entityData.set(DATA_PEEK_ID, valueInput.getByteOr("Peek", (byte)0));
+        this.entityData.set(DATA_COLOR_ID, valueInput.getByteOr("Color", (byte)16));
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
-        super.addAdditionalSaveData(compound);
-        compound.store("AttachFace", Direction.LEGACY_ID_CODEC, this.getAttachFace());
-        compound.putByte("Peek", this.entityData.get(DATA_PEEK_ID));
-        compound.putByte("Color", this.entityData.get(DATA_COLOR_ID));
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.store("AttachFace", Direction.LEGACY_ID_CODEC, this.getAttachFace());
+        valueOutput.putByte("Peek", this.entityData.get(DATA_PEEK_ID));
+        valueOutput.putByte("Color", this.entityData.get(DATA_COLOR_ID));
     }
 
     /**
@@ -473,7 +471,7 @@ public class Shulker extends AbstractGolem implements Enemy {
     }
 
     @Override
-    public boolean canBeCollidedWith() {
+    public boolean canBeCollidedWith(@Nullable Entity entity) {
         return this.isAlive();
     }
 

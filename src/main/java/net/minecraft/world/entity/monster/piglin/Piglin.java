@@ -5,7 +5,6 @@ import com.mojang.serialization.Dynamic;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -59,6 +58,8 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class Piglin extends AbstractPiglin implements CrossbowAttackMob, InventoryCarrier {
     private static final EntityDataAccessor<Boolean> DATA_BABY_ID = SynchedEntityData.defineId(Piglin.class, EntityDataSerializers.BOOLEAN);
@@ -131,22 +132,19 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
-        super.addAdditionalSaveData(compound);
-        compound.putBoolean("IsBaby", this.isBaby());
-        compound.putBoolean("CannotHunt", this.cannotHunt);
-        this.writeInventoryToTag(compound, this.registryAccess());
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.putBoolean("IsBaby", this.isBaby());
+        valueOutput.putBoolean("CannotHunt", this.cannotHunt);
+        this.writeInventoryToTag(valueOutput);
     }
 
-    /**
-     * (abstract) Protected helper method to read subclass entity data from NBT.
-     */
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
-        super.readAdditionalSaveData(compound);
-        this.setBaby(compound.getBooleanOr("IsBaby", false));
-        this.setCannotHunt(compound.getBooleanOr("CannotHunt", false));
-        this.readInventoryFromTag(compound, this.registryAccess());
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        this.setBaby(valueInput.getBooleanOr("IsBaby", false));
+        this.setCannotHunt(valueInput.getBooleanOr("CannotHunt", false));
+        this.readInventoryFromTag(valueInput);
     }
 
     @VisibleForDebug

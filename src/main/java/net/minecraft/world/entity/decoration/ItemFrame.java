@@ -4,16 +4,12 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerEntity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -39,6 +35,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.apache.commons.lang3.Validate;
@@ -74,6 +72,7 @@ public class ItemFrame extends HangingEntity {
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
         builder.define(DATA_ITEM, ItemStack.EMPTY);
         builder.define(DATA_ROTATION, 0);
     }
@@ -84,10 +83,10 @@ public class ItemFrame extends HangingEntity {
     @Override
     protected void setDirection(Direction facingDirection) {
         Validate.notNull(facingDirection);
-        this.direction = facingDirection;
+        super.setDirectionRaw(facingDirection);
         if (facingDirection.getAxis().isHorizontal()) {
             this.setXRot(0.0F);
-            this.setYRot(this.direction.get2DDataValue() * 90);
+            this.setYRot(facingDirection.get2DDataValue() * 90);
         } else {
             this.setXRot(-90 * facingDirection.getAxisDirection().getStep());
             this.setYRot(0.0F);
@@ -96,6 +95,12 @@ public class ItemFrame extends HangingEntity {
         this.xRotO = this.getXRot();
         this.yRotO = this.getYRot();
         this.recalculateBoundingBox();
+    }
+
+    @Override
+    protected final void recalculateBoundingBox() {
+        super.recalculateBoundingBox();
+        this.syncPacketPositionCodec(this.getX(), this.getY(), this.getZ());
     }
 
     @Override
@@ -122,8 +127,8 @@ public class ItemFrame extends HangingEntity {
             return false;
         }
 
-        BlockState blockState = this.level().getBlockState(this.pos.relative(this.direction.getOpposite()));
-        return blockState.isSolid() || this.direction.getAxis().isHorizontal() && DiodeBlock.isDiode(blockState)
+        BlockState blockState = this.level().getBlockState(this.pos.relative(this.getDirection().getOpposite()));
+        return blockState.isSolid() || this.getDirection().getAxis().isHorizontal() && DiodeBlock.isDiode(blockState)
             ? this.level().getEntities(this, this.getBoundingBox(), HANGING_ENTITY).isEmpty()
             : false;
     }
@@ -301,6 +306,7 @@ public class ItemFrame extends HangingEntity {
 
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
         if (key.equals(DATA_ITEM)) {
             this.onItemChanged(this.getItem());
         }
@@ -333,40 +339,35 @@ public class ItemFrame extends HangingEntity {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
-        super.addAdditionalSaveData(compound);
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
         ItemStack itemStack = this.getItem();
         if (!itemStack.isEmpty()) {
-            RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-            compound.store("Item", ItemStack.CODEC, registryOps, itemStack);
+            valueOutput.store("Item", ItemStack.CODEC, itemStack);
         }
 
-        compound.putByte("ItemRotation", (byte)this.getRotation());
-        compound.putFloat("ItemDropChance", this.dropChance);
-        compound.store("Facing", Direction.LEGACY_ID_CODEC, this.direction);
-        compound.putBoolean("Invisible", this.isInvisible());
-        compound.putBoolean("Fixed", this.fixed);
+        valueOutput.putByte("ItemRotation", (byte)this.getRotation());
+        valueOutput.putFloat("ItemDropChance", this.dropChance);
+        valueOutput.store("Facing", Direction.LEGACY_ID_CODEC, this.getDirection());
+        valueOutput.putBoolean("Invisible", this.isInvisible());
+        valueOutput.putBoolean("Fixed", this.fixed);
     }
 
-    /**
-     * (abstract) Protected helper method to read subclass entity data from NBT.
-     */
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
-        super.readAdditionalSaveData(compound);
-        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        ItemStack itemStack = compound.read("Item", ItemStack.CODEC, registryOps).orElse(ItemStack.EMPTY);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        ItemStack itemStack = valueInput.read("Item", ItemStack.CODEC).orElse(ItemStack.EMPTY);
         ItemStack itemStack2 = this.getItem();
         if (!itemStack2.isEmpty() && !ItemStack.matches(itemStack, itemStack2)) {
             this.removeFramedMap(itemStack2);
         }
 
         this.setItem(itemStack, false);
-        this.setRotation(compound.getByteOr("ItemRotation", (byte)0), false);
-        this.dropChance = compound.getFloatOr("ItemDropChance", 1.0F);
-        this.setDirection(compound.read("Facing", Direction.LEGACY_ID_CODEC).orElse(Direction.DOWN));
-        this.setInvisible(compound.getBooleanOr("Invisible", false));
-        this.fixed = compound.getBooleanOr("Fixed", false);
+        this.setRotation(valueInput.getByteOr("ItemRotation", (byte)0), false);
+        this.dropChance = valueInput.getFloatOr("ItemDropChance", 1.0F);
+        this.setDirection(valueInput.read("Facing", Direction.LEGACY_ID_CODEC).orElse(Direction.DOWN));
+        this.setInvisible(valueInput.getBooleanOr("Invisible", false));
+        this.fixed = valueInput.getBooleanOr("Fixed", false);
     }
 
     @Override
@@ -414,7 +415,7 @@ public class ItemFrame extends HangingEntity {
 
     @Override
     public Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity entity) {
-        return new ClientboundAddEntityPacket(this, this.direction.get3DDataValue(), this.getPos());
+        return new ClientboundAddEntityPacket(this, this.getDirection().get3DDataValue(), this.getPos());
     }
 
     @Override

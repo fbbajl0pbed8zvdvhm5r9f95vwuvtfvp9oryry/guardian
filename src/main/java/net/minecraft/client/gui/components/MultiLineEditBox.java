@@ -9,14 +9,15 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringUtil;
 
 @Environment(EnvType.CLIENT)
 public class MultiLineEditBox extends AbstractTextAreaWidget {
     private static final int CURSOR_INSERT_WIDTH = 1;
-    private static final int CURSOR_INSERT_COLOR = -3092272;
+    private static final int CURSOR_COLOR = -3092272;
     private static final String CURSOR_APPEND_CHARACTER = "_";
     private static final int TEXT_COLOR = -2039584;
     private static final int PLACEHOLDER_TEXT_COLOR = -857677600;
@@ -24,18 +25,28 @@ public class MultiLineEditBox extends AbstractTextAreaWidget {
     private final Font font;
     private final Component placeholder;
     private final MultilineTextField textField;
+    private final int textColor;
+    private final boolean textShadow;
+    private final int cursorColor;
     private long focusedTime = Util.getMillis();
 
-    public MultiLineEditBox(Font font, int x, int y, int width, int height, Component placeholder, Component message) {
-        super(x, y, width, height, message);
+    MultiLineEditBox(Font font, int i, int j, int k, int l, Component component, Component component2, int m, boolean bl, int n, boolean bl2, boolean bl3) {
+        super(i, j, k, l, component2, bl2, bl3);
         this.font = font;
-        this.placeholder = placeholder;
-        this.textField = new MultilineTextField(font, width - this.totalInnerPadding());
+        this.textShadow = bl;
+        this.textColor = m;
+        this.cursorColor = n;
+        this.placeholder = component;
+        this.textField = new MultilineTextField(font, k - this.totalInnerPadding());
         this.textField.setCursorListener(this::scrollToCursor);
     }
 
     public void setCharacterLimit(int characterLimit) {
         this.textField.setCharacterLimit(characterLimit);
+    }
+
+    public void setLineLimit(int i) {
+        this.textField.setLineLimit(i);
     }
 
     public void setValueListener(Consumer<String> valueListener) {
@@ -98,18 +109,20 @@ public class MultiLineEditBox extends AbstractTextAreaWidget {
 
             for (MultilineTextField.StringView stringView : this.textField.iterateLines()) {
                 boolean bl3 = this.withinContentAreaTopBottom(l, l + 9);
+                int m = this.getInnerLeft();
                 if (bl && bl2 && i >= stringView.beginIndex() && i <= stringView.endIndex()) {
                     if (bl3) {
-                        j = guiGraphics.drawString(this.font, string.substring(stringView.beginIndex(), i), this.getInnerLeft(), l, -2039584) - 1;
-                        guiGraphics.fill(j, l - 1, j + 1, l + 1 + 9, -3092272);
-                        guiGraphics.drawString(this.font, string.substring(i, stringView.endIndex()), j, l, -2039584);
+                        String string2 = string.substring(stringView.beginIndex(), i);
+                        guiGraphics.drawString(this.font, string2, m, l, this.textColor, this.textShadow);
+                        j = m + this.font.width(string2) - (this.textShadow ? 1 : 0);
+                        guiGraphics.fill(j, l - 1, j + 1, l + 1 + 9, this.cursorColor);
+                        guiGraphics.drawString(this.font, string.substring(i, stringView.endIndex()), j, l, this.textColor, this.textShadow);
                     }
                 } else {
                     if (bl3) {
-                        j = guiGraphics.drawString(
-                                this.font, string.substring(stringView.beginIndex(), stringView.endIndex()), this.getInnerLeft(), l, -2039584
-                            )
-                            - 1;
+                        String string3 = string.substring(stringView.beginIndex(), stringView.endIndex());
+                        guiGraphics.drawString(this.font, string3, m, l, this.textColor, this.textShadow);
+                        j = m + this.font.width(string3) - 1;
                     }
 
                     k = l;
@@ -119,12 +132,12 @@ public class MultiLineEditBox extends AbstractTextAreaWidget {
             }
 
             if (bl && !bl2 && this.withinContentAreaTopBottom(k, k + 9)) {
-                guiGraphics.drawString(this.font, "_", j, k, -3092272);
+                guiGraphics.drawString(this.font, "_", j, k, this.cursorColor, this.textShadow);
             }
 
             if (this.textField.hasSelection()) {
                 MultilineTextField.StringView stringView2 = this.textField.getSelected();
-                int m = this.getInnerLeft();
+                int n = this.getInnerLeft();
                 l = this.getInnerTop();
 
                 for (MultilineTextField.StringView stringView3 : this.textField.iterateLines()) {
@@ -136,15 +149,15 @@ public class MultiLineEditBox extends AbstractTextAreaWidget {
                         }
 
                         if (this.withinContentAreaTopBottom(l, l + 9)) {
-                            int n = this.font.width(string.substring(stringView3.beginIndex(), Math.max(stringView2.beginIndex(), stringView3.beginIndex())));
-                            int o;
+                            int o = this.font.width(string.substring(stringView3.beginIndex(), Math.max(stringView2.beginIndex(), stringView3.beginIndex())));
+                            int p;
                             if (stringView2.endIndex() > stringView3.endIndex()) {
-                                o = this.width - this.innerPadding();
+                                p = this.width - this.innerPadding();
                             } else {
-                                o = this.font.width(string.substring(stringView3.beginIndex(), stringView2.endIndex()));
+                                p = this.font.width(string.substring(stringView3.beginIndex(), stringView2.endIndex()));
                             }
 
-                            this.renderHighlight(guiGraphics, m + n, l, m + o, l + 9);
+                            this.renderHighlight(guiGraphics, n + o, l, n + p, l + 9);
                         }
 
                         l += 9;
@@ -160,7 +173,7 @@ public class MultiLineEditBox extends AbstractTextAreaWidget {
         if (this.textField.hasCharacterLimit()) {
             int i = this.textField.characterLimit();
             Component component = Component.translatable("gui.multiLineEditBox.character_limit", this.textField.value().length(), i);
-            guiGraphics.drawString(this.font, component, this.getX() + this.width - this.font.width(component), this.getY() + this.height + 4, 10526880);
+            guiGraphics.drawString(this.font, component, this.getX() + this.width - this.font.width(component), this.getY() + this.height + 4, -6250336);
         }
     }
 
@@ -175,7 +188,7 @@ public class MultiLineEditBox extends AbstractTextAreaWidget {
     }
 
     private void renderHighlight(GuiGraphics guiGraphics, int minX, int minY, int maxX, int maxY) {
-        guiGraphics.fill(RenderType.guiTextHighlight(), minX, minY, maxX, maxY, -16776961);
+        guiGraphics.fill(RenderPipelines.GUI_TEXT_HIGHLIGHT, minX, minY, maxX, maxY, -16776961);
     }
 
     private void scrollToCursor() {
@@ -204,6 +217,79 @@ public class MultiLineEditBox extends AbstractTextAreaWidget {
         super.setFocused(focused);
         if (focused) {
             this.focusedTime = Util.getMillis();
+        }
+    }
+
+    public static MultiLineEditBox.Builder builder() {
+        return new MultiLineEditBox.Builder();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Builder {
+        private int x;
+        private int y;
+        private Component placeholder = CommonComponents.EMPTY;
+        private int textColor = -2039584;
+        private boolean textShadow = true;
+        private int cursorColor = -3092272;
+        private boolean showBackground = true;
+        private boolean showDecorations = true;
+
+        public MultiLineEditBox.Builder setX(int i) {
+            this.x = i;
+            return this;
+        }
+
+        public MultiLineEditBox.Builder setY(int i) {
+            this.y = i;
+            return this;
+        }
+
+        public MultiLineEditBox.Builder setPlaceholder(Component component) {
+            this.placeholder = component;
+            return this;
+        }
+
+        public MultiLineEditBox.Builder setTextColor(int i) {
+            this.textColor = i;
+            return this;
+        }
+
+        public MultiLineEditBox.Builder setTextShadow(boolean bl) {
+            this.textShadow = bl;
+            return this;
+        }
+
+        public MultiLineEditBox.Builder setCursorColor(int i) {
+            this.cursorColor = i;
+            return this;
+        }
+
+        public MultiLineEditBox.Builder setShowBackground(boolean bl) {
+            this.showBackground = bl;
+            return this;
+        }
+
+        public MultiLineEditBox.Builder setShowDecorations(boolean bl) {
+            this.showDecorations = bl;
+            return this;
+        }
+
+        public MultiLineEditBox build(Font font, int i, int j, Component component) {
+            return new MultiLineEditBox(
+                font,
+                this.x,
+                this.y,
+                i,
+                j,
+                this.placeholder,
+                component,
+                this.textColor,
+                this.textShadow,
+                this.cursorColor,
+                this.showBackground,
+                this.showDecorations
+            );
         }
     }
 }

@@ -15,10 +15,10 @@ public class WeatherCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("weather")
-                .requires(source -> source.hasPermission(2))
+                .requires(Commands.hasPermission(2))
                 .then(
                     Commands.literal("clear")
-                        .executes(context -> setClear(context.getSource(), -1))
+                        .executes(commandContext -> setClear(commandContext.getSource(), -1))
                         .then(
                             Commands.argument("duration", TimeArgument.time(1))
                                 .executes(context -> setClear(context.getSource(), IntegerArgumentType.getInteger(context, "duration")))

@@ -24,19 +24,19 @@ public class ParticleCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("particle")
-                .requires(source -> source.hasPermission(2))
+                .requires(Commands.hasPermission(2))
                 .then(
                     Commands.argument("name", ParticleArgument.particle(context))
                         .executes(
-                            contextx -> sendParticles(
-                                (CommandSourceStack)contextx.getSource(),
-                                ParticleArgument.getParticle(contextx, "name"),
-                                ((CommandSourceStack)contextx.getSource()).getPosition(),
+                            commandContext -> sendParticles(
+                                commandContext.getSource(),
+                                ParticleArgument.getParticle(commandContext, "name"),
+                                commandContext.getSource().getPosition(),
                                 Vec3.ZERO,
                                 0.0F,
                                 0,
                                 false,
-                                ((CommandSourceStack)contextx.getSource()).getServer().getPlayerList().getPlayers()
+                                commandContext.getSource().getServer().getPlayerList().getPlayers()
                             )
                         )
                         .then(

@@ -53,7 +53,9 @@ public class ServerAdvancementManager extends SimpleJsonResourceReloadListener<A
     private void validate(ResourceLocation location, Advancement advancement) {
         ProblemReporter.Collector collector = new ProblemReporter.Collector();
         advancement.validate(collector, this.registries);
-        collector.getReport().ifPresent(string -> LOGGER.warn("Found validation problems in advancement {}: \n{}", location, string));
+        if (!collector.isEmpty()) {
+            LOGGER.warn("Found validation problems in advancement {}: \n{}", location, collector.getReport());
+        }
     }
 
     @Nullable

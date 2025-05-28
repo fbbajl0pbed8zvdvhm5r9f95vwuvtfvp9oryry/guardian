@@ -72,8 +72,8 @@ public class ElderGuardian extends Guardian {
             );
         }
 
-        if (!this.hasRestriction()) {
-            this.restrictTo(this.blockPosition(), 16);
+        if (!this.hasHome()) {
+            this.setHomeTo(this.blockPosition(), 16);
         }
     }
 }

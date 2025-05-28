@@ -31,15 +31,15 @@ public class SummonCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("summon")
-                .requires(source -> source.hasPermission(2))
+                .requires(Commands.hasPermission(2))
                 .then(
                     Commands.argument("entity", ResourceArgument.resource(context, Registries.ENTITY_TYPE))
-                        .suggests(SuggestionProviders.SUMMONABLE_ENTITIES)
+                        .suggests(SuggestionProviders.cast(SuggestionProviders.SUMMONABLE_ENTITIES))
                         .executes(
-                            contextx -> spawnEntity(
-                                (CommandSourceStack)contextx.getSource(),
-                                ResourceArgument.getSummonableEntityType(contextx, "entity"),
-                                ((CommandSourceStack)contextx.getSource()).getPosition(),
+                            commandContext -> spawnEntity(
+                                commandContext.getSource(),
+                                ResourceArgument.getSummonableEntityType(commandContext, "entity"),
+                                commandContext.getSource().getPosition(),
                                 new CompoundTag(),
                                 true
                             )

@@ -10,7 +10,6 @@ import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -38,6 +37,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 public abstract class Raider extends PatrollingMonster {
@@ -184,25 +185,22 @@ public abstract class Raider extends PatrollingMonster {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
-        super.addAdditionalSaveData(compound);
-        compound.putInt("Wave", this.wave);
-        compound.putBoolean("CanJoinRaid", this.canJoinRaid);
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.putInt("Wave", this.wave);
+        valueOutput.putBoolean("CanJoinRaid", this.canJoinRaid);
         if (this.raid != null && this.level() instanceof ServerLevel serverLevel) {
-            serverLevel.getRaids().getId(this.raid).ifPresent(i -> compound.putInt("RaidId", i));
+            serverLevel.getRaids().getId(this.raid).ifPresent(i -> valueOutput.putInt("RaidId", i));
         }
     }
 
-    /**
-     * (abstract) Protected helper method to read subclass entity data from NBT.
-     */
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
-        super.readAdditionalSaveData(compound);
-        this.wave = compound.getIntOr("Wave", 0);
-        this.canJoinRaid = compound.getBooleanOr("CanJoinRaid", false);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        this.wave = valueInput.getIntOr("Wave", 0);
+        this.canJoinRaid = valueInput.getBooleanOr("CanJoinRaid", false);
         if (this.level() instanceof ServerLevel serverLevel) {
-            compound.getInt("RaidId").ifPresent(integer -> {
+            valueInput.getInt("RaidId").ifPresent(integer -> {
                 this.raid = serverLevel.getRaids().get(integer);
                 if (this.raid != null) {
                     this.raid.addWaveMob(serverLevel, this.wave, this, false);

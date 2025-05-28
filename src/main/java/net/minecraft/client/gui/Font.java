@@ -1,6 +1,5 @@
 package net.minecraft.client.gui;
 
-import com.google.common.collect.Lists;
 import com.ibm.icu.text.ArabicShaping;
 import com.ibm.icu.text.ArabicShapingException;
 import com.ibm.icu.text.Bidi;
@@ -16,6 +15,7 @@ import net.minecraft.client.StringSplitter;
 import net.minecraft.client.gui.font.FontSet;
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
 import net.minecraft.client.gui.font.glyphs.EmptyGlyph;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
@@ -33,10 +33,11 @@ import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class Font {
-    private static final float EFFECT_DEPTH = 0.01F;
-    public static final float SHADOW_DEPTH = 0.03F;
+    private static final float EFFECT_DEPTH = 0.001F;
+    private static final float OVER_EFFECT_DEPTH = 0.001F;
+    private static final float UNDER_EFFECT_DEPTH = -0.001F;
+    public static final float SHADOW_DEPTH = 0.003F;
     public static final int NO_SHADOW = 0;
-    public static final int ALPHA_CUTOFF = 8;
     public final int lineHeight = 9;
     public final RandomSource random = RandomSource.create();
     private final Function<ResourceLocation, FontSet> fonts;
@@ -68,186 +69,94 @@ public class Font {
         }
     }
 
-    public int drawInBatch(
-        String text,
-        float x,
-        float y,
-        int color,
-        boolean dropShadow,
-        Matrix4f pose,
-        MultiBufferSource bufferSource,
-        Font.DisplayMode displayMode,
-        int backgroundColor,
-        int packedLightCoords
+    public void drawInBatch(
+        String string, float f, float g, int i, boolean bl, Matrix4f matrix4f, MultiBufferSource multiBufferSource, Font.DisplayMode displayMode, int j, int k
     ) {
-        if (this.isBidirectional()) {
-            text = this.bidirectionalShaping(text);
-        }
-
-        return this.drawInternal(text, x, y, color, dropShadow, pose, bufferSource, displayMode, backgroundColor, packedLightCoords, true);
+        Font.PreparedText preparedText = this.prepareText(string, f, g, i, bl, j);
+        preparedText.visit(Font.GlyphVisitor.forMultiBufferSource(multiBufferSource, matrix4f, displayMode, k));
     }
 
-    public int drawInBatch(
-        Component text,
-        float x,
-        float y,
-        int color,
-        boolean dropShadow,
-        Matrix4f pose,
-        MultiBufferSource bufferSource,
+    public void drawInBatch(
+        Component component,
+        float f,
+        float g,
+        int i,
+        boolean bl,
+        Matrix4f matrix4f,
+        MultiBufferSource multiBufferSource,
         Font.DisplayMode displayMode,
-        int backgroundColor,
-        int packedLightCoords
+        int j,
+        int k
     ) {
-        return this.drawInBatch(text, x, y, color, dropShadow, pose, bufferSource, displayMode, backgroundColor, packedLightCoords, true);
+        Font.PreparedText preparedText = this.prepareText(component.getVisualOrderText(), f, g, i, bl, j);
+        preparedText.visit(Font.GlyphVisitor.forMultiBufferSource(multiBufferSource, matrix4f, displayMode, k));
     }
 
-    public int drawInBatch(
-        Component text,
-        float x,
-        float y,
-        int color,
-        boolean dropShadow,
-        Matrix4f pose,
-        MultiBufferSource bufferSource,
+    public void drawInBatch(
+        FormattedCharSequence formattedCharSequence,
+        float f,
+        float g,
+        int i,
+        boolean bl,
+        Matrix4f matrix4f,
+        MultiBufferSource multiBufferSource,
         Font.DisplayMode displayMode,
-        int backgroundColor,
-        int packedLightCoords,
-        boolean inverseDepth
+        int j,
+        int k
     ) {
-        return this.drawInternal(
-            text.getVisualOrderText(), x, y, color, dropShadow, pose, bufferSource, displayMode, backgroundColor, packedLightCoords, inverseDepth
-        );
-    }
-
-    public int drawInBatch(
-        FormattedCharSequence text,
-        float x,
-        float y,
-        int color,
-        boolean dropShadow,
-        Matrix4f pose,
-        MultiBufferSource bufferSource,
-        Font.DisplayMode displayMode,
-        int backgroundColor,
-        int packedLightCoords
-    ) {
-        return this.drawInternal(text, x, y, color, dropShadow, pose, bufferSource, displayMode, backgroundColor, packedLightCoords, true);
+        Font.PreparedText preparedText = this.prepareText(formattedCharSequence, f, g, i, bl, j);
+        preparedText.visit(Font.GlyphVisitor.forMultiBufferSource(multiBufferSource, matrix4f, displayMode, k));
     }
 
     public void drawInBatch8xOutline(
         FormattedCharSequence text, float x, float y, int color, int backgroundColor, Matrix4f pose, MultiBufferSource bufferSource, int packedLightCoords
     ) {
-        int i = adjustColor(backgroundColor);
-        Font.StringRenderOutput stringRenderOutput = new Font.StringRenderOutput(
-            bufferSource, 0.0F, 0.0F, i, false, pose, Font.DisplayMode.NORMAL, packedLightCoords
-        );
+        Font.PreparedTextBuilder preparedTextBuilder = new Font.PreparedTextBuilder(0.0F, 0.0F, backgroundColor, false);
 
-        for (int j = -1; j <= 1; j++) {
-            for (int k = -1; k <= 1; k++) {
-                if (j != 0 || k != 0) {
+        for (int i = -1; i <= 1; i++) {
+            for (int j = -1; j <= 1; j++) {
+                if (i != 0 || j != 0) {
                     float[] fs = new float[]{x};
+                    int k = i;
                     int l = j;
-                    int m = k;
-                    text.accept((index, style, codePoint) -> {
+                    text.accept((lx, style, m) -> {
                         boolean bl = style.isBold();
                         FontSet fontSet = this.getFontSet(style.getFont());
-                        GlyphInfo glyphInfo = fontSet.getGlyphInfo(codePoint, this.filterFishyGlyphs);
-                        stringRenderOutput.x = fs[0] + l * glyphInfo.getShadowOffset();
-                        stringRenderOutput.y = y + m * glyphInfo.getShadowOffset();
+                        GlyphInfo glyphInfo = fontSet.getGlyphInfo(m, this.filterFishyGlyphs);
+                        preparedTextBuilder.x = fs[0] + k * glyphInfo.getShadowOffset();
+                        preparedTextBuilder.y = y + l * glyphInfo.getShadowOffset();
                         fs[0] += glyphInfo.getAdvance(bl);
-                        return stringRenderOutput.accept(index, style.withColor(i), codePoint);
+                        return preparedTextBuilder.accept(lx, style.withColor(backgroundColor), m);
                     });
                 }
             }
         }
 
-        stringRenderOutput.renderCharacters();
-        Font.StringRenderOutput stringRenderOutput2 = new Font.StringRenderOutput(
-            bufferSource, x, y, adjustColor(color), false, pose, Font.DisplayMode.POLYGON_OFFSET, packedLightCoords
-        );
-        text.accept(stringRenderOutput2);
-        stringRenderOutput2.finish(x);
+        Font.GlyphVisitor glyphVisitor = Font.GlyphVisitor.forMultiBufferSource(bufferSource, pose, Font.DisplayMode.NORMAL, packedLightCoords);
+
+        for (BakedGlyph.GlyphInstance glyphInstance : preparedTextBuilder.glyphs) {
+            glyphVisitor.acceptGlyph(glyphInstance);
+        }
+
+        Font.PreparedTextBuilder preparedTextBuilder2 = new Font.PreparedTextBuilder(x, y, color, false);
+        text.accept(preparedTextBuilder2);
+        preparedTextBuilder2.visit(Font.GlyphVisitor.forMultiBufferSource(bufferSource, pose, Font.DisplayMode.POLYGON_OFFSET, packedLightCoords));
     }
 
-    private static int adjustColor(int color) {
-        return (color & -67108864) == 0 ? ARGB.opaque(color) : color;
+    public Font.PreparedText prepareText(String string, float f, float g, int i, boolean bl, int j) {
+        if (this.isBidirectional()) {
+            string = this.bidirectionalShaping(string);
+        }
+
+        Font.PreparedTextBuilder preparedTextBuilder = new Font.PreparedTextBuilder(f, g, i, j, bl);
+        StringDecomposer.iterateFormatted(string, Style.EMPTY, preparedTextBuilder);
+        return preparedTextBuilder;
     }
 
-    private int drawInternal(
-        String text,
-        float x,
-        float y,
-        int color,
-        boolean dropShadow,
-        Matrix4f pose,
-        MultiBufferSource bufferSource,
-        Font.DisplayMode displayMode,
-        int backgroundColor,
-        int packedLightCoords,
-        boolean inverseDepth
-    ) {
-        color = adjustColor(color);
-        x = this.renderText(text, x, y, color, dropShadow, pose, bufferSource, displayMode, backgroundColor, packedLightCoords, inverseDepth);
-        return (int)x + (dropShadow ? 1 : 0);
-    }
-
-    private int drawInternal(
-        FormattedCharSequence text,
-        float x,
-        float y,
-        int color,
-        boolean dropShadow,
-        Matrix4f pose,
-        MultiBufferSource bufferSource,
-        Font.DisplayMode displayMode,
-        int backgroundColor,
-        int packedLightCoords,
-        boolean inverseDepth
-    ) {
-        color = adjustColor(color);
-        x = this.renderText(text, x, y, color, dropShadow, pose, bufferSource, displayMode, backgroundColor, packedLightCoords, inverseDepth);
-        return (int)x + (dropShadow ? 1 : 0);
-    }
-
-    private float renderText(
-        String text,
-        float x,
-        float y,
-        int color,
-        boolean dropShadow,
-        Matrix4f pose,
-        MultiBufferSource bufferSource,
-        Font.DisplayMode displayMode,
-        int backgroundColor,
-        int packedLightCoords,
-        boolean inverseDepth
-    ) {
-        Font.StringRenderOutput stringRenderOutput = new Font.StringRenderOutput(
-            bufferSource, x, y, color, backgroundColor, dropShadow, pose, displayMode, packedLightCoords, inverseDepth
-        );
-        StringDecomposer.iterateFormatted(text, Style.EMPTY, stringRenderOutput);
-        return stringRenderOutput.finish(x);
-    }
-
-    private float renderText(
-        FormattedCharSequence text,
-        float x,
-        float y,
-        int color,
-        boolean dropShadow,
-        Matrix4f pose,
-        MultiBufferSource bufferSource,
-        Font.DisplayMode displayMode,
-        int backgroundColor,
-        int packedLightCoords,
-        boolean inverseDepth
-    ) {
-        Font.StringRenderOutput stringRenderOutput = new Font.StringRenderOutput(
-            bufferSource, x, y, color, backgroundColor, dropShadow, pose, displayMode, packedLightCoords, inverseDepth
-        );
-        text.accept(stringRenderOutput);
-        return stringRenderOutput.finish(x);
+    public Font.PreparedText prepareText(FormattedCharSequence formattedCharSequence, float f, float g, int i, boolean bl, int j) {
+        Font.PreparedTextBuilder preparedTextBuilder = new Font.PreparedTextBuilder(f, g, i, j, bl);
+        formattedCharSequence.accept(preparedTextBuilder);
+        return preparedTextBuilder;
     }
 
     /**
@@ -292,6 +201,10 @@ public class Font {
         return Language.getInstance().getVisualOrder(this.splitter.splitLines(text, maxWidth, Style.EMPTY));
     }
 
+    public List<FormattedText> splitIgnoringLanguage(FormattedText formattedText, int i) {
+        return this.splitter.splitLines(formattedText, i, Style.EMPTY);
+    }
+
     /**
      * Get bidiFlag that controls if the Unicode Bidirectional Algorithm should be run before rendering any string
      */
@@ -311,64 +224,100 @@ public class Font {
     }
 
     @Environment(EnvType.CLIENT)
-    class StringRenderOutput implements FormattedCharSink {
-        final MultiBufferSource bufferSource;
+    public interface GlyphVisitor {
+        static Font.GlyphVisitor forMultiBufferSource(
+            final MultiBufferSource multiBufferSource, final Matrix4f matrix4f, final Font.DisplayMode displayMode, final int i
+        ) {
+            return new Font.GlyphVisitor() {
+                @Override
+                public void acceptGlyph(BakedGlyph.GlyphInstance glyphInstance) {
+                    BakedGlyph bakedGlyph = glyphInstance.glyph();
+                    VertexConsumer vertexConsumer = multiBufferSource.getBuffer(bakedGlyph.renderType(displayMode));
+                    bakedGlyph.renderChar(glyphInstance, matrix4f, vertexConsumer, i, false);
+                }
+
+                @Override
+                public void acceptEffect(BakedGlyph bakedGlyph, BakedGlyph.Effect effect) {
+                    VertexConsumer vertexConsumer = multiBufferSource.getBuffer(bakedGlyph.renderType(displayMode));
+                    bakedGlyph.renderEffect(effect, matrix4f, vertexConsumer, i, false);
+                }
+            };
+        }
+
+        void acceptGlyph(BakedGlyph.GlyphInstance glyphInstance);
+
+        void acceptEffect(BakedGlyph bakedGlyph, BakedGlyph.Effect effect);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public interface PreparedText {
+        void visit(Font.GlyphVisitor glyphVisitor);
+
+        @Nullable
+        ScreenRectangle bounds();
+    }
+
+    @Environment(EnvType.CLIENT)
+    class PreparedTextBuilder implements FormattedCharSink, Font.PreparedText {
         private final boolean drawShadow;
         private final int color;
         private final int backgroundColor;
-        private final Matrix4f pose;
-        private final Font.DisplayMode mode;
-        private final int packedLightCoords;
-        private final boolean inverseDepth;
         float x;
         float y;
-        private final List<BakedGlyph.GlyphInstance> glyphInstances = new ArrayList<>();
+        private float left = Float.MAX_VALUE;
+        private float top = Float.MAX_VALUE;
+        private float right = -Float.MAX_VALUE;
+        private float bottom = -Float.MAX_VALUE;
+        private float backgroundLeft = Float.MAX_VALUE;
+        private float backgroundTop = Float.MAX_VALUE;
+        private float backgroundRight = -Float.MAX_VALUE;
+        private float backgroundBottom = -Float.MAX_VALUE;
+        final List<BakedGlyph.GlyphInstance> glyphs = new ArrayList<>();
         @Nullable
         private List<BakedGlyph.Effect> effects;
 
+        public PreparedTextBuilder(final float f, final float g, final int i, final boolean bl) {
+            this(f, g, i, 0, bl);
+        }
+
+        public PreparedTextBuilder(final float f, final float g, final int i, final int j, final boolean bl) {
+            this.x = f;
+            this.y = g;
+            this.drawShadow = bl;
+            this.color = i;
+            this.backgroundColor = j;
+            this.markBackground(f, g, 0.0F);
+        }
+
+        private void markSize(float f, float g, float h, float i) {
+            this.left = Math.min(this.left, f);
+            this.top = Math.min(this.top, g);
+            this.right = Math.max(this.right, h);
+            this.bottom = Math.max(this.bottom, i);
+        }
+
+        private void markBackground(float f, float g, float h) {
+            if (ARGB.alpha(this.backgroundColor) != 0) {
+                this.backgroundLeft = Math.min(this.backgroundLeft, f - 1.0F);
+                this.backgroundTop = Math.min(this.backgroundTop, g - 1.0F);
+                this.backgroundRight = Math.max(this.backgroundRight, f + h);
+                this.backgroundBottom = Math.max(this.backgroundBottom, g + 9.0F);
+                this.markSize(this.backgroundLeft, this.backgroundTop, this.backgroundRight, this.backgroundBottom);
+            }
+        }
+
+        private void addGlyph(BakedGlyph.GlyphInstance glyphInstance) {
+            this.glyphs.add(glyphInstance);
+            this.markSize(glyphInstance.left(), glyphInstance.top(), glyphInstance.right(), glyphInstance.bottom());
+        }
+
         private void addEffect(BakedGlyph.Effect effect) {
             if (this.effects == null) {
-                this.effects = Lists.newArrayList();
+                this.effects = new ArrayList<>();
             }
 
             this.effects.add(effect);
-        }
-
-        public StringRenderOutput(
-            final MultiBufferSource bufferSource,
-            final float x,
-            final float y,
-            final int color,
-            final boolean dropShadow,
-            final Matrix4f pose,
-            final Font.DisplayMode mode,
-            final int packedLightCoords
-        ) {
-            this(bufferSource, x, y, color, 0, dropShadow, pose, mode, packedLightCoords, true);
-        }
-
-        public StringRenderOutput(
-            final MultiBufferSource buferSource,
-            final float x,
-            final float y,
-            final int color,
-            final int backgroundColor,
-            final boolean dropShadow,
-            final Matrix4f pose,
-            final Font.DisplayMode displayMode,
-            final int packedLightCoords,
-            final boolean inverseDepth
-        ) {
-            this.bufferSource = buferSource;
-            this.x = x;
-            this.y = y;
-            this.drawShadow = dropShadow;
-            this.color = color;
-            this.backgroundColor = backgroundColor;
-            this.pose = pose;
-            this.mode = displayMode;
-            this.packedLightCoords = packedLightCoords;
-            this.inverseDepth = inverseDepth;
+            this.markSize(effect.left(), effect.top(), effect.right(), effect.bottom());
         }
 
         @Override
@@ -385,46 +334,46 @@ public class Font {
             float h = glyphInfo.getShadowOffset();
             if (!(bakedGlyph instanceof EmptyGlyph)) {
                 float k = bl ? glyphInfo.getBoldOffset() : 0.0F;
-                this.glyphInstances.add(new BakedGlyph.GlyphInstance(this.x, this.y, i, j, bakedGlyph, style, k, h));
+                this.addGlyph(new BakedGlyph.GlyphInstance(this.x, this.y, i, j, bakedGlyph, style, k, h));
             }
 
+            this.markBackground(this.x, this.y, f);
             if (style.isStrikethrough()) {
-                this.addEffect(new BakedGlyph.Effect(g, this.y + 4.5F, this.x + f, this.y + 4.5F - 1.0F, this.getOverTextEffectDepth(), i, j, h));
+                this.addEffect(new BakedGlyph.Effect(g, this.y + 4.5F - 1.0F, this.x + f, this.y + 4.5F, 0.001F, i, j, h));
             }
 
             if (style.isUnderlined()) {
-                this.addEffect(new BakedGlyph.Effect(g, this.y + 9.0F, this.x + f, this.y + 9.0F - 1.0F, this.getOverTextEffectDepth(), i, j, h));
+                this.addEffect(new BakedGlyph.Effect(g, this.y + 9.0F - 1.0F, this.x + f, this.y + 9.0F, 0.001F, i, j, h));
             }
 
             this.x += f;
             return true;
         }
 
-        float finish(float x) {
+        @Override
+        public void visit(Font.GlyphVisitor glyphVisitor) {
             BakedGlyph bakedGlyph = null;
-            if (this.backgroundColor != 0) {
+            if (ARGB.alpha(this.backgroundColor) != 0) {
                 BakedGlyph.Effect effect = new BakedGlyph.Effect(
-                    x - 1.0F, this.y + 9.0F, this.x, this.y - 1.0F, this.getUnderTextEffectDepth(), this.backgroundColor
+                    this.backgroundLeft, this.backgroundTop, this.backgroundRight, this.backgroundBottom, -0.001F, this.backgroundColor
                 );
                 bakedGlyph = Font.this.getFontSet(Style.DEFAULT_FONT).whiteGlyph();
-                VertexConsumer vertexConsumer = this.bufferSource.getBuffer(bakedGlyph.renderType(this.mode));
-                bakedGlyph.renderEffect(effect, this.pose, vertexConsumer, this.packedLightCoords);
+                glyphVisitor.acceptEffect(bakedGlyph, effect);
             }
 
-            this.renderCharacters();
+            for (BakedGlyph.GlyphInstance glyphInstance : this.glyphs) {
+                glyphVisitor.acceptGlyph(glyphInstance);
+            }
+
             if (this.effects != null) {
                 if (bakedGlyph == null) {
                     bakedGlyph = Font.this.getFontSet(Style.DEFAULT_FONT).whiteGlyph();
                 }
 
-                VertexConsumer vertexConsumer2 = this.bufferSource.getBuffer(bakedGlyph.renderType(this.mode));
-
                 for (BakedGlyph.Effect effect2 : this.effects) {
-                    bakedGlyph.renderEffect(effect2, this.pose, vertexConsumer2, this.packedLightCoords);
+                    glyphVisitor.acceptEffect(bakedGlyph, effect2);
                 }
             }
-
-            return this.x;
         }
 
         private int getTextColor(@Nullable TextColor textColor) {
@@ -437,31 +386,29 @@ public class Font {
             }
         }
 
-        private int getShadowColor(Style style, int textColor) {
+        private int getShadowColor(Style style, int i) {
             Integer integer = style.getShadowColor();
             if (integer != null) {
-                float f = ARGB.alphaFloat(textColor);
+                float f = ARGB.alphaFloat(i);
                 float g = ARGB.alphaFloat(integer);
                 return f != 1.0F ? ARGB.color(ARGB.as8BitChannel(f * g), integer) : integer;
             } else {
-                return this.drawShadow ? ARGB.scaleRGB(textColor, 0.25F) : 0;
+                return this.drawShadow ? ARGB.scaleRGB(i, 0.25F) : 0;
             }
         }
 
-        void renderCharacters() {
-            for (BakedGlyph.GlyphInstance glyphInstance : this.glyphInstances) {
-                BakedGlyph bakedGlyph = glyphInstance.glyph();
-                VertexConsumer vertexConsumer = this.bufferSource.getBuffer(bakedGlyph.renderType(this.mode));
-                bakedGlyph.renderChar(glyphInstance, this.pose, vertexConsumer, this.packedLightCoords);
+        @Nullable
+        @Override
+        public ScreenRectangle bounds() {
+            if (!(this.left >= this.right) && !(this.top >= this.bottom)) {
+                int i = Mth.floor(this.left);
+                int j = Mth.floor(this.top);
+                int k = Mth.ceil(this.right);
+                int l = Mth.ceil(this.bottom);
+                return new ScreenRectangle(i, j, k - i, l - j);
+            } else {
+                return null;
             }
-        }
-
-        private float getOverTextEffectDepth() {
-            return this.inverseDepth ? 0.01F : -0.01F;
-        }
-
-        private float getUnderTextEffectDepth() {
-            return this.inverseDepth ? -0.01F : 0.01F;
         }
     }
 }

@@ -21,17 +21,17 @@ public class DamageCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("damage")
-                .requires(source -> source.hasPermission(2))
+                .requires(Commands.hasPermission(2))
                 .then(
                     Commands.argument("target", EntityArgument.entity())
                         .then(
                             Commands.argument("amount", FloatArgumentType.floatArg(0.0F))
                                 .executes(
-                                    contextx -> damage(
-                                        (CommandSourceStack)contextx.getSource(),
-                                        EntityArgument.getEntity(contextx, "target"),
-                                        FloatArgumentType.getFloat(contextx, "amount"),
-                                        ((CommandSourceStack)contextx.getSource()).getLevel().damageSources().generic()
+                                    commandContext -> damage(
+                                        commandContext.getSource(),
+                                        EntityArgument.getEntity(commandContext, "target"),
+                                        FloatArgumentType.getFloat(commandContext, "amount"),
+                                        commandContext.getSource().getLevel().damageSources().generic()
                                     )
                                 )
                                 .then(

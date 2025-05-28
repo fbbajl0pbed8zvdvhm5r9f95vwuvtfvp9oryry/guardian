@@ -3,7 +3,6 @@ package net.minecraft.world.entity.boss.enderdragon;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -17,6 +16,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.dimension.end.EndDragonFight;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class EndCrystal extends Entity {
     private static final EntityDataAccessor<Optional<BlockPos>> DATA_BEAM_TARGET = SynchedEntityData.defineId(
@@ -65,18 +66,15 @@ public class EndCrystal extends Entity {
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compound) {
-        compound.storeNullable("beam_target", BlockPos.CODEC, this.getBeamTarget());
-        compound.putBoolean("ShowBottom", this.showsBottom());
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        valueOutput.storeNullable("beam_target", BlockPos.CODEC, this.getBeamTarget());
+        valueOutput.putBoolean("ShowBottom", this.showsBottom());
     }
 
-    /**
-     * (abstract) Protected helper method to read subclass entity data from NBT.
-     */
     @Override
-    protected void readAdditionalSaveData(CompoundTag compound) {
-        this.setBeamTarget(compound.read("beam_target", BlockPos.CODEC).orElse(null));
-        this.setShowBottom(compound.getBooleanOr("ShowBottom", true));
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        this.setBeamTarget(valueInput.read("beam_target", BlockPos.CODEC).orElse(null));
+        this.setShowBottom(valueInput.getBooleanOr("ShowBottom", true));
     }
 
     /**

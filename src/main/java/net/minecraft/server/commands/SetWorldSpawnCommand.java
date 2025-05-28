@@ -14,8 +14,8 @@ public class SetWorldSpawnCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("setworldspawn")
-                .requires(source -> source.hasPermission(2))
-                .executes(context -> setSpawn(context.getSource(), BlockPos.containing(context.getSource().getPosition()), 0.0F))
+                .requires(Commands.hasPermission(2))
+                .executes(commandContext -> setSpawn(commandContext.getSource(), BlockPos.containing(commandContext.getSource().getPosition()), 0.0F))
                 .then(
                     Commands.argument("pos", BlockPosArgument.blockPos())
                         .executes(context -> setSpawn(context.getSource(), BlockPosArgument.getSpawnablePos(context, "pos"), 0.0F))

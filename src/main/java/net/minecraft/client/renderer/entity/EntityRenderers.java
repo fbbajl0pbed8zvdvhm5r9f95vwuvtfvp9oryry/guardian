@@ -125,6 +125,7 @@ public class EntityRenderers {
         register(EntityType.FROG, FrogRenderer::new);
         register(EntityType.FURNACE_MINECART, context -> new MinecartRenderer(context, ModelLayers.FURNACE_MINECART));
         register(EntityType.GHAST, GhastRenderer::new);
+        register(EntityType.HAPPY_GHAST, HappyGhastRenderer::new);
         register(EntityType.GIANT, context -> new GiantMobRenderer(context, 6.0F));
         register(EntityType.GLOW_ITEM_FRAME, ItemFrameRenderer::new);
         register(

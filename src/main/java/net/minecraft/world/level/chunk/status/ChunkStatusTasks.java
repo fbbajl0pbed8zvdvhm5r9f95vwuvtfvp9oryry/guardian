@@ -1,13 +1,13 @@
 package net.minecraft.world.level.chunk.status;
 
+import com.mojang.logging.LogUtils;
 import java.util.EnumSet;
-import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.GenerationChunkHolder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ThreadedLevelLightEngine;
 import net.minecraft.server.level.WorldGenRegion;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.StaticCache2D;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -19,8 +19,13 @@ import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.levelgen.BelowZeroRetrogen;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.blending.Blender;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.ValueInput;
+import org.slf4j.Logger;
 
 public class ChunkStatusTasks {
+    private static final Logger LOGGER = LogUtils.getLogger();
+
     private static boolean isLighted(ChunkAccess chunk) {
         return chunk.getPersistedStatus().isOrAfter(ChunkStatus.LIGHT) && chunk.isLightCorrect();
     }
@@ -182,7 +187,11 @@ public class ChunkStatusTasks {
             if (protoChunk instanceof ImposterProtoChunk imposterProtoChunk) {
                 levelChunk = imposterProtoChunk.getWrapped();
             } else {
-                levelChunk = new LevelChunk(serverLevel, protoChunk, levelChunkx -> postLoadProtoChunk(serverLevel, protoChunk.getEntities()));
+                levelChunk = new LevelChunk(serverLevel, protoChunk, levelChunkx -> {
+                    try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(chunk.problemPath(), LOGGER)) {
+                        postLoadProtoChunk(serverLevel, TagValueInput.create(scopedCollector, serverLevel.registryAccess(), protoChunk.getEntities()));
+                    }
+                });
                 generationChunkHolder.replaceProtoChunk(new ImposterProtoChunk(levelChunk, false));
             }
 
@@ -196,9 +205,9 @@ public class ChunkStatusTasks {
         }, worldGenContext.mainThreadExecutor());
     }
 
-    private static void postLoadProtoChunk(ServerLevel level, List<CompoundTag> entityTags) {
-        if (!entityTags.isEmpty()) {
-            level.addWorldGenChunkEntities(EntityType.loadEntitiesRecursive(entityTags, level, EntitySpawnReason.LOAD));
+    private static void postLoadProtoChunk(ServerLevel serverLevel, ValueInput.ValueInputList valueInputList) {
+        if (!valueInputList.isEmpty()) {
+            serverLevel.addWorldGenChunkEntities(EntityType.loadEntitiesRecursive(valueInputList, serverLevel, EntitySpawnReason.LOAD));
         }
     }
 }

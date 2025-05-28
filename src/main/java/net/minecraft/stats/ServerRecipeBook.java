@@ -5,6 +5,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -12,9 +13,6 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import net.minecraft.advancements.CriteriaTriggers;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.StringTag;
 import net.minecraft.network.protocol.game.ClientboundRecipeBookAddPacket;
 import net.minecraft.network.protocol.game.ClientboundRecipeBookRemovePacket;
 import net.minecraft.network.protocol.game.ClientboundRecipeBookSettingsPacket;
@@ -29,7 +27,6 @@ import org.slf4j.Logger;
 public class ServerRecipeBook extends RecipeBook {
     public static final String RECIPE_BOOK_TAG = "recipeBook";
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final Codec<List<ResourceKey<Recipe<?>>>> RECIPE_LIST_CODEC = Recipe.KEY_CODEC.listOf();
     private final ServerRecipeBook.DisplayResolver displayResolver;
     @VisibleForTesting
     protected final Set<ResourceKey<Recipe<?>>> known = Sets.newIdentityHashSet();
@@ -102,34 +99,6 @@ public class ServerRecipeBook extends RecipeBook {
         return list.size();
     }
 
-    public CompoundTag toNbt() {
-        CompoundTag compoundTag = new CompoundTag();
-        this.getBookSettings().write(compoundTag);
-        ListTag listTag = new ListTag();
-
-        for (ResourceKey<Recipe<?>> resourceKey : this.known) {
-            listTag.add(StringTag.valueOf(resourceKey.location().toString()));
-        }
-
-        compoundTag.put("recipes", listTag);
-        ListTag listTag2 = new ListTag();
-
-        for (ResourceKey<Recipe<?>> resourceKey2 : this.highlight) {
-            listTag2.add(StringTag.valueOf(resourceKey2.location().toString()));
-        }
-
-        compoundTag.put("toBeDisplayed", listTag2);
-        return compoundTag;
-    }
-
-    public void fromNbt(CompoundTag tag, Predicate<ResourceKey<Recipe<?>>> isRecognized) {
-        this.setBookSettings(RecipeBookSettings.read(tag));
-        List<ResourceKey<Recipe<?>>> list = tag.read("recipes", RECIPE_LIST_CODEC).orElse(List.of());
-        this.loadRecipes(list, this::add, isRecognized);
-        List<ResourceKey<Recipe<?>>> list2 = tag.read("toBeDisplayed", RECIPE_LIST_CODEC).orElse(List.of());
-        this.loadRecipes(list2, this::addHighlight, isRecognized);
-    }
-
     private void loadRecipes(List<ResourceKey<Recipe<?>>> recipes, Consumer<ResourceKey<Recipe<?>>> output, Predicate<ResourceKey<Recipe<?>>> isRecognized) {
         for (ResourceKey<Recipe<?>> resourceKey : recipes) {
             if (!isRecognized.test(resourceKey)) {
@@ -141,7 +110,7 @@ public class ServerRecipeBook extends RecipeBook {
     }
 
     public void sendInitialRecipeBook(ServerPlayer player) {
-        player.connection.send(new ClientboundRecipeBookSettingsPacket(this.getBookSettings()));
+        player.connection.send(new ClientboundRecipeBookSettingsPacket(this.getBookSettings().copy()));
         List<ClientboundRecipeBookAddPacket.Entry> list = new ArrayList<>(this.known.size());
 
         for (ResourceKey<Recipe<?>> resourceKey : this.known) {
@@ -153,16 +122,41 @@ public class ServerRecipeBook extends RecipeBook {
     }
 
     public void copyOverData(ServerRecipeBook other) {
+        this.apply(other.pack());
+    }
+
+    public ServerRecipeBook.Packed pack() {
+        return new ServerRecipeBook.Packed(this.bookSettings.copy(), List.copyOf(this.known), List.copyOf(this.highlight));
+    }
+
+    private void apply(ServerRecipeBook.Packed packed) {
         this.known.clear();
         this.highlight.clear();
-        this.bookSettings.replaceFrom(other.bookSettings);
-        this.known.addAll(other.known);
-        this.highlight.addAll(other.highlight);
+        this.bookSettings.replaceFrom(packed.settings);
+        this.known.addAll(packed.known);
+        this.highlight.addAll(packed.highlight);
+    }
+
+    public void loadUntrusted(ServerRecipeBook.Packed packed, Predicate<ResourceKey<Recipe<?>>> predicate) {
+        this.bookSettings.replaceFrom(packed.settings);
+        this.loadRecipes(packed.known, this.known::add, predicate);
+        this.loadRecipes(packed.highlight, this.highlight::add, predicate);
     }
 
     @FunctionalInterface
     public interface DisplayResolver {
         void displaysForRecipe(ResourceKey<Recipe<?>> recipe, Consumer<RecipeDisplayEntry> output);
+    }
+
+    public record Packed(RecipeBookSettings settings, List<ResourceKey<Recipe<?>>> known, List<ResourceKey<Recipe<?>>> highlight) {
+        public static final Codec<ServerRecipeBook.Packed> CODEC = RecordCodecBuilder.create(
+            instance -> instance.group(
+                    RecipeBookSettings.MAP_CODEC.forGetter(ServerRecipeBook.Packed::settings),
+                    Recipe.KEY_CODEC.listOf().fieldOf("recipes").forGetter(ServerRecipeBook.Packed::known),
+                    Recipe.KEY_CODEC.listOf().fieldOf("toBeDisplayed").forGetter(ServerRecipeBook.Packed::highlight)
+                )
+                .apply(instance, ServerRecipeBook.Packed::new)
+        );
     }
 }
 

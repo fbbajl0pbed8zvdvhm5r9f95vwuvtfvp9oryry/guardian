@@ -1,7 +1,6 @@
 package net.minecraft.client.resources.model;
 
 import com.google.gson.JsonElement;
-import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
@@ -24,6 +23,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.PlaceholderLookupProvider;
+import net.minecraft.util.StrictJsonParser;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -47,7 +47,7 @@ public class ClientItemInfoLoader {
                                         PlaceholderLookupProvider placeholderLookupProvider = new PlaceholderLookupProvider(frozen);
                                         DynamicOps<JsonElement> dynamicOps = placeholderLookupProvider.createSerializationContext(JsonOps.INSTANCE);
                                         ClientItem clientItem = ClientItem.CODEC
-                                            .parse(dynamicOps, JsonParser.parseReader(reader))
+                                            .parse(dynamicOps, StrictJsonParser.parse(reader))
                                             .ifError(
                                                 error -> LOGGER.error(
                                                     "Couldn't parse item model '{}' from pack '{}': {}",

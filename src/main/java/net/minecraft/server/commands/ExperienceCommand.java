@@ -25,7 +25,7 @@ public class ExperienceCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         LiteralCommandNode<CommandSourceStack> literalCommandNode = dispatcher.register(
             Commands.literal("experience")
-                .requires(source -> source.hasPermission(2))
+                .requires(Commands.hasPermission(2))
                 .then(
                     Commands.literal("add")
                         .then(
@@ -33,10 +33,10 @@ public class ExperienceCommand {
                                 .then(
                                     Commands.argument("amount", IntegerArgumentType.integer())
                                         .executes(
-                                            context -> addExperience(
-                                                context.getSource(),
-                                                EntityArgument.getPlayers(context, "target"),
-                                                IntegerArgumentType.getInteger(context, "amount"),
+                                            commandContext -> addExperience(
+                                                commandContext.getSource(),
+                                                EntityArgument.getPlayers(commandContext, "target"),
+                                                IntegerArgumentType.getInteger(commandContext, "amount"),
                                                 ExperienceCommand.Type.POINTS
                                             )
                                         )
@@ -127,7 +127,7 @@ public class ExperienceCommand {
                         )
                 )
         );
-        dispatcher.register(Commands.literal("xp").requires(source -> source.hasPermission(2)).redirect(literalCommandNode));
+        dispatcher.register(Commands.literal("xp").requires(Commands.hasPermission(2)).redirect(literalCommandNode));
     }
 
     private static int queryExperience(CommandSourceStack source, ServerPlayer player, ExperienceCommand.Type type) {

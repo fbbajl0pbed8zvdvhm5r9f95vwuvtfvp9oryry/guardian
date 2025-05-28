@@ -6,6 +6,7 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Queues;
 import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.objects.Object2ObjectArrayMap;
+import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import java.util.Arrays;
 import java.util.Deque;
 import java.util.List;
@@ -29,6 +30,7 @@ import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.client.renderer.LevelEventHandler;
 import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.resources.sounds.EntityBoundSoundInstance;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.BlockPos;
@@ -78,6 +80,7 @@ import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.FuelValues;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -103,6 +106,7 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel> {
     private static final Logger LOGGER = LogUtils.getLogger();
+    public static final Component DEFAULT_QUIT_MESSAGE = Component.translatable("multiplayer.status.quitting");
     private static final double FLUID_PARTICLE_SPAWN_OFFSET = 0.05;
     private static final int NORMAL_LIGHT_UPDATES_PER_FRAME = 10;
     private static final int LIGHT_UPDATE_QUEUE_SIZE_THRESHOLD = 1000;
@@ -141,12 +145,25 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
     private final Deque<Runnable> lightUpdateQueue = Queues.newArrayDeque();
     private int serverSimulationDistance;
     private final BlockStatePredictionHandler blockStatePredictionHandler = new BlockStatePredictionHandler();
+    private final Set<BlockEntity> globallyRenderedBlockEntities = new ReferenceOpenHashSet<>();
     private final int seaLevel;
     private boolean tickDayTime;
     private static final Set<Item> MARKER_PARTICLE_ITEMS = Set.of(Items.BARRIER, Items.LIGHT);
 
     public void handleBlockChangedAck(int sequence) {
         this.blockStatePredictionHandler.endPredictionsUpTo(sequence, this);
+    }
+
+    @Override
+    public void onBlockEntityAdded(BlockEntity blockEntity) {
+        BlockEntityRenderer<BlockEntity> blockEntityRenderer = this.minecraft.getBlockEntityRenderDispatcher().getRenderer(blockEntity);
+        if (blockEntityRenderer != null && blockEntityRenderer.shouldRenderOffScreen()) {
+            this.globallyRenderedBlockEntities.add(blockEntity);
+        }
+    }
+
+    public Set<BlockEntity> getGloballyRenderedBlockEntities() {
+        return this.globallyRenderedBlockEntities;
     }
 
     public void setServerVerifiedBlockState(BlockPos pos, BlockState state, int flags) {
@@ -378,12 +395,8 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         return this.getEntities().get(id);
     }
 
-    /**
-     * If on MP, sends a quitting packet.
-     */
-    @Override
-    public void disconnect() {
-        this.connection.getConnection().disconnect(Component.translatable("multiplayer.status.quitting"));
+    public void disconnect(Component component) {
+        this.connection.getConnection().disconnect(component);
     }
 
     public void animateTick(int posX, int posY, int posZ) {
@@ -1047,8 +1060,8 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
             return this.isFlat ? level.getMinY() : 63.0;
         }
 
-        public float getClearColorScale() {
-            return this.isFlat ? 1.0F : 0.03125F;
+        public float voidDarknessOnsetRange() {
+            return this.isFlat ? 1.0F : 32.0F;
         }
     }
 

@@ -2,14 +2,15 @@ package net.minecraft.world.level.block.entity;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import java.util.UUID;
+import java.util.Objects;
 import javax.annotation.Nullable;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -18,6 +19,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
@@ -25,6 +27,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -42,9 +46,7 @@ public class ConduitBlockEntity extends BlockEntity {
     private boolean isHunting;
     private final List<BlockPos> effectBlocks = Lists.newArrayList();
     @Nullable
-    private LivingEntity destroyTarget;
-    @Nullable
-    private UUID destroyTargetUUID;
+    private EntityReference<LivingEntity> destroyTarget;
     private long nextAmbientSoundActivation;
 
     public ConduitBlockEntity(BlockPos pos, BlockState blockState) {
@@ -52,17 +54,15 @@ public class ConduitBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        this.destroyTargetUUID = tag.read("Target", UUIDUtil.CODEC).orElse(null);
+    protected void loadAdditional(ValueInput valueInput) {
+        super.loadAdditional(valueInput);
+        this.destroyTarget = EntityReference.read(valueInput, "Target");
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        if (this.destroyTarget != null) {
-            tag.store("Target", UUIDUtil.CODEC, this.destroyTarget.getUUID());
-        }
+    protected void saveAdditional(ValueOutput valueOutput) {
+        super.saveAdditional(valueOutput);
+        EntityReference.store(this.destroyTarget, valueOutput, "Target");
     }
 
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
@@ -83,8 +83,8 @@ public class ConduitBlockEntity extends BlockEntity {
             updateHunting(blockEntity, list);
         }
 
-        updateClientTarget(level, pos, blockEntity);
-        animationTick(level, pos, list, blockEntity.destroyTarget, blockEntity.tickCount);
+        LivingEntity livingEntity = EntityReference.get(blockEntity.destroyTarget, level, LivingEntity.class);
+        animationTick(level, pos, list, livingEntity, blockEntity.tickCount);
         if (blockEntity.isActive()) {
             blockEntity.activeRotation++;
         }
@@ -105,7 +105,7 @@ public class ConduitBlockEntity extends BlockEntity {
             updateHunting(blockEntity, list);
             if (bl) {
                 applyEffects(level, pos, list);
-                updateDestroyTarget(level, pos, state, list, blockEntity);
+                updateAndAttackTarget((ServerLevel)level, pos, state, blockEntity, list.size() >= 42);
             }
         }
 
@@ -179,68 +179,50 @@ public class ConduitBlockEntity extends BlockEntity {
         }
     }
 
-    private static void updateDestroyTarget(Level level, BlockPos pos, BlockState state, List<BlockPos> positions, ConduitBlockEntity blockEntity) {
-        LivingEntity livingEntity = blockEntity.destroyTarget;
-        int i = positions.size();
-        if (i < 42) {
-            blockEntity.destroyTarget = null;
-        } else if (blockEntity.destroyTarget == null && blockEntity.destroyTargetUUID != null) {
-            blockEntity.destroyTarget = findDestroyTarget(level, pos, blockEntity.destroyTargetUUID);
-            blockEntity.destroyTargetUUID = null;
-        } else if (blockEntity.destroyTarget == null) {
-            List<LivingEntity> list = level.getEntitiesOfClass(
-                LivingEntity.class, getDestroyRangeAABB(pos), collidedEntity -> collidedEntity instanceof Enemy && collidedEntity.isInWaterOrRain()
+    private static void updateAndAttackTarget(
+        ServerLevel serverLevel, BlockPos blockPos, BlockState blockState, ConduitBlockEntity conduitBlockEntity, boolean bl
+    ) {
+        EntityReference<LivingEntity> entityReference = updateDestroyTarget(conduitBlockEntity.destroyTarget, serverLevel, blockPos, bl);
+        LivingEntity livingEntity = EntityReference.get(entityReference, serverLevel, LivingEntity.class);
+        if (livingEntity != null) {
+            serverLevel.playSound(
+                null, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(), SoundEvents.CONDUIT_ATTACK_TARGET, SoundSource.BLOCKS, 1.0F, 1.0F
             );
-            if (!list.isEmpty()) {
-                blockEntity.destroyTarget = list.get(level.random.nextInt(list.size()));
-            }
-        } else if (!blockEntity.destroyTarget.isAlive() || !pos.closerThan(blockEntity.destroyTarget.blockPosition(), 8.0)) {
-            blockEntity.destroyTarget = null;
+            livingEntity.hurtServer(serverLevel, serverLevel.damageSources().magic(), 4.0F);
         }
 
-        if (blockEntity.destroyTarget != null) {
-            level.playSound(
-                null,
-                blockEntity.destroyTarget.getX(),
-                blockEntity.destroyTarget.getY(),
-                blockEntity.destroyTarget.getZ(),
-                SoundEvents.CONDUIT_ATTACK_TARGET,
-                SoundSource.BLOCKS,
-                1.0F,
-                1.0F
-            );
-            blockEntity.destroyTarget.hurt(level.damageSources().magic(), 4.0F);
+        if (!Objects.equals(entityReference, conduitBlockEntity.destroyTarget)) {
+            conduitBlockEntity.destroyTarget = entityReference;
+            serverLevel.sendBlockUpdated(blockPos, blockState, blockState, 2);
         }
-
-        if (livingEntity != blockEntity.destroyTarget) {
-            level.sendBlockUpdated(pos, state, state, 2);
-        }
-    }
-
-    private static void updateClientTarget(Level level, BlockPos pos, ConduitBlockEntity blockEntity) {
-        if (blockEntity.destroyTargetUUID == null) {
-            blockEntity.destroyTarget = null;
-        } else if (blockEntity.destroyTarget == null || !blockEntity.destroyTarget.getUUID().equals(blockEntity.destroyTargetUUID)) {
-            blockEntity.destroyTarget = findDestroyTarget(level, pos, blockEntity.destroyTargetUUID);
-            if (blockEntity.destroyTarget == null) {
-                blockEntity.destroyTargetUUID = null;
-            }
-        }
-    }
-
-    private static AABB getDestroyRangeAABB(BlockPos pos) {
-        int i = pos.getX();
-        int j = pos.getY();
-        int k = pos.getZ();
-        return new AABB(i, j, k, i + 1, j + 1, k + 1).inflate(8.0);
     }
 
     @Nullable
-    private static LivingEntity findDestroyTarget(Level level, BlockPos pos, UUID targetId) {
-        List<LivingEntity> list = level.getEntitiesOfClass(
-            LivingEntity.class, getDestroyRangeAABB(pos), collidedEntity -> collidedEntity.getUUID().equals(targetId)
+    private static EntityReference<LivingEntity> updateDestroyTarget(
+        @Nullable EntityReference<LivingEntity> entityReference, ServerLevel serverLevel, BlockPos blockPos, boolean bl
+    ) {
+        if (!bl) {
+            return null;
+        }
+
+        if (entityReference == null) {
+            return selectNewTarget(serverLevel, blockPos);
+        }
+
+        LivingEntity livingEntity = EntityReference.get(entityReference, serverLevel, LivingEntity.class);
+        return livingEntity != null && livingEntity.isAlive() && blockPos.closerThan(livingEntity.blockPosition(), 8.0) ? entityReference : null;
+    }
+
+    @Nullable
+    private static EntityReference<LivingEntity> selectNewTarget(ServerLevel serverLevel, BlockPos blockPos) {
+        List<LivingEntity> list = serverLevel.getEntitiesOfClass(
+            LivingEntity.class, getDestroyRangeAABB(blockPos), livingEntity -> livingEntity instanceof Enemy && livingEntity.isInWaterOrRain()
         );
-        return list.size() == 1 ? list.get(0) : null;
+        return list.isEmpty() ? null : new EntityReference<>(Util.getRandom(list, serverLevel.random));
+    }
+
+    private static AABB getDestroyRangeAABB(BlockPos pos) {
+        return new AABB(pos).inflate(8.0);
     }
 
     private static void animationTick(Level level, BlockPos pos, List<BlockPos> positions, @Nullable Entity entity, int tickCount) {

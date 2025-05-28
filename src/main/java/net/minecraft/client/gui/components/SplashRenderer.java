@@ -1,11 +1,11 @@
 package net.minecraft.client.gui.components;
 
-import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
@@ -21,15 +21,15 @@ public class SplashRenderer {
         this.splash = splash;
     }
 
-    public void render(GuiGraphics guiGraphics, int screenWidth, Font font, int color) {
-        guiGraphics.pose().pushPose();
-        guiGraphics.pose().translate(screenWidth / 2.0F + 123.0F, 69.0F, 0.0F);
-        guiGraphics.pose().mulPose(Axis.ZP.rotationDegrees(-20.0F));
-        float f = 1.8F - Mth.abs(Mth.sin((float)(Util.getMillis() % 1000L) / 1000.0F * (float) (Math.PI * 2)) * 0.1F);
-        f = f * 100.0F / (font.width(this.splash) + 32);
-        guiGraphics.pose().scale(f, f, f);
-        guiGraphics.drawCenteredString(font, this.splash, 0, -8, 16776960 | color);
-        guiGraphics.pose().popPose();
+    public void render(GuiGraphics guiGraphics, int i, Font font, float f) {
+        guiGraphics.pose().pushMatrix();
+        guiGraphics.pose().translate(i / 2.0F + 123.0F, 69.0F);
+        guiGraphics.pose().rotate((float) (-Math.PI / 9));
+        float g = 1.8F - Mth.abs(Mth.sin((float)(Util.getMillis() % 1000L) / 1000.0F * (float) (Math.PI * 2)) * 0.1F);
+        g = g * 100.0F / (font.width(this.splash) + 32);
+        guiGraphics.pose().scale(g, g);
+        guiGraphics.drawCenteredString(font, this.splash, 0, -8, ARGB.color(f, -256));
+        guiGraphics.pose().popMatrix();
     }
 }
 

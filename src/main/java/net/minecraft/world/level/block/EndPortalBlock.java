@@ -2,6 +2,7 @@ package net.minecraft.world.level.block;
 
 import com.mojang.serialization.MapCodec;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -66,6 +67,7 @@ public class EndPortalBlock extends BaseEntityBlock implements Portal {
         }
     }
 
+    @Nullable
     @Override
     public TeleportTransition getPortalDestination(ServerLevel level, Entity entity, BlockPos pos) {
         ResourceKey<Level> resourceKey = level.dimension() == Level.END ? Level.OVERWORLD : Level.END;
@@ -87,7 +89,7 @@ public class EndPortalBlock extends BaseEntityBlock implements Portal {
                 vec3 = vec3.subtract(0.0, 1.0, 0.0);
             }
         } else {
-            f = 0.0F;
+            f = serverLevel.getSharedSpawnAngle();
             set = Relative.union(Relative.DELTA, Relative.ROTATION);
             if (entity instanceof ServerPlayer serverPlayer) {
                 return serverPlayer.findRespawnPositionAndUseSpawnBlock(false, TeleportTransition.DO_NOTHING);

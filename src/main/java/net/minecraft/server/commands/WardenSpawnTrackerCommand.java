@@ -14,10 +14,12 @@ public class WardenSpawnTrackerCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("warden_spawn_tracker")
-                .requires(source -> source.hasPermission(2))
+                .requires(Commands.hasPermission(2))
                 .then(
                     Commands.literal("clear")
-                        .executes(context -> resetTracker(context.getSource(), ImmutableList.of(context.getSource().getPlayerOrException())))
+                        .executes(
+                            commandContext -> resetTracker(commandContext.getSource(), ImmutableList.of(commandContext.getSource().getPlayerOrException()))
+                        )
                 )
                 .then(
                     Commands.literal("set")

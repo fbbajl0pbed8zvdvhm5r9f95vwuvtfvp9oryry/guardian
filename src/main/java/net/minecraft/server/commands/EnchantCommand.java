@@ -39,16 +39,16 @@ public class EnchantCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("enchant")
-                .requires(source -> source.hasPermission(2))
+                .requires(Commands.hasPermission(2))
                 .then(
                     Commands.argument("targets", EntityArgument.entities())
                         .then(
                             Commands.argument("enchantment", ResourceArgument.resource(context, Registries.ENCHANTMENT))
                                 .executes(
-                                    contextx -> enchant(
-                                        (CommandSourceStack)contextx.getSource(),
-                                        EntityArgument.getEntities(contextx, "targets"),
-                                        ResourceArgument.getEnchantment(contextx, "enchantment"),
+                                    commandContext -> enchant(
+                                        commandContext.getSource(),
+                                        EntityArgument.getEntities(commandContext, "targets"),
+                                        ResourceArgument.getEnchantment(commandContext, "enchantment"),
                                         1
                                     )
                                 )

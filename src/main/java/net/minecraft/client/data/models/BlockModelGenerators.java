@@ -48,6 +48,7 @@ import net.minecraft.client.renderer.special.BedSpecialRenderer;
 import net.minecraft.client.renderer.special.ChestSpecialRenderer;
 import net.minecraft.client.renderer.special.ConduitSpecialRenderer;
 import net.minecraft.client.renderer.special.DecoratedPotSpecialRenderer;
+import net.minecraft.client.renderer.special.PlayerHeadSpecialRenderer;
 import net.minecraft.client.renderer.special.ShulkerBoxSpecialRenderer;
 import net.minecraft.client.renderer.special.SkullSpecialRenderer;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
@@ -66,6 +67,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CrafterBlock;
 import net.minecraft.world.level.block.CreakingHeartBlock;
+import net.minecraft.world.level.block.DriedGhastBlock;
 import net.minecraft.world.level.block.HangingMossBlock;
 import net.minecraft.world.level.block.LayeredCauldronBlock;
 import net.minecraft.world.level.block.LightBlock;
@@ -3068,6 +3070,27 @@ public class BlockModelGenerators {
             );
     }
 
+    private void createDriedGhastBlock() {
+        ResourceLocation resourceLocation = ModelLocationUtils.getModelLocation(Blocks.DRIED_GHAST, "_hydration_0");
+        this.registerSimpleItemModel(Blocks.DRIED_GHAST, resourceLocation);
+        Function<Integer, ResourceLocation> function = integer -> {
+            String string = switch (integer) {
+                case 1 -> "_hydration_1";
+                case 2 -> "_hydration_2";
+                case 3 -> "_hydration_3";
+                default -> "_hydration_0";
+            };
+            TextureMapping textureMapping = TextureMapping.driedGhast(string);
+            return ModelTemplates.DRIED_GHAST.createWithSuffix(Blocks.DRIED_GHAST, string, textureMapping, this.modelOutput);
+        };
+        this.blockStateOutput
+            .accept(
+                MultiVariantGenerator.dispatch(Blocks.DRIED_GHAST)
+                    .with(PropertyDispatch.initial(DriedGhastBlock.HYDRATION_LEVEL).generate(integer -> plainVariant(function.apply(integer))))
+                    .with(ROTATION_HORIZONTAL_FACING)
+            );
+    }
+
     private void createSnifferEgg() {
         this.registerSimpleFlatItemModel(Items.SNIFFER_EGG);
         this.blockStateOutput
@@ -3350,7 +3373,11 @@ public class BlockModelGenerators {
         MultiVariant multiVariant = plainVariant(ModelLocationUtils.decorateBlockModelLocation("skull"));
         this.blockStateOutput.accept(createSimpleBlock(headBlock, multiVariant));
         this.blockStateOutput.accept(createSimpleBlock(wallHeadBlock, multiVariant));
-        this.itemModelOutput.accept(headBlock.asItem(), ItemModelUtils.specialModel(modelLocation, new SkullSpecialRenderer.Unbaked(type)));
+        if (type == SkullBlock.Types.PLAYER) {
+            this.itemModelOutput.accept(headBlock.asItem(), ItemModelUtils.specialModel(modelLocation, new PlayerHeadSpecialRenderer.Unbaked()));
+        } else {
+            this.itemModelOutput.accept(headBlock.asItem(), ItemModelUtils.specialModel(modelLocation, new SkullSpecialRenderer.Unbaked(type)));
+        }
     }
 
     private void createHeads() {
@@ -3689,6 +3716,7 @@ public class BlockModelGenerators {
         this.createTripwireHook();
         this.createTurtleEgg();
         this.createSnifferEgg();
+        this.createDriedGhastBlock();
         this.createVine();
         this.createMultiface(Blocks.GLOW_LICHEN);
         this.createMultiface(Blocks.SCULK_VEIN);

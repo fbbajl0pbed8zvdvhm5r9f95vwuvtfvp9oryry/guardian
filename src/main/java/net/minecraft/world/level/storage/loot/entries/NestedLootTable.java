@@ -9,6 +9,7 @@ import java.util.Optional;
 import java.util.function.Consumer;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -22,6 +23,12 @@ public class NestedLootTable extends LootPoolSingletonContainer {
             .and(singletonFields(instance))
             .apply(instance, NestedLootTable::new)
     );
+    public static final ProblemReporter.PathElement INLINE_LOOT_TABLE_PATH_ELEMENT = new ProblemReporter.PathElement() {
+        @Override
+        public String get() {
+            return "->{inline}";
+        }
+    };
     private final Either<ResourceKey<LootTable>, LootTable> contents;
 
     private NestedLootTable(
@@ -52,12 +59,12 @@ public class NestedLootTable extends LootPoolSingletonContainer {
         if (optional.isPresent()) {
             ResourceKey<LootTable> resourceKey = optional.get();
             if (!validationContext.allowsReferences()) {
-                validationContext.reportProblem("Uses reference to " + resourceKey.location() + ", but references are not allowed");
+                validationContext.reportProblem(new ValidationContext.ReferenceNotAllowedProblem(resourceKey));
                 return;
             }
 
             if (validationContext.hasVisitedElement(resourceKey)) {
-                validationContext.reportProblem("Table " + resourceKey.location() + " is recursively called");
+                validationContext.reportProblem(new ValidationContext.RecursiveReferenceProblem(resourceKey));
                 return;
             }
         }
@@ -69,11 +76,11 @@ public class NestedLootTable extends LootPoolSingletonContainer {
                     .get(resourceKeyx)
                     .ifPresentOrElse(
                         reference -> ((LootTable)reference.value())
-                            .validate(validationContext.enterElement("->{" + resourceKeyx.location() + "}", resourceKeyx)),
-                        () -> validationContext.reportProblem("Unknown loot table called " + resourceKeyx.location())
+                            .validate(validationContext.enterElement(new ProblemReporter.ElementReferencePathElement(resourceKeyx), resourceKeyx)),
+                        () -> validationContext.reportProblem(new ValidationContext.MissingReferenceProblem(resourceKeyx))
                     )
             )
-            .ifRight(lootTable -> lootTable.validate(validationContext.forChild("->{inline}")));
+            .ifRight(lootTable -> lootTable.validate(validationContext.forChild(INLINE_LOOT_TABLE_PATH_ELEMENT)));
     }
 
     public static LootPoolSingletonContainer.Builder<?> lootTableReference(ResourceKey<LootTable> lootTable) {

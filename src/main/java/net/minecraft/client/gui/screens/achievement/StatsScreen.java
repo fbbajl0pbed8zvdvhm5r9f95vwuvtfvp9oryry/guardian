@@ -18,7 +18,7 @@ import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.component.DataComponents;
@@ -133,11 +133,6 @@ public class StatsScreen extends Screen {
             this.setInitialFocus();
             this.isLoading = false;
         }
-    }
-
-    @Override
-    public boolean isPauseScreen() {
-        return !this.isLoading;
     }
 
     public void setActiveList(@Nullable ObjectSelectionList<?> activeList) {
@@ -285,18 +280,18 @@ public class StatsScreen extends Screen {
 
             for (int i = 0; i < this.iconSprites.length; i++) {
                 ResourceLocation resourceLocation = this.headerPressed == i ? StatsScreen.SLOT_SPRITE : StatsScreen.HEADER_SPRITE;
-                guiGraphics.blitSprite(RenderType::guiTextured, resourceLocation, x + this.getColumnX(i) - 18, y + 1, 18, 18);
+                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, x + this.getColumnX(i) - 18, y + 1, 18, 18);
             }
 
             if (this.sortColumn != null) {
                 int j = this.getColumnX(this.getColumnIndex(this.sortColumn)) - 36;
                 ResourceLocation resourceLocation2 = this.sortOrder == 1 ? StatsScreen.SORT_UP_SPRITE : StatsScreen.SORT_DOWN_SPRITE;
-                guiGraphics.blitSprite(RenderType::guiTextured, resourceLocation2, x + j, y + 1, 18, 18);
+                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation2, x + j, y + 1, 18, 18);
             }
 
             for (int k = 0; k < this.iconSprites.length; k++) {
                 int l = this.headerPressed == k ? 1 : 0;
-                guiGraphics.blitSprite(RenderType::guiTextured, this.iconSprites[k], x + this.getColumnX(k) - 18 + l, y + 1 + l, 18, 18);
+                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.iconSprites[k], x + this.getColumnX(k) - 18 + l, y + 1 + l, 18, 18);
             }
         }
 
@@ -361,7 +356,9 @@ public class StatsScreen extends Screen {
                     }
 
                     Item item = itemRow.getItem();
-                    guiGraphics.renderTooltip(StatsScreen.this.font, item.getName(), mouseX, mouseY, item.components().get(DataComponents.TOOLTIP_STYLE));
+                    guiGraphics.setTooltipForNextFrame(
+                        StatsScreen.this.font, item.getName(), mouseX, mouseY, item.components().get(DataComponents.TOOLTIP_STYLE)
+                    );
                 } else {
                     Component component = null;
                     int j = mouseX - i;
@@ -375,7 +372,7 @@ public class StatsScreen extends Screen {
                     }
 
                     if (component != null) {
-                        guiGraphics.renderTooltip(StatsScreen.this.font, component, mouseX, mouseY);
+                        guiGraphics.setTooltipForNextFrame(StatsScreen.this.font, component, mouseX, mouseY);
                     }
                 }
             }
@@ -411,7 +408,7 @@ public class StatsScreen extends Screen {
             public void render(
                 GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
             ) {
-                guiGraphics.blitSprite(RenderType::guiTextured, StatsScreen.SLOT_SPRITE, left, top, 18, 18);
+                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, StatsScreen.SLOT_SPRITE, left, top, 18, 18);
                 guiGraphics.renderFakeItem(this.item.getDefaultInstance(), left + 1, top + 1);
                 if (StatsScreen.this.itemStatsList != null) {
                     for (int i = 0; i < StatsScreen.this.itemStatsList.blockColumns.size(); i++) {

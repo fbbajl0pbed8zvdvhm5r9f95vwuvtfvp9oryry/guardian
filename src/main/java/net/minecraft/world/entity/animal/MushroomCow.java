@@ -11,7 +11,6 @@ import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -46,6 +45,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SuspiciousEffectHolder;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
 public class MushroomCow extends AbstractCow implements Shearable {
@@ -189,20 +190,17 @@ public class MushroomCow extends AbstractCow implements Shearable {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
-        super.addAdditionalSaveData(compound);
-        compound.store("Type", MushroomCow.Variant.CODEC, this.getVariant());
-        compound.storeNullable("stew_effects", SuspiciousStewEffects.CODEC, this.stewEffects);
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.store("Type", MushroomCow.Variant.CODEC, this.getVariant());
+        valueOutput.storeNullable("stew_effects", SuspiciousStewEffects.CODEC, this.stewEffects);
     }
 
-    /**
-     * (abstract) Protected helper method to read subclass entity data from NBT.
-     */
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
-        super.readAdditionalSaveData(compound);
-        this.setVariant(compound.read("Type", MushroomCow.Variant.CODEC).orElse(MushroomCow.Variant.DEFAULT));
-        this.stewEffects = compound.read("stew_effects", SuspiciousStewEffects.CODEC).orElse(null);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        this.setVariant(valueInput.read("Type", MushroomCow.Variant.CODEC).orElse(MushroomCow.Variant.DEFAULT));
+        this.stewEffects = valueInput.read("stew_effects", SuspiciousStewEffects.CODEC).orElse(null);
     }
 
     private Optional<SuspiciousStewEffects> getEffectsFromItemStack(ItemStack stack) {

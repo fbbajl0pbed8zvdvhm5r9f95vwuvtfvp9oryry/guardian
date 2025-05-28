@@ -3,10 +3,11 @@ package com.mojang.realmsclient.util.task;
 import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.client.RealmsClient;
 import com.mojang.realmsclient.dto.Backup;
+import com.mojang.realmsclient.dto.RealmsServer;
 import com.mojang.realmsclient.exception.RealmsServiceException;
 import com.mojang.realmsclient.exception.RetryCallException;
-import com.mojang.realmsclient.gui.screens.RealmsConfigureWorldScreen;
 import com.mojang.realmsclient.gui.screens.RealmsGenericErrorScreen;
+import com.mojang.realmsclient.gui.screens.configuration.RealmsConfigureWorldScreen;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.chat.Component;
@@ -17,13 +18,13 @@ public class RestoreTask extends LongRunningTask {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Component TITLE = Component.translatable("mco.backup.restoring");
     private final Backup backup;
-    private final long realmId;
+    private final RealmsServer serverData;
     private final RealmsConfigureWorldScreen lastScreen;
 
-    public RestoreTask(Backup backup, long worldId, RealmsConfigureWorldScreen lastScreen) {
+    public RestoreTask(Backup backup, RealmsServer realmsServer, RealmsConfigureWorldScreen realmsConfigureWorldScreen) {
         this.backup = backup;
-        this.realmId = worldId;
-        this.lastScreen = lastScreen;
+        this.serverData = realmsServer;
+        this.lastScreen = realmsConfigureWorldScreen;
     }
 
     @Override
@@ -37,13 +38,13 @@ public class RestoreTask extends LongRunningTask {
                     return;
                 }
 
-                realmsClient.restoreWorld(this.realmId, this.backup.backupId);
+                realmsClient.restoreWorld(this.serverData.id, this.backup.backupId);
                 pause(1L);
                 if (this.aborted()) {
                     return;
                 }
 
-                setScreen(this.lastScreen.getNewScreen());
+                setScreen(this.lastScreen.getNewScreenWithKnownData(this.serverData));
                 return;
             } catch (RetryCallException retryCallException) {
                 if (this.aborted()) {
@@ -58,7 +59,7 @@ public class RestoreTask extends LongRunningTask {
                 }
 
                 LOGGER.error("Couldn't restore backup", realmsServiceException);
-                setScreen(new RealmsGenericErrorScreen(realmsServiceException, this.lastScreen));
+                setScreen(new RealmsGenericErrorScreen(realmsServiceException, this.lastScreen.getNewScreen()));
                 return;
             } catch (Exception exception) {
                 if (this.aborted()) {

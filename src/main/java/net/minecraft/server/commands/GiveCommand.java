@@ -23,16 +23,16 @@ public class GiveCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("give")
-                .requires(source -> source.hasPermission(2))
+                .requires(Commands.hasPermission(2))
                 .then(
                     Commands.argument("targets", EntityArgument.players())
                         .then(
                             Commands.argument("item", ItemArgument.item(context))
                                 .executes(
-                                    contextx -> giveItem(
-                                        (CommandSourceStack)contextx.getSource(),
-                                        ItemArgument.getItem(contextx, "item"),
-                                        EntityArgument.getPlayers(contextx, "targets"),
+                                    commandContext -> giveItem(
+                                        commandContext.getSource(),
+                                        ItemArgument.getItem(commandContext, "item"),
+                                        EntityArgument.getPlayers(commandContext, "targets"),
                                         1
                                     )
                                 )

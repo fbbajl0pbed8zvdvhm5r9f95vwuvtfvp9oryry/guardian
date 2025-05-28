@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -63,10 +63,10 @@ public class StonecutterScreen extends AbstractContainerScreen<StonecutterMenu> 
     protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
         int i = this.leftPos;
         int j = this.topPos;
-        guiGraphics.blit(RenderType::guiTextured, BG_LOCATION, i, j, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BG_LOCATION, i, j, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
         int k = (int)(41.0F * this.scrollOffs);
         ResourceLocation resourceLocation = this.isScrollBarActive() ? SCROLLER_SPRITE : SCROLLER_DISABLED_SPRITE;
-        guiGraphics.blitSprite(RenderType::guiTextured, resourceLocation, i + 119, j + 15 + k, 12, 15);
+        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, i + 119, j + 15 + k, 12, 15);
         int l = this.leftPos + 52;
         int m = this.topPos + 14;
         int n = this.startIndex + 12;
@@ -90,7 +90,7 @@ public class StonecutterScreen extends AbstractContainerScreen<StonecutterMenu> 
                 if (x >= n && x < n + 16 && y >= o && y < o + 18) {
                     ContextMap contextMap = SlotDisplayContext.fromLevel(this.minecraft.level);
                     SlotDisplay slotDisplay = singleInputSet.entries().get(l).recipe().optionDisplay();
-                    guiGraphics.renderTooltip(this.font, slotDisplay.resolveForFirstStack(contextMap), x, y);
+                    guiGraphics.setTooltipForNextFrame(this.font, slotDisplay.resolveForFirstStack(contextMap), x, y);
                 }
             }
         }
@@ -111,7 +111,7 @@ public class StonecutterScreen extends AbstractContainerScreen<StonecutterMenu> 
                 resourceLocation = RECIPE_SPRITE;
             }
 
-            guiGraphics.blitSprite(RenderType::guiTextured, resourceLocation, k, m - 1, 16, 18);
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, k, m - 1, 16, 18);
         }
     }
 

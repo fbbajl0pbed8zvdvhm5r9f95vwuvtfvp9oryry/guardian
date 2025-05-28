@@ -1,7 +1,6 @@
 package net.minecraft.world.entity.animal;
 
 import java.util.List;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -25,6 +24,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class Pufferfish extends AbstractFish {
     private static final EntityDataAccessor<Integer> PUFF_STATE = SynchedEntityData.defineId(Pufferfish.class, EntityDataSerializers.INT);
@@ -71,18 +72,15 @@ public class Pufferfish extends AbstractFish {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
-        super.addAdditionalSaveData(compound);
-        compound.putInt("PuffState", this.getPuffState());
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.putInt("PuffState", this.getPuffState());
     }
 
-    /**
-     * (abstract) Protected helper method to read subclass entity data from NBT.
-     */
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
-        super.readAdditionalSaveData(compound);
-        this.setPuffState(Math.min(compound.getIntOr("PuffState", 0), 2));
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        this.setPuffState(Math.min(valueInput.getIntOr("PuffState", 0), 2));
     }
 
     @Override
@@ -155,18 +153,13 @@ public class Pufferfish extends AbstractFish {
     @Override
     public void playerTouch(Player entity) {
         int i = this.getPuffState();
-        if (entity instanceof ServerPlayer serverPlayer && i > 0 && entity.hurtServer(serverPlayer.serverLevel(), this.damageSources().mobAttack(this), 1 + i)) {
+        if (entity instanceof ServerPlayer serverPlayer && i > 0 && entity.hurtServer(serverPlayer.level(), this.damageSources().mobAttack(this), 1 + i)) {
             if (!this.isSilent()) {
                 serverPlayer.connection.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.PUFFER_FISH_STING, 0.0F));
             }
 
             entity.addEffect(new MobEffectInstance(MobEffects.POISON, 60 * i, 0), this);
         }
-    }
-
-    @Override
-    protected SoundEvent getAmbientSound() {
-        return SoundEvents.PUFFER_FISH_AMBIENT;
     }
 
     @Override

@@ -34,6 +34,7 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.ShortTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
@@ -67,6 +68,7 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.ticks.LevelChunkTicks;
 import net.minecraft.world.ticks.ProtoChunkTicks;
 import net.minecraft.world.ticks.SavedTick;
@@ -501,24 +503,32 @@ public record SerializableChunkData(
 
     @Nullable
     private static LevelChunk.PostLoadProcessor postLoadChunk(ServerLevel level, List<CompoundTag> entities, List<CompoundTag> blockEntities) {
-        return entities.isEmpty() && blockEntities.isEmpty() ? null : levelChunk -> {
-            if (!entities.isEmpty()) {
-                level.addLegacyChunkEntities(EntityType.loadEntitiesRecursive(entities, level, EntitySpawnReason.LOAD));
-            }
-
-            for (CompoundTag compoundTag : blockEntities) {
-                boolean bl = compoundTag.getBooleanOr("keepPacked", false);
-                if (bl) {
-                    levelChunk.setBlockEntityNbt(compoundTag);
-                } else {
-                    BlockPos blockPos = BlockEntity.getPosFromTag(levelChunk.getPos(), compoundTag);
-                    BlockEntity blockEntity = BlockEntity.loadStatic(blockPos, levelChunk.getBlockState(blockPos), compoundTag, level.registryAccess());
-                    if (blockEntity != null) {
-                        levelChunk.setBlockEntity(blockEntity);
+        return entities.isEmpty() && blockEntities.isEmpty()
+            ? null
+            : levelChunk -> {
+                if (!entities.isEmpty()) {
+                    try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(levelChunk.problemPath(), LOGGER)) {
+                        level.addLegacyChunkEntities(
+                            EntityType.loadEntitiesRecursive(
+                                TagValueInput.create(scopedCollector, level.registryAccess(), entities), level, EntitySpawnReason.LOAD
+                            )
+                        );
                     }
                 }
-            }
-        };
+
+                for (CompoundTag compoundTag : blockEntities) {
+                    boolean bl = compoundTag.getBooleanOr("keepPacked", false);
+                    if (bl) {
+                        levelChunk.setBlockEntityNbt(compoundTag);
+                    } else {
+                        BlockPos blockPos = BlockEntity.getPosFromTag(levelChunk.getPos(), compoundTag);
+                        BlockEntity blockEntity = BlockEntity.loadStatic(blockPos, levelChunk.getBlockState(blockPos), compoundTag, level.registryAccess());
+                        if (blockEntity != null) {
+                            levelChunk.setBlockEntity(blockEntity);
+                        }
+                    }
+                }
+            };
     }
 
     private static CompoundTag packStructureData(

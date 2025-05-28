@@ -197,7 +197,7 @@ public class UnihexProvider implements GlyphProvider {
         public static final MapCodec<UnihexProvider.Definition> CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
                     ResourceLocation.CODEC.fieldOf("hex_file").forGetter(definition -> definition.hexFile),
-                    UnihexProvider.OverrideRange.CODEC.listOf().fieldOf("size_overrides").forGetter(definition -> definition.sizeOverrides)
+                    UnihexProvider.OverrideRange.CODEC.listOf().optionalFieldOf("size_overrides", List.of()).forGetter(definition -> definition.sizeOverrides)
                 )
                 .apply(instance, UnihexProvider.Definition::new)
         );
@@ -340,7 +340,7 @@ public class UnihexProvider implements GlyphProvider {
                         intBuffer.rewind();
                         RenderSystem.getDevice()
                             .createCommandEncoder()
-                            .writeToTexture(texture, intBuffer, NativeImage.Format.RGBA, 0, x, y, Glyph.this.width(), 16);
+                            .writeToTexture(texture, intBuffer, NativeImage.Format.RGBA, 0, 0, x, y, Glyph.this.width(), 16);
                         MemoryUtil.memFree(intBuffer);
                     }
 

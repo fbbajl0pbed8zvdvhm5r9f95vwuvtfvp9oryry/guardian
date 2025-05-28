@@ -519,6 +519,9 @@ public class ServerChunkCache extends ChunkSource {
     public void move(ServerPlayer player) {
         if (!player.isRemoved()) {
             this.chunkMap.move(player);
+            if (player.isReceivingWaypoints()) {
+                this.level.getWaypointManager().updatePlayer(player);
+            }
         }
     }
 

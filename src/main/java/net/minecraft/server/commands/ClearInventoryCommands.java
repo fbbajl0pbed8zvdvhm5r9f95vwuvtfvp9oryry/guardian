@@ -27,18 +27,18 @@ public class ClearInventoryCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("clear")
-                .requires(source -> source.hasPermission(2))
+                .requires(Commands.hasPermission(2))
                 .executes(
-                    contextx -> clearUnlimited(
-                        (CommandSourceStack)contextx.getSource(),
-                        Collections.singleton(((CommandSourceStack)contextx.getSource()).getPlayerOrException()),
-                        item -> true
+                    commandContext -> clearUnlimited(
+                        commandContext.getSource(), Collections.singleton(commandContext.getSource().getPlayerOrException()), itemStack -> true
                     )
                 )
                 .then(
                     Commands.argument("targets", EntityArgument.players())
                         .executes(
-                            contextx -> clearUnlimited((CommandSourceStack)contextx.getSource(), EntityArgument.getPlayers(contextx, "targets"), item -> true)
+                            commandContext -> clearUnlimited(
+                                commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets"), itemStack -> true
+                            )
                         )
                         .then(
                             Commands.argument("item", ItemPredicateArgument.itemPredicate(context))

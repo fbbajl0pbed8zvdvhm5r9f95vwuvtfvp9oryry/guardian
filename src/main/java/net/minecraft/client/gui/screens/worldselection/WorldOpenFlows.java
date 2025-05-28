@@ -324,7 +324,7 @@ public class WorldOpenFlows {
                     mutableComponent.withColor(-2142128);
                 }
 
-                Component component = Component.translatable(string2, levelSummary.getWorldVersionName(), SharedConstants.getCurrentVersion().getName());
+                Component component = Component.translatable(string2, levelSummary.getWorldVersionName(), SharedConstants.getCurrentVersion().name());
                 this.minecraft.setScreen(new BackupConfirmScreen(() -> {
                     levelStorage.safeClose();
                     onFail.run();

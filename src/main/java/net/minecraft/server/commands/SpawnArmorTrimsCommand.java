@@ -75,9 +75,10 @@ public class SpawnArmorTrimsCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("spawn_armor_trims")
-                .requires(source -> source.hasPermission(2))
+                .requires(Commands.hasPermission(2))
                 .then(
-                    Commands.literal("*_lag_my_game").executes(context -> spawnAllArmorTrims(context.getSource(), context.getSource().getPlayerOrException()))
+                    Commands.literal("*_lag_my_game")
+                        .executes(commandContext -> spawnAllArmorTrims(commandContext.getSource(), commandContext.getSource().getPlayerOrException()))
                 )
                 .then(
                     Commands.argument("pattern", ResourceKeyArgument.key(Registries.TRIM_PATTERN))

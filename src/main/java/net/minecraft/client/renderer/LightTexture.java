@@ -1,11 +1,15 @@
 package net.minecraft.client.renderer;
 
 import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.buffers.Std140Builder;
+import com.mojang.blaze3d.buffers.Std140SizeCalculator;
+import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.textures.TextureFormat;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.OptionalInt;
@@ -27,28 +31,45 @@ public class LightTexture implements AutoCloseable {
     public static final int FULL_SKY = 15728640;
     public static final int FULL_BLOCK = 240;
     private static final int TEXTURE_SIZE = 16;
+    private static final int LIGHTMAP_UBO_SIZE = new Std140SizeCalculator()
+        .putFloat()
+        .putFloat()
+        .putFloat()
+        .putInt()
+        .putFloat()
+        .putFloat()
+        .putFloat()
+        .putFloat()
+        .putVec3()
+        .get();
     private final GpuTexture texture;
+    private final GpuTextureView textureView;
     private boolean updateLightTexture;
     private float blockLightRedFlicker;
     private final GameRenderer renderer;
     private final Minecraft minecraft;
+    private final MappableRingBuffer ubo;
 
     public LightTexture(GameRenderer renderer, Minecraft minecraft) {
         this.renderer = renderer;
         this.minecraft = minecraft;
         GpuDevice gpuDevice = RenderSystem.getDevice();
-        this.texture = gpuDevice.createTexture("Light Texture", TextureFormat.RGBA8, 16, 16, 1);
+        this.texture = gpuDevice.createTexture("Light Texture", 12, TextureFormat.RGBA8, 16, 16, 1, 1);
         this.texture.setTextureFilter(FilterMode.LINEAR, false);
+        this.textureView = gpuDevice.createTextureView(this.texture);
         gpuDevice.createCommandEncoder().clearColorTexture(this.texture, -1);
+        this.ubo = new MappableRingBuffer(() -> "Lightmap UBO", 130, LIGHTMAP_UBO_SIZE);
     }
 
-    public GpuTexture getTarget() {
-        return this.texture;
+    public GpuTextureView getTextureView() {
+        return this.textureView;
     }
 
     @Override
     public void close() {
         this.texture.close();
+        this.textureView.close();
+        this.ubo.close();
     }
 
     public void tick() {
@@ -62,7 +83,7 @@ public class LightTexture implements AutoCloseable {
     }
 
     public void turnOnLightLayer() {
-        RenderSystem.setShaderTexture(2, this.texture);
+        RenderSystem.setShaderTexture(2, this.textureView);
     }
 
     private float calculateDarknessScale(LivingEntity entity, float gamma, float partialTick) {
@@ -105,23 +126,31 @@ public class LightTexture implements AutoCloseable {
                 float r = this.minecraft.options.gamma().get().floatValue();
                 RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
                 GpuBuffer gpuBuffer = autoStorageIndexBuffer.getBuffer(6);
+                CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
 
-                try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(this.texture, OptionalInt.empty())) {
-                    renderPass.setPipeline(RenderPipelines.LIGHTMAP);
-                    renderPass.setUniform("AmbientLightFactor", q);
-                    renderPass.setUniform("SkyFactor", g);
-                    renderPass.setUniform("BlockFactor", p);
-                    renderPass.setUniform("UseBrightLightmap", bl ? 1 : 0);
-                    renderPass.setUniform("SkyLightColor", vector3f.x, vector3f.y, vector3f.z);
-                    renderPass.setUniform("NightVisionFactor", m);
-                    renderPass.setUniform("DarknessScale", k);
-                    renderPass.setUniform("DarkenWorldFactor", this.renderer.getDarkenWorldAmount(partialTicks));
-                    renderPass.setUniform("BrightnessFactor", Math.max(0.0F, r - j));
-                    renderPass.setVertexBuffer(0, RenderSystem.getQuadVertexBuffer());
-                    renderPass.setIndexBuffer(gpuBuffer, autoStorageIndexBuffer.type());
-                    renderPass.drawIndexed(0, 6);
+                try (GpuBuffer.MappedView mappedView = commandEncoder.mapBuffer(this.ubo.currentBuffer(), false, true)) {
+                    Std140Builder.intoBuffer(mappedView.data())
+                        .putFloat(q)
+                        .putFloat(g)
+                        .putFloat(p)
+                        .putInt(bl ? 1 : 0)
+                        .putFloat(m)
+                        .putFloat(k)
+                        .putFloat(this.renderer.getDarkenWorldAmount(partialTicks))
+                        .putFloat(Math.max(0.0F, r - j))
+                        .putVec3(vector3f);
                 }
 
+                try (RenderPass renderPass = commandEncoder.createRenderPass(() -> "Update light", this.textureView, OptionalInt.empty())) {
+                    renderPass.setPipeline(RenderPipelines.LIGHTMAP);
+                    RenderSystem.bindDefaultUniforms(renderPass);
+                    renderPass.setUniform("LightmapInfo", this.ubo.currentBuffer());
+                    renderPass.setVertexBuffer(0, RenderSystem.getQuadVertexBuffer());
+                    renderPass.setIndexBuffer(gpuBuffer, autoStorageIndexBuffer.type());
+                    renderPass.drawIndexed(0, 0, 6, 1);
+                }
+
+                this.ubo.rotate();
                 profilerFiller.pop();
             }
         }

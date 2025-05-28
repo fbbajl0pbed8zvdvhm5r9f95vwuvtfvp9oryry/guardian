@@ -1,5 +1,6 @@
 package net.minecraft.world.level.block.entity;
 
+import com.mojang.logging.LogUtils;
 import java.util.Arrays;
 import java.util.Optional;
 import javax.annotation.Nullable;
@@ -15,6 +16,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Clearable;
 import net.minecraft.world.ContainerHelper;
@@ -31,8 +33,13 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import org.slf4j.Logger;
 
 public class CampfireBlockEntity extends BlockEntity implements Clearable {
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final int BURN_COOL_SPEED = 2;
     private static final int NUM_SLOTS = 4;
     private final NonNullList<ItemStack> items = NonNullList.withSize(4, ItemStack.EMPTY);
@@ -125,27 +132,27 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    protected void loadAdditional(ValueInput valueInput) {
+        super.loadAdditional(valueInput);
         this.items.clear();
-        ContainerHelper.loadAllItems(tag, this.items, registries);
-        tag.getIntArray("CookingTimes")
+        ContainerHelper.loadAllItems(valueInput, this.items);
+        valueInput.getIntArray("CookingTimes")
             .ifPresentOrElse(
                 is -> System.arraycopy(is, 0, this.cookingProgress, 0, Math.min(this.cookingTime.length, is.length)),
                 () -> Arrays.fill(this.cookingProgress, 0)
             );
-        tag.getIntArray("CookingTotalTimes")
+        valueInput.getIntArray("CookingTotalTimes")
             .ifPresentOrElse(
                 is -> System.arraycopy(is, 0, this.cookingTime, 0, Math.min(this.cookingTime.length, is.length)), () -> Arrays.fill(this.cookingTime, 0)
             );
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        ContainerHelper.saveAllItems(tag, this.items, true, registries);
-        tag.putIntArray("CookingTimes", this.cookingProgress);
-        tag.putIntArray("CookingTotalTimes", this.cookingTime);
+    protected void saveAdditional(ValueOutput valueOutput) {
+        super.saveAdditional(valueOutput);
+        ContainerHelper.saveAllItems(valueOutput, this.items, true);
+        valueOutput.putIntArray("CookingTimes", this.cookingProgress);
+        valueOutput.putIntArray("CookingTotalTimes", this.cookingTime);
     }
 
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
@@ -154,9 +161,11 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        CompoundTag compoundTag = new CompoundTag();
-        ContainerHelper.saveAllItems(compoundTag, this.items, true, registries);
-        return compoundTag;
+        try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(this.problemPath(), LOGGER)) {
+            TagValueOutput tagValueOutput = TagValueOutput.createWithContext(scopedCollector, registries);
+            ContainerHelper.saveAllItems(tagValueOutput, this.items, true);
+            return tagValueOutput.buildResult();
+        }
     }
 
     public boolean placeFood(ServerLevel level, @Nullable LivingEntity entity, ItemStack stack) {
@@ -211,8 +220,8 @@ public class CampfireBlockEntity extends BlockEntity implements Clearable {
     }
 
     @Override
-    public void removeComponentsFromTag(CompoundTag tag) {
-        tag.remove("Items");
+    public void removeComponentsFromTag(ValueOutput valueOutput) {
+        valueOutput.discard("Items");
     }
 }
 

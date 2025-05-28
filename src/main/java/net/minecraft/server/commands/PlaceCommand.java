@@ -62,16 +62,16 @@ public class PlaceCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("place")
-                .requires(source -> source.hasPermission(2))
+                .requires(Commands.hasPermission(2))
                 .then(
                     Commands.literal("feature")
                         .then(
                             Commands.argument("feature", ResourceKeyArgument.key(Registries.CONFIGURED_FEATURE))
                                 .executes(
-                                    context -> placeFeature(
-                                        context.getSource(),
-                                        ResourceKeyArgument.getConfiguredFeature(context, "feature"),
-                                        BlockPos.containing(context.getSource().getPosition())
+                                    commandContext -> placeFeature(
+                                        commandContext.getSource(),
+                                        ResourceKeyArgument.getConfiguredFeature(commandContext, "feature"),
+                                        BlockPos.containing(commandContext.getSource().getPosition())
                                     )
                                 )
                                 .then(
@@ -296,7 +296,7 @@ public class PlaceCommand {
             new ChunkPos(pos),
             0,
             serverLevel,
-            holder -> true
+            biome -> true
         );
         if (!structureStart.isValid()) {
             throw ERROR_STRUCTURE_FAILED.create();

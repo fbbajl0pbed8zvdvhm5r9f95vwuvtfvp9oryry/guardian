@@ -14,8 +14,8 @@ public class SaveAllCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("save-all")
-                .requires(source -> source.hasPermission(4))
-                .executes(context -> saveAll(context.getSource(), false))
+                .requires(Commands.hasPermission(4))
+                .executes(commandContext -> saveAll(commandContext.getSource(), false))
                 .then(Commands.literal("flush").executes(context -> saveAll(context.getSource(), true)))
         );
     }

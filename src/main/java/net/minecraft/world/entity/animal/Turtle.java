@@ -3,7 +3,6 @@ package net.minecraft.world.entity.animal;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -58,6 +57,8 @@ import net.minecraft.world.level.block.TurtleEggBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 public class Turtle extends Animal {
@@ -114,20 +115,17 @@ public class Turtle extends Animal {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
-        super.addAdditionalSaveData(compound);
-        compound.store("home_pos", BlockPos.CODEC, this.homePos);
-        compound.putBoolean("has_egg", this.hasEgg());
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.store("home_pos", BlockPos.CODEC, this.homePos);
+        valueOutput.putBoolean("has_egg", this.hasEgg());
     }
 
-    /**
-     * (abstract) Protected helper method to read subclass entity data from NBT.
-     */
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
-        this.setHomePos(compound.read("home_pos", BlockPos.CODEC).orElse(this.blockPosition()));
-        super.readAdditionalSaveData(compound);
-        this.setHasEgg(compound.getBooleanOr("has_egg", false));
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        this.setHomePos(valueInput.read("home_pos", BlockPos.CODEC).orElse(this.blockPosition()));
+        super.readAdditionalSaveData(valueInput);
+        this.setHasEgg(valueInput.getBooleanOr("has_egg", false));
     }
 
     @Nullable

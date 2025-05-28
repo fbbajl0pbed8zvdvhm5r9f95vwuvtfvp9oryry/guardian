@@ -24,9 +24,7 @@ import net.minecraft.client.resources.sounds.SoundEventRegistration;
 import net.minecraft.client.resources.sounds.SoundEventRegistrationSerializer;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.resources.sounds.TickableSoundInstance;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
@@ -59,17 +57,14 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
     );
     static final Logger LOGGER = LogUtils.getLogger();
     private static final String SOUNDS_PATH = "sounds.json";
-    private static final Gson GSON = new GsonBuilder()
-        .registerTypeHierarchyAdapter(Component.class, new Component.SerializerAdapter(RegistryAccess.EMPTY))
-        .registerTypeAdapter(SoundEventRegistration.class, new SoundEventRegistrationSerializer())
-        .create();
+    private static final Gson GSON = new GsonBuilder().registerTypeAdapter(SoundEventRegistration.class, new SoundEventRegistrationSerializer()).create();
     private static final TypeToken<Map<String, SoundEventRegistration>> SOUND_EVENT_REGISTRATION_TYPE = new TypeToken<Map<String, SoundEventRegistration>>() {};
     private final Map<ResourceLocation, WeighedSoundEvents> registry = Maps.newHashMap();
     private final SoundEngine soundEngine;
     private final Map<ResourceLocation, Resource> soundCache = new HashMap<>();
 
-    public SoundManager(Options options) {
-        this.soundEngine = new SoundEngine(this, options, ResourceProvider.fromMap(this.soundCache));
+    public SoundManager(Options options, MusicManager musicManager) {
+        this.soundEngine = new SoundEngine(musicManager, this, options, ResourceProvider.fromMap(this.soundCache));
     }
 
     /**
@@ -198,11 +193,8 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
         this.soundEngine.queueTickingSound(tickableSound);
     }
 
-    /**
-     * Play a sound
-     */
-    public void play(SoundInstance sound) {
-        this.soundEngine.play(sound);
+    public SoundEngine.PlayResult play(SoundInstance soundInstance) {
+        return this.soundEngine.play(soundInstance);
     }
 
     /**
@@ -224,8 +216,8 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
         this.soundEngine.updateSource(activeRenderInfo);
     }
 
-    public void pause() {
-        this.soundEngine.pause();
+    public void pauseAllExcept(SoundSource... soundSources) {
+        this.soundEngine.pauseAllExcept(soundSources);
     }
 
     public void stop() {
@@ -253,18 +245,8 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
         this.soundEngine.resume();
     }
 
-    /**
-     * Updates the volume of the specified sound source category.
-     * 
-     * @param category The sound source category
-     * @param volume The new volume
-     */
-    public void updateSourceVolume(SoundSource category, float volume) {
-        if (category == SoundSource.MASTER && volume <= 0.0F) {
-            this.stop();
-        }
-
-        this.soundEngine.updateCategoryVolume(category, volume);
+    public void updateSourceVolume(SoundSource soundSource) {
+        this.soundEngine.updateCategoryVolume(soundSource);
     }
 
     public void stop(SoundInstance sound) {

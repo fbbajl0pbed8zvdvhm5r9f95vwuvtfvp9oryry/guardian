@@ -499,6 +499,8 @@ public class Item implements FeatureElement, ItemLike {
                         .setEquipSound(material.equipSound())
                         .setAsset(material.assetId())
                         .setAllowedEntities(HolderSet.direct(EntityType.WOLF.builtInRegistryHolder()))
+                        .setCanBeSheared(true)
+                        .setShearingSound(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.ARMOR_UNEQUIP_WOLF))
                         .build()
                 )
                 .component(DataComponents.BREAK_SOUND, SoundEvents.WOLF_ARMOR_BREAK)
@@ -515,6 +517,8 @@ public class Item implements FeatureElement, ItemLike {
                         .setAsset(material.assetId())
                         .setAllowedEntities(holderGetter.getOrThrow(EntityTypeTags.CAN_WEAR_HORSE_ARMOR))
                         .setDamageOnHurt(false)
+                        .setCanBeSheared(true)
+                        .setShearingSound(SoundEvents.HORSE_ARMOR_UNEQUIP)
                         .build()
                 )
                 .stacksTo(1);

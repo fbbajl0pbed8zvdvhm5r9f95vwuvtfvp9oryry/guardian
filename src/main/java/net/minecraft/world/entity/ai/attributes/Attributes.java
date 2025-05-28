@@ -42,6 +42,9 @@ public class Attributes {
     public static final Holder<Attribute> BURNING_TIME = register(
         "burning_time", new RangedAttribute("attribute.name.burning_time", 1.0, 0.0, 1024.0).setSyncable(true).setSentiment(Attribute.Sentiment.NEGATIVE)
     );
+    public static final Holder<Attribute> CAMERA_DISTANCE = register(
+        "camera_distance", new RangedAttribute("attribute.name.camera_distance", 4.0, 0.0, 32.0).setSyncable(true)
+    );
     public static final Holder<Attribute> EXPLOSION_KNOCKBACK_RESISTANCE = register(
         "explosion_knockback_resistance", new RangedAttribute("attribute.name.explosion_knockback_resistance", 0.0, 0.0, 1.0).setSyncable(true)
     );
@@ -132,6 +135,12 @@ public class Attributes {
     public static final Holder<Attribute> TEMPT_RANGE = register("tempt_range", new RangedAttribute("attribute.name.tempt_range", 10.0, 0.0, 2048.0));
     public static final Holder<Attribute> WATER_MOVEMENT_EFFICIENCY = register(
         "water_movement_efficiency", new RangedAttribute("attribute.name.water_movement_efficiency", 0.0, 0.0, 1.0).setSyncable(true)
+    );
+    public static final Holder<Attribute> WAYPOINT_TRANSMIT_RANGE = register(
+        "waypoint_transmit_range", new RangedAttribute("attribute.name.waypoint_transmit_range", 0.0, 0.0, 6.0E7).setSentiment(Attribute.Sentiment.NEUTRAL)
+    );
+    public static final Holder<Attribute> WAYPOINT_RECEIVE_RANGE = register(
+        "waypoint_receive_range", new RangedAttribute("attribute.name.waypoint_receive_range", 0.0, 0.0, 6.0E7).setSentiment(Attribute.Sentiment.NEUTRAL)
     );
 
     private static Holder<Attribute> register(String name, Attribute attribute) {

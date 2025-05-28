@@ -7,6 +7,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder.Mu;
 import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.Util;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.ValidationContext;
 import net.minecraft.world.level.storage.loot.predicates.ConditionUserBuilder;
@@ -33,7 +34,7 @@ public abstract class LootPoolEntryContainer implements ComposableEntryContainer
 
     public void validate(ValidationContext validationContext) {
         for (int i = 0; i < this.conditions.size(); i++) {
-            this.conditions.get(i).validate(validationContext.forChild(".condition[" + i + "]"));
+            this.conditions.get(i).validate(validationContext.forChild(new ProblemReporter.IndexedFieldPathElement("conditions", i)));
         }
     }
 

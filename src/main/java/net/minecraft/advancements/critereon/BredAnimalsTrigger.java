@@ -77,9 +77,9 @@ public class BredAnimalsTrigger extends SimpleCriterionTrigger<BredAnimalsTrigge
         @Override
         public void validate(CriterionValidator validator) {
             SimpleCriterionTrigger.SimpleInstance.super.validate(validator);
-            validator.validateEntity(this.parent, ".parent");
-            validator.validateEntity(this.partner, ".partner");
-            validator.validateEntity(this.child, ".child");
+            validator.validateEntity(this.parent, "parent");
+            validator.validateEntity(this.partner, "partner");
+            validator.validateEntity(this.child, "child");
         }
     }
 }

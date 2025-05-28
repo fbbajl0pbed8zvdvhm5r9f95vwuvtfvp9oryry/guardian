@@ -21,7 +21,7 @@ public class RecipeCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("recipe")
-                .requires(source -> source.hasPermission(2))
+                .requires(Commands.hasPermission(2))
                 .then(
                     Commands.literal("give")
                         .then(
@@ -29,10 +29,10 @@ public class RecipeCommand {
                                 .then(
                                     Commands.argument("recipe", ResourceKeyArgument.key(Registries.RECIPE))
                                         .executes(
-                                            context -> giveRecipes(
-                                                context.getSource(),
-                                                EntityArgument.getPlayers(context, "targets"),
-                                                Collections.singleton(ResourceKeyArgument.getRecipe(context, "recipe"))
+                                            commandContext -> giveRecipes(
+                                                commandContext.getSource(),
+                                                EntityArgument.getPlayers(commandContext, "targets"),
+                                                Collections.singleton(ResourceKeyArgument.getRecipe(commandContext, "recipe"))
                                             )
                                         )
                                 )

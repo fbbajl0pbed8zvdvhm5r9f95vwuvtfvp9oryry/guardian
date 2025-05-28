@@ -23,11 +23,11 @@ public class MoveTowardsRestrictionGoal extends Goal {
      */
     @Override
     public boolean canUse() {
-        if (this.mob.isWithinRestriction()) {
+        if (this.mob.isWithinHome()) {
             return false;
         }
 
-        Vec3 vec3 = DefaultRandomPos.getPosTowards(this.mob, 16, 7, Vec3.atBottomCenterOf(this.mob.getRestrictCenter()), (float) (Math.PI / 2));
+        Vec3 vec3 = DefaultRandomPos.getPosTowards(this.mob, 16, 7, Vec3.atBottomCenterOf(this.mob.getHomePosition()), (float) (Math.PI / 2));
         if (vec3 == null) {
             return false;
         }

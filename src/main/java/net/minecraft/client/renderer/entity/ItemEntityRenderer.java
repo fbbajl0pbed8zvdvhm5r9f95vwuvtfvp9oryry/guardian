@@ -41,16 +41,10 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRen
         itemEntityRenderState.extractItemGroupRenderState(itemEntity, itemEntity.getItem(), this.itemModelResolver);
     }
 
-    private static AABB calculateModelBoundingBox(ItemStackRenderState renderState) {
-        AABB.Builder builder = new AABB.Builder();
-        renderState.visitExtents(builder::include);
-        return builder.build();
-    }
-
     public void render(ItemEntityRenderState itemEntityRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
         if (!itemEntityRenderState.item.isEmpty()) {
             poseStack.pushPose();
-            AABB aABB = calculateModelBoundingBox(itemEntityRenderState.item);
+            AABB aABB = itemEntityRenderState.item.getModelBoundingBox();
             float f = -((float)aABB.minY) + 0.0625F;
             float g = Mth.sin(itemEntityRenderState.ageInTicks / 10.0F + itemEntityRenderState.bobOffset) * 0.1F + 0.1F;
             poseStack.translate(0.0F, g + f, 0.0F);
@@ -65,7 +59,7 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRen
     public static void renderMultipleFromCount(
         PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, ItemClusterRenderState renderState, RandomSource random
     ) {
-        renderMultipleFromCount(poseStack, bufferSource, packedLight, renderState, random, calculateModelBoundingBox(renderState.item));
+        renderMultipleFromCount(poseStack, bufferSource, packedLight, renderState, random, renderState.item.getModelBoundingBox());
     }
 
     public static void renderMultipleFromCount(

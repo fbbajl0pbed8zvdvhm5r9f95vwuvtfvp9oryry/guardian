@@ -7,7 +7,7 @@ import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.resources.ResourceLocation;
@@ -39,6 +39,8 @@ public abstract class ImageWidget extends AbstractWidget {
         return false;
     }
 
+    public abstract void updateResource(ResourceLocation resourceLocation);
+
     @Nullable
     @Override
     public ComponentPath nextFocusPath(FocusNavigationEvent event) {
@@ -47,7 +49,7 @@ public abstract class ImageWidget extends AbstractWidget {
 
     @Environment(EnvType.CLIENT)
     static class Sprite extends ImageWidget {
-        private final ResourceLocation sprite;
+        private ResourceLocation sprite;
 
         public Sprite(int x, int y, int width, int height, ResourceLocation sprite) {
             super(x, y, width, height);
@@ -56,13 +58,18 @@ public abstract class ImageWidget extends AbstractWidget {
 
         @Override
         public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-            guiGraphics.blitSprite(RenderType::guiTextured, this.sprite, this.getX(), this.getY(), this.getWidth(), this.getHeight());
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.sprite, this.getX(), this.getY(), this.getWidth(), this.getHeight());
+        }
+
+        @Override
+        public void updateResource(ResourceLocation resourceLocation) {
+            this.sprite = resourceLocation;
         }
     }
 
     @Environment(EnvType.CLIENT)
     static class Texture extends ImageWidget {
-        private final ResourceLocation texture;
+        private ResourceLocation texture;
         private final int textureWidth;
         private final int textureHeight;
 
@@ -76,7 +83,7 @@ public abstract class ImageWidget extends AbstractWidget {
         @Override
         protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
             guiGraphics.blit(
-                RenderType::guiTextured,
+                RenderPipelines.GUI_TEXTURED,
                 this.texture,
                 this.getX(),
                 this.getY(),
@@ -87,6 +94,11 @@ public abstract class ImageWidget extends AbstractWidget {
                 this.textureWidth,
                 this.textureHeight
             );
+        }
+
+        @Override
+        public void updateResource(ResourceLocation resourceLocation) {
+            this.texture = resourceLocation;
         }
     }
 }

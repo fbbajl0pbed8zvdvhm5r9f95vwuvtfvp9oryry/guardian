@@ -21,25 +21,31 @@ public class FollowTemptation extends Behavior<PathfinderMob> {
     public static final double BACKED_UP_CLOSE_ENOUGH_DIST = 3.5;
     private final Function<LivingEntity, Float> speedModifier;
     private final Function<LivingEntity, Double> closeEnoughDistance;
+    private final boolean lookInTheEyes;
 
     public FollowTemptation(Function<LivingEntity, Float> speedModifier) {
         this(speedModifier, livingEntity -> 2.5);
     }
 
     public FollowTemptation(Function<LivingEntity, Float> speedModifier, Function<LivingEntity, Double> closeEnoughDistance) {
+        this(speedModifier, closeEnoughDistance, false);
+    }
+
+    public FollowTemptation(Function<LivingEntity, Float> function, Function<LivingEntity, Double> function2, boolean bl) {
         super(Util.make(() -> {
             Builder<MemoryModuleType<?>, MemoryStatus> builder = ImmutableMap.builder();
             builder.put(MemoryModuleType.LOOK_TARGET, MemoryStatus.REGISTERED);
             builder.put(MemoryModuleType.WALK_TARGET, MemoryStatus.REGISTERED);
             builder.put(MemoryModuleType.TEMPTATION_COOLDOWN_TICKS, MemoryStatus.VALUE_ABSENT);
-            builder.put(MemoryModuleType.IS_TEMPTED, MemoryStatus.REGISTERED);
+            builder.put(MemoryModuleType.IS_TEMPTED, MemoryStatus.VALUE_ABSENT);
             builder.put(MemoryModuleType.TEMPTING_PLAYER, MemoryStatus.VALUE_PRESENT);
             builder.put(MemoryModuleType.BREED_TARGET, MemoryStatus.VALUE_ABSENT);
             builder.put(MemoryModuleType.IS_PANICKING, MemoryStatus.VALUE_ABSENT);
             return builder.build();
         }));
-        this.speedModifier = speedModifier;
-        this.closeEnoughDistance = closeEnoughDistance;
+        this.speedModifier = function;
+        this.closeEnoughDistance = function2;
+        this.lookInTheEyes = bl;
     }
 
     protected float getSpeedModifier(PathfinderMob pathfinder) {
@@ -68,7 +74,7 @@ public class FollowTemptation extends Behavior<PathfinderMob> {
     protected void stop(ServerLevel serverLevel, PathfinderMob pathfinderMob, long l) {
         Brain<?> brain = pathfinderMob.getBrain();
         brain.setMemory(MemoryModuleType.TEMPTATION_COOLDOWN_TICKS, 100);
-        brain.setMemory(MemoryModuleType.IS_TEMPTED, false);
+        brain.eraseMemory(MemoryModuleType.IS_TEMPTED);
         brain.eraseMemory(MemoryModuleType.WALK_TARGET);
         brain.eraseMemory(MemoryModuleType.LOOK_TARGET);
     }
@@ -81,7 +87,10 @@ public class FollowTemptation extends Behavior<PathfinderMob> {
         if (pathfinderMob.distanceToSqr(player) < Mth.square(d)) {
             brain.eraseMemory(MemoryModuleType.WALK_TARGET);
         } else {
-            brain.setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(new EntityTracker(player, false), this.getSpeedModifier(pathfinderMob), 2));
+            brain.setMemory(
+                MemoryModuleType.WALK_TARGET,
+                new WalkTarget(new EntityTracker(player, this.lookInTheEyes, this.lookInTheEyes), this.getSpeedModifier(pathfinderMob), 2)
+            );
         }
     }
 }

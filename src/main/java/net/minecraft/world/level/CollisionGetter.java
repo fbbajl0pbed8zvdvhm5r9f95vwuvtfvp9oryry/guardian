@@ -86,12 +86,22 @@ public interface CollisionGetter extends BlockGetter {
         return list.isEmpty() ? iterable : Iterables.concat(list, iterable);
     }
 
+    default Iterable<VoxelShape> getPreMoveCollisions(@Nullable Entity entity, AABB aABB, Vec3 vec3) {
+        List<VoxelShape> list = this.getEntityCollisions(entity, aABB);
+        Iterable<VoxelShape> iterable = this.getBlockCollisionsFromContext(CollisionContext.withPosition(entity, vec3.y), aABB);
+        return list.isEmpty() ? iterable : Iterables.concat(list, iterable);
+    }
+
     default Iterable<VoxelShape> getBlockCollisions(@Nullable Entity entity, AABB collisionBox) {
-        return () -> new BlockCollisions<>(this, entity, collisionBox, false, (mutableBlockPos, voxelShape) -> voxelShape);
+        return this.getBlockCollisionsFromContext(entity == null ? CollisionContext.empty() : CollisionContext.of(entity), collisionBox);
     }
 
     default Iterable<VoxelShape> getBlockAndLiquidCollisions(@Nullable Entity entity, AABB collisionBox) {
-        return () -> new BlockCollisions<>(this, CollisionContext.of(entity, true), collisionBox, false, (mutableBlockPos, voxelShape) -> voxelShape);
+        return this.getBlockCollisionsFromContext(entity == null ? CollisionContext.empty() : CollisionContext.of(entity, true), collisionBox);
+    }
+
+    private Iterable<VoxelShape> getBlockCollisionsFromContext(CollisionContext collisionContext, AABB aABB) {
+        return () -> new BlockCollisions<>(this, collisionContext, aABB, false, (mutableBlockPos, voxelShape) -> voxelShape);
     }
 
     @Nullable
@@ -151,7 +161,7 @@ public interface CollisionGetter extends BlockGetter {
         VoxelShape voxelShape = StreamSupport.stream(this.getBlockCollisions(entity, aABB).spliterator(), false)
             .filter(voxelShapex -> this.getWorldBorder() == null || this.getWorldBorder().isWithinBounds(voxelShapex.bounds()))
             .flatMap(voxelShapex -> voxelShapex.toAabbs().stream())
-            .map(box -> box.inflate(x / 2.0, y / 2.0, z / 2.0))
+            .map(aABBx -> aABBx.inflate(x / 2.0, y / 2.0, z / 2.0))
             .map(Shapes::create)
             .reduce(Shapes.empty(), Shapes::or);
         VoxelShape voxelShape2 = Shapes.join(shape, voxelShape, BooleanOp.ONLY_FIRST);

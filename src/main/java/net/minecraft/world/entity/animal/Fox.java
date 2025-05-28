@@ -17,7 +17,6 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -92,6 +91,8 @@ import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 public class Fox extends Animal {
@@ -415,27 +416,24 @@ public class Fox extends Animal {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
-        super.addAdditionalSaveData(compound);
-        compound.store("Trusted", TRUSTED_LIST_CODEC, this.getTrustedEntities().toList());
-        compound.putBoolean("Sleeping", this.isSleeping());
-        compound.store("Type", Fox.Variant.CODEC, this.getVariant());
-        compound.putBoolean("Sitting", this.isSitting());
-        compound.putBoolean("Crouching", this.isCrouching());
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.store("Trusted", TRUSTED_LIST_CODEC, this.getTrustedEntities().toList());
+        valueOutput.putBoolean("Sleeping", this.isSleeping());
+        valueOutput.store("Type", Fox.Variant.CODEC, this.getVariant());
+        valueOutput.putBoolean("Sitting", this.isSitting());
+        valueOutput.putBoolean("Crouching", this.isCrouching());
     }
 
-    /**
-     * (abstract) Protected helper method to read subclass entity data from NBT.
-     */
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
-        super.readAdditionalSaveData(compound);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
         this.clearTrusted();
-        compound.read("Trusted", TRUSTED_LIST_CODEC).orElse(List.of()).forEach(this::addTrustedEntity);
-        this.setSleeping(compound.getBooleanOr("Sleeping", false));
-        this.setVariant(compound.read("Type", Fox.Variant.CODEC).orElse(Fox.Variant.DEFAULT));
-        this.setSitting(compound.getBooleanOr("Sitting", false));
-        this.setIsCrouching(compound.getBooleanOr("Crouching", false));
+        valueInput.read("Trusted", TRUSTED_LIST_CODEC).orElse(List.of()).forEach(this::addTrustedEntity);
+        this.setSleeping(valueInput.getBooleanOr("Sleeping", false));
+        this.setVariant(valueInput.read("Type", Fox.Variant.CODEC).orElse(Fox.Variant.DEFAULT));
+        this.setSitting(valueInput.getBooleanOr("Sitting", false));
+        this.setIsCrouching(valueInput.getBooleanOr("Crouching", false));
         if (this.level() instanceof ServerLevel) {
             this.setTargetGoals();
         }
@@ -601,10 +599,6 @@ public class Fox extends Animal {
 
     public void setIsPouncing(boolean isPouncing) {
         this.setFlag(16, isPouncing);
-    }
-
-    public boolean isJumping() {
-        return this.jumping;
     }
 
     public boolean isFullyCrouched() {

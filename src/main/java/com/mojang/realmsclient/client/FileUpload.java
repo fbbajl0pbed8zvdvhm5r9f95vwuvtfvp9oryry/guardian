@@ -1,7 +1,6 @@
 package com.mojang.realmsclient.client;
 
 import com.google.gson.JsonElement;
-import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.client.worldupload.RealmsUploadCanceledException;
 import com.mojang.realmsclient.dto.UploadInfo;
@@ -22,6 +21,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.User;
+import net.minecraft.util.LenientJsonParser;
 import org.apache.http.HttpResponse;
 import org.apache.http.NameValuePair;
 import org.apache.http.client.config.RequestConfig;
@@ -165,11 +165,10 @@ public class FileUpload {
             String string = EntityUtils.toString(response.getEntity(), "UTF-8");
             if (string != null) {
                 try {
-                    JsonParser jsonParser = new JsonParser();
-                    JsonElement jsonElement = jsonParser.parse(string).getAsJsonObject().get("errorMsg");
+                    JsonElement jsonElement = LenientJsonParser.parse(string).getAsJsonObject().get("errorMsg");
                     Optional<String> optional = Optional.ofNullable(jsonElement).map(JsonElement::getAsString);
                     uploadResult.withErrorMessage(optional.orElse(null));
-                } catch (Exception var8) {
+                } catch (Exception var7) {
                 }
             }
         }

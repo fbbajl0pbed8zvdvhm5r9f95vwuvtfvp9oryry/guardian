@@ -8,6 +8,7 @@ import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.TreeFeature;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -77,7 +78,8 @@ public class PlaceOnGroundDecorator extends TreeDecorator {
     private void attemptToPlaceBlockAbove(TreeDecorator.Context context, BlockPos pos) {
         BlockPos blockPos = pos.above();
         if (context.level().isStateAtPosition(blockPos, blockState -> blockState.isAir() || blockState.is(Blocks.VINE))
-            && context.checkBlock(pos, BlockBehaviour.BlockStateBase::isSolidRender)) {
+            && context.checkBlock(pos, BlockBehaviour.BlockStateBase::isSolidRender)
+            && context.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos).getY() <= blockPos.getY()) {
             context.setBlock(blockPos, this.blockStateProvider.getState(context.random(), blockPos));
         }
     }

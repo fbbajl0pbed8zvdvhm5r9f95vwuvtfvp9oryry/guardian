@@ -185,9 +185,28 @@ public class VanillaRecipeProvider extends RecipeProvider {
             Items.YELLOW_CARPET,
             Items.WHITE_CARPET
         );
-        this.colorBlockWithDye(list, list2, "wool");
-        this.colorBlockWithDye(list, list3, "bed");
-        this.colorBlockWithDye(list, list4, "carpet");
+        List<Item> list5 = List.of(
+            Items.BLACK_HARNESS,
+            Items.BLUE_HARNESS,
+            Items.BROWN_HARNESS,
+            Items.CYAN_HARNESS,
+            Items.GRAY_HARNESS,
+            Items.GREEN_HARNESS,
+            Items.LIGHT_BLUE_HARNESS,
+            Items.LIGHT_GRAY_HARNESS,
+            Items.LIME_HARNESS,
+            Items.MAGENTA_HARNESS,
+            Items.ORANGE_HARNESS,
+            Items.PINK_HARNESS,
+            Items.PURPLE_HARNESS,
+            Items.RED_HARNESS,
+            Items.YELLOW_HARNESS,
+            Items.WHITE_HARNESS
+        );
+        this.colorItemWithDye(list, list2, "wool", RecipeCategory.BUILDING_BLOCKS);
+        this.colorItemWithDye(list, list3, "bed_dye", RecipeCategory.DECORATIONS);
+        this.colorItemWithDye(list, list4, "carpet_dye", RecipeCategory.DECORATIONS);
+        this.colorItemWithDye(list, list5, "harness_dye", RecipeCategory.COMBAT);
         this.carpet(Blocks.BLACK_CARPET, Blocks.BLACK_WOOL);
         this.bedFromPlanksAndWool(Items.BLACK_BED, Blocks.BLACK_WOOL);
         this.banner(Items.BLACK_BANNER, Blocks.BLACK_WOOL);
@@ -238,6 +257,22 @@ public class VanillaRecipeProvider extends RecipeProvider {
         this.banner(Items.YELLOW_BANNER, Blocks.YELLOW_WOOL);
         this.carpet(Blocks.MOSS_CARPET, Blocks.MOSS_BLOCK);
         this.carpet(Blocks.PALE_MOSS_CARPET, Blocks.PALE_MOSS_BLOCK);
+        this.harness(Items.WHITE_HARNESS, Blocks.WHITE_WOOL);
+        this.harness(Items.ORANGE_HARNESS, Blocks.ORANGE_WOOL);
+        this.harness(Items.MAGENTA_HARNESS, Blocks.MAGENTA_WOOL);
+        this.harness(Items.LIGHT_BLUE_HARNESS, Blocks.LIGHT_BLUE_WOOL);
+        this.harness(Items.YELLOW_HARNESS, Blocks.YELLOW_WOOL);
+        this.harness(Items.LIME_HARNESS, Blocks.LIME_WOOL);
+        this.harness(Items.PINK_HARNESS, Blocks.PINK_WOOL);
+        this.harness(Items.GRAY_HARNESS, Blocks.GRAY_WOOL);
+        this.harness(Items.LIGHT_GRAY_HARNESS, Blocks.LIGHT_GRAY_WOOL);
+        this.harness(Items.CYAN_HARNESS, Blocks.CYAN_WOOL);
+        this.harness(Items.PURPLE_HARNESS, Blocks.PURPLE_WOOL);
+        this.harness(Items.BLUE_HARNESS, Blocks.BLUE_WOOL);
+        this.harness(Items.BROWN_HARNESS, Blocks.BROWN_WOOL);
+        this.harness(Items.GREEN_HARNESS, Blocks.GREEN_WOOL);
+        this.harness(Items.RED_HARNESS, Blocks.RED_WOOL);
+        this.harness(Items.BLACK_HARNESS, Blocks.BLACK_WOOL);
         this.stainedGlassFromGlassAndDye(Blocks.BLACK_STAINED_GLASS, Items.BLACK_DYE);
         this.stainedGlassPaneFromStainedGlass(Blocks.BLACK_STAINED_GLASS_PANE, Blocks.BLACK_STAINED_GLASS);
         this.stainedGlassPaneFromGlassPaneAndDye(Blocks.BLACK_STAINED_GLASS_PANE, Items.BLACK_DYE);
@@ -318,6 +353,7 @@ public class VanillaRecipeProvider extends RecipeProvider {
         this.concretePowder(Blocks.RED_CONCRETE_POWDER, Items.RED_DYE);
         this.concretePowder(Blocks.WHITE_CONCRETE_POWDER, Items.WHITE_DYE);
         this.concretePowder(Blocks.YELLOW_CONCRETE_POWDER, Items.YELLOW_DYE);
+        this.dryGhast(Blocks.DRIED_GHAST);
         this.shaped(RecipeCategory.DECORATIONS, Items.CANDLE)
             .define('S', Items.STRING)
             .define('H', Items.HONEYCOMB)
@@ -1169,11 +1205,10 @@ public class VanillaRecipeProvider extends RecipeProvider {
         this.nineBlockStorageRecipes(RecipeCategory.MISC, Items.LAPIS_LAZULI, RecipeCategory.BUILDING_BLOCKS, Items.LAPIS_BLOCK);
         this.shaped(RecipeCategory.TOOLS, Items.LEAD, 2)
             .define('~', Items.STRING)
-            .define('O', Items.SLIME_BALL)
             .pattern("~~ ")
-            .pattern("~O ")
+            .pattern("~~ ")
             .pattern("  ~")
-            .unlockedBy("has_slime_ball", this.has(Items.SLIME_BALL))
+            .unlockedBy("has_string", this.has(Items.STRING))
             .save(this.output);
         this.twoByTwoPacker(RecipeCategory.MISC, Items.LEATHER, Items.RABBIT_HIDE);
         this.shaped(RecipeCategory.COMBAT, Items.LEATHER_BOOTS)
@@ -1207,6 +1242,13 @@ public class VanillaRecipeProvider extends RecipeProvider {
             .pattern("X X")
             .pattern("XXX")
             .pattern("X X")
+            .unlockedBy("has_leather", this.has(Items.LEATHER))
+            .save(this.output);
+        this.shaped(RecipeCategory.COMBAT, Items.SADDLE)
+            .define('X', Items.LEATHER)
+            .define('#', Items.IRON_INGOT)
+            .pattern(" X ")
+            .pattern("X#X")
             .unlockedBy("has_leather", this.has(Items.LEATHER))
             .save(this.output);
         this.shaped(RecipeCategory.REDSTONE, Blocks.LECTERN)

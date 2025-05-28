@@ -45,7 +45,12 @@ public class StructureGridSpawner implements GameTestRunner.StructureSpawner {
     public Optional<GameTestInfo> spawnStructure(GameTestInfo gameTestInfo) {
         BlockPos blockPos = new BlockPos(this.nextTestNorthWestCorner);
         gameTestInfo.setTestBlockPos(blockPos);
-        gameTestInfo.prepareTestStructure().startExecution(1);
+        GameTestInfo gameTestInfo2 = gameTestInfo.prepareTestStructure();
+        if (gameTestInfo2 == null) {
+            return Optional.empty();
+        }
+
+        gameTestInfo2.startExecution(1);
         AABB aABB = gameTestInfo.getTestInstanceBlockEntity().getStructureBounds();
         this.rowBounds = this.rowBounds.minmax(aABB);
         this.nextTestNorthWestCorner.move((int)aABB.getXsize() + 5, 0, 0);

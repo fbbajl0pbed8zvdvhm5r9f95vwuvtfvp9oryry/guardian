@@ -23,10 +23,10 @@ public class BanIpCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("ban-ip")
-                .requires(source -> source.hasPermission(3))
+                .requires(Commands.hasPermission(3))
                 .then(
                     Commands.argument("target", StringArgumentType.word())
-                        .executes(context -> banIpOrName(context.getSource(), StringArgumentType.getString(context, "target"), null))
+                        .executes(commandContext -> banIpOrName(commandContext.getSource(), StringArgumentType.getString(commandContext, "target"), null))
                         .then(
                             Commands.argument("reason", MessageArgument.message())
                                 .executes(

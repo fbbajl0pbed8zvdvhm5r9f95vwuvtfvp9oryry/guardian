@@ -34,7 +34,7 @@ public class SitWhenOrderedToGoal extends Goal {
             return false;
         } else {
             LivingEntity livingEntity = this.mob.getOwner();
-            if (livingEntity == null) {
+            if (livingEntity == null || livingEntity.level() != this.mob.level()) {
                 return true;
             } else {
                 return this.mob.distanceToSqr(livingEntity) < 144.0 && livingEntity.getLastHurtByMob() != null ? false : bl;

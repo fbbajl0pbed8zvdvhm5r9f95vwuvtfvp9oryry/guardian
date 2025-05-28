@@ -14,13 +14,13 @@ public record ConditionalEffect<T>(T effect, Optional<LootItemCondition> require
     public static Codec<LootItemCondition> conditionCodec(ContextKeySet contextKeySet) {
         return LootItemCondition.DIRECT_CODEC
             .validate(
-                condition -> {
+                lootItemCondition -> {
                     ProblemReporter.Collector collector = new ProblemReporter.Collector();
                     ValidationContext validationContext = new ValidationContext(collector, contextKeySet);
-                    condition.validate(validationContext);
-                    return collector.getReport()
-                        .map(string -> DataResult.error(() -> "Validation error in enchantment effect condition: " + string))
-                        .orElseGet(() -> DataResult.success(condition));
+                    lootItemCondition.validate(validationContext);
+                    return !collector.isEmpty()
+                        ? DataResult.error(() -> "Validation error in enchantment effect condition: " + collector.getReport())
+                        : DataResult.success(lootItemCondition);
                 }
             );
     }

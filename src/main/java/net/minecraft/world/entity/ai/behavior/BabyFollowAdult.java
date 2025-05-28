@@ -2,41 +2,44 @@ package net.minecraft.world.entity.ai.behavior;
 
 import java.util.function.Function;
 import net.minecraft.util.valueproviders.UniformInt;
-import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.behavior.declarative.BehaviorBuilder;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.WalkTarget;
 
 public class BabyFollowAdult {
-    public static OneShot<AgeableMob> create(UniformInt followRange, float speedModifier) {
-        return create(followRange, entity -> speedModifier);
+    public static OneShot<LivingEntity> create(UniformInt followRange, float speedModifier) {
+        return create(followRange, entity -> speedModifier, MemoryModuleType.NEAREST_VISIBLE_ADULT, false);
     }
 
-    public static OneShot<AgeableMob> create(UniformInt followRange, Function<LivingEntity, Float> speedModifier) {
+    public static OneShot<LivingEntity> create(
+        UniformInt uniformInt, Function<LivingEntity, Float> function, MemoryModuleType<? extends LivingEntity> memoryModuleType, boolean bl
+    ) {
         return BehaviorBuilder.create(
             instance -> instance.group(
-                    instance.present(MemoryModuleType.NEAREST_VISIBLE_ADULT),
-                    instance.registered(MemoryModuleType.LOOK_TARGET),
-                    instance.absent(MemoryModuleType.WALK_TARGET)
+                    instance.present(memoryModuleType), instance.registered(MemoryModuleType.LOOK_TARGET), instance.absent(MemoryModuleType.WALK_TARGET)
                 )
-                .apply(instance, (nearestVisibleAdult, lookTarget, walkTarget) -> (level, mob, gameTime) -> {
-                    if (!mob.isBaby()) {
-                        return false;
-                    } else {
-                        AgeableMob ageableMob = instance.get(nearestVisibleAdult);
-                        if (mob.closerThan(ageableMob, followRange.getMaxValue() + 1) && !mob.closerThan(ageableMob, followRange.getMinValue())) {
-                            WalkTarget walkTargetx = new WalkTarget(
-                                new EntityTracker(ageableMob, false), speedModifier.apply(mob), followRange.getMinValue() - 1
-                            );
-                            lookTarget.set(new EntityTracker(ageableMob, true));
-                            walkTarget.set(walkTargetx);
-                            return true;
-                        } else {
+                .apply(
+                    instance,
+                    (memoryAccessor, memoryAccessor2, memoryAccessor3) -> (serverLevel, livingEntity, l) -> {
+                        if (!livingEntity.isBaby()) {
                             return false;
+                        } else {
+                            LivingEntity livingEntity2 = instance.get(memoryAccessor);
+                            if (livingEntity.closerThan(livingEntity2, uniformInt.getMaxValue() + 1)
+                                && !livingEntity.closerThan(livingEntity2, uniformInt.getMinValue())) {
+                                WalkTarget walkTarget = new WalkTarget(
+                                    new EntityTracker(livingEntity2, bl, bl), function.apply(livingEntity), uniformInt.getMinValue() - 1
+                                );
+                                memoryAccessor2.set(new EntityTracker(livingEntity2, true, bl));
+                                memoryAccessor3.set(walkTarget);
+                                return true;
+                            } else {
+                                return false;
+                            }
                         }
                     }
-                })
+                )
         );
     }
 }

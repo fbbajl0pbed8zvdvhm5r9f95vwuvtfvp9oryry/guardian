@@ -13,8 +13,8 @@ public class FireflyParticle extends TextureSheetParticle {
     private static final float PARTICLE_FADE_IN_LIGHT_TIME = 0.1F;
     private static final float PARTICLE_FADE_OUT_ALPHA_TIME = 0.5F;
     private static final float PARTICLE_FADE_IN_ALPHA_TIME = 0.3F;
-    private static final int PARTICLE_MIN_LIFETIME = 36;
-    private static final int PARTICLE_MAX_LIFETIME = 180;
+    private static final int PARTICLE_MIN_LIFETIME = 200;
+    private static final int PARTICLE_MAX_LIFETIME = 300;
 
     FireflyParticle(ClientLevel clientLevel, double d, double e, double f, double g, double h, double i) {
         super(clientLevel, d, e, f, g, h, i);
@@ -75,7 +75,7 @@ public class FireflyParticle extends TextureSheetParticle {
             FireflyParticle fireflyParticle = new FireflyParticle(
                 clientLevel, d, e, f, 0.5 - clientLevel.random.nextDouble(), clientLevel.random.nextBoolean() ? h : -h, 0.5 - clientLevel.random.nextDouble()
             );
-            fireflyParticle.setLifetime(clientLevel.random.nextIntBetweenInclusive(36, 180));
+            fireflyParticle.setLifetime(clientLevel.random.nextIntBetweenInclusive(200, 300));
             fireflyParticle.scale(1.5F);
             fireflyParticle.pickSprite(this.sprite);
             fireflyParticle.setAlpha(0.0F);

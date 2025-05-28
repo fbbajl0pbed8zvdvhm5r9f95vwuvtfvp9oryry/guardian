@@ -2,6 +2,7 @@ package net.minecraft.client.renderer.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.BannerFlagModel;
@@ -23,6 +24,7 @@ import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.RotationSegment;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity> {
@@ -138,6 +140,15 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity> {
     ) {
         int i = color.getTextureDiffuseColor();
         flagPart.render(poseStack, material.buffer(buffer, RenderType::entityNoOutline), packedLight, packedOverlay, i);
+    }
+
+    public void getExtents(Set<Vector3f> set) {
+        PoseStack poseStack = new PoseStack();
+        poseStack.translate(0.5F, 0.0F, 0.5F);
+        poseStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
+        this.standingModel.root().getExtentsForGui(poseStack, set);
+        this.standingFlagModel.setupAnim(0.0F);
+        this.standingFlagModel.root().getExtentsForGui(poseStack, set);
     }
 }
 

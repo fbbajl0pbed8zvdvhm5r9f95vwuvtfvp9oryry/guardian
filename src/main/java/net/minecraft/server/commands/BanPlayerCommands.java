@@ -21,10 +21,12 @@ public class BanPlayerCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("ban")
-                .requires(source -> source.hasPermission(3))
+                .requires(Commands.hasPermission(3))
                 .then(
                     Commands.argument("targets", GameProfileArgument.gameProfile())
-                        .executes(context -> banPlayers(context.getSource(), GameProfileArgument.getGameProfiles(context, "targets"), null))
+                        .executes(
+                            commandContext -> banPlayers(commandContext.getSource(), GameProfileArgument.getGameProfiles(commandContext, "targets"), null)
+                        )
                         .then(
                             Commands.argument("reason", MessageArgument.message())
                                 .executes(

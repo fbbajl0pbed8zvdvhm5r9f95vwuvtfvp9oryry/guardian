@@ -19,7 +19,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.navigation.CommonInputs;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationContext;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.RegistryAccess;
@@ -120,8 +120,11 @@ public class PresetFlatWorldScreen extends Screen {
                 return Collections.emptyList();
             }
 
-            list.add(flatLayerInfo);
-            i += flatLayerInfo.getHeight();
+            int j = DimensionType.Y_SIZE - i;
+            if (j > 0) {
+                list.add(flatLayerInfo.heightLimited(j));
+                i += flatLayerInfo.getHeight();
+            }
         }
 
         return list;
@@ -238,12 +241,9 @@ public class PresetFlatWorldScreen extends Screen {
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
-        guiGraphics.pose().pushPose();
-        guiGraphics.pose().translate(0.0F, 0.0F, 400.0F);
-        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 8, 16777215);
-        guiGraphics.drawString(this.font, this.shareText, 51, 30, 10526880);
-        guiGraphics.drawString(this.font, this.listText, 51, 68, 10526880);
-        guiGraphics.pose().popPose();
+        guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 8, -1);
+        guiGraphics.drawString(this.font, this.shareText, 51, 30, -6250336);
+        guiGraphics.drawString(this.font, this.listText, 51, 68, -6250336);
         this.export.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
@@ -336,7 +336,7 @@ public class PresetFlatWorldScreen extends Screen {
             }
 
             private void blitSlotBg(GuiGraphics guiGraphics, int x, int y) {
-                guiGraphics.blitSprite(RenderType::guiTextured, PresetFlatWorldScreen.SLOT_SPRITE, x, y, 18, 18);
+                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, PresetFlatWorldScreen.SLOT_SPRITE, x, y, 18, 18);
             }
 
             @Override

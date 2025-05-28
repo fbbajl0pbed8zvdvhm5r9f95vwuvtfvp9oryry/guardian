@@ -12,7 +12,7 @@ import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.worldselection.CreateWorldScreen;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -237,7 +237,7 @@ public class CreateFlatWorldScreen extends Screen {
             }
 
             private void blitSlotBg(GuiGraphics guiGraphics, int x, int y) {
-                guiGraphics.blitSprite(RenderType::guiTextured, CreateFlatWorldScreen.SLOT_SPRITE, x, y, 18, 18);
+                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, CreateFlatWorldScreen.SLOT_SPRITE, x, y, 18, 18);
             }
         }
     }

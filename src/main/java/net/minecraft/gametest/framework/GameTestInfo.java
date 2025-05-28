@@ -272,21 +272,33 @@ public class GameTestInfo {
         this.listeners.add(listener);
     }
 
+    @Nullable
     public GameTestInfo prepareTestStructure() {
-        this.testInstanceBlockEntity = this.createTestInstanceBlock(Objects.requireNonNull(this.testBlockPos), this.extraRotation, this.level);
-        this.placeStructure();
-        return this;
+        TestInstanceBlockEntity testInstanceBlockEntity = this.createTestInstanceBlock(
+            Objects.requireNonNull(this.testBlockPos), this.extraRotation, this.level
+        );
+        if (testInstanceBlockEntity != null) {
+            this.testInstanceBlockEntity = testInstanceBlockEntity;
+            this.placeStructure();
+            return this;
+        } else {
+            return null;
+        }
     }
 
+    @Nullable
     private TestInstanceBlockEntity createTestInstanceBlock(BlockPos pos, Rotation rotation, ServerLevel level) {
         level.setBlockAndUpdate(pos, Blocks.TEST_INSTANCE_BLOCK.defaultBlockState());
-        TestInstanceBlockEntity testInstanceBlockEntity = Objects.requireNonNull((TestInstanceBlockEntity)level.getBlockEntity(pos));
-        ResourceKey<GameTestInstance> resourceKey = this.getTestHolder().key();
-        Vec3i vec3i = TestInstanceBlockEntity.getStructureSize(level, resourceKey).orElse(new Vec3i(1, 1, 1));
-        testInstanceBlockEntity.set(
-            new TestInstanceBlockEntity.Data(Optional.of(resourceKey), vec3i, rotation, false, TestInstanceBlockEntity.Status.CLEARED, Optional.empty())
-        );
-        return testInstanceBlockEntity;
+        if (level.getBlockEntity(pos) instanceof TestInstanceBlockEntity testInstanceBlockEntity) {
+            ResourceKey<GameTestInstance> resourceKey = this.getTestHolder().key();
+            Vec3i vec3i = TestInstanceBlockEntity.getStructureSize(level, resourceKey).orElse(new Vec3i(1, 1, 1));
+            testInstanceBlockEntity.set(
+                new TestInstanceBlockEntity.Data(Optional.of(resourceKey), vec3i, rotation, false, TestInstanceBlockEntity.Status.CLEARED, Optional.empty())
+            );
+            return testInstanceBlockEntity;
+        } else {
+            return null;
+        }
     }
 
     int getTick() {

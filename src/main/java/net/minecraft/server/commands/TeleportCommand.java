@@ -37,15 +37,15 @@ public class TeleportCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         LiteralCommandNode<CommandSourceStack> literalCommandNode = dispatcher.register(
             Commands.literal("teleport")
-                .requires(source -> source.hasPermission(2))
+                .requires(Commands.hasPermission(2))
                 .then(
                     Commands.argument("location", Vec3Argument.vec3())
                         .executes(
-                            context -> teleportToPos(
-                                context.getSource(),
-                                Collections.singleton(context.getSource().getEntityOrException()),
-                                context.getSource().getLevel(),
-                                Vec3Argument.getCoordinates(context, "location"),
+                            commandContext -> teleportToPos(
+                                commandContext.getSource(),
+                                Collections.singleton(commandContext.getSource().getEntityOrException()),
+                                commandContext.getSource().getLevel(),
+                                Vec3Argument.getCoordinates(commandContext, "location"),
                                 null,
                                 null
                             )
@@ -149,7 +149,7 @@ public class TeleportCommand {
                         )
                 )
         );
-        dispatcher.register(Commands.literal("tp").requires(source -> source.hasPermission(2)).redirect(literalCommandNode));
+        dispatcher.register(Commands.literal("tp").requires(Commands.hasPermission(2)).redirect(literalCommandNode));
     }
 
     private static int teleportToEntity(CommandSourceStack source, Collection<? extends Entity> targets, Entity destination) throws CommandSyntaxException {

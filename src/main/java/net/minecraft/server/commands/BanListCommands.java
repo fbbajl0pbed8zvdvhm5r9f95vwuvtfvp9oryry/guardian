@@ -14,12 +14,13 @@ public class BanListCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("banlist")
-                .requires(source -> source.hasPermission(3))
+                .requires(Commands.hasPermission(3))
                 .executes(
-                    context -> {
-                        PlayerList playerList = context.getSource().getServer().getPlayerList();
+                    commandContext -> {
+                        PlayerList playerList = commandContext.getSource().getServer().getPlayerList();
                         return showList(
-                            context.getSource(), Lists.newArrayList(Iterables.concat(playerList.getBans().getEntries(), playerList.getIpBans().getEntries()))
+                            commandContext.getSource(),
+                            Lists.newArrayList(Iterables.concat(playerList.getBans().getEntries(), playerList.getIpBans().getEntries()))
                         );
                     }
                 )

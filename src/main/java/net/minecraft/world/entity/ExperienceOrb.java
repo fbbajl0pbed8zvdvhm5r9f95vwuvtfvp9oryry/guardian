@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -21,8 +20,12 @@ import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.entity.EntityTypeTest;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class ExperienceOrb extends Entity {
     protected static final EntityDataAccessor<Integer> DATA_VALUE = SynchedEntityData.defineId(ExperienceOrb.class, EntityDataSerializers.INT);
@@ -43,20 +46,42 @@ public class ExperienceOrb extends Entity {
     private final InterpolationHandler interpolation = new InterpolationHandler(this);
 
     public ExperienceOrb(Level level, double x, double y, double z, int value) {
+        this(level, new Vec3(x, y, z), Vec3.ZERO, value);
+    }
+
+    public ExperienceOrb(Level level, Vec3 vec3, Vec3 vec32, int i) {
         this(EntityType.EXPERIENCE_ORB, level);
-        this.setPos(x, y, z);
-        if (!this.level().isClientSide) {
-            this.setYRot((float)(this.random.nextDouble() * 360.0));
-            this.setDeltaMovement(
-                (this.random.nextDouble() * 0.2F - 0.1F) * 2.0, this.random.nextDouble() * 0.2 * 2.0, (this.random.nextDouble() * 0.2F - 0.1F) * 2.0
+        this.setPos(vec3);
+        if (!level.isClientSide) {
+            this.setYRot(this.random.nextFloat() * 360.0F);
+            Vec3 vec33 = new Vec3(
+                (this.random.nextDouble() * 0.2 - 0.1) * 2.0, this.random.nextDouble() * 0.2 * 2.0, (this.random.nextDouble() * 0.2 - 0.1) * 2.0
             );
+            if (vec32.lengthSqr() > 0.0 && vec32.dot(vec33) < 0.0) {
+                vec33 = vec33.scale(-1.0);
+            }
+
+            double d = this.getBoundingBox().getSize();
+            this.setPos(vec3.add(vec32.normalize().scale(d * 0.5)));
+            this.setDeltaMovement(vec33);
+            if (!level.noCollision(this.getBoundingBox())) {
+                this.unstuckIfPossible(d);
+            }
         }
 
-        this.setValue(value);
+        this.setValue(i);
     }
 
     public ExperienceOrb(EntityType<? extends ExperienceOrb> entityType, Level level) {
         super(entityType, level);
+    }
+
+    protected void unstuckIfPossible(double d) {
+        Vec3 vec3 = this.position().add(0.0, this.getBbHeight() / 2.0, 0.0);
+        VoxelShape voxelShape = Shapes.create(AABB.ofSize(vec3, d, d, d));
+        this.level()
+            .findFreePosition(this, voxelShape, vec3, this.getBbWidth(), this.getBbHeight(), this.getBbWidth())
+            .ifPresent(vec3x -> this.setPos(vec3x.add(0.0, -this.getBbHeight() / 2.0, 0.0)));
     }
 
     @Override
@@ -103,8 +128,11 @@ public class ExperienceOrb extends Entity {
 
             this.followNearbyPlayer();
             if (this.followingPlayer == null && !this.level().isClientSide && bl) {
-                this.moveTowardsClosestSpace(this.getX(), (this.getBoundingBox().minY + this.getBoundingBox().maxY) / 2.0, this.getZ());
-                this.hasImpulse = true;
+                boolean bl2 = !this.level().noCollision(this.getBoundingBox().move(this.getDeltaMovement()));
+                if (bl2) {
+                    this.moveTowardsClosestSpace(this.getX(), (this.getBoundingBox().minY + this.getBoundingBox().maxY) / 2.0, this.getZ());
+                    this.hasImpulse = true;
+                }
             }
 
             double d = this.getDeltaMovement().y;
@@ -164,11 +192,15 @@ public class ExperienceOrb extends Entity {
     }
 
     public static void award(ServerLevel level, Vec3 pos, int amount) {
-        while (amount > 0) {
-            int i = getExperienceValue(amount);
-            amount -= i;
-            if (!tryMergeToExisting(level, pos, i)) {
-                level.addFreshEntity(new ExperienceOrb(level, pos.x(), pos.y(), pos.z(), i));
+        awardWithDirection(level, pos, Vec3.ZERO, amount);
+    }
+
+    public static void awardWithDirection(ServerLevel serverLevel, Vec3 vec3, Vec3 vec32, int i) {
+        while (i > 0) {
+            int j = getExperienceValue(i);
+            i -= j;
+            if (!tryMergeToExisting(serverLevel, vec3, j)) {
+                serverLevel.addFreshEntity(new ExperienceOrb(serverLevel, vec3, vec32, j));
             }
         }
     }
@@ -176,7 +208,7 @@ public class ExperienceOrb extends Entity {
     private static boolean tryMergeToExisting(ServerLevel level, Vec3 pos, int amount) {
         AABB aABB = AABB.ofSize(pos, 1.0, 1.0, 1.0);
         int i = level.getRandom().nextInt(40);
-        List<ExperienceOrb> list = level.getEntities(EntityTypeTest.forClass(ExperienceOrb.class), aABB, orb -> canMerge(orb, i, amount));
+        List<ExperienceOrb> list = level.getEntities(EntityTypeTest.forClass(ExperienceOrb.class), aABB, experienceOrbx -> canMerge(experienceOrbx, i, amount));
         if (!list.isEmpty()) {
             ExperienceOrb experienceOrb = list.get(0);
             experienceOrb.count++;
@@ -234,22 +266,19 @@ public class ExperienceOrb extends Entity {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
-        compound.putShort("Health", (short)this.health);
-        compound.putShort("Age", (short)this.age);
-        compound.putShort("Value", (short)this.getValue());
-        compound.putInt("Count", this.count);
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        valueOutput.putShort("Health", (short)this.health);
+        valueOutput.putShort("Age", (short)this.age);
+        valueOutput.putShort("Value", (short)this.getValue());
+        valueOutput.putInt("Count", this.count);
     }
 
-    /**
-     * (abstract) Protected helper method to read subclass entity data from NBT.
-     */
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
-        this.health = compound.getShortOr("Health", (short)5);
-        this.age = compound.getShortOr("Age", (short)0);
-        this.setValue(compound.getShortOr("Value", (short)0));
-        this.count = compound.read("Count", ExtraCodecs.POSITIVE_INT).orElse(1);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        this.health = valueInput.getShortOr("Health", (short)5);
+        this.age = valueInput.getShortOr("Age", (short)0);
+        this.setValue(valueInput.getShortOr("Value", (short)0));
+        this.count = valueInput.read("Count", ExtraCodecs.POSITIVE_INT).orElse(1);
     }
 
     /**
@@ -278,7 +307,7 @@ public class ExperienceOrb extends Entity {
         Optional<EnchantedItemInUse> optional = EnchantmentHelper.getRandomItemWith(EnchantmentEffectComponents.REPAIR_WITH_XP, player, ItemStack::isDamaged);
         if (optional.isPresent()) {
             ItemStack itemStack = optional.get().itemStack();
-            int i = EnchantmentHelper.modifyDurabilityToRepairFromXp(player.serverLevel(), itemStack, value);
+            int i = EnchantmentHelper.modifyDurabilityToRepairFromXp(player.level(), itemStack, value);
             int j = Math.min(i, itemStack.getDamageValue());
             itemStack.setDamageValue(itemStack.getDamageValue() - j);
             if (j > 0) {

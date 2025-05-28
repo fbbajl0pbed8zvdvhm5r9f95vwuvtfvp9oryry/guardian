@@ -7,18 +7,17 @@ import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.resources.RegistryOps;
 import net.minecraft.world.Nameable;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.AbstractBannerBlock;
 import net.minecraft.world.level.block.BannerBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class BannerBlockEntity extends BlockEntity implements Nameable {
     public static final int MAX_PATTERNS = 6;
@@ -52,22 +51,20 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        RegistryOps<Tag> registryOps = registries.createSerializationContext(NbtOps.INSTANCE);
+    protected void saveAdditional(ValueOutput valueOutput) {
+        super.saveAdditional(valueOutput);
         if (!this.patterns.equals(BannerPatternLayers.EMPTY)) {
-            tag.store("patterns", BannerPatternLayers.CODEC, registryOps, this.patterns);
+            valueOutput.store("patterns", BannerPatternLayers.CODEC, this.patterns);
         }
 
-        tag.storeNullable("CustomName", ComponentSerialization.CODEC, registryOps, this.name);
+        valueOutput.storeNullable("CustomName", ComponentSerialization.CODEC, this.name);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        this.name = parseCustomNameSafe(tag.get("CustomName"), registries);
-        RegistryOps<Tag> registryOps = registries.createSerializationContext(NbtOps.INSTANCE);
-        this.patterns = tag.read("patterns", BannerPatternLayers.CODEC, registryOps).orElse(BannerPatternLayers.EMPTY);
+    protected void loadAdditional(ValueInput valueInput) {
+        super.loadAdditional(valueInput);
+        this.name = parseCustomNameSafe(valueInput, "CustomName");
+        this.patterns = valueInput.read("patterns", BannerPatternLayers.CODEC).orElse(BannerPatternLayers.EMPTY);
     }
 
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
@@ -108,9 +105,9 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
     }
 
     @Override
-    public void removeComponentsFromTag(CompoundTag tag) {
-        tag.remove("patterns");
-        tag.remove("CustomName");
+    public void removeComponentsFromTag(ValueOutput valueOutput) {
+        valueOutput.discard("patterns");
+        valueOutput.discard("CustomName");
     }
 }
 

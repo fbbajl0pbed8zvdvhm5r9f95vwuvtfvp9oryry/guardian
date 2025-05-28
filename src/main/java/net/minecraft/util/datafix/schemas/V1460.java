@@ -201,8 +201,11 @@ public class V1460 extends NamespacedSchema {
         schema.registerType(
             false,
             References.LEVEL,
-            () -> DSL.optionalFields("CustomBossEvents", DSL.compoundList(DSL.optionalFields("Name", References.TEXT_COMPONENT.in(schema))))
+            () -> DSL.optionalFields(
+                "CustomBossEvents", DSL.compoundList(DSL.optionalFields("Name", References.TEXT_COMPONENT.in(schema))), References.LIGHTWEIGHT_LEVEL.in(schema)
+            )
         );
+        schema.registerType(false, References.LIGHTWEIGHT_LEVEL, DSL::remainder);
         schema.registerType(false, References.RECIPE, () -> DSL.constType(namespacedString()));
         schema.registerType(
             false,
@@ -300,7 +303,7 @@ public class V1460 extends NamespacedSchema {
         schema.registerType(
             false,
             References.SAVED_DATA_MAP_DATA,
-            () -> DSL.optionalFields("banners", DSL.list(DSL.optionalFields("Name", References.TEXT_COMPONENT.in(schema))))
+            () -> DSL.optionalFields("data", DSL.optionalFields("banners", DSL.list(DSL.optionalFields("Name", References.TEXT_COMPONENT.in(schema)))))
         );
         schema.registerType(false, References.SAVED_DATA_MAP_INDEX, DSL::remainder);
         schema.registerType(false, References.SAVED_DATA_RAIDS, DSL::remainder);

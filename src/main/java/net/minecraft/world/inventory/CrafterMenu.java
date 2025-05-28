@@ -105,7 +105,7 @@ public class CrafterMenu extends AbstractContainerMenu implements ContainerListe
 
     private void refreshRecipeResult() {
         if (this.player instanceof ServerPlayer serverPlayer) {
-            ServerLevel serverLevel = serverPlayer.serverLevel();
+            ServerLevel serverLevel = serverPlayer.level();
             CraftingInput craftingInput = this.container.asCraftInput();
             ItemStack itemStack = CrafterBlock.getPotentialResults(serverLevel, craftingInput)
                 .map(recipeHolder -> recipeHolder.value().assemble(craftingInput, serverLevel.registryAccess()))

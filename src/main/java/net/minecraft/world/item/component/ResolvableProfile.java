@@ -8,6 +8,7 @@ import io.netty.buffer.ByteBuf;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -38,30 +39,50 @@ public record ResolvableProfile(Optional<String> name, Optional<UUID> id, Proper
     );
 
     public ResolvableProfile(Optional<String> name, Optional<UUID> id, PropertyMap properties) {
-        this(name, id, properties, createProfile(name, id, properties));
+        this(name, id, properties, createGameProfile(id, name, properties));
     }
 
     public ResolvableProfile(GameProfile profile) {
         this(Optional.of(profile.getName()), Optional.of(profile.getId()), profile.getProperties(), profile);
     }
 
+    @Nullable
+    public ResolvableProfile pollResolve() {
+        if (this.isResolved()) {
+            return this;
+        }
+
+        Optional<GameProfile> optional;
+        if (this.id.isPresent()) {
+            optional = SkullBlockEntity.fetchGameProfile(this.id.get()).getNow(null);
+        } else {
+            optional = SkullBlockEntity.fetchGameProfile(this.name.orElseThrow()).getNow(null);
+        }
+
+        return optional != null ? this.createProfile(optional) : null;
+    }
+
     public CompletableFuture<ResolvableProfile> resolve() {
         if (this.isResolved()) {
             return CompletableFuture.completedFuture(this);
         } else {
-            return this.id.isPresent() ? SkullBlockEntity.fetchGameProfile(this.id.get()).thenApply(optional -> {
-                GameProfile gameProfile = optional.orElseGet(() -> new GameProfile(this.id.get(), this.name.orElse("")));
-                return new ResolvableProfile(gameProfile);
-            }) : SkullBlockEntity.fetchGameProfile(this.name.orElseThrow()).thenApply(optional -> {
-                GameProfile gameProfile = optional.orElseGet(() -> new GameProfile(Util.NIL_UUID, this.name.get()));
-                return new ResolvableProfile(gameProfile);
-            });
+            return this.id.isPresent()
+                ? SkullBlockEntity.fetchGameProfile(this.id.get()).thenApply(this::createProfile)
+                : SkullBlockEntity.fetchGameProfile(this.name.orElseThrow()).thenApply(this::createProfile);
         }
     }
 
-    private static GameProfile createProfile(Optional<String> name, Optional<UUID> id, PropertyMap properties) {
-        GameProfile gameProfile = new GameProfile(id.orElse(Util.NIL_UUID), name.orElse(""));
-        gameProfile.getProperties().putAll(properties);
+    private ResolvableProfile createProfile(Optional<GameProfile> optional) {
+        return new ResolvableProfile(optional.orElseGet(() -> createGameProfile(this.id, this.name)));
+    }
+
+    private static GameProfile createGameProfile(Optional<UUID> optional, Optional<String> optional2) {
+        return new GameProfile(optional.orElse(Util.NIL_UUID), optional2.orElse(""));
+    }
+
+    private static GameProfile createGameProfile(Optional<UUID> optional, Optional<String> optional2, PropertyMap propertyMap) {
+        GameProfile gameProfile = createGameProfile(optional, optional2);
+        gameProfile.getProperties().putAll(propertyMap);
         return gameProfile;
     }
 

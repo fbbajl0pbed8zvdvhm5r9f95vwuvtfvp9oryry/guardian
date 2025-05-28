@@ -31,10 +31,15 @@ import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.dialog.DialogConnectionAccess;
+import net.minecraft.client.gui.screens.dialog.DialogScreen;
+import net.minecraft.client.gui.screens.dialog.DialogScreens;
+import net.minecraft.client.gui.screens.dialog.WaitingForResponseScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.client.resources.server.DownloadedPackSource;
 import net.minecraft.client.telemetry.WorldSessionTelemetryManager;
+import net.minecraft.core.Holder;
 import net.minecraft.network.Connection;
 import net.minecraft.network.DisconnectionDetails;
 import net.minecraft.network.ServerboundPacketListener;
@@ -43,6 +48,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketUtils;
 import net.minecraft.network.protocol.common.ClientCommonPacketListener;
+import net.minecraft.network.protocol.common.ClientboundClearDialogPacket;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.ClientboundCustomReportDetailsPacket;
 import net.minecraft.network.protocol.common.ClientboundDisconnectPacket;
@@ -51,6 +57,7 @@ import net.minecraft.network.protocol.common.ClientboundPingPacket;
 import net.minecraft.network.protocol.common.ClientboundResourcePackPopPacket;
 import net.minecraft.network.protocol.common.ClientboundResourcePackPushPacket;
 import net.minecraft.network.protocol.common.ClientboundServerLinksPacket;
+import net.minecraft.network.protocol.common.ClientboundShowDialogPacket;
 import net.minecraft.network.protocol.common.ClientboundStoreCookiePacket;
 import net.minecraft.network.protocol.common.ClientboundTransferPacket;
 import net.minecraft.network.protocol.common.ServerboundKeepAlivePacket;
@@ -64,6 +71,7 @@ import net.minecraft.network.protocol.cookie.ServerboundCookieResponsePacket;
 import net.minecraft.realms.DisconnectedRealmsScreen;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.ServerLinks;
+import net.minecraft.server.dialog.Dialog;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -83,7 +91,7 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
     private final List<ClientCommonPacketListenerImpl.DeferredPacket> deferredPackets = new ArrayList<>();
     protected final Map<ResourceLocation, byte[]> serverCookies;
     protected Map<String, String> customReportDetails;
-    protected ServerLinks serverLinks;
+    private ServerLinks serverLinks;
 
     protected ClientCommonPacketListenerImpl(Minecraft minecraft, Connection connection, CommonListenerCookie commonListenerCookie) {
         this.minecraft = minecraft;
@@ -97,9 +105,14 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
         this.serverLinks = commonListenerCookie.serverLinks();
     }
 
+    public ServerLinks serverLinks() {
+        return this.serverLinks;
+    }
+
     @Override
     public void onPacketError(Packet packet, Exception exception) {
         LOGGER.error("Failed to handle packet {}, disconnecting", packet, exception);
+        ClientCommonPacketListener.super.onPacketError(packet, exception);
         Optional<Path> optional = this.storeDisconnectionReport(packet, exception);
         Optional<URI> optional2 = this.serverLinks.findKnownType(ServerLinks.KnownLinkType.BUG_REPORT).map(ServerLinks.Entry::link);
         this.connection.disconnect(new DisconnectionDetails(Component.translatable("disconnect.packetError"), optional, optional2));
@@ -232,6 +245,60 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
         }
 
         this.serverLinks = new ServerLinks(builder.build());
+    }
+
+    @Override
+    public void handleShowDialog(ClientboundShowDialogPacket clientboundShowDialogPacket) {
+        PacketUtils.ensureRunningOnSameThread(clientboundShowDialogPacket, this, this.minecraft);
+        this.showDialog(clientboundShowDialogPacket.dialog(), this.minecraft.screen);
+    }
+
+    protected abstract DialogConnectionAccess createDialogAccess();
+
+    public void showDialog(Holder<Dialog> holder, @Nullable Screen screen) {
+        this.showDialog(holder, this.createDialogAccess(), screen);
+    }
+
+    protected void showDialog(Holder<Dialog> holder, DialogConnectionAccess dialogConnectionAccess, @Nullable Screen screen) {
+        if (screen instanceof DialogScreen.WarningScreen warningScreen) {
+            DialogScreen<?> dialogScreen = warningScreen.returnScreen();
+            DialogScreen<?> dialogScreen2 = DialogScreens.createFromData(holder.value(), dialogScreen.previousScreen(), dialogConnectionAccess);
+            if (dialogScreen2 != null) {
+                warningScreen.updateReturnScreen(dialogScreen2);
+            } else {
+                LOGGER.warn("Failed to show dialog for data {}", holder);
+            }
+        } else {
+            Screen screen2;
+            if (screen instanceof DialogScreen<?> dialogScreen3) {
+                screen2 = dialogScreen3.previousScreen();
+            } else if (screen instanceof WaitingForResponseScreen waitingForResponseScreen) {
+                screen2 = waitingForResponseScreen.previousScreen();
+            } else {
+                screen2 = screen;
+            }
+
+            Screen screen5 = DialogScreens.createFromData(holder.value(), screen2, dialogConnectionAccess);
+            if (screen5 != null) {
+                this.minecraft.setScreen(screen5);
+            } else {
+                LOGGER.warn("Failed to show dialog for data {}", holder);
+            }
+        }
+    }
+
+    @Override
+    public void handleClearDialog(ClientboundClearDialogPacket clientboundClearDialogPacket) {
+        PacketUtils.ensureRunningOnSameThread(clientboundClearDialogPacket, this, this.minecraft);
+        this.clearDialog();
+    }
+
+    public void clearDialog() {
+        if (this.minecraft.screen instanceof DialogScreen.WarningScreen warningScreen) {
+            warningScreen.clearReturnScreen();
+        } else if (this.minecraft.screen instanceof DialogScreen<?> dialogScreen) {
+            this.minecraft.setScreen(dialogScreen.previousScreen());
+        }
     }
 
     @Override

@@ -41,11 +41,11 @@ public class SimpleSoundInstance extends AbstractSoundInstance {
         );
     }
 
-    public static SimpleSoundInstance forMusic(SoundEvent sound) {
+    public static SimpleSoundInstance forMusic(SoundEvent soundEvent, float f) {
         return new SimpleSoundInstance(
-            sound.location(),
+            soundEvent.location(),
             SoundSource.MUSIC,
-            1.0F,
+            f,
             1.0F,
             SoundInstance.createUnseededRandom(),
             false,

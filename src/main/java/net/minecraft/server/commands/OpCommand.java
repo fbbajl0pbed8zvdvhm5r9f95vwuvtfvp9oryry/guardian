@@ -18,22 +18,22 @@ public class OpCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("op")
-                .requires(source -> source.hasPermission(3))
+                .requires(Commands.hasPermission(3))
                 .then(
                     Commands.argument("targets", GameProfileArgument.gameProfile())
                         .suggests(
-                            (context, builder) -> {
-                                PlayerList playerList = context.getSource().getServer().getPlayerList();
+                            (commandContext, suggestionsBuilder) -> {
+                                PlayerList playerList = commandContext.getSource().getServer().getPlayerList();
                                 return SharedSuggestionProvider.suggest(
                                     playerList.getPlayers()
                                         .stream()
-                                        .filter(player -> !playerList.isOp(player.getGameProfile()))
-                                        .map(player -> player.getGameProfile().getName()),
-                                    builder
+                                        .filter(serverPlayer -> !playerList.isOp(serverPlayer.getGameProfile()))
+                                        .map(serverPlayer -> serverPlayer.getGameProfile().getName()),
+                                    suggestionsBuilder
                                 );
                             }
                         )
-                        .executes(context -> opPlayers(context.getSource(), GameProfileArgument.getGameProfiles(context, "targets")))
+                        .executes(commandContext -> opPlayers(commandContext.getSource(), GameProfileArgument.getGameProfiles(commandContext, "targets")))
                 )
         );
     }

@@ -5,7 +5,6 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -38,6 +37,8 @@ import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -109,22 +110,19 @@ public class Ravager extends Raider {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
-        super.addAdditionalSaveData(compound);
-        compound.putInt("AttackTick", this.attackTick);
-        compound.putInt("StunTick", this.stunnedTick);
-        compound.putInt("RoarTick", this.roarTick);
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.putInt("AttackTick", this.attackTick);
+        valueOutput.putInt("StunTick", this.stunnedTick);
+        valueOutput.putInt("RoarTick", this.roarTick);
     }
 
-    /**
-     * (abstract) Protected helper method to read subclass entity data from NBT.
-     */
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
-        super.readAdditionalSaveData(compound);
-        this.attackTick = compound.getIntOr("AttackTick", 0);
-        this.stunnedTick = compound.getIntOr("StunTick", 0);
-        this.roarTick = compound.getIntOr("RoarTick", 0);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        this.attackTick = valueInput.getIntOr("AttackTick", 0);
+        this.stunnedTick = valueInput.getIntOr("StunTick", 0);
+        this.roarTick = valueInput.getIntOr("RoarTick", 0);
     }
 
     @Override
@@ -231,38 +229,29 @@ public class Ravager extends Raider {
     }
 
     private void roar() {
-        if (this.isAlive()) {
-            if (this.level() instanceof ServerLevel serverLevel) {
-                Predicate<Entity> predicate = serverLevel.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)
-                    ? ROAR_TARGET_WITH_GRIEFING
-                    : ROAR_TARGET_WITHOUT_GRIEFING;
+        if (this.isAlive() && this.level() instanceof ServerLevel serverLevel) {
+            Predicate<Entity> predicate = serverLevel.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)
+                ? ROAR_TARGET_WITH_GRIEFING
+                : ROAR_TARGET_WITHOUT_GRIEFING;
 
-                for (LivingEntity livingEntity : this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(4.0), predicate)) {
-                    if (!(livingEntity instanceof AbstractIllager)) {
-                        livingEntity.hurtServer(serverLevel, this.damageSources().mobAttack(this), 6.0F);
-                    }
-
-                    if (!(livingEntity instanceof Player)) {
-                        this.strongKnockback(livingEntity);
-                    }
+            for (LivingEntity livingEntity : this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(4.0), predicate)) {
+                if (!(livingEntity instanceof AbstractIllager)) {
+                    livingEntity.hurtServer(serverLevel, this.damageSources().mobAttack(this), 6.0F);
                 }
 
-                this.gameEvent(GameEvent.ENTITY_ACTION);
-            } else {
-                for (LivingEntity livingEntity2 : this.level()
-                    .getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(4.0), ROAR_TARGET_ON_CLIENT)) {
-                    this.strongKnockback(livingEntity2);
-                }
-
-                Vec3 vec3 = this.getBoundingBox().getCenter();
-
-                for (int i = 0; i < 40; i++) {
-                    double d = this.random.nextGaussian() * 0.2;
-                    double e = this.random.nextGaussian() * 0.2;
-                    double f = this.random.nextGaussian() * 0.2;
-                    this.level().addParticle(ParticleTypes.POOF, vec3.x, vec3.y, vec3.z, d, e, f);
+                if (!(livingEntity instanceof Player)) {
+                    this.strongKnockback(livingEntity);
                 }
             }
+
+            this.gameEvent(GameEvent.ENTITY_ACTION);
+            serverLevel.broadcastEntityEvent(this, (byte)69);
+        }
+    }
+
+    private void applyRoarKnockbackClient() {
+        for (LivingEntity livingEntity : this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(4.0), ROAR_TARGET_ON_CLIENT)) {
+            this.strongKnockback(livingEntity);
         }
     }
 
@@ -280,9 +269,23 @@ public class Ravager extends Raider {
             this.playSound(SoundEvents.RAVAGER_ATTACK, 1.0F, 1.0F);
         } else if (id == 39) {
             this.stunnedTick = 40;
+        } else if (id == 69) {
+            this.addRoarParticleEffects();
+            this.applyRoarKnockbackClient();
         }
 
         super.handleEntityEvent(id);
+    }
+
+    private void addRoarParticleEffects() {
+        Vec3 vec3 = this.getBoundingBox().getCenter();
+
+        for (int i = 0; i < 40; i++) {
+            double d = this.random.nextGaussian() * 0.2;
+            double e = this.random.nextGaussian() * 0.2;
+            double f = this.random.nextGaussian() * 0.2;
+            this.level().addParticle(ParticleTypes.POOF, vec3.x, vec3.y, vec3.z, d, e, f);
+        }
     }
 
     public int getAttackTick() {

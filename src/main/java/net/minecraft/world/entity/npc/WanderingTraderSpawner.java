@@ -103,7 +103,7 @@ public class WanderingTraderSpawner implements CustomSpawner {
                 this.serverLevelData.setWanderingTraderId(wanderingTrader.getUUID());
                 wanderingTrader.setDespawnDelay(48000);
                 wanderingTrader.setWanderTarget(blockPos2);
-                wanderingTrader.restrictTo(blockPos2, 16);
+                wanderingTrader.setHomeTo(blockPos2, 16);
                 return true;
             }
         }

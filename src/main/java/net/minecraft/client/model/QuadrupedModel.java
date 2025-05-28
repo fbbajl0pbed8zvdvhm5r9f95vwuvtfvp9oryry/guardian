@@ -30,25 +30,28 @@ public class QuadrupedModel<T extends LivingEntityRenderState> extends EntityMod
         this.leftFrontLeg = root.getChild("left_front_leg");
     }
 
-    public static MeshDefinition createBodyMesh(int yOffset, CubeDeformation cubeDeformation) {
+    public static MeshDefinition createBodyMesh(int i, boolean bl, boolean bl2, CubeDeformation cubeDeformation) {
         MeshDefinition meshDefinition = new MeshDefinition();
         PartDefinition partDefinition = meshDefinition.getRoot();
         partDefinition.addOrReplaceChild(
-            "head",
-            CubeListBuilder.create().texOffs(0, 0).addBox(-4.0F, -4.0F, -8.0F, 8.0F, 8.0F, 8.0F, cubeDeformation),
-            PartPose.offset(0.0F, 18 - yOffset, -6.0F)
+            "head", CubeListBuilder.create().texOffs(0, 0).addBox(-4.0F, -4.0F, -8.0F, 8.0F, 8.0F, 8.0F, cubeDeformation), PartPose.offset(0.0F, 18 - i, -6.0F)
         );
         partDefinition.addOrReplaceChild(
             "body",
             CubeListBuilder.create().texOffs(28, 8).addBox(-5.0F, -10.0F, -7.0F, 10.0F, 16.0F, 8.0F, cubeDeformation),
-            PartPose.offsetAndRotation(0.0F, 17 - yOffset, 2.0F, (float) (Math.PI / 2), 0.0F, 0.0F)
+            PartPose.offsetAndRotation(0.0F, 17 - i, 2.0F, (float) (Math.PI / 2), 0.0F, 0.0F)
         );
-        CubeListBuilder cubeListBuilder = CubeListBuilder.create().texOffs(0, 16).addBox(-2.0F, 0.0F, -2.0F, 4.0F, yOffset, 4.0F, cubeDeformation);
-        partDefinition.addOrReplaceChild("right_hind_leg", cubeListBuilder, PartPose.offset(-3.0F, 24 - yOffset, 7.0F));
-        partDefinition.addOrReplaceChild("left_hind_leg", cubeListBuilder, PartPose.offset(3.0F, 24 - yOffset, 7.0F));
-        partDefinition.addOrReplaceChild("right_front_leg", cubeListBuilder, PartPose.offset(-3.0F, 24 - yOffset, -5.0F));
-        partDefinition.addOrReplaceChild("left_front_leg", cubeListBuilder, PartPose.offset(3.0F, 24 - yOffset, -5.0F));
+        createLegs(partDefinition, bl, bl2, i, cubeDeformation);
         return meshDefinition;
+    }
+
+    static void createLegs(PartDefinition partDefinition, boolean bl, boolean bl2, int i, CubeDeformation cubeDeformation) {
+        CubeListBuilder cubeListBuilder = CubeListBuilder.create().mirror(bl2).texOffs(0, 16).addBox(-2.0F, 0.0F, -2.0F, 4.0F, i, 4.0F, cubeDeformation);
+        CubeListBuilder cubeListBuilder2 = CubeListBuilder.create().mirror(bl).texOffs(0, 16).addBox(-2.0F, 0.0F, -2.0F, 4.0F, i, 4.0F, cubeDeformation);
+        partDefinition.addOrReplaceChild("right_hind_leg", cubeListBuilder, PartPose.offset(-3.0F, 24 - i, 7.0F));
+        partDefinition.addOrReplaceChild("left_hind_leg", cubeListBuilder2, PartPose.offset(3.0F, 24 - i, 7.0F));
+        partDefinition.addOrReplaceChild("right_front_leg", cubeListBuilder, PartPose.offset(-3.0F, 24 - i, -5.0F));
+        partDefinition.addOrReplaceChild("left_front_leg", cubeListBuilder2, PartPose.offset(3.0F, 24 - i, -5.0F));
     }
 
     public void setupAnim(T livingEntityRenderState) {

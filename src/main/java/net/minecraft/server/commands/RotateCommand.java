@@ -16,7 +16,7 @@ public class RotateCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("rotate")
-                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
+                .requires(Commands.hasPermission(2))
                 .then(
                     Commands.argument("target", EntityArgument.entity())
                         .then(
@@ -60,10 +60,10 @@ public class RotateCommand {
                                 .then(
                                     Commands.argument("facingLocation", Vec3Argument.vec3())
                                         .executes(
-                                            commandContext -> rotate(
-                                                commandContext.getSource(),
-                                                EntityArgument.getEntity(commandContext, "target"),
-                                                new LookAt.LookAtPosition(Vec3Argument.getVec3(commandContext, "facingLocation"))
+                                            context -> rotate(
+                                                context.getSource(),
+                                                EntityArgument.getEntity(context, "target"),
+                                                new LookAt.LookAtPosition(Vec3Argument.getVec3(context, "facingLocation"))
                                             )
                                         )
                                 )

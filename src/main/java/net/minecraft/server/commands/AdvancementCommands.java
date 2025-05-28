@@ -32,7 +32,7 @@ public class AdvancementCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("advancement")
-                .requires(source -> source.hasPermission(2))
+                .requires(Commands.hasPermission(2))
                 .then(
                     Commands.literal("grant")
                         .then(
@@ -42,20 +42,23 @@ public class AdvancementCommands {
                                         .then(
                                             Commands.argument("advancement", ResourceKeyArgument.key(Registries.ADVANCEMENT))
                                                 .executes(
-                                                    context -> perform(
-                                                        context.getSource(),
-                                                        EntityArgument.getPlayers(context, "targets"),
+                                                    commandContext -> perform(
+                                                        commandContext.getSource(),
+                                                        EntityArgument.getPlayers(commandContext, "targets"),
                                                         AdvancementCommands.Action.GRANT,
                                                         getAdvancements(
-                                                            context, ResourceKeyArgument.getAdvancement(context, "advancement"), AdvancementCommands.Mode.ONLY
+                                                            commandContext,
+                                                            ResourceKeyArgument.getAdvancement(commandContext, "advancement"),
+                                                            AdvancementCommands.Mode.ONLY
                                                         )
                                                     )
                                                 )
                                                 .then(
                                                     Commands.argument("criterion", StringArgumentType.greedyString())
                                                         .suggests(
-                                                            (context, builder) -> SharedSuggestionProvider.suggest(
-                                                                ResourceKeyArgument.getAdvancement(context, "advancement").value().criteria().keySet(), builder
+                                                            (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggest(
+                                                                ResourceKeyArgument.getAdvancement(commandContext, "advancement").value().criteria().keySet(),
+                                                                suggestionsBuilder
                                                             )
                                                         )
                                                         .executes(
@@ -155,8 +158,9 @@ public class AdvancementCommands {
                                                 .then(
                                                     Commands.argument("criterion", StringArgumentType.greedyString())
                                                         .suggests(
-                                                            (context, builder) -> SharedSuggestionProvider.suggest(
-                                                                ResourceKeyArgument.getAdvancement(context, "advancement").value().criteria().keySet(), builder
+                                                            (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggest(
+                                                                ResourceKeyArgument.getAdvancement(commandContext, "advancement").value().criteria().keySet(),
+                                                                suggestionsBuilder
                                                             )
                                                         )
                                                         .executes(

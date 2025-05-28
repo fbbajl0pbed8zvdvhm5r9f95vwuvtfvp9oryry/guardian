@@ -46,7 +46,7 @@ public class SpreadPlayersCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("spreadplayers")
-                .requires(source -> source.hasPermission(2))
+                .requires(Commands.hasPermission(2))
                 .then(
                     Commands.argument("center", Vec2Argument.vec2())
                         .then(
@@ -58,14 +58,14 @@ public class SpreadPlayersCommand {
                                                 .then(
                                                     Commands.argument("targets", EntityArgument.entities())
                                                         .executes(
-                                                            context -> spreadPlayers(
-                                                                context.getSource(),
-                                                                Vec2Argument.getVec2(context, "center"),
-                                                                FloatArgumentType.getFloat(context, "spreadDistance"),
-                                                                FloatArgumentType.getFloat(context, "maxRange"),
-                                                                context.getSource().getLevel().getMaxY() + 1,
-                                                                BoolArgumentType.getBool(context, "respectTeams"),
-                                                                EntityArgument.getEntities(context, "targets")
+                                                            commandContext -> spreadPlayers(
+                                                                commandContext.getSource(),
+                                                                Vec2Argument.getVec2(commandContext, "center"),
+                                                                FloatArgumentType.getFloat(commandContext, "spreadDistance"),
+                                                                FloatArgumentType.getFloat(commandContext, "maxRange"),
+                                                                commandContext.getSource().getLevel().getMaxY() + 1,
+                                                                BoolArgumentType.getBool(commandContext, "respectTeams"),
+                                                                EntityArgument.getEntities(commandContext, "targets")
                                                             )
                                                         )
                                                 )

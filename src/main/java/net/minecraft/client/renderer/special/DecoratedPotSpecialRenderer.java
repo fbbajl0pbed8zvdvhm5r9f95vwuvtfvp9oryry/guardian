@@ -3,6 +3,7 @@ package net.minecraft.client.renderer.special;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.serialization.MapCodec;
 import java.util.Objects;
+import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -13,6 +14,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.PotDecorations;
+import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class DecoratedPotSpecialRenderer implements SpecialModelRenderer<PotDecorations> {
@@ -37,6 +39,11 @@ public class DecoratedPotSpecialRenderer implements SpecialModelRenderer<PotDeco
         boolean bl
     ) {
         this.decoratedPotRenderer.renderInHand(poseStack, multiBufferSource, i, j, Objects.requireNonNullElse(potDecorations, PotDecorations.EMPTY));
+    }
+
+    @Override
+    public void getExtents(Set<Vector3f> set) {
+        this.decoratedPotRenderer.getExtents(set);
     }
 
     @Environment(EnvType.CLIENT)

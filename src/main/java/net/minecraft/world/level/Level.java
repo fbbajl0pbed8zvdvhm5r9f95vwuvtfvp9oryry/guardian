@@ -818,10 +818,7 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
         }
     }
 
-    /**
-     * If on MP, sends a quitting packet.
-     */
-    public void disconnect() {
+    public void onBlockEntityAdded(BlockEntity blockEntity) {
     }
 
     public long getGameTime() {
@@ -910,20 +907,24 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
      * Check if precipitation is currently happening at a position
      */
     public boolean isRainingAt(BlockPos pos) {
+        return this.precipitationAt(pos) == Biome.Precipitation.RAIN;
+    }
+
+    public Biome.Precipitation precipitationAt(BlockPos blockPos) {
         if (!this.isRaining()) {
-            return false;
+            return Biome.Precipitation.NONE;
         }
 
-        if (!this.canSeeSky(pos)) {
-            return false;
+        if (!this.canSeeSky(blockPos)) {
+            return Biome.Precipitation.NONE;
         }
 
-        if (this.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, pos).getY() > pos.getY()) {
-            return false;
+        if (this.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, blockPos).getY() > blockPos.getY()) {
+            return Biome.Precipitation.NONE;
         }
 
-        Biome biome = this.getBiome(pos).value();
-        return biome.getPrecipitationAt(pos, this.getSeaLevel()) == Biome.Precipitation.RAIN;
+        Biome biome = this.getBiome(blockPos).value();
+        return biome.getPrecipitationAt(blockPos, this.getSeaLevel());
     }
 
     @Nullable

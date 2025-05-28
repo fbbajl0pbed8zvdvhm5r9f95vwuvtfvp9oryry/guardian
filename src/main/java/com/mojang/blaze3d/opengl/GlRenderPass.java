@@ -1,20 +1,21 @@
 package com.mojang.blaze3d.opengl;
 
 import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.ScissorState;
-import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.SharedConstants;
-import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class GlRenderPass implements RenderPass {
@@ -29,11 +30,11 @@ public class GlRenderPass implements RenderPass {
     @Nullable
     protected GpuBuffer indexBuffer;
     protected VertexFormat.IndexType indexType = VertexFormat.IndexType.INT;
-    protected final ScissorState scissorState = new ScissorState();
-    protected final HashMap<String, Object> uniforms = new HashMap<>();
-    protected final HashMap<String, GpuTexture> samplers = new HashMap<>();
+    private final ScissorState scissorState = new ScissorState();
+    protected final HashMap<String, GpuBufferSlice> uniforms = new HashMap<>();
+    protected final HashMap<String, GpuTextureView> samplers = new HashMap<>();
     protected final Set<String> dirtyUniforms = new HashSet<>();
-    protected final Set<String> dirtySamplers = new HashSet<>();
+    protected int pushedDebugGroups;
 
     public GlRenderPass(GlCommandEncoder encoder, boolean hasDepthTexture) {
         this.encoder = encoder;
@@ -45,42 +46,65 @@ public class GlRenderPass implements RenderPass {
     }
 
     @Override
+    public void pushDebugGroup(Supplier<String> label) {
+        if (this.closed) {
+            throw new IllegalStateException("Can't use a closed render pass");
+        }
+
+        this.pushedDebugGroups++;
+        this.encoder.getDevice().debugLabels().pushDebugGroup(label);
+    }
+
+    @Override
+    public void popDebugGroup() {
+        if (this.closed) {
+            throw new IllegalStateException("Can't use a closed render pass");
+        }
+
+        if (this.pushedDebugGroups == 0) {
+            throw new IllegalStateException("Can't pop more debug groups than was pushed!");
+        }
+
+        this.pushedDebugGroups--;
+        this.encoder.getDevice().debugLabels().popDebugGroup();
+    }
+
+    @Override
     public void setPipeline(RenderPipeline pipeline) {
         if (this.pipeline == null || this.pipeline.info() != pipeline) {
             this.dirtyUniforms.addAll(this.uniforms.keySet());
-            this.dirtySamplers.addAll(this.samplers.keySet());
+            this.dirtyUniforms.addAll(this.samplers.keySet());
         }
 
         this.pipeline = this.encoder.getDevice().getOrCompilePipeline(pipeline);
     }
 
     @Override
-    public void bindSampler(String name, GpuTexture texture) {
-        this.samplers.put(name, texture);
-        this.dirtySamplers.add(name);
-    }
+    public void bindSampler(String name, @Nullable GpuTextureView textureView) {
+        if (textureView == null) {
+            this.samplers.remove(name);
+        } else {
+            this.samplers.put(name, textureView);
+        }
 
-    @Override
-    public void setUniform(String name, int... values) {
-        this.uniforms.put(name, values);
         this.dirtyUniforms.add(name);
     }
 
     @Override
-    public void setUniform(String name, float... values) {
-        this.uniforms.put(name, values);
+    public void setUniform(String name, GpuBuffer buffer) {
+        this.uniforms.put(name, buffer.slice());
         this.dirtyUniforms.add(name);
     }
 
     @Override
-    public void setUniform(String name, Matrix4f values) {
-        this.uniforms.put(name, values.get(new float[16]));
-        this.dirtyUniforms.add(name);
-    }
+    public void setUniform(String name, GpuBufferSlice bufferSlice) {
+        int i = this.encoder.getDevice().getUniformOffsetAlignment();
+        if (bufferSlice.offset() % i > 0) {
+            throw new IllegalArgumentException("Uniform buffer offset must be aligned to " + i);
+        }
 
-    @Override
-    public void enableScissor(ScissorState scissorState) {
-        this.scissorState.copyFrom(scissorState);
+        this.uniforms.put(name, bufferSlice);
+        this.dirtyUniforms.add(name);
     }
 
     @Override
@@ -91,6 +115,26 @@ public class GlRenderPass implements RenderPass {
     @Override
     public void disableScissor() {
         this.scissorState.disable();
+    }
+
+    public boolean isScissorEnabled() {
+        return this.scissorState.enabled();
+    }
+
+    public int getScissorX() {
+        return this.scissorState.x();
+    }
+
+    public int getScissorY() {
+        return this.scissorState.y();
+    }
+
+    public int getScissorWidth() {
+        return this.scissorState.width();
+    }
+
+    public int getScissorHeight() {
+        return this.scissorState.height();
     }
 
     @Override
@@ -109,35 +153,45 @@ public class GlRenderPass implements RenderPass {
     }
 
     @Override
-    public void drawIndexed(int firstIndex, int indexCount) {
+    public void drawIndexed(int firstVertex, int firstIndex, int indexCount, int instanceCount) {
         if (this.closed) {
             throw new IllegalStateException("Can't use a closed render pass");
         }
 
-        this.encoder.executeDraw(this, firstIndex, indexCount, this.indexType);
+        this.encoder.executeDraw(this, firstVertex, firstIndex, indexCount, this.indexType, instanceCount);
     }
 
     @Override
-    public void drawMultipleIndexed(Collection<RenderPass.Draw> draws, @Nullable GpuBuffer buffer, @Nullable VertexFormat.IndexType indexType) {
+    public <T> void drawMultipleIndexed(
+        Collection<RenderPass.Draw<T>> draws,
+        @Nullable GpuBuffer indexBuffer,
+        @Nullable VertexFormat.IndexType indexType,
+        Collection<String> dynamicUniforms,
+        T userData
+    ) {
         if (this.closed) {
             throw new IllegalStateException("Can't use a closed render pass");
         }
 
-        this.encoder.executeDrawMultiple(this, draws, buffer, indexType);
+        this.encoder.executeDrawMultiple(this, draws, indexBuffer, indexType, dynamicUniforms, userData);
     }
 
     @Override
-    public void draw(int firstIndex, int indexCount) {
+    public void draw(int firstVertex, int vertexCount) {
         if (this.closed) {
             throw new IllegalStateException("Can't use a closed render pass");
         }
 
-        this.encoder.executeDraw(this, firstIndex, indexCount, null);
+        this.encoder.executeDraw(this, firstVertex, 0, vertexCount, null, 1);
     }
 
     @Override
     public void close() {
         if (!this.closed) {
+            if (this.pushedDebugGroups > 0) {
+                throw new IllegalStateException("Render pass had debug groups left open!");
+            }
+
             this.closed = true;
             this.encoder.finishRenderPass();
         }

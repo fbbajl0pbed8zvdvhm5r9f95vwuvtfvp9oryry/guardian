@@ -18,15 +18,15 @@ public class PardonIpCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("pardon-ip")
-                .requires(source -> source.hasPermission(3))
+                .requires(Commands.hasPermission(3))
                 .then(
                     Commands.argument("target", StringArgumentType.word())
                         .suggests(
-                            (context, builder) -> SharedSuggestionProvider.suggest(
-                                context.getSource().getServer().getPlayerList().getIpBans().getUserList(), builder
+                            (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggest(
+                                commandContext.getSource().getServer().getPlayerList().getIpBans().getUserList(), suggestionsBuilder
                             )
                         )
-                        .executes(context -> unban(context.getSource(), StringArgumentType.getString(context, "target")))
+                        .executes(commandContext -> unban(commandContext.getSource(), StringArgumentType.getString(commandContext, "target")))
                 )
         );
     }

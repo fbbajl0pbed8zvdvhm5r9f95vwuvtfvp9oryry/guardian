@@ -291,8 +291,8 @@ public abstract class RecipeProvider {
             .save(this.output);
     }
 
-    protected void colorBlockWithDye(List<Item> dyes, List<Item> dyeableItems, String group) {
-        this.colorWithDye(dyes, dyeableItems, null, group, RecipeCategory.BUILDING_BLOCKS);
+    protected void colorItemWithDye(List<Item> list, List<Item> list2, String string, RecipeCategory recipeCategory) {
+        this.colorWithDye(list, list2, null, string, recipeCategory);
     }
 
     protected void colorWithDye(List<Item> dyes, List<Item> dyeableItems, @Nullable Item dye, String group, RecipeCategory category) {
@@ -354,6 +354,30 @@ public abstract class RecipeProvider {
             .pattern("###")
             .group("stained_glass")
             .unlockedBy("has_glass", this.has(Blocks.GLASS))
+            .save(this.output);
+    }
+
+    protected void dryGhast(ItemLike itemLike) {
+        this.shaped(RecipeCategory.BUILDING_BLOCKS, itemLike, 1)
+            .define('#', Items.GHAST_TEAR)
+            .define('X', Items.SOUL_SAND)
+            .pattern("###")
+            .pattern("#X#")
+            .pattern("###")
+            .group("dry_ghast")
+            .unlockedBy(getHasName(Items.GHAST_TEAR), this.has(Items.GHAST_TEAR))
+            .save(this.output);
+    }
+
+    protected void harness(ItemLike itemLike, ItemLike itemLike2) {
+        this.shaped(RecipeCategory.COMBAT, itemLike)
+            .define('#', itemLike2)
+            .define('G', Items.GLASS)
+            .define('L', Items.LEATHER)
+            .pattern("LLL")
+            .pattern("G#G")
+            .group("harness")
+            .unlockedBy("has_dried_ghast", this.has(Blocks.DRIED_GHAST))
             .save(this.output);
     }
 

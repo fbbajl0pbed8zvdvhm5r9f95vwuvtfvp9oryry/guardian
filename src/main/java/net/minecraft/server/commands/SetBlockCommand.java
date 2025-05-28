@@ -14,6 +14,7 @@ import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 
 public class SetBlockCommand {
@@ -23,7 +24,7 @@ public class SetBlockCommand {
         Predicate<BlockInWorld> predicate = block -> block.getLevel().isEmptyBlock(block.getPos());
         dispatcher.register(
             Commands.literal("setblock")
-                .requires(source -> source.hasPermission(2))
+                .requires(Commands.hasPermission(2))
                 .then(
                     Commands.argument("pos", BlockPosArgument.blockPos())
                         .then(
@@ -54,10 +55,10 @@ public class SetBlockCommand {
                                 .then(
                                     Commands.literal("keep")
                                         .executes(
-                                            context -> setBlock(
-                                                context.getSource(),
-                                                BlockPosArgument.getLoadedBlockPos(context, "pos"),
-                                                BlockStateArgument.getBlock(context, "block"),
+                                            commandContext -> setBlock(
+                                                commandContext.getSource(),
+                                                BlockPosArgument.getLoadedBlockPos(commandContext, "pos"),
+                                                BlockStateArgument.getBlock(commandContext, "block"),
                                                 SetBlockCommand.Mode.REPLACE,
                                                 predicate,
                                                 false
@@ -115,12 +116,13 @@ public class SetBlockCommand {
             bl = true;
         }
 
+        BlockState blockState = serverLevel.getBlockState(pos);
         if (bl && !block.place(serverLevel, pos, 2 | (strict ? 816 : 256))) {
             throw ERROR_FAILED.create();
         }
 
         if (!strict) {
-            serverLevel.updateNeighborsAt(pos, block.getState().getBlock());
+            serverLevel.updateNeighboursOnBlockSet(pos, blockState);
         }
 
         source.sendSuccess(() -> Component.translatable("commands.setblock.success", pos.getX(), pos.getY(), pos.getZ()), true);

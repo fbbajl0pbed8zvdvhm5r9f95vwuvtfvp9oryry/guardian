@@ -114,6 +114,7 @@ public class ChatListener {
 
             Component component = boundChatType.decorate(CHAT_VALIDATION_ERROR);
             this.minecraft.gui.getChat().addMessage(component, null, GuiMessageTag.chatError());
+            this.minecraft.getNarrator().saySystemChatQueued(boundChatType.decorateNarration(CHAT_VALIDATION_ERROR));
             this.previousMessageTime = Util.getMillis();
             return true;
         });
@@ -168,7 +169,7 @@ public class ChatListener {
     }
 
     private void narrateChatMessage(ChatType.Bound boundChatType, Component message) {
-        this.minecraft.getNarrator().sayChat(boundChatType.decorateNarration(message));
+        this.minecraft.getNarrator().sayChatQueued(boundChatType.decorateNarration(message));
     }
 
     private ChatTrustLevel evaluateTrustLevel(PlayerChatMessage chatMessage, Component decoratedServerContent, Instant timestamp) {
@@ -189,12 +190,12 @@ public class ChatListener {
         if (!this.minecraft.options.hideMatchedNames().get() || !this.minecraft.isBlocked(this.guessChatUUID(message))) {
             if (isOverlay) {
                 this.minecraft.gui.setOverlayMessage(message, false);
+                this.minecraft.getNarrator().saySystemQueued(message);
             } else {
                 this.minecraft.gui.getChat().addMessage(message);
                 this.logSystemMessage(message, Instant.now());
+                this.minecraft.getNarrator().saySystemChatQueued(message);
             }
-
-            this.minecraft.getNarrator().say(message);
         }
     }
 

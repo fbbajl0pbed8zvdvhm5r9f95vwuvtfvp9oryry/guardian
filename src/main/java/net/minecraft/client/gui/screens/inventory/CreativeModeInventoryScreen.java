@@ -22,7 +22,7 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.SessionSearchTrees;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.player.inventory.Hotbar;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.searchtree.SearchTree;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
@@ -99,7 +99,6 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
     private static final int SCROLLER_HEIGHT = 15;
     static final SimpleContainer CONTAINER = new SimpleContainer(45);
     private static final Component TRASH_SLOT_TOOLTIP = Component.translatable("inventory.binSlot");
-    private static final int TEXT_COLOR = 16777215;
     /**
      * Currently selected creative inventory tab index.
      */
@@ -345,7 +344,7 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
             this.searchBox.setMaxLength(50);
             this.searchBox.setBordered(false);
             this.searchBox.setVisible(false);
-            this.searchBox.setTextColor(16777215);
+            this.searchBox.setTextColor(-1);
             this.addWidget(this.searchBox);
             CreativeModeTab creativeModeTab = selectedTab;
             selectedTab = CreativeModeTabs.getDefaultTab();
@@ -487,7 +486,7 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
     @Override
     protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         if (selectedTab.showTitle()) {
-            guiGraphics.drawString(this.font, selectedTab.getDisplayName(), 8, 6, 4210752, false);
+            guiGraphics.drawString(this.font, selectedTab.getDisplayName(), 8, 6, -12566464, false);
         }
     }
 
@@ -687,8 +686,9 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        this.effects.renderEffects(guiGraphics, mouseX, mouseY);
         super.render(guiGraphics, mouseX, mouseY, partialTick);
-        this.effects.render(guiGraphics, mouseX, mouseY, partialTick);
+        this.effects.renderTooltip(guiGraphics, mouseX, mouseY);
 
         for (CreativeModeTab creativeModeTab : CreativeModeTabs.tabs()) {
             if (this.checkTabHovering(guiGraphics, creativeModeTab, mouseX, mouseY)) {
@@ -699,7 +699,7 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
         if (this.destroyItemSlot != null
             && selectedTab.getType() == CreativeModeTab.Type.INVENTORY
             && this.isHovering(this.destroyItemSlot.x, this.destroyItemSlot.y, 16, 16, mouseX, mouseY)) {
-            guiGraphics.renderTooltip(this.font, TRASH_SLOT_TOOLTIP, mouseX, mouseY);
+            guiGraphics.setTooltipForNextFrame(this.font, TRASH_SLOT_TOOLTIP, mouseX, mouseY);
         }
 
         this.renderTooltip(guiGraphics, mouseX, mouseY);
@@ -755,7 +755,16 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
         }
 
         guiGraphics.blit(
-            RenderType::guiTextured, selectedTab.getBackgroundTexture(), this.leftPos, this.topPos, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256
+            RenderPipelines.GUI_TEXTURED,
+            selectedTab.getBackgroundTexture(),
+            this.leftPos,
+            this.topPos,
+            0.0F,
+            0.0F,
+            this.imageWidth,
+            this.imageHeight,
+            256,
+            256
         );
         this.searchBox.render(guiGraphics, mouseX, mouseY, partialTick);
         int i = this.leftPos + 175;
@@ -763,7 +772,7 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
         int k = j + 112;
         if (selectedTab.canScroll()) {
             ResourceLocation resourceLocation = this.canScroll() ? SCROLLER_SPRITE : SCROLLER_DISABLED_SPRITE;
-            guiGraphics.blitSprite(RenderType::guiTextured, resourceLocation, i, j + (int)((k - j - 17) * this.scrollOffs), 12, 15);
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, i, j + (int)((k - j - 17) * this.scrollOffs), 12, 15);
         }
 
         this.renderTabButton(guiGraphics, selectedTab);
@@ -806,7 +815,7 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
         int i = this.getTabX(creativeModeTab);
         int j = this.getTabY(creativeModeTab);
         if (this.isHovering(i + 3, j + 3, 21, 27, mouseX, mouseY)) {
-            guiGraphics.renderTooltip(this.font, creativeModeTab.getDisplayName(), mouseX, mouseY);
+            guiGraphics.setTooltipForNextFrame(this.font, creativeModeTab.getDisplayName(), mouseX, mouseY);
             return true;
         } else {
             return false;
@@ -826,15 +835,10 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
             resourceLocations = bl ? SELECTED_BOTTOM_TABS : UNSELECTED_BOTTOM_TABS;
         }
 
-        guiGraphics.blitSprite(RenderType::guiTextured, resourceLocations[Mth.clamp(i, 0, resourceLocations.length)], j, k, 26, 32);
-        guiGraphics.pose().pushPose();
-        guiGraphics.pose().translate(0.0F, 0.0F, 100.0F);
-        j += 5;
-        k += 8 + (bl2 ? 1 : -1);
-        ItemStack itemStack = creativeModeTab.getIconItem();
-        guiGraphics.renderItem(itemStack, j, k);
-        guiGraphics.renderItemDecorations(this.font, itemStack, j, k);
-        guiGraphics.pose().popPose();
+        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocations[Mth.clamp(i, 0, resourceLocations.length)], j, k, 26, 32);
+        int l = j + 13 - 8;
+        int m = k + 16 - 8 + (bl2 ? 1 : -1);
+        guiGraphics.renderItem(creativeModeTab.getIconItem(), l, m);
     }
 
     public boolean isInventoryOpen() {
@@ -862,7 +866,7 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
             Component component2 = client.options.keyLoadHotbarActivator.getTranslatedKeyMessage();
             Component component3 = Component.translatable("inventory.hotbarSaved", component2, component);
             client.gui.setOverlayMessage(component3, false);
-            client.getNarrator().sayNow(component3);
+            client.getNarrator().saySystemNow(component3);
             hotbarManager.save();
         }
     }

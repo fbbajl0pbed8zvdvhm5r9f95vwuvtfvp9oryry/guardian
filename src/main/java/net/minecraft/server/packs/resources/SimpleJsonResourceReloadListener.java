@@ -2,7 +2,6 @@ package net.minecraft.server.packs.resources;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
-import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DynamicOps;
@@ -17,6 +16,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.StrictJsonParser;
 import net.minecraft.util.profiling.ProfilerFiller;
 import org.slf4j.Logger;
 
@@ -67,7 +67,7 @@ public abstract class SimpleJsonResourceReloadListener<T> extends SimplePreparab
             ResourceLocation resourceLocation2 = lister.fileToId(resourceLocation);
 
             try (Reader reader = entry.getValue().openAsReader()) {
-                codec.parse(ops, JsonParser.parseReader(reader)).ifSuccess(object -> {
+                codec.parse(ops, StrictJsonParser.parse(reader)).ifSuccess(object -> {
                     if (output.putIfAbsent(resourceLocation2, (T)object) != null) {
                         throw new IllegalStateException("Duplicate data file ignored with ID " + resourceLocation2);
                     }

@@ -70,7 +70,7 @@ public enum SpecialGlyphs implements GlyphInfo {
                     RenderSystem.getDevice()
                         .createCommandEncoder()
                         .writeToTexture(
-                            texture, SpecialGlyphs.this.image, 0, x, y, SpecialGlyphs.this.image.getWidth(), SpecialGlyphs.this.image.getHeight(), 0, 0
+                            texture, SpecialGlyphs.this.image, 0, 0, x, y, SpecialGlyphs.this.image.getWidth(), SpecialGlyphs.this.image.getHeight(), 0, 0
                         );
                 }
 

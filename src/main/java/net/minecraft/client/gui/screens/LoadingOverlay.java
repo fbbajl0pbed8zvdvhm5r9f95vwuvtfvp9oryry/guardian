@@ -12,7 +12,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.ReloadableTexture;
 import net.minecraft.client.renderer.texture.TextureContents;
 import net.minecraft.client.renderer.texture.TextureManager;
@@ -77,19 +77,21 @@ public class LoadingOverlay extends Overlay {
         float h;
         if (f >= 1.0F) {
             if (this.minecraft.screen != null) {
-                this.minecraft.screen.render(guiGraphics, 0, 0, partialTick);
+                this.minecraft.screen.renderWithTooltip(guiGraphics, 0, 0, partialTick);
             }
 
             int k = Mth.ceil((1.0F - Mth.clamp(f - 1.0F, 0.0F, 1.0F)) * 255.0F);
-            guiGraphics.fill(RenderType.guiOverlay(), 0, 0, i, j, replaceAlpha(BRAND_BACKGROUND.getAsInt(), k));
+            guiGraphics.nextStratum();
+            guiGraphics.fill(0, 0, i, j, replaceAlpha(BRAND_BACKGROUND.getAsInt(), k));
             h = 1.0F - Mth.clamp(f - 1.0F, 0.0F, 1.0F);
         } else if (this.fadeIn) {
             if (this.minecraft.screen != null && g < 1.0F) {
-                this.minecraft.screen.render(guiGraphics, mouseX, mouseY, partialTick);
+                this.minecraft.screen.renderWithTooltip(guiGraphics, mouseX, mouseY, partialTick);
             }
 
             int m = Mth.ceil(Mth.clamp(g, 0.15, 1.0) * 255.0);
-            guiGraphics.fill(RenderType.guiOverlay(), 0, 0, i, j, replaceAlpha(BRAND_BACKGROUND.getAsInt(), m));
+            guiGraphics.nextStratum();
+            guiGraphics.fill(0, 0, i, j, replaceAlpha(BRAND_BACKGROUND.getAsInt(), m));
             h = Mth.clamp(g, 0.0F, 1.0F);
         } else {
             int o = BRAND_BACKGROUND.getAsInt();
@@ -104,10 +106,8 @@ public class LoadingOverlay extends Overlay {
         double e = d * 4.0;
         int t = (int)(e * 0.5);
         int u = ARGB.white(h);
-        guiGraphics.blit(
-            resourceLocation -> RenderType.mojangLogo(), MOJANG_STUDIOS_LOGO_LOCATION, q - t, r - s, -0.0625F, 0.0F, t, (int)d, 120, 60, 120, 120, u
-        );
-        guiGraphics.blit(resourceLocation -> RenderType.mojangLogo(), MOJANG_STUDIOS_LOGO_LOCATION, q, r - s, 0.0625F, 60.0F, t, (int)d, 120, 60, 120, 120, u);
+        guiGraphics.blit(RenderPipelines.MOJANG_LOGO, MOJANG_STUDIOS_LOGO_LOCATION, q - t, r - s, -0.0625F, 0.0F, t, (int)d, 120, 60, 120, 120, u);
+        guiGraphics.blit(RenderPipelines.MOJANG_LOGO, MOJANG_STUDIOS_LOGO_LOCATION, q, r - s, 0.0625F, 60.0F, t, (int)d, 120, 60, 120, 120, u);
         int v = (int)(guiGraphics.guiHeight() * 0.8325);
         float w = this.reload.getActualProgress();
         this.currentProgress = Mth.clamp(this.currentProgress * 0.95F + w * 0.050000012F, 0.0F, 1.0F);

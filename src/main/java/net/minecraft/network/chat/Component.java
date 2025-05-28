@@ -1,21 +1,8 @@
 package net.minecraft.network.chat;
 
 import com.google.common.collect.Lists;
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonDeserializationContext;
-import com.google.gson.JsonDeserializer;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonParseException;
-import com.google.gson.JsonParser;
-import com.google.gson.JsonSerializationContext;
-import com.google.gson.JsonSerializer;
-import com.google.gson.stream.JsonReader;
 import com.mojang.brigadier.Message;
 import com.mojang.datafixers.util.Either;
-import com.mojang.serialization.JsonOps;
-import java.io.StringReader;
-import java.lang.reflect.Type;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -25,7 +12,6 @@ import java.util.Optional;
 import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.commands.arguments.selector.SelectorPattern;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.network.chat.contents.DataSource;
 import net.minecraft.network.chat.contents.KeybindContents;
 import net.minecraft.network.chat.contents.NbtContents;
@@ -237,64 +223,6 @@ public interface Component extends Message, FormattedText {
 
     static Component translationArg(URI uri) {
         return literal(uri.toString());
-    }
-
-    class Serializer {
-        private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().create();
-
-        private Serializer() {
-        }
-
-        static MutableComponent deserialize(JsonElement json, HolderLookup.Provider provider) {
-            return (MutableComponent)ComponentSerialization.CODEC
-                .parse(provider.createSerializationContext(JsonOps.INSTANCE), json)
-                .getOrThrow(JsonParseException::new);
-        }
-
-        static JsonElement serialize(Component component, HolderLookup.Provider provider) {
-            return ComponentSerialization.CODEC
-                .encodeStart(provider.createSerializationContext(JsonOps.INSTANCE), component)
-                .getOrThrow(JsonParseException::new);
-        }
-
-        public static String toJson(Component component, HolderLookup.Provider registries) {
-            return GSON.toJson(serialize(component, registries));
-        }
-
-        @Nullable
-        public static MutableComponent fromJson(String json, HolderLookup.Provider registries) {
-            JsonElement jsonElement = JsonParser.parseString(json);
-            return jsonElement == null ? null : deserialize(jsonElement, registries);
-        }
-
-        @Nullable
-        public static MutableComponent fromJson(@Nullable JsonElement json, HolderLookup.Provider registries) {
-            return json == null ? null : deserialize(json, registries);
-        }
-
-        @Nullable
-        public static MutableComponent fromJsonLenient(String json, HolderLookup.Provider registries) {
-            JsonReader jsonReader = new JsonReader(new StringReader(json));
-            jsonReader.setLenient(true);
-            JsonElement jsonElement = JsonParser.parseReader(jsonReader);
-            return jsonElement == null ? null : deserialize(jsonElement, registries);
-        }
-    }
-
-    class SerializerAdapter implements JsonDeserializer<MutableComponent>, JsonSerializer<Component> {
-        private final HolderLookup.Provider registries;
-
-        public SerializerAdapter(HolderLookup.Provider registries) {
-            this.registries = registries;
-        }
-
-        public MutableComponent deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
-            return Component.Serializer.deserialize(json, this.registries);
-        }
-
-        public JsonElement serialize(Component src, Type typeOfSrc, JsonSerializationContext context) {
-            return Component.Serializer.serialize(src, this.registries);
-        }
     }
 }
 

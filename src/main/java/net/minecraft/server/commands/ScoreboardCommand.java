@@ -68,10 +68,10 @@ public class ScoreboardCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("scoreboard")
-                .requires(source -> source.hasPermission(2))
+                .requires(Commands.hasPermission(2))
                 .then(
                     Commands.literal("objectives")
-                        .then(Commands.literal("list").executes(contextx -> listObjectives((CommandSourceStack)contextx.getSource())))
+                        .then(Commands.literal("list").executes(commandContext -> listObjectives(commandContext.getSource())))
                         .then(
                             Commands.literal("add")
                                 .then(
@@ -147,8 +147,8 @@ public class ScoreboardCommand {
                                 .then(
                                     Commands.argument("objective", ObjectiveArgument.objective())
                                         .executes(
-                                            contextx -> removeObjective(
-                                                (CommandSourceStack)contextx.getSource(), ObjectiveArgument.getObjective(contextx, "objective")
+                                            commandContext -> removeObjective(
+                                                commandContext.getSource(), ObjectiveArgument.getObjective(commandContext, "objective")
                                             )
                                         )
                                 )
@@ -276,17 +276,17 @@ public class ScoreboardCommand {
                                     Commands.argument("targets", ScoreHolderArgument.scoreHolders())
                                         .suggests(ScoreHolderArgument.SUGGEST_SCORE_HOLDERS)
                                         .executes(
-                                            commandContext -> resetScores(
-                                                commandContext.getSource(), ScoreHolderArgument.getNamesWithDefaultWildcard(commandContext, "targets")
+                                            contextx -> resetScores(
+                                                (CommandSourceStack)contextx.getSource(), ScoreHolderArgument.getNamesWithDefaultWildcard(contextx, "targets")
                                             )
                                         )
                                         .then(
                                             Commands.argument("objective", ObjectiveArgument.objective())
                                                 .executes(
-                                                    contextx -> resetScore(
-                                                        (CommandSourceStack)contextx.getSource(),
-                                                        ScoreHolderArgument.getNamesWithDefaultWildcard(contextx, "targets"),
-                                                        ObjectiveArgument.getObjective(contextx, "objective")
+                                                    commandContext -> resetScore(
+                                                        commandContext.getSource(),
+                                                        ScoreHolderArgument.getNamesWithDefaultWildcard(commandContext, "targets"),
+                                                        ObjectiveArgument.getObjective(commandContext, "objective")
                                                     )
                                                 )
                                         )

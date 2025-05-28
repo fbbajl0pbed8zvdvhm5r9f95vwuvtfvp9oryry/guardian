@@ -24,7 +24,7 @@ import net.minecraft.client.gui.screens.LoadingDotsText;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.ServerList;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.server.LanServer;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -124,7 +124,7 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
             int l = this.getRowTop(k);
             int m = this.getRowBottom(k);
             if (m >= this.getY() && l <= this.getBottom()) {
-                this.minecraft.getNarrator().say(Component.translatable("multiplayer.lan.server_found", networkServerEntry.getServerNarration()));
+                this.minecraft.getNarrator().saySystemQueued(Component.translatable("multiplayer.lan.server_found", networkServerEntry.getServerNarration()));
             }
         }
     }
@@ -193,9 +193,9 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
             guiGraphics.drawString(this.minecraft.font, LAN_SERVER_HEADER, left + 32 + 3, top + 1, -1);
             guiGraphics.drawString(this.minecraft.font, this.serverData.getMotd(), left + 32 + 3, top + 12, -8355712);
             if (this.minecraft.options.hideServerAddress) {
-                guiGraphics.drawString(this.minecraft.font, HIDDEN_ADDRESS_TEXT, left + 32 + 3, top + 12 + 11, 3158064);
+                guiGraphics.drawString(this.minecraft.font, HIDDEN_ADDRESS_TEXT, left + 32 + 3, top + 12 + 11, -13619152);
             } else {
-                guiGraphics.drawString(this.minecraft.font, this.serverData.getAddress(), left + 32 + 3, top + 12 + 11, 3158064);
+                guiGraphics.drawString(this.minecraft.font, this.serverData.getAddress(), left + 32 + 3, top + 12 + 11, -13619152);
             }
         }
 
@@ -273,7 +273,7 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
                                         () -> {
                                             this.serverData
                                                 .setState(
-                                                    this.serverData.protocol == SharedConstants.getCurrentVersion().getProtocolVersion()
+                                                    this.serverData.protocol == SharedConstants.getCurrentVersion().protocolVersion()
                                                         ? ServerData.State.SUCCESSFUL
                                                         : ServerData.State.INCOMPATIBLE
                                                 );
@@ -317,7 +317,7 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
 
             int k = left + width - 10 - 5;
             if (this.statusIcon != null) {
-                guiGraphics.blitSprite(RenderType::guiTextured, this.statusIcon, k, top, 10, 8);
+                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.statusIcon, k, top, 10, 8);
             }
 
             byte[] bs = this.serverData.getIconBytes();
@@ -337,9 +337,9 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
             int m = k - l - 5;
             guiGraphics.drawString(this.minecraft.font, component, m, top + 1, -8355712);
             if (this.statusIconTooltip != null && mouseX >= k && mouseX <= k + 10 && mouseY >= top && mouseY <= top + 8) {
-                this.screen.setTooltipForNextRenderPass(this.statusIconTooltip);
+                guiGraphics.setTooltipForNextFrame(this.statusIconTooltip, mouseX, mouseY);
             } else if (this.onlinePlayersTooltip != null && mouseX >= m && mouseX <= m + l && mouseY >= top && mouseY <= top - 1 + 9) {
-                this.screen.setTooltipForNextRenderPass(Lists.transform(this.onlinePlayersTooltip, Component::getVisualOrderText));
+                guiGraphics.setTooltipForNextFrame(Lists.transform(this.onlinePlayersTooltip, Component::getVisualOrderText), mouseX, mouseY);
             }
 
             if (this.minecraft.options.touchscreen().get() || hovering) {
@@ -348,25 +348,25 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
                 int o = mouseY - top;
                 if (this.canJoin()) {
                     if (n < 32 && n > 16) {
-                        guiGraphics.blitSprite(RenderType::guiTextured, ServerSelectionList.JOIN_HIGHLIGHTED_SPRITE, left, top, 32, 32);
+                        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ServerSelectionList.JOIN_HIGHLIGHTED_SPRITE, left, top, 32, 32);
                     } else {
-                        guiGraphics.blitSprite(RenderType::guiTextured, ServerSelectionList.JOIN_SPRITE, left, top, 32, 32);
+                        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ServerSelectionList.JOIN_SPRITE, left, top, 32, 32);
                     }
                 }
 
                 if (index > 0) {
                     if (n < 16 && o < 16) {
-                        guiGraphics.blitSprite(RenderType::guiTextured, ServerSelectionList.MOVE_UP_HIGHLIGHTED_SPRITE, left, top, 32, 32);
+                        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ServerSelectionList.MOVE_UP_HIGHLIGHTED_SPRITE, left, top, 32, 32);
                     } else {
-                        guiGraphics.blitSprite(RenderType::guiTextured, ServerSelectionList.MOVE_UP_SPRITE, left, top, 32, 32);
+                        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ServerSelectionList.MOVE_UP_SPRITE, left, top, 32, 32);
                     }
                 }
 
                 if (index < this.screen.getServers().size() - 1) {
                     if (n < 16 && o > 16) {
-                        guiGraphics.blitSprite(RenderType::guiTextured, ServerSelectionList.MOVE_DOWN_HIGHLIGHTED_SPRITE, left, top, 32, 32);
+                        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ServerSelectionList.MOVE_DOWN_HIGHLIGHTED_SPRITE, left, top, 32, 32);
                     } else {
-                        guiGraphics.blitSprite(RenderType::guiTextured, ServerSelectionList.MOVE_DOWN_SPRITE, left, top, 32, 32);
+                        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ServerSelectionList.MOVE_DOWN_SPRITE, left, top, 32, 32);
                     }
                 }
             }
@@ -412,7 +412,7 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
         }
 
         protected void drawIcon(GuiGraphics guiGraphics, int x, int y, ResourceLocation icon) {
-            guiGraphics.blit(RenderType::guiTextured, icon, x, y, 0.0F, 0.0F, 32, 32, 32, 32);
+            guiGraphics.blit(RenderPipelines.GUI_TEXTURED, icon, x, y, 0.0F, 0.0F, 32, 32, 32, 32);
         }
 
         private boolean canJoin() {

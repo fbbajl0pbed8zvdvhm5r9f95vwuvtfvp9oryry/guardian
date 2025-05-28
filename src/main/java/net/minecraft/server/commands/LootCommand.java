@@ -7,14 +7,12 @@ import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
-import com.mojang.brigadier.suggestion.SuggestionProvider;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.ResourceOrIdArgument;
 import net.minecraft.commands.arguments.SlotArgument;
@@ -23,10 +21,8 @@ import net.minecraft.commands.arguments.coordinates.Vec3Argument;
 import net.minecraft.commands.arguments.item.ItemArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.ReloadableServerRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
@@ -46,36 +42,31 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 
 public class LootCommand {
-    public static final SuggestionProvider<CommandSourceStack> SUGGEST_LOOT_TABLE = (context, builder) -> {
-        ReloadableServerRegistries.Holder holder = context.getSource().getServer().reloadableRegistries();
-        return SharedSuggestionProvider.suggestResource(holder.getKeys(Registries.LOOT_TABLE), builder);
-    };
     private static final DynamicCommandExceptionType ERROR_NO_HELD_ITEMS = new DynamicCommandExceptionType(
-        target -> Component.translatableEscape("commands.drop.no_held_items", target)
+        object -> Component.translatableEscape("commands.drop.no_held_items", object)
     );
     private static final DynamicCommandExceptionType ERROR_NO_ENTITY_LOOT_TABLE = new DynamicCommandExceptionType(
         target -> Component.translatableEscape("commands.drop.no_loot_table.entity", target)
     );
     private static final DynamicCommandExceptionType ERROR_NO_BLOCK_LOOT_TABLE = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("commands.drop.no_loot_table.block", object)
+        target -> Component.translatableEscape("commands.drop.no_loot_table.block", target)
     );
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             addTargets(
-                Commands.literal("loot").requires(commandSourceStack -> commandSourceStack.hasPermission(2)),
+                Commands.literal("loot").requires(Commands.hasPermission(2)),
                 (argumentBuilder, dropConsumer) -> argumentBuilder.then(
                         Commands.literal("fish")
                             .then(
                                 Commands.argument("loot_table", ResourceOrIdArgument.lootTable(context))
-                                    .suggests(SUGGEST_LOOT_TABLE)
                                     .then(
                                         Commands.argument("pos", BlockPosArgument.blockPos())
                                             .executes(
-                                                contextx -> dropFishingLoot(
-                                                    contextx,
-                                                    ResourceOrIdArgument.getLootTable(contextx, "loot_table"),
-                                                    BlockPosArgument.getLoadedBlockPos(contextx, "pos"),
+                                                commandContext -> dropFishingLoot(
+                                                    commandContext,
+                                                    ResourceOrIdArgument.getLootTable(commandContext, "loot_table"),
+                                                    BlockPosArgument.getLoadedBlockPos(commandContext, "pos"),
                                                     ItemStack.EMPTY,
                                                     dropConsumer
                                                 )
@@ -83,11 +74,11 @@ public class LootCommand {
                                             .then(
                                                 Commands.argument("tool", ItemArgument.item(context))
                                                     .executes(
-                                                        contextx -> dropFishingLoot(
-                                                            contextx,
-                                                            ResourceOrIdArgument.getLootTable(contextx, "loot_table"),
-                                                            BlockPosArgument.getLoadedBlockPos(contextx, "pos"),
-                                                            ItemArgument.getItem(contextx, "tool").createItemStack(1, false),
+                                                        commandContext -> dropFishingLoot(
+                                                            commandContext,
+                                                            ResourceOrIdArgument.getLootTable(commandContext, "loot_table"),
+                                                            BlockPosArgument.getLoadedBlockPos(commandContext, "pos"),
+                                                            ItemArgument.getItem(commandContext, "tool").createItemStack(1, false),
                                                             dropConsumer
                                                         )
                                                     )
@@ -123,7 +114,6 @@ public class LootCommand {
                         Commands.literal("loot")
                             .then(
                                 Commands.argument("loot_table", ResourceOrIdArgument.lootTable(context))
-                                    .suggests(SUGGEST_LOOT_TABLE)
                                     .executes(contextx -> dropChestLoot(contextx, ResourceOrIdArgument.getLootTable(contextx, "loot_table"), dropConsumer))
                             )
                     )
@@ -166,10 +156,10 @@ public class LootCommand {
                                     .then(
                                         Commands.literal("offhand")
                                             .executes(
-                                                commandContext -> dropBlockLoot(
-                                                    commandContext,
-                                                    BlockPosArgument.getLoadedBlockPos(commandContext, "pos"),
-                                                    getSourceHandItem(commandContext.getSource(), EquipmentSlot.OFFHAND),
+                                                contextx -> dropBlockLoot(
+                                                    contextx,
+                                                    BlockPosArgument.getLoadedBlockPos(contextx, "pos"),
+                                                    getSourceHandItem((CommandSourceStack)contextx.getSource(), EquipmentSlot.OFFHAND),
                                                     dropConsumer
                                                 )
                                             )
@@ -190,22 +180,22 @@ public class LootCommand {
                                     .then(
                                         tailProvider.construct(
                                                 Commands.argument("slot", SlotArgument.slot()),
-                                                (context, items, callback) -> entityReplace(
-                                                    EntityArgument.getEntities(context, "entities"),
-                                                    SlotArgument.getSlot(context, "slot"),
-                                                    items.size(),
-                                                    items,
+                                                (commandContext, list, callback) -> entityReplace(
+                                                    EntityArgument.getEntities(commandContext, "entities"),
+                                                    SlotArgument.getSlot(commandContext, "slot"),
+                                                    list.size(),
+                                                    list,
                                                     callback
                                                 )
                                             )
                                             .then(
                                                 tailProvider.construct(
                                                     Commands.argument("count", IntegerArgumentType.integer(0)),
-                                                    (context, items, callback) -> entityReplace(
-                                                        EntityArgument.getEntities(context, "entities"),
-                                                        SlotArgument.getSlot(context, "slot"),
-                                                        IntegerArgumentType.getInteger(context, "count"),
-                                                        items,
+                                                    (commandContext, list, callback) -> entityReplace(
+                                                        EntityArgument.getEntities(commandContext, "entities"),
+                                                        SlotArgument.getSlot(commandContext, "slot"),
+                                                        IntegerArgumentType.getInteger(commandContext, "count"),
+                                                        list,
                                                         callback
                                                     )
                                                 )
@@ -271,9 +261,7 @@ public class LootCommand {
                     .then(
                         tailProvider.construct(
                             Commands.argument("targetPos", Vec3Argument.vec3()),
-                            (commandContext, list, callback) -> dropInWorld(
-                                commandContext.getSource(), Vec3Argument.getVec3(commandContext, "targetPos"), list, callback
-                            )
+                            (context, items, callback) -> dropInWorld(context.getSource(), Vec3Argument.getVec3(context, "targetPos"), items, callback)
                         )
                     )
             );

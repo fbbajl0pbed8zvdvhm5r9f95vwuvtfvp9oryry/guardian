@@ -1,8 +1,6 @@
 package com.mojang.realmsclient.dto;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
+import com.google.gson.annotations.SerializedName;
 import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
 import java.util.List;
@@ -11,26 +9,25 @@ import net.fabricmc.api.Environment;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class RealmsServerList extends ValueObject {
+public class RealmsServerList extends ValueObject implements ReflectionBasedSerialization {
     private static final Logger LOGGER = LogUtils.getLogger();
-    public List<RealmsServer> servers;
+    @SerializedName("servers")
+    public List<RealmsServer> servers = new ArrayList<>();
 
-    public static RealmsServerList parse(String json) {
-        RealmsServerList realmsServerList = new RealmsServerList();
-        realmsServerList.servers = new ArrayList<>();
-
+    public static RealmsServerList parse(GuardedSerializer guardedSerializer, String string) {
         try {
-            JsonObject jsonObject = JsonParser.parseString(json).getAsJsonObject();
-            if (jsonObject.get("servers").isJsonArray()) {
-                for (JsonElement jsonElement : jsonObject.get("servers").getAsJsonArray()) {
-                    realmsServerList.servers.add(RealmsServer.parse(jsonElement.getAsJsonObject()));
-                }
+            RealmsServerList realmsServerList = guardedSerializer.fromJson(string, RealmsServerList.class);
+            if (realmsServerList == null) {
+                LOGGER.error("Could not parse McoServerList: {}", string);
+                return new RealmsServerList();
+            } else {
+                realmsServerList.servers.forEach(RealmsServer::finalize);
+                return realmsServerList;
             }
         } catch (Exception exception) {
             LOGGER.error("Could not parse McoServerList: {}", exception.getMessage());
+            return new RealmsServerList();
         }
-
-        return realmsServerList;
     }
 }
 

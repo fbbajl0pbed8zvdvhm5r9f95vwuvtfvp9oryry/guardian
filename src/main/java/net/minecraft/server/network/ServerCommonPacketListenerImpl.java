@@ -2,6 +2,7 @@ package net.minecraft.server.network;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
+import io.netty.channel.ChannelFutureListener;
 import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
@@ -16,6 +17,7 @@ import net.minecraft.network.protocol.PacketUtils;
 import net.minecraft.network.protocol.common.ClientboundDisconnectPacket;
 import net.minecraft.network.protocol.common.ClientboundKeepAlivePacket;
 import net.minecraft.network.protocol.common.ServerCommonPacketListener;
+import net.minecraft.network.protocol.common.ServerboundCustomClickActionPacket;
 import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.ServerboundKeepAlivePacket;
 import net.minecraft.network.protocol.common.ServerboundPongPacket;
@@ -93,6 +95,12 @@ public abstract class ServerCommonPacketListenerImpl implements ServerCommonPack
     }
 
     @Override
+    public void handleCustomClickAction(ServerboundCustomClickActionPacket serverboundCustomClickActionPacket) {
+        PacketUtils.ensureRunningOnSameThread(serverboundCustomClickActionPacket, this, this.server);
+        this.server.handleCustomClickAction(serverboundCustomClickActionPacket.id(), serverboundCustomClickActionPacket.payload());
+    }
+
+    @Override
     public void handleResourcePackResponse(ServerboundResourcePackPacket packet) {
         PacketUtils.ensureRunningOnSameThread(packet, this, this.server);
         if (packet.action() == ServerboundResourcePackPacket.Action.DECLINED && this.server.isResourcePackRequired()) {
@@ -148,7 +156,7 @@ public abstract class ServerCommonPacketListenerImpl implements ServerCommonPack
         this.send(packet, null);
     }
 
-    public void send(Packet<?> packet, @Nullable PacketSendListener listener) {
+    public void send(Packet<?> packet, @Nullable ChannelFutureListener channelFutureListener) {
         if (packet.isTerminal()) {
             this.close();
         }
@@ -156,7 +164,7 @@ public abstract class ServerCommonPacketListenerImpl implements ServerCommonPack
         boolean bl = !this.suspendFlushingOnServerThread || !this.server.isSameThread();
 
         try {
-            this.connection.send(packet, listener, bl);
+            this.connection.send(packet, channelFutureListener, bl);
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.forThrowable(throwable, "Sending packet");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Packet being sent");

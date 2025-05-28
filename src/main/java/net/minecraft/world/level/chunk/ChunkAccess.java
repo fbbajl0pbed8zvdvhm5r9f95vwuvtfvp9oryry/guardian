@@ -32,6 +32,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
@@ -265,10 +266,6 @@ public abstract class ChunkAccess implements BiomeManager.NoiseBiomeSource, Ligh
         return true;
     }
 
-    public boolean isSectionEmpty(int y) {
-        return this.getSection(this.getSectionIndexFromSectionY(y)).hasOnlyAir();
-    }
-
     public void markUnsaved() {
         this.unsaved = true;
     }
@@ -487,6 +484,21 @@ public abstract class ChunkAccess implements BiomeManager.NoiseBiomeSource, Ligh
     @Override
     public ChunkSkyLightSources getSkyLightSources() {
         return this.skyLightSources;
+    }
+
+    public static ProblemReporter.PathElement problemPath(ChunkPos chunkPos) {
+        return new ChunkAccess.ChunkPathElement(chunkPos);
+    }
+
+    public ProblemReporter.PathElement problemPath() {
+        return problemPath(this.getPos());
+    }
+
+    record ChunkPathElement(ChunkPos pos) implements ProblemReporter.PathElement {
+        @Override
+        public String get() {
+            return "chunk@" + this.pos;
+        }
     }
 
     public record PackedTicks(List<SavedTick<Block>> blocks, List<SavedTick<Fluid>> fluids) {

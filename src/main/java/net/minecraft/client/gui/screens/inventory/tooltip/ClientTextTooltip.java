@@ -3,9 +3,8 @@ package net.minecraft.client.gui.screens.inventory.tooltip;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.util.FormattedCharSequence;
-import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class ClientTextTooltip implements ClientTooltipComponent {
@@ -26,8 +25,8 @@ public class ClientTextTooltip implements ClientTooltipComponent {
     }
 
     @Override
-    public void renderText(Font font, int mouseX, int mouseY, Matrix4f matrix, MultiBufferSource.BufferSource bufferSource) {
-        font.drawInBatch(this.text, mouseX, mouseY, -1, true, matrix, bufferSource, Font.DisplayMode.NORMAL, 0, 15728880);
+    public void renderText(GuiGraphics guiGraphics, Font font, int i, int j) {
+        guiGraphics.drawString(font, this.text, i, j, -1, true);
     }
 }
 

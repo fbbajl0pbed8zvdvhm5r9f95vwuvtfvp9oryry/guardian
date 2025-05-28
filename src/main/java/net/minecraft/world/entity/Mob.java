@@ -15,14 +15,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Vec3i;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -76,11 +72,14 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.ticks.ContainerSingleItem;
 
 public abstract class Mob extends LivingEntity implements EquipmentUser, Leashable, Targeting {
@@ -104,6 +103,10 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     private static final boolean DEFAULT_LEFT_HANDED = false;
     private static final boolean DEFAULT_NO_AI = false;
     protected static final ResourceLocation RANDOM_SPAWN_BONUS_ID = ResourceLocation.withDefaultNamespace("random_spawn_bonus");
+    public static final String TAG_DROP_CHANCES = "drop_chances";
+    public static final String TAG_LEFT_HANDED = "LeftHanded";
+    public static final String TAG_CAN_PICK_UP_LOOT = "CanPickUpLoot";
+    public static final String TAG_NO_AI = "NoAI";
     public int ambientSoundTime;
     protected int xpReward;
     protected LookControl lookControl;
@@ -124,8 +127,8 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     private long lootTableSeed;
     @Nullable
     private Leashable.LeashData leashData;
-    private BlockPos restrictCenter = BlockPos.ZERO;
-    private float restrictRadius = -1.0F;
+    private BlockPos homePosition = BlockPos.ZERO;
+    private int homeRadius = -1;
 
     protected Mob(EntityType<? extends Mob> entityType, Level level) {
         super(entityType, level);
@@ -366,42 +369,47 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
-        super.addAdditionalSaveData(compound);
-        compound.putBoolean("CanPickUpLoot", this.canPickUpLoot());
-        compound.putBoolean("PersistenceRequired", this.persistenceRequired);
-        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.putBoolean("CanPickUpLoot", this.canPickUpLoot());
+        valueOutput.putBoolean("PersistenceRequired", this.persistenceRequired);
         if (!this.dropChances.equals(DropChances.DEFAULT)) {
-            compound.store("drop_chances", DropChances.CODEC, registryOps, this.dropChances);
+            valueOutput.store("drop_chances", DropChances.CODEC, this.dropChances);
         }
 
-        this.writeLeashData(compound, this.leashData);
-        compound.putBoolean("LeftHanded", this.isLeftHanded());
-        this.lootTable.ifPresent(resourceKey -> compound.store("DeathLootTable", LootTable.KEY_CODEC, (ResourceKey<LootTable>)resourceKey));
+        this.writeLeashData(valueOutput, this.leashData);
+        if (this.hasHome()) {
+            valueOutput.putInt("home_radius", this.homeRadius);
+            valueOutput.store("home_pos", BlockPos.CODEC, this.homePosition);
+        }
+
+        valueOutput.putBoolean("LeftHanded", this.isLeftHanded());
+        this.lootTable.ifPresent(resourceKey -> valueOutput.store("DeathLootTable", LootTable.KEY_CODEC, (ResourceKey<LootTable>)resourceKey));
         if (this.lootTableSeed != 0L) {
-            compound.putLong("DeathLootTableSeed", this.lootTableSeed);
+            valueOutput.putLong("DeathLootTableSeed", this.lootTableSeed);
         }
 
         if (this.isNoAi()) {
-            compound.putBoolean("NoAI", this.isNoAi());
+            valueOutput.putBoolean("NoAI", this.isNoAi());
         }
     }
 
-    /**
-     * (abstract) Protected helper method to read subclass entity data from NBT.
-     */
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
-        super.readAdditionalSaveData(compound);
-        this.setCanPickUpLoot(compound.getBooleanOr("CanPickUpLoot", false));
-        this.persistenceRequired = compound.getBooleanOr("PersistenceRequired", false);
-        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        this.dropChances = compound.read("drop_chances", DropChances.CODEC, registryOps).orElse(DropChances.DEFAULT);
-        this.readLeashData(compound);
-        this.setLeftHanded(compound.getBooleanOr("LeftHanded", false));
-        this.lootTable = compound.read("DeathLootTable", LootTable.KEY_CODEC);
-        this.lootTableSeed = compound.getLongOr("DeathLootTableSeed", 0L);
-        this.setNoAi(compound.getBooleanOr("NoAI", false));
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        this.setCanPickUpLoot(valueInput.getBooleanOr("CanPickUpLoot", false));
+        this.persistenceRequired = valueInput.getBooleanOr("PersistenceRequired", false);
+        this.dropChances = valueInput.read("drop_chances", DropChances.CODEC).orElse(DropChances.DEFAULT);
+        this.readLeashData(valueInput);
+        this.homeRadius = valueInput.getIntOr("home_radius", -1);
+        if (this.homeRadius >= 0) {
+            this.homePosition = valueInput.read("home_pos", BlockPos.CODEC).orElse(BlockPos.ZERO);
+        }
+
+        this.setLeftHanded(valueInput.getBooleanOr("LeftHanded", false));
+        this.lootTable = valueInput.read("DeathLootTable", LootTable.KEY_CODEC);
+        this.lootTableSeed = valueInput.getLongOr("DeathLootTableSeed", 0L);
+        this.setNoAi(valueInput.getBooleanOr("NoAI", false));
     }
 
     @Override
@@ -446,6 +454,8 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         this.setXxa(0.0F);
         this.setYya(0.0F);
         this.setSpeed(0.0F);
+        this.setDeltaMovement(0.0, 0.0, 0.0);
+        this.resetAngularLeashMomentum();
     }
 
     @Override
@@ -523,6 +533,10 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         this.setItemSlot(slot, stack);
         this.setGuaranteedDrop(slot);
         this.persistenceRequired = true;
+    }
+
+    protected boolean canShearEquipment(Player player) {
+        return !this.isVehicle();
     }
 
     public void setGuaranteedDrop(EquipmentSlot slot) {
@@ -803,11 +817,15 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     }
 
     public boolean isSaddled() {
-        return this.hasItemInSlot(EquipmentSlot.SADDLE);
+        return this.hasValidEquippableItemForSlot(EquipmentSlot.SADDLE);
     }
 
     public boolean isWearingBodyArmor() {
-        return this.hasItemInSlot(EquipmentSlot.BODY);
+        return this.hasValidEquippableItemForSlot(EquipmentSlot.BODY);
+    }
+
+    private boolean hasValidEquippableItemForSlot(EquipmentSlot equipmentSlot) {
+        return this.hasItemInSlot(equipmentSlot) && this.isEquippableInSlot(this.getItemBySlot(equipmentSlot), equipmentSlot);
     }
 
     public void setBodyArmorItem(ItemStack stack) {
@@ -1140,33 +1158,37 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         return InteractionResult.PASS;
     }
 
-    public boolean isWithinRestriction() {
-        return this.isWithinRestriction(this.blockPosition());
+    public boolean isWithinHome() {
+        return this.isWithinHome(this.blockPosition());
     }
 
-    public boolean isWithinRestriction(BlockPos pos) {
-        return this.restrictRadius == -1.0F ? true : this.restrictCenter.distSqr(pos) < this.restrictRadius * this.restrictRadius;
+    public boolean isWithinHome(BlockPos blockPos) {
+        return this.homeRadius == -1 ? true : this.homePosition.distSqr(blockPos) < this.homeRadius * this.homeRadius;
     }
 
-    public void restrictTo(BlockPos pos, int distance) {
-        this.restrictCenter = pos;
-        this.restrictRadius = distance;
+    public boolean isWithinHome(Vec3 vec3) {
+        return this.homeRadius == -1 ? true : this.homePosition.distToCenterSqr(vec3) < this.homeRadius * this.homeRadius;
     }
 
-    public BlockPos getRestrictCenter() {
-        return this.restrictCenter;
+    public void setHomeTo(BlockPos blockPos, int i) {
+        this.homePosition = blockPos;
+        this.homeRadius = i;
     }
 
-    public float getRestrictRadius() {
-        return this.restrictRadius;
+    public BlockPos getHomePosition() {
+        return this.homePosition;
     }
 
-    public void clearRestriction() {
-        this.restrictRadius = -1.0F;
+    public int getHomeRadius() {
+        return this.homeRadius;
     }
 
-    public boolean hasRestriction() {
-        return this.restrictRadius != -1.0F;
+    public void clearHome() {
+        this.homeRadius = -1;
+    }
+
+    public boolean hasHome() {
+        return this.homeRadius != -1;
     }
 
     @Nullable
@@ -1206,6 +1228,12 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         return this.leashData;
     }
 
+    private void resetAngularLeashMomentum() {
+        if (this.leashData != null) {
+            this.leashData.angularMomentum = 0.0;
+        }
+    }
+
     @Override
     public void setLeashData(@Nullable Leashable.LeashData leashData) {
         this.leashData = leashData;
@@ -1214,7 +1242,7 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     @Override
     public void onLeashRemoved() {
         if (this.getLeashData() == null) {
-            this.clearRestriction();
+            this.clearHome();
         }
     }
 
@@ -1237,11 +1265,6 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         }
 
         return bl;
-    }
-
-    @Override
-    public boolean canSimulateMovement() {
-        return super.canSimulateMovement() && !this.isNoAi();
     }
 
     /**

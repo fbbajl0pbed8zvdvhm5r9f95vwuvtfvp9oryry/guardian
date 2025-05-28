@@ -35,7 +35,7 @@ public class RideCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("ride")
-                .requires(source -> source.hasPermission(2))
+                .requires(Commands.hasPermission(2))
                 .then(
                     Commands.argument("target", EntityArgument.entity())
                         .then(
@@ -43,8 +43,10 @@ public class RideCommand {
                                 .then(
                                     Commands.argument("vehicle", EntityArgument.entity())
                                         .executes(
-                                            context -> mount(
-                                                context.getSource(), EntityArgument.getEntity(context, "target"), EntityArgument.getEntity(context, "vehicle")
+                                            commandContext -> mount(
+                                                commandContext.getSource(),
+                                                EntityArgument.getEntity(commandContext, "target"),
+                                                EntityArgument.getEntity(commandContext, "vehicle")
                                             )
                                         )
                                 )
@@ -64,7 +66,7 @@ public class RideCommand {
             throw ERROR_MOUNTING_PLAYER.create();
         }
 
-        if (target.getSelfAndPassengers().anyMatch(passenger -> passenger == vehicle)) {
+        if (target.getSelfAndPassengers().anyMatch(entity2 -> entity2 == vehicle)) {
             throw ERROR_MOUNTING_LOOP.create();
         }
 

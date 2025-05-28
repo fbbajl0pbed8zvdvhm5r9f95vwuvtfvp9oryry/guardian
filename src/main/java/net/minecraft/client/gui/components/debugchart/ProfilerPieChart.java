@@ -1,7 +1,5 @@
 package net.minecraft.client.gui.components.debugchart;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.List;
@@ -11,17 +9,14 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.util.ARGB;
-import net.minecraft.util.Mth;
 import net.minecraft.util.profiling.ProfileResults;
 import net.minecraft.util.profiling.ResultField;
 
 @Environment(EnvType.CLIENT)
 public class ProfilerPieChart {
-    private static final int RADIUS = 105;
+    public static final int RADIUS = 105;
+    public static final int PIE_CHART_THICKNESS = 10;
     private static final int MARGIN = 5;
-    private static final int CHART_Z_OFFSET = 10;
     private final Font font;
     @Nullable
     private ProfileResults profilerPieChartResults;
@@ -53,44 +48,7 @@ public class ProfilerPieChart {
             int o = 62;
             int p = n - 62 - 5;
             guiGraphics.fill(j - 5, p - 62 - 5, k + 5, m + 5, -1873784752);
-            guiGraphics.drawSpecial(multiBufferSource -> {
-                double d = 0.0;
-
-                for (ResultField resultFieldx : list) {
-                    int kx = Mth.floor(resultFieldx.percentage / 4.0) + 1;
-                    VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.debugTriangleFan());
-                    int lx = ARGB.opaque(resultFieldx.getColor());
-                    int mx = ARGB.multiply(lx, -8355712);
-                    PoseStack.Pose pose = guiGraphics.pose().last();
-                    vertexConsumer.addVertex(pose, i, p, 10.0F).setColor(lx);
-
-                    for (int nx = kx; nx >= 0; nx--) {
-                        float f = (float)((d + resultFieldx.percentage * nx / kx) * (float) (Math.PI * 2) / 100.0);
-                        float g = Mth.sin(f) * 105.0F;
-                        float h = Mth.cos(f) * 105.0F * 0.5F;
-                        vertexConsumer.addVertex(pose, i + g, p - h, 10.0F).setColor(lx);
-                    }
-
-                    vertexConsumer = multiBufferSource.getBuffer(RenderType.debugQuads());
-
-                    for (int ox = kx; ox > 0; ox--) {
-                        float px = (float)((d + resultFieldx.percentage * ox / kx) * (float) (Math.PI * 2) / 100.0);
-                        float qx = Mth.sin(px) * 105.0F;
-                        float rx = Mth.cos(px) * 105.0F * 0.5F;
-                        float sx = (float)((d + resultFieldx.percentage * (ox - 1) / kx) * (float) (Math.PI * 2) / 100.0);
-                        float tx = Mth.sin(sx) * 105.0F;
-                        float u = Mth.cos(sx) * 105.0F * 0.5F;
-                        if (!((rx + u) / 2.0F > 0.0F)) {
-                            vertexConsumer.addVertex(pose, i + qx, p - rx, 10.0F).setColor(mx);
-                            vertexConsumer.addVertex(pose, i + qx, p - rx + 10.0F, 10.0F).setColor(mx);
-                            vertexConsumer.addVertex(pose, i + tx, p - u + 10.0F, 10.0F).setColor(mx);
-                            vertexConsumer.addVertex(pose, i + tx, p - u, 10.0F).setColor(mx);
-                        }
-                    }
-
-                    d += resultFieldx.percentage;
-                }
-            });
+            guiGraphics.submitProfilerChartRenderState(list, j, p - 62 + 10, k, p + 62);
             DecimalFormat decimalFormat = new DecimalFormat("##0.00");
             decimalFormat.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT));
             String string = ProfileResults.demanglePath(resultField.name);
@@ -105,11 +63,11 @@ public class ProfilerPieChart {
                 string2 = string2 + string + " ";
             }
 
-            int q = 16777215;
+            int q = -1;
             int r = p - 62;
-            guiGraphics.drawString(this.font, string2, j, r, 16777215);
+            guiGraphics.drawString(this.font, string2, j, r, -1);
             string2 = decimalFormat.format(resultField.globalPercentage) + "%";
-            guiGraphics.drawString(this.font, string2, k - this.font.width(string2), r, 16777215);
+            guiGraphics.drawString(this.font, string2, k - this.font.width(string2), r, -1);
 
             for (int s = 0; s < list.size(); s++) {
                 ResultField resultField2 = list.get(s);

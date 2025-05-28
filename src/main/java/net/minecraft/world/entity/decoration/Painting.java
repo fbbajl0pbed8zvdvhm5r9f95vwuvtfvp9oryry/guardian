@@ -12,7 +12,6 @@ import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
@@ -31,6 +30,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -46,11 +47,13 @@ public class Painting extends HangingEntity {
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
         builder.define(DATA_PAINTING_VARIANT_ID, VariantUtils.getAny(this.registryAccess(), Registries.PAINTING_VARIANT));
     }
 
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
         if (DATA_PAINTING_VARIANT_ID.equals(key)) {
             this.recalculateBoundingBox();
         }
@@ -130,21 +133,18 @@ public class Painting extends HangingEntity {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
-        compound.store("facing", Direction.LEGACY_ID_CODEC_2D, this.direction);
-        super.addAdditionalSaveData(compound);
-        VariantUtils.writeVariant(compound, this.getVariant());
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        valueOutput.store("facing", Direction.LEGACY_ID_CODEC_2D, this.getDirection());
+        super.addAdditionalSaveData(valueOutput);
+        VariantUtils.writeVariant(valueOutput, this.getVariant());
     }
 
-    /**
-     * (abstract) Protected helper method to read subclass entity data from NBT.
-     */
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
-        this.direction = compound.read("facing", Direction.LEGACY_ID_CODEC_2D).orElse(Direction.SOUTH);
-        super.readAdditionalSaveData(compound);
-        this.setDirection(this.direction);
-        VariantUtils.readVariant(compound, this.registryAccess(), Registries.PAINTING_VARIANT).ifPresent(this::setVariant);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        Direction direction = valueInput.read("facing", Direction.LEGACY_ID_CODEC_2D).orElse(Direction.SOUTH);
+        super.readAdditionalSaveData(valueInput);
+        this.setDirection(direction);
+        VariantUtils.readVariant(valueInput, Registries.PAINTING_VARIANT).ifPresent(this::setVariant);
     }
 
     @Override
@@ -194,7 +194,7 @@ public class Painting extends HangingEntity {
 
     @Override
     public Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity entity) {
-        return new ClientboundAddEntityPacket(this, this.direction.get3DDataValue(), this.getPos());
+        return new ClientboundAddEntityPacket(this, this.getDirection().get3DDataValue(), this.getPos());
     }
 
     @Override

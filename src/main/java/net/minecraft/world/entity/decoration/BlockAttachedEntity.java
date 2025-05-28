@@ -3,7 +3,6 @@ package net.minecraft.world.entity.decoration;
 import com.mojang.logging.LogUtils;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -15,6 +14,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 
@@ -90,7 +91,12 @@ public abstract class BlockAttachedEntity extends Entity {
 
     @Override
     public boolean ignoreExplosion(Explosion explosion) {
-        return explosion.shouldAffectBlocklikeEntities() ? super.ignoreExplosion(explosion) : true;
+        Entity entity = explosion.getDirectSourceEntity();
+        if (entity != null && entity.isInWater()) {
+            return true;
+        } else {
+            return explosion.shouldAffectBlocklikeEntities() ? super.ignoreExplosion(explosion) : true;
+        }
     }
 
     @Override
@@ -110,13 +116,13 @@ public abstract class BlockAttachedEntity extends Entity {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag tag) {
-        tag.store("block_pos", BlockPos.CODEC, this.getPos());
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        valueOutput.store("block_pos", BlockPos.CODEC, this.getPos());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag tag) {
-        BlockPos blockPos = tag.read("block_pos", BlockPos.CODEC).orElse(null);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        BlockPos blockPos = valueInput.read("block_pos", BlockPos.CODEC).orElse(null);
         if (blockPos != null && blockPos.closerThan(this.blockPosition(), 16.0)) {
             this.pos = blockPos;
         } else {

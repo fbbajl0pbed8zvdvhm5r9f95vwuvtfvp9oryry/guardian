@@ -31,7 +31,7 @@ public class FileUtil {
 
     public static String findAvailableName(Path dirPath, String fileName, String fileFormat) throws IOException {
         fileName = sanitizeName(fileName);
-        if (RESERVED_WINDOWS_FILENAMES.matcher(fileName).matches()) {
+        if (!isPathPartPortable(fileName)) {
             fileName = "_" + fileName + "_";
         }
 
@@ -78,12 +78,16 @@ public class FileUtil {
 
     public static boolean isPathPortable(Path path) {
         for (Path path2 : path) {
-            if (RESERVED_WINDOWS_FILENAMES.matcher(path2.toString()).matches()) {
+            if (!isPathPartPortable(path2.toString())) {
                 return false;
             }
         }
 
         return true;
+    }
+
+    public static boolean isPathPartPortable(String string) {
+        return !RESERVED_WINDOWS_FILENAMES.matcher(string).matches();
     }
 
     public static Path createPathToResource(Path dirPath, String locationPath, String fileFormat) {

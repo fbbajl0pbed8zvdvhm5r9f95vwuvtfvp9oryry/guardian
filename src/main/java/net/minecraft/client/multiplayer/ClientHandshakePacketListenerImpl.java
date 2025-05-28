@@ -221,7 +221,7 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
 
     @Override
     public void handleDisconnect(ClientboundLoginDisconnectPacket packet) {
-        this.connection.disconnect(packet.getReason());
+        this.connection.disconnect(packet.reason());
     }
 
     @Override

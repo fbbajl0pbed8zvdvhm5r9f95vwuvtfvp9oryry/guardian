@@ -12,13 +12,10 @@ import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
@@ -41,6 +38,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.PoweredRailBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.RailShape;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -351,6 +350,13 @@ public abstract class AbstractMinecart extends VehicleEntity {
         return this.behavior.getInterpolation();
     }
 
+    @Override
+    public void recreateFromPacket(ClientboundAddEntityPacket packet) {
+        super.recreateFromPacket(packet);
+        Vec3 vec3 = this.getDeltaMovement();
+        this.behavior.lerpMotion(vec3.x, vec3.y, vec3.z);
+    }
+
     /**
      * Updates the entity motion clientside, called by packets from the server
      */
@@ -402,10 +408,11 @@ public abstract class AbstractMinecart extends VehicleEntity {
 
     @Override
     public void applyEffectsFromBlocks() {
-        if (!useExperimentalMovement(this.level())) {
-            this.applyEffectsFromBlocks(this.position(), this.position());
-        } else {
+        if (useExperimentalMovement(this.level())) {
             super.applyEffectsFromBlocks();
+        } else {
+            this.applyEffectsFromBlocks(this.position(), this.position());
+            this.clearMovementThisTick();
         }
     }
 
@@ -468,31 +475,24 @@ public abstract class AbstractMinecart extends VehicleEntity {
         return vec3;
     }
 
-    /**
-     * (abstract) Protected helper method to read subclass entity data from NBT.
-     */
     @Override
-    protected void readAdditionalSaveData(CompoundTag compound) {
-        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        this.setCustomDisplayBlockState(compound.read("DisplayState", BlockState.CODEC, registryOps));
-        this.setDisplayOffset(compound.getIntOr("DisplayOffset", this.getDefaultDisplayOffset()));
-        this.flipped = compound.getBooleanOr("FlippedRotation", false);
-        this.firstTick = compound.getBooleanOr("HasTicked", false);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        this.setCustomDisplayBlockState(valueInput.read("DisplayState", BlockState.CODEC));
+        this.setDisplayOffset(valueInput.getIntOr("DisplayOffset", this.getDefaultDisplayOffset()));
+        this.flipped = valueInput.getBooleanOr("FlippedRotation", false);
+        this.firstTick = valueInput.getBooleanOr("HasTicked", false);
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compound) {
-        this.getCustomDisplayBlockState().ifPresent(state -> {
-            RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-            compound.store("DisplayState", BlockState.CODEC, registryOps, state);
-        });
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        this.getCustomDisplayBlockState().ifPresent(blockState -> valueOutput.store("DisplayState", BlockState.CODEC, blockState));
         int i = this.getDisplayOffset();
         if (i != this.getDefaultDisplayOffset()) {
-            compound.putInt("DisplayOffset", i);
+            valueOutput.putInt("DisplayOffset", i);
         }
 
-        compound.putBoolean("FlippedRotation", this.flipped);
-        compound.putBoolean("HasTicked", this.firstTick);
+        valueOutput.putBoolean("FlippedRotation", this.flipped);
+        valueOutput.putBoolean("HasTicked", this.firstTick);
     }
 
     /**

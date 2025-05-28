@@ -21,8 +21,8 @@ import org.joml.Matrix4f;
 public class MapRenderer {
     private static final float MAP_Z_OFFSET = -0.01F;
     private static final float DECORATION_Z_OFFSET = -0.001F;
-    private static final int WIDTH = 128;
-    private static final int HEIGHT = 128;
+    public static final int WIDTH = 128;
+    public static final int HEIGHT = 128;
     private final MapTextureManager mapTextureManager;
     private final MapDecorationTextureManager decorationTextures;
 
@@ -76,8 +76,8 @@ public class MapRenderer {
                     float g = Mth.clamp(25.0F / f, 0.0F, 6.0F / 9.0F);
                     poseStack.pushPose();
                     poseStack.translate(mapDecorationRenderState.x / 2.0F + 64.0F - f * g / 2.0F, mapDecorationRenderState.y / 2.0F + 64.0F + 4.0F, -0.025F);
-                    poseStack.scale(g, g, 1.0F);
-                    poseStack.translate(0.0F, 0.0F, -0.1F);
+                    poseStack.scale(g, g, -1.0F);
+                    poseStack.translate(0.0F, 0.0F, 0.1F);
                     font.drawInBatch(
                         mapDecorationRenderState.name,
                         0.0F,
@@ -88,8 +88,7 @@ public class MapRenderer {
                         bufferSource,
                         Font.DisplayMode.NORMAL,
                         Integer.MIN_VALUE,
-                        packedLight,
-                        false
+                        packedLight
                     );
                     poseStack.popPose();
                 }

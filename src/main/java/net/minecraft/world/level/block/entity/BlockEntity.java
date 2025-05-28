@@ -2,7 +2,6 @@ package net.minecraft.world.level.block.entity;
 
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.MapCodec;
 import java.util.HashSet;
 import java.util.Set;
 import javax.annotation.Nullable;
@@ -18,18 +17,21 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.component.PatchedDataComponentMap;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.Container;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import org.slf4j.Logger;
 
 public abstract class BlockEntity {
@@ -91,66 +93,77 @@ public abstract class BlockEntity {
         return this.level != null;
     }
 
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+    protected void loadAdditional(ValueInput valueInput) {
     }
 
-    public final void loadWithComponents(CompoundTag tag, HolderLookup.Provider registries) {
-        this.loadAdditional(tag, registries);
-        this.components = tag.read(BlockEntity.ComponentHelper.COMPONENTS_CODEC, registries.createSerializationContext(NbtOps.INSTANCE))
-            .orElse(DataComponentMap.EMPTY);
+    public final void loadWithComponents(ValueInput valueInput) {
+        this.loadAdditional(valueInput);
+        this.components = valueInput.read("components", DataComponentMap.CODEC).orElse(DataComponentMap.EMPTY);
     }
 
-    public final void loadCustomOnly(CompoundTag tag, HolderLookup.Provider registries) {
-        this.loadAdditional(tag, registries);
+    public final void loadCustomOnly(ValueInput valueInput) {
+        this.loadAdditional(valueInput);
     }
 
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+    protected void saveAdditional(ValueOutput valueOutput) {
     }
 
     public final CompoundTag saveWithFullMetadata(HolderLookup.Provider registries) {
-        CompoundTag compoundTag = this.saveWithoutMetadata(registries);
-        this.saveMetadata(compoundTag);
-        return compoundTag;
+        try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(this.problemPath(), LOGGER)) {
+            TagValueOutput tagValueOutput = TagValueOutput.createWithContext(scopedCollector, registries);
+            this.saveWithFullMetadata(tagValueOutput);
+            return tagValueOutput.buildResult();
+        }
     }
 
-    public final CompoundTag saveWithId(HolderLookup.Provider registries) {
-        CompoundTag compoundTag = this.saveWithoutMetadata(registries);
-        this.saveId(compoundTag);
-        return compoundTag;
+    public void saveWithFullMetadata(ValueOutput valueOutput) {
+        this.saveWithoutMetadata(valueOutput);
+        this.saveMetadata(valueOutput);
+    }
+
+    public void saveWithId(ValueOutput valueOutput) {
+        this.saveWithoutMetadata(valueOutput);
+        this.saveId(valueOutput);
     }
 
     public final CompoundTag saveWithoutMetadata(HolderLookup.Provider registries) {
-        CompoundTag compoundTag = new CompoundTag();
-        this.saveAdditional(compoundTag, registries);
-        compoundTag.store(BlockEntity.ComponentHelper.COMPONENTS_CODEC, registries.createSerializationContext(NbtOps.INSTANCE), this.components);
-        return compoundTag;
+        try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(this.problemPath(), LOGGER)) {
+            TagValueOutput tagValueOutput = TagValueOutput.createWithContext(scopedCollector, registries);
+            this.saveWithoutMetadata(tagValueOutput);
+            return tagValueOutput.buildResult();
+        }
+    }
+
+    public void saveWithoutMetadata(ValueOutput valueOutput) {
+        this.saveAdditional(valueOutput);
+        valueOutput.store("components", DataComponentMap.CODEC, this.components);
     }
 
     public final CompoundTag saveCustomOnly(HolderLookup.Provider registries) {
-        CompoundTag compoundTag = new CompoundTag();
-        this.saveAdditional(compoundTag, registries);
-        return compoundTag;
+        try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(this.problemPath(), LOGGER)) {
+            TagValueOutput tagValueOutput = TagValueOutput.createWithContext(scopedCollector, registries);
+            this.saveCustomOnly(tagValueOutput);
+            return tagValueOutput.buildResult();
+        }
     }
 
-    public final CompoundTag saveCustomAndMetadata(HolderLookup.Provider registries) {
-        CompoundTag compoundTag = this.saveCustomOnly(registries);
-        this.saveMetadata(compoundTag);
-        return compoundTag;
+    public void saveCustomOnly(ValueOutput valueOutput) {
+        this.saveAdditional(valueOutput);
     }
 
-    private void saveId(CompoundTag tag) {
-        addEntityType(tag, this.getType());
+    private void saveId(ValueOutput valueOutput) {
+        addEntityType(valueOutput, this.getType());
     }
 
-    public static void addEntityType(CompoundTag tag, BlockEntityType<?> entityType) {
-        tag.store("id", TYPE_CODEC, entityType);
+    public static void addEntityType(ValueOutput valueOutput, BlockEntityType<?> blockEntityType) {
+        valueOutput.store("id", TYPE_CODEC, blockEntityType);
     }
 
-    private void saveMetadata(CompoundTag tag) {
-        this.saveId(tag);
-        tag.putInt("x", this.worldPosition.getX());
-        tag.putInt("y", this.worldPosition.getY());
-        tag.putInt("z", this.worldPosition.getZ());
+    private void saveMetadata(ValueOutput valueOutput) {
+        this.saveId(valueOutput);
+        valueOutput.putInt("x", this.worldPosition.getX());
+        valueOutput.putInt("y", this.worldPosition.getY());
+        valueOutput.putInt("z", this.worldPosition.getZ());
     }
 
     @Nullable
@@ -169,8 +182,8 @@ public abstract class BlockEntity {
             return null;
         }
 
-        try {
-            blockEntity.loadWithComponents(tag, registries);
+        try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(blockEntity.problemPath(), LOGGER)) {
+            blockEntity.loadWithComponents(TagValueInput.create(scopedCollector, registries, tag));
             return blockEntity;
         } catch (Throwable throwable2) {
             LOGGER.error("Failed to load data for block entity {} for block {} at position {}", blockEntityType, pos, state, throwable2);
@@ -247,7 +260,7 @@ public abstract class BlockEntity {
         }
     }
 
-    private String getNameForReporting() {
+    public String getNameForReporting() {
         return BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(this.getType()) + " // " + this.getClass().getCanonicalName();
     }
 
@@ -295,7 +308,7 @@ public abstract class BlockEntity {
     }
 
     @Deprecated
-    public void removeComponentsFromTag(CompoundTag tag) {
+    public void removeComponentsFromTag(ValueOutput valueOutput) {
     }
 
     public final DataComponentMap collectComponents() {
@@ -314,19 +327,18 @@ public abstract class BlockEntity {
     }
 
     @Nullable
-    public static Component parseCustomNameSafe(@Nullable Tag tag, HolderLookup.Provider registries) {
-        return tag == null
-            ? null
-            : ComponentSerialization.CODEC
-                .parse(registries.createSerializationContext(NbtOps.INSTANCE), tag)
-                .resultOrPartial(string -> LOGGER.warn("Failed to parse custom name, discarding: {}", string))
-                .orElse(null);
+    public static Component parseCustomNameSafe(ValueInput valueInput, String string) {
+        return valueInput.read(string, ComponentSerialization.CODEC).orElse(null);
     }
 
-    static class ComponentHelper {
-        public static final MapCodec<DataComponentMap> COMPONENTS_CODEC = DataComponentMap.CODEC.optionalFieldOf("components", DataComponentMap.EMPTY);
+    public ProblemReporter.PathElement problemPath() {
+        return new BlockEntity.BlockEntityPathElement(this);
+    }
 
-        private ComponentHelper() {
+    record BlockEntityPathElement(BlockEntity blockEntity) implements ProblemReporter.PathElement {
+        @Override
+        public String get() {
+            return this.blockEntity.getNameForReporting() + "@" + this.blockEntity.getBlockPos();
         }
     }
 }

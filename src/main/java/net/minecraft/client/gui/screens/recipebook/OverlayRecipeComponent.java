@@ -12,7 +12,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.recipebook.PlaceRecipeHelper;
 import net.minecraft.resources.ResourceLocation;
@@ -130,19 +130,15 @@ public class OverlayRecipeComponent implements Renderable, GuiEventListener {
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         if (this.isVisible) {
-            guiGraphics.pose().pushPose();
-            guiGraphics.pose().translate(0.0F, 0.0F, 1000.0F);
             int i = this.recipeButtons.size() <= 16 ? 4 : 5;
             int j = Math.min(this.recipeButtons.size(), i);
             int k = Mth.ceil((float)this.recipeButtons.size() / i);
             int l = 4;
-            guiGraphics.blitSprite(RenderType::guiTextured, OVERLAY_RECIPE_SPRITE, this.x, this.y, j * 25 + 8, k * 25 + 8);
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, OVERLAY_RECIPE_SPRITE, this.x, this.y, j * 25 + 8, k * 25 + 8);
 
             for (OverlayRecipeComponent.OverlayRecipeButton overlayRecipeButton : this.recipeButtons) {
                 overlayRecipeButton.render(guiGraphics, mouseX, mouseY, partialTick);
             }
-
-            guiGraphics.pose().popPose();
         }
     }
 
@@ -254,18 +250,17 @@ public class OverlayRecipeComponent implements Renderable, GuiEventListener {
 
         @Override
         public void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-            guiGraphics.blitSprite(RenderType::guiTextured, this.getSprite(this.isCraftable), this.getX(), this.getY(), this.width, this.height);
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, this.getSprite(this.isCraftable), this.getX(), this.getY(), this.width, this.height);
             float f = this.getX() + 2;
             float g = this.getY() + 2;
-            float h = 150.0F;
 
             for (OverlayRecipeComponent.OverlayRecipeButton.Pos pos : this.slots) {
-                guiGraphics.pose().pushPose();
-                guiGraphics.pose().translate(f + pos.x, g + pos.y, 150.0F);
-                guiGraphics.pose().scale(0.375F, 0.375F, 1.0F);
-                guiGraphics.pose().translate(-8.0F, -8.0F, 0.0F);
+                guiGraphics.pose().pushMatrix();
+                guiGraphics.pose().translate(f + pos.x, g + pos.y);
+                guiGraphics.pose().scale(0.375F, 0.375F);
+                guiGraphics.pose().translate(-8.0F, -8.0F);
                 guiGraphics.renderItem(pos.selectIngredient(OverlayRecipeComponent.this.slotSelectTime.currentIndex()), 0, 0);
-                guiGraphics.pose().popPose();
+                guiGraphics.pose().popMatrix();
             }
         }
 

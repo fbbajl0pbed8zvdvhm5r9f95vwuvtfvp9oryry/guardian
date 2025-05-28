@@ -20,12 +20,14 @@ public class KickCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("kick")
-                .requires(source -> source.hasPermission(3))
+                .requires(Commands.hasPermission(3))
                 .then(
                     Commands.argument("targets", EntityArgument.players())
                         .executes(
-                            context -> kickPlayers(
-                                context.getSource(), EntityArgument.getPlayers(context, "targets"), Component.translatable("multiplayer.disconnect.kicked")
+                            commandContext -> kickPlayers(
+                                commandContext.getSource(),
+                                EntityArgument.getPlayers(commandContext, "targets"),
+                                Component.translatable("multiplayer.disconnect.kicked")
                             )
                         )
                         .then(

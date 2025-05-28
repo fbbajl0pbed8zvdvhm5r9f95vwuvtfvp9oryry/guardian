@@ -63,7 +63,7 @@ public class DataCommands {
         .collect(ImmutableList.toImmutableList());
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        LiteralArgumentBuilder<CommandSourceStack> literalArgumentBuilder = Commands.literal("data").requires(source -> source.hasPermission(2));
+        LiteralArgumentBuilder<CommandSourceStack> literalArgumentBuilder = Commands.literal("data").requires(Commands.hasPermission(2));
 
         for (DataCommands.DataProvider dataProvider : TARGET_PROVIDERS) {
             literalArgumentBuilder.then(
@@ -72,7 +72,11 @@ public class DataCommands {
                         argumentBuilder -> argumentBuilder.then(
                             Commands.argument("nbt", CompoundTagArgument.compoundTag())
                                 .executes(
-                                    context -> mergeData(context.getSource(), dataProvider.access(context), CompoundTagArgument.getCompoundTag(context, "nbt"))
+                                    commandContext -> mergeData(
+                                        commandContext.getSource(),
+                                        dataProvider.access(commandContext),
+                                        CompoundTagArgument.getCompoundTag(commandContext, "nbt")
+                                    )
                                 )
                         )
                     )
@@ -80,7 +84,7 @@ public class DataCommands {
                 .then(
                     dataProvider.wrap(
                         Commands.literal("get"),
-                        argumentBuilder -> argumentBuilder.executes(context -> getData(context.getSource(), dataProvider.access(context)))
+                        argumentBuilder -> argumentBuilder.executes(commandContext -> getData(commandContext.getSource(), dataProvider.access(commandContext)))
                             .then(
                                 Commands.argument("path", NbtPathArgument.nbtPath())
                                     .executes(context -> getData(context.getSource(), dataProvider.access(context), NbtPathArgument.getPath(context, "path")))
@@ -103,7 +107,11 @@ public class DataCommands {
                         Commands.literal("remove"),
                         argumentBuilder -> argumentBuilder.then(
                             Commands.argument("path", NbtPathArgument.nbtPath())
-                                .executes(context -> removeData(context.getSource(), dataProvider.access(context), NbtPathArgument.getPath(context, "path")))
+                                .executes(
+                                    commandContext -> removeData(
+                                        commandContext.getSource(), dataProvider.access(commandContext), NbtPathArgument.getPath(commandContext, "path")
+                                    )
+                                )
                         )
                     )
                 )
@@ -115,8 +123,8 @@ public class DataCommands {
                                         Commands.argument("index", IntegerArgumentType.integer())
                                             .then(
                                                 dataManipulatorDecorator.create(
-                                                    (context, sourceCompoundTag, nbtPath, tags) -> nbtPath.insert(
-                                                        IntegerArgumentType.getInteger(context, "index"), sourceCompoundTag, tags
+                                                    (commandContext, compoundTag, nbtPath, list) -> nbtPath.insert(
+                                                        IntegerArgumentType.getInteger(commandContext, "index"), compoundTag, list
                                                     )
                                                 )
                                             )
@@ -218,8 +226,10 @@ public class DataCommands {
                             argumentBuilder2,
                             dataManipulator -> dataProvider2.wrap(
                                 Commands.literal("from"),
-                                subArgBuilder -> subArgBuilder.executes(
-                                        context -> manipulateData(context, dataProvider, dataManipulator, getSingletonSource(context, dataProvider2))
+                                argumentBuilderx -> argumentBuilderx.executes(
+                                        commandContext -> manipulateData(
+                                            commandContext, dataProvider, dataManipulator, getSingletonSource(commandContext, dataProvider2)
+                                        )
                                     )
                                     .then(
                                         Commands.argument("sourcePath", NbtPathArgument.nbtPath())
@@ -233,50 +243,50 @@ public class DataCommands {
                             argumentBuilder2,
                             dataManipulator -> dataProvider2.wrap(
                                 Commands.literal("string"),
-                                subArgBuilder -> subArgBuilder.executes(
-                                        context -> manipulateData(
-                                            context,
+                                argumentBuilderx -> argumentBuilderx.executes(
+                                        commandContext -> manipulateData(
+                                            commandContext,
                                             dataProvider,
                                             dataManipulator,
-                                            stringifyTagList(getSingletonSource(context, dataProvider2), tagString -> tagString)
+                                            stringifyTagList(getSingletonSource(commandContext, dataProvider2), string -> string)
                                         )
                                     )
                                     .then(
                                         Commands.argument("sourcePath", NbtPathArgument.nbtPath())
                                             .executes(
-                                                context -> manipulateData(
-                                                    context,
+                                                commandContext -> manipulateData(
+                                                    commandContext,
                                                     dataProvider,
                                                     dataManipulator,
-                                                    stringifyTagList(resolveSourcePath(context, dataProvider2), tagString -> tagString)
+                                                    stringifyTagList(resolveSourcePath(commandContext, dataProvider2), string -> string)
                                                 )
                                             )
                                             .then(
                                                 Commands.argument("start", IntegerArgumentType.integer())
                                                     .executes(
-                                                        context -> manipulateData(
-                                                            context,
+                                                        commandContext -> manipulateData(
+                                                            commandContext,
                                                             dataProvider,
                                                             dataManipulator,
                                                             stringifyTagList(
-                                                                resolveSourcePath(context, dataProvider2),
-                                                                tagString -> substring(tagString, IntegerArgumentType.getInteger(context, "start"))
+                                                                resolveSourcePath(commandContext, dataProvider2),
+                                                                string -> substring(string, IntegerArgumentType.getInteger(commandContext, "start"))
                                                             )
                                                         )
                                                     )
                                                     .then(
                                                         Commands.argument("end", IntegerArgumentType.integer())
                                                             .executes(
-                                                                context -> manipulateData(
-                                                                    context,
+                                                                commandContext -> manipulateData(
+                                                                    commandContext,
                                                                     dataProvider,
                                                                     dataManipulator,
                                                                     stringifyTagList(
-                                                                        resolveSourcePath(context, dataProvider2),
-                                                                        tagString -> substring(
-                                                                            tagString,
-                                                                            IntegerArgumentType.getInteger(context, "start"),
-                                                                            IntegerArgumentType.getInteger(context, "end")
+                                                                        resolveSourcePath(commandContext, dataProvider2),
+                                                                        string -> substring(
+                                                                            string,
+                                                                            IntegerArgumentType.getInteger(commandContext, "start"),
+                                                                            IntegerArgumentType.getInteger(commandContext, "end")
                                                                         )
                                                                     )
                                                                 )
@@ -290,9 +300,9 @@ public class DataCommands {
 
                     decorator.accept(
                         argumentBuilder2,
-                        dataManipulator -> Commands.literal("value").then(Commands.argument("value", NbtTagArgument.nbtTag()).executes(context -> {
-                            List<Tag> list = Collections.singletonList(NbtTagArgument.getNbtTag(context, "value"));
-                            return manipulateData(context, dataProvider, dataManipulator, list);
+                        dataManipulator -> Commands.literal("value").then(Commands.argument("value", NbtTagArgument.nbtTag()).executes(commandContext -> {
+                            List<Tag> list = Collections.singletonList(NbtTagArgument.getNbtTag(commandContext, "value"));
+                            return manipulateData(commandContext, dataProvider, dataManipulator, list);
                         }))
                     );
                     return argumentBuilder.then(argumentBuilder2);

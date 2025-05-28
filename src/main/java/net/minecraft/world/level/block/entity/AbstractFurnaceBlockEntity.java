@@ -9,10 +9,8 @@ import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -37,6 +35,8 @@ import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer, RecipeCraftingHolder, StackedContentsCompatible {
@@ -115,27 +115,27 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    protected void loadAdditional(ValueInput valueInput) {
+        super.loadAdditional(valueInput);
         this.items = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
-        ContainerHelper.loadAllItems(tag, this.items, registries);
-        this.cookingTimer = tag.getShortOr("cooking_time_spent", (short)0);
-        this.cookingTotalTime = tag.getShortOr("cooking_total_time", (short)0);
-        this.litTimeRemaining = tag.getShortOr("lit_time_remaining", (short)0);
-        this.litTotalTime = tag.getShortOr("lit_total_time", (short)0);
+        ContainerHelper.loadAllItems(valueInput, this.items);
+        this.cookingTimer = valueInput.getShortOr("cooking_time_spent", (short)0);
+        this.cookingTotalTime = valueInput.getShortOr("cooking_total_time", (short)0);
+        this.litTimeRemaining = valueInput.getShortOr("lit_time_remaining", (short)0);
+        this.litTotalTime = valueInput.getShortOr("lit_total_time", (short)0);
         this.recipesUsed.clear();
-        this.recipesUsed.putAll(tag.read("RecipesUsed", RECIPES_USED_CODEC).orElse(Map.of()));
+        this.recipesUsed.putAll(valueInput.read("RecipesUsed", RECIPES_USED_CODEC).orElse(Map.of()));
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        tag.putShort("cooking_time_spent", (short)this.cookingTimer);
-        tag.putShort("cooking_total_time", (short)this.cookingTotalTime);
-        tag.putShort("lit_time_remaining", (short)this.litTimeRemaining);
-        tag.putShort("lit_total_time", (short)this.litTotalTime);
-        ContainerHelper.saveAllItems(tag, this.items, registries);
-        tag.store("RecipesUsed", RECIPES_USED_CODEC, this.recipesUsed);
+    protected void saveAdditional(ValueOutput valueOutput) {
+        super.saveAdditional(valueOutput);
+        valueOutput.putShort("cooking_time_spent", (short)this.cookingTimer);
+        valueOutput.putShort("cooking_total_time", (short)this.cookingTotalTime);
+        valueOutput.putShort("lit_time_remaining", (short)this.litTimeRemaining);
+        valueOutput.putShort("lit_total_time", (short)this.litTotalTime);
+        ContainerHelper.saveAllItems(valueOutput, this.items);
+        valueOutput.store("RecipesUsed", RECIPES_USED_CODEC, this.recipesUsed);
     }
 
     public static void serverTick(ServerLevel level, BlockPos pos, BlockState state, AbstractFurnaceBlockEntity furnace) {
@@ -348,7 +348,7 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
     }
 
     public void awardUsedRecipesAndPopExperience(ServerPlayer player) {
-        List<RecipeHolder<?>> list = this.getRecipesToAwardAndPopExperience(player.serverLevel(), player.position());
+        List<RecipeHolder<?>> list = this.getRecipesToAwardAndPopExperience(player.level(), player.position());
         player.awardRecipes(list);
 
         for (RecipeHolder<?> recipeHolder : list) {

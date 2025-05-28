@@ -11,7 +11,7 @@ import net.minecraft.world.level.GameRules;
 
 public class GameRuleCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext commandBuildContext) {
-        final LiteralArgumentBuilder<CommandSourceStack> literalArgumentBuilder = Commands.literal("gamerule").requires(source -> source.hasPermission(2));
+        final LiteralArgumentBuilder<CommandSourceStack> literalArgumentBuilder = Commands.literal("gamerule").requires(Commands.hasPermission(2));
         new GameRules(commandBuildContext.enabledFeatures())
             .visitGameRuleTypes(
                 new GameRules.GameRuleTypeVisitor() {

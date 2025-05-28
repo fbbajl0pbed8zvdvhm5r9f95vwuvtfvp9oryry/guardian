@@ -16,7 +16,6 @@ import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.util.TriState;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 
@@ -26,12 +25,8 @@ public abstract class RenderStateShard {
     protected final String name;
     private final Runnable setupState;
     private final Runnable clearState;
-    protected static final RenderStateShard.TextureStateShard BLOCK_SHEET_MIPPED = new RenderStateShard.TextureStateShard(
-        TextureAtlas.LOCATION_BLOCKS, TriState.FALSE, true
-    );
-    protected static final RenderStateShard.TextureStateShard BLOCK_SHEET = new RenderStateShard.TextureStateShard(
-        TextureAtlas.LOCATION_BLOCKS, TriState.FALSE, false
-    );
+    protected static final RenderStateShard.TextureStateShard BLOCK_SHEET_MIPPED = new RenderStateShard.TextureStateShard(TextureAtlas.LOCATION_BLOCKS, true);
+    protected static final RenderStateShard.TextureStateShard BLOCK_SHEET = new RenderStateShard.TextureStateShard(TextureAtlas.LOCATION_BLOCKS, false);
     protected static final RenderStateShard.EmptyTextureStateShard NO_TEXTURE = new RenderStateShard.EmptyTextureStateShard();
     protected static final RenderStateShard.TexturingStateShard DEFAULT_TEXTURING = new RenderStateShard.TexturingStateShard(
         "default_texturing", () -> {}, () -> {}
@@ -216,8 +211,8 @@ public abstract class RenderStateShard {
                     RenderStateShard.MultiTextureStateShard.Entry entry = entries.get(i);
                     TextureManager textureManager = Minecraft.getInstance().getTextureManager();
                     AbstractTexture abstractTexture = textureManager.getTexture(entry.id);
-                    abstractTexture.setFilter(entry.blur, entry.mipmap);
-                    RenderSystem.setShaderTexture(i, abstractTexture.getTexture());
+                    abstractTexture.setUseMipmaps(entry.mipmap);
+                    RenderSystem.setShaderTexture(i, abstractTexture.getTextureView());
                 }
             }, () -> {});
             this.cutoutTexture = entries.isEmpty() ? Optional.empty() : Optional.of(entries.getFirst().id);
@@ -236,8 +231,8 @@ public abstract class RenderStateShard {
         public static final class Builder {
             private final ImmutableList.Builder<RenderStateShard.MultiTextureStateShard.Entry> builder = new ImmutableList.Builder<>();
 
-            public RenderStateShard.MultiTextureStateShard.Builder add(ResourceLocation texture, boolean blur, boolean mipmap) {
-                this.builder.add(new RenderStateShard.MultiTextureStateShard.Entry(texture, blur, mipmap));
+            public RenderStateShard.MultiTextureStateShard.Builder add(ResourceLocation resourceLocation, boolean bl) {
+                this.builder.add(new RenderStateShard.MultiTextureStateShard.Entry(resourceLocation, bl));
                 return this;
             }
 
@@ -247,7 +242,7 @@ public abstract class RenderStateShard {
         }
 
         @Environment(EnvType.CLIENT)
-        record Entry(ResourceLocation id, boolean blur, boolean mipmap) {
+        record Entry(ResourceLocation id, boolean mipmap) {
         }
     }
 
@@ -290,24 +285,22 @@ public abstract class RenderStateShard {
     @Environment(EnvType.CLIENT)
     protected static class TextureStateShard extends RenderStateShard.EmptyTextureStateShard {
         private final Optional<ResourceLocation> texture;
-        private final TriState blur;
         private final boolean mipmap;
 
-        public TextureStateShard(ResourceLocation texture, TriState blur, boolean mipmap) {
+        public TextureStateShard(ResourceLocation resourceLocation, boolean bl) {
             super(() -> {
                 TextureManager textureManager = Minecraft.getInstance().getTextureManager();
-                AbstractTexture abstractTexture = textureManager.getTexture(texture);
-                abstractTexture.setFilter(blur, mipmap);
-                RenderSystem.setShaderTexture(0, abstractTexture.getTexture());
+                AbstractTexture abstractTexture = textureManager.getTexture(resourceLocation);
+                abstractTexture.setUseMipmaps(bl);
+                RenderSystem.setShaderTexture(0, abstractTexture.getTextureView());
             }, () -> {});
-            this.texture = Optional.of(texture);
-            this.blur = blur;
-            this.mipmap = mipmap;
+            this.texture = Optional.of(resourceLocation);
+            this.mipmap = bl;
         }
 
         @Override
         public String toString() {
-            return this.name + "[" + this.texture + "(blur=" + this.blur + ", mipmap=" + this.mipmap + ")]";
+            return this.name + "[" + this.texture + "(mipmap=" + this.mipmap + ")]";
         }
 
         @Override

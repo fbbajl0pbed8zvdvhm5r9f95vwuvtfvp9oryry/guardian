@@ -12,10 +12,10 @@ public class TimeCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("time")
-                .requires(source -> source.hasPermission(2))
+                .requires(Commands.hasPermission(2))
                 .then(
                     Commands.literal("set")
-                        .then(Commands.literal("day").executes(context -> setTime(context.getSource(), 1000)))
+                        .then(Commands.literal("day").executes(commandContext -> setTime(commandContext.getSource(), 1000)))
                         .then(Commands.literal("noon").executes(context -> setTime(context.getSource(), 6000)))
                         .then(Commands.literal("night").executes(context -> setTime(context.getSource(), 13000)))
                         .then(Commands.literal("midnight").executes(context -> setTime(context.getSource(), 18000)))

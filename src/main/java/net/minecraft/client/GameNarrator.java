@@ -25,43 +25,48 @@ public class GameNarrator {
         this.minecraft = minecraft;
     }
 
-    public void sayChat(Component message) {
+    public void sayChatQueued(Component component) {
         if (this.getStatus().shouldNarrateChat()) {
-            String string = message.getString();
+            this.narrateNotInterruptingMessage(component);
+        }
+    }
+
+    public void saySystemChatQueued(Component component) {
+        if (this.getStatus().shouldNarrateSystemOrChat()) {
+            this.narrateNotInterruptingMessage(component);
+        }
+    }
+
+    public void saySystemQueued(Component component) {
+        if (this.getStatus().shouldNarrateSystem()) {
+            this.narrateNotInterruptingMessage(component);
+        }
+    }
+
+    private void narrateNotInterruptingMessage(Component component) {
+        String string = component.getString();
+        if (!string.isEmpty()) {
             this.logNarratedMessage(string);
             this.narrateMessage(string, false);
         }
     }
 
-    public void say(Component message) {
-        String string = message.getString();
+    public void saySystemNow(Component component) {
+        this.saySystemNow(component.getString());
+    }
+
+    public void saySystemNow(String string) {
         if (this.getStatus().shouldNarrateSystem() && !string.isEmpty()) {
             this.logNarratedMessage(string);
-            this.narrateMessage(string, false);
-        }
-    }
-
-    public void sayNow(Component message) {
-        this.sayNow(message.getString());
-    }
-
-    public void sayNow(String message) {
-        if (this.getStatus().shouldNarrateSystem() && !message.isEmpty()) {
-            this.logNarratedMessage(message);
             if (this.narrator.active()) {
                 this.narrator.clear();
-                this.narrateMessage(message, true);
+                this.narrateMessage(string, true);
             }
         }
     }
 
     private void narrateMessage(String message, boolean interrupt) {
-        this.narrator
-            .say(
-                message,
-                interrupt,
-                this.minecraft.options.getSoundSourceVolume(SoundSource.VOICE) * this.minecraft.options.getSoundSourceVolume(SoundSource.MASTER)
-            );
+        this.narrator.say(message, interrupt, this.minecraft.options.getFinalSoundSourceVolume(SoundSource.VOICE));
     }
 
     private NarratorStatus getStatus() {

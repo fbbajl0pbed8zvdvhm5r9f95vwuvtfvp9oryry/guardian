@@ -6,9 +6,8 @@ import javax.annotation.Nullable;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -17,13 +16,13 @@ import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerEntity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySelector;
@@ -45,6 +44,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -216,11 +219,15 @@ public class FallingBlockEntity extends Entity {
                                     if (this.blockData != null && this.blockState.hasBlockEntity()) {
                                         BlockEntity blockEntity = this.level().getBlockEntity(blockPos);
                                         if (blockEntity != null) {
-                                            CompoundTag compoundTag = blockEntity.saveWithoutMetadata(this.level().registryAccess());
-                                            this.blockData.forEach((string, tag) -> compoundTag.put(string, tag.copy()));
-
-                                            try {
-                                                blockEntity.loadWithComponents(compoundTag, this.level().registryAccess());
+                                            try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(
+                                                    blockEntity.problemPath(), LOGGER
+                                                )) {
+                                                RegistryAccess registryAccess = this.level().registryAccess();
+                                                TagValueOutput tagValueOutput = TagValueOutput.createWithContext(scopedCollector, registryAccess);
+                                                blockEntity.saveWithoutMetadata(tagValueOutput);
+                                                CompoundTag compoundTag = tagValueOutput.buildResult();
+                                                this.blockData.forEach((string, tag) -> compoundTag.put(string, tag.copy()));
+                                                blockEntity.loadWithComponents(TagValueInput.create(scopedCollector, registryAccess, compoundTag));
                                             } catch (Exception exception) {
                                                 LOGGER.error("Failed to load block entity from falling block", exception);
                                             }
@@ -289,36 +296,31 @@ public class FallingBlockEntity extends Entity {
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compound) {
-        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        compound.store("BlockState", BlockState.CODEC, registryOps, this.blockState);
-        compound.putInt("Time", this.time);
-        compound.putBoolean("DropItem", this.dropItem);
-        compound.putBoolean("HurtEntities", this.hurtEntities);
-        compound.putFloat("FallHurtAmount", this.fallDamagePerDistance);
-        compound.putInt("FallHurtMax", this.fallDamageMax);
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        valueOutput.store("BlockState", BlockState.CODEC, this.blockState);
+        valueOutput.putInt("Time", this.time);
+        valueOutput.putBoolean("DropItem", this.dropItem);
+        valueOutput.putBoolean("HurtEntities", this.hurtEntities);
+        valueOutput.putFloat("FallHurtAmount", this.fallDamagePerDistance);
+        valueOutput.putInt("FallHurtMax", this.fallDamageMax);
         if (this.blockData != null) {
-            compound.put("TileEntityData", this.blockData);
+            valueOutput.store("TileEntityData", CompoundTag.CODEC, this.blockData);
         }
 
-        compound.putBoolean("CancelDrop", this.cancelDrop);
+        valueOutput.putBoolean("CancelDrop", this.cancelDrop);
     }
 
-    /**
-     * (abstract) Protected helper method to read subclass entity data from NBT.
-     */
     @Override
-    protected void readAdditionalSaveData(CompoundTag compound) {
-        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        this.blockState = compound.read("BlockState", BlockState.CODEC, registryOps).orElse(DEFAULT_BLOCK_STATE);
-        this.time = compound.getIntOr("Time", 0);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        this.blockState = valueInput.read("BlockState", BlockState.CODEC).orElse(DEFAULT_BLOCK_STATE);
+        this.time = valueInput.getIntOr("Time", 0);
         boolean bl = this.blockState.is(BlockTags.ANVIL);
-        this.hurtEntities = compound.getBooleanOr("HurtEntities", bl);
-        this.fallDamagePerDistance = compound.getFloatOr("FallHurtAmount", 0.0F);
-        this.fallDamageMax = compound.getIntOr("FallHurtMax", 40);
-        this.dropItem = compound.getBooleanOr("DropItem", true);
-        this.blockData = compound.getCompound("TileEntityData").map(CompoundTag::copy).orElse(null);
-        this.cancelDrop = compound.getBooleanOr("CancelDrop", false);
+        this.hurtEntities = valueInput.getBooleanOr("HurtEntities", bl);
+        this.fallDamagePerDistance = valueInput.getFloatOr("FallHurtAmount", 0.0F);
+        this.fallDamageMax = valueInput.getIntOr("FallHurtMax", 40);
+        this.dropItem = valueInput.getBooleanOr("DropItem", true);
+        this.blockData = valueInput.read("TileEntityData", CompoundTag.CODEC).orElse(null);
+        this.cancelDrop = valueInput.getBooleanOr("CancelDrop", false);
     }
 
     public void setHurtsEntities(float fallDamagePerDistance, int fallDamageMax) {

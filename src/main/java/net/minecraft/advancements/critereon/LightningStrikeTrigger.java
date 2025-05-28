@@ -51,8 +51,8 @@ public class LightningStrikeTrigger extends SimpleCriterionTrigger<LightningStri
         @Override
         public void validate(CriterionValidator validator) {
             SimpleCriterionTrigger.SimpleInstance.super.validate(validator);
-            validator.validateEntity(this.lightning, ".lightning");
-            validator.validateEntity(this.bystander, ".bystander");
+            validator.validateEntity(this.lightning, "lightning");
+            validator.validateEntity(this.bystander, "bystander");
         }
     }
 }

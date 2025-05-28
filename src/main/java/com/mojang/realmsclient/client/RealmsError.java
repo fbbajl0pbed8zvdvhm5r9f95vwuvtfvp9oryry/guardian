@@ -2,7 +2,6 @@ package com.mojang.realmsclient.client;
 
 import com.google.common.base.Strings;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.exception.RealmsHttpException;
 import java.util.Locale;
@@ -12,6 +11,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.GsonHelper;
+import net.minecraft.util.LenientJsonParser;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -35,7 +35,7 @@ public interface RealmsError {
         }
 
         try {
-            JsonObject jsonObject = JsonParser.parseString(payload).getAsJsonObject();
+            JsonObject jsonObject = LenientJsonParser.parse(payload).getAsJsonObject();
             String string = GsonHelper.getAsString(jsonObject, "reason", null);
             String string2 = GsonHelper.getAsString(jsonObject, "errorMsg", null);
             int i = GsonHelper.getAsInt(jsonObject, "errorCode", -1);
@@ -73,9 +73,15 @@ public interface RealmsError {
     record CustomError(int httpCode, @Nullable Component payload) implements RealmsError {
         public static final RealmsError.CustomError SERVICE_BUSY = new RealmsError.CustomError(429, Component.translatable("mco.errorMessage.serviceBusy"));
         public static final Component RETRY_MESSAGE = Component.translatable("mco.errorMessage.retry");
+        public static final String BODY_TAG = "<body>";
+        public static final String CLOSING_BODY_TAG = "</body>";
 
         public static RealmsError.CustomError unknownCompatibilityResponse(String payload) {
             return new RealmsError.CustomError(500, Component.translatable("mco.errorMessage.realmsService.unknownCompatibility", payload));
+        }
+
+        public static RealmsError.CustomError configurationError() {
+            return new RealmsError.CustomError(500, Component.translatable("mco.errorMessage.realmsService.configurationError"));
         }
 
         public static RealmsError.CustomError connectivityError(RealmsHttpException payload) {
@@ -88,6 +94,17 @@ public interface RealmsError {
 
         public static RealmsError.CustomError noPayload(int httpCode) {
             return new RealmsError.CustomError(httpCode, null);
+        }
+
+        public static RealmsError.CustomError htmlPayload(int i, String string) {
+            int j = string.indexOf("<body>");
+            int k = string.indexOf("</body>");
+            if (j >= 0 && k > j) {
+                return new RealmsError.CustomError(i, Component.literal(string.substring(j + "<body>".length(), k).trim()));
+            }
+
+            LOGGER.error("Got an error with an unreadable html body {}", string);
+            return new RealmsError.CustomError(i, null);
         }
 
         @Override

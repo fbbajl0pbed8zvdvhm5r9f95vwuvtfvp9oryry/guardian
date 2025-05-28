@@ -13,9 +13,11 @@ public class CompileTaskDynamicQueue {
     private static final int MAX_RECOMPILE_QUOTA = 2;
     private int recompileQuota = 2;
     private final List<SectionRenderDispatcher.RenderSection.CompileTask> tasks = new ObjectArrayList<>();
+    private volatile int size = 0;
 
     public synchronized void add(SectionRenderDispatcher.RenderSection.CompileTask task) {
         this.tasks.add(task);
+        this.size++;
     }
 
     @Nullable
@@ -57,12 +59,17 @@ public class CompileTaskDynamicQueue {
     }
 
     public int size() {
-        return this.tasks.size();
+        return this.size;
     }
 
     @Nullable
     private SectionRenderDispatcher.RenderSection.CompileTask removeTaskByIndex(int index) {
-        return index >= 0 ? this.tasks.remove(index) : null;
+        if (index >= 0) {
+            this.size--;
+            return this.tasks.remove(index);
+        } else {
+            return null;
+        }
     }
 
     public synchronized void clear() {
@@ -71,6 +78,7 @@ public class CompileTaskDynamicQueue {
         }
 
         this.tasks.clear();
+        this.size = 0;
     }
 }
 

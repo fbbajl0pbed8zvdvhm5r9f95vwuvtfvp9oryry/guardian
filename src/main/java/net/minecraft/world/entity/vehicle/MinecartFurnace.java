@@ -2,7 +2,6 @@ package net.minecraft.world.entity.vehicle;
 
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -19,6 +18,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FurnaceBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 public class MinecartFurnace extends AbstractMinecart {
@@ -123,23 +124,20 @@ public class MinecartFurnace extends AbstractMinecart {
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compound) {
-        super.addAdditionalSaveData(compound);
-        compound.putDouble("PushX", this.push.x);
-        compound.putDouble("PushZ", this.push.z);
-        compound.putShort("Fuel", (short)this.fuel);
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.putDouble("PushX", this.push.x);
+        valueOutput.putDouble("PushZ", this.push.z);
+        valueOutput.putShort("Fuel", (short)this.fuel);
     }
 
-    /**
-     * (abstract) Protected helper method to read subclass entity data from NBT.
-     */
     @Override
-    protected void readAdditionalSaveData(CompoundTag compound) {
-        super.readAdditionalSaveData(compound);
-        double d = compound.getDoubleOr("PushX", DEFAULT_PUSH.x);
-        double e = compound.getDoubleOr("PushZ", DEFAULT_PUSH.z);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        double d = valueInput.getDoubleOr("PushX", DEFAULT_PUSH.x);
+        double e = valueInput.getDoubleOr("PushZ", DEFAULT_PUSH.z);
         this.push = new Vec3(d, 0.0, e);
-        this.fuel = compound.getShortOr("Fuel", (short)0);
+        this.fuel = valueInput.getShortOr("Fuel", (short)0);
     }
 
     protected boolean hasFuel() {

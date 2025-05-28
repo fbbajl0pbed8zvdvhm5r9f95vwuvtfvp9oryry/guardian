@@ -4,19 +4,15 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.AbstractSkullBlock;
 
 @Environment(EnvType.CLIENT)
 public class ItemModelResolver {
@@ -46,22 +42,12 @@ public class ItemModelResolver {
         }
     }
 
-    private static void fixupSkullProfile(ItemStack stack) {
-        if (stack.getItem() instanceof BlockItem blockItem && blockItem.getBlock() instanceof AbstractSkullBlock) {
-            ResolvableProfile resolvableProfile = stack.get(DataComponents.PROFILE);
-            if (resolvableProfile != null && !resolvableProfile.isResolved()) {
-                stack.remove(DataComponents.PROFILE);
-                resolvableProfile.resolve().thenAcceptAsync(profile -> stack.set(DataComponents.PROFILE, profile), Minecraft.getInstance());
-            }
-        }
-    }
-
     public void appendItemLayers(
         ItemStackRenderState renderState, ItemStack stack, ItemDisplayContext displayContext, @Nullable Level level, @Nullable LivingEntity entity, int seed
     ) {
-        fixupSkullProfile(stack);
         ResourceLocation resourceLocation = stack.get(DataComponents.ITEM_MODEL);
         if (resourceLocation != null) {
+            renderState.setOversizedInGui(this.clientProperties.apply(resourceLocation).oversizedInGui());
             this.modelGetter
                 .apply(resourceLocation)
                 .update(renderState, stack, this, displayContext, level instanceof ClientLevel clientLevel ? clientLevel : null, entity, seed);

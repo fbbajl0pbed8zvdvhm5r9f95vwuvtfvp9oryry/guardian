@@ -7,7 +7,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBossEventPacket;
 import net.minecraft.resources.ResourceLocation;
@@ -59,6 +59,7 @@ public class BossHealthOverlay {
 
     public void render(GuiGraphics guiGraphics) {
         if (!this.events.isEmpty()) {
+            guiGraphics.nextStratum();
             ProfilerFiller profilerFiller = Profiler.get();
             profilerFiller.push("bossHealth");
             int i = guiGraphics.guiWidth();
@@ -72,7 +73,7 @@ public class BossHealthOverlay {
                 int m = this.minecraft.font.width(component);
                 int n = i / 2 - m / 2;
                 int o = l - 9;
-                guiGraphics.drawString(this.minecraft.font, component, n, o, 16777215);
+                guiGraphics.drawString(this.minecraft.font, component, n, o, -1);
                 j += 10 + 9;
                 if (j >= guiGraphics.guiHeight() / 3) {
                     break;
@@ -100,9 +101,9 @@ public class BossHealthOverlay {
         ResourceLocation[] barProgressSprites,
         ResourceLocation[] overlayProgressSprites
     ) {
-        guiGraphics.blitSprite(RenderType::guiTextured, barProgressSprites[bossEvent.getColor().ordinal()], 182, 5, 0, 0, x, y, progress, 5);
+        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, barProgressSprites[bossEvent.getColor().ordinal()], 182, 5, 0, 0, x, y, progress, 5);
         if (bossEvent.getOverlay() != BossEvent.BossBarOverlay.PROGRESS) {
-            guiGraphics.blitSprite(RenderType::guiTextured, overlayProgressSprites[bossEvent.getOverlay().ordinal() - 1], 182, 5, 0, 0, x, y, progress, 5);
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, overlayProgressSprites[bossEvent.getOverlay().ordinal() - 1], 182, 5, 0, 0, x, y, progress, 5);
         }
     }
 

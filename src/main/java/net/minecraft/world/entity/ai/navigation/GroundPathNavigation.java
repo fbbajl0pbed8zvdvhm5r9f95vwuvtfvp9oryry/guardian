@@ -137,16 +137,17 @@ public class GroundPathNavigation extends PathNavigation {
         }
     }
 
+    @Override
+    public boolean canNavigateGround() {
+        return true;
+    }
+
     protected boolean hasValidPathType(PathType pathType) {
         if (pathType == PathType.WATER) {
             return false;
         } else {
             return pathType == PathType.LAVA ? false : pathType != PathType.OPEN;
         }
-    }
-
-    public void setCanOpenDoors(boolean canOpenDoors) {
-        this.nodeEvaluator.setCanOpenDoors(canOpenDoors);
     }
 
     public void setAvoidSun(boolean avoidSun) {

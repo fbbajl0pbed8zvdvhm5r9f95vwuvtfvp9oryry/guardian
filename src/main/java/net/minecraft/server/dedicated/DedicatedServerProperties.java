@@ -23,12 +23,14 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
+import net.minecraft.util.StrictJsonParser;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.DataPackConfig;
 import net.minecraft.world.level.GameType;
@@ -140,7 +142,11 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
     private static Component parseResourcePackPrompt(String json) {
         if (!Strings.isNullOrEmpty(json)) {
             try {
-                return Component.Serializer.fromJson(json, RegistryAccess.EMPTY);
+                JsonElement jsonElement = StrictJsonParser.parse(json);
+                return ComponentSerialization.CODEC
+                    .parse(RegistryAccess.EMPTY.createSerializationContext(JsonOps.INSTANCE), jsonElement)
+                    .resultOrPartial(string2 -> LOGGER.warn("Failed to parse resource pack prompt '{}': {}", json, string2))
+                    .orElse(null);
             } catch (Exception exception) {
                 LOGGER.warn("Failed to parse resource pack prompt '{}'", json, exception);
             }

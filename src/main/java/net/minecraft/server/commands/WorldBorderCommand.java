@@ -47,15 +47,16 @@ public class WorldBorderCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("worldborder")
-                .requires(source -> source.hasPermission(2))
+                .requires(Commands.hasPermission(2))
                 .then(
                     Commands.literal("add")
                         .then(
                             Commands.argument("distance", DoubleArgumentType.doubleArg(-5.999997E7F, 5.999997E7F))
                                 .executes(
-                                    context -> setSize(
-                                        context.getSource(),
-                                        context.getSource().getLevel().getWorldBorder().getSize() + DoubleArgumentType.getDouble(context, "distance"),
+                                    commandContext -> setSize(
+                                        commandContext.getSource(),
+                                        commandContext.getSource().getLevel().getWorldBorder().getSize()
+                                            + DoubleArgumentType.getDouble(commandContext, "distance"),
                                         0L
                                     )
                                 )

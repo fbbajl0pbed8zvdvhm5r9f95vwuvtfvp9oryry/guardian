@@ -57,7 +57,8 @@ public class VideoSettingsScreen extends OptionsSubScreen {
             options.glintSpeed(),
             options.glintStrength(),
             options.menuBackgroundBlurriness(),
-            options.bobView()
+            options.bobView(),
+            options.cloudRange()
         };
     }
 

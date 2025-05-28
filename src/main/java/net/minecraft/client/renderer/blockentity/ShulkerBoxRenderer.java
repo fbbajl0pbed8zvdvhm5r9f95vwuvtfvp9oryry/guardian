@@ -2,6 +2,7 @@ package net.minecraft.client.renderer.blockentity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.Model;
@@ -17,6 +18,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
 import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class ShulkerBoxRenderer implements BlockEntityRenderer<ShulkerBoxBlockEntity> {
@@ -48,16 +50,26 @@ public class ShulkerBoxRenderer implements BlockEntityRenderer<ShulkerBoxBlockEn
         PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay, Direction facing, float progress, Material material
     ) {
         poseStack.pushPose();
-        poseStack.translate(0.5F, 0.5F, 0.5F);
-        float f = 0.9995F;
-        poseStack.scale(0.9995F, 0.9995F, 0.9995F);
-        poseStack.mulPose(facing.getRotation());
-        poseStack.scale(1.0F, -1.0F, -1.0F);
-        poseStack.translate(0.0F, -1.0F, 0.0F);
-        this.model.animate(progress);
+        this.prepareModel(poseStack, facing, progress);
         VertexConsumer vertexConsumer = material.buffer(bufferSource, this.model::renderType);
         this.model.renderToBuffer(poseStack, vertexConsumer, packedLight, packedOverlay);
         poseStack.popPose();
+    }
+
+    private void prepareModel(PoseStack poseStack, Direction direction, float f) {
+        poseStack.translate(0.5F, 0.5F, 0.5F);
+        float g = 0.9995F;
+        poseStack.scale(0.9995F, 0.9995F, 0.9995F);
+        poseStack.mulPose(direction.getRotation());
+        poseStack.scale(1.0F, -1.0F, -1.0F);
+        poseStack.translate(0.0F, -1.0F, 0.0F);
+        this.model.animate(f);
+    }
+
+    public void getExtents(Direction direction, float f, Set<Vector3f> set) {
+        PoseStack poseStack = new PoseStack();
+        this.prepareModel(poseStack, direction, f);
+        this.model.root().getExtentsForGui(poseStack, set);
     }
 
     @Environment(EnvType.CLIENT)

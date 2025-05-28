@@ -11,14 +11,16 @@ import net.minecraft.world.level.NaturalSpawner;
 
 public class DebugMobSpawningCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        LiteralArgumentBuilder<CommandSourceStack> literalArgumentBuilder = Commands.literal("debugmobspawning").requires(source -> source.hasPermission(2));
+        LiteralArgumentBuilder<CommandSourceStack> literalArgumentBuilder = Commands.literal("debugmobspawning").requires(Commands.hasPermission(2));
 
         for (MobCategory mobCategory : MobCategory.values()) {
             literalArgumentBuilder.then(
                 Commands.literal(mobCategory.getName())
                     .then(
                         Commands.argument("at", BlockPosArgument.blockPos())
-                            .executes(context -> spawnMobs(context.getSource(), mobCategory, BlockPosArgument.getLoadedBlockPos(context, "at")))
+                            .executes(
+                                commandContext -> spawnMobs(commandContext.getSource(), mobCategory, BlockPosArgument.getLoadedBlockPos(commandContext, "at"))
+                            )
                     )
             );
         }

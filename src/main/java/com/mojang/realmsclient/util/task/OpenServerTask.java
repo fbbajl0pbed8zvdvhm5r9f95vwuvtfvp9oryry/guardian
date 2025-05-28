@@ -5,7 +5,7 @@ import com.mojang.realmsclient.RealmsMainScreen;
 import com.mojang.realmsclient.client.RealmsClient;
 import com.mojang.realmsclient.dto.RealmsServer;
 import com.mojang.realmsclient.exception.RetryCallException;
-import com.mojang.realmsclient.gui.screens.RealmsConfigureWorldScreen;
+import com.mojang.realmsclient.gui.screens.configuration.RealmsConfigureWorldScreen;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -42,8 +42,8 @@ public class OpenServerTask extends LongRunningTask {
                 boolean bl = realmsClient.open(this.serverData.id);
                 if (bl) {
                     this.minecraft.execute(() -> {
-                        if (this.returnScreen instanceof RealmsConfigureWorldScreen) {
-                            ((RealmsConfigureWorldScreen)this.returnScreen).stateChanged();
+                        if (this.returnScreen instanceof RealmsConfigureWorldScreen realmsConfigureWorldScreen) {
+                            realmsConfigureWorldScreen.stateChanged();
                         }
 
                         this.serverData.state = RealmsServer.State.OPEN;

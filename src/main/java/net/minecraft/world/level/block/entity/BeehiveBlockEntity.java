@@ -1,6 +1,7 @@
 package net.minecraft.world.level.block.entity;
 
 import com.google.common.collect.Lists;
+import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
@@ -10,7 +11,6 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
@@ -23,6 +23,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -37,21 +38,25 @@ import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.FireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import org.slf4j.Logger;
 
 public class BeehiveBlockEntity extends BlockEntity {
+    static final Logger LOGGER = LogUtils.getLogger();
     private static final String TAG_FLOWER_POS = "flower_pos";
     private static final String BEES = "bees";
     static final List<String> IGNORED_BEE_TAGS = Arrays.asList(
         "Air",
         "drop_chances",
-        "ArmorItems",
+        "equipment",
         "Brain",
         "CanPickUpLoot",
         "DeathTime",
         "fall_distance",
         "FallFlying",
         "Fire",
-        "HandItems",
         "HurtByTimestamp",
         "HurtTime",
         "LeftHanded",
@@ -61,9 +66,7 @@ public class BeehiveBlockEntity extends BlockEntity {
         "PortalCooldown",
         "Pos",
         "Rotation",
-        "SleepingX",
-        "SleepingY",
-        "SleepingZ",
+        "sleeping_pos",
         "CannotEnterHiveTicks",
         "TicksSincePollination",
         "CropsGrownSincePollination",
@@ -280,18 +283,18 @@ public class BeehiveBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    protected void loadAdditional(ValueInput valueInput) {
+        super.loadAdditional(valueInput);
         this.stored.clear();
-        tag.read("bees", BeehiveBlockEntity.Occupant.LIST_CODEC).orElse(List.of()).forEach(this::storeBee);
-        this.savedFlowerPos = tag.read("flower_pos", BlockPos.CODEC).orElse(null);
+        valueInput.read("bees", BeehiveBlockEntity.Occupant.LIST_CODEC).orElse(List.of()).forEach(this::storeBee);
+        this.savedFlowerPos = valueInput.read("flower_pos", BlockPos.CODEC).orElse(null);
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        tag.store("bees", BeehiveBlockEntity.Occupant.LIST_CODEC, this.getBees());
-        tag.storeNullable("flower_pos", BlockPos.CODEC, this.savedFlowerPos);
+    protected void saveAdditional(ValueOutput valueOutput) {
+        super.saveAdditional(valueOutput);
+        valueOutput.store("bees", BeehiveBlockEntity.Occupant.LIST_CODEC, this.getBees());
+        valueOutput.storeNullable("flower_pos", BlockPos.CODEC, this.savedFlowerPos);
     }
 
     @Override
@@ -309,9 +312,9 @@ public class BeehiveBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void removeComponentsFromTag(CompoundTag tag) {
-        super.removeComponentsFromTag(tag);
-        tag.remove("bees");
+    public void removeComponentsFromTag(ValueOutput valueOutput) {
+        super.removeComponentsFromTag(valueOutput);
+        valueOutput.discard("bees");
     }
 
     private List<BeehiveBlockEntity.Occupant> getBees() {
@@ -367,11 +370,14 @@ public class BeehiveBlockEntity extends BlockEntity {
         );
 
         public static BeehiveBlockEntity.Occupant of(Entity entity) {
-            CompoundTag compoundTag = new CompoundTag();
-            entity.save(compoundTag);
-            BeehiveBlockEntity.IGNORED_BEE_TAGS.forEach(compoundTag::remove);
-            boolean bl = compoundTag.getBooleanOr("HasNectar", false);
-            return new BeehiveBlockEntity.Occupant(CustomData.of(compoundTag), 0, bl ? 2400 : 600);
+            try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(entity.problemPath(), BeehiveBlockEntity.LOGGER)) {
+                TagValueOutput tagValueOutput = TagValueOutput.createWithContext(scopedCollector, entity.registryAccess());
+                entity.save(tagValueOutput);
+                BeehiveBlockEntity.IGNORED_BEE_TAGS.forEach(tagValueOutput::discard);
+                CompoundTag compoundTag = tagValueOutput.buildResult();
+                boolean bl = compoundTag.getBooleanOr("HasNectar", false);
+                return new BeehiveBlockEntity.Occupant(CustomData.of(compoundTag), 0, bl ? 2400 : 600);
+            }
         }
 
         public static BeehiveBlockEntity.Occupant create(int ticksInHive) {

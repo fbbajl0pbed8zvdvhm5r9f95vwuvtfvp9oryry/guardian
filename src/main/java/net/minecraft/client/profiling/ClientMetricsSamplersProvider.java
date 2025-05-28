@@ -46,7 +46,7 @@ public class ClientMetricsSamplersProvider implements MetricsSamplerProvider {
         this.samplers
             .add(
                 MetricSampler.create(
-                    "toBatchCount", MetricCategory.CHUNK_RENDERING_DISPATCHING, sectionRenderDispatcher, SectionRenderDispatcher::getToBatchCount
+                    "compileQueueSize", MetricCategory.CHUNK_RENDERING_DISPATCHING, sectionRenderDispatcher, SectionRenderDispatcher::getCompileQueueSize
                 )
             );
         if (TimerQuery.getInstance().isPresent()) {

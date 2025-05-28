@@ -35,8 +35,8 @@ public class PerfCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("perf")
-                .requires(source -> source.hasPermission(4))
-                .then(Commands.literal("start").executes(context -> startProfilingDedicatedServer(context.getSource())))
+                .requires(Commands.hasPermission(4))
+                .then(Commands.literal("start").executes(commandContext -> startProfilingDedicatedServer(commandContext.getSource())))
                 .then(Commands.literal("stop").executes(context -> stopProfilingDedicatedServer(context.getSource())))
         );
     }
@@ -47,8 +47,8 @@ public class PerfCommand {
             throw ERROR_ALREADY_RUNNING.create();
         }
 
-        Consumer<ProfileResults> consumer = results -> whenStopped(source, results);
-        Consumer<Path> consumer2 = dumpPath -> saveResults(source, dumpPath, minecraftServer);
+        Consumer<ProfileResults> consumer = profileResults -> whenStopped(source, profileResults);
+        Consumer<Path> consumer2 = path -> saveResults(source, path, minecraftServer);
         minecraftServer.startRecordingMetrics(consumer, consumer2);
         source.sendSuccess(() -> Component.translatable("commands.perf.started"), false);
         return 0;
@@ -66,7 +66,7 @@ public class PerfCommand {
 
     private static void saveResults(CommandSourceStack source, Path path, MinecraftServer server) {
         String string = String.format(
-            Locale.ROOT, "%s-%s-%s", Util.getFilenameFormattedDateTime(), server.getWorldData().getLevelName(), SharedConstants.getCurrentVersion().getId()
+            Locale.ROOT, "%s-%s-%s", Util.getFilenameFormattedDateTime(), server.getWorldData().getLevelName(), SharedConstants.getCurrentVersion().id()
         );
 
         String string2;

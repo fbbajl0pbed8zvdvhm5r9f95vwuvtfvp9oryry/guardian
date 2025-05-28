@@ -25,8 +25,8 @@ public class PublishCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("publish")
-                .requires(source -> source.hasPermission(4))
-                .executes(context -> publish(context.getSource(), HttpUtil.getAvailablePort(), false, null))
+                .requires(Commands.hasPermission(4))
+                .executes(commandContext -> publish(commandContext.getSource(), HttpUtil.getAvailablePort(), false, null))
                 .then(
                     Commands.argument("allowCommands", BoolArgumentType.bool())
                         .executes(

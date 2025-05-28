@@ -25,12 +25,12 @@ public class TitleCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("title")
-                .requires(source -> source.hasPermission(2))
+                .requires(Commands.hasPermission(2))
                 .then(
                     Commands.argument("targets", EntityArgument.players())
                         .then(
                             Commands.literal("clear")
-                                .executes(contextx -> clearTitle((CommandSourceStack)contextx.getSource(), EntityArgument.getPlayers(contextx, "targets")))
+                                .executes(commandContext -> clearTitle(commandContext.getSource(), EntityArgument.getPlayers(commandContext, "targets")))
                         )
                         .then(
                             Commands.literal("reset")

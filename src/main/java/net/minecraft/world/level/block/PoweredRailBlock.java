@@ -148,120 +148,16 @@ public class PoweredRailBlock extends BaseRailBlock {
 
     @Override
     protected BlockState rotate(BlockState state, Rotation rot) {
-        switch (rot) {
-            case CLOCKWISE_180:
-                switch ((RailShape)state.getValue(SHAPE)) {
-                    case ASCENDING_EAST:
-                        return state.setValue(SHAPE, RailShape.ASCENDING_WEST);
-                    case ASCENDING_WEST:
-                        return state.setValue(SHAPE, RailShape.ASCENDING_EAST);
-                    case ASCENDING_NORTH:
-                        return state.setValue(SHAPE, RailShape.ASCENDING_SOUTH);
-                    case ASCENDING_SOUTH:
-                        return state.setValue(SHAPE, RailShape.ASCENDING_NORTH);
-                    case SOUTH_EAST:
-                        return state.setValue(SHAPE, RailShape.NORTH_WEST);
-                    case SOUTH_WEST:
-                        return state.setValue(SHAPE, RailShape.NORTH_EAST);
-                    case NORTH_WEST:
-                        return state.setValue(SHAPE, RailShape.SOUTH_EAST);
-                    case NORTH_EAST:
-                        return state.setValue(SHAPE, RailShape.SOUTH_WEST);
-                }
-            case COUNTERCLOCKWISE_90:
-                switch ((RailShape)state.getValue(SHAPE)) {
-                    case NORTH_SOUTH:
-                        return state.setValue(SHAPE, RailShape.EAST_WEST);
-                    case EAST_WEST:
-                        return state.setValue(SHAPE, RailShape.NORTH_SOUTH);
-                    case ASCENDING_EAST:
-                        return state.setValue(SHAPE, RailShape.ASCENDING_NORTH);
-                    case ASCENDING_WEST:
-                        return state.setValue(SHAPE, RailShape.ASCENDING_SOUTH);
-                    case ASCENDING_NORTH:
-                        return state.setValue(SHAPE, RailShape.ASCENDING_WEST);
-                    case ASCENDING_SOUTH:
-                        return state.setValue(SHAPE, RailShape.ASCENDING_EAST);
-                    case SOUTH_EAST:
-                        return state.setValue(SHAPE, RailShape.NORTH_EAST);
-                    case SOUTH_WEST:
-                        return state.setValue(SHAPE, RailShape.SOUTH_EAST);
-                    case NORTH_WEST:
-                        return state.setValue(SHAPE, RailShape.SOUTH_WEST);
-                    case NORTH_EAST:
-                        return state.setValue(SHAPE, RailShape.NORTH_WEST);
-                }
-            case CLOCKWISE_90:
-                switch ((RailShape)state.getValue(SHAPE)) {
-                    case NORTH_SOUTH:
-                        return state.setValue(SHAPE, RailShape.EAST_WEST);
-                    case EAST_WEST:
-                        return state.setValue(SHAPE, RailShape.NORTH_SOUTH);
-                    case ASCENDING_EAST:
-                        return state.setValue(SHAPE, RailShape.ASCENDING_SOUTH);
-                    case ASCENDING_WEST:
-                        return state.setValue(SHAPE, RailShape.ASCENDING_NORTH);
-                    case ASCENDING_NORTH:
-                        return state.setValue(SHAPE, RailShape.ASCENDING_EAST);
-                    case ASCENDING_SOUTH:
-                        return state.setValue(SHAPE, RailShape.ASCENDING_WEST);
-                    case SOUTH_EAST:
-                        return state.setValue(SHAPE, RailShape.SOUTH_WEST);
-                    case SOUTH_WEST:
-                        return state.setValue(SHAPE, RailShape.NORTH_WEST);
-                    case NORTH_WEST:
-                        return state.setValue(SHAPE, RailShape.NORTH_EAST);
-                    case NORTH_EAST:
-                        return state.setValue(SHAPE, RailShape.SOUTH_EAST);
-                }
-            default:
-                return state;
-        }
+        RailShape railShape = state.getValue(SHAPE);
+        RailShape railShape2 = this.rotate(railShape, rot);
+        return state.setValue(SHAPE, railShape2);
     }
 
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
         RailShape railShape = state.getValue(SHAPE);
-        switch (mirror) {
-            case LEFT_RIGHT:
-                switch (railShape) {
-                    case ASCENDING_NORTH:
-                        return state.setValue(SHAPE, RailShape.ASCENDING_SOUTH);
-                    case ASCENDING_SOUTH:
-                        return state.setValue(SHAPE, RailShape.ASCENDING_NORTH);
-                    case SOUTH_EAST:
-                        return state.setValue(SHAPE, RailShape.NORTH_EAST);
-                    case SOUTH_WEST:
-                        return state.setValue(SHAPE, RailShape.NORTH_WEST);
-                    case NORTH_WEST:
-                        return state.setValue(SHAPE, RailShape.SOUTH_WEST);
-                    case NORTH_EAST:
-                        return state.setValue(SHAPE, RailShape.SOUTH_EAST);
-                    default:
-                        return super.mirror(state, mirror);
-                }
-            case FRONT_BACK:
-                switch (railShape) {
-                    case ASCENDING_EAST:
-                        return state.setValue(SHAPE, RailShape.ASCENDING_WEST);
-                    case ASCENDING_WEST:
-                        return state.setValue(SHAPE, RailShape.ASCENDING_EAST);
-                    case ASCENDING_NORTH:
-                    case ASCENDING_SOUTH:
-                    default:
-                        break;
-                    case SOUTH_EAST:
-                        return state.setValue(SHAPE, RailShape.SOUTH_WEST);
-                    case SOUTH_WEST:
-                        return state.setValue(SHAPE, RailShape.SOUTH_EAST);
-                    case NORTH_WEST:
-                        return state.setValue(SHAPE, RailShape.NORTH_EAST);
-                    case NORTH_EAST:
-                        return state.setValue(SHAPE, RailShape.NORTH_WEST);
-                }
-        }
-
-        return super.mirror(state, mirror);
+        RailShape railShape2 = this.mirror(railShape, mirror);
+        return state.setValue(SHAPE, railShape2);
     }
 
     @Override

@@ -2,6 +2,7 @@ package net.minecraft.client.model;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.animation.KeyframeAnimation;
 import net.minecraft.client.animation.definitions.ArmadilloAnimation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -30,6 +31,10 @@ public class ArmadilloModel extends EntityModel<ArmadilloRenderState> {
     private final ModelPart cube;
     private final ModelPart head;
     private final ModelPart tail;
+    private final KeyframeAnimation walkAnimation;
+    private final KeyframeAnimation rollOutAnimation;
+    private final KeyframeAnimation rollUpAnimation;
+    private final KeyframeAnimation peekAnimation;
 
     public ArmadilloModel(ModelPart root) {
         super(root);
@@ -39,6 +44,10 @@ public class ArmadilloModel extends EntityModel<ArmadilloRenderState> {
         this.head = this.body.getChild("head");
         this.tail = this.body.getChild("tail");
         this.cube = root.getChild("cube");
+        this.walkAnimation = ArmadilloAnimation.ARMADILLO_WALK.bake(root);
+        this.rollOutAnimation = ArmadilloAnimation.ARMADILLO_ROLL_OUT.bake(root);
+        this.rollUpAnimation = ArmadilloAnimation.ARMADILLO_ROLL_UP.bake(root);
+        this.peekAnimation = ArmadilloAnimation.ARMADILLO_PEEK.bake(root);
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -122,10 +131,10 @@ public class ArmadilloModel extends EntityModel<ArmadilloRenderState> {
             this.head.yRot = Mth.clamp(armadilloRenderState.yRot, -32.5F, 32.5F) * (float) (Math.PI / 180.0);
         }
 
-        this.animateWalk(ArmadilloAnimation.ARMADILLO_WALK, armadilloRenderState.walkAnimationPos, armadilloRenderState.walkAnimationSpeed, 16.5F, 2.5F);
-        this.animate(armadilloRenderState.rollOutAnimationState, ArmadilloAnimation.ARMADILLO_ROLL_OUT, armadilloRenderState.ageInTicks, 1.0F);
-        this.animate(armadilloRenderState.rollUpAnimationState, ArmadilloAnimation.ARMADILLO_ROLL_UP, armadilloRenderState.ageInTicks, 1.0F);
-        this.animate(armadilloRenderState.peekAnimationState, ArmadilloAnimation.ARMADILLO_PEEK, armadilloRenderState.ageInTicks, 1.0F);
+        this.walkAnimation.applyWalk(armadilloRenderState.walkAnimationPos, armadilloRenderState.walkAnimationSpeed, 16.5F, 2.5F);
+        this.rollOutAnimation.apply(armadilloRenderState.rollOutAnimationState, armadilloRenderState.ageInTicks);
+        this.rollUpAnimation.apply(armadilloRenderState.rollUpAnimationState, armadilloRenderState.ageInTicks);
+        this.peekAnimation.apply(armadilloRenderState.peekAnimationState, armadilloRenderState.ageInTicks);
     }
 }
 

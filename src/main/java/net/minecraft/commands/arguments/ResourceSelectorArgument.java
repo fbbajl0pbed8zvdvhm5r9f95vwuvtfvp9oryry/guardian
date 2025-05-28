@@ -78,17 +78,13 @@ public class ResourceSelectorArgument<T> implements ArgumentType<Collection<Hold
         return new ResourceSelectorArgument<>(buildContext, registryKey);
     }
 
-    public static <T> Collection<Holder.Reference<T>> getSelectedResources(
-        CommandContext<CommandSourceStack> context, String argument, ResourceKey<? extends Registry<T>> registryKey
-    ) {
-        return context.getArgument(argument, Collection.class);
+    public static <T> Collection<Holder.Reference<T>> getSelectedResources(CommandContext<CommandSourceStack> commandContext, String string) {
+        return commandContext.getArgument(string, Collection.class);
     }
 
     @Override
     public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-        return context.getSource() instanceof SharedSuggestionProvider sharedSuggestionProvider
-            ? sharedSuggestionProvider.suggestRegistryElements(this.registryKey, SharedSuggestionProvider.ElementSuggestionType.ELEMENTS, builder, context)
-            : SharedSuggestionProvider.suggest(this.registryLookup.listElementIds().map(ResourceKey::location).map(ResourceLocation::toString), builder);
+        return SharedSuggestionProvider.listSuggestions(context, builder, this.registryKey, SharedSuggestionProvider.ElementSuggestionType.ELEMENTS);
     }
 
     @Override

@@ -1,9 +1,7 @@
 package net.minecraft.world.entity.decoration;
 
-import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
@@ -20,9 +18,10 @@ import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.LeadItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -63,18 +62,15 @@ public class LeashFenceKnotEntity extends BlockAttachedEntity {
 
     @Override
     public void dropItem(ServerLevel level, @Nullable Entity entity) {
-        this.playSound(SoundEvents.LEASH_KNOT_BREAK, 1.0F, 1.0F);
+        this.playSound(SoundEvents.LEAD_UNTIED, 1.0F, 1.0F);
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
     }
 
-    /**
-     * (abstract) Protected helper method to read subclass entity data from NBT.
-     */
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
+    protected void readAdditionalSaveData(ValueInput valueInput) {
     }
 
     @Override
@@ -83,37 +79,46 @@ public class LeashFenceKnotEntity extends BlockAttachedEntity {
             return InteractionResult.SUCCESS;
         }
 
-        boolean bl = false;
-        List<Leashable> list = LeadItem.leashableInArea(this.level(), this.getPos(), leashablex -> {
-            Entity entity = leashablex.getLeashHolder();
-            return entity == player || entity == this;
-        });
+        if (player.getItemInHand(hand).is(Items.SHEARS)) {
+            InteractionResult interactionResult = super.interact(player, hand);
+            if (interactionResult instanceof InteractionResult.Success success && success.wasItemInteraction()) {
+                return interactionResult;
+            }
+        }
 
-        for (Leashable leashable : list) {
-            if (leashable.getLeashHolder() == player) {
+        boolean bl = false;
+
+        for (Leashable leashable : Leashable.leashableLeashedTo(player)) {
+            if (leashable.canHaveALeashAttachedTo(this)) {
                 leashable.setLeashedTo(this, true);
                 bl = true;
             }
         }
 
         boolean bl2 = false;
-        if (!bl) {
-            this.discard();
-            if (player.getAbilities().instabuild) {
-                for (Leashable leashable2 : list) {
-                    if (leashable2.isLeashed() && leashable2.getLeashHolder() == this) {
-                        leashable2.removeLeash();
-                        bl2 = true;
-                    }
+        if (!bl && !player.isSecondaryUseActive()) {
+            for (Leashable leashable2 : Leashable.leashableLeashedTo(this)) {
+                if (leashable2.canHaveALeashAttachedTo(player)) {
+                    leashable2.setLeashedTo(player, true);
+                    bl2 = true;
                 }
             }
         }
 
-        if (bl || bl2) {
-            this.gameEvent(GameEvent.BLOCK_ATTACH, player);
+        if (!bl && !bl2) {
+            return super.interact(player, hand);
         }
 
+        this.gameEvent(GameEvent.BLOCK_ATTACH, player);
+        this.playSound(SoundEvents.LEAD_TIED);
         return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public void notifyLeasheeRemoved(Leashable leashable) {
+        if (Leashable.leashableLeashedTo(this).isEmpty()) {
+            this.discard();
+        }
     }
 
     /**
@@ -143,7 +148,7 @@ public class LeashFenceKnotEntity extends BlockAttachedEntity {
     }
 
     public void playPlacementSound() {
-        this.playSound(SoundEvents.LEASH_KNOT_PLACE, 1.0F, 1.0F);
+        this.playSound(SoundEvents.LEAD_TIED, 1.0F, 1.0F);
     }
 
     @Override

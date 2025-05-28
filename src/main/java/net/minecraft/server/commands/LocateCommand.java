@@ -56,15 +56,15 @@ public class LocateCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("locate")
-                .requires(source -> source.hasPermission(2))
+                .requires(Commands.hasPermission(2))
                 .then(
                     Commands.literal("structure")
                         .then(
                             Commands.argument("structure", ResourceOrTagKeyArgument.resourceOrTagKey(Registries.STRUCTURE))
                                 .executes(
-                                    contextx -> locateStructure(
-                                        (CommandSourceStack)contextx.getSource(),
-                                        ResourceOrTagKeyArgument.getResourceOrTagKey(contextx, "structure", Registries.STRUCTURE, ERROR_STRUCTURE_INVALID)
+                                    commandContext -> locateStructure(
+                                        commandContext.getSource(),
+                                        ResourceOrTagKeyArgument.getResourceOrTagKey(commandContext, "structure", Registries.STRUCTURE, ERROR_STRUCTURE_INVALID)
                                     )
                                 )
                         )
@@ -99,10 +99,7 @@ public class LocateCommand {
         ResourceOrTagKeyArgument.Result<Structure> structure, Registry<Structure> structureRegistry
     ) {
         return structure.unwrap()
-            .map(
-                structureKey -> structureRegistry.get((ResourceKey<Structure>)structureKey).map(structureHolder -> HolderSet.direct(structureHolder)),
-                structureRegistry::get
-            );
+            .map(resourceKey -> structureRegistry.get((ResourceKey<Structure>)resourceKey).map(holder -> HolderSet.direct(holder)), structureRegistry::get);
     }
 
     private static int locateStructure(CommandSourceStack source, ResourceOrTagKeyArgument.Result<Structure> structure) throws CommandSyntaxException {

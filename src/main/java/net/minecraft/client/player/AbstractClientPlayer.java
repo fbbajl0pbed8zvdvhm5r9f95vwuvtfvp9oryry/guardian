@@ -29,7 +29,7 @@ public abstract class AbstractClientPlayer extends Player {
     public float walkDist;
 
     public AbstractClientPlayer(ClientLevel clientLevel, GameProfile gameProfile) {
-        super(clientLevel, clientLevel.getSharedSpawnPos(), clientLevel.getSharedSpawnAngle(), gameProfile);
+        super(clientLevel, gameProfile);
         this.clientLevel = clientLevel;
     }
 

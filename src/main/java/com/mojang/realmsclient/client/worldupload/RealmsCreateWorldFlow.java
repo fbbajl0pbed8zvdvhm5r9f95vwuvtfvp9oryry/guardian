@@ -3,13 +3,16 @@ package com.mojang.realmsclient.client.worldupload;
 import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.RealmsMainScreen;
 import com.mojang.realmsclient.dto.RealmsServer;
+import com.mojang.realmsclient.dto.RealmsSetting;
+import com.mojang.realmsclient.dto.RealmsSlot;
 import com.mojang.realmsclient.dto.RealmsWorldOptions;
-import com.mojang.realmsclient.gui.screens.RealmsConfigureWorldScreen;
 import com.mojang.realmsclient.gui.screens.RealmsGenericErrorScreen;
+import com.mojang.realmsclient.gui.screens.configuration.RealmsConfigureWorldScreen;
 import com.mojang.realmsclient.util.task.RealmCreationTask;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.concurrent.CompletionException;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -38,10 +41,10 @@ public class RealmsCreateWorldFlow {
         CreateWorldScreen.openFresh(
             minecraft,
             lastScreen,
-            (createWorldScreen, registryAccess, levelData, tempDataPackDir) -> {
-                Path path;
+            (createWorldScreen, layeredRegistryAccess, primaryLevelData, path) -> {
+                Path path2;
                 try {
-                    path = createTemporaryWorldFolder(registryAccess, levelData, tempDataPackDir);
+                    path2 = createTemporaryWorldFolder(layeredRegistryAccess, primaryLevelData, path);
                 } catch (IOException iOException) {
                     LOGGER.warn("Failed to create temporary world folder.");
                     minecraft.setScreen(new RealmsGenericErrorScreen(Component.translatable("mco.create.world.failed"), resetWorldScreen));
@@ -49,10 +52,13 @@ public class RealmsCreateWorldFlow {
                 }
 
                 RealmsWorldOptions realmsWorldOptions = RealmsWorldOptions.createFromSettings(
-                    levelData.getLevelSettings(), levelData.getLevelSettings().allowCommands(), SharedConstants.getCurrentVersion().getName()
+                    primaryLevelData.getLevelSettings(), primaryLevelData.getLevelSettings().allowCommands(), SharedConstants.getCurrentVersion().name()
+                );
+                RealmsSlot realmsSlot = new RealmsSlot(
+                    slot, realmsWorldOptions, List.of(RealmsSetting.hardcoreSetting(primaryLevelData.getLevelSettings().hardcore()))
                 );
                 RealmsWorldUpload realmsWorldUpload = new RealmsWorldUpload(
-                    path, realmsWorldOptions, minecraft.getUser(), server.id, slot, RealmsWorldUploadStatusTracker.noOp()
+                    path2, realmsSlot, minecraft.getUser(), server.id, RealmsWorldUploadStatusTracker.noOp()
                 );
                 minecraft.forceSetScreen(
                     new AlertScreen(

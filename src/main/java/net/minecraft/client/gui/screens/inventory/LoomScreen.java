@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screens.inventory;
 
 import com.mojang.blaze3d.platform.Lighting;
-import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -10,10 +9,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.blockentity.BannerRenderer;
-import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.ModelBakery;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
@@ -50,6 +48,9 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
     private static final int SCROLLER_FULL_HEIGHT = 56;
     private static final int PATTERNS_X = 60;
     private static final int PATTERNS_Y = 13;
+    private static final float BANNER_PATTERN_TEXTURE_SIZE = 64.0F;
+    private static final float BANNER_PATTERN_WIDTH = 21.0F;
+    private static final float BANNER_PATTERN_HEIGHT = 40.0F;
     private ModelPart flag;
     @Nullable
     private BannerPatternLayers resultBannerPatterns;
@@ -88,73 +89,54 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
     protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
         int i = this.leftPos;
         int j = this.topPos;
-        guiGraphics.blit(RenderType::guiTextured, BG_LOCATION, i, j, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, BG_LOCATION, i, j, 0.0F, 0.0F, this.imageWidth, this.imageHeight, 256, 256);
         Slot slot = this.menu.getBannerSlot();
         Slot slot2 = this.menu.getDyeSlot();
         Slot slot3 = this.menu.getPatternSlot();
         Slot slot4 = this.menu.getResultSlot();
         if (!slot.hasItem()) {
-            guiGraphics.blitSprite(RenderType::guiTextured, BANNER_SLOT_SPRITE, i + slot.x, j + slot.y, 16, 16);
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, BANNER_SLOT_SPRITE, i + slot.x, j + slot.y, 16, 16);
         }
 
         if (!slot2.hasItem()) {
-            guiGraphics.blitSprite(RenderType::guiTextured, DYE_SLOT_SPRITE, i + slot2.x, j + slot2.y, 16, 16);
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, DYE_SLOT_SPRITE, i + slot2.x, j + slot2.y, 16, 16);
         }
 
         if (!slot3.hasItem()) {
-            guiGraphics.blitSprite(RenderType::guiTextured, PATTERN_SLOT_SPRITE, i + slot3.x, j + slot3.y, 16, 16);
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, PATTERN_SLOT_SPRITE, i + slot3.x, j + slot3.y, 16, 16);
         }
 
         int k = (int)(41.0F * this.scrollOffs);
         ResourceLocation resourceLocation = this.displayPatterns ? SCROLLER_SPRITE : SCROLLER_DISABLED_SPRITE;
-        guiGraphics.blitSprite(RenderType::guiTextured, resourceLocation, i + 119, j + 13 + k, 12, 15);
-        guiGraphics.flush();
-        Lighting.setupForFlatItems();
+        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, i + 119, j + 13 + k, 12, 15);
         if (this.resultBannerPatterns != null && !this.hasMaxPatterns) {
-            guiGraphics.pose().pushPose();
-            guiGraphics.pose().translate(i + 139, j + 52, 0.0F);
-            guiGraphics.pose().scale(24.0F, 24.0F, 1.0F);
-            guiGraphics.pose().translate(0.5F, 0.0F, 0.5F);
-            float f = 0.6666667F;
-            guiGraphics.pose().scale(0.6666667F, 0.6666667F, -0.6666667F);
             DyeColor dyeColor = ((BannerItem)slot4.getItem().getItem()).getColor();
-            guiGraphics.drawSpecial(
-                multiBufferSource -> BannerRenderer.renderPatterns(
-                    guiGraphics.pose(),
-                    multiBufferSource,
-                    15728880,
-                    OverlayTexture.NO_OVERLAY,
-                    this.flag,
-                    ModelBakery.BANNER_BASE,
-                    true,
-                    dyeColor,
-                    this.resultBannerPatterns
-                )
-            );
-            guiGraphics.pose().popPose();
+            int l = i + 141;
+            int m = j + 8;
+            guiGraphics.submitBannerPatternRenderState(this.flag, dyeColor, this.resultBannerPatterns, l, m, l + 20, m + 40);
         } else if (this.hasMaxPatterns) {
-            guiGraphics.blitSprite(RenderType::guiTextured, ERROR_SPRITE, i + slot4.x - 5, j + slot4.y - 5, 26, 26);
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ERROR_SPRITE, i + slot4.x - 5, j + slot4.y - 5, 26, 26);
         }
 
         if (this.displayPatterns) {
-            int l = i + 60;
-            int m = j + 13;
+            int n = i + 60;
+            int o = j + 13;
             List<Holder<BannerPattern>> list = this.menu.getSelectablePatterns();
 
             label64:
-            for (int n = 0; n < 4; n++) {
-                for (int o = 0; o < 4; o++) {
-                    int p = n + this.startRow;
-                    int q = p * 4 + o;
-                    if (q >= list.size()) {
+            for (int p = 0; p < 4; p++) {
+                for (int q = 0; q < 4; q++) {
+                    int r = p + this.startRow;
+                    int s = r * 4 + q;
+                    if (s >= list.size()) {
                         break label64;
                     }
 
-                    int r = l + o * 14;
-                    int s = m + n * 14;
-                    boolean bl = mouseX >= r && mouseY >= s && mouseX < r + 14 && mouseY < s + 14;
+                    int t = n + q * 14;
+                    int u = o + p * 14;
+                    boolean bl = mouseX >= t && mouseY >= u && mouseX < t + 14 && mouseY < u + 14;
                     ResourceLocation resourceLocation2;
-                    if (q == this.menu.getSelectedBannerPatternIndex()) {
+                    if (s == this.menu.getSelectedBannerPatternIndex()) {
                         resourceLocation2 = PATTERN_SELECTED_SPRITE;
                     } else if (bl) {
                         resourceLocation2 = PATTERN_HIGHLIGHTED_SPRITE;
@@ -162,33 +144,29 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
                         resourceLocation2 = PATTERN_SPRITE;
                     }
 
-                    guiGraphics.blitSprite(RenderType::guiTextured, resourceLocation2, r, s, 14, 14);
-                    this.renderPattern(guiGraphics, list.get(q), r, s);
+                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation2, t, u, 14, 14);
+                    TextureAtlasSprite textureAtlasSprite = Sheets.getBannerMaterial(list.get(s)).sprite();
+                    this.renderBannerOnButton(guiGraphics, t, u, textureAtlasSprite);
                 }
             }
         }
 
-        guiGraphics.flush();
-        Lighting.setupFor3DItems();
+        Minecraft.getInstance().gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_3D);
     }
 
-    private void renderPattern(GuiGraphics guiGraphics, Holder<BannerPattern> patern, int x, int y) {
-        PoseStack poseStack = new PoseStack();
-        poseStack.pushPose();
-        poseStack.translate(x + 0.5F, y + 16, 0.0F);
-        poseStack.scale(6.0F, -6.0F, 1.0F);
-        poseStack.translate(0.5F, 0.0F, 0.0F);
-        poseStack.translate(0.5F, 0.5F, 0.5F);
-        float f = 0.6666667F;
-        poseStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
-        BannerPatternLayers bannerPatternLayers = new BannerPatternLayers.Builder().add(patern, DyeColor.WHITE).build();
-        guiGraphics.drawSpecial(
-            multiBufferSource -> BannerRenderer.renderPatterns(
-                poseStack, multiBufferSource, 15728880, OverlayTexture.NO_OVERLAY, this.flag, ModelBakery.BANNER_BASE, true, DyeColor.GRAY, bannerPatternLayers
-            )
-        );
-        poseStack.popPose();
-        guiGraphics.flush();
+    private void renderBannerOnButton(GuiGraphics guiGraphics, int i, int j, TextureAtlasSprite textureAtlasSprite) {
+        guiGraphics.pose().pushMatrix();
+        guiGraphics.pose().translate(i + 4, j + 2);
+        float f = textureAtlasSprite.getU0();
+        float g = f + (textureAtlasSprite.getU1() - textureAtlasSprite.getU0()) * 21.0F / 64.0F;
+        float h = textureAtlasSprite.getV1() - textureAtlasSprite.getV0();
+        float k = textureAtlasSprite.getV0() + h / 64.0F;
+        float l = k + h * 40.0F / 64.0F;
+        int m = 5;
+        int n = 10;
+        guiGraphics.fill(0, 0, 5, 10, DyeColor.GRAY.getTextureDiffuseColor());
+        guiGraphics.blit(textureAtlasSprite.atlasLocation(), 0, 0, 5, 10, f, g, k, l);
+        guiGraphics.pose().popMatrix();
     }
 
     @Override

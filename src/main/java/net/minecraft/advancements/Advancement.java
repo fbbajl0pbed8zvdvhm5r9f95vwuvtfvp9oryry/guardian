@@ -106,7 +106,7 @@ public record Advancement(
 
     public void validate(ProblemReporter reporter, HolderGetter.Provider lootData) {
         this.criteria.forEach((string, criterion) -> {
-            CriterionValidator criterionValidator = new CriterionValidator(reporter.forChild(string), lootData);
+            CriterionValidator criterionValidator = new CriterionValidator(reporter.forChild(new ProblemReporter.RootFieldPathElement(string)), lootData);
             criterion.triggerInstance().validate(criterionValidator);
         });
     }

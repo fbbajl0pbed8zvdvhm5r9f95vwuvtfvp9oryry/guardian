@@ -205,7 +205,7 @@ public class EditGameRulesScreen extends Screen {
             this.input.setValue(Integer.toString(value.get()));
             this.input.setResponder(string -> {
                 if (value.tryDeserialize(string)) {
-                    this.input.setTextColor(14737632);
+                    this.input.setTextColor(-2039584);
                     EditGameRulesScreen.this.clearInvalid(this);
                 } else {
                     this.input.setTextColor(-65536);
@@ -315,7 +315,7 @@ public class EditGameRulesScreen extends Screen {
             super.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
             EditGameRulesScreen.RuleEntry ruleEntry = this.getHovered();
             if (ruleEntry != null && ruleEntry.tooltip != null) {
-                EditGameRulesScreen.this.setTooltipForNextRenderPass(ruleEntry.tooltip);
+                guiGraphics.setTooltipForNextFrame(ruleEntry.tooltip, mouseX, mouseY);
             }
         }
     }

@@ -2,7 +2,6 @@ package net.minecraft.data.tags;
 
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
-import java.util.stream.Stream;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Registry;
 import net.minecraft.data.PackOutput;
@@ -34,34 +33,9 @@ public abstract class IntrinsicHolderTagsProvider<T> extends TagsProvider<T> {
         this.keyExtractor = keyExtractor;
     }
 
-    protected IntrinsicHolderTagsProvider.IntrinsicTagAppender<T> tag(TagKey<T> tagKey) {
+    protected TagAppender<T, T> tag(TagKey<T> tagKey) {
         TagBuilder tagBuilder = this.getOrCreateRawBuilder(tagKey);
-        return new IntrinsicHolderTagsProvider.IntrinsicTagAppender<>(tagBuilder, this.keyExtractor);
-    }
-
-    protected static class IntrinsicTagAppender<T> extends TagsProvider.TagAppender<T> {
-        private final Function<T, ResourceKey<T>> keyExtractor;
-
-        IntrinsicTagAppender(TagBuilder builder, Function<T, ResourceKey<T>> keyExtractor) {
-            super(builder);
-            this.keyExtractor = keyExtractor;
-        }
-
-        public IntrinsicHolderTagsProvider.IntrinsicTagAppender<T> addTag(TagKey<T> tagKey) {
-            super.addTag(tagKey);
-            return this;
-        }
-
-        public final IntrinsicHolderTagsProvider.IntrinsicTagAppender<T> add(T value) {
-            this.add(this.keyExtractor.apply(value));
-            return this;
-        }
-
-        @SafeVarargs
-        public final IntrinsicHolderTagsProvider.IntrinsicTagAppender<T> add(T... values) {
-            Stream.<T>of(values).map(this.keyExtractor).forEach(this::add);
-            return this;
-        }
+        return TagAppender.<T>forBuilder(tagBuilder).map(this.keyExtractor);
     }
 }
 

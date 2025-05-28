@@ -54,5 +54,10 @@ public class WaterBoundPathNavigation extends PathNavigation {
     @Override
     public void setCanFloat(boolean canSwim) {
     }
+
+    @Override
+    public boolean canNavigateGround() {
+        return false;
+    }
 }
 

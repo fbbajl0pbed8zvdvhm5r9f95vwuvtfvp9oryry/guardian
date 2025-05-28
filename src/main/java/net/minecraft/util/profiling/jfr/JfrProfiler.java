@@ -147,7 +147,7 @@ public class JfrProfiler implements JvmProfiler {
                 CUSTOM_EVENTS.forEach(recording::enable);
                 recording.setDumpOnExit(true);
                 recording.setToDisk(true);
-                recording.setName(String.format(Locale.ROOT, "%s-%s-%s", environment.getDescription(), SharedConstants.getCurrentVersion().getName(), string));
+                recording.setName(String.format(Locale.ROOT, "%s-%s-%s", environment.getDescription(), SharedConstants.getCurrentVersion().name(), string));
             });
             Path path = Paths.get(String.format(Locale.ROOT, "debug/%s-%s.jfr", environment.getDescription(), string));
             FileUtil.createDirectoriesSafe(path.getParent());

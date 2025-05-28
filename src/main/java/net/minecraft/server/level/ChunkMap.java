@@ -611,10 +611,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         Throwable throwable2 = throwable instanceof ReportedException reportedException ? reportedException.getCause() : throwable;
         boolean bl = throwable2 instanceof Error;
         boolean bl2 = throwable2 instanceof IOException || throwable2 instanceof NbtException;
-        if (!bl) {
-            if (!bl2) {
-            }
-
+        if (!bl && bl2) {
             this.level.getServer().reportChunkLoadFailure(throwable2, this.storageInfo(), chunkPos);
             return this.createEmptyChunk(chunkPos);
         } else {

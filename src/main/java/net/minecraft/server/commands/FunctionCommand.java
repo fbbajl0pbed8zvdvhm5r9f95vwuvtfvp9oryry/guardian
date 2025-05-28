@@ -78,7 +78,7 @@ public class FunctionCommand {
 
         dispatcher.register(
             Commands.literal("function")
-                .requires(source -> source.hasPermission(2))
+                .requires(Commands.hasPermission(2))
                 .then(
                     Commands.argument("name", FunctionArgument.functions()).suggests(SUGGEST_FUNCTION).executes(new FunctionCommand.FunctionCustomExecutor() {
                         @Nullable
@@ -146,9 +146,9 @@ public class FunctionCommand {
     private static <T extends ExecutionCommandSource<T>> CommandResultCallback decorateOutputIfNeeded(
         T source, FunctionCommand.Callbacks<T> callbacks, ResourceLocation function, CommandResultCallback resultCallback
     ) {
-        return source.isSilent() ? resultCallback : (success, commands) -> {
-            callbacks.signalResult(source, function, commands);
-            resultCallback.onResult(success, commands);
+        return source.isSilent() ? resultCallback : (bl, i) -> {
+            callbacks.signalResult(source, function, i);
+            resultCallback.onResult(bl, i);
         };
     }
 
@@ -223,7 +223,7 @@ public class FunctionCommand {
                 }
 
                 Accumulator accumulator = new Accumulator();
-                CommandResultCallback commandResultCallback4 = (success, result) -> accumulator.add(result);
+                CommandResultCallback commandResultCallback4 = (bl, i) -> accumulator.add(i);
 
                 for (CommandFunction<T> commandFunction3 : functions) {
                     ResourceLocation resourceLocation3 = commandFunction3.id();

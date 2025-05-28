@@ -375,7 +375,7 @@ public class WorldUpgrader implements AutoCloseable {
                     WorldUpgrader.LOGGER.warn("Chunk {} has invalid position {}", chunkPos, chunkPos2);
                 }
 
-                boolean bl = i < SharedConstants.getCurrentVersion().getDataVersion().getVersion();
+                boolean bl = i < SharedConstants.getCurrentVersion().dataVersion().version();
                 if (WorldUpgrader.this.eraseCache) {
                     bl = bl || compoundTag2.contains("Heightmaps");
                     compoundTag2.remove("Heightmaps");
@@ -474,7 +474,7 @@ public class WorldUpgrader implements AutoCloseable {
             if (compoundTag != null) {
                 int i = ChunkStorage.getVersion(compoundTag);
                 CompoundTag compoundTag2 = this.upgradeTag(simpleRegionStorage, compoundTag);
-                boolean bl = i < SharedConstants.getCurrentVersion().getDataVersion().getVersion();
+                boolean bl = i < SharedConstants.getCurrentVersion().dataVersion().version();
                 if (bl || WorldUpgrader.this.recreateRegionFiles) {
                     if (this.previousWriteFuture != null) {
                         this.previousWriteFuture.join();

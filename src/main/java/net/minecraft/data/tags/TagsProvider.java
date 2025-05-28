@@ -106,11 +106,6 @@ public abstract class TagsProvider<T> implements DataProvider {
             );
     }
 
-    protected TagsProvider.TagAppender<T> tag(TagKey<T> tag) {
-        TagBuilder tagBuilder = this.getOrCreateRawBuilder(tag);
-        return new TagsProvider.TagAppender<>(tagBuilder);
-    }
-
     protected TagBuilder getOrCreateRawBuilder(TagKey<T> tag) {
         return this.builders.computeIfAbsent(tag.location(), resourceLocation -> TagBuilder.create());
     }
@@ -125,51 +120,6 @@ public abstract class TagsProvider<T> implements DataProvider {
             this.addTags(provider);
             return (HolderLookup.Provider)provider;
         });
-    }
-
-    protected static class TagAppender<T> {
-        private final TagBuilder builder;
-
-        protected TagAppender(TagBuilder builder) {
-            this.builder = builder;
-        }
-
-        public final TagsProvider.TagAppender<T> add(ResourceKey<T> key) {
-            this.builder.addElement(key.location());
-            return this;
-        }
-
-        @SafeVarargs
-        public final TagsProvider.TagAppender<T> add(ResourceKey<T>... keys) {
-            for (ResourceKey<T> resourceKey : keys) {
-                this.builder.addElement(resourceKey.location());
-            }
-
-            return this;
-        }
-
-        public final TagsProvider.TagAppender<T> addAll(List<ResourceKey<T>> keys) {
-            for (ResourceKey<T> resourceKey : keys) {
-                this.builder.addElement(resourceKey.location());
-            }
-
-            return this;
-        }
-
-        public TagsProvider.TagAppender<T> addOptional(ResourceLocation location) {
-            this.builder.addOptionalElement(location);
-            return this;
-        }
-
-        public TagsProvider.TagAppender<T> addTag(TagKey<T> tag) {
-            this.builder.addTag(tag.location());
-            return this;
-        }
-
-        public TagsProvider.TagAppender<T> addOptionalTag(ResourceLocation location) {
-            this.builder.addOptionalTag(location);
-            return this;
-        }
     }
 
     @FunctionalInterface

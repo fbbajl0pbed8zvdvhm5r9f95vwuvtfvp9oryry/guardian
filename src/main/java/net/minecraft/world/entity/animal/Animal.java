@@ -1,14 +1,11 @@
 package net.minecraft.world.entity.animal;
 
 import java.util.Optional;
-import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
@@ -18,6 +15,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ExperienceOrb;
@@ -34,13 +32,15 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public abstract class Animal extends AgeableMob {
     protected static final int PARENT_AGE_AFTER_BREEDING = 6000;
     private static final int DEFAULT_IN_LOVE_TIME = 0;
     private int inLove = 0;
     @Nullable
-    private UUID loveCause;
+    private EntityReference<ServerPlayer> loveCause;
 
     protected Animal(EntityType<? extends Animal> entityType, Level level) {
         super(entityType, level);
@@ -91,20 +91,17 @@ public abstract class Animal extends AgeableMob {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
-        super.addAdditionalSaveData(compound);
-        compound.putInt("InLove", this.inLove);
-        compound.storeNullable("LoveCause", UUIDUtil.CODEC, this.loveCause);
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.putInt("InLove", this.inLove);
+        EntityReference.store(this.loveCause, valueOutput, "LoveCause");
     }
 
-    /**
-     * (abstract) Protected helper method to read subclass entity data from NBT.
-     */
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
-        super.readAdditionalSaveData(compound);
-        this.inLove = compound.getIntOr("InLove", 0);
-        this.loveCause = compound.read("LoveCause", UUIDUtil.CODEC).orElse(null);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        this.inLove = valueInput.getIntOr("InLove", 0);
+        this.loveCause = EntityReference.read(valueInput, "LoveCause");
     }
 
     public static boolean checkAnimalSpawnRules(
@@ -146,9 +143,9 @@ public abstract class Animal extends AgeableMob {
         ItemStack itemStack = player.getItemInHand(hand);
         if (this.isFood(itemStack)) {
             int i = this.getAge();
-            if (!this.level().isClientSide && i == 0 && this.canFallInLove()) {
+            if (player instanceof ServerPlayer serverPlayer && i == 0 && this.canFallInLove()) {
                 this.usePlayerItem(player, hand, itemStack);
-                this.setInLove(player);
+                this.setInLove(serverPlayer);
                 this.playEatingSound();
                 return InteractionResult.SUCCESS_SERVER;
             }
@@ -187,8 +184,8 @@ public abstract class Animal extends AgeableMob {
 
     public void setInLove(@Nullable Player player) {
         this.inLove = 600;
-        if (player != null) {
-            this.loveCause = player.getUUID();
+        if (player instanceof ServerPlayer serverPlayer) {
+            this.loveCause = new EntityReference<>(serverPlayer);
         }
 
         this.level().broadcastEntityEvent(this, (byte)18);
@@ -204,12 +201,7 @@ public abstract class Animal extends AgeableMob {
 
     @Nullable
     public ServerPlayer getLoveCause() {
-        if (this.loveCause == null) {
-            return null;
-        }
-
-        Player player = this.level().getPlayerByUUID(this.loveCause);
-        return player instanceof ServerPlayer ? (ServerPlayer)player : null;
+        return EntityReference.get(this.loveCause, this.level()::getPlayerByUUID, ServerPlayer.class);
     }
 
     /**

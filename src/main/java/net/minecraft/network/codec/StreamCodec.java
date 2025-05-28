@@ -1,6 +1,7 @@
 package net.minecraft.network.codec;
 
 import com.google.common.base.Suppliers;
+import com.mojang.datafixers.util.Function11;
 import com.mojang.datafixers.util.Function3;
 import com.mojang.datafixers.util.Function4;
 import com.mojang.datafixers.util.Function5;
@@ -419,6 +420,65 @@ public interface StreamCodec<B, V> extends StreamDecoder<B, V>, StreamEncoder<B,
                 codec7.encode(buffer, getter7.apply(value));
                 codec8.encode(buffer, getter8.apply(value));
                 codec9.encode(buffer, getter9.apply(value));
+            }
+        };
+    }
+
+    static <B, C, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> StreamCodec<B, C> composite(
+        final StreamCodec<? super B, T1> streamCodec,
+        final Function<C, T1> function,
+        final StreamCodec<? super B, T2> streamCodec2,
+        final Function<C, T2> function2,
+        final StreamCodec<? super B, T3> streamCodec3,
+        final Function<C, T3> function3,
+        final StreamCodec<? super B, T4> streamCodec4,
+        final Function<C, T4> function4,
+        final StreamCodec<? super B, T5> streamCodec5,
+        final Function<C, T5> function5,
+        final StreamCodec<? super B, T6> streamCodec6,
+        final Function<C, T6> function6,
+        final StreamCodec<? super B, T7> streamCodec7,
+        final Function<C, T7> function7,
+        final StreamCodec<? super B, T8> streamCodec8,
+        final Function<C, T8> function8,
+        final StreamCodec<? super B, T9> streamCodec9,
+        final Function<C, T9> function9,
+        final StreamCodec<? super B, T10> streamCodec10,
+        final Function<C, T10> function10,
+        final StreamCodec<? super B, T11> streamCodec11,
+        final Function<C, T11> function11,
+        final Function11<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, C> function112
+    ) {
+        return new StreamCodec<B, C>() {
+            @Override
+            public C decode(B buffer) {
+                T1 object = streamCodec.decode(buffer);
+                T2 object2 = streamCodec2.decode(buffer);
+                T3 object3 = streamCodec3.decode(buffer);
+                T4 object4 = streamCodec4.decode(buffer);
+                T5 object5 = streamCodec5.decode(buffer);
+                T6 object6 = streamCodec6.decode(buffer);
+                T7 object7 = streamCodec7.decode(buffer);
+                T8 object8 = streamCodec8.decode(buffer);
+                T9 object9 = streamCodec9.decode(buffer);
+                T10 object10 = streamCodec10.decode(buffer);
+                T11 object11 = streamCodec11.decode(buffer);
+                return function112.apply(object, object2, object3, object4, object5, object6, object7, object8, object9, object10, object11);
+            }
+
+            @Override
+            public void encode(B buffer, C value) {
+                streamCodec.encode(buffer, function.apply(value));
+                streamCodec2.encode(buffer, function2.apply(value));
+                streamCodec3.encode(buffer, function3.apply(value));
+                streamCodec4.encode(buffer, function4.apply(value));
+                streamCodec5.encode(buffer, function5.apply(value));
+                streamCodec6.encode(buffer, function6.apply(value));
+                streamCodec7.encode(buffer, function7.apply(value));
+                streamCodec8.encode(buffer, function8.apply(value));
+                streamCodec9.encode(buffer, function9.apply(value));
+                streamCodec10.encode(buffer, function10.apply(value));
+                streamCodec11.encode(buffer, function11.apply(value));
             }
         };
     }

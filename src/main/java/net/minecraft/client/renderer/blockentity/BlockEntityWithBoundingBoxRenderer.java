@@ -124,7 +124,7 @@ public class BlockEntityWithBoundingBoxRenderer<T extends BlockEntity & Bounding
     }
 
     @Override
-    public boolean shouldRenderOffScreen(T blockEntity) {
+    public boolean shouldRenderOffScreen() {
         return true;
     }
 

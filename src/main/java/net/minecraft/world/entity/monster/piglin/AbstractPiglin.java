@@ -3,7 +3,6 @@ package net.minecraft.world.entity.monster.piglin;
 import com.google.common.annotations.VisibleForTesting;
 import javax.annotation.Nullable;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -19,6 +18,8 @@ import net.minecraft.world.entity.ai.util.GoalUtils;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public abstract class AbstractPiglin extends Monster {
     protected static final EntityDataAccessor<Boolean> DATA_IMMUNE_TO_ZOMBIFICATION = SynchedEntityData.defineId(
@@ -26,6 +27,7 @@ public abstract class AbstractPiglin extends Monster {
     );
     public static final int CONVERSION_TIME = 300;
     private static final boolean DEFAULT_IMMUNE_TO_ZOMBIFICATION = false;
+    private static final boolean DEFAULT_PICK_UP_LOOT = true;
     private static final int DEFAULT_TIME_IN_OVERWORLD = 0;
     protected int timeInOverworld = 0;
 
@@ -60,24 +62,18 @@ public abstract class AbstractPiglin extends Monster {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
-        super.addAdditionalSaveData(compound);
-        compound.putBoolean("IsImmuneToZombification", this.isImmuneToZombification());
-        compound.putInt("TimeInOverworld", this.timeInOverworld);
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.putBoolean("IsImmuneToZombification", this.isImmuneToZombification());
+        valueOutput.putInt("TimeInOverworld", this.timeInOverworld);
     }
 
-    /**
-     * (abstract) Protected helper method to read subclass entity data from NBT.
-     */
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
-        super.readAdditionalSaveData(compound);
-        if (!compound.contains("CanPickUpLoot")) {
-            this.setCanPickUpLoot(true);
-        }
-
-        this.setImmuneToZombification(compound.getBooleanOr("IsImmuneToZombification", false));
-        this.timeInOverworld = compound.getIntOr("TimeInOverworld", 0);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        this.setCanPickUpLoot(valueInput.getBooleanOr("CanPickUpLoot", true));
+        this.setImmuneToZombification(valueInput.getBooleanOr("IsImmuneToZombification", false));
+        this.timeInOverworld = valueInput.getIntOr("TimeInOverworld", 0);
     }
 
     @Override

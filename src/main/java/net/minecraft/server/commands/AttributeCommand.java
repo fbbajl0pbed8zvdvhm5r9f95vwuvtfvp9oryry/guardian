@@ -46,7 +46,7 @@ public class AttributeCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("attribute")
-                .requires(source -> source.hasPermission(2))
+                .requires(Commands.hasPermission(2))
                 .then(
                     Commands.argument("target", EntityArgument.entity())
                         .then(
@@ -54,10 +54,10 @@ public class AttributeCommand {
                                 .then(
                                     Commands.literal("get")
                                         .executes(
-                                            contextx -> getAttributeValue(
-                                                (CommandSourceStack)contextx.getSource(),
-                                                EntityArgument.getEntity(contextx, "target"),
-                                                ResourceArgument.getAttribute(contextx, "attribute"),
+                                            commandContext -> getAttributeValue(
+                                                commandContext.getSource(),
+                                                EntityArgument.getEntity(commandContext, "target"),
+                                                ResourceArgument.getAttribute(commandContext, "attribute"),
                                                 1.0
                                             )
                                         )

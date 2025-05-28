@@ -80,7 +80,7 @@ public class SnbtGrammar {
         new SimpleCommandExceptionType(Component.translatable("snbt.parser.expected_binary_numeral"))
     );
     private static final DelayedException<CommandSyntaxException> ERROR_UNDESCORE_NOT_ALLOWED = DelayedException.create(
-        new SimpleCommandExceptionType(Component.translatable("snbt.parser.undescore_not_allowed"))
+        new SimpleCommandExceptionType(Component.translatable("snbt.parser.underscore_not_allowed"))
     );
     private static final DelayedException<CommandSyntaxException> ERROR_EXPECTED_DECIMAL_NUMERAL = DelayedException.create(
         new SimpleCommandExceptionType(Component.translatable("snbt.parser.expected_decimal_numeral"))

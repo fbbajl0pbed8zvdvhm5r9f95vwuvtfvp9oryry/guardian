@@ -3,6 +3,7 @@ package net.minecraft.client.renderer.special;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.EntityModelSet;
@@ -13,6 +14,7 @@ import net.minecraft.client.resources.model.Material;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemDisplayContext;
+import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class BedSpecialRenderer implements NoDataSpecialModelRenderer {
@@ -29,6 +31,11 @@ public class BedSpecialRenderer implements NoDataSpecialModelRenderer {
         ItemDisplayContext displayContext, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay, boolean hasFoilType
     ) {
         this.bedRenderer.renderInHand(poseStack, bufferSource, packedLight, packedOverlay, this.material);
+    }
+
+    @Override
+    public void getExtents(Set<Vector3f> set) {
+        this.bedRenderer.getExtents(set);
     }
 
     @Environment(EnvType.CLIENT)

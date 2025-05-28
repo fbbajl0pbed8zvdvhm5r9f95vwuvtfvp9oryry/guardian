@@ -3,7 +3,6 @@ package net.minecraft.client.renderer.texture.atlas;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableList.Builder;
 import com.google.gson.JsonElement;
-import com.google.gson.JsonParser;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.JsonOps;
@@ -24,6 +23,7 @@ import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.util.StrictJsonParser;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -73,7 +73,7 @@ public class SpriteSourceList {
 
         for (Resource resource : resourceManager.getResourceStack(resourceLocation)) {
             try (BufferedReader bufferedReader = resource.openAsReader()) {
-                Dynamic<JsonElement> dynamic = new Dynamic<>(JsonOps.INSTANCE, JsonParser.parseReader(bufferedReader));
+                Dynamic<JsonElement> dynamic = new Dynamic<>(JsonOps.INSTANCE, StrictJsonParser.parse(bufferedReader));
                 list.addAll(SpriteSources.FILE_CODEC.parse(dynamic).getOrThrow());
             } catch (Exception exception) {
                 LOGGER.error("Failed to parse atlas definition {} in pack {}", resourceLocation, resource.sourcePackId(), exception);

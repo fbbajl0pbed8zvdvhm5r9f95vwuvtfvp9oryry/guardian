@@ -18,11 +18,15 @@ public class DeOpCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("deop")
-                .requires(source -> source.hasPermission(3))
+                .requires(Commands.hasPermission(3))
                 .then(
                     Commands.argument("targets", GameProfileArgument.gameProfile())
-                        .suggests((context, builder) -> SharedSuggestionProvider.suggest(context.getSource().getServer().getPlayerList().getOpNames(), builder))
-                        .executes(context -> deopPlayers(context.getSource(), GameProfileArgument.getGameProfiles(context, "targets")))
+                        .suggests(
+                            (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggest(
+                                commandContext.getSource().getServer().getPlayerList().getOpNames(), suggestionsBuilder
+                            )
+                        )
+                        .executes(commandContext -> deopPlayers(commandContext.getSource(), GameProfileArgument.getGameProfiles(commandContext, "targets")))
                 )
         );
     }

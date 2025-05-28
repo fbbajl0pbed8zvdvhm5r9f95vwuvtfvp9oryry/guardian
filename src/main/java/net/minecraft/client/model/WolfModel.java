@@ -80,9 +80,10 @@ public class WolfModel extends EntityModel<WolfRenderState> {
             PartPose.offsetAndRotation(-1.0F, 14.0F, -3.0F, (float) (Math.PI / 2), 0.0F, 0.0F)
         );
         CubeListBuilder cubeListBuilder = CubeListBuilder.create().texOffs(0, 18).addBox(0.0F, 0.0F, -1.0F, 2.0F, 8.0F, 2.0F, cubeDeformation);
-        partDefinition.addOrReplaceChild("right_hind_leg", cubeListBuilder, PartPose.offset(-2.5F, 16.0F, 7.0F));
+        CubeListBuilder cubeListBuilder2 = CubeListBuilder.create().mirror().texOffs(0, 18).addBox(0.0F, 0.0F, -1.0F, 2.0F, 8.0F, 2.0F, cubeDeformation);
+        partDefinition.addOrReplaceChild("right_hind_leg", cubeListBuilder2, PartPose.offset(-2.5F, 16.0F, 7.0F));
         partDefinition.addOrReplaceChild("left_hind_leg", cubeListBuilder, PartPose.offset(0.5F, 16.0F, 7.0F));
-        partDefinition.addOrReplaceChild("right_front_leg", cubeListBuilder, PartPose.offset(-2.5F, 16.0F, -4.0F));
+        partDefinition.addOrReplaceChild("right_front_leg", cubeListBuilder2, PartPose.offset(-2.5F, 16.0F, -4.0F));
         partDefinition.addOrReplaceChild("left_front_leg", cubeListBuilder, PartPose.offset(0.5F, 16.0F, -4.0F));
         PartDefinition partDefinition3 = partDefinition.addOrReplaceChild(
             "tail", CubeListBuilder.create(), PartPose.offsetAndRotation(-1.0F, 12.0F, 8.0F, (float) (Math.PI / 5), 0.0F, 0.0F)

@@ -1,10 +1,15 @@
 package net.minecraft.network.codec;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonSyntaxException;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
 import com.mojang.authlib.properties.PropertyMap;
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DynamicOps;
 import io.netty.buffer.ByteBuf;
 import io.netty.handler.codec.DecoderException;
 import io.netty.handler.codec.EncoderException;
@@ -39,6 +44,8 @@ import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.ARGB;
+import net.minecraft.util.LenientJsonParser;
 import net.minecraft.util.Mth;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -211,7 +218,7 @@ public interface ByteBufCodecs {
             for (int j = 0; j < i; j++) {
                 String string = Utf8String.read(byteBuf, 64);
                 String string2 = Utf8String.read(byteBuf, 32767);
-                String string3 = FriendlyByteBuf.readNullable(byteBuf, buf -> Utf8String.read(buf, 1024));
+                String string3 = FriendlyByteBuf.readNullable(byteBuf, byteBufx -> Utf8String.read(byteBufx, 1024));
                 Property property = new Property(string, string2, string3);
                 propertyMap.put(property.name(), property);
             }
@@ -225,7 +232,7 @@ public interface ByteBufCodecs {
             for (Property property : propertyMap.values()) {
                 Utf8String.write(byteBuf, property.name(), 64);
                 Utf8String.write(byteBuf, property.value(), 32767);
-                FriendlyByteBuf.writeNullable(byteBuf, property.signature(), (buf, str) -> Utf8String.write(buf, str, 1024));
+                FriendlyByteBuf.writeNullable(byteBuf, property.signature(), (byteBufx, string) -> Utf8String.write(byteBufx, string, 1024));
             }
         }
     };
@@ -242,6 +249,17 @@ public interface ByteBufCodecs {
             UUIDUtil.STREAM_CODEC.encode(byteBuf, gameProfile.getId());
             Utf8String.write(byteBuf, gameProfile.getName(), 16);
             ByteBufCodecs.GAME_PROFILE_PROPERTIES.encode(byteBuf, gameProfile.getProperties());
+        }
+    };
+    StreamCodec<ByteBuf, Integer> RGB_COLOR = new StreamCodec<ByteBuf, Integer>() {
+        public Integer decode(ByteBuf byteBuf) {
+            return ARGB.color(byteBuf.readByte() & 0xFF, byteBuf.readByte() & 0xFF, byteBuf.readByte() & 0xFF);
+        }
+
+        public void encode(ByteBuf byteBuf, Integer integer) {
+            byteBuf.writeByte(ARGB.red(integer));
+            byteBuf.writeByte(ARGB.green(integer));
+            byteBuf.writeByte(ARGB.blue(integer));
         }
     };
 
@@ -269,6 +287,18 @@ public interface ByteBufCodecs {
 
             public void encode(ByteBuf byteBuf, String string) {
                 Utf8String.write(byteBuf, string, maxLength);
+            }
+        };
+    }
+
+    static StreamCodec<ByteBuf, Optional<Tag>> optionalTagCodec(final Supplier<NbtAccounter> supplier) {
+        return new StreamCodec<ByteBuf, Optional<Tag>>() {
+            public Optional<Tag> decode(ByteBuf byteBuf) {
+                return Optional.ofNullable(FriendlyByteBuf.readNbt(byteBuf, supplier.get()));
+            }
+
+            public void encode(ByteBuf byteBuf, Optional<Tag> optional) {
+                FriendlyByteBuf.writeNbt(byteBuf, optional.orElse(null));
             }
         };
     }
@@ -312,12 +342,22 @@ public interface ByteBufCodecs {
         return fromCodec(codec, () -> NbtAccounter.create(2097152L));
     }
 
+    static <T, B extends ByteBuf, V> StreamCodec.CodecOperation<B, T, V> fromCodec(DynamicOps<T> dynamicOps, Codec<V> codec) {
+        return streamCodec -> new StreamCodec<B, V>() {
+            public V decode(B byteBuf) {
+                T object = (T)streamCodec.decode(byteBuf);
+                return (V)codec.parse(dynamicOps, object).getOrThrow(string -> new DecoderException("Failed to decode: " + string + " " + object));
+            }
+
+            public void encode(B byteBuf, V object) {
+                T object2 = (T)codec.encodeStart(dynamicOps, object).getOrThrow(string -> new EncoderException("Failed to encode: " + string + " " + object));
+                streamCodec.encode(byteBuf, object2);
+            }
+        };
+    }
+
     static <T> StreamCodec<ByteBuf, T> fromCodec(Codec<T> codec, Supplier<NbtAccounter> accounterSupplier) {
-        return tagCodec(accounterSupplier)
-            .map(
-                tag -> codec.parse(NbtOps.INSTANCE, tag).getOrThrow(string -> new DecoderException("Failed to decode: " + string + " " + tag)),
-                tag -> codec.encodeStart(NbtOps.INSTANCE, (T)tag).getOrThrow(string -> new EncoderException("Failed to encode: " + string + " " + tag))
-            );
+        return tagCodec(accounterSupplier).apply(fromCodec(NbtOps.INSTANCE, codec));
     }
 
     static <T> StreamCodec<RegistryFriendlyByteBuf, T> fromCodecWithRegistriesTrusted(Codec<T> codec) {
@@ -409,15 +449,15 @@ public interface ByteBufCodecs {
     }
 
     static <B extends ByteBuf, V, C extends Collection<V>> StreamCodec.CodecOperation<B, V, C> collection(IntFunction<C> factory) {
-        return codec -> collection(factory, codec);
+        return streamCodec -> collection(factory, streamCodec);
     }
 
     static <B extends ByteBuf, V> StreamCodec.CodecOperation<B, V, List<V>> list() {
-        return codec -> collection(ArrayList::new, codec);
+        return streamCodec -> collection(ArrayList::new, streamCodec);
     }
 
     static <B extends ByteBuf, V> StreamCodec.CodecOperation<B, V, List<V>> list(int maxSize) {
-        return codec -> collection(ArrayList::new, codec, maxSize);
+        return streamCodec -> collection(ArrayList::new, streamCodec, maxSize);
     }
 
     static <B extends ByteBuf, K, V, M extends Map<K, V>> StreamCodec<B, M> map(
@@ -504,8 +544,12 @@ public interface ByteBufCodecs {
         };
     }
 
-    static <V> StreamCodec.CodecOperation<RegistryFriendlyByteBuf, V, V> lengthPrefixed(int length) {
-        return lengthPrefixed(length, (registryFriendlyByteBuf, byteBuf) -> new RegistryFriendlyByteBuf(byteBuf, registryFriendlyByteBuf.registryAccess()));
+    static <V> StreamCodec.CodecOperation<ByteBuf, V, V> lengthPrefixed(int length) {
+        return lengthPrefixed(length, (byteBuf, byteBuf2) -> byteBuf2);
+    }
+
+    static <V> StreamCodec.CodecOperation<RegistryFriendlyByteBuf, V, V> registryFriendlyLengthPrefixed(int i) {
+        return lengthPrefixed(i, (registryFriendlyByteBuf, byteBuf) -> new RegistryFriendlyByteBuf(byteBuf, registryFriendlyByteBuf.registryAccess()));
     }
 
     static <T> StreamCodec<ByteBuf, T> idMapper(final IntFunction<T> idLookup, final ToIntFunction<T> idGetter) {
@@ -530,8 +574,8 @@ public interface ByteBufCodecs {
         final ResourceKey<? extends Registry<T>> registryKey, final Function<Registry<T>, IdMap<R>> idGetter
     ) {
         return new StreamCodec<RegistryFriendlyByteBuf, R>() {
-            private IdMap<R> getRegistryOrThrow(RegistryFriendlyByteBuf buffer) {
-                return idGetter.apply(buffer.registryAccess().lookupOrThrow(registryKey));
+            private IdMap<R> getRegistryOrThrow(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
+                return idGetter.apply(registryFriendlyByteBuf.registryAccess().lookupOrThrow(registryKey));
             }
 
             public R decode(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
@@ -560,8 +604,8 @@ public interface ByteBufCodecs {
         return new StreamCodec<RegistryFriendlyByteBuf, Holder<T>>() {
             private static final int DIRECT_HOLDER_ID = 0;
 
-            private IdMap<Holder<T>> getRegistryOrThrow(RegistryFriendlyByteBuf buffer) {
-                return buffer.registryAccess().lookupOrThrow(registryKey).asHolderIdMap();
+            private IdMap<Holder<T>> getRegistryOrThrow(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
+                return registryFriendlyByteBuf.registryAccess().lookupOrThrow(registryKey).asHolderIdMap();
             }
 
             public Holder<T> decode(RegistryFriendlyByteBuf registryFriendlyByteBuf) {
@@ -618,6 +662,27 @@ public interface ByteBufCodecs {
                         this.holderCodec.encode(registryFriendlyByteBuf, holder);
                     }
                 }
+            }
+        };
+    }
+
+    static StreamCodec<ByteBuf, JsonElement> lenientJson(final int i) {
+        return new StreamCodec<ByteBuf, JsonElement>() {
+            private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().create();
+
+            public JsonElement decode(ByteBuf byteBuf) {
+                String string = Utf8String.read(byteBuf, i);
+
+                try {
+                    return LenientJsonParser.parse(string);
+                } catch (JsonSyntaxException jsonSyntaxException) {
+                    throw new DecoderException("Failed to parse JSON", jsonSyntaxException);
+                }
+            }
+
+            public void encode(ByteBuf byteBuf, JsonElement jsonElement) {
+                String string = GSON.toJson(jsonElement);
+                Utf8String.write(byteBuf, string, i);
             }
         };
     }

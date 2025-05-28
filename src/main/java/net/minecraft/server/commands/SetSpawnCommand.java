@@ -18,12 +18,12 @@ public class SetSpawnCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("spawnpoint")
-                .requires(source -> source.hasPermission(2))
+                .requires(Commands.hasPermission(2))
                 .executes(
-                    context -> setSpawn(
-                        context.getSource(),
-                        Collections.singleton(context.getSource().getPlayerOrException()),
-                        BlockPos.containing(context.getSource().getPosition()),
+                    commandContext -> setSpawn(
+                        commandContext.getSource(),
+                        Collections.singleton(commandContext.getSource().getPlayerOrException()),
+                        BlockPos.containing(commandContext.getSource().getPosition()),
                         0.0F
                     )
                 )

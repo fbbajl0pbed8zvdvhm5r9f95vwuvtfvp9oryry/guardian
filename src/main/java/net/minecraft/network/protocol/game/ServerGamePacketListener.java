@@ -154,6 +154,8 @@ public interface ServerGamePacketListener extends ServerCommonPacketListener, Se
 
     void handleChangeDifficulty(ServerboundChangeDifficultyPacket packet);
 
+    void handleChangeGameMode(ServerboundChangeGameModePacket serverboundChangeGameModePacket);
+
     void handleLockDifficulty(ServerboundLockDifficultyPacket packet);
 
     void handleChatSessionUpdate(ServerboundChatSessionUpdatePacket packet);

@@ -18,15 +18,15 @@ public class PardonCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("pardon")
-                .requires(source -> source.hasPermission(3))
+                .requires(Commands.hasPermission(3))
                 .then(
                     Commands.argument("targets", GameProfileArgument.gameProfile())
                         .suggests(
-                            (context, builder) -> SharedSuggestionProvider.suggest(
-                                context.getSource().getServer().getPlayerList().getBans().getUserList(), builder
+                            (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggest(
+                                commandContext.getSource().getServer().getPlayerList().getBans().getUserList(), suggestionsBuilder
                             )
                         )
-                        .executes(context -> pardonPlayers(context.getSource(), GameProfileArgument.getGameProfiles(context, "targets")))
+                        .executes(commandContext -> pardonPlayers(commandContext.getSource(), GameProfileArgument.getGameProfiles(commandContext, "targets")))
                 )
         );
     }

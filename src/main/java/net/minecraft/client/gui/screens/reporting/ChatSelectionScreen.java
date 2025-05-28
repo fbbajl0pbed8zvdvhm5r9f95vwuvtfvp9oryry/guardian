@@ -24,7 +24,7 @@ import net.minecraft.client.multiplayer.chat.ChatTrustLevel;
 import net.minecraft.client.multiplayer.chat.LoggedChatMessage;
 import net.minecraft.client.multiplayer.chat.report.ChatReport;
 import net.minecraft.client.multiplayer.chat.report.ReportingContext;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.CommonComponents;
@@ -342,7 +342,7 @@ public class ChatSelectionScreen extends Screen {
                 int j = top + 1 + (height - 9) / 2;
                 guiGraphics.drawString(ChatSelectionScreen.this.font, Language.getInstance().getVisualOrder(this.text), i, j, this.canReport ? -1 : -1593835521);
                 if (this.hoverText != null && hovering) {
-                    ChatSelectionScreen.this.setTooltipForNextRenderPass(this.hoverText);
+                    guiGraphics.setTooltipForNextFrame(this.hoverText, mouseX, mouseY);
                 }
 
                 int k = ChatSelectionScreen.this.font.width(this.text);
@@ -354,7 +354,7 @@ public class ChatSelectionScreen extends Screen {
                     int i = y + (height - this.tagIcon.height) / 2;
                     this.tagIcon.draw(guiGraphics, x, i);
                     if (this.tagHoverText != null && mouseX >= x && mouseX <= x + this.tagIcon.width && mouseY >= i && mouseY <= i + this.tagIcon.height) {
-                        ChatSelectionScreen.this.setTooltipForNextRenderPass(this.tagHoverText);
+                        guiGraphics.setTooltipForNextFrame(this.tagHoverText, mouseX, mouseY);
                     }
                 }
             }
@@ -362,7 +362,7 @@ public class ChatSelectionScreen extends Screen {
             private void renderSelectedCheckmark(GuiGraphics guiGraphics, int top, int left, int height) {
                 int i = left;
                 int j = top + (height - 8) / 2;
-                guiGraphics.blitSprite(RenderType::guiTextured, ChatSelectionScreen.CHECKMARK_SPRITE, i, j, 9, 8);
+                guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, ChatSelectionScreen.CHECKMARK_SPRITE, i, j, 9, 8);
             }
 
             private int getMaximumTextWidth() {

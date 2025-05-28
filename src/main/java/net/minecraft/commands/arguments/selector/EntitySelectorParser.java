@@ -21,7 +21,7 @@ import java.util.function.ToDoubleFunction;
 import javax.annotation.Nullable;
 import net.minecraft.advancements.critereon.MinMaxBounds;
 import net.minecraft.advancements.critereon.WrappedMinMaxBounds;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.PermissionSource;
 import net.minecraft.commands.arguments.selector.options.EntitySelectorOptions;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -122,7 +122,7 @@ public class EntitySelectorParser {
     }
 
     public static <S> boolean allowSelectors(S suggestionProvider) {
-        return suggestionProvider instanceof SharedSuggestionProvider sharedSuggestionProvider && sharedSuggestionProvider.hasPermission(2);
+        return suggestionProvider instanceof PermissionSource permissionSource && permissionSource.allowsSelectors();
     }
 
     public EntitySelector getSelector() {

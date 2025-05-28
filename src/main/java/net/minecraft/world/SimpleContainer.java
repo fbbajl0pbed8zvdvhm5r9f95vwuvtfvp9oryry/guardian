@@ -4,14 +4,14 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.StackedItemContents;
 import net.minecraft.world.inventory.StackedContentsCompatible;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class SimpleContainer implements Container, StackedContentsCompatible {
     private final int size;
@@ -239,22 +239,21 @@ public class SimpleContainer implements Container, StackedContentsCompatible {
         }
     }
 
-    public void fromTag(ListTag tag, HolderLookup.Provider levelRegistry) {
+    public void fromItemList(ValueInput.TypedInputList<ItemStack> typedInputList) {
         this.clearContent();
-        tag.compoundStream().flatMap(compoundTag -> ItemStack.parse(levelRegistry, compoundTag).stream()).forEach(this::addItem);
+
+        for (ItemStack itemStack : typedInputList) {
+            this.addItem(itemStack);
+        }
     }
 
-    public ListTag createTag(HolderLookup.Provider levelRegistry) {
-        ListTag listTag = new ListTag();
-
+    public void storeAsItemList(ValueOutput.TypedOutputList<ItemStack> typedOutputList) {
         for (int i = 0; i < this.getContainerSize(); i++) {
             ItemStack itemStack = this.getItem(i);
             if (!itemStack.isEmpty()) {
-                listTag.add(itemStack.save(levelRegistry));
+                typedOutputList.add(itemStack);
             }
         }
-
-        return listTag;
     }
 
     public NonNullList<ItemStack> getItems() {

@@ -31,7 +31,7 @@ import net.minecraft.world.level.validation.DirectoryValidator;
 public class ClientPackSource extends BuiltInPackSource {
     private static final PackMetadataSection VERSION_METADATA_SECTION = new PackMetadataSection(
         Component.translatable("resourcePack.vanilla.description"),
-        SharedConstants.getCurrentVersion().getPackVersion(PackType.CLIENT_RESOURCES),
+        SharedConstants.getCurrentVersion().packVersion(PackType.CLIENT_RESOURCES),
         Optional.empty()
     );
     private static final BuiltInMetadata BUILT_IN_METADATA = BuiltInMetadata.of(PackMetadataSection.TYPE, VERSION_METADATA_SECTION);

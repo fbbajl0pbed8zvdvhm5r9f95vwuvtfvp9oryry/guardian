@@ -1,7 +1,6 @@
 package net.minecraft.world.level.block.entity;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
 import java.io.IOException;
@@ -28,8 +27,6 @@ import net.minecraft.gametest.framework.RetryOptions;
 import net.minecraft.gametest.framework.StructureUtils;
 import net.minecraft.gametest.framework.TestCommand;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
@@ -50,6 +47,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 
 public class TestInstanceBlockEntity extends BlockEntity implements BeaconBeamOwner, BoundingBoxRenderable {
@@ -149,23 +148,17 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeaconBeamOw
 
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        CompoundTag compoundTag = new CompoundTag();
-        this.saveAdditional(compoundTag, registries);
-        return compoundTag;
+        return this.saveCustomOnly(registries);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        Tag tag2 = tag.get("data");
-        if (tag2 != null) {
-            TestInstanceBlockEntity.Data.CODEC.parse(NbtOps.INSTANCE, tag2).ifSuccess(this::set);
-        }
+    protected void loadAdditional(ValueInput valueInput) {
+        valueInput.read("data", TestInstanceBlockEntity.Data.CODEC).ifPresent(this::set);
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        DataResult<Tag> dataResult = TestInstanceBlockEntity.Data.CODEC.encode(this.data, NbtOps.INSTANCE, new CompoundTag());
-        dataResult.ifSuccess(tagx -> tag.put("data", tagx));
+    protected void saveAdditional(ValueOutput valueOutput) {
+        valueOutput.store("data", TestInstanceBlockEntity.Data.CODEC, this.data);
     }
 
     @Override
@@ -235,7 +228,9 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeaconBeamOw
         }
 
         if (this.level instanceof ServerLevel serverLevel) {
-            StructureBlockEntity.saveStructure(serverLevel, optional2.get(), this.getStructurePos(), this.getSize(), this.ignoreEntities(), "", true);
+            StructureBlockEntity.saveStructure(
+                serverLevel, optional2.get(), this.getStructurePos(), this.getSize(), this.ignoreEntities(), "", true, List.of(Blocks.AIR)
+            );
         }
 
         return optional2;
@@ -295,7 +290,9 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeaconBeamOw
 
     public boolean placeStructure() {
         if (this.level instanceof ServerLevel serverLevel) {
-            Optional<StructureTemplate> optional = this.data.test().flatMap(key -> getStructureTemplate(serverLevel, (ResourceKey<GameTestInstance>)key));
+            Optional<StructureTemplate> optional = this.data
+                .test()
+                .flatMap(resourceKey -> getStructureTemplate(serverLevel, (ResourceKey<GameTestInstance>)resourceKey));
             if (optional.isPresent()) {
                 this.placeStructure(serverLevel, optional.get());
                 return true;
@@ -322,7 +319,7 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeaconBeamOw
 
     private void forceLoadChunks() {
         if (this.level instanceof ServerLevel serverLevel) {
-            this.getStructureBoundingBox().intersectingChunks().forEach(chunkPos -> serverLevel.setChunkForced(chunkPos.x, chunkPos.z, true));
+            this.getStructureBoundingBox().intersectingChunks().forEach(pos -> serverLevel.setChunkForced(pos.x, pos.z, true));
         }
     }
 
@@ -340,17 +337,17 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeaconBeamOw
     }
 
     public void encaseStructure() {
-        this.processStructureBoundary(blockPos -> {
-            if (!this.level.getBlockState(blockPos).is(Blocks.TEST_INSTANCE_BLOCK)) {
-                this.level.setBlockAndUpdate(blockPos, Blocks.BARRIER.defaultBlockState());
+        this.processStructureBoundary(pos -> {
+            if (!this.level.getBlockState(pos).is(Blocks.TEST_INSTANCE_BLOCK)) {
+                this.level.setBlockAndUpdate(pos, Blocks.BARRIER.defaultBlockState());
             }
         });
     }
 
     public void removeBarriers() {
-        this.processStructureBoundary(blockPos -> {
-            if (this.level.getBlockState(blockPos).is(Blocks.BARRIER)) {
-                this.level.setBlockAndUpdate(blockPos, Blocks.AIR.defaultBlockState());
+        this.processStructureBoundary(pos -> {
+            if (this.level.getBlockState(pos).is(Blocks.BARRIER)) {
+                this.level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
             }
         });
     }

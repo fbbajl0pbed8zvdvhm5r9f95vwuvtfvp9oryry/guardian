@@ -31,6 +31,12 @@ public abstract class GlDebugLabel {
     public void applyLabel(VertexArrayCache.VertexArray vertexArray) {
     }
 
+    public void pushDebugGroup(Supplier<String> label) {
+    }
+
+    public void popDebugGroup() {
+    }
+
     public static GlDebugLabel create(GLCapabilities capabilities, boolean renderDebugLabels, Set<String> enabledExtensions) {
         if (renderDebugLabels) {
             if (capabilities.GL_KHR_debug && GlDevice.USE_GL_KHR_debug) {
@@ -59,7 +65,6 @@ public abstract class GlDebugLabel {
 
         @Override
         public void applyLabel(GlBuffer buffer) {
-            buffer.ensureBufferExists();
             Supplier<String> supplier = buffer.label;
             if (supplier != null) {
                 KHRDebug.glObjectLabel(33504, buffer.handle, StringUtil.truncateStringIfNecessary(supplier.get(), this.maxLabelLength, true));
@@ -89,6 +94,16 @@ public abstract class GlDebugLabel {
         }
 
         @Override
+        public void pushDebugGroup(Supplier<String> label) {
+            KHRDebug.glPushDebugGroup(33354, 0, label.get());
+        }
+
+        @Override
+        public void popDebugGroup() {
+            KHRDebug.glPopDebugGroup();
+        }
+
+        @Override
         public boolean exists() {
             return true;
         }
@@ -102,7 +117,6 @@ public abstract class GlDebugLabel {
     static class Ext extends GlDebugLabel {
         @Override
         public void applyLabel(GlBuffer buffer) {
-            buffer.ensureBufferExists();
             Supplier<String> supplier = buffer.label;
             if (supplier != null) {
                 EXTDebugLabel.glLabelObjectEXT(37201, buffer.handle, StringUtil.truncateStringIfNecessary(supplier.get(), 256, true));

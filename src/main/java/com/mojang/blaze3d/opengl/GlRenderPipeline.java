@@ -8,11 +8,6 @@ import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
 public record GlRenderPipeline(RenderPipeline info, GlProgram program) implements CompiledRenderPipeline {
     @Override
-    public boolean containsUniform(String uniform) {
-        return this.program.getUniform(uniform) != null;
-    }
-
-    @Override
     public boolean isValid() {
         return this.program != GlProgram.INVALID_PROGRAM;
     }

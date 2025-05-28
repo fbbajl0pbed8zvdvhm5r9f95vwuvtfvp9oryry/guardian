@@ -3,13 +3,14 @@ package net.minecraft.world.entity;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.base.Objects;
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
+import com.mojang.serialization.JavaOps;
 import it.unimi.dsi.fastutil.doubles.DoubleDoubleImmutablePair;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectArrayMap;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectMap;
@@ -40,9 +41,7 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundAnimatePacket;
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
@@ -53,12 +52,12 @@ import net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.waypoints.ServerWaypointManager;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -121,6 +120,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -132,15 +133,26 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
+import net.minecraft.world.waypoints.Waypoint;
+import net.minecraft.world.waypoints.WaypointTransmitter;
 import org.jetbrains.annotations.Contract;
 import org.slf4j.Logger;
 
 /**
  * @return null or the {@linkplain LivingEntity} it was ignited by
  */
-public abstract class LivingEntity extends Entity implements Attackable {
+public abstract class LivingEntity extends Entity implements Attackable, WaypointTransmitter {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String TAG_ACTIVE_EFFECTS = "active_effects";
+    public static final String TAG_ATTRIBUTES = "attributes";
+    public static final String TAG_SLEEPING_POS = "sleeping_pos";
+    public static final String TAG_EQUIPMENT = "equipment";
+    public static final String TAG_BRAIN = "Brain";
+    public static final String TAG_FALL_FLYING = "FallFlying";
+    public static final String TAG_HURT_TIME = "HurtTime";
+    public static final String TAG_DEATH_TIME = "DeathTime";
+    public static final String TAG_HURT_BY_TIMESTAMP = "HurtByTimestamp";
+    public static final String TAG_HEALTH = "Health";
     private static final ResourceLocation SPEED_MODIFIER_POWDER_SNOW_ID = ResourceLocation.withDefaultNamespace("powder_snow");
     private static final ResourceLocation SPRINTING_MODIFIER_ID = ResourceLocation.withDefaultNamespace("sprinting");
     private static final AttributeModifier SPEED_MODIFIER_SPRINTING = new AttributeModifier(
@@ -179,7 +191,6 @@ public abstract class LivingEntity extends Entity implements Attackable {
     protected static final EntityDimensions SLEEPING_DIMENSIONS = EntityDimensions.fixed(0.2F, 0.2F).withEyeHeight(0.2F);
     public static final float EXTRA_RENDER_CULLING_SIZE_WITH_BIG_HAT = 0.5F;
     public static final float DEFAULT_BABY_SCALE = 0.5F;
-    public static final String ATTRIBUTES_FIELD = "attributes";
     public static final Predicate<LivingEntity> PLAYER_NOT_WEARING_DISGUISE_ITEM = entity -> {
         if (entity instanceof Player player) {
             ItemStack itemStack = player.getItemBySlot(EquipmentSlot.HEAD);
@@ -188,6 +199,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
             return true;
         }
     };
+    private static final Dynamic<?> EMPTY_BRAIN = new Dynamic<>(JavaOps.INSTANCE, Map.of("memories", Map.of()));
     private final AttributeMap attributes;
     private final CombatTracker combatTracker = new CombatTracker(this);
     private final Map<Holder<MobEffect>, MobEffectInstance> activeEffects = Maps.newHashMap();
@@ -260,6 +272,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
         EquipmentSlot.class
     );
     protected final EntityEquipment equipment;
+    private Waypoint.Icon locatorBarIcon = new Waypoint.Icon();
 
     protected LivingEntity(EntityType<? extends LivingEntity> entityType, Level level) {
         super(entityType, level);
@@ -270,8 +283,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
         this.reapplyPosition();
         this.setYRot((float)(Math.random() * (float) (Math.PI * 2)));
         this.yHeadRot = this.getYRot();
-        NbtOps nbtOps = NbtOps.INSTANCE;
-        this.brain = this.makeBrain(new Dynamic<>(nbtOps, nbtOps.createMap(ImmutableMap.of(nbtOps.createString("memories"), nbtOps.emptyMap()))));
+        this.brain = this.makeBrain(EMPTY_BRAIN);
     }
 
     @Contract(pure = true)
@@ -330,7 +342,9 @@ public abstract class LivingEntity extends Entity implements Attackable {
             .add(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE)
             .add(Attributes.WATER_MOVEMENT_EFFICIENCY)
             .add(Attributes.MOVEMENT_EFFICIENCY)
-            .add(Attributes.ATTACK_KNOCKBACK);
+            .add(Attributes.ATTACK_KNOCKBACK)
+            .add(Attributes.CAMERA_DISTANCE)
+            .add(Attributes.WAYPOINT_TRANSMIT_RANGE);
     }
 
     @Override
@@ -367,7 +381,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
         }
     }
 
-    public final boolean canBreatheUnderwater() {
+    public boolean canBreatheUnderwater() {
         return this.getType().is(EntityTypeTags.CAN_BREATHE_UNDER_WATER);
     }
 
@@ -720,6 +734,14 @@ public abstract class LivingEntity extends Entity implements Attackable {
         this.brain.clearMemories();
     }
 
+    @Override
+    public void onRemoval(Entity.RemovalReason reason) {
+        super.onRemoval(reason);
+        if (this.level() instanceof ServerLevel serverLevel) {
+            serverLevel.getWaypointManager().untrackWaypoint(this);
+        }
+    }
+
     protected void triggerOnDeathMobEffects(ServerLevel level, Entity.RemovalReason removalReason) {
         for (MobEffectInstance mobEffectInstance : this.getActiveEffects()) {
             mobEffectInstance.onMobRemoved(level, this, removalReason);
@@ -729,34 +751,37 @@ public abstract class LivingEntity extends Entity implements Attackable {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
-        compound.putFloat("Health", this.getHealth());
-        compound.putShort("HurtTime", (short)this.hurtTime);
-        compound.putInt("HurtByTimestamp", this.lastHurtByMobTimestamp);
-        compound.putShort("DeathTime", (short)this.deathTime);
-        compound.putFloat("AbsorptionAmount", this.getAbsorptionAmount());
-        compound.put("attributes", this.getAttributes().save());
-        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        valueOutput.putFloat("Health", this.getHealth());
+        valueOutput.putShort("HurtTime", (short)this.hurtTime);
+        valueOutput.putInt("HurtByTimestamp", this.lastHurtByMobTimestamp);
+        valueOutput.putShort("DeathTime", (short)this.deathTime);
+        valueOutput.putFloat("AbsorptionAmount", this.getAbsorptionAmount());
+        valueOutput.store("attributes", AttributeInstance.Packed.LIST_CODEC, this.getAttributes().pack());
         if (!this.activeEffects.isEmpty()) {
-            compound.store("active_effects", MobEffectInstance.CODEC.listOf(), registryOps, List.copyOf(this.activeEffects.values()));
+            valueOutput.store("active_effects", MobEffectInstance.CODEC.listOf(), List.copyOf(this.activeEffects.values()));
         }
 
-        compound.putBoolean("FallFlying", this.isFallFlying());
-        this.getSleepingPos().ifPresent(pos -> compound.store("sleeping_pos", BlockPos.CODEC, pos));
-        DataResult<Tag> dataResult = this.brain.serializeStart(NbtOps.INSTANCE);
-        dataResult.resultOrPartial(LOGGER::error).ifPresent(tag -> compound.put("Brain", tag));
+        valueOutput.putBoolean("FallFlying", this.isFallFlying());
+        this.getSleepingPos().ifPresent(blockPos -> valueOutput.store("sleeping_pos", BlockPos.CODEC, blockPos));
+        DataResult<Dynamic<?>> dataResult = this.brain.serializeStart(NbtOps.INSTANCE).map(tag -> new Dynamic<>(NbtOps.INSTANCE, tag));
+        dataResult.resultOrPartial(LOGGER::error).ifPresent(dynamic -> valueOutput.store("Brain", Codec.PASSTHROUGH, (Dynamic<?>)dynamic));
         if (this.lastHurtByPlayer != null) {
-            this.lastHurtByPlayer.store(compound, "last_hurt_by_player");
-            compound.putInt("last_hurt_by_player_memory_time", this.lastHurtByPlayerMemoryTime);
+            this.lastHurtByPlayer.store(valueOutput, "last_hurt_by_player");
+            valueOutput.putInt("last_hurt_by_player_memory_time", this.lastHurtByPlayerMemoryTime);
         }
 
         if (this.lastHurtByMob != null) {
-            this.lastHurtByMob.store(compound, "last_hurt_by_mob");
-            compound.putInt("ticks_since_last_hurt_by_mob", this.tickCount - this.lastHurtByMobTimestamp);
+            this.lastHurtByMob.store(valueOutput, "last_hurt_by_mob");
+            valueOutput.putInt("ticks_since_last_hurt_by_mob", this.tickCount - this.lastHurtByMobTimestamp);
         }
 
         if (!this.equipment.isEmpty()) {
-            compound.store("equipment", EntityEquipment.CODEC, registryOps, this.equipment);
+            valueOutput.store("equipment", EntityEquipment.CODEC, this.equipment);
+        }
+
+        if (this.locatorBarIcon.hasData()) {
+            valueOutput.store("locator_bar_icon", Waypoint.Icon.CODEC, this.locatorBarIcon);
         }
     }
 
@@ -779,29 +804,25 @@ public abstract class LivingEntity extends Entity implements Attackable {
         return itemEntity;
     }
 
-    /**
-     * (abstract) Protected helper method to read subclass entity data from NBT.
-     */
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
-        this.internalSetAbsorptionAmount(compound.getFloatOr("AbsorptionAmount", 0.0F));
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        this.internalSetAbsorptionAmount(valueInput.getFloatOr("AbsorptionAmount", 0.0F));
         if (this.level() != null && !this.level().isClientSide) {
-            compound.getList("attributes").ifPresent(this.getAttributes()::load);
+            valueInput.read("attributes", AttributeInstance.Packed.LIST_CODEC).ifPresent(this.getAttributes()::apply);
         }
 
-        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        List<MobEffectInstance> list = compound.read("active_effects", MobEffectInstance.CODEC.listOf(), registryOps).orElse(List.of());
+        List<MobEffectInstance> list = valueInput.read("active_effects", MobEffectInstance.CODEC.listOf()).orElse(List.of());
         this.activeEffects.clear();
 
         for (MobEffectInstance mobEffectInstance : list) {
             this.activeEffects.put(mobEffectInstance.getEffect(), mobEffectInstance);
         }
 
-        this.setHealth(compound.getFloatOr("Health", this.getMaxHealth()));
-        this.hurtTime = compound.getShortOr("HurtTime", (short)0);
-        this.deathTime = compound.getShortOr("DeathTime", (short)0);
-        this.lastHurtByMobTimestamp = compound.getIntOr("HurtByTimestamp", 0);
-        compound.getString("Team").ifPresent(string -> {
+        this.setHealth(valueInput.getFloatOr("Health", this.getMaxHealth()));
+        this.hurtTime = valueInput.getShortOr("HurtTime", (short)0);
+        this.deathTime = valueInput.getShortOr("DeathTime", (short)0);
+        this.lastHurtByMobTimestamp = valueInput.getIntOr("HurtByTimestamp", 0);
+        valueInput.getString("Team").ifPresent(string -> {
             Scoreboard scoreboard = this.level().getScoreboard();
             PlayerTeam playerTeam = scoreboard.getPlayerTeam(string);
             boolean bl = playerTeam != null && scoreboard.addPlayerToTeam(this.getStringUUID(), playerTeam);
@@ -809,20 +830,21 @@ public abstract class LivingEntity extends Entity implements Attackable {
                 LOGGER.warn("Unable to add mob to team \"{}\" (that team probably doesn't exist)", string);
             }
         });
-        this.setSharedFlag(7, compound.getBooleanOr("FallFlying", false));
-        compound.read("sleeping_pos", BlockPos.CODEC).ifPresentOrElse(blockPos -> {
+        this.setSharedFlag(7, valueInput.getBooleanOr("FallFlying", false));
+        valueInput.read("sleeping_pos", BlockPos.CODEC).ifPresentOrElse(blockPos -> {
             this.setSleepingPos(blockPos);
             this.entityData.set(DATA_POSE, Pose.SLEEPING);
             if (!this.firstTick) {
                 this.setPosToBed(blockPos);
             }
         }, this::clearSleepingPos);
-        compound.getCompound("Brain").ifPresent(compoundTag -> this.brain = this.makeBrain(new Dynamic<>(NbtOps.INSTANCE, compoundTag)));
-        this.lastHurtByPlayer = EntityReference.read(compound, "last_hurt_by_player");
-        this.lastHurtByPlayerMemoryTime = compound.getIntOr("last_hurt_by_player_memory_time", 0);
-        this.lastHurtByMob = EntityReference.read(compound, "last_hurt_by_mob");
-        this.lastHurtByMobTimestamp = compound.getIntOr("ticks_since_last_hurt_by_mob", 0) + this.tickCount;
-        this.equipment.setAll(compound.read("equipment", EntityEquipment.CODEC, registryOps).orElseGet(EntityEquipment::new));
+        valueInput.read("Brain", Codec.PASSTHROUGH).ifPresent(dynamic -> this.brain = this.makeBrain((Dynamic<?>)dynamic));
+        this.lastHurtByPlayer = EntityReference.read(valueInput, "last_hurt_by_player");
+        this.lastHurtByPlayerMemoryTime = valueInput.getIntOr("last_hurt_by_player_memory_time", 0);
+        this.lastHurtByMob = EntityReference.read(valueInput, "last_hurt_by_mob");
+        this.lastHurtByMobTimestamp = valueInput.getIntOr("ticks_since_last_hurt_by_mob", 0) + this.tickCount;
+        this.equipment.setAll(valueInput.read("equipment", EntityEquipment.CODEC).orElseGet(EntityEquipment::new));
+        this.locatorBarIcon = valueInput.read("locator_bar_icon", Waypoint.Icon.CODEC).orElseGet(Waypoint.Icon::new);
     }
 
     protected void tickEffects() {
@@ -1137,6 +1159,13 @@ public abstract class LivingEntity extends Entity implements Attackable {
             }
         } else if (attribute.is(Attributes.SCALE)) {
             this.refreshDimensions();
+        } else if (attribute.is(Attributes.WAYPOINT_TRANSMIT_RANGE) && this.level() instanceof ServerLevel serverLevel) {
+            ServerWaypointManager serverWaypointManager = serverLevel.getWaypointManager();
+            if (this.attributes.getValue(attribute) > 0.0) {
+                serverWaypointManager.trackWaypoint(this);
+            } else {
+                serverWaypointManager.untrackWaypoint(this);
+            }
         }
     }
 
@@ -2350,6 +2379,26 @@ public abstract class LivingEntity extends Entity implements Attackable {
         }
     }
 
+    protected void travelFlying(Vec3 vec3, float f) {
+        this.travelFlying(vec3, 0.02F, 0.02F, f);
+    }
+
+    protected void travelFlying(Vec3 vec3, float f, float g, float h) {
+        if (this.isInWater()) {
+            this.moveRelative(f, vec3);
+            this.move(MoverType.SELF, this.getDeltaMovement());
+            this.setDeltaMovement(this.getDeltaMovement().scale(0.8F));
+        } else if (this.isInLava()) {
+            this.moveRelative(g, vec3);
+            this.move(MoverType.SELF, this.getDeltaMovement());
+            this.setDeltaMovement(this.getDeltaMovement().scale(0.5));
+        } else {
+            this.moveRelative(h, vec3);
+            this.move(MoverType.SELF, this.getDeltaMovement());
+            this.setDeltaMovement(this.getDeltaMovement().scale(0.91F));
+        }
+    }
+
     private void travelInAir(Vec3 travelVector) {
         BlockPos blockPos = this.getBlockPosBelowThatAffectsMyMovement();
         float f = this.onGround() ? this.level().getBlockState(blockPos).getBlock().getFriction() : 1.0F;
@@ -2903,7 +2952,7 @@ public abstract class LivingEntity extends Entity implements Attackable {
 
         if (this.getControllingPassenger() instanceof Player player && this.isAlive()) {
             this.travelRidden(player, vec32);
-        } else if (this.canSimulateMovement()) {
+        } else if (this.canSimulateMovement() && this.isEffectiveAi()) {
             this.travel(vec32);
         }
 
@@ -2953,11 +3002,15 @@ public abstract class LivingEntity extends Entity implements Attackable {
         return false;
     }
 
+    public boolean isJumping() {
+        return this.jumping;
+    }
+
     /**
      * Called each tick. Updates state for the elytra.
      */
     protected void updateFallFlying() {
-        this.checkSlowFallDistance();
+        this.checkFallDistanceAccumulation();
         if (!this.level().isClientSide) {
             if (!this.canGlide()) {
                 this.setSharedFlag(7, false);
@@ -3842,6 +3895,34 @@ public abstract class LivingEntity extends Entity implements Attackable {
     @VisibleForTesting
     public int getLastHurtByPlayerMemoryTime() {
         return this.lastHurtByPlayerMemoryTime;
+    }
+
+    @Override
+    public boolean isTransmittingWaypoint() {
+        return this.getAttributeValue(Attributes.WAYPOINT_TRANSMIT_RANGE) > 0.0;
+    }
+
+    @Override
+    public Optional<WaypointTransmitter.Connection> makeWaypointConnectionWith(ServerPlayer serverPlayer) {
+        if (this.firstTick || serverPlayer == this) {
+            return Optional.empty();
+        } else if (WaypointTransmitter.doesSourceIgnoreReceiver(this, serverPlayer)) {
+            return Optional.empty();
+        } else {
+            Waypoint.Icon icon = this.locatorBarIcon.cloneAndAssignStyle(this);
+            if (WaypointTransmitter.isReallyFar(this, serverPlayer)) {
+                return Optional.of(new WaypointTransmitter.EntityAzimuthConnection(this, icon, serverPlayer));
+            } else {
+                return !WaypointTransmitter.isChunkVisible(this.chunkPosition(), serverPlayer)
+                    ? Optional.of(new WaypointTransmitter.EntityChunkConnection(this, icon, serverPlayer))
+                    : Optional.of(new WaypointTransmitter.EntityBlockConnection(this, icon, serverPlayer));
+            }
+        }
+    }
+
+    @Override
+    public Waypoint.Icon waypointIcon() {
+        return this.locatorBarIcon;
     }
 
     public record Fallsounds(SoundEvent small, SoundEvent big) {

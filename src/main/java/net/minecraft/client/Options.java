@@ -9,12 +9,9 @@ import com.google.common.collect.Sets;
 import com.google.common.io.Files;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
-import com.google.gson.JsonParser;
 import com.google.gson.reflect.TypeToken;
-import com.google.gson.stream.JsonReader;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
@@ -24,7 +21,6 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
-import java.io.StringReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -50,6 +46,7 @@ import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.renderer.GpuWarnlistManager;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.sounds.MusicManager;
 import net.minecraft.client.sounds.SoundEngine;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.client.tutorial.TutorialSteps;
@@ -67,6 +64,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.GsonHelper;
+import net.minecraft.util.LenientJsonParser;
 import net.minecraft.util.Mth;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.entity.HumanoidArm;
@@ -166,6 +164,14 @@ public class Options {
         CloudStatus.FANCY,
         cloudStatus -> {}
     );
+    private final OptionInstance<Integer> cloudRange = new OptionInstance<>(
+        "options.renderCloudsDistance",
+        OptionInstance.noTooltip(),
+        (component, integer) -> genericValueLabel(component, Component.translatable("options.chunks", integer)),
+        new OptionInstance.IntRange(2, 128, true),
+        128,
+        integer -> Minecraft.getInstance().levelRenderer.getCloudRenderer().markForRebuild()
+    );
     private static final Component GRAPHICS_TOOLTIP_FAST = Component.translatable("options.graphics.fast.tooltip");
     private static final Component GRAPHICS_TOOLTIP_FABULOUS = Component.translatable(
         "options.graphics.fabulous.tooltip", Component.translatable("options.graphics.fabulous").withStyle(ChatFormatting.ITALIC)
@@ -242,7 +248,7 @@ public class Options {
         double_ -> Minecraft.getInstance().gui.getChat().rescaleChat()
     );
     private final OptionInstance<Double> chatLineSpacing = new OptionInstance<>(
-        "options.chat.line_spacing", OptionInstance.noTooltip(), Options::percentValueLabel, OptionInstance.UnitDouble.INSTANCE, 0.0, value -> {}
+        "options.chat.line_spacing", OptionInstance.noTooltip(), Options::percentValueLabel, OptionInstance.UnitDouble.INSTANCE, 0.0, double_ -> {}
     );
     private static final Component MENU_BACKGROUND_BLURRINESS_TOOLTIP = Component.translatable("options.accessibility.menu_background_blurriness.tooltip");
     private static final int BLURRINESS_DEFAULT_VALUE = 5;
@@ -522,6 +528,7 @@ public class Options {
     public final KeyMapping keyFullscreen = new KeyMapping("key.fullscreen", 300, "key.categories.misc");
     public final KeyMapping keySpectatorOutlines = new KeyMapping("key.spectatorOutlines", InputConstants.UNKNOWN.getValue(), "key.categories.misc");
     public final KeyMapping keyAdvancements = new KeyMapping("key.advancements", 76, "key.categories.misc");
+    public final KeyMapping keyQuickActions = new KeyMapping("key.quickActions", 71, "key.categories.misc");
     public final KeyMapping[] keyHotbarSlots = new KeyMapping[]{
         new KeyMapping("key.hotbar.1", 49, "key.categories.inventory"),
         new KeyMapping("key.hotbar.2", 50, "key.categories.inventory"),
@@ -561,7 +568,8 @@ public class Options {
             this.keySwapOffhand,
             this.keySaveHotbarActivator,
             this.keyLoadHotbarActivator,
-            this.keyAdvancements
+            this.keyAdvancements,
+            this.keyQuickActions
         },
         this.keyHotbarSlots
     );
@@ -612,7 +620,7 @@ public class Options {
         Options::percentValueOrOffLabel,
         OptionInstance.UnitDouble.INSTANCE,
         1.0,
-        double_ -> {}
+        darknessScale -> {}
     );
     private static final Component ACCESSIBILITY_TOOLTIP_FOV_EFFECT = Component.translatable("options.fovEffectScale.tooltip");
     private final OptionInstance<Double> fovEffectScale = new OptionInstance<>(
@@ -631,7 +639,7 @@ public class Options {
         Options::percentValueOrOffLabel,
         OptionInstance.UnitDouble.INSTANCE.xmap(Mth::square, Math::sqrt),
         1.0,
-        darknessScale -> {}
+        glintSpeed -> {}
     );
     private static final Component ACCESSIBILITY_TOOLTIP_GLINT_SPEED = Component.translatable("options.glintSpeed.tooltip");
     private final OptionInstance<Double> glintSpeed = new OptionInstance<>(
@@ -649,7 +657,7 @@ public class Options {
         Options::percentValueOrOffLabel,
         OptionInstance.UnitDouble.INSTANCE,
         0.75,
-        RenderSystem::setShaderGlintAlpha
+        double_ -> {}
     );
     private static final Component ACCESSIBILITY_TOOLTIP_DAMAGE_TILT_STRENGTH = Component.translatable("options.damageTiltStrength.tooltip");
     private final OptionInstance<Double> damageTiltStrength = new OptionInstance<>(
@@ -658,7 +666,7 @@ public class Options {
         Options::percentValueOrOffLabel,
         OptionInstance.UnitDouble.INSTANCE,
         1.0,
-        glintSpeed -> {}
+        double_ -> {}
     );
     private final OptionInstance<Double> gamma = new OptionInstance<>("options.gamma", OptionInstance.noTooltip(), (component, double_) -> {
         int i = (int)(double_ * 100.0);
@@ -731,6 +739,25 @@ public class Options {
         }
     );
     public boolean onboardAccessibility = true;
+    private static final Component MUSIC_FREQUENCY_TOOLTIP = Component.translatable("options.music_frequency.tooltip");
+    private final OptionInstance<MusicManager.MusicFrequency> musicFrequency = new OptionInstance<>(
+        "options.music_frequency",
+        OptionInstance.cachedConstantTooltip(MUSIC_FREQUENCY_TOOLTIP),
+        OptionInstance.forOptionEnum(),
+        new OptionInstance.Enum<>(Arrays.asList(MusicManager.MusicFrequency.values()), MusicManager.MusicFrequency.CODEC),
+        MusicManager.MusicFrequency.DEFAULT,
+        musicFrequency -> Minecraft.getInstance().getMusicManager().setMinutesBetweenSongs(musicFrequency)
+    );
+    private static final Component NOW_PLAYING_TOAST_TOOLTIP = Component.translatable("options.showNowPlayingToast.tooltip");
+    private final OptionInstance<Boolean> showNowPlayingToast = OptionInstance.createBoolean(
+        "options.showNowPlayingToast", OptionInstance.cachedConstantTooltip(NOW_PLAYING_TOAST_TOOLTIP), false, boolean_ -> {
+            if (boolean_) {
+                this.minecraft.getToastManager().createNowPlayingToast();
+            } else {
+                this.minecraft.getToastManager().removeNowPlayingToast();
+            }
+        }
+    );
     public boolean syncWrites;
     public boolean startedCleanly = true;
 
@@ -772,6 +799,10 @@ public class Options {
 
     public OptionInstance<CloudStatus> cloudStatus() {
         return this.cloudStatus;
+    }
+
+    public OptionInstance<Integer> cloudRange() {
+        return this.cloudRange;
     }
 
     public OptionInstance<GraphicsStatus> graphicsMode() {
@@ -979,6 +1010,12 @@ public class Options {
         return this.reducedDebugInfo;
     }
 
+    public final float getFinalSoundSourceVolume(SoundSource soundSource) {
+        return soundSource == SoundSource.MASTER
+            ? this.getSoundSourceVolume(soundSource)
+            : this.getSoundSourceVolume(soundSource) * this.getSoundSourceVolume(SoundSource.MASTER);
+    }
+
     public final float getSoundSourceVolume(SoundSource category) {
         return this.getSoundSourceOptionInstance(category).get().floatValue();
     }
@@ -994,7 +1031,7 @@ public class Options {
             Options::percentValueOrOffLabel,
             OptionInstance.UnitDouble.INSTANCE,
             1.0,
-            double_ -> Minecraft.getInstance().getSoundManager().updateSourceVolume(soundSource, double_.floatValue())
+            double_ -> Minecraft.getInstance().getSoundManager().updateSourceVolume(soundSource)
         );
     }
 
@@ -1099,6 +1136,14 @@ public class Options {
         this.save();
     }
 
+    public OptionInstance<MusicManager.MusicFrequency> musicFrequency() {
+        return this.musicFrequency;
+    }
+
+    public OptionInstance<Boolean> showNowPlayingToast() {
+        return this.showNowPlayingToast;
+    }
+
     public Options(Minecraft minecraft, File gameDirectory) {
         this.minecraft = minecraft;
         this.optionsFile = new File(gameDirectory, "options.txt");
@@ -1160,6 +1205,7 @@ public class Options {
         optionAccess.process("particles", this.particles);
         optionAccess.process("reducedDebugInfo", this.reducedDebugInfo);
         optionAccess.process("renderClouds", this.cloudStatus);
+        optionAccess.process("cloudRange", this.cloudRange);
         optionAccess.process("renderDistance", this.renderDistance);
         optionAccess.process("simulationDistance", this.simulationDistance);
         optionAccess.process("screenEffectScale", this.screenEffectScale);
@@ -1231,6 +1277,8 @@ public class Options {
         this.onboardAccessibility = accessor.process("onboardAccessibility", this.onboardAccessibility);
         accessor.process("menuBackgroundBlurriness", this.menuBackgroundBlurriness);
         this.startedCleanly = accessor.process("startedCleanly", this.startedCleanly);
+        accessor.process("showNowPlayingToast", this.showNowPlayingToast);
+        accessor.process("musicFrequency", this.musicFrequency);
 
         for (KeyMapping keyMapping : this.keyMappings) {
             String string = keyMapping.saveString();
@@ -1299,8 +1347,7 @@ public class Options {
                     public <T> void process(String name, OptionInstance<T> value) {
                         String string = this.getValue(name);
                         if (string != null) {
-                            JsonReader jsonReader = new JsonReader(new StringReader(string.isEmpty() ? "\"\"" : string));
-                            JsonElement jsonElement = JsonParser.parseReader(jsonReader);
+                            JsonElement jsonElement = LenientJsonParser.parse(string.isEmpty() ? "\"\"" : string);
                             value.codec()
                                 .parse(JsonOps.INSTANCE, jsonElement)
                                 .ifError(error -> Options.LOGGER.error("Error parsing option value {} for option {}: {}", string, value, error.message()))
@@ -1394,7 +1441,7 @@ public class Options {
      */
     public void save() {
         try (final PrintWriter printWriter = new PrintWriter(new OutputStreamWriter(new FileOutputStream(this.optionsFile), StandardCharsets.UTF_8))) {
-            printWriter.println("version:" + SharedConstants.getCurrentVersion().getDataVersion().getVersion());
+            printWriter.println("version:" + SharedConstants.getCurrentVersion().dataVersion().version());
             this.processOptions(
                 new Options.FieldAccess() {
                     public void writePrefix(String prefix) {
@@ -1512,7 +1559,7 @@ public class Options {
     }
 
     public CloudStatus getCloudsType() {
-        return this.getEffectiveRenderDistance() >= 4 ? this.cloudStatus.get() : CloudStatus.OFF;
+        return this.cloudStatus.get();
     }
 
     /**

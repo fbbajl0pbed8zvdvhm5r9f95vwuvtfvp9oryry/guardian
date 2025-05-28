@@ -18,7 +18,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.PlayerInfo;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
@@ -26,6 +26,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.numbers.NumberFormat;
 import net.minecraft.network.chat.numbers.StyledFormat;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
@@ -94,7 +95,7 @@ public class PlayerTabOverlay {
             this.visible = visible;
             if (visible) {
                 Component component = ComponentUtils.formatList(this.getPlayerInfos(), Component.literal(", "), this::getNameForDisplay);
-                this.minecraft.getNarrator().sayNow(Component.translatable("multiplayer.player.list.narration", component));
+                this.minecraft.getNarrator().saySystemNow(Component.translatable("multiplayer.player.list.narration", component));
             }
         }
     }
@@ -254,10 +255,7 @@ public class PlayerTabOverlay {
             resourceLocation = PING_1_SPRITE;
         }
 
-        guiGraphics.pose().pushPose();
-        guiGraphics.pose().translate(0.0F, 0.0F, 100.0F);
-        guiGraphics.blitSprite(RenderType::guiTextured, resourceLocation, x + width - 11, y, 10, 8);
-        guiGraphics.pose().popPose();
+        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, x + width - 11, y, 10, 8);
     }
 
     private void renderTablistScore(
@@ -266,7 +264,7 @@ public class PlayerTabOverlay {
         if (objective.getRenderType() == ObjectiveCriteria.RenderType.HEARTS) {
             this.renderTablistHearts(y, minX, maxX, playerUuid, guiGraphics, displayEntry.score);
         } else if (displayEntry.formattedScore != null) {
-            guiGraphics.drawString(this.minecraft.font, displayEntry.formattedScore, maxX - displayEntry.scoreWidth, y, 16777215);
+            guiGraphics.drawString(this.minecraft.font, displayEntry.formattedScore, maxX - displayEntry.scoreWidth, y, -1);
         }
     }
 
@@ -290,35 +288,35 @@ public class PlayerTabOverlay {
                     component2 = Component.literal(Float.toString(g));
                 }
 
-                guiGraphics.drawString(this.minecraft.font, component2, (maxX + minX - this.minecraft.font.width(component2)) / 2, y, l);
+                guiGraphics.drawString(this.minecraft.font, component2, (maxX + minX - this.minecraft.font.width(component2)) / 2, y, ARGB.opaque(l));
             } else {
                 ResourceLocation resourceLocation = bl ? HEART_CONTAINER_BLINKING_SPRITE : HEART_CONTAINER_SPRITE;
 
                 for (int m = i; m < j; m++) {
-                    guiGraphics.blitSprite(RenderType::guiTextured, resourceLocation, minX + m * k, y, 9, 9);
+                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, minX + m * k, y, 9, 9);
                 }
 
                 for (int n = 0; n < i; n++) {
-                    guiGraphics.blitSprite(RenderType::guiTextured, resourceLocation, minX + n * k, y, 9, 9);
+                    guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation, minX + n * k, y, 9, 9);
                     if (bl) {
                         if (n * 2 + 1 < healthState.displayedValue()) {
-                            guiGraphics.blitSprite(RenderType::guiTextured, HEART_FULL_BLINKING_SPRITE, minX + n * k, y, 9, 9);
+                            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, HEART_FULL_BLINKING_SPRITE, minX + n * k, y, 9, 9);
                         }
 
                         if (n * 2 + 1 == healthState.displayedValue()) {
-                            guiGraphics.blitSprite(RenderType::guiTextured, HEART_HALF_BLINKING_SPRITE, minX + n * k, y, 9, 9);
+                            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, HEART_HALF_BLINKING_SPRITE, minX + n * k, y, 9, 9);
                         }
                     }
 
                     if (n * 2 + 1 < health) {
                         guiGraphics.blitSprite(
-                            RenderType::guiTextured, n >= 10 ? HEART_ABSORBING_FULL_BLINKING_SPRITE : HEART_FULL_SPRITE, minX + n * k, y, 9, 9
+                            RenderPipelines.GUI_TEXTURED, n >= 10 ? HEART_ABSORBING_FULL_BLINKING_SPRITE : HEART_FULL_SPRITE, minX + n * k, y, 9, 9
                         );
                     }
 
                     if (n * 2 + 1 == health) {
                         guiGraphics.blitSprite(
-                            RenderType::guiTextured, n >= 10 ? HEART_ABSORBING_HALF_BLINKING_SPRITE : HEART_HALF_SPRITE, minX + n * k, y, 9, 9
+                            RenderPipelines.GUI_TEXTURED, n >= 10 ? HEART_ABSORBING_HALF_BLINKING_SPRITE : HEART_HALF_SPRITE, minX + n * k, y, 9, 9
                         );
                     }
                 }

@@ -23,7 +23,7 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
 import net.minecraft.client.gui.screens.reporting.ReportPlayerScreen;
 import net.minecraft.client.multiplayer.chat.report.ReportingContext;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -56,7 +56,7 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
     private boolean isRemoved;
     private boolean hasRecentMessages;
     private final boolean reportingEnabled;
-    private final boolean hasDraftReport;
+    private boolean hasDraftReport;
     private final boolean chatReportable;
     @Nullable
     private Button hideButton;
@@ -98,7 +98,7 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
         ReportingContext reportingContext = minecraft.getReportingContext();
         this.reportingEnabled = reportingContext.sender().isEnabled();
         this.chatReportable = playerReportable;
-        this.hasDraftReport = reportingContext.hasDraftReportFor(id);
+        this.refreshHasDraftReport(reportingContext);
         Component component = Component.translatable("gui.socialInteractions.narration.hide", playerName);
         Component component2 = Component.translatable("gui.socialInteractions.narration.show", playerName);
         PlayerSocialManager playerSocialManager = minecraft.getPlayerSocialManager();
@@ -158,6 +158,10 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
         }
     }
 
+    public void refreshHasDraftReport(ReportingContext reportingContext) {
+        this.hasDraftReport = reportingContext.hasDraftReportFor(this.id);
+    }
+
     private Tooltip createReportButtonTooltip() {
         return !this.reportingEnabled
             ? Tooltip.create(REPORT_DISABLED_TOOLTIP)
@@ -205,7 +209,7 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
         }
 
         if (this.hasDraftReport && this.reportButton != null) {
-            guiGraphics.blitSprite(RenderType::guiTextured, DRAFT_REPORT_SPRITE, this.reportButton.getX() + 5, this.reportButton.getY() + 1, 15, 15);
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, DRAFT_REPORT_SPRITE, this.reportButton.getX() + 5, this.reportButton.getY() + 1, 15, 15);
         }
     }
 
@@ -254,7 +258,7 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
     private void onHiddenOrShown(boolean visible, Component message) {
         this.updateHideAndShowButton(visible);
         this.minecraft.gui.getChat().addMessage(message);
-        this.minecraft.getNarrator().sayNow(message);
+        this.minecraft.getNarrator().saySystemNow(message);
     }
 
     private void updateHideAndShowButton(boolean visible) {

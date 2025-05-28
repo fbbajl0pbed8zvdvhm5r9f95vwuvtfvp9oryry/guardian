@@ -134,7 +134,7 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
         for (int i = 0; i < this.byMipLevel.length; i++) {
             RenderSystem.getDevice()
                 .createCommandEncoder()
-                .writeToTexture(texture, images[i], i, x >> i, y >> i, this.width >> i, this.height >> i, sourceX >> i, sourceY >> i);
+                .writeToTexture(texture, images[i], i, 0, x >> i, y >> i, this.width >> i, this.height >> i, sourceX >> i, sourceY >> i);
         }
     }
 

@@ -44,7 +44,7 @@ public class ServerPlayerGameMode {
 
     public ServerPlayerGameMode(ServerPlayer player) {
         this.player = player;
-        this.level = player.serverLevel();
+        this.level = player.level();
     }
 
     public boolean changeGameModeForPlayer(GameType gameModeForPlayer) {
@@ -54,8 +54,8 @@ public class ServerPlayerGameMode {
 
         this.setGameModeForPlayer(gameModeForPlayer, this.previousGameModeForPlayer);
         this.player.onUpdateAbilities();
-        this.player
-            .server
+        this.level
+            .getServer()
             .getPlayerList()
             .broadcastAll(new ClientboundPlayerInfoUpdatePacket(ClientboundPlayerInfoUpdatePacket.Action.UPDATE_GAME_MODE, this.player));
         this.level.updateSleepingPlayerList();

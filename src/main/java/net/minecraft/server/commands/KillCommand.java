@@ -13,8 +13,8 @@ public class KillCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("kill")
-                .requires(source -> source.hasPermission(2))
-                .executes(context -> kill(context.getSource(), ImmutableList.of(context.getSource().getEntityOrException())))
+                .requires(Commands.hasPermission(2))
+                .executes(commandContext -> kill(commandContext.getSource(), ImmutableList.of(commandContext.getSource().getEntityOrException())))
                 .then(
                     Commands.argument("targets", EntityArgument.entities())
                         .executes(context -> kill(context.getSource(), EntityArgument.getEntities(context, "targets")))

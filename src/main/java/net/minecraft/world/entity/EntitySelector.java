@@ -36,7 +36,7 @@ public final class EntitySelector {
     /**
      * Selects entities which are collidable with and aren't spectators
      */
-    public static final Predicate<Entity> CAN_BE_COLLIDED_WITH = NO_SPECTATORS.and(Entity::canBeCollidedWith);
+    public static final Predicate<Entity> CAN_BE_COLLIDED_WITH = NO_SPECTATORS.and(entity -> entity.canBeCollidedWith(null));
     public static final Predicate<Entity> CAN_BE_PICKED = NO_SPECTATORS.and(Entity::isPickable);
 
     private EntitySelector() {
@@ -53,13 +53,13 @@ public final class EntitySelector {
         return collisionRule == Team.CollisionRule.NEVER
             ? Predicates.alwaysFalse()
             : NO_SPECTATORS.and(
-                pushedEntity -> {
-                    if (!pushedEntity.isPushable()) {
+                entity2 -> {
+                    if (!entity2.isPushable()) {
                         return false;
                     }
 
-                    if (!entity.level().isClientSide || pushedEntity instanceof Player player && player.isLocalPlayer()) {
-                        Team team2 = pushedEntity.getTeam();
+                    if (!entity.level().isClientSide || entity2 instanceof Player player && player.isLocalPlayer()) {
+                        Team team2 = entity2.getTeam();
                         Team.CollisionRule collisionRule2 = team2 == null ? Team.CollisionRule.ALWAYS : team2.getCollisionRule();
                         if (collisionRule2 == Team.CollisionRule.NEVER) {
                             return false;
@@ -77,10 +77,10 @@ public final class EntitySelector {
     }
 
     public static Predicate<Entity> notRiding(Entity entity) {
-        return passenger -> {
-            while (passenger.isPassenger()) {
-                passenger = passenger.getVehicle();
-                if (passenger == entity) {
+        return entity2 -> {
+            while (entity2.isPassenger()) {
+                entity2 = entity2.getVehicle();
+                if (entity2 == entity) {
                     return false;
                 }
             }

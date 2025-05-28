@@ -1,7 +1,7 @@
 package com.mojang.realmsclient.util.task;
 
+import com.mojang.realmsclient.dto.RealmsJoinInformation;
 import com.mojang.realmsclient.dto.RealmsServer;
-import com.mojang.realmsclient.dto.RealmsServerAddress;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -15,18 +15,18 @@ public class ConnectTask extends LongRunningTask {
     private static final Component TITLE = Component.translatable("mco.connect.connecting");
     private final RealmsConnect realmsConnect;
     private final RealmsServer server;
-    private final RealmsServerAddress address;
+    private final RealmsJoinInformation address;
 
-    public ConnectTask(Screen onlineScreen, RealmsServer server, RealmsServerAddress address) {
-        this.server = server;
-        this.address = address;
-        this.realmsConnect = new RealmsConnect(onlineScreen);
+    public ConnectTask(Screen screen, RealmsServer realmsServer, RealmsJoinInformation realmsJoinInformation) {
+        this.server = realmsServer;
+        this.address = realmsJoinInformation;
+        this.realmsConnect = new RealmsConnect(screen);
     }
 
     @Override
     public void run() {
-        if (this.address.address != null) {
-            this.realmsConnect.connect(this.server, ServerAddress.parseString(this.address.address));
+        if (this.address.address() != null) {
+            this.realmsConnect.connect(this.server, ServerAddress.parseString(this.address.address()));
         } else {
             this.abortTask();
         }

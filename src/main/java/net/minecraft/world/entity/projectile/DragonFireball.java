@@ -40,7 +40,7 @@ public class DragonFireball extends AbstractHurtingProjectile {
                     areaEffectCloud.setOwner((LivingEntity)entity);
                 }
 
-                areaEffectCloud.setParticle(ParticleTypes.DRAGON_BREATH);
+                areaEffectCloud.setCustomParticle(ParticleTypes.DRAGON_BREATH);
                 areaEffectCloud.setRadius(3.0F);
                 areaEffectCloud.setDuration(600);
                 areaEffectCloud.setRadiusPerTick((7.0F - areaEffectCloud.getRadius()) / areaEffectCloud.getDuration());

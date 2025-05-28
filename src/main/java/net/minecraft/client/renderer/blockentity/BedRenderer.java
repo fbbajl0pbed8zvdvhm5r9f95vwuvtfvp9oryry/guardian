@@ -3,6 +3,7 @@ package net.minecraft.client.renderer.blockentity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.Model;
@@ -27,6 +28,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class BedRenderer implements BlockEntityRenderer<BedBlockEntity> {
@@ -121,14 +123,27 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity> {
         boolean isFeet
     ) {
         poseStack.pushPose();
-        poseStack.translate(0.0F, 0.5625F, isFeet ? -1.0F : 0.0F);
+        preparePose(poseStack, isFeet, direction);
+        VertexConsumer vertexConsumer = material.buffer(bufferSource, RenderType::entitySolid);
+        model.renderToBuffer(poseStack, vertexConsumer, packedLight, packedOverlay);
+        poseStack.popPose();
+    }
+
+    private static void preparePose(PoseStack poseStack, boolean bl, Direction direction) {
+        poseStack.translate(0.0F, 0.5625F, bl ? -1.0F : 0.0F);
         poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
         poseStack.translate(0.5F, 0.5F, 0.5F);
         poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F + direction.toYRot()));
         poseStack.translate(-0.5F, -0.5F, -0.5F);
-        VertexConsumer vertexConsumer = material.buffer(bufferSource, RenderType::entitySolid);
-        model.renderToBuffer(poseStack, vertexConsumer, packedLight, packedOverlay);
-        poseStack.popPose();
+    }
+
+    public void getExtents(Set<Vector3f> set) {
+        PoseStack poseStack = new PoseStack();
+        preparePose(poseStack, false, Direction.SOUTH);
+        this.headModel.root().getExtentsForGui(poseStack, set);
+        poseStack.setIdentity();
+        preparePose(poseStack, true, Direction.SOUTH);
+        this.footModel.root().getExtentsForGui(poseStack, set);
     }
 }
 

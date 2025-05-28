@@ -4,7 +4,6 @@ import com.google.gson.JsonElement;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.Lifecycle;
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -13,7 +12,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.stream.Stream;
 import net.minecraft.Util;
-import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.LayeredRegistryAccess;
 import net.minecraft.core.MappedRegistry;
@@ -92,7 +90,7 @@ public class ReloadableServerRegistries {
         ProblemReporter.Collector collector = new ProblemReporter.Collector();
         ValidationContext validationContext = new ValidationContext(collector, LootContextParamSets.ALL_PARAMS, registries);
         LootDataType.values().forEach(lootDataType -> validateRegistry(validationContext, (LootDataType<?>)lootDataType, registries));
-        collector.get().forEach((string, string2) -> LOGGER.warn("Found loot table element validation problem in {}: {}", string, string2));
+        collector.forEach((string, problem) -> LOGGER.warn("Found loot table element validation problem in {}: {}", string, problem.description()));
     }
 
     private static LayeredRegistryAccess<RegistryLayer> createUpdatedRegistries(
@@ -113,12 +111,8 @@ public class ReloadableServerRegistries {
             this.registries = registries;
         }
 
-        public HolderGetter.Provider lookup() {
+        public HolderLookup.Provider lookup() {
             return this.registries;
-        }
-
-        public Collection<ResourceLocation> getKeys(ResourceKey<? extends Registry<?>> registryKey) {
-            return this.registries.lookupOrThrow(registryKey).listElementIds().map(ResourceKey::location).toList();
         }
 
         public LootTable getLootTable(ResourceKey<LootTable> lootTableKey) {

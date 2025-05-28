@@ -19,7 +19,7 @@ public class DefaultBlockInteractionTrigger extends SimpleCriterionTrigger<Defau
     }
 
     public void trigger(ServerPlayer player, BlockPos pos) {
-        ServerLevel serverLevel = player.serverLevel();
+        ServerLevel serverLevel = player.level();
         BlockState blockState = serverLevel.getBlockState(pos);
         LootParams lootParams = new LootParams.Builder(serverLevel)
             .withParameter(LootContextParams.ORIGIN, pos.getCenter())
@@ -47,7 +47,7 @@ public class DefaultBlockInteractionTrigger extends SimpleCriterionTrigger<Defau
         @Override
         public void validate(CriterionValidator validator) {
             SimpleCriterionTrigger.SimpleInstance.super.validate(validator);
-            this.location.ifPresent(contextAwarePredicate -> validator.validate(contextAwarePredicate, LootContextParamSets.BLOCK_USE, ".location"));
+            this.location.ifPresent(contextAwarePredicate -> validator.validate(contextAwarePredicate, LootContextParamSets.BLOCK_USE, "location"));
         }
     }
 }

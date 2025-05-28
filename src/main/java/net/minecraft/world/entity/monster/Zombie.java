@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -48,8 +47,6 @@ import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.ZombieAttackGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
-import net.minecraft.world.entity.ai.util.GoalUtils;
 import net.minecraft.world.entity.animal.Chicken;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.animal.Turtle;
@@ -65,6 +62,8 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class Zombie extends Monster {
     private static final ResourceLocation SPEED_MODIFIER_BABY_ID = ResourceLocation.withDefaultNamespace("baby");
@@ -152,10 +151,10 @@ public class Zombie extends Monster {
      * Sets or removes EntityAIBreakDoor task
      */
     public void setCanBreakDoors(boolean canBreakDoors) {
-        if (GoalUtils.hasGroundPathNavigation(this)) {
+        if (this.navigation.canNavigateGround()) {
             if (this.canBreakDoors != canBreakDoors) {
                 this.canBreakDoors = canBreakDoors;
-                ((GroundPathNavigation)this.getNavigation()).setCanOpenDoors(canBreakDoors);
+                this.navigation.setCanOpenDoors(canBreakDoors);
                 if (canBreakDoors) {
                     this.goalSelector.addGoal(1, this.breakDoorGoal);
                 } else {
@@ -428,24 +427,21 @@ public class Zombie extends Monster {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
-        super.addAdditionalSaveData(compound);
-        compound.putBoolean("IsBaby", this.isBaby());
-        compound.putBoolean("CanBreakDoors", this.canBreakDoors());
-        compound.putInt("InWaterTime", this.isInWater() ? this.inWaterTime : -1);
-        compound.putInt("DrownedConversionTime", this.isUnderWaterConverting() ? this.conversionTime : -1);
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.putBoolean("IsBaby", this.isBaby());
+        valueOutput.putBoolean("CanBreakDoors", this.canBreakDoors());
+        valueOutput.putInt("InWaterTime", this.isInWater() ? this.inWaterTime : -1);
+        valueOutput.putInt("DrownedConversionTime", this.isUnderWaterConverting() ? this.conversionTime : -1);
     }
 
-    /**
-     * (abstract) Protected helper method to read subclass entity data from NBT.
-     */
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
-        super.readAdditionalSaveData(compound);
-        this.setBaby(compound.getBooleanOr("IsBaby", false));
-        this.setCanBreakDoors(compound.getBooleanOr("CanBreakDoors", false));
-        this.inWaterTime = compound.getIntOr("InWaterTime", 0);
-        int i = compound.getIntOr("DrownedConversionTime", -1);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        this.setBaby(valueInput.getBooleanOr("IsBaby", false));
+        this.setCanBreakDoors(valueInput.getBooleanOr("CanBreakDoors", false));
+        this.inWaterTime = valueInput.getIntOr("InWaterTime", 0);
+        int i = valueInput.getIntOr("DrownedConversionTime", -1);
         if (i != -1) {
             this.startUnderWaterConversion(i);
         } else {

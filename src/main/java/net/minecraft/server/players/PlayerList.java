@@ -5,7 +5,6 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
-import com.mojang.serialization.Dynamic;
 import java.io.File;
 import java.net.SocketAddress;
 import java.nio.file.Path;
@@ -26,7 +25,6 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.LayeredRegistryAccess;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.Connection;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.ChatType;
@@ -67,7 +65,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.PlayerAdvancements;
 import net.minecraft.server.RegistryLayer;
 import net.minecraft.server.ServerScoreboard;
-import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
@@ -77,6 +74,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.ServerStatsCounter;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.TagNetworkSerialization;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -89,11 +87,12 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.border.BorderChangeListener;
 import net.minecraft.world.level.border.WorldBorder;
-import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.PlayerDataStorage;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.DisplaySlot;
 import net.minecraft.world.scores.Objective;
@@ -152,96 +151,103 @@ public abstract class PlayerList {
             string = gameProfile.getName();
         }
 
-        Optional<CompoundTag> optional2 = this.load(player);
-        ResourceKey<Level> resourceKey = optional2.<ResourceKey<Level>>flatMap(
-                compoundTag -> DimensionType.parseLegacy(new Dynamic<>(NbtOps.INSTANCE, compoundTag.get("Dimension"))).resultOrPartial(LOGGER::error)
-            )
-            .orElse(Level.OVERWORLD);
-        ServerLevel serverLevel = this.server.getLevel(resourceKey);
-        ServerLevel serverLevel2;
-        if (serverLevel == null) {
-            LOGGER.warn("Unknown respawn dimension {}, defaulting to overworld", resourceKey);
-            serverLevel2 = this.server.overworld();
-        } else {
-            serverLevel2 = serverLevel;
-        }
+        try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(player.problemPath(), LOGGER)) {
+            Optional<ValueInput> optional2 = this.load(player, scopedCollector);
+            ResourceKey<Level> resourceKey = optional2.<ResourceKey<Level>>flatMap(valueInput -> valueInput.read("Dimension", Level.RESOURCE_KEY_CODEC))
+                .orElse(Level.OVERWORLD);
+            ServerLevel serverLevel = this.server.getLevel(resourceKey);
+            ServerLevel serverLevel2;
+            if (serverLevel == null) {
+                LOGGER.warn("Unknown respawn dimension {}, defaulting to overworld", resourceKey);
+                serverLevel2 = this.server.overworld();
+            } else {
+                serverLevel2 = serverLevel;
+            }
 
-        player.setServerLevel(serverLevel2);
-        String string3 = connection.getLoggableAddress(this.server.logIPs());
-        LOGGER.info(
-            "{}[{}] logged in with entity id {} at ({}, {}, {})",
-            player.getName().getString(),
-            string3,
-            player.getId(),
-            player.getX(),
-            player.getY(),
-            player.getZ()
-        );
-        LevelData levelData = serverLevel2.getLevelData();
-        player.loadGameTypes(optional2.orElse(null));
-        ServerGamePacketListenerImpl serverGamePacketListenerImpl = new ServerGamePacketListenerImpl(this.server, connection, player, cookie);
-        connection.setupInboundProtocol(
-            GameProtocols.SERVERBOUND_TEMPLATE.bind(RegistryFriendlyByteBuf.decorator(this.server.registryAccess()), serverGamePacketListenerImpl),
-            serverGamePacketListenerImpl
-        );
-        GameRules gameRules = serverLevel2.getGameRules();
-        boolean bl = gameRules.getBoolean(GameRules.RULE_DO_IMMEDIATE_RESPAWN);
-        boolean bl2 = gameRules.getBoolean(GameRules.RULE_REDUCEDDEBUGINFO);
-        boolean bl3 = gameRules.getBoolean(GameRules.RULE_LIMITED_CRAFTING);
-        serverGamePacketListenerImpl.send(
-            new ClientboundLoginPacket(
+            player.setServerLevel(serverLevel2);
+            if (optional2.isEmpty()) {
+                player.snapTo(
+                    player.adjustSpawnLocation(serverLevel2, serverLevel2.getSharedSpawnPos()).getBottomCenter(), serverLevel2.getSharedSpawnAngle(), 0.0F
+                );
+            }
+
+            serverLevel2.waitForChunkAndEntities(player.chunkPosition(), 1);
+            String string3 = connection.getLoggableAddress(this.server.logIPs());
+            LOGGER.info(
+                "{}[{}] logged in with entity id {} at ({}, {}, {})",
+                player.getName().getString(),
+                string3,
                 player.getId(),
-                levelData.isHardcore(),
-                this.server.levelKeys(),
-                this.getMaxPlayers(),
-                this.viewDistance,
-                this.simulationDistance,
-                bl2,
-                !bl,
-                bl3,
-                player.createCommonSpawnInfo(serverLevel2),
-                this.server.enforceSecureProfile()
-            )
-        );
-        serverGamePacketListenerImpl.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
-        serverGamePacketListenerImpl.send(new ClientboundPlayerAbilitiesPacket(player.getAbilities()));
-        serverGamePacketListenerImpl.send(new ClientboundSetHeldSlotPacket(player.getInventory().getSelectedSlot()));
-        RecipeManager recipeManager = this.server.getRecipeManager();
-        serverGamePacketListenerImpl.send(
-            new ClientboundUpdateRecipesPacket(recipeManager.getSynchronizedItemProperties(), recipeManager.getSynchronizedStonecutterRecipes())
-        );
-        this.sendPlayerPermissionLevel(player);
-        player.getStats().markAllDirty();
-        player.getRecipeBook().sendInitialRecipeBook(player);
-        this.updateEntireScoreboard(serverLevel2.getScoreboard(), player);
-        this.server.invalidateStatus();
-        MutableComponent mutableComponent;
-        if (player.getGameProfile().getName().equalsIgnoreCase(string)) {
-            mutableComponent = Component.translatable("multiplayer.player.joined", player.getDisplayName());
-        } else {
-            mutableComponent = Component.translatable("multiplayer.player.joined.renamed", player.getDisplayName(), string);
-        }
+                player.getX(),
+                player.getY(),
+                player.getZ()
+            );
+            LevelData levelData = serverLevel2.getLevelData();
+            player.loadGameTypes(optional2.orElse(null));
+            ServerGamePacketListenerImpl serverGamePacketListenerImpl = new ServerGamePacketListenerImpl(this.server, connection, player, cookie);
+            connection.setupInboundProtocol(
+                GameProtocols.SERVERBOUND_TEMPLATE.bind(RegistryFriendlyByteBuf.decorator(this.server.registryAccess()), serverGamePacketListenerImpl),
+                serverGamePacketListenerImpl
+            );
+            GameRules gameRules = serverLevel2.getGameRules();
+            boolean bl = gameRules.getBoolean(GameRules.RULE_DO_IMMEDIATE_RESPAWN);
+            boolean bl2 = gameRules.getBoolean(GameRules.RULE_REDUCEDDEBUGINFO);
+            boolean bl3 = gameRules.getBoolean(GameRules.RULE_LIMITED_CRAFTING);
+            serverGamePacketListenerImpl.send(
+                new ClientboundLoginPacket(
+                    player.getId(),
+                    levelData.isHardcore(),
+                    this.server.levelKeys(),
+                    this.getMaxPlayers(),
+                    this.viewDistance,
+                    this.simulationDistance,
+                    bl2,
+                    !bl,
+                    bl3,
+                    player.createCommonSpawnInfo(serverLevel2),
+                    this.server.enforceSecureProfile()
+                )
+            );
+            serverGamePacketListenerImpl.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
+            serverGamePacketListenerImpl.send(new ClientboundPlayerAbilitiesPacket(player.getAbilities()));
+            serverGamePacketListenerImpl.send(new ClientboundSetHeldSlotPacket(player.getInventory().getSelectedSlot()));
+            RecipeManager recipeManager = this.server.getRecipeManager();
+            serverGamePacketListenerImpl.send(
+                new ClientboundUpdateRecipesPacket(recipeManager.getSynchronizedItemProperties(), recipeManager.getSynchronizedStonecutterRecipes())
+            );
+            this.sendPlayerPermissionLevel(player);
+            player.getStats().markAllDirty();
+            player.getRecipeBook().sendInitialRecipeBook(player);
+            this.updateEntireScoreboard(serverLevel2.getScoreboard(), player);
+            this.server.invalidateStatus();
+            MutableComponent mutableComponent;
+            if (player.getGameProfile().getName().equalsIgnoreCase(string)) {
+                mutableComponent = Component.translatable("multiplayer.player.joined", player.getDisplayName());
+            } else {
+                mutableComponent = Component.translatable("multiplayer.player.joined.renamed", player.getDisplayName(), string);
+            }
 
-        this.broadcastSystemMessage(mutableComponent.withStyle(ChatFormatting.YELLOW), false);
-        serverGamePacketListenerImpl.teleport(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());
-        ServerStatus serverStatus = this.server.getStatus();
-        if (serverStatus != null && !cookie.transferred()) {
-            player.sendServerStatus(serverStatus);
-        }
+            this.broadcastSystemMessage(mutableComponent.withStyle(ChatFormatting.YELLOW), false);
+            serverGamePacketListenerImpl.teleport(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());
+            ServerStatus serverStatus = this.server.getStatus();
+            if (serverStatus != null && !cookie.transferred()) {
+                player.sendServerStatus(serverStatus);
+            }
 
-        player.connection.send(ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(this.players));
-        this.players.add(player);
-        this.playersByUUID.put(player.getUUID(), player);
-        this.broadcastAll(ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(List.of(player)));
-        this.sendLevelInfo(player, serverLevel2);
-        serverLevel2.addNewPlayer(player);
-        this.server.getCustomBossEvents().onPlayerConnect(player);
-        this.sendActivePlayerEffects(player);
-        optional2.ifPresent(compoundTag -> {
-            player.loadAndSpawnEnderPearls(compoundTag);
-            player.loadAndSpawnParentVehicle(compoundTag);
-        });
-        player.initInventoryMenu();
+            player.connection.send(ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(this.players));
+            this.players.add(player);
+            this.playersByUUID.put(player.getUUID(), player);
+            this.broadcastAll(ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(List.of(player)));
+            this.sendLevelInfo(player, serverLevel2);
+            serverLevel2.addNewPlayer(player);
+            this.server.getCustomBossEvents().onPlayerConnect(player);
+            this.sendActivePlayerEffects(player);
+            optional2.ifPresent(valueInput -> {
+                player.loadAndSpawnEnderPearls(valueInput);
+                player.loadAndSpawnParentVehicle(valueInput);
+            });
+            player.initInventoryMenu();
+        }
     }
 
     protected void updateEntireScoreboard(ServerScoreboard scoreboard, ServerPlayer player) {
@@ -300,15 +306,16 @@ public abstract class PlayerList {
         });
     }
 
-    public Optional<CompoundTag> load(ServerPlayer player) {
+    public Optional<ValueInput> load(ServerPlayer serverPlayer, ProblemReporter problemReporter) {
         CompoundTag compoundTag = this.server.getWorldData().getLoadedPlayerTag();
-        Optional<CompoundTag> optional;
-        if (this.server.isSingleplayerOwner(player.getGameProfile()) && compoundTag != null) {
-            optional = Optional.of(compoundTag);
-            player.load(compoundTag);
+        Optional<ValueInput> optional;
+        if (this.server.isSingleplayerOwner(serverPlayer.getGameProfile()) && compoundTag != null) {
+            ValueInput valueInput = TagValueInput.create(problemReporter, serverPlayer.registryAccess(), compoundTag);
+            optional = Optional.of(valueInput);
+            serverPlayer.load(valueInput);
             LOGGER.debug("loading single player");
         } else {
-            optional = this.playerIo.load(player);
+            optional = this.playerIo.load(serverPlayer, problemReporter);
         }
 
         return optional;
@@ -334,7 +341,7 @@ public abstract class PlayerList {
      * Called when a player disconnects from the game. Writes player data to disk and removes them from the world.
      */
     public void remove(ServerPlayer player) {
-        ServerLevel serverLevel = player.serverLevel();
+        ServerLevel serverLevel = player.level();
         player.awardStat(Stats.LEAVE_GAME);
         this.save(player);
         if (player.isPassenger()) {
@@ -402,10 +409,6 @@ public abstract class PlayerList {
         }
     }
 
-    public ServerPlayer getPlayerForLogin(GameProfile gameProfile, ClientInformation clientInformation) {
-        return new ServerPlayer(this.server, this.server.overworld(), gameProfile, clientInformation);
-    }
-
     public boolean disconnectAllPlayersWithProfile(GameProfile gameProfile) {
         UUID uUID = gameProfile.getId();
         Set<ServerPlayer> set = Sets.newIdentityHashSet();
@@ -430,7 +433,7 @@ public abstract class PlayerList {
 
     public ServerPlayer respawn(ServerPlayer player, boolean keepInventory, Entity.RemovalReason reason) {
         this.players.remove(player);
-        player.serverLevel().removePlayerImmediately(player, reason);
+        player.level().removePlayerImmediately(player, reason);
         TeleportTransition teleportTransition = player.findRespawnPositionAndUseSpawnBlock(!keepInventory, TeleportTransition.DO_NOTHING);
         ServerLevel serverLevel = teleportTransition.newLevel();
         ServerPlayer serverPlayer = new ServerPlayer(this.server, serverLevel, player.getGameProfile(), player.clientInformation());
@@ -453,7 +456,7 @@ public abstract class PlayerList {
         }
 
         byte b = (byte)(keepInventory ? 1 : 0);
-        ServerLevel serverLevel2 = serverPlayer.serverLevel();
+        ServerLevel serverLevel2 = serverPlayer.level();
         LevelData levelData = serverLevel2.getLevelData();
         serverPlayer.connection.send(new ClientboundRespawnPacket(serverPlayer.createCommonSpawnInfo(serverLevel2), b));
         serverPlayer.connection.teleport(serverPlayer.getX(), serverPlayer.getY(), serverPlayer.getZ(), serverPlayer.getYRot(), serverPlayer.getXRot());

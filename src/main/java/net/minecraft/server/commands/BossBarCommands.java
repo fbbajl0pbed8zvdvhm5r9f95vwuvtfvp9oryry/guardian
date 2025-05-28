@@ -64,7 +64,7 @@ public class BossBarCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("bossbar")
-                .requires(source -> source.hasPermission(2))
+                .requires(Commands.hasPermission(2))
                 .then(
                     Commands.literal("add")
                         .then(
@@ -72,10 +72,10 @@ public class BossBarCommands {
                                 .then(
                                     Commands.argument("name", ComponentArgument.textComponent(context))
                                         .executes(
-                                            contextx -> createBar(
-                                                (CommandSourceStack)contextx.getSource(),
-                                                ResourceLocationArgument.getId(contextx, "id"),
-                                                ComponentArgument.getResolvedComponent(contextx, "name")
+                                            commandContext -> createBar(
+                                                commandContext.getSource(),
+                                                ResourceLocationArgument.getId(commandContext, "id"),
+                                                ComponentArgument.getResolvedComponent(commandContext, "name")
                                             )
                                         )
                                 )

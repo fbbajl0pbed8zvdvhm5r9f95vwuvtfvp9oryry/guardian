@@ -6,7 +6,6 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -32,6 +31,7 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
@@ -52,6 +52,8 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
@@ -90,15 +92,15 @@ public class Camel extends AbstractHorse {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
-        super.addAdditionalSaveData(compound);
-        compound.putLong("LastPoseTick", this.entityData.get(LAST_POSE_CHANGE_TICK));
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.putLong("LastPoseTick", this.entityData.get(LAST_POSE_CHANGE_TICK));
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
-        super.readAdditionalSaveData(compound);
-        long l = compound.getLongOr("LastPoseTick", 0L);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        long l = valueInput.getLongOr("LastPoseTick", 0L);
         if (l < 0L) {
             this.setPose(Pose.SITTING);
         }
@@ -381,12 +383,16 @@ public class Camel extends AbstractHorse {
     }
 
     @Override
-    public boolean handleLeashAtDistance(Entity leashHolder, float distance) {
-        if (distance > 6.0F && this.isCamelSitting() && !this.isInPoseTransition() && this.canCamelChangePose()) {
+    public void onElasticLeashPull() {
+        super.onElasticLeashPull();
+        if (this.isCamelSitting() && !this.isInPoseTransition() && this.canCamelChangePose()) {
             this.standUp();
         }
+    }
 
-        return true;
+    @Override
+    public Vec3[] getQuadLeashOffsets() {
+        return Leashable.createQuadLeashOffsets(this, 0.02, 0.48, 0.25, 0.82);
     }
 
     public boolean canCamelChangePose() {
@@ -527,10 +533,10 @@ public class Camel extends AbstractHorse {
     }
 
     @Override
-    public Vec3 getLeashOffset(float partialTick) {
+    public Vec3 getLeashOffset(float f) {
         EntityDimensions entityDimensions = this.getDimensions(this.getPose());
-        float f = this.getAgeScale();
-        return new Vec3(0.0, this.getBodyAnchorAnimationYOffset(true, partialTick, entityDimensions, f) - 0.2F * f, entityDimensions.width() * 0.56F);
+        float g = this.getAgeScale();
+        return new Vec3(0.0, this.getBodyAnchorAnimationYOffset(true, f, entityDimensions, g) - 0.2F * g, entityDimensions.width() * 0.56F);
     }
 
     @Override

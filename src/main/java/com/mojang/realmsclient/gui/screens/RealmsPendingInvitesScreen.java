@@ -20,7 +20,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.realms.RealmsScreen;
@@ -65,7 +65,7 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
             List<RealmsPendingInvitesScreen.Entry> list2 = list.stream().map(invite -> new RealmsPendingInvitesScreen.Entry(invite)).toList();
             this.pendingInvitationSelectionList.replaceEntries(list2);
             if (list2.isEmpty()) {
-                this.minecraft.getNarrator().say(NO_PENDING_INVITES_TEXT);
+                this.minecraft.getNarrator().saySystemQueued(NO_PENDING_INVITES_TEXT);
             }
         }, this.screenExecutor);
         this.addRenderableWidget(this.pendingInvitationSelectionList);
@@ -123,12 +123,12 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
         this.toolTip = null;
         super.render(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.drawCenteredString(this.font, this.title, this.width / 2, 12, -1);
-        if (this.toolTip != null) {
-            guiGraphics.renderTooltip(this.font, this.toolTip, mouseX, mouseY);
-        }
-
         if (this.pendingInvites.isDone() && this.pendingInvitationSelectionList.hasPendingInvites()) {
             guiGraphics.drawCenteredString(this.font, NO_PENDING_INVITES_TEXT, this.width / 2, this.height / 2 - 20, -1);
+        }
+
+        if (this.toolTip != null) {
+            guiGraphics.setTooltipForNextFrame(this.font, this.toolTip, mouseX, mouseY);
         }
     }
 
@@ -164,9 +164,9 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
 
         private void renderPendingInvitationItem(GuiGraphics guiGraphics, PendingInvite pendingInvite, int x, int y, int mouseX, int mouseY) {
             guiGraphics.drawString(RealmsPendingInvitesScreen.this.font, pendingInvite.realmName, x + 38, y + 1, -1);
-            guiGraphics.drawString(RealmsPendingInvitesScreen.this.font, pendingInvite.realmOwnerName, x + 38, y + 12, 7105644);
+            guiGraphics.drawString(RealmsPendingInvitesScreen.this.font, pendingInvite.realmOwnerName, x + 38, y + 12, -9671572);
             guiGraphics.drawString(
-                RealmsPendingInvitesScreen.this.font, RealmsUtil.convertToAgePresentationFromInstant(pendingInvite.date), x + 38, y + 24, 7105644
+                RealmsPendingInvitesScreen.this.font, RealmsUtil.convertToAgePresentationFromInstant(pendingInvite.date), x + 38, y + 24, -9671572
             );
             RowButton.drawButtonsInRow(guiGraphics, this.rowButtons, RealmsPendingInvitesScreen.this.pendingInvitationSelectionList, x, y, mouseX, mouseY);
             RealmsUtil.renderPlayerFace(guiGraphics, x, y, 32, pendingInvite.realmOwnerUuid);
@@ -191,7 +191,7 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
             @Override
             protected void draw(GuiGraphics guiGraphics, int x, int y, boolean showTooltip) {
                 guiGraphics.blitSprite(
-                    RenderType::guiTextured,
+                    RenderPipelines.GUI_TEXTURED,
                     showTooltip ? RealmsPendingInvitesScreen.ACCEPT_HIGHLIGHTED_SPRITE : RealmsPendingInvitesScreen.ACCEPT_SPRITE,
                     x,
                     y,
@@ -218,7 +218,7 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
             @Override
             protected void draw(GuiGraphics guiGraphics, int x, int y, boolean showTooltip) {
                 guiGraphics.blitSprite(
-                    RenderType::guiTextured,
+                    RenderPipelines.GUI_TEXTURED,
                     showTooltip ? RealmsPendingInvitesScreen.REJECT_HIGHLIGHTED_SPRITE : RealmsPendingInvitesScreen.REJECT_SPRITE,
                     x,
                     y,

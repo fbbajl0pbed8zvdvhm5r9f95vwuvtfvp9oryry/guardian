@@ -10,6 +10,7 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import net.minecraft.Util;
 import net.minecraft.util.Mth;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.entries.LootPoolEntries;
@@ -114,19 +115,19 @@ public class LootPool {
      */
     public void validate(ValidationContext context) {
         for (int i = 0; i < this.conditions.size(); i++) {
-            this.conditions.get(i).validate(context.forChild(".condition[" + i + "]"));
+            this.conditions.get(i).validate(context.forChild(new ProblemReporter.IndexedFieldPathElement("conditions", i)));
         }
 
         for (int j = 0; j < this.functions.size(); j++) {
-            this.functions.get(j).validate(context.forChild(".functions[" + j + "]"));
+            this.functions.get(j).validate(context.forChild(new ProblemReporter.IndexedFieldPathElement("functions", j)));
         }
 
         for (int k = 0; k < this.entries.size(); k++) {
-            this.entries.get(k).validate(context.forChild(".entries[" + k + "]"));
+            this.entries.get(k).validate(context.forChild(new ProblemReporter.IndexedFieldPathElement("entries", k)));
         }
 
-        this.rolls.validate(context.forChild(".rolls"));
-        this.bonusRolls.validate(context.forChild(".bonusRolls"));
+        this.rolls.validate(context.forChild(new ProblemReporter.FieldPathElement("rolls")));
+        this.bonusRolls.validate(context.forChild(new ProblemReporter.FieldPathElement("bonus_rolls")));
     }
 
     public static LootPool.Builder lootPool() {

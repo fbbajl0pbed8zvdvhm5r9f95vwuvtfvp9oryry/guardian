@@ -29,14 +29,14 @@ public class SpecialModelRenderers {
         .put(Blocks.CREEPER_HEAD, new SkullSpecialRenderer.Unbaked(SkullBlock.Types.CREEPER))
         .put(Blocks.DRAGON_HEAD, new SkullSpecialRenderer.Unbaked(SkullBlock.Types.DRAGON))
         .put(Blocks.PIGLIN_HEAD, new SkullSpecialRenderer.Unbaked(SkullBlock.Types.PIGLIN))
-        .put(Blocks.PLAYER_HEAD, new SkullSpecialRenderer.Unbaked(SkullBlock.Types.PLAYER))
+        .put(Blocks.PLAYER_HEAD, new PlayerHeadSpecialRenderer.Unbaked())
         .put(Blocks.WITHER_SKELETON_SKULL, new SkullSpecialRenderer.Unbaked(SkullBlock.Types.WITHER_SKELETON))
         .put(Blocks.SKELETON_WALL_SKULL, new SkullSpecialRenderer.Unbaked(SkullBlock.Types.SKELETON))
         .put(Blocks.ZOMBIE_WALL_HEAD, new SkullSpecialRenderer.Unbaked(SkullBlock.Types.ZOMBIE))
         .put(Blocks.CREEPER_WALL_HEAD, new SkullSpecialRenderer.Unbaked(SkullBlock.Types.CREEPER))
         .put(Blocks.DRAGON_WALL_HEAD, new SkullSpecialRenderer.Unbaked(SkullBlock.Types.DRAGON))
         .put(Blocks.PIGLIN_WALL_HEAD, new SkullSpecialRenderer.Unbaked(SkullBlock.Types.PIGLIN))
-        .put(Blocks.PLAYER_WALL_HEAD, new SkullSpecialRenderer.Unbaked(SkullBlock.Types.PLAYER))
+        .put(Blocks.PLAYER_WALL_HEAD, new PlayerHeadSpecialRenderer.Unbaked())
         .put(Blocks.WITHER_SKELETON_WALL_SKULL, new SkullSpecialRenderer.Unbaked(SkullBlock.Types.WITHER_SKELETON))
         .put(Blocks.WHITE_BANNER, new BannerSpecialRenderer.Unbaked(DyeColor.WHITE))
         .put(Blocks.ORANGE_BANNER, new BannerSpecialRenderer.Unbaked(DyeColor.ORANGE))
@@ -165,6 +165,7 @@ public class SpecialModelRenderers {
         ID_MAPPER.put(ResourceLocation.withDefaultNamespace("conduit"), ConduitSpecialRenderer.Unbaked.MAP_CODEC);
         ID_MAPPER.put(ResourceLocation.withDefaultNamespace("chest"), ChestSpecialRenderer.Unbaked.MAP_CODEC);
         ID_MAPPER.put(ResourceLocation.withDefaultNamespace("head"), SkullSpecialRenderer.Unbaked.MAP_CODEC);
+        ID_MAPPER.put(ResourceLocation.withDefaultNamespace("player_head"), PlayerHeadSpecialRenderer.Unbaked.MAP_CODEC);
         ID_MAPPER.put(ResourceLocation.withDefaultNamespace("shulker_box"), ShulkerBoxSpecialRenderer.Unbaked.MAP_CODEC);
         ID_MAPPER.put(ResourceLocation.withDefaultNamespace("shield"), ShieldSpecialRenderer.Unbaked.MAP_CODEC);
         ID_MAPPER.put(ResourceLocation.withDefaultNamespace("trident"), TridentSpecialRenderer.Unbaked.MAP_CODEC);

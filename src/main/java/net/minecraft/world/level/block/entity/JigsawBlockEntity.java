@@ -19,6 +19,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.pools.JigsawPlacement;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class JigsawBlockEntity extends BlockEntity {
     public static final Codec<ResourceKey<StructureTemplatePool>> POOL_CODEC = ResourceKey.codec(Registries.TEMPLATE_POOL);
@@ -102,27 +104,27 @@ public class JigsawBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        tag.store("name", ResourceLocation.CODEC, this.name);
-        tag.store("target", ResourceLocation.CODEC, this.target);
-        tag.store("pool", POOL_CODEC, this.pool);
-        tag.putString("final_state", this.finalState);
-        tag.store("joint", JigsawBlockEntity.JointType.CODEC, this.joint);
-        tag.putInt("placement_priority", this.placementPriority);
-        tag.putInt("selection_priority", this.selectionPriority);
+    protected void saveAdditional(ValueOutput valueOutput) {
+        super.saveAdditional(valueOutput);
+        valueOutput.store("name", ResourceLocation.CODEC, this.name);
+        valueOutput.store("target", ResourceLocation.CODEC, this.target);
+        valueOutput.store("pool", POOL_CODEC, this.pool);
+        valueOutput.putString("final_state", this.finalState);
+        valueOutput.store("joint", JigsawBlockEntity.JointType.CODEC, this.joint);
+        valueOutput.putInt("placement_priority", this.placementPriority);
+        valueOutput.putInt("selection_priority", this.selectionPriority);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        this.name = tag.read("name", ResourceLocation.CODEC).orElse(EMPTY_ID);
-        this.target = tag.read("target", ResourceLocation.CODEC).orElse(EMPTY_ID);
-        this.pool = tag.read("pool", POOL_CODEC).orElse(Pools.EMPTY);
-        this.finalState = tag.getStringOr("final_state", "minecraft:air");
-        this.joint = tag.read("joint", JigsawBlockEntity.JointType.CODEC).orElseGet(() -> StructureTemplate.getDefaultJointType(this.getBlockState()));
-        this.placementPriority = tag.getIntOr("placement_priority", 0);
-        this.selectionPriority = tag.getIntOr("selection_priority", 0);
+    protected void loadAdditional(ValueInput valueInput) {
+        super.loadAdditional(valueInput);
+        this.name = valueInput.read("name", ResourceLocation.CODEC).orElse(EMPTY_ID);
+        this.target = valueInput.read("target", ResourceLocation.CODEC).orElse(EMPTY_ID);
+        this.pool = valueInput.read("pool", POOL_CODEC).orElse(Pools.EMPTY);
+        this.finalState = valueInput.getStringOr("final_state", "minecraft:air");
+        this.joint = valueInput.read("joint", JigsawBlockEntity.JointType.CODEC).orElseGet(() -> StructureTemplate.getDefaultJointType(this.getBlockState()));
+        this.placementPriority = valueInput.getIntOr("placement_priority", 0);
+        this.selectionPriority = valueInput.getIntOr("selection_priority", 0);
     }
 
     public ClientboundBlockEntityDataPacket getUpdatePacket() {

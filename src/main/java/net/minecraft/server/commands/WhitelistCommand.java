@@ -31,8 +31,8 @@ public class WhitelistCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("whitelist")
-                .requires(source -> source.hasPermission(3))
-                .then(Commands.literal("on").executes(context -> enableWhitelist(context.getSource())))
+                .requires(Commands.hasPermission(3))
+                .then(Commands.literal("on").executes(commandContext -> enableWhitelist(commandContext.getSource())))
                 .then(Commands.literal("off").executes(context -> disableWhitelist(context.getSource())))
                 .then(Commands.literal("list").executes(context -> showList(context.getSource())))
                 .then(
@@ -40,18 +40,20 @@ public class WhitelistCommand {
                         .then(
                             Commands.argument("targets", GameProfileArgument.gameProfile())
                                 .suggests(
-                                    (context, builder) -> {
-                                        PlayerList playerList = context.getSource().getServer().getPlayerList();
+                                    (commandContext, suggestionsBuilder) -> {
+                                        PlayerList playerList = commandContext.getSource().getServer().getPlayerList();
                                         return SharedSuggestionProvider.suggest(
                                             playerList.getPlayers()
                                                 .stream()
-                                                .filter(player -> !playerList.getWhiteList().isWhiteListed(player.getGameProfile()))
-                                                .map(player -> player.getGameProfile().getName()),
-                                            builder
+                                                .filter(serverPlayer -> !playerList.getWhiteList().isWhiteListed(serverPlayer.getGameProfile()))
+                                                .map(serverPlayer -> serverPlayer.getGameProfile().getName()),
+                                            suggestionsBuilder
                                         );
                                     }
                                 )
-                                .executes(context -> addPlayers(context.getSource(), GameProfileArgument.getGameProfiles(context, "targets")))
+                                .executes(
+                                    commandContext -> addPlayers(commandContext.getSource(), GameProfileArgument.getGameProfiles(commandContext, "targets"))
+                                )
                         )
                 )
                 .then(
@@ -59,11 +61,13 @@ public class WhitelistCommand {
                         .then(
                             Commands.argument("targets", GameProfileArgument.gameProfile())
                                 .suggests(
-                                    (context, builder) -> SharedSuggestionProvider.suggest(
-                                        context.getSource().getServer().getPlayerList().getWhiteListNames(), builder
+                                    (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggest(
+                                        commandContext.getSource().getServer().getPlayerList().getWhiteListNames(), suggestionsBuilder
                                     )
                                 )
-                                .executes(context -> removePlayers(context.getSource(), GameProfileArgument.getGameProfiles(context, "targets")))
+                                .executes(
+                                    commandContext -> removePlayers(commandContext.getSource(), GameProfileArgument.getGameProfiles(commandContext, "targets"))
+                                )
                         )
                 )
                 .then(Commands.literal("reload").executes(context -> reload(context.getSource())))

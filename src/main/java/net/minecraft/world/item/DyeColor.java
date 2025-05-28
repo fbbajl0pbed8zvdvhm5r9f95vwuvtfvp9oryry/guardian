@@ -56,7 +56,7 @@ public enum DyeColor implements StringRepresentable {
         this.id = id;
         this.name = name;
         this.mapColor = mapColor;
-        this.textColor = textColor;
+        this.textColor = ARGB.opaque(textColor);
         this.textureDiffuseColor = ARGB.opaque(textureDefuseColor);
         this.fireworkColor = fireworkColor;
     }

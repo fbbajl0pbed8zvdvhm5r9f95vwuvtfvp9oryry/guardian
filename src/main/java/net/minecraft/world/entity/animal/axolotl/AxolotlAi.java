@@ -106,7 +106,12 @@ public class AxolotlAi {
                     new RunOne<>(
                         ImmutableList.of(
                             Pair.of(new FollowTemptation(AxolotlAi::getSpeedModifier), 1),
-                            Pair.of(BabyFollowAdult.create(ADULT_FOLLOW_RANGE, AxolotlAi::getSpeedModifierFollowingAdult), 1)
+                            Pair.of(
+                                BabyFollowAdult.create(
+                                    ADULT_FOLLOW_RANGE, AxolotlAi::getSpeedModifierFollowingAdult, MemoryModuleType.NEAREST_VISIBLE_ADULT, false
+                                ),
+                                1
+                            )
                         )
                     )
                 ),

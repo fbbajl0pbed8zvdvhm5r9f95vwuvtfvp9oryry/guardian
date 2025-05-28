@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.serialization.MapCodec;
 import java.util.Objects;
+import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -21,6 +22,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
+import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class ShieldSpecialRenderer implements SpecialModelRenderer<DataComponentMap> {
@@ -76,6 +78,13 @@ public class ShieldSpecialRenderer implements SpecialModelRenderer<DataComponent
         }
 
         poseStack.popPose();
+    }
+
+    @Override
+    public void getExtents(Set<Vector3f> set) {
+        PoseStack poseStack = new PoseStack();
+        poseStack.scale(1.0F, -1.0F, -1.0F);
+        this.model.root().getExtentsForGui(poseStack, set);
     }
 
     @Environment(EnvType.CLIENT)

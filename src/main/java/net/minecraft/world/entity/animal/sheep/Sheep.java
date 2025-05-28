@@ -1,14 +1,11 @@
 package net.minecraft.world.entity.animal.sheep;
 
-import java.util.Map;
 import javax.annotation.Nullable;
-import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -17,7 +14,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
@@ -50,30 +46,17 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
 public class Sheep extends Animal implements Shearable {
     private static final int EAT_ANIMATION_TICKS = 40;
     private static final EntityDataAccessor<Byte> DATA_WOOL_ID = SynchedEntityData.defineId(Sheep.class, EntityDataSerializers.BYTE);
-    private static final Map<DyeColor, Integer> COLOR_BY_DYE = Util.makeEnumMap(DyeColor.class, Sheep::createSheepColor);
     private static final DyeColor DEFAULT_COLOR = DyeColor.WHITE;
     private static final boolean DEFAULT_SHEARED = false;
     private int eatAnimationTick;
     private EatBlockGoal eatBlockGoal;
-
-    private static int createSheepColor(DyeColor color) {
-        if (color == DyeColor.WHITE) {
-            return -1644826;
-        }
-
-        int i = color.getTextureDiffuseColor();
-        float f = 0.75F;
-        return ARGB.color(255, Mth.floor(ARGB.red(i) * 0.75F), Mth.floor(ARGB.green(i) * 0.75F), Mth.floor(ARGB.blue(i) * 0.75F));
-    }
-
-    public static int getColor(DyeColor color) {
-        return COLOR_BY_DYE.get(color);
-    }
 
     public Sheep(EntityType<? extends Sheep> entityType, Level level) {
         super(entityType, level);
@@ -200,17 +183,17 @@ public class Sheep extends Animal implements Shearable {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
-        super.addAdditionalSaveData(compound);
-        compound.putBoolean("Sheared", this.isSheared());
-        compound.store("Color", DyeColor.LEGACY_ID_CODEC, this.getColor());
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.putBoolean("Sheared", this.isSheared());
+        valueOutput.store("Color", DyeColor.LEGACY_ID_CODEC, this.getColor());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
-        super.readAdditionalSaveData(compound);
-        this.setSheared(compound.getBooleanOr("Sheared", false));
-        this.setColor(compound.read("Color", DyeColor.LEGACY_ID_CODEC).orElse(DEFAULT_COLOR));
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        this.setSheared(valueInput.getBooleanOr("Sheared", false));
+        this.setColor(valueInput.read("Color", DyeColor.LEGACY_ID_CODEC).orElse(DEFAULT_COLOR));
     }
 
     @Override

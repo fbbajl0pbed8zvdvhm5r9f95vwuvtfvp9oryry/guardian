@@ -14,9 +14,9 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
-import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.tree.CommandNode;
 import com.mojang.brigadier.tree.LiteralCommandNode;
+import com.mojang.logging.LogUtils;
 import it.unimi.dsi.fastutil.ints.IntList;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -37,7 +37,6 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.ExecutionCommandSource;
 import net.minecraft.commands.FunctionInstantiationException;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.DimensionArgument;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -82,13 +81,13 @@ import net.minecraft.nbt.LongTag;
 import net.minecraft.nbt.ShortTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.ReloadableServerRegistries;
 import net.minecraft.server.bossevents.CustomBossEvent;
 import net.minecraft.server.commands.data.DataAccessor;
 import net.minecraft.server.commands.data.DataCommands;
 import net.minecraft.server.level.FullChunkStatus;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.Attackable;
 import net.minecraft.world.entity.Entity;
@@ -107,6 +106,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -118,8 +118,10 @@ import net.minecraft.world.scores.ReadOnlyScoreInfo;
 import net.minecraft.world.scores.ScoreAccess;
 import net.minecraft.world.scores.ScoreHolder;
 import net.minecraft.world.scores.Scoreboard;
+import org.slf4j.Logger;
 
 public class ExecuteCommand {
+    private static final Logger LOGGER = LogUtils.getLogger();
     private static final int MAX_TEST_AREA = 32768;
     private static final Dynamic2CommandExceptionType ERROR_AREA_TOO_LARGE = new Dynamic2CommandExceptionType(
         (maxBlocks, specifiedBlocks) -> Component.translatableEscape("commands.execute.blocks.toobig", maxBlocks, specifiedBlocks)
@@ -134,39 +136,47 @@ public class ExecuteCommand {
     public static final Dynamic2CommandExceptionType ERROR_FUNCTION_CONDITION_INSTANTATION_FAILURE = new Dynamic2CommandExceptionType(
         (function, message) -> Component.translatableEscape("commands.execute.function.instantiationFailure", function, message)
     );
-    private static final SuggestionProvider<CommandSourceStack> SUGGEST_PREDICATE = (context, suggestions) -> {
-        ReloadableServerRegistries.Holder holder = context.getSource().getServer().reloadableRegistries();
-        return SharedSuggestionProvider.suggestResource(holder.getKeys(Registries.PREDICATE), suggestions);
-    };
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext buildContext) {
-        LiteralCommandNode<CommandSourceStack> literalCommandNode = dispatcher.register(Commands.literal("execute").requires(source -> source.hasPermission(2)));
+        LiteralCommandNode<CommandSourceStack> literalCommandNode = dispatcher.register(Commands.literal("execute").requires(Commands.hasPermission(2)));
         dispatcher.register(
             Commands.literal("execute")
-                .requires(source -> source.hasPermission(2))
+                .requires(Commands.hasPermission(2))
                 .then(Commands.literal("run").redirect(dispatcher.getRoot()))
                 .then(addConditionals(literalCommandNode, Commands.literal("if"), true, buildContext))
                 .then(addConditionals(literalCommandNode, Commands.literal("unless"), false, buildContext))
-                .then(Commands.literal("as").then(Commands.argument("targets", EntityArgument.entities()).fork(literalCommandNode, context -> {
+                .then(Commands.literal("as").then(Commands.argument("targets", EntityArgument.entities()).fork(literalCommandNode, commandContext -> {
                     List<CommandSourceStack> list = Lists.newArrayList();
 
-                    for (Entity entity : EntityArgument.getOptionalEntities(context, "targets")) {
-                        list.add(context.getSource().withEntity(entity));
+                    for (Entity entity : EntityArgument.getOptionalEntities(commandContext, "targets")) {
+                        list.add(commandContext.getSource().withEntity(entity));
                     }
 
                     return list;
                 })))
-                .then(Commands.literal("at").then(Commands.argument("targets", EntityArgument.entities()).fork(literalCommandNode, context -> {
-                    List<CommandSourceStack> list = Lists.newArrayList();
+                .then(
+                    Commands.literal("at")
+                        .then(
+                            Commands.argument("targets", EntityArgument.entities())
+                                .fork(
+                                    literalCommandNode,
+                                    commandContext -> {
+                                        List<CommandSourceStack> list = Lists.newArrayList();
 
-                    for (Entity entity : EntityArgument.getOptionalEntities(context, "targets")) {
-                        list.add(
-                            context.getSource().withLevel((ServerLevel)entity.level()).withPosition(entity.position()).withRotation(entity.getRotationVector())
-                        );
-                    }
+                                        for (Entity entity : EntityArgument.getOptionalEntities(commandContext, "targets")) {
+                                            list.add(
+                                                commandContext.getSource()
+                                                    .withLevel((ServerLevel)entity.level())
+                                                    .withPosition(entity.position())
+                                                    .withRotation(entity.getRotationVector())
+                                            );
+                                        }
 
-                    return list;
-                })))
+                                        return list;
+                                    }
+                                )
+                        )
+                )
                 .then(
                     Commands.literal("store")
                         .then(wrapStores(literalCommandNode, Commands.literal("result"), true))
@@ -178,8 +188,8 @@ public class ExecuteCommand {
                             Commands.argument("pos", Vec3Argument.vec3())
                                 .redirect(
                                     literalCommandNode,
-                                    context -> context.getSource()
-                                        .withPosition(Vec3Argument.getVec3(context, "pos"))
+                                    commandContext -> commandContext.getSource()
+                                        .withPosition(Vec3Argument.getVec3(commandContext, "pos"))
                                         .withAnchor(EntityAnchorArgument.Anchor.FEET)
                                 )
                         )
@@ -194,17 +204,17 @@ public class ExecuteCommand {
                         })))
                         .then(
                             Commands.literal("over")
-                                .then(Commands.argument("heightmap", HeightmapTypeArgument.heightmap()).redirect(literalCommandNode, context -> {
-                                    Vec3 vec3 = context.getSource().getPosition();
-                                    ServerLevel serverLevel = context.getSource().getLevel();
+                                .then(Commands.argument("heightmap", HeightmapTypeArgument.heightmap()).redirect(literalCommandNode, commandContext -> {
+                                    Vec3 vec3 = commandContext.getSource().getPosition();
+                                    ServerLevel serverLevel = commandContext.getSource().getLevel();
                                     double d = vec3.x();
                                     double e = vec3.z();
                                     if (!serverLevel.hasChunk(SectionPos.blockToSectionCoord(d), SectionPos.blockToSectionCoord(e))) {
                                         throw BlockPosArgument.ERROR_NOT_LOADED.create();
                                     }
 
-                                    int i = serverLevel.getHeight(HeightmapTypeArgument.getHeightmap(context, "heightmap"), Mth.floor(d), Mth.floor(e));
-                                    return context.getSource().withPosition(new Vec3(d, i, e));
+                                    int i = serverLevel.getHeight(HeightmapTypeArgument.getHeightmap(commandContext, "heightmap"), Mth.floor(d), Mth.floor(e));
+                                    return commandContext.getSource().withPosition(new Vec3(d, i, e));
                                 }))
                         )
                 )
@@ -233,12 +243,12 @@ public class ExecuteCommand {
                             Commands.literal("entity")
                                 .then(
                                     Commands.argument("targets", EntityArgument.entities())
-                                        .then(Commands.argument("anchor", EntityAnchorArgument.anchor()).fork(literalCommandNode, context -> {
+                                        .then(Commands.argument("anchor", EntityAnchorArgument.anchor()).fork(literalCommandNode, commandContext -> {
                                             List<CommandSourceStack> list = Lists.newArrayList();
-                                            EntityAnchorArgument.Anchor anchor = EntityAnchorArgument.getAnchor(context, "anchor");
+                                            EntityAnchorArgument.Anchor anchor = EntityAnchorArgument.getAnchor(commandContext, "anchor");
 
-                                            for (Entity entity : EntityArgument.getOptionalEntities(context, "targets")) {
-                                                list.add(context.getSource().facing(entity, anchor));
+                                            for (Entity entity : EntityArgument.getOptionalEntities(commandContext, "targets")) {
+                                                list.add(commandContext.getSource().facing(entity, anchor));
                                             }
 
                                             return list;
@@ -256,8 +266,8 @@ public class ExecuteCommand {
                             Commands.argument("axes", SwizzleArgument.swizzle())
                                 .redirect(
                                     literalCommandNode,
-                                    context -> context.getSource()
-                                        .withPosition(context.getSource().getPosition().align(SwizzleArgument.getSwizzle(context, "axes")))
+                                    commandContext -> commandContext.getSource()
+                                        .withPosition(commandContext.getSource().getPosition().align(SwizzleArgument.getSwizzle(commandContext, "axes")))
                                 )
                         )
                 )
@@ -265,7 +275,10 @@ public class ExecuteCommand {
                     Commands.literal("anchored")
                         .then(
                             Commands.argument("anchor", EntityAnchorArgument.anchor())
-                                .redirect(literalCommandNode, context -> context.getSource().withAnchor(EntityAnchorArgument.getAnchor(context, "anchor")))
+                                .redirect(
+                                    literalCommandNode,
+                                    commandContext -> commandContext.getSource().withAnchor(EntityAnchorArgument.getAnchor(commandContext, "anchor"))
+                                )
                         )
                 )
                 .then(
@@ -279,7 +292,7 @@ public class ExecuteCommand {
                     Commands.literal("summon")
                         .then(
                             Commands.argument("entity", ResourceArgument.resource(buildContext, Registries.ENTITY_TYPE))
-                                .suggests(SuggestionProviders.SUMMONABLE_ENTITIES)
+                                .suggests(SuggestionProviders.cast(SuggestionProviders.SUMMONABLE_ENTITIES))
                                 .redirect(
                                     literalCommandNode,
                                     context -> spawnEntityAndRedirect(context.getSource(), ResourceArgument.getSummonableEntityType(context, "entity"))
@@ -302,10 +315,10 @@ public class ExecuteCommand {
                             Commands.argument("objective", ObjectiveArgument.objective())
                                 .redirect(
                                     parent,
-                                    context -> storeValue(
-                                        context.getSource(),
-                                        ScoreHolderArgument.getNamesWithDefaultWildcard(context, "targets"),
-                                        ObjectiveArgument.getObjective(context, "objective"),
+                                    commandContext -> storeValue(
+                                        commandContext.getSource(),
+                                        ScoreHolderArgument.getNamesWithDefaultWildcard(commandContext, "targets"),
+                                        ObjectiveArgument.getObjective(commandContext, "objective"),
                                         storingResult
                                     )
                                 )
@@ -319,11 +332,17 @@ public class ExecuteCommand {
                         .suggests(BossBarCommands.SUGGEST_BOSS_BAR)
                         .then(
                             Commands.literal("value")
-                                .redirect(parent, context -> storeValue(context.getSource(), BossBarCommands.getBossBar(context), true, storingResult))
+                                .redirect(
+                                    parent,
+                                    commandContext -> storeValue(commandContext.getSource(), BossBarCommands.getBossBar(commandContext), true, storingResult)
+                                )
                         )
                         .then(
                             Commands.literal("max")
-                                .redirect(parent, context -> storeValue(context.getSource(), BossBarCommands.getBossBar(context), false, storingResult))
+                                .redirect(
+                                    parent,
+                                    commandContext -> storeValue(commandContext.getSource(), BossBarCommands.getBossBar(commandContext), false, storingResult)
+                                )
                         )
                 )
         );
@@ -339,11 +358,11 @@ public class ExecuteCommand {
                                     Commands.argument("scale", DoubleArgumentType.doubleArg())
                                         .redirect(
                                             parent,
-                                            context -> storeData(
-                                                context.getSource(),
-                                                dataProvider.access(context),
-                                                NbtPathArgument.getPath(context, "path"),
-                                                i -> IntTag.valueOf((int)(i * DoubleArgumentType.getDouble(context, "scale"))),
+                                            commandContext -> storeData(
+                                                commandContext.getSource(),
+                                                dataProvider.access(commandContext),
+                                                NbtPathArgument.getPath(commandContext, "path"),
+                                                i -> IntTag.valueOf((int)(i * DoubleArgumentType.getDouble(commandContext, "scale"))),
                                                 storingResult
                                             )
                                         )
@@ -355,11 +374,11 @@ public class ExecuteCommand {
                                     Commands.argument("scale", DoubleArgumentType.doubleArg())
                                         .redirect(
                                             parent,
-                                            context -> storeData(
-                                                context.getSource(),
-                                                dataProvider.access(context),
-                                                NbtPathArgument.getPath(context, "path"),
-                                                i -> FloatTag.valueOf((float)(i * DoubleArgumentType.getDouble(context, "scale"))),
+                                            commandContext -> storeData(
+                                                commandContext.getSource(),
+                                                dataProvider.access(commandContext),
+                                                NbtPathArgument.getPath(commandContext, "path"),
+                                                i -> FloatTag.valueOf((float)(i * DoubleArgumentType.getDouble(commandContext, "scale"))),
                                                 storingResult
                                             )
                                         )
@@ -371,11 +390,11 @@ public class ExecuteCommand {
                                     Commands.argument("scale", DoubleArgumentType.doubleArg())
                                         .redirect(
                                             parent,
-                                            context -> storeData(
-                                                context.getSource(),
-                                                dataProvider.access(context),
-                                                NbtPathArgument.getPath(context, "path"),
-                                                i -> ShortTag.valueOf((short)(i * DoubleArgumentType.getDouble(context, "scale"))),
+                                            commandContext -> storeData(
+                                                commandContext.getSource(),
+                                                dataProvider.access(commandContext),
+                                                NbtPathArgument.getPath(commandContext, "path"),
+                                                i -> ShortTag.valueOf((short)(i * DoubleArgumentType.getDouble(commandContext, "scale"))),
                                                 storingResult
                                             )
                                         )
@@ -387,11 +406,11 @@ public class ExecuteCommand {
                                     Commands.argument("scale", DoubleArgumentType.doubleArg())
                                         .redirect(
                                             parent,
-                                            context -> storeData(
-                                                context.getSource(),
-                                                dataProvider.access(context),
-                                                NbtPathArgument.getPath(context, "path"),
-                                                i -> LongTag.valueOf((long)(i * DoubleArgumentType.getDouble(context, "scale"))),
+                                            commandContext -> storeData(
+                                                commandContext.getSource(),
+                                                dataProvider.access(commandContext),
+                                                NbtPathArgument.getPath(commandContext, "path"),
+                                                i -> LongTag.valueOf((long)(i * DoubleArgumentType.getDouble(commandContext, "scale"))),
                                                 storingResult
                                             )
                                         )
@@ -403,11 +422,11 @@ public class ExecuteCommand {
                                     Commands.argument("scale", DoubleArgumentType.doubleArg())
                                         .redirect(
                                             parent,
-                                            context -> storeData(
-                                                context.getSource(),
-                                                dataProvider.access(context),
-                                                NbtPathArgument.getPath(context, "path"),
-                                                i -> DoubleTag.valueOf(i * DoubleArgumentType.getDouble(context, "scale")),
+                                            commandContext -> storeData(
+                                                commandContext.getSource(),
+                                                dataProvider.access(commandContext),
+                                                NbtPathArgument.getPath(commandContext, "path"),
+                                                i -> DoubleTag.valueOf(i * DoubleArgumentType.getDouble(commandContext, "scale")),
                                                 storingResult
                                             )
                                         )
@@ -419,11 +438,11 @@ public class ExecuteCommand {
                                     Commands.argument("scale", DoubleArgumentType.doubleArg())
                                         .redirect(
                                             parent,
-                                            context -> storeData(
-                                                context.getSource(),
-                                                dataProvider.access(context),
-                                                NbtPathArgument.getPath(context, "path"),
-                                                i -> ByteTag.valueOf((byte)(i * DoubleArgumentType.getDouble(context, "scale"))),
+                                            commandContext -> storeData(
+                                                commandContext.getSource(),
+                                                dataProvider.access(commandContext),
+                                                NbtPathArgument.getPath(commandContext, "path"),
+                                                i -> ByteTag.valueOf((byte)(i * DoubleArgumentType.getDouble(commandContext, "scale"))),
                                                 storingResult
                                             )
                                         )
@@ -438,22 +457,22 @@ public class ExecuteCommand {
 
     private static CommandSourceStack storeValue(CommandSourceStack source, Collection<ScoreHolder> targets, Objective objective, boolean storingResult) {
         Scoreboard scoreboard = source.getServer().getScoreboard();
-        return source.withCallback((success, result) -> {
+        return source.withCallback((bl2, i) -> {
             for (ScoreHolder scoreHolder : targets) {
                 ScoreAccess scoreAccess = scoreboard.getOrCreatePlayerScore(scoreHolder, objective);
-                int i = storingResult ? result : (success ? 1 : 0);
-                scoreAccess.set(i);
+                int j = storingResult ? i : (bl2 ? 1 : 0);
+                scoreAccess.set(j);
             }
         }, CommandResultCallback::chain);
     }
 
     private static CommandSourceStack storeValue(CommandSourceStack source, CustomBossEvent bar, boolean storingValue, boolean storingResult) {
-        return source.withCallback((success, result) -> {
-            int i = storingResult ? result : (success ? 1 : 0);
+        return source.withCallback((bl3, i) -> {
+            int j = storingResult ? i : (bl3 ? 1 : 0);
             if (storingValue) {
-                bar.setValue(i);
+                bar.setValue(j);
             } else {
-                bar.setMax(i);
+                bar.setMax(j);
             }
         }, CommandResultCallback::chain);
     }
@@ -461,11 +480,11 @@ public class ExecuteCommand {
     private static CommandSourceStack storeData(
         CommandSourceStack source, DataAccessor accessor, NbtPathArgument.NbtPath path, IntFunction<Tag> tagConverter, boolean storingResult
     ) {
-        return source.withCallback((success, result) -> {
+        return source.withCallback((bl2, i) -> {
             try {
                 CompoundTag compoundTag = accessor.getData();
-                int i = storingResult ? result : (success ? 1 : 0);
-                path.set(compoundTag, tagConverter.apply(i));
+                int j = storingResult ? i : (bl2 ? 1 : 0);
+                path.set(compoundTag, tagConverter.apply(j));
                 accessor.setData(compoundTag);
             } catch (CommandSyntaxException var8) {
             }
@@ -490,8 +509,12 @@ public class ExecuteCommand {
                                     parent,
                                     Commands.argument("block", BlockPredicateArgument.blockPredicate(buildContext)),
                                     isIf,
-                                    context -> BlockPredicateArgument.getBlockPredicate(context, "block")
-                                        .test(new BlockInWorld(context.getSource().getLevel(), BlockPosArgument.getLoadedBlockPos(context, "pos"), true))
+                                    commandContext -> BlockPredicateArgument.getBlockPredicate(commandContext, "block")
+                                        .test(
+                                            new BlockInWorld(
+                                                commandContext.getSource().getLevel(), BlockPosArgument.getLoadedBlockPos(commandContext, "pos"), true
+                                            )
+                                        )
                                 )
                             )
                     )
@@ -505,8 +528,8 @@ public class ExecuteCommand {
                                     parent,
                                     Commands.argument("biome", ResourceOrTagArgument.resourceOrTag(buildContext, Registries.BIOME)),
                                     isIf,
-                                    context -> ResourceOrTagArgument.getResourceOrTag(context, "biome", Registries.BIOME)
-                                        .test(context.getSource().getLevel().getBiome(BlockPosArgument.getLoadedBlockPos(context, "pos")))
+                                    commandContext -> ResourceOrTagArgument.getResourceOrTag(commandContext, "biome", Registries.BIOME)
+                                        .test(commandContext.getSource().getLevel().getBiome(BlockPosArgument.getLoadedBlockPos(commandContext, "pos")))
                                 )
                             )
                     )
@@ -518,7 +541,7 @@ public class ExecuteCommand {
                             parent,
                             Commands.argument("pos", BlockPosArgument.blockPos()),
                             isIf,
-                            context -> isChunkLoaded(context.getSource().getLevel(), BlockPosArgument.getBlockPos(context, "pos"))
+                            commandContext -> isChunkLoaded(commandContext.getSource().getLevel(), BlockPosArgument.getBlockPos(commandContext, "pos"))
                         )
                     )
             )
@@ -565,7 +588,7 @@ public class ExecuteCommand {
                                                             parent,
                                                             Commands.argument("sourceObjective", ObjectiveArgument.objective()),
                                                             isIf,
-                                                            context -> checkScore(context, (i, j) -> i < j)
+                                                            commandContext -> checkScore(commandContext, (i, j) -> i < j)
                                                         )
                                                     )
                                             )
@@ -580,7 +603,7 @@ public class ExecuteCommand {
                                                             parent,
                                                             Commands.argument("sourceObjective", ObjectiveArgument.objective()),
                                                             isIf,
-                                                            context -> checkScore(context, (i, j) -> i <= j)
+                                                            commandContext -> checkScore(commandContext, (i, j) -> i <= j)
                                                         )
                                                     )
                                             )
@@ -595,7 +618,7 @@ public class ExecuteCommand {
                                                             parent,
                                                             Commands.argument("sourceObjective", ObjectiveArgument.objective()),
                                                             isIf,
-                                                            context -> checkScore(context, (i, j) -> i > j)
+                                                            commandContext -> checkScore(commandContext, (i, j) -> i > j)
                                                         )
                                                     )
                                             )
@@ -610,7 +633,7 @@ public class ExecuteCommand {
                                                             parent,
                                                             Commands.argument("sourceObjective", ObjectiveArgument.objective()),
                                                             isIf,
-                                                            context -> checkScore(context, (i, j) -> i >= j)
+                                                            commandContext -> checkScore(commandContext, (i, j) -> i >= j)
                                                         )
                                                     )
                                             )
@@ -647,8 +670,13 @@ public class ExecuteCommand {
                 Commands.literal("entity")
                     .then(
                         Commands.argument("entities", EntityArgument.entities())
-                            .fork(parent, context -> expect(context, isIf, !EntityArgument.getOptionalEntities(context, "entities").isEmpty()))
-                            .executes(createNumericConditionalHandler(isIf, context -> EntityArgument.getOptionalEntities(context, "entities").size()))
+                            .fork(
+                                parent,
+                                commandContext -> expect(commandContext, isIf, !EntityArgument.getOptionalEntities(commandContext, "entities").isEmpty())
+                            )
+                            .executes(
+                                createNumericConditionalHandler(isIf, commandContext -> EntityArgument.getOptionalEntities(commandContext, "entities").size())
+                            )
                     )
             )
             .then(
@@ -656,7 +684,7 @@ public class ExecuteCommand {
                     .then(
                         addConditional(
                             parent,
-                            Commands.argument("predicate", ResourceOrIdArgument.lootPredicate(buildContext)).suggests(SUGGEST_PREDICATE),
+                            Commands.argument("predicate", ResourceOrIdArgument.lootPredicate(buildContext)),
                             isIf,
                             context -> checkCustomPredicate(context.getSource(), ResourceOrIdArgument.getLootPredicate(context, "predicate"))
                         )
@@ -682,13 +710,13 @@ public class ExecuteCommand {
                                                 Commands.argument("item_predicate", ItemPredicateArgument.itemPredicate(buildContext))
                                                     .fork(
                                                         parent,
-                                                        commandContext -> expect(
-                                                            commandContext,
+                                                        context -> expect(
+                                                            context,
                                                             isIf,
                                                             countItems(
-                                                                    EntityArgument.getEntities(commandContext, "entities"),
-                                                                    SlotsArgument.getSlots(commandContext, "slots"),
-                                                                    ItemPredicateArgument.getItemPredicate(commandContext, "item_predicate")
+                                                                    EntityArgument.getEntities(context, "entities"),
+                                                                    SlotsArgument.getSlots(context, "slots"),
+                                                                    ItemPredicateArgument.getItemPredicate(context, "item_predicate")
                                                                 )
                                                                 > 0
                                                         )
@@ -696,10 +724,10 @@ public class ExecuteCommand {
                                                     .executes(
                                                         createNumericConditionalHandler(
                                                             isIf,
-                                                            commandContext -> countItems(
-                                                                EntityArgument.getEntities(commandContext, "entities"),
-                                                                SlotsArgument.getSlots(commandContext, "slots"),
-                                                                ItemPredicateArgument.getItemPredicate(commandContext, "item_predicate")
+                                                            context -> countItems(
+                                                                EntityArgument.getEntities(context, "entities"),
+                                                                SlotsArgument.getSlots(context, "slots"),
+                                                                ItemPredicateArgument.getItemPredicate(context, "item_predicate")
                                                             )
                                                         )
                                                     )
@@ -813,18 +841,18 @@ public class ExecuteCommand {
     }
 
     private static Command<CommandSourceStack> createNumericConditionalHandler(boolean isIf, ExecuteCommand.CommandNumericPredicate predicate) {
-        return isIf ? context -> {
-            int i = predicate.test(context);
+        return isIf ? commandContext -> {
+            int i = predicate.test(commandContext);
             if (i > 0) {
-                context.getSource().sendSuccess(() -> Component.translatable("commands.execute.conditional.pass_count", i), false);
+                commandContext.getSource().sendSuccess(() -> Component.translatable("commands.execute.conditional.pass_count", i), false);
                 return i;
             } else {
                 throw ERROR_CONDITIONAL_FAILED.create();
             }
-        } : context -> {
-            int i = predicate.test(context);
+        } : commandContext -> {
+            int i = predicate.test(commandContext);
             if (i == 0) {
-                context.getSource().sendSuccess(() -> Component.translatable("commands.execute.conditional.pass"), false);
+                commandContext.getSource().sendSuccess(() -> Component.translatable("commands.execute.conditional.pass"), false);
                 return 1;
             } else {
                 throw ERROR_CONDITIONAL_FAILED_COUNT.create(i);
@@ -876,9 +904,9 @@ public class ExecuteCommand {
     private static ArgumentBuilder<CommandSourceStack, ?> addConditional(
         CommandNode<CommandSourceStack> commandNode, ArgumentBuilder<CommandSourceStack, ?> builder, boolean value, ExecuteCommand.CommandPredicate test
     ) {
-        return builder.fork(commandNode, context -> expect(context, value, test.test(context))).executes(context -> {
-            if (value == test.test(context)) {
-                context.getSource().sendSuccess(() -> Component.translatable("commands.execute.conditional.pass"), false);
+        return builder.fork(commandNode, commandContext -> expect(commandContext, value, test.test(commandContext))).executes(commandContext -> {
+            if (value == test.test(commandContext)) {
+                commandContext.getSource().sendSuccess(() -> Component.translatable("commands.execute.conditional.pass"), false);
                 return 1;
             } else {
                 throw ERROR_CONDITIONAL_FAILED.create();
@@ -889,8 +917,8 @@ public class ExecuteCommand {
     private static ArgumentBuilder<CommandSourceStack, ?> addIfBlocksConditional(
         CommandNode<CommandSourceStack> commandNode, ArgumentBuilder<CommandSourceStack, ?> literal, boolean isIf, boolean isMasked
     ) {
-        return literal.fork(commandNode, context -> expect(context, isIf, checkRegions(context, isMasked).isPresent()))
-            .executes(isIf ? context -> checkIfRegions(context, isMasked) : context -> checkUnlessRegions(context, isMasked));
+        return literal.fork(commandNode, commandContext -> expect(commandContext, isIf, checkRegions(commandContext, isMasked).isPresent()))
+            .executes(isIf ? commandContext -> checkIfRegions(commandContext, isMasked) : commandContext -> checkUnlessRegions(commandContext, isMasked));
     }
 
     private static int checkIfRegions(CommandContext<CommandSourceStack> context, boolean isMasked) throws CommandSyntaxException {
@@ -934,43 +962,53 @@ public class ExecuteCommand {
             throw ERROR_AREA_TOO_LARGE.create(32768, i);
         }
 
-        RegistryAccess registryAccess = level.registryAccess();
         int j = 0;
+        RegistryAccess registryAccess = level.registryAccess();
 
-        for (int k = boundingBox.minZ(); k <= boundingBox.maxZ(); k++) {
-            for (int l = boundingBox.minY(); l <= boundingBox.maxY(); l++) {
-                for (int m = boundingBox.minX(); m <= boundingBox.maxX(); m++) {
-                    BlockPos blockPos2 = new BlockPos(m, l, k);
-                    BlockPos blockPos3 = blockPos2.offset(blockPos);
-                    BlockState blockState = level.getBlockState(blockPos2);
-                    if (!isMasked || !blockState.is(Blocks.AIR)) {
-                        if (blockState != level.getBlockState(blockPos3)) {
-                            return OptionalInt.empty();
+        try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(LOGGER)) {
+            for (int k = boundingBox.minZ(); k <= boundingBox.maxZ(); k++) {
+                for (int l = boundingBox.minY(); l <= boundingBox.maxY(); l++) {
+                    for (int m = boundingBox.minX(); m <= boundingBox.maxX(); m++) {
+                        BlockPos blockPos2 = new BlockPos(m, l, k);
+                        BlockPos blockPos3 = blockPos2.offset(blockPos);
+                        BlockState blockState = level.getBlockState(blockPos2);
+                        if (!isMasked || !blockState.is(Blocks.AIR)) {
+                            if (blockState != level.getBlockState(blockPos3)) {
+                                return OptionalInt.empty();
+                            }
+
+                            BlockEntity blockEntity = level.getBlockEntity(blockPos2);
+                            BlockEntity blockEntity2 = level.getBlockEntity(blockPos3);
+                            if (blockEntity != null) {
+                                if (blockEntity2 == null) {
+                                    return OptionalInt.empty();
+                                }
+
+                                if (blockEntity2.getType() != blockEntity.getType()) {
+                                    return OptionalInt.empty();
+                                }
+
+                                if (!blockEntity.components().equals(blockEntity2.components())) {
+                                    return OptionalInt.empty();
+                                }
+
+                                TagValueOutput tagValueOutput = TagValueOutput.createWithContext(
+                                    scopedCollector.forChild(blockEntity.problemPath()), registryAccess
+                                );
+                                blockEntity.saveCustomOnly(tagValueOutput);
+                                CompoundTag compoundTag = tagValueOutput.buildResult();
+                                TagValueOutput tagValueOutput2 = TagValueOutput.createWithContext(
+                                    scopedCollector.forChild(blockEntity2.problemPath()), registryAccess
+                                );
+                                blockEntity2.saveCustomOnly(tagValueOutput2);
+                                CompoundTag compoundTag2 = tagValueOutput2.buildResult();
+                                if (!compoundTag.equals(compoundTag2)) {
+                                    return OptionalInt.empty();
+                                }
+                            }
+
+                            j++;
                         }
-
-                        BlockEntity blockEntity = level.getBlockEntity(blockPos2);
-                        BlockEntity blockEntity2 = level.getBlockEntity(blockPos3);
-                        if (blockEntity != null) {
-                            if (blockEntity2 == null) {
-                                return OptionalInt.empty();
-                            }
-
-                            if (blockEntity2.getType() != blockEntity.getType()) {
-                                return OptionalInt.empty();
-                            }
-
-                            if (!blockEntity.components().equals(blockEntity2.components())) {
-                                return OptionalInt.empty();
-                            }
-
-                            CompoundTag compoundTag = blockEntity.saveCustomOnly(registryAccess);
-                            CompoundTag compoundTag2 = blockEntity2.saveCustomOnly(registryAccess);
-                            if (!compoundTag.equals(compoundTag2)) {
-                                return OptionalInt.empty();
-                            }
-                        }
-
-                        j++;
                     }
                 }
             }
@@ -980,8 +1018,8 @@ public class ExecuteCommand {
     }
 
     private static RedirectModifier<CommandSourceStack> expandOneToOneEntityRelation(Function<Entity, Optional<Entity>> relation) {
-        return context -> {
-            CommandSourceStack commandSourceStack = context.getSource();
+        return commandContext -> {
+            CommandSourceStack commandSourceStack = commandContext.getSource();
             Entity entity = commandSourceStack.getEntity();
             return entity == null
                 ? List.of()
@@ -993,8 +1031,8 @@ public class ExecuteCommand {
     }
 
     private static RedirectModifier<CommandSourceStack> expandOneToManyEntityRelation(Function<Entity, Stream<Entity>> relation) {
-        return context -> {
-            CommandSourceStack commandSourceStack = context.getSource();
+        return commandContext -> {
+            CommandSourceStack commandSourceStack = commandContext.getSource();
             Entity entity = commandSourceStack.getEntity();
             return entity == null ? List.of() : relation.apply(entity).filter(entityx -> !entityx.isRemoved()).map(commandSourceStack::withEntity).toList();
         };
@@ -1104,14 +1142,15 @@ public class ExecuteCommand {
                 };
                 executionControl.queueNext(
                     new IsolatedCall<>(
-                        control -> {
+                        executionControlx -> {
                             for (InstantiatedFunction<T> instantiatedFunction : list2) {
-                                control.queueNext(
-                                    new CallFunction<>(instantiatedFunction, control.currentFrame().returnValueConsumer(), true).bind(executionCommandSource2)
+                                executionControlx.queueNext(
+                                    new CallFunction<>(instantiatedFunction, executionControlx.currentFrame().returnValueConsumer(), true)
+                                        .bind(executionCommandSource2)
                                 );
                             }
 
-                            control.queueNext(FallthroughTask.instance());
+                            executionControlx.queueNext(FallthroughTask.instance());
                         },
                         commandResultCallback
                     )

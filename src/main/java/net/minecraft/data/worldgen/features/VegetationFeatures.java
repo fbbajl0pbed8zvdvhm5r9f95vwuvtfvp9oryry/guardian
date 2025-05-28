@@ -219,7 +219,12 @@ public class VegetationFeatures {
             PATCH_LEAF_LITTER,
             Feature.RANDOM_PATCH,
             FeatureUtils.simpleRandomPatchConfiguration(
-                32, PlacementUtils.onlyWhenEmpty(Feature.SIMPLE_BLOCK, new SimpleBlockConfiguration(new WeightedStateProvider(leafLitterPatchBuilder(1, 3))))
+                32,
+                PlacementUtils.filtered(
+                    Feature.SIMPLE_BLOCK,
+                    new SimpleBlockConfiguration(new WeightedStateProvider(leafLitterPatchBuilder(1, 3))),
+                    BlockPredicate.allOf(BlockPredicate.ONLY_IN_AIR_PREDICATE, BlockPredicate.matchesBlocks(Direction.DOWN.getUnitVec3i(), Blocks.GRASS_BLOCK))
+                )
             )
         );
         FeatureUtils.register(

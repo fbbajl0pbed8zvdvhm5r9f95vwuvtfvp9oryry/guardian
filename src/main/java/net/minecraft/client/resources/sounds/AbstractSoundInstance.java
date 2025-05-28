@@ -1,5 +1,6 @@
 package net.minecraft.client.resources.sounds;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.sounds.SoundManager;
@@ -11,6 +12,7 @@ import net.minecraft.util.RandomSource;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractSoundInstance implements SoundInstance {
+    @Nullable
     protected Sound sound;
     protected final SoundSource source;
     protected final ResourceLocation location;
@@ -43,6 +45,7 @@ public abstract class AbstractSoundInstance implements SoundInstance {
         return this.location;
     }
 
+    @Nullable
     @Override
     public WeighedSoundEvents resolve(SoundManager handler) {
         if (this.location.equals(SoundManager.INTENTIONALLY_EMPTY_SOUND_LOCATION)) {
@@ -60,6 +63,7 @@ public abstract class AbstractSoundInstance implements SoundInstance {
         return weighedSoundEvents;
     }
 
+    @Nullable
     @Override
     public Sound getSound() {
         return this.sound;

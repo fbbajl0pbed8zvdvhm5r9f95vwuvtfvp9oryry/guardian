@@ -113,7 +113,7 @@ public abstract class TargetGoal extends Goal {
             return false;
         }
 
-        if (!this.mob.isWithinRestriction(potentialTarget.blockPosition())) {
+        if (!this.mob.isWithinHome(potentialTarget.blockPosition())) {
             return false;
         }
 

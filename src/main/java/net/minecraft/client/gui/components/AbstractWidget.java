@@ -57,23 +57,14 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
     @Override
     public final void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         if (this.visible) {
-            this.isHovered = guiGraphics.containsPointInScissor(mouseX, mouseY)
-                && mouseX >= this.getX()
-                && mouseY >= this.getY()
-                && mouseX < this.getX() + this.width
-                && mouseY < this.getY() + this.height;
+            this.isHovered = guiGraphics.containsPointInScissor(mouseX, mouseY) && this.areCoordinatesInRectangle(mouseX, mouseY);
             this.renderWidget(guiGraphics, mouseX, mouseY, partialTick);
-            this.tooltip.refreshTooltipForNextRenderPass(this.isHovered(), this.isFocused(), this.getRectangle());
+            this.tooltip.refreshTooltipForNextRenderPass(guiGraphics, mouseX, mouseY, this.isHovered(), this.isFocused(), this.getRectangle());
         }
     }
 
     public void setTooltip(@Nullable Tooltip tooltip) {
         this.tooltip.set(tooltip);
-    }
-
-    @Nullable
-    public Tooltip getTooltip() {
-        return this.tooltip.get();
     }
 
     public void setTooltipDelay(Duration tooltipDelay) {
@@ -184,7 +175,7 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
 
     @Override
     public boolean isMouseOver(double mouseX, double mouseY) {
-        return this.active && this.visible && mouseX >= this.getX() && mouseY >= this.getY() && mouseX < this.getRight() && mouseY < this.getBottom();
+        return this.active && this.visible && this.areCoordinatesInRectangle(mouseX, mouseY);
     }
 
     public void playDownSound(SoundManager handler) {
@@ -312,6 +303,10 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
     @Override
     public ScreenRectangle getRectangle() {
         return LayoutElement.super.getRectangle();
+    }
+
+    private boolean areCoordinatesInRectangle(double d, double e) {
+        return d >= this.getX() && e >= this.getY() && d < this.getRight() && e < this.getBottom();
     }
 
     public void setRectangle(int width, int height, int x, int y) {

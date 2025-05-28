@@ -25,6 +25,7 @@ import net.minecraft.world.level.block.state.pattern.BlockPattern;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 public class EnderEyeItem extends Item {
     public EnderEyeItem(Item.Properties properties) {
@@ -93,7 +94,7 @@ public class EnderEyeItem extends Item {
 
             EyeOfEnder eyeOfEnder = new EyeOfEnder(level, player.getX(), player.getY(0.5), player.getZ());
             eyeOfEnder.setItem(itemStack);
-            eyeOfEnder.signalTo(blockPos);
+            eyeOfEnder.signalTo(Vec3.atLowerCornerOf(blockPos));
             level.gameEvent(GameEvent.PROJECTILE_SHOOT, eyeOfEnder.position(), GameEvent.Context.of(player));
             level.addFreshEntity(eyeOfEnder);
             if (player instanceof ServerPlayer serverPlayer) {

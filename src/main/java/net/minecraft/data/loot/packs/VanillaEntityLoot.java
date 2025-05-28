@@ -333,7 +333,22 @@ public class VanillaEntityLoot extends EntityLootSubProvider {
                                 .apply(EnchantedCountIncreaseFunction.lootingMultiplier(this.registries, UniformGenerator.between(0.0F, 1.0F)))
                         )
                 )
+                .withPool(
+                    LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1.0F))
+                        .add(LootItem.lootTableItem(Items.MUSIC_DISC_TEARS))
+                        .apply(SetItemCountFunction.setCount(ConstantValue.exactly(1.0F)))
+                        .when(
+                            DamageSourceCondition.hasDamageSource(
+                                DamageSourcePredicate.Builder.damageType()
+                                    .tag(TagPredicate.is(DamageTypeTags.IS_PROJECTILE))
+                                    .direct(EntityPredicate.Builder.entity().of(holderGetter, EntityType.FIREBALL))
+                            )
+                        )
+                        .when(LootItemKilledByPlayerCondition.killedByPlayer())
+                )
         );
+        this.add(EntityType.HAPPY_GHAST, LootTable.lootTable());
         this.add(EntityType.GIANT, LootTable.lootTable());
         this.add(
             EntityType.GLOW_SQUID,

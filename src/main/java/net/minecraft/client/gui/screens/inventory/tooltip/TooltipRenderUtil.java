@@ -4,7 +4,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.ResourceLocation;
 
 @Environment(EnvType.CLIENT)
@@ -19,16 +19,13 @@ public class TooltipRenderUtil {
     public static final int PADDING_BOTTOM = 3;
     private static final int MARGIN = 9;
 
-    public static void renderTooltipBackground(GuiGraphics guiGraphics, int x, int y, int width, int height, int z, @Nullable ResourceLocation sprite) {
-        int i = x - 3 - 9;
-        int j = y - 3 - 9;
-        int k = width + 3 + 3 + 18;
-        int l = height + 3 + 3 + 18;
-        guiGraphics.pose().pushPose();
-        guiGraphics.pose().translate(0.0F, 0.0F, z);
-        guiGraphics.blitSprite(RenderType::guiTextured, getBackgroundSprite(sprite), i, j, k, l);
-        guiGraphics.blitSprite(RenderType::guiTextured, getFrameSprite(sprite), i, j, k, l);
-        guiGraphics.pose().popPose();
+    public static void renderTooltipBackground(GuiGraphics guiGraphics, int i, int j, int k, int l, @Nullable ResourceLocation resourceLocation) {
+        int m = i - 3 - 9;
+        int n = j - 3 - 9;
+        int o = k + 3 + 3 + 18;
+        int p = l + 3 + 3 + 18;
+        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, getBackgroundSprite(resourceLocation), m, n, o, p);
+        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, getFrameSprite(resourceLocation), m, n, o, p);
     }
 
     private static ResourceLocation getBackgroundSprite(@Nullable ResourceLocation name) {

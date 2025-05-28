@@ -34,16 +34,16 @@ public class ForceLoadCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("forceload")
-                .requires(source -> source.hasPermission(2))
+                .requires(Commands.hasPermission(2))
                 .then(
                     Commands.literal("add")
                         .then(
                             Commands.argument("from", ColumnPosArgument.columnPos())
                                 .executes(
-                                    context -> changeForceLoad(
-                                        context.getSource(),
-                                        ColumnPosArgument.getColumnPos(context, "from"),
-                                        ColumnPosArgument.getColumnPos(context, "from"),
+                                    commandContext -> changeForceLoad(
+                                        commandContext.getSource(),
+                                        ColumnPosArgument.getColumnPos(commandContext, "from"),
+                                        ColumnPosArgument.getColumnPos(commandContext, "from"),
                                         true
                                     )
                                 )
@@ -142,7 +142,7 @@ public class ForceLoadCommand {
         ServerLevel serverLevel = source.getLevel();
         ResourceKey<Level> resourceKey = serverLevel.dimension();
         LongSet longSet = serverLevel.getForceLoadedChunks();
-        longSet.forEach(packedChunkPos -> serverLevel.setChunkForced(ChunkPos.getX(packedChunkPos), ChunkPos.getZ(packedChunkPos), false));
+        longSet.forEach(l -> serverLevel.setChunkForced(ChunkPos.getX(l), ChunkPos.getZ(l), false));
         source.sendSuccess(() -> Component.translatable("commands.forceload.removed.all", Component.translationArg(resourceKey.location())), true);
         return 0;
     }

@@ -211,7 +211,7 @@ public class BitmapProvider implements GlyphProvider {
                     public void upload(int x, int y, GpuTexture texture) {
                         RenderSystem.getDevice()
                             .createCommandEncoder()
-                            .writeToTexture(texture, Glyph.this.image, 0, x, y, Glyph.this.width, Glyph.this.height, Glyph.this.offsetX, Glyph.this.offsetY);
+                            .writeToTexture(texture, Glyph.this.image, 0, 0, x, y, Glyph.this.width, Glyph.this.height, Glyph.this.offsetX, Glyph.this.offsetY);
                     }
 
                     @Override

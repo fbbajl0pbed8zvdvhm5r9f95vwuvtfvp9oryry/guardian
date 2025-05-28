@@ -8,6 +8,7 @@ import java.net.URI;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 import javax.annotation.Nullable;
@@ -21,10 +22,10 @@ import net.minecraft.client.NarratorStatus;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.TabOrderedElement;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
@@ -34,17 +35,15 @@ import net.minecraft.client.gui.narration.ScreenNarrationCollector;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.navigation.ScreenDirection;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
-import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
-import net.minecraft.client.renderer.CubeMap;
-import net.minecraft.client.renderer.PanoramaRenderer;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
+import net.minecraft.network.protocol.common.ServerboundCustomClickActionPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.Music;
-import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -54,14 +53,13 @@ import org.slf4j.Logger;
 public abstract class Screen extends AbstractContainerEventHandler implements Renderable {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Component USAGE_NARRATION = Component.translatable("narrator.screen.usage");
-    protected static final CubeMap CUBE_MAP = new CubeMap(ResourceLocation.withDefaultNamespace("textures/gui/title/background/panorama"));
-    protected static final PanoramaRenderer PANORAMA = new PanoramaRenderer(CUBE_MAP);
     public static final ResourceLocation MENU_BACKGROUND = ResourceLocation.withDefaultNamespace("textures/gui/menu_background.png");
     public static final ResourceLocation HEADER_SEPARATOR = ResourceLocation.withDefaultNamespace("textures/gui/header_separator.png");
     public static final ResourceLocation FOOTER_SEPARATOR = ResourceLocation.withDefaultNamespace("textures/gui/footer_separator.png");
     private static final ResourceLocation INWORLD_MENU_BACKGROUND = ResourceLocation.withDefaultNamespace("textures/gui/inworld_menu_background.png");
     public static final ResourceLocation INWORLD_HEADER_SEPARATOR = ResourceLocation.withDefaultNamespace("textures/gui/inworld_header_separator.png");
     public static final ResourceLocation INWORLD_FOOTER_SEPARATOR = ResourceLocation.withDefaultNamespace("textures/gui/inworld_footer_separator.png");
+    protected static final float FADE_IN_TIME = 2000.0F;
     protected final Component title;
     private final List<GuiEventListener> children = Lists.newArrayList();
     private final List<NarratableEntry> narratables = Lists.newArrayList();
@@ -84,8 +82,6 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     protected CycleButton<NarratorStatus> narratorButton;
     @Nullable
     private NarratableEntry lastNarratable;
-    @Nullable
-    private Screen.DeferredTooltipRendering deferredTooltipRendering;
     protected final Executor screenExecutor = runnable -> this.minecraft.execute(() -> {
         if (this.minecraft.screen == this) {
             runnable.run();
@@ -105,17 +101,15 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     }
 
     public final void renderWithTooltip(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        guiGraphics.nextStratum();
+        this.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
+        guiGraphics.nextStratum();
         this.render(guiGraphics, mouseX, mouseY, partialTick);
-        if (this.deferredTooltipRendering != null) {
-            guiGraphics.renderTooltip(this.font, this.deferredTooltipRendering.tooltip(), this.deferredTooltipRendering.positioner(), mouseX, mouseY);
-            this.deferredTooltipRendering = null;
-        }
+        guiGraphics.renderDeferredTooltip();
     }
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
-
         for (Renderable renderable : this.renderables) {
             renderable.render(guiGraphics, mouseX, mouseY, partialTick);
         }
@@ -247,61 +241,97 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     protected void insertText(String text, boolean overwrite) {
     }
 
-    public boolean handleComponentClicked(@Nullable Style style) {
-        if (style == null) {
-            return false;
-        }
-
+    public boolean handleComponentClicked(Style style) {
         ClickEvent clickEvent = style.getClickEvent();
         if (hasShiftDown()) {
             if (style.getInsertion() != null) {
                 this.insertText(style.getInsertion(), false);
             }
         } else if (clickEvent != null) {
-            switch (clickEvent) {
-                case ClickEvent.OpenUrl(URI uRI):
-                    if (!this.minecraft.options.chatLinks().get()) {
-                        return false;
-                    }
-
-                    if (this.minecraft.options.chatLinksPrompt().get()) {
-                        this.minecraft.setScreen(new ConfirmLinkScreen(confirmed -> {
-                            if (confirmed) {
-                                Util.getPlatform().openUri(uRI);
-                            }
-
-                            this.minecraft.setScreen(this);
-                        }, uRI.toString(), false));
-                    } else {
-                        Util.getPlatform().openUri(uRI);
-                    }
-                    break;
-                case ClickEvent.OpenFile openFile:
-                    Util.getPlatform().openFile(openFile.file());
-                    break;
-                case ClickEvent.SuggestCommand(String string):
-                    this.insertText(string, true);
-                    break;
-                case ClickEvent.RunCommand(String string2):
-                    if (string2.startsWith("/")) {
-                        string2 = string2.substring(1);
-                    }
-
-                    if (!this.minecraft.player.connection.sendUnsignedCommand(string2)) {
-                        LOGGER.error("Not allowed to run command with signed argument from click event: '{}'", string2);
-                    }
-                    break;
-                case ClickEvent.CopyToClipboard(String string3):
-                    this.minecraft.keyboardHandler.setClipboard(string3);
-                    break;
-                default:
-                    LOGGER.error("Don't know how to handle {}", clickEvent);
-            }
-
+            this.handleClickEvent(this.minecraft, clickEvent);
             return true;
         }
 
         return false;
+    }
+
+    protected void handleClickEvent(Minecraft minecraft, ClickEvent clickEvent) {
+        defaultHandleGameClickEvent(clickEvent, minecraft, this);
+    }
+
+    protected static void defaultHandleGameClickEvent(ClickEvent clickEvent, Minecraft minecraft, @Nullable Screen screen) {
+        LocalPlayer localPlayer = Objects.requireNonNull(minecraft.player, "Player not available");
+        switch (clickEvent) {
+            case ClickEvent.RunCommand(String string):
+                clickCommandAction(localPlayer, string, screen);
+                break;
+            case ClickEvent.ShowDialog showDialog:
+                localPlayer.connection.showDialog(showDialog.dialog(), screen);
+                break;
+            case ClickEvent.Custom custom:
+                localPlayer.connection.send(new ServerboundCustomClickActionPacket(custom.id(), custom.payload()));
+                if (minecraft.screen != screen) {
+                    minecraft.setScreen(screen);
+                }
+                break;
+            default:
+                defaultHandleClickEvent(clickEvent, minecraft, screen);
+        }
+    }
+
+    protected static void defaultHandleClickEvent(ClickEvent clickEvent, Minecraft minecraft, @Nullable Screen screen) {
+        boolean bl = switch (clickEvent) {
+            case ClickEvent.OpenUrl(URI uRI) -> {
+                clickUrlAction(minecraft, screen, uRI);
+                yield false;
+            }
+            case ClickEvent.OpenFile openFile -> {
+                Util.getPlatform().openFile(openFile.file());
+                yield true;
+            }
+            case ClickEvent.SuggestCommand(String string) -> {
+                if (screen != null) {
+                    screen.insertText(string, true);
+                }
+
+                yield true;
+            }
+            case ClickEvent.CopyToClipboard(String string2) -> {
+                minecraft.keyboardHandler.setClipboard(string2);
+                yield true;
+            }
+            default -> {
+                LOGGER.error("Don't know how to handle {}", clickEvent);
+                yield true;
+            }
+        };
+        if (bl && minecraft.screen != screen) {
+            minecraft.setScreen(screen);
+        }
+    }
+
+    protected static boolean clickUrlAction(Minecraft minecraft, @Nullable Screen screen, URI uRI) {
+        if (!minecraft.options.chatLinks().get()) {
+            return false;
+        }
+
+        if (minecraft.options.chatLinksPrompt().get()) {
+            minecraft.setScreen(new ConfirmLinkScreen(bl -> {
+                if (bl) {
+                    Util.getPlatform().openUri(uRI);
+                }
+
+                minecraft.setScreen(screen);
+            }, uRI.toString(), false));
+        } else {
+            Util.getPlatform().openUri(uRI);
+        }
+
+        return true;
+    }
+
+    protected static void clickCommandAction(LocalPlayer localPlayer, String string, @Nullable Screen screen) {
+        localPlayer.connection.sendUnattendedCommand(Commands.trimOptionalPrefix(string), screen);
     }
 
     public final void init(Minecraft minecraft, int width, int height) {
@@ -328,6 +358,14 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         this.setInitialFocus();
     }
 
+    protected void fadeWidgets(float f) {
+        for (GuiEventListener guiEventListener : this.children()) {
+            if (guiEventListener instanceof AbstractWidget abstractWidget) {
+                abstractWidget.setAlpha(f);
+            }
+        }
+    }
+
     @Override
     public List<? extends GuiEventListener> children() {
         return this.children;
@@ -350,16 +388,19 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
             this.renderPanorama(guiGraphics, partialTick);
         }
 
-        this.renderBlurredBackground();
+        this.renderBlurredBackground(guiGraphics);
         this.renderMenuBackground(guiGraphics);
     }
 
-    protected void renderBlurredBackground() {
-        this.minecraft.gameRenderer.processBlurEffect();
+    protected void renderBlurredBackground(GuiGraphics guiGraphics) {
+        float f = this.minecraft.options.getMenuBackgroundBlurriness();
+        if (f >= 1.0F) {
+            guiGraphics.blurBeforeThisStratum();
+        }
     }
 
     protected void renderPanorama(GuiGraphics guiGraphics, float partialTick) {
-        PANORAMA.render(guiGraphics, this.width, this.height, 1.0F, partialTick);
+        this.minecraft.gameRenderer.getPanorama().render(guiGraphics, this.width, this.height, true);
     }
 
     protected void renderMenuBackground(GuiGraphics partialTick) {
@@ -374,7 +415,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         GuiGraphics guiGraphics, ResourceLocation texture, int x, int y, float uOffset, float vOffset, int width, int height
     ) {
         int i = 32;
-        guiGraphics.blit(RenderType::guiTextured, texture, x, y, uOffset, vOffset, width, height, 32, 32);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, uOffset, vOffset, width, height, 32, 32);
     }
 
     public void renderTransparentBackground(GuiGraphics guiGraphics) {
@@ -501,7 +542,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         this.narrationState.update(this::updateNarrationState);
         String string = this.narrationState.collectNarrationText(!onlyNarrateNew);
         if (!string.isEmpty()) {
-            this.minecraft.getNarrator().sayNow(string);
+            this.minecraft.getNarrator().saySystemNow(string);
         }
     }
 
@@ -582,28 +623,6 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         }
     }
 
-    protected void clearTooltipForNextRenderPass() {
-        this.deferredTooltipRendering = null;
-    }
-
-    public void setTooltipForNextRenderPass(List<FormattedCharSequence> tooltip) {
-        this.setTooltipForNextRenderPass(tooltip, DefaultTooltipPositioner.INSTANCE, true);
-    }
-
-    public void setTooltipForNextRenderPass(List<FormattedCharSequence> tooltip, ClientTooltipPositioner positioner, boolean override) {
-        if (this.deferredTooltipRendering == null || override) {
-            this.deferredTooltipRendering = new Screen.DeferredTooltipRendering(tooltip, positioner);
-        }
-    }
-
-    public void setTooltipForNextRenderPass(Component tooltip) {
-        this.setTooltipForNextRenderPass(Tooltip.splitTooltip(this.minecraft, tooltip));
-    }
-
-    public void setTooltipForNextRenderPass(Tooltip tooltip, ClientTooltipPositioner positioner, boolean override) {
-        this.setTooltipForNextRenderPass(tooltip.toCharSequence(this.minecraft), positioner, override);
-    }
-
     public Font getFont() {
         return this.font;
     }
@@ -620,10 +639,6 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     @Nullable
     public Music getBackgroundMusic() {
         return null;
-    }
-
-    @Environment(EnvType.CLIENT)
-    record DeferredTooltipRendering(List<FormattedCharSequence> tooltip, ClientTooltipPositioner positioner) {
     }
 
     @Environment(EnvType.CLIENT)

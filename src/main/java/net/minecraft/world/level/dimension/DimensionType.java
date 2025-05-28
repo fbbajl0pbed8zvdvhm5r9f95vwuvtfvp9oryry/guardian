@@ -1,8 +1,6 @@
 package net.minecraft.world.level.dimension;
 
 import com.mojang.serialization.Codec;
-import com.mojang.serialization.DataResult;
-import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.nio.file.Path;
@@ -39,6 +37,7 @@ public record DimensionType(
     TagKey<Block> infiniburn,
     ResourceLocation effectsLocation,
     float ambientLight,
+    Optional<Integer> cloudHeight,
     DimensionType.MonsterSettings monsterSettings
 ) {
     public static final int BITS_FOR_Y = BlockPos.PACKED_Y_LENGTH;
@@ -65,6 +64,7 @@ public record DimensionType(
                     TagKey.hashedCodec(Registries.BLOCK).fieldOf("infiniburn").forGetter(DimensionType::infiniburn),
                     ResourceLocation.CODEC.fieldOf("effects").orElse(BuiltinDimensionTypes.OVERWORLD_EFFECTS).forGetter(DimensionType::effectsLocation),
                     Codec.FLOAT.fieldOf("ambient_light").forGetter(DimensionType::ambientLight),
+                    Codec.intRange(MIN_Y, MAX_Y).optionalFieldOf("cloud_height").forGetter(DimensionType::cloudHeight),
                     DimensionType.MonsterSettings.CODEC.forGetter(DimensionType::monsterSettings)
                 )
                 .apply(instance, DimensionType::new)
@@ -95,27 +95,6 @@ public record DimensionType(
         if (minY % 16 != 0) {
             throw new IllegalStateException("min_y has to be a multiple of 16");
         }
-    }
-
-    @Deprecated
-    public static DataResult<ResourceKey<Level>> parseLegacy(Dynamic<?> dynamic) {
-        Optional<Number> optional = dynamic.asNumber().result();
-        if (optional.isPresent()) {
-            int i = optional.get().intValue();
-            if (i == -1) {
-                return DataResult.success(Level.NETHER);
-            }
-
-            if (i == 0) {
-                return DataResult.success(Level.OVERWORLD);
-            }
-
-            if (i == 1) {
-                return DataResult.success(Level.END);
-            }
-        }
-
-        return Level.RESOURCE_KEY_CODEC.parse(dynamic);
     }
 
     public static double getTeleportationScale(DimensionType firstType, DimensionType secondType) {

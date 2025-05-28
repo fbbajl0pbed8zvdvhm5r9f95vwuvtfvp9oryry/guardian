@@ -4,22 +4,16 @@ import com.google.common.collect.Maps;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 import javax.annotation.Nullable;
-import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
@@ -28,6 +22,8 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 
 public class AreaEffectCloud extends Entity implements TraceableEntity {
     private static final int TIME_BETWEEN_APPLICATIONS = 5;
@@ -49,6 +45,8 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
     private static final int DEFAULT_WAIT_TIME = 20;
     private static final int DEFAULT_REAPPLICATION_DELAY = 20;
     private static final ColorParticleOption DEFAULT_PARTICLE = ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, -1);
+    @Nullable
+    private ParticleOptions customParticle;
     private PotionContents potionContents = PotionContents.EMPTY;
     private float potionDurationScale = 1.0F;
     private final Map<Entity, Integer> victims = Maps.newHashMap();
@@ -59,9 +57,7 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
     private float radiusOnUse = 0.0F;
     private float radiusPerTick = 0.0F;
     @Nullable
-    private LivingEntity owner;
-    @Nullable
-    private UUID ownerUUID;
+    private EntityReference<LivingEntity> owner;
 
     public AreaEffectCloud(EntityType<? extends AreaEffectCloud> entityType, Level level) {
         super(entityType, level);
@@ -101,18 +97,24 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
 
     public void setPotionContents(PotionContents potionContents) {
         this.potionContents = potionContents;
-        this.updateColor();
+        this.updateParticle();
+    }
+
+    public void setCustomParticle(@Nullable ParticleOptions particleOptions) {
+        this.customParticle = particleOptions;
+        this.updateParticle();
     }
 
     public void setPotionDurationScale(float potionDurationScale) {
         this.potionDurationScale = potionDurationScale;
     }
 
-    private void updateColor() {
-        ParticleOptions particleOptions = this.entityData.get(DATA_PARTICLE);
-        if (particleOptions instanceof ColorParticleOption colorParticleOption) {
-            int i = this.potionContents.equals(PotionContents.EMPTY) ? 0 : this.potionContents.getColor();
-            this.entityData.set(DATA_PARTICLE, ColorParticleOption.create(colorParticleOption.getType(), ARGB.opaque(i)));
+    private void updateParticle() {
+        if (this.customParticle != null) {
+            this.entityData.set(DATA_PARTICLE, this.customParticle);
+        } else {
+            int i = ARGB.opaque(this.potionContents.getColor());
+            this.entityData.set(DATA_PARTICLE, ColorParticleOption.create(DEFAULT_PARTICLE.getType(), i));
         }
     }
 
@@ -122,10 +124,6 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
 
     public ParticleOptions getParticle() {
         return this.getEntityData().get(DATA_PARTICLE);
-    }
-
-    public void setParticle(ParticleOptions particleOption) {
-        this.getEntityData().set(DATA_PARTICLE, particleOption);
     }
 
     /**
@@ -186,7 +184,7 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
                 double n = this.getZ() + Mth.sin(l) * m;
                 if (particleOptions.getType() == ParticleTypes.ENTITY_EFFECT) {
                     if (bl && this.random.nextBoolean()) {
-                        this.level().addAlwaysVisibleParticle(ColorParticleOption.create(ParticleTypes.ENTITY_EFFECT, -1), d, e, n, 0.0, 0.0, 0.0);
+                        this.level().addAlwaysVisibleParticle(DEFAULT_PARTICLE, d, e, n, 0.0, 0.0, 0.0);
                     } else {
                         this.level().addAlwaysVisibleParticle(particleOptions, d, e, n, 0.0, 0.0, 0.0);
                     }
@@ -203,7 +201,7 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
     }
 
     private void serverTick(ServerLevel level) {
-        if (this.duration != -1 && this.tickCount >= this.waitTime + this.duration) {
+        if (this.duration != -1 && this.tickCount - this.waitTime >= this.duration) {
             this.discard();
         } else {
             boolean bl = this.isWaiting();
@@ -313,62 +311,48 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
     }
 
     public void setOwner(@Nullable LivingEntity owner) {
-        this.owner = owner;
-        this.ownerUUID = owner == null ? null : owner.getUUID();
+        this.owner = owner != null ? new EntityReference<>(owner) : null;
     }
 
     @Nullable
     public LivingEntity getOwner() {
-        if (this.owner != null && !this.owner.isRemoved()) {
-            return this.owner;
-        }
-
-        if (this.ownerUUID != null && this.level() instanceof ServerLevel serverLevel) {
-            this.owner = serverLevel.getEntity(this.ownerUUID) instanceof LivingEntity livingEntity ? livingEntity : null;
-        }
-
-        return this.owner;
-    }
-
-    /**
-     * (abstract) Protected helper method to read subclass entity data from NBT.
-     */
-    @Override
-    protected void readAdditionalSaveData(CompoundTag compound) {
-        this.tickCount = compound.getIntOr("Age", 0);
-        this.duration = compound.getIntOr("Duration", -1);
-        this.waitTime = compound.getIntOr("WaitTime", 20);
-        this.reapplicationDelay = compound.getIntOr("ReapplicationDelay", 20);
-        this.durationOnUse = compound.getIntOr("DurationOnUse", 0);
-        this.radiusOnUse = compound.getFloatOr("RadiusOnUse", 0.0F);
-        this.radiusPerTick = compound.getFloatOr("RadiusPerTick", 0.0F);
-        this.setRadius(compound.getFloatOr("Radius", 3.0F));
-        this.ownerUUID = compound.read("Owner", UUIDUtil.CODEC).orElse(null);
-        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        this.setParticle(compound.read("Particle", ParticleTypes.CODEC, registryOps).orElse(DEFAULT_PARTICLE));
-        this.setPotionContents(compound.read("potion_contents", PotionContents.CODEC, registryOps).orElse(PotionContents.EMPTY));
-        this.potionDurationScale = compound.getFloatOr("potion_duration_scale", 1.0F);
+        return EntityReference.get(this.owner, this.level(), LivingEntity.class);
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag compound) {
-        compound.putInt("Age", this.tickCount);
-        compound.putInt("Duration", this.duration);
-        compound.putInt("WaitTime", this.waitTime);
-        compound.putInt("ReapplicationDelay", this.reapplicationDelay);
-        compound.putInt("DurationOnUse", this.durationOnUse);
-        compound.putFloat("RadiusOnUse", this.radiusOnUse);
-        compound.putFloat("RadiusPerTick", this.radiusPerTick);
-        compound.putFloat("Radius", this.getRadius());
-        RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-        compound.store("Particle", ParticleTypes.CODEC, registryOps, this.getParticle());
-        compound.storeNullable("Owner", UUIDUtil.CODEC, this.ownerUUID);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        this.tickCount = valueInput.getIntOr("Age", 0);
+        this.duration = valueInput.getIntOr("Duration", -1);
+        this.waitTime = valueInput.getIntOr("WaitTime", 20);
+        this.reapplicationDelay = valueInput.getIntOr("ReapplicationDelay", 20);
+        this.durationOnUse = valueInput.getIntOr("DurationOnUse", 0);
+        this.radiusOnUse = valueInput.getFloatOr("RadiusOnUse", 0.0F);
+        this.radiusPerTick = valueInput.getFloatOr("RadiusPerTick", 0.0F);
+        this.setRadius(valueInput.getFloatOr("Radius", 3.0F));
+        this.owner = EntityReference.read(valueInput, "Owner");
+        this.setCustomParticle(valueInput.read("custom_particle", ParticleTypes.CODEC).orElse(null));
+        this.setPotionContents(valueInput.read("potion_contents", PotionContents.CODEC).orElse(PotionContents.EMPTY));
+        this.potionDurationScale = valueInput.getFloatOr("potion_duration_scale", 1.0F);
+    }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        valueOutput.putInt("Age", this.tickCount);
+        valueOutput.putInt("Duration", this.duration);
+        valueOutput.putInt("WaitTime", this.waitTime);
+        valueOutput.putInt("ReapplicationDelay", this.reapplicationDelay);
+        valueOutput.putInt("DurationOnUse", this.durationOnUse);
+        valueOutput.putFloat("RadiusOnUse", this.radiusOnUse);
+        valueOutput.putFloat("RadiusPerTick", this.radiusPerTick);
+        valueOutput.putFloat("Radius", this.getRadius());
+        valueOutput.storeNullable("custom_particle", ParticleTypes.CODEC, this.customParticle);
+        EntityReference.store(this.owner, valueOutput, "Owner");
         if (!this.potionContents.equals(PotionContents.EMPTY)) {
-            compound.store("potion_contents", PotionContents.CODEC, registryOps, this.potionContents);
+            valueOutput.store("potion_contents", PotionContents.CODEC, this.potionContents);
         }
 
         if (this.potionDurationScale != 1.0F) {
-            compound.putFloat("potion_duration_scale", this.potionDurationScale);
+            valueOutput.putFloat("potion_duration_scale", this.potionDurationScale);
         }
     }
 

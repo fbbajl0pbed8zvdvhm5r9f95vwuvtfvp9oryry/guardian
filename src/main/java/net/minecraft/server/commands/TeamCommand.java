@@ -61,10 +61,10 @@ public class TeamCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
         dispatcher.register(
             Commands.literal("team")
-                .requires(source -> source.hasPermission(2))
+                .requires(Commands.hasPermission(2))
                 .then(
                     Commands.literal("list")
-                        .executes(contextx -> listTeams((CommandSourceStack)contextx.getSource()))
+                        .executes(commandContext -> listTeams(commandContext.getSource()))
                         .then(
                             Commands.argument("team", TeamArgument.team())
                                 .executes(contextx -> listMembers((CommandSourceStack)contextx.getSource(), TeamArgument.getTeam(contextx, "team")))

@@ -30,7 +30,7 @@ import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.ConfirmLinkScreen;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -235,10 +235,12 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
             int l = this.width / 2 - k / 2;
 
             for (TextRenderingUtils.LineSegment lineSegment : line.segments) {
-                int m = lineSegment.isLink() ? 3368635 : -1;
-                int n = guiGraphics.drawString(this.font, lineSegment.renderedText(), l, j, m);
+                int m = lineSegment.isLink() ? -13408581 : -1;
+                String string = lineSegment.renderedText();
+                guiGraphics.drawString(this.font, string, l, j, m);
+                int n = l + this.font.width(string);
                 if (lineSegment.isLink() && x > l && x < n && y > j - 3 && y < j + 8) {
-                    this.setTooltipForNextRenderPass(Component.literal(lineSegment.getLinkUrl()));
+                    guiGraphics.setTooltipForNextFrame(Component.literal(lineSegment.getLinkUrl()), x, y);
                     this.currentLink = lineSegment.getLinkUrl();
                 }
 
@@ -310,7 +312,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
             GuiGraphics guiGraphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovering, float partialTick
         ) {
             guiGraphics.blit(
-                RenderType::guiTextured,
+                RenderPipelines.GUI_TEXTURED,
                 RealmsTextureManager.worldTemplate(this.template.id, this.template.image),
                 left + 1,
                 top + 1 + 1,
@@ -321,7 +323,7 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
                 38,
                 38
             );
-            guiGraphics.blitSprite(RenderType::guiTextured, RealmsSelectWorldTemplateScreen.SLOT_FRAME_SPRITE, left, top + 1, 40, 40);
+            guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, RealmsSelectWorldTemplateScreen.SLOT_FRAME_SPRITE, left, top + 1, 40, 40);
             int i = 5;
             int j = RealmsSelectWorldTemplateScreen.this.font.width(this.template.version);
             if (this.websiteButton != null) {
@@ -337,10 +339,10 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
             int k = left + 45 + 20;
             int l = top + 5;
             guiGraphics.drawString(RealmsSelectWorldTemplateScreen.this.font, this.template.name, k, l, -1);
-            guiGraphics.drawString(RealmsSelectWorldTemplateScreen.this.font, this.template.version, left + width - j - 5, l, 7105644);
+            guiGraphics.drawString(RealmsSelectWorldTemplateScreen.this.font, this.template.version, left + width - j - 5, l, -9671572);
             guiGraphics.drawString(RealmsSelectWorldTemplateScreen.this.font, this.template.author, k, l + 9 + 5, -6250336);
             if (!this.template.recommendedPlayers.isBlank()) {
-                guiGraphics.drawString(RealmsSelectWorldTemplateScreen.this.font, this.template.recommendedPlayers, k, top + height - 9 / 2 - 5, 5000268);
+                guiGraphics.drawString(RealmsSelectWorldTemplateScreen.this.font, this.template.recommendedPlayers, k, top + height - 9 / 2 - 5, -11776948);
             }
         }
 

@@ -9,16 +9,12 @@ import java.util.Optional;
 import java.util.function.IntFunction;
 import javax.annotation.Nullable;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.network.chat.ComponentUtils;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Brightness;
@@ -33,6 +29,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -210,20 +208,20 @@ public abstract class Display extends Entity {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {
-        this.setTransformation(tag.read("transformation", Transformation.EXTENDED_CODEC).orElse(Transformation.identity()));
-        this.setTransformationInterpolationDuration(tag.getIntOr("interpolation_duration", 0));
-        this.setTransformationInterpolationDelay(tag.getIntOr("start_interpolation", 0));
-        int i = tag.getIntOr("teleport_duration", 0);
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        this.setTransformation(valueInput.read("transformation", Transformation.EXTENDED_CODEC).orElse(Transformation.identity()));
+        this.setTransformationInterpolationDuration(valueInput.getIntOr("interpolation_duration", 0));
+        this.setTransformationInterpolationDelay(valueInput.getIntOr("start_interpolation", 0));
+        int i = valueInput.getIntOr("teleport_duration", 0);
         this.setPosRotInterpolationDuration(Mth.clamp(i, 0, 59));
-        this.setBillboardConstraints(tag.read("billboard", Display.BillboardConstraints.CODEC).orElse(Display.BillboardConstraints.FIXED));
-        this.setViewRange(tag.getFloatOr("view_range", 1.0F));
-        this.setShadowRadius(tag.getFloatOr("shadow_radius", 0.0F));
-        this.setShadowStrength(tag.getFloatOr("shadow_strength", 1.0F));
-        this.setWidth(tag.getFloatOr("width", 0.0F));
-        this.setHeight(tag.getFloatOr("height", 0.0F));
-        this.setGlowColorOverride(tag.getIntOr("glow_color_override", -1));
-        this.setBrightnessOverride(tag.read("brightness", Brightness.CODEC).orElse(null));
+        this.setBillboardConstraints(valueInput.read("billboard", Display.BillboardConstraints.CODEC).orElse(Display.BillboardConstraints.FIXED));
+        this.setViewRange(valueInput.getFloatOr("view_range", 1.0F));
+        this.setShadowRadius(valueInput.getFloatOr("shadow_radius", 0.0F));
+        this.setShadowStrength(valueInput.getFloatOr("shadow_strength", 1.0F));
+        this.setWidth(valueInput.getFloatOr("width", 0.0F));
+        this.setHeight(valueInput.getFloatOr("height", 0.0F));
+        this.setGlowColorOverride(valueInput.getIntOr("glow_color_override", -1));
+        this.setBrightnessOverride(valueInput.read("brightness", Brightness.CODEC).orElse(null));
     }
 
     private void setTransformation(Transformation transformation) {
@@ -234,18 +232,18 @@ public abstract class Display extends Entity {
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {
-        tag.store("transformation", Transformation.EXTENDED_CODEC, createTransformation(this.entityData));
-        tag.store("billboard", Display.BillboardConstraints.CODEC, this.getBillboardConstraints());
-        tag.putInt("interpolation_duration", this.getTransformationInterpolationDuration());
-        tag.putInt("teleport_duration", this.getPosRotInterpolationDuration());
-        tag.putFloat("view_range", this.getViewRange());
-        tag.putFloat("shadow_radius", this.getShadowRadius());
-        tag.putFloat("shadow_strength", this.getShadowStrength());
-        tag.putFloat("width", this.getWidth());
-        tag.putFloat("height", this.getHeight());
-        tag.putInt("glow_color_override", this.getGlowColorOverride());
-        tag.storeNullable("brightness", Brightness.CODEC, this.getBrightnessOverride());
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        valueOutput.store("transformation", Transformation.EXTENDED_CODEC, createTransformation(this.entityData));
+        valueOutput.store("billboard", Display.BillboardConstraints.CODEC, this.getBillboardConstraints());
+        valueOutput.putInt("interpolation_duration", this.getTransformationInterpolationDuration());
+        valueOutput.putInt("teleport_duration", this.getPosRotInterpolationDuration());
+        valueOutput.putFloat("view_range", this.getViewRange());
+        valueOutput.putFloat("shadow_radius", this.getShadowRadius());
+        valueOutput.putFloat("shadow_strength", this.getShadowStrength());
+        valueOutput.putFloat("width", this.getWidth());
+        valueOutput.putFloat("height", this.getHeight());
+        valueOutput.putInt("glow_color_override", this.getGlowColorOverride());
+        valueOutput.storeNullable("brightness", Brightness.CODEC, this.getBrightnessOverride());
     }
 
     public AABB getBoundingBoxForCulling() {
@@ -494,17 +492,15 @@ public abstract class Display extends Entity {
         }
 
         @Override
-        protected void readAdditionalSaveData(CompoundTag tag) {
-            super.readAdditionalSaveData(tag);
-            RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-            this.setBlockState(tag.read("block_state", BlockState.CODEC, registryOps).orElse(Blocks.AIR.defaultBlockState()));
+        protected void readAdditionalSaveData(ValueInput valueInput) {
+            super.readAdditionalSaveData(valueInput);
+            this.setBlockState(valueInput.read("block_state", BlockState.CODEC).orElse(Blocks.AIR.defaultBlockState()));
         }
 
         @Override
-        protected void addAdditionalSaveData(CompoundTag tag) {
-            super.addAdditionalSaveData(tag);
-            RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-            tag.store("block_state", BlockState.CODEC, registryOps, this.getBlockState());
+        protected void addAdditionalSaveData(ValueOutput valueOutput) {
+            super.addAdditionalSaveData(valueOutput);
+            valueOutput.store("block_state", BlockState.CODEC, this.getBlockState());
         }
 
         @Nullable
@@ -602,21 +598,21 @@ public abstract class Display extends Entity {
         }
 
         @Override
-        protected void readAdditionalSaveData(CompoundTag tag) {
-            super.readAdditionalSaveData(tag);
-            RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-            this.setItemStack(tag.read("item", ItemStack.CODEC, registryOps).orElse(ItemStack.EMPTY));
-            this.setItemTransform(tag.read("item_display", ItemDisplayContext.CODEC).orElse(ItemDisplayContext.NONE));
+        protected void readAdditionalSaveData(ValueInput valueInput) {
+            super.readAdditionalSaveData(valueInput);
+            this.setItemStack(valueInput.read("item", ItemStack.CODEC).orElse(ItemStack.EMPTY));
+            this.setItemTransform(valueInput.read("item_display", ItemDisplayContext.CODEC).orElse(ItemDisplayContext.NONE));
         }
 
         @Override
-        protected void addAdditionalSaveData(CompoundTag tag) {
-            super.addAdditionalSaveData(tag);
-            if (!this.getItemStack().isEmpty()) {
-                tag.store("item", ItemStack.CODEC, this.registryAccess().createSerializationContext(NbtOps.INSTANCE), this.getItemStack());
+        protected void addAdditionalSaveData(ValueOutput valueOutput) {
+            super.addAdditionalSaveData(valueOutput);
+            ItemStack itemStack = this.getItemStack();
+            if (!itemStack.isEmpty()) {
+                valueOutput.store("item", ItemStack.CODEC, itemStack);
             }
 
-            tag.store("item_display", ItemDisplayContext.CODEC, this.getItemTransform());
+            valueOutput.store("item_display", ItemDisplayContext.CODEC, this.getItemTransform());
         }
 
         @Override
@@ -758,20 +754,20 @@ public abstract class Display extends Entity {
             this.entityData.set(DATA_STYLE_FLAGS_ID, flags);
         }
 
-        private static byte loadFlag(byte currentValue, CompoundTag tag, String flag, byte mask) {
-            return tag.getBooleanOr(flag, false) ? (byte)(currentValue | mask) : currentValue;
+        private static byte loadFlag(byte b, ValueInput valueInput, String string, byte c) {
+            return valueInput.getBooleanOr(string, false) ? (byte)(b | c) : b;
         }
 
         @Override
-        protected void readAdditionalSaveData(CompoundTag tag) {
-            super.readAdditionalSaveData(tag);
-            this.setLineWidth(tag.getIntOr("line_width", 200));
-            this.setTextOpacity(tag.getByteOr("text_opacity", (byte)-1));
-            this.setBackgroundColor(tag.getIntOr("background", 1073741824));
-            byte b = loadFlag((byte)0, tag, "shadow", (byte)1);
-            b = loadFlag(b, tag, "see_through", (byte)2);
-            b = loadFlag(b, tag, "default_background", (byte)4);
-            Optional<Display.TextDisplay.Align> optional = tag.read("alignment", Display.TextDisplay.Align.CODEC);
+        protected void readAdditionalSaveData(ValueInput valueInput) {
+            super.readAdditionalSaveData(valueInput);
+            this.setLineWidth(valueInput.getIntOr("line_width", 200));
+            this.setTextOpacity(valueInput.getByteOr("text_opacity", (byte)-1));
+            this.setBackgroundColor(valueInput.getIntOr("background", 1073741824));
+            byte b = loadFlag((byte)0, valueInput, "shadow", (byte)1);
+            b = loadFlag(b, valueInput, "see_through", (byte)2);
+            b = loadFlag(b, valueInput, "default_background", (byte)4);
+            Optional<Display.TextDisplay.Align> optional = valueInput.read("alignment", Display.TextDisplay.Align.CODEC);
             if (optional.isPresent()) {
                 b = switch ((Display.TextDisplay.Align)optional.get()) {
                     case CENTER -> b;
@@ -781,42 +777,38 @@ public abstract class Display extends Entity {
             }
 
             this.setFlags(b);
-            Tag tag2 = tag.get("text");
-            if (tag2 != null) {
-                RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-
+            Optional<Component> optional2 = valueInput.read("text", ComponentSerialization.CODEC);
+            if (optional2.isPresent()) {
                 try {
-                    Component component = ComponentSerialization.CODEC.parse(registryOps, tag2).getOrThrow();
-                    if (component != null && this.level() instanceof ServerLevel serverLevel) {
+                    if (this.level() instanceof ServerLevel serverLevel) {
                         CommandSourceStack commandSourceStack = this.createCommandSourceStackForNameResolution(serverLevel).withPermission(2);
-                        Component component2 = ComponentUtils.updateForEntity(commandSourceStack, component, this, 0);
-                        this.setText(component2);
+                        Component component = ComponentUtils.updateForEntity(commandSourceStack, optional2.get(), this, 0);
+                        this.setText(component);
                     } else {
                         this.setText(Component.empty());
                     }
                 } catch (Exception exception) {
-                    Display.LOGGER.warn("Failed to parse display entity text {}", tag2, exception);
+                    Display.LOGGER.warn("Failed to parse display entity text {}", optional2, exception);
                 }
             }
         }
 
-        private static void storeFlag(byte currentValue, CompoundTag tag, String flag, byte mask) {
-            tag.putBoolean(flag, (currentValue & mask) != 0);
+        private static void storeFlag(byte b, ValueOutput valueOutput, String string, byte c) {
+            valueOutput.putBoolean(string, (b & c) != 0);
         }
 
         @Override
-        protected void addAdditionalSaveData(CompoundTag tag) {
-            super.addAdditionalSaveData(tag);
-            RegistryOps<Tag> registryOps = this.registryAccess().createSerializationContext(NbtOps.INSTANCE);
-            tag.store("text", ComponentSerialization.CODEC, registryOps, this.getText());
-            tag.putInt("line_width", this.getLineWidth());
-            tag.putInt("background", this.getBackgroundColor());
-            tag.putByte("text_opacity", this.getTextOpacity());
+        protected void addAdditionalSaveData(ValueOutput valueOutput) {
+            super.addAdditionalSaveData(valueOutput);
+            valueOutput.store("text", ComponentSerialization.CODEC, this.getText());
+            valueOutput.putInt("line_width", this.getLineWidth());
+            valueOutput.putInt("background", this.getBackgroundColor());
+            valueOutput.putByte("text_opacity", this.getTextOpacity());
             byte b = this.getFlags();
-            storeFlag(b, tag, "shadow", (byte)1);
-            storeFlag(b, tag, "see_through", (byte)2);
-            storeFlag(b, tag, "default_background", (byte)4);
-            tag.store("alignment", Display.TextDisplay.Align.CODEC, getAlign(b));
+            storeFlag(b, valueOutput, "shadow", (byte)1);
+            storeFlag(b, valueOutput, "see_through", (byte)2);
+            storeFlag(b, valueOutput, "default_background", (byte)4);
+            valueOutput.store("alignment", Display.TextDisplay.Align.CODEC, getAlign(b));
         }
 
         @Override

@@ -38,7 +38,7 @@ public class ScheduleCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("schedule")
-                .requires(source -> source.hasPermission(2))
+                .requires(Commands.hasPermission(2))
                 .then(
                     Commands.literal("function")
                         .then(
@@ -47,10 +47,10 @@ public class ScheduleCommand {
                                 .then(
                                     Commands.argument("time", TimeArgument.time())
                                         .executes(
-                                            context -> schedule(
-                                                context.getSource(),
-                                                FunctionArgument.getFunctionOrTag(context, "function"),
-                                                IntegerArgumentType.getInteger(context, "time"),
+                                            commandContext -> schedule(
+                                                commandContext.getSource(),
+                                                FunctionArgument.getFunctionOrTag(commandContext, "function"),
+                                                IntegerArgumentType.getInteger(commandContext, "time"),
                                                 true
                                             )
                                         )

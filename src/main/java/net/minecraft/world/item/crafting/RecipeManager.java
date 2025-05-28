@@ -184,7 +184,8 @@ public class RecipeManager extends SimplePreparableReloadListener<RecipeMap> imp
 
     @Nullable
     public RecipeManager.ServerDisplayInfo getRecipeFromDisplay(RecipeDisplayId display) {
-        return this.allDisplays.get(display.index());
+        int i = display.index();
+        return i >= 0 && i < this.allDisplays.size() ? this.allDisplays.get(i) : null;
     }
 
     public void listDisplaysForRecipe(ResourceKey<Recipe<?>> recipe, Consumer<RecipeDisplayEntry> output) {

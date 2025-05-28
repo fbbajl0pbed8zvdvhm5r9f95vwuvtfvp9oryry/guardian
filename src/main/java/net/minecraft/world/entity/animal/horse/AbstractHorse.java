@@ -9,7 +9,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -35,6 +34,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.HasCustomInventoryScreen;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.PlayerRideableJumping;
@@ -69,6 +69,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
@@ -107,7 +109,6 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
     private int standCounter;
     public int tailCounter;
     public int sprintCounter;
-    protected boolean isJumping;
     protected SimpleContainer inventory;
     /**
      * The higher this value, the more likely the horse is to be tamed next time a player rides it.
@@ -188,25 +189,26 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
         this.owner = owner != null ? new EntityReference<>(owner) : null;
     }
 
-    public boolean isJumping() {
-        return this.isJumping;
-    }
-
     public void setTamed(boolean tamed) {
         this.setFlag(2, tamed);
     }
 
-    public void setIsJumping(boolean jumping) {
-        this.isJumping = jumping;
+    @Override
+    public void onElasticLeashPull() {
+        super.onElasticLeashPull();
+        if (this.isEating()) {
+            this.setEating(false);
+        }
     }
 
     @Override
-    public boolean handleLeashAtDistance(Entity leashHolder, float distance) {
-        if (distance > 6.0F && this.isEating()) {
-            this.setEating(false);
-        }
-
+    public boolean supportQuadLeash() {
         return true;
+    }
+
+    @Override
+    public Vec3[] getQuadLeashOffsets() {
+        return Leashable.createQuadLeashOffsets(this, 0.04, 0.52, 0.23, 0.87);
     }
 
     public boolean isEating() {
@@ -462,6 +464,10 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
             f = 3.0F;
             i = 60;
             j = 3;
+        } else if (stack.is(Items.CARROT)) {
+            f = 3.0F;
+            i = 60;
+            j = 3;
         } else if (stack.is(Items.GOLDEN_CARROT)) {
             f = 4.0F;
             i = 60;
@@ -508,7 +514,7 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
 
     protected void doPlayerRide(Player player) {
         this.setEating(false);
-        this.setStanding(false);
+        this.clearStanding();
         if (!this.level().isClientSide) {
             player.setYRot(this.getYRot());
             player.setXRot(this.getXRot());
@@ -605,9 +611,8 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
             this.setFlag(64, false);
         }
 
-        if (this.isEffectiveAi() && this.standCounter > 0 && ++this.standCounter > 20) {
-            this.standCounter = 0;
-            this.setStanding(false);
+        if (this.standCounter > 0 && --this.standCounter <= 0) {
+            this.clearStanding();
         }
 
         if (this.tailCounter > 0 && ++this.tailCounter > 8) {
@@ -703,12 +708,15 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
         this.setFlag(16, eating);
     }
 
-    public void setStanding(boolean standing) {
-        if (standing) {
-            this.setEating(false);
-        }
+    public void setStanding(int i) {
+        this.setEating(false);
+        this.setFlag(32, true);
+        this.standCounter = i;
+    }
 
-        this.setFlag(32, standing);
+    public void clearStanding() {
+        this.setFlag(32, false);
+        this.standCounter = 0;
     }
 
     @Nullable
@@ -717,14 +725,13 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
     }
 
     public void standIfPossible() {
-        if (this.canPerformRearing() && this.isEffectiveAi()) {
-            this.standCounter = 1;
-            this.setStanding(true);
+        if (this.canPerformRearing() && (this.isEffectiveAi() || !this.level().isClientSide)) {
+            this.setStanding(20);
         }
     }
 
     public void makeMad() {
-        if (!this.isStanding()) {
+        if (!this.isStanding() && !this.level().isClientSide) {
             this.standIfPossible();
             this.makeSound(this.getAngrySound());
         }
@@ -753,7 +760,6 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
             }
 
             if (this.onGround()) {
-                this.setIsJumping(false);
                 if (this.playerJumpPendingScale > 0.0F && !this.isJumping()) {
                     this.executeRidersJump(this.playerJumpPendingScale, travelVector);
                 }
@@ -791,7 +797,6 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
         double d = this.getJumpPower(playerJumpPendingScale);
         Vec3 vec3 = this.getDeltaMovement();
         this.setDeltaMovement(vec3.x, d, vec3.z);
-        this.setIsJumping(true);
         this.hasImpulse = true;
         if (travelVector.z > 0.0) {
             float f = Mth.sin(this.getYRot() * (float) (Math.PI / 180.0));
@@ -805,28 +810,23 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
-        super.addAdditionalSaveData(compound);
-        compound.putBoolean("EatingHaystack", this.isEating());
-        compound.putBoolean("Bred", this.isBred());
-        compound.putInt("Temper", this.getTemper());
-        compound.putBoolean("Tame", this.isTamed());
-        if (this.owner != null) {
-            this.owner.store(compound, "Owner");
-        }
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.putBoolean("EatingHaystack", this.isEating());
+        valueOutput.putBoolean("Bred", this.isBred());
+        valueOutput.putInt("Temper", this.getTemper());
+        valueOutput.putBoolean("Tame", this.isTamed());
+        EntityReference.store(this.owner, valueOutput, "Owner");
     }
 
-    /**
-     * (abstract) Protected helper method to read subclass entity data from NBT.
-     */
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
-        super.readAdditionalSaveData(compound);
-        this.setEating(compound.getBooleanOr("EatingHaystack", false));
-        this.setBred(compound.getBooleanOr("Bred", false));
-        this.setTemper(compound.getIntOr("Temper", 0));
-        this.setTamed(compound.getBooleanOr("Tame", false));
-        this.owner = EntityReference.readWithOldOwnerConversion(compound, "Owner", this.level());
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        this.setEating(valueInput.getBooleanOr("EatingHaystack", false));
+        this.setBred(valueInput.getBooleanOr("Bred", false));
+        this.setTemper(valueInput.getIntOr("Temper", 0));
+        this.setTamed(valueInput.getBooleanOr("Tame", false));
+        this.owner = EntityReference.readWithOldOwnerConversion(valueInput, "Owner", this.level());
     }
 
     /**

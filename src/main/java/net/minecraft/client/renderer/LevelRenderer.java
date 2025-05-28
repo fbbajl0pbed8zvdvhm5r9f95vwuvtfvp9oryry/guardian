@@ -3,9 +3,9 @@ package net.minecraft.client.renderer;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.framegraph.FrameGraphBuilder;
 import com.mojang.blaze3d.framegraph.FramePass;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.Lighting;
@@ -14,7 +14,6 @@ import com.mojang.blaze3d.resource.RenderTargetDescriptor;
 import com.mojang.blaze3d.resource.ResourceHandle;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.SheetedDecalTextureGenerator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -29,12 +28,11 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectMap.Entry;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectListIterator;
 import java.util.ArrayList;
-import java.util.Collection;
+import java.util.EnumMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
-import java.util.OptionalDouble;
-import java.util.OptionalInt;
+import java.util.Optional;
 import java.util.Set;
 import java.util.SortedSet;
 import javax.annotation.Nullable;
@@ -54,8 +52,15 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayerGroup;
+import net.minecraft.client.renderer.chunk.ChunkSectionsToRender;
+import net.minecraft.client.renderer.chunk.CompiledSectionMesh;
 import net.minecraft.client.renderer.chunk.RenderRegionCache;
+import net.minecraft.client.renderer.chunk.SectionBuffers;
+import net.minecraft.client.renderer.chunk.SectionMesh;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
+import net.minecraft.client.renderer.chunk.TranslucencyPointOfView;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.resources.model.ModelBakery;
@@ -76,7 +81,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.minecraft.util.profiling.Zone;
 import net.minecraft.world.TickRateManager;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -94,6 +98,8 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
+import org.joml.Matrix4fc;
+import org.joml.Vector3f;
 import org.joml.Vector4f;
 import org.slf4j.Logger;
 
@@ -119,11 +125,6 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     private final SectionOcclusionGraph sectionOcclusionGraph = new SectionOcclusionGraph();
     private final ObjectArrayList<SectionRenderDispatcher.RenderSection> visibleSections = new ObjectArrayList<>(10000);
     private final ObjectArrayList<SectionRenderDispatcher.RenderSection> nearbyVisibleSections = new ObjectArrayList<>(50);
-    /**
-     * Global block entities; these are always rendered, even if off-screen.
-     * Any block entity is added to this if {@link net.minecraft.client.renderer.blockentity.BlockEntityRenderer#shouldRenderOffScreen(net.minecraft.world.level.block.entity.BlockEntity)} returns {@code true}.
-     */
-    private final Set<BlockEntity> globalBlockEntities = Sets.newHashSet();
     @Nullable
     private ViewArea viewArea;
     private int ticks;
@@ -209,7 +210,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
     public void doEntityOutline() {
         if (this.shouldShowEntityOutlines()) {
-            this.entityOutlineTarget.blitAndBlendToTexture(this.minecraft.getMainRenderTarget().getColorTexture());
+            this.entityOutlineTarget.blitAndBlendToTexture(this.minecraft.getMainRenderTarget().getColorTextureView());
         }
     }
 
@@ -239,7 +240,6 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             }
 
             this.sectionRenderDispatcher = null;
-            this.globalBlockEntities.clear();
             this.sectionOcclusionGraph.waitAndReset(null);
             this.clearVisibleSections();
         }
@@ -276,11 +276,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 this.viewArea.releaseAllBuffers();
             }
 
-            this.sectionRenderDispatcher.blockUntilClear();
-            synchronized (this.globalBlockEntities) {
-                this.globalBlockEntities.clear();
-            }
-
+            this.sectionRenderDispatcher.clearCompileQueue();
             this.viewArea = new ViewArea(this.sectionRenderDispatcher, this.level, this.minecraft.options.getEffectiveRenderDistance(), this);
             this.sectionOcclusionGraph.waitAndReset(this.viewArea);
             this.clearVisibleSections();
@@ -326,7 +322,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         int i = 0;
 
         for (SectionRenderDispatcher.RenderSection renderSection : this.visibleSections) {
-            if (renderSection.getCompiled().hasRenderableLayers()) {
+            if (renderSection.getSectionMesh().hasRenderableLayers()) {
                 i++;
             }
         }
@@ -360,7 +356,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             this.worldBorderRenderer.invalidate();
         }
 
-        this.sectionRenderDispatcher.setCamera(vec3);
+        this.sectionRenderDispatcher.setCameraPosition(vec3);
         profilerFiller.popPush("cull");
         double d = Math.floor(vec3.x / 8.0);
         double e = Math.floor(vec3.y / 8.0);
@@ -421,18 +417,19 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     public void renderLevel(
         GraphicsResourceAllocator graphicsResourceAllocator,
         DeltaTracker deltaTracker,
-        boolean renderBlockOutline,
+        boolean bl,
         Camera camera,
-        GameRenderer gameRenderer,
-        Matrix4f frustumMatrix,
-        Matrix4f projectionMatrix
+        Matrix4f matrix4f,
+        Matrix4f matrix4f2,
+        GpuBufferSlice gpuBufferSlice,
+        Vector4f vector4f,
+        boolean bl2
     ) {
         float f = deltaTracker.getGameTimeDeltaPartialTick(false);
-        RenderSystem.setShaderGameTime(this.level.getGameTime(), f);
         this.blockEntityRenderDispatcher.prepare(this.level, camera, this.minecraft.hitResult);
         this.entityRenderDispatcher.prepare(this.level, camera, this.minecraft.crosshairPickEntity);
         final ProfilerFiller profilerFiller = Profiler.get();
-        profilerFiller.popPush("light_update_queue");
+        profilerFiller.push("light_update_queue");
         this.level.pollLightUpdates();
         profilerFiller.popPush("light_updates");
         this.level.getChunkSource().getLightEngine().runLightUpdates();
@@ -441,33 +438,25 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         double e = vec3.y();
         double g = vec3.z();
         profilerFiller.popPush("culling");
-        boolean bl = this.capturedFrustum != null;
-        Frustum frustum = bl ? this.capturedFrustum : this.cullingFrustum;
-        Profiler.get().popPush("captureFrustum");
+        boolean bl3 = this.capturedFrustum != null;
+        Frustum frustum = bl3 ? this.capturedFrustum : this.cullingFrustum;
+        profilerFiller.popPush("captureFrustum");
         if (this.captureFrustum) {
-            this.capturedFrustum = bl ? new Frustum(frustumMatrix, projectionMatrix) : frustum;
+            this.capturedFrustum = bl3 ? new Frustum(matrix4f, matrix4f2) : frustum;
             this.capturedFrustum.prepare(d, e, g);
             this.captureFrustum = false;
         }
 
-        profilerFiller.popPush("fog");
-        float h = gameRenderer.getRenderDistance();
-        boolean bl2 = this.minecraft.level.effects().isFoggyAt(Mth.floor(d), Mth.floor(e)) || this.minecraft.gui.getBossOverlay().shouldCreateWorldFog();
-        Vector4f vector4f = FogRenderer.computeFogColor(
-            camera, f, this.minecraft.level, this.minecraft.options.getEffectiveRenderDistance(), gameRenderer.getDarkenWorldAmount(f)
-        );
-        FogParameters fogParameters = FogRenderer.setupFog(camera, FogRenderer.FogMode.FOG_TERRAIN, vector4f, h, bl2, f);
-        FogParameters fogParameters2 = FogRenderer.setupFog(camera, FogRenderer.FogMode.FOG_SKY, vector4f, h, bl2, f);
         profilerFiller.popPush("cullEntities");
-        boolean bl3 = this.collectVisibleEntities(camera, frustum, this.visibleEntities);
+        boolean bl4 = this.collectVisibleEntities(camera, frustum, this.visibleEntities);
         this.visibleEntityCount = this.visibleEntities.size();
         profilerFiller.popPush("terrain_setup");
-        this.setupRender(camera, frustum, bl, this.minecraft.player.isSpectator());
+        this.setupRender(camera, frustum, bl3, this.minecraft.player.isSpectator());
         profilerFiller.popPush("compile_sections");
         this.compileSections(camera);
         Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
         matrix4fStack.pushMatrix();
-        matrix4fStack.mul(frustumMatrix);
+        matrix4fStack.mul(matrix4f);
         FrameGraphBuilder frameGraphBuilder = new FrameGraphBuilder();
         this.targets.main = frameGraphBuilder.importExternal("main", this.minecraft.getMainRenderTarget());
         int i = this.minecraft.getMainRenderTarget().width;
@@ -498,35 +487,33 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     );
             }
         );
-        if (!bl2) {
-            this.addSkyPass(frameGraphBuilder, camera, f, fogParameters2);
+        if (bl2) {
+            this.addSkyPass(frameGraphBuilder, camera, f, gpuBufferSlice);
         }
 
-        this.addMainPass(
-            frameGraphBuilder, frustum, camera, frustumMatrix, projectionMatrix, fogParameters, renderBlockOutline, bl3, deltaTracker, profilerFiller
-        );
+        this.addMainPass(frameGraphBuilder, frustum, camera, matrix4f, gpuBufferSlice, bl, bl4, deltaTracker, profilerFiller);
         PostChain postChain2 = this.minecraft.getShaderManager().getPostChain(ENTITY_OUTLINE_POST_CHAIN_ID, LevelTargetBundle.OUTLINE_TARGETS);
-        if (bl3 && postChain2 != null) {
-            postChain2.addToFrame(frameGraphBuilder, i, j, this.targets, null);
+        if (bl4 && postChain2 != null) {
+            postChain2.addToFrame(frameGraphBuilder, i, j, this.targets);
         }
 
-        this.addParticlesPass(frameGraphBuilder, camera, f, fogParameters);
+        this.addParticlesPass(frameGraphBuilder, camera, f, gpuBufferSlice);
         CloudStatus cloudStatus = this.minecraft.options.getCloudsType();
         if (cloudStatus != CloudStatus.OFF) {
-            float k = this.level.effects().getCloudHeight();
-            if (!Float.isNaN(k)) {
-                float l = this.ticks + f;
-                int m = this.level.getCloudColor(f);
-                this.addCloudsPass(frameGraphBuilder, cloudStatus, camera.getPosition(), l, m, k + 0.33F);
+            Optional<Integer> optional = this.level.dimensionType().cloudHeight();
+            if (optional.isPresent()) {
+                float h = this.ticks + f;
+                int k = this.level.getCloudColor(f);
+                this.addCloudsPass(frameGraphBuilder, cloudStatus, camera.getPosition(), h, k, optional.get().intValue() + 0.33F);
             }
         }
 
-        this.addWeatherPass(frameGraphBuilder, camera.getPosition(), f, fogParameters);
+        this.addWeatherPass(frameGraphBuilder, camera.getPosition(), f, gpuBufferSlice);
         if (postChain != null) {
-            postChain.addToFrame(frameGraphBuilder, i, j, this.targets, null);
+            postChain.addToFrame(frameGraphBuilder, i, j, this.targets);
         }
 
-        this.addLateDebugPass(frameGraphBuilder, vec3, fogParameters);
+        this.addLateDebugPass(frameGraphBuilder, vec3, gpuBufferSlice);
         profilerFiller.popPush("framegraph");
         frameGraphBuilder.execute(graphicsResourceAllocator, new FrameGraphBuilder.Inspector() {
             @Override
@@ -542,20 +529,19 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         this.visibleEntities.clear();
         this.targets.clear();
         matrix4fStack.popMatrix();
-        RenderSystem.setShaderFog(FogParameters.NO_FOG);
+        profilerFiller.pop();
     }
 
     private void addMainPass(
         FrameGraphBuilder frameGraphBuilder,
         Frustum frustum,
         Camera camera,
-        Matrix4f frustumMatrix,
-        Matrix4f projectionMatrix,
-        FogParameters fogParameters,
-        boolean renderBlockOutline,
-        boolean renderEntityOutline,
+        Matrix4f matrix4f,
+        GpuBufferSlice gpuBufferSlice,
+        boolean bl,
+        boolean bl2,
         DeltaTracker deltaTracker,
-        ProfilerFiller profiler
+        ProfilerFiller profilerFiller
     ) {
         FramePass framePass = frameGraphBuilder.addPass("main");
         this.targets.main = framePass.readsAndWrites(this.targets.main);
@@ -571,7 +557,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             this.targets.weather = framePass.readsAndWrites(this.targets.weather);
         }
 
-        if (renderEntityOutline && this.targets.entityOutline != null) {
+        if (bl2 && this.targets.entityOutline != null) {
             this.targets.entityOutline = framePass.readsAndWrites(this.targets.entityOutline);
         }
 
@@ -581,22 +567,16 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         ResourceHandle<RenderTarget> resourceHandle4 = this.targets.entityOutline;
         framePass.executes(
             () -> {
-                RenderSystem.setShaderFog(fogParameters);
+                RenderSystem.setShaderFog(gpuBufferSlice);
                 float f = deltaTracker.getGameTimeDeltaPartialTick(false);
                 Vec3 vec3 = camera.getPosition();
                 double d = vec3.x();
                 double e = vec3.y();
                 double g = vec3.z();
-                profiler.push("terrain");
-                this.renderSectionLayer(RenderType.solid(), d, e, g, frustumMatrix, projectionMatrix);
-                this.renderSectionLayer(RenderType.cutoutMipped(), d, e, g, frustumMatrix, projectionMatrix);
-                this.renderSectionLayer(RenderType.cutout(), d, e, g, frustumMatrix, projectionMatrix);
-                if (this.level.effects().constantAmbientLight()) {
-                    Lighting.setupNetherLevel();
-                } else {
-                    Lighting.setupLevel();
-                }
-
+                profilerFiller.push("terrain");
+                ChunkSectionsToRender chunkSectionsToRender = this.prepareChunkRenders(matrix4f, d, e, g);
+                chunkSectionsToRender.renderGroup(ChunkSectionLayerGroup.OPAQUE);
+                this.minecraft.gameRenderer.getLighting().setupFor(Lighting.Entry.LEVEL);
                 if (resourceHandle3 != null) {
                     resourceHandle3.get().copyDepthFrom(this.minecraft.getMainRenderTarget());
                 }
@@ -611,11 +591,11 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 PoseStack poseStack = new PoseStack();
                 MultiBufferSource.BufferSource bufferSource = this.renderBuffers.bufferSource();
                 MultiBufferSource.BufferSource bufferSource2 = this.renderBuffers.crumblingBufferSource();
-                profiler.popPush("entities");
+                profilerFiller.popPush("entities");
                 this.renderEntities(poseStack, bufferSource, camera, deltaTracker, this.visibleEntities);
                 bufferSource.endLastBatch();
                 this.checkPoseStack(poseStack);
-                profiler.popPush("blockentities");
+                profilerFiller.popPush("blockentities");
                 this.renderBlockEntities(poseStack, bufferSource, bufferSource2, camera, f);
                 bufferSource.endLastBatch();
                 this.checkPoseStack(poseStack);
@@ -630,11 +610,11 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 bufferSource.endBatch(Sheets.hangingSignSheet());
                 bufferSource.endBatch(Sheets.chestSheet());
                 this.renderBuffers.outlineBufferSource().endOutlineBatch();
-                if (renderBlockOutline) {
+                if (bl) {
                     this.renderBlockOutline(camera, bufferSource, poseStack, false);
                 }
 
-                profiler.popPush("debug");
+                profilerFiller.popPush("debug");
                 this.minecraft.debugRenderer.render(poseStack, frustum, bufferSource, d, e, g);
                 bufferSource.endLastBatch();
                 this.checkPoseStack(poseStack);
@@ -645,7 +625,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 bufferSource.endBatch(RenderType.glint());
                 bufferSource.endBatch(RenderType.glintTranslucent());
                 bufferSource.endBatch(RenderType.entityGlint());
-                profiler.popPush("destroyProgress");
+                profilerFiller.popPush("destroyProgress");
                 this.renderBlockDestroyAnimation(poseStack, camera, bufferSource2);
                 bufferSource2.endBatch();
                 this.checkPoseStack(poseStack);
@@ -655,21 +635,21 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                     resourceHandle2.get().copyDepthFrom(resourceHandle.get());
                 }
 
-                profiler.popPush("translucent");
-                this.renderSectionLayer(RenderType.translucent(), d, e, g, frustumMatrix, projectionMatrix);
-                profiler.popPush("string");
-                this.renderSectionLayer(RenderType.tripwire(), d, e, g, frustumMatrix, projectionMatrix);
-                if (renderBlockOutline) {
+                profilerFiller.popPush("translucent");
+                chunkSectionsToRender.renderGroup(ChunkSectionLayerGroup.TRANSLUCENT);
+                profilerFiller.popPush("string");
+                chunkSectionsToRender.renderGroup(ChunkSectionLayerGroup.TRIPWIRE);
+                if (bl) {
                     this.renderBlockOutline(camera, bufferSource, poseStack, true);
                 }
 
                 bufferSource.endBatch();
-                profiler.pop();
+                profilerFiller.pop();
             }
         );
     }
 
-    private void addParticlesPass(FrameGraphBuilder frameGraphBuilder, Camera camera, float partialTick, FogParameters fog) {
+    private void addParticlesPass(FrameGraphBuilder frameGraphBuilder, Camera camera, float f, GpuBufferSlice gpuBufferSlice) {
         FramePass framePass = frameGraphBuilder.addPass("particles");
         if (this.targets.particles != null) {
             this.targets.particles = framePass.readsAndWrites(this.targets.particles);
@@ -681,12 +661,12 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         ResourceHandle<RenderTarget> resourceHandle = this.targets.main;
         ResourceHandle<RenderTarget> resourceHandle2 = this.targets.particles;
         framePass.executes(() -> {
-            RenderSystem.setShaderFog(fog);
+            RenderSystem.setShaderFog(gpuBufferSlice);
             if (resourceHandle2 != null) {
                 resourceHandle2.get().copyDepthFrom(resourceHandle.get());
             }
 
-            this.minecraft.particleEngine.render(camera, partialTick, this.renderBuffers.bufferSource());
+            this.minecraft.particleEngine.render(camera, f, this.renderBuffers.bufferSource());
         });
     }
 
@@ -703,9 +683,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         framePass.executes(() -> this.cloudRenderer.render(cloudColor, cloudStatus, cloudHeight, cameraPosition, ticks));
     }
 
-    private void addWeatherPass(FrameGraphBuilder frameGraphBuilder, Vec3 cameraPosition, float partialTick, FogParameters fog) {
+    private void addWeatherPass(FrameGraphBuilder frameGraphBuilder, Vec3 vec3, float f, GpuBufferSlice gpuBufferSlice) {
         int i = this.minecraft.options.getEffectiveRenderDistance() * 16;
-        float f = this.minecraft.gameRenderer.getDepthFar();
+        float g = this.minecraft.gameRenderer.getDepthFar();
         FramePass framePass = frameGraphBuilder.addPass("weather");
         if (this.targets.weather != null) {
             this.targets.weather = framePass.readsAndWrites(this.targets.weather);
@@ -714,15 +694,15 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         }
 
         framePass.executes(() -> {
-            RenderSystem.setShaderFog(fog);
+            RenderSystem.setShaderFog(gpuBufferSlice);
             MultiBufferSource.BufferSource bufferSource = this.renderBuffers.bufferSource();
-            this.weatherEffectRenderer.render(this.minecraft.level, bufferSource, this.ticks, partialTick, cameraPosition);
-            this.worldBorderRenderer.render(this.level.getWorldBorder(), cameraPosition, i, f);
+            this.weatherEffectRenderer.render(this.minecraft.level, bufferSource, this.ticks, f, vec3);
+            this.worldBorderRenderer.render(this.level.getWorldBorder(), vec3, i, g);
             bufferSource.endBatch();
         });
     }
 
-    private void addLateDebugPass(FrameGraphBuilder frameGraphBuilder, Vec3 cameraPosition, FogParameters fog) {
+    private void addLateDebugPass(FrameGraphBuilder frameGraphBuilder, Vec3 vec3, GpuBufferSlice gpuBufferSlice) {
         FramePass framePass = frameGraphBuilder.addPass("late_debug");
         this.targets.main = framePass.readsAndWrites(this.targets.main);
         if (this.targets.itemEntity != null) {
@@ -731,10 +711,10 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
         ResourceHandle<RenderTarget> resourceHandle = this.targets.main;
         framePass.executes(() -> {
-            RenderSystem.setShaderFog(fog);
+            RenderSystem.setShaderFog(gpuBufferSlice);
             PoseStack poseStack = new PoseStack();
             MultiBufferSource.BufferSource bufferSource = this.renderBuffers.bufferSource();
-            this.minecraft.debugRenderer.renderAfterTranslucents(poseStack, bufferSource, cameraPosition.x, cameraPosition.y, cameraPosition.z);
+            this.minecraft.debugRenderer.renderAfterTranslucents(poseStack, bufferSource, vec3.x, vec3.y, vec3.z);
             bufferSource.endLastBatch();
             this.checkPoseStack(poseStack);
         });
@@ -817,7 +797,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         double f = vec3.z();
 
         for (SectionRenderDispatcher.RenderSection renderSection : this.visibleSections) {
-            List<BlockEntity> list = renderSection.getCompiled().getRenderableBlockEntities();
+            List<BlockEntity> list = renderSection.getSectionMesh().getRenderableBlockEntities();
             if (!list.isEmpty()) {
                 for (BlockEntity blockEntity : list) {
                     BlockPos blockPos = blockEntity.getBlockPos();
@@ -845,8 +825,13 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             }
         }
 
-        synchronized (this.globalBlockEntities) {
-            for (BlockEntity blockEntity2 : this.globalBlockEntities) {
+        Iterator<BlockEntity> iterator = this.level.getGloballyRenderedBlockEntities().iterator();
+
+        while (iterator.hasNext()) {
+            BlockEntity blockEntity2 = iterator.next();
+            if (blockEntity2.isRemoved()) {
+                iterator.remove();
+            } else {
                 BlockPos blockPos2 = blockEntity2.getBlockPos();
                 poseStack.pushPose();
                 poseStack.translate(blockPos2.getX() - d, blockPos2.getY() - e, blockPos2.getZ() - f);
@@ -940,7 +925,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
             BlockPos blockPos = BlockPos.containing(cameraPosition);
             boolean bl = !blockPos.equals(this.lastTranslucentSortBlockPos);
             Profiler.get().push("translucent_sort");
-            SectionRenderDispatcher.TranslucencyPointOfView translucencyPointOfView = new SectionRenderDispatcher.TranslucencyPointOfView();
+            TranslucencyPointOfView translucencyPointOfView = new TranslucencyPointOfView();
 
             for (SectionRenderDispatcher.RenderSection renderSection : this.nearbyVisibleSections) {
                 this.scheduleResort(renderSection, translucencyPointOfView, cameraPosition, bl, true);
@@ -959,93 +944,84 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         }
     }
 
-    /**
-     * @param force If {@code true}, will schedule a resort even if the point of view hasn't changed
-     */
     private void scheduleResort(
-        SectionRenderDispatcher.RenderSection section,
-        SectionRenderDispatcher.TranslucencyPointOfView pointOfView,
-        Vec3 cameraPosition,
-        boolean force,
-        boolean ignoreAxisAlignment
+        SectionRenderDispatcher.RenderSection renderSection, TranslucencyPointOfView translucencyPointOfView, Vec3 vec3, boolean bl, boolean bl2
     ) {
-        pointOfView.set(cameraPosition, section.getSectionNode());
-        boolean bl = !pointOfView.equals(section.pointOfView.get());
-        boolean bl2 = force && (pointOfView.isAxisAligned() || ignoreAxisAlignment);
-        if ((bl2 || bl) && !section.transparencyResortingScheduled() && section.hasTranslucentGeometry()) {
-            section.resortTransparency(this.sectionRenderDispatcher);
+        translucencyPointOfView.set(vec3, renderSection.getSectionNode());
+        boolean bl3 = renderSection.getSectionMesh().isDifferentPointOfView(translucencyPointOfView);
+        boolean bl4 = bl && (translucencyPointOfView.isAxisAligned() || bl2);
+        if ((bl4 || bl3) && !renderSection.transparencyResortingScheduled() && renderSection.hasTranslucentGeometry()) {
+            renderSection.resortTransparency(this.sectionRenderDispatcher);
         }
     }
 
-    private void renderSectionLayer(RenderType renderType, double x, double y, double z, Matrix4f frustrumMatrix, Matrix4f projectionMatrix) {
-        RenderSystem.assertOnRenderThread();
-        Zone zone = Profiler.get().zone(() -> "render_" + renderType.name);
-        zone.addText(renderType::toString);
-        boolean bl = renderType != RenderType.translucent();
-        ObjectListIterator<SectionRenderDispatcher.RenderSection> objectListIterator = this.visibleSections.listIterator(bl ? 0 : this.visibleSections.size());
-        renderType.setupRenderState();
-        RenderPipeline renderPipeline = renderType.getRenderPipeline();
-        ArrayList<RenderPass.Draw> arrayList = new ArrayList<>();
-        RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(renderType.mode());
+    private ChunkSectionsToRender prepareChunkRenders(Matrix4fc matrix4fc, double d, double e, double f) {
+        ObjectListIterator<SectionRenderDispatcher.RenderSection> objectListIterator = this.visibleSections.listIterator(0);
+        EnumMap<ChunkSectionLayer, List<RenderPass.Draw<GpuBufferSlice[]>>> enumMap = new EnumMap<>(ChunkSectionLayer.class);
         int i = 0;
 
-        while (bl ? objectListIterator.hasNext() : objectListIterator.hasPrevious()) {
-            SectionRenderDispatcher.RenderSection renderSection = bl ? objectListIterator.next() : objectListIterator.previous();
-            SectionRenderDispatcher.SectionBuffers sectionBuffers = renderSection.getBuffers(renderType);
-            if (!renderSection.getCompiled().isEmpty(renderType) && sectionBuffers != null) {
-                GpuBuffer gpuBuffer;
-                VertexFormat.IndexType indexType;
-                if (sectionBuffers.getIndexBuffer() == null) {
-                    if (sectionBuffers.getIndexCount() > i) {
-                        i = sectionBuffers.getIndexCount();
+        for (ChunkSectionLayer chunkSectionLayer : ChunkSectionLayer.values()) {
+            enumMap.put(chunkSectionLayer, new ArrayList<>());
+        }
+
+        List<DynamicUniforms.Transform> list = new ArrayList<>();
+        Vector4f vector4f = new Vector4f(1.0F, 1.0F, 1.0F, 1.0F);
+        Matrix4f matrix4f = new Matrix4f();
+
+        while (objectListIterator.hasNext()) {
+            SectionRenderDispatcher.RenderSection renderSection = objectListIterator.next();
+            SectionMesh sectionMesh = renderSection.getSectionMesh();
+
+            for (ChunkSectionLayer chunkSectionLayer2 : ChunkSectionLayer.values()) {
+                SectionBuffers sectionBuffers = sectionMesh.getBuffers(chunkSectionLayer2);
+                if (sectionBuffers != null) {
+                    GpuBuffer gpuBuffer;
+                    VertexFormat.IndexType indexType;
+                    if (sectionBuffers.getIndexBuffer() == null) {
+                        if (sectionBuffers.getIndexCount() > i) {
+                            i = sectionBuffers.getIndexCount();
+                        }
+
+                        gpuBuffer = null;
+                        indexType = null;
+                    } else {
+                        gpuBuffer = sectionBuffers.getIndexBuffer();
+                        indexType = sectionBuffers.getIndexType();
                     }
 
-                    gpuBuffer = null;
-                    indexType = null;
-                } else {
-                    gpuBuffer = sectionBuffers.getIndexBuffer();
-                    indexType = sectionBuffers.getIndexType();
-                }
-
-                BlockPos blockPos = renderSection.getRenderOrigin();
-                arrayList.add(
-                    new RenderPass.Draw(
-                        0,
-                        sectionBuffers.getVertexBuffer(),
-                        gpuBuffer,
-                        indexType,
-                        0,
-                        sectionBuffers.getIndexCount(),
-                        uniformUploader -> uniformUploader.upload(
-                            "ModelOffset", (float)(blockPos.getX() - x), (float)(blockPos.getY() - y), (float)(blockPos.getZ() - z)
+                    BlockPos blockPos = renderSection.getRenderOrigin();
+                    int j = list.size();
+                    list.add(
+                        new DynamicUniforms.Transform(
+                            matrix4fc,
+                            vector4f,
+                            new Vector3f((float)(blockPos.getX() - d), (float)(blockPos.getY() - e), (float)(blockPos.getZ() - f)),
+                            matrix4f,
+                            1.0F
                         )
-                    )
-                );
-            }
-        }
-
-        GpuBuffer gpuBuffer3 = i == 0 ? null : autoStorageIndexBuffer.getBuffer(i);
-        VertexFormat.IndexType indexType3 = i == 0 ? null : autoStorageIndexBuffer.type();
-
-        try (RenderPass renderPass = RenderSystem.getDevice()
-                .createCommandEncoder()
-                .createRenderPass(
-                    renderType.getRenderTarget().getColorTexture(), OptionalInt.empty(), renderType.getRenderTarget().getDepthTexture(), OptionalDouble.empty()
-                )) {
-            renderPass.setPipeline(renderPipeline);
-
-            for (int j = 0; j < 12; j++) {
-                GpuTexture gpuTexture = RenderSystem.getShaderTexture(j);
-                if (gpuTexture != null) {
-                    renderPass.bindSampler("Sampler" + j, gpuTexture);
+                    );
+                    enumMap.get(chunkSectionLayer2)
+                        .add(
+                            new RenderPass.Draw<>(
+                                0,
+                                sectionBuffers.getVertexBuffer(),
+                                gpuBuffer,
+                                indexType,
+                                0,
+                                sectionBuffers.getIndexCount(),
+                                (gpuBufferSlicesx, uniformUploader) -> uniformUploader.upload("DynamicTransforms", gpuBufferSlicesx[j])
+                            )
+                        );
                 }
             }
-
-            renderPass.drawMultipleIndexed(arrayList, gpuBuffer3, indexType3);
         }
 
-        zone.close();
-        renderType.clearRenderState();
+        GpuBufferSlice[] gpuBufferSlices = RenderSystem.getDynamicUniforms().writeTransforms(list.toArray(new DynamicUniforms.Transform[0]));
+        return new ChunkSectionsToRender(enumMap, i, gpuBufferSlices);
+    }
+
+    public void endFrame() {
+        this.cloudRenderer.endFrame();
     }
 
     public void captureFrustum() {
@@ -1084,7 +1060,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         }
     }
 
-    private void addSkyPass(FrameGraphBuilder frameGraphBuilder, Camera camera, float partialTick, FogParameters fog) {
+    private void addSkyPass(FrameGraphBuilder frameGraphBuilder, Camera camera, float f, GpuBufferSlice gpuBufferSlice) {
         FogType fogType = camera.getFluidInCamera();
         if (fogType != FogType.POWDER_SNOW && fogType != FogType.LAVA && !this.doesMobEffectBlockSky(camera)) {
             DimensionSpecialEffects dimensionSpecialEffects = this.level.effects();
@@ -1093,18 +1069,18 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 FramePass framePass = frameGraphBuilder.addPass("sky");
                 this.targets.main = framePass.readsAndWrites(this.targets.main);
                 framePass.executes(() -> {
-                    RenderSystem.setShaderFog(fog);
+                    RenderSystem.setShaderFog(gpuBufferSlice);
                     if (skyType == DimensionSpecialEffects.SkyType.END) {
                         this.skyRenderer.renderEndSky();
                     } else {
                         PoseStack poseStack = new PoseStack();
-                        float g = this.level.getSunAngle(partialTick);
-                        float h = this.level.getTimeOfDay(partialTick);
-                        float i = 1.0F - this.level.getRainLevel(partialTick);
-                        float j = this.level.getStarBrightness(partialTick) * i;
+                        float g = this.level.getSunAngle(f);
+                        float h = this.level.getTimeOfDay(f);
+                        float i = 1.0F - this.level.getRainLevel(f);
+                        float j = this.level.getStarBrightness(f) * i;
                         int k = dimensionSpecialEffects.getSunriseOrSunsetColor(h);
                         int l = this.level.getMoonPhase();
-                        int m = this.level.getSkyColor(this.minecraft.gameRenderer.getMainCamera().getPosition(), partialTick);
+                        int m = this.level.getSkyColor(this.minecraft.gameRenderer.getMainCamera().getPosition(), f);
                         float n = ARGB.redFloat(m);
                         float o = ARGB.greenFloat(m);
                         float p = ARGB.blueFloat(m);
@@ -1114,9 +1090,9 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                             this.skyRenderer.renderSunriseAndSunset(poseStack, bufferSource, g, k);
                         }
 
-                        this.skyRenderer.renderSunMoonAndStars(poseStack, bufferSource, h, l, i, j, fog);
+                        this.skyRenderer.renderSunMoonAndStars(poseStack, bufferSource, h, l, i, j);
                         bufferSource.endBatch();
-                        if (this.shouldRenderDarkDisc(partialTick)) {
+                        if (this.shouldRenderDarkDisc(f)) {
                             this.skyRenderer.renderDarkDisc();
                         }
                     }
@@ -1143,7 +1119,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         List<SectionRenderDispatcher.RenderSection> list = Lists.newArrayList();
 
         for (SectionRenderDispatcher.RenderSection renderSection : this.visibleSections) {
-            if (renderSection.isDirty() && renderSection.hasAllNeighbors()) {
+            if (renderSection.isDirty() && (renderSection.getSectionMesh() != CompiledSectionMesh.UNCOMPILED || renderSection.hasAllNeighbors())) {
                 boolean bl = false;
                 if (this.minecraft.options.prioritizeChunkUpdates().get() == PrioritizeChunkUpdates.NEARBY) {
                     BlockPos blockPos2 = SectionPos.of(renderSection.getSectionNode()).center();
@@ -1168,7 +1144,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         profilerFiller.popPush("schedule_async_compile");
 
         for (SectionRenderDispatcher.RenderSection renderSection2 : list) {
-            renderSection2.rebuildSectionAsync(this.sectionRenderDispatcher, renderRegionCache);
+            renderSection2.rebuildSectionAsync(renderRegionCache);
             renderSection2.setNotDirty();
         }
 
@@ -1360,13 +1336,6 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
         this.cloudRenderer.markForRebuild();
     }
 
-    public void updateGlobalBlockEntities(Collection<BlockEntity> blockEntitiesToRemove, Collection<BlockEntity> blockEntitiesToAdd) {
-        synchronized (this.globalBlockEntities) {
-            this.globalBlockEntities.removeAll(blockEntitiesToRemove);
-            this.globalBlockEntities.addAll(blockEntitiesToAdd);
-        }
-    }
-
     public static int getLightColor(BlockAndTintGetter level, BlockPos pos) {
         return getLightColor(LevelRenderer.BrightnessGetter.DEFAULT, level, level.getBlockState(pos), pos);
     }
@@ -1389,7 +1358,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
 
     public boolean isSectionCompiled(BlockPos pos) {
         SectionRenderDispatcher.RenderSection renderSection = this.viewArea.getRenderSectionAt(pos);
-        return renderSection != null && renderSection.compiled.get() != SectionRenderDispatcher.CompiledSection.UNCOMPILED;
+        return renderSection != null && renderSection.sectionMesh.get() != CompiledSectionMesh.UNCOMPILED;
     }
 
     @Nullable

@@ -6,7 +6,6 @@ import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -52,6 +51,8 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 public class Goat extends Animal {
@@ -275,19 +276,19 @@ public class Goat extends Animal {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
-        super.addAdditionalSaveData(compound);
-        compound.putBoolean("IsScreamingGoat", this.isScreamingGoat());
-        compound.putBoolean("HasLeftHorn", this.hasLeftHorn());
-        compound.putBoolean("HasRightHorn", this.hasRightHorn());
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.putBoolean("IsScreamingGoat", this.isScreamingGoat());
+        valueOutput.putBoolean("HasLeftHorn", this.hasLeftHorn());
+        valueOutput.putBoolean("HasRightHorn", this.hasRightHorn());
     }
 
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
-        super.readAdditionalSaveData(compound);
-        this.setScreamingGoat(compound.getBooleanOr("IsScreamingGoat", false));
-        this.entityData.set(DATA_HAS_LEFT_HORN, compound.getBooleanOr("HasLeftHorn", true));
-        this.entityData.set(DATA_HAS_RIGHT_HORN, compound.getBooleanOr("HasRightHorn", true));
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        this.setScreamingGoat(valueInput.getBooleanOr("IsScreamingGoat", false));
+        this.entityData.set(DATA_HAS_LEFT_HORN, valueInput.getBooleanOr("HasLeftHorn", true));
+        this.entityData.set(DATA_HAS_RIGHT_HORN, valueInput.getBooleanOr("HasRightHorn", true));
     }
 
     @Override

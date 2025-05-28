@@ -32,7 +32,7 @@ public class TestInstanceBlock extends BaseEntityBlock implements GameMasterBloc
                 return InteractionResult.PASS;
             }
 
-            if (player.getCommandSenderWorld().isClientSide) {
+            if (player.level().isClientSide) {
                 player.openTestInstanceBlock(testInstanceBlockEntity);
             }
 

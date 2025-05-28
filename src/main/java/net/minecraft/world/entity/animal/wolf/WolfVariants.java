@@ -1,20 +1,14 @@
 package net.minecraft.world.entity.animal.wolf;
 
-import java.util.Optional;
 import net.minecraft.core.ClientAsset;
-import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.TagKey;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.variant.BiomeCheck;
-import net.minecraft.world.entity.variant.PriorityProvider;
-import net.minecraft.world.entity.variant.SpawnContext;
 import net.minecraft.world.entity.variant.SpawnPrioritySelectors;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
@@ -58,10 +52,6 @@ public class WolfVariants {
                 spawnConditions
             )
         );
-    }
-
-    public static Optional<? extends Holder<WolfVariant>> selectVariantToSpawn(RandomSource random, RegistryAccess registryAccess, SpawnContext context) {
-        return PriorityProvider.pick(registryAccess.lookupOrThrow(Registries.WOLF_VARIANT).listElements(), Holder::value, random, context);
     }
 
     public static void bootstrap(BootstrapContext<WolfVariant> context) {

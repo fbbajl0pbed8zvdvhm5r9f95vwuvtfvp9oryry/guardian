@@ -22,7 +22,7 @@ public class TagCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("tag")
-                .requires(source -> source.hasPermission(2))
+                .requires(Commands.hasPermission(2))
                 .then(
                     Commands.argument("targets", EntityArgument.entities())
                         .then(
@@ -30,10 +30,10 @@ public class TagCommand {
                                 .then(
                                     Commands.argument("name", StringArgumentType.word())
                                         .executes(
-                                            context -> addTag(
-                                                context.getSource(),
-                                                EntityArgument.getEntities(context, "targets"),
-                                                StringArgumentType.getString(context, "name")
+                                            commandContext -> addTag(
+                                                commandContext.getSource(),
+                                                EntityArgument.getEntities(commandContext, "targets"),
+                                                StringArgumentType.getString(commandContext, "name")
                                             )
                                         )
                                 )
@@ -43,15 +43,15 @@ public class TagCommand {
                                 .then(
                                     Commands.argument("name", StringArgumentType.word())
                                         .suggests(
-                                            (context, builder) -> SharedSuggestionProvider.suggest(
-                                                getTags(EntityArgument.getEntities(context, "targets")), builder
+                                            (commandContext, suggestionsBuilder) -> SharedSuggestionProvider.suggest(
+                                                getTags(EntityArgument.getEntities(commandContext, "targets")), suggestionsBuilder
                                             )
                                         )
                                         .executes(
-                                            context -> removeTag(
-                                                context.getSource(),
-                                                EntityArgument.getEntities(context, "targets"),
-                                                StringArgumentType.getString(context, "name")
+                                            commandContext -> removeTag(
+                                                commandContext.getSource(),
+                                                EntityArgument.getEntities(commandContext, "targets"),
+                                                StringArgumentType.getString(commandContext, "name")
                                             )
                                         )
                                 )

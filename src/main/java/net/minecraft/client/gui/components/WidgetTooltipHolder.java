@@ -6,9 +6,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.tooltip.BelowOrAboveWidgetTooltipPositioner;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner;
 import net.minecraft.client.gui.screens.inventory.tooltip.MenuTooltipPositioner;
@@ -34,24 +34,24 @@ public class WidgetTooltipHolder {
         return this.tooltip;
     }
 
-    public void refreshTooltipForNextRenderPass(boolean hovering, boolean focused, ScreenRectangle screenRectangle) {
+    public void refreshTooltipForNextRenderPass(GuiGraphics guiGraphics, int i, int j, boolean bl, boolean bl2, ScreenRectangle screenRectangle) {
         if (this.tooltip == null) {
             this.wasDisplayed = false;
         } else {
-            boolean bl = hovering || focused && Minecraft.getInstance().getLastInputType().isKeyboard();
-            if (bl != this.wasDisplayed) {
-                if (bl) {
+            Minecraft minecraft = Minecraft.getInstance();
+            boolean bl3 = bl || bl2 && minecraft.getLastInputType().isKeyboard();
+            if (bl3 != this.wasDisplayed) {
+                if (bl3) {
                     this.displayStartTime = Util.getMillis();
                 }
 
-                this.wasDisplayed = bl;
+                this.wasDisplayed = bl3;
             }
 
-            if (bl && Util.getMillis() - this.displayStartTime > this.delay.toMillis()) {
-                Screen screen = Minecraft.getInstance().screen;
-                if (screen != null) {
-                    screen.setTooltipForNextRenderPass(this.tooltip, this.createTooltipPositioner(screenRectangle, hovering, focused), focused);
-                }
+            if (bl3 && Util.getMillis() - this.displayStartTime > this.delay.toMillis()) {
+                guiGraphics.setTooltipForNextFrame(
+                    minecraft.font, this.tooltip.toCharSequence(minecraft), this.createTooltipPositioner(screenRectangle, bl, bl2), i, j, bl2
+                );
             }
         }
     }

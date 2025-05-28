@@ -15,7 +15,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -68,6 +67,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
@@ -90,6 +91,7 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
         map.put(EntityType.ENDERMITE, SoundEvents.PARROT_IMITATE_ENDERMITE);
         map.put(EntityType.EVOKER, SoundEvents.PARROT_IMITATE_EVOKER);
         map.put(EntityType.GHAST, SoundEvents.PARROT_IMITATE_GHAST);
+        map.put(EntityType.HAPPY_GHAST, SoundEvents.EMPTY);
         map.put(EntityType.GUARDIAN, SoundEvents.PARROT_IMITATE_GUARDIAN);
         map.put(EntityType.HOGLIN, SoundEvents.PARROT_IMITATE_HOGLIN);
         map.put(EntityType.HUSK, SoundEvents.PARROT_IMITATE_HUSK);
@@ -453,18 +455,15 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
     }
 
     @Override
-    public void addAdditionalSaveData(CompoundTag compound) {
-        super.addAdditionalSaveData(compound);
-        compound.store("Variant", Parrot.Variant.LEGACY_CODEC, this.getVariant());
+    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.store("Variant", Parrot.Variant.LEGACY_CODEC, this.getVariant());
     }
 
-    /**
-     * (abstract) Protected helper method to read subclass entity data from NBT.
-     */
     @Override
-    public void readAdditionalSaveData(CompoundTag compound) {
-        super.readAdditionalSaveData(compound);
-        this.setVariant(compound.read("Variant", Parrot.Variant.LEGACY_CODEC).orElse(Parrot.Variant.DEFAULT));
+    protected void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        this.setVariant(valueInput.read("Variant", Parrot.Variant.LEGACY_CODEC).orElse(Parrot.Variant.DEFAULT));
     }
 
     @Override

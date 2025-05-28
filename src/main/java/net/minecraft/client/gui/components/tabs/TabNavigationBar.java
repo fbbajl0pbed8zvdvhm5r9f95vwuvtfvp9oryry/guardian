@@ -14,6 +14,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.TabButton;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.events.AbstractContainerEventHandler;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.layouts.LinearLayout;
@@ -23,7 +24,7 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.navigation.FocusNavigationEvent;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 
@@ -86,8 +87,8 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
      */
     @Override
     public void setFocused(@Nullable GuiEventListener listener) {
-        super.setFocused(listener);
-        if (listener instanceof TabButton tabButton) {
+        if (listener instanceof TabButton tabButton && tabButton.isActive()) {
+            super.setFocused(listener);
             this.tabManager.setCurrentTab(tabButton.tab(), true);
         }
     }
@@ -116,6 +117,10 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
     @Override
     public List<? extends GuiEventListener> children() {
         return this.tabButtons;
+    }
+
+    public List<Tab> getTabs() {
+        return this.tabs;
     }
 
     /**
@@ -166,7 +171,7 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         guiGraphics.blit(
-            RenderType::guiTextured,
+            RenderPipelines.GUI_TEXTURED,
             Screen.HEADER_SEPARATOR,
             0,
             this.layout.getY() + this.layout.getHeight() - 2,
@@ -179,7 +184,7 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
         );
         int i = this.tabButtons.get(this.tabButtons.size() - 1).getRight();
         guiGraphics.blit(
-            RenderType::guiTextured, Screen.HEADER_SEPARATOR, i, this.layout.getY() + this.layout.getHeight() - 2, 0.0F, 0.0F, this.width, 2, 32, 2
+            RenderPipelines.GUI_TEXTURED, Screen.HEADER_SEPARATOR, i, this.layout.getY() + this.layout.getHeight() - 2, 0.0F, 0.0F, this.width, 2, 32, 2
         );
 
         for (TabButton tabButton : this.tabButtons) {
@@ -220,8 +225,20 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
     public void selectTab(int index, boolean playClickSound) {
         if (this.isFocused()) {
             this.setFocused(this.tabButtons.get(index));
-        } else {
+        } else if (this.tabButtons.get(index).isActive()) {
             this.tabManager.setCurrentTab(this.tabs.get(index), playClickSound);
+        }
+    }
+
+    public void setTabActiveState(int i, boolean bl) {
+        if (i >= 0 && i < this.tabButtons.size()) {
+            this.tabButtons.get(i).active = bl;
+        }
+    }
+
+    public void setTabTooltip(int i, @Nullable Tooltip tooltip) {
+        if (i >= 0 && i < this.tabButtons.size()) {
+            this.tabButtons.get(i).setTooltip(tooltip);
         }
     }
 
@@ -252,19 +269,19 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
      * @param keycode the keycode of the pressed key.
      */
     private int getNextTabIndex(int keycode) {
-        if (keycode >= 49 && keycode <= 57) {
-            return keycode - 49;
-        }
+        return this.getNextTabIndex(this.currentTabIndex(), keycode);
+    }
 
-        if (keycode == 258) {
-            int i = this.currentTabIndex();
-            if (i != -1) {
-                int j = Screen.hasShiftDown() ? i - 1 : i + 1;
-                return Math.floorMod(j, this.tabs.size());
-            }
+    private int getNextTabIndex(int i, int j) {
+        if (j >= 49 && j <= 57) {
+            return j - 49;
+        } else if (j == 258 && i != -1) {
+            int k = Screen.hasShiftDown() ? i - 1 : i + 1;
+            int l = Math.floorMod(k, this.tabs.size());
+            return this.tabButtons.get(l).active ? l : this.getNextTabIndex(l, j);
+        } else {
+            return -1;
         }
-
-        return -1;
     }
 
     /**
