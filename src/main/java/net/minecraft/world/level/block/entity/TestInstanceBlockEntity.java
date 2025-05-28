@@ -228,7 +228,9 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeaconBeamOw
         }
 
         if (this.level instanceof ServerLevel serverLevel) {
-            StructureBlockEntity.saveStructure(serverLevel, optional2.get(), this.getStructurePos(), this.getSize(), this.ignoreEntities(), "", true);
+            StructureBlockEntity.saveStructure(
+                serverLevel, optional2.get(), this.getStructurePos(), this.getSize(), this.ignoreEntities(), "", true, List.of(Blocks.AIR)
+            );
         }
 
         return optional2;

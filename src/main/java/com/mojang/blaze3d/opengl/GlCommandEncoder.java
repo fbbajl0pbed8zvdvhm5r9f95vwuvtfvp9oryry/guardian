@@ -23,7 +23,7 @@ import java.util.Collections;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.Map.Entry;
-import java.util.function.Consumer;
+import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -732,19 +732,20 @@ public class GlCommandEncoder implements CommandEncoder {
         }
     }
 
-    protected void executeDrawMultiple(
+    protected <T> void executeDrawMultiple(
         GlRenderPass glRenderPass,
-        Collection<RenderPass.Draw> collection,
+        Collection<RenderPass.Draw<T>> collection,
         @Nullable GpuBuffer gpuBuffer,
         @Nullable VertexFormat.IndexType indexType,
-        Collection<String> collection2
+        Collection<String> collection2,
+        T object
     ) {
         if (this.trySetup(glRenderPass, collection2)) {
             if (indexType == null) {
                 indexType = VertexFormat.IndexType.SHORT;
             }
 
-            for (RenderPass.Draw draw : collection) {
+            for (RenderPass.Draw<T> draw : collection) {
                 VertexFormat.IndexType indexType2 = draw.indexType() == null ? indexType : draw.indexType();
                 glRenderPass.setIndexBuffer(draw.indexBuffer() == null ? gpuBuffer : draw.indexBuffer(), indexType2);
                 glRenderPass.setVertexBuffer(draw.slot(), draw.vertexBuffer());
@@ -766,9 +767,9 @@ public class GlCommandEncoder implements CommandEncoder {
                     }
                 }
 
-                Consumer<RenderPass.UniformUploader> consumer = draw.uniformUploaderConsumer();
-                if (consumer != null) {
-                    consumer.accept((string, gpuBufferSlice) -> {
+                BiConsumer<T, RenderPass.UniformUploader> biConsumer = draw.uniformUploaderConsumer();
+                if (biConsumer != null) {
+                    biConsumer.accept(object, (string, gpuBufferSlice) -> {
                         if (glRenderPass.pipeline.program().getUniform(string) instanceof Uniform.Ubo(int j)) {
                             GL32.glBindBufferRange(35345, j, ((GlBuffer)gpuBufferSlice.buffer()).handle, gpuBufferSlice.offset(), gpuBufferSlice.length());
                         }

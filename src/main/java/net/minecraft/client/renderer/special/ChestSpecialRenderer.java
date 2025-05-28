@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.ChestModel;
@@ -16,6 +17,7 @@ import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.resources.model.Material;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
+import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class ChestSpecialRenderer implements NoDataSpecialModelRenderer {
@@ -38,6 +40,13 @@ public class ChestSpecialRenderer implements NoDataSpecialModelRenderer {
         VertexConsumer vertexConsumer = this.material.buffer(multiBufferSource, RenderType::entitySolid);
         this.model.setupAnim(this.openness);
         this.model.renderToBuffer(poseStack, vertexConsumer, i, j);
+    }
+
+    @Override
+    public void getExtents(Set<Vector3f> set) {
+        PoseStack poseStack = new PoseStack();
+        this.model.setupAnim(this.openness);
+        this.model.root().getExtentsForGui(poseStack, set);
     }
 
     @Environment(EnvType.CLIENT)

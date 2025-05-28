@@ -1619,6 +1619,23 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         return this.pathTypesByPosCache;
     }
 
+    public void waitForChunkAndEntities(ChunkPos chunkPos, int i) {
+        List<ChunkPos> list = ChunkPos.rangeClosed(chunkPos, i).toList();
+        this.chunkSource.addTicketWithRadius(TicketType.UNKNOWN, chunkPos, i);
+        list.forEach(chunkPosx -> this.getChunk(chunkPosx.x, chunkPosx.z));
+        this.server.managedBlock(() -> {
+            this.entityManager.processPendingLoads();
+
+            for (ChunkPos chunkPosx : list) {
+                if (!this.areEntitiesLoaded(chunkPosx.toLong())) {
+                    return false;
+                }
+            }
+
+            return true;
+        });
+    }
+
     @Override
     public void close() throws IOException {
         super.close();

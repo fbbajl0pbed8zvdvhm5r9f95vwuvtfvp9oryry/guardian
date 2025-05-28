@@ -2,6 +2,8 @@ package net.minecraft.client.renderer.item;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.HashSet;
+import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -20,16 +22,6 @@ import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class SpecialModelWrapper<T> implements ItemModel {
-    private static final Vector3f[] EXTENTS = new Vector3f[]{
-        new Vector3f(0.0F, 0.0F, 0.0F),
-        new Vector3f(0.0F, 0.0F, 1.0F),
-        new Vector3f(0.0F, 1.0F, 1.0F),
-        new Vector3f(0.0F, 1.0F, 0.0F),
-        new Vector3f(1.0F, 1.0F, 0.0F),
-        new Vector3f(1.0F, 1.0F, 1.0F),
-        new Vector3f(1.0F, 0.0F, 1.0F),
-        new Vector3f(1.0F, 0.0F, 0.0F)
-    };
     private final SpecialModelRenderer<T> specialRenderer;
     private final ModelRenderProperties properties;
 
@@ -57,8 +49,12 @@ public class SpecialModelWrapper<T> implements ItemModel {
             itemStackRenderState.appendModelIdentityElement(foilType);
         }
 
-        layerRenderState.setExtents(() -> EXTENTS);
         T object = this.specialRenderer.extractArgument(itemStack);
+        layerRenderState.setExtents(() -> {
+            Set<Vector3f> set = new HashSet<>();
+            this.specialRenderer.getExtents(set);
+            return set.toArray(new Vector3f[0]);
+        });
         layerRenderState.setupSpecialModel(this.specialRenderer, object);
         if (object != null) {
             itemStackRenderState.appendModelIdentityElement(object);

@@ -18,6 +18,7 @@ import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.phys.AABB;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
@@ -27,7 +28,10 @@ public class ItemStackRenderState {
     ItemDisplayContext displayContext = ItemDisplayContext.NONE;
     private int activeLayerCount;
     private boolean animated;
+    private boolean oversizedInGui;
     private final List<Object> modelIdentityElements = new ArrayList<>();
+    @Nullable
+    private AABB cachedModelBoundingBox;
     private ItemStackRenderState.LayerRenderState[] layers = new ItemStackRenderState.LayerRenderState[]{new ItemStackRenderState.LayerRenderState()};
 
     public void ensureCapacity(int i) {
@@ -56,6 +60,8 @@ public class ItemStackRenderState {
 
         this.activeLayerCount = 0;
         this.animated = false;
+        this.oversizedInGui = false;
+        this.cachedModelBoundingBox = null;
     }
 
     public void setAnimated() {
@@ -117,6 +123,26 @@ public class ItemStackRenderState {
         for (int k = 0; k < this.activeLayerCount; k++) {
             this.layers[k].render(poseStack, multiBufferSource, i, j);
         }
+    }
+
+    public AABB getModelBoundingBox() {
+        if (this.cachedModelBoundingBox != null) {
+            return this.cachedModelBoundingBox;
+        }
+
+        AABB.Builder builder = new AABB.Builder();
+        this.visitExtents(builder::include);
+        AABB aABB = builder.build();
+        this.cachedModelBoundingBox = aABB;
+        return aABB;
+    }
+
+    public void setOversizedInGui(boolean bl) {
+        this.oversizedInGui = bl;
+    }
+
+    public boolean isOversizedInGui() {
+        return this.oversizedInGui;
     }
 
     @Environment(EnvType.CLIENT)

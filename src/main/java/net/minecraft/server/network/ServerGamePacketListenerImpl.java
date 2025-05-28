@@ -444,11 +444,11 @@ public class ServerGamePacketListenerImpl
                     return;
                 }
 
-                boolean bl = serverLevel.noCollision(entity, entity.getBoundingBox().deflate(0.0625));
+                AABB aABB = entity.getBoundingBox();
                 l = g - this.vehicleLastGoodX;
                 m = h - this.vehicleLastGoodY;
                 n = i - this.vehicleLastGoodZ;
-                boolean bl2 = entity.verticalCollisionBelow;
+                boolean bl = entity.verticalCollisionBelow;
                 if (entity instanceof LivingEntity livingEntity && livingEntity.onClimbable()) {
                     livingEntity.resetFallDistance();
                 }
@@ -463,21 +463,20 @@ public class ServerGamePacketListenerImpl
 
                 n = i - entity.getZ();
                 p = l * l + m * m + n * n;
-                boolean bl3 = false;
+                boolean bl2 = false;
                 if (p > 0.0625) {
-                    bl3 = true;
+                    bl2 = true;
                     LOGGER.warn("{} (vehicle of {}) moved wrongly! {}", entity.getName().getString(), this.player.getName().getString(), Math.sqrt(p));
                 }
 
-                entity.absSnapTo(g, h, i, j, k);
-                boolean bl4 = serverLevel.noCollision(entity, entity.getBoundingBox().deflate(0.0625));
-                if (bl && (bl3 || !bl4)) {
+                if (bl2 && serverLevel.noCollision(entity, aABB) || this.isEntityCollidingWithAnythingNew(serverLevel, entity, aABB, g, h, i)) {
                     entity.absSnapTo(d, e, f, j, k);
                     this.send(ClientboundMoveVehiclePacket.fromEntity(entity));
-                    entity.removeLatestMovementRecordingBatch();
+                    entity.removeLatestMovementRecording();
                     return;
                 }
 
+                entity.absSnapTo(g, h, i, j, k);
                 this.player.level().getChunkSource().move(this.player);
                 Vec3 vec3 = new Vec3(entity.getX() - d, entity.getY() - e, entity.getZ() - f);
                 this.handlePlayerKnownMovement(vec3);
@@ -485,7 +484,7 @@ public class ServerGamePacketListenerImpl
                 entity.doCheckFallDamage(vec3.x, vec3.y, vec3.z, serverboundMoveVehiclePacket.onGround());
                 this.player.checkMovementStatistics(vec3.x, vec3.y, vec3.z);
                 this.clientVehicleIsFloating = q >= -0.03125
-                    && !bl2
+                    && !bl
                     && !this.server.isFlightAllowed()
                     && !entity.isFlyingVehicle()
                     && !entity.isNoGravity()
@@ -1104,7 +1103,7 @@ public class ServerGamePacketListenerImpl
                                 if (this.player.noPhysics
                                     || this.player.isSleeping()
                                     || (!bl4 || !serverLevel.noCollision(this.player, aABB))
-                                        && !this.isPlayerCollidingWithAnythingNew(serverLevel, aABB, d, e, h)) {
+                                        && !this.isEntityCollidingWithAnythingNew(serverLevel, this.player, aABB, d, e, h)) {
                                     this.player.absSnapTo(d, e, h, f, g);
                                     boolean bl5 = this.player.isAutoSpinAttack();
                                     this.clientIsFloating = s >= -0.03125
@@ -1147,7 +1146,7 @@ public class ServerGamePacketListenerImpl
                                         .doCheckFallDamage(
                                             this.player.getX() - i, this.player.getY() - j, this.player.getZ() - k, serverboundMovePlayerPacket.isOnGround()
                                         );
-                                    this.player.removeLatestMovementRecordingBatch();
+                                    this.player.removeLatestMovementRecording();
                                 }
                             }
                         }
@@ -1192,9 +1191,9 @@ public class ServerGamePacketListenerImpl
         }
     }
 
-    private boolean isPlayerCollidingWithAnythingNew(LevelReader levelReader, AABB aABB, double d, double e, double f) {
-        AABB aABB2 = this.player.getBoundingBox().move(d - this.player.getX(), e - this.player.getY(), f - this.player.getZ());
-        Iterable<VoxelShape> iterable = levelReader.getPreMoveCollisions(this.player, aABB2.deflate(1.0E-5F), aABB.getBottomCenter());
+    private boolean isEntityCollidingWithAnythingNew(LevelReader levelReader, Entity entity, AABB aABB, double d, double e, double f) {
+        AABB aABB2 = entity.getBoundingBox().move(d - entity.getX(), e - entity.getY(), f - entity.getZ());
+        Iterable<VoxelShape> iterable = levelReader.getPreMoveCollisions(entity, aABB2.deflate(1.0E-5F), aABB.getBottomCenter());
         VoxelShape voxelShape = Shapes.create(aABB.deflate(1.0E-5F));
 
         for (VoxelShape voxelShape2 : iterable) {

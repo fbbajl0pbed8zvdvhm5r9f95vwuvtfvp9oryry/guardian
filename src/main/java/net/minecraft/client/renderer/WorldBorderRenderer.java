@@ -153,16 +153,16 @@ public class WorldBorderRenderer {
                 renderPass.setIndexBuffer(gpuBuffer, this.indices.type());
                 renderPass.bindSampler("Sampler0", abstractTexture.getTextureView());
                 renderPass.setVertexBuffer(0, this.worldBorderBuffer);
-                ArrayList<RenderPass.Draw> arrayList = new ArrayList<>();
+                ArrayList<RenderPass.Draw<WorldBorderRenderer>> arrayList = new ArrayList<>();
 
                 for (WorldBorder.DistancePerDirection distancePerDirection : worldBorder.closestBorder(k, l)) {
                     if (distancePerDirection.distance() < d) {
                         int u = distancePerDirection.direction().get2DDataValue();
-                        arrayList.add(new RenderPass.Draw(0, this.worldBorderBuffer, gpuBuffer, this.indices.type(), 6 * u, 6));
+                        arrayList.add(new RenderPass.Draw<>(0, this.worldBorderBuffer, gpuBuffer, this.indices.type(), 6 * u, 6));
                     }
                 }
 
-                renderPass.drawMultipleIndexed(arrayList, null, null, Collections.emptyList());
+                renderPass.drawMultipleIndexed(arrayList, null, null, Collections.emptyList(), this);
             }
         }
     }

@@ -289,7 +289,7 @@ public class GameTestHelper {
     }
 
     public Player makeMockPlayer(final GameType gameType) {
-        return new Player(this.getLevel(), BlockPos.ZERO, 0.0F, new GameProfile(UUID.randomUUID(), "test-mock-player")) {
+        return new Player(this.getLevel(), new GameProfile(UUID.randomUUID(), "test-mock-player")) {
             @Nonnull
             @Override
             public GameType gameMode() {

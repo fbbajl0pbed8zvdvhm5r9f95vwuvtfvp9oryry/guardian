@@ -5,7 +5,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.server.dialog.ClickAction;
+import net.minecraft.server.dialog.ActionButton;
 import net.minecraft.server.dialog.MultiActionDialog;
 
 @Environment(EnvType.CLIENT)
@@ -14,7 +14,7 @@ public class MultiButtonDialogScreen extends ButtonListDialogScreen<MultiActionD
         super(screen, multiActionDialog, dialogConnectionAccess);
     }
 
-    protected Stream<ClickAction> createListActions(MultiActionDialog multiActionDialog, DialogConnectionAccess dialogConnectionAccess) {
+    protected Stream<ActionButton> createListActions(MultiActionDialog multiActionDialog, DialogConnectionAccess dialogConnectionAccess) {
         return multiActionDialog.actions().stream();
     }
 }

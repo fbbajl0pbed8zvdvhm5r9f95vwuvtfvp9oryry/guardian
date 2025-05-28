@@ -34,6 +34,7 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.dialog.DialogConnectionAccess;
 import net.minecraft.client.gui.screens.dialog.DialogScreen;
 import net.minecraft.client.gui.screens.dialog.DialogScreens;
+import net.minecraft.client.gui.screens.dialog.WaitingForResponseScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.client.resources.server.DownloadedPackSource;
@@ -251,31 +252,37 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
     @Override
     public void handleShowDialog(ClientboundShowDialogPacket clientboundShowDialogPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundShowDialogPacket, this, this.minecraft);
-        this.showDialog(clientboundShowDialogPacket.dialog());
+        this.showDialog(clientboundShowDialogPacket.dialog(), this.minecraft.screen);
     }
 
     protected abstract DialogConnectionAccess createDialogAccess();
 
-    public void showDialog(Holder<Dialog> holder) {
-        if (this.minecraft.screen instanceof DialogScreen.WarningScreen warningScreen) {
+    public void showDialog(Holder<Dialog> holder, @Nullable Screen screen) {
+        this.showDialog(holder, this.createDialogAccess(), screen);
+    }
+
+    protected void showDialog(Holder<Dialog> holder, DialogConnectionAccess dialogConnectionAccess, @Nullable Screen screen) {
+        if (screen instanceof DialogScreen.WarningScreen warningScreen) {
             DialogScreen<?> dialogScreen = warningScreen.returnScreen();
-            DialogScreen<?> dialogScreen2 = DialogScreens.createFromData(holder.value(), dialogScreen.previousScreen(), this.createDialogAccess());
+            DialogScreen<?> dialogScreen2 = DialogScreens.createFromData(holder.value(), dialogScreen.previousScreen(), dialogConnectionAccess);
             if (dialogScreen2 != null) {
                 warningScreen.updateReturnScreen(dialogScreen2);
             } else {
                 LOGGER.warn("Failed to show dialog for data {}", holder);
             }
         } else {
-            Screen screen;
-            if (this.minecraft.screen instanceof DialogScreen<?> dialogScreen3) {
-                screen = dialogScreen3.previousScreen();
+            Screen screen2;
+            if (screen instanceof DialogScreen<?> dialogScreen3) {
+                screen2 = dialogScreen3.previousScreen();
+            } else if (screen instanceof WaitingForResponseScreen waitingForResponseScreen) {
+                screen2 = waitingForResponseScreen.previousScreen();
             } else {
-                screen = this.minecraft.screen;
+                screen2 = screen;
             }
 
-            Screen screen3 = DialogScreens.createFromData(holder.value(), screen, this.createDialogAccess());
-            if (screen3 != null) {
-                this.minecraft.setScreen(screen3);
+            Screen screen5 = DialogScreens.createFromData(holder.value(), screen2, dialogConnectionAccess);
+            if (screen5 != null) {
+                this.minecraft.setScreen(screen5);
             } else {
                 LOGGER.warn("Failed to show dialog for data {}", holder);
             }

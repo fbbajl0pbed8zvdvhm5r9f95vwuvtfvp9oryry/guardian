@@ -319,17 +319,16 @@ public class RealmsMainScreen extends RealmsScreen {
 
     void updateButtonStates() {
         RealmsServer realmsServer = this.getSelectedServer();
+        boolean bl = realmsServer != null;
         this.addRealmButton.active = this.activeLayoutState != RealmsMainScreen.LayoutState.LOADING;
-        if (realmsServer != null) {
-            this.playButton.active = realmsServer.shouldPlayButtonBeActive();
-            if (!this.playButton.active && realmsServer.state == RealmsServer.State.CLOSED) {
-                this.playButton.setTooltip(Tooltip.create(RealmsServer.WORLD_CLOSED_COMPONENT));
-            }
-
-            this.renewButton.active = this.shouldRenewButtonBeActive(realmsServer);
-            this.leaveButton.active = this.shouldLeaveButtonBeActive(realmsServer);
-            this.configureButton.active = this.shouldConfigureButtonBeActive(realmsServer);
+        this.playButton.active = bl && realmsServer.shouldPlayButtonBeActive();
+        if (!this.playButton.active && bl && realmsServer.state == RealmsServer.State.CLOSED) {
+            this.playButton.setTooltip(Tooltip.create(RealmsServer.WORLD_CLOSED_COMPONENT));
         }
+
+        this.renewButton.active = bl && this.shouldRenewButtonBeActive(realmsServer);
+        this.leaveButton.active = bl && this.shouldLeaveButtonBeActive(realmsServer);
+        this.configureButton.active = bl && this.shouldConfigureButtonBeActive(realmsServer);
     }
 
     private boolean shouldRenewButtonBeActive(RealmsServer realmsServer) {

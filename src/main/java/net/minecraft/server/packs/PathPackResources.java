@@ -10,6 +10,7 @@ import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.NotDirectoryException;
 import java.nio.file.Path;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -17,10 +18,12 @@ import java.util.Set;
 import java.util.stream.Stream;
 import javax.annotation.Nullable;
 import net.minecraft.FileUtil;
+import net.minecraft.SharedConstants;
 import net.minecraft.Util;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.resources.IoSupplier;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 
 public class PathPackResources extends AbstractPackResources {
@@ -79,7 +82,7 @@ public class PathPackResources extends AbstractPackResources {
     public static void listPath(String string, Path path, List<String> list, PackResources.ResourceOutput resourceOutput) {
         Path path2 = FileUtil.resolvePath(path, list);
 
-        try (Stream<Path> stream = Files.find(path2, Integer.MAX_VALUE, (pathx, basicFileAttributes) -> basicFileAttributes.isRegularFile())) {
+        try (Stream<Path> stream = Files.find(path2, Integer.MAX_VALUE, PathPackResources::isRegularFile)) {
             stream.forEach(path2x -> {
                 String string2 = PATH_JOINER.join(path.relativize(path2x));
                 ResourceLocation resourceLocation = ResourceLocation.tryBuild(string, string2);
@@ -93,6 +96,12 @@ public class PathPackResources extends AbstractPackResources {
         } catch (IOException iOException) {
             LOGGER.error("Failed to list path {}", path2, iOException);
         }
+    }
+
+    private static boolean isRegularFile(Path path, BasicFileAttributes basicFileAttributes) {
+        return !SharedConstants.IS_RUNNING_IN_IDE
+            ? basicFileAttributes.isRegularFile()
+            : basicFileAttributes.isRegularFile() && !StringUtils.equalsIgnoreCase(path.getFileName().toString(), ".ds_store");
     }
 
     @Override

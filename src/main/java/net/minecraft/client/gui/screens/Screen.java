@@ -266,10 +266,13 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
                 clickCommandAction(localPlayer, string, screen);
                 break;
             case ClickEvent.ShowDialog showDialog:
-                localPlayer.openDialog(showDialog.dialog());
+                localPlayer.connection.showDialog(showDialog.dialog(), screen);
                 break;
             case ClickEvent.Custom custom:
                 localPlayer.connection.send(new ServerboundCustomClickActionPacket(custom.id(), custom.payload()));
+                if (minecraft.screen != screen) {
+                    minecraft.setScreen(screen);
+                }
                 break;
             default:
                 defaultHandleClickEvent(clickEvent, minecraft, screen);
@@ -277,23 +280,33 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     }
 
     protected static void defaultHandleClickEvent(ClickEvent clickEvent, Minecraft minecraft, @Nullable Screen screen) {
-        switch (clickEvent) {
-            case ClickEvent.OpenUrl(URI uRI):
+        boolean bl = switch (clickEvent) {
+            case ClickEvent.OpenUrl(URI uRI) -> {
                 clickUrlAction(minecraft, screen, uRI);
-                break;
-            case ClickEvent.OpenFile openFile:
+                yield false;
+            }
+            case ClickEvent.OpenFile openFile -> {
                 Util.getPlatform().openFile(openFile.file());
-                break;
-            case ClickEvent.SuggestCommand(String string):
+                yield true;
+            }
+            case ClickEvent.SuggestCommand(String string) -> {
                 if (screen != null) {
                     screen.insertText(string, true);
                 }
-                break;
-            case ClickEvent.CopyToClipboard(String string2):
+
+                yield true;
+            }
+            case ClickEvent.CopyToClipboard(String string2) -> {
                 minecraft.keyboardHandler.setClipboard(string2);
-                break;
-            default:
+                yield true;
+            }
+            default -> {
                 LOGGER.error("Don't know how to handle {}", clickEvent);
+                yield true;
+            }
+        };
+        if (bl && minecraft.screen != screen) {
+            minecraft.setScreen(screen);
         }
     }
 

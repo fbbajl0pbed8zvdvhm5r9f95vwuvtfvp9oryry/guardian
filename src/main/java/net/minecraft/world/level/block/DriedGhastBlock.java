@@ -27,6 +27,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.pathfinder.PathComputationType;
@@ -96,6 +97,7 @@ public class DriedGhastBlock extends HorizontalDirectionalBlock implements Simpl
             int i = this.getHydrationLevel(blockState);
             if (i > 0) {
                 serverLevel.setBlock(blockPos, blockState.setValue(HYDRATION_LEVEL, i - 1), 2);
+                serverLevel.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(blockState));
             }
         }
     }
@@ -104,6 +106,7 @@ public class DriedGhastBlock extends HorizontalDirectionalBlock implements Simpl
         if (!this.isReadyToSpawn(blockState)) {
             serverLevel.playSound(null, blockPos, SoundEvents.DRIED_GHAST_TRANSITION, SoundSource.BLOCKS, 1.0F, 1.0F);
             serverLevel.setBlock(blockPos, blockState.setValue(HYDRATION_LEVEL, this.getHydrationLevel(blockState) + 1), 2);
+            serverLevel.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(blockState));
         } else {
             this.spawnGhastling(serverLevel, blockPos, blockState);
         }
@@ -130,7 +133,7 @@ public class DriedGhastBlock extends HorizontalDirectionalBlock implements Simpl
         double f = blockPos.getZ() + 0.5;
         if (!blockState.getValue(WATERLOGGED)) {
             if (randomSource.nextInt(40) == 0 && level.getBlockState(blockPos.below()).is(BlockTags.TRIGGERS_AMBIENT_DRIED_GHAST_BLOCK_SOUNDS)) {
-                level.playLocalSound(d, e, f, SoundEvents.DRIED_GHAST_AMBIENT, SoundSource.AMBIENT, 1.0F, 1.0F, false);
+                level.playLocalSound(d, e, f, SoundEvents.DRIED_GHAST_AMBIENT, SoundSource.BLOCKS, 1.0F, 1.0F, false);
             }
 
             if (randomSource.nextInt(6) == 0) {
@@ -138,7 +141,7 @@ public class DriedGhastBlock extends HorizontalDirectionalBlock implements Simpl
             }
         } else {
             if (randomSource.nextInt(40) == 0) {
-                level.playLocalSound(d, e, f, SoundEvents.DRIED_GHAST_AMBIENT_WATER, SoundSource.AMBIENT, 1.0F, 1.0F, false);
+                level.playLocalSound(d, e, f, SoundEvents.DRIED_GHAST_AMBIENT_WATER, SoundSource.BLOCKS, 1.0F, 1.0F, false);
             }
 
             if (randomSource.nextInt(6) == 0) {

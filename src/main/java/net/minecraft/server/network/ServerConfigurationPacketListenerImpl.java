@@ -145,7 +145,7 @@ public class ServerConfigurationPacketListenerImpl extends ServerCommonPacketLis
                 return;
             }
 
-            ServerPlayer serverPlayer = playerList.getPlayerForLogin(this.gameProfile, this.clientInformation);
+            ServerPlayer serverPlayer = new ServerPlayer(this.server, this.server.overworld(), this.gameProfile, this.clientInformation);
             playerList.placeNewPlayer(this.connection, serverPlayer, this.createCookie(this.clientInformation));
         } catch (Exception exception) {
             LOGGER.error("Couldn't place player in world", exception);

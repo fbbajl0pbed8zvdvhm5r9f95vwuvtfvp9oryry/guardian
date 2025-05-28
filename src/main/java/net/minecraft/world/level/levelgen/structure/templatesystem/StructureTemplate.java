@@ -92,12 +92,12 @@ public class StructureTemplate {
         return this.author;
     }
 
-    public void fillFromWorld(Level level, BlockPos blockPos, Vec3i vec3i, boolean bl, @Nullable Block block) {
+    public void fillFromWorld(Level level, BlockPos blockPos, Vec3i vec3i, boolean bl, List<Block> list) {
         if (vec3i.getX() >= 1 && vec3i.getY() >= 1 && vec3i.getZ() >= 1) {
             BlockPos blockPos2 = blockPos.offset(vec3i).offset(-1, -1, -1);
-            List<StructureTemplate.StructureBlockInfo> list = Lists.newArrayList();
             List<StructureTemplate.StructureBlockInfo> list2 = Lists.newArrayList();
             List<StructureTemplate.StructureBlockInfo> list3 = Lists.newArrayList();
+            List<StructureTemplate.StructureBlockInfo> list4 = Lists.newArrayList();
             BlockPos blockPos3 = new BlockPos(
                 Math.min(blockPos.getX(), blockPos2.getX()), Math.min(blockPos.getY(), blockPos2.getY()), Math.min(blockPos.getZ(), blockPos2.getZ())
             );
@@ -110,7 +110,7 @@ public class StructureTemplate {
                 for (BlockPos blockPos5 : BlockPos.betweenClosed(blockPos3, blockPos4)) {
                     BlockPos blockPos6 = blockPos5.subtract(blockPos3);
                     BlockState blockState = level.getBlockState(blockPos5);
-                    if (block == null || !blockState.is(block)) {
+                    if (!list.stream().anyMatch(blockState::is)) {
                         BlockEntity blockEntity = level.getBlockEntity(blockPos5);
                         StructureTemplate.StructureBlockInfo structureBlockInfo;
                         if (blockEntity != null) {
@@ -121,13 +121,13 @@ public class StructureTemplate {
                             structureBlockInfo = new StructureTemplate.StructureBlockInfo(blockPos6, blockState, null);
                         }
 
-                        addToLists(structureBlockInfo, list, list2, list3);
+                        addToLists(structureBlockInfo, list2, list3, list4);
                     }
                 }
 
-                List<StructureTemplate.StructureBlockInfo> list4 = buildInfoList(list, list2, list3);
+                List<StructureTemplate.StructureBlockInfo> list5 = buildInfoList(list2, list3, list4);
                 this.palettes.clear();
-                this.palettes.add(new StructureTemplate.Palette(list4));
+                this.palettes.add(new StructureTemplate.Palette(list5));
                 if (bl) {
                     this.fillEntityList(level, blockPos3, blockPos4, scopedCollector);
                 } else {

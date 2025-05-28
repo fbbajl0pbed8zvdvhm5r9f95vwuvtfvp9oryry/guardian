@@ -1,10 +1,10 @@
 package net.minecraft.client.gui.screens.dialog.input;
 
-import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.layouts.LayoutElement;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.server.dialog.action.Action;
 import net.minecraft.server.dialog.input.InputControl;
 
 @FunctionalInterface
@@ -15,7 +15,7 @@ public interface InputControlHandler<T extends InputControl> {
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     interface Output {
-        void accept(LayoutElement layoutElement, Supplier<String> supplier);
+        void accept(LayoutElement layoutElement, Action.ValueGetter valueGetter);
     }
 }
 

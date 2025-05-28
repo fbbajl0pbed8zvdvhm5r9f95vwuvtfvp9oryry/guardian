@@ -64,6 +64,9 @@ public class DataPackCommand {
     private static final DynamicCommandExceptionType ERROR_PACK_INVALID_NAME = new DynamicCommandExceptionType(
         object -> Component.translatableEscape("commands.datapack.create.invalid_name", object)
     );
+    private static final DynamicCommandExceptionType ERROR_PACK_INVALID_FULL_NAME = new DynamicCommandExceptionType(
+        object -> Component.translatableEscape("commands.datapack.create.invalid_full_name", object)
+    );
     private static final DynamicCommandExceptionType ERROR_PACK_ALREADY_EXISTS = new DynamicCommandExceptionType(
         object -> Component.translatableEscape("commands.datapack.create.already_exists", object)
     );
@@ -187,6 +190,10 @@ public class DataPackCommand {
         Path path = commandSourceStack.getServer().getWorldPath(LevelResource.DATAPACK_DIR);
         if (!FileUtil.isValidStrictPathSegment(string)) {
             throw ERROR_PACK_INVALID_NAME.create(string);
+        }
+
+        if (!FileUtil.isPathPartPortable(string)) {
+            throw ERROR_PACK_INVALID_FULL_NAME.create(string);
         }
 
         Path path2 = path.resolve(string);

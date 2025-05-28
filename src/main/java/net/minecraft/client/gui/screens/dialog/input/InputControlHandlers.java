@@ -5,7 +5,6 @@ import com.mojang.serialization.MapCodec;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
-import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -18,8 +17,12 @@ import net.minecraft.client.gui.components.MultiLineEditBox;
 import net.minecraft.client.gui.layouts.CommonLayouts;
 import net.minecraft.client.gui.layouts.LayoutElement;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.nbt.ByteTag;
+import net.minecraft.nbt.FloatTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.dialog.action.Action;
 import net.minecraft.server.dialog.input.BooleanInput;
 import net.minecraft.server.dialog.input.InputControl;
 import net.minecraft.server.dialog.input.NumberRangeInput;
@@ -59,10 +62,20 @@ public class InputControlHandlers {
 
     @Environment(EnvType.CLIENT)
     static class BooleanHandler implements InputControlHandler<BooleanInput> {
-        public void addControl(BooleanInput booleanInput, Screen screen, InputControlHandler.Output output) {
+        public void addControl(final BooleanInput booleanInput, Screen screen, InputControlHandler.Output output) {
             Font font = screen.getFont();
-            Checkbox checkbox = Checkbox.builder(booleanInput.label(), font).selected(booleanInput.initial()).build();
-            output.accept(checkbox, () -> checkbox.selected() ? booleanInput.onTrue() : booleanInput.onFalse());
+            final Checkbox checkbox = Checkbox.builder(booleanInput.label(), font).selected(booleanInput.initial()).build();
+            output.accept(checkbox, new Action.ValueGetter() {
+                @Override
+                public String asTemplateSubstitution() {
+                    return checkbox.selected() ? booleanInput.onTrue() : booleanInput.onFalse();
+                }
+
+                @Override
+                public Tag asTag() {
+                    return ByteTag.valueOf(checkbox.selected());
+                }
+            });
         }
     }
 
@@ -70,8 +83,18 @@ public class InputControlHandlers {
     static class NumberRangeHandler implements InputControlHandler<NumberRangeInput> {
         public void addControl(NumberRangeInput numberRangeInput, Screen screen, InputControlHandler.Output output) {
             float f = numberRangeInput.rangeInfo().initialSliderValue();
-            InputControlHandlers.NumberRangeHandler.SliderImpl sliderImpl = new InputControlHandlers.NumberRangeHandler.SliderImpl(numberRangeInput, f);
-            output.accept(sliderImpl, sliderImpl::valueToSend);
+            final InputControlHandlers.NumberRangeHandler.SliderImpl sliderImpl = new InputControlHandlers.NumberRangeHandler.SliderImpl(numberRangeInput, f);
+            output.accept(sliderImpl, new Action.ValueGetter() {
+                @Override
+                public String asTemplateSubstitution() {
+                    return sliderImpl.stringValueToSend();
+                }
+
+                @Override
+                public Tag asTag() {
+                    return FloatTag.valueOf(sliderImpl.floatValueToSend());
+                }
+            });
         }
 
         @Environment(EnvType.CLIENT)
@@ -92,12 +115,20 @@ public class InputControlHandlers {
             protected void applyValue() {
             }
 
-            public String valueToSend() {
+            public String stringValueToSend() {
                 return sliderValueToString(this.input, this.value);
             }
 
+            public float floatValueToSend() {
+                return scaledValue(this.input, this.value);
+            }
+
+            private static float scaledValue(NumberRangeInput numberRangeInput, double d) {
+                return numberRangeInput.rangeInfo().computeScaledValue((float)d);
+            }
+
             private static String sliderValueToString(NumberRangeInput numberRangeInput, double d) {
-                return valueToString(numberRangeInput.rangeInfo().computeScaledValue((float)d));
+                return valueToString(scaledValue(numberRangeInput, d));
             }
 
             private static Component computeMessage(NumberRangeInput numberRangeInput, double d) {
@@ -123,7 +154,7 @@ public class InputControlHandlers {
             }
 
             CycleButton<SingleOptionInput.Entry> cycleButton = builder.create(0, 0, singleOptionInput.width(), 20, singleOptionInput.label());
-            output.accept(cycleButton, () -> cycleButton.getValue().id());
+            output.accept(cycleButton, Action.ValueGetter.of(() -> cycleButton.getValue().id()));
         }
     }
 
@@ -132,7 +163,7 @@ public class InputControlHandlers {
         public void addControl(TextInput textInput, Screen screen, InputControlHandler.Output output) {
             Font font = screen.getFont();
             LayoutElement layoutElement;
-            Supplier<String> supplier;
+            Action.ValueGetter valueGetter;
             if (textInput.multiline().isPresent()) {
                 TextInput.MultilineOptions multilineOptions = textInput.multiline().get();
                 int i = multilineOptions.height().orElseGet(() -> {
@@ -144,17 +175,17 @@ public class InputControlHandlers {
                 multiLineEditBox.setCharacterLimit(textInput.maxLength());
                 multilineOptions.maxLines().ifPresent(multiLineEditBox::setLineLimit);
                 layoutElement = multiLineEditBox;
-                supplier = multiLineEditBox::getValue;
+                valueGetter = Action.ValueGetter.of(multiLineEditBox::getValue);
             } else {
                 EditBox editBox = new EditBox(font, textInput.width(), 20, textInput.label());
                 editBox.setValue(textInput.initial());
                 editBox.setMaxLength(textInput.maxLength());
                 layoutElement = editBox;
-                supplier = editBox::getValue;
+                valueGetter = Action.ValueGetter.of(editBox::getValue);
             }
 
             LayoutElement layoutElement3 = textInput.labelVisible() ? CommonLayouts.labeledElement(font, layoutElement, textInput.label()) : layoutElement;
-            output.accept(layoutElement3, supplier);
+            output.accept(layoutElement3, valueGetter);
         }
     }
 }

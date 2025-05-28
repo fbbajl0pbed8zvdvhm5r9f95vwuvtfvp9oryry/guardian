@@ -37,7 +37,17 @@ public record TeleportTransition(
     }
 
     public TeleportTransition(ServerLevel serverLevel, Entity entity, TeleportTransition.PostTeleportTransition postTeleportTransition) {
-        this(serverLevel, findAdjustedSharedSpawnPos(serverLevel, entity), Vec3.ZERO, 0.0F, 0.0F, false, false, Set.of(), postTeleportTransition);
+        this(
+            serverLevel,
+            findAdjustedSharedSpawnPos(serverLevel, entity),
+            Vec3.ZERO,
+            serverLevel.getSharedSpawnAngle(),
+            0.0F,
+            false,
+            false,
+            Set.of(),
+            postTeleportTransition
+        );
     }
 
     private static void playPortalSound(Entity entity) {
@@ -54,7 +64,15 @@ public record TeleportTransition(
         ServerLevel serverLevel, Entity entity, TeleportTransition.PostTeleportTransition postTeleportTransition
     ) {
         return new TeleportTransition(
-            serverLevel, findAdjustedSharedSpawnPos(serverLevel, entity), Vec3.ZERO, 0.0F, 0.0F, true, false, Set.of(), postTeleportTransition
+            serverLevel,
+            findAdjustedSharedSpawnPos(serverLevel, entity),
+            Vec3.ZERO,
+            serverLevel.getSharedSpawnAngle(),
+            0.0F,
+            true,
+            false,
+            Set.of(),
+            postTeleportTransition
         );
     }
 

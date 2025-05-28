@@ -57,6 +57,8 @@ import java.util.stream.Stream;
 import net.minecraft.Util;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import org.apache.commons.lang3.StringEscapeUtils;
 import org.apache.commons.lang3.mutable.MutableObject;
@@ -72,6 +74,7 @@ import org.joml.Vector4f;
 public class ExtraCodecs {
     public static final Codec<JsonElement> JSON = converter(JsonOps.INSTANCE);
     public static final Codec<Object> JAVA = converter(JavaOps.INSTANCE);
+    public static final Codec<Tag> NBT = converter(NbtOps.INSTANCE);
     public static final Codec<Vector2f> VECTOR2F = Codec.FLOAT
         .listOf()
         .comapFlatMap(

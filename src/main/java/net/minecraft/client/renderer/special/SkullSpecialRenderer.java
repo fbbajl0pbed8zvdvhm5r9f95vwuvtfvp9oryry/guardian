@@ -5,6 +5,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
+import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -13,44 +14,35 @@ import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.SkullBlockRenderer;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.block.SkullBlock;
+import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
-public class SkullSpecialRenderer implements SpecialModelRenderer<ResolvableProfile> {
-    private final SkullBlock.Type skullType;
+public class SkullSpecialRenderer implements NoDataSpecialModelRenderer {
     private final SkullModelBase model;
-    @Nullable
-    private final ResourceLocation textureOverride;
     private final float animation;
+    private final RenderType renderType;
 
-    public SkullSpecialRenderer(SkullBlock.Type type, SkullModelBase skullModelBase, @Nullable ResourceLocation resourceLocation, float f) {
-        this.skullType = type;
+    public SkullSpecialRenderer(SkullModelBase skullModelBase, float f, RenderType renderType) {
         this.model = skullModelBase;
-        this.textureOverride = resourceLocation;
         this.animation = f;
+        this.renderType = renderType;
     }
 
-    @Nullable
-    public ResolvableProfile extractArgument(ItemStack itemStack) {
-        return itemStack.get(DataComponents.PROFILE);
+    @Override
+    public void render(ItemDisplayContext itemDisplayContext, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, boolean bl) {
+        SkullBlockRenderer.renderSkull(null, 180.0F, this.animation, poseStack, multiBufferSource, i, this.model, this.renderType);
     }
 
-    public void render(
-        @Nullable ResolvableProfile resolvableProfile,
-        ItemDisplayContext itemDisplayContext,
-        PoseStack poseStack,
-        MultiBufferSource multiBufferSource,
-        int i,
-        int j,
-        boolean bl
-    ) {
-        RenderType renderType = SkullBlockRenderer.getRenderType(this.skullType, resolvableProfile, this.textureOverride);
-        SkullBlockRenderer.renderSkull(null, 180.0F, this.animation, poseStack, multiBufferSource, i, this.model, renderType);
+    @Override
+    public void getExtents(Set<Vector3f> set) {
+        PoseStack poseStack = new PoseStack();
+        poseStack.translate(0.5F, 0.0F, 0.5F);
+        poseStack.scale(-1.0F, -1.0F, 1.0F);
+        this.model.setupAnim(this.animation, 180.0F, 0.0F);
+        this.model.root().getExtentsForGui(poseStack, set);
     }
 
     @Environment(EnvType.CLIENT)
@@ -80,7 +72,12 @@ public class SkullSpecialRenderer implements SpecialModelRenderer<ResolvableProf
             ResourceLocation resourceLocation = this.textureOverride
                 .<ResourceLocation>map(resourceLocationx -> resourceLocationx.withPath(string -> "textures/entity/" + string + ".png"))
                 .orElse(null);
-            return skullModelBase != null ? new SkullSpecialRenderer(this.kind, skullModelBase, resourceLocation, this.animation) : null;
+            if (skullModelBase == null) {
+                return null;
+            }
+
+            RenderType renderType = SkullBlockRenderer.getSkullRenderType(this.kind, resourceLocation);
+            return new SkullSpecialRenderer(skullModelBase, this.animation, renderType);
         }
     }
 }

@@ -1,42 +1,35 @@
 package net.minecraft.network;
 
+import com.mojang.logging.LogUtils;
+import io.netty.channel.ChannelFutureListener;
 import java.util.function.Supplier;
-import javax.annotation.Nullable;
 import net.minecraft.network.protocol.Packet;
+import org.slf4j.Logger;
 
-public interface PacketSendListener {
-    static PacketSendListener thenRun(final Runnable runnable) {
-        return new PacketSendListener() {
-            @Override
-            public void onSuccess() {
-                runnable.run();
-            }
+public class PacketSendListener {
+    private static final Logger LOGGER = LogUtils.getLogger();
 
-            @Nullable
-            @Override
-            public Packet<?> onFailure() {
-                runnable.run();
-                return null;
+    public static ChannelFutureListener thenRun(Runnable runnable) {
+        return channelFuture -> {
+            runnable.run();
+            if (!channelFuture.isSuccess()) {
+                channelFuture.channel().pipeline().fireExceptionCaught(channelFuture.cause());
             }
         };
     }
 
-    static PacketSendListener exceptionallySend(final Supplier<Packet<?>> supplier) {
-        return new PacketSendListener() {
-            @Nullable
-            @Override
-            public Packet<?> onFailure() {
-                return supplier.get();
+    public static ChannelFutureListener exceptionallySend(Supplier<Packet<?>> supplier) {
+        return channelFuture -> {
+            if (!channelFuture.isSuccess()) {
+                Packet<?> packet = supplier.get();
+                if (packet != null) {
+                    LOGGER.warn("Failed to deliver packet, sending fallback {}", packet.type(), channelFuture.cause());
+                    channelFuture.channel().writeAndFlush(packet, channelFuture.channel().voidPromise());
+                } else {
+                    channelFuture.channel().pipeline().fireExceptionCaught(channelFuture.cause());
+                }
             }
         };
-    }
-
-    default void onSuccess() {
-    }
-
-    @Nullable
-    default Packet<?> onFailure() {
-        return null;
     }
 }
 

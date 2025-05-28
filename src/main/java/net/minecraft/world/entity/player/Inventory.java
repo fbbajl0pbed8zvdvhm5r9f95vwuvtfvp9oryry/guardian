@@ -30,6 +30,8 @@ public class Inventory implements Container, Nameable {
     public static final int INVENTORY_SIZE = 36;
     public static final int SELECTION_SIZE = 9;
     public static final int SLOT_OFFHAND = 40;
+    public static final int SLOT_BODY_ARMOR = 41;
+    public static final int SLOT_SADDLE = 42;
     public static final int NOT_FOUND_INDEX = -1;
     public static final Int2ObjectMap<EquipmentSlot> EQUIPMENT_SLOT_MAPPING = new Int2ObjectArrayMap<>(
         Map.of(
@@ -42,7 +44,11 @@ public class Inventory implements Container, Nameable {
             EquipmentSlot.HEAD.getIndex(36),
             EquipmentSlot.HEAD,
             40,
-            EquipmentSlot.OFFHAND
+            EquipmentSlot.OFFHAND,
+            41,
+            EquipmentSlot.BODY,
+            42,
+            EquipmentSlot.SADDLE
         )
     );
     private final NonNullList<ItemStack> items = NonNullList.withSize(36, ItemStack.EMPTY);

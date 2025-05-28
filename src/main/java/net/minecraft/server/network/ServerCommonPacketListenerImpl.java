@@ -2,6 +2,7 @@ package net.minecraft.server.network;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
+import io.netty.channel.ChannelFutureListener;
 import javax.annotation.Nullable;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
@@ -155,7 +156,7 @@ public abstract class ServerCommonPacketListenerImpl implements ServerCommonPack
         this.send(packet, null);
     }
 
-    public void send(Packet<?> packet, @Nullable PacketSendListener packetSendListener) {
+    public void send(Packet<?> packet, @Nullable ChannelFutureListener channelFutureListener) {
         if (packet.isTerminal()) {
             this.close();
         }
@@ -163,7 +164,7 @@ public abstract class ServerCommonPacketListenerImpl implements ServerCommonPack
         boolean bl = !this.suspendFlushingOnServerThread || !this.server.isSameThread();
 
         try {
-            this.connection.send(packet, packetSendListener, bl);
+            this.connection.send(packet, channelFutureListener, bl);
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.forThrowable(throwable, "Sending packet");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Packet being sent");

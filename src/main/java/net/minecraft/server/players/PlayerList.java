@@ -65,7 +65,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.PlayerAdvancements;
 import net.minecraft.server.RegistryLayer;
 import net.minecraft.server.ServerScoreboard;
-import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
@@ -163,6 +162,15 @@ public abstract class PlayerList {
             }
 
             serverPlayer.setServerLevel(serverLevel2);
+            if (optional2.isEmpty()) {
+                serverPlayer.snapTo(
+                    serverPlayer.adjustSpawnLocation(serverLevel2, serverLevel2.getSharedSpawnPos()).getBottomCenter(),
+                    serverLevel2.getSharedSpawnAngle(),
+                    0.0F
+                );
+            }
+
+            serverLevel2.waitForChunkAndEntities(serverPlayer.chunkPosition(), 1);
             String string3 = connection.getLoggableAddress(this.server.logIPs());
             LOGGER.info(
                 "{}[{}] logged in with entity id {} at ({}, {}, {})",
@@ -394,10 +402,6 @@ public abstract class PlayerList {
                     : null;
             }
         }
-    }
-
-    public ServerPlayer getPlayerForLogin(GameProfile gameProfile, ClientInformation clientInformation) {
-        return new ServerPlayer(this.server, this.server.overworld(), gameProfile, clientInformation);
     }
 
     public boolean disconnectAllPlayersWithProfile(GameProfile gameProfile) {

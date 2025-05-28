@@ -528,6 +528,7 @@ public class Options {
     public final KeyMapping keyFullscreen = new KeyMapping("key.fullscreen", 300, "key.categories.misc");
     public final KeyMapping keySpectatorOutlines = new KeyMapping("key.spectatorOutlines", InputConstants.UNKNOWN.getValue(), "key.categories.misc");
     public final KeyMapping keyAdvancements = new KeyMapping("key.advancements", 76, "key.categories.misc");
+    public final KeyMapping keyQuickActions = new KeyMapping("key.quickActions", 71, "key.categories.misc");
     public final KeyMapping[] keyHotbarSlots = new KeyMapping[]{
         new KeyMapping("key.hotbar.1", 49, "key.categories.inventory"),
         new KeyMapping("key.hotbar.2", 50, "key.categories.inventory"),
@@ -567,7 +568,8 @@ public class Options {
             this.keySwapOffhand,
             this.keySaveHotbarActivator,
             this.keyLoadHotbarActivator,
-            this.keyAdvancements
+            this.keyAdvancements,
+            this.keyQuickActions
         },
         this.keyHotbarSlots
     );

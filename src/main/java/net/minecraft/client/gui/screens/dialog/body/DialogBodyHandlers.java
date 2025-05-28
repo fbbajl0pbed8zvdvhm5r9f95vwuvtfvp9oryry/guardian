@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import com.mojang.serialization.MapCodec;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -12,8 +13,10 @@ import net.minecraft.client.gui.components.FocusableTextWidget;
 import net.minecraft.client.gui.components.ItemDisplayWidget;
 import net.minecraft.client.gui.layouts.LayoutElement;
 import net.minecraft.client.gui.layouts.LinearLayout;
-import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.dialog.DialogScreen;
+import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Style;
 import net.minecraft.server.dialog.body.DialogBody;
 import net.minecraft.server.dialog.body.ItemBody;
 import net.minecraft.server.dialog.body.PlainMessage;
@@ -34,13 +37,13 @@ public class DialogBodyHandlers {
     }
 
     @Nullable
-    public static <B extends DialogBody> LayoutElement createBodyElement(Screen screen, B dialogBody) {
+    public static <B extends DialogBody> LayoutElement createBodyElement(DialogScreen<?> dialogScreen, B dialogBody) {
         DialogBodyHandler<B> dialogBodyHandler = getHandler(dialogBody);
         if (dialogBodyHandler == null) {
             LOGGER.warn("Unrecognized dialog body {}", dialogBody);
             return null;
         } else {
-            return dialogBodyHandler.createControls(screen, dialogBody);
+            return dialogBodyHandler.createControls(dialogScreen, dialogBody);
         }
     }
 
@@ -49,9 +52,18 @@ public class DialogBodyHandlers {
         register(ItemBody.MAP_CODEC, new DialogBodyHandlers.ItemHandler());
     }
 
+    static void runActionOnParent(DialogScreen<?> dialogScreen, @Nullable Style style) {
+        if (style != null) {
+            ClickEvent clickEvent = style.getClickEvent();
+            if (clickEvent != null) {
+                dialogScreen.runAction(Optional.of(clickEvent));
+            }
+        }
+    }
+
     @Environment(EnvType.CLIENT)
     static class ItemHandler implements DialogBodyHandler<ItemBody> {
-        public LayoutElement createControls(Screen screen, ItemBody itemBody) {
+        public LayoutElement createControls(DialogScreen<?> dialogScreen, ItemBody itemBody) {
             if (itemBody.description().isPresent()) {
                 PlainMessage plainMessage = itemBody.description().get();
                 LinearLayout linearLayout = LinearLayout.horizontal().spacing(2);
@@ -68,7 +80,10 @@ public class DialogBodyHandlers {
                     itemBody.showTooltip()
                 );
                 linearLayout.addChild(itemDisplayWidget);
-                linearLayout.addChild(new FocusableTextWidget(plainMessage.width(), plainMessage.contents(), screen.getFont(), false, false, 4));
+                linearLayout.addChild(
+                    new FocusableTextWidget(plainMessage.width(), plainMessage.contents(), dialogScreen.getFont(), false, false, 4)
+                        .configureStyleHandling(true, style -> DialogBodyHandlers.runActionOnParent(dialogScreen, style))
+                );
                 return linearLayout;
             } else {
                 return new ItemDisplayWidget(
@@ -88,8 +103,10 @@ public class DialogBodyHandlers {
 
     @Environment(EnvType.CLIENT)
     static class PlainMessageHandler implements DialogBodyHandler<PlainMessage> {
-        public LayoutElement createControls(Screen screen, PlainMessage plainMessage) {
-            return new FocusableTextWidget(plainMessage.width(), plainMessage.contents(), screen.getFont(), false, false, 4).setCentered(true);
+        public LayoutElement createControls(DialogScreen<?> dialogScreen, PlainMessage plainMessage) {
+            return new FocusableTextWidget(plainMessage.width(), plainMessage.contents(), dialogScreen.getFont(), false, false, 4)
+                .configureStyleHandling(true, style -> DialogBodyHandlers.runActionOnParent(dialogScreen, style))
+                .setCentered(true);
         }
     }
 }

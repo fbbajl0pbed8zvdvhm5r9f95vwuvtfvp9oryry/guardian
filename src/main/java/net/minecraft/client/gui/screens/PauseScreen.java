@@ -23,6 +23,7 @@ import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.social.SocialInteractionsScreen;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.Holder;
@@ -56,7 +57,6 @@ public class PauseScreen extends Screen {
     private static final Component OPTIONS = Component.translatable("menu.options");
     private static final Component SHARE_TO_LAN = Component.translatable("menu.shareToLan");
     private static final Component PLAYER_REPORTING = Component.translatable("menu.playerReporting");
-    private static final Component SAVING_LEVEL = Component.translatable("menu.savingLevel");
     private static final Component GAME = Component.translatable("menu.game");
     private static final Component PAUSED = Component.translatable("menu.paused");
     private static final Tooltip CUSTOM_OPTIONS_TOOLTIP = Tooltip.create(Component.translatable("menu.custom_options.tooltip"));
@@ -106,10 +106,20 @@ public class PauseScreen extends Screen {
             rowHelper.addChild(this.openScreenButton(PLAYER_REPORTING, () -> new SocialInteractionsScreen(this)));
         }
 
-        this.disconnectButton = rowHelper.addChild(Button.builder(CommonComponents.disconnectButtonLabel(this.minecraft.isLocalServer()), button -> {
-            button.active = false;
-            this.minecraft.getReportingContext().draftReportHandled(this.minecraft, this, this::onDisconnect, true);
-        }).width(204).build(), 2);
+        this.disconnectButton = rowHelper.addChild(
+            Button.builder(
+                    CommonComponents.disconnectButtonLabel(this.minecraft.isLocalServer()),
+                    button -> {
+                        button.active = false;
+                        this.minecraft
+                            .getReportingContext()
+                            .draftReportHandled(this.minecraft, this, () -> disconnectFromWorld(this.minecraft, ClientLevel.DEFAULT_QUIT_MESSAGE), true);
+                    }
+                )
+                .width(204)
+                .build(),
+            2
+        );
         gridLayout.arrangeElements();
         FrameLayout.alignInRectangle(gridLayout, 0, 0, this.width, this.height, 0.5F, 0.25F);
         gridLayout.visitWidgets(this::addRenderableWidget);
@@ -145,30 +155,30 @@ public class PauseScreen extends Screen {
     private void addFeedbackSubscreenAndCustomDialogButtons(Minecraft minecraft, Holder<Dialog> holder, GridLayout.RowHelper rowHelper) {
         rowHelper.addChild(this.openScreenButton(FEEDBACK_SUBSCREEN, () -> new PauseScreen.FeedbackSubScreen(this)));
         rowHelper.addChild(
-            Button.builder(holder.value().common().computeExternalTitle(), button -> minecraft.player.openDialog(holder))
+            Button.builder(holder.value().common().computeExternalTitle(), button -> minecraft.player.connection.showDialog(holder, this))
                 .width(98)
                 .tooltip(CUSTOM_OPTIONS_TOOLTIP)
                 .build()
         );
     }
 
-    private void onDisconnect() {
-        boolean bl = this.minecraft.isLocalServer();
-        ServerData serverData = this.minecraft.getCurrentServer();
-        this.minecraft.level.disconnect();
+    public static void disconnectFromWorld(Minecraft minecraft, Component component) {
+        boolean bl = minecraft.isLocalServer();
+        ServerData serverData = minecraft.getCurrentServer();
+        minecraft.level.disconnect(component);
         if (bl) {
-            this.minecraft.disconnect(new GenericMessageScreen(SAVING_LEVEL));
+            minecraft.disconnectWithSavingScreen();
         } else {
-            this.minecraft.disconnect();
+            minecraft.disconnectWithProgressScreen();
         }
 
         TitleScreen titleScreen = new TitleScreen();
         if (bl) {
-            this.minecraft.setScreen(titleScreen);
+            minecraft.setScreen(titleScreen);
         } else if (serverData != null && serverData.isRealm()) {
-            this.minecraft.setScreen(new RealmsMainScreen(titleScreen));
+            minecraft.setScreen(new RealmsMainScreen(titleScreen));
         } else {
-            this.minecraft.setScreen(new JoinMultiplayerScreen(titleScreen));
+            minecraft.setScreen(new JoinMultiplayerScreen(titleScreen));
         }
     }
 

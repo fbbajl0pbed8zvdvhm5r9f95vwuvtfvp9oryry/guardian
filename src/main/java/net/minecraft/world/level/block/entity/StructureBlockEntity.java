@@ -1,6 +1,7 @@
 package net.minecraft.world.level.block.entity;
 
 import java.util.Iterator;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Stream;
@@ -19,6 +20,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
@@ -329,14 +331,14 @@ public class StructureBlockEntity extends BlockEntity implements BoundingBoxRend
     public boolean saveStructure(boolean bl) {
         if (this.structureName != null && this.level instanceof ServerLevel serverLevel) {
             BlockPos var4 = this.getBlockPos().offset(this.structurePos);
-            return saveStructure(serverLevel, this.structureName, var4, this.structureSize, this.ignoreEntities, this.author, bl);
+            return saveStructure(serverLevel, this.structureName, var4, this.structureSize, this.ignoreEntities, this.author, bl, List.of());
         } else {
             return false;
         }
     }
 
     public static boolean saveStructure(
-        ServerLevel serverLevel, ResourceLocation resourceLocation, BlockPos blockPos, Vec3i vec3i, boolean bl, String string, boolean bl2
+        ServerLevel serverLevel, ResourceLocation resourceLocation, BlockPos blockPos, Vec3i vec3i, boolean bl, String string, boolean bl2, List<Block> list
     ) {
         StructureTemplateManager structureTemplateManager = serverLevel.getStructureManager();
 
@@ -347,7 +349,7 @@ public class StructureBlockEntity extends BlockEntity implements BoundingBoxRend
             return false;
         }
 
-        structureTemplate.fillFromWorld(serverLevel, blockPos, vec3i, !bl, Blocks.STRUCTURE_VOID);
+        structureTemplate.fillFromWorld(serverLevel, blockPos, vec3i, !bl, Stream.concat(list.stream(), Stream.of(Blocks.STRUCTURE_VOID)).toList());
         structureTemplate.setAuthor(string);
         if (bl2) {
             try {

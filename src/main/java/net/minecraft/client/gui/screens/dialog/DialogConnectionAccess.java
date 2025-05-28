@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.Holder;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.ServerLinks;
@@ -17,9 +18,9 @@ public interface DialogConnectionAccess {
 
     void runCommand(String string, @Nullable Screen screen);
 
-    void openDialog(Holder<Dialog> holder);
+    void openDialog(Holder<Dialog> holder, @Nullable Screen screen);
 
-    void sendCustomAction(ResourceLocation resourceLocation, Optional<String> optional);
+    void sendCustomAction(ResourceLocation resourceLocation, Optional<Tag> optional);
 
     ServerLinks serverLinks();
 }

@@ -291,6 +291,18 @@ public interface ByteBufCodecs {
         };
     }
 
+    static StreamCodec<ByteBuf, Optional<Tag>> optionalTagCodec(final Supplier<NbtAccounter> supplier) {
+        return new StreamCodec<ByteBuf, Optional<Tag>>() {
+            public Optional<Tag> decode(ByteBuf byteBuf) {
+                return Optional.ofNullable(FriendlyByteBuf.readNbt(byteBuf, supplier.get()));
+            }
+
+            public void encode(ByteBuf byteBuf, Optional<Tag> optional) {
+                FriendlyByteBuf.writeNbt(byteBuf, optional.orElse(null));
+            }
+        };
+    }
+
     static StreamCodec<ByteBuf, Tag> tagCodec(final Supplier<NbtAccounter> supplier) {
         return new StreamCodec<ByteBuf, Tag>() {
             public Tag decode(ByteBuf byteBuf) {
@@ -534,7 +546,11 @@ public interface ByteBufCodecs {
         };
     }
 
-    static <V> StreamCodec.CodecOperation<RegistryFriendlyByteBuf, V, V> lengthPrefixed(int i) {
+    static <V> StreamCodec.CodecOperation<ByteBuf, V, V> lengthPrefixed(int i) {
+        return lengthPrefixed(i, (byteBuf, byteBuf2) -> byteBuf2);
+    }
+
+    static <V> StreamCodec.CodecOperation<RegistryFriendlyByteBuf, V, V> registryFriendlyLengthPrefixed(int i) {
         return lengthPrefixed(i, (registryFriendlyByteBuf, byteBuf) -> new RegistryFriendlyByteBuf(byteBuf, registryFriendlyByteBuf.registryAccess()));
     }
 

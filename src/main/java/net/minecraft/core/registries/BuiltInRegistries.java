@@ -38,12 +38,12 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.server.dialog.Dialog;
 import net.minecraft.server.dialog.DialogTypes;
+import net.minecraft.server.dialog.action.Action;
+import net.minecraft.server.dialog.action.ActionTypes;
 import net.minecraft.server.dialog.body.DialogBody;
 import net.minecraft.server.dialog.body.DialogBodyTypes;
 import net.minecraft.server.dialog.input.InputControl;
 import net.minecraft.server.dialog.input.InputControlTypes;
-import net.minecraft.server.dialog.submit.SubmitMethod;
-import net.minecraft.server.dialog.submit.SubmitMethodTypes;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -318,9 +318,7 @@ public class BuiltInRegistries {
         Registries.SPAWN_CONDITION_TYPE, SpawnConditions::bootstrap
     );
     public static final Registry<MapCodec<? extends Dialog>> DIALOG_TYPE = registerSimple(Registries.DIALOG_TYPE, DialogTypes::bootstrap);
-    public static final Registry<MapCodec<? extends SubmitMethod>> SUBMIT_METHOD_TYPE = registerSimple(
-        Registries.SUBMIT_METHOD_TYPE, SubmitMethodTypes::bootstrap
-    );
+    public static final Registry<MapCodec<? extends Action>> DIALOG_ACTION_TYPE = registerSimple(Registries.DIALOG_ACTION_TYPE, ActionTypes::bootstrap);
     public static final Registry<MapCodec<? extends InputControl>> INPUT_CONTROL_TYPE = registerSimple(
         Registries.INPUT_CONTROL_TYPE, InputControlTypes::bootstrap
     );

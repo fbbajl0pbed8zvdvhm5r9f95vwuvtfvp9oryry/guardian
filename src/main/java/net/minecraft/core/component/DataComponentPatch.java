@@ -66,7 +66,7 @@ public final class DataComponentPatch {
             @Override
             public <T> StreamCodec<RegistryFriendlyByteBuf, T> apply(DataComponentType<T> dataComponentType) {
                 StreamCodec<RegistryFriendlyByteBuf, T> streamCodec = dataComponentType.streamCodec().cast();
-                return streamCodec.apply(ByteBufCodecs.lengthPrefixed(Integer.MAX_VALUE));
+                return streamCodec.apply(ByteBufCodecs.registryFriendlyLengthPrefixed(Integer.MAX_VALUE));
             }
         }
     );

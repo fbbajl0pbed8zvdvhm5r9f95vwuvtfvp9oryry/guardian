@@ -10,6 +10,7 @@ import java.net.URI;
 import java.nio.file.Path;
 import java.util.Optional;
 import net.minecraft.core.Holder;
+import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.dialog.Dialog;
 import net.minecraft.util.ExtraCodecs;
@@ -51,6 +52,10 @@ public interface ClickEvent {
             return this.name;
         }
 
+        public MapCodec<? extends ClickEvent> valueCodec() {
+            return this.codec;
+        }
+
         public static DataResult<ClickEvent.Action> filterForSerialization(ClickEvent.Action action) {
             return !action.isAllowedFromServer()
                 ? DataResult.error(() -> "Click event type not allowed: " + action)
@@ -82,11 +87,11 @@ public interface ClickEvent {
         }
     }
 
-    record Custom(ResourceLocation id, Optional<String> payload) implements ClickEvent {
+    record Custom(ResourceLocation id, Optional<Tag> payload) implements ClickEvent {
         public static final MapCodec<ClickEvent.Custom> CODEC = RecordCodecBuilder.mapCodec(
             instance -> instance.group(
                     ResourceLocation.CODEC.fieldOf("id").forGetter(ClickEvent.Custom::id),
-                    Codec.STRING.optionalFieldOf("payload").forGetter(ClickEvent.Custom::payload)
+                    ExtraCodecs.NBT.optionalFieldOf("payload").forGetter(ClickEvent.Custom::payload)
                 )
                 .apply(instance, ClickEvent.Custom::new)
         );

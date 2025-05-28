@@ -11,6 +11,7 @@ import java.util.Queue;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
+import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import javax.annotation.Nullable;
@@ -41,7 +42,9 @@ import net.minecraft.world.phys.Vec3;
 @Environment(EnvType.CLIENT)
 public class SectionRenderDispatcher {
     private final CompileTaskDynamicQueue compileQueue = new CompileTaskDynamicQueue();
-    final Queue<Runnable> toUpload = Queues.newConcurrentLinkedQueue();
+    private final Queue<Runnable> toUpload = Queues.newConcurrentLinkedQueue();
+    final Executor mainThreadUploadExecutor = this.toUpload::add;
+    final Queue<SectionMesh> toClose = Queues.newConcurrentLinkedQueue();
     final SectionBufferBuilderPack fixedBuffers;
     private final SectionBufferBuilderPool bufferPool;
     volatile boolean closed;
@@ -113,6 +116,11 @@ public class SectionRenderDispatcher {
         while ((runnable = this.toUpload.poll()) != null) {
             runnable.run();
         }
+
+        SectionMesh sectionMesh;
+        while ((sectionMesh = this.toClose.poll()) != null) {
+            sectionMesh.close();
+        }
     }
 
     public void rebuildSectionSync(SectionRenderDispatcher.RenderSection renderSection, RenderRegionCache renderRegionCache) {
@@ -178,7 +186,6 @@ public class SectionRenderDispatcher {
         volatile long sectionNode = SectionPos.asLong(-1, -1, -1);
         final BlockPos.MutableBlockPos renderOrigin = new BlockPos.MutableBlockPos(-1, -1, -1);
         private boolean playerChanged;
-        private int dynamicTransformIndex;
 
         public RenderSection(final int i, final long l) {
             this.index = i;
@@ -215,7 +222,7 @@ public class SectionRenderDispatcher {
                         compiledSectionMesh.uploadMeshLayer(chunkSectionLayer, meshData, this.sectionNode);
                         meshData.close();
                     }
-                }), SectionRenderDispatcher.this.toUpload::add);
+                }), SectionRenderDispatcher.this.mainThreadUploadExecutor);
             }
         }
 
@@ -231,7 +238,7 @@ public class SectionRenderDispatcher {
                         compiledSectionMesh.uploadLayerIndexBuffer(chunkSectionLayer, result, this.sectionNode);
                         result.close();
                     }
-                }, SectionRenderDispatcher.this.toUpload::add);
+                }, SectionRenderDispatcher.this.mainThreadUploadExecutor);
             }
         }
 
@@ -247,14 +254,6 @@ public class SectionRenderDispatcher {
 
         public SectionMesh getSectionMesh() {
             return this.sectionMesh.get();
-        }
-
-        public void setDynamicTransformIndex(int i) {
-            this.dynamicTransformIndex = i;
-        }
-
-        public int getDynamicTransformIndex() {
-            return this.dynamicTransformIndex;
         }
 
         public void reset() {
@@ -341,7 +340,7 @@ public class SectionRenderDispatcher {
 
         void setSectionMesh(SectionMesh sectionMesh) {
             SectionMesh sectionMesh2 = this.sectionMesh.getAndSet(sectionMesh);
-            sectionMesh2.close();
+            SectionRenderDispatcher.this.toClose.add(sectionMesh2);
             SectionRenderDispatcher.this.renderer.addRecentlyCompiledSection(this);
         }
 
@@ -425,7 +424,7 @@ public class SectionRenderDispatcher {
                             RenderSection.this.setSectionMesh(compiledSectionMesh);
                             return SectionRenderDispatcher.SectionTaskResult.SUCCESSFUL;
                         } else {
-                            compiledSectionMesh.close();
+                            SectionRenderDispatcher.this.toClose.add(compiledSectionMesh);
                             return SectionRenderDispatcher.SectionTaskResult.CANCELLED;
                         }
                     });

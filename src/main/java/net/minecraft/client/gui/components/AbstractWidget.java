@@ -57,11 +57,7 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
     @Override
     public final void render(GuiGraphics guiGraphics, int i, int j, float f) {
         if (this.visible) {
-            this.isHovered = guiGraphics.containsPointInScissor(i, j)
-                && i >= this.getX()
-                && j >= this.getY()
-                && i < this.getX() + this.width
-                && j < this.getY() + this.height;
+            this.isHovered = guiGraphics.containsPointInScissor(i, j) && this.areCoordinatesInRectangle(i, j);
             this.renderWidget(guiGraphics, i, j, f);
             this.tooltip.refreshTooltipForNextRenderPass(guiGraphics, i, j, this.isHovered(), this.isFocused(), this.getRectangle());
         }
@@ -177,7 +173,7 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
 
     @Override
     public boolean isMouseOver(double d, double e) {
-        return this.active && this.visible && d >= this.getX() && e >= this.getY() && d < this.getRight() && e < this.getBottom();
+        return this.active && this.visible && this.areCoordinatesInRectangle(d, e);
     }
 
     public void playDownSound(SoundManager soundManager) {
@@ -305,6 +301,10 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
     @Override
     public ScreenRectangle getRectangle() {
         return LayoutElement.super.getRectangle();
+    }
+
+    private boolean areCoordinatesInRectangle(double d, double e) {
+        return d >= this.getX() && e >= this.getY() && d < this.getRight() && e < this.getBottom();
     }
 
     public void setRectangle(int i, int j, int k, int l) {

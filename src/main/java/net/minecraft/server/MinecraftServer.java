@@ -69,6 +69,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.features.MiscOverworldFeatures;
 import net.minecraft.gametest.framework.GameTestTicker;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.ChatDecorator;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
@@ -1990,7 +1991,7 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     public void subscribeToDebugSample(ServerPlayer serverPlayer, RemoteDebugSampleType remoteDebugSampleType) {
     }
 
-    public void handleCustomClickAction(ResourceLocation resourceLocation, Optional<String> optional) {
+    public void handleCustomClickAction(ResourceLocation resourceLocation, Optional<Tag> optional) {
         LOGGER.debug("Received custom click action {} with payload {}", resourceLocation, optional.orElse(null));
     }
 

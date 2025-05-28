@@ -105,17 +105,17 @@ public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity>
     }
 
     public static RenderType getRenderType(SkullBlock.Type type, @Nullable ResolvableProfile resolvableProfile) {
-        return getRenderType(type, resolvableProfile, null);
+        return type == SkullBlock.Types.PLAYER && resolvableProfile != null
+            ? getPlayerSkinRenderType(Minecraft.getInstance().getSkinManager().getInsecureSkin(resolvableProfile.gameProfile()).texture())
+            : getSkullRenderType(type, null);
     }
 
-    public static RenderType getRenderType(SkullBlock.Type type, @Nullable ResolvableProfile resolvableProfile, @Nullable ResourceLocation resourceLocation) {
-        return type == SkullBlock.Types.PLAYER && resolvableProfile != null
-            ? RenderType.entityTranslucent(
-                resourceLocation != null
-                    ? resourceLocation
-                    : Minecraft.getInstance().getSkinManager().getInsecureSkin(resolvableProfile.gameProfile()).texture()
-            )
-            : RenderType.entityCutoutNoCullZOffset(resourceLocation != null ? resourceLocation : SKIN_BY_TYPE.get(type));
+    public static RenderType getSkullRenderType(SkullBlock.Type type, @Nullable ResourceLocation resourceLocation) {
+        return RenderType.entityCutoutNoCullZOffset(resourceLocation != null ? resourceLocation : SKIN_BY_TYPE.get(type));
+    }
+
+    public static RenderType getPlayerSkinRenderType(ResourceLocation resourceLocation) {
+        return RenderType.entityTranslucent(resourceLocation);
     }
 }
 
