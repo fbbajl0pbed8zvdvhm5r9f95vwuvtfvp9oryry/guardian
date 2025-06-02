@@ -2591,34 +2591,29 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
         MusicSound musicSound = Nullables.map(this.currentScreen, Screen::getMusic);
         if (musicSound != null) {
             return new MusicInstance(musicSound);
-        }
-
-        if (this.player != null) {
+        } else if (this.player == null) {
+            return new MusicInstance(MusicType.MENU);
+        } else {
             World world = this.player.getWorld();
             if (world.getRegistryKey() == World.END) {
                 return this.inGameHud.getBossBarHud().shouldPlayDragonMusic() ? new MusicInstance(MusicType.DRAGON) : new MusicInstance(MusicType.END);
-            }
-
-            RegistryEntry<Biome> registryEntry = world.getBiome(this.player.getBlockPos());
-            float f = registryEntry.value().getMusicVolume();
-            if (!this.musicTracker.isPlayingType(MusicType.UNDERWATER)
-                && (!this.player.isSubmergedInWater() || !registryEntry.isIn(BiomeTags.PLAYS_UNDERWATER_MUSIC))) {
-                if (world.getRegistryKey() != World.NETHER && this.player.getAbilities().creativeMode && this.player.getAbilities().allowFlying) {
-                    return new MusicInstance(MusicType.CREATIVE, f);
-                } else {
-                    Optional<Pool<MusicSound>> optional = registryEntry.value().getMusic();
-                    if (optional.isPresent()) {
-                        Optional<MusicSound> optional2 = optional.get().getOrEmpty(world.random);
-                        return new MusicInstance(optional2.orElse(null), f);
-                    } else {
-                        return new MusicInstance(MusicType.GAME, f);
-                    }
-                }
             } else {
-                return new MusicInstance(MusicType.UNDERWATER, f);
+                RegistryEntry<Biome> registryEntry = world.getBiome(this.player.getBlockPos());
+                Biome biome = registryEntry.value();
+                float f = biome.getMusicVolume();
+                Optional<Pool<MusicSound>> optional = biome.getMusic();
+                if (optional.isPresent()) {
+                    Optional<MusicSound> optional2 = optional.get().getOrEmpty(world.random);
+                    return new MusicInstance(optional2.orElse(null), f);
+                } else if (!this.musicTracker.isPlayingType(MusicType.UNDERWATER)
+                    && (!this.player.isSubmergedInWater() || !registryEntry.isIn(BiomeTags.PLAYS_UNDERWATER_MUSIC))) {
+                    return world.getRegistryKey() != World.NETHER && this.player.getAbilities().creativeMode && this.player.getAbilities().allowFlying
+                        ? new MusicInstance(MusicType.CREATIVE, f)
+                        : new MusicInstance(MusicType.GAME, f);
+                } else {
+                    return new MusicInstance(MusicType.UNDERWATER, f);
+                }
             }
-        } else {
-            return new MusicInstance(MusicType.MENU);
         }
     }
 

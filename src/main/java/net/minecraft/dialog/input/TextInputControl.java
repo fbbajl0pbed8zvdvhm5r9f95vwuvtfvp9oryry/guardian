@@ -35,6 +35,7 @@ public record TextInputControl(int width, Text label, boolean labelVisible, Stri
     }
 
     public record Multiline(Optional<Integer> maxLines, Optional<Integer> height) {
+        public static final int field_61049 = 512;
         public static final Codec<TextInputControl.Multiline> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
                     Codecs.POSITIVE_INT.optionalFieldOf("max_lines").forGetter(TextInputControl.Multiline::maxLines),

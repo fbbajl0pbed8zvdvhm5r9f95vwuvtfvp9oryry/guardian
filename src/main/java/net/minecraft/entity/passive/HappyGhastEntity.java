@@ -319,7 +319,7 @@ public class HappyGhastEntity extends AnimalEntity {
     @Nullable
     @Override
     public LivingEntity getControllingPassenger() {
-        return this.isWearingBodyArmor() && !this.isAiDisabled() && !this.shouldStayStill() && this.getFirstPassenger() instanceof PlayerEntity playerEntity
+        return this.isWearingBodyArmor() && !this.shouldStayStill() && this.getFirstPassenger() instanceof PlayerEntity playerEntity
             ? playerEntity
             : super.getControllingPassenger();
     }
@@ -545,12 +545,14 @@ public class HappyGhastEntity extends AnimalEntity {
 
     @Override
     public boolean isCollidable(@Nullable Entity entity) {
-        if (this.isBaby() || !this.isAlive()) {
-            return false;
-        } else if (this.getWorld().isClient() && entity instanceof PlayerEntity) {
-            return entity.getPos().y >= this.getBoundingBox().maxY;
+        if (!this.isBaby() && this.isAlive()) {
+            if (this.getWorld().isClient() && entity instanceof PlayerEntity && entity.getPos().y >= this.getBoundingBox().maxY) {
+                return true;
+            } else {
+                return this.hasPassengers() && entity instanceof HappyGhastEntity ? true : this.shouldStayStill();
+            }
         } else {
-            return this.hasPassengers() && entity instanceof HappyGhastEntity ? true : this.shouldStayStill();
+            return false;
         }
     }
 

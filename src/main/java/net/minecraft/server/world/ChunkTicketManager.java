@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.datafixer.DataFixTypes;
@@ -253,33 +254,40 @@ public class ChunkTicketManager extends PersistentState {
         return chunkTicket == null ? "no_ticket" : chunkTicket.toString();
     }
 
-    public void tick() {
-        this.removeTicketsIf(ticket -> {
-            ticket.tick();
-            return ticket.isExpired();
+    public void tick(ServerChunkLoadingManager serverChunkLoadingManager) {
+        this.removeTicketsIf((long_, chunkTicket) -> {
+            ChunkHolder chunkHolder = serverChunkLoadingManager.getCurrentChunkHolder(long_);
+            boolean bl = chunkHolder != null && !chunkHolder.isSavable() && chunkTicket.getType().isForSimulation();
+            if (bl) {
+                return false;
+            }
+
+            chunkTicket.tick();
+            return chunkTicket.isExpired();
         }, null);
         this.markDirty();
     }
 
     public void shutdown() {
-        this.removeTicketsIf(ticket -> ticket.getType() != ChunkTicketType.UNKNOWN, this.savedTickets);
+        this.removeTicketsIf((long_, chunkTicket) -> chunkTicket.getType() != ChunkTicketType.UNKNOWN, this.savedTickets);
     }
 
-    public void removeTicketsIf(Predicate<ChunkTicket> predicate, @Nullable Long2ObjectOpenHashMap<List<ChunkTicket>> transferTo) {
+    public void removeTicketsIf(BiPredicate<Long, ChunkTicket> biPredicate, @Nullable Long2ObjectOpenHashMap<List<ChunkTicket>> transferTo) {
         ObjectIterator<Entry<List<ChunkTicket>>> objectIterator = this.tickets.long2ObjectEntrySet().fastIterator();
         boolean bl = false;
 
         while (objectIterator.hasNext()) {
             Entry<List<ChunkTicket>> entry = objectIterator.next();
             Iterator<ChunkTicket> iterator = entry.getValue().iterator();
+            long l = entry.getLongKey();
             boolean bl2 = false;
             boolean bl3 = false;
 
             while (iterator.hasNext()) {
                 ChunkTicket chunkTicket = iterator.next();
-                if (predicate.test(chunkTicket)) {
+                if (biPredicate.test(l, chunkTicket)) {
                     if (transferTo != null) {
-                        List<ChunkTicket> list = transferTo.computeIfAbsent(entry.getLongKey(), pos -> new ObjectArrayList<>(entry.getValue().size()));
+                        List<ChunkTicket> list = transferTo.computeIfAbsent(l, pos -> new ObjectArrayList<>(entry.getValue().size()));
                         list.add(chunkTicket);
                     }
 
@@ -300,11 +308,11 @@ public class ChunkTicketManager extends PersistentState {
 
             if (bl3 || bl2) {
                 if (bl3 && this.loadingLevelUpdater != null) {
-                    this.loadingLevelUpdater.update(entry.getLongKey(), getLevel(entry.getValue(), false), false);
+                    this.loadingLevelUpdater.update(l, getLevel(entry.getValue(), false), false);
                 }
 
                 if (bl2 && this.simulationLevelUpdater != null) {
-                    this.simulationLevelUpdater.update(entry.getLongKey(), getLevel(entry.getValue(), true), false);
+                    this.simulationLevelUpdater.update(l, getLevel(entry.getValue(), true), false);
                 }
 
                 this.markDirty();

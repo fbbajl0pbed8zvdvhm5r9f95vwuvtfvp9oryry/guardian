@@ -11,8 +11,8 @@ import net.minecraft.registry.tag.TagKey;
 public interface ProvidedTagBuilder<E, T> {
     ProvidedTagBuilder<E, T> add(E value);
 
-    default ProvidedTagBuilder<E, T> add(E... valeus) {
-        return this.add(Arrays.stream(valeus));
+    default ProvidedTagBuilder<E, T> add(E... values) {
+        return this.add(Arrays.stream(values));
     }
 
     default ProvidedTagBuilder<E, T> add(Collection<E> values) {

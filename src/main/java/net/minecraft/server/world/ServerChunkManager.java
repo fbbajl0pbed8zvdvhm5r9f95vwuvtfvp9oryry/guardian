@@ -332,7 +332,7 @@ public class ServerChunkManager extends ChunkManager {
         Profiler profiler = Profilers.get();
         profiler.push("purge");
         if (this.world.getTickManager().shouldTick() || !tickChunks) {
-            this.ticketManager.tick();
+            this.ticketManager.tick(this.chunkLoadingManager);
         }
 
         this.updateChunks();

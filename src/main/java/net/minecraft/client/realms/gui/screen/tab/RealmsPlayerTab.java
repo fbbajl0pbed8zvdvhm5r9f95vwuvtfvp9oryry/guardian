@@ -17,11 +17,9 @@ import net.minecraft.client.gui.widget.ElementListWidget;
 import net.minecraft.client.gui.widget.GridWidget;
 import net.minecraft.client.gui.widget.Positioner;
 import net.minecraft.client.gui.widget.TextIconButtonWidget;
-import net.minecraft.client.realms.RealmsClient;
 import net.minecraft.client.realms.dto.Ops;
 import net.minecraft.client.realms.dto.PlayerInfo;
 import net.minecraft.client.realms.dto.RealmsServer;
-import net.minecraft.client.realms.exception.RealmsServiceException;
 import net.minecraft.client.realms.gui.screen.RealmsConfigureWorldScreen;
 import net.minecraft.client.realms.gui.screen.RealmsConfirmScreen;
 import net.minecraft.client.realms.gui.screen.RealmsInviteScreen;
@@ -168,52 +166,50 @@ class RealmsPlayerTab extends GridScreenTab implements RealmsUpdatableTab {
         }
 
         private void op(int index) {
-            RealmsClient realmsClient = RealmsClient.create();
             UUID uUID = RealmsPlayerTab.this.serverData.players.get(index).getUuid();
-
-            try {
-                this.setOps(realmsClient.op(RealmsPlayerTab.this.serverData.id, uUID));
-            } catch (RealmsServiceException realmsServiceException) {
-                RealmsPlayerTab.LOGGER.error("Couldn't op the user", realmsServiceException);
-            }
-
-            this.refreshOpButtonsVisibility();
-            this.setFocused(this.deopButton);
+            RealmsUtil.<Ops>method_72217(
+                    realmsClient -> realmsClient.op(RealmsPlayerTab.this.serverData.id, uUID),
+                    realmsServiceException -> RealmsPlayerTab.LOGGER.error("Couldn't op the user", realmsServiceException)
+                )
+                .thenAcceptAsync(ops -> {
+                    this.setOps(ops);
+                    this.refreshOpButtonsVisibility();
+                    this.setFocused(this.deopButton);
+                }, RealmsPlayerTab.this.client);
         }
 
         private void deop(int index) {
-            RealmsClient realmsClient = RealmsClient.create();
             UUID uUID = RealmsPlayerTab.this.serverData.players.get(index).getUuid();
-
-            try {
-                this.setOps(realmsClient.deop(RealmsPlayerTab.this.serverData.id, uUID));
-            } catch (RealmsServiceException realmsServiceException) {
-                RealmsPlayerTab.LOGGER.error("Couldn't deop the user", realmsServiceException);
-            }
-
-            this.refreshOpButtonsVisibility();
-            this.setFocused(this.opButton);
+            RealmsUtil.<Ops>method_72217(
+                    realmsClient -> realmsClient.deop(RealmsPlayerTab.this.serverData.id, uUID),
+                    realmsServiceException -> RealmsPlayerTab.LOGGER.error("Couldn't deop the user", realmsServiceException)
+                )
+                .thenAcceptAsync(ops -> {
+                    this.setOps(ops);
+                    this.refreshOpButtonsVisibility();
+                    this.setFocused(this.opButton);
+                }, RealmsPlayerTab.this.client);
         }
 
         private void uninvite(int index) {
             if (index >= 0 && index < RealmsPlayerTab.this.serverData.players.size()) {
                 PlayerInfo playerInfo = RealmsPlayerTab.this.serverData.players.get(index);
-                RealmsConfirmScreen realmsConfirmScreen = new RealmsConfirmScreen(confirmed -> {
-                    if (confirmed) {
-                        RealmsClient realmsClient = RealmsClient.create();
-
-                        try {
-                            realmsClient.uninvite(RealmsPlayerTab.this.serverData.id, playerInfo.getUuid());
-                        } catch (RealmsServiceException realmsServiceException) {
-                            RealmsPlayerTab.LOGGER.error("Couldn't uninvite user", realmsServiceException);
+                RealmsConfirmScreen realmsConfirmScreen = new RealmsConfirmScreen(
+                    confirmed -> {
+                        if (confirmed) {
+                            RealmsUtil.method_72216(
+                                realmsClient -> realmsClient.uninvite(RealmsPlayerTab.this.serverData.id, playerInfo.getUuid()),
+                                realmsServiceException -> RealmsPlayerTab.LOGGER.error("Couldn't uninvite user", realmsServiceException)
+                            );
+                            RealmsPlayerTab.this.serverData.players.remove(index);
+                            RealmsPlayerTab.this.update(RealmsPlayerTab.this.serverData);
                         }
 
-                        RealmsPlayerTab.this.serverData.players.remove(index);
-                        RealmsPlayerTab.this.update(RealmsPlayerTab.this.serverData);
-                    }
-
-                    RealmsPlayerTab.this.client.setScreen(RealmsPlayerTab.this.screen);
-                }, RealmsPlayerTab.QUESTION_TEXT, Text.translatable("mco.configure.world.uninvite.player", playerInfo.getName()));
+                        RealmsPlayerTab.this.client.setScreen(RealmsPlayerTab.this.screen);
+                    },
+                    RealmsPlayerTab.QUESTION_TEXT,
+                    Text.translatable("mco.configure.world.uninvite.player", playerInfo.getName())
+                );
                 RealmsPlayerTab.this.client.setScreen(realmsConfirmScreen);
             }
         }

@@ -262,7 +262,7 @@ public class ServerChunkLoadingManager extends VersionedChunkStorage implements 
     }
 
     @Nullable
-    protected ChunkHolder getCurrentChunkHolder(long pos) {
+    public ChunkHolder getCurrentChunkHolder(long pos) {
         return this.currentChunkHolders.get(pos);
     }
 

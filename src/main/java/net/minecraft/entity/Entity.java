@@ -1461,10 +1461,9 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
             LongSet longSet = this.collidedBlockPositions;
 
             for (Entity.QueuedCollisionCheck queuedCollisionCheck : queuedCollisionChecks) {
-                if (queuedCollisionCheck.axisIndependant) {
-                    Vec3d vec3d = queuedCollisionCheck.from;
-                    Vec3d vec3d2 = queuedCollisionCheck.to().subtract(queuedCollisionCheck.from());
-
+                Vec3d vec3d = queuedCollisionCheck.from;
+                Vec3d vec3d2 = queuedCollisionCheck.to().subtract(queuedCollisionCheck.from());
+                if (queuedCollisionCheck.axisIndependant && vec3d2.lengthSquared() > 0.0) {
                     for (Direction.Axis axis : getAxisCheckOrder(vec3d2)) {
                         double d = vec3d2.getComponentAlongAxis(axis);
                         if (d != 0.0) {

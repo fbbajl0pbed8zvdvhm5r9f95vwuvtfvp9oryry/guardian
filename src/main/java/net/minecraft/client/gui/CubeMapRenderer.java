@@ -74,7 +74,7 @@ public class CubeMapRenderer implements AutoCloseable {
     }
 
     private static GpuBuffer upload() {
-        try (BufferAllocator bufferAllocator = new BufferAllocator(VertexFormats.POSITION_TEXTURE.getVertexSize() * 4)) {
+        try (BufferAllocator bufferAllocator = BufferAllocator.method_72201(VertexFormats.POSITION.getVertexSize() * 4 * 6)) {
             BufferBuilder bufferBuilder = new BufferBuilder(bufferAllocator, VertexFormat.DrawMode.QUADS, VertexFormats.POSITION);
             bufferBuilder.vertex(-1.0F, -1.0F, 1.0F);
             bufferBuilder.vertex(-1.0F, 1.0F, 1.0F);

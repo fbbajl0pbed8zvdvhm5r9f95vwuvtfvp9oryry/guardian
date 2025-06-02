@@ -218,7 +218,7 @@ public class RenderSystem {
         apiDescription = getDevice().getImplementationInformation();
         dynamicUniforms = new DynamicUniforms();
 
-        try (BufferAllocator bufferAllocator = new BufferAllocator(VertexFormats.POSITION.getVertexSize() * 4)) {
+        try (BufferAllocator bufferAllocator = BufferAllocator.method_72201(VertexFormats.POSITION.getVertexSize() * 4)) {
             BufferBuilder bufferBuilder = new BufferBuilder(bufferAllocator, VertexFormat.DrawMode.QUADS, VertexFormats.POSITION);
             bufferBuilder.vertex(0.0F, 0.0F, 0.0F);
             bufferBuilder.vertex(1.0F, 0.0F, 0.0F);

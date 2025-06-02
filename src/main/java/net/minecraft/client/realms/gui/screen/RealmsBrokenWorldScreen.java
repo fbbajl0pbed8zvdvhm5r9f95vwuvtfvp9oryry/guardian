@@ -23,6 +23,7 @@ import net.minecraft.client.realms.gui.RealmsWorldSlotButton;
 import net.minecraft.client.realms.task.OpenServerTask;
 import net.minecraft.client.realms.task.SwitchSlotTask;
 import net.minecraft.client.realms.util.RealmsTextureManager;
+import net.minecraft.client.realms.util.RealmsUtil;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.text.Texts;
@@ -157,18 +158,18 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
         return this.left_x + (i - 1) * 110;
     }
 
-    private void fetchServerData(long worldId) {
-        new Thread(() -> {
-            RealmsClient realmsClient = RealmsClient.create();
+    public Screen method_72203(RealmsServiceException realmsServiceException) {
+        return new RealmsGenericErrorScreen(realmsServiceException, this.parent);
+    }
 
-            try {
-                this.serverData = realmsClient.getOwnWorld(worldId);
+    private void fetchServerData(long worldId) {
+        RealmsUtil.<RealmsServer>method_72217(
+                realmsClient -> realmsClient.getOwnWorld(worldId), RealmsUtil.method_72221(this::method_72203, "Couldn't get own world")
+            )
+            .thenAcceptAsync(realmsServer -> {
+                this.serverData = realmsServer;
                 this.addButtons();
-            } catch (RealmsServiceException realmsServiceException) {
-                LOGGER.error("Couldn't get own world", realmsServiceException);
-                this.client.setScreen(new RealmsGenericErrorScreen(realmsServiceException, this.parent));
-            }
-        }).start();
+            }, this.client);
     }
 
     public void play() {
@@ -187,7 +188,7 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
                             this.client.execute(() -> RealmsMainScreen.play(realmsServer, this));
                         } catch (RealmsServiceException realmsServiceException) {
                             LOGGER.error("Couldn't get own world", realmsServiceException);
-                            this.client.execute(() -> this.client.setScreen(this.parent));
+                            this.client.execute(() -> this.client.setScreen(this.method_72203(realmsServiceException)));
                         }
                     }
                 }

@@ -41,10 +41,10 @@ import net.minecraft.client.realms.gui.screen.tab.RealmsUpdatableTab;
 import net.minecraft.client.realms.gui.screen.tab.RealmsWorldsTab;
 import net.minecraft.client.realms.task.CloseServerTask;
 import net.minecraft.client.realms.task.OpenServerTask;
+import net.minecraft.client.realms.util.RealmsUtil;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.StringHelper;
-import net.minecraft.util.Util;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -142,6 +142,10 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
         return this.parent;
     }
 
+    public Screen method_72205(RealmsServiceException realmsServiceException) {
+        return new RealmsGenericErrorScreen(realmsServiceException, this.parent);
+    }
+
     @Override
     public void refreshWidgetPositions() {
         if (this.tabNavigation != null) {
@@ -198,37 +202,21 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     }
 
     public void fetchRegionDataList() {
-        Util.getDownloadWorkerExecutor().execute(() -> {
-            RealmsClient realmsClient = RealmsClient.create();
-
-            try {
-                RealmsRegionDataList realmsRegionDataList = realmsClient.getRegionDataList();
-                this.client.execute(() -> {
-                    this.regionDataList = realmsRegionDataList;
-                    this.refresh();
-                });
-            } catch (RealmsServiceException realmsServiceException) {
-                LOGGER.error("Couldn't get realms region data", realmsServiceException);
-                this.client.execute(() -> this.client.setScreen(new RealmsGenericErrorScreen(realmsServiceException, this.parent)));
-            }
-        });
+        RealmsUtil.method_72217(RealmsClient::getRegionDataList, RealmsUtil.method_72221(this::method_72205, "Couldn't get realms region data"))
+            .thenAcceptAsync(realmsRegionDataList -> {
+                this.regionDataList = realmsRegionDataList;
+                this.refresh();
+            }, this.client);
     }
 
     public void fetchServerData(long worldId) {
-        Util.getDownloadWorkerExecutor().execute(() -> {
-            RealmsClient realmsClient = RealmsClient.create();
-
-            try {
-                RealmsServer realmsServer = realmsClient.getOwnWorld(worldId);
-                this.client.execute(() -> {
-                    this.server = realmsServer;
-                    this.refresh();
-                });
-            } catch (RealmsServiceException realmsServiceException) {
-                LOGGER.error("Couldn't get own world", realmsServiceException);
-                this.client.execute(() -> this.client.setScreen(new RealmsGenericErrorScreen(realmsServiceException, this.parent)));
-            }
-        });
+        RealmsUtil.<RealmsServer>method_72217(
+                realmsClient -> realmsClient.getOwnWorld(worldId), RealmsUtil.method_72221(this::method_72205, "Couldn't get own world")
+            )
+            .thenAcceptAsync(realmsServer -> {
+                this.server = realmsServer;
+                this.refresh();
+            }, this.client);
     }
 
     private void refresh() {

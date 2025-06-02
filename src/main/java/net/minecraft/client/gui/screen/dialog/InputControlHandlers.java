@@ -5,6 +5,7 @@ import com.mojang.serialization.MapCodec;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -26,6 +27,7 @@ import net.minecraft.dialog.input.TextInputControl;
 import net.minecraft.nbt.NbtByte;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtFloat;
+import net.minecraft.nbt.NbtString;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import org.slf4j.Logger;
@@ -169,29 +171,39 @@ public class InputControlHandlers {
         public void addControl(TextInputControl textInputControl, Screen screen, InputControlHandler.Output output) {
             TextRenderer textRenderer = screen.getTextRenderer();
             Widget widget;
-            DialogAction.ValueGetter valueGetter;
+            final Supplier<String> supplier;
             if (textInputControl.multiline().isPresent()) {
                 TextInputControl.Multiline multiline = textInputControl.multiline().get();
                 int i = multiline.height().orElseGet(() -> {
                     int ix = multiline.maxLines().orElse(4);
-                    return 9 * ix + 8;
+                    return Math.min(9 * ix + 8, 512);
                 });
                 EditBoxWidget editBoxWidget = EditBoxWidget.builder().build(textRenderer, textInputControl.width(), i, ScreenTexts.EMPTY);
-                editBoxWidget.setText(textInputControl.initial());
                 editBoxWidget.setMaxLength(textInputControl.maxLength());
                 multiline.maxLines().ifPresent(editBoxWidget::setMaxLines);
+                editBoxWidget.setText(textInputControl.initial());
                 widget = editBoxWidget;
-                valueGetter = DialogAction.ValueGetter.of(editBoxWidget::getText);
+                supplier = editBoxWidget::getText;
             } else {
                 TextFieldWidget textFieldWidget = new TextFieldWidget(textRenderer, textInputControl.width(), 20, textInputControl.label());
-                textFieldWidget.setText(textInputControl.initial());
                 textFieldWidget.setMaxLength(textInputControl.maxLength());
+                textFieldWidget.setText(textInputControl.initial());
                 widget = textFieldWidget;
-                valueGetter = DialogAction.ValueGetter.of(textFieldWidget::getText);
+                supplier = textFieldWidget::getText;
             }
 
             Widget widget3 = textInputControl.labelVisible() ? LayoutWidgets.createLabeledWidget(textRenderer, widget, textInputControl.label()) : widget;
-            output.accept(widget3, valueGetter);
+            output.accept(widget3, new DialogAction.ValueGetter() {
+                @Override
+                public String get() {
+                    return NbtString.method_72226(supplier.get());
+                }
+
+                @Override
+                public NbtElement getAsNbt() {
+                    return NbtString.of(supplier.get());
+                }
+            });
         }
     }
 }

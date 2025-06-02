@@ -169,13 +169,24 @@ class RealmsWorldsTab extends GridScreenTab implements RealmsUpdatableTab {
     }
 
     private void switchWorld(int slotId, RealmsServer server) {
-        this.client.setScreen(RealmsPopups.createInfoPopup(this.screen, Text.translatable("mco.configure.world.slot.switch.question.line1"), popup -> {
-            this.screen.stateChanged();
-            this.client.setScreen(new RealmsLongRunningMcoTaskScreen(this.screen.getNewScreen(), new SwitchSlotTask(server.id, slotId, () -> {
-                server.activeSlot = slotId;
-                this.client.execute(() -> this.client.setScreen(this.screen.method_71975(server)));
-            })));
-        }));
+        this.client
+            .setScreen(
+                RealmsPopups.createInfoPopup(
+                    this.screen,
+                    Text.translatable("mco.configure.world.slot.switch.question.line1"),
+                    popup -> {
+                        RealmsConfigureWorldScreen realmsConfigureWorldScreen = this.screen.getNewScreen();
+                        this.screen.stateChanged();
+                        this.client
+                            .setScreen(
+                                new RealmsLongRunningMcoTaskScreen(
+                                    realmsConfigureWorldScreen,
+                                    new SwitchSlotTask(server.id, slotId, () -> this.client.execute(() -> this.client.setScreen(realmsConfigureWorldScreen)))
+                                )
+                            );
+                    }
+                )
+            );
     }
 
     private void createWorld(int slotId, RealmsServer server) {

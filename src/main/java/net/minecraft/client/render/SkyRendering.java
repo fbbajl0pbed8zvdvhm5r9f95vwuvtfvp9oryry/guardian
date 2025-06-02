@@ -48,7 +48,7 @@ public class SkyRendering implements AutoCloseable {
         this.starVertexBuffer = this.createStars();
         this.endSkyVertexBuffer = createEndSky();
 
-        try (BufferAllocator bufferAllocator = new BufferAllocator(10 * VertexFormats.POSITION.getVertexSize())) {
+        try (BufferAllocator bufferAllocator = BufferAllocator.method_72201(10 * VertexFormats.POSITION.getVertexSize())) {
             BufferBuilder bufferBuilder = new BufferBuilder(bufferAllocator, VertexFormat.DrawMode.TRIANGLE_FAN, VertexFormats.POSITION);
             this.createSky(bufferBuilder, 16.0F);
 
@@ -69,7 +69,7 @@ public class SkyRendering implements AutoCloseable {
         Random random = Random.create(10842L);
         float f = 100.0F;
 
-        try (BufferAllocator bufferAllocator = new BufferAllocator(VertexFormats.POSITION.getVertexSize() * 1500 * 4)) {
+        try (BufferAllocator bufferAllocator = BufferAllocator.method_72201(VertexFormats.POSITION.getVertexSize() * 1500 * 4)) {
             BufferBuilder bufferBuilder = new BufferBuilder(bufferAllocator, VertexFormat.DrawMode.QUADS, VertexFormats.POSITION);
 
             for (int i = 0; i < 1500; i++) {
@@ -239,7 +239,7 @@ public class SkyRendering implements AutoCloseable {
     }
 
     private static GpuBuffer createEndSky() {
-        try (BufferAllocator bufferAllocator = new BufferAllocator(24 * VertexFormats.POSITION_TEXTURE_COLOR.getVertexSize())) {
+        try (BufferAllocator bufferAllocator = BufferAllocator.method_72201(24 * VertexFormats.POSITION_TEXTURE_COLOR.getVertexSize())) {
             BufferBuilder bufferBuilder = new BufferBuilder(bufferAllocator, VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
 
             for (int i = 0; i < 6; i++) {

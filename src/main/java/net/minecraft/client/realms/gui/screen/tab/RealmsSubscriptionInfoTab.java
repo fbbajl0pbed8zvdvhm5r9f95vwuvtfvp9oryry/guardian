@@ -24,13 +24,12 @@ import net.minecraft.client.realms.dto.Subscription;
 import net.minecraft.client.realms.exception.RealmsServiceException;
 import net.minecraft.client.realms.gui.RealmsPopups;
 import net.minecraft.client.realms.gui.screen.RealmsConfigureWorldScreen;
-import net.minecraft.client.realms.gui.screen.RealmsGenericErrorScreen;
 import net.minecraft.client.realms.gui.screen.RealmsMainScreen;
+import net.minecraft.client.realms.util.RealmsUtil;
 import net.minecraft.screen.ScreenTexts;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Urls;
-import net.minecraft.util.Util;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
@@ -105,18 +104,10 @@ class RealmsSubscriptionInfoTab extends GridScreenTab implements RealmsUpdatable
     }
 
     private void onDeletionConfirmed() {
-        Util.getDownloadWorkerExecutor().execute(() -> {
-            try {
-                RealmsClient realmsClient = RealmsClient.create();
-                realmsClient.deleteWorld(this.serverData.id);
-            } catch (RealmsServiceException realmsServiceException) {
-                LOGGER.error("Couldn't delete world", realmsServiceException);
-                this.client.execute(() -> this.client.setScreen(new RealmsGenericErrorScreen(realmsServiceException, this.screen.getParent())));
-                return;
-            }
-
-            this.client.execute(() -> this.client.setScreen(this.screen.getParent()));
-        });
+        RealmsUtil.method_72216(
+                realmsClient -> realmsClient.deleteWorld(this.serverData.id), RealmsUtil.method_72221(this.screen::method_72205, "Couldn't delete world")
+            )
+            .thenRunAsync(() -> this.client.setScreen(this.screen.getParent()), this.client);
         this.client.setScreen(this.screen);
     }
 
@@ -130,7 +121,7 @@ class RealmsSubscriptionInfoTab extends GridScreenTab implements RealmsUpdatable
             this.type = subscription.type;
         } catch (RealmsServiceException realmsServiceException) {
             LOGGER.error("Couldn't get subscription", realmsServiceException);
-            this.client.setScreen(new RealmsGenericErrorScreen(realmsServiceException, this.screen.getParent()));
+            this.client.setScreen(this.screen.method_72205(realmsServiceException));
         }
     }
 
