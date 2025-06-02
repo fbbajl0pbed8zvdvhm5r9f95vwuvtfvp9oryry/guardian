@@ -30,7 +30,7 @@ public final class ListTag extends AbstractList<Tag> implements CollectionTag {
         private static ListTag loadList(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
             nbtAccounter.accountBytes(36L);
             byte b = dataInput.readByte();
-            int i = dataInput.readInt();
+            int i = readListCount(dataInput);
             if (b == 0 && i > 0) {
                 throw new NbtFormatException("Missing type on ListTag");
             }
@@ -60,7 +60,7 @@ public final class ListTag extends AbstractList<Tag> implements CollectionTag {
         private static StreamTagVisitor.ValueResult parseList(DataInput dataInput, StreamTagVisitor streamTagVisitor, NbtAccounter nbtAccounter) throws IOException {
             nbtAccounter.accountBytes(36L);
             TagType<?> tagType = TagTypes.getType(dataInput.readByte());
-            int i = dataInput.readInt();
+            int i = readListCount(dataInput);
             switch (streamTagVisitor.visitList(tagType, i)) {
                 case HALT:
                     return StreamTagVisitor.ValueResult.HALT;
@@ -105,6 +105,15 @@ public final class ListTag extends AbstractList<Tag> implements CollectionTag {
 
                         j++;
                     }
+            }
+        }
+
+        private static int readListCount(DataInput dataInput) throws IOException {
+            int i = dataInput.readInt();
+            if (i < 0) {
+                throw new NbtFormatException("ListTag length cannot be negative: " + i);
+            } else {
+                return i;
             }
         }
 

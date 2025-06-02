@@ -2,11 +2,9 @@ package com.mojang.realmsclient.gui.screens.configuration;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.logging.LogUtils;
-import com.mojang.realmsclient.client.RealmsClient;
 import com.mojang.realmsclient.dto.Ops;
 import com.mojang.realmsclient.dto.PlayerInfo;
 import com.mojang.realmsclient.dto.RealmsServer;
-import com.mojang.realmsclient.exception.RealmsServiceException;
 import com.mojang.realmsclient.gui.screens.RealmsConfirmScreen;
 import com.mojang.realmsclient.util.RealmsUtil;
 import java.util.List;
@@ -134,52 +132,50 @@ class RealmsPlayersTab extends GridLayoutTab implements RealmsConfigurationTab {
         }
 
         private void op(int i) {
-            RealmsClient realmsClient = RealmsClient.getOrCreate();
             UUID uUID = RealmsPlayersTab.this.serverData.players.get(i).getUuid();
-
-            try {
-                this.updateOps(realmsClient.op(RealmsPlayersTab.this.serverData.id, uUID));
-            } catch (RealmsServiceException realmsServiceException) {
-                RealmsPlayersTab.LOGGER.error("Couldn't op the user", realmsServiceException);
-            }
-
-            this.updateOpButtons();
-            this.setFocused(this.removeOpButton);
+            RealmsUtil.<Ops>supplyAsync(
+                    realmsClient -> realmsClient.op(RealmsPlayersTab.this.serverData.id, uUID),
+                    realmsServiceException -> RealmsPlayersTab.LOGGER.error("Couldn't op the user", realmsServiceException)
+                )
+                .thenAcceptAsync(ops -> {
+                    this.updateOps(ops);
+                    this.updateOpButtons();
+                    this.setFocused(this.removeOpButton);
+                }, RealmsPlayersTab.this.minecraft);
         }
 
         private void deop(int i) {
-            RealmsClient realmsClient = RealmsClient.getOrCreate();
             UUID uUID = RealmsPlayersTab.this.serverData.players.get(i).getUuid();
-
-            try {
-                this.updateOps(realmsClient.deop(RealmsPlayersTab.this.serverData.id, uUID));
-            } catch (RealmsServiceException realmsServiceException) {
-                RealmsPlayersTab.LOGGER.error("Couldn't deop the user", realmsServiceException);
-            }
-
-            this.updateOpButtons();
-            this.setFocused(this.makeOpButton);
+            RealmsUtil.<Ops>supplyAsync(
+                    realmsClient -> realmsClient.deop(RealmsPlayersTab.this.serverData.id, uUID),
+                    realmsServiceException -> RealmsPlayersTab.LOGGER.error("Couldn't deop the user", realmsServiceException)
+                )
+                .thenAcceptAsync(ops -> {
+                    this.updateOps(ops);
+                    this.updateOpButtons();
+                    this.setFocused(this.makeOpButton);
+                }, RealmsPlayersTab.this.minecraft);
         }
 
         private void uninvite(int i) {
             if (i >= 0 && i < RealmsPlayersTab.this.serverData.players.size()) {
                 PlayerInfo playerInfo = RealmsPlayersTab.this.serverData.players.get(i);
-                RealmsConfirmScreen realmsConfirmScreen = new RealmsConfirmScreen(bl -> {
-                    if (bl) {
-                        RealmsClient realmsClient = RealmsClient.getOrCreate();
-
-                        try {
-                            realmsClient.uninvite(RealmsPlayersTab.this.serverData.id, playerInfo.getUuid());
-                        } catch (RealmsServiceException realmsServiceException) {
-                            RealmsPlayersTab.LOGGER.error("Couldn't uninvite user", realmsServiceException);
+                RealmsConfirmScreen realmsConfirmScreen = new RealmsConfirmScreen(
+                    bl -> {
+                        if (bl) {
+                            RealmsUtil.runAsync(
+                                realmsClient -> realmsClient.uninvite(RealmsPlayersTab.this.serverData.id, playerInfo.getUuid()),
+                                realmsServiceException -> RealmsPlayersTab.LOGGER.error("Couldn't uninvite user", realmsServiceException)
+                            );
+                            RealmsPlayersTab.this.serverData.players.remove(i);
+                            RealmsPlayersTab.this.updateData(RealmsPlayersTab.this.serverData);
                         }
 
-                        RealmsPlayersTab.this.serverData.players.remove(i);
-                        RealmsPlayersTab.this.updateData(RealmsPlayersTab.this.serverData);
-                    }
-
-                    RealmsPlayersTab.this.minecraft.setScreen(RealmsPlayersTab.this.configurationScreen);
-                }, RealmsPlayersTab.QUESTION_TITLE, Component.translatable("mco.configure.world.uninvite.player", playerInfo.getName()));
+                        RealmsPlayersTab.this.minecraft.setScreen(RealmsPlayersTab.this.configurationScreen);
+                    },
+                    RealmsPlayersTab.QUESTION_TITLE,
+                    Component.translatable("mco.configure.world.uninvite.player", playerInfo.getName())
+                );
                 RealmsPlayersTab.this.minecraft.setScreen(realmsConfirmScreen);
             }
         }

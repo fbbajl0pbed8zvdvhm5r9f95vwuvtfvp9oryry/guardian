@@ -185,13 +185,16 @@ class RealmsWorldsTab extends GridLayoutTab implements RealmsConfigurationTab {
                     this.configurationScreen,
                     Component.translatable("mco.configure.world.slot.switch.question.line1"),
                     popupScreen -> {
+                        RealmsConfigureWorldScreen realmsConfigureWorldScreen = this.configurationScreen.getNewScreen();
                         this.configurationScreen.stateChanged();
                         this.minecraft
                             .setScreen(
-                                new RealmsLongRunningMcoTaskScreen(this.configurationScreen.getNewScreen(), new SwitchSlotTask(realmsServer.id, i, () -> {
-                                    realmsServer.activeSlot = i;
-                                    this.minecraft.execute(() -> this.minecraft.setScreen(this.configurationScreen.getNewScreenWithKnownData(realmsServer)));
-                                }))
+                                new RealmsLongRunningMcoTaskScreen(
+                                    realmsConfigureWorldScreen,
+                                    new SwitchSlotTask(
+                                        realmsServer.id, i, () -> this.minecraft.execute(() -> this.minecraft.setScreen(realmsConfigureWorldScreen))
+                                    )
+                                )
                             );
                     }
                 )

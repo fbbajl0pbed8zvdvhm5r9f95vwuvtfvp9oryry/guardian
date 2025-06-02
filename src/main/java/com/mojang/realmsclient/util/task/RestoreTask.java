@@ -3,7 +3,6 @@ package com.mojang.realmsclient.util.task;
 import com.mojang.logging.LogUtils;
 import com.mojang.realmsclient.client.RealmsClient;
 import com.mojang.realmsclient.dto.Backup;
-import com.mojang.realmsclient.dto.RealmsServer;
 import com.mojang.realmsclient.exception.RealmsServiceException;
 import com.mojang.realmsclient.exception.RetryCallException;
 import com.mojang.realmsclient.gui.screens.RealmsGenericErrorScreen;
@@ -18,12 +17,12 @@ public class RestoreTask extends LongRunningTask {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Component TITLE = Component.translatable("mco.backup.restoring");
     private final Backup backup;
-    private final RealmsServer serverData;
+    private final long realmId;
     private final RealmsConfigureWorldScreen lastScreen;
 
-    public RestoreTask(Backup backup, RealmsServer realmsServer, RealmsConfigureWorldScreen realmsConfigureWorldScreen) {
+    public RestoreTask(Backup backup, long l, RealmsConfigureWorldScreen realmsConfigureWorldScreen) {
         this.backup = backup;
-        this.serverData = realmsServer;
+        this.realmId = l;
         this.lastScreen = realmsConfigureWorldScreen;
     }
 
@@ -38,13 +37,13 @@ public class RestoreTask extends LongRunningTask {
                     return;
                 }
 
-                realmsClient.restoreWorld(this.serverData.id, this.backup.backupId);
+                realmsClient.restoreWorld(this.realmId, this.backup.backupId);
                 pause(1L);
                 if (this.aborted()) {
                     return;
                 }
 
-                setScreen(this.lastScreen.getNewScreenWithKnownData(this.serverData));
+                setScreen(this.lastScreen);
                 return;
             } catch (RetryCallException retryCallException) {
                 if (this.aborted()) {
@@ -59,7 +58,7 @@ public class RestoreTask extends LongRunningTask {
                 }
 
                 LOGGER.error("Couldn't restore backup", realmsServiceException);
-                setScreen(new RealmsGenericErrorScreen(realmsServiceException, this.lastScreen.getNewScreen()));
+                setScreen(new RealmsGenericErrorScreen(realmsServiceException, this.lastScreen));
                 return;
             } catch (Exception exception) {
                 if (this.aborted()) {

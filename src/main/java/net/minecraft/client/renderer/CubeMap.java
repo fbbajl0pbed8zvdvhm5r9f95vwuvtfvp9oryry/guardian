@@ -72,7 +72,7 @@ public class CubeMap implements AutoCloseable {
     }
 
     private static GpuBuffer initializeVertices() {
-        try (ByteBufferBuilder byteBufferBuilder = new ByteBufferBuilder(DefaultVertexFormat.POSITION_TEX.getVertexSize() * 4)) {
+        try (ByteBufferBuilder byteBufferBuilder = ByteBufferBuilder.exactlySized(DefaultVertexFormat.POSITION.getVertexSize() * 4 * 6)) {
             BufferBuilder bufferBuilder = new BufferBuilder(byteBufferBuilder, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
             bufferBuilder.addVertex(-1.0F, -1.0F, 1.0F);
             bufferBuilder.addVertex(-1.0F, 1.0F, 1.0F);
