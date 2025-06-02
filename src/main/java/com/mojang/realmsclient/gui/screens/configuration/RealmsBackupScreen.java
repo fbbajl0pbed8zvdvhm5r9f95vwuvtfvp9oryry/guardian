@@ -257,13 +257,16 @@ public class RealmsBackupScreen extends RealmsScreen {
                     RealmsPopups.warningPopupScreen(
                         RealmsBackupScreen.this,
                         component2,
-                        popupScreen -> RealmsBackupScreen.this.minecraft
-                            .setScreen(
-                                new RealmsLongRunningMcoTaskScreen(
-                                    RealmsBackupScreen.this.lastScreen.getNewScreen(),
-                                    new RestoreTask(this.backup, RealmsBackupScreen.this.serverData, RealmsBackupScreen.this.lastScreen)
-                                )
-                            )
+                        popupScreen -> {
+                            RealmsConfigureWorldScreen realmsConfigureWorldScreen = RealmsBackupScreen.this.lastScreen.getNewScreen();
+                            RealmsBackupScreen.this.minecraft
+                                .setScreen(
+                                    new RealmsLongRunningMcoTaskScreen(
+                                        realmsConfigureWorldScreen,
+                                        new RestoreTask(this.backup, RealmsBackupScreen.this.serverData.id, realmsConfigureWorldScreen)
+                                    )
+                                );
+                        }
                     )
                 );
         }

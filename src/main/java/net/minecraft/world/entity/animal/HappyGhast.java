@@ -316,7 +316,7 @@ public class HappyGhast extends Animal {
     @Nullable
     @Override
     public LivingEntity getControllingPassenger() {
-        return this.isWearingBodyArmor() && !this.isNoAi() && !this.isPlayerAboveGhast() && this.getFirstPassenger() instanceof Player player
+        return this.isWearingBodyArmor() && !this.isPlayerAboveGhast() && this.getFirstPassenger() instanceof Player player
             ? player
             : super.getControllingPassenger();
     }
@@ -542,12 +542,14 @@ public class HappyGhast extends Animal {
 
     @Override
     public boolean canBeCollidedWith(@Nullable Entity entity) {
-        if (this.isBaby() || !this.isAlive()) {
-            return false;
-        } else if (this.level().isClientSide() && entity instanceof Player) {
-            return entity.position().y >= this.getBoundingBox().maxY;
+        if (!this.isBaby() && this.isAlive()) {
+            if (this.level().isClientSide() && entity instanceof Player && entity.position().y >= this.getBoundingBox().maxY) {
+                return true;
+            } else {
+                return this.isVehicle() && entity instanceof HappyGhast ? true : this.isPlayerAboveGhast();
+            }
         } else {
-            return this.isVehicle() && entity instanceof HappyGhast ? true : this.isPlayerAboveGhast();
+            return false;
         }
     }
 

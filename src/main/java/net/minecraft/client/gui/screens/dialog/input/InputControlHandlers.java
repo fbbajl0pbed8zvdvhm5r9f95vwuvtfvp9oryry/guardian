@@ -5,6 +5,7 @@ import com.mojang.serialization.MapCodec;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -19,6 +20,7 @@ import net.minecraft.client.gui.layouts.LayoutElement;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.nbt.ByteTag;
 import net.minecraft.nbt.FloatTag;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -163,29 +165,39 @@ public class InputControlHandlers {
         public void addControl(TextInput textInput, Screen screen, InputControlHandler.Output output) {
             Font font = screen.getFont();
             LayoutElement layoutElement;
-            Action.ValueGetter valueGetter;
+            final Supplier<String> supplier;
             if (textInput.multiline().isPresent()) {
                 TextInput.MultilineOptions multilineOptions = textInput.multiline().get();
                 int i = multilineOptions.height().orElseGet(() -> {
                     int ix = multilineOptions.maxLines().orElse(4);
-                    return 9 * ix + 8;
+                    return Math.min(9 * ix + 8, 512);
                 });
                 MultiLineEditBox multiLineEditBox = MultiLineEditBox.builder().build(font, textInput.width(), i, CommonComponents.EMPTY);
-                multiLineEditBox.setValue(textInput.initial());
                 multiLineEditBox.setCharacterLimit(textInput.maxLength());
                 multilineOptions.maxLines().ifPresent(multiLineEditBox::setLineLimit);
+                multiLineEditBox.setValue(textInput.initial());
                 layoutElement = multiLineEditBox;
-                valueGetter = Action.ValueGetter.of(multiLineEditBox::getValue);
+                supplier = multiLineEditBox::getValue;
             } else {
                 EditBox editBox = new EditBox(font, textInput.width(), 20, textInput.label());
-                editBox.setValue(textInput.initial());
                 editBox.setMaxLength(textInput.maxLength());
+                editBox.setValue(textInput.initial());
                 layoutElement = editBox;
-                valueGetter = Action.ValueGetter.of(editBox::getValue);
+                supplier = editBox::getValue;
             }
 
             LayoutElement layoutElement3 = textInput.labelVisible() ? CommonLayouts.labeledElement(font, layoutElement, textInput.label()) : layoutElement;
-            output.accept(layoutElement3, valueGetter);
+            output.accept(layoutElement3, new Action.ValueGetter() {
+                @Override
+                public String asTemplateSubstitution() {
+                    return StringTag.escapeWithoutQuotes(supplier.get());
+                }
+
+                @Override
+                public Tag asTag() {
+                    return StringTag.valueOf(supplier.get());
+                }
+            });
         }
     }
 }

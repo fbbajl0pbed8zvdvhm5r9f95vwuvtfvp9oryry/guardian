@@ -330,7 +330,7 @@ public class ServerChunkCache extends ChunkSource {
         ProfilerFiller profilerFiller = Profiler.get();
         profilerFiller.push("purge");
         if (this.level.tickRateManager().runsNormally() || !bl) {
-            this.ticketStorage.purgeStaleTickets();
+            this.ticketStorage.purgeStaleTickets(this.chunkMap);
         }
 
         this.runDistanceManagerUpdates();

@@ -1119,10 +1119,9 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
             LongSet longSet = this.visitedBlocks;
 
             for (Entity.Movement movement : list) {
-                if (movement.axisIndependant) {
-                    Vec3 vec3 = movement.from;
-                    Vec3 vec32 = movement.to().subtract(movement.from());
-
+                Vec3 vec3 = movement.from;
+                Vec3 vec32 = movement.to().subtract(movement.from());
+                if (movement.axisIndependant && vec32.lengthSqr() > 0.0) {
                     for (Direction.Axis axis : axisStepOrder(vec32)) {
                         double d = vec32.get(axis);
                         if (d != 0.0) {

@@ -46,7 +46,7 @@ public class WorldBorderRenderer {
     private final RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
 
     private void rebuildWorldBorderBuffer(WorldBorder worldBorder, double d, double e, double f, float g, float h, float i) {
-        try (ByteBufferBuilder byteBufferBuilder = new ByteBufferBuilder(DefaultVertexFormat.POSITION_TEX.getVertexSize() * 4)) {
+        try (ByteBufferBuilder byteBufferBuilder = ByteBufferBuilder.exactlySized(DefaultVertexFormat.POSITION_TEX.getVertexSize() * 4 * 4)) {
             double j = worldBorder.getMinX();
             double k = worldBorder.getMaxX();
             double l = worldBorder.getMinZ();

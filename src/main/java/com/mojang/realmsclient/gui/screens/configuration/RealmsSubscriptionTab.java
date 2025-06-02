@@ -6,8 +6,8 @@ import com.mojang.realmsclient.client.RealmsClient;
 import com.mojang.realmsclient.dto.RealmsServer;
 import com.mojang.realmsclient.dto.Subscription;
 import com.mojang.realmsclient.exception.RealmsServiceException;
-import com.mojang.realmsclient.gui.screens.RealmsGenericErrorScreen;
 import com.mojang.realmsclient.gui.screens.RealmsPopups;
+import com.mojang.realmsclient.util.RealmsUtil;
 import java.text.DateFormat;
 import java.util.Calendar;
 import java.util.GregorianCalendar;
@@ -16,7 +16,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.Button;
@@ -107,24 +106,11 @@ class RealmsSubscriptionTab extends GridLayoutTab implements RealmsConfiguration
     }
 
     private void deleteRealm() {
-        Util.nonCriticalIoPool()
-            .execute(
-                () -> {
-                    try {
-                        RealmsClient realmsClient = RealmsClient.getOrCreate();
-                        realmsClient.deleteRealm(this.serverData.id);
-                    } catch (RealmsServiceException realmsServiceException) {
-                        LOGGER.error("Couldn't delete world", realmsServiceException);
-                        this.minecraft
-                            .execute(
-                                () -> this.minecraft.setScreen(new RealmsGenericErrorScreen(realmsServiceException, this.configurationScreen.getLastScreen()))
-                            );
-                        return;
-                    }
-
-                    this.minecraft.execute(() -> this.minecraft.setScreen(this.configurationScreen.getLastScreen()));
-                }
-            );
+        RealmsUtil.runAsync(
+                realmsClient -> realmsClient.deleteRealm(this.serverData.id),
+                RealmsUtil.openScreenAndLogOnFailure(this.configurationScreen::createErrorScreen, "Couldn't delete world")
+            )
+            .thenRunAsync(() -> this.minecraft.setScreen(this.configurationScreen.getLastScreen()), this.minecraft);
         this.minecraft.setScreen(this.configurationScreen);
     }
 
@@ -138,7 +124,7 @@ class RealmsSubscriptionTab extends GridLayoutTab implements RealmsConfiguration
             this.type = subscription.type;
         } catch (RealmsServiceException realmsServiceException) {
             LOGGER.error("Couldn't get subscription", realmsServiceException);
-            this.minecraft.setScreen(new RealmsGenericErrorScreen(realmsServiceException, this.configurationScreen.getLastScreen()));
+            this.minecraft.setScreen(this.configurationScreen.createErrorScreen(realmsServiceException));
         }
     }
 

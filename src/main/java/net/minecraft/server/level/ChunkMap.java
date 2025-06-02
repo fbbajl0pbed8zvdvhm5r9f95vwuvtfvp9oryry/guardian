@@ -252,7 +252,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
     }
 
     @Nullable
-    protected ChunkHolder getUpdatingChunkIfPresent(long l) {
+    public ChunkHolder getUpdatingChunkIfPresent(long l) {
         return this.updatingChunkMap.get(l);
     }
 

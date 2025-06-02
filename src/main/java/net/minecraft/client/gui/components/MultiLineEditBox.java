@@ -114,7 +114,7 @@ public class MultiLineEditBox extends AbstractTextAreaWidget {
                     if (bl3) {
                         String string2 = string.substring(stringView.beginIndex(), k);
                         guiGraphics.drawString(this.font, string2, o, n, this.textColor, this.textShadow);
-                        l = o + this.font.width(string2) - (this.textShadow ? 1 : 0);
+                        l = o + this.font.width(string2);
                         guiGraphics.fill(l, n - 1, l + 1, n + 1 + 9, this.cursorColor);
                         guiGraphics.drawString(this.font, string.substring(k, stringView.endIndex()), l, n, this.textColor, this.textShadow);
                     }

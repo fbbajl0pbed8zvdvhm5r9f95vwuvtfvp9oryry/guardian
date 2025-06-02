@@ -10,6 +10,7 @@ import com.mojang.realmsclient.dto.WorldDownload;
 import com.mojang.realmsclient.exception.RealmsServiceException;
 import com.mojang.realmsclient.gui.RealmsWorldSlotButton;
 import com.mojang.realmsclient.util.RealmsTextureManager;
+import com.mojang.realmsclient.util.RealmsUtil;
 import com.mojang.realmsclient.util.task.OpenServerTask;
 import com.mojang.realmsclient.util.task.SwitchSlotTask;
 import java.util.List;
@@ -162,18 +163,18 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
         return this.leftX + (i - 1) * 110;
     }
 
-    private void fetchServerData(long l) {
-        new Thread(() -> {
-            RealmsClient realmsClient = RealmsClient.getOrCreate();
+    public Screen createErrorScreen(RealmsServiceException realmsServiceException) {
+        return new RealmsGenericErrorScreen(realmsServiceException, this.lastScreen);
+    }
 
-            try {
-                this.serverData = realmsClient.getOwnRealm(l);
+    private void fetchServerData(long l) {
+        RealmsUtil.<RealmsServer>supplyAsync(
+                realmsClient -> realmsClient.getOwnRealm(l), RealmsUtil.openScreenAndLogOnFailure(this::createErrorScreen, "Couldn't get own world")
+            )
+            .thenAcceptAsync(realmsServer -> {
+                this.serverData = realmsServer;
                 this.addButtons();
-            } catch (RealmsServiceException realmsServiceException) {
-                LOGGER.error("Couldn't get own world", realmsServiceException);
-                this.minecraft.setScreen(new RealmsGenericErrorScreen(realmsServiceException, this.lastScreen));
-            }
-        }).start();
+            }, this.minecraft);
     }
 
     public void doSwitchOrReset() {
@@ -192,7 +193,7 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
                             this.minecraft.execute(() -> RealmsMainScreen.play(realmsServer, this));
                         } catch (RealmsServiceException realmsServiceException) {
                             LOGGER.error("Couldn't get own world", realmsServiceException);
-                            this.minecraft.execute(() -> this.minecraft.setScreen(this.lastScreen));
+                            this.minecraft.execute(() -> this.minecraft.setScreen(this.createErrorScreen(realmsServiceException)));
                         }
                     }
                 }

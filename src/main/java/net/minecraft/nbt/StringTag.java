@@ -142,6 +142,34 @@ public record StringTag(String value) implements PrimitiveTag {
         stringBuilder.append(c);
     }
 
+    public static String escapeWithoutQuotes(String string) {
+        StringBuilder stringBuilder = new StringBuilder();
+        escapeWithoutQuotes(string, stringBuilder);
+        return stringBuilder.toString();
+    }
+
+    public static void escapeWithoutQuotes(String string, StringBuilder stringBuilder) {
+        for (int i = 0; i < string.length(); i++) {
+            char c = string.charAt(i);
+            switch (c) {
+                case '"':
+                case '\'':
+                case '\\':
+                    stringBuilder.append('\\');
+                    stringBuilder.append(c);
+                    break;
+                default:
+                    String string2 = SnbtGrammar.escapeControlCharacters(c);
+                    if (string2 != null) {
+                        stringBuilder.append('\\');
+                        stringBuilder.append(string2);
+                    } else {
+                        stringBuilder.append(c);
+                    }
+            }
+        }
+    }
+
     @Override
     public StreamTagVisitor.ValueResult accept(StreamTagVisitor streamTagVisitor) {
         return streamTagVisitor.visit(this.value);

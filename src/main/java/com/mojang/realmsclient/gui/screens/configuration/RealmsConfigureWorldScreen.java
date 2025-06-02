@@ -16,6 +16,7 @@ import com.mojang.realmsclient.dto.ServiceQuality;
 import com.mojang.realmsclient.exception.RealmsServiceException;
 import com.mojang.realmsclient.gui.screens.RealmsGenericErrorScreen;
 import com.mojang.realmsclient.gui.screens.RealmsLongRunningMcoTaskScreen;
+import com.mojang.realmsclient.util.RealmsUtil;
 import com.mojang.realmsclient.util.task.CloseServerTask;
 import com.mojang.realmsclient.util.task.OpenServerTask;
 import java.util.LinkedHashMap;
@@ -25,7 +26,6 @@ import java.util.Objects;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
@@ -143,6 +143,10 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
         return this.lastScreen;
     }
 
+    public Screen createErrorScreen(RealmsServiceException realmsServiceException) {
+        return new RealmsGenericErrorScreen(realmsServiceException, this.lastScreen);
+    }
+
     @Override
     public void repositionElements() {
         if (this.tabNavigationBar != null) {
@@ -199,37 +203,23 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     }
 
     public void fetchRegionData() {
-        Util.nonCriticalIoPool().execute(() -> {
-            RealmsClient realmsClient = RealmsClient.getOrCreate();
-
-            try {
-                PreferredRegionsDto preferredRegionsDto = realmsClient.getPreferredRegionSelections();
-                this.minecraft.execute(() -> {
-                    this.regions = preferredRegionsDto;
-                    this.onRealmsDataFetched();
-                });
-            } catch (RealmsServiceException realmsServiceException) {
-                LOGGER.error("Couldn't get realms region data", realmsServiceException);
-                this.minecraft.execute(() -> this.minecraft.setScreen(new RealmsGenericErrorScreen(realmsServiceException, this.lastScreen)));
-            }
-        });
+        RealmsUtil.supplyAsync(
+                RealmsClient::getPreferredRegionSelections, RealmsUtil.openScreenAndLogOnFailure(this::createErrorScreen, "Couldn't get realms region data")
+            )
+            .thenAcceptAsync(preferredRegionsDto -> {
+                this.regions = preferredRegionsDto;
+                this.onRealmsDataFetched();
+            }, this.minecraft);
     }
 
     public void fetchServerData(long l) {
-        Util.nonCriticalIoPool().execute(() -> {
-            RealmsClient realmsClient = RealmsClient.getOrCreate();
-
-            try {
-                RealmsServer realmsServer = realmsClient.getOwnRealm(l);
-                this.minecraft.execute(() -> {
-                    this.serverData = realmsServer;
-                    this.onRealmsDataFetched();
-                });
-            } catch (RealmsServiceException realmsServiceException) {
-                LOGGER.error("Couldn't get own world", realmsServiceException);
-                this.minecraft.execute(() -> this.minecraft.setScreen(new RealmsGenericErrorScreen(realmsServiceException, this.lastScreen)));
-            }
-        });
+        RealmsUtil.<RealmsServer>supplyAsync(
+                realmsClient -> realmsClient.getOwnRealm(l), RealmsUtil.openScreenAndLogOnFailure(this::createErrorScreen, "Couldn't get own world")
+            )
+            .thenAcceptAsync(realmsServer -> {
+                this.serverData = realmsServer;
+                this.onRealmsDataFetched();
+            }, this.minecraft);
     }
 
     private void onRealmsDataFetched() {

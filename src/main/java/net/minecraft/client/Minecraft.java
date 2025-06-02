@@ -2451,33 +2451,29 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         Music music = Optionull.map(this.screen, Screen::getBackgroundMusic);
         if (music != null) {
             return new MusicInfo(music);
-        }
-
-        if (this.player != null) {
+        } else if (this.player == null) {
+            return new MusicInfo(Musics.MENU);
+        } else {
             Level level = this.player.level();
             if (level.dimension() == Level.END) {
                 return this.gui.getBossOverlay().shouldPlayMusic() ? new MusicInfo(Musics.END_BOSS) : new MusicInfo(Musics.END);
-            }
-
-            Holder<Biome> holder = level.getBiome(this.player.blockPosition());
-            float f = holder.value().getBackgroundMusicVolume();
-            if (!this.musicManager.isPlayingMusic(Musics.UNDER_WATER) && (!this.player.isUnderWater() || !holder.is(BiomeTags.PLAYS_UNDERWATER_MUSIC))) {
-                if (level.dimension() != Level.NETHER && this.player.getAbilities().instabuild && this.player.getAbilities().mayfly) {
-                    return new MusicInfo(Musics.CREATIVE, f);
-                } else {
-                    Optional<WeightedList<Music>> optional = holder.value().getBackgroundMusic();
-                    if (optional.isPresent()) {
-                        Optional<Music> optional2 = optional.get().getRandom(level.random);
-                        return new MusicInfo(optional2.orElse(null), f);
-                    } else {
-                        return new MusicInfo(Musics.GAME, f);
-                    }
-                }
             } else {
-                return new MusicInfo(Musics.UNDER_WATER, f);
+                Holder<Biome> holder = level.getBiome(this.player.blockPosition());
+                Biome biome = holder.value();
+                float f = biome.getBackgroundMusicVolume();
+                Optional<WeightedList<Music>> optional = biome.getBackgroundMusic();
+                if (optional.isPresent()) {
+                    Optional<Music> optional2 = optional.get().getRandom(level.random);
+                    return new MusicInfo(optional2.orElse(null), f);
+                } else if (!this.musicManager.isPlayingMusic(Musics.UNDER_WATER)
+                    && (!this.player.isUnderWater() || !holder.is(BiomeTags.PLAYS_UNDERWATER_MUSIC))) {
+                    return level.dimension() != Level.NETHER && this.player.getAbilities().instabuild && this.player.getAbilities().mayfly
+                        ? new MusicInfo(Musics.CREATIVE, f)
+                        : new MusicInfo(Musics.GAME, f);
+                } else {
+                    return new MusicInfo(Musics.UNDER_WATER, f);
+                }
             }
-        } else {
-            return new MusicInfo(Musics.MENU);
         }
     }
 
