@@ -1,4 +1,4 @@
-package net.minecraft;
+package net.minecraft.client.render;
 
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
@@ -14,26 +14,24 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.gl.RenderPipelines;
-import net.minecraft.client.render.BlockRenderLayer;
-import net.minecraft.client.render.BlockRenderLayerGroup;
 
 @Environment(EnvType.CLIENT)
-public record class_11532(
+public record SectionRenderState(
     EnumMap<BlockRenderLayer, List<RenderPass.RenderObject<GpuBufferSlice[]>>> drawsPerLayer, int maxIndicesRequired, GpuBufferSlice[] dynamicTransforms
 ) {
-    public void method_72170(BlockRenderLayerGroup blockRenderLayerGroup) {
+    public void renderSection(BlockRenderLayerGroup group) {
         RenderSystem.ShapeIndexBuffer shapeIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.DrawMode.QUADS);
         GpuBuffer gpuBuffer = this.maxIndicesRequired == 0 ? null : shapeIndexBuffer.getIndexBuffer(this.maxIndicesRequired);
         VertexFormat.IndexType indexType = this.maxIndicesRequired == 0 ? null : shapeIndexBuffer.getIndexType();
-        BlockRenderLayer[] blockRenderLayers = blockRenderLayerGroup.getLayers();
+        BlockRenderLayer[] blockRenderLayers = group.getLayers();
         MinecraftClient minecraftClient = MinecraftClient.getInstance();
         boolean bl = false;
-        Framebuffer framebuffer = blockRenderLayerGroup.getFramebuffer();
+        Framebuffer framebuffer = group.getFramebuffer();
 
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .createCommandEncoder()
                 .createRenderPass(
-                    () -> "Section layers for " + blockRenderLayerGroup.getName(),
+                    () -> "Section layers for " + group.getName(),
                     framebuffer.getColorAttachmentView(),
                     OptionalInt.empty(),
                     framebuffer.getDepthAttachmentView(),

@@ -164,7 +164,10 @@ public class GameMenuScreen extends Screen {
     public static void disconnect(MinecraftClient client, Text disconnectReason) {
         boolean bl = client.isInSingleplayer();
         ServerInfo serverInfo = client.getCurrentServerEntry();
-        client.world.disconnect(disconnectReason);
+        if (client.world != null) {
+            client.world.disconnect(disconnectReason);
+        }
+
         if (bl) {
             client.disconnectWithSavingScreen();
         } else {

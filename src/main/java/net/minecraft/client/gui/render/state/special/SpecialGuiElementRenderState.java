@@ -9,7 +9,7 @@ import org.joml.Matrix3x2f;
 
 @Environment(EnvType.CLIENT)
 public interface SpecialGuiElementRenderState extends GuiElementRenderState {
-    Matrix3x2f field_60999 = new Matrix3x2f();
+    Matrix3x2f pose = new Matrix3x2f();
 
     int x1();
 
@@ -21,8 +21,8 @@ public interface SpecialGuiElementRenderState extends GuiElementRenderState {
 
     float scale();
 
-    default Matrix3x2f method_72127() {
-        return field_60999;
+    default Matrix3x2f pose() {
+        return pose;
     }
 
     @Nullable

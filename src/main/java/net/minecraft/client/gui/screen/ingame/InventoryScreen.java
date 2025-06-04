@@ -89,7 +89,7 @@ public class InventoryScreen extends RecipeBookScreen<PlayerScreenHandler> {
     }
 
     @Override
-    public boolean shouldHideStatusEffectHud() {
+    public boolean showsStatusEffects() {
         return this.statusEffectsDisplay.shouldHideStatusEffectHud();
     }
 

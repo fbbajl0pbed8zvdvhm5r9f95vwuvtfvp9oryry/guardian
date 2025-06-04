@@ -365,6 +365,14 @@ public class SoundSystem {
                 float i = this.getAdjustedPitch(sound);
                 SoundInstance.AttenuationType attenuationType = sound.getAttenuationType();
                 boolean bl = sound.isRelative();
+                if (!this.listeners.isEmpty()) {
+                    float j = !bl && attenuationType != SoundInstance.AttenuationType.NONE ? g : Float.POSITIVE_INFINITY;
+
+                    for (SoundInstanceListener soundInstanceListener : this.listeners) {
+                        soundInstanceListener.onSoundPlayed(sound, weightedSoundSet, j);
+                    }
+                }
+
                 boolean bl2 = false;
                 if (h == 0.0F) {
                     if (!sound.shouldAlwaysPlay() && soundCategory != SoundCategory.MUSIC) {
@@ -376,14 +384,6 @@ public class SoundSystem {
                 }
 
                 Vec3d vec3d = new Vec3d(sound.getX(), sound.getY(), sound.getZ());
-                if (!this.listeners.isEmpty()) {
-                    float j = !bl && attenuationType != SoundInstance.AttenuationType.NONE ? g : Float.POSITIVE_INFINITY;
-
-                    for (SoundInstanceListener soundInstanceListener : this.listeners) {
-                        soundInstanceListener.onSoundPlayed(sound, weightedSoundSet, j);
-                    }
-                }
-
                 boolean bl3 = shouldRepeatInstantly(sound);
                 boolean bl4 = sound2.isStreamed();
                 CompletableFuture<Channel.SourceManager> completableFuture = this.channel

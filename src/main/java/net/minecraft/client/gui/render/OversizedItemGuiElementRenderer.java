@@ -17,24 +17,24 @@ import net.minecraft.client.util.math.MatrixStack;
 
 @Environment(EnvType.CLIENT)
 public class OversizedItemGuiElementRenderer extends SpecialGuiElementRenderer<OversizedItemGuiElementRenderState> {
-    private boolean field_60989;
+    private boolean oversized;
     @Nullable
-    private Object field_60990;
+    private Object modelKey;
 
     public OversizedItemGuiElementRenderer(VertexConsumerProvider.Immediate immediate) {
         super(immediate);
     }
 
-    public boolean method_72115() {
-        return this.field_60989;
+    public boolean isOversized() {
+        return this.oversized;
     }
 
-    public void method_72116() {
-        this.field_60989 = false;
+    public void clearOversized() {
+        this.oversized = false;
     }
 
-    public void method_72117() {
-        this.field_60990 = null;
+    public void clearModel() {
+        this.modelKey = null;
     }
 
     @Override
@@ -45,14 +45,14 @@ public class OversizedItemGuiElementRenderer extends SpecialGuiElementRenderer<O
     protected void render(OversizedItemGuiElementRenderState oversizedItemGuiElementRenderState, MatrixStack matrixStack) {
         matrixStack.scale(1.0F, -1.0F, -1.0F);
         ItemGuiElementRenderState itemGuiElementRenderState = oversizedItemGuiElementRenderState.guiItemRenderState();
-        ScreenRect screenRect = itemGuiElementRenderState.method_72125();
+        ScreenRect screenRect = itemGuiElementRenderState.oversizedBounds();
         Objects.requireNonNull(screenRect);
         float f = (screenRect.getLeft() + screenRect.getRight()) / 2.0F;
         float g = (screenRect.getTop() + screenRect.getBottom()) / 2.0F;
-        float h = itemGuiElementRenderState.method_72122() + 8.0F;
-        float i = itemGuiElementRenderState.method_72123() + 8.0F;
+        float h = itemGuiElementRenderState.x() + 8.0F;
+        float i = itemGuiElementRenderState.y() + 8.0F;
         matrixStack.translate((h - f) / 16.0F, (g - i) / 16.0F, 0.0F);
-        ItemRenderState itemRenderState = itemGuiElementRenderState.method_72121();
+        ItemRenderState itemRenderState = itemGuiElementRenderState.state();
         boolean bl = !itemRenderState.isSideLit();
         if (bl) {
             MinecraftClient.getInstance().gameRenderer.getDiffuseLighting().setShaderLights(DiffuseLighting.Type.ITEMS_FLAT);
@@ -61,17 +61,17 @@ public class OversizedItemGuiElementRenderer extends SpecialGuiElementRenderer<O
         }
 
         itemRenderState.render(matrixStack, this.vertexConsumers, 15728880, OverlayTexture.DEFAULT_UV);
-        this.field_60990 = itemRenderState.getModelKey();
+        this.modelKey = itemRenderState.getModelKey();
     }
 
-    public void method_72114(OversizedItemGuiElementRenderState oversizedItemGuiElementRenderState, GuiRenderState guiRenderState) {
-        super.method_72114(oversizedItemGuiElementRenderState, guiRenderState);
-        this.field_60989 = true;
+    public void renderElement(OversizedItemGuiElementRenderState oversizedItemGuiElementRenderState, GuiRenderState guiRenderState) {
+        super.renderElement(oversizedItemGuiElementRenderState, guiRenderState);
+        this.oversized = true;
     }
 
-    public boolean method_72113(OversizedItemGuiElementRenderState oversizedItemGuiElementRenderState) {
-        ItemRenderState itemRenderState = oversizedItemGuiElementRenderState.guiItemRenderState().method_72121();
-        return !itemRenderState.isAnimated() && itemRenderState.getModelKey().equals(this.field_60990);
+    public boolean shouldBypassScaling(OversizedItemGuiElementRenderState oversizedItemGuiElementRenderState) {
+        ItemRenderState itemRenderState = oversizedItemGuiElementRenderState.guiItemRenderState().state();
+        return !itemRenderState.isAnimated() && itemRenderState.getModelKey().equals(this.modelKey);
     }
 
     @Override

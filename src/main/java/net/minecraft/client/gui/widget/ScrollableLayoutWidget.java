@@ -19,6 +19,7 @@ import net.minecraft.screen.ScreenTexts;
 @Environment(EnvType.CLIENT)
 public class ScrollableLayoutWidget implements LayoutWidget {
     private static final int field_60715 = 4;
+    private static final int field_61059 = 10;
     final LayoutWidget layout;
     private final ScrollableLayoutWidget.Container container;
     private int width;
@@ -43,8 +44,8 @@ public class ScrollableLayoutWidget implements LayoutWidget {
     @Override
     public void refreshPositions() {
         this.layout.refreshPositions();
-        int i = this.layout.getWidth() + 6 + 4;
-        this.container.setWidth(Math.max(i, this.width));
+        int i = this.layout.getWidth();
+        this.container.setWidth(Math.max(i + 20, this.width));
         this.container.setHeight(Math.min(this.layout.getHeight(), this.height));
         this.container.refreshScroll();
     }
@@ -145,7 +146,7 @@ public class ScrollableLayoutWidget implements LayoutWidget {
         @Override
         public void setX(int x) {
             super.setX(x);
-            ScrollableLayoutWidget.this.layout.setX(x);
+            ScrollableLayoutWidget.this.layout.setX(x + 10);
         }
 
         @Override

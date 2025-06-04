@@ -16,14 +16,14 @@ public record OversizedItemGuiElementRenderState(ItemGuiElementRenderState guiIt
     }
 
     @Override
-    public Matrix3x2f method_72127() {
-        return this.guiItemRenderState.method_72120();
+    public Matrix3x2f pose() {
+        return this.guiItemRenderState.pose();
     }
 
     @Nullable
     @Override
     public ScreenRect scissorArea() {
-        return this.guiItemRenderState.method_72124();
+        return this.guiItemRenderState.scissorArea();
     }
 
     @Nullable

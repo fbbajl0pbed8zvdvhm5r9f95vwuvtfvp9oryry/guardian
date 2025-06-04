@@ -26,7 +26,6 @@ import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.DisconnectedScreen;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.realms.gui.screen.DisconnectedRealmsScreen;
 import net.minecraft.network.ClientConnection;
 import net.minecraft.network.DisconnectionInfo;
 import net.minecraft.network.PacketCallbacks;
@@ -208,7 +207,7 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketListener {
     public void onDisconnected(DisconnectionInfo info) {
         Text text = this.hasCookies ? ScreenTexts.CONNECT_FAILED_TRANSFER : ScreenTexts.CONNECT_FAILED;
         if (this.serverInfo != null && this.serverInfo.isRealm()) {
-            this.client.setScreen(new DisconnectedRealmsScreen(this.parentScreen, text, info.reason()));
+            this.client.setScreen(new DisconnectedScreen(this.parentScreen, text, info.reason(), ScreenTexts.BACK));
         } else {
             this.client.setScreen(new DisconnectedScreen(this.parentScreen, text, info));
         }

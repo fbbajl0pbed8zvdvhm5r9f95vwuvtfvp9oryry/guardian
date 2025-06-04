@@ -22,9 +22,9 @@ public record BookModelGuiElementRenderState(
     @Nullable ScreenRect bounds
 ) implements SpecialGuiElementRenderState {
     public BookModelGuiElementRenderState(
-        BookModel bookModel, Identifier identifier, float f, float g, int i, int j, int k, int l, float h, @Nullable ScreenRect screenRect
+        BookModel model, Identifier texture, float open, float flip, int x1, int y1, int x2, int y2, float scale, @Nullable ScreenRect scissorArea
     ) {
-        this(bookModel, identifier, f, g, i, j, k, l, h, screenRect, SpecialGuiElementRenderState.createBounds(i, j, k, l, screenRect));
+        this(model, texture, open, flip, x1, y1, x2, y2, scale, scissorArea, SpecialGuiElementRenderState.createBounds(x1, y1, x2, y2, scissorArea));
     }
 }
 

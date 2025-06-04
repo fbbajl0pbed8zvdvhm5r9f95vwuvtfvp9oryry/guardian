@@ -54,7 +54,7 @@ public class OminousBannerRarityFix extends DataFix {
                     ? typedx.updateTyped(
                             opticFinder2,
                             typedxx -> typedxx.set(
-                                opticFinder3, Pair.of(TypeReferences.TEXT_COMPONENT.typeName(), TextFixes.method_66041("block.minecraft.ominous_banner"))
+                                opticFinder3, Pair.of(TypeReferences.TEXT_COMPONENT.typeName(), TextFixes.translate("block.minecraft.ominous_banner"))
                             )
                         )
                         .update(DSL.remainderFinder(), dynamic -> dynamic.set("minecraft:rarity", dynamic.createString("uncommon")))

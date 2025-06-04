@@ -8,11 +8,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.QuickPlayLogger;
+import net.minecraft.client.gui.screen.DisconnectedScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.network.ClientLoginNetworkHandler;
 import net.minecraft.client.network.ServerAddress;
 import net.minecraft.client.realms.dto.RealmsServer;
-import net.minecraft.client.realms.gui.screen.DisconnectedRealmsScreen;
 import net.minecraft.client.resource.server.ServerResourcePackManager;
 import net.minecraft.client.session.report.ReporterEnvironment;
 import net.minecraft.network.ClientConnection;
@@ -100,10 +100,13 @@ public class RealmsConnection {
                             stringx = stringx.replaceAll(string2, "");
                         }
 
-                        DisconnectedRealmsScreen disconnectedRealmsScreen = new DisconnectedRealmsScreen(
-                            RealmsConnection.this.onlineScreen, ScreenTexts.CONNECT_FAILED, Text.translatable("disconnect.genericReason", stringx)
+                        DisconnectedScreen disconnectedScreen = new DisconnectedScreen(
+                            RealmsConnection.this.onlineScreen,
+                            Text.translatable("mco.connect.failed"),
+                            Text.translatable("disconnect.genericReason", stringx),
+                            ScreenTexts.BACK
                         );
-                        minecraftClient.execute(() -> minecraftClient.setScreen(disconnectedRealmsScreen));
+                        minecraftClient.execute(() -> minecraftClient.setScreen(disconnectedScreen));
                     }
                 }
             })

@@ -18,6 +18,7 @@ import net.minecraft.client.gui.hud.bar.Bar;
 import net.minecraft.client.gui.hud.bar.ExperienceBar;
 import net.minecraft.client.gui.hud.bar.JumpBar;
 import net.minecraft.client.gui.hud.bar.LocatorBar;
+import net.minecraft.client.gui.screen.DownloadingTerrainScreen;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.option.AttackIndicator;
 import net.minecraft.client.option.GameOptions;
@@ -173,7 +174,7 @@ public class InGameHud {
     private int lastBurstBubble;
     private float autosaveIndicatorAlpha;
     private float lastAutosaveIndicatorAlpha;
-    private Pair<InGameHud.BarType, Bar> EMPTY_BAR = Pair.of(InGameHud.BarType.EMPTY, Bar.EMPTY);
+    private Pair<InGameHud.BarType, Bar> currentBar = Pair.of(InGameHud.BarType.EMPTY, Bar.EMPTY);
     private final Map<InGameHud.BarType, Supplier<Bar>> bars;
     private float spyglassScale;
 
@@ -205,25 +206,27 @@ public class InGameHud {
     }
 
     public void render(DrawContext context, RenderTickCounter tickCounter) {
-        if (!this.client.options.hudHidden) {
-            this.renderMiscOverlays(context, tickCounter);
-            this.renderCrosshair(context, tickCounter);
-            context.createNewRootLayer();
-            this.renderMainHud(context, tickCounter);
-            this.renderStatusEffectOverlay(context, tickCounter);
-            this.renderBossBarHud(context, tickCounter);
-        }
+        if (this.client.currentScreen == null || !(this.client.currentScreen instanceof DownloadingTerrainScreen)) {
+            if (!this.client.options.hudHidden) {
+                this.renderMiscOverlays(context, tickCounter);
+                this.renderCrosshair(context, tickCounter);
+                context.createNewRootLayer();
+                this.renderMainHud(context, tickCounter);
+                this.renderStatusEffectOverlay(context, tickCounter);
+                this.renderBossBarHud(context, tickCounter);
+            }
 
-        this.renderSleepOverlay(context, tickCounter);
-        if (!this.client.options.hudHidden) {
-            this.renderDemoTimer(context, tickCounter);
-            this.renderDebugHud(context, tickCounter);
-            this.renderScoreboardSidebar(context, tickCounter);
-            this.renderOverlayMessage(context, tickCounter);
-            this.renderTitleAndSubtitle(context, tickCounter);
-            this.renderChat(context, tickCounter);
-            this.renderPlayerList(context, tickCounter);
-            this.renderSubtitlesHud(context, tickCounter);
+            this.renderSleepOverlay(context, tickCounter);
+            if (!this.client.options.hudHidden) {
+                this.renderDemoTimer(context, tickCounter);
+                this.renderDebugHud(context, tickCounter);
+                this.renderScoreboardSidebar(context, tickCounter);
+                this.renderOverlayMessage(context, tickCounter);
+                this.renderTitleAndSubtitle(context, tickCounter);
+                this.renderChat(context, tickCounter);
+                this.renderPlayerList(context, tickCounter);
+                this.renderSubtitlesHud(context, tickCounter);
+            }
         }
     }
 
@@ -477,7 +480,7 @@ public class InGameHud {
 
     private void renderStatusEffectOverlay(DrawContext context, RenderTickCounter tickCounter) {
         Collection<StatusEffectInstance> collection = this.client.player.getStatusEffects();
-        if (!collection.isEmpty() && (this.client.currentScreen == null || !this.client.currentScreen.shouldHideStatusEffectHud())) {
+        if (!collection.isEmpty() && (this.client.currentScreen == null || !this.client.currentScreen.showsStatusEffects())) {
             int i = 0;
             int j = 0;
 
@@ -536,16 +539,16 @@ public class InGameHud {
 
         this.renderMountHealth(context);
         InGameHud.BarType barType = this.getCurrentBarType();
-        if (barType != this.EMPTY_BAR.getKey()) {
-            this.EMPTY_BAR = Pair.of(barType, this.bars.get(barType).get());
+        if (barType != this.currentBar.getKey()) {
+            this.currentBar = Pair.of(barType, this.bars.get(barType).get());
         }
 
-        this.EMPTY_BAR.getValue().renderBar(context, tickCounter);
+        this.currentBar.getValue().renderBar(context, tickCounter);
         if (this.client.interactionManager.hasExperienceBar() && this.client.player.experienceLevel > 0) {
             Bar.drawExperienceLevel(context, this.client.textRenderer, this.client.player.experienceLevel);
         }
 
-        this.EMPTY_BAR.getValue().renderAddons(context, tickCounter);
+        this.currentBar.getValue().renderAddons(context, tickCounter);
         if (this.client.interactionManager.getCurrentGameMode() != GameMode.SPECTATOR) {
             this.renderHeldItemTooltip(context);
         } else if (this.client.player.isSpectator()) {

@@ -621,8 +621,8 @@ public class VanillaHusbandryTabAdvancementGenerator implements AdvancementTabGe
             )
             .criterion(
                 "remove_wolf_armor",
-                PlayerInteractedWithEntityCriterion.Conditions.create(
-                    ItemPredicate.Builder.create().items(registryEntryLookup2, Items.SHEARS),
+                PlayerInteractedWithEntityCriterion.Conditions.createPlayerShearedEquipment(
+                    ItemPredicate.Builder.create().items(registryEntryLookup2, Items.WOLF_ARMOR),
                     Optional.of(
                         EntityPredicate.contextPredicateFromEntityPredicate(EntityPredicate.Builder.create().type(registryEntryLookup, EntityType.WOLF))
                     )

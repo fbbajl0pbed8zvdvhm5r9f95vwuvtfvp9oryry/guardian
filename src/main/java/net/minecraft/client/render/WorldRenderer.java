@@ -16,6 +16,7 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectMap.Entry;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectListIterator;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.Iterator;
 import java.util.List;
@@ -26,7 +27,6 @@ import java.util.SortedSet;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11532;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.block.entity.BlockEntity;
@@ -103,6 +103,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
     public static final int field_34812 = 8;
     public static final int field_54162 = 32;
     private static final int field_54163 = 15;
+    private static final Comparator<Entity> ENTITY_COMPARATOR = Comparator.comparing(entity -> entity.getType().hashCode());
     private final MinecraftClient client;
     private final EntityRenderDispatcher entityRenderDispatcher;
     private final BlockEntityRenderDispatcher blockEntityRenderDispatcher;
@@ -562,8 +563,8 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 double e = vec3d.getY();
                 double g = vec3d.getZ();
                 profiler.push("terrain");
-                class_11532 record = this.method_72157(positionMatrix, d, e, g);
-                record.method_72170(BlockRenderLayerGroup.OPAQUE);
+                SectionRenderState sectionRenderState = this.renderBlockLayers(positionMatrix, d, e, g);
+                sectionRenderState.renderSection(BlockRenderLayerGroup.OPAQUE);
                 this.client.gameRenderer.getDiffuseLighting().setShaderLights(DiffuseLighting.Type.LEVEL);
                 if (handle3 != null) {
                     handle3.get().copyDepthFrom(this.client.getFramebuffer());
@@ -580,6 +581,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 VertexConsumerProvider.Immediate immediate = this.bufferBuilders.getEntityVertexConsumers();
                 VertexConsumerProvider.Immediate immediate2 = this.bufferBuilders.getEffectVertexConsumers();
                 profiler.swap("entities");
+                this.renderedEntities.sort(ENTITY_COMPARATOR);
                 this.renderEntities(matrixStack, immediate, camera, tickCounter, this.renderedEntities);
                 immediate.drawCurrentLayer();
                 this.checkEmpty(matrixStack);
@@ -624,9 +626,9 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
                 }
 
                 profiler.swap("translucent");
-                record.method_72170(BlockRenderLayerGroup.TRANSLUCENT);
+                sectionRenderState.renderSection(BlockRenderLayerGroup.TRANSLUCENT);
                 profiler.swap("string");
-                record.method_72170(BlockRenderLayerGroup.TRIPWIRE);
+                sectionRenderState.renderSection(BlockRenderLayerGroup.TRIPWIRE);
                 if (renderBlockOutline) {
                     this.renderTargetBlockOutline(camera, immediate, matrixStack, true);
                 }
@@ -811,7 +813,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
             }
         }
 
-        Iterator<BlockEntity> iterator = this.world.method_72019().iterator();
+        Iterator<BlockEntity> iterator = this.world.getBlockEntities().iterator();
 
         while (iterator.hasNext()) {
             BlockEntity blockEntity2 = iterator.next();
@@ -939,7 +941,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         }
     }
 
-    private class_11532 method_72157(Matrix4fc matrix4fc, double d, double e, double f) {
+    private SectionRenderState renderBlockLayers(Matrix4fc matrix4fc, double d, double e, double f) {
         ObjectListIterator<ChunkBuilder.BuiltChunk> objectListIterator = this.builtChunks.listIterator(0);
         EnumMap<BlockRenderLayer, List<RenderPass.RenderObject<GpuBufferSlice[]>>> enumMap = new EnumMap<>(BlockRenderLayer.class);
         int i = 0;
@@ -1001,7 +1003,7 @@ public class WorldRenderer implements SynchronousResourceReloader, AutoCloseable
         }
 
         GpuBufferSlice[] gpuBufferSlices = RenderSystem.getDynamicUniforms().writeAll(list.toArray(new DynamicUniforms.UniformValue[0]));
-        return new class_11532(enumMap, i, gpuBufferSlices);
+        return new SectionRenderState(enumMap, i, gpuBufferSlices);
     }
 
     public void rotate() {

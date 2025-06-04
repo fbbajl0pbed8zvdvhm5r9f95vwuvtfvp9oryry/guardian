@@ -129,7 +129,7 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
             20,
             20,
             WARNING_BUTTON_TEXTURES,
-            button -> this.client.setScreen(DialogScreen.WarningScreen.create(this.client, this.networkAccess, this)),
+            button -> this.client.setScreen(DialogScreen.WarningScreen.create(this.client, this)),
             Text.translatable("menu.custom_screen_info.button_narration")
         );
         texturedButtonWidget.setTooltip(Tooltip.of(Text.translatable("menu.custom_screen_info.tooltip")));
@@ -218,19 +218,19 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
 
     @Environment(EnvType.CLIENT)
     public static class WarningScreen extends ConfirmScreen {
-        private final MutableObject<DialogScreen<?>> dialogScreen;
+        private final MutableObject<Screen> dialogScreen;
 
-        public static Screen create(MinecraftClient client, DialogNetworkAccess networkAccess, DialogScreen<?> dialogScreen) {
-            return new DialogScreen.WarningScreen(client, networkAccess, new MutableObject<>(dialogScreen));
+        public static Screen create(MinecraftClient client, Screen screen) {
+            return new DialogScreen.WarningScreen(client, new MutableObject<>(screen));
         }
 
-        private WarningScreen(MinecraftClient client, DialogNetworkAccess networkAccess, MutableObject<DialogScreen<?>> dialogScreen) {
+        private WarningScreen(MinecraftClient client, MutableObject<Screen> mutableObject) {
             super(
                 bl -> {
                     if (bl) {
                         GameMenuScreen.disconnect(client, DialogScreen.CUSTOM_SCREEN_REJECTED_DISCONNECT_TEXT);
                     } else {
-                        client.setScreen(dialogScreen.getValue());
+                        client.setScreen(mutableObject.getValue());
                     }
                 },
                 Text.translatable("menu.custom_screen_info.title"),
@@ -238,19 +238,16 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
                 ScreenTexts.returnToMenuOrDisconnect(client.isInSingleplayer()),
                 ScreenTexts.BACK
             );
-            this.dialogScreen = dialogScreen;
+            this.dialogScreen = mutableObject;
         }
 
-        public DialogScreen<?> getDialogScreen() {
+        @Nullable
+        public Screen getDialogScreen() {
             return this.dialogScreen.getValue();
         }
 
-        public void setDialogScreen(DialogScreen<?> dialogScreen) {
-            this.dialogScreen.setValue(dialogScreen);
-        }
-
-        public void clearDialogScreen() {
-            this.dialogScreen.setValue(null);
+        public void setDialogScreen(@Nullable Screen screen) {
+            this.dialogScreen.setValue(screen);
         }
     }
 }

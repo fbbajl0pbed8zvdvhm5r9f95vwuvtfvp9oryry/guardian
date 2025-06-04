@@ -397,7 +397,7 @@ public class WorldChunk extends Chunk {
                 this.updateGameEventListener(blockEntity, serverWorld);
             }
 
-            this.world.method_71970(blockEntity);
+            this.world.loadBlockEntity(blockEntity);
             this.updateTicker(blockEntity);
         }
     }
@@ -652,7 +652,7 @@ public class WorldChunk extends Chunk {
                 this.updateGameEventListener(blockEntity, serverWorld);
             }
 
-            this.world.method_71970(blockEntity);
+            this.world.loadBlockEntity(blockEntity);
             this.updateTicker(blockEntity);
         });
     }

@@ -32,7 +32,6 @@ import net.minecraft.client.gui.screen.dialog.WaitingForResponseScreen;
 import net.minecraft.client.gui.screen.multiplayer.ConnectScreen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.option.ServerList;
-import net.minecraft.client.realms.gui.screen.DisconnectedRealmsScreen;
 import net.minecraft.client.resource.server.ServerResourcePackLoader;
 import net.minecraft.client.session.telemetry.WorldSession;
 import net.minecraft.dialog.type.Dialog;
@@ -262,26 +261,27 @@ public abstract class ClientCommonNetworkHandler implements ClientCommonPacketLi
 
     protected void showDialog(RegistryEntry<Dialog> dialog, DialogNetworkAccess networkAccess, @Nullable Screen previousScreen) {
         if (previousScreen instanceof DialogScreen.WarningScreen warningScreen) {
-            DialogScreen<?> dialogScreen = warningScreen.getDialogScreen();
-            DialogScreen<?> dialogScreen2 = DialogScreens.create(dialog.value(), dialogScreen.getParentScreen(), networkAccess);
+            Screen screen = warningScreen.getDialogScreen();
+            Screen screen2 = screen instanceof DialogScreen<?> dialogScreen ? dialogScreen.getParentScreen() : screen;
+            DialogScreen<?> dialogScreen2 = DialogScreens.create(dialog.value(), screen2, networkAccess);
             if (dialogScreen2 != null) {
                 warningScreen.setDialogScreen(dialogScreen2);
             } else {
                 LOGGER.warn("Failed to show dialog for data {}", dialog);
             }
         } else {
-            Screen screen;
+            Screen screen3;
             if (previousScreen instanceof DialogScreen<?> dialogScreen3) {
-                screen = dialogScreen3.getParentScreen();
+                screen3 = dialogScreen3.getParentScreen();
             } else if (previousScreen instanceof WaitingForResponseScreen waitingForResponseScreen) {
-                screen = waitingForResponseScreen.getParentScreen();
+                screen3 = waitingForResponseScreen.getParentScreen();
             } else {
-                screen = previousScreen;
+                screen3 = previousScreen;
             }
 
-            Screen screen4 = DialogScreens.create(dialog.value(), screen, networkAccess);
-            if (screen4 != null) {
-                this.client.setScreen(screen4);
+            Screen screen6 = DialogScreens.create(dialog.value(), screen3, networkAccess);
+            if (screen6 != null) {
+                this.client.setScreen(screen6);
             } else {
                 LOGGER.warn("Failed to show dialog for data {}", dialog);
             }
@@ -296,9 +296,11 @@ public abstract class ClientCommonNetworkHandler implements ClientCommonPacketLi
 
     public void clearDialog() {
         if (this.client.currentScreen instanceof DialogScreen.WarningScreen warningScreen) {
-            warningScreen.clearDialogScreen();
-        } else if (this.client.currentScreen instanceof DialogScreen<?> dialogScreen) {
-            this.client.setScreen(dialogScreen.getParentScreen());
+            if (warningScreen.getDialogScreen() instanceof DialogScreen<?> dialogScreen) {
+                warningScreen.setDialogScreen(dialogScreen.getParentScreen());
+            }
+        } else if (this.client.currentScreen instanceof DialogScreen<?> dialogScreen2) {
+            this.client.setScreen(dialogScreen2.getParentScreen());
         }
     }
 
@@ -368,7 +370,7 @@ public abstract class ClientCommonNetworkHandler implements ClientCommonPacketLi
     protected Screen createDisconnectedScreen(DisconnectionInfo info) {
         Screen screen = Objects.requireNonNullElseGet(this.postDisconnectScreen, () -> new MultiplayerScreen(new TitleScreen()));
         return this.serverInfo != null && this.serverInfo.isRealm()
-            ? new DisconnectedRealmsScreen(screen, LOST_CONNECTION_TEXT, info.reason())
+            ? new DisconnectedScreen(screen, LOST_CONNECTION_TEXT, info, ScreenTexts.BACK)
             : new DisconnectedScreen(screen, LOST_CONNECTION_TEXT, info);
     }
 

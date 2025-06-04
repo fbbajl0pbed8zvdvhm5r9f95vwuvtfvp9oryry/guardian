@@ -48,20 +48,22 @@ public class RealmsSettingsTab extends GridScreenTab implements RealmsUpdatableT
     private final IconWidget serviceQualityIcon;
     private RealmsSettingsTab.Region region;
 
-    RealmsSettingsTab(RealmsConfigureWorldScreen screen, MinecraftClient client, RealmsServer server, Map<RealmsRegion, ServiceQuality> availableRegions) {
+    RealmsSettingsTab(
+        RealmsConfigureWorldScreen screen, MinecraftClient minecraftClient, RealmsServer realmsServer, Map<RealmsRegion, ServiceQuality> availableRegions
+    ) {
         super(TITLE_TEXT);
         this.screen = screen;
-        this.client = client;
-        this.server = server;
+        this.client = minecraftClient;
+        this.server = realmsServer;
         this.availableRegions = availableRegions;
         GridWidget.Adder adder = this.grid.setRowSpacing(6).createAdder(1);
         adder.add(new TextWidget(WORLD_NAME_TEXT, screen.getTextRenderer()));
-        this.worldNameTextField = new TextFieldWidget(client.textRenderer, 0, 0, 212, 20, Text.translatable("mco.configure.world.name"));
+        this.worldNameTextField = new TextFieldWidget(minecraftClient.textRenderer, 0, 0, 212, 20, Text.translatable("mco.configure.world.name"));
         this.worldNameTextField.setMaxLength(32);
         adder.add(this.worldNameTextField);
         adder.add(EmptyWidget.ofHeight(2));
         adder.add(new TextWidget(DESCRIPTION_TEXT, screen.getTextRenderer()));
-        this.descriptionTextField = new TextFieldWidget(client.textRenderer, 0, 0, 212, 20, Text.translatable("mco.configure.world.description"));
+        this.descriptionTextField = new TextFieldWidget(minecraftClient.textRenderer, 0, 0, 212, 20, Text.translatable("mco.configure.world.description"));
         this.descriptionTextField.setMaxLength(32);
         adder.add(this.descriptionTextField);
         adder.add(EmptyWidget.ofHeight(2));
@@ -79,17 +81,21 @@ public class RealmsSettingsTab extends GridScreenTab implements RealmsUpdatableT
         this.switchStateButton = adder.add(
             ButtonWidget.builder(
                     Text.empty(),
-                    button -> {
-                        if (server.state == RealmsServer.State.OPEN) {
-                            client.setScreen(
+                    buttonWidget -> {
+                        if (realmsServer.state == RealmsServer.State.OPEN) {
+                            minecraftClient.setScreen(
                                 RealmsPopups.createCustomPopup(
                                     screen,
                                     Text.translatable("mco.configure.world.close.question.title"),
                                     Text.translatable("mco.configure.world.close.question.line1"),
-                                    popup -> screen.closeTheWorld()
+                                    popupScreen -> {
+                                        this.saveSettings();
+                                        screen.closeTheWorld();
+                                    }
                                 )
                             );
                         } else {
+                            this.saveSettings();
                             screen.openTheWorld(false);
                         }
                     }
@@ -98,7 +104,7 @@ public class RealmsSettingsTab extends GridScreenTab implements RealmsUpdatableT
                 .build()
         );
         this.switchStateButton.active = false;
-        this.update(server);
+        this.update(realmsServer);
     }
 
     private static MutableText getRegionText(RealmsSettingsTab.Region region) {

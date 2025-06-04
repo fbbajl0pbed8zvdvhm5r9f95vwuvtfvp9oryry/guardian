@@ -23,19 +23,32 @@ public record PlayerSkinGuiElementRenderState(
     @Nullable ScreenRect bounds
 ) implements SpecialGuiElementRenderState {
     public PlayerSkinGuiElementRenderState(
-        PlayerEntityModel playerEntityModel,
-        Identifier identifier,
-        float f,
-        float g,
-        float h,
-        int i,
-        int j,
-        int k,
-        int l,
-        float m,
-        @Nullable ScreenRect screenRect
+        PlayerEntityModel model,
+        Identifier texture,
+        float xRotation,
+        float yRotation,
+        float yPivot,
+        int x1,
+        int y1,
+        int x2,
+        int y2,
+        float scale,
+        @Nullable ScreenRect scissorArea
     ) {
-        this(playerEntityModel, identifier, f, g, h, i, j, k, l, m, screenRect, SpecialGuiElementRenderState.createBounds(i, j, k, l, screenRect));
+        this(
+            model,
+            texture,
+            xRotation,
+            yRotation,
+            yPivot,
+            x1,
+            y1,
+            x2,
+            y2,
+            scale,
+            scissorArea,
+            SpecialGuiElementRenderState.createBounds(x1, y1, x2, y2, scissorArea)
+        );
     }
 }
 

@@ -25,7 +25,7 @@ public class HappyGhastEntityRenderer extends AgeableMobEntityRenderer<HappyGhas
             context,
             new HappyGhastEntityModel(context.getPart(EntityModelLayers.HAPPY_GHAST)),
             new HappyGhastEntityModel(context.getPart(EntityModelLayers.HAPPY_GHAST_BABY)),
-            1.5F
+            2.0F
         );
         this.addFeature(
             new SaddleFeatureRenderer<>(

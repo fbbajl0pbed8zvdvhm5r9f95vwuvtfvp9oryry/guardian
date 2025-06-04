@@ -1395,7 +1395,7 @@ public class MinecraftClient extends ReentrantThreadExecutor<Runnable> implement
             && (this.currentScreen != null && this.currentScreen.shouldPause() || this.overlay != null && this.overlay.pausesGame())
             && !this.server.isRemote();
         if (!bl3 && this.paused) {
-            this.soundManager.pauseAllExcept(SoundCategory.MUSIC);
+            this.soundManager.pauseAllExcept(SoundCategory.MUSIC, SoundCategory.UI);
         }
 
         this.renderTickCounter.tick(this.paused);

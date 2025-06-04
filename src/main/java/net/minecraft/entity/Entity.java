@@ -2805,6 +2805,7 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
                 this.playSoundIfNotSilent(equippableComponent.shearingSound().value());
                 if (this.getWorld() instanceof ServerWorld serverWorld) {
                     this.dropStack(serverWorld, itemStack, vec3d);
+                    Criteria.PLAYER_SHEARED_EQUIPMENT.trigger((ServerPlayerEntity)player, itemStack, entity);
                 }
 
                 return true;

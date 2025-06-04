@@ -793,8 +793,8 @@ public final class ItemStack implements ComponentHolder {
     }
 
     /**
-     * {@return a copy of this item stack, including the components, and {@linkplain #getBobbingAnimationTime bobbing animation time}},
-     * with the item count set to {@code count}
+     * {@return a copy of this item stack, including the components, and {@linkplain #getBobbingAnimationTime bobbing animation time},
+     * with the item count set to {@code count}}
      * 
      * @see #copy
      * @see #copyComponentsToNewStack

@@ -27,24 +27,24 @@ public class TextFixes {
         return JsonHelper.toSortedString(jsonObject);
     }
 
-    public static String method_66041(String string) {
+    public static String translate(String string) {
         JsonObject jsonObject = new JsonObject();
         jsonObject.addProperty("translate", string);
         return JsonHelper.toSortedString(jsonObject);
     }
 
     public static <T> Dynamic<T> translate(DynamicOps<T> ops, String key) {
-        String string = method_66041(key);
+        String string = translate(key);
         return new Dynamic<>(ops, ops.createString(string));
     }
 
-    public static String method_56629(String string) {
-        if (!string.isEmpty() && !string.equals("null")) {
-            char c = string.charAt(0);
-            char d = string.charAt(string.length() - 1);
+    public static String parseLenientJson(String json) {
+        if (!json.isEmpty() && !json.equals("null")) {
+            char c = json.charAt(0);
+            char d = json.charAt(json.length() - 1);
             if (c == '"' && d == '"' || c == '{' && d == '}' || c == '[' && d == ']') {
                 try {
-                    JsonElement jsonElement = LenientJsonParser.parse(string);
+                    JsonElement jsonElement = LenientJsonParser.parse(json);
                     if (jsonElement.isJsonPrimitive()) {
                         return text(jsonElement.getAsString());
                     }
@@ -54,7 +54,7 @@ public class TextFixes {
                 }
             }
 
-            return text(string);
+            return text(json);
         } else {
             return EMPTY_TEXT;
         }

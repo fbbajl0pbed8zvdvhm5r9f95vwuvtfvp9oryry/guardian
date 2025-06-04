@@ -78,7 +78,7 @@ public class GuiRenderer implements AutoCloseable {
     public static final int field_59903 = -1000;
     public static final int field_59908 = 16;
     private static final int field_59909 = 512;
-    private static final int field_59910 = RenderSystem.getDevice().getMaxTextureSize();
+    private static final int MAX_TEXTURE_SIZE = RenderSystem.getDevice().getMaxTextureSize();
     public static final int field_59904 = 0;
     private static final Comparator<ScreenRect> SCISSOR_AREA_COMPARATOR = Comparator.nullsFirst(
         Comparator.comparing(ScreenRect::getTop).thenComparing(ScreenRect::getBottom).thenComparing(ScreenRect::getLeft).thenComparing(ScreenRect::getRight)
@@ -90,7 +90,7 @@ public class GuiRenderer implements AutoCloseable {
         .thenComparing(SimpleGuiElementRenderState::pipeline, Comparator.comparing(RenderPipeline::getSortKey))
         .thenComparing(SimpleGuiElementRenderState::textureSetup, TEXTURE_SETUP_COMPARATOR);
     private final Map<Object, GuiRenderer.RenderedItem> renderedItems = new Object2ObjectOpenHashMap<>();
-    private final Map<Object, OversizedItemGuiElementRenderer> field_60988 = new Object2ObjectOpenHashMap<>();
+    private final Map<Object, OversizedItemGuiElementRenderer> oversizedItems = new Object2ObjectOpenHashMap<>();
     final GuiRenderState state;
     private final List<GuiRenderer.Draw> draws = new ArrayList<>();
     private final List<GuiRenderer.Preparation> preparations = new ArrayList<>();
@@ -150,20 +150,20 @@ public class GuiRenderer implements AutoCloseable {
         this.preparations.clear();
         this.state.clear();
         this.blurLayer = Integer.MAX_VALUE;
-        this.method_72109();
+        this.clearOversizedItems();
     }
 
-    private void method_72109() {
-        Iterator<Entry<Object, OversizedItemGuiElementRenderer>> iterator = this.field_60988.entrySet().iterator();
+    private void clearOversizedItems() {
+        Iterator<Entry<Object, OversizedItemGuiElementRenderer>> iterator = this.oversizedItems.entrySet().iterator();
 
         while (iterator.hasNext()) {
             Entry<Object, OversizedItemGuiElementRenderer> entry = iterator.next();
             OversizedItemGuiElementRenderer oversizedItemGuiElementRenderer = entry.getValue();
-            if (!oversizedItemGuiElementRenderer.method_72115()) {
+            if (!oversizedItemGuiElementRenderer.isOversized()) {
                 oversizedItemGuiElementRenderer.close();
                 iterator.remove();
             } else {
-                oversizedItemGuiElementRenderer.method_72116();
+                oversizedItemGuiElementRenderer.clearOversized();
             }
         }
     }
@@ -317,10 +317,10 @@ public class GuiRenderer implements AutoCloseable {
             this.state
                 .forEachItemElement(
                     itemGuiElementRenderState -> {
-                        if (itemGuiElementRenderState.method_72125() != null) {
+                        if (itemGuiElementRenderState.oversizedBounds() != null) {
                             mutableBoolean2.setTrue();
                         } else {
-                            ItemRenderState itemRenderState = itemGuiElementRenderState.method_72121();
+                            ItemRenderState itemRenderState = itemGuiElementRenderState.state();
                             GuiRenderer.RenderedItem renderedItem = this.renderedItems.get(itemRenderState.getModelKey());
                             if (renderedItem == null || itemRenderState.isAnimated() && renderedItem.frame != this.frame) {
                                 if (this.itemAtlasX + j > k) {
@@ -352,7 +352,7 @@ public class GuiRenderer implements AutoCloseable {
                                     } else {
                                         this.renderedItems
                                             .put(
-                                                itemGuiElementRenderState.method_72121().getModelKey(),
+                                                itemGuiElementRenderState.state().getModelKey(),
                                                 new GuiRenderer.RenderedItem(this.itemAtlasX, this.itemAtlasY, f, g, this.frame)
                                             );
                                         this.itemAtlasX += j;
@@ -370,11 +370,11 @@ public class GuiRenderer implements AutoCloseable {
                 this.state
                     .forEachItemElement(
                         itemGuiElementRenderState -> {
-                            if (itemGuiElementRenderState.method_72125() != null) {
-                                ItemRenderState itemRenderState = itemGuiElementRenderState.method_72121();
-                                OversizedItemGuiElementRenderer oversizedItemGuiElementRenderer = this.field_60988
+                            if (itemGuiElementRenderState.oversizedBounds() != null) {
+                                ItemRenderState itemRenderState = itemGuiElementRenderState.state();
+                                OversizedItemGuiElementRenderer oversizedItemGuiElementRenderer = this.oversizedItems
                                     .computeIfAbsent(itemRenderState.getModelKey(), object -> new OversizedItemGuiElementRenderer(this.vertexConsumers));
-                                ScreenRect screenRect = itemGuiElementRenderState.method_72125();
+                                ScreenRect screenRect = itemGuiElementRenderState.oversizedBounds();
                                 OversizedItemGuiElementRenderState oversizedItemGuiElementRenderState = new OversizedItemGuiElementRenderState(
                                     itemGuiElementRenderState, screenRect.getLeft(), screenRect.getTop(), screenRect.getRight(), screenRect.getBottom()
                                 );
@@ -424,17 +424,17 @@ public class GuiRenderer implements AutoCloseable {
                 new TexturedQuadGuiElementRenderState(
                     RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
                     TextureSetup.withoutGlTexture(this.itemAtlasTextureView),
-                    state.method_72120(),
-                    state.method_72122(),
-                    state.method_72123(),
-                    state.method_72122() + 16,
-                    state.method_72123() + 16,
+                    state.pose(),
+                    state.x(),
+                    state.y(),
+                    state.x() + 16,
+                    state.y() + 16,
                     u,
                     f,
                     v,
                     g,
                     -1,
-                    state.method_72124(),
+                    state.scissorArea(),
                     null
                 )
             );
@@ -477,7 +477,7 @@ public class GuiRenderer implements AutoCloseable {
 
         int m = set.size();
         int n = MathHelper.smallestEncompassingSquareSideLength(m + m / 2);
-        return Math.clamp(MathHelper.smallestEncompassingPowerOfTwo(n * itemCount), 512, field_59910);
+        return Math.clamp(MathHelper.smallestEncompassingPowerOfTwo(n * itemCount), 512, MAX_TEXTURE_SIZE);
     }
 
     private int getWindowScaleFactor() {
@@ -485,8 +485,8 @@ public class GuiRenderer implements AutoCloseable {
         if (i != this.windowScaleFactor) {
             this.onItemAtlasChanged();
 
-            for (OversizedItemGuiElementRenderer oversizedItemGuiElementRenderer : this.field_60988.values()) {
-                oversizedItemGuiElementRenderer.method_72117();
+            for (OversizedItemGuiElementRenderer oversizedItemGuiElementRenderer : this.oversizedItems.values()) {
+                oversizedItemGuiElementRenderer.clearModel();
             }
 
             this.windowScaleFactor = i;
@@ -674,7 +674,7 @@ public class GuiRenderer implements AutoCloseable {
             mappableRingBuffer.close();
         }
 
-        this.field_60988.values().forEach(SpecialGuiElementRenderer::close);
+        this.oversizedItems.values().forEach(SpecialGuiElementRenderer::close);
     }
 
     @Environment(EnvType.CLIENT)

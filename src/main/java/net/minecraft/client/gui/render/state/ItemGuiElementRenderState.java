@@ -11,32 +11,32 @@ import org.joml.Matrix3x2f;
 
 @Environment(EnvType.CLIENT)
 public final class ItemGuiElementRenderState implements GuiElementRenderState {
-    private final String field_60991;
-    private final Matrix3x2f field_60992;
-    private final ItemRenderState field_60993;
-    private final int field_60994;
-    private final int field_60995;
+    private final String name;
+    private final Matrix3x2f pose;
+    private final ItemRenderState state;
+    private final int x;
+    private final int y;
     @Nullable
-    private final ScreenRect field_60996;
+    private final ScreenRect scissorArea;
     @Nullable
-    private final ScreenRect field_60997;
+    private final ScreenRect oversizedBounds;
     @Nullable
-    private final ScreenRect field_60998;
+    private final ScreenRect bounds;
 
-    public ItemGuiElementRenderState(String string, Matrix3x2f matrix3x2f, ItemRenderState itemRenderState, int i, int j, @Nullable ScreenRect screenRect) {
-        this.field_60991 = string;
-        this.field_60992 = matrix3x2f;
-        this.field_60993 = itemRenderState;
-        this.field_60994 = i;
-        this.field_60995 = j;
-        this.field_60996 = screenRect;
-        this.field_60997 = this.method_72121().isOversizedInGui() ? this.method_72126() : null;
-        this.field_60998 = this.method_72119(this.field_60997 != null ? this.field_60997 : new ScreenRect(this.field_60994, this.field_60995, 16, 16));
+    public ItemGuiElementRenderState(String name, Matrix3x2f pose, ItemRenderState state, int x, int y, @Nullable ScreenRect scissor) {
+        this.name = name;
+        this.pose = pose;
+        this.state = state;
+        this.x = x;
+        this.y = y;
+        this.scissorArea = scissor;
+        this.oversizedBounds = this.state().isOversizedInGui() ? this.createOversizedBounds() : null;
+        this.bounds = this.createBounds(this.oversizedBounds != null ? this.oversizedBounds : new ScreenRect(this.x, this.y, 16, 16));
     }
 
     @Nullable
-    private ScreenRect method_72126() {
-        Box box = this.field_60993.getModelBoundingBox();
+    private ScreenRect createOversizedBounds() {
+        Box box = this.state.getModelBoundingBox();
         int i = MathHelper.ceil(box.getLengthX() * 16.0);
         int j = MathHelper.ceil(box.getLengthY() * 16.0);
         if (i <= 16 && j <= 16) {
@@ -47,51 +47,51 @@ public final class ItemGuiElementRenderState implements GuiElementRenderState {
         float g = (float)(box.maxY * 16.0);
         int k = MathHelper.floor(f);
         int l = MathHelper.floor(g);
-        int m = this.field_60994 + k + 8;
-        int n = this.field_60995 - l + 8;
+        int m = this.x + k + 8;
+        int n = this.y - l + 8;
         return new ScreenRect(m, n, i, j);
     }
 
     @Nullable
-    private ScreenRect method_72119(ScreenRect screenRect) {
-        ScreenRect screenRect2 = screenRect.transformEachVertex(this.field_60992);
-        return this.field_60996 != null ? this.field_60996.intersection(screenRect2) : screenRect2;
+    private ScreenRect createBounds(ScreenRect screenRect) {
+        ScreenRect screenRect2 = screenRect.transformEachVertex(this.pose);
+        return this.scissorArea != null ? this.scissorArea.intersection(screenRect2) : screenRect2;
     }
 
-    public String method_72118() {
-        return this.field_60991;
+    public String name() {
+        return this.name;
     }
 
-    public Matrix3x2f method_72120() {
-        return this.field_60992;
+    public Matrix3x2f pose() {
+        return this.pose;
     }
 
-    public ItemRenderState method_72121() {
-        return this.field_60993;
+    public ItemRenderState state() {
+        return this.state;
     }
 
-    public int method_72122() {
-        return this.field_60994;
+    public int x() {
+        return this.x;
     }
 
-    public int method_72123() {
-        return this.field_60995;
-    }
-
-    @Nullable
-    public ScreenRect method_72124() {
-        return this.field_60996;
+    public int y() {
+        return this.y;
     }
 
     @Nullable
-    public ScreenRect method_72125() {
-        return this.field_60997;
+    public ScreenRect scissorArea() {
+        return this.scissorArea;
+    }
+
+    @Nullable
+    public ScreenRect oversizedBounds() {
+        return this.oversizedBounds;
     }
 
     @Nullable
     @Override
     public ScreenRect bounds() {
-        return this.field_60998;
+        return this.bounds;
     }
 }
 

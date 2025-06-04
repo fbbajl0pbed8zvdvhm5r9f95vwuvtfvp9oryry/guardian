@@ -111,6 +111,7 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
         super.render(context, mouseX, mouseY, deltaTicks);
         context.getMatrices().pushMatrix();
         context.getMatrices().translate(i, j);
+        this.drawForeground(context, mouseX, mouseY);
         Slot slot = this.focusedSlot;
         this.focusedSlot = this.getSlotAt(mouseX, mouseY);
         this.drawSlotHighlightBack(context);
@@ -120,7 +121,6 @@ public abstract class HandledScreen<T extends ScreenHandler> extends Screen impl
             this.resetTooltipSubmenus(slot);
         }
 
-        this.drawForeground(context, mouseX, mouseY);
         context.getMatrices().popMatrix();
     }
 

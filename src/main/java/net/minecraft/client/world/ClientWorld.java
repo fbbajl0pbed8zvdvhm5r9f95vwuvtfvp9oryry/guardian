@@ -137,7 +137,7 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
     private final Deque<Runnable> chunkUpdaters = Queues.newArrayDeque();
     private int simulationDistance;
     private final PendingUpdateManager pendingUpdateManager = new PendingUpdateManager();
-    private final Set<BlockEntity> field_60919 = new ReferenceOpenHashSet<>();
+    private final Set<BlockEntity> blockEntities = new ReferenceOpenHashSet<>();
     private final int seaLevel;
     private boolean shouldTickTimeOfDay;
     private static final Set<Item> BLOCK_MARKER_ITEMS = Set.of(Items.BARRIER, Items.LIGHT);
@@ -147,15 +147,15 @@ public class ClientWorld extends World implements DataCache.CacheContext<ClientW
     }
 
     @Override
-    public void method_71970(BlockEntity blockEntity) {
+    public void loadBlockEntity(BlockEntity blockEntity) {
         BlockEntityRenderer<BlockEntity> blockEntityRenderer = this.client.getBlockEntityRenderDispatcher().get(blockEntity);
         if (blockEntityRenderer != null && blockEntityRenderer.rendersOutsideBoundingBox()) {
-            this.field_60919.add(blockEntity);
+            this.blockEntities.add(blockEntity);
         }
     }
 
-    public Set<BlockEntity> method_72019() {
-        return this.field_60919;
+    public Set<BlockEntity> getBlockEntities() {
+        return this.blockEntities;
     }
 
     public void handleBlockUpdate(BlockPos pos, BlockState state, int flags) {

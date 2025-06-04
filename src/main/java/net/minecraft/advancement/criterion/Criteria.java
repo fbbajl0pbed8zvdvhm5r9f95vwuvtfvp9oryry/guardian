@@ -59,6 +59,9 @@ public class Criteria {
     public static final PlayerInteractedWithEntityCriterion PLAYER_INTERACTED_WITH_ENTITY = register(
         "player_interacted_with_entity", new PlayerInteractedWithEntityCriterion()
     );
+    public static final PlayerInteractedWithEntityCriterion PLAYER_SHEARED_EQUIPMENT = register(
+        "player_sheared_equipment", new PlayerInteractedWithEntityCriterion()
+    );
     public static final StartedRidingCriterion STARTED_RIDING = register("started_riding", new StartedRidingCriterion());
     public static final LightningStrikeCriterion LIGHTNING_STRIKE = register("lightning_strike", new LightningStrikeCriterion());
     public static final UsingItemCriterion USING_ITEM = register("using_item", new UsingItemCriterion());

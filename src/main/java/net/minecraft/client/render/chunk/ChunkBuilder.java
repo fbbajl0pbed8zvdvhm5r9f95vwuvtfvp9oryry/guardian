@@ -42,8 +42,8 @@ import net.minecraft.world.chunk.ChunkStatus;
 public class ChunkBuilder {
     private final ChunkRenderTaskScheduler scheduler = new ChunkRenderTaskScheduler();
     private final Queue<Runnable> uploadQueue = Queues.newConcurrentLinkedQueue();
-    final Executor field_61028 = this.uploadQueue::add;
-    final Queue<AbstractChunkRenderData> field_61029 = Queues.newConcurrentLinkedQueue();
+    final Executor uploadExecutor = this.uploadQueue::add;
+    final Queue<AbstractChunkRenderData> renderQueue = Queues.newConcurrentLinkedQueue();
     final BlockBufferAllocatorStorage buffers;
     private final BlockBufferBuilderPool buffersPool;
     volatile boolean stopped;
@@ -117,7 +117,7 @@ public class ChunkBuilder {
         }
 
         AbstractChunkRenderData abstractChunkRenderData;
-        while ((abstractChunkRenderData = this.field_61029.poll()) != null) {
+        while ((abstractChunkRenderData = this.renderQueue.poll()) != null) {
             abstractChunkRenderData.close();
         }
     }
@@ -223,7 +223,7 @@ public class ChunkBuilder {
                         renderData.upload(layer, buffer, this.sectionPos);
                         buffer.close();
                     }
-                }), ChunkBuilder.this.field_61028);
+                }), ChunkBuilder.this.uploadExecutor);
             }
         }
 
@@ -237,7 +237,7 @@ public class ChunkBuilder {
                         data.uploadIndexBuffer(layer, buffer, this.sectionPos);
                         buffer.close();
                     }
-                }, ChunkBuilder.this.field_61028);
+                }, ChunkBuilder.this.uploadExecutor);
             }
         }
 
@@ -339,7 +339,7 @@ public class ChunkBuilder {
 
         void setCurrentRenderData(AbstractChunkRenderData data) {
             AbstractChunkRenderData abstractChunkRenderData = this.currentRenderData.getAndSet(data);
-            ChunkBuilder.this.field_61029.add(abstractChunkRenderData);
+            ChunkBuilder.this.renderQueue.add(abstractChunkRenderData);
             ChunkBuilder.this.worldRenderer.addBuiltChunk(this);
         }
 
@@ -398,7 +398,7 @@ public class ChunkBuilder {
                             BuiltChunk.this.setCurrentRenderData(chunkRenderData);
                             return ChunkBuilder.Result.SUCCESSFUL;
                         } else {
-                            ChunkBuilder.this.field_61029.add(chunkRenderData);
+                            ChunkBuilder.this.renderQueue.add(chunkRenderData);
                             return ChunkBuilder.Result.CANCELLED;
                         }
                     });

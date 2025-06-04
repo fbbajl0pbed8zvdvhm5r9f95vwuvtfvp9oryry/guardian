@@ -58,7 +58,7 @@ public class GuiRenderState {
 
     public void addItem(ItemGuiElementRenderState state) {
         if (this.findAndGoToLayerToAdd(state)) {
-            this.itemModelKeys.add(state.method_72121().getModelKey());
+            this.itemModelKeys.add(state.state().getModelKey());
             this.currentLayer.addItem(state);
             this.onElementAdded(state.bounds());
         }

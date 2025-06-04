@@ -1,4 +1,4 @@
-package net.minecraft;
+package net.minecraft.datafixer.fix;
 
 import com.mojang.datafixers.DSL;
 import com.mojang.datafixers.OpticFinder;
@@ -8,24 +8,22 @@ import com.mojang.datafixers.types.Type;
 import com.mojang.datafixers.util.Pair;
 import java.util.List;
 import net.minecraft.datafixer.TypeReferences;
-import net.minecraft.datafixer.fix.ChoiceFix;
-import net.minecraft.datafixer.fix.TextFixes;
 
-public class class_11536 extends ChoiceFix {
-    private static final List<String> field_61050 = List.of("Text1", "Text2", "Text3", "Text4");
+public class SignTextStrictJsonFix extends ChoiceFix {
+    private static final List<String> TEXT_KEYS = List.of("Text1", "Text2", "Text3", "Text4");
 
-    public class_11536(Schema schema) {
-        super(schema, false, "SignTextStrictJsonFix", TypeReferences.BLOCK_ENTITY, "Sign");
+    public SignTextStrictJsonFix(Schema outputSchema) {
+        super(outputSchema, false, "SignTextStrictJsonFix", TypeReferences.BLOCK_ENTITY, "Sign");
     }
 
     @Override
     protected Typed<?> transform(Typed<?> inputTyped) {
-        for (String string : field_61050) {
+        for (String string : TEXT_KEYS) {
             OpticFinder<?> opticFinder = inputTyped.getType().findField(string);
             OpticFinder<Pair<String, String>> opticFinder2 = DSL.typeFinder(
                 (Type<Pair<String, String>>)this.getInputSchema().getType(TypeReferences.TEXT_COMPONENT)
             );
-            inputTyped = inputTyped.updateTyped(opticFinder, typed -> typed.update(opticFinder2, pair -> pair.mapSecond(TextFixes::method_56629)));
+            inputTyped = inputTyped.updateTyped(opticFinder, typed -> typed.update(opticFinder2, pair -> pair.mapSecond(TextFixes::parseLenientJson)));
         }
 
         return inputTyped;

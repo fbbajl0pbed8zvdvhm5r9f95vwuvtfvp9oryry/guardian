@@ -36,12 +36,12 @@ public abstract class SpecialGuiElementRenderer<T extends SpecialGuiElementRende
         this.vertexConsumers = vertexConsumers;
     }
 
-    public void render(T elementState, GuiRenderState guiRenderState, int windowScaleFactor) {
+    public void render(T elementState, GuiRenderState state, int windowScaleFactor) {
         int i = (elementState.x2() - elementState.x1()) * windowScaleFactor;
         int j = (elementState.y2() - elementState.y1()) * windowScaleFactor;
         boolean bl = this.texture == null || this.texture.getWidth(0) != i || this.texture.getHeight(0) != j;
-        if (!bl && this.method_72113(elementState)) {
-            this.method_72114(elementState, guiRenderState);
+        if (!bl && this.shouldBypassScaling(elementState)) {
+            this.renderElement(elementState, state);
         } else {
             this.prepareTextures(bl, i, j);
             RenderSystem.outputColorTextureOverride = this.textureView;
@@ -54,26 +54,26 @@ public abstract class SpecialGuiElementRenderer<T extends SpecialGuiElementRende
             this.vertexConsumers.draw();
             RenderSystem.outputColorTextureOverride = null;
             RenderSystem.outputDepthTextureOverride = null;
-            this.method_72114(elementState, guiRenderState);
+            this.renderElement(elementState, state);
         }
     }
 
-    protected void method_72114(T specialGuiElementRenderState, GuiRenderState guiRenderState) {
-        guiRenderState.addSimpleElementToCurrentLayer(
+    protected void renderElement(T element, GuiRenderState state) {
+        state.addSimpleElementToCurrentLayer(
             new TexturedQuadGuiElementRenderState(
                 RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
                 TextureSetup.withoutGlTexture(this.textureView),
-                specialGuiElementRenderState.method_72127(),
-                specialGuiElementRenderState.x1(),
-                specialGuiElementRenderState.y1(),
-                specialGuiElementRenderState.x2(),
-                specialGuiElementRenderState.y2(),
+                element.pose(),
+                element.x1(),
+                element.y1(),
+                element.x2(),
+                element.y2(),
                 0.0F,
                 1.0F,
                 1.0F,
                 0.0F,
                 -1,
-                specialGuiElementRenderState.scissorArea(),
+                element.scissorArea(),
                 null
             )
         );
@@ -104,7 +104,7 @@ public abstract class SpecialGuiElementRenderer<T extends SpecialGuiElementRende
         RenderSystem.setProjectionMatrix(this.projectionMatrix.set(i, j), ProjectionType.ORTHOGRAPHIC);
     }
 
-    protected boolean method_72113(T specialGuiElementRenderState) {
+    protected boolean shouldBypassScaling(T specialGuiElementRenderState) {
         return false;
     }
 

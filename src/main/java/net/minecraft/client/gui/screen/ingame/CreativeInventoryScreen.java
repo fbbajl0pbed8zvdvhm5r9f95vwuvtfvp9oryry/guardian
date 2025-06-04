@@ -698,7 +698,7 @@ public class CreativeInventoryScreen extends HandledScreen<CreativeInventoryScre
     }
 
     @Override
-    public boolean shouldHideStatusEffectHud() {
+    public boolean showsStatusEffects() {
         return this.statusEffectsDisplay.shouldHideStatusEffectHud();
     }
 

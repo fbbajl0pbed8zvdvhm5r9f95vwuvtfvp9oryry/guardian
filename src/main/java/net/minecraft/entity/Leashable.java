@@ -160,7 +160,7 @@ public interface Leashable {
                 double d = entity.getDistanceToCenter(entity2);
                 entity.beforeLeashTick(entity2);
                 if (d > entity.getLeashSnappingDistance()) {
-                    world.playSoundFromEntity(null, entity2, SoundEvents.ITEM_LEAD_BREAK, SoundCategory.NEUTRAL, 1.0F, 1.0F);
+                    world.playSound(null, entity2.getX(), entity2.getY(), entity2.getZ(), SoundEvents.ITEM_LEAD_BREAK, SoundCategory.NEUTRAL, 1.0F, 1.0F);
                     entity.snapLongLeash();
                 } else if (d > entity.getElasticLeashDistance() - entity2.getWidth() - entity.getWidth() && entity.applyElasticity(entity2, leashData)) {
                     entity.onLongLeashTick();

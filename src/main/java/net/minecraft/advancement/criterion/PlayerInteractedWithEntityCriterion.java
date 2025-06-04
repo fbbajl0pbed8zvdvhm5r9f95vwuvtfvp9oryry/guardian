@@ -42,6 +42,20 @@ public class PlayerInteractedWithEntityCriterion extends AbstractCriterion<Playe
                 .create(new PlayerInteractedWithEntityCriterion.Conditions(playerPredicate, Optional.of(item.build()), entity));
         }
 
+        public static AdvancementCriterion<PlayerInteractedWithEntityCriterion.Conditions> createPlayerShearedEquipment(
+            Optional<LootContextPredicate> playerPredicate, ItemPredicate.Builder item, Optional<LootContextPredicate> entity
+        ) {
+            return Criteria.PLAYER_SHEARED_EQUIPMENT
+                .create(new PlayerInteractedWithEntityCriterion.Conditions(playerPredicate, Optional.of(item.build()), entity));
+        }
+
+        public static AdvancementCriterion<PlayerInteractedWithEntityCriterion.Conditions> createPlayerShearedEquipment(
+            ItemPredicate.Builder item, Optional<LootContextPredicate> entity
+        ) {
+            return Criteria.PLAYER_SHEARED_EQUIPMENT
+                .create(new PlayerInteractedWithEntityCriterion.Conditions(Optional.empty(), Optional.of(item.build()), entity));
+        }
+
         public static AdvancementCriterion<PlayerInteractedWithEntityCriterion.Conditions> create(
             ItemPredicate.Builder item, Optional<LootContextPredicate> entity
         ) {

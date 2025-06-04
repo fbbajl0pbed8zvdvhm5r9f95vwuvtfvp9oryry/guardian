@@ -662,7 +662,7 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
         return this.textRenderer;
     }
 
-    public boolean shouldHideStatusEffectHud() {
+    public boolean showsStatusEffects() {
         return false;
     }
 
