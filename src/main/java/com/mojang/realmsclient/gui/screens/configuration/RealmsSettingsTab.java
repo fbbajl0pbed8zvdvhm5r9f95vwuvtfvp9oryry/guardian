@@ -88,10 +88,14 @@ public class RealmsSettingsTab extends GridLayoutTab implements RealmsConfigurat
                                     realmsConfigureWorldScreen,
                                     Component.translatable("mco.configure.world.close.question.title"),
                                     Component.translatable("mco.configure.world.close.question.line1"),
-                                    popupScreen -> realmsConfigureWorldScreen.closeTheWorld()
+                                    popupScreen -> {
+                                        this.save();
+                                        realmsConfigureWorldScreen.closeTheWorld();
+                                    }
                                 )
                             );
                         } else {
+                            this.save();
                             realmsConfigureWorldScreen.openTheWorld(false);
                         }
                     }

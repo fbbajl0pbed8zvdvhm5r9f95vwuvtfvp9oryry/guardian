@@ -8,6 +8,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientHandshakePacketListenerImpl;
 import net.minecraft.client.multiplayer.chat.report.ReportEnvironment;
@@ -98,10 +99,13 @@ public class RealmsConnect {
                             stringx = stringx.replaceAll(string2, "");
                         }
 
-                        DisconnectedRealmsScreen disconnectedRealmsScreen = new DisconnectedRealmsScreen(
-                            RealmsConnect.this.onlineScreen, CommonComponents.CONNECT_FAILED, Component.translatable("disconnect.genericReason", stringx)
+                        DisconnectedScreen disconnectedScreen = new DisconnectedScreen(
+                            RealmsConnect.this.onlineScreen,
+                            Component.translatable("mco.connect.failed"),
+                            Component.translatable("disconnect.genericReason", stringx),
+                            CommonComponents.GUI_BACK
                         );
-                        minecraft.execute(() -> minecraft.setScreen(disconnectedRealmsScreen));
+                        minecraft.execute(() -> minecraft.setScreen(disconnectedScreen));
                     }
                 }
             })

@@ -109,6 +109,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         super.render(guiGraphics, i, j, f);
         guiGraphics.pose().pushMatrix();
         guiGraphics.pose().translate(k, l);
+        this.renderLabels(guiGraphics, i, j);
         Slot slot = this.hoveredSlot;
         this.hoveredSlot = this.getHoveredSlot(i, j);
         this.renderSlotHighlightBack(guiGraphics);
@@ -118,7 +119,6 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
             this.onStopHovering(slot);
         }
 
-        this.renderLabels(guiGraphics, i, j);
         guiGraphics.pose().popMatrix();
     }
 

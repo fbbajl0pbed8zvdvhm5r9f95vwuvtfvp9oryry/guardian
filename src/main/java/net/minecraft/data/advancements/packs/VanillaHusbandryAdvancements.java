@@ -616,8 +616,8 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
             )
             .addCriterion(
                 "remove_wolf_armor",
-                PlayerInteractTrigger.TriggerInstance.itemUsedOnEntity(
-                    ItemPredicate.Builder.item().of(holderGetter2, Items.SHEARS),
+                PlayerInteractTrigger.TriggerInstance.equipmentSheared(
+                    ItemPredicate.Builder.item().of(holderGetter2, Items.WOLF_ARMOR),
                     Optional.of(EntityPredicate.wrap(EntityPredicate.Builder.entity().of(holderGetter, EntityType.WOLF)))
                 )
             )

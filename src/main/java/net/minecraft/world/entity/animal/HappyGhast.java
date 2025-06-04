@@ -70,7 +70,7 @@ public class HappyGhast extends Animal {
 
     public HappyGhast(EntityType<? extends HappyGhast> entityType, Level level) {
         super(entityType, level);
-        this.moveControl = new Ghast.GhastMoveControl(this, true, this::isPlayerAboveGhast);
+        this.moveControl = new Ghast.GhastMoveControl(this, true, this::isOnStillTimeout);
         this.lookControl = new HappyGhast.HappyGhastLookControl();
     }
 
@@ -101,7 +101,7 @@ public class HappyGhast extends Animal {
     }
 
     private void adultGhastSetup() {
-        this.moveControl = new Ghast.GhastMoveControl(this, true, this::isPlayerAboveGhast);
+        this.moveControl = new Ghast.GhastMoveControl(this, true, this::isOnStillTimeout);
         this.lookControl = new HappyGhast.HappyGhastLookControl();
         this.navigation = this.createNavigation(this.level());
         if (this.level() instanceof ServerLevel serverLevel) {
@@ -316,7 +316,7 @@ public class HappyGhast extends Animal {
     @Nullable
     @Override
     public LivingEntity getControllingPassenger() {
-        return this.isWearingBodyArmor() && !this.isPlayerAboveGhast() && this.getFirstPassenger() instanceof Player player
+        return this.isWearingBodyArmor() && !this.isOnStillTimeout() && this.getFirstPassenger() instanceof Player player
             ? player
             : super.getControllingPassenger();
     }
@@ -383,7 +383,6 @@ public class HappyGhast extends Animal {
             profilerFiller.pop();
         }
 
-        this.setRequiresPrecisePosition(this.isPlayerAboveGhast());
         this.checkRestriction();
         super.customServerAiStep(serverLevel);
     }
@@ -409,6 +408,10 @@ public class HappyGhast extends Animal {
 
     @Override
     public void aiStep() {
+        if (!this.level().isClientSide) {
+            this.setRequiresPrecisePosition(this.isOnStillTimeout());
+        }
+
         super.aiStep();
         this.continuousHeal();
     }
@@ -515,7 +518,7 @@ public class HappyGhast extends Animal {
         this.setServerStillTimeout(valueInput.getIntOr("still_timeout", 0));
     }
 
-    public boolean isPlayerAboveGhast() {
+    public boolean isOnStillTimeout() {
         return this.staysStill() || this.serverStillTimeout > 0;
     }
 
@@ -546,7 +549,7 @@ public class HappyGhast extends Animal {
             if (this.level().isClientSide() && entity instanceof Player && entity.position().y >= this.getBoundingBox().maxY) {
                 return true;
             } else {
-                return this.isVehicle() && entity instanceof HappyGhast ? true : this.isPlayerAboveGhast();
+                return this.isVehicle() && entity instanceof HappyGhast ? true : this.isOnStillTimeout();
             }
         } else {
             return false;
@@ -595,7 +598,7 @@ public class HappyGhast extends Animal {
 
         @Override
         public boolean canUse() {
-            return !HappyGhast.this.isPlayerAboveGhast() && super.canUse();
+            return !HappyGhast.this.isOnStillTimeout() && super.canUse();
         }
     }
 
@@ -606,7 +609,7 @@ public class HappyGhast extends Animal {
 
         @Override
         public void tick() {
-            if (HappyGhast.this.isPlayerAboveGhast()) {
+            if (HappyGhast.this.isOnStillTimeout()) {
                 float f = wrapDegrees90(HappyGhast.this.getYRot());
                 HappyGhast.this.setYRot(HappyGhast.this.getYRot() - f);
                 HappyGhast.this.setYHeadRot(HappyGhast.this.getYRot());

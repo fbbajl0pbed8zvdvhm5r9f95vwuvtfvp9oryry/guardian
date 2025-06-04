@@ -26,18 +26,7 @@ public class SimpleSoundInstance extends AbstractSoundInstance {
 
     public static SimpleSoundInstance forUI(SoundEvent soundEvent, float f, float g) {
         return new SimpleSoundInstance(
-            soundEvent.location(),
-            SoundSource.MASTER,
-            g,
-            f,
-            SoundInstance.createUnseededRandom(),
-            false,
-            0,
-            SoundInstance.Attenuation.NONE,
-            0.0,
-            0.0,
-            0.0,
-            true
+            soundEvent.location(), SoundSource.UI, g, f, SoundInstance.createUnseededRandom(), false, 0, SoundInstance.Attenuation.NONE, 0.0, 0.0, 0.0, true
         );
     }
 
