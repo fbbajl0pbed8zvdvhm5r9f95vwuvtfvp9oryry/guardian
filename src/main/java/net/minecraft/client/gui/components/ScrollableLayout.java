@@ -21,6 +21,7 @@ import net.minecraft.network.chat.CommonComponents;
 @Environment(EnvType.CLIENT)
 public class ScrollableLayout implements Layout {
     private static final int SCROLLBAR_SPACING = 4;
+    private static final int SCROLLBAR_RESERVE = 10;
     final Layout content;
     private final ScrollableLayout.Container container;
     private int minWidth;
@@ -45,8 +46,8 @@ public class ScrollableLayout implements Layout {
     @Override
     public void arrangeElements() {
         this.content.arrangeElements();
-        int i = this.content.getWidth() + 6 + 4;
-        this.container.setWidth(Math.max(i, this.minWidth));
+        int i = this.content.getWidth();
+        this.container.setWidth(Math.max(i + 20, this.minWidth));
         this.container.setHeight(Math.min(this.content.getHeight(), this.maxHeight));
         this.container.refreshScrollAmount();
     }
@@ -147,7 +148,7 @@ public class ScrollableLayout implements Layout {
         @Override
         public void setX(int i) {
             super.setX(i);
-            ScrollableLayout.this.content.setX(i);
+            ScrollableLayout.this.content.setX(i + 10);
         }
 
         @Override

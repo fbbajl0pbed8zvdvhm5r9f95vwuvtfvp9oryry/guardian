@@ -28,6 +28,7 @@ import it.unimi.dsi.fastutil.longs.Long2ObjectMap.Entry;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectListIterator;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.Iterator;
 import java.util.List;
@@ -112,6 +113,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
     public static final int HALF_SECTION_SIZE = 8;
     public static final int NEARBY_SECTION_DISTANCE_IN_BLOCKS = 32;
     private static final int MINIMUM_TRANSPARENT_SORT_COUNT = 15;
+    private static final Comparator<Entity> ENTITY_COMPARATOR = Comparator.comparing(entity -> entity.getType().hashCode());
     private final Minecraft minecraft;
     private final EntityRenderDispatcher entityRenderDispatcher;
     private final BlockEntityRenderDispatcher blockEntityRenderDispatcher;
@@ -583,6 +585,7 @@ public class LevelRenderer implements ResourceManagerReloadListener, AutoCloseab
                 MultiBufferSource.BufferSource bufferSource = this.renderBuffers.bufferSource();
                 MultiBufferSource.BufferSource bufferSource2 = this.renderBuffers.crumblingBufferSource();
                 profilerFiller.popPush("entities");
+                this.visibleEntities.sort(ENTITY_COMPARATOR);
                 this.renderEntities(poseStack, bufferSource, camera, deltaTracker, this.visibleEntities);
                 bufferSource.endLastBatch();
                 this.checkPoseStack(poseStack);

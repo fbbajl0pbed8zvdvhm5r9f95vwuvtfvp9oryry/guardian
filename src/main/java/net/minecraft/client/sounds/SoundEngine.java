@@ -374,6 +374,14 @@ public class SoundEngine {
                 float i = this.calculatePitch(soundInstance);
                 SoundInstance.Attenuation attenuation = soundInstance.getAttenuation();
                 boolean bl = soundInstance.isRelative();
+                if (!this.listeners.isEmpty()) {
+                    float j = !bl && attenuation != SoundInstance.Attenuation.NONE ? g : Float.POSITIVE_INFINITY;
+
+                    for (SoundEventListener soundEventListener : this.listeners) {
+                        soundEventListener.onPlaySound(soundInstance, weighedSoundEvents, j);
+                    }
+                }
+
                 boolean bl2 = false;
                 if (h == 0.0F) {
                     if (!soundInstance.canStartSilent() && soundSource != SoundSource.MUSIC) {
@@ -385,14 +393,6 @@ public class SoundEngine {
                 }
 
                 Vec3 vec3 = new Vec3(soundInstance.getX(), soundInstance.getY(), soundInstance.getZ());
-                if (!this.listeners.isEmpty()) {
-                    float j = !bl && attenuation != SoundInstance.Attenuation.NONE ? g : Float.POSITIVE_INFINITY;
-
-                    for (SoundEventListener soundEventListener : this.listeners) {
-                        soundEventListener.onPlaySound(soundInstance, weighedSoundEvents, j);
-                    }
-                }
-
                 boolean bl3 = shouldLoopAutomatically(soundInstance);
                 boolean bl4 = sound.shouldStream();
                 CompletableFuture<ChannelAccess.ChannelHandle> completableFuture = this.channelAccess

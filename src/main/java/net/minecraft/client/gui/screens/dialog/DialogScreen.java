@@ -132,7 +132,7 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
             20,
             20,
             WARNING_BUTTON_SPRITES,
-            button -> this.minecraft.setScreen(DialogScreen.WarningScreen.create(this.minecraft, this.connectionAccess, this)),
+            button -> this.minecraft.setScreen(DialogScreen.WarningScreen.create(this.minecraft, this)),
             Component.translatable("menu.custom_screen_info.button_narration")
         );
         imageButton.setTooltip(Tooltip.create(Component.translatable("menu.custom_screen_info.tooltip")));
@@ -221,13 +221,13 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
 
     @Environment(EnvType.CLIENT)
     public static class WarningScreen extends ConfirmScreen {
-        private final MutableObject<DialogScreen<?>> returnScreen;
+        private final MutableObject<Screen> returnScreen;
 
-        public static Screen create(Minecraft minecraft, DialogConnectionAccess dialogConnectionAccess, DialogScreen<?> dialogScreen) {
-            return new DialogScreen.WarningScreen(minecraft, dialogConnectionAccess, new MutableObject<>(dialogScreen));
+        public static Screen create(Minecraft minecraft, Screen screen) {
+            return new DialogScreen.WarningScreen(minecraft, new MutableObject<>(screen));
         }
 
-        private WarningScreen(Minecraft minecraft, DialogConnectionAccess dialogConnectionAccess, MutableObject<DialogScreen<?>> mutableObject) {
+        private WarningScreen(Minecraft minecraft, MutableObject<Screen> mutableObject) {
             super(
                 bl -> {
                     if (bl) {
@@ -244,16 +244,13 @@ public abstract class DialogScreen<T extends Dialog> extends Screen {
             this.returnScreen = mutableObject;
         }
 
-        public DialogScreen<?> returnScreen() {
+        @Nullable
+        public Screen returnScreen() {
             return this.returnScreen.getValue();
         }
 
-        public void updateReturnScreen(DialogScreen<?> dialogScreen) {
-            this.returnScreen.setValue(dialogScreen);
-        }
-
-        public void clearReturnScreen() {
-            this.returnScreen.setValue(null);
+        public void updateReturnScreen(@Nullable Screen screen) {
+            this.returnScreen.setValue(screen);
         }
     }
 }

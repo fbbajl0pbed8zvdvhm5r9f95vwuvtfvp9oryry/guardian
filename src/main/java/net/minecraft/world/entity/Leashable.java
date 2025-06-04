@@ -159,7 +159,7 @@ public interface Leashable {
                 double d = entity.leashDistanceTo(entity2);
                 entity.whenLeashedTo(entity2);
                 if (d > entity.leashSnapDistance()) {
-                    serverLevel.playSound(null, entity2, SoundEvents.LEAD_BREAK, SoundSource.NEUTRAL, 1.0F, 1.0F);
+                    serverLevel.playSound(null, entity2.getX(), entity2.getY(), entity2.getZ(), SoundEvents.LEAD_BREAK, SoundSource.NEUTRAL, 1.0F, 1.0F);
                     entity.leashTooFarBehaviour();
                 } else if (d > entity.leashElasticDistance() - entity2.getBbWidth() - entity.getBbWidth()
                     && entity.checkElasticInteractions(entity2, leashData)) {

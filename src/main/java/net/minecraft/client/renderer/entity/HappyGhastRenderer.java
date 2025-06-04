@@ -25,7 +25,7 @@ public class HappyGhastRenderer extends AgeableMobRenderer<HappyGhast, HappyGhas
             context,
             new HappyGhastModel(context.bakeLayer(ModelLayers.HAPPY_GHAST)),
             new HappyGhastModel(context.bakeLayer(ModelLayers.HAPPY_GHAST_BABY)),
-            1.5F
+            2.0F
         );
         this.addLayer(
             new SimpleEquipmentLayer<>(

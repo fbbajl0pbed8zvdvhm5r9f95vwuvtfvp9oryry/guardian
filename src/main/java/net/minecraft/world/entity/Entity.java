@@ -2172,6 +2172,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
                 this.playSound(equippable.shearingSound().value());
                 if (this.level() instanceof ServerLevel serverLevel) {
                     this.spawnAtLocation(serverLevel, itemStack2, vec3);
+                    CriteriaTriggers.PLAYER_SHEARED_EQUIPMENT.trigger((ServerPlayer)player, itemStack2, mob);
                 }
 
                 return true;

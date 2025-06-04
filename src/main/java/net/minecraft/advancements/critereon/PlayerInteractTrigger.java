@@ -39,6 +39,18 @@ public class PlayerInteractTrigger extends SimpleCriterionTrigger<PlayerInteract
                 .createCriterion(new PlayerInteractTrigger.TriggerInstance(optional, Optional.of(builder.build()), optional2));
         }
 
+        public static Criterion<PlayerInteractTrigger.TriggerInstance> equipmentSheared(
+            Optional<ContextAwarePredicate> optional, ItemPredicate.Builder builder, Optional<ContextAwarePredicate> optional2
+        ) {
+            return CriteriaTriggers.PLAYER_SHEARED_EQUIPMENT
+                .createCriterion(new PlayerInteractTrigger.TriggerInstance(optional, Optional.of(builder.build()), optional2));
+        }
+
+        public static Criterion<PlayerInteractTrigger.TriggerInstance> equipmentSheared(ItemPredicate.Builder builder, Optional<ContextAwarePredicate> optional) {
+            return CriteriaTriggers.PLAYER_SHEARED_EQUIPMENT
+                .createCriterion(new PlayerInteractTrigger.TriggerInstance(Optional.empty(), Optional.of(builder.build()), optional));
+        }
+
         public static Criterion<PlayerInteractTrigger.TriggerInstance> itemUsedOnEntity(ItemPredicate.Builder builder, Optional<ContextAwarePredicate> optional) {
             return itemUsedOnEntity(Optional.empty(), builder, optional);
         }

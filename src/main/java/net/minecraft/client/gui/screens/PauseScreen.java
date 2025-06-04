@@ -165,7 +165,10 @@ public class PauseScreen extends Screen {
     public static void disconnectFromWorld(Minecraft minecraft, Component component) {
         boolean bl = minecraft.isLocalServer();
         ServerData serverData = minecraft.getCurrentServer();
-        minecraft.level.disconnect(component);
+        if (minecraft.level != null) {
+            minecraft.level.disconnect(component);
+        }
+
         if (bl) {
             minecraft.disconnectWithSavingScreen();
         } else {
