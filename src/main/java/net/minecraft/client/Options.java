@@ -1031,7 +1031,7 @@ public class Options {
             Options::percentValueOrOffLabel,
             OptionInstance.UnitDouble.INSTANCE,
             1.0,
-            double_ -> Minecraft.getInstance().getSoundManager().updateSourceVolume(soundSource)
+            double_ -> Minecraft.getInstance().getSoundManager().updateSourceVolume(soundSource, double_.floatValue())
         );
     }
 

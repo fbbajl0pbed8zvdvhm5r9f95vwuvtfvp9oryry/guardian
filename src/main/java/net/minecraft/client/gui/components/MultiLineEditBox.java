@@ -110,7 +110,7 @@ public class MultiLineEditBox extends AbstractTextAreaWidget {
             for (MultilineTextField.StringView stringView : this.textField.iterateLines()) {
                 boolean bl3 = this.withinContentAreaTopBottom(n, n + 9);
                 int o = this.getInnerLeft();
-                if (bl && bl2 && k >= stringView.beginIndex() && k <= stringView.endIndex()) {
+                if (bl && bl2 && k >= stringView.beginIndex() && k < stringView.endIndex()) {
                     if (bl3) {
                         String string2 = string.substring(stringView.beginIndex(), k);
                         guiGraphics.drawString(this.font, string2, o, n, this.textColor, this.textShadow);

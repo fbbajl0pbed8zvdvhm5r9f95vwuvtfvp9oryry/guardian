@@ -52,11 +52,11 @@ public class GroundPathNavigation extends PathNavigation {
         if (levelChunk.getBlockState(blockPos).isAir()) {
             BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable().move(Direction.DOWN);
 
-            while (mutableBlockPos.getY() > this.level.getMinY() && levelChunk.getBlockState(mutableBlockPos).isAir()) {
+            while (mutableBlockPos.getY() >= this.level.getMinY() && levelChunk.getBlockState(mutableBlockPos).isAir()) {
                 mutableBlockPos.move(Direction.DOWN);
             }
 
-            if (mutableBlockPos.getY() > this.level.getMinY()) {
+            if (mutableBlockPos.getY() >= this.level.getMinY()) {
                 return super.createPath(mutableBlockPos.above(), i);
             }
 

@@ -2,6 +2,7 @@ package net.minecraft.client.gui.components;
 
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Lists;
+import com.mojang.logging.LogUtils;
 import java.util.List;
 import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
@@ -12,9 +13,11 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.Mth;
 import net.minecraft.util.StringUtil;
+import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class MultilineTextField {
+    private static final Logger LOGGER = LogUtils.getLogger();
     public static final int NO_LIMIT = Integer.MAX_VALUE;
     private static final int LINE_SEEK_PIXEL_BIAS = 2;
     private final Font font;
@@ -299,7 +302,8 @@ public class MultilineTextField {
     private MultilineTextField.StringView getCursorLineView(int i) {
         int j = this.getLineAtCursor();
         if (j < 0) {
-            throw new IllegalStateException("Cursor is not within text (cursor = " + this.cursor + ", length = " + this.value.length() + ")");
+            LOGGER.error("Cursor is not within text (cursor = {}, length = {})", this.cursor, this.value.length());
+            return this.displayLines.getLast();
         } else {
             return this.displayLines.get(Mth.clamp(j + i, 0, this.displayLines.size() - 1));
         }
