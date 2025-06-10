@@ -154,7 +154,7 @@ public class EditBoxWidget extends ScrollableTextFieldWidget {
             for (EditBox.Substring substring : this.editBox.getLines()) {
                 boolean bl3 = this.isVisible(l, l + 9);
                 int m = this.getTextX();
-                if (bl && bl2 && i >= substring.beginIndex() && i <= substring.endIndex()) {
+                if (bl && bl2 && i >= substring.beginIndex() && i < substring.endIndex()) {
                     if (bl3) {
                         String string2 = string.substring(substring.beginIndex(), i);
                         context.drawText(this.textRenderer, string2, m, l, this.textColor, this.textShadow);

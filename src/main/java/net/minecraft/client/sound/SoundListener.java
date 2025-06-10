@@ -7,6 +7,7 @@ import org.lwjgl.openal.AL10;
 
 @Environment(EnvType.CLIENT)
 public class SoundListener {
+    private float field_61062 = 1.0F;
     private SoundListenerTransform transform = SoundListenerTransform.DEFAULT;
 
     public void setTransform(SoundListenerTransform transform) {
@@ -18,6 +19,15 @@ public class SoundListener {
         AL10.alListenerfv(
             4111, new float[]{(float)vec3d2.x, (float)vec3d2.y, (float)vec3d2.z, (float)vec3d3.getX(), (float)vec3d3.getY(), (float)vec3d3.getZ()}
         );
+    }
+
+    public void method_72232(float f) {
+        AL10.alListenerf(4106, f);
+        this.field_61062 = f;
+    }
+
+    public float method_72231() {
+        return this.field_61062;
     }
 
     public void init() {

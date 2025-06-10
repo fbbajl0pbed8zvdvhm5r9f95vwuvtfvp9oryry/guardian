@@ -1145,7 +1145,7 @@ public class GameOptions {
             GameOptions::getPercentValueOrOffText,
             SimpleOption.DoubleSliderCallbacks.INSTANCE,
             1.0,
-            value -> MinecraftClient.getInstance().getSoundManager().updateSoundVolume(category)
+            value -> MinecraftClient.getInstance().getSoundManager().updateSoundVolume(category, value.floatValue())
         );
     }
 

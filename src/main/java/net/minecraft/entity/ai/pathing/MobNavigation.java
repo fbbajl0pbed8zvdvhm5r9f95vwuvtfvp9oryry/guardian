@@ -47,11 +47,11 @@ public class MobNavigation extends EntityNavigation {
         if (worldChunk.getBlockState(target).isAir()) {
             BlockPos.Mutable mutable = target.mutableCopy().move(Direction.DOWN);
 
-            while (mutable.getY() > this.world.getBottomY() && worldChunk.getBlockState(mutable).isAir()) {
+            while (mutable.getY() >= this.world.getBottomY() && worldChunk.getBlockState(mutable).isAir()) {
                 mutable.move(Direction.DOWN);
             }
 
-            if (mutable.getY() > this.world.getBottomY()) {
+            if (mutable.getY() >= this.world.getBottomY()) {
                 return super.findPathTo(mutable.up(), distance);
             }
 

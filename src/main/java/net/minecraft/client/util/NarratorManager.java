@@ -97,7 +97,12 @@ public class NarratorManager {
     }
 
     private void say(String text, boolean interrupt) {
-        this.narrator.say(text, interrupt, this.client.options.getSoundVolume(SoundCategory.VOICE));
+        this.narrator
+            .say(
+                text,
+                interrupt,
+                this.client.options.getCategorySoundVolume(SoundCategory.VOICE) * this.client.options.getCategorySoundVolume(SoundCategory.MASTER)
+            );
     }
 
     /**

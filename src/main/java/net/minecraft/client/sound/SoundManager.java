@@ -181,8 +181,8 @@ public class SoundManager extends SinglePreparationResourceReloader<SoundManager
         this.soundSystem.resumeAll();
     }
 
-    public void updateSoundVolume(SoundCategory soundCategory) {
-        this.soundSystem.updateSoundVolume(soundCategory);
+    public void updateSoundVolume(SoundCategory soundCategory, float f) {
+        this.soundSystem.updateSoundVolume(soundCategory, f);
     }
 
     public void stop(SoundInstance sound) {

@@ -2,6 +2,7 @@ package net.minecraft.client.gui;
 
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.Lists;
+import com.mojang.logging.LogUtils;
 import java.util.List;
 import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
@@ -13,6 +14,7 @@ import net.minecraft.client.input.CursorMovement;
 import net.minecraft.text.Style;
 import net.minecraft.util.StringHelper;
 import net.minecraft.util.math.MathHelper;
+import org.slf4j.Logger;
 
 /**
  * A multiline edit box with support for basic keyboard shortcuts.
@@ -21,6 +23,7 @@ import net.minecraft.util.math.MathHelper;
  */
 @Environment(EnvType.CLIENT)
 public class EditBox {
+    private static final Logger field_61063 = LogUtils.getLogger();
     /**
      * A constant denoting that the edit box accepts unlimited amount of text. Edit box
      * widgets with such edit boxes do not show the current text length indicator.
@@ -414,7 +417,8 @@ public class EditBox {
     private EditBox.Substring getOffsetLine(int offsetFromCurrent) {
         int i = this.getCurrentLineIndex();
         if (i < 0) {
-            throw new IllegalStateException("Cursor is not within text (cursor = " + this.cursor + ", length = " + this.text.length() + ")");
+            field_61063.error("Cursor is not within text (cursor = {}, length = {})", this.cursor, this.text.length());
+            return this.lines.getLast();
         } else {
             return this.lines.get(MathHelper.clamp(i + offsetFromCurrent, 0, this.lines.size() - 1));
         }

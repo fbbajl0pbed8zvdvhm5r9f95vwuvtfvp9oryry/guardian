@@ -57,8 +57,8 @@ public class HappyGhastEntity extends AnimalEntity {
     public static final int field_59686 = 20;
     public static final int field_59687 = 600;
     public static final int field_59688 = 4;
-    private static final int field_60551 = 40;
-    private static final int field_60981 = 10;
+    private static final int field_61061 = 60;
+    private static final int field_60551 = 10;
     public static final float field_59689 = 2.0F;
     public static final Predicate<ItemStack> FOOD_PREDICATE = stack -> stack.isIn(ItemTags.HAPPY_GHAST_FOOD);
     private int ropeRemovalTimer = 0;
@@ -301,7 +301,7 @@ public class HappyGhastEntity extends AnimalEntity {
     protected void removePassenger(Entity passenger) {
         super.removePassenger(passenger);
         if (!this.getWorld().isClient) {
-            this.setStillTimeout(this.getPassengerList().isEmpty() ? 40 : 10);
+            this.setStillTimeout(10);
         }
 
         if (!this.hasPassengers()) {
@@ -400,11 +400,15 @@ public class HappyGhastEntity extends AnimalEntity {
 
             this.setHasRopes(this.ropeRemovalTimer > 0);
             if (this.stillTimeout > 0) {
-                this.setStillTimeout(this.stillTimeout - 1);
+                if (this.age > 60) {
+                    this.stillTimeout--;
+                }
+
+                this.setStillTimeout(this.stillTimeout);
             }
 
             if (this.hasPlayerOnTop()) {
-                this.setStillTimeout(this.getPassengerList().isEmpty() ? 40 : 10);
+                this.setStillTimeout(10);
             }
         }
     }
