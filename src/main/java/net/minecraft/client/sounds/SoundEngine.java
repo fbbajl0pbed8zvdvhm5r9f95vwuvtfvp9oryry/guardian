@@ -104,6 +104,7 @@ public class SoundEngine {
                 String string = this.options.soundDevice().get();
                 this.library.init("".equals(string) ? null : string, this.options.directionalAudio().get());
                 this.listener.reset();
+                this.listener.setGain(this.options.getSoundSourceVolume(SoundSource.MASTER));
                 this.soundBuffers.preload(this.preloadQueue).thenRun(this.preloadQueue::clear);
                 this.loaded = true;
                 LOGGER.info(MARKER, "Sound engine started");
@@ -113,16 +114,24 @@ public class SoundEngine {
         }
     }
 
-    public void updateCategoryVolume(SoundSource soundSource) {
-        if (this.loaded) {
-            if ((soundSource == SoundSource.MASTER || soundSource == SoundSource.MUSIC) && this.options.getFinalSoundSourceVolume(SoundSource.MUSIC) > 0.0F) {
-                this.musicManager.showNowPlayingToastIfNeeded();
-            }
+    private float getVolume(@Nullable SoundSource soundSource) {
+        return soundSource != null && soundSource != SoundSource.MASTER ? this.options.getSoundSourceVolume(soundSource) : 1.0F;
+    }
 
-            this.instanceToChannel.forEach((soundInstance, channelHandle) -> {
-                float f = this.calculateVolume(soundInstance);
-                channelHandle.execute(channel -> channel.setVolume(f));
-            });
+    public void updateCategoryVolume(SoundSource soundSource, float f) {
+        if (this.loaded) {
+            if (soundSource == SoundSource.MASTER) {
+                this.listener.setGain(f);
+            } else {
+                if (soundSource == SoundSource.MUSIC && this.options.getSoundSourceVolume(SoundSource.MUSIC) > 0.0F) {
+                    this.musicManager.showNowPlayingToastIfNeeded();
+                }
+
+                this.instanceToChannel.forEach((soundInstance, channelHandle) -> {
+                    float fx = this.calculateVolume(soundInstance);
+                    channelHandle.execute(channel -> channel.setVolume(fx));
+                });
+            }
         }
     }
 
@@ -393,6 +402,11 @@ public class SoundEngine {
                 }
 
                 Vec3 vec3 = new Vec3(soundInstance.getX(), soundInstance.getY(), soundInstance.getZ());
+                if (this.listener.getGain() <= 0.0F && soundSource != SoundSource.MUSIC) {
+                    LOGGER.debug(MARKER, "Skipped playing soundEvent: {}, master volume was zero", resourceLocation);
+                    return SoundEngine.PlayResult.NOT_STARTED;
+                }
+
                 boolean bl3 = shouldLoopAutomatically(soundInstance);
                 boolean bl4 = sound.shouldStream();
                 CompletableFuture<ChannelAccess.ChannelHandle> completableFuture = this.channelAccess
@@ -461,7 +475,7 @@ public class SoundEngine {
     }
 
     private float calculateVolume(float f, SoundSource soundSource) {
-        return Mth.clamp(f * this.options.getFinalSoundSourceVolume(soundSource), 0.0F, 1.0F);
+        return Mth.clamp(f * this.getVolume(soundSource), 0.0F, 1.0F);
     }
 
     public void pauseAllExcept(SoundSource... soundSources) {

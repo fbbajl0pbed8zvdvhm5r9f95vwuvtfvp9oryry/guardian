@@ -187,8 +187,8 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
         this.soundEngine.resume();
     }
 
-    public void updateSourceVolume(SoundSource soundSource) {
-        this.soundEngine.updateCategoryVolume(soundSource);
+    public void updateSourceVolume(SoundSource soundSource, float f) {
+        this.soundEngine.updateCategoryVolume(soundSource, f);
     }
 
     public void stop(SoundInstance soundInstance) {
