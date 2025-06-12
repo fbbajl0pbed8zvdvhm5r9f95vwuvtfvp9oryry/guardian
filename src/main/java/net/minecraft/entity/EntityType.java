@@ -578,7 +578,7 @@ public class EntityType<T extends Entity> implements ToggleableFeature, TypeFilt
         EntityType.Builder.create(HappyGhastEntity::new, SpawnGroup.CREATURE)
             .dimensions(4.0F, 4.0F)
             .eyeHeight(2.6F)
-            .passengerAttachments(new Vec3d(0.0, 4.0, 1.8), new Vec3d(-1.8, 4.0, 0.0), new Vec3d(0.0, 4.0, -1.8), new Vec3d(1.8, 4.0, 0.0))
+            .passengerAttachments(new Vec3d(0.0, 4.0, 1.7), new Vec3d(-1.7, 4.0, 0.0), new Vec3d(0.0, 4.0, -1.7), new Vec3d(1.7, 4.0, 0.0))
             .vehicleAttachment(0.5F)
             .maxTrackingRange(10)
     );

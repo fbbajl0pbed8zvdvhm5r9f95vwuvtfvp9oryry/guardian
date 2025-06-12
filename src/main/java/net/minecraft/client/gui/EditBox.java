@@ -45,7 +45,7 @@ public class EditBox {
     public EditBox(TextRenderer textRenderer, int width) {
         this.textRenderer = textRenderer;
         this.width = width;
-        this.setText("");
+        this.method_72235("");
     }
 
     /**
@@ -122,12 +122,16 @@ public class EditBox {
         this.cursorChangeListener = cursorChangeListener;
     }
 
+    public void method_72235(String string) {
+        this.setText(string, false);
+    }
+
     /**
      * Sets the text of the edit box and moves the cursor to the end of the edit box.
      */
-    public void setText(String text) {
+    public void setText(String text, boolean bl) {
         String string = this.truncateForReplacement(text);
-        if (!this.exceedsMaxLines(string)) {
+        if (bl || !this.exceedsMaxLines(string)) {
             this.text = string;
             this.cursor = this.text.length();
             this.selectionEnd = this.cursor;

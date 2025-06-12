@@ -95,7 +95,11 @@ public class EditBoxWidget extends ScrollableTextFieldWidget {
      * Sets the text of the edit box and moves the cursor to the end of the edit box.
      */
     public void setText(String text) {
-        this.editBox.setText(text);
+        this.method_72234(text, false);
+    }
+
+    public void method_72234(String string, boolean bl) {
+        this.editBox.setText(string, bl);
     }
 
     /**

@@ -78,7 +78,6 @@ public class ServerWaypointHandler implements WaypointHandler<ServerWaypoint> {
             tracker.untrack();
             return true;
         });
-        this.players.remove(player);
         this.onUntrack(player);
         this.players.remove(player);
     }

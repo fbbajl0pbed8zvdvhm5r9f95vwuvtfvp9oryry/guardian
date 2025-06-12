@@ -5386,7 +5386,7 @@ public abstract class Entity implements DataTracked, Nameable, EntityLike, Score
             }
 
             this.changeListener.updateEntityPosition();
-            if (!this.firstUpdate && this.world instanceof ServerWorld serverWorld) {
+            if (!this.firstUpdate && this.world instanceof ServerWorld serverWorld && !this.isRemoved()) {
                 if (this instanceof ServerWaypoint serverWaypoint && serverWaypoint.hasWaypoint()) {
                     serverWorld.getWaypointHandler().onUpdate(serverWaypoint);
                 }
