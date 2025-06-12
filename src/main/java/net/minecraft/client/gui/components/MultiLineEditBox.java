@@ -54,7 +54,11 @@ public class MultiLineEditBox extends AbstractTextAreaWidget {
     }
 
     public void setValue(String string) {
-        this.textField.setValue(string);
+        this.setValue(string, false);
+    }
+
+    public void setValue(String string, boolean bl) {
+        this.textField.setValue(string, bl);
     }
 
     public String getValue() {

@@ -505,7 +505,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         EntityType.Builder.of(HappyGhast::new, MobCategory.CREATURE)
             .sized(4.0F, 4.0F)
             .eyeHeight(2.6F)
-            .passengerAttachments(new Vec3(0.0, 4.0, 1.8), new Vec3(-1.8, 4.0, 0.0), new Vec3(0.0, 4.0, -1.8), new Vec3(1.8, 4.0, 0.0))
+            .passengerAttachments(new Vec3(0.0, 4.0, 1.7), new Vec3(-1.7, 4.0, 0.0), new Vec3(0.0, 4.0, -1.7), new Vec3(1.7, 4.0, 0.0))
             .ridingOffset(0.5F)
             .clientTrackingRange(10)
     );

@@ -75,8 +75,12 @@ public class MultilineTextField {
     }
 
     public void setValue(String string) {
+        this.setValue(string, false);
+    }
+
+    public void setValue(String string, boolean bl) {
         String string2 = this.truncateFullText(string);
-        if (!this.overflowsLineLimit(string2)) {
+        if (bl || !this.overflowsLineLimit(string2)) {
             this.value = string2;
             this.cursor = this.value.length();
             this.selectCursor = this.cursor;
