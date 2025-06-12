@@ -79,7 +79,6 @@ public class ServerWaypointManager implements WaypointManager<WaypointTransmitte
             connection.disconnect();
             return true;
         });
-        this.players.remove(serverPlayer);
         this.untrackWaypoint(serverPlayer);
         this.players.remove(serverPlayer);
     }
