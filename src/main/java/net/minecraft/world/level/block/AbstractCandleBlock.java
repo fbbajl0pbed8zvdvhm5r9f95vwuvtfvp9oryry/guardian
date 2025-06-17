@@ -52,6 +52,9 @@ public abstract class AbstractCandleBlock extends Block {
         return !state.getValue(LIT);
     }
 
+    /**
+     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
+     */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (state.getValue(LIT)) {

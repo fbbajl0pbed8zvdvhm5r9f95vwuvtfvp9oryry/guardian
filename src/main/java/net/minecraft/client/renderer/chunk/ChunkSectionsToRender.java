@@ -19,19 +19,19 @@ import net.minecraft.client.renderer.RenderPipelines;
 public record ChunkSectionsToRender(
     EnumMap<ChunkSectionLayer, List<RenderPass.Draw<GpuBufferSlice[]>>> drawsPerLayer, int maxIndicesRequired, GpuBufferSlice[] dynamicTransforms
 ) {
-    public void renderGroup(ChunkSectionLayerGroup chunkSectionLayerGroup) {
+    public void renderGroup(ChunkSectionLayerGroup group) {
         RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
         GpuBuffer gpuBuffer = this.maxIndicesRequired == 0 ? null : autoStorageIndexBuffer.getBuffer(this.maxIndicesRequired);
         VertexFormat.IndexType indexType = this.maxIndicesRequired == 0 ? null : autoStorageIndexBuffer.type();
-        ChunkSectionLayer[] chunkSectionLayers = chunkSectionLayerGroup.layers();
+        ChunkSectionLayer[] chunkSectionLayers = group.layers();
         Minecraft minecraft = Minecraft.getInstance();
         boolean bl = false;
-        RenderTarget renderTarget = chunkSectionLayerGroup.outputTarget();
+        RenderTarget renderTarget = group.outputTarget();
 
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .createCommandEncoder()
                 .createRenderPass(
-                    () -> "Section layers for " + chunkSectionLayerGroup.label(),
+                    () -> "Section layers for " + group.label(),
                     renderTarget.getColorTextureView(),
                     OptionalInt.empty(),
                     renderTarget.getDepthTextureView(),

@@ -52,22 +52,22 @@ public class Interaction extends Entity implements Attackable, Targeting {
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        this.setWidth(valueInput.getFloatOr("width", 1.0F));
-        this.setHeight(valueInput.getFloatOr("height", 1.0F));
-        this.attack = valueInput.read("attack", Interaction.PlayerAction.CODEC).orElse(null);
-        this.interaction = valueInput.read("interaction", Interaction.PlayerAction.CODEC).orElse(null);
-        this.setResponse(valueInput.getBooleanOr("response", false));
+    protected void readAdditionalSaveData(ValueInput input) {
+        this.setWidth(input.getFloatOr("width", 1.0F));
+        this.setHeight(input.getFloatOr("height", 1.0F));
+        this.attack = input.read("attack", Interaction.PlayerAction.CODEC).orElse(null);
+        this.interaction = input.read("interaction", Interaction.PlayerAction.CODEC).orElse(null);
+        this.setResponse(input.getBooleanOr("response", false));
         this.setBoundingBox(this.makeBoundingBox());
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        valueOutput.putFloat("width", this.getWidth());
-        valueOutput.putFloat("height", this.getHeight());
-        valueOutput.storeNullable("attack", Interaction.PlayerAction.CODEC, this.attack);
-        valueOutput.storeNullable("interaction", Interaction.PlayerAction.CODEC, this.interaction);
-        valueOutput.putBoolean("response", this.getResponse());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        output.putFloat("width", this.getWidth());
+        output.putFloat("height", this.getHeight());
+        output.storeNullable("attack", Interaction.PlayerAction.CODEC, this.attack);
+        output.storeNullable("interaction", Interaction.PlayerAction.CODEC, this.interaction);
+        output.putBoolean("response", this.getResponse());
     }
 
     @Override
@@ -83,6 +83,9 @@ public class Interaction extends Entity implements Attackable, Targeting {
         return false;
     }
 
+    /**
+     * Returns {@code true} if other Entities should be prevented from moving through this Entity.
+     */
     @Override
     public boolean isPickable() {
         return true;
@@ -93,11 +96,17 @@ public class Interaction extends Entity implements Attackable, Targeting {
         return PushReaction.IGNORE;
     }
 
+    /**
+     * Return whether this entity should NOT trigger a pressure plate or a tripwire.
+     */
     @Override
     public boolean isIgnoringBlockTriggers() {
         return true;
     }
 
+    /**
+     * Called when a player attacks an entity. If this returns true the attack will not happen.
+     */
     @Override
     public boolean skipAttackInteraction(Entity entity) {
         if (entity instanceof Player player) {
@@ -127,6 +136,9 @@ public class Interaction extends Entity implements Attackable, Targeting {
         return InteractionResult.CONSUME;
     }
 
+    /**
+     * Called to update the entity's position/logic.
+     */
     @Override
     public void tick() {
     }
@@ -183,11 +195,11 @@ public class Interaction extends Entity implements Attackable, Targeting {
 
     record PlayerAction(UUID player, long timestamp) {
         public static final Codec<Interaction.PlayerAction> CODEC = RecordCodecBuilder.create(
-            istance -> istance.group(
+            instance -> instance.group(
                     UUIDUtil.CODEC.fieldOf("player").forGetter(Interaction.PlayerAction::player),
                     Codec.LONG.fieldOf("timestamp").forGetter(Interaction.PlayerAction::timestamp)
                 )
-                .apply(istance, Interaction.PlayerAction::new)
+                .apply(instance, Interaction.PlayerAction::new)
         );
     }
 }

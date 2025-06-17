@@ -806,8 +806,8 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
     public abstract Entity getEntity(int id);
 
     @Nullable
-    public Entity getEntity(UUID uUID) {
-        return this.getEntities().get(uUID);
+    public Entity getEntity(UUID uuid) {
+        return this.getEntities().get(uuid);
     }
 
     public abstract Collection<EnderDragonPart> dragonParts();
@@ -818,7 +818,7 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
         }
     }
 
-    public void onBlockEntityAdded(BlockEntity blockEntity) {
+    public void onBlockEntityAdded(BlockEntity entity) {
     }
 
     public long getGameTime() {
@@ -910,21 +910,21 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
         return this.precipitationAt(pos) == Biome.Precipitation.RAIN;
     }
 
-    public Biome.Precipitation precipitationAt(BlockPos blockPos) {
+    public Biome.Precipitation precipitationAt(BlockPos pos) {
         if (!this.isRaining()) {
             return Biome.Precipitation.NONE;
         }
 
-        if (!this.canSeeSky(blockPos)) {
+        if (!this.canSeeSky(pos)) {
             return Biome.Precipitation.NONE;
         }
 
-        if (this.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, blockPos).getY() > blockPos.getY()) {
+        if (this.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, pos).getY() > pos.getY()) {
             return Biome.Precipitation.NONE;
         }
 
-        Biome biome = this.getBiome(blockPos).value();
-        return biome.getPrecipitationAt(blockPos, this.getSeaLevel());
+        Biome biome = this.getBiome(pos).value();
+        return biome.getPrecipitationAt(pos, this.getSeaLevel());
     }
 
     @Nullable

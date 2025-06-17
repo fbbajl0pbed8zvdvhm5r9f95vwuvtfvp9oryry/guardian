@@ -138,15 +138,15 @@ public class WitherSkull extends AbstractHurtingProjectile {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putBoolean("dangerous", this.isDangerous());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("dangerous", this.isDangerous());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setDangerous(valueInput.getBooleanOr("dangerous", false));
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setDangerous(input.getBooleanOr("dangerous", false));
     }
 }
 

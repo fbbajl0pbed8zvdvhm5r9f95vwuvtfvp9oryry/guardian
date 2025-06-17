@@ -63,6 +63,9 @@ public class SetCustomModelDataFunction extends LootItemConditionalFunction {
         this.colors = colors;
     }
 
+    /**
+     * Get the parameters used by this object.
+     */
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
         return Stream.concat(this.floats.stream(), this.colors.stream())
@@ -87,6 +90,9 @@ public class SetCustomModelDataFunction extends LootItemConditionalFunction {
         }).orElse(list);
     }
 
+    /**
+     * Called to perform the actual action of this function, after conditions have been checked.
+     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         CustomModelData customModelData = stack.getOrDefault(DataComponents.CUSTOM_MODEL_DATA, CustomModelData.EMPTY);

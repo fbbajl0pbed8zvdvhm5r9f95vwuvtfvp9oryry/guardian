@@ -29,11 +29,17 @@ public class LimitCount extends LootItemConditionalFunction {
         return LootItemFunctions.LIMIT_COUNT;
     }
 
+    /**
+     * Get the parameters used by this object.
+     */
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
         return this.limiter.getReferencedContextParams();
     }
 
+    /**
+     * Called to perform the actual action of this function, after conditions have been checked.
+     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         int i = this.limiter.clamp(context, stack.getCount());

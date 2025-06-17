@@ -102,8 +102,8 @@ public final class ProjectileUtil {
     }
 
     @Nullable
-    public static EntityHitResult getEntityHitResult(Level level, Projectile projectile, Vec3 vec3, Vec3 vec32, AABB aABB, Predicate<Entity> predicate) {
-        return getEntityHitResult(level, projectile, vec3, vec32, aABB, predicate, computeMargin(projectile));
+    public static EntityHitResult getEntityHitResult(Level level, Projectile projectile, Vec3 startVec, Vec3 endVec, AABB boundingBox, Predicate<Entity> filter) {
+        return getEntityHitResult(level, projectile, startVec, endVec, boundingBox, filter, computeMargin(projectile));
     }
 
     public static float computeMargin(Entity entity) {

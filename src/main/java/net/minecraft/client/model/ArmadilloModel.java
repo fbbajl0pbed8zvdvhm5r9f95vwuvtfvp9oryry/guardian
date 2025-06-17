@@ -113,9 +113,9 @@ public class ArmadilloModel extends EntityModel<ArmadilloRenderState> {
         return LayerDefinition.create(meshDefinition, 64, 64);
     }
 
-    public void setupAnim(ArmadilloRenderState armadilloRenderState) {
-        super.setupAnim(armadilloRenderState);
-        if (armadilloRenderState.isHidingInShell) {
+    public void setupAnim(ArmadilloRenderState renderState) {
+        super.setupAnim(renderState);
+        if (renderState.isHidingInShell) {
             this.body.skipDraw = true;
             this.leftHindLeg.visible = false;
             this.rightHindLeg.visible = false;
@@ -127,14 +127,14 @@ public class ArmadilloModel extends EntityModel<ArmadilloRenderState> {
             this.rightHindLeg.visible = true;
             this.tail.visible = true;
             this.cube.visible = false;
-            this.head.xRot = Mth.clamp(armadilloRenderState.xRot, -22.5F, 25.0F) * (float) (Math.PI / 180.0);
-            this.head.yRot = Mth.clamp(armadilloRenderState.yRot, -32.5F, 32.5F) * (float) (Math.PI / 180.0);
+            this.head.xRot = Mth.clamp(renderState.xRot, -22.5F, 25.0F) * (float) (Math.PI / 180.0);
+            this.head.yRot = Mth.clamp(renderState.yRot, -32.5F, 32.5F) * (float) (Math.PI / 180.0);
         }
 
-        this.walkAnimation.applyWalk(armadilloRenderState.walkAnimationPos, armadilloRenderState.walkAnimationSpeed, 16.5F, 2.5F);
-        this.rollOutAnimation.apply(armadilloRenderState.rollOutAnimationState, armadilloRenderState.ageInTicks);
-        this.rollUpAnimation.apply(armadilloRenderState.rollUpAnimationState, armadilloRenderState.ageInTicks);
-        this.peekAnimation.apply(armadilloRenderState.peekAnimationState, armadilloRenderState.ageInTicks);
+        this.walkAnimation.applyWalk(renderState.walkAnimationPos, renderState.walkAnimationSpeed, 16.5F, 2.5F);
+        this.rollOutAnimation.apply(renderState.rollOutAnimationState, renderState.ageInTicks);
+        this.rollUpAnimation.apply(renderState.rollUpAnimationState, renderState.ageInTicks);
+        this.peekAnimation.apply(renderState.peekAnimationState, renderState.ageInTicks);
     }
 }
 

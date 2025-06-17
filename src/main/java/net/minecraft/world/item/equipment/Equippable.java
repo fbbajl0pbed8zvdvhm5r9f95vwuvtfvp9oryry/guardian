@@ -108,11 +108,11 @@ public record Equippable(
             .build();
     }
 
-    public static Equippable harness(DyeColor dyeColor) {
+    public static Equippable harness(DyeColor color) {
         HolderGetter<EntityType<?>> holderGetter = BuiltInRegistries.acquireBootstrapRegistrationLookup(BuiltInRegistries.ENTITY_TYPE);
         return builder(EquipmentSlot.BODY)
             .setEquipSound(SoundEvents.HARNESS_EQUIP)
-            .setAsset(EquipmentAssets.HARNESSES.get(dyeColor))
+            .setAsset(EquipmentAssets.HARNESSES.get(color))
             .setAllowedEntities(holderGetter.getOrThrow(EntityTypeTags.CAN_EQUIP_HARNESS))
             .setEquipOnInteract(true)
             .setCanBeSheared(true)
@@ -236,13 +236,13 @@ public record Equippable(
             return this;
         }
 
-        public Equippable.Builder setCanBeSheared(boolean bl) {
-            this.canBeSheared = bl;
+        public Equippable.Builder setCanBeSheared(boolean canBeSheared) {
+            this.canBeSheared = canBeSheared;
             return this;
         }
 
-        public Equippable.Builder setShearingSound(Holder<SoundEvent> holder) {
-            this.shearingSound = holder;
+        public Equippable.Builder setShearingSound(Holder<SoundEvent> shearingSound) {
+            this.shearingSound = shearingSound;
             return this;
         }
 

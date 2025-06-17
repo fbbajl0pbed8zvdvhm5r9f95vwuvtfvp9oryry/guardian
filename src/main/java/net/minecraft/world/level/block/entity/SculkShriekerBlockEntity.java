@@ -71,17 +71,17 @@ public class SculkShriekerBlockEntity extends BlockEntity implements GameEventLi
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
-        this.warningLevel = valueInput.getIntOr("warning_level", 0);
-        this.vibrationData = valueInput.read("listener", VibrationSystem.Data.CODEC).orElseGet(VibrationSystem.Data::new);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        this.warningLevel = input.getIntOr("warning_level", 0);
+        this.vibrationData = input.read("listener", VibrationSystem.Data.CODEC).orElseGet(VibrationSystem.Data::new);
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
-        valueOutput.putInt("warning_level", this.warningLevel);
-        valueOutput.store("listener", VibrationSystem.Data.CODEC, this.vibrationData);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.putInt("warning_level", this.warningLevel);
+        output.store("listener", VibrationSystem.Data.CODEC, this.vibrationData);
     }
 
     @Nullable

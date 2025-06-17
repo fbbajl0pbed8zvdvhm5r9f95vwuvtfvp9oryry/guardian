@@ -283,17 +283,17 @@ public class Rabbit extends Animal {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.store("RabbitType", Rabbit.Variant.LEGACY_CODEC, this.getVariant());
-        valueOutput.putInt("MoreCarrotTicks", this.moreCarrotTicks);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.store("RabbitType", Rabbit.Variant.LEGACY_CODEC, this.getVariant());
+        output.putInt("MoreCarrotTicks", this.moreCarrotTicks);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setVariant(valueInput.read("RabbitType", Rabbit.Variant.LEGACY_CODEC).orElse(Rabbit.Variant.DEFAULT));
-        this.moreCarrotTicks = valueInput.getIntOr("MoreCarrotTicks", 0);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setVariant(input.read("RabbitType", Rabbit.Variant.LEGACY_CODEC).orElse(Rabbit.Variant.DEFAULT));
+        this.moreCarrotTicks = input.getIntOr("MoreCarrotTicks", 0);
     }
 
     protected SoundEvent getJumpSound() {
@@ -328,12 +328,12 @@ public class Rabbit extends Animal {
     }
 
     @Nullable
-    public Rabbit getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        Rabbit rabbit = EntityType.RABBIT.create(serverLevel, EntitySpawnReason.BREEDING);
+    public Rabbit getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
+        Rabbit rabbit = EntityType.RABBIT.create(level, EntitySpawnReason.BREEDING);
         if (rabbit != null) {
-            Rabbit.Variant variant = getRandomRabbitVariant(serverLevel, this.blockPosition());
+            Rabbit.Variant variant = getRandomRabbitVariant(level, this.blockPosition());
             if (this.random.nextInt(20) != 0) {
-                if (ageableMob instanceof Rabbit rabbit2 && this.random.nextBoolean()) {
+                if (otherParent instanceof Rabbit rabbit2 && this.random.nextBoolean()) {
                     variant = rabbit2.getVariant();
                 } else {
                     variant = this.getVariant();
@@ -440,6 +440,9 @@ public class Rabbit extends Animal {
         return this.moreCarrotTicks <= 0;
     }
 
+    /**
+     * Handler for {@link World#setEntityState}
+     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 1) {

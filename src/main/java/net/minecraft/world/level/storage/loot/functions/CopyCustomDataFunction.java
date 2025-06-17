@@ -50,11 +50,17 @@ public class CopyCustomDataFunction extends LootItemConditionalFunction {
         return LootItemFunctions.COPY_CUSTOM_DATA;
     }
 
+    /**
+     * Get the parameters used by this object.
+     */
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
         return this.source.getReferencedContextParams();
     }
 
+    /**
+     * Called to perform the actual action of this function, after conditions have been checked.
+     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         Tag tag = this.source.get(context);

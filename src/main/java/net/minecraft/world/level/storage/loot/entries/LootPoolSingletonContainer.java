@@ -80,6 +80,11 @@ public abstract class LootPoolSingletonContainer extends LootPoolEntryContainer 
      */
     protected abstract void createItemStack(Consumer<ItemStack> stackConsumer, LootContext lootContext);
 
+    /**
+     * Expand this loot pool entry container by calling {@code entryConsumer} with any applicable entries
+     * 
+     * @return whether this loot pool entry container successfully expanded or not
+     */
     @Override
     public boolean expand(LootContext lootContext, Consumer<LootPoolEntry> entryConsumer) {
         if (this.canRun(lootContext)) {
@@ -101,8 +106,8 @@ public abstract class LootPoolSingletonContainer extends LootPoolEntryContainer 
         protected int quality = 0;
         private final ImmutableList.Builder<LootItemFunction> functions = ImmutableList.builder();
 
-        public T apply(LootItemFunction.Builder builder) {
-            this.functions.add(builder.build());
+        public T apply(LootItemFunction.Builder functionBuilder) {
+            this.functions.add(functionBuilder.build());
             return this.getThis();
         }
 

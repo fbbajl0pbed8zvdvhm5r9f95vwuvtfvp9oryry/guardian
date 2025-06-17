@@ -128,57 +128,53 @@ public class ItemPredicateArgument extends ParserBasedArgument<ItemPredicateArgu
             this.predicates = registries.lookupOrThrow(Registries.DATA_COMPONENT_PREDICATE_TYPE);
         }
 
-        public Predicate<ItemStack> forElementType(ImmutableStringReader immutableStringReader, ResourceLocation resourceLocation) throws CommandSyntaxException {
+        public Predicate<ItemStack> forElementType(ImmutableStringReader reader, ResourceLocation elementType) throws CommandSyntaxException {
             Holder.Reference<Item> reference = this.items
-                .get(ResourceKey.create(Registries.ITEM, resourceLocation))
-                .orElseThrow(() -> ItemPredicateArgument.ERROR_UNKNOWN_ITEM.createWithContext(immutableStringReader, resourceLocation));
+                .get(ResourceKey.create(Registries.ITEM, elementType))
+                .orElseThrow(() -> ItemPredicateArgument.ERROR_UNKNOWN_ITEM.createWithContext(reader, elementType));
             return itemStack -> itemStack.is(reference);
         }
 
-        public Predicate<ItemStack> forTagType(ImmutableStringReader immutableStringReader, ResourceLocation resourceLocation) throws CommandSyntaxException {
+        public Predicate<ItemStack> forTagType(ImmutableStringReader reader, ResourceLocation tagType) throws CommandSyntaxException {
             HolderSet<Item> holderSet = this.items
-                .get(TagKey.create(Registries.ITEM, resourceLocation))
-                .orElseThrow(() -> ItemPredicateArgument.ERROR_UNKNOWN_TAG.createWithContext(immutableStringReader, resourceLocation));
+                .get(TagKey.create(Registries.ITEM, tagType))
+                .orElseThrow(() -> ItemPredicateArgument.ERROR_UNKNOWN_TAG.createWithContext(reader, tagType));
             return itemStack -> itemStack.is(holderSet);
         }
 
-        public ItemPredicateArgument.ComponentWrapper lookupComponentType(ImmutableStringReader immutableStringReader, ResourceLocation resourceLocation) throws CommandSyntaxException {
-            ItemPredicateArgument.ComponentWrapper componentWrapper = ItemPredicateArgument.PSEUDO_COMPONENTS.get(resourceLocation);
+        public ItemPredicateArgument.ComponentWrapper lookupComponentType(ImmutableStringReader reader, ResourceLocation componentType) throws CommandSyntaxException {
+            ItemPredicateArgument.ComponentWrapper componentWrapper = ItemPredicateArgument.PSEUDO_COMPONENTS.get(componentType);
             if (componentWrapper != null) {
                 return componentWrapper;
             }
 
             DataComponentType<?> dataComponentType = this.components
-                .get(ResourceKey.create(Registries.DATA_COMPONENT_TYPE, resourceLocation))
+                .get(ResourceKey.create(Registries.DATA_COMPONENT_TYPE, componentType))
                 .map(Holder::value)
-                .orElseThrow(() -> ItemPredicateArgument.ERROR_UNKNOWN_COMPONENT.createWithContext(immutableStringReader, resourceLocation));
-            return ItemPredicateArgument.ComponentWrapper.create(immutableStringReader, resourceLocation, dataComponentType);
+                .orElseThrow(() -> ItemPredicateArgument.ERROR_UNKNOWN_COMPONENT.createWithContext(reader, componentType));
+            return ItemPredicateArgument.ComponentWrapper.create(reader, componentType, dataComponentType);
         }
 
-        public Predicate<ItemStack> createComponentTest(
-            ImmutableStringReader immutableStringReader, ItemPredicateArgument.ComponentWrapper componentWrapper, Dynamic<?> dynamic
-        ) throws CommandSyntaxException {
-            return componentWrapper.decode(immutableStringReader, RegistryOps.injectRegistryContext(dynamic, this.registries));
+        public Predicate<ItemStack> createComponentTest(ImmutableStringReader reader, ItemPredicateArgument.ComponentWrapper context, Dynamic<?> data) throws CommandSyntaxException {
+            return context.decode(reader, RegistryOps.injectRegistryContext(data, this.registries));
         }
 
-        public Predicate<ItemStack> createComponentTest(ImmutableStringReader immutableStringReader, ItemPredicateArgument.ComponentWrapper componentWrapper) {
-            return componentWrapper.presenceChecker;
+        public Predicate<ItemStack> createComponentTest(ImmutableStringReader reader, ItemPredicateArgument.ComponentWrapper context) {
+            return context.presenceChecker;
         }
 
-        public ItemPredicateArgument.PredicateWrapper lookupPredicateType(ImmutableStringReader immutableStringReader, ResourceLocation resourceLocation) throws CommandSyntaxException {
-            ItemPredicateArgument.PredicateWrapper predicateWrapper = ItemPredicateArgument.PSEUDO_PREDICATES.get(resourceLocation);
+        public ItemPredicateArgument.PredicateWrapper lookupPredicateType(ImmutableStringReader reader, ResourceLocation predicateType) throws CommandSyntaxException {
+            ItemPredicateArgument.PredicateWrapper predicateWrapper = ItemPredicateArgument.PSEUDO_PREDICATES.get(predicateType);
             return predicateWrapper != null
                 ? predicateWrapper
                 : this.predicates
-                    .get(ResourceKey.create(Registries.DATA_COMPONENT_PREDICATE_TYPE, resourceLocation))
+                    .get(ResourceKey.create(Registries.DATA_COMPONENT_PREDICATE_TYPE, predicateType))
                     .map(ItemPredicateArgument.PredicateWrapper::new)
-                    .orElseThrow(() -> ItemPredicateArgument.ERROR_UNKNOWN_PREDICATE.createWithContext(immutableStringReader, resourceLocation));
+                    .orElseThrow(() -> ItemPredicateArgument.ERROR_UNKNOWN_PREDICATE.createWithContext(reader, predicateType));
         }
 
-        public Predicate<ItemStack> createPredicateTest(
-            ImmutableStringReader immutableStringReader, ItemPredicateArgument.PredicateWrapper predicateWrapper, Dynamic<?> dynamic
-        ) throws CommandSyntaxException {
-            return predicateWrapper.decode(immutableStringReader, RegistryOps.injectRegistryContext(dynamic, this.registries));
+        public Predicate<ItemStack> createPredicateTest(ImmutableStringReader reader, ItemPredicateArgument.PredicateWrapper predicateType, Dynamic<?> data) throws CommandSyntaxException {
+            return predicateType.decode(reader, RegistryOps.injectRegistryContext(data, this.registries));
         }
 
         @Override
@@ -204,12 +200,12 @@ public class ItemPredicateArgument extends ParserBasedArgument<ItemPredicateArgu
             return Stream.concat(ItemPredicateArgument.PSEUDO_PREDICATES.keySet().stream(), this.predicates.listElementIds().map(ResourceKey::location));
         }
 
-        public Predicate<ItemStack> negate(Predicate<ItemStack> predicate) {
-            return predicate.negate();
+        public Predicate<ItemStack> negate(Predicate<ItemStack> value) {
+            return value.negate();
         }
 
-        public Predicate<ItemStack> anyOf(List<Predicate<ItemStack>> list) {
-            return Util.anyOf(list);
+        public Predicate<ItemStack> anyOf(List<Predicate<ItemStack>> values) {
+            return Util.anyOf(values);
         }
     }
 

@@ -15,17 +15,17 @@ import net.minecraft.server.dialog.action.StaticAction;
 
 @Environment(EnvType.CLIENT)
 public class ServerLinksDialogScreen extends ButtonListDialogScreen<ServerLinksDialog> {
-    public ServerLinksDialogScreen(@Nullable Screen screen, ServerLinksDialog serverLinksDialog, DialogConnectionAccess dialogConnectionAccess) {
-        super(screen, serverLinksDialog, dialogConnectionAccess);
+    public ServerLinksDialogScreen(@Nullable Screen previousScreen, ServerLinksDialog dialog, DialogConnectionAccess connectionAccess) {
+        super(previousScreen, dialog, connectionAccess);
     }
 
-    protected Stream<ActionButton> createListActions(ServerLinksDialog serverLinksDialog, DialogConnectionAccess dialogConnectionAccess) {
-        return dialogConnectionAccess.serverLinks().entries().stream().map(entry -> createDialogClickAction(serverLinksDialog, entry));
+    protected Stream<ActionButton> createListActions(ServerLinksDialog dialog, DialogConnectionAccess connectionAccess) {
+        return connectionAccess.serverLinks().entries().stream().map(entry -> createDialogClickAction(dialog, entry));
     }
 
-    private static ActionButton createDialogClickAction(ServerLinksDialog serverLinksDialog, ServerLinks.Entry entry) {
+    private static ActionButton createDialogClickAction(ServerLinksDialog dialog, ServerLinks.Entry entry) {
         return new ActionButton(
-            new CommonButtonData(entry.displayName(), serverLinksDialog.buttonWidth()), Optional.of(new StaticAction(new ClickEvent.OpenUrl(entry.link())))
+            new CommonButtonData(entry.displayName(), dialog.buttonWidth()), Optional.of(new StaticAction(new ClickEvent.OpenUrl(entry.link())))
         );
     }
 }

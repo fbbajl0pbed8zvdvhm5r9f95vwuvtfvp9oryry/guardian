@@ -14,13 +14,13 @@ import net.minecraft.server.dialog.Dialog;
 
 @Environment(EnvType.CLIENT)
 public interface DialogConnectionAccess {
-    void disconnect(Component component);
+    void disconnect(Component message);
 
-    void runCommand(String string, @Nullable Screen screen);
+    void runCommand(String command, @Nullable Screen previousScreen);
 
-    void openDialog(Holder<Dialog> holder, @Nullable Screen screen);
+    void openDialog(Holder<Dialog> dialog, @Nullable Screen previousScreen);
 
-    void sendCustomAction(ResourceLocation resourceLocation, Optional<Tag> optional);
+    void sendCustomAction(ResourceLocation id, Optional<Tag> payload);
 
     ServerLinks serverLinks();
 }

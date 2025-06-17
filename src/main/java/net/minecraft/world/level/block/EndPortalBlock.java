@@ -103,6 +103,9 @@ public class EndPortalBlock extends BaseEntityBlock implements Portal {
         );
     }
 
+    /**
+     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
+     */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         double d = pos.getX() + random.nextDouble();
@@ -121,6 +124,9 @@ public class EndPortalBlock extends BaseEntityBlock implements Portal {
         return false;
     }
 
+    /**
+     * The type of render function called. MODEL for mixed tesr and static model, MODELBLOCK_ANIMATED for TESR-only, LIQUID for vanilla liquids, INVISIBLE to skip all rendering
+     */
     @Override
     protected RenderShape getRenderShape(BlockState state) {
         return RenderShape.INVISIBLE;

@@ -24,6 +24,9 @@ public abstract class AgeableWaterCreature extends AgeableMob {
         return level.isUnobstructed(this);
     }
 
+    /**
+     * Get number of ticks, at least during which the living entity will be silent.
+     */
     @Override
     public int getAmbientSoundInterval() {
         return 120;
@@ -46,6 +49,9 @@ public abstract class AgeableWaterCreature extends AgeableMob {
         }
     }
 
+    /**
+     * Gets called every tick from main Entity class
+     */
     @Override
     public void baseTick() {
         int i = this.getAirSupply();

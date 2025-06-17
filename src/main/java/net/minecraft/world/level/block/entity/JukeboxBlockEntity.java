@@ -69,30 +69,30 @@ public class JukeboxBlockEntity extends BlockEntity implements ContainerSingleIt
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
-        ItemStack itemStack = valueInput.read("RecordItem", ItemStack.CODEC).orElse(ItemStack.EMPTY);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        ItemStack itemStack = input.read("RecordItem", ItemStack.CODEC).orElse(ItemStack.EMPTY);
         if (!this.item.isEmpty() && !ItemStack.isSameItemSameComponents(itemStack, this.item)) {
             this.jukeboxSongPlayer.stop(this.level, this.getBlockState());
         }
 
         this.item = itemStack;
-        valueInput.getLong("ticks_since_song_started")
+        input.getLong("ticks_since_song_started")
             .ifPresent(
-                long_ -> JukeboxSong.fromStack(valueInput.lookup(), this.item)
+                long_ -> JukeboxSong.fromStack(input.lookup(), this.item)
                     .ifPresent(holder -> this.jukeboxSongPlayer.setSongWithoutPlaying((Holder<JukeboxSong>)holder, long_))
             );
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
         if (!this.getTheItem().isEmpty()) {
-            valueOutput.store("RecordItem", ItemStack.CODEC, this.getTheItem());
+            output.store("RecordItem", ItemStack.CODEC, this.getTheItem());
         }
 
         if (this.jukeboxSongPlayer.getSong() != null) {
-            valueOutput.putLong("ticks_since_song_started", this.jukeboxSongPlayer.getTicksSinceSongStarted());
+            output.putLong("ticks_since_song_started", this.jukeboxSongPlayer.getTicksSinceSongStarted());
         }
     }
 
@@ -121,6 +121,9 @@ public class JukeboxBlockEntity extends BlockEntity implements ContainerSingleIt
         }
     }
 
+    /**
+     * Returns the maximum stack size for an inventory slot. Seems to always be 64, possibly will be extended.
+     */
     @Override
     public int getMaxStackSize() {
         return 1;
@@ -131,11 +134,21 @@ public class JukeboxBlockEntity extends BlockEntity implements ContainerSingleIt
         return this;
     }
 
+    /**
+     * Returns {@code true} if automation is allowed to insert the given stack (ignoring stack size) into the given slot. For guis use Slot.isItemValid
+     */
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
         return stack.has(DataComponents.JUKEBOX_PLAYABLE) && this.getItem(slot).isEmpty();
     }
 
+    /**
+     * {@return {@code true} if the given stack can be extracted into the target inventory}
+     * 
+     * @param target the container into which the item should be extracted
+     * @param slot the slot from which to extract the item
+     * @param stack the item to extract
+     */
     @Override
     public boolean canTakeItem(Container target, int slot, ItemStack stack) {
         return target.hasAnyMatching(ItemStack::isEmpty);

@@ -113,19 +113,19 @@ public class SkullBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
-        valueOutput.storeNullable("profile", ResolvableProfile.CODEC, this.owner);
-        valueOutput.storeNullable("note_block_sound", ResourceLocation.CODEC, this.noteBlockSound);
-        valueOutput.storeNullable("custom_name", ComponentSerialization.CODEC, this.customName);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.storeNullable("profile", ResolvableProfile.CODEC, this.owner);
+        output.storeNullable("note_block_sound", ResourceLocation.CODEC, this.noteBlockSound);
+        output.storeNullable("custom_name", ComponentSerialization.CODEC, this.customName);
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
-        this.setOwner(valueInput.read("profile", ResolvableProfile.CODEC).orElse(null));
-        this.noteBlockSound = valueInput.read("note_block_sound", ResourceLocation.CODEC).orElse(null);
-        this.customName = parseCustomNameSafe(valueInput, "custom_name");
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        this.setOwner(input.read("profile", ResolvableProfile.CODEC).orElse(null));
+        this.noteBlockSound = input.read("note_block_sound", ResourceLocation.CODEC).orElse(null);
+        this.customName = parseCustomNameSafe(input, "custom_name");
     }
 
     public static void animation(Level level, BlockPos pos, BlockState state, SkullBlockEntity blockEntity) {
@@ -208,11 +208,11 @@ public class SkullBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void removeComponentsFromTag(ValueOutput valueOutput) {
-        super.removeComponentsFromTag(valueOutput);
-        valueOutput.discard("profile");
-        valueOutput.discard("note_block_sound");
-        valueOutput.discard("custom_name");
+    public void removeComponentsFromTag(ValueOutput output) {
+        super.removeComponentsFromTag(output);
+        output.discard("profile");
+        output.discard("note_block_sound");
+        output.discard("custom_name");
     }
 }
 

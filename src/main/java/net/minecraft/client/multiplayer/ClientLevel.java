@@ -155,10 +155,10 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
     }
 
     @Override
-    public void onBlockEntityAdded(BlockEntity blockEntity) {
-        BlockEntityRenderer<BlockEntity> blockEntityRenderer = this.minecraft.getBlockEntityRenderDispatcher().getRenderer(blockEntity);
+    public void onBlockEntityAdded(BlockEntity entity) {
+        BlockEntityRenderer<BlockEntity> blockEntityRenderer = this.minecraft.getBlockEntityRenderDispatcher().getRenderer(entity);
         if (blockEntityRenderer != null && blockEntityRenderer.shouldRenderOffScreen()) {
-            this.globallyRenderedBlockEntities.add(blockEntity);
+            this.globallyRenderedBlockEntities.add(entity);
         }
     }
 
@@ -395,8 +395,8 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         return this.getEntities().get(id);
     }
 
-    public void disconnect(Component component) {
-        this.connection.getConnection().disconnect(component);
+    public void disconnect(Component reason) {
+        this.connection.getConnection().disconnect(reason);
     }
 
     public void animateTick(int posX, int posY, int posZ) {
@@ -881,6 +881,9 @@ public class ClientLevel extends Level implements CacheSlot.Cleaner<ClientLevel>
         return this.entityStorage.getEntityGetter();
     }
 
+    /**
+     * Returns the name of the current chunk provider, by calling chunkprovider.makeString()
+     */
     @Override
     public String gatherChunkSourceStats() {
         return "Chunks[C] W: " + this.chunkSource.gatherStats() + " E: " + this.entityStorage.gatherStats();

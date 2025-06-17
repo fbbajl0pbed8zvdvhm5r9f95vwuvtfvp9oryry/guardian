@@ -79,6 +79,14 @@ public class InventoryScreen extends AbstractRecipeBookScreen<InventoryMenu> {
         guiGraphics.drawString(this.font, this.title, this.titleLabelX, this.titleLabelY, -12566464, false);
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         this.effects.renderEffects(guiGraphics, mouseX, mouseY);
@@ -141,23 +149,32 @@ public class InventoryScreen extends AbstractRecipeBookScreen<InventoryMenu> {
 
     public static void renderEntityInInventory(
         GuiGraphics guiGraphics,
-        int i,
-        int j,
-        int k,
-        int l,
-        float f,
-        Vector3f vector3f,
-        Quaternionf quaternionf,
-        @Nullable Quaternionf quaternionf2,
-        LivingEntity livingEntity
+        int x1,
+        int y1,
+        int x2,
+        int y2,
+        float scale,
+        Vector3f translation,
+        Quaternionf rotation,
+        @Nullable Quaternionf overrideCameraAngle,
+        LivingEntity entity
     ) {
         EntityRenderDispatcher entityRenderDispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
-        EntityRenderer<? super LivingEntity, ?> entityRenderer = entityRenderDispatcher.getRenderer(livingEntity);
-        EntityRenderState entityRenderState = entityRenderer.createRenderState(livingEntity, 1.0F);
+        EntityRenderer<? super LivingEntity, ?> entityRenderer = entityRenderDispatcher.getRenderer(entity);
+        EntityRenderState entityRenderState = entityRenderer.createRenderState(entity, 1.0F);
         entityRenderState.hitboxesRenderState = null;
-        guiGraphics.submitEntityRenderState(entityRenderState, f, vector3f, quaternionf, quaternionf2, i, j, k, l);
+        guiGraphics.submitEntityRenderState(entityRenderState, scale, translation, rotation, overrideCameraAngle, x1, y1, x2, y2);
     }
 
+    /**
+     * Called when a mouse button is released within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param button the button that was released.
+     */
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
         if (this.buttonClicked) {

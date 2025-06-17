@@ -21,9 +21,9 @@ public record GuiBannerResultRenderState(
     @Nullable ScreenRectangle bounds
 ) implements PictureInPictureRenderState {
     public GuiBannerResultRenderState(
-        ModelPart modelPart, DyeColor dyeColor, BannerPatternLayers bannerPatternLayers, int i, int j, int k, int l, @Nullable ScreenRectangle screenRectangle
+        ModelPart flag, DyeColor baseColor, BannerPatternLayers resultBannerPatterns, int x0, int y0, int x1, int y1, @Nullable ScreenRectangle scissorArea
     ) {
-        this(modelPart, dyeColor, bannerPatternLayers, i, j, k, l, screenRectangle, PictureInPictureRenderState.getBounds(i, j, k, l, screenRectangle));
+        this(flag, baseColor, resultBannerPatterns, x0, y0, x1, y1, scissorArea, PictureInPictureRenderState.getBounds(x0, y0, x1, y1, scissorArea));
     }
 
     @Override

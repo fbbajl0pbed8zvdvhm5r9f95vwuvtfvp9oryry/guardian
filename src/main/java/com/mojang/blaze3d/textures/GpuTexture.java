@@ -25,14 +25,14 @@ public abstract class GpuTexture implements AutoCloseable {
     protected FilterMode magFilter = FilterMode.LINEAR;
     protected boolean useMipmaps = true;
 
-    public GpuTexture(int usage, String label, TextureFormat format, int width, int height, int depthOrLayers, int miplevels) {
+    public GpuTexture(int usage, String label, TextureFormat format, int width, int height, int depthOrLayers, int mipLevels) {
         this.usage = usage;
         this.label = label;
         this.format = format;
         this.width = width;
         this.height = height;
         this.depthOrLayers = depthOrLayers;
-        this.mipLevels = miplevels;
+        this.mipLevels = mipLevels;
     }
 
     public int getWidth(int mipLevel) {

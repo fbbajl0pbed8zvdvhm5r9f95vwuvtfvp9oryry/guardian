@@ -33,8 +33,8 @@ public interface FrogVariants {
         register(context, key, name, SpawnPrioritySelectors.single(new BiomeCheck(holderSet), 1));
     }
 
-    private static void register(BootstrapContext<FrogVariant> context, ResourceKey<FrogVariant> key, String name, SpawnPrioritySelectors spawnCondiftions) {
-        context.register(key, new FrogVariant(new ClientAsset(ResourceLocation.withDefaultNamespace(name)), spawnCondiftions));
+    private static void register(BootstrapContext<FrogVariant> context, ResourceKey<FrogVariant> key, String name, SpawnPrioritySelectors spawnConditions) {
+        context.register(key, new FrogVariant(new ClientAsset(ResourceLocation.withDefaultNamespace(name)), spawnConditions));
     }
 }
 

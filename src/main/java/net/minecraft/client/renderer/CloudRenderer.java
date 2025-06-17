@@ -66,7 +66,10 @@ public class CloudRenderer extends SimplePreparableReloadListener<Optional<Cloud
     @Nullable
     private MappableRingBuffer utb;
 
-    protected Optional<CloudRenderer.TextureData> prepare(ResourceManager resourceManager, ProfilerFiller profilerFiller) {
+    /**
+     * Performs any reloading that can be done off-thread, such as file IO
+     */
+    protected Optional<CloudRenderer.TextureData> prepare(ResourceManager resourceManager, ProfilerFiller profiler) {
         try (
             InputStream inputStream = resourceManager.open(TEXTURE_LOCATION);
             NativeImage nativeImage = NativeImage.read(inputStream);
@@ -97,15 +100,15 @@ public class CloudRenderer extends SimplePreparableReloadListener<Optional<Cloud
         }
     }
 
-    private static int getSizeForCloudDistance(int i) {
-        int j = 4;
-        int k = (i + 1) * 2 * (i + 1) * 2 / 2;
-        int l = k * 4 + 54;
-        return l * 3;
+    private static int getSizeForCloudDistance(int cloudDistance) {
+        int i = 4;
+        int j = (cloudDistance + 1) * 2 * (cloudDistance + 1) * 2 / 2;
+        int k = j * 4 + 54;
+        return k * 3;
     }
 
-    protected void apply(Optional<CloudRenderer.TextureData> optional, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
-        this.texture = optional.orElse(null);
+    protected void apply(Optional<CloudRenderer.TextureData> object, ResourceManager resourceManager, ProfilerFiller profiler) {
+        this.texture = object.orElse(null);
         this.needsRebuild = true;
     }
 
@@ -228,21 +231,21 @@ public class CloudRenderer extends SimplePreparableReloadListener<Optional<Cloud
         }
     }
 
-    private void buildMesh(CloudRenderer.RelativeCameraPos relativeCameraPos, ByteBuffer byteBuffer, int i, int j, boolean bl, int k) {
+    private void buildMesh(CloudRenderer.RelativeCameraPos relativeCameraPos, ByteBuffer buffer, int cellX, int cellZ, boolean fancyClouds, int size) {
         if (this.texture != null) {
             long[] ls = this.texture.cells;
-            int l = this.texture.width;
-            int m = this.texture.height;
+            int i = this.texture.width;
+            int j = this.texture.height;
 
-            for (int n = 0; n <= 2 * k; n++) {
-                for (int o = -n; o <= n; o++) {
-                    int p = n - Math.abs(o);
-                    if (p >= 0 && p <= k && o * o + p * p <= k * k) {
-                        if (p != 0) {
-                            this.tryBuildCell(relativeCameraPos, byteBuffer, i, j, bl, o, l, -p, m, ls);
+            for (int k = 0; k <= 2 * size; k++) {
+                for (int l = -k; l <= k; l++) {
+                    int m = k - Math.abs(l);
+                    if (m >= 0 && m <= size && l * l + m * m <= size * size) {
+                        if (m != 0) {
+                            this.tryBuildCell(relativeCameraPos, buffer, cellX, cellZ, fancyClouds, l, i, -m, j, ls);
                         }
 
-                        this.tryBuildCell(relativeCameraPos, byteBuffer, i, j, bl, o, l, p, m, ls);
+                        this.tryBuildCell(relativeCameraPos, buffer, cellX, cellZ, fancyClouds, l, i, m, j, ls);
                     }
                 }
             }
@@ -250,60 +253,69 @@ public class CloudRenderer extends SimplePreparableReloadListener<Optional<Cloud
     }
 
     private void tryBuildCell(
-        CloudRenderer.RelativeCameraPos relativeCameraPos, ByteBuffer byteBuffer, int i, int j, boolean bl, int k, int l, int m, int n, long[] ls
+        CloudRenderer.RelativeCameraPos relativeCameraPos,
+        ByteBuffer buffer,
+        int cellX,
+        int cellZ,
+        boolean fancyClouds,
+        int x,
+        int width,
+        int z,
+        int height,
+        long[] cells
     ) {
-        int o = Math.floorMod(i + k, l);
-        int p = Math.floorMod(j + m, n);
-        long q = ls[o + p * l];
-        if (q != 0L) {
-            if (bl) {
-                this.buildExtrudedCell(relativeCameraPos, byteBuffer, k, m, q);
+        int i = Math.floorMod(cellX + x, width);
+        int j = Math.floorMod(cellZ + z, height);
+        long l = cells[i + j * width];
+        if (l != 0L) {
+            if (fancyClouds) {
+                this.buildExtrudedCell(relativeCameraPos, buffer, x, z, l);
             } else {
-                this.buildFlatCell(byteBuffer, k, m);
+                this.buildFlatCell(buffer, x, z);
             }
         }
     }
 
-    private void buildFlatCell(ByteBuffer byteBuffer, int i, int j) {
-        this.encodeFace(byteBuffer, i, j, Direction.DOWN, 32);
+    private void buildFlatCell(ByteBuffer buffer, int cellX, int cellZ) {
+        this.encodeFace(buffer, cellX, cellZ, Direction.DOWN, 32);
     }
 
-    private void encodeFace(ByteBuffer byteBuffer, int i, int j, Direction direction, int k) {
-        int l = direction.get3DDataValue() | k;
-        l |= (i & 1) << 7;
-        l |= (j & 1) << 6;
-        byteBuffer.put((byte)(i >> 1)).put((byte)(j >> 1)).put((byte)l);
+    private void encodeFace(ByteBuffer buffer, int cellX, int cellZ, Direction face, int offset) {
+        int i = face.get3DDataValue() | offset;
+        i |= (cellX & 1) << 7;
+        i |= (cellZ & 1) << 6;
+        buffer.put((byte)(cellX >> 1)).put((byte)(cellZ >> 1)).put((byte)i);
     }
 
-    private void buildExtrudedCell(CloudRenderer.RelativeCameraPos relativeCameraPos, ByteBuffer byteBuffer, int i, int j, long l) {
+    private void buildExtrudedCell(CloudRenderer.RelativeCameraPos relativeCameraPos, ByteBuffer buffer, int cellX, int cellZ, long cellData) {
         if (relativeCameraPos != CloudRenderer.RelativeCameraPos.BELOW_CLOUDS) {
-            this.encodeFace(byteBuffer, i, j, Direction.UP, 0);
+            this.encodeFace(buffer, cellX, cellZ, Direction.UP, 0);
         }
 
         if (relativeCameraPos != CloudRenderer.RelativeCameraPos.ABOVE_CLOUDS) {
-            this.encodeFace(byteBuffer, i, j, Direction.DOWN, 0);
+            this.encodeFace(buffer, cellX, cellZ, Direction.DOWN, 0);
         }
 
-        if (isNorthEmpty(l) && j > 0) {
-            this.encodeFace(byteBuffer, i, j, Direction.NORTH, 0);
+        if (isNorthEmpty(cellData) && cellZ > 0) {
+            this.encodeFace(buffer, cellX, cellZ, Direction.NORTH, 0);
         }
 
-        if (isSouthEmpty(l) && j < 0) {
-            this.encodeFace(byteBuffer, i, j, Direction.SOUTH, 0);
+        if (isSouthEmpty(cellData) && cellZ < 0) {
+            this.encodeFace(buffer, cellX, cellZ, Direction.SOUTH, 0);
         }
 
-        if (isWestEmpty(l) && i > 0) {
-            this.encodeFace(byteBuffer, i, j, Direction.WEST, 0);
+        if (isWestEmpty(cellData) && cellX > 0) {
+            this.encodeFace(buffer, cellX, cellZ, Direction.WEST, 0);
         }
 
-        if (isEastEmpty(l) && i < 0) {
-            this.encodeFace(byteBuffer, i, j, Direction.EAST, 0);
+        if (isEastEmpty(cellData) && cellX < 0) {
+            this.encodeFace(buffer, cellX, cellZ, Direction.EAST, 0);
         }
 
-        boolean bl = Math.abs(i) <= 1 && Math.abs(j) <= 1;
+        boolean bl = Math.abs(cellX) <= 1 && Math.abs(cellZ) <= 1;
         if (bl) {
             for (Direction direction : Direction.values()) {
-                this.encodeFace(byteBuffer, i, j, direction, 16);
+                this.encodeFace(buffer, cellX, cellZ, direction, 16);
             }
         }
     }

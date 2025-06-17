@@ -60,7 +60,10 @@ public class PeriodicNotificationManager
         this.selector = selector;
     }
 
-    protected Map<String, List<PeriodicNotificationManager.Notification>> prepare(ResourceManager resourceManager, ProfilerFiller profilerFiller) {
+    /**
+     * Performs any reloading that can be done off-thread, such as file IO
+     */
+    protected Map<String, List<PeriodicNotificationManager.Notification>> prepare(ResourceManager resourceManager, ProfilerFiller profiler) {
         try (Reader reader = resourceManager.openAsReader(this.notifications)) {
             return CODEC.parse(JsonOps.INSTANCE, StrictJsonParser.parse(reader)).result().orElseThrow();
         } catch (Exception exception) {
@@ -69,8 +72,8 @@ public class PeriodicNotificationManager
         }
     }
 
-    protected void apply(Map<String, List<PeriodicNotificationManager.Notification>> map, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
-        List<PeriodicNotificationManager.Notification> list = map.entrySet()
+    protected void apply(Map<String, List<PeriodicNotificationManager.Notification>> object, ResourceManager resourceManager, ProfilerFiller profiler) {
+        List<PeriodicNotificationManager.Notification> list = object.entrySet()
             .stream()
             .filter(notification -> this.selector.apply(notification.getKey()))
             .map(Entry::getValue)

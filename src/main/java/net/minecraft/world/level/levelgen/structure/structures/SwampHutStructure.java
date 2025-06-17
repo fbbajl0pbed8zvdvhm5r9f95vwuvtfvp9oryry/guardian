@@ -10,8 +10,8 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilde
 public class SwampHutStructure extends Structure {
     public static final MapCodec<SwampHutStructure> CODEC = simpleCodec(SwampHutStructure::new);
 
-    public SwampHutStructure(Structure.StructureSettings structureSettings) {
-        super(structureSettings);
+    public SwampHutStructure(Structure.StructureSettings settings) {
+        super(settings);
     }
 
     @Override

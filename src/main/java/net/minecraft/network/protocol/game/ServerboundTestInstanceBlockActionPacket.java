@@ -44,8 +44,11 @@ public record ServerboundTestInstanceBlockActionPacket(BlockPos pos, Serverbound
         return GamePacketTypes.SERVERBOUND_TEST_INSTANCE_BLOCK_ACTION;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handleTestInstanceBlockAction(this);
+    /**
+     * Passes this Packet on to the PacketListener for processing.
+     */
+    public void handle(ServerGamePacketListener handler) {
+        handler.handleTestInstanceBlockAction(this);
     }
 
     public enum Action {

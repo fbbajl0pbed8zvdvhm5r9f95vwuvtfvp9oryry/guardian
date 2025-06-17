@@ -32,8 +32,11 @@ public class ClientboundUpdateTagsPacket implements Packet<ClientCommonPacketLis
         return CommonPacketTypes.CLIENTBOUND_UPDATE_TAGS;
     }
 
-    public void handle(ClientCommonPacketListener clientCommonPacketListener) {
-        clientCommonPacketListener.handleUpdateTags(this);
+    /**
+     * Passes this Packet on to the PacketListener for processing.
+     */
+    public void handle(ClientCommonPacketListener handler) {
+        handler.handleUpdateTags(this);
     }
 
     public Map<ResourceKey<? extends Registry<?>>, TagNetworkSerialization.NetworkPayload> getTags() {

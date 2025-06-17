@@ -20,8 +20,8 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
     protected void addTags(HolderLookup.Provider provider) {
         (new BlockItemTagsProvider() {
             @Override
-            protected TagAppender<Block, Block> tag(TagKey<Block> tagKey, TagKey<Item> tagKey2) {
-                return VanillaBlockTagsProvider.this.tag(tagKey);
+            protected TagAppender<Block, Block> tag(TagKey<Block> blockTag, TagKey<Item> itemTag) {
+                return VanillaBlockTagsProvider.this.tag(blockTag);
             }
         }).run();
         this.tag(BlockTags.MOB_INTERACTABLE_DOORS)

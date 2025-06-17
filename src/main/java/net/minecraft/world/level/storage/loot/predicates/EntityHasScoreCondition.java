@@ -35,6 +35,9 @@ public record EntityHasScoreCondition(Map<String, IntRange> scores, LootContext.
         return LootItemConditions.ENTITY_SCORES;
     }
 
+    /**
+     * Get the parameters used by this object.
+     */
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
         return Stream.concat(

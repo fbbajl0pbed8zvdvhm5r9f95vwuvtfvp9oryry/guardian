@@ -12,8 +12,8 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gameevent.vibrations.VibrationSystem;
 
 public class CalibratedSculkSensorBlockEntity extends SculkSensorBlockEntity {
-    public CalibratedSculkSensorBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.CALIBRATED_SCULK_SENSOR, blockPos, blockState);
+    public CalibratedSculkSensorBlockEntity(BlockPos pos, BlockState blockState) {
+        super(BlockEntityType.CALIBRATED_SCULK_SENSOR, pos, blockState);
     }
 
     @Override

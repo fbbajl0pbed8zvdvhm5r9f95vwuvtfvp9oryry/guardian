@@ -829,6 +829,9 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
         MinecraftServer.fatalException.compareAndSet(null, fatalException);
     }
 
+    /**
+     * Drive the executor until the given BooleanSupplier returns true
+     */
     @Override
     public void managedBlock(BooleanSupplier isDone) {
         super.managedBlock(() -> throwIfFatalException() && isDone.getAsBoolean());
@@ -2062,8 +2065,8 @@ public abstract class MinecraftServer extends ReentrantBlockableEventLoop<TickTa
     public void subscribeToDebugSample(ServerPlayer player, RemoteDebugSampleType sampleType) {
     }
 
-    public void handleCustomClickAction(ResourceLocation resourceLocation, Optional<Tag> optional) {
-        LOGGER.debug("Received custom click action {} with payload {}", resourceLocation, optional.orElse(null));
+    public void handleCustomClickAction(ResourceLocation id, Optional<Tag> payload) {
+        LOGGER.debug("Received custom click action {} with payload {}", id, payload.orElse(null));
     }
 
     public boolean acceptsTransfers() {

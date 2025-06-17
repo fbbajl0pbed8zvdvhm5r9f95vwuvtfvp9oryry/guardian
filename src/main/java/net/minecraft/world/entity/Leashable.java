@@ -74,8 +74,8 @@ public interface Leashable {
         dropLeash((Entity & Leashable)this, false, false);
     }
 
-    default void readLeashData(ValueInput valueInput) {
-        Leashable.LeashData leashData = valueInput.read("leash", Leashable.LeashData.CODEC).orElse(null);
+    default void readLeashData(ValueInput input) {
+        Leashable.LeashData leashData = input.read("leash", Leashable.LeashData.CODEC).orElse(null);
         if (this.getLeashData() != null && leashData == null) {
             this.removeLeash();
         }
@@ -83,8 +83,8 @@ public interface Leashable {
         this.setLeashData(leashData);
     }
 
-    default void writeLeashData(ValueOutput valueOutput, @Nullable Leashable.LeashData leashData) {
-        valueOutput.storeNullable("leash", Leashable.LeashData.CODEC, leashData);
+    default void writeLeashData(ValueOutput output, @Nullable Leashable.LeashData leashData) {
+        output.storeNullable("leash", Leashable.LeashData.CODEC, leashData);
     }
 
     private static <E extends Entity & Leashable> void restoreLeashFromSave(E entity, Leashable.LeashData leashData) {
@@ -159,7 +159,7 @@ public interface Leashable {
                 double d = entity.leashDistanceTo(entity2);
                 entity.whenLeashedTo(entity2);
                 if (d > entity.leashSnapDistance()) {
-                    level.playSound(null, entity2, SoundEvents.LEAD_BREAK, SoundSource.NEUTRAL, 1.0F, 1.0F);
+                    level.playSound(null, entity2.getX(), entity2.getY(), entity2.getZ(), SoundEvents.LEAD_BREAK, SoundSource.NEUTRAL, 1.0F, 1.0F);
                     entity.leashTooFarBehaviour();
                 } else if (d > entity.leashElasticDistance() - entity2.getBbWidth() - entity.getBbWidth()
                     && entity.checkElasticInteractions(entity2, leashData)) {
@@ -225,44 +225,48 @@ public interface Leashable {
         return true;
     }
 
-    private static Vec3 getHolderMovement(Entity entity) {
-        return entity instanceof Mob mob && mob.isNoAi() ? Vec3.ZERO : entity.getKnownMovement();
+    private static Vec3 getHolderMovement(Entity holder) {
+        return holder instanceof Mob mob && mob.isNoAi() ? Vec3.ZERO : holder.getKnownMovement();
     }
 
-    private static <E extends Entity & Leashable> List<Leashable.Wrench> computeElasticInteraction(E entity, Entity entity2, List<Vec3> list, List<Vec3> list2) {
+    private static <E extends Entity & Leashable> List<Leashable.Wrench> computeElasticInteraction(
+        E entity, Entity leashHolder, List<Vec3> entityAttachmentPoint, List<Vec3> leasherAttachmentPoint
+    ) {
         double d = entity.leashElasticDistance();
         Vec3 vec3 = getHolderMovement(entity);
         float f = entity.getYRot() * (float) (Math.PI / 180.0);
         Vec3 vec32 = new Vec3(entity.getBbWidth(), entity.getBbHeight(), entity.getBbWidth());
-        float g = entity2.getYRot() * (float) (Math.PI / 180.0);
-        Vec3 vec33 = new Vec3(entity2.getBbWidth(), entity2.getBbHeight(), entity2.getBbWidth());
-        List<Leashable.Wrench> list3 = new ArrayList<>();
+        float g = leashHolder.getYRot() * (float) (Math.PI / 180.0);
+        Vec3 vec33 = new Vec3(leashHolder.getBbWidth(), leashHolder.getBbHeight(), leashHolder.getBbWidth());
+        List<Leashable.Wrench> list = new ArrayList<>();
 
-        for (int i = 0; i < list.size(); i++) {
-            Vec3 vec34 = list.get(i).multiply(vec32).yRot(-f);
+        for (int i = 0; i < entityAttachmentPoint.size(); i++) {
+            Vec3 vec34 = entityAttachmentPoint.get(i).multiply(vec32).yRot(-f);
             Vec3 vec35 = entity.position().add(vec34);
-            Vec3 vec36 = list2.get(i).multiply(vec33).yRot(-g);
-            Vec3 vec37 = entity2.position().add(vec36);
-            computeDampenedSpringInteraction(vec37, vec35, d, vec3, vec34).ifPresent(list3::add);
+            Vec3 vec36 = leasherAttachmentPoint.get(i).multiply(vec33).yRot(-g);
+            Vec3 vec37 = leashHolder.position().add(vec36);
+            computeDampenedSpringInteraction(vec37, vec35, d, vec3, vec34).ifPresent(list::add);
         }
 
-        return list3;
+        return list;
     }
 
-    private static Optional<Leashable.Wrench> computeDampenedSpringInteraction(Vec3 vec3, Vec3 vec32, double d, Vec3 vec33, Vec3 vec34) {
-        double e = vec32.distanceTo(vec3);
-        if (e < d) {
+    private static Optional<Leashable.Wrench> computeDampenedSpringInteraction(
+        Vec3 entityAttachmentPoint, Vec3 leasherAttachmentPoint, double elasticDistance, Vec3 knownMovement, Vec3 relativeAttachmentPoint
+    ) {
+        double d = leasherAttachmentPoint.distanceTo(entityAttachmentPoint);
+        if (d < elasticDistance) {
             return Optional.empty();
         }
 
-        Vec3 vec35 = vec3.subtract(vec32).normalize().scale(e - d);
-        double f = Leashable.Wrench.torqueFromForce(vec34, vec35);
-        boolean bl = vec33.dot(vec35) >= 0.0;
+        Vec3 vec3 = entityAttachmentPoint.subtract(leasherAttachmentPoint).normalize().scale(d - elasticDistance);
+        double e = Leashable.Wrench.torqueFromForce(relativeAttachmentPoint, vec3);
+        boolean bl = knownMovement.dot(vec3) >= 0.0;
         if (bl) {
-            vec35 = vec35.scale(0.3F);
+            vec3 = vec3.scale(0.3F);
         }
 
-        return Optional.of(new Leashable.Wrench(vec35, f));
+        return Optional.of(new Leashable.Wrench(vec3, e));
     }
 
     default boolean supportQuadLeash() {
@@ -273,16 +277,16 @@ public interface Leashable {
         return createQuadLeashOffsets((Entity)this, 0.0, 0.5, 0.5, 0.5);
     }
 
-    static Vec3[] createQuadLeashOffsets(Entity entity, double d, double e, double f, double g) {
-        float h = entity.getBbWidth();
-        double i = d * h;
-        double j = e * h;
-        double k = f * h;
-        double l = g * entity.getBbHeight();
-        return new Vec3[]{new Vec3(-k, l, j + i), new Vec3(-k, l, -j + i), new Vec3(k, l, -j + i), new Vec3(k, l, j + i)};
+    static Vec3[] createQuadLeashOffsets(Entity entity, double zOffset, double z, double x, double y) {
+        float f = entity.getBbWidth();
+        double d = zOffset * f;
+        double e = z * f;
+        double g = x * f;
+        double h = y * entity.getBbHeight();
+        return new Vec3[]{new Vec3(-g, h, e + d), new Vec3(-g, h, -e + d), new Vec3(g, h, -e + d), new Vec3(g, h, e + d)};
     }
 
-    default Vec3 getLeashOffset(float f) {
+    default Vec3 getLeashOffset(float partialTick) {
         return this.getLeashOffset();
     }
 
@@ -348,9 +352,9 @@ public interface Leashable {
         return leashableInArea(entity.level(), entity.getBoundingBox().getCenter(), predicate);
     }
 
-    static List<Leashable> leashableInArea(Level level, Vec3 vec3, Predicate<Leashable> predicate) {
+    static List<Leashable> leashableInArea(Level level, Vec3 pos, Predicate<Leashable> predicate) {
         double d = 32.0;
-        AABB aABB = AABB.ofSize(vec3, 32.0, 32.0, 32.0);
+        AABB aABB = AABB.ofSize(pos, 32.0, 32.0, 32.0);
         return level.getEntitiesOfClass(Entity.class, aABB, entity -> entity instanceof Leashable leashable && predicate.test(leashable))
             .stream()
             .map(Leashable.class::cast)
@@ -400,12 +404,12 @@ public interface Leashable {
     record Wrench(Vec3 force, double torque) {
         static Leashable.Wrench ZERO = new Leashable.Wrench(Vec3.ZERO, 0.0);
 
-        static double torqueFromForce(Vec3 vec3, Vec3 vec32) {
-            return vec3.z * vec32.x - vec3.x * vec32.z;
+        static double torqueFromForce(Vec3 attachmentPoint, Vec3 force) {
+            return attachmentPoint.z * force.x - attachmentPoint.x * force.z;
         }
 
-        static Leashable.Wrench accumulate(List<Leashable.Wrench> list) {
-            if (list.isEmpty()) {
+        static Leashable.Wrench accumulate(List<Leashable.Wrench> wrenches) {
+            if (wrenches.isEmpty()) {
                 return ZERO;
             }
 
@@ -414,7 +418,7 @@ public interface Leashable {
             double f = 0.0;
             double g = 0.0;
 
-            for (Leashable.Wrench wrench : list) {
+            for (Leashable.Wrench wrench : wrenches) {
                 Vec3 vec3 = wrench.force;
                 d += vec3.x;
                 e += vec3.y;
@@ -425,8 +429,8 @@ public interface Leashable {
             return new Leashable.Wrench(new Vec3(d, e, f), g);
         }
 
-        public Leashable.Wrench scale(double d) {
-            return new Leashable.Wrench(this.force.scale(d), this.torque * d);
+        public Leashable.Wrench scale(double scale) {
+            return new Leashable.Wrench(this.force.scale(scale), this.torque * scale);
         }
     }
 }

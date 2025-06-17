@@ -1016,8 +1016,8 @@ public class Options {
             : this.getSoundSourceVolume(soundSource) * this.getSoundSourceVolume(SoundSource.MASTER);
     }
 
-    public final float getSoundSourceVolume(SoundSource category) {
-        return this.getSoundSourceOptionInstance(category).get().floatValue();
+    public final float getSoundSourceVolume(SoundSource soundSource) {
+        return this.getSoundSourceOptionInstance(soundSource).get().floatValue();
     }
 
     public final OptionInstance<Double> getSoundSourceOptionInstance(SoundSource soundSource) {
@@ -1031,7 +1031,7 @@ public class Options {
             Options::percentValueOrOffLabel,
             OptionInstance.UnitDouble.INSTANCE,
             1.0,
-            double_ -> Minecraft.getInstance().getSoundManager().updateSourceVolume(soundSource)
+            double_ -> Minecraft.getInstance().getSoundManager().updateSourceVolume(soundSource, double_.floatValue())
         );
     }
 

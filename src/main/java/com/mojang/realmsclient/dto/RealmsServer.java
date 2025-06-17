@@ -112,11 +112,11 @@ public class RealmsServer extends ValueObject implements ReflectionBasedSerializ
         this.motd = motd;
     }
 
-    public static RealmsServer parse(GuardedSerializer guardedSerializer, String string) {
+    public static RealmsServer parse(GuardedSerializer serializer, String json) {
         try {
-            RealmsServer realmsServer = guardedSerializer.fromJson(string, RealmsServer.class);
+            RealmsServer realmsServer = serializer.fromJson(json, RealmsServer.class);
             if (realmsServer == null) {
-                LOGGER.error("Could not parse McoServer: {}", string);
+                LOGGER.error("Could not parse McoServer: {}", json);
                 return new RealmsServer();
             } else {
                 finalize(realmsServer);
@@ -128,41 +128,41 @@ public class RealmsServer extends ValueObject implements ReflectionBasedSerializ
         }
     }
 
-    public static void finalize(RealmsServer realmsServer) {
-        if (realmsServer.players == null) {
-            realmsServer.players = Lists.newArrayList();
+    public static void finalize(RealmsServer server) {
+        if (server.players == null) {
+            server.players = Lists.newArrayList();
         }
 
-        if (realmsServer.slotList == null) {
-            realmsServer.slotList = createEmptySlots();
+        if (server.slotList == null) {
+            server.slotList = createEmptySlots();
         }
 
-        if (realmsServer.slots == null) {
-            realmsServer.slots = new HashMap<>();
+        if (server.slots == null) {
+            server.slots = new HashMap<>();
         }
 
-        if (realmsServer.worldType == null) {
-            realmsServer.worldType = RealmsServer.WorldType.NORMAL;
+        if (server.worldType == null) {
+            server.worldType = RealmsServer.WorldType.NORMAL;
         }
 
-        if (realmsServer.activeVersion == null) {
-            realmsServer.activeVersion = "";
+        if (server.activeVersion == null) {
+            server.activeVersion = "";
         }
 
-        if (realmsServer.compatibility == null) {
-            realmsServer.compatibility = RealmsServer.Compatibility.UNVERIFIABLE;
+        if (server.compatibility == null) {
+            server.compatibility = RealmsServer.Compatibility.UNVERIFIABLE;
         }
 
-        if (realmsServer.regionSelectionPreference == null) {
-            realmsServer.regionSelectionPreference = RegionSelectionPreferenceDto.DEFAULT;
+        if (server.regionSelectionPreference == null) {
+            server.regionSelectionPreference = RegionSelectionPreferenceDto.DEFAULT;
         }
 
-        sortInvited(realmsServer);
-        finalizeSlots(realmsServer);
+        sortInvited(server);
+        finalizeSlots(server);
     }
 
-    private static void sortInvited(RealmsServer realmsServer) {
-        realmsServer.players
+    private static void sortInvited(RealmsServer server) {
+        server.players
             .sort(
                 (playerInfo, playerInfo2) -> ComparisonChain.start()
                     .compareFalseFirst(playerInfo2.getAccepted(), playerInfo.getAccepted())
@@ -171,12 +171,12 @@ public class RealmsServer extends ValueObject implements ReflectionBasedSerializ
             );
     }
 
-    private static void finalizeSlots(RealmsServer realmsServer) {
-        realmsServer.slotList.forEach(realmsSlot -> realmsServer.slots.put(realmsSlot.slotId, realmsSlot));
+    private static void finalizeSlots(RealmsServer server) {
+        server.slotList.forEach(realmsSlot -> server.slots.put(realmsSlot.slotId, realmsSlot));
 
         for (int i = 1; i <= 3; i++) {
-            if (!realmsServer.slots.containsKey(i)) {
-                realmsServer.slots.put(i, RealmsSlot.defaults(i));
+            if (!server.slots.containsKey(i)) {
+                server.slots.put(i, RealmsSlot.defaults(i));
             }
         }
     }

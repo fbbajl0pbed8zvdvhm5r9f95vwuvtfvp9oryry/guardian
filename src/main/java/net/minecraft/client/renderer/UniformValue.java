@@ -18,9 +18,9 @@ import org.joml.Vector4f;
 public interface UniformValue {
     Codec<UniformValue> CODEC = UniformValue.Type.CODEC.dispatch(UniformValue::type, type -> type.valueCodec);
 
-    void writeTo(Std140Builder std140Builder);
+    void writeTo(Std140Builder builder);
 
-    void addSize(Std140SizeCalculator std140SizeCalculator);
+    void addSize(Std140SizeCalculator builder);
 
     UniformValue.Type type();
 
@@ -29,13 +29,13 @@ public interface UniformValue {
         public static final Codec<UniformValue.FloatUniform> CODEC = Codec.FLOAT.xmap(UniformValue.FloatUniform::new, UniformValue.FloatUniform::value);
 
         @Override
-        public void writeTo(Std140Builder std140Builder) {
-            std140Builder.putFloat(this.value);
+        public void writeTo(Std140Builder builder) {
+            builder.putFloat(this.value);
         }
 
         @Override
-        public void addSize(Std140SizeCalculator std140SizeCalculator) {
-            std140SizeCalculator.putFloat();
+        public void addSize(Std140SizeCalculator builder) {
+            builder.putFloat();
         }
 
         @Override
@@ -50,13 +50,13 @@ public interface UniformValue {
             .xmap(UniformValue.IVec3Uniform::new, UniformValue.IVec3Uniform::value);
 
         @Override
-        public void writeTo(Std140Builder std140Builder) {
-            std140Builder.putIVec3(this.value);
+        public void writeTo(Std140Builder builder) {
+            builder.putIVec3(this.value);
         }
 
         @Override
-        public void addSize(Std140SizeCalculator std140SizeCalculator) {
-            std140SizeCalculator.putIVec3();
+        public void addSize(Std140SizeCalculator builder) {
+            builder.putIVec3();
         }
 
         @Override
@@ -70,13 +70,13 @@ public interface UniformValue {
         public static final Codec<UniformValue.IntUniform> CODEC = Codec.INT.xmap(UniformValue.IntUniform::new, UniformValue.IntUniform::value);
 
         @Override
-        public void writeTo(Std140Builder std140Builder) {
-            std140Builder.putInt(this.value);
+        public void writeTo(Std140Builder builder) {
+            builder.putInt(this.value);
         }
 
         @Override
-        public void addSize(Std140SizeCalculator std140SizeCalculator) {
-            std140SizeCalculator.putInt();
+        public void addSize(Std140SizeCalculator builder) {
+            builder.putInt();
         }
 
         @Override
@@ -91,13 +91,13 @@ public interface UniformValue {
             .xmap(UniformValue.Matrix4x4Uniform::new, UniformValue.Matrix4x4Uniform::value);
 
         @Override
-        public void writeTo(Std140Builder std140Builder) {
-            std140Builder.putMat4f(this.value);
+        public void writeTo(Std140Builder builder) {
+            builder.putMat4f(this.value);
         }
 
         @Override
-        public void addSize(Std140SizeCalculator std140SizeCalculator) {
-            std140SizeCalculator.putMat4f();
+        public void addSize(Std140SizeCalculator builder) {
+            builder.putMat4f();
         }
 
         @Override
@@ -120,8 +120,8 @@ public interface UniformValue {
         private final String name;
         final MapCodec<? extends UniformValue> valueCodec;
 
-        Type(final String string, final Codec<? extends UniformValue> codec) {
-            this.name = string;
+        Type(final String name, final Codec<? extends UniformValue> codec) {
+            this.name = name;
             this.valueCodec = codec.fieldOf("value");
         }
 
@@ -136,13 +136,13 @@ public interface UniformValue {
         public static final Codec<UniformValue.Vec2Uniform> CODEC = ExtraCodecs.VECTOR2F.xmap(UniformValue.Vec2Uniform::new, UniformValue.Vec2Uniform::value);
 
         @Override
-        public void writeTo(Std140Builder std140Builder) {
-            std140Builder.putVec2(this.value);
+        public void writeTo(Std140Builder builder) {
+            builder.putVec2(this.value);
         }
 
         @Override
-        public void addSize(Std140SizeCalculator std140SizeCalculator) {
-            std140SizeCalculator.putVec2();
+        public void addSize(Std140SizeCalculator builder) {
+            builder.putVec2();
         }
 
         @Override
@@ -156,13 +156,13 @@ public interface UniformValue {
         public static final Codec<UniformValue.Vec3Uniform> CODEC = ExtraCodecs.VECTOR3F.xmap(UniformValue.Vec3Uniform::new, UniformValue.Vec3Uniform::value);
 
         @Override
-        public void writeTo(Std140Builder std140Builder) {
-            std140Builder.putVec3(this.value);
+        public void writeTo(Std140Builder builder) {
+            builder.putVec3(this.value);
         }
 
         @Override
-        public void addSize(Std140SizeCalculator std140SizeCalculator) {
-            std140SizeCalculator.putVec3();
+        public void addSize(Std140SizeCalculator builder) {
+            builder.putVec3();
         }
 
         @Override
@@ -176,13 +176,13 @@ public interface UniformValue {
         public static final Codec<UniformValue.Vec4Uniform> CODEC = ExtraCodecs.VECTOR4F.xmap(UniformValue.Vec4Uniform::new, UniformValue.Vec4Uniform::value);
 
         @Override
-        public void writeTo(Std140Builder std140Builder) {
-            std140Builder.putVec4(this.value);
+        public void writeTo(Std140Builder builder) {
+            builder.putVec4(this.value);
         }
 
         @Override
-        public void addSize(Std140SizeCalculator std140SizeCalculator) {
-            std140SizeCalculator.putVec4();
+        public void addSize(Std140SizeCalculator builder) {
+            builder.putVec4();
         }
 
         @Override

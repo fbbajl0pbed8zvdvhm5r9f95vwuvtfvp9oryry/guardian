@@ -30,6 +30,9 @@ public class SetWritableBookPagesFunction extends LootItemConditionalFunction {
         this.pageOperation = pageOperation;
     }
 
+    /**
+     * Called to perform the actual action of this function, after conditions have been checked.
+     */
     @Override
     protected ItemStack run(ItemStack stack, LootContext context) {
         stack.update(DataComponents.WRITABLE_BOOK_CONTENT, WritableBookContent.EMPTY, this::apply);

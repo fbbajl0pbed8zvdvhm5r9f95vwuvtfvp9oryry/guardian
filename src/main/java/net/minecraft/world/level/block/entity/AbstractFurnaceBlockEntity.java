@@ -115,27 +115,27 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
         this.items = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
-        ContainerHelper.loadAllItems(valueInput, this.items);
-        this.cookingTimer = valueInput.getShortOr("cooking_time_spent", (short)0);
-        this.cookingTotalTime = valueInput.getShortOr("cooking_total_time", (short)0);
-        this.litTimeRemaining = valueInput.getShortOr("lit_time_remaining", (short)0);
-        this.litTotalTime = valueInput.getShortOr("lit_total_time", (short)0);
+        ContainerHelper.loadAllItems(input, this.items);
+        this.cookingTimer = input.getShortOr("cooking_time_spent", (short)0);
+        this.cookingTotalTime = input.getShortOr("cooking_total_time", (short)0);
+        this.litTimeRemaining = input.getShortOr("lit_time_remaining", (short)0);
+        this.litTotalTime = input.getShortOr("lit_total_time", (short)0);
         this.recipesUsed.clear();
-        this.recipesUsed.putAll(valueInput.read("RecipesUsed", RECIPES_USED_CODEC).orElse(Map.of()));
+        this.recipesUsed.putAll(input.read("RecipesUsed", RECIPES_USED_CODEC).orElse(Map.of()));
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
-        valueOutput.putShort("cooking_time_spent", (short)this.cookingTimer);
-        valueOutput.putShort("cooking_total_time", (short)this.cookingTotalTime);
-        valueOutput.putShort("lit_time_remaining", (short)this.litTimeRemaining);
-        valueOutput.putShort("lit_total_time", (short)this.litTotalTime);
-        ContainerHelper.saveAllItems(valueOutput, this.items);
-        valueOutput.store("RecipesUsed", RECIPES_USED_CODEC, this.recipesUsed);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.putShort("cooking_time_spent", (short)this.cookingTimer);
+        output.putShort("cooking_total_time", (short)this.cookingTotalTime);
+        output.putShort("lit_time_remaining", (short)this.litTimeRemaining);
+        output.putShort("lit_total_time", (short)this.litTotalTime);
+        ContainerHelper.saveAllItems(output, this.items);
+        output.store("RecipesUsed", RECIPES_USED_CODEC, this.recipesUsed);
     }
 
     public static void serverTick(ServerLevel level, BlockPos pos, BlockState state, AbstractFurnaceBlockEntity furnace) {
@@ -277,16 +277,25 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
         }
     }
 
+    /**
+     * Returns {@code true} if automation can insert the given item in the given slot from the given side.
+     */
     @Override
     public boolean canPlaceItemThroughFace(int index, ItemStack itemStack, @Nullable Direction direction) {
         return this.canPlaceItem(index, itemStack);
     }
 
+    /**
+     * Returns {@code true} if automation can extract the given item in the given slot from the given side.
+     */
     @Override
     public boolean canTakeItemThroughFace(int index, ItemStack stack, Direction direction) {
         return direction == Direction.DOWN && index == 1 ? stack.is(Items.WATER_BUCKET) || stack.is(Items.BUCKET) : true;
     }
 
+    /**
+     * Returns the number of slots in the inventory.
+     */
     @Override
     public int getContainerSize() {
         return this.items.size();
@@ -302,6 +311,9 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
         this.items = items;
     }
 
+    /**
+     * Sets the given item stack to the specified slot in the inventory (can be crafting or armor sections).
+     */
     @Override
     public void setItem(int index, ItemStack stack) {
         ItemStack itemStack = this.items.get(index);
@@ -315,6 +327,9 @@ public abstract class AbstractFurnaceBlockEntity extends BaseContainerBlockEntit
         }
     }
 
+    /**
+     * Returns {@code true} if automation is allowed to insert the given stack (ignoring stack size) into the given slot. For guis use Slot.isItemValid
+     */
     @Override
     public boolean canPlaceItem(int index, ItemStack stack) {
         if (index == 2) {

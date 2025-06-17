@@ -56,15 +56,15 @@ public class LargeFireball extends Fireball {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putByte("ExplosionPower", (byte)this.explosionPower);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putByte("ExplosionPower", (byte)this.explosionPower);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.explosionPower = valueInput.getByteOr("ExplosionPower", (byte)1);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.explosionPower = input.getByteOr("ExplosionPower", (byte)1);
     }
 }
 

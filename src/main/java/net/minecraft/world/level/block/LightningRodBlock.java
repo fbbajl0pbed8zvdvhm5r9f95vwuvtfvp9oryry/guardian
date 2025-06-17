@@ -71,11 +71,25 @@ public class LightningRodBlock extends RodBlock implements SimpleWaterloggedBloc
         return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
+    /**
+     * Returns the signal this block emits in the given direction.
+     * 
+     * <p>
+     * NOTE: directions in redstone signal related methods are backwards, so this method
+     * checks for the signal emitted in the <i>opposite</i> direction of the one given.
+     */
     @Override
     protected int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
         return state.getValue(POWERED) ? 15 : 0;
     }
 
+    /**
+     * Returns the direct signal this block emits in the given direction.
+     * 
+     * <p>
+     * NOTE: directions in redstone signal related methods are backwards, so this method
+     * checks for the signal emitted in the <i>opposite</i> direction of the one given.
+     */
     @Override
     protected int getDirectSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
         return state.getValue(POWERED) && state.getValue(FACING) == direction ? 15 : 0;
@@ -99,6 +113,9 @@ public class LightningRodBlock extends RodBlock implements SimpleWaterloggedBloc
         this.updateNeighbours(state, level, pos);
     }
 
+    /**
+     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
+     */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (level.isThundering()
@@ -129,6 +146,9 @@ public class LightningRodBlock extends RodBlock implements SimpleWaterloggedBloc
         builder.add(FACING, POWERED, WATERLOGGED);
     }
 
+    /**
+     * Returns whether this block is capable of emitting redstone signals.
+     */
     @Override
     protected boolean isSignalSource(BlockState state) {
         return true;

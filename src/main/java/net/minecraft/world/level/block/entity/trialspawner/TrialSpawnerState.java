@@ -172,26 +172,24 @@ public enum TrialSpawnerState implements StringRepresentable {
         }
     }
 
-    private static Optional<Vec3> calculatePositionToSpawnSpawner(
-        ServerLevel serverLevel, BlockPos blockPos, TrialSpawner trialSpawner, TrialSpawnerStateData trialSpawnerStateData
-    ) {
-        List<Player> list = trialSpawnerStateData.detectedPlayers
+    private static Optional<Vec3> calculatePositionToSpawnSpawner(ServerLevel level, BlockPos pos, TrialSpawner spawner, TrialSpawnerStateData data) {
+        List<Player> list = data.detectedPlayers
             .stream()
-            .map(serverLevel::getPlayerByUUID)
+            .map(level::getPlayerByUUID)
             .filter(Objects::nonNull)
             .filter(
                 player -> !player.isCreative()
                     && !player.isSpectator()
                     && player.isAlive()
-                    && player.distanceToSqr(blockPos.getCenter()) <= Mth.square(trialSpawner.getRequiredPlayerRange())
+                    && player.distanceToSqr(pos.getCenter()) <= Mth.square(spawner.getRequiredPlayerRange())
             )
             .toList();
         if (list.isEmpty()) {
             return Optional.empty();
         }
 
-        Entity entity = selectEntityToSpawnItemAbove(list, trialSpawnerStateData.currentMobs, trialSpawner, blockPos, serverLevel);
-        return entity == null ? Optional.empty() : calculatePositionAbove(entity, serverLevel);
+        Entity entity = selectEntityToSpawnItemAbove(list, data.currentMobs, spawner, pos, level);
+        return entity == null ? Optional.empty() : calculatePositionAbove(entity, level);
     }
 
     private static Optional<Vec3> calculatePositionAbove(Entity entity, ServerLevel level) {
@@ -217,8 +215,8 @@ public enum TrialSpawnerState implements StringRepresentable {
         }
     }
 
-    private boolean timeToSpawnItemSpawner(ServerLevel serverLevel, TrialSpawnerStateData trialSpawnerStateData) {
-        return serverLevel.getGameTime() >= trialSpawnerStateData.cooldownEndsAt;
+    private boolean timeToSpawnItemSpawner(ServerLevel level, TrialSpawnerStateData data) {
+        return level.getGameTime() >= data.cooldownEndsAt;
     }
 
     public int lightLevel() {

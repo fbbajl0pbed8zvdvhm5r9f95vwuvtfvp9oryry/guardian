@@ -30,7 +30,7 @@ public interface ClientTooltipComponent {
         return false;
     }
 
-    default void renderText(GuiGraphics guiGraphics, Font font, int i, int j) {
+    default void renderText(GuiGraphics guiGraphics, Font font, int x, int y) {
     }
 
     default void renderImage(Font font, int x, int y, int width, int height, GuiGraphics guiGraphics) {

@@ -126,8 +126,8 @@ public class Spider extends Monster {
     }
 
     @Override
-    public boolean canBeAffected(MobEffectInstance potioneffect) {
-        return potioneffect.is(MobEffects.POISON) ? false : super.canBeAffected(potioneffect);
+    public boolean canBeAffected(MobEffectInstance potionEffect) {
+        return potionEffect.is(MobEffects.POISON) ? false : super.canBeAffected(potionEffect);
     }
 
     /**

@@ -39,7 +39,7 @@ public class CubeMap implements AutoCloseable {
         this.vertexBuffer = initializeVertices();
     }
 
-    public void render(Minecraft minecraft, float f, float g) {
+    public void render(Minecraft minecraft, float xRot, float yRot) {
         RenderSystem.setProjectionMatrix(
             this.projectionMatrixUbo.getBuffer(minecraft.getWindow().getWidth(), minecraft.getWindow().getHeight(), 85.0F), ProjectionType.PERSPECTIVE
         );
@@ -52,8 +52,8 @@ public class CubeMap implements AutoCloseable {
         Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
         matrix4fStack.pushMatrix();
         matrix4fStack.rotationX((float) Math.PI);
-        matrix4fStack.rotateX(f * (float) (Math.PI / 180.0));
-        matrix4fStack.rotateY(g * (float) (Math.PI / 180.0));
+        matrix4fStack.rotateX(xRot * (float) (Math.PI / 180.0));
+        matrix4fStack.rotateY(yRot * (float) (Math.PI / 180.0));
         GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
             .writeTransform(new Matrix4f(matrix4fStack), new Vector4f(1.0F, 1.0F, 1.0F, 1.0F), new Vector3f(), new Matrix4f(), 0.0F);
         matrix4fStack.popMatrix();
@@ -72,7 +72,7 @@ public class CubeMap implements AutoCloseable {
     }
 
     private static GpuBuffer initializeVertices() {
-        try (ByteBufferBuilder byteBufferBuilder = new ByteBufferBuilder(DefaultVertexFormat.POSITION_TEX.getVertexSize() * 4)) {
+        try (ByteBufferBuilder byteBufferBuilder = ByteBufferBuilder.exactlySized(DefaultVertexFormat.POSITION.getVertexSize() * 4 * 6)) {
             BufferBuilder bufferBuilder = new BufferBuilder(byteBufferBuilder, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
             bufferBuilder.addVertex(-1.0F, -1.0F, 1.0F);
             bufferBuilder.addVertex(-1.0F, 1.0F, 1.0F);

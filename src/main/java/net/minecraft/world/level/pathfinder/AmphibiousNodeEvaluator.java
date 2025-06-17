@@ -26,6 +26,9 @@ public class AmphibiousNodeEvaluator extends WalkNodeEvaluator {
         mob.setPathfindingMalus(PathType.WATER_BORDER, 4.0F);
     }
 
+    /**
+     * This method is called when all nodes have been processed and PathEntity is created.
+     */
     @Override
     public void done() {
         this.mob.setPathfindingMalus(PathType.WALKABLE, this.oldWalkableCost);

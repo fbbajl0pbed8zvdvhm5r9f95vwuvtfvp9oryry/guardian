@@ -44,8 +44,8 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
     private final Optional<HolderSet<Enchantment>> options;
     private final boolean onlyCompatible;
 
-    EnchantRandomlyFunction(List<LootItemCondition> conditons, Optional<HolderSet<Enchantment>> options, boolean onlyCompatible) {
-        super(conditons);
+    EnchantRandomlyFunction(List<LootItemCondition> conditions, Optional<HolderSet<Enchantment>> options, boolean onlyCompatible) {
+        super(conditions);
         this.options = options;
         this.onlyCompatible = onlyCompatible;
     }
@@ -55,6 +55,9 @@ public class EnchantRandomlyFunction extends LootItemConditionalFunction {
         return LootItemFunctions.ENCHANT_RANDOMLY;
     }
 
+    /**
+     * Called to perform the actual action of this function, after conditions have been checked.
+     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         RandomSource randomSource = context.getRandom();

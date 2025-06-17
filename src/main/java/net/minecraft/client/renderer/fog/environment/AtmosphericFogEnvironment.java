@@ -22,16 +22,16 @@ public class AtmosphericFogEnvironment extends AirBasedFogEnvironment {
     private float rainFogMultiplier;
 
     @Override
-    public void setupFog(FogData fogData, Entity entity, BlockPos blockPos, ClientLevel clientLevel, float f, DeltaTracker deltaTracker) {
-        Biome biome = clientLevel.getBiome(blockPos).value();
-        float g = deltaTracker.getGameTimeDeltaTicks();
+    public void setupFog(FogData fogData, Entity entity, BlockPos pos, ClientLevel level, float renderDistance, DeltaTracker deltaTracker) {
+        Biome biome = level.getBiome(pos).value();
+        float f = deltaTracker.getGameTimeDeltaTicks();
         boolean bl = biome.hasPrecipitation();
-        float h = Mth.clamp((clientLevel.getLightEngine().getLayerListener(LightLayer.SKY).getLightValue(blockPos) - 8.0F) / 7.0F, 0.0F, 1.0F);
-        float i = clientLevel.getRainLevel(deltaTracker.getGameTimeDeltaPartialTick(false)) * h * (bl ? 1.0F : 0.5F);
-        this.rainFogMultiplier = this.rainFogMultiplier + (i - this.rainFogMultiplier) * g * 0.2F;
+        float g = Mth.clamp((level.getLightEngine().getLayerListener(LightLayer.SKY).getLightValue(pos) - 8.0F) / 7.0F, 0.0F, 1.0F);
+        float h = level.getRainLevel(deltaTracker.getGameTimeDeltaPartialTick(false)) * g * (bl ? 1.0F : 0.5F);
+        this.rainFogMultiplier = this.rainFogMultiplier + (h - this.rainFogMultiplier) * f * 0.2F;
         fogData.environmentalStart = this.rainFogMultiplier * -160.0F;
         fogData.environmentalEnd = 1024.0F + -256.0F * this.rainFogMultiplier;
-        fogData.skyEnd = f;
+        fogData.skyEnd = renderDistance;
         fogData.cloudEnd = Minecraft.getInstance().options.cloudRange().get() * 16;
     }
 

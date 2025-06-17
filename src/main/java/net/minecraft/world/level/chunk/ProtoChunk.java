@@ -233,6 +233,10 @@ public class ProtoChunk extends ChunkAccess {
         this.markUnsaved();
     }
 
+    /**
+     * Gets the biome at the given quart positions.
+     * Note that the coordinates passed into this method are 1/4 the scale of block coordinates.
+     */
     @Override
     public Holder<Biome> getNoiseBiome(int x, int y, int z) {
         if (this.getHighestGeneratedStatus().isOrAfter(ChunkStatus.BIOMES)) {

@@ -58,11 +58,17 @@ public class CopyComponentsFunction extends LootItemConditionalFunction {
         return LootItemFunctions.COPY_COMPONENTS;
     }
 
+    /**
+     * Get the parameters used by this object.
+     */
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
         return this.source.getReferencedContextParams();
     }
 
+    /**
+     * Called to perform the actual action of this function, after conditions have been checked.
+     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         DataComponentMap dataComponentMap = this.source.get(context);

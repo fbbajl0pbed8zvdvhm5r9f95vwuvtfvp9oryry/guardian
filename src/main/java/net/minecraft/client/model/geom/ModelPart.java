@@ -137,7 +137,7 @@ public final class ModelPart {
         this.setRotation(vector3f.x, vector3f.y, vector3f.z);
     }
 
-    public void getExtentsForGui(PoseStack poseStack, Set<Vector3f> set) {
+    public void getExtentsForGui(PoseStack poseStack, Set<Vector3f> output) {
         this.visit(poseStack, (pose, string, i, cube) -> {
             for (ModelPart.Polygon polygon : cube.polygons) {
                 for (ModelPart.Vertex vertex : polygon.vertices()) {
@@ -145,7 +145,7 @@ public final class ModelPart {
                     float g = vertex.pos().y() / 16.0F;
                     float h = vertex.pos().z() / 16.0F;
                     Vector3f vector3f = pose.pose().transformPosition(f, g, h, new Vector3f());
-                    set.add(vector3f);
+                    output.add(vector3f);
                 }
             }
         });
@@ -228,13 +228,13 @@ public final class ModelPart {
         return map::get;
     }
 
-    private void addAllChildren(BiConsumer<String, ModelPart> biConsumer) {
+    private void addAllChildren(BiConsumer<String, ModelPart> adder) {
         for (Entry<String, ModelPart> entry : this.children.entrySet()) {
-            biConsumer.accept(entry.getKey(), entry.getValue());
+            adder.accept(entry.getKey(), entry.getValue());
         }
 
         for (ModelPart modelPart : this.children.values()) {
-            modelPart.addAllChildren(biConsumer);
+            modelPart.addAllChildren(adder);
         }
     }
 
@@ -257,7 +257,7 @@ public final class ModelPart {
             float dimensionX,
             float dimensionY,
             float dimensionZ,
-            float gtowX,
+            float growX,
             float growY,
             float growZ,
             boolean mirror,
@@ -275,10 +275,10 @@ public final class ModelPart {
             float f = originX + dimensionX;
             float g = originY + dimensionY;
             float h = originZ + dimensionZ;
-            originX -= gtowX;
+            originX -= growX;
             originY -= growY;
             originZ -= growZ;
-            f += gtowX;
+            f += growX;
             g += growY;
             h += growZ;
             if (mirror) {

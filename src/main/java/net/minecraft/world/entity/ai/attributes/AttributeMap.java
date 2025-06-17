@@ -140,8 +140,8 @@ public class AttributeMap {
         return list;
     }
 
-    public void apply(List<AttributeInstance.Packed> list) {
-        for (AttributeInstance.Packed packed : list) {
+    public void apply(List<AttributeInstance.Packed> attributes) {
+        for (AttributeInstance.Packed packed : attributes) {
             AttributeInstance attributeInstance = this.getInstance(packed.attribute());
             if (attributeInstance != null) {
                 attributeInstance.apply(packed);

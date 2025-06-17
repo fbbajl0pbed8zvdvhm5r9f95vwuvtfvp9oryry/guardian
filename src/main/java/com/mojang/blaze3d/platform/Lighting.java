@@ -61,9 +61,9 @@ public class Lighting implements AutoCloseable {
         }
     }
 
-    private void updateBuffer(Lighting.Entry entry, Vector3f light0Direction, Vector3f light1Direction) {
+    private void updateBuffer(Lighting.Entry entry, Vector3f light0, Vector3f light1) {
         try (MemoryStack memoryStack = MemoryStack.stackPush()) {
-            ByteBuffer byteBuffer = Std140Builder.onStack(memoryStack, UBO_SIZE).putVec3(light0Direction).putVec3(light1Direction).get();
+            ByteBuffer byteBuffer = Std140Builder.onStack(memoryStack, UBO_SIZE).putVec3(light0).putVec3(light1).get();
             RenderSystem.getDevice().createCommandEncoder().writeToBuffer(this.buffer.slice(entry.ordinal() * this.paddedSize, this.paddedSize), byteBuffer);
         }
     }

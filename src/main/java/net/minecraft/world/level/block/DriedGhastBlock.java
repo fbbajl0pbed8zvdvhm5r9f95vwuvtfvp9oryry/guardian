@@ -81,12 +81,12 @@ public class DriedGhastBlock extends HorizontalDirectionalBlock implements Simpl
         return SHAPE;
     }
 
-    public int getHydrationLevel(BlockState blockState) {
-        return blockState.getValue(HYDRATION_LEVEL);
+    public int getHydrationLevel(BlockState state) {
+        return state.getValue(HYDRATION_LEVEL);
     }
 
-    private boolean isReadyToSpawn(BlockState blockState) {
-        return this.getHydrationLevel(blockState) == 3;
+    private boolean isReadyToSpawn(BlockState state) {
+        return this.getHydrationLevel(state) == 3;
     }
 
     @Override
@@ -102,30 +102,33 @@ public class DriedGhastBlock extends HorizontalDirectionalBlock implements Simpl
         }
     }
 
-    private void tickWaterlogged(BlockState blockState, ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource) {
-        if (!this.isReadyToSpawn(blockState)) {
-            serverLevel.playSound(null, blockPos, SoundEvents.DRIED_GHAST_TRANSITION, SoundSource.BLOCKS, 1.0F, 1.0F);
-            serverLevel.setBlock(blockPos, blockState.setValue(HYDRATION_LEVEL, this.getHydrationLevel(blockState) + 1), 2);
-            serverLevel.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(blockState));
+    private void tickWaterlogged(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        if (!this.isReadyToSpawn(state)) {
+            level.playSound(null, pos, SoundEvents.DRIED_GHAST_TRANSITION, SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.setBlock(pos, state.setValue(HYDRATION_LEVEL, this.getHydrationLevel(state) + 1), 2);
+            level.gameEvent(GameEvent.BLOCK_CHANGE, pos, GameEvent.Context.of(state));
         } else {
-            this.spawnGhastling(serverLevel, blockPos, blockState);
+            this.spawnGhastling(level, pos, state);
         }
     }
 
-    private void spawnGhastling(ServerLevel serverLevel, BlockPos blockPos, BlockState blockState) {
-        serverLevel.removeBlock(blockPos, false);
-        HappyGhast happyGhast = EntityType.HAPPY_GHAST.create(serverLevel, EntitySpawnReason.BREEDING);
+    private void spawnGhastling(ServerLevel level, BlockPos pos, BlockState state) {
+        level.removeBlock(pos, false);
+        HappyGhast happyGhast = EntityType.HAPPY_GHAST.create(level, EntitySpawnReason.BREEDING);
         if (happyGhast != null) {
-            Vec3 vec3 = blockPos.getBottomCenter();
+            Vec3 vec3 = pos.getBottomCenter();
             happyGhast.setBaby(true);
-            float f = Direction.getYRot(blockState.getValue(FACING));
+            float f = Direction.getYRot(state.getValue(FACING));
             happyGhast.setYHeadRot(f);
             happyGhast.snapTo(vec3.x(), vec3.y(), vec3.z(), f, 0.0F);
-            serverLevel.addFreshEntity(happyGhast);
-            serverLevel.playSound(null, happyGhast, SoundEvents.GHASTLING_SPAWN, SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.addFreshEntity(happyGhast);
+            level.playSound(null, happyGhast, SoundEvents.GHASTLING_SPAWN, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
     }
 
+    /**
+     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
+     */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         double d = pos.getX() + 0.5;
@@ -158,6 +161,9 @@ public class DriedGhastBlock extends HorizontalDirectionalBlock implements Simpl
         }
     }
 
+    /**
+     * Performs a random tick on a block.
+     */
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if ((state.getValue(WATERLOGGED) || state.getValue(HYDRATION_LEVEL) > 0) && !level.getBlockTicks().hasScheduledTick(pos, this)) {
@@ -192,6 +198,9 @@ public class DriedGhastBlock extends HorizontalDirectionalBlock implements Simpl
         }
     }
 
+    /**
+     * Called by BlockItem after this block has been placed.
+     */
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);

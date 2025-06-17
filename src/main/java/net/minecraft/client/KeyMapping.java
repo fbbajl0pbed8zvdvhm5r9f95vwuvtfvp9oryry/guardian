@@ -145,10 +145,10 @@ public class KeyMapping implements Comparable<KeyMapping> {
         this.key = key;
     }
 
-    public int compareTo(KeyMapping keyMapping) {
-        return this.category.equals(keyMapping.category)
-            ? I18n.get(this.name).compareTo(I18n.get(keyMapping.name))
-            : CATEGORY_SORT_ORDER.get(this.category).compareTo(CATEGORY_SORT_ORDER.get(keyMapping.category));
+    public int compareTo(KeyMapping other) {
+        return this.category.equals(other.category)
+            ? I18n.get(this.name).compareTo(I18n.get(other.name))
+            : CATEGORY_SORT_ORDER.get(this.category).compareTo(CATEGORY_SORT_ORDER.get(other.category));
     }
 
     /**

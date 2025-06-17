@@ -36,10 +36,10 @@ public class StandingSignSpecialRenderer implements NoDataSpecialModelRenderer {
     }
 
     @Override
-    public void getExtents(Set<Vector3f> set) {
+    public void getExtents(Set<Vector3f> output) {
         PoseStack poseStack = new PoseStack();
         SignRenderer.applyInHandTransforms(poseStack);
-        this.model.root().getExtentsForGui(poseStack, set);
+        this.model.root().getExtentsForGui(poseStack, output);
     }
 
     @Environment(EnvType.CLIENT)

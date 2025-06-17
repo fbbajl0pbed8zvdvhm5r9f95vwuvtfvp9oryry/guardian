@@ -39,6 +39,9 @@ public class WitherSkullBlock extends SkullBlock {
         super(SkullBlock.Types.WITHER_SKELETON, properties);
     }
 
+    /**
+     * Called by BlockItem after this block has been placed.
+     */
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
         checkSpawn(level, pos);

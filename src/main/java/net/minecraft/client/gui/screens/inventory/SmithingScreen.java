@@ -91,6 +91,14 @@ public class SmithingScreen extends ItemCombinerScreen<SmithingMenu> {
             : Optional.empty();
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
@@ -110,6 +118,9 @@ public class SmithingScreen extends ItemCombinerScreen<SmithingMenu> {
         InventoryScreen.renderEntityInInventory(guiGraphics, i, j, k, l, 25.0F, ARMOR_STAND_TRANSLATION, ARMOR_STAND_ANGLE, null, this.armorStandPreview);
     }
 
+    /**
+     * Sends the contents of an inventory slot to the client-side Container. This doesn't have to match the actual contents of that slot.
+     */
     @Override
     public void slotChanged(AbstractContainerMenu containerToSend, int slotInd, ItemStack stack) {
         if (slotInd == 3) {

@@ -39,7 +39,7 @@ class LinkFSProvider extends FileSystemProvider {
     }
 
     @Override
-    public FileSystem newFileSystem(URI uri, Map<String, ?> enviroment) {
+    public FileSystem newFileSystem(URI uri, Map<String, ?> environment) {
         throw new UnsupportedOperationException();
     }
 

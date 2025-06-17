@@ -120,8 +120,8 @@ public class WitherSkeleton extends AbstractSkeleton {
     }
 
     @Override
-    public boolean canBeAffected(MobEffectInstance potioneffect) {
-        return potioneffect.is(MobEffects.WITHER) ? false : super.canBeAffected(potioneffect);
+    public boolean canBeAffected(MobEffectInstance potionEffect) {
+        return potionEffect.is(MobEffects.WITHER) ? false : super.canBeAffected(potionEffect);
     }
 }
 

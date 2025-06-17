@@ -186,8 +186,8 @@ public final class OptionInstance<T> {
     public record ClampingLazyMaxIntRange(int minInclusive, IntSupplier maxSupplier, int encodableMaxInclusive)
         implements OptionInstance.IntRangeBase,
         OptionInstance.SliderableOrCyclableValueSet<Integer> {
-        public Optional<Integer> validateValue(Integer integer) {
-            return Optional.of(Mth.clamp(integer, this.minInclusive(), this.maxInclusive()));
+        public Optional<Integer> validateValue(Integer value) {
+            return Optional.of(Mth.clamp(value, this.minInclusive(), this.maxInclusive()));
         }
 
         @Override
@@ -267,8 +267,8 @@ public final class OptionInstance<T> {
             this(minInclusive, maxInclusive, true);
         }
 
-        public Optional<Integer> validateValue(Integer integer) {
-            return integer.compareTo(this.minInclusive()) >= 0 && integer.compareTo(this.maxInclusive()) <= 0 ? Optional.of(integer) : Optional.empty();
+        public Optional<Integer> validateValue(Integer value) {
+            return value.compareTo(this.minInclusive()) >= 0 && value.compareTo(this.maxInclusive()) <= 0 ? Optional.of(value) : Optional.empty();
         }
 
         @Override
@@ -283,20 +283,20 @@ public final class OptionInstance<T> {
 
         int maxInclusive();
 
-        default double toSliderValue(Integer integer) {
-            if (integer == this.minInclusive()) {
+        default double toSliderValue(Integer value) {
+            if (value == this.minInclusive()) {
                 return 0.0;
             } else {
-                return integer == this.maxInclusive() ? 1.0 : Mth.map(integer.intValue() + 0.5, this.minInclusive(), this.maxInclusive() + 1.0, 0.0, 1.0);
+                return value == this.maxInclusive() ? 1.0 : Mth.map(value.intValue() + 0.5, this.minInclusive(), this.maxInclusive() + 1.0, 0.0, 1.0);
             }
         }
 
-        default Integer fromSliderValue(double d) {
-            if (d >= 1.0) {
-                d = 0.99999F;
+        default Integer fromSliderValue(double value) {
+            if (value >= 1.0) {
+                value = 0.99999F;
             }
 
-            return Mth.floor(Mth.map(d, 0.0, 1.0, this.minInclusive(), this.maxInclusive() + 1.0));
+            return Mth.floor(Mth.map(value, 0.0, 1.0, this.minInclusive(), this.maxInclusive() + 1.0));
         }
 
         default <R> OptionInstance.SliderableValueSet<R> xmap(final IntFunction<? extends R> to, final ToIntFunction<? super R> from) {
@@ -446,16 +446,16 @@ public final class OptionInstance<T> {
     public enum UnitDouble implements OptionInstance.SliderableValueSet<Double> {
         INSTANCE;
 
-        public Optional<Double> validateValue(Double double_) {
-            return double_ >= 0.0 && double_ <= 1.0 ? Optional.of(double_) : Optional.empty();
+        public Optional<Double> validateValue(Double value) {
+            return value >= 0.0 && value <= 1.0 ? Optional.of(value) : Optional.empty();
         }
 
-        public double toSliderValue(Double double_) {
-            return double_;
+        public double toSliderValue(Double value) {
+            return value;
         }
 
-        public Double fromSliderValue(double d) {
-            return d;
+        public Double fromSliderValue(double value) {
+            return value;
         }
 
         public <R> OptionInstance.SliderableValueSet<R> xmap(final DoubleFunction<? extends R> encoder, final ToDoubleFunction<? super R> decoder) {

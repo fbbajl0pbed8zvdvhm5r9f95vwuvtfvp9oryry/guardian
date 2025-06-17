@@ -276,6 +276,9 @@ public class Zoglin extends Monster implements HoglinBase {
         return this.getEntityData().get(DATA_BABY_ID);
     }
 
+    /**
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     */
     @Override
     public void aiStep() {
         if (this.attackAnimationRemainingTicks > 0) {
@@ -285,6 +288,9 @@ public class Zoglin extends Monster implements HoglinBase {
         super.aiStep();
     }
 
+    /**
+     * Handler for {@link World#setEntityState}
+     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 4) {
@@ -328,6 +334,9 @@ public class Zoglin extends Monster implements HoglinBase {
         this.makeSound(SoundEvents.ZOGLIN_ANGRY);
     }
 
+    /**
+     * Gets the active target the Goal system uses for tracking
+     */
     @Nullable
     @Override
     public LivingEntity getTarget() {
@@ -341,15 +350,15 @@ public class Zoglin extends Monster implements HoglinBase {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putBoolean("IsBaby", this.isBaby());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("IsBaby", this.isBaby());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setBaby(valueInput.getBooleanOr("IsBaby", false));
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setBaby(input.getBooleanOr("IsBaby", false));
     }
 }
 

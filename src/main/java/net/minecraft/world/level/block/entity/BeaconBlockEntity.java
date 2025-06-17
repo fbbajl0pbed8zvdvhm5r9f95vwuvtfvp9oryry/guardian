@@ -244,6 +244,9 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
         return i;
     }
 
+    /**
+     * Marks this {@code BlockEntity} as no longer valid (removed from the level).
+     */
     @Override
     public void setRemoved() {
         playSound(this.level, this.worldPosition, SoundEvents.BEACON_DEACTIVATE);
@@ -294,34 +297,34 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
         return this.saveCustomOnly(registries);
     }
 
-    private static void storeEffect(ValueOutput valueOutput, String string, @Nullable Holder<MobEffect> holder) {
-        if (holder != null) {
-            holder.unwrapKey().ifPresent(resourceKey -> valueOutput.putString(string, resourceKey.location().toString()));
+    private static void storeEffect(ValueOutput output, String key, @Nullable Holder<MobEffect> effect) {
+        if (effect != null) {
+            effect.unwrapKey().ifPresent(resourceKey -> output.putString(key, resourceKey.location().toString()));
         }
     }
 
     @Nullable
-    private static Holder<MobEffect> loadEffect(ValueInput valueInput, String string) {
-        return valueInput.read(string, BuiltInRegistries.MOB_EFFECT.holderByNameCodec()).filter(VALID_EFFECTS::contains).orElse(null);
+    private static Holder<MobEffect> loadEffect(ValueInput input, String key) {
+        return input.read(key, BuiltInRegistries.MOB_EFFECT.holderByNameCodec()).filter(VALID_EFFECTS::contains).orElse(null);
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
-        this.primaryPower = loadEffect(valueInput, "primary_effect");
-        this.secondaryPower = loadEffect(valueInput, "secondary_effect");
-        this.name = parseCustomNameSafe(valueInput, "CustomName");
-        this.lockKey = LockCode.fromTag(valueInput);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        this.primaryPower = loadEffect(input, "primary_effect");
+        this.secondaryPower = loadEffect(input, "secondary_effect");
+        this.name = parseCustomNameSafe(input, "CustomName");
+        this.lockKey = LockCode.fromTag(input);
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
-        storeEffect(valueOutput, "primary_effect", this.primaryPower);
-        storeEffect(valueOutput, "secondary_effect", this.secondaryPower);
-        valueOutput.putInt("Levels", this.levels);
-        valueOutput.storeNullable("CustomName", ComponentSerialization.CODEC, this.name);
-        this.lockKey.addToTag(valueOutput);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        storeEffect(output, "primary_effect", this.primaryPower);
+        storeEffect(output, "secondary_effect", this.secondaryPower);
+        output.putInt("Levels", this.levels);
+        output.storeNullable("CustomName", ComponentSerialization.CODEC, this.name);
+        this.lockKey.addToTag(output);
     }
 
     /**
@@ -372,9 +375,9 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
     }
 
     @Override
-    public void removeComponentsFromTag(ValueOutput valueOutput) {
-        valueOutput.discard("CustomName");
-        valueOutput.discard("lock");
+    public void removeComponentsFromTag(ValueOutput output) {
+        output.discard("CustomName");
+        output.discard("lock");
     }
 
     @Override

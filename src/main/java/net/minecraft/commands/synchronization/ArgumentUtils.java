@@ -44,9 +44,9 @@ public class ArgumentUtils {
     }
 
     private static <A extends ArgumentType<?>, T extends ArgumentTypeInfo.Template<A>> void serializeArgumentCap(
-        JsonObject jsonObject, ArgumentTypeInfo<A, T> argumentTypeInfo, ArgumentTypeInfo.Template<A> template
+        JsonObject json, ArgumentTypeInfo<A, T> type, ArgumentTypeInfo.Template<A> template
     ) {
-        argumentTypeInfo.serializeToJson((T)template, jsonObject);
+        type.serializeToJson((T)template, json);
     }
 
     private static <T extends ArgumentType<?>> void serializeArgumentToJson(JsonObject json, T type) {

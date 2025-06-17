@@ -322,6 +322,9 @@ public class Sniffer extends Animal {
         return this.getBrain().getMemory(MemoryModuleType.SNIFFER_EXPLORED_POSITIONS).stream().flatMap(Collection::stream);
     }
 
+    /**
+     * Causes this entity to do an upwards motion (jumping).
+     */
     @Override
     public void jumpFromGround() {
         super.jumpFromGround();
@@ -344,12 +347,18 @@ public class Sniffer extends Animal {
         level.addFreshEntity(itemEntity);
     }
 
+    /**
+     * Called when the mob's health reaches 0.
+     */
     @Override
     public void die(DamageSource damageSource) {
         this.transitionTo(Sniffer.State.IDLING);
         super.die(damageSource);
     }
 
+    /**
+     * Called to update the entity's position/logic.
+     */
     @Override
     public void tick() {
         switch (this.getState()) {
@@ -411,6 +420,9 @@ public class Sniffer extends Animal {
         return 50;
     }
 
+    /**
+     * Set whether this mob is a child.
+     */
     @Override
     public void setBaby(boolean baby) {
         this.setAge(baby ? -48000 : 0);
@@ -421,6 +433,9 @@ public class Sniffer extends Animal {
         return EntityType.SNIFFER.create(level, EntitySpawnReason.BREEDING);
     }
 
+    /**
+     * Returns {@code true} if the mob is currently able to mate with the specified mob.
+     */
     @Override
     public boolean canMate(Animal otherAnimal) {
         if (!(otherAnimal instanceof Sniffer sniffer)) {
@@ -431,6 +446,9 @@ public class Sniffer extends Animal {
         }
     }
 
+    /**
+     * Checks if the parameter is an item which this animal can be fed to breed it (wheat, carrots or seeds depending on the animal type)
+     */
     @Override
     public boolean isFood(ItemStack stack) {
         return stack.is(ItemTags.SNIFFER_FOOD);

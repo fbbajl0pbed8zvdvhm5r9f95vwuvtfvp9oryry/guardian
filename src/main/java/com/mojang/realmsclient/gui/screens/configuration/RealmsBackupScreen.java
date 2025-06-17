@@ -54,11 +54,11 @@ public class RealmsBackupScreen extends RealmsScreen {
     final RealmsServer serverData;
     boolean noBackups = false;
 
-    public RealmsBackupScreen(RealmsConfigureWorldScreen realmsConfigureWorldScreen, RealmsServer realmsServer, int i) {
+    public RealmsBackupScreen(RealmsConfigureWorldScreen lastScreen, RealmsServer serverData, int slotId) {
         super(TITLE);
-        this.lastScreen = realmsConfigureWorldScreen;
-        this.serverData = realmsServer;
-        this.slotId = i;
+        this.lastScreen = lastScreen;
+        this.serverData = serverData;
+        this.slotId = slotId;
     }
 
     @Override
@@ -76,6 +76,14 @@ public class RealmsBackupScreen extends RealmsScreen {
         this.fetchRealmsBackups();
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
@@ -235,13 +243,13 @@ public class RealmsBackupScreen extends RealmsScreen {
             }
         }
 
-        private void addToChangeList(String string) {
-            if (string.contains("uploaded")) {
-                String string2 = DateFormat.getDateTimeInstance(3, 3).format(this.backup.lastModifiedDate);
-                this.backup.changeList.put(string, string2);
+        private void addToChangeList(String key) {
+            if (key.contains("uploaded")) {
+                String string = DateFormat.getDateTimeInstance(3, 3).format(this.backup.lastModifiedDate);
+                this.backup.changeList.put(key, string);
                 this.backup.setUploadedVersion(true);
             } else {
-                this.backup.changeList.put(string, this.backup.metadata.get(string));
+                this.backup.changeList.put(key, this.backup.metadata.get(key));
             }
         }
 
@@ -257,17 +265,23 @@ public class RealmsBackupScreen extends RealmsScreen {
                     RealmsPopups.warningPopupScreen(
                         RealmsBackupScreen.this,
                         component2,
-                        popupScreen -> RealmsBackupScreen.this.minecraft
-                            .setScreen(
-                                new RealmsLongRunningMcoTaskScreen(
-                                    RealmsBackupScreen.this.lastScreen.getNewScreen(),
-                                    new RestoreTask(this.backup, RealmsBackupScreen.this.serverData, RealmsBackupScreen.this.lastScreen)
-                                )
-                            )
+                        popupScreen -> {
+                            RealmsConfigureWorldScreen realmsConfigureWorldScreen = RealmsBackupScreen.this.lastScreen.getNewScreen();
+                            RealmsBackupScreen.this.minecraft
+                                .setScreen(
+                                    new RealmsLongRunningMcoTaskScreen(
+                                        realmsConfigureWorldScreen,
+                                        new RestoreTask(this.backup, RealmsBackupScreen.this.serverData.id, realmsConfigureWorldScreen)
+                                    )
+                                );
+                        }
                     )
                 );
         }
 
+        /**
+         * {@return a List containing all GUI element children of this GUI element}
+         */
         @Override
         public List<? extends GuiEventListener> children() {
             return this.children;

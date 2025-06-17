@@ -281,6 +281,9 @@ public class SimpleBitStorage implements BitStorage {
         return k;
     }
 
+    /**
+     * Sets the entry at the given location to the given value
+     */
     @Override
     public void set(int index, int value) {
         Validate.inclusiveBetween(0L, this.size - 1, index);
@@ -291,6 +294,9 @@ public class SimpleBitStorage implements BitStorage {
         this.data[i] = l & ~(this.mask << j) | (value & this.mask) << j;
     }
 
+    /**
+     * Gets the entry at the given index
+     */
     @Override
     public int get(int index) {
         Validate.inclusiveBetween(0L, this.size - 1, index);
@@ -300,6 +306,9 @@ public class SimpleBitStorage implements BitStorage {
         return (int)(l >> j & this.mask);
     }
 
+    /**
+     * Gets the long array that is used to store the data in this BitArray. This is useful for sending packet data.
+     */
     @Override
     public long[] getRaw() {
         return this.data;

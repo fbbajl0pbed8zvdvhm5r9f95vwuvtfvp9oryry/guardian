@@ -1150,9 +1150,9 @@ public class StrongholdPieces {
             this.entryDoor = this.randomSmallDoor(random);
         }
 
-        public StairsDown(StructurePieceType structurePieceType, CompoundTag compoundTag) {
-            super(structurePieceType, compoundTag);
-            this.isSource = compoundTag.getBooleanOr("Source", false);
+        public StairsDown(StructurePieceType type, CompoundTag tag) {
+            super(type, tag);
+            this.isSource = tag.getBooleanOr("Source", false);
         }
 
         public StairsDown(CompoundTag tag) {
@@ -1226,8 +1226,8 @@ public class StrongholdPieces {
             super(StructurePieceType.STRONGHOLD_START, 0, x, z, getRandomHorizontalDirection(random));
         }
 
-        public StartPiece(CompoundTag compoundTag) {
-            super(StructurePieceType.STRONGHOLD_START, compoundTag);
+        public StartPiece(CompoundTag tag) {
+            super(StructurePieceType.STRONGHOLD_START, tag);
         }
 
         @Override
@@ -1374,13 +1374,13 @@ public class StrongholdPieces {
     abstract static class StrongholdPiece extends StructurePiece {
         protected StrongholdPieces.StrongholdPiece.SmallDoorType entryDoor = StrongholdPieces.StrongholdPiece.SmallDoorType.OPENING;
 
-        protected StrongholdPiece(StructurePieceType structurePieceType, int i, BoundingBox boundingBox) {
-            super(structurePieceType, i, boundingBox);
+        protected StrongholdPiece(StructurePieceType type, int genDepth, BoundingBox boundingBox) {
+            super(type, genDepth, boundingBox);
         }
 
-        public StrongholdPiece(StructurePieceType structurePieceType, CompoundTag compoundTag) {
-            super(structurePieceType, compoundTag);
-            this.entryDoor = compoundTag.read("EntryDoor", StrongholdPieces.StrongholdPiece.SmallDoorType.LEGACY_CODEC).orElseThrow();
+        public StrongholdPiece(StructurePieceType type, CompoundTag tag) {
+            super(type, tag);
+            this.entryDoor = tag.read("EntryDoor", StrongholdPieces.StrongholdPiece.SmallDoorType.LEGACY_CODEC).orElseThrow();
         }
 
         @Override

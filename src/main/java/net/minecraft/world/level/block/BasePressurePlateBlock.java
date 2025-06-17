@@ -129,16 +129,33 @@ public abstract class BasePressurePlateBlock extends Block {
         level.updateNeighborsAt(pos.below(), this);
     }
 
+    /**
+     * Returns the signal this block emits in the given direction.
+     * 
+     * <p>
+     * NOTE: directions in redstone signal related methods are backwards, so this method
+     * checks for the signal emitted in the <i>opposite</i> direction of the one given.
+     */
     @Override
     protected int getSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
         return this.getSignalForState(blockState);
     }
 
+    /**
+     * Returns the direct signal this block emits in the given direction.
+     * 
+     * <p>
+     * NOTE: directions in redstone signal related methods are backwards, so this method
+     * checks for the signal emitted in the <i>opposite</i> direction of the one given.
+     */
     @Override
     protected int getDirectSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
         return side == Direction.UP ? this.getSignalForState(blockState) : 0;
     }
 
+    /**
+     * Returns whether this block is capable of emitting redstone signals.
+     */
     @Override
     protected boolean isSignalSource(BlockState state) {
         return true;

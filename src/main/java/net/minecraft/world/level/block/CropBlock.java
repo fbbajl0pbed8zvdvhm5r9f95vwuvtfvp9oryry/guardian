@@ -74,6 +74,9 @@ public class CropBlock extends VegetationBlock implements BonemealableBlock {
         return !this.isMaxAge(state);
     }
 
+    /**
+     * Performs a random tick on a block.
+     */
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (level.getRawBrightness(pos, 0) >= 9) {

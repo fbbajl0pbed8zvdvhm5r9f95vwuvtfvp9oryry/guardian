@@ -127,9 +127,9 @@ public class SpriteLoader {
     }
 
     public CompletableFuture<SpriteLoader.Preparations> loadAndStitch(
-        ResourceManager resouceManager, ResourceLocation location, int mipLevel, Executor executor
+        ResourceManager resourceManager, ResourceLocation location, int mipLevel, Executor executor
     ) {
-        return this.loadAndStitch(resouceManager, location, mipLevel, executor, DEFAULT_METADATA_SECTIONS);
+        return this.loadAndStitch(resourceManager, location, mipLevel, executor, DEFAULT_METADATA_SECTIONS);
     }
 
     public CompletableFuture<SpriteLoader.Preparations> loadAndStitch(

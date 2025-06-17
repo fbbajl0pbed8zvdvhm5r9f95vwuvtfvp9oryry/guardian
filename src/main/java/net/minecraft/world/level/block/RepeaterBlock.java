@@ -77,6 +77,9 @@ public class RepeaterBlock extends DiodeBlock {
         }
     }
 
+    /**
+     * Check if neighboring blocks are locking this diode.
+     */
     @Override
     public boolean isLocked(LevelReader level, BlockPos pos, BlockState state) {
         return this.getAlternateSignal(level, pos, state) > 0;
@@ -87,6 +90,9 @@ public class RepeaterBlock extends DiodeBlock {
         return true;
     }
 
+    /**
+     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
+     */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (state.getValue(POWERED)) {

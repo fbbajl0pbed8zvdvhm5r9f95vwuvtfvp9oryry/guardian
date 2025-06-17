@@ -51,20 +51,20 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
         if (!this.patterns.equals(BannerPatternLayers.EMPTY)) {
-            valueOutput.store("patterns", BannerPatternLayers.CODEC, this.patterns);
+            output.store("patterns", BannerPatternLayers.CODEC, this.patterns);
         }
 
-        valueOutput.storeNullable("CustomName", ComponentSerialization.CODEC, this.name);
+        output.storeNullable("CustomName", ComponentSerialization.CODEC, this.name);
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
-        this.name = parseCustomNameSafe(valueInput, "CustomName");
-        this.patterns = valueInput.read("patterns", BannerPatternLayers.CODEC).orElse(BannerPatternLayers.EMPTY);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        this.name = parseCustomNameSafe(input, "CustomName");
+        this.patterns = input.read("patterns", BannerPatternLayers.CODEC).orElse(BannerPatternLayers.EMPTY);
     }
 
     public ClientboundBlockEntityDataPacket getUpdatePacket() {
@@ -105,9 +105,9 @@ public class BannerBlockEntity extends BlockEntity implements Nameable {
     }
 
     @Override
-    public void removeComponentsFromTag(ValueOutput valueOutput) {
-        valueOutput.discard("patterns");
-        valueOutput.discard("CustomName");
+    public void removeComponentsFromTag(ValueOutput output) {
+        output.discard("patterns");
+        output.discard("CustomName");
     }
 }
 

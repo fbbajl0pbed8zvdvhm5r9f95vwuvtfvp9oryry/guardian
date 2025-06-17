@@ -119,20 +119,20 @@ public class ResourceArgument<T> implements ArgumentType<Holder.Reference<T>> {
     }
 
     public static class Info<T> implements ArgumentTypeInfo<ResourceArgument<T>, ResourceArgument.Info<T>.Template> {
-        public void serializeToNetwork(ResourceArgument.Info<T>.Template template, FriendlyByteBuf friendlyByteBuf) {
-            friendlyByteBuf.writeResourceKey(template.registryKey);
+        public void serializeToNetwork(ResourceArgument.Info<T>.Template template, FriendlyByteBuf buffer) {
+            buffer.writeResourceKey(template.registryKey);
         }
 
-        public ResourceArgument.Info<T>.Template deserializeFromNetwork(FriendlyByteBuf friendlyByteBuf) {
-            return new ResourceArgument.Info.Template(friendlyByteBuf.readRegistryKey());
+        public ResourceArgument.Info<T>.Template deserializeFromNetwork(FriendlyByteBuf buffer) {
+            return new ResourceArgument.Info.Template(buffer.readRegistryKey());
         }
 
-        public void serializeToJson(ResourceArgument.Info<T>.Template template, JsonObject jsonObject) {
-            jsonObject.addProperty("registry", template.registryKey.location().toString());
+        public void serializeToJson(ResourceArgument.Info<T>.Template template, JsonObject json) {
+            json.addProperty("registry", template.registryKey.location().toString());
         }
 
-        public ResourceArgument.Info<T>.Template unpack(ResourceArgument<T> resourceArgument) {
-            return new ResourceArgument.Info.Template(resourceArgument.registryKey);
+        public ResourceArgument.Info<T>.Template unpack(ResourceArgument<T> argument) {
+            return new ResourceArgument.Info.Template(argument.registryKey);
         }
 
         public final class Template implements ArgumentTypeInfo.Template<ResourceArgument<T>> {
@@ -142,8 +142,8 @@ public class ResourceArgument<T> implements ArgumentType<Holder.Reference<T>> {
                 this.registryKey = registryKey;
             }
 
-            public ResourceArgument<T> instantiate(CommandBuildContext commandBuildContext) {
-                return new ResourceArgument<>(commandBuildContext, this.registryKey);
+            public ResourceArgument<T> instantiate(CommandBuildContext context) {
+                return new ResourceArgument<>(context, this.registryKey);
             }
 
             @Override

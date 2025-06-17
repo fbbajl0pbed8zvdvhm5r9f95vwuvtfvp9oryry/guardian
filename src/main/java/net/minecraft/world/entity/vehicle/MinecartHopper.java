@@ -150,15 +150,15 @@ public class MinecartHopper extends AbstractMinecartContainer implements Hopper 
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putBoolean("Enabled", this.enabled);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("Enabled", this.enabled);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.enabled = valueInput.getBooleanOr("Enabled", true);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.enabled = input.getBooleanOr("Enabled", true);
     }
 
     @Override

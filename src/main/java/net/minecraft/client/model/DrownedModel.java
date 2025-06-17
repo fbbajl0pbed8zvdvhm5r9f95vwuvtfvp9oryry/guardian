@@ -14,8 +14,8 @@ import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public class DrownedModel extends ZombieModel<ZombieRenderState> {
-    public DrownedModel(ModelPart modelPart) {
-        super(modelPart);
+    public DrownedModel(ModelPart root) {
+        super(root);
     }
 
     public static LayerDefinition createBodyLayer(CubeDeformation cubeDeformation) {
@@ -35,27 +35,26 @@ public class DrownedModel extends ZombieModel<ZombieRenderState> {
     }
 
     @Override
-    public void setupAnim(ZombieRenderState zombieRenderState) {
-        super.setupAnim(zombieRenderState);
-        if (zombieRenderState.leftArmPose == HumanoidModel.ArmPose.THROW_SPEAR) {
+    public void setupAnim(ZombieRenderState renderState) {
+        super.setupAnim(renderState);
+        if (renderState.leftArmPose == HumanoidModel.ArmPose.THROW_SPEAR) {
             this.leftArm.xRot = this.leftArm.xRot * 0.5F - (float) Math.PI;
             this.leftArm.yRot = 0.0F;
         }
 
-        if (zombieRenderState.rightArmPose == HumanoidModel.ArmPose.THROW_SPEAR) {
+        if (renderState.rightArmPose == HumanoidModel.ArmPose.THROW_SPEAR) {
             this.rightArm.xRot = this.rightArm.xRot * 0.5F - (float) Math.PI;
             this.rightArm.yRot = 0.0F;
         }
 
-        float f = zombieRenderState.swimAmount;
+        float f = renderState.swimAmount;
         if (f > 0.0F) {
-            this.rightArm.xRot = Mth.rotLerpRad(f, this.rightArm.xRot, (float) (-Math.PI * 4.0 / 5.0))
-                + f * 0.35F * Mth.sin(0.1F * zombieRenderState.ageInTicks);
-            this.leftArm.xRot = Mth.rotLerpRad(f, this.leftArm.xRot, (float) (-Math.PI * 4.0 / 5.0)) - f * 0.35F * Mth.sin(0.1F * zombieRenderState.ageInTicks);
+            this.rightArm.xRot = Mth.rotLerpRad(f, this.rightArm.xRot, (float) (-Math.PI * 4.0 / 5.0)) + f * 0.35F * Mth.sin(0.1F * renderState.ageInTicks);
+            this.leftArm.xRot = Mth.rotLerpRad(f, this.leftArm.xRot, (float) (-Math.PI * 4.0 / 5.0)) - f * 0.35F * Mth.sin(0.1F * renderState.ageInTicks);
             this.rightArm.zRot = Mth.rotLerpRad(f, this.rightArm.zRot, -0.15F);
             this.leftArm.zRot = Mth.rotLerpRad(f, this.leftArm.zRot, 0.15F);
-            this.leftLeg.xRot = this.leftLeg.xRot - f * 0.55F * Mth.sin(0.1F * zombieRenderState.ageInTicks);
-            this.rightLeg.xRot = this.rightLeg.xRot + f * 0.55F * Mth.sin(0.1F * zombieRenderState.ageInTicks);
+            this.leftLeg.xRot = this.leftLeg.xRot - f * 0.55F * Mth.sin(0.1F * renderState.ageInTicks);
+            this.rightLeg.xRot = this.rightLeg.xRot + f * 0.55F * Mth.sin(0.1F * renderState.ageInTicks);
             this.head.xRot = 0.0F;
         }
     }

@@ -33,8 +33,8 @@ public class WitherRoseBlock extends FlowerBlock {
         return CODEC;
     }
 
-    public WitherRoseBlock(Holder<MobEffect> holder, float f, BlockBehaviour.Properties properties) {
-        this(makeEffectList(holder, f), properties);
+    public WitherRoseBlock(Holder<MobEffect> effect, float seconds, BlockBehaviour.Properties properties) {
+        this(makeEffectList(effect, seconds), properties);
     }
 
     public WitherRoseBlock(SuspiciousStewEffects suspiciousStewEffects, BlockBehaviour.Properties properties) {
@@ -46,6 +46,9 @@ public class WitherRoseBlock extends FlowerBlock {
         return super.mayPlaceOn(state, level, pos) || state.is(Blocks.NETHERRACK) || state.is(Blocks.SOUL_SAND) || state.is(Blocks.SOUL_SOIL);
     }
 
+    /**
+     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
+     */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         VoxelShape voxelShape = this.getShape(state, level, pos, CollisionContext.empty());

@@ -27,16 +27,16 @@ class SectionCopy {
     private final boolean debug;
     private final LevelHeightAccessor levelHeightAccessor;
 
-    SectionCopy(LevelChunk levelChunk, int i) {
-        this.levelHeightAccessor = levelChunk;
-        this.debug = levelChunk.getLevel().isDebug();
-        this.blockEntities = ImmutableMap.copyOf(levelChunk.getBlockEntities());
-        if (levelChunk instanceof EmptyLevelChunk) {
+    SectionCopy(LevelChunk chunk, int sectionIndex) {
+        this.levelHeightAccessor = chunk;
+        this.debug = chunk.getLevel().isDebug();
+        this.blockEntities = ImmutableMap.copyOf(chunk.getBlockEntities());
+        if (chunk instanceof EmptyLevelChunk) {
             this.section = null;
         } else {
-            LevelChunkSection[] levelChunkSections = levelChunk.getSections();
-            if (i >= 0 && i < levelChunkSections.length) {
-                LevelChunkSection levelChunkSection = levelChunkSections[i];
+            LevelChunkSection[] levelChunkSections = chunk.getSections();
+            if (sectionIndex >= 0 && sectionIndex < levelChunkSections.length) {
+                LevelChunkSection levelChunkSection = levelChunkSections[sectionIndex];
                 this.section = levelChunkSection.hasOnlyAir() ? null : levelChunkSection.getStates().copy();
             } else {
                 this.section = null;
@@ -45,14 +45,14 @@ class SectionCopy {
     }
 
     @Nullable
-    public BlockEntity getBlockEntity(BlockPos blockPos) {
-        return this.blockEntities.get(blockPos);
+    public BlockEntity getBlockEntity(BlockPos pos) {
+        return this.blockEntities.get(pos);
     }
 
-    public BlockState getBlockState(BlockPos blockPos) {
-        int i = blockPos.getX();
-        int j = blockPos.getY();
-        int k = blockPos.getZ();
+    public BlockState getBlockState(BlockPos pos) {
+        int i = pos.getX();
+        int j = pos.getY();
+        int k = pos.getZ();
         if (this.debug) {
             BlockState blockState = null;
             if (j == 60) {

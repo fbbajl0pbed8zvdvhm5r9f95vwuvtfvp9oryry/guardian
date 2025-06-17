@@ -268,7 +268,7 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
     }
 
     @Nullable
-    protected ChunkHolder getUpdatingChunkIfPresent(long chunkPos) {
+    public ChunkHolder getUpdatingChunkIfPresent(long chunkPos) {
         return this.updatingChunkMap.get(chunkPos);
     }
 
@@ -611,7 +611,10 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         Throwable throwable2 = throwable instanceof ReportedException reportedException ? reportedException.getCause() : throwable;
         boolean bl = throwable2 instanceof Error;
         boolean bl2 = throwable2 instanceof IOException || throwable2 instanceof NbtException;
-        if (!bl && bl2) {
+        if (!bl) {
+            if (!bl2) {
+            }
+
             this.level.getServer().reportChunkLoadFailure(throwable2, this.storageInfo(), chunkPos);
             return this.createEmptyChunk(chunkPos);
         } else {
@@ -1130,6 +1133,9 @@ public class ChunkMap extends ChunkStorage implements ChunkHolder.PlayerProvider
         }
     }
 
+    /**
+     * Returns the players tracking the given chunk.
+     */
     @Override
     public List<ServerPlayer> getPlayers(ChunkPos pos, boolean boundaryOnly) {
         Set<ServerPlayer> set = this.playerMap.getAllPlayers();

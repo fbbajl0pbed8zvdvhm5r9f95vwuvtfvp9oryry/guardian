@@ -228,17 +228,17 @@ public class Panda extends Animal {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.store("MainGene", Panda.Gene.CODEC, this.getMainGene());
-        valueOutput.store("HiddenGene", Panda.Gene.CODEC, this.getHiddenGene());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.store("MainGene", Panda.Gene.CODEC, this.getMainGene());
+        output.store("HiddenGene", Panda.Gene.CODEC, this.getHiddenGene());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setMainGene(valueInput.read("MainGene", Panda.Gene.CODEC).orElse(Panda.Gene.NORMAL));
-        this.setHiddenGene(valueInput.read("HiddenGene", Panda.Gene.CODEC).orElse(Panda.Gene.NORMAL));
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setMainGene(input.read("MainGene", Panda.Gene.CODEC).orElse(Panda.Gene.NORMAL));
+        this.setHiddenGene(input.read("HiddenGene", Panda.Gene.CODEC).orElse(Panda.Gene.NORMAL));
     }
 
     @Nullable

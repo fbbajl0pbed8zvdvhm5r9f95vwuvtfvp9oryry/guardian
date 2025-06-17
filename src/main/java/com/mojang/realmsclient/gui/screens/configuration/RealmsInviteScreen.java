@@ -34,10 +34,10 @@ public class RealmsInviteScreen extends RealmsScreen {
     @Nullable
     private Component message;
 
-    public RealmsInviteScreen(RealmsConfigureWorldScreen realmsConfigureWorldScreen, RealmsServer realmsServer) {
+    public RealmsInviteScreen(RealmsConfigureWorldScreen configureScreen, RealmsServer serverData) {
         super(TITLE);
-        this.configureScreen = realmsConfigureWorldScreen;
-        this.serverData = realmsServer;
+        this.configureScreen = configureScreen;
+        this.serverData = serverData;
     }
 
     @Override
@@ -90,9 +90,9 @@ public class RealmsInviteScreen extends RealmsScreen {
         }
     }
 
-    private void showMessage(Component component) {
-        this.message = component;
-        this.minecraft.getNarrator().saySystemNow(component);
+    private void showMessage(Component message) {
+        this.message = message;
+        this.minecraft.getNarrator().saySystemNow(message);
     }
 
     @Override
@@ -100,6 +100,14 @@ public class RealmsInviteScreen extends RealmsScreen {
         this.minecraft.setScreen(this.configureScreen);
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);

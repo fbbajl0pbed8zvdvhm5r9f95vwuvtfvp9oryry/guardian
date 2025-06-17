@@ -87,8 +87,8 @@ public class SkinManager {
     }
 
     @Nullable
-    public PlayerSkin getInsecureSkin(GameProfile gameProfile, @Nullable PlayerSkin playerSkin) {
-        return this.getOrLoad(gameProfile).getNow(Optional.empty()).orElse(playerSkin);
+    public PlayerSkin getInsecureSkin(GameProfile profile, @Nullable PlayerSkin defaultSkin) {
+        return this.getOrLoad(profile).getNow(Optional.empty()).orElse(defaultSkin);
     }
 
     public CompletableFuture<Optional<PlayerSkin>> getOrLoad(GameProfile profile) {

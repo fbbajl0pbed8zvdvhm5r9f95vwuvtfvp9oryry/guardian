@@ -157,15 +157,15 @@ public abstract class AbstractHurtingProjectile extends Projectile {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putDouble("acceleration_power", this.accelerationPower);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putDouble("acceleration_power", this.accelerationPower);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.accelerationPower = valueInput.getDoubleOr("acceleration_power", 0.1);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.accelerationPower = input.getDoubleOr("acceleration_power", 0.1);
     }
 
     @Override

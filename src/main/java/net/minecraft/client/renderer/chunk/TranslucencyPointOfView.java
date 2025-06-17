@@ -12,20 +12,20 @@ public final class TranslucencyPointOfView {
     private int y;
     private int z;
 
-    public static TranslucencyPointOfView of(Vec3 vec3, long l) {
-        return new TranslucencyPointOfView().set(vec3, l);
+    public static TranslucencyPointOfView of(Vec3 pos, long chunkPos) {
+        return new TranslucencyPointOfView().set(pos, chunkPos);
     }
 
-    public TranslucencyPointOfView set(Vec3 vec3, long l) {
-        this.x = getCoordinate(vec3.x(), SectionPos.x(l));
-        this.y = getCoordinate(vec3.y(), SectionPos.y(l));
-        this.z = getCoordinate(vec3.z(), SectionPos.z(l));
+    public TranslucencyPointOfView set(Vec3 pos, long chunkPos) {
+        this.x = getCoordinate(pos.x(), SectionPos.x(chunkPos));
+        this.y = getCoordinate(pos.y(), SectionPos.y(chunkPos));
+        this.z = getCoordinate(pos.z(), SectionPos.z(chunkPos));
         return this;
     }
 
-    private static int getCoordinate(double d, int i) {
-        int j = SectionPos.blockToSectionCoord(d) - i;
-        return Mth.clamp(j, -1, 1);
+    private static int getCoordinate(double coord, int chunkCoord) {
+        int i = SectionPos.blockToSectionCoord(coord) - chunkCoord;
+        return Mth.clamp(i, -1, 1);
     }
 
     public boolean isAxisAligned() {
@@ -33,11 +33,11 @@ public final class TranslucencyPointOfView {
     }
 
     @Override
-    public boolean equals(Object object) {
-        if (object == this) {
+    public boolean equals(Object other) {
+        if (other == this) {
             return true;
         } else {
-            return !(object instanceof TranslucencyPointOfView translucencyPointOfView)
+            return !(other instanceof TranslucencyPointOfView translucencyPointOfView)
                 ? false
                 : this.x == translucencyPointOfView.x && this.y == translucencyPointOfView.y && this.z == translucencyPointOfView.z;
         }

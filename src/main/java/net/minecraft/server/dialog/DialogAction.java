@@ -18,9 +18,9 @@ public enum DialogAction implements StringRepresentable {
     private final int id;
     private final String name;
 
-    DialogAction(final int i, final String string) {
-        this.id = i;
-        this.name = string;
+    DialogAction(final int id, final String name) {
+        this.id = id;
+        this.name = name;
     }
 
     @Override

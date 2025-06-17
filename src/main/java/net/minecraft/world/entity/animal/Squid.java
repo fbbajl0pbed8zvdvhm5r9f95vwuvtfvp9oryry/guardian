@@ -108,6 +108,9 @@ public class Squid extends AgeableWaterCreature {
         return 0.08;
     }
 
+    /**
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     */
     @Override
     public void aiStep() {
         super.aiStep();
@@ -210,6 +213,9 @@ public class Squid extends AgeableWaterCreature {
         this.move(MoverType.SELF, this.getDeltaMovement());
     }
 
+    /**
+     * Handler for {@link World#setEntityState}
+     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 19) {

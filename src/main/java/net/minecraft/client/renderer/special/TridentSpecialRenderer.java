@@ -34,10 +34,10 @@ public class TridentSpecialRenderer implements NoDataSpecialModelRenderer {
     }
 
     @Override
-    public void getExtents(Set<Vector3f> set) {
+    public void getExtents(Set<Vector3f> output) {
         PoseStack poseStack = new PoseStack();
         poseStack.scale(1.0F, -1.0F, -1.0F);
-        this.model.root().getExtentsForGui(poseStack, set);
+        this.model.root().getExtentsForGui(poseStack, output);
     }
 
     @Environment(EnvType.CLIENT)

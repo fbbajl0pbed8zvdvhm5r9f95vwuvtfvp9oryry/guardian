@@ -42,15 +42,15 @@ public class WolfArmorLayer extends RenderLayer<WolfRenderState, WolfModel> {
         this.equipmentRenderer = equipmentRenderer;
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, WolfRenderState wolfRenderState, float f, float g) {
-        ItemStack itemStack = wolfRenderState.bodyArmorItem;
+    public void render(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, WolfRenderState renderState, float yRot, float xRot) {
+        ItemStack itemStack = renderState.bodyArmorItem;
         Equippable equippable = itemStack.get(DataComponents.EQUIPPABLE);
         if (equippable != null && !equippable.assetId().isEmpty()) {
-            WolfModel wolfModel = wolfRenderState.isBaby ? this.babyModel : this.adultModel;
-            wolfModel.setupAnim(wolfRenderState);
+            WolfModel wolfModel = renderState.isBaby ? this.babyModel : this.adultModel;
+            wolfModel.setupAnim(renderState);
             this.equipmentRenderer
-                .renderLayers(EquipmentClientInfo.LayerType.WOLF_BODY, equippable.assetId().get(), wolfModel, itemStack, poseStack, multiBufferSource, i);
-            this.maybeRenderCracks(poseStack, multiBufferSource, i, itemStack, wolfModel);
+                .renderLayers(EquipmentClientInfo.LayerType.WOLF_BODY, equippable.assetId().get(), wolfModel, itemStack, poseStack, bufferSource, packedLight);
+            this.maybeRenderCracks(poseStack, bufferSource, packedLight, itemStack, wolfModel);
         }
     }
 

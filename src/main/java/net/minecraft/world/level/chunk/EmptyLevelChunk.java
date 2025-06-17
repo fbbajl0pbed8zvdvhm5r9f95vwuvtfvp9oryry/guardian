@@ -75,6 +75,10 @@ public class EmptyLevelChunk extends LevelChunk {
         return FullChunkStatus.FULL;
     }
 
+    /**
+     * Gets the biome at the given quart positions.
+     * Note that the coordinates passed into this method are 1/4 the scale of block coordinates.
+     */
     @Override
     public Holder<Biome> getNoiseBiome(int x, int y, int z) {
         return this.biome;

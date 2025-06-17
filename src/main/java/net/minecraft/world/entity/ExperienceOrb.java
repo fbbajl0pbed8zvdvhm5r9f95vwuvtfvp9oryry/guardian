@@ -49,36 +49,36 @@ public class ExperienceOrb extends Entity {
         this(level, new Vec3(x, y, z), Vec3.ZERO, value);
     }
 
-    public ExperienceOrb(Level level, Vec3 vec3, Vec3 vec32, int i) {
+    public ExperienceOrb(Level level, Vec3 pos, Vec3 direction, int value) {
         this(EntityType.EXPERIENCE_ORB, level);
-        this.setPos(vec3);
+        this.setPos(pos);
         if (!level.isClientSide) {
             this.setYRot(this.random.nextFloat() * 360.0F);
-            Vec3 vec33 = new Vec3(
+            Vec3 vec3 = new Vec3(
                 (this.random.nextDouble() * 0.2 - 0.1) * 2.0, this.random.nextDouble() * 0.2 * 2.0, (this.random.nextDouble() * 0.2 - 0.1) * 2.0
             );
-            if (vec32.lengthSqr() > 0.0 && vec32.dot(vec33) < 0.0) {
-                vec33 = vec33.scale(-1.0);
+            if (direction.lengthSqr() > 0.0 && direction.dot(vec3) < 0.0) {
+                vec3 = vec3.scale(-1.0);
             }
 
             double d = this.getBoundingBox().getSize();
-            this.setPos(vec3.add(vec32.normalize().scale(d * 0.5)));
-            this.setDeltaMovement(vec33);
+            this.setPos(pos.add(direction.normalize().scale(d * 0.5)));
+            this.setDeltaMovement(vec3);
             if (!level.noCollision(this.getBoundingBox())) {
                 this.unstuckIfPossible(d);
             }
         }
 
-        this.setValue(i);
+        this.setValue(value);
     }
 
     public ExperienceOrb(EntityType<? extends ExperienceOrb> entityType, Level level) {
         super(entityType, level);
     }
 
-    protected void unstuckIfPossible(double d) {
+    protected void unstuckIfPossible(double size) {
         Vec3 vec3 = this.position().add(0.0, this.getBbHeight() / 2.0, 0.0);
-        VoxelShape voxelShape = Shapes.create(AABB.ofSize(vec3, d, d, d));
+        VoxelShape voxelShape = Shapes.create(AABB.ofSize(vec3, size, size, size));
         this.level()
             .findFreePosition(this, voxelShape, vec3, this.getBbWidth(), this.getBbHeight(), this.getBbWidth())
             .ifPresent(vec3x -> this.setPos(vec3x.add(0.0, -this.getBbHeight() / 2.0, 0.0)));
@@ -195,12 +195,12 @@ public class ExperienceOrb extends Entity {
         awardWithDirection(level, pos, Vec3.ZERO, amount);
     }
 
-    public static void awardWithDirection(ServerLevel serverLevel, Vec3 vec3, Vec3 vec32, int i) {
-        while (i > 0) {
-            int j = getExperienceValue(i);
-            i -= j;
-            if (!tryMergeToExisting(serverLevel, vec3, j)) {
-                serverLevel.addFreshEntity(new ExperienceOrb(serverLevel, vec3, vec32, j));
+    public static void awardWithDirection(ServerLevel level, Vec3 pos, Vec3 direction, int amount) {
+        while (amount > 0) {
+            int i = getExperienceValue(amount);
+            amount -= i;
+            if (!tryMergeToExisting(level, pos, i)) {
+                level.addFreshEntity(new ExperienceOrb(level, pos, direction, i));
             }
         }
     }
@@ -266,19 +266,19 @@ public class ExperienceOrb extends Entity {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        valueOutput.putShort("Health", (short)this.health);
-        valueOutput.putShort("Age", (short)this.age);
-        valueOutput.putShort("Value", (short)this.getValue());
-        valueOutput.putInt("Count", this.count);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        output.putShort("Health", (short)this.health);
+        output.putShort("Age", (short)this.age);
+        output.putShort("Value", (short)this.getValue());
+        output.putInt("Count", this.count);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        this.health = valueInput.getShortOr("Health", (short)5);
-        this.age = valueInput.getShortOr("Age", (short)0);
-        this.setValue(valueInput.getShortOr("Value", (short)0));
-        this.count = valueInput.read("Count", ExtraCodecs.POSITIVE_INT).orElse(1);
+    protected void readAdditionalSaveData(ValueInput input) {
+        this.health = input.getShortOr("Health", (short)5);
+        this.age = input.getShortOr("Age", (short)0);
+        this.setValue(input.getShortOr("Value", (short)0));
+        this.count = input.read("Count", ExtraCodecs.POSITIVE_INT).orElse(1);
     }
 
     /**

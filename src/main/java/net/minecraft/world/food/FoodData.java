@@ -74,18 +74,18 @@ public class FoodData {
         }
     }
 
-    public void readAdditionalSaveData(ValueInput valueInput) {
-        this.foodLevel = valueInput.getIntOr("foodLevel", 20);
-        this.tickTimer = valueInput.getIntOr("foodTickTimer", 0);
-        this.saturationLevel = valueInput.getFloatOr("foodSaturationLevel", 5.0F);
-        this.exhaustionLevel = valueInput.getFloatOr("foodExhaustionLevel", 0.0F);
+    public void readAdditionalSaveData(ValueInput input) {
+        this.foodLevel = input.getIntOr("foodLevel", 20);
+        this.tickTimer = input.getIntOr("foodTickTimer", 0);
+        this.saturationLevel = input.getFloatOr("foodSaturationLevel", 5.0F);
+        this.exhaustionLevel = input.getFloatOr("foodExhaustionLevel", 0.0F);
     }
 
-    public void addAdditionalSaveData(ValueOutput valueOutput) {
-        valueOutput.putInt("foodLevel", this.foodLevel);
-        valueOutput.putInt("foodTickTimer", this.tickTimer);
-        valueOutput.putFloat("foodSaturationLevel", this.saturationLevel);
-        valueOutput.putFloat("foodExhaustionLevel", this.exhaustionLevel);
+    public void addAdditionalSaveData(ValueOutput output) {
+        output.putInt("foodLevel", this.foodLevel);
+        output.putInt("foodTickTimer", this.tickTimer);
+        output.putFloat("foodSaturationLevel", this.saturationLevel);
+        output.putFloat("foodExhaustionLevel", this.exhaustionLevel);
     }
 
     /**

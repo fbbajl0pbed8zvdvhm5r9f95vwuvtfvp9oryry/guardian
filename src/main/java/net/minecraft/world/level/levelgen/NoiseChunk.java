@@ -253,15 +253,15 @@ public class NoiseChunk implements DensityFunction.ContextProvider, DensityFunct
         this.cellStartBlockX = (this.firstCellX + increment) * this.cellWidth;
     }
 
-    public NoiseChunk forIndex(int i) {
-        int j = Math.floorMod(i, this.cellWidth);
-        int k = Math.floorDiv(i, this.cellWidth);
-        int l = Math.floorMod(k, this.cellWidth);
-        int m = this.cellHeight - 1 - Math.floorDiv(k, this.cellWidth);
-        this.inCellX = l;
-        this.inCellY = m;
-        this.inCellZ = j;
-        this.arrayIndex = i;
+    public NoiseChunk forIndex(int arrayIndex) {
+        int i = Math.floorMod(arrayIndex, this.cellWidth);
+        int j = Math.floorDiv(arrayIndex, this.cellWidth);
+        int k = Math.floorMod(j, this.cellWidth);
+        int l = this.cellHeight - 1 - Math.floorDiv(j, this.cellWidth);
+        this.inCellX = k;
+        this.inCellY = l;
+        this.inCellZ = i;
+        this.arrayIndex = arrayIndex;
         return this;
     }
 

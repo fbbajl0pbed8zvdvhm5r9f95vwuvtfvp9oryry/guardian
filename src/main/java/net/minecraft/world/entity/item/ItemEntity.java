@@ -90,6 +90,9 @@ public class ItemEntity extends Entity implements TraceableEntity {
         return EntityReference.get(this.thrower, this.level(), Entity.class);
     }
 
+    /**
+     * Prepares this entity in new dimension by copying NBT data from entity in old dimension
+     */
     @Override
     public void restoreFrom(Entity entity) {
         super.restoreFrom(entity);
@@ -315,25 +318,25 @@ public class ItemEntity extends Entity implements TraceableEntity {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        valueOutput.putShort("Health", (short)this.health);
-        valueOutput.putShort("Age", (short)this.age);
-        valueOutput.putShort("PickupDelay", (short)this.pickupDelay);
-        EntityReference.store(this.thrower, valueOutput, "Thrower");
-        valueOutput.storeNullable("Owner", UUIDUtil.CODEC, this.target);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        output.putShort("Health", (short)this.health);
+        output.putShort("Age", (short)this.age);
+        output.putShort("PickupDelay", (short)this.pickupDelay);
+        EntityReference.store(this.thrower, output, "Thrower");
+        output.storeNullable("Owner", UUIDUtil.CODEC, this.target);
         if (!this.getItem().isEmpty()) {
-            valueOutput.store("Item", ItemStack.CODEC, this.getItem());
+            output.store("Item", ItemStack.CODEC, this.getItem());
         }
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        this.health = valueInput.getShortOr("Health", (short)5);
-        this.age = valueInput.getShortOr("Age", (short)0);
-        this.pickupDelay = valueInput.getShortOr("PickupDelay", (short)0);
-        this.target = valueInput.read("Owner", UUIDUtil.CODEC).orElse(null);
-        this.thrower = EntityReference.read(valueInput, "Thrower");
-        this.setItem(valueInput.read("Item", ItemStack.CODEC).orElse(ItemStack.EMPTY));
+    protected void readAdditionalSaveData(ValueInput input) {
+        this.health = input.getShortOr("Health", (short)5);
+        this.age = input.getShortOr("Age", (short)0);
+        this.pickupDelay = input.getShortOr("PickupDelay", (short)0);
+        this.target = input.read("Owner", UUIDUtil.CODEC).orElse(null);
+        this.thrower = EntityReference.read(input, "Thrower");
+        this.setItem(input.read("Item", ItemStack.CODEC).orElse(ItemStack.EMPTY));
         if (this.getItem().isEmpty()) {
             this.discard();
         }

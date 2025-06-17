@@ -25,8 +25,8 @@ public record WaypointStyle(int nearDistance, int farDistance, List<ResourceLoca
         )
         .validate(WaypointStyle::validate);
 
-    public WaypointStyle(int i, int j, List<ResourceLocation> list) {
-        this(i, j, list, list.stream().map(resourceLocation -> resourceLocation.withPrefix("hud/locator_bar_dot/")).toList());
+    public WaypointStyle(int nearDistance, int farDistance, List<ResourceLocation> sprites) {
+        this(nearDistance, farDistance, sprites, sprites.stream().map(resourceLocation -> resourceLocation.withPrefix("hud/locator_bar_dot/")).toList());
     }
 
     private DataResult<WaypointStyle> validate() {
@@ -35,16 +35,16 @@ public record WaypointStyle(int nearDistance, int farDistance, List<ResourceLoca
             : DataResult.success(this);
     }
 
-    public ResourceLocation sprite(float f) {
-        if (f <= this.nearDistance) {
+    public ResourceLocation sprite(float distance) {
+        if (distance <= this.nearDistance) {
             return this.spriteLocations.getFirst();
         }
 
-        if (f >= this.farDistance) {
+        if (distance >= this.farDistance) {
             return this.spriteLocations.getLast();
         }
 
-        int i = Mth.lerpInt((f - this.nearDistance) / (this.farDistance - this.nearDistance), 0, this.spriteLocations.size());
+        int i = Mth.lerpInt((distance - this.nearDistance) / (this.farDistance - this.nearDistance), 0, this.spriteLocations.size());
         return this.spriteLocations.get(i);
     }
 }

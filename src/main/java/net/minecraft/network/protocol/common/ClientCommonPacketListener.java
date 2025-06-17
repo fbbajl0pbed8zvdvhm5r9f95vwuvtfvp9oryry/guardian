@@ -25,8 +25,8 @@ public interface ClientCommonPacketListener extends ClientCookiePacketListener {
 
     void handleServerLinks(ClientboundServerLinksPacket packet);
 
-    void handleClearDialog(ClientboundClearDialogPacket clientboundClearDialogPacket);
+    void handleClearDialog(ClientboundClearDialogPacket packet);
 
-    void handleShowDialog(ClientboundShowDialogPacket clientboundShowDialogPacket);
+    void handleShowDialog(ClientboundShowDialogPacket packet);
 }
 

@@ -21,8 +21,8 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePiecesBuilde
 public class WoodlandMansionStructure extends Structure {
     public static final MapCodec<WoodlandMansionStructure> CODEC = simpleCodec(WoodlandMansionStructure::new);
 
-    public WoodlandMansionStructure(Structure.StructureSettings structureSettings) {
-        super(structureSettings);
+    public WoodlandMansionStructure(Structure.StructureSettings settings) {
+        super(settings);
     }
 
     @Override

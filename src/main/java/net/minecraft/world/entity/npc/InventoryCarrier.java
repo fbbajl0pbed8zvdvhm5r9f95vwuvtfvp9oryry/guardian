@@ -34,13 +34,13 @@ public interface InventoryCarrier {
         }
     }
 
-    default void readInventoryFromTag(ValueInput valueInput) {
-        valueInput.list("Inventory", ItemStack.CODEC)
+    default void readInventoryFromTag(ValueInput input) {
+        input.list("Inventory", ItemStack.CODEC)
             .ifPresent(typedInputList -> this.getInventory().fromItemList((ValueInput.TypedInputList<ItemStack>)typedInputList));
     }
 
-    default void writeInventoryToTag(ValueOutput valueOutput) {
-        this.getInventory().storeAsItemList(valueOutput.list("Inventory", ItemStack.CODEC));
+    default void writeInventoryToTag(ValueOutput output) {
+        this.getInventory().storeAsItemList(output.list("Inventory", ItemStack.CODEC));
     }
 }
 

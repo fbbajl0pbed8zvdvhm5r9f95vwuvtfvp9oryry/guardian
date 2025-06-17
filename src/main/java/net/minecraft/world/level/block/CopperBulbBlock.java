@@ -66,6 +66,9 @@ public class CopperBulbBlock extends Block {
         return true;
     }
 
+    /**
+     * Returns the analog signal this block emits. This is the signal a comparator can read from it.
+     */
     @Override
     protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
         return level.getBlockState(pos).getValue(LIT) ? 15 : 0;

@@ -296,6 +296,9 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
         return new BedBlockEntity(pos, state, this.color);
     }
 
+    /**
+     * Called by BlockItem after this block has been placed.
+     */
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
         super.setPlacedBy(level, pos, state, placer, stack);
@@ -311,6 +314,9 @@ public class BedBlock extends HorizontalDirectionalBlock implements EntityBlock 
         return this.color;
     }
 
+    /**
+     * Return a random long to be passed to {@link net.minecraft.client.resources.model.BakedModel#getQuads}, used for random model rotations
+     */
     @Override
     protected long getSeed(BlockState state, BlockPos pos) {
         BlockPos blockPos = pos.relative(state.getValue(FACING), state.getValue(PART) == BedPart.HEAD ? 0 : 1);

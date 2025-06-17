@@ -21,14 +21,14 @@ public class SplashRenderer {
         this.splash = splash;
     }
 
-    public void render(GuiGraphics guiGraphics, int i, Font font, float f) {
+    public void render(GuiGraphics guiGraphics, int width, Font font, float fade) {
         guiGraphics.pose().pushMatrix();
-        guiGraphics.pose().translate(i / 2.0F + 123.0F, 69.0F);
+        guiGraphics.pose().translate(width / 2.0F + 123.0F, 69.0F);
         guiGraphics.pose().rotate((float) (-Math.PI / 9));
-        float g = 1.8F - Mth.abs(Mth.sin((float)(Util.getMillis() % 1000L) / 1000.0F * (float) (Math.PI * 2)) * 0.1F);
-        g = g * 100.0F / (font.width(this.splash) + 32);
-        guiGraphics.pose().scale(g, g);
-        guiGraphics.drawCenteredString(font, this.splash, 0, -8, ARGB.color(f, -256));
+        float f = 1.8F - Mth.abs(Mth.sin((float)(Util.getMillis() % 1000L) / 1000.0F * (float) (Math.PI * 2)) * 0.1F);
+        f = f * 100.0F / (font.width(this.splash) + 32);
+        guiGraphics.pose().scale(f, f);
+        guiGraphics.drawCenteredString(font, this.splash, 0, -8, ARGB.color(fade, -256));
         guiGraphics.pose().popMatrix();
     }
 }

@@ -188,11 +188,17 @@ public class Creaking extends Monster {
         return this.resolvePlayerResponsibleForDamage(damageSource);
     }
 
+    /**
+     * Returns {@code true} if this entity should push and be pushed by other entities when colliding.
+     */
     @Override
     public boolean isPushable() {
         return super.isPushable() && this.canMove();
     }
 
+    /**
+     * Adds to the current velocity of the entity, and sets {@link #isAirBorne} to true.
+     */
     @Override
     public void push(double x, double y, double z) {
         if (this.canMove()) {
@@ -214,6 +220,9 @@ public class Creaking extends Monster {
         CreakingAi.updateActivity(this);
     }
 
+    /**
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     */
     @Override
     public void aiStep() {
         if (this.invulnerabilityAnimationRemainingTicks > 0) {
@@ -243,6 +252,9 @@ public class Creaking extends Monster {
         super.aiStep();
     }
 
+    /**
+     * Called to update the entity's position/logic.
+     */
     @Override
     public void tick() {
         if (!this.level().isClientSide) {
@@ -263,6 +275,9 @@ public class Creaking extends Monster {
         }
     }
 
+    /**
+     * Handles entity death timer, experience orb, and particle creation.
+     */
     @Override
     protected void tickDeath() {
         if (this.isHeartBound() && this.isTearingDown()) {
@@ -322,6 +337,9 @@ public class Creaking extends Monster {
         this.makeSound(SoundEvents.CREAKING_TWITCH);
     }
 
+    /**
+     * Handler for {@link World#setEntityState}
+     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 66) {
@@ -388,15 +406,15 @@ public class Creaking extends Monster {
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        valueInput.read("home_pos", BlockPos.CODEC).ifPresent(this::setTransient);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        input.read("home_pos", BlockPos.CODEC).ifPresent(this::setTransient);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.storeNullable("home_pos", BlockPos.CODEC, this.getHomePos());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.storeNullable("home_pos", BlockPos.CODEC, this.getHomePos());
     }
 
     public void setHomePos(BlockPos homePos) {
@@ -453,6 +471,9 @@ public class Creaking extends Monster {
         this.playSound(SoundEvents.CREAKING_STEP, 0.15F, 1.0F);
     }
 
+    /**
+     * Gets the active target the Goal system uses for tracking
+     */
     @Nullable
     @Override
     public LivingEntity getTarget() {
@@ -543,6 +564,9 @@ public class Creaking extends Monster {
             super(creaking);
         }
 
+        /**
+         * Update the Head and Body rendering angles
+         */
         @Override
         public void clientTick() {
             if (Creaking.this.canMove()) {
@@ -556,6 +580,9 @@ public class Creaking extends Monster {
             super(creaking);
         }
 
+        /**
+         * Called to actually make the entity jump if isJumping is true.
+         */
         @Override
         public void tick() {
             if (Creaking.this.canMove()) {
@@ -571,6 +598,9 @@ public class Creaking extends Monster {
             super(creaking);
         }
 
+        /**
+         * Updates look
+         */
         @Override
         public void tick() {
             if (Creaking.this.canMove()) {

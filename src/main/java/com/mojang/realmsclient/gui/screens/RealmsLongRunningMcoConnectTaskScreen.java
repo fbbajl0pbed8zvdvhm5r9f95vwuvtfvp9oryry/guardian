@@ -22,10 +22,10 @@ public class RealmsLongRunningMcoConnectTaskScreen extends RealmsLongRunningMcoT
     private final RealmsJoinInformation serverAddress;
     private final LinearLayout footer = LinearLayout.vertical();
 
-    public RealmsLongRunningMcoConnectTaskScreen(Screen screen, RealmsJoinInformation realmsJoinInformation, LongRunningTask longRunningTask) {
-        super(screen, longRunningTask);
-        this.task = longRunningTask;
-        this.serverAddress = realmsJoinInformation;
+    public RealmsLongRunningMcoConnectTaskScreen(Screen lastScreen, RealmsJoinInformation serverAddress, LongRunningTask task) {
+        super(lastScreen, task);
+        this.task = task;
+        this.serverAddress = serverAddress;
     }
 
     @Override

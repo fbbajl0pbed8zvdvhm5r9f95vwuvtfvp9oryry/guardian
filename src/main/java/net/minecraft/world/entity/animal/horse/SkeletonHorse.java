@@ -121,6 +121,9 @@ public class SkeletonHorse extends AbstractHorse {
         return this.isBaby() ? BABY_DIMENSIONS : super.getDefaultDimensions(pose);
     }
 
+    /**
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     */
     @Override
     public void aiStep() {
         super.aiStep();
@@ -130,17 +133,17 @@ public class SkeletonHorse extends AbstractHorse {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putBoolean("SkeletonTrap", this.isTrap());
-        valueOutput.putInt("SkeletonTrapTime", this.trapTime);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("SkeletonTrap", this.isTrap());
+        output.putInt("SkeletonTrapTime", this.trapTime);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setTrap(valueInput.getBooleanOr("SkeletonTrap", false));
-        this.trapTime = valueInput.getIntOr("SkeletonTrapTime", 0);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setTrap(input.getBooleanOr("SkeletonTrap", false));
+        this.trapTime = input.getIntOr("SkeletonTrapTime", 0);
     }
 
     @Override

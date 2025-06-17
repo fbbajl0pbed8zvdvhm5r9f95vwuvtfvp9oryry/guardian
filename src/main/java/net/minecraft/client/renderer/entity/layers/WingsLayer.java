@@ -32,18 +32,25 @@ public class WingsLayer<S extends HumanoidRenderState, M extends EntityModel<S>>
         this.equipmentRenderer = equipmentRenderer;
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, S humanoidRenderState, float f, float g) {
-        ItemStack itemStack = humanoidRenderState.chestEquipment;
+    public void render(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, S renderState, float yRot, float xRot) {
+        ItemStack itemStack = renderState.chestEquipment;
         Equippable equippable = itemStack.get(DataComponents.EQUIPPABLE);
         if (equippable != null && !equippable.assetId().isEmpty()) {
-            ResourceLocation resourceLocation = getPlayerElytraTexture(humanoidRenderState);
-            ElytraModel elytraModel = humanoidRenderState.isBaby ? this.elytraBabyModel : this.elytraModel;
+            ResourceLocation resourceLocation = getPlayerElytraTexture(renderState);
+            ElytraModel elytraModel = renderState.isBaby ? this.elytraBabyModel : this.elytraModel;
             poseStack.pushPose();
             poseStack.translate(0.0F, 0.0F, 0.125F);
-            elytraModel.setupAnim(humanoidRenderState);
+            elytraModel.setupAnim(renderState);
             this.equipmentRenderer
                 .renderLayers(
-                    EquipmentClientInfo.LayerType.WINGS, equippable.assetId().get(), elytraModel, itemStack, poseStack, multiBufferSource, i, resourceLocation
+                    EquipmentClientInfo.LayerType.WINGS,
+                    equippable.assetId().get(),
+                    elytraModel,
+                    itemStack,
+                    poseStack,
+                    bufferSource,
+                    packedLight,
+                    resourceLocation
                 );
             poseStack.popPose();
         }

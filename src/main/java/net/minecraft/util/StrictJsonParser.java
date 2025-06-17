@@ -30,8 +30,8 @@ public class StrictJsonParser {
         }
     }
 
-    public static JsonElement parse(String string) throws JsonSyntaxException {
-        return parse(new StringReader(string));
+    public static JsonElement parse(String json) throws JsonSyntaxException {
+        return parse(new StringReader(json));
     }
 }
 

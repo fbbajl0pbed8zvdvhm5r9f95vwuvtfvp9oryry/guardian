@@ -585,6 +585,6 @@ public abstract class BlockItemTagsProvider {
         this.tag(BlockTags.BEE_ATTRACTIVE, ItemTags.BEE_FOOD).add(blocks).add(blocks2);
     }
 
-    protected abstract TagAppender<Block, Block> tag(TagKey<Block> tagKey, TagKey<Item> tagKey2);
+    protected abstract TagAppender<Block, Block> tag(TagKey<Block> blockTag, TagKey<Item> itemTag);
 }
 

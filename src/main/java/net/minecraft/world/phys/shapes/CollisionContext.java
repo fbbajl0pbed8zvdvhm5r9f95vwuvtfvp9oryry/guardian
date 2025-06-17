@@ -41,11 +41,11 @@ public interface CollisionContext {
         );
     }
 
-    static CollisionContext withPosition(@Nullable Entity entity, double d) {
+    static CollisionContext withPosition(@Nullable Entity entity, double bottom) {
         return new EntityCollisionContext(
             entity != null ? entity.isDescending() : false,
             true,
-            entity != null ? d : -Double.MAX_VALUE,
+            entity != null ? bottom : -Double.MAX_VALUE,
             entity instanceof LivingEntity livingEntity ? livingEntity.getMainHandItem() : ItemStack.EMPTY,
             entity instanceof LivingEntity livingEntity2 ? fluidState -> livingEntity2.canStandOnFluid(fluidState) : fluidState -> false,
             entity

@@ -1082,19 +1082,19 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
     }
 
     private static Criterion<ItemUsedOnLocationTrigger.TriggerInstance> placedBlockActivatesCreakingHeart(
-        HolderGetter<Block> holderGetter, TagKey<Block> tagKey
+        HolderGetter<Block> blockRegistry, TagKey<Block> blockTag
     ) {
         LootItemCondition.Builder[] builders = Stream.of(Direction.values())
             .map(
                 direction -> {
                     StatePropertiesPredicate.Builder builder = StatePropertiesPredicate.Builder.properties()
                         .hasProperty(CreakingHeartBlock.AXIS, direction.getAxis());
-                    BlockPredicate.Builder builder2 = BlockPredicate.Builder.block().of(holderGetter, tagKey).setProperties(builder);
+                    BlockPredicate.Builder builder2 = BlockPredicate.Builder.block().of(blockRegistry, blockTag).setProperties(builder);
                     Vec3i vec3i = direction.getUnitVec3i();
                     LootItemCondition.Builder builder3 = LocationCheck.checkLocation(LocationPredicate.Builder.location().setBlock(builder2));
                     LootItemCondition.Builder builder4 = LocationCheck.checkLocation(
                         LocationPredicate.Builder.location()
-                            .setBlock(BlockPredicate.Builder.block().of(holderGetter, Blocks.CREAKING_HEART).setProperties(builder)),
+                            .setBlock(BlockPredicate.Builder.block().of(blockRegistry, Blocks.CREAKING_HEART).setProperties(builder)),
                         new BlockPos(vec3i)
                     );
                     LootItemCondition.Builder builder5 = LocationCheck.checkLocation(
@@ -1203,13 +1203,13 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
         return builder;
     }
 
-    private static List<EntityType<?>> validateMobsToKill(List<EntityType<?>> list, HolderLookup<EntityType<?>> holderLookup) {
-        List<String> list2 = new ArrayList<>();
-        Set<? extends EntityType<?>> set = Set.copyOf(list);
+    private static List<EntityType<?>> validateMobsToKill(List<EntityType<?>> mobsToKill, HolderLookup<EntityType<?>> entityTypeRegistry) {
+        List<String> list = new ArrayList<>();
+        Set<? extends EntityType<?>> set = Set.copyOf(mobsToKill);
         Set<MobCategory> set2 = set.stream().map(EntityType::getCategory).collect(Collectors.toSet());
         Set<MobCategory> set3 = Sets.symmetricDifference(EXCEPTIONS_BY_EXPECTED_CATEGORIES.keySet(), set2);
         if (!set3.isEmpty()) {
-            list2.add(
+            list.add(
                 "Found EntityType with MobCategory only in either expected exceptions or kill_all_mobs advancement: %s"
                     .formatted(set3.stream().map(Object::toString).sorted().collect(Collectors.joining(", ")))
             );
@@ -1219,13 +1219,13 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             EXCEPTIONS_BY_EXPECTED_CATEGORIES.values().stream().flatMap(Collection::stream).collect(Collectors.toSet()), set
         );
         if (!set4.isEmpty()) {
-            list2.add(
+            list.add(
                 "Found EntityType in both expected exceptions and kill_all_mobs advancement: %s"
                     .formatted(set4.stream().map(Object::toString).sorted().collect(Collectors.joining(", ")))
             );
         }
 
-        Map<MobCategory, Set<EntityType<?>>> map = holderLookup.listElements()
+        Map<MobCategory, Set<EntityType<?>>> map = entityTypeRegistry.listElements()
             .map(Holder.Reference::value)
             .filter(Predicate.not(set::contains))
             .collect(Collectors.groupingBy(EntityType::getCategory, Collectors.toSet()));
@@ -1233,18 +1233,18 @@ public class VanillaAdventureAdvancements implements AdvancementSubProvider {
             (mobCategory, setx) -> {
                 Set<EntityType<?>> set2x = Sets.difference(map.getOrDefault(mobCategory, Set.of()), setx);
                 if (!set2x.isEmpty()) {
-                    list2.add(
+                    list.add(
                         "Found (new?) EntityType with MobCategory %s which are in neither expected exceptions nor kill_all_mobs advancement: %s"
                             .formatted(mobCategory, set2x.stream().map(Object::toString).sorted().collect(Collectors.joining(", ")))
                     );
                 }
             }
         );
-        if (!list2.isEmpty()) {
-            list2.forEach(LOGGER::error);
+        if (!list.isEmpty()) {
+            list.forEach(LOGGER::error);
             throw new IllegalStateException("Found inconsistencies with kill_all_mobs advancement");
         } else {
-            return list;
+            return mobsToKill;
         }
     }
 }

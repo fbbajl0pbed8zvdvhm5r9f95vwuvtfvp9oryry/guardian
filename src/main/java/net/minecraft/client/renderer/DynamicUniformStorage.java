@@ -26,13 +26,13 @@ public class DynamicUniformStorage<T extends DynamicUniformStorage.DynamicUnifor
     private T lastUniform;
     private final String label;
 
-    public DynamicUniformStorage(String string, int i, int j) {
+    public DynamicUniformStorage(String label, int blockSize, int capacity) {
         GpuDevice gpuDevice = RenderSystem.getDevice();
-        this.blockSize = Mth.roundToward(i, gpuDevice.getUniformOffsetAlignment());
-        this.capacity = Mth.smallestEncompassingPowerOfTwo(j);
+        this.blockSize = Mth.roundToward(blockSize, gpuDevice.getUniformOffsetAlignment());
+        this.capacity = Mth.smallestEncompassingPowerOfTwo(capacity);
         this.nextBlock = 0;
-        this.ringBuffer = new MappableRingBuffer(() -> string + " x" + this.blockSize, 130, this.blockSize * this.capacity);
-        this.label = string;
+        this.ringBuffer = new MappableRingBuffer(() -> label + " x" + this.blockSize, 130, this.blockSize * this.capacity);
+        this.label = label;
     }
 
     public void endFrame() {
@@ -48,16 +48,16 @@ public class DynamicUniformStorage<T extends DynamicUniformStorage.DynamicUnifor
         }
     }
 
-    private void resizeBuffers(int i) {
-        this.capacity = i;
+    private void resizeBuffers(int newSize) {
+        this.capacity = newSize;
         this.nextBlock = 0;
         this.lastUniform = null;
         this.oldBuffers.add(this.ringBuffer);
         this.ringBuffer = new MappableRingBuffer(() -> this.label + " x" + this.blockSize, 130, this.blockSize * this.capacity);
     }
 
-    public GpuBufferSlice writeUniform(T dynamicUniform) {
-        if (this.lastUniform != null && this.lastUniform.equals(dynamicUniform)) {
+    public GpuBufferSlice writeUniform(T uniform) {
+        if (this.lastUniform != null && this.lastUniform.equals(uniform)) {
             return this.ringBuffer.currentBuffer().slice((this.nextBlock - 1) * this.blockSize, this.blockSize);
         }
 
@@ -72,43 +72,43 @@ public class DynamicUniformStorage<T extends DynamicUniformStorage.DynamicUnifor
         try (GpuBuffer.MappedView mappedView = RenderSystem.getDevice()
                 .createCommandEncoder()
                 .mapBuffer(this.ringBuffer.currentBuffer().slice(j, this.blockSize), false, true)) {
-            dynamicUniform.write(mappedView.data());
+            uniform.write(mappedView.data());
         }
 
         this.nextBlock++;
-        this.lastUniform = dynamicUniform;
+        this.lastUniform = uniform;
         return this.ringBuffer.currentBuffer().slice(j, this.blockSize);
     }
 
-    public GpuBufferSlice[] writeUniforms(T[] dynamicUniforms) {
-        if (dynamicUniforms.length == 0) {
+    public GpuBufferSlice[] writeUniforms(T[] uniforms) {
+        if (uniforms.length == 0) {
             return new GpuBufferSlice[0];
         }
 
-        if (this.nextBlock + dynamicUniforms.length > this.capacity) {
-            int i = Mth.smallestEncompassingPowerOfTwo(Math.max(this.capacity + 1, dynamicUniforms.length));
+        if (this.nextBlock + uniforms.length > this.capacity) {
+            int i = Mth.smallestEncompassingPowerOfTwo(Math.max(this.capacity + 1, uniforms.length));
             LOGGER.info("Resizing " + this.label + ", capacity limit of {} reached during a single frame. New capacity will be {}.", this.capacity, i);
             this.resizeBuffers(i);
         }
 
         int j = this.nextBlock * this.blockSize;
-        GpuBufferSlice[] gpuBufferSlices = new GpuBufferSlice[dynamicUniforms.length];
+        GpuBufferSlice[] gpuBufferSlices = new GpuBufferSlice[uniforms.length];
 
         try (GpuBuffer.MappedView mappedView = RenderSystem.getDevice()
                 .createCommandEncoder()
-                .mapBuffer(this.ringBuffer.currentBuffer().slice(j, dynamicUniforms.length * this.blockSize), false, true)) {
+                .mapBuffer(this.ringBuffer.currentBuffer().slice(j, uniforms.length * this.blockSize), false, true)) {
             ByteBuffer byteBuffer = mappedView.data();
 
-            for (int k = 0; k < dynamicUniforms.length; k++) {
-                T dynamicUniform = dynamicUniforms[k];
+            for (int k = 0; k < uniforms.length; k++) {
+                T dynamicUniform = uniforms[k];
                 gpuBufferSlices[k] = this.ringBuffer.currentBuffer().slice(j + k * this.blockSize, this.blockSize);
                 byteBuffer.position(k * this.blockSize);
                 dynamicUniform.write(byteBuffer);
             }
         }
 
-        this.nextBlock += dynamicUniforms.length;
-        this.lastUniform = dynamicUniforms[dynamicUniforms.length - 1];
+        this.nextBlock += uniforms.length;
+        this.lastUniform = uniforms[uniforms.length - 1];
         return gpuBufferSlices;
     }
 
@@ -123,7 +123,7 @@ public class DynamicUniformStorage<T extends DynamicUniformStorage.DynamicUnifor
 
     @Environment(EnvType.CLIENT)
     public interface DynamicUniform {
-        void write(ByteBuffer byteBuffer);
+        void write(ByteBuffer buffer);
     }
 }
 

@@ -36,8 +36,8 @@ public class MultiLineTextWidget extends AbstractStringWidget {
         this.active = false;
     }
 
-    public MultiLineTextWidget setColor(int i) {
-        super.setColor(i);
+    public MultiLineTextWidget setColor(int color) {
+        super.setColor(color);
         return this;
     }
 
@@ -56,9 +56,9 @@ public class MultiLineTextWidget extends AbstractStringWidget {
         return this;
     }
 
-    public MultiLineTextWidget configureStyleHandling(boolean bl, @Nullable Consumer<Style> consumer) {
-        this.allowHoverComponents = bl;
-        this.componentClickHandler = consumer;
+    public MultiLineTextWidget configureStyleHandling(boolean allowHoverComponents, @Nullable Consumer<Style> componentClickHandler) {
+        this.allowHoverComponents = allowHoverComponents;
+        this.componentClickHandler = componentClickHandler;
         return this;
     }
 
@@ -94,12 +94,14 @@ public class MultiLineTextWidget extends AbstractStringWidget {
     }
 
     @Nullable
-    private Style getComponentStyleAt(double d, double e) {
+    private Style getComponentStyleAt(double mouseX, double mouseY) {
         MultiLineLabel multiLineLabel = this.cache.getValue(this.getFreshCacheKey());
         int i = this.getX();
         int j = this.getY();
         int k = 9;
-        return this.centered ? multiLineLabel.getStyleAtCentered(i + this.getWidth() / 2, j, k, d, e) : multiLineLabel.getStyleAtLeftAligned(i, j, k, d, e);
+        return this.centered
+            ? multiLineLabel.getStyleAtCentered(i + this.getWidth() / 2, j, k, mouseX, mouseY)
+            : multiLineLabel.getStyleAtLeftAligned(i, j, k, mouseX, mouseY);
     }
 
     @Override

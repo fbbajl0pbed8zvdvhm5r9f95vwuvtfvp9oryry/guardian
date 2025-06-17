@@ -140,6 +140,9 @@ public class EquipmentAssetProvider implements DataProvider {
         return DataProvider.saveAll(output, EquipmentClientInfo.CODEC, this.pathProvider::json, map);
     }
 
+    /**
+     * Gets a name for this provider, to use in logging.
+     */
     @Override
     public String getName() {
         return "Equipment Asset Definitions";

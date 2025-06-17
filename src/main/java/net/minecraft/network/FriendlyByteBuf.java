@@ -247,19 +247,19 @@ public class FriendlyByteBuf extends ByteBuf {
     }
 
     public <L, R> void writeEither(
-        Either<L, R> either, StreamEncoder<? super FriendlyByteBuf, L> streamEncoder, StreamEncoder<? super FriendlyByteBuf, R> streamEncoder2
+        Either<L, R> either, StreamEncoder<? super FriendlyByteBuf, L> leftWriter, StreamEncoder<? super FriendlyByteBuf, R> rightWriter
     ) {
-        either.ifLeft(object -> {
+        either.ifLeft(value -> {
             this.writeBoolean(true);
-            streamEncoder.encode(this, (L)object);
-        }).ifRight(object -> {
+            leftWriter.encode(this, (L)value);
+        }).ifRight(value -> {
             this.writeBoolean(false);
-            streamEncoder2.encode(this, (R)object);
+            rightWriter.encode(this, (R)value);
         });
     }
 
-    public <L, R> Either<L, R> readEither(StreamDecoder<? super FriendlyByteBuf, L> streamDecoder, StreamDecoder<? super FriendlyByteBuf, R> streamDecoder2) {
-        return this.readBoolean() ? Either.left(streamDecoder.decode(this)) : Either.right(streamDecoder2.decode(this));
+    public <L, R> Either<L, R> readEither(StreamDecoder<? super FriendlyByteBuf, L> leftReader, StreamDecoder<? super FriendlyByteBuf, R> rightReader) {
+        return this.readBoolean() ? Either.left(leftReader.decode(this)) : Either.right(rightReader.decode(this));
     }
 
     @Nullable
@@ -574,9 +574,9 @@ public class FriendlyByteBuf extends ByteBuf {
         return this.writeVarInt(value.ordinal());
     }
 
-    public <T> T readById(IntFunction<T> idLookuo) {
+    public <T> T readById(IntFunction<T> idLookup) {
         int i = this.readVarInt();
-        return idLookuo.apply(i);
+        return idLookup.apply(i);
     }
 
     public <T> FriendlyByteBuf writeById(ToIntFunction<T> idGetter, T value) {

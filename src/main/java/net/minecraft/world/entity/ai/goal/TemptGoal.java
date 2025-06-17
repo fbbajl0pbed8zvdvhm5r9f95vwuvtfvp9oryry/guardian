@@ -35,16 +35,16 @@ public class TemptGoal extends Goal {
         this((Mob)mob, speedModifier, items, canScare, 2.5);
     }
 
-    public TemptGoal(PathfinderMob pathfinderMob, double d, Predicate<ItemStack> predicate, boolean bl, double e) {
-        this((Mob)pathfinderMob, d, predicate, bl, e);
+    public TemptGoal(PathfinderMob mob, double speedModifier, Predicate<ItemStack> items, boolean canScare, double stopDistance) {
+        this((Mob)mob, speedModifier, items, canScare, stopDistance);
     }
 
-    TemptGoal(Mob mob, double d, Predicate<ItemStack> predicate, boolean bl, double e) {
+    TemptGoal(Mob mob, double speedModifier, Predicate<ItemStack> items, boolean canScare, double stopDistance) {
         this.mob = mob;
-        this.speedModifier = d;
-        this.items = predicate;
-        this.canScare = bl;
-        this.stopDistance = e;
+        this.speedModifier = speedModifier;
+        this.items = items;
+        this.canScare = canScare;
+        this.stopDistance = stopDistance;
         this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
         this.targetingConditions = TEMPT_TARGETING.copy().selector((livingEntity, serverLevel) -> this.shouldFollow(livingEntity));
     }

@@ -25,11 +25,17 @@ public record InvertedLootItemCondition(LootItemCondition term) implements LootI
         return !this.term.test(context);
     }
 
+    /**
+     * Get the parameters used by this object.
+     */
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
         return this.term.getReferencedContextParams();
     }
 
+    /**
+     * Validate that this object is used correctly according to the given ValidationContext.
+     */
     @Override
     public void validate(ValidationContext context) {
         LootItemCondition.super.validate(context);

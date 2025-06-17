@@ -40,8 +40,8 @@ public class ShulkerBoxSpecialRenderer implements NoDataSpecialModelRenderer {
     }
 
     @Override
-    public void getExtents(Set<Vector3f> set) {
-        this.shulkerBoxRenderer.getExtents(this.orientation, this.openness, set);
+    public void getExtents(Set<Vector3f> output) {
+        this.shulkerBoxRenderer.getExtents(this.orientation, this.openness, output);
     }
 
     @Environment(EnvType.CLIENT)

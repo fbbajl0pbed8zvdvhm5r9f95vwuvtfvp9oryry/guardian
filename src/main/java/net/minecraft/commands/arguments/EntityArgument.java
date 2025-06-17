@@ -98,8 +98,8 @@ public class EntityArgument implements ArgumentType<EntitySelector> {
         return this.parse(reader, true);
     }
 
-    public <S> EntitySelector parse(StringReader stringReader, S object) throws CommandSyntaxException {
-        return this.parse(stringReader, EntitySelectorParser.allowSelectors(object));
+    public <S> EntitySelector parse(StringReader reader, S suggestionProvider) throws CommandSyntaxException {
+        return this.parse(reader, EntitySelectorParser.allowSelectors(suggestionProvider));
     }
 
     private EntitySelector parse(StringReader reader, boolean allowSelectors) throws CommandSyntaxException {
@@ -153,7 +153,7 @@ public class EntityArgument implements ArgumentType<EntitySelector> {
         private static final byte FLAG_SINGLE = 1;
         private static final byte FLAG_PLAYERS_ONLY = 2;
 
-        public void serializeToNetwork(EntityArgument.Info.Template template, FriendlyByteBuf friendlyByteBuf) {
+        public void serializeToNetwork(EntityArgument.Info.Template template, FriendlyByteBuf buffer) {
             int i = 0;
             if (template.single) {
                 i |= 1;
@@ -163,21 +163,21 @@ public class EntityArgument implements ArgumentType<EntitySelector> {
                 i |= 2;
             }
 
-            friendlyByteBuf.writeByte(i);
+            buffer.writeByte(i);
         }
 
-        public EntityArgument.Info.Template deserializeFromNetwork(FriendlyByteBuf friendlyByteBuf) {
-            byte b = friendlyByteBuf.readByte();
+        public EntityArgument.Info.Template deserializeFromNetwork(FriendlyByteBuf buffer) {
+            byte b = buffer.readByte();
             return new EntityArgument.Info.Template((b & 1) != 0, (b & 2) != 0);
         }
 
-        public void serializeToJson(EntityArgument.Info.Template template, JsonObject jsonObject) {
-            jsonObject.addProperty("amount", template.single ? "single" : "multiple");
-            jsonObject.addProperty("type", template.playersOnly ? "players" : "entities");
+        public void serializeToJson(EntityArgument.Info.Template template, JsonObject json) {
+            json.addProperty("amount", template.single ? "single" : "multiple");
+            json.addProperty("type", template.playersOnly ? "players" : "entities");
         }
 
-        public EntityArgument.Info.Template unpack(EntityArgument entityArgument) {
-            return new EntityArgument.Info.Template(entityArgument.single, entityArgument.playersOnly);
+        public EntityArgument.Info.Template unpack(EntityArgument argument) {
+            return new EntityArgument.Info.Template(argument.single, argument.playersOnly);
         }
 
         public final class Template implements ArgumentTypeInfo.Template<EntityArgument> {
@@ -189,7 +189,7 @@ public class EntityArgument implements ArgumentType<EntitySelector> {
                 this.playersOnly = playersOnly;
             }
 
-            public EntityArgument instantiate(CommandBuildContext commandBuildContext) {
+            public EntityArgument instantiate(CommandBuildContext context) {
                 return new EntityArgument(this.single, this.playersOnly);
             }
 

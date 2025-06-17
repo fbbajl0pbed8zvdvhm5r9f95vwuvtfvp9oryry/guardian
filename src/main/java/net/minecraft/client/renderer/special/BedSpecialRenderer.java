@@ -34,8 +34,8 @@ public class BedSpecialRenderer implements NoDataSpecialModelRenderer {
     }
 
     @Override
-    public void getExtents(Set<Vector3f> set) {
-        this.bedRenderer.getExtents(set);
+    public void getExtents(Set<Vector3f> output) {
+        this.bedRenderer.getExtents(output);
     }
 
     @Environment(EnvType.CLIENT)

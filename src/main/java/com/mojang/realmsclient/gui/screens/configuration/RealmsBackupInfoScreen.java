@@ -24,9 +24,9 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
     final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
     private RealmsBackupInfoScreen.BackupInfoList backupInfoList;
 
-    public RealmsBackupInfoScreen(Screen screen, Backup backup) {
+    public RealmsBackupInfoScreen(Screen lastScreen, Backup backup) {
         super(TITLE);
-        this.lastScreen = screen;
+        this.lastScreen = lastScreen;
         this.backup = backup;
     }
 
@@ -52,26 +52,26 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
         this.minecraft.setScreen(this.lastScreen);
     }
 
-    Component checkForSpecificMetadata(String string, String string2) {
-        String string3 = string.toLowerCase(Locale.ROOT);
-        if (string3.contains("game") && string3.contains("mode")) {
-            return this.gameModeMetadata(string2);
+    Component checkForSpecificMetadata(String key, String value) {
+        String string = key.toLowerCase(Locale.ROOT);
+        if (string.contains("game") && string.contains("mode")) {
+            return this.gameModeMetadata(value);
         } else {
-            return string3.contains("game") && string3.contains("difficulty") ? this.gameDifficultyMetadata(string2) : Component.literal(string2);
+            return string.contains("game") && string.contains("difficulty") ? this.gameDifficultyMetadata(value) : Component.literal(value);
         }
     }
 
-    private Component gameDifficultyMetadata(String string) {
+    private Component gameDifficultyMetadata(String value) {
         try {
-            return RealmsSlotOptionsScreen.DIFFICULTIES.get(Integer.parseInt(string)).getDisplayName();
+            return RealmsSlotOptionsScreen.DIFFICULTIES.get(Integer.parseInt(value)).getDisplayName();
         } catch (Exception exception) {
             return UNKNOWN;
         }
     }
 
-    private Component gameModeMetadata(String string) {
+    private Component gameModeMetadata(String value) {
         try {
-            return RealmsSlotOptionsScreen.GAME_MODES.get(Integer.parseInt(string)).getShortDisplayName();
+            return RealmsSlotOptionsScreen.GAME_MODES.get(Integer.parseInt(value)).getShortDisplayName();
         } catch (Exception exception) {
             return UNKNOWN;
         }
@@ -111,9 +111,9 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
         private final String key;
         private final String value;
 
-        public BackupInfoListEntry(final String string, final String string2) {
-            this.key = string;
-            this.value = string2;
+        public BackupInfoListEntry(final String key, final String value) {
+            this.key = key;
+            this.value = value;
         }
 
         @Override
@@ -126,8 +126,8 @@ public class RealmsBackupInfoScreen extends RealmsScreen {
             );
         }
 
-        private Component translateKey(String string) {
-            return switch (string) {
+        private Component translateKey(String key) {
+            return switch (key) {
                 case "template_name" -> TEMPLATE_NAME;
                 case "game_difficulty" -> GAME_DIFFICULTY;
                 case "name" -> NAME;

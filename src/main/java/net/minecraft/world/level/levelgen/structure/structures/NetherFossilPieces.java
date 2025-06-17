@@ -86,15 +86,15 @@ public class NetherFossilPieces {
             this.placeDriedGhast(level, random, boundingBox, box);
         }
 
-        private void placeDriedGhast(WorldGenLevel worldGenLevel, RandomSource randomSource, BoundingBox boundingBox, BoundingBox boundingBox2) {
-            RandomSource randomSource2 = RandomSource.create(worldGenLevel.getSeed()).forkPositional().at(boundingBox.getCenter());
-            if (randomSource2.nextFloat() < 0.5F) {
-                int i = boundingBox.minX() + randomSource2.nextInt(boundingBox.getXSpan());
-                int j = boundingBox.minY();
-                int k = boundingBox.minZ() + randomSource2.nextInt(boundingBox.getZSpan());
+        private void placeDriedGhast(WorldGenLevel level, RandomSource random, BoundingBox templateBox, BoundingBox box) {
+            RandomSource randomSource = RandomSource.create(level.getSeed()).forkPositional().at(templateBox.getCenter());
+            if (randomSource.nextFloat() < 0.5F) {
+                int i = templateBox.minX() + randomSource.nextInt(templateBox.getXSpan());
+                int j = templateBox.minY();
+                int k = templateBox.minZ() + randomSource.nextInt(templateBox.getZSpan());
                 BlockPos blockPos = new BlockPos(i, j, k);
-                if (worldGenLevel.getBlockState(blockPos).isAir() && boundingBox2.isInside(blockPos)) {
-                    worldGenLevel.setBlock(blockPos, Blocks.DRIED_GHAST.defaultBlockState().rotate(Rotation.getRandom(randomSource2)), 2);
+                if (level.getBlockState(blockPos).isAir() && box.isInside(blockPos)) {
+                    level.setBlock(blockPos, Blocks.DRIED_GHAST.defaultBlockState().rotate(Rotation.getRandom(randomSource)), 2);
                 }
             }
         }

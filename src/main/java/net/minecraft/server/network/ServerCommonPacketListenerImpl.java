@@ -95,9 +95,9 @@ public abstract class ServerCommonPacketListenerImpl implements ServerCommonPack
     }
 
     @Override
-    public void handleCustomClickAction(ServerboundCustomClickActionPacket serverboundCustomClickActionPacket) {
-        PacketUtils.ensureRunningOnSameThread(serverboundCustomClickActionPacket, this, this.server);
-        this.server.handleCustomClickAction(serverboundCustomClickActionPacket.id(), serverboundCustomClickActionPacket.payload());
+    public void handleCustomClickAction(ServerboundCustomClickActionPacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.server);
+        this.server.handleCustomClickAction(packet.id(), packet.payload());
     }
 
     @Override
@@ -156,7 +156,7 @@ public abstract class ServerCommonPacketListenerImpl implements ServerCommonPack
         this.send(packet, null);
     }
 
-    public void send(Packet<?> packet, @Nullable ChannelFutureListener channelFutureListener) {
+    public void send(Packet<?> packet, @Nullable ChannelFutureListener sendListener) {
         if (packet.isTerminal()) {
             this.close();
         }
@@ -164,7 +164,7 @@ public abstract class ServerCommonPacketListenerImpl implements ServerCommonPack
         boolean bl = !this.suspendFlushingOnServerThread || !this.server.isSameThread();
 
         try {
-            this.connection.send(packet, channelFutureListener, bl);
+            this.connection.send(packet, sendListener, bl);
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.forThrowable(throwable, "Sending packet");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Packet being sent");

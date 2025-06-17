@@ -17,12 +17,12 @@ public class HappyGhastHarnessModel extends EntityModel<HappyGhastRenderState> {
     private static final float GOGGLES_Y_OFFSET = 14.0F;
     private final ModelPart goggles;
 
-    public HappyGhastHarnessModel(ModelPart modelPart) {
-        super(modelPart);
-        this.goggles = modelPart.getChild("goggles");
+    public HappyGhastHarnessModel(ModelPart root) {
+        super(root);
+        this.goggles = root.getChild("goggles");
     }
 
-    public static LayerDefinition createHarnessLayer(boolean bl) {
+    public static LayerDefinition createHarnessLayer(boolean baby) {
         MeshDefinition meshDefinition = new MeshDefinition();
         PartDefinition partDefinition = meshDefinition.getRoot();
         partDefinition.addOrReplaceChild(
@@ -35,12 +35,12 @@ public class HappyGhastHarnessModel extends EntityModel<HappyGhastRenderState> {
         );
         return LayerDefinition.create(meshDefinition, 64, 64)
             .apply(MeshTransformer.scaling(4.0F))
-            .apply(bl ? HappyGhastModel.BABY_TRANSFORMER : MeshTransformer.IDENTITY);
+            .apply(baby ? HappyGhastModel.BABY_TRANSFORMER : MeshTransformer.IDENTITY);
     }
 
-    public void setupAnim(HappyGhastRenderState happyGhastRenderState) {
-        super.setupAnim(happyGhastRenderState);
-        if (happyGhastRenderState.isRidden) {
+    public void setupAnim(HappyGhastRenderState renderState) {
+        super.setupAnim(renderState);
+        if (renderState.isRidden) {
             this.goggles.xRot = 0.0F;
             this.goggles.y = 14.0F;
         } else {

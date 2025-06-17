@@ -11,16 +11,16 @@ public record TextureSetup(@Nullable GpuTextureView texure0, @Nullable GpuTextur
     private static final TextureSetup NO_TEXTURE_SETUP = new TextureSetup(null, null, null);
     private static int sortKeySeed;
 
-    public static TextureSetup singleTexture(GpuTextureView gpuTextureView) {
-        return new TextureSetup(gpuTextureView, null, null);
+    public static TextureSetup singleTexture(GpuTextureView texture) {
+        return new TextureSetup(texture, null, null);
     }
 
-    public static TextureSetup singleTextureWithLightmap(GpuTextureView gpuTextureView) {
-        return new TextureSetup(gpuTextureView, null, Minecraft.getInstance().gameRenderer.lightTexture().getTextureView());
+    public static TextureSetup singleTextureWithLightmap(GpuTextureView texture) {
+        return new TextureSetup(texture, null, Minecraft.getInstance().gameRenderer.lightTexture().getTextureView());
     }
 
-    public static TextureSetup doubleTexture(GpuTextureView gpuTextureView, GpuTextureView gpuTextureView2) {
-        return new TextureSetup(gpuTextureView, gpuTextureView2, null);
+    public static TextureSetup doubleTexture(GpuTextureView texture1, GpuTextureView texture2) {
+        return new TextureSetup(texture1, texture2, null);
     }
 
     public static TextureSetup noTexture() {

@@ -57,14 +57,14 @@ public class ExplorationMapFunction extends LootItemConditionalFunction {
     private final boolean skipKnownStructures;
 
     ExplorationMapFunction(
-        List<LootItemCondition> conditons,
+        List<LootItemCondition> conditions,
         TagKey<Structure> destination,
         Holder<MapDecorationType> mapDecoration,
         byte zoom,
         int searchRadius,
         boolean skipKnownStructures
     ) {
-        super(conditons);
+        super(conditions);
         this.destination = destination;
         this.mapDecoration = mapDecoration;
         this.zoom = zoom;
@@ -77,11 +77,17 @@ public class ExplorationMapFunction extends LootItemConditionalFunction {
         return LootItemFunctions.EXPLORATION_MAP;
     }
 
+    /**
+     * Get the parameters used by this object.
+     */
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
         return Set.of(LootContextParams.ORIGIN);
     }
 
+    /**
+     * Called to perform the actual action of this function, after conditions have been checked.
+     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         if (!stack.is(Items.MAP)) {

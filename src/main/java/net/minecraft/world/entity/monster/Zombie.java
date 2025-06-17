@@ -238,6 +238,9 @@ public class Zombie extends Monster {
         super.tick();
     }
 
+    /**
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     */
     @Override
     public void aiStep() {
         if (this.isAlive()) {
@@ -427,21 +430,21 @@ public class Zombie extends Monster {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putBoolean("IsBaby", this.isBaby());
-        valueOutput.putBoolean("CanBreakDoors", this.canBreakDoors());
-        valueOutput.putInt("InWaterTime", this.isInWater() ? this.inWaterTime : -1);
-        valueOutput.putInt("DrownedConversionTime", this.isUnderWaterConverting() ? this.conversionTime : -1);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("IsBaby", this.isBaby());
+        output.putBoolean("CanBreakDoors", this.canBreakDoors());
+        output.putInt("InWaterTime", this.isInWater() ? this.inWaterTime : -1);
+        output.putInt("DrownedConversionTime", this.isUnderWaterConverting() ? this.conversionTime : -1);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setBaby(valueInput.getBooleanOr("IsBaby", false));
-        this.setCanBreakDoors(valueInput.getBooleanOr("CanBreakDoors", false));
-        this.inWaterTime = valueInput.getIntOr("InWaterTime", 0);
-        int i = valueInput.getIntOr("DrownedConversionTime", -1);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setBaby(input.getBooleanOr("IsBaby", false));
+        this.setCanBreakDoors(input.getBooleanOr("CanBreakDoors", false));
+        this.inWaterTime = input.getIntOr("InWaterTime", 0);
+        int i = input.getIntOr("DrownedConversionTime", -1);
         if (i != -1) {
             this.startUnderWaterConversion(i);
         } else {

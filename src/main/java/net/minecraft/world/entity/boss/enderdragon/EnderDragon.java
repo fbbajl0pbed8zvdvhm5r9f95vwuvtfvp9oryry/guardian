@@ -151,6 +151,9 @@ public class EnderDragon extends Mob implements Enemy {
         builder.define(DATA_PHASE, EnderDragonPhase.HOVERING.getId());
     }
 
+    /**
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     */
     @Override
     public void aiStep() {
         this.processFlappingMovement();
@@ -361,7 +364,7 @@ public class EnderDragon extends Mob implements Enemy {
     }
 
     /**
-     * Updates the state of the dragon's current endercrystal.
+     * Updates the state of the dragon's current end crystal.
      */
     private void checkCrystals() {
         if (this.nearestCrystal != null) {
@@ -754,17 +757,17 @@ public class EnderDragon extends Mob implements Enemy {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putInt("DragonPhase", this.phaseManager.getCurrentPhase().getPhase().getId());
-        valueOutput.putInt("DragonDeathTime", this.dragonDeathTime);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("DragonPhase", this.phaseManager.getCurrentPhase().getPhase().getId());
+        output.putInt("DragonDeathTime", this.dragonDeathTime);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        valueInput.getInt("DragonPhase").ifPresent(integer -> this.phaseManager.setPhase(EnderDragonPhase.getById(integer)));
-        this.dragonDeathTime = valueInput.getIntOr("DragonDeathTime", 0);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        input.getInt("DragonPhase").ifPresent(integer -> this.phaseManager.setPhase(EnderDragonPhase.getById(integer)));
+        this.dragonDeathTime = input.getIntOr("DragonDeathTime", 0);
     }
 
     /**

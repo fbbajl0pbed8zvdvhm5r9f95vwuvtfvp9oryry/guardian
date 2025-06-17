@@ -195,6 +195,9 @@ public class Fox extends Animal {
             );
     }
 
+    /**
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     */
     @Override
     public void aiStep() {
         if (!this.level().isClientSide && this.isAlive() && this.isEffectiveAi()) {
@@ -268,6 +271,9 @@ public class Fox extends Animal {
         }
     }
 
+    /**
+     * Handler for {@link World#setEntityState}
+     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 45) {
@@ -304,10 +310,10 @@ public class Fox extends Animal {
     }
 
     @Nullable
-    public Fox getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        Fox fox = EntityType.FOX.create(serverLevel, EntitySpawnReason.BREEDING);
+    public Fox getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
+        Fox fox = EntityType.FOX.create(level, EntitySpawnReason.BREEDING);
         if (fox != null) {
-            fox.setVariant(this.random.nextBoolean() ? this.getVariant() : ((Fox)ageableMob).getVariant());
+            fox.setVariant(this.random.nextBoolean() ? this.getVariant() : ((Fox)otherParent).getVariant());
         }
 
         return fox;
@@ -416,24 +422,24 @@ public class Fox extends Animal {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.store("Trusted", TRUSTED_LIST_CODEC, this.getTrustedEntities().toList());
-        valueOutput.putBoolean("Sleeping", this.isSleeping());
-        valueOutput.store("Type", Fox.Variant.CODEC, this.getVariant());
-        valueOutput.putBoolean("Sitting", this.isSitting());
-        valueOutput.putBoolean("Crouching", this.isCrouching());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.store("Trusted", TRUSTED_LIST_CODEC, this.getTrustedEntities().toList());
+        output.putBoolean("Sleeping", this.isSleeping());
+        output.store("Type", Fox.Variant.CODEC, this.getVariant());
+        output.putBoolean("Sitting", this.isSitting());
+        output.putBoolean("Crouching", this.isCrouching());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
         this.clearTrusted();
-        valueInput.read("Trusted", TRUSTED_LIST_CODEC).orElse(List.of()).forEach(this::addTrustedEntity);
-        this.setSleeping(valueInput.getBooleanOr("Sleeping", false));
-        this.setVariant(valueInput.read("Type", Fox.Variant.CODEC).orElse(Fox.Variant.DEFAULT));
-        this.setSitting(valueInput.getBooleanOr("Sitting", false));
-        this.setIsCrouching(valueInput.getBooleanOr("Crouching", false));
+        input.read("Trusted", TRUSTED_LIST_CODEC).orElse(List.of()).forEach(this::addTrustedEntity);
+        this.setSleeping(input.getBooleanOr("Sleeping", false));
+        this.setVariant(input.read("Type", Fox.Variant.CODEC).orElse(Fox.Variant.DEFAULT));
+        this.setSitting(input.getBooleanOr("Sitting", false));
+        this.setIsCrouching(input.getBooleanOr("Crouching", false));
         if (this.level() instanceof ServerLevel) {
             this.setTargetGoals();
         }

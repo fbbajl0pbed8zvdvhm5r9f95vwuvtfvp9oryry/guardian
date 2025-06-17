@@ -222,8 +222,8 @@ public class CycleButton<T> extends AbstractButton {
             return this;
         }
 
-        public CycleButton.Builder<T> displayOnlyValue(boolean bl) {
-            this.displayOnlyValue = bl;
+        public CycleButton.Builder<T> displayOnlyValue(boolean displayOnlyValue) {
+            this.displayOnlyValue = displayOnlyValue;
             return this;
         }
 

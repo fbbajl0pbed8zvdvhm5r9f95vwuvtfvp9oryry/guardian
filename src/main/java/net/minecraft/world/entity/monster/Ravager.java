@@ -110,19 +110,19 @@ public class Ravager extends Raider {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putInt("AttackTick", this.attackTick);
-        valueOutput.putInt("StunTick", this.stunnedTick);
-        valueOutput.putInt("RoarTick", this.roarTick);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("AttackTick", this.attackTick);
+        output.putInt("StunTick", this.stunnedTick);
+        output.putInt("RoarTick", this.roarTick);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.attackTick = valueInput.getIntOr("AttackTick", 0);
-        this.stunnedTick = valueInput.getIntOr("StunTick", 0);
-        this.roarTick = valueInput.getIntOr("RoarTick", 0);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.attackTick = input.getIntOr("AttackTick", 0);
+        this.stunnedTick = input.getIntOr("StunTick", 0);
+        this.roarTick = input.getIntOr("RoarTick", 0);
     }
 
     @Override
@@ -135,6 +135,9 @@ public class Ravager extends Raider {
         return 45;
     }
 
+    /**
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     */
     @Override
     public void aiStep() {
         super.aiStep();
@@ -262,6 +265,9 @@ public class Ravager extends Raider {
         entity.push(d / f * 4.0, 0.2, e / f * 4.0);
     }
 
+    /**
+     * Handler for {@link World#setEntityState}
+     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 4) {

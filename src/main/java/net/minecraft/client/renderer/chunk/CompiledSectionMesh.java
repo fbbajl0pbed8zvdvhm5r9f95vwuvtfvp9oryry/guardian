@@ -20,13 +20,13 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 public class CompiledSectionMesh implements SectionMesh {
     public static final SectionMesh UNCOMPILED = new SectionMesh() {
         @Override
-        public boolean facesCanSeeEachother(Direction direction, Direction direction2) {
+        public boolean facesCanSeeEachother(Direction face1, Direction face2) {
             return false;
         }
     };
     public static final SectionMesh EMPTY = new SectionMesh() {
         @Override
-        public boolean facesCanSeeEachother(Direction direction, Direction direction2) {
+        public boolean facesCanSeeEachother(Direction face1, Direction face2) {
             return true;
         }
     };
@@ -50,8 +50,8 @@ public class CompiledSectionMesh implements SectionMesh {
     }
 
     @Override
-    public boolean isDifferentPointOfView(TranslucencyPointOfView translucencyPointOfView) {
-        return !translucencyPointOfView.equals(this.translucencyPointOfView);
+    public boolean isDifferentPointOfView(TranslucencyPointOfView pointOfView) {
+        return !pointOfView.equals(this.translucencyPointOfView);
     }
 
     @Override
@@ -60,8 +60,8 @@ public class CompiledSectionMesh implements SectionMesh {
     }
 
     @Override
-    public boolean isEmpty(ChunkSectionLayer chunkSectionLayer) {
-        return !this.buffers.containsKey(chunkSectionLayer);
+    public boolean isEmpty(ChunkSectionLayer layer) {
+        return !this.buffers.containsKey(layer);
     }
 
     @Override
@@ -70,19 +70,19 @@ public class CompiledSectionMesh implements SectionMesh {
     }
 
     @Override
-    public boolean facesCanSeeEachother(Direction direction, Direction direction2) {
-        return this.visibilitySet.visibilityBetween(direction, direction2);
+    public boolean facesCanSeeEachother(Direction face1, Direction face2) {
+        return this.visibilitySet.visibilityBetween(face1, face2);
     }
 
     @Nullable
     @Override
-    public SectionBuffers getBuffers(ChunkSectionLayer chunkSectionLayer) {
-        return this.buffers.get(chunkSectionLayer);
+    public SectionBuffers getBuffers(ChunkSectionLayer layer) {
+        return this.buffers.get(layer);
     }
 
-    public void uploadMeshLayer(ChunkSectionLayer chunkSectionLayer, MeshData meshData, long l) {
+    public void uploadMeshLayer(ChunkSectionLayer layer, MeshData meshData, long sectionNode) {
         CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
-        SectionBuffers sectionBuffers = this.getBuffers(chunkSectionLayer);
+        SectionBuffers sectionBuffers = this.getBuffers(layer);
         if (sectionBuffers != null) {
             if (sectionBuffers.getVertexBuffer().size() < meshData.vertexBuffer().remaining()) {
                 sectionBuffers.getVertexBuffer().close();
@@ -90,13 +90,13 @@ public class CompiledSectionMesh implements SectionMesh {
                     RenderSystem.getDevice()
                         .createBuffer(
                             () -> "Section vertex buffer - layer: "
-                                + chunkSectionLayer.label()
+                                + layer.label()
                                 + "; cords: "
-                                + SectionPos.x(l)
+                                + SectionPos.x(sectionNode)
                                 + ", "
-                                + SectionPos.y(l)
+                                + SectionPos.y(sectionNode)
                                 + ", "
-                                + SectionPos.z(l),
+                                + SectionPos.z(sectionNode),
                             40,
                             meshData.vertexBuffer()
                         )
@@ -120,13 +120,13 @@ public class CompiledSectionMesh implements SectionMesh {
                         RenderSystem.getDevice()
                             .createBuffer(
                                 () -> "Section index buffer - layer: "
-                                    + chunkSectionLayer.label()
+                                    + layer.label()
                                     + "; cords: "
-                                    + SectionPos.x(l)
+                                    + SectionPos.x(sectionNode)
                                     + ", "
-                                    + SectionPos.y(l)
+                                    + SectionPos.y(sectionNode)
                                     + ", "
-                                    + SectionPos.z(l),
+                                    + SectionPos.z(sectionNode),
                                 72,
                                 byteBuffer
                             )
@@ -143,13 +143,13 @@ public class CompiledSectionMesh implements SectionMesh {
             GpuBuffer gpuBuffer = RenderSystem.getDevice()
                 .createBuffer(
                     () -> "Section vertex buffer - layer: "
-                        + chunkSectionLayer.label()
+                        + layer.label()
                         + "; cords: "
-                        + SectionPos.x(l)
+                        + SectionPos.x(sectionNode)
                         + ", "
-                        + SectionPos.y(l)
+                        + SectionPos.y(sectionNode)
                         + ", "
-                        + SectionPos.z(l),
+                        + SectionPos.z(sectionNode),
                     40,
                     meshData.vertexBuffer()
                 );
@@ -158,37 +158,37 @@ public class CompiledSectionMesh implements SectionMesh {
                 ? RenderSystem.getDevice()
                     .createBuffer(
                         () -> "Section index buffer - layer: "
-                            + chunkSectionLayer.label()
+                            + layer.label()
                             + "; cords: "
-                            + SectionPos.x(l)
+                            + SectionPos.x(sectionNode)
                             + ", "
-                            + SectionPos.y(l)
+                            + SectionPos.y(sectionNode)
                             + ", "
-                            + SectionPos.z(l),
+                            + SectionPos.z(sectionNode),
                         72,
                         byteBuffer2
                     )
                 : null;
             SectionBuffers sectionBuffers2 = new SectionBuffers(gpuBuffer, gpuBuffer2, meshData.drawState().indexCount(), meshData.drawState().indexType());
-            this.buffers.put(chunkSectionLayer, sectionBuffers2);
+            this.buffers.put(layer, sectionBuffers2);
         }
     }
 
-    public void uploadLayerIndexBuffer(ChunkSectionLayer chunkSectionLayer, ByteBufferBuilder.Result result, long l) {
-        SectionBuffers sectionBuffers = this.getBuffers(chunkSectionLayer);
+    public void uploadLayerIndexBuffer(ChunkSectionLayer layer, ByteBufferBuilder.Result result, long sectionNode) {
+        SectionBuffers sectionBuffers = this.getBuffers(layer);
         if (sectionBuffers != null) {
             if (sectionBuffers.getIndexBuffer() == null) {
                 sectionBuffers.setIndexBuffer(
                     RenderSystem.getDevice()
                         .createBuffer(
                             () -> "Section index buffer - layer: "
-                                + chunkSectionLayer.label()
+                                + layer.label()
                                 + "; cords: "
-                                + SectionPos.x(l)
+                                + SectionPos.x(sectionNode)
                                 + ", "
-                                + SectionPos.y(l)
+                                + SectionPos.y(sectionNode)
                                 + ", "
-                                + SectionPos.z(l),
+                                + SectionPos.z(sectionNode),
                             72,
                             result.byteBuffer()
                         )

@@ -22,23 +22,23 @@ public class DarknessFogEnvironment extends MobEffectFogEnvironment {
     }
 
     @Override
-    public void setupFog(FogData fogData, Entity entity, BlockPos blockPos, ClientLevel clientLevel, float f, DeltaTracker deltaTracker) {
+    public void setupFog(FogData fogData, Entity entity, BlockPos pos, ClientLevel level, float renderDistance, DeltaTracker deltaTracker) {
         if (entity instanceof LivingEntity livingEntity) {
             MobEffectInstance mobEffectInstance = livingEntity.getEffect(this.getMobEffect());
             if (mobEffectInstance != null) {
-                float g = Mth.lerp(mobEffectInstance.getBlendFactor(livingEntity, deltaTracker.getGameTimeDeltaPartialTick(false)), f, 15.0F);
-                fogData.environmentalStart = g * 0.75F;
-                fogData.environmentalEnd = g;
-                fogData.skyEnd = g;
-                fogData.cloudEnd = g;
+                float f = Mth.lerp(mobEffectInstance.getBlendFactor(livingEntity, deltaTracker.getGameTimeDeltaPartialTick(false)), renderDistance, 15.0F);
+                fogData.environmentalStart = f * 0.75F;
+                fogData.environmentalEnd = f;
+                fogData.skyEnd = f;
+                fogData.cloudEnd = f;
             }
         }
     }
 
     @Override
-    public float getModifiedDarkness(LivingEntity livingEntity, float f, float g) {
-        MobEffectInstance mobEffectInstance = livingEntity.getEffect(this.getMobEffect());
-        return mobEffectInstance != null ? Math.max(mobEffectInstance.getBlendFactor(livingEntity, g), f) : f;
+    public float getModifiedDarkness(LivingEntity entity, float darkness, float partialTick) {
+        MobEffectInstance mobEffectInstance = entity.getEffect(this.getMobEffect());
+        return mobEffectInstance != null ? Math.max(mobEffectInstance.getBlendFactor(entity, partialTick), darkness) : darkness;
     }
 }
 

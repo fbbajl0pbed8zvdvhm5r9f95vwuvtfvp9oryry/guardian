@@ -23,8 +23,8 @@ public class NetherFortressStructure extends Structure {
         .build();
     public static final MapCodec<NetherFortressStructure> CODEC = simpleCodec(NetherFortressStructure::new);
 
-    public NetherFortressStructure(Structure.StructureSettings structureSettings) {
-        super(structureSettings);
+    public NetherFortressStructure(Structure.StructureSettings settings) {
+        super(settings);
     }
 
     @Override

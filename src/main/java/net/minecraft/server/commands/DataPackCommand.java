@@ -56,16 +56,16 @@ public class DataPackCommand {
         pack -> Component.translatableEscape("commands.datapack.disable.failed", pack)
     );
     private static final DynamicCommandExceptionType ERROR_CANNOT_DISABLE_FEATURE = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("commands.datapack.disable.failed.feature", object)
+        pack -> Component.translatableEscape("commands.datapack.disable.failed.feature", pack)
     );
     private static final Dynamic2CommandExceptionType ERROR_PACK_FEATURES_NOT_ENABLED = new Dynamic2CommandExceptionType(
-        (object, object2) -> Component.translatableEscape("commands.datapack.enable.failed.no_flags", object, object2)
+        (pack, flags) -> Component.translatableEscape("commands.datapack.enable.failed.no_flags", pack, flags)
     );
     private static final DynamicCommandExceptionType ERROR_PACK_INVALID_NAME = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("commands.datapack.create.invalid_name", object)
+        name -> Component.translatableEscape("commands.datapack.create.invalid_name", name)
     );
     private static final DynamicCommandExceptionType ERROR_PACK_INVALID_FULL_NAME = new DynamicCommandExceptionType(
-        object -> Component.translatableEscape("commands.datapack.create.invalid_full_name", object)
+        name -> Component.translatableEscape("commands.datapack.create.invalid_full_name", name)
     );
     private static final DynamicCommandExceptionType ERROR_PACK_ALREADY_EXISTS = new DynamicCommandExceptionType(
         object -> Component.translatableEscape("commands.datapack.create.already_exists", object)
@@ -94,8 +94,8 @@ public class DataPackCommand {
         );
     };
 
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher, CommandBuildContext commandBuildContext) {
-        commandDispatcher.register(
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext buildContext) {
+        dispatcher.register(
             Commands.literal("datapack")
                 .requires(Commands.hasPermission(2))
                 .then(
@@ -165,7 +165,7 @@ public class DataPackCommand {
                         .then(
                             Commands.argument("id", StringArgumentType.string())
                                 .then(
-                                    Commands.argument("description", ComponentArgument.textComponent(commandBuildContext))
+                                    Commands.argument("description", ComponentArgument.textComponent(buildContext))
                                         .executes(
                                             commandContext -> createPack(
                                                 commandContext.getSource(),
@@ -179,28 +179,28 @@ public class DataPackCommand {
         );
     }
 
-    private static int createPack(CommandSourceStack commandSourceStack, String string, Component component) throws CommandSyntaxException {
-        Path path = commandSourceStack.getServer().getWorldPath(LevelResource.DATAPACK_DIR);
-        if (!FileUtil.isValidStrictPathSegment(string)) {
-            throw ERROR_PACK_INVALID_NAME.create(string);
+    private static int createPack(CommandSourceStack source, String id, Component description) throws CommandSyntaxException {
+        Path path = source.getServer().getWorldPath(LevelResource.DATAPACK_DIR);
+        if (!FileUtil.isValidStrictPathSegment(id)) {
+            throw ERROR_PACK_INVALID_NAME.create(id);
         }
 
-        if (!FileUtil.isPathPartPortable(string)) {
-            throw ERROR_PACK_INVALID_FULL_NAME.create(string);
+        if (!FileUtil.isPathPartPortable(id)) {
+            throw ERROR_PACK_INVALID_FULL_NAME.create(id);
         }
 
-        Path path2 = path.resolve(string);
+        Path path2 = path.resolve(id);
         if (Files.exists(path2)) {
-            throw ERROR_PACK_ALREADY_EXISTS.create(string);
+            throw ERROR_PACK_ALREADY_EXISTS.create(id);
         }
 
         PackMetadataSection packMetadataSection = new PackMetadataSection(
-            component, SharedConstants.getCurrentVersion().packVersion(PackType.SERVER_DATA), Optional.empty()
+            description, SharedConstants.getCurrentVersion().packVersion(PackType.SERVER_DATA), Optional.empty()
         );
         DataResult<JsonElement> dataResult = PackMetadataSection.CODEC.encodeStart(JsonOps.INSTANCE, packMetadataSection);
         Optional<Error<JsonElement>> optional = dataResult.error();
         if (optional.isPresent()) {
-            throw ERROR_PACK_METADATA_ENCODE_FAILURE.create(string, optional.get().message());
+            throw ERROR_PACK_METADATA_ENCODE_FAILURE.create(id, optional.get().message());
         }
 
         JsonObject jsonObject = new JsonObject();
@@ -220,10 +220,10 @@ public class DataPackCommand {
             }
         } catch (IOException iOException) {
             LOGGER.warn("Failed to create pack at {}", path.toAbsolutePath(), iOException);
-            throw ERROR_PACK_IO_FAILURE.create(string);
+            throw ERROR_PACK_IO_FAILURE.create(id);
         }
 
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.datapack.create.success", string), true);
+        source.sendSuccess(() -> Component.translatable("commands.datapack.create.success", id), true);
         return 1;
     }
 

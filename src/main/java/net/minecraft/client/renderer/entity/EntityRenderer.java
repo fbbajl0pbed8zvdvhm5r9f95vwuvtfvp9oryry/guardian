@@ -144,38 +144,38 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
     }
 
     private static void addVertexPair(
-        VertexConsumer vertexConsumer,
-        Matrix4f matrix4f,
-        float f,
-        float g,
-        float h,
-        float i,
-        float j,
-        float k,
-        float l,
-        int m,
-        boolean bl,
+        VertexConsumer consumer,
+        Matrix4f pose,
+        float startX,
+        float startY,
+        float startZ,
+        float yOffset,
+        float dy,
+        float dx,
+        float dz,
+        int index,
+        boolean reverse,
         EntityRenderState.LeashState leashState
     ) {
-        float n = m / 24.0F;
-        int o = (int)Mth.lerp(n, leashState.startBlockLight, leashState.endBlockLight);
-        int p = (int)Mth.lerp(n, leashState.startSkyLight, leashState.endSkyLight);
-        int q = LightTexture.pack(o, p);
-        float r = m % 2 == (bl ? 1 : 0) ? 0.7F : 1.0F;
-        float s = 0.5F * r;
-        float t = 0.4F * r;
-        float u = 0.3F * r;
-        float v = f * n;
-        float w;
+        float f = index / 24.0F;
+        int i = (int)Mth.lerp(f, leashState.startBlockLight, leashState.endBlockLight);
+        int j = (int)Mth.lerp(f, leashState.startSkyLight, leashState.endSkyLight);
+        int k = LightTexture.pack(i, j);
+        float g = index % 2 == (reverse ? 1 : 0) ? 0.7F : 1.0F;
+        float h = 0.5F * g;
+        float l = 0.4F * g;
+        float m = 0.3F * g;
+        float n = startX * f;
+        float o;
         if (leashState.slack) {
-            w = g > 0.0F ? g * n * n : g - g * (1.0F - n) * (1.0F - n);
+            o = startY > 0.0F ? startY * f * f : startY - startY * (1.0F - f) * (1.0F - f);
         } else {
-            w = g * n;
+            o = startY * f;
         }
 
-        float y = h * n;
-        vertexConsumer.addVertex(matrix4f, v - k, w + j, y + l).setColor(s, t, u, 1.0F).setLight(q);
-        vertexConsumer.addVertex(matrix4f, v + k, w + i - j, y - l).setColor(s, t, u, 1.0F).setLight(q);
+        float q = startZ * f;
+        consumer.addVertex(pose, n - dx, o + dy, q + dz).setColor(h, l, m, 1.0F).setLight(k);
+        consumer.addVertex(pose, n + dx, o + yOffset - dy, q - dz).setColor(h, l, m, 1.0F).setLight(k);
     }
 
     protected boolean shouldShowName(T entity, double distanceToCameraSq) {

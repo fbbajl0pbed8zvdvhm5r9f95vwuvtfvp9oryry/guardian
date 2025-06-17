@@ -100,8 +100,8 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
         this.updateParticle();
     }
 
-    public void setCustomParticle(@Nullable ParticleOptions particleOptions) {
-        this.customParticle = particleOptions;
+    public void setCustomParticle(@Nullable ParticleOptions customParticle) {
+        this.customParticle = customParticle;
         this.updateParticle();
     }
 
@@ -320,39 +320,39 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        this.tickCount = valueInput.getIntOr("Age", 0);
-        this.duration = valueInput.getIntOr("Duration", -1);
-        this.waitTime = valueInput.getIntOr("WaitTime", 20);
-        this.reapplicationDelay = valueInput.getIntOr("ReapplicationDelay", 20);
-        this.durationOnUse = valueInput.getIntOr("DurationOnUse", 0);
-        this.radiusOnUse = valueInput.getFloatOr("RadiusOnUse", 0.0F);
-        this.radiusPerTick = valueInput.getFloatOr("RadiusPerTick", 0.0F);
-        this.setRadius(valueInput.getFloatOr("Radius", 3.0F));
-        this.owner = EntityReference.read(valueInput, "Owner");
-        this.setCustomParticle(valueInput.read("custom_particle", ParticleTypes.CODEC).orElse(null));
-        this.setPotionContents(valueInput.read("potion_contents", PotionContents.CODEC).orElse(PotionContents.EMPTY));
-        this.potionDurationScale = valueInput.getFloatOr("potion_duration_scale", 1.0F);
+    protected void readAdditionalSaveData(ValueInput input) {
+        this.tickCount = input.getIntOr("Age", 0);
+        this.duration = input.getIntOr("Duration", -1);
+        this.waitTime = input.getIntOr("WaitTime", 20);
+        this.reapplicationDelay = input.getIntOr("ReapplicationDelay", 20);
+        this.durationOnUse = input.getIntOr("DurationOnUse", 0);
+        this.radiusOnUse = input.getFloatOr("RadiusOnUse", 0.0F);
+        this.radiusPerTick = input.getFloatOr("RadiusPerTick", 0.0F);
+        this.setRadius(input.getFloatOr("Radius", 3.0F));
+        this.owner = EntityReference.read(input, "Owner");
+        this.setCustomParticle(input.read("custom_particle", ParticleTypes.CODEC).orElse(null));
+        this.setPotionContents(input.read("potion_contents", PotionContents.CODEC).orElse(PotionContents.EMPTY));
+        this.potionDurationScale = input.getFloatOr("potion_duration_scale", 1.0F);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        valueOutput.putInt("Age", this.tickCount);
-        valueOutput.putInt("Duration", this.duration);
-        valueOutput.putInt("WaitTime", this.waitTime);
-        valueOutput.putInt("ReapplicationDelay", this.reapplicationDelay);
-        valueOutput.putInt("DurationOnUse", this.durationOnUse);
-        valueOutput.putFloat("RadiusOnUse", this.radiusOnUse);
-        valueOutput.putFloat("RadiusPerTick", this.radiusPerTick);
-        valueOutput.putFloat("Radius", this.getRadius());
-        valueOutput.storeNullable("custom_particle", ParticleTypes.CODEC, this.customParticle);
-        EntityReference.store(this.owner, valueOutput, "Owner");
+    protected void addAdditionalSaveData(ValueOutput output) {
+        output.putInt("Age", this.tickCount);
+        output.putInt("Duration", this.duration);
+        output.putInt("WaitTime", this.waitTime);
+        output.putInt("ReapplicationDelay", this.reapplicationDelay);
+        output.putInt("DurationOnUse", this.durationOnUse);
+        output.putFloat("RadiusOnUse", this.radiusOnUse);
+        output.putFloat("RadiusPerTick", this.radiusPerTick);
+        output.putFloat("Radius", this.getRadius());
+        output.storeNullable("custom_particle", ParticleTypes.CODEC, this.customParticle);
+        EntityReference.store(this.owner, output, "Owner");
         if (!this.potionContents.equals(PotionContents.EMPTY)) {
-            valueOutput.store("potion_contents", PotionContents.CODEC, this.potionContents);
+            output.store("potion_contents", PotionContents.CODEC, this.potionContents);
         }
 
         if (this.potionDurationScale != 1.0F) {
-            valueOutput.putFloat("potion_duration_scale", this.potionDurationScale);
+            output.putFloat("potion_duration_scale", this.potionDurationScale);
         }
     }
 

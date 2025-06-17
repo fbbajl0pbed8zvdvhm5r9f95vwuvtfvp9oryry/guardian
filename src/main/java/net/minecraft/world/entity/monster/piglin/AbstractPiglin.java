@@ -62,18 +62,18 @@ public abstract class AbstractPiglin extends Monster {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putBoolean("IsImmuneToZombification", this.isImmuneToZombification());
-        valueOutput.putInt("TimeInOverworld", this.timeInOverworld);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("IsImmuneToZombification", this.isImmuneToZombification());
+        output.putInt("TimeInOverworld", this.timeInOverworld);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setCanPickUpLoot(valueInput.getBooleanOr("CanPickUpLoot", true));
-        this.setImmuneToZombification(valueInput.getBooleanOr("IsImmuneToZombification", false));
-        this.timeInOverworld = valueInput.getIntOr("TimeInOverworld", 0);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setCanPickUpLoot(input.getBooleanOr("CanPickUpLoot", true));
+        this.setImmuneToZombification(input.getBooleanOr("IsImmuneToZombification", false));
+        this.timeInOverworld = input.getIntOr("TimeInOverworld", 0);
     }
 
     @Override

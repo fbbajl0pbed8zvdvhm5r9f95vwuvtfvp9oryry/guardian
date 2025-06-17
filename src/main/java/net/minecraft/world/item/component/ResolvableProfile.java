@@ -72,17 +72,17 @@ public record ResolvableProfile(Optional<String> name, Optional<UUID> id, Proper
         }
     }
 
-    private ResolvableProfile createProfile(Optional<GameProfile> optional) {
-        return new ResolvableProfile(optional.orElseGet(() -> createGameProfile(this.id, this.name)));
+    private ResolvableProfile createProfile(Optional<GameProfile> profile) {
+        return new ResolvableProfile(profile.orElseGet(() -> createGameProfile(this.id, this.name)));
     }
 
-    private static GameProfile createGameProfile(Optional<UUID> optional, Optional<String> optional2) {
-        return new GameProfile(optional.orElse(Util.NIL_UUID), optional2.orElse(""));
+    private static GameProfile createGameProfile(Optional<UUID> id, Optional<String> name) {
+        return new GameProfile(id.orElse(Util.NIL_UUID), name.orElse(""));
     }
 
-    private static GameProfile createGameProfile(Optional<UUID> optional, Optional<String> optional2, PropertyMap propertyMap) {
-        GameProfile gameProfile = createGameProfile(optional, optional2);
-        gameProfile.getProperties().putAll(propertyMap);
+    private static GameProfile createGameProfile(Optional<UUID> id, Optional<String> name, PropertyMap properties) {
+        GameProfile gameProfile = createGameProfile(id, name);
+        gameProfile.getProperties().putAll(properties);
         return gameProfile;
     }
 

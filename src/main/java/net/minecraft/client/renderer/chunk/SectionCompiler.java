@@ -42,7 +42,7 @@ public class SectionCompiler {
     }
 
     public SectionCompiler.Results compile(
-        SectionPos sectionPos, RenderSectionRegion renderSectionRegion, VertexSorting vertexSorting, SectionBufferBuilderPack sectionBufferBuilderPack
+        SectionPos sectionPos, RenderSectionRegion region, VertexSorting vertexSorting, SectionBufferBuilderPack sectionBufferBuilderPack
     ) {
         SectionCompiler.Results results = new SectionCompiler.Results();
         BlockPos blockPos = sectionPos.origin();
@@ -55,13 +55,13 @@ public class SectionCompiler {
         List<BlockModelPart> list = new ObjectArrayList<>();
 
         for (BlockPos blockPos3 : BlockPos.betweenClosed(blockPos, blockPos2)) {
-            BlockState blockState = renderSectionRegion.getBlockState(blockPos3);
+            BlockState blockState = region.getBlockState(blockPos3);
             if (blockState.isSolidRender()) {
                 visGraph.setOpaque(blockPos3);
             }
 
             if (blockState.hasBlockEntity()) {
-                BlockEntity blockEntity = renderSectionRegion.getBlockEntity(blockPos3);
+                BlockEntity blockEntity = region.getBlockEntity(blockPos3);
                 if (blockEntity != null) {
                     this.handleBlockEntity(results, blockEntity);
                 }
@@ -71,7 +71,7 @@ public class SectionCompiler {
             if (!fluidState.isEmpty()) {
                 ChunkSectionLayer chunkSectionLayer = ItemBlockRenderTypes.getRenderLayer(fluidState);
                 BufferBuilder bufferBuilder = this.getOrBeginLayer(map, sectionBufferBuilderPack, chunkSectionLayer);
-                this.blockRenderer.renderLiquid(blockPos3, renderSectionRegion, bufferBuilder, blockState, fluidState);
+                this.blockRenderer.renderLiquid(blockPos3, region, bufferBuilder, blockState, fluidState);
             }
 
             if (blockState.getRenderShape() == RenderShape.MODEL) {
@@ -83,7 +83,7 @@ public class SectionCompiler {
                 poseStack.translate(
                     SectionPos.sectionRelative(blockPos3.getX()), SectionPos.sectionRelative(blockPos3.getY()), SectionPos.sectionRelative(blockPos3.getZ())
                 );
-                this.blockRenderer.renderBatched(blockState, blockPos3, renderSectionRegion, poseStack, bufferBuilder2, true, list);
+                this.blockRenderer.renderBatched(blockState, blockPos3, region, poseStack, bufferBuilder2, true, list);
                 poseStack.popPose();
                 list.clear();
             }
@@ -107,13 +107,13 @@ public class SectionCompiler {
     }
 
     private BufferBuilder getOrBeginLayer(
-        Map<ChunkSectionLayer, BufferBuilder> map, SectionBufferBuilderPack sectionBufferBuilderPack, ChunkSectionLayer chunkSectionLayer
+        Map<ChunkSectionLayer, BufferBuilder> builders, SectionBufferBuilderPack sectionBufferBuilderPack, ChunkSectionLayer layer
     ) {
-        BufferBuilder bufferBuilder = map.get(chunkSectionLayer);
+        BufferBuilder bufferBuilder = builders.get(layer);
         if (bufferBuilder == null) {
-            ByteBufferBuilder byteBufferBuilder = sectionBufferBuilderPack.buffer(chunkSectionLayer);
+            ByteBufferBuilder byteBufferBuilder = sectionBufferBuilderPack.buffer(layer);
             bufferBuilder = new BufferBuilder(byteBufferBuilder, VertexFormat.Mode.QUADS, DefaultVertexFormat.BLOCK);
-            map.put(chunkSectionLayer, bufferBuilder);
+            builders.put(layer, bufferBuilder);
         }
 
         return bufferBuilder;

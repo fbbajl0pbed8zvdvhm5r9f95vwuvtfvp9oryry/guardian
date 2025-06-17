@@ -116,15 +116,15 @@ public class WitherBoss extends Monster implements RangedAttackMob {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putInt("Invul", this.getInvulnerableTicks());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("Invul", this.getInvulnerableTicks());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setInvulnerableTicks(valueInput.getIntOr("Invul", 0));
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setInvulnerableTicks(input.getIntOr("Invul", 0));
         if (this.hasCustomName()) {
             this.bossEvent.setName(this.getDisplayName());
         }
@@ -151,6 +151,9 @@ public class WitherBoss extends Monster implements RangedAttackMob {
         return SoundEvents.WITHER_DEATH;
     }
 
+    /**
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     */
     @Override
     public void aiStep() {
         Vec3 vec3 = this.getDeltaMovement().multiply(1.0, 0.6, 1.0);
@@ -579,8 +582,8 @@ public class WitherBoss extends Monster implements RangedAttackMob {
     }
 
     @Override
-    public boolean canBeAffected(MobEffectInstance potioneffect) {
-        return potioneffect.is(MobEffects.WITHER) ? false : super.canBeAffected(potioneffect);
+    public boolean canBeAffected(MobEffectInstance potionEffect) {
+        return potionEffect.is(MobEffects.WITHER) ? false : super.canBeAffected(potionEffect);
     }
 
     class WitherDoNothingGoal extends Goal {

@@ -14,14 +14,14 @@ public abstract class AbstractHorseRenderer<T extends AbstractHorse, S extends E
         super(context, adultModel, babyModel, 0.75F);
     }
 
-    public void extractRenderState(T abstractHorse, S equineRenderState, float f) {
-        super.extractRenderState(abstractHorse, equineRenderState, f);
-        equineRenderState.saddle = abstractHorse.getItemBySlot(EquipmentSlot.SADDLE).copy();
-        equineRenderState.isRidden = abstractHorse.isVehicle();
-        equineRenderState.eatAnimation = abstractHorse.getEatAnim(f);
-        equineRenderState.standAnimation = abstractHorse.getStandAnim(f);
-        equineRenderState.feedingAnimation = abstractHorse.getMouthAnim(f);
-        equineRenderState.animateTail = abstractHorse.tailCounter > 0;
+    public void extractRenderState(T entity, S reusedState, float partialTick) {
+        super.extractRenderState(entity, reusedState, partialTick);
+        reusedState.saddle = entity.getItemBySlot(EquipmentSlot.SADDLE).copy();
+        reusedState.isRidden = entity.isVehicle();
+        reusedState.eatAnimation = entity.getEatAnim(partialTick);
+        reusedState.standAnimation = entity.getStandAnim(partialTick);
+        reusedState.feedingAnimation = entity.getMouthAnim(partialTick);
+        reusedState.animateTail = entity.tailCounter > 0;
     }
 }
 

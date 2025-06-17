@@ -555,6 +555,9 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
         }
     }
 
+    /**
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     */
     @Override
     public void aiStep() {
         if (this.random.nextInt(200) == 0) {
@@ -708,10 +711,10 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
         this.setFlag(16, eating);
     }
 
-    public void setStanding(int i) {
+    public void setStanding(int standCounter) {
         this.setEating(false);
         this.setFlag(32, true);
-        this.standCounter = i;
+        this.standCounter = standCounter;
     }
 
     public void clearStanding() {
@@ -810,23 +813,23 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putBoolean("EatingHaystack", this.isEating());
-        valueOutput.putBoolean("Bred", this.isBred());
-        valueOutput.putInt("Temper", this.getTemper());
-        valueOutput.putBoolean("Tame", this.isTamed());
-        EntityReference.store(this.owner, valueOutput, "Owner");
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("EatingHaystack", this.isEating());
+        output.putBoolean("Bred", this.isBred());
+        output.putInt("Temper", this.getTemper());
+        output.putBoolean("Tame", this.isTamed());
+        EntityReference.store(this.owner, output, "Owner");
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setEating(valueInput.getBooleanOr("EatingHaystack", false));
-        this.setBred(valueInput.getBooleanOr("Bred", false));
-        this.setTemper(valueInput.getIntOr("Temper", 0));
-        this.setTamed(valueInput.getBooleanOr("Tame", false));
-        this.owner = EntityReference.readWithOldOwnerConversion(valueInput, "Owner", this.level());
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setEating(input.getBooleanOr("EatingHaystack", false));
+        this.setBred(input.getBooleanOr("Bred", false));
+        this.setTemper(input.getIntOr("Temper", 0));
+        this.setTamed(input.getBooleanOr("Tame", false));
+        this.owner = EntityReference.readWithOldOwnerConversion(input, "Owner", this.level());
     }
 
     /**
@@ -838,7 +841,7 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
     }
 
     /**
-     * Returns {@code true} if the horse entity ready to mate. (no rider, not riding, tame, adult, not steril...)
+     * Returns {@code true} if the horse entity ready to mate. (no rider, not riding, tame, adult, not sterile...)
      */
     protected boolean canParent() {
         return !this.isVehicle() && !this.isPassenger() && this.isTamed() && !this.isBaby() && this.getHealth() >= this.getMaxHealth() && this.isInLove();
@@ -946,6 +949,9 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
         }
     }
 
+    /**
+     * Handler for {@link World#setEntityState}
+     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 7) {

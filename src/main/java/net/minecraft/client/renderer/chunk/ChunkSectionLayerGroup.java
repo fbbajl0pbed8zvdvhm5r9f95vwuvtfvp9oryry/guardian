@@ -15,8 +15,8 @@ public enum ChunkSectionLayerGroup {
     private final String label;
     private final ChunkSectionLayer[] layers;
 
-    ChunkSectionLayerGroup(final ChunkSectionLayer... chunkSectionLayers) {
-        this.layers = chunkSectionLayers;
+    ChunkSectionLayerGroup(final ChunkSectionLayer... layers) {
+        this.layers = layers;
         this.label = this.toString().toLowerCase(Locale.ROOT);
     }
 

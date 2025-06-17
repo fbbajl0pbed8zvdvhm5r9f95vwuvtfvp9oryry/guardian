@@ -30,16 +30,25 @@ public class PressurePlateBlock extends BasePressurePlateBlock {
         this.registerDefaultState(this.stateDefinition.any().setValue(POWERED, false));
     }
 
+    /**
+     * Returns the signal encoded in the given block state.
+     */
     @Override
     protected int getSignalForState(BlockState state) {
         return state.getValue(POWERED) ? 15 : 0;
     }
 
+    /**
+     * Returns the block state that encodes the given signal.
+     */
     @Override
     protected BlockState setSignalForState(BlockState state, int strength) {
         return state.setValue(POWERED, strength > 0);
     }
 
+    /**
+     * Calculates what the signal strength of a pressure plate at the given location should be.
+     */
     @Override
     protected int getSignalStrength(Level level, BlockPos pos) {
         Class<? extends Entity> class_ = switch (this.type.pressurePlateSensitivity()) {

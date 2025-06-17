@@ -182,9 +182,9 @@ public class BlockItem extends Item {
     }
 
     @Override
-    public boolean shouldPrintOpWarning(ItemStack player, @Nullable Player player) {
+    public boolean shouldPrintOpWarning(ItemStack stack, @Nullable Player player) {
         if (player != null && player.getPermissionLevel() >= 2) {
-            CustomData customData = player.get(DataComponents.BLOCK_ENTITY_DATA);
+            CustomData customData = stack.get(DataComponents.BLOCK_ENTITY_DATA);
             if (customData != null) {
                 BlockEntityType<?> blockEntityType = customData.parseEntityType(player.level().registryAccess(), Registries.BLOCK_ENTITY_TYPE);
                 return blockEntityType != null && blockEntityType.onlyOpCanSetNbt();
@@ -215,13 +215,13 @@ public class BlockItem extends Item {
         }
     }
 
-    public static void setBlockEntityData(ItemStack itemStack, BlockEntityType<?> blockEntityType, TagValueOutput tagValueOutput) {
-        tagValueOutput.discard("id");
-        if (tagValueOutput.isEmpty()) {
-            itemStack.remove(DataComponents.BLOCK_ENTITY_DATA);
+    public static void setBlockEntityData(ItemStack stack, BlockEntityType<?> blockEntityType, TagValueOutput output) {
+        output.discard("id");
+        if (output.isEmpty()) {
+            stack.remove(DataComponents.BLOCK_ENTITY_DATA);
         } else {
-            BlockEntity.addEntityType(tagValueOutput, blockEntityType);
-            itemStack.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(tagValueOutput.buildResult()));
+            BlockEntity.addEntityType(output, blockEntityType);
+            stack.set(DataComponents.BLOCK_ENTITY_DATA, CustomData.of(output.buildResult()));
         }
     }
 

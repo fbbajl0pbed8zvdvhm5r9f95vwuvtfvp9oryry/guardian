@@ -9,14 +9,14 @@ import net.minecraft.tags.TagBuilder;
 import net.minecraft.tags.TagKey;
 
 public interface TagAppender<E, T> {
-    TagAppender<E, T> add(E object);
+    TagAppender<E, T> add(E block);
 
-    default TagAppender<E, T> add(E... objects) {
-        return this.addAll(Arrays.stream(objects));
+    default TagAppender<E, T> add(E... elements) {
+        return this.addAll(Arrays.stream(elements));
     }
 
-    default TagAppender<E, T> addAll(Collection<E> collection) {
-        collection.forEach(this::add);
+    default TagAppender<E, T> addAll(Collection<E> elements) {
+        elements.forEach(this::add);
         return this;
     }
 
@@ -25,62 +25,62 @@ public interface TagAppender<E, T> {
         return this;
     }
 
-    TagAppender<E, T> addOptional(E object);
+    TagAppender<E, T> addOptional(E block);
 
-    TagAppender<E, T> addTag(TagKey<T> tagKey);
+    TagAppender<E, T> addTag(TagKey<T> tag);
 
-    TagAppender<E, T> addOptionalTag(TagKey<T> tagKey);
+    TagAppender<E, T> addOptionalTag(TagKey<T> tag);
 
-    static <T> TagAppender<ResourceKey<T>, T> forBuilder(final TagBuilder tagBuilder) {
+    static <T> TagAppender<ResourceKey<T>, T> forBuilder(final TagBuilder builder) {
         return new TagAppender<ResourceKey<T>, T>() {
             public TagAppender<ResourceKey<T>, T> add(ResourceKey<T> resourceKey) {
-                tagBuilder.addElement(resourceKey.location());
+                builder.addElement(resourceKey.location());
                 return this;
             }
 
             public TagAppender<ResourceKey<T>, T> addOptional(ResourceKey<T> resourceKey) {
-                tagBuilder.addOptionalElement(resourceKey.location());
+                builder.addOptionalElement(resourceKey.location());
                 return this;
             }
 
             @Override
-            public TagAppender<ResourceKey<T>, T> addTag(TagKey<T> tagKey) {
-                tagBuilder.addTag(tagKey.location());
+            public TagAppender<ResourceKey<T>, T> addTag(TagKey<T> tag) {
+                builder.addTag(tag.location());
                 return this;
             }
 
             @Override
-            public TagAppender<ResourceKey<T>, T> addOptionalTag(TagKey<T> tagKey) {
-                tagBuilder.addOptionalTag(tagKey.location());
+            public TagAppender<ResourceKey<T>, T> addOptionalTag(TagKey<T> tag) {
+                builder.addOptionalTag(tag.location());
                 return this;
             }
         };
     }
 
-    default <U> TagAppender<U, T> map(final Function<U, E> function) {
+    default <U> TagAppender<U, T> map(final Function<U, E> mapper) {
         final TagAppender<E, T> tagAppender = this;
         return new TagAppender<U, T>() {
             @Override
-            public TagAppender<U, T> add(U object) {
-                tagAppender.add(function.apply(object));
+            public TagAppender<U, T> add(U block) {
+                tagAppender.add(mapper.apply(block));
                 return this;
             }
 
             @Override
-            public TagAppender<U, T> addOptional(U object) {
-                tagAppender.add(function.apply(object));
+            public TagAppender<U, T> addOptional(U block) {
+                tagAppender.add(mapper.apply(block));
                 return this;
             }
 
             @Override
-            public TagAppender<U, T> addTag(TagKey<T> tagKey) {
-                tagAppender.addTag(tagKey);
+            public TagAppender<U, T> addTag(TagKey<T> tag) {
+                tagAppender.addTag(tag);
                 return this;
             }
 
             @Override
-            public TagAppender<U, T> addOptionalTag(TagKey<T> tagKey) {
-                tagAppender.addOptionalTag(tagKey);
+            public TagAppender<U, T> addOptionalTag(TagKey<T> tag) {
+                tagAppender.addOptionalTag(tag);
                 return this;
             }
         };

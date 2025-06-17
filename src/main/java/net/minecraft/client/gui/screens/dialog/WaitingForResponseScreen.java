@@ -30,9 +30,9 @@ public class WaitingForResponseScreen extends Screen {
     private final Button closeButton;
     private int ticks;
 
-    public WaitingForResponseScreen(@Nullable Screen screen) {
+    public WaitingForResponseScreen(@Nullable Screen previousScreen) {
         super(TITLE);
-        this.previousScreen = screen;
+        this.previousScreen = previousScreen;
         this.layout = new HeaderAndFooterLayout(this, 33, 0);
         this.closeButton = Button.builder(CommonComponents.GUI_BACK, button -> this.onClose()).width(200).build();
     }

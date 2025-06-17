@@ -25,8 +25,8 @@ public class ClientTextTooltip implements ClientTooltipComponent {
     }
 
     @Override
-    public void renderText(GuiGraphics guiGraphics, Font font, int i, int j) {
-        guiGraphics.drawString(font, this.text, i, j, -1, true);
+    public void renderText(GuiGraphics guiGraphics, Font font, int x, int y) {
+        guiGraphics.drawString(font, this.text, x, y, -1, true);
     }
 }
 

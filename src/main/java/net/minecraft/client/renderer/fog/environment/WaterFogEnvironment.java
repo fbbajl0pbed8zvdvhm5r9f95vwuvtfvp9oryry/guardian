@@ -25,12 +25,12 @@ public class WaterFogEnvironment extends FogEnvironment {
     private static long biomeChangedTime = -1L;
 
     @Override
-    public void setupFog(FogData fogData, Entity entity, BlockPos blockPos, ClientLevel clientLevel, float f, DeltaTracker deltaTracker) {
+    public void setupFog(FogData fogData, Entity entity, BlockPos pos, ClientLevel level, float renderDistance, DeltaTracker deltaTracker) {
         fogData.environmentalStart = -8.0F;
         fogData.environmentalEnd = 96.0F;
         if (entity instanceof LocalPlayer localPlayer) {
             fogData.environmentalEnd = fogData.environmentalEnd * Math.max(0.25F, localPlayer.getWaterVision());
-            if (clientLevel.getBiome(blockPos).is(BiomeTags.HAS_CLOSER_WATER_FOG)) {
+            if (level.getBiome(pos).is(BiomeTags.HAS_CLOSER_WATER_FOG)) {
                 fogData.environmentalEnd *= 0.85F;
             }
         }
@@ -45,24 +45,24 @@ public class WaterFogEnvironment extends FogEnvironment {
     }
 
     @Override
-    public int getBaseColor(ClientLevel clientLevel, Camera camera, int i, float f) {
+    public int getBaseColor(ClientLevel level, Camera camera, int renderDistance, float partialTick) {
         long l = Util.getMillis();
-        int j = clientLevel.getBiome(camera.getBlockPosition()).value().getWaterFogColor();
+        int i = level.getBiome(camera.getBlockPosition()).value().getWaterFogColor();
         if (biomeChangedTime < 0L) {
-            targetBiomeFog = j;
+            targetBiomeFog = i;
+            previousBiomeFog = i;
+            biomeChangedTime = l;
+        }
+
+        float f = Mth.clamp((float)(l - biomeChangedTime) / 5000.0F, 0.0F, 1.0F);
+        int j = ARGB.lerp(f, previousBiomeFog, targetBiomeFog);
+        if (targetBiomeFog != i) {
+            targetBiomeFog = i;
             previousBiomeFog = j;
             biomeChangedTime = l;
         }
 
-        float g = Mth.clamp((float)(l - biomeChangedTime) / 5000.0F, 0.0F, 1.0F);
-        int k = ARGB.lerp(g, previousBiomeFog, targetBiomeFog);
-        if (targetBiomeFog != j) {
-            targetBiomeFog = j;
-            previousBiomeFog = k;
-            biomeChangedTime = l;
-        }
-
-        return k;
+        return j;
     }
 
     @Override

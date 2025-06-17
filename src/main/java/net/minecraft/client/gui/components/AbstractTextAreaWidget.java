@@ -18,14 +18,14 @@ public abstract class AbstractTextAreaWidget extends AbstractScrollArea {
     private boolean showBackground = true;
     private boolean showDecorations = true;
 
-    public AbstractTextAreaWidget(int i, int j, int k, int l, Component component) {
-        super(i, j, k, l, component);
+    public AbstractTextAreaWidget(int x, int y, int width, int height, Component message) {
+        super(x, y, width, height, message);
     }
 
-    public AbstractTextAreaWidget(int i, int j, int k, int l, Component component, boolean bl, boolean bl2) {
-        this(i, j, k, l, component);
-        this.showBackground = bl;
-        this.showDecorations = bl2;
+    public AbstractTextAreaWidget(int x, int y, int width, int height, Component message, boolean showBackground, boolean showDecorations) {
+        this(x, y, width, height, message);
+        this.showBackground = showBackground;
+        this.showDecorations = showDecorations;
     }
 
     @Override
@@ -34,6 +34,15 @@ public abstract class AbstractTextAreaWidget extends AbstractScrollArea {
         return super.mouseClicked(mouseX, mouseY, button) || bl;
     }
 
+    /**
+     * Called when a keyboard key is pressed within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param keyCode the key code of the pressed key.
+     * @param scanCode the scan code of the pressed key.
+     * @param modifiers the keyboard modifiers.
+     */
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         boolean bl = keyCode == 265;

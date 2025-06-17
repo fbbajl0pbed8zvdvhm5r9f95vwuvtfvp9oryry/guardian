@@ -190,10 +190,10 @@ public class AttributeInstance {
         return new AttributeInstance.Packed(this.attribute, this.baseValue, List.copyOf(this.permanentModifiers.values()));
     }
 
-    public void apply(AttributeInstance.Packed packed) {
-        this.baseValue = packed.baseValue;
+    public void apply(AttributeInstance.Packed instance) {
+        this.baseValue = instance.baseValue;
 
-        for (AttributeModifier attributeModifier : packed.modifiers) {
+        for (AttributeModifier attributeModifier : instance.modifiers) {
             this.modifierById.put(attributeModifier.id(), attributeModifier);
             this.getModifiers(attributeModifier.operation()).put(attributeModifier.id(), attributeModifier);
             this.permanentModifiers.put(attributeModifier.id(), attributeModifier);

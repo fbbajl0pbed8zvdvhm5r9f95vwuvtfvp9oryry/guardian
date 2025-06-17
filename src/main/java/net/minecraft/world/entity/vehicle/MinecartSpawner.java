@@ -49,17 +49,20 @@ public class MinecartSpawner extends AbstractMinecart {
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.spawner.load(this.level(), this.blockPosition(), valueInput);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.spawner.load(this.level(), this.blockPosition(), input);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        this.spawner.save(valueOutput);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        this.spawner.save(output);
     }
 
+    /**
+     * Handles an entity event received from a {@link net.minecraft.network.protocol.game.ClientboundEntityEventPacket}.
+     */
     @Override
     public void handleEntityEvent(byte id) {
         this.spawner.onEventTriggered(this.level(), id);

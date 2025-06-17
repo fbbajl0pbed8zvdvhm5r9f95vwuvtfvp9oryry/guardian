@@ -34,23 +34,30 @@ public class WidgetTooltipHolder {
         return this.tooltip;
     }
 
-    public void refreshTooltipForNextRenderPass(GuiGraphics guiGraphics, int i, int j, boolean bl, boolean bl2, ScreenRectangle screenRectangle) {
+    public void refreshTooltipForNextRenderPass(
+        GuiGraphics guiGraphics, int mouseX, int mouseY, boolean hovering, boolean focused, ScreenRectangle screenRectangle
+    ) {
         if (this.tooltip == null) {
             this.wasDisplayed = false;
         } else {
             Minecraft minecraft = Minecraft.getInstance();
-            boolean bl3 = bl || bl2 && minecraft.getLastInputType().isKeyboard();
-            if (bl3 != this.wasDisplayed) {
-                if (bl3) {
+            boolean bl = hovering || focused && minecraft.getLastInputType().isKeyboard();
+            if (bl != this.wasDisplayed) {
+                if (bl) {
                     this.displayStartTime = Util.getMillis();
                 }
 
-                this.wasDisplayed = bl3;
+                this.wasDisplayed = bl;
             }
 
-            if (bl3 && Util.getMillis() - this.displayStartTime > this.delay.toMillis()) {
+            if (bl && Util.getMillis() - this.displayStartTime > this.delay.toMillis()) {
                 guiGraphics.setTooltipForNextFrame(
-                    minecraft.font, this.tooltip.toCharSequence(minecraft), this.createTooltipPositioner(screenRectangle, bl, bl2), i, j, bl2
+                    minecraft.font,
+                    this.tooltip.toCharSequence(minecraft),
+                    this.createTooltipPositioner(screenRectangle, hovering, focused),
+                    mouseX,
+                    mouseY,
+                    focused
                 );
             }
         }

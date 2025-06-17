@@ -25,23 +25,23 @@ public class PlayerEnderChestContainer extends SimpleContainer {
         return this.activeChest == enderChest;
     }
 
-    public void fromSlots(ValueInput.TypedInputList<ItemStackWithSlot> typedInputList) {
+    public void fromSlots(ValueInput.TypedInputList<ItemStackWithSlot> input) {
         for (int i = 0; i < this.getContainerSize(); i++) {
             this.setItem(i, ItemStack.EMPTY);
         }
 
-        for (ItemStackWithSlot itemStackWithSlot : typedInputList) {
+        for (ItemStackWithSlot itemStackWithSlot : input) {
             if (itemStackWithSlot.isValidInContainer(this.getContainerSize())) {
                 this.setItem(itemStackWithSlot.slot(), itemStackWithSlot.stack());
             }
         }
     }
 
-    public void storeAsSlots(ValueOutput.TypedOutputList<ItemStackWithSlot> typedOutputList) {
+    public void storeAsSlots(ValueOutput.TypedOutputList<ItemStackWithSlot> output) {
         for (int i = 0; i < this.getContainerSize(); i++) {
             ItemStack itemStack = this.getItem(i);
             if (!itemStack.isEmpty()) {
-                typedOutputList.add(new ItemStackWithSlot(i, itemStack));
+                output.add(new ItemStackWithSlot(i, itemStack));
             }
         }
     }

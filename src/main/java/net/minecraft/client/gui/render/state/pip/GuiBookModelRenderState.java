@@ -23,17 +23,17 @@ public record GuiBookModelRenderState(
 ) implements PictureInPictureRenderState {
     public GuiBookModelRenderState(
         BookModel bookModel,
-        ResourceLocation resourceLocation,
-        float f,
-        float g,
-        int i,
-        int j,
-        int k,
-        int l,
-        float h,
-        @Nullable ScreenRectangle screenRectangle
+        ResourceLocation texture,
+        float open,
+        float flip,
+        int x0,
+        int y0,
+        int x1,
+        int y1,
+        float scale,
+        @Nullable ScreenRectangle scissorArea
     ) {
-        this(bookModel, resourceLocation, f, g, i, j, k, l, h, screenRectangle, PictureInPictureRenderState.getBounds(i, j, k, l, screenRectangle));
+        this(bookModel, texture, open, flip, x0, y0, x1, y1, scale, scissorArea, PictureInPictureRenderState.getBounds(x0, y0, x1, y1, scissorArea));
     }
 }
 

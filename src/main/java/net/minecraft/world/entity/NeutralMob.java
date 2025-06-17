@@ -26,15 +26,15 @@ public interface NeutralMob {
 
     void startPersistentAngerTimer();
 
-    default void addPersistentAngerSaveData(ValueOutput valueOutput) {
-        valueOutput.putInt("AngerTime", this.getRemainingPersistentAngerTime());
-        valueOutput.storeNullable("AngryAt", UUIDUtil.CODEC, this.getPersistentAngerTarget());
+    default void addPersistentAngerSaveData(ValueOutput output) {
+        output.putInt("AngerTime", this.getRemainingPersistentAngerTime());
+        output.storeNullable("AngryAt", UUIDUtil.CODEC, this.getPersistentAngerTarget());
     }
 
-    default void readPersistentAngerSaveData(Level level, ValueInput valueInput) {
-        this.setRemainingPersistentAngerTime(valueInput.getIntOr("AngerTime", 0));
+    default void readPersistentAngerSaveData(Level level, ValueInput input) {
+        this.setRemainingPersistentAngerTime(input.getIntOr("AngerTime", 0));
         if (level instanceof ServerLevel serverLevel) {
-            UUID uUID = valueInput.read("AngryAt", UUIDUtil.CODEC).orElse(null);
+            UUID uUID = input.read("AngryAt", UUIDUtil.CODEC).orElse(null);
             this.setPersistentAngerTarget(uUID);
             if ((uUID != null ? serverLevel.getEntity(uUID) : null) instanceof LivingEntity livingEntity) {
                 this.setTarget(livingEntity);

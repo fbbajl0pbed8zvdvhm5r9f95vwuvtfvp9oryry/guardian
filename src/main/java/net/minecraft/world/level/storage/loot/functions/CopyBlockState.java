@@ -54,11 +54,17 @@ public class CopyBlockState extends LootItemConditionalFunction {
         return LootItemFunctions.COPY_STATE;
     }
 
+    /**
+     * Get the parameters used by this object.
+     */
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
         return Set.of(LootContextParams.BLOCK_STATE);
     }
 
+    /**
+     * Called to perform the actual action of this function, after conditions have been checked.
+     */
     @Override
     protected ItemStack run(ItemStack stack, LootContext context) {
         BlockState blockState = context.getOptionalParameter(LootContextParams.BLOCK_STATE);

@@ -32,8 +32,8 @@ public class WallBannerBlock extends AbstractBannerBlock {
         return CODEC;
     }
 
-    public WallBannerBlock(DyeColor dyeColor, BlockBehaviour.Properties properties) {
-        super(dyeColor, properties);
+    public WallBannerBlock(DyeColor color, BlockBehaviour.Properties properties) {
+        super(color, properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
@@ -83,11 +83,17 @@ public class WallBannerBlock extends AbstractBannerBlock {
         return null;
     }
 
+    /**
+     * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
+     */
     @Override
     protected BlockState rotate(BlockState state, Rotation rotation) {
         return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
+    /**
+     * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
+     */
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
         return state.rotate(mirror.getRotation(state.getValue(FACING)));

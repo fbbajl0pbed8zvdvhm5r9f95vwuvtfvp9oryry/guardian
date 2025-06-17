@@ -330,6 +330,9 @@ public abstract class AbstractMinecart extends VehicleEntity {
         super.applyGravity();
     }
 
+    /**
+     * Recomputes this entity's bounding box so that it is positioned at this entity's X/Y/Z.
+     */
     @Override
     public void reapplyPosition() {
         super.reapplyPosition();
@@ -476,23 +479,23 @@ public abstract class AbstractMinecart extends VehicleEntity {
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        this.setCustomDisplayBlockState(valueInput.read("DisplayState", BlockState.CODEC));
-        this.setDisplayOffset(valueInput.getIntOr("DisplayOffset", this.getDefaultDisplayOffset()));
-        this.flipped = valueInput.getBooleanOr("FlippedRotation", false);
-        this.firstTick = valueInput.getBooleanOr("HasTicked", false);
+    protected void readAdditionalSaveData(ValueInput input) {
+        this.setCustomDisplayBlockState(input.read("DisplayState", BlockState.CODEC));
+        this.setDisplayOffset(input.getIntOr("DisplayOffset", this.getDefaultDisplayOffset()));
+        this.flipped = input.getBooleanOr("FlippedRotation", false);
+        this.firstTick = input.getBooleanOr("HasTicked", false);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        this.getCustomDisplayBlockState().ifPresent(blockState -> valueOutput.store("DisplayState", BlockState.CODEC, blockState));
+    protected void addAdditionalSaveData(ValueOutput output) {
+        this.getCustomDisplayBlockState().ifPresent(blockState -> output.store("DisplayState", BlockState.CODEC, blockState));
         int i = this.getDisplayOffset();
         if (i != this.getDefaultDisplayOffset()) {
-            valueOutput.putInt("DisplayOffset", i);
+            output.putInt("DisplayOffset", i);
         }
 
-        valueOutput.putBoolean("FlippedRotation", this.flipped);
-        valueOutput.putBoolean("HasTicked", this.firstTick);
+        output.putBoolean("FlippedRotation", this.flipped);
+        output.putBoolean("HasTicked", this.firstTick);
     }
 
     /**

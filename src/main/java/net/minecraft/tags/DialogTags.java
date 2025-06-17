@@ -11,8 +11,8 @@ public class DialogTags {
     private DialogTags() {
     }
 
-    private static TagKey<Dialog> create(String string) {
-        return TagKey.create(Registries.DIALOG, ResourceLocation.withDefaultNamespace(string));
+    private static TagKey<Dialog> create(String name) {
+        return TagKey.create(Registries.DIALOG, ResourceLocation.withDefaultNamespace(name));
     }
 }
 

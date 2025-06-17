@@ -51,6 +51,8 @@ public class WeighedSoundEvents implements Weighted<Sound> {
      * <p>
      * @return A randomly selected sound from the sound events
      * The random source used for sound selection
+     * 
+     * @param randomSource the random source used for sound selection
      */
     public Sound getSound(RandomSource randomSource) {
         int i = this.getWeight();

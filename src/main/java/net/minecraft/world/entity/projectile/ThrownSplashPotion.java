@@ -36,9 +36,9 @@ public class ThrownSplashPotion extends AbstractThrownPotion {
     }
 
     @Override
-    public void onHitAsPotion(ServerLevel serverLevel, ItemStack itemStack, HitResult hitResult) {
-        PotionContents potionContents = itemStack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
-        float f = itemStack.getOrDefault(DataComponents.POTION_DURATION_SCALE, 1.0F);
+    public void onHitAsPotion(ServerLevel level, ItemStack stack, HitResult hitResult) {
+        PotionContents potionContents = stack.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY);
+        float f = stack.getOrDefault(DataComponents.POTION_DURATION_SCALE, 1.0F);
         Iterable<MobEffectInstance> iterable = potionContents.getAllEffects();
         AABB aABB = this.getBoundingBox().move(hitResult.getLocation().subtract(this.position()));
         AABB aABB2 = aABB.inflate(4.0, 2.0, 4.0);
@@ -56,7 +56,7 @@ public class ThrownSplashPotion extends AbstractThrownPotion {
                         for (MobEffectInstance mobEffectInstance : iterable) {
                             Holder<MobEffect> holder = mobEffectInstance.getEffect();
                             if (holder.value().isInstantenous()) {
-                                holder.value().applyInstantenousEffect(serverLevel, this, this.getOwner(), livingEntity, mobEffectInstance.getAmplifier(), e);
+                                holder.value().applyInstantenousEffect(level, this, this.getOwner(), livingEntity, mobEffectInstance.getAmplifier(), e);
                             } else {
                                 int i = mobEffectInstance.mapDuration(ix -> (int)(e * ix * f + 0.5));
                                 MobEffectInstance mobEffectInstance2 = new MobEffectInstance(

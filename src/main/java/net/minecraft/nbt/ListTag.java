@@ -17,20 +17,20 @@ public final class ListTag extends AbstractList<Tag> implements CollectionTag {
     private static final String WRAPPER_MARKER = "";
     private static final int SELF_SIZE_IN_BYTES = 36;
     public static final TagType<ListTag> TYPE = new TagType.VariableSize<ListTag>() {
-        public ListTag load(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
-            nbtAccounter.pushDepth();
+        public ListTag load(DataInput input, NbtAccounter accounter) throws IOException {
+            accounter.pushDepth();
 
             try {
-                return loadList(dataInput, nbtAccounter);
+                return loadList(input, accounter);
             } finally {
-                nbtAccounter.popDepth();
+                accounter.popDepth();
             }
         }
 
         private static ListTag loadList(DataInput input, NbtAccounter accounter) throws IOException {
             accounter.accountBytes(36L);
             byte b = input.readByte();
-            int i = input.readInt();
+            int i = readListCount(input);
             if (b == 0 && i > 0) {
                 throw new NbtFormatException("Missing type on ListTag");
             }
@@ -60,7 +60,7 @@ public final class ListTag extends AbstractList<Tag> implements CollectionTag {
         private static StreamTagVisitor.ValueResult parseList(DataInput input, StreamTagVisitor visitor, NbtAccounter accounter) throws IOException {
             accounter.accountBytes(36L);
             TagType<?> tagType = TagTypes.getType(input.readByte());
-            int i = input.readInt();
+            int i = readListCount(input);
             switch (visitor.visitList(tagType, i)) {
                 case HALT:
                     return StreamTagVisitor.ValueResult.HALT;
@@ -105,6 +105,15 @@ public final class ListTag extends AbstractList<Tag> implements CollectionTag {
 
                         j++;
                     }
+            }
+        }
+
+        private static int readListCount(DataInput dataInput) throws IOException {
+            int i = dataInput.readInt();
+            if (i < 0) {
+                throw new NbtFormatException("ListTag length cannot be negative: " + i);
+            } else {
+                return i;
             }
         }
 
@@ -345,6 +354,9 @@ public final class ListTag extends AbstractList<Tag> implements CollectionTag {
         return true;
     }
 
+    /**
+     * Creates a deep copy of the value held by this tag. Primitive and string tage will return the same tag instance while all other objects will return a new tag instance with the copied data.
+     */
     public ListTag copy() {
         List<Tag> list = new ArrayList<>(this.list.size());
 

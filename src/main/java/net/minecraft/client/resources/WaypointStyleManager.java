@@ -26,14 +26,14 @@ public class WaypointStyleManager extends SimpleJsonResourceReloadListener<Waypo
         super(WaypointStyle.CODEC, ASSET_LISTER);
     }
 
-    protected void apply(Map<ResourceLocation, WaypointStyle> map, ResourceManager resourceManager, ProfilerFiller profilerFiller) {
-        this.waypointStyles = map.entrySet()
+    protected void apply(Map<ResourceLocation, WaypointStyle> object, ResourceManager resourceManager, ProfilerFiller profiler) {
+        this.waypointStyles = object.entrySet()
             .stream()
             .collect(Collectors.toUnmodifiableMap(entry -> ResourceKey.create(WaypointStyleAssets.ROOT_ID, entry.getKey()), Entry::getValue));
     }
 
-    public WaypointStyle get(ResourceKey<WaypointStyleAsset> resourceKey) {
-        return this.waypointStyles.getOrDefault(resourceKey, MISSING);
+    public WaypointStyle get(ResourceKey<WaypointStyleAsset> key) {
+        return this.waypointStyles.getOrDefault(key, MISSING);
     }
 }
 

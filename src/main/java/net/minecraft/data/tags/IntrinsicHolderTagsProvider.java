@@ -33,8 +33,8 @@ public abstract class IntrinsicHolderTagsProvider<T> extends TagsProvider<T> {
         this.keyExtractor = keyExtractor;
     }
 
-    protected TagAppender<T, T> tag(TagKey<T> tagKey) {
-        TagBuilder tagBuilder = this.getOrCreateRawBuilder(tagKey);
+    protected TagAppender<T, T> tag(TagKey<T> key) {
+        TagBuilder tagBuilder = this.getOrCreateRawBuilder(key);
         return TagAppender.<T>forBuilder(tagBuilder).map(this.keyExtractor);
     }
 }

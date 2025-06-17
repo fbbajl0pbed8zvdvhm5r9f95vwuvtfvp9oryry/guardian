@@ -17,8 +17,8 @@ public record CommonButtonData(Component label, Optional<Component> tooltip, int
             .apply(instance, CommonButtonData::new)
     );
 
-    public CommonButtonData(Component component, int i) {
-        this(component, Optional.empty(), i);
+    public CommonButtonData(Component label, int width) {
+        this(label, Optional.empty(), width);
     }
 }
 

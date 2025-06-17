@@ -116,7 +116,7 @@ public class TestInstanceBlockEditScreen extends Screen {
             }).bounds(this.widgetX(l++, j), 185, k, 20).build());
         }
 
-        this.addRenderableWidget(Button.builder(Component.translatable("test_instance.action.run"), buttom -> {
+        this.addRenderableWidget(Button.builder(Component.translatable("test_instance.action.run"), button -> {
             this.sendToServer(ServerboundTestInstanceBlockActionPacket.Action.RUN);
             this.minecraft.setScreen(null);
         }).bounds(this.widgetX(0, 3), 210, widgetSize(3), 20).build());
@@ -164,6 +164,14 @@ public class TestInstanceBlockEditScreen extends Screen {
         return (float)(316 - (widgetsInRow - 1) * 8) / widgetsInRow;
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);

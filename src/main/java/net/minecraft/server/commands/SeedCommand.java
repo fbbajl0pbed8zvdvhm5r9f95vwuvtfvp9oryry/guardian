@@ -7,8 +7,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentUtils;
 
 public class SeedCommand {
-    public static void register(CommandDispatcher<CommandSourceStack> dispatcher, boolean notIntegratedServer) {
-        dispatcher.register(Commands.literal("seed").requires(Commands.hasPermission(notIntegratedServer ? 2 : 0)).executes(commandContext -> {
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher, boolean isDedicatedServer) {
+        dispatcher.register(Commands.literal("seed").requires(Commands.hasPermission(isDedicatedServer ? 2 : 0)).executes(commandContext -> {
             long l = commandContext.getSource().getLevel().getSeed();
             Component component = ComponentUtils.copyOnClickText(String.valueOf(l));
             commandContext.getSource().sendSuccess(() -> Component.translatable("commands.seed.success", component), false);

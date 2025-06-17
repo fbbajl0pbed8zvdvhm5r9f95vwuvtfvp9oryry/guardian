@@ -72,15 +72,15 @@ public class SnowGolem extends AbstractGolem implements Shearable, RangedAttackM
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putBoolean("Pumpkin", this.hasPumpkin());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("Pumpkin", this.hasPumpkin());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setPumpkin(valueInput.getBooleanOr("Pumpkin", true));
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setPumpkin(input.getBooleanOr("Pumpkin", true));
     }
 
     @Override
@@ -88,6 +88,9 @@ public class SnowGolem extends AbstractGolem implements Shearable, RangedAttackM
         return true;
     }
 
+    /**
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     */
     @Override
     public void aiStep() {
         super.aiStep();

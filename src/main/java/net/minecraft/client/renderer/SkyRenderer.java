@@ -51,7 +51,7 @@ public class SkyRenderer implements AutoCloseable {
         this.starBuffer = this.buildStars();
         this.endSkyBuffer = buildEndSky();
 
-        try (ByteBufferBuilder byteBufferBuilder = new ByteBufferBuilder(10 * DefaultVertexFormat.POSITION.getVertexSize())) {
+        try (ByteBufferBuilder byteBufferBuilder = ByteBufferBuilder.exactlySized(10 * DefaultVertexFormat.POSITION.getVertexSize())) {
             BufferBuilder bufferBuilder = new BufferBuilder(byteBufferBuilder, VertexFormat.Mode.TRIANGLE_FAN, DefaultVertexFormat.POSITION);
             this.buildSkyDisc(bufferBuilder, 16.0F);
 
@@ -72,7 +72,7 @@ public class SkyRenderer implements AutoCloseable {
         RandomSource randomSource = RandomSource.create(10842L);
         float f = 100.0F;
 
-        try (ByteBufferBuilder byteBufferBuilder = new ByteBufferBuilder(DefaultVertexFormat.POSITION.getVertexSize() * 1500 * 4)) {
+        try (ByteBufferBuilder byteBufferBuilder = ByteBufferBuilder.exactlySized(DefaultVertexFormat.POSITION.getVertexSize() * 1500 * 4)) {
             BufferBuilder bufferBuilder = new BufferBuilder(byteBufferBuilder, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
 
             for (int i = 0; i < 1500; i++) {
@@ -147,15 +147,17 @@ public class SkyRenderer implements AutoCloseable {
         matrix4fStack.popMatrix();
     }
 
-    public void renderSunMoonAndStars(PoseStack poseStack, MultiBufferSource.BufferSource bufferSource, float f, int i, float g, float h) {
+    public void renderSunMoonAndStars(
+        PoseStack poseStack, MultiBufferSource.BufferSource bufferSource, float timeOfDay, int moonPhase, float rainLevel, float starBrightness
+    ) {
         poseStack.pushPose();
         poseStack.mulPose(Axis.YP.rotationDegrees(-90.0F));
-        poseStack.mulPose(Axis.XP.rotationDegrees(f * 360.0F));
-        this.renderSun(g, bufferSource, poseStack);
-        this.renderMoon(i, g, bufferSource, poseStack);
+        poseStack.mulPose(Axis.XP.rotationDegrees(timeOfDay * 360.0F));
+        this.renderSun(rainLevel, bufferSource, poseStack);
+        this.renderMoon(moonPhase, rainLevel, bufferSource, poseStack);
         bufferSource.endBatch();
-        if (h > 0.0F) {
-            this.renderStars(h, poseStack);
+        if (starBrightness > 0.0F) {
+            this.renderStars(starBrightness, poseStack);
         }
 
         poseStack.popPose();
@@ -191,7 +193,7 @@ public class SkyRenderer implements AutoCloseable {
         vertexConsumer.addVertex(matrix4f, -20.0F, -100.0F, -20.0F).setUv(k, h).setColor(n);
     }
 
-    private void renderStars(float f, PoseStack poseStack) {
+    private void renderStars(float starBrightness, PoseStack poseStack) {
         Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
         matrix4fStack.pushMatrix();
         matrix4fStack.mul(poseStack.last().pose());
@@ -200,7 +202,7 @@ public class SkyRenderer implements AutoCloseable {
         GpuTextureView gpuTextureView2 = Minecraft.getInstance().getMainRenderTarget().getDepthTextureView();
         GpuBuffer gpuBuffer = this.starIndices.getBuffer(this.starIndexCount);
         GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
-            .writeTransform(matrix4fStack, new Vector4f(f, f, f, f), new Vector3f(), new Matrix4f(), 0.0F);
+            .writeTransform(matrix4fStack, new Vector4f(starBrightness, starBrightness, starBrightness, starBrightness), new Vector3f(), new Matrix4f(), 0.0F);
 
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .createCommandEncoder()
@@ -240,7 +242,7 @@ public class SkyRenderer implements AutoCloseable {
     }
 
     private static GpuBuffer buildEndSky() {
-        try (ByteBufferBuilder byteBufferBuilder = new ByteBufferBuilder(24 * DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize())) {
+        try (ByteBufferBuilder byteBufferBuilder = ByteBufferBuilder.exactlySized(24 * DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize())) {
             BufferBuilder bufferBuilder = new BufferBuilder(byteBufferBuilder, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
 
             for (int i = 0; i < 6; i++) {

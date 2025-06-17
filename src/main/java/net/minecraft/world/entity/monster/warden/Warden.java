@@ -188,6 +188,9 @@ public class Warden extends Monster implements VibrationSystem {
         return true;
     }
 
+    /**
+     * Returns the volume for the sounds this mob makes.
+     */
     @Override
     protected float getSoundVolume() {
         return 4.0F;
@@ -236,6 +239,9 @@ public class Warden extends Monster implements VibrationSystem {
         this.entityData.set(CLIENT_ANGER_LEVEL, this.getActiveAnger());
     }
 
+    /**
+     * Called to update the entity's position/logic.
+     */
     @Override
     public void tick() {
         if (this.level() instanceof ServerLevel serverLevel) {
@@ -296,6 +302,9 @@ public class Warden extends Monster implements VibrationSystem {
         WardenAi.updateActivity(this);
     }
 
+    /**
+     * Handler for {@link World#setEntityState}
+     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 4) {
@@ -406,19 +415,19 @@ public class Warden extends Monster implements VibrationSystem {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.store("anger", AngerManagement.codec(this::canTargetEntity), this.angerManagement);
-        valueOutput.store("listener", VibrationSystem.Data.CODEC, this.vibrationData);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.store("anger", AngerManagement.codec(this::canTargetEntity), this.angerManagement);
+        output.store("listener", VibrationSystem.Data.CODEC, this.vibrationData);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.angerManagement = valueInput.read("anger", AngerManagement.codec(this::canTargetEntity))
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.angerManagement = input.read("anger", AngerManagement.codec(this::canTargetEntity))
             .orElseGet(() -> new AngerManagement(this::canTargetEntity, Collections.emptyList()));
         this.syncClientAngerLevel();
-        this.vibrationData = valueInput.read("listener", VibrationSystem.Data.CODEC).orElseGet(VibrationSystem.Data::new);
+        this.vibrationData = input.read("listener", VibrationSystem.Data.CODEC).orElseGet(VibrationSystem.Data::new);
     }
 
     private void playListeningSound() {
@@ -463,6 +472,9 @@ public class Warden extends Monster implements VibrationSystem {
         return this.getAngerLevel().isAngry() ? this.angerManagement.getActiveEntity() : Optional.empty();
     }
 
+    /**
+     * Gets the active target the Goal system uses for tracking
+     */
     @Nullable
     @Override
     public LivingEntity getTarget() {
@@ -518,6 +530,9 @@ public class Warden extends Monster implements VibrationSystem {
         return this.isDiggingOrEmerging() ? EntityDimensions.fixed(entityDimensions.width(), 1.0F) : entityDimensions;
     }
 
+    /**
+     * Returns {@code true} if this entity should push and be pushed by other entities when colliding.
+     */
     @Override
     public boolean isPushable() {
         return !this.isDiggingOrEmerging() && super.isPushable();

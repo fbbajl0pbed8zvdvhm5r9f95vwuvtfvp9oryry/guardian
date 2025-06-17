@@ -51,17 +51,17 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
         EntityReference<LivingEntity> entityReference = this.getOwnerReference();
-        EntityReference.store(entityReference, valueOutput, "Owner");
-        valueOutput.putBoolean("Sitting", this.orderedToSit);
+        EntityReference.store(entityReference, output, "Owner");
+        output.putBoolean("Sitting", this.orderedToSit);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        EntityReference<LivingEntity> entityReference = EntityReference.readWithOldOwnerConversion(valueInput, "Owner", this.level());
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        EntityReference<LivingEntity> entityReference = EntityReference.readWithOldOwnerConversion(input, "Owner", this.level());
         if (entityReference != null) {
             try {
                 this.entityData.set(DATA_OWNERUUID_ID, Optional.of(entityReference));
@@ -74,7 +74,7 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
             this.setTame(false, true);
         }
 
-        this.orderedToSit = valueInput.getBooleanOr("Sitting", false);
+        this.orderedToSit = input.getBooleanOr("Sitting", false);
         this.setInSittingPose(this.orderedToSit);
     }
 
@@ -100,6 +100,9 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
         }
     }
 
+    /**
+     * Handler for {@link World#setEntityState}
+     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 7) {
@@ -302,6 +305,9 @@ public abstract class TamableAnimal extends Animal implements OwnableEntity {
             super(TamableAnimal.this, speedModifier);
         }
 
+        /**
+         * Called every tick to update a goal that is in progress.
+         */
         @Override
         public void tick() {
             if (!TamableAnimal.this.unableToMoveToOwner() && TamableAnimal.this.shouldTryTeleportToOwner()) {

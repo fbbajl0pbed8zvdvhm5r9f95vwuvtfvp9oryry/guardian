@@ -71,13 +71,13 @@ public class EffectsInInventory {
         }
     }
 
-    public void renderTooltip(GuiGraphics guiGraphics, int i, int j) {
+    public void renderTooltip(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         if (this.hoveredEffect != null) {
             List<Component> list = List.of(
                 this.getEffectName(this.hoveredEffect),
                 MobEffectUtil.formatDuration(this.hoveredEffect, 1.0F, this.minecraft.level.tickRateManager().tickrate())
             );
-            guiGraphics.setTooltipForNextFrame(this.screen.getFont(), list, Optional.empty(), i, j);
+            guiGraphics.setTooltipForNextFrame(this.screen.getFont(), list, Optional.empty(), mouseX, mouseY);
         }
     }
 

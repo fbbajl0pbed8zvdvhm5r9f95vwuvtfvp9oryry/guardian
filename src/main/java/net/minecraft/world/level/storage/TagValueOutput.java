@@ -18,14 +18,14 @@ public class TagValueOutput implements ValueOutput {
     private final DynamicOps<Tag> ops;
     private final CompoundTag output;
 
-    TagValueOutput(ProblemReporter problemReporter, DynamicOps<Tag> dynamicOps, CompoundTag compoundTag) {
+    TagValueOutput(ProblemReporter problemReporter, DynamicOps<Tag> ops, CompoundTag tag) {
         this.problemReporter = problemReporter;
-        this.ops = dynamicOps;
-        this.output = compoundTag;
+        this.ops = ops;
+        this.output = tag;
     }
 
-    public static TagValueOutput createWithContext(ProblemReporter problemReporter, HolderLookup.Provider provider) {
-        return new TagValueOutput(problemReporter, provider.createSerializationContext(NbtOps.INSTANCE), new CompoundTag());
+    public static TagValueOutput createWithContext(ProblemReporter problemReporter, HolderLookup.Provider lookup) {
+        return new TagValueOutput(problemReporter, lookup.createSerializationContext(NbtOps.INSTANCE), new CompoundTag());
     }
 
     public static TagValueOutput createWithoutContext(ProblemReporter problemReporter) {
@@ -33,14 +33,14 @@ public class TagValueOutput implements ValueOutput {
     }
 
     @Override
-    public <T> void store(String string, Codec<T> codec, T object) {
-        switch (codec.encodeStart(this.ops, object)) {
+    public <T> void store(String key, Codec<T> codec, T value) {
+        switch (codec.encodeStart(this.ops, value)) {
             case Success<Tag> success:
-                this.output.put(string, success.value());
+                this.output.put(key, success.value());
                 break;
             case Error<Tag> error:
-                this.problemReporter.report(new TagValueOutput.EncodeToFieldFailedProblem(string, object, error));
-                error.partialValue().ifPresent(tag -> this.output.put(string, tag));
+                this.problemReporter.report(new TagValueOutput.EncodeToFieldFailedProblem(key, value, error));
+                error.partialValue().ifPresent(tag -> this.output.put(key, tag));
                 break;
             default:
                 throw new MatchException(null, null);
@@ -48,20 +48,20 @@ public class TagValueOutput implements ValueOutput {
     }
 
     @Override
-    public <T> void storeNullable(String string, Codec<T> codec, @Nullable T object) {
-        if (object != null) {
-            this.store(string, codec, object);
+    public <T> void storeNullable(String key, Codec<T> codec, @Nullable T value) {
+        if (value != null) {
+            this.store(key, codec, value);
         }
     }
 
     @Override
-    public <T> void store(MapCodec<T> mapCodec, T object) {
-        switch (mapCodec.encoder().encodeStart(this.ops, object)) {
+    public <T> void store(MapCodec<T> codec, T value) {
+        switch (codec.encoder().encodeStart(this.ops, value)) {
             case Success<Tag> success:
                 this.output.merge((CompoundTag)success.value());
                 break;
             case Error<Tag> error:
-                this.problemReporter.report(new TagValueOutput.EncodeToMapFailedProblem(object, error));
+                this.problemReporter.report(new TagValueOutput.EncodeToMapFailedProblem(value, error));
                 error.partialValue().ifPresent(tag -> this.output.merge((CompoundTag)tag));
                 break;
             default:
@@ -70,78 +70,78 @@ public class TagValueOutput implements ValueOutput {
     }
 
     @Override
-    public void putBoolean(String string, boolean bl) {
-        this.output.putBoolean(string, bl);
+    public void putBoolean(String key, boolean value) {
+        this.output.putBoolean(key, value);
     }
 
     @Override
-    public void putByte(String string, byte b) {
-        this.output.putByte(string, b);
+    public void putByte(String key, byte value) {
+        this.output.putByte(key, value);
     }
 
     @Override
-    public void putShort(String string, short s) {
-        this.output.putShort(string, s);
+    public void putShort(String key, short value) {
+        this.output.putShort(key, value);
     }
 
     @Override
-    public void putInt(String string, int i) {
-        this.output.putInt(string, i);
+    public void putInt(String key, int value) {
+        this.output.putInt(key, value);
     }
 
     @Override
-    public void putLong(String string, long l) {
-        this.output.putLong(string, l);
+    public void putLong(String key, long value) {
+        this.output.putLong(key, value);
     }
 
     @Override
-    public void putFloat(String string, float f) {
-        this.output.putFloat(string, f);
+    public void putFloat(String key, float value) {
+        this.output.putFloat(key, value);
     }
 
     @Override
-    public void putDouble(String string, double d) {
-        this.output.putDouble(string, d);
+    public void putDouble(String key, double value) {
+        this.output.putDouble(key, value);
     }
 
     @Override
-    public void putString(String string, String string2) {
-        this.output.putString(string, string2);
+    public void putString(String key, String value) {
+        this.output.putString(key, value);
     }
 
     @Override
-    public void putIntArray(String string, int[] is) {
-        this.output.putIntArray(string, is);
+    public void putIntArray(String key, int[] value) {
+        this.output.putIntArray(key, value);
     }
 
-    private ProblemReporter reporterForChild(String string) {
-        return this.problemReporter.forChild(new ProblemReporter.FieldPathElement(string));
+    private ProblemReporter reporterForChild(String name) {
+        return this.problemReporter.forChild(new ProblemReporter.FieldPathElement(name));
     }
 
     @Override
-    public ValueOutput child(String string) {
+    public ValueOutput child(String key) {
         CompoundTag compoundTag = new CompoundTag();
-        this.output.put(string, compoundTag);
-        return new TagValueOutput(this.reporterForChild(string), this.ops, compoundTag);
+        this.output.put(key, compoundTag);
+        return new TagValueOutput(this.reporterForChild(key), this.ops, compoundTag);
     }
 
     @Override
-    public ValueOutput.ValueOutputList childrenList(String string) {
+    public ValueOutput.ValueOutputList childrenList(String key) {
         ListTag listTag = new ListTag();
-        this.output.put(string, listTag);
-        return new TagValueOutput.ListWrapper(string, this.problemReporter, this.ops, listTag);
+        this.output.put(key, listTag);
+        return new TagValueOutput.ListWrapper(key, this.problemReporter, this.ops, listTag);
     }
 
     @Override
-    public <T> ValueOutput.TypedOutputList<T> list(String string, Codec<T> codec) {
+    public <T> ValueOutput.TypedOutputList<T> list(String key, Codec<T> elementCodec) {
         ListTag listTag = new ListTag();
-        this.output.put(string, listTag);
-        return new TagValueOutput.TypedListWrapper<>(this.problemReporter, string, this.ops, codec, listTag);
+        this.output.put(key, listTag);
+        return new TagValueOutput.TypedListWrapper<>(this.problemReporter, key, this.ops, elementCodec, listTag);
     }
 
     @Override
-    public void discard(String string) {
-        this.output.remove(string);
+    public void discard(String key) {
+        this.output.remove(key);
     }
 
     @Override
@@ -180,11 +180,11 @@ public class TagValueOutput implements ValueOutput {
         private final DynamicOps<Tag> ops;
         private final ListTag output;
 
-        ListWrapper(String string, ProblemReporter problemReporter, DynamicOps<Tag> dynamicOps, ListTag listTag) {
-            this.fieldName = string;
+        ListWrapper(String fieldName, ProblemReporter problemReporter, DynamicOps<Tag> ops, ListTag output) {
+            this.fieldName = fieldName;
             this.problemReporter = problemReporter;
-            this.ops = dynamicOps;
-            this.output = listTag;
+            this.ops = ops;
+            this.output = output;
         }
 
         @Override
@@ -213,22 +213,22 @@ public class TagValueOutput implements ValueOutput {
         private final Codec<T> codec;
         private final ListTag output;
 
-        TypedListWrapper(ProblemReporter problemReporter, String string, DynamicOps<Tag> dynamicOps, Codec<T> codec, ListTag listTag) {
+        TypedListWrapper(ProblemReporter problemReporter, String name, DynamicOps<Tag> ops, Codec<T> codec, ListTag output) {
             this.problemReporter = problemReporter;
-            this.name = string;
-            this.ops = dynamicOps;
+            this.name = name;
+            this.ops = ops;
             this.codec = codec;
-            this.output = listTag;
+            this.output = output;
         }
 
         @Override
-        public void add(T object) {
-            switch (this.codec.encodeStart(this.ops, object)) {
+        public void add(T element) {
+            switch (this.codec.encodeStart(this.ops, element)) {
                 case Success<Tag> success:
                     this.output.add(success.value());
                     break;
                 case Error<Tag> error:
-                    this.problemReporter.report(new TagValueOutput.EncodeToListFailedProblem(this.name, object, error));
+                    this.problemReporter.report(new TagValueOutput.EncodeToListFailedProblem(this.name, element, error));
                     error.partialValue().ifPresent(this.output::add);
                     break;
                 default:

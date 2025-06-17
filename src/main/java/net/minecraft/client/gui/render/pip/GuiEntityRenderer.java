@@ -25,24 +25,24 @@ public class GuiEntityRenderer extends PictureInPictureRenderer<GuiEntityRenderS
         return GuiEntityRenderState.class;
     }
 
-    protected void renderToTexture(GuiEntityRenderState guiEntityRenderState, PoseStack poseStack) {
+    protected void renderToTexture(GuiEntityRenderState renderState, PoseStack poseStack) {
         Minecraft.getInstance().gameRenderer.getLighting().setupFor(Lighting.Entry.ENTITY_IN_UI);
-        Vector3f vector3f = guiEntityRenderState.translation();
+        Vector3f vector3f = renderState.translation();
         poseStack.translate(vector3f.x, vector3f.y, vector3f.z);
-        poseStack.mulPose(guiEntityRenderState.rotation());
-        Quaternionf quaternionf = guiEntityRenderState.overrideCameraAngle();
+        poseStack.mulPose(renderState.rotation());
+        Quaternionf quaternionf = renderState.overrideCameraAngle();
         if (quaternionf != null) {
             this.entityRenderDispatcher.overrideCameraOrientation(quaternionf.conjugate(new Quaternionf()).rotateY((float) Math.PI));
         }
 
         this.entityRenderDispatcher.setRenderShadow(false);
-        this.entityRenderDispatcher.render(guiEntityRenderState.renderState(), 0.0, 0.0, 0.0, poseStack, this.bufferSource, 15728880);
+        this.entityRenderDispatcher.render(renderState.renderState(), 0.0, 0.0, 0.0, poseStack, this.bufferSource, 15728880);
         this.entityRenderDispatcher.setRenderShadow(true);
     }
 
     @Override
-    protected float getTranslateY(int i, int j) {
-        return i / 2.0F;
+    protected float getTranslateY(int height, int guiScale) {
+        return height / 2.0F;
     }
 
     @Override

@@ -16,13 +16,13 @@ import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
 @DontObfuscate
 public interface RenderPass extends AutoCloseable {
-    void pushDebugGroup(Supplier<String> label);
+    void pushDebugGroup(Supplier<String> name);
 
     void popDebugGroup();
 
     void setPipeline(RenderPipeline pipeline);
 
-    void bindSampler(String name, @Nullable GpuTextureView textureView);
+    void bindSampler(String name, @Nullable GpuTextureView texture);
 
     void setUniform(String name, GpuBuffer buffer);
 
@@ -36,17 +36,17 @@ public interface RenderPass extends AutoCloseable {
 
     void setIndexBuffer(GpuBuffer indexBuffer, VertexFormat.IndexType indexType);
 
-    void drawIndexed(int firstVertex, int firstIndex, int indexCount, int instanceCount);
+    void drawIndexed(int firstIndex, int index, int indexCount, int primCount);
 
     <T> void drawMultipleIndexed(
         Collection<RenderPass.Draw<T>> draws,
         @Nullable GpuBuffer indexBuffer,
         @Nullable VertexFormat.IndexType indexType,
-        Collection<String> dynamicUniforms,
+        Collection<String> uniformNames,
         T userData
     );
 
-    void draw(int firstVertex, int vertexCount);
+    void draw(int firstIndex, int indexCount);
 
     @Override
     void close();
@@ -68,7 +68,7 @@ public interface RenderPass extends AutoCloseable {
 
     @Environment(EnvType.CLIENT)
     interface UniformUploader {
-        void upload(String uboName, GpuBufferSlice uboData);
+        void upload(String name, GpuBufferSlice bufferSlice);
     }
 }
 

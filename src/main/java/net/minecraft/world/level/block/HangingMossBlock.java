@@ -41,6 +41,9 @@ public class HangingMossBlock extends Block implements BonemealableBlock {
         return state.getValue(TIP) ? SHAPE_TIP : SHAPE_BASE;
     }
 
+    /**
+     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
+     */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (random.nextInt(500) == 0) {

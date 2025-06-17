@@ -20,68 +20,67 @@ public class ServerWaypointManager implements WaypointManager<WaypointTransmitte
     private final Set<ServerPlayer> players = new HashSet<>();
     private final Table<ServerPlayer, WaypointTransmitter, WaypointTransmitter.Connection> connections = HashBasedTable.create();
 
-    public void trackWaypoint(WaypointTransmitter waypointTransmitter) {
-        this.waypoints.add(waypointTransmitter);
+    public void trackWaypoint(WaypointTransmitter waypoint) {
+        this.waypoints.add(waypoint);
 
         for (ServerPlayer serverPlayer : this.players) {
-            this.createConnection(serverPlayer, waypointTransmitter);
+            this.createConnection(serverPlayer, waypoint);
         }
     }
 
-    public void updateWaypoint(WaypointTransmitter waypointTransmitter) {
-        if (this.waypoints.contains(waypointTransmitter)) {
-            Map<ServerPlayer, WaypointTransmitter.Connection> map = Tables.transpose(this.connections).row(waypointTransmitter);
+    public void updateWaypoint(WaypointTransmitter waypoint) {
+        if (this.waypoints.contains(waypoint)) {
+            Map<ServerPlayer, WaypointTransmitter.Connection> map = Tables.transpose(this.connections).row(waypoint);
             SetView<ServerPlayer> setView = Sets.difference(this.players, map.keySet());
 
             for (Entry<ServerPlayer, WaypointTransmitter.Connection> entry : ImmutableSet.copyOf(map.entrySet())) {
-                this.updateConnection(entry.getKey(), waypointTransmitter, entry.getValue());
+                this.updateConnection(entry.getKey(), waypoint, entry.getValue());
             }
 
             for (ServerPlayer serverPlayer : setView) {
-                this.createConnection(serverPlayer, waypointTransmitter);
+                this.createConnection(serverPlayer, waypoint);
             }
         }
     }
 
-    public void untrackWaypoint(WaypointTransmitter waypointTransmitter) {
-        this.connections.column(waypointTransmitter).forEach((serverPlayer, connection) -> connection.disconnect());
-        Tables.transpose(this.connections).row(waypointTransmitter).clear();
-        this.waypoints.remove(waypointTransmitter);
+    public void untrackWaypoint(WaypointTransmitter waypoint) {
+        this.connections.column(waypoint).forEach((serverPlayer, connection) -> connection.disconnect());
+        Tables.transpose(this.connections).row(waypoint).clear();
+        this.waypoints.remove(waypoint);
     }
 
-    public void addPlayer(ServerPlayer serverPlayer) {
-        this.players.add(serverPlayer);
+    public void addPlayer(ServerPlayer player) {
+        this.players.add(player);
 
         for (WaypointTransmitter waypointTransmitter : this.waypoints) {
-            this.createConnection(serverPlayer, waypointTransmitter);
+            this.createConnection(player, waypointTransmitter);
         }
 
-        if (serverPlayer.isTransmittingWaypoint()) {
-            this.trackWaypoint(serverPlayer);
+        if (player.isTransmittingWaypoint()) {
+            this.trackWaypoint(player);
         }
     }
 
-    public void updatePlayer(ServerPlayer serverPlayer) {
-        Map<WaypointTransmitter, WaypointTransmitter.Connection> map = this.connections.row(serverPlayer);
+    public void updatePlayer(ServerPlayer player) {
+        Map<WaypointTransmitter, WaypointTransmitter.Connection> map = this.connections.row(player);
         SetView<WaypointTransmitter> setView = Sets.difference(this.waypoints, map.keySet());
 
         for (Entry<WaypointTransmitter, WaypointTransmitter.Connection> entry : ImmutableSet.copyOf(map.entrySet())) {
-            this.updateConnection(serverPlayer, entry.getKey(), entry.getValue());
+            this.updateConnection(player, entry.getKey(), entry.getValue());
         }
 
         for (WaypointTransmitter waypointTransmitter : setView) {
-            this.createConnection(serverPlayer, waypointTransmitter);
+            this.createConnection(player, waypointTransmitter);
         }
     }
 
-    public void removePlayer(ServerPlayer serverPlayer) {
-        this.connections.row(serverPlayer).values().removeIf(connection -> {
+    public void removePlayer(ServerPlayer player) {
+        this.connections.row(player).values().removeIf(connection -> {
             connection.disconnect();
             return true;
         });
-        this.players.remove(serverPlayer);
-        this.untrackWaypoint(serverPlayer);
-        this.players.remove(serverPlayer);
+        this.untrackWaypoint(player);
+        this.players.remove(player);
     }
 
     public void breakAllConnections() {
@@ -89,9 +88,9 @@ public class ServerWaypointManager implements WaypointManager<WaypointTransmitte
         this.connections.clear();
     }
 
-    public void remakeConnections(WaypointTransmitter waypointTransmitter) {
+    public void remakeConnections(WaypointTransmitter waypoint) {
         for (ServerPlayer serverPlayer : this.players) {
-            this.createConnection(serverPlayer, waypointTransmitter);
+            this.createConnection(serverPlayer, waypoint);
         }
     }
 
@@ -99,18 +98,18 @@ public class ServerWaypointManager implements WaypointManager<WaypointTransmitte
         return this.waypoints;
     }
 
-    private static boolean isLocatorBarEnabledFor(ServerPlayer serverPlayer) {
-        return serverPlayer.level().getServer().getGameRules().getBoolean(GameRules.RULE_LOCATOR_BAR);
+    private static boolean isLocatorBarEnabledFor(ServerPlayer player) {
+        return player.level().getServer().getGameRules().getBoolean(GameRules.RULE_LOCATOR_BAR);
     }
 
-    private void createConnection(ServerPlayer serverPlayer, WaypointTransmitter waypointTransmitter) {
-        if (serverPlayer != waypointTransmitter) {
-            if (isLocatorBarEnabledFor(serverPlayer)) {
-                waypointTransmitter.makeWaypointConnectionWith(serverPlayer).ifPresentOrElse(connection -> {
-                    this.connections.put(serverPlayer, waypointTransmitter, connection);
+    private void createConnection(ServerPlayer player, WaypointTransmitter waypoint) {
+        if (player != waypoint) {
+            if (isLocatorBarEnabledFor(player)) {
+                waypoint.makeWaypointConnectionWith(player).ifPresentOrElse(connection -> {
+                    this.connections.put(player, waypoint, connection);
                     connection.connect();
                 }, () -> {
-                    WaypointTransmitter.Connection connection = this.connections.remove(serverPlayer, waypointTransmitter);
+                    WaypointTransmitter.Connection connection = this.connections.remove(player, waypoint);
                     if (connection != null) {
                         connection.disconnect();
                     }
@@ -119,18 +118,18 @@ public class ServerWaypointManager implements WaypointManager<WaypointTransmitte
         }
     }
 
-    private void updateConnection(ServerPlayer serverPlayer, WaypointTransmitter waypointTransmitter, WaypointTransmitter.Connection connection) {
-        if (serverPlayer != waypointTransmitter) {
-            if (isLocatorBarEnabledFor(serverPlayer)) {
+    private void updateConnection(ServerPlayer player, WaypointTransmitter waypoint, WaypointTransmitter.Connection connection) {
+        if (player != waypoint) {
+            if (isLocatorBarEnabledFor(player)) {
                 if (!connection.isBroken()) {
                     connection.update();
                 } else {
-                    waypointTransmitter.makeWaypointConnectionWith(serverPlayer).ifPresentOrElse(connectionx -> {
+                    waypoint.makeWaypointConnectionWith(player).ifPresentOrElse(connectionx -> {
                         connectionx.connect();
-                        this.connections.put(serverPlayer, waypointTransmitter, connectionx);
+                        this.connections.put(player, waypoint, connectionx);
                     }, () -> {
                         connection.disconnect();
-                        this.connections.remove(serverPlayer, waypointTransmitter);
+                        this.connections.remove(player, waypoint);
                     });
                 }
             }

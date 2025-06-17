@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 
 @Environment(EnvType.CLIENT)
 public interface SectionMesh extends AutoCloseable {
-    default boolean isDifferentPointOfView(TranslucencyPointOfView translucencyPointOfView) {
+    default boolean isDifferentPointOfView(TranslucencyPointOfView pointOfView) {
         return false;
     }
 
@@ -22,7 +22,7 @@ public interface SectionMesh extends AutoCloseable {
         return false;
     }
 
-    default boolean isEmpty(ChunkSectionLayer chunkSectionLayer) {
+    default boolean isEmpty(ChunkSectionLayer layer) {
         return true;
     }
 
@@ -30,10 +30,10 @@ public interface SectionMesh extends AutoCloseable {
         return Collections.emptyList();
     }
 
-    boolean facesCanSeeEachother(Direction direction, Direction direction2);
+    boolean facesCanSeeEachother(Direction face1, Direction face2);
 
     @Nullable
-    default SectionBuffers getBuffers(ChunkSectionLayer chunkSectionLayer) {
+    default SectionBuffers getBuffers(ChunkSectionLayer layer) {
         return null;
     }
 

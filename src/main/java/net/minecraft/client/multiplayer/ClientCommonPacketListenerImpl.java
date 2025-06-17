@@ -68,7 +68,6 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.protocol.common.custom.DiscardedPayload;
 import net.minecraft.network.protocol.cookie.ClientboundCookieRequestPacket;
 import net.minecraft.network.protocol.cookie.ServerboundCookieResponsePacket;
-import net.minecraft.realms.DisconnectedRealmsScreen;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.ServerLinks;
 import net.minecraft.server.dialog.Dialog;
@@ -112,7 +111,6 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
     @Override
     public void onPacketError(Packet packet, Exception exception) {
         LOGGER.error("Failed to handle packet {}, disconnecting", packet, exception);
-        ClientCommonPacketListener.super.onPacketError(packet, exception);
         Optional<Path> optional = this.storeDisconnectionReport(packet, exception);
         Optional<URI> optional2 = this.serverLinks.findKnownType(ServerLinks.KnownLinkType.BUG_REPORT).map(ServerLinks.Entry::link);
         this.connection.disconnect(new DisconnectionDetails(Component.translatable("disconnect.packetError"), optional, optional2));
@@ -248,56 +246,59 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
     }
 
     @Override
-    public void handleShowDialog(ClientboundShowDialogPacket clientboundShowDialogPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundShowDialogPacket, this, this.minecraft);
-        this.showDialog(clientboundShowDialogPacket.dialog(), this.minecraft.screen);
+    public void handleShowDialog(ClientboundShowDialogPacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+        this.showDialog(packet.dialog(), this.minecraft.screen);
     }
 
     protected abstract DialogConnectionAccess createDialogAccess();
 
-    public void showDialog(Holder<Dialog> holder, @Nullable Screen screen) {
-        this.showDialog(holder, this.createDialogAccess(), screen);
+    public void showDialog(Holder<Dialog> dialog, @Nullable Screen previousScreen) {
+        this.showDialog(dialog, this.createDialogAccess(), previousScreen);
     }
 
-    protected void showDialog(Holder<Dialog> holder, DialogConnectionAccess dialogConnectionAccess, @Nullable Screen screen) {
-        if (screen instanceof DialogScreen.WarningScreen warningScreen) {
-            DialogScreen<?> dialogScreen = warningScreen.returnScreen();
-            DialogScreen<?> dialogScreen2 = DialogScreens.createFromData(holder.value(), dialogScreen.previousScreen(), dialogConnectionAccess);
+    protected void showDialog(Holder<Dialog> dialog, DialogConnectionAccess connectionAccess, @Nullable Screen previousScreen) {
+        if (previousScreen instanceof DialogScreen.WarningScreen warningScreen) {
+            Screen screen = warningScreen.returnScreen();
+            Screen screen2 = screen instanceof DialogScreen<?> dialogScreen ? dialogScreen.previousScreen() : screen;
+            DialogScreen<?> dialogScreen2 = DialogScreens.createFromData(dialog.value(), screen2, connectionAccess);
             if (dialogScreen2 != null) {
                 warningScreen.updateReturnScreen(dialogScreen2);
             } else {
-                LOGGER.warn("Failed to show dialog for data {}", holder);
+                LOGGER.warn("Failed to show dialog for data {}", dialog);
             }
         } else {
-            Screen screen2;
-            if (screen instanceof DialogScreen<?> dialogScreen3) {
-                screen2 = dialogScreen3.previousScreen();
-            } else if (screen instanceof WaitingForResponseScreen waitingForResponseScreen) {
-                screen2 = waitingForResponseScreen.previousScreen();
+            Screen screen3;
+            if (previousScreen instanceof DialogScreen<?> dialogScreen3) {
+                screen3 = dialogScreen3.previousScreen();
+            } else if (previousScreen instanceof WaitingForResponseScreen waitingForResponseScreen) {
+                screen3 = waitingForResponseScreen.previousScreen();
             } else {
-                screen2 = screen;
+                screen3 = previousScreen;
             }
 
-            Screen screen5 = DialogScreens.createFromData(holder.value(), screen2, dialogConnectionAccess);
-            if (screen5 != null) {
-                this.minecraft.setScreen(screen5);
+            Screen screen6 = DialogScreens.createFromData(dialog.value(), screen3, connectionAccess);
+            if (screen6 != null) {
+                this.minecraft.setScreen(screen6);
             } else {
-                LOGGER.warn("Failed to show dialog for data {}", holder);
+                LOGGER.warn("Failed to show dialog for data {}", dialog);
             }
         }
     }
 
     @Override
-    public void handleClearDialog(ClientboundClearDialogPacket clientboundClearDialogPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundClearDialogPacket, this, this.minecraft);
+    public void handleClearDialog(ClientboundClearDialogPacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
         this.clearDialog();
     }
 
     public void clearDialog() {
         if (this.minecraft.screen instanceof DialogScreen.WarningScreen warningScreen) {
-            warningScreen.clearReturnScreen();
-        } else if (this.minecraft.screen instanceof DialogScreen<?> dialogScreen) {
-            this.minecraft.setScreen(dialogScreen.previousScreen());
+            if (warningScreen.returnScreen() instanceof DialogScreen<?> dialogScreen) {
+                warningScreen.updateReturnScreen(dialogScreen.previousScreen());
+            }
+        } else if (this.minecraft.screen instanceof DialogScreen<?> dialogScreen2) {
+            this.minecraft.setScreen(dialogScreen2.previousScreen());
         }
     }
 
@@ -367,7 +368,7 @@ public abstract class ClientCommonPacketListenerImpl implements ClientCommonPack
     protected Screen createDisconnectScreen(DisconnectionDetails details) {
         Screen screen = Objects.requireNonNullElseGet(this.postDisconnectScreen, () -> new JoinMultiplayerScreen(new TitleScreen()));
         return this.serverData != null && this.serverData.isRealm()
-            ? new DisconnectedRealmsScreen(screen, GENERIC_DISCONNECT_MESSAGE, details.reason())
+            ? new DisconnectedScreen(screen, GENERIC_DISCONNECT_MESSAGE, details, CommonComponents.GUI_BACK)
             : new DisconnectedScreen(screen, GENERIC_DISCONNECT_MESSAGE, details);
     }
 

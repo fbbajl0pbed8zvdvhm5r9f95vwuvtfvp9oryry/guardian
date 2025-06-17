@@ -77,11 +77,11 @@ public record BannerPatternLayers(List<BannerPatternLayers.Layer> layers) implem
 
     public record Layer(Holder<BannerPattern> pattern, DyeColor color) {
         public static final Codec<BannerPatternLayers.Layer> CODEC = RecordCodecBuilder.create(
-            instabce -> instabce.group(
+            instance -> instance.group(
                     BannerPattern.CODEC.fieldOf("pattern").forGetter(BannerPatternLayers.Layer::pattern),
                     DyeColor.CODEC.fieldOf("color").forGetter(BannerPatternLayers.Layer::color)
                 )
-                .apply(instabce, BannerPatternLayers.Layer::new)
+                .apply(instance, BannerPatternLayers.Layer::new)
         );
         public static final StreamCodec<RegistryFriendlyByteBuf, BannerPatternLayers.Layer> STREAM_CODEC = StreamCodec.composite(
             BannerPattern.STREAM_CODEC,

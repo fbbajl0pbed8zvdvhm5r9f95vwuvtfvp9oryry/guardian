@@ -133,18 +133,18 @@ public class Painting extends HangingEntity {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        valueOutput.store("facing", Direction.LEGACY_ID_CODEC_2D, this.getDirection());
-        super.addAdditionalSaveData(valueOutput);
-        VariantUtils.writeVariant(valueOutput, this.getVariant());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        output.store("facing", Direction.LEGACY_ID_CODEC_2D, this.getDirection());
+        super.addAdditionalSaveData(output);
+        VariantUtils.writeVariant(output, this.getVariant());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        Direction direction = valueInput.read("facing", Direction.LEGACY_ID_CODEC_2D).orElse(Direction.SOUTH);
-        super.readAdditionalSaveData(valueInput);
+    protected void readAdditionalSaveData(ValueInput input) {
+        Direction direction = input.read("facing", Direction.LEGACY_ID_CODEC_2D).orElse(Direction.SOUTH);
+        super.readAdditionalSaveData(input);
         this.setDirection(direction);
-        VariantUtils.readVariant(valueInput, Registries.PAINTING_VARIANT).ifPresent(this::setVariant);
+        VariantUtils.readVariant(input, Registries.PAINTING_VARIANT).ifPresent(this::setVariant);
     }
 
     @Override

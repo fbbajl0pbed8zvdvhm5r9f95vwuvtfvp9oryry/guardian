@@ -21,8 +21,8 @@ public abstract class RandomizableContainerBlockEntity extends BaseContainerBloc
     protected ResourceKey<LootTable> lootTable;
     protected long lootTableSeed = 0L;
 
-    protected RandomizableContainerBlockEntity(BlockEntityType<?> blockEntityType, BlockPos blockPos, BlockState blockState) {
-        super(blockEntityType, blockPos, blockState);
+    protected RandomizableContainerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState blockState) {
+        super(type, pos, blockState);
     }
 
     @Nullable
@@ -52,24 +52,36 @@ public abstract class RandomizableContainerBlockEntity extends BaseContainerBloc
         return super.isEmpty();
     }
 
+    /**
+     * Returns the stack in the given slot.
+     */
     @Override
     public ItemStack getItem(int index) {
         this.unpackLootTable(null);
         return super.getItem(index);
     }
 
+    /**
+     * Removes up to a specified number of items from an inventory slot and returns them in a new stack.
+     */
     @Override
     public ItemStack removeItem(int index, int count) {
         this.unpackLootTable(null);
         return super.removeItem(index, count);
     }
 
+    /**
+     * Removes a stack from the given slot and returns it.
+     */
     @Override
     public ItemStack removeItemNoUpdate(int index) {
         this.unpackLootTable(null);
         return super.removeItemNoUpdate(index);
     }
 
+    /**
+     * Sets the given item stack to the specified slot in the inventory (can be crafting or armor sections).
+     */
     @Override
     public void setItem(int index, ItemStack stack) {
         this.unpackLootTable(null);
@@ -111,10 +123,10 @@ public abstract class RandomizableContainerBlockEntity extends BaseContainerBloc
     }
 
     @Override
-    public void removeComponentsFromTag(ValueOutput valueOutput) {
-        super.removeComponentsFromTag(valueOutput);
-        valueOutput.discard("LootTable");
-        valueOutput.discard("LootTableSeed");
+    public void removeComponentsFromTag(ValueOutput output) {
+        super.removeComponentsFromTag(output);
+        output.discard("LootTable");
+        output.discard("LootTableSeed");
     }
 }
 

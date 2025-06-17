@@ -18,29 +18,29 @@ public class ContainerHelper {
         return index >= 0 && index < stacks.size() ? stacks.set(index, ItemStack.EMPTY) : ItemStack.EMPTY;
     }
 
-    public static void saveAllItems(ValueOutput valueOutput, NonNullList<ItemStack> nonNullList) {
-        saveAllItems(valueOutput, nonNullList, true);
+    public static void saveAllItems(ValueOutput output, NonNullList<ItemStack> items) {
+        saveAllItems(output, items, true);
     }
 
-    public static void saveAllItems(ValueOutput valueOutput, NonNullList<ItemStack> nonNullList, boolean bl) {
-        ValueOutput.TypedOutputList<ItemStackWithSlot> typedOutputList = valueOutput.list("Items", ItemStackWithSlot.CODEC);
+    public static void saveAllItems(ValueOutput output, NonNullList<ItemStack> items, boolean allowEmpty) {
+        ValueOutput.TypedOutputList<ItemStackWithSlot> typedOutputList = output.list("Items", ItemStackWithSlot.CODEC);
 
-        for (int i = 0; i < nonNullList.size(); i++) {
-            ItemStack itemStack = nonNullList.get(i);
+        for (int i = 0; i < items.size(); i++) {
+            ItemStack itemStack = items.get(i);
             if (!itemStack.isEmpty()) {
                 typedOutputList.add(new ItemStackWithSlot(i, itemStack));
             }
         }
 
-        if (typedOutputList.isEmpty() && !bl) {
-            valueOutput.discard("Items");
+        if (typedOutputList.isEmpty() && !allowEmpty) {
+            output.discard("Items");
         }
     }
 
-    public static void loadAllItems(ValueInput valueInput, NonNullList<ItemStack> nonNullList) {
-        for (ItemStackWithSlot itemStackWithSlot : valueInput.listOrEmpty("Items", ItemStackWithSlot.CODEC)) {
-            if (itemStackWithSlot.isValidInContainer(nonNullList.size())) {
-                nonNullList.set(itemStackWithSlot.slot(), itemStackWithSlot.stack());
+    public static void loadAllItems(ValueInput input, NonNullList<ItemStack> items) {
+        for (ItemStackWithSlot itemStackWithSlot : input.listOrEmpty("Items", ItemStackWithSlot.CODEC)) {
+            if (itemStackWithSlot.isValidInContainer(items.size())) {
+                items.set(itemStackWithSlot.slot(), itemStackWithSlot.stack());
             }
         }
     }

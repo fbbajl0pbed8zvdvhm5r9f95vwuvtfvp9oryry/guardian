@@ -37,6 +37,9 @@ public abstract class CompositeLootItemCondition implements LootItemCondition {
         return this.composedPredicate.test(context);
     }
 
+    /**
+     * Validate that this object is used correctly according to the given ValidationContext.
+     */
     @Override
     public void validate(ValidationContext context) {
         LootItemCondition.super.validate(context);

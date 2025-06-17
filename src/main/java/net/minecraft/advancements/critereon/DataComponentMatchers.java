@@ -29,13 +29,13 @@ public record DataComponentMatchers(DataComponentExactPredicate exact, Map<DataC
         DataComponentMatchers::new
     );
 
-    public boolean test(DataComponentGetter dataComponentGetter) {
-        if (!this.exact.test(dataComponentGetter)) {
+    public boolean test(DataComponentGetter componentGetter) {
+        if (!this.exact.test(componentGetter)) {
             return false;
         }
 
         for (DataComponentPredicate dataComponentPredicate : this.partial.values()) {
-            if (!dataComponentPredicate.matches(dataComponentGetter)) {
+            if (!dataComponentPredicate.matches(componentGetter)) {
                 return false;
             }
         }

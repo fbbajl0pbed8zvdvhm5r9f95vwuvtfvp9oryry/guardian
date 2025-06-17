@@ -25,14 +25,14 @@ public class FocusableTextWidget extends MultiLineTextWidget {
         this(maxWidth, message, font, true, true, padding);
     }
 
-    public FocusableTextWidget(int i, Component component, Font font, boolean bl, boolean bl2, int j) {
-        super(component, font);
-        this.setMaxWidth(i);
+    public FocusableTextWidget(int maxWidth, Component message, Font font, boolean alwaysShowBorder, boolean fillBackground, int padding) {
+        super(message, font);
+        this.setMaxWidth(maxWidth);
         this.setCentered(true);
         this.active = true;
-        this.alwaysShowBorder = bl;
-        this.fillBackground = bl2;
-        this.padding = j;
+        this.alwaysShowBorder = alwaysShowBorder;
+        this.fillBackground = fillBackground;
+        this.padding = padding;
     }
 
     public void containWithin(int width) {

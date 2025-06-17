@@ -51,8 +51,8 @@ public class EntityAttachments {
         }
     }
 
-    public Vec3 getAverage(EntityAttachment entityAttachment) {
-        List<Vec3> list = this.attachments.get(entityAttachment);
+    public Vec3 getAverage(EntityAttachment attachment) {
+        List<Vec3> list = this.attachments.get(attachment);
         if (list != null && !list.isEmpty()) {
             Vec3 vec3 = Vec3.ZERO;
 
@@ -90,8 +90,8 @@ public class EntityAttachments {
             return this.attach(attachment, new Vec3(x, y, z));
         }
 
-        public EntityAttachments.Builder attach(EntityAttachment attachment, Vec3 poas) {
-            this.attachments.computeIfAbsent(attachment, entityAttachment -> new ArrayList<>(1)).add(poas);
+        public EntityAttachments.Builder attach(EntityAttachment attachment, Vec3 pos) {
+            this.attachments.computeIfAbsent(attachment, entityAttachment -> new ArrayList<>(1)).add(pos);
             return this;
         }
 

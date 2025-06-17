@@ -110,6 +110,15 @@ public class LanguageSelectScreen extends OptionsSubScreen {
                 );
             }
 
+            /**
+             * Called when a keyboard key is pressed within the GUI element.
+             * <p>
+             * @return {@code true} if the event is consumed, {@code false} otherwise.
+             * 
+             * @param keyCode the key code of the pressed key.
+             * @param scanCode the scan code of the pressed key.
+             * @param modifiers the keyboard modifiers.
+             */
             @Override
             public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
                 if (CommonInputs.selected(keyCode)) {
@@ -121,6 +130,15 @@ public class LanguageSelectScreen extends OptionsSubScreen {
                 }
             }
 
+            /**
+             * Called when a mouse button is clicked within the GUI element.
+             * <p>
+             * @return {@code true} if the event is consumed, {@code false} otherwise.
+             * 
+             * @param mouseX the X coordinate of the mouse.
+             * @param mouseY the Y coordinate of the mouse.
+             * @param button the button that was clicked.
+             */
             @Override
             public boolean mouseClicked(double mouseX, double mouseY, int button) {
                 this.select();

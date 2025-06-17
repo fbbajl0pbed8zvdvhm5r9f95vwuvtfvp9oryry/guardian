@@ -356,29 +356,29 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     public static final int TELEPORT_INTERPOLATION_THRESHOLD = 64;
     private static final ClientboundCommandsPacket.NodeBuilder<ClientSuggestionProvider> COMMAND_NODE_BUILDER = new ClientboundCommandsPacket.NodeBuilder<ClientSuggestionProvider>() {
         @Override
-        public ArgumentBuilder<ClientSuggestionProvider, ?> createLiteral(String string) {
-            return LiteralArgumentBuilder.literal(string);
+        public ArgumentBuilder<ClientSuggestionProvider, ?> createLiteral(String id) {
+            return LiteralArgumentBuilder.literal(id);
         }
 
         @Override
-        public ArgumentBuilder<ClientSuggestionProvider, ?> createArgument(
-            String string, ArgumentType<?> argumentType, @Nullable ResourceLocation resourceLocation
-        ) {
-            RequiredArgumentBuilder<ClientSuggestionProvider, ?> requiredArgumentBuilder = RequiredArgumentBuilder.argument(string, argumentType);
-            if (resourceLocation != null) {
-                requiredArgumentBuilder.suggests(SuggestionProviders.getProvider(resourceLocation));
+        public ArgumentBuilder<ClientSuggestionProvider, ?> createArgument(String id, ArgumentType<?> type, @Nullable ResourceLocation suggestionId) {
+            RequiredArgumentBuilder<ClientSuggestionProvider, ?> requiredArgumentBuilder = RequiredArgumentBuilder.argument(id, type);
+            if (suggestionId != null) {
+                requiredArgumentBuilder.suggests(SuggestionProviders.getProvider(suggestionId));
             }
 
             return requiredArgumentBuilder;
         }
 
         @Override
-        public ArgumentBuilder<ClientSuggestionProvider, ?> configure(ArgumentBuilder<ClientSuggestionProvider, ?> argumentBuilder, boolean bl, boolean bl2) {
-            if (bl) {
+        public ArgumentBuilder<ClientSuggestionProvider, ?> configure(
+            ArgumentBuilder<ClientSuggestionProvider, ?> argumentBuilder, boolean executable, boolean restricted
+        ) {
+            if (executable) {
                 argumentBuilder.executes(commandContext -> 0);
             }
 
-            if (bl2) {
+            if (restricted) {
                 argumentBuilder.requires(ClientSuggestionProvider::allowsRestrictedCommands);
             }
 
@@ -2564,9 +2564,9 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     }
 
     @Override
-    public void handleWaypoint(ClientboundTrackedWaypointPacket clientboundTrackedWaypointPacket) {
-        PacketUtils.ensureRunningOnSameThread(clientboundTrackedWaypointPacket, this, this.minecraft);
-        clientboundTrackedWaypointPacket.apply(this.waypointManager);
+    public void handleWaypoint(ClientboundTrackedWaypointPacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.minecraft);
+        packet.apply(this.waypointManager);
     }
 
     private void readSectionList(
@@ -2697,25 +2697,25 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         }
     }
 
-    public void sendUnattendedCommand(String string, @Nullable Screen screen) {
-        switch (this.verifyCommand(string)) {
+    public void sendUnattendedCommand(String command, @Nullable Screen previousScreen) {
+        switch (this.verifyCommand(command)) {
             case NO_ISSUES:
-                this.send(new ServerboundChatCommandPacket(string));
-                this.minecraft.setScreen(screen);
+                this.send(new ServerboundChatCommandPacket(command));
+                this.minecraft.setScreen(previousScreen);
                 break;
             case PARSE_ERRORS:
-                this.openCommandSendConfirmationWindow(string, "multiplayer.confirm_command.parse_errors", screen);
+                this.openCommandSendConfirmationWindow(command, "multiplayer.confirm_command.parse_errors", previousScreen);
                 break;
             case SIGNATURE_REQUIRED:
-                LOGGER.error("Not allowed to run command with signed argument from click event: '{}'", string);
+                LOGGER.error("Not allowed to run command with signed argument from click event: '{}'", command);
                 break;
             case PERMISSIONS_REQUIRED:
-                this.openCommandSendConfirmationWindow(string, "multiplayer.confirm_command.permissions_required", screen);
+                this.openCommandSendConfirmationWindow(command, "multiplayer.confirm_command.permissions_required", previousScreen);
         }
     }
 
-    private ClientPacketListener.CommandCheckResult verifyCommand(String string) {
-        ParseResults<ClientSuggestionProvider> parseResults = this.commands.parse(string, this.suggestionsProvider);
+    private ClientPacketListener.CommandCheckResult verifyCommand(String command) {
+        ParseResults<ClientSuggestionProvider> parseResults = this.commands.parse(command, this.suggestionsProvider);
         if (!isValidCommand(parseResults)) {
             return ClientPacketListener.CommandCheckResult.PARSE_ERRORS;
         }
@@ -2724,7 +2724,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
             return ClientPacketListener.CommandCheckResult.SIGNATURE_REQUIRED;
         }
 
-        ParseResults<ClientSuggestionProvider> parseResults2 = this.commands.parse(string, this.restrictedSuggestionsProvider);
+        ParseResults<ClientSuggestionProvider> parseResults2 = this.commands.parse(command, this.restrictedSuggestionsProvider);
         return !isValidCommand(parseResults2)
             ? ClientPacketListener.CommandCheckResult.PERMISSIONS_REQUIRED
             : ClientPacketListener.CommandCheckResult.NO_ISSUES;
@@ -2734,19 +2734,19 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         return !parseResults.getReader().canRead() && parseResults.getExceptions().isEmpty() && parseResults.getContext().getLastChild().getCommand() != null;
     }
 
-    private void openCommandSendConfirmationWindow(String string, String string2, @Nullable Screen screen) {
-        Screen screen2 = this.minecraft.screen;
+    private void openCommandSendConfirmationWindow(String command, String titleKey, @Nullable Screen previousScreen) {
+        Screen screen = this.minecraft.screen;
         this.minecraft.setScreen(new ConfirmScreen(bl -> {
             if (bl) {
-                this.send(new ServerboundChatCommandPacket(string));
+                this.send(new ServerboundChatCommandPacket(command));
             }
 
             if (bl) {
-                this.minecraft.setScreen(screen);
+                this.minecraft.setScreen(previousScreen);
             } else {
-                this.minecraft.setScreen(screen2);
+                this.minecraft.setScreen(screen);
             }
-        }, COMMAND_SEND_CONFIRM_TITLE, Component.translatable(string2, Component.literal(string).withStyle(ChatFormatting.YELLOW))));
+        }, COMMAND_SEND_CONFIRM_TITLE, Component.translatable(titleKey, Component.literal(command).withStyle(ChatFormatting.YELLOW))));
     }
 
     public void broadcastClientInformation(ClientInformation information) {
@@ -2801,23 +2801,23 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     protected DialogConnectionAccess createDialogAccess() {
         return new DialogConnectionAccess() {
             @Override
-            public void disconnect(Component component) {
-                ClientPacketListener.this.getConnection().disconnect(component);
+            public void disconnect(Component message) {
+                ClientPacketListener.this.getConnection().disconnect(message);
             }
 
             @Override
-            public void runCommand(String string, @Nullable Screen screen) {
-                ClientPacketListener.this.sendUnattendedCommand(string, screen);
+            public void runCommand(String command, @Nullable Screen previousScreen) {
+                ClientPacketListener.this.sendUnattendedCommand(command, previousScreen);
             }
 
             @Override
-            public void openDialog(Holder<Dialog> holder, @Nullable Screen screen) {
-                ClientPacketListener.this.showDialog(holder, this, screen);
+            public void openDialog(Holder<Dialog> dialog, @Nullable Screen previousScreen) {
+                ClientPacketListener.this.showDialog(dialog, this, previousScreen);
             }
 
             @Override
-            public void sendCustomAction(ResourceLocation resourceLocation, Optional<Tag> optional) {
-                ClientPacketListener.this.send(new ServerboundCustomClickActionPacket(resourceLocation, optional));
+            public void sendCustomAction(ResourceLocation id, Optional<Tag> payload) {
+                ClientPacketListener.this.send(new ServerboundCustomClickActionPacket(id, payload));
             }
 
             @Override

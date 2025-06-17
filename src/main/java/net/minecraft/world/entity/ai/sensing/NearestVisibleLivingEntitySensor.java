@@ -23,9 +23,9 @@ public abstract class NearestVisibleLivingEntitySensor extends Sensor<LivingEnti
         entity.getBrain().setMemory(this.getMemory(), this.getNearestEntity(level, entity));
     }
 
-    private Optional<LivingEntity> getNearestEntity(ServerLevel level, LivingEntity enttiy) {
-        return this.getVisibleEntities(enttiy)
-            .flatMap(nearestVisibleLivingEntities -> nearestVisibleLivingEntities.findClosest(target -> this.isMatchingEntity(level, enttiy, target)));
+    private Optional<LivingEntity> getNearestEntity(ServerLevel level, LivingEntity entity) {
+        return this.getVisibleEntities(entity)
+            .flatMap(nearestVisibleLivingEntities -> nearestVisibleLivingEntities.findClosest(target -> this.isMatchingEntity(level, entity, target)));
     }
 
     protected Optional<NearestVisibleLivingEntities> getVisibleEntities(LivingEntity entity) {

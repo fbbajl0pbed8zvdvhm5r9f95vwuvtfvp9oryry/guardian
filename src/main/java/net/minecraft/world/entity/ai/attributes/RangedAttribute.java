@@ -51,6 +51,8 @@ public class RangedAttribute extends Attribute {
     /**
      * Sanitizes the value of the attribute to fit within the expected parameter range of the attribute. In this case it will clamp the value between {@link minValue} and {@link maxValue}.
      * @return The clamped attribute value.
+     * 
+     * @param value The value of the attribute to sanitize.
      */
     @Override
     public double sanitizeValue(double value) {

@@ -50,8 +50,8 @@ public interface TestEnvironmentDefinition {
                 .apply(instance, TestEnvironmentDefinition.AllOf::new)
         );
 
-        public AllOf(TestEnvironmentDefinition... definitons) {
-            this(Arrays.stream(definitons).map(Holder::direct).toList());
+        public AllOf(TestEnvironmentDefinition... definitions) {
+            this(Arrays.stream(definitions).map(Holder::direct).toList());
         }
 
         @Override
@@ -61,7 +61,7 @@ public interface TestEnvironmentDefinition {
 
         @Override
         public void teardown(ServerLevel level) {
-            this.definitions.forEach(defintion -> defintion.value().teardown(level));
+            this.definitions.forEach(definition -> definition.value().teardown(level));
         }
 
         @Override

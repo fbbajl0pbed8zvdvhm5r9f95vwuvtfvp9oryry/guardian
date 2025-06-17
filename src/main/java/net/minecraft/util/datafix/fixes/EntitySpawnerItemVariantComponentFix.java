@@ -135,8 +135,8 @@ public class EntitySpawnerItemVariantComponentFix extends DataFix {
 
     @FunctionalInterface
     interface Fixer extends Function<Typed<?>, Typed<?>> {
-        default Typed<?> apply(Typed<?> typed) {
-            return typed.update(DSL.remainderFinder(), this::fixRemainder);
+        default Typed<?> apply(Typed<?> data) {
+            return data.update(DSL.remainderFinder(), this::fixRemainder);
         }
 
         default <T> Dynamic<T> fixRemainder(Dynamic<T> data) {

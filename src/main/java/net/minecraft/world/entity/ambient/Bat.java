@@ -225,15 +225,15 @@ public class Bat extends AmbientCreature {
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.entityData.set(DATA_ID_FLAGS, valueInput.getByteOr("BatFlags", (byte)0));
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.entityData.set(DATA_ID_FLAGS, input.getByteOr("BatFlags", (byte)0));
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putByte("BatFlags", this.entityData.get(DATA_ID_FLAGS));
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putByte("BatFlags", this.entityData.get(DATA_ID_FLAGS));
     }
 
     public static boolean checkBatSpawnRules(

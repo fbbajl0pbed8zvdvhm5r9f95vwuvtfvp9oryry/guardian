@@ -149,10 +149,10 @@ public enum ConversionType {
         }
     }
 
-    private static <T> void copyComponent(Mob mob, Mob mob2, DataComponentType<T> dataComponentType) {
-        T object = mob.get(dataComponentType);
+    private static <T> void copyComponent(Mob oldMob, Mob newMob, DataComponentType<T> component) {
+        T object = oldMob.get(component);
         if (object != null) {
-            mob2.setComponent(dataComponentType, object);
+            newMob.setComponent(component, object);
         }
     }
 }

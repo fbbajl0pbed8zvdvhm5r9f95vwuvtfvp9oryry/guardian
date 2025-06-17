@@ -83,6 +83,9 @@ public abstract class Raider extends PatrollingMonster {
         this.canJoinRaid = canJoinRaid;
     }
 
+    /**
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     */
     @Override
     public void aiStep() {
         if (this.level() instanceof ServerLevel serverLevel && this.isAlive()) {
@@ -185,22 +188,22 @@ public abstract class Raider extends PatrollingMonster {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putInt("Wave", this.wave);
-        valueOutput.putBoolean("CanJoinRaid", this.canJoinRaid);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("Wave", this.wave);
+        output.putBoolean("CanJoinRaid", this.canJoinRaid);
         if (this.raid != null && this.level() instanceof ServerLevel serverLevel) {
-            serverLevel.getRaids().getId(this.raid).ifPresent(i -> valueOutput.putInt("RaidId", i));
+            serverLevel.getRaids().getId(this.raid).ifPresent(i -> output.putInt("RaidId", i));
         }
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.wave = valueInput.getIntOr("Wave", 0);
-        this.canJoinRaid = valueInput.getBooleanOr("CanJoinRaid", false);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.wave = input.getIntOr("Wave", 0);
+        this.canJoinRaid = input.getBooleanOr("CanJoinRaid", false);
         if (this.level() instanceof ServerLevel serverLevel) {
-            valueInput.getInt("RaidId").ifPresent(integer -> {
+            input.getInt("RaidId").ifPresent(integer -> {
                 this.raid = serverLevel.getRaids().get(integer);
                 if (this.raid != null) {
                     this.raid.addWaveMob(serverLevel, this.wave, this, false);
@@ -404,6 +407,9 @@ public abstract class Raider extends PatrollingMonster {
             return false;
         }
 
+        /**
+         * @return whether the goal should continue executing
+         */
         @Override
         public boolean canContinueToUse() {
             if (this.pursuedBannerItemEntity == null || this.pathToBanner == null) {
@@ -438,11 +444,17 @@ public abstract class Raider extends PatrollingMonster {
             return raider != null && raider.isAlive();
         }
 
+        /**
+         * Called when the goal is about to start executing
+         */
         @Override
         public void start() {
             this.mob.getNavigation().moveTo(this.pathToBanner, 1.15F);
         }
 
+        /**
+         * Called when the goal stops executing, usually to reset the mob's state.
+         */
         @Override
         public void stop() {
             this.pathToBanner = null;

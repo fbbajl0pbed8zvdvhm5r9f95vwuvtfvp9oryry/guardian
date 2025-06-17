@@ -45,9 +45,9 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
     }
 
     @Override
-    protected void setOwner(@Nullable EntityReference<Entity> entityReference) {
+    protected void setOwner(@Nullable EntityReference<Entity> owner) {
         this.deregisterFromCurrentOwner();
-        super.setOwner(entityReference);
+        super.setOwner(owner);
         this.registerToCurrentOwner();
     }
 
@@ -72,15 +72,15 @@ public class ThrownEnderpearl extends ThrowableItemProjectile {
     }
 
     @Nullable
-    private static Entity findOwnerInAnyDimension(ServerLevel serverLevel, UUID uUID) {
-        Entity entity = serverLevel.getEntity(uUID);
+    private static Entity findOwnerInAnyDimension(ServerLevel level, UUID uuid) {
+        Entity entity = level.getEntity(uuid);
         if (entity != null) {
             return entity;
         }
 
-        for (ServerLevel serverLevel2 : serverLevel.getServer().getAllLevels()) {
-            if (serverLevel2 != serverLevel) {
-                entity = serverLevel2.getEntity(uUID);
+        for (ServerLevel serverLevel : level.getServer().getAllLevels()) {
+            if (serverLevel != level) {
+                entity = serverLevel.getEntity(uuid);
                 if (entity != null) {
                     return entity;
                 }

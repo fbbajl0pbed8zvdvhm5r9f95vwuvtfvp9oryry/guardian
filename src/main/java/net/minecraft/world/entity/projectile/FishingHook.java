@@ -442,11 +442,11 @@ public class FishingHook extends Projectile {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+    protected void addAdditionalSaveData(ValueOutput output) {
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
+    protected void readAdditionalSaveData(ValueInput input) {
     }
 
     public int retrieve(ItemStack stack) {
@@ -498,6 +498,9 @@ public class FishingHook extends Projectile {
         }
     }
 
+    /**
+     * Handles an entity event received from a {@link net.minecraft.network.protocol.game.ClientboundEntityEventPacket}.
+     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 31 && this.level().isClientSide && this.hookedIn instanceof Player player && player.isLocalPlayer()) {

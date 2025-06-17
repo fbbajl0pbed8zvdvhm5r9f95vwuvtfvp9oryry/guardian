@@ -431,6 +431,10 @@ public abstract class ChunkAccess implements BiomeManager.NoiseBiomeSource, Ligh
         return this.carverBiomeSettings;
     }
 
+    /**
+     * Gets the biome at the given quart positions.
+     * Note that the coordinates passed into this method are 1/4 the scale of block coordinates.
+     */
     @Override
     public Holder<Biome> getNoiseBiome(int x, int y, int z) {
         try {
@@ -486,8 +490,8 @@ public abstract class ChunkAccess implements BiomeManager.NoiseBiomeSource, Ligh
         return this.skyLightSources;
     }
 
-    public static ProblemReporter.PathElement problemPath(ChunkPos chunkPos) {
-        return new ChunkAccess.ChunkPathElement(chunkPos);
+    public static ProblemReporter.PathElement problemPath(ChunkPos pos) {
+        return new ChunkAccess.ChunkPathElement(pos);
     }
 
     public ProblemReporter.PathElement problemPath() {

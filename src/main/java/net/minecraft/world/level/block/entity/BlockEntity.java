@@ -93,19 +93,19 @@ public abstract class BlockEntity {
         return this.level != null;
     }
 
-    protected void loadAdditional(ValueInput valueInput) {
+    protected void loadAdditional(ValueInput input) {
     }
 
-    public final void loadWithComponents(ValueInput valueInput) {
-        this.loadAdditional(valueInput);
-        this.components = valueInput.read("components", DataComponentMap.CODEC).orElse(DataComponentMap.EMPTY);
+    public final void loadWithComponents(ValueInput input) {
+        this.loadAdditional(input);
+        this.components = input.read("components", DataComponentMap.CODEC).orElse(DataComponentMap.EMPTY);
     }
 
-    public final void loadCustomOnly(ValueInput valueInput) {
-        this.loadAdditional(valueInput);
+    public final void loadCustomOnly(ValueInput input) {
+        this.loadAdditional(input);
     }
 
-    protected void saveAdditional(ValueOutput valueOutput) {
+    protected void saveAdditional(ValueOutput output) {
     }
 
     public final CompoundTag saveWithFullMetadata(HolderLookup.Provider registries) {
@@ -116,14 +116,14 @@ public abstract class BlockEntity {
         }
     }
 
-    public void saveWithFullMetadata(ValueOutput valueOutput) {
-        this.saveWithoutMetadata(valueOutput);
-        this.saveMetadata(valueOutput);
+    public void saveWithFullMetadata(ValueOutput output) {
+        this.saveWithoutMetadata(output);
+        this.saveMetadata(output);
     }
 
-    public void saveWithId(ValueOutput valueOutput) {
-        this.saveWithoutMetadata(valueOutput);
-        this.saveId(valueOutput);
+    public void saveWithId(ValueOutput output) {
+        this.saveWithoutMetadata(output);
+        this.saveId(output);
     }
 
     public final CompoundTag saveWithoutMetadata(HolderLookup.Provider registries) {
@@ -134,9 +134,9 @@ public abstract class BlockEntity {
         }
     }
 
-    public void saveWithoutMetadata(ValueOutput valueOutput) {
-        this.saveAdditional(valueOutput);
-        valueOutput.store("components", DataComponentMap.CODEC, this.components);
+    public void saveWithoutMetadata(ValueOutput output) {
+        this.saveAdditional(output);
+        output.store("components", DataComponentMap.CODEC, this.components);
     }
 
     public final CompoundTag saveCustomOnly(HolderLookup.Provider registries) {
@@ -147,23 +147,23 @@ public abstract class BlockEntity {
         }
     }
 
-    public void saveCustomOnly(ValueOutput valueOutput) {
-        this.saveAdditional(valueOutput);
+    public void saveCustomOnly(ValueOutput output) {
+        this.saveAdditional(output);
     }
 
-    private void saveId(ValueOutput valueOutput) {
-        addEntityType(valueOutput, this.getType());
+    private void saveId(ValueOutput output) {
+        addEntityType(output, this.getType());
     }
 
-    public static void addEntityType(ValueOutput valueOutput, BlockEntityType<?> blockEntityType) {
-        valueOutput.store("id", TYPE_CODEC, blockEntityType);
+    public static void addEntityType(ValueOutput output, BlockEntityType<?> entityType) {
+        output.store("id", TYPE_CODEC, entityType);
     }
 
-    private void saveMetadata(ValueOutput valueOutput) {
-        this.saveId(valueOutput);
-        valueOutput.putInt("x", this.worldPosition.getX());
-        valueOutput.putInt("y", this.worldPosition.getY());
-        valueOutput.putInt("z", this.worldPosition.getZ());
+    private void saveMetadata(ValueOutput output) {
+        this.saveId(output);
+        output.putInt("x", this.worldPosition.getX());
+        output.putInt("y", this.worldPosition.getY());
+        output.putInt("z", this.worldPosition.getZ());
     }
 
     @Nullable
@@ -308,7 +308,7 @@ public abstract class BlockEntity {
     }
 
     @Deprecated
-    public void removeComponentsFromTag(ValueOutput valueOutput) {
+    public void removeComponentsFromTag(ValueOutput output) {
     }
 
     public final DataComponentMap collectComponents() {
@@ -327,8 +327,8 @@ public abstract class BlockEntity {
     }
 
     @Nullable
-    public static Component parseCustomNameSafe(ValueInput valueInput, String string) {
-        return valueInput.read(string, ComponentSerialization.CODEC).orElse(null);
+    public static Component parseCustomNameSafe(ValueInput input, String customName) {
+        return input.read(customName, ComponentSerialization.CODEC).orElse(null);
     }
 
     public ProblemReporter.PathElement problemPath() {

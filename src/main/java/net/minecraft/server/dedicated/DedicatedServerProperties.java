@@ -200,8 +200,8 @@ public class DedicatedServerProperties extends Settings<DedicatedServerPropertie
         return Optional.of(new MinecraftServer.ServerResourcePackInfo(uUID, url, string, isRequired, component));
     }
 
-    private static DataPackConfig getDatapackConfig(String initalEnabledPacks, String initialDisabledPacks) {
-        List<String> list = COMMA_SPLITTER.splitToList(initalEnabledPacks);
+    private static DataPackConfig getDatapackConfig(String initialEnabledPacks, String initialDisabledPacks) {
+        List<String> list = COMMA_SPLITTER.splitToList(initialEnabledPacks);
         List<String> list2 = COMMA_SPLITTER.splitToList(initialDisabledPacks);
         return new DataPackConfig(list, list2);
     }

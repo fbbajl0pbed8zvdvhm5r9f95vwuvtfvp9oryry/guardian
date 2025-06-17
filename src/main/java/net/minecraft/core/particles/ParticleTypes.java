@@ -161,11 +161,11 @@ public class ParticleTypes {
 
     private static <T extends ParticleOptions> ParticleType<T> register(
         String name,
-        boolean overrideLimitter,
+        boolean overrideLimiter,
         final Function<ParticleType<T>, MapCodec<T>> codecGetter,
         final Function<ParticleType<T>, StreamCodec<? super RegistryFriendlyByteBuf, T>> streamCodecGetter
     ) {
-        return Registry.register(BuiltInRegistries.PARTICLE_TYPE, name, new ParticleType<T>(overrideLimitter) {
+        return Registry.register(BuiltInRegistries.PARTICLE_TYPE, name, new ParticleType<T>(overrideLimiter) {
             @Override
             public MapCodec<T> codec() {
                 return codecGetter.apply(this);

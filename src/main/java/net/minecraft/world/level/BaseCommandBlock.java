@@ -65,35 +65,35 @@ public abstract class BaseCommandBlock implements CommandSource {
         return this.lastOutput == null ? CommonComponents.EMPTY : this.lastOutput;
     }
 
-    public void save(ValueOutput valueOutput) {
-        valueOutput.putString("Command", this.command);
-        valueOutput.putInt("SuccessCount", this.successCount);
-        valueOutput.storeNullable("CustomName", ComponentSerialization.CODEC, this.customName);
-        valueOutput.putBoolean("TrackOutput", this.trackOutput);
+    public void save(ValueOutput output) {
+        output.putString("Command", this.command);
+        output.putInt("SuccessCount", this.successCount);
+        output.storeNullable("CustomName", ComponentSerialization.CODEC, this.customName);
+        output.putBoolean("TrackOutput", this.trackOutput);
         if (this.trackOutput) {
-            valueOutput.storeNullable("LastOutput", ComponentSerialization.CODEC, this.lastOutput);
+            output.storeNullable("LastOutput", ComponentSerialization.CODEC, this.lastOutput);
         }
 
-        valueOutput.putBoolean("UpdateLastExecution", this.updateLastExecution);
+        output.putBoolean("UpdateLastExecution", this.updateLastExecution);
         if (this.updateLastExecution && this.lastExecution != -1L) {
-            valueOutput.putLong("LastExecution", this.lastExecution);
+            output.putLong("LastExecution", this.lastExecution);
         }
     }
 
-    public void load(ValueInput valueInput) {
-        this.command = valueInput.getStringOr("Command", "");
-        this.successCount = valueInput.getIntOr("SuccessCount", 0);
-        this.setCustomName(BlockEntity.parseCustomNameSafe(valueInput, "CustomName"));
-        this.trackOutput = valueInput.getBooleanOr("TrackOutput", true);
+    public void load(ValueInput input) {
+        this.command = input.getStringOr("Command", "");
+        this.successCount = input.getIntOr("SuccessCount", 0);
+        this.setCustomName(BlockEntity.parseCustomNameSafe(input, "CustomName"));
+        this.trackOutput = input.getBooleanOr("TrackOutput", true);
         if (this.trackOutput) {
-            this.lastOutput = BlockEntity.parseCustomNameSafe(valueInput, "LastOutput");
+            this.lastOutput = BlockEntity.parseCustomNameSafe(input, "LastOutput");
         } else {
             this.lastOutput = null;
         }
 
-        this.updateLastExecution = valueInput.getBooleanOr("UpdateLastExecution", true);
+        this.updateLastExecution = input.getBooleanOr("UpdateLastExecution", true);
         if (this.updateLastExecution) {
-            this.lastExecution = valueInput.getLongOr("LastExecution", -1L);
+            this.lastExecution = input.getLongOr("LastExecution", -1L);
         } else {
             this.lastExecution = -1L;
         }

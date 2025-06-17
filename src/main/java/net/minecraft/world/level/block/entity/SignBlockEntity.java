@@ -46,8 +46,8 @@ public class SignBlockEntity extends BlockEntity {
         this(BlockEntityType.SIGN, pos, blockState);
     }
 
-    public SignBlockEntity(BlockEntityType blockEntityType, BlockPos blockPos, BlockState blockState) {
-        super(blockEntityType, blockPos, blockState);
+    public SignBlockEntity(BlockEntityType type, BlockPos pos, BlockState blockState) {
+        super(type, pos, blockState);
         this.frontText = this.createDefaultSignText();
         this.backText = this.createDefaultSignText();
     }
@@ -90,19 +90,19 @@ public class SignBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
-        valueOutput.store("front_text", SignText.DIRECT_CODEC, this.frontText);
-        valueOutput.store("back_text", SignText.DIRECT_CODEC, this.backText);
-        valueOutput.putBoolean("is_waxed", this.isWaxed);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.store("front_text", SignText.DIRECT_CODEC, this.frontText);
+        output.store("back_text", SignText.DIRECT_CODEC, this.backText);
+        output.putBoolean("is_waxed", this.isWaxed);
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
-        this.frontText = valueInput.read("front_text", SignText.DIRECT_CODEC).map(this::loadLines).orElseGet(SignText::new);
-        this.backText = valueInput.read("back_text", SignText.DIRECT_CODEC).map(this::loadLines).orElseGet(SignText::new);
-        this.isWaxed = valueInput.getBooleanOr("is_waxed", false);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        this.frontText = input.read("front_text", SignText.DIRECT_CODEC).map(this::loadLines).orElseGet(SignText::new);
+        this.backText = input.read("back_text", SignText.DIRECT_CODEC).map(this::loadLines).orElseGet(SignText::new);
+        this.isWaxed = input.getBooleanOr("is_waxed", false);
     }
 
     private SignText loadLines(SignText text) {
@@ -185,39 +185,37 @@ public class SignBlockEntity extends BlockEntity {
         return this.isWaxed() && this.getText(isFrontText).hasAnyClickCommands(player);
     }
 
-    public boolean executeClickCommandsIfPresent(ServerLevel serverLevel, Player player, BlockPos blockPos, boolean bl) {
-        boolean bl2 = false;
+    public boolean executeClickCommandsIfPresent(ServerLevel level, Player player, BlockPos pos, boolean isFrontText) {
+        boolean bl = false;
 
-        for (Component component : this.getText(bl).getMessages(player.isTextFilteringEnabled())) {
+        for (Component component : this.getText(isFrontText).getMessages(player.isTextFilteringEnabled())) {
             Style style = component.getStyle();
             ClickEvent clickEvent = style.getClickEvent();
             switch (clickEvent) {
                 case ClickEvent.RunCommand runCommand:
-                    serverLevel.getServer().getCommands().performPrefixedCommand(createCommandSourceStack(player, serverLevel, blockPos), runCommand.command());
-                    bl2 = true;
+                    level.getServer().getCommands().performPrefixedCommand(createCommandSourceStack(player, level, pos), runCommand.command());
+                    bl = true;
                     break;
                 case ClickEvent.ShowDialog showDialog:
                     player.openDialog(showDialog.dialog());
-                    bl2 = true;
+                    bl = true;
                     break;
                 case ClickEvent.Custom custom:
-                    serverLevel.getServer().handleCustomClickAction(custom.id(), custom.payload());
-                    bl2 = true;
+                    level.getServer().handleCustomClickAction(custom.id(), custom.payload());
+                    bl = true;
                     break;
                 case null:
                 default:
             }
         }
 
-        return bl2;
+        return bl;
     }
 
-    private static CommandSourceStack createCommandSourceStack(@Nullable Player player, ServerLevel serverLevel, BlockPos blockPos) {
+    private static CommandSourceStack createCommandSourceStack(@Nullable Player player, ServerLevel level, BlockPos pos) {
         String string = player == null ? "Sign" : player.getName().getString();
         Component component = player == null ? Component.literal("Sign") : player.getDisplayName();
-        return new CommandSourceStack(
-            CommandSource.NULL, Vec3.atCenterOf(blockPos), Vec2.ZERO, serverLevel, 2, string, component, serverLevel.getServer(), player
-        );
+        return new CommandSourceStack(CommandSource.NULL, Vec3.atCenterOf(pos), Vec2.ZERO, level, 2, string, component, level.getServer(), player);
     }
 
     public ClientboundBlockEntityDataPacket getUpdatePacket() {

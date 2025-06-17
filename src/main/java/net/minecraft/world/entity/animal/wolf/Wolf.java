@@ -227,25 +227,25 @@ public class Wolf extends TamableAnimal implements NeutralMob {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.store("CollarColor", DyeColor.LEGACY_ID_CODEC, this.getCollarColor());
-        VariantUtils.writeVariant(valueOutput, this.getVariant());
-        this.addPersistentAngerSaveData(valueOutput);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.store("CollarColor", DyeColor.LEGACY_ID_CODEC, this.getCollarColor());
+        VariantUtils.writeVariant(output, this.getVariant());
+        this.addPersistentAngerSaveData(output);
         this.getSoundVariant()
             .unwrapKey()
             .ifPresent(
-                resourceKey -> valueOutput.store("sound_variant", ResourceKey.codec(Registries.WOLF_SOUND_VARIANT), (ResourceKey<WolfSoundVariant>)resourceKey)
+                resourceKey -> output.store("sound_variant", ResourceKey.codec(Registries.WOLF_SOUND_VARIANT), (ResourceKey<WolfSoundVariant>)resourceKey)
             );
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        VariantUtils.readVariant(valueInput, Registries.WOLF_VARIANT).ifPresent(this::setVariant);
-        this.setCollarColor(valueInput.read("CollarColor", DyeColor.LEGACY_ID_CODEC).orElse(DEFAULT_COLLAR_COLOR));
-        this.readPersistentAngerSaveData(this.level(), valueInput);
-        valueInput.read("sound_variant", ResourceKey.codec(Registries.WOLF_SOUND_VARIANT))
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        VariantUtils.readVariant(input, Registries.WOLF_VARIANT).ifPresent(this::setVariant);
+        this.setCollarColor(input.read("CollarColor", DyeColor.LEGACY_ID_CODEC).orElse(DEFAULT_COLLAR_COLOR));
+        this.readPersistentAngerSaveData(this.level(), input);
+        input.read("sound_variant", ResourceKey.codec(Registries.WOLF_SOUND_VARIANT))
             .flatMap(resourceKey -> this.registryAccess().lookupOrThrow(Registries.WOLF_SOUND_VARIANT).get((ResourceKey<WolfSoundVariant>)resourceKey))
             .ifPresent(this::setSoundVariant);
     }
@@ -294,11 +294,17 @@ public class Wolf extends TamableAnimal implements NeutralMob {
         return this.getSoundVariant().value().deathSound().value();
     }
 
+    /**
+     * Returns the volume for the sounds this mob makes.
+     */
     @Override
     protected float getSoundVolume() {
         return 0.4F;
     }
 
+    /**
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     */
     @Override
     public void aiStep() {
         super.aiStep();
@@ -314,6 +320,9 @@ public class Wolf extends TamableAnimal implements NeutralMob {
         }
     }
 
+    /**
+     * Called to update the entity's position/logic.
+     */
     @Override
     public void tick() {
         super.tick();
@@ -367,6 +376,9 @@ public class Wolf extends TamableAnimal implements NeutralMob {
         this.shakeAnimO = 0.0F;
     }
 
+    /**
+     * Called when the mob's health reaches 0.
+     */
     @Override
     public void die(DamageSource cause) {
         this.isWet = false;
@@ -388,6 +400,9 @@ public class Wolf extends TamableAnimal implements NeutralMob {
         return Mth.lerp(partialTick, this.interestedAngleO, this.interestedAngle) * 0.15F * (float) Math.PI;
     }
 
+    /**
+     * The speed it takes to move the entity's head rotation through the faceEntity method.
+     */
     @Override
     public int getMaxHeadXRot() {
         return this.isInSittingPose() ? 20 : super.getMaxHeadXRot();
@@ -525,6 +540,9 @@ public class Wolf extends TamableAnimal implements NeutralMob {
         }
     }
 
+    /**
+     * Handler for {@link World#setEntityState}
+     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 8) {
@@ -550,11 +568,17 @@ public class Wolf extends TamableAnimal implements NeutralMob {
         }
     }
 
+    /**
+     * Checks if the parameter is an item which this animal can be fed to breed it (wheat, carrots or seeds depending on the animal type)
+     */
     @Override
     public boolean isFood(ItemStack stack) {
         return stack.is(ItemTags.WOLF_FOOD);
     }
 
+    /**
+     * Will return how many at most can spawn in a chunk at once.
+     */
     @Override
     public int getMaxSpawnClusterSize() {
         return 8;
@@ -595,9 +619,9 @@ public class Wolf extends TamableAnimal implements NeutralMob {
     }
 
     @Nullable
-    public Wolf getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        Wolf wolf = EntityType.WOLF.create(serverLevel, EntitySpawnReason.BREEDING);
-        if (wolf != null && ageableMob instanceof Wolf wolf2) {
+    public Wolf getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
+        Wolf wolf = EntityType.WOLF.create(level, EntitySpawnReason.BREEDING);
+        if (wolf != null && otherParent instanceof Wolf wolf2) {
             if (this.random.nextBoolean()) {
                 wolf.setVariant(this.getVariant());
             } else {
@@ -609,7 +633,7 @@ public class Wolf extends TamableAnimal implements NeutralMob {
                 wolf.setTame(true, true);
                 DyeColor dyeColor = this.getCollarColor();
                 DyeColor dyeColor2 = wolf2.getCollarColor();
-                wolf.setCollarColor(DyeColor.getMixedColor(serverLevel, dyeColor, dyeColor2));
+                wolf.setCollarColor(DyeColor.getMixedColor(level, dyeColor, dyeColor2));
             }
 
             wolf.setSoundVariant(WolfSoundVariants.pickRandomSoundVariant(this.registryAccess(), this.random));
@@ -622,6 +646,9 @@ public class Wolf extends TamableAnimal implements NeutralMob {
         this.entityData.set(DATA_INTERESTED_ID, isInterested);
     }
 
+    /**
+     * Returns {@code true} if the mob is currently able to mate with the specified mob.
+     */
     @Override
     public boolean canMate(Animal otherAnimal) {
         if (otherAnimal == this) {
@@ -682,6 +709,9 @@ public class Wolf extends TamableAnimal implements NeutralMob {
             this.wolf = wolf;
         }
 
+        /**
+         * Returns whether execution should begin. You can also read and cache any state necessary for execution in this method as well.
+         */
         @Override
         public boolean canUse() {
             return super.canUse() && this.toAvoid instanceof Llama ? !this.wolf.isTame() && this.avoidLlama((Llama)this.toAvoid) : false;
@@ -691,12 +721,18 @@ public class Wolf extends TamableAnimal implements NeutralMob {
             return llama.getStrength() >= Wolf.this.random.nextInt(5);
         }
 
+        /**
+         * Execute a one shot task or start executing a continuous task
+         */
         @Override
         public void start() {
             Wolf.this.setTarget(null);
             super.start();
         }
 
+        /**
+         * Keep ticking a continuous task that has already been started
+         */
         @Override
         public void tick() {
             Wolf.this.setTarget(null);

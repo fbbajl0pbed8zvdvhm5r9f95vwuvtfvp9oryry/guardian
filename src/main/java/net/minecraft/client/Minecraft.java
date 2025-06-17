@@ -717,16 +717,16 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         return runnable;
     }
 
-    private boolean addInitialScreens(List<Function<Runnable, Screen>> list) {
+    private boolean addInitialScreens(List<Function<Runnable, Screen>> output) {
         boolean bl = false;
         if (this.options.onboardAccessibility) {
-            list.add(runnable -> new AccessibilityOnboardingScreen(this.options, runnable));
+            output.add(runnable -> new AccessibilityOnboardingScreen(this.options, runnable));
             bl = true;
         }
 
         BanDetails banDetails = this.multiplayerBan();
         if (banDetails != null) {
-            list.add(runnable -> BanNoticeScreens.create(blx -> {
+            output.add(runnable -> BanNoticeScreens.create(blx -> {
                 if (blx) {
                     Util.getPlatform().openUri(CommonLinks.SUSPENSION_HELP);
                 }
@@ -740,11 +740,11 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             GameProfile gameProfile = profileResult.profile();
             Set<ProfileActionType> set = profileResult.actions();
             if (set.contains(ProfileActionType.FORCED_NAME_CHANGE)) {
-                list.add(runnable -> BanNoticeScreens.createNameBan(gameProfile.getName(), runnable));
+                output.add(runnable -> BanNoticeScreens.createNameBan(gameProfile.getName(), runnable));
             }
 
             if (set.contains(ProfileActionType.USING_BANNED_SKIN)) {
-                list.add(BanNoticeScreens::createSkinBan);
+                output.add(BanNoticeScreens::createSkinBan);
             }
         }
 
@@ -1305,7 +1305,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
             && (this.screen != null && this.screen.isPauseScreen() || this.overlay != null && this.overlay.isPauseScreen())
             && !this.singleplayerServer.isPublished();
         if (!bl3 && this.pause) {
-            this.soundManager.pauseAllExcept(SoundSource.MUSIC);
+            this.soundManager.pauseAllExcept(SoundSource.MUSIC, SoundSource.UI);
         }
 
         this.deltaTracker.updatePauseState(this.pause);
@@ -1554,7 +1554,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
     }
 
     /**
-     * Displays the ingame menu
+     * Displays the in-game menu
      */
     public void pauseGame(boolean pauseOnly) {
         if (this.screen == null) {
@@ -2507,33 +2507,29 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         Music music = Optionull.map(this.screen, Screen::getBackgroundMusic);
         if (music != null) {
             return new MusicInfo(music);
-        }
-
-        if (this.player != null) {
+        } else if (this.player == null) {
+            return new MusicInfo(Musics.MENU);
+        } else {
             Level level = this.player.level();
             if (level.dimension() == Level.END) {
                 return this.gui.getBossOverlay().shouldPlayMusic() ? new MusicInfo(Musics.END_BOSS) : new MusicInfo(Musics.END);
-            }
-
-            Holder<Biome> holder = level.getBiome(this.player.blockPosition());
-            float f = holder.value().getBackgroundMusicVolume();
-            if (!this.musicManager.isPlayingMusic(Musics.UNDER_WATER) && (!this.player.isUnderWater() || !holder.is(BiomeTags.PLAYS_UNDERWATER_MUSIC))) {
-                if (level.dimension() != Level.NETHER && this.player.getAbilities().instabuild && this.player.getAbilities().mayfly) {
-                    return new MusicInfo(Musics.CREATIVE, f);
-                } else {
-                    Optional<WeightedList<Music>> optional = holder.value().getBackgroundMusic();
-                    if (optional.isPresent()) {
-                        Optional<Music> optional2 = optional.get().getRandom(level.random);
-                        return new MusicInfo(optional2.orElse(null), f);
-                    } else {
-                        return new MusicInfo(Musics.GAME, f);
-                    }
-                }
             } else {
-                return new MusicInfo(Musics.UNDER_WATER, f);
+                Holder<Biome> holder = level.getBiome(this.player.blockPosition());
+                Biome biome = holder.value();
+                float f = biome.getBackgroundMusicVolume();
+                Optional<WeightedList<Music>> optional = biome.getBackgroundMusic();
+                if (optional.isPresent()) {
+                    Optional<Music> optional2 = optional.get().getRandom(level.random);
+                    return new MusicInfo(optional2.orElse(null), f);
+                } else if (!this.musicManager.isPlayingMusic(Musics.UNDER_WATER)
+                    && (!this.player.isUnderWater() || !holder.is(BiomeTags.PLAYS_UNDERWATER_MUSIC))) {
+                    return level.dimension() != Level.NETHER && this.player.getAbilities().instabuild && this.player.getAbilities().mayfly
+                        ? new MusicInfo(Musics.CREATIVE, f)
+                        : new MusicInfo(Musics.GAME, f);
+                } else {
+                    return new MusicInfo(Musics.UNDER_WATER, f);
+                }
             }
-        } else {
-            return new MusicInfo(Musics.MENU);
         }
     }
 
@@ -2662,7 +2658,7 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
         this.windowActive = focused;
     }
 
-    public Component grabPanoramixScreenshot(File file) {
+    public Component grabPanoramixScreenshot(File gameDirectory) {
         int i = 4;
         int j = 4096;
         int k = 4096;
@@ -2718,12 +2714,12 @@ public class Minecraft extends ReentrantBlockableEventLoop<Runnable> implements 
                 } catch (InterruptedException var18) {
                 }
 
-                Screenshot.grab(file, "panorama_" + o + ".png", renderTarget, 4, component -> {});
+                Screenshot.grab(gameDirectory, "panorama_" + o + ".png", renderTarget, 4, component -> {});
             }
 
-            Component component = Component.literal(file.getName())
+            Component component = Component.literal(gameDirectory.getName())
                 .withStyle(ChatFormatting.UNDERLINE)
-                .withStyle(style -> style.withClickEvent(new ClickEvent.OpenFile(file.getAbsoluteFile())));
+                .withStyle(style -> style.withClickEvent(new ClickEvent.OpenFile(gameDirectory.getAbsoluteFile())));
             return Component.translatable("screenshot.success", component);
         } catch (Exception exception) {
             LOGGER.error("Couldn't save image", exception);

@@ -65,28 +65,28 @@ public class ShulkerBullet extends Projectile {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
         if (this.finalTarget != null) {
-            valueOutput.store("Target", UUIDUtil.CODEC, this.finalTarget.getUUID());
+            output.store("Target", UUIDUtil.CODEC, this.finalTarget.getUUID());
         }
 
-        valueOutput.storeNullable("Dir", Direction.LEGACY_ID_CODEC, this.currentMoveDirection);
-        valueOutput.putInt("Steps", this.flightSteps);
-        valueOutput.putDouble("TXD", this.targetDeltaX);
-        valueOutput.putDouble("TYD", this.targetDeltaY);
-        valueOutput.putDouble("TZD", this.targetDeltaZ);
+        output.storeNullable("Dir", Direction.LEGACY_ID_CODEC, this.currentMoveDirection);
+        output.putInt("Steps", this.flightSteps);
+        output.putDouble("TXD", this.targetDeltaX);
+        output.putDouble("TYD", this.targetDeltaY);
+        output.putDouble("TZD", this.targetDeltaZ);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.flightSteps = valueInput.getIntOr("Steps", 0);
-        this.targetDeltaX = valueInput.getDoubleOr("TXD", 0.0);
-        this.targetDeltaY = valueInput.getDoubleOr("TYD", 0.0);
-        this.targetDeltaZ = valueInput.getDoubleOr("TZD", 0.0);
-        this.currentMoveDirection = valueInput.read("Dir", Direction.LEGACY_ID_CODEC).orElse(null);
-        this.finalTarget = EntityReference.read(valueInput, "Target");
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.flightSteps = input.getIntOr("Steps", 0);
+        this.targetDeltaX = input.getDoubleOr("TXD", 0.0);
+        this.targetDeltaY = input.getDoubleOr("TYD", 0.0);
+        this.targetDeltaZ = input.getDoubleOr("TZD", 0.0);
+        this.currentMoveDirection = input.read("Dir", Direction.LEGACY_ID_CODEC).orElse(null);
+        this.finalTarget = EntityReference.read(input, "Target");
     }
 
     @Override
@@ -102,14 +102,14 @@ public class ShulkerBullet extends Projectile {
         this.currentMoveDirection = direction;
     }
 
-    private void selectNextMoveDirection(@Nullable Direction.Axis axis, @Nullable Entity entity) {
+    private void selectNextMoveDirection(@Nullable Direction.Axis axis, @Nullable Entity target) {
         double d = 0.5;
         BlockPos blockPos;
-        if (entity == null) {
+        if (target == null) {
             blockPos = this.blockPosition().below();
         } else {
-            d = entity.getBbHeight() * 0.5;
-            blockPos = BlockPos.containing(entity.getX(), entity.getY() + d, entity.getZ());
+            d = target.getBbHeight() * 0.5;
+            blockPos = BlockPos.containing(target.getX(), target.getY() + d, target.getZ());
         }
 
         double e = blockPos.getX() + 0.5;

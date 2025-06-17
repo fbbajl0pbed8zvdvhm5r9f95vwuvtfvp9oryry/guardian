@@ -64,13 +64,13 @@ public class GameModeCommand {
         return i;
     }
 
-    public static void setGameMode(ServerPlayer serverPlayer, GameType gameType) {
-        setGameMode(serverPlayer.createCommandSourceStack(), serverPlayer, gameType);
+    public static void setGameMode(ServerPlayer player, GameType gameMode) {
+        setGameMode(player.createCommandSourceStack(), player, gameMode);
     }
 
-    private static boolean setGameMode(CommandSourceStack commandSourceStack, ServerPlayer serverPlayer, GameType gameType) {
-        if (serverPlayer.setGameMode(gameType)) {
-            logGamemodeChange(commandSourceStack, serverPlayer, gameType);
+    private static boolean setGameMode(CommandSourceStack source, ServerPlayer player, GameType gameMode) {
+        if (player.setGameMode(gameMode)) {
+            logGamemodeChange(source, player, gameMode);
             return true;
         } else {
             return false;

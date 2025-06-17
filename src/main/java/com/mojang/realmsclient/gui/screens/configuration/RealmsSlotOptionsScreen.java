@@ -47,21 +47,21 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
     private boolean forceGameMode;
     RealmsSlotOptionsScreen.SettingsSlider spawnProtectionButton;
 
-    public RealmsSlotOptionsScreen(RealmsConfigureWorldScreen realmsConfigureWorldScreen, RealmsSlot realmsSlot, RealmsServer.WorldType worldType, int i) {
+    public RealmsSlotOptionsScreen(RealmsConfigureWorldScreen parentScreen, RealmsSlot slot, RealmsServer.WorldType worldType, int slotIndex) {
         super(Component.translatable("mco.configure.world.buttons.options"));
-        this.parentScreen = realmsConfigureWorldScreen;
-        this.slot = realmsSlot;
+        this.parentScreen = parentScreen;
+        this.slot = slot;
         this.worldType = worldType;
-        this.difficulty = findByIndex(DIFFICULTIES, realmsSlot.options.difficulty, 2);
-        this.gameMode = findByIndex(GAME_MODES, realmsSlot.options.gameMode, 0);
-        this.defaultSlotName = realmsSlot.options.getDefaultSlotName(i);
-        this.setWorldName(realmsSlot.options.getSlotName(i));
+        this.difficulty = findByIndex(DIFFICULTIES, slot.options.difficulty, 2);
+        this.gameMode = findByIndex(GAME_MODES, slot.options.gameMode, 0);
+        this.defaultSlotName = slot.options.getDefaultSlotName(slotIndex);
+        this.setWorldName(slot.options.getSlotName(slotIndex));
         if (worldType == RealmsServer.WorldType.NORMAL) {
-            this.pvp = realmsSlot.options.pvp;
-            this.spawnProtection = realmsSlot.options.spawnProtection;
-            this.forceGameMode = realmsSlot.options.forceGameMode;
-            this.spawnMonsters = realmsSlot.options.spawnMonsters;
-            this.commandBlocks = realmsSlot.options.commandBlocks;
+            this.pvp = slot.options.pvp;
+            this.spawnProtection = slot.options.spawnProtection;
+            this.forceGameMode = slot.options.forceGameMode;
+            this.spawnMonsters = slot.options.spawnMonsters;
+            this.commandBlocks = slot.options.commandBlocks;
         } else {
             this.pvp = true;
             this.spawnProtection = 0;
@@ -76,17 +76,17 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
         this.minecraft.setScreen(this.parentScreen);
     }
 
-    private static <T> T findByIndex(List<T> list, int i, int j) {
+    private static <T> T findByIndex(List<T> values, int index, int defaultIndex) {
         try {
-            return list.get(i);
+            return values.get(index);
         } catch (IndexOutOfBoundsException indexOutOfBoundsException) {
-            return list.get(j);
+            return values.get(defaultIndex);
         }
     }
 
-    private static <T> int findIndex(List<T> list, T object, int i) {
-        int j = list.indexOf(object);
-        return j == -1 ? i : j;
+    private static <T> int findIndex(List<T> values, T item, int defaultIndex) {
+        int i = values.indexOf(item);
+        return i == -1 ? defaultIndex : i;
     }
 
     @Override
@@ -205,13 +205,13 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, button -> this.onClose()).bounds(i, row(13), this.columnWidth, 20).build());
     }
 
-    private CycleButton.OnValueChange<Boolean> confirmDangerousOption(Component component, Consumer<Boolean> consumer) {
+    private CycleButton.OnValueChange<Boolean> confirmDangerousOption(Component text, Consumer<Boolean> callback) {
         return (cycleButton, boolean_) -> {
             if (boolean_) {
-                consumer.accept(true);
+                callback.accept(true);
             } else {
-                this.minecraft.setScreen(RealmsPopups.warningPopupScreen(this, component, popupScreen -> {
-                    consumer.accept(false);
+                this.minecraft.setScreen(RealmsPopups.warningPopupScreen(this, text, popupScreen -> {
+                    callback.accept(false);
                     popupScreen.onClose();
                 }));
             }
@@ -223,6 +223,14 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
         return CommonComponents.joinForNarration(this.getTitle(), this.createLabelNarration());
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
@@ -231,11 +239,11 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
         this.nameEdit.render(guiGraphics, mouseX, mouseY, partialTick);
     }
 
-    private void setWorldName(String string) {
-        if (string.equals(this.defaultSlotName)) {
+    private void setWorldName(String worldName) {
+        if (worldName.equals(this.defaultSlotName)) {
             this.worldName = "";
         } else {
-            this.worldName = string;
+            this.worldName = worldName;
         }
     }
 
@@ -293,11 +301,11 @@ public class RealmsSlotOptionsScreen extends RealmsScreen {
         private final double minValue;
         private final double maxValue;
 
-        public SettingsSlider(final int i, final int j, final int k, final int l, final float f, final float g) {
-            super(i, j, k, 20, CommonComponents.EMPTY, 0.0);
-            this.minValue = f;
-            this.maxValue = g;
-            this.value = (Mth.clamp(l, f, g) - f) / (g - f);
+        public SettingsSlider(final int x, final int y, final int width, final int value, final float minValue, final float maxValue) {
+            super(x, y, width, 20, CommonComponents.EMPTY, 0.0);
+            this.minValue = minValue;
+            this.maxValue = maxValue;
+            this.value = (Mth.clamp(value, minValue, maxValue) - minValue) / (maxValue - minValue);
             this.updateMessage();
         }
 

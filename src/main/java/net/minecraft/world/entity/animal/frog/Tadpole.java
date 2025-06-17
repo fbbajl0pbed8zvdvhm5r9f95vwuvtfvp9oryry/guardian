@@ -113,6 +113,9 @@ public class Tadpole extends AbstractFish {
         return Animal.createAnimalAttributes().add(Attributes.MOVEMENT_SPEED, 1.0).add(Attributes.MAX_HEALTH, 6.0);
     }
 
+    /**
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     */
     @Override
     public void aiStep() {
         super.aiStep();
@@ -122,15 +125,15 @@ public class Tadpole extends AbstractFish {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putInt("Age", this.age);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("Age", this.age);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setAge(valueInput.getIntOr("Age", 0));
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setAge(input.getIntOr("Age", 0));
     }
 
     @Nullable
@@ -243,6 +246,9 @@ public class Tadpole extends AbstractFish {
         return Math.max(0, ticksToBeFrog - this.age);
     }
 
+    /**
+     * Entity won't drop experience points if this returns false
+     */
     @Override
     public boolean shouldDropExperience() {
         return false;

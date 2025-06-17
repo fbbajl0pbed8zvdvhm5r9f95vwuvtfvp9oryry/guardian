@@ -31,6 +31,9 @@ public class WeatheringCopperDoorBlock extends DoorBlock implements WeatheringCo
         this.weatherState = weatherState;
     }
 
+    /**
+     * Performs a random tick on a block.
+     */
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (state.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER) {

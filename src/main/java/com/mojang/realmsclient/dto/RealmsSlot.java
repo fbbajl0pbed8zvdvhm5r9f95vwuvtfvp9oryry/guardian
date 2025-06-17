@@ -21,14 +21,14 @@ public final class RealmsSlot implements ReflectionBasedSerialization {
     @SerializedName("settings")
     public List<RealmsSetting> settings;
 
-    public RealmsSlot(int i, RealmsWorldOptions realmsWorldOptions, List<RealmsSetting> list) {
-        this.slotId = i;
-        this.options = realmsWorldOptions;
-        this.settings = list;
+    public RealmsSlot(int slotId, RealmsWorldOptions options, List<RealmsSetting> settings) {
+        this.slotId = slotId;
+        this.options = options;
+        this.settings = settings;
     }
 
-    public static RealmsSlot defaults(int i) {
-        return new RealmsSlot(i, RealmsWorldOptions.createEmptyDefaults(), List.of(RealmsSetting.hardcoreSetting(false)));
+    public static RealmsSlot defaults(int slotId) {
+        return new RealmsSlot(slotId, RealmsWorldOptions.createEmptyDefaults(), List.of(RealmsSetting.hardcoreSetting(false)));
     }
 
     public RealmsSlot clone() {
@@ -44,12 +44,12 @@ public final class RealmsSlot implements ReflectionBasedSerialization {
         private RealmsWorldOptionsJsonAdapter() {
         }
 
-        public void write(JsonWriter jsonWriter, RealmsWorldOptions realmsWorldOptions) throws IOException {
-            jsonWriter.jsonValue(new GuardedSerializer().toJson(realmsWorldOptions));
+        public void write(JsonWriter writer, RealmsWorldOptions options) throws IOException {
+            writer.jsonValue(new GuardedSerializer().toJson(options));
         }
 
-        public RealmsWorldOptions read(JsonReader jsonReader) throws IOException {
-            String string = jsonReader.nextString();
+        public RealmsWorldOptions read(JsonReader reader) throws IOException {
+            String string = reader.nextString();
             return RealmsWorldOptions.parse(new GuardedSerializer(), string);
         }
     }

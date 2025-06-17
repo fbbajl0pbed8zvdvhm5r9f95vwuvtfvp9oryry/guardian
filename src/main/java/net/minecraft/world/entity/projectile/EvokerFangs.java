@@ -54,15 +54,15 @@ public class EvokerFangs extends Entity implements TraceableEntity {
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        this.warmupDelayTicks = valueInput.getIntOr("Warmup", 0);
-        this.owner = EntityReference.read(valueInput, "Owner");
+    protected void readAdditionalSaveData(ValueInput input) {
+        this.warmupDelayTicks = input.getIntOr("Warmup", 0);
+        this.owner = EntityReference.read(input, "Owner");
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        valueOutput.putInt("Warmup", this.warmupDelayTicks);
-        EntityReference.store(this.owner, valueOutput, "Owner");
+    protected void addAdditionalSaveData(ValueOutput output) {
+        output.putInt("Warmup", this.warmupDelayTicks);
+        EntityReference.store(this.owner, output, "Owner");
     }
 
     /**
@@ -122,6 +122,9 @@ public class EvokerFangs extends Entity implements TraceableEntity {
         }
     }
 
+    /**
+     * Handles an entity event received from a {@link net.minecraft.network.protocol.game.ClientboundEntityEventPacket}.
+     */
     @Override
     public void handleEntityEvent(byte id) {
         super.handleEntityEvent(id);

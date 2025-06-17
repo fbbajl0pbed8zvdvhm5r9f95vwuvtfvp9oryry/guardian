@@ -154,20 +154,23 @@ public class PauseScreen extends Screen {
             .isSideSeries();
     }
 
-    private void addFeedbackSubscreenAndCustomDialogButtons(Minecraft minecraft, Holder<Dialog> holder, GridLayout.RowHelper rowHelper) {
+    private void addFeedbackSubscreenAndCustomDialogButtons(Minecraft minecraft, Holder<Dialog> customDialog, GridLayout.RowHelper rowHelper) {
         rowHelper.addChild(this.openScreenButton(FEEDBACK_SUBSCREEN, () -> new PauseScreen.FeedbackSubScreen(this)));
         rowHelper.addChild(
-            Button.builder(holder.value().common().computeExternalTitle(), button -> minecraft.player.connection.showDialog(holder, this))
+            Button.builder(customDialog.value().common().computeExternalTitle(), button -> minecraft.player.connection.showDialog(customDialog, this))
                 .width(98)
                 .tooltip(CUSTOM_OPTIONS_TOOLTIP)
                 .build()
         );
     }
 
-    public static void disconnectFromWorld(Minecraft minecraft, Component component) {
+    public static void disconnectFromWorld(Minecraft minecraft, Component reason) {
         boolean bl = minecraft.isLocalServer();
         ServerData serverData = minecraft.getCurrentServer();
-        minecraft.level.disconnect(component);
+        if (minecraft.level != null) {
+            minecraft.level.disconnect(reason);
+        }
+
         if (bl) {
             minecraft.disconnectWithSavingScreen();
         } else {
@@ -191,6 +194,14 @@ public class PauseScreen extends Screen {
         }
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);

@@ -46,25 +46,35 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity> {
         this.wallFlagModel = new BannerFlagModel(modelSet.bakeLayer(ModelLayers.WALL_BANNER_FLAG));
     }
 
-    public void render(BannerBlockEntity bannerBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Vec3 vec3) {
-        BlockState blockState = bannerBlockEntity.getBlockState();
+    public void render(
+        BannerBlockEntity blockEntity,
+        float partialTick,
+        PoseStack poseStack,
+        MultiBufferSource bufferSource,
+        int packedLight,
+        int packedOverlay,
+        Vec3 cameraPos
+    ) {
+        BlockState blockState = blockEntity.getBlockState();
         BannerModel bannerModel;
         BannerFlagModel bannerFlagModel;
-        float g;
+        float f;
         if (blockState.getBlock() instanceof BannerBlock) {
-            g = -RotationSegment.convertToDegrees(blockState.getValue(BannerBlock.ROTATION));
+            f = -RotationSegment.convertToDegrees(blockState.getValue(BannerBlock.ROTATION));
             bannerModel = this.standingModel;
             bannerFlagModel = this.standingFlagModel;
         } else {
-            g = -blockState.getValue(WallBannerBlock.FACING).toYRot();
+            f = -blockState.getValue(WallBannerBlock.FACING).toYRot();
             bannerModel = this.wallModel;
             bannerFlagModel = this.wallFlagModel;
         }
 
-        long l = bannerBlockEntity.getLevel().getGameTime();
-        BlockPos blockPos = bannerBlockEntity.getBlockPos();
-        float k = ((float)Math.floorMod(blockPos.getX() * 7 + blockPos.getY() * 9 + blockPos.getZ() * 13 + l, 100L) + f) / 100.0F;
-        renderBanner(poseStack, multiBufferSource, i, j, g, bannerModel, bannerFlagModel, k, bannerBlockEntity.getBaseColor(), bannerBlockEntity.getPatterns());
+        long l = blockEntity.getLevel().getGameTime();
+        BlockPos blockPos = blockEntity.getBlockPos();
+        float h = ((float)Math.floorMod(blockPos.getX() * 7 + blockPos.getY() * 9 + blockPos.getZ() * 13 + l, 100L) + partialTick) / 100.0F;
+        renderBanner(
+            poseStack, bufferSource, packedLight, packedOverlay, f, bannerModel, bannerFlagModel, h, blockEntity.getBaseColor(), blockEntity.getPatterns()
+        );
     }
 
     public void renderInHand(
@@ -142,13 +152,13 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity> {
         flagPart.render(poseStack, material.buffer(buffer, RenderType::entityNoOutline), packedLight, packedOverlay, i);
     }
 
-    public void getExtents(Set<Vector3f> set) {
+    public void getExtents(Set<Vector3f> output) {
         PoseStack poseStack = new PoseStack();
         poseStack.translate(0.5F, 0.0F, 0.5F);
         poseStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
-        this.standingModel.root().getExtentsForGui(poseStack, set);
+        this.standingModel.root().getExtentsForGui(poseStack, output);
         this.standingFlagModel.setupAnim(0.0F);
-        this.standingFlagModel.root().getExtentsForGui(poseStack, set);
+        this.standingFlagModel.root().getExtentsForGui(poseStack, output);
     }
 }
 

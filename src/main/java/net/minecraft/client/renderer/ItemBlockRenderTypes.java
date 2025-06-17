@@ -358,8 +358,8 @@ public class ItemBlockRenderTypes {
     });
     private static boolean renderCutout;
 
-    public static ChunkSectionLayer getChunkRenderType(BlockState blockState) {
-        Block block = blockState.getBlock();
+    public static ChunkSectionLayer getChunkRenderType(BlockState state) {
+        Block block = state.getBlock();
         if (block instanceof LeavesBlock) {
             return renderCutout ? ChunkSectionLayer.CUTOUT_MIPPED : ChunkSectionLayer.SOLID;
         }
@@ -402,8 +402,8 @@ public class ItemBlockRenderTypes {
         }
     }
 
-    public static ChunkSectionLayer getRenderLayer(FluidState fluidState) {
-        ChunkSectionLayer chunkSectionLayer = LAYER_BY_FLUID.get(fluidState.getType());
+    public static ChunkSectionLayer getRenderLayer(FluidState state) {
+        ChunkSectionLayer chunkSectionLayer = LAYER_BY_FLUID.get(state.getType());
         return chunkSectionLayer != null ? chunkSectionLayer : ChunkSectionLayer.SOLID;
     }
 

@@ -33,11 +33,11 @@ public class EnderDragonPart extends Entity {
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
+    protected void readAdditionalSaveData(ValueInput input) {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+    protected void addAdditionalSaveData(ValueOutput output) {
     }
 
     /**

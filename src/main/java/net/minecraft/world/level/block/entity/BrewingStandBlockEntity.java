@@ -80,6 +80,9 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
         return Component.translatable("container.brewing");
     }
 
+    /**
+     * Returns the number of slots in the inventory.
+     */
     @Override
     public int getContainerSize() {
         return this.items.size();
@@ -197,26 +200,29 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
         this.items = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
-        ContainerHelper.loadAllItems(valueInput, this.items);
-        this.brewTime = valueInput.getShortOr("BrewTime", (short)0);
+        ContainerHelper.loadAllItems(input, this.items);
+        this.brewTime = input.getShortOr("BrewTime", (short)0);
         if (this.brewTime > 0) {
             this.ingredient = this.items.get(3).getItem();
         }
 
-        this.fuel = valueInput.getByteOr("Fuel", (byte)0);
+        this.fuel = input.getByteOr("Fuel", (byte)0);
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
-        valueOutput.putShort("BrewTime", (short)this.brewTime);
-        ContainerHelper.saveAllItems(valueOutput, this.items);
-        valueOutput.putByte("Fuel", (byte)this.fuel);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.putShort("BrewTime", (short)this.brewTime);
+        ContainerHelper.saveAllItems(output, this.items);
+        output.putByte("Fuel", (byte)this.fuel);
     }
 
+    /**
+     * Returns {@code true} if automation is allowed to insert the given stack (ignoring stack size) into the given slot. For guis use Slot.isItemValid
+     */
     @Override
     public boolean canPlaceItem(int index, ItemStack stack) {
         if (index == 3) {
@@ -239,11 +245,17 @@ public class BrewingStandBlockEntity extends BaseContainerBlockEntity implements
         }
     }
 
+    /**
+     * Returns {@code true} if automation can insert the given item in the given slot from the given side.
+     */
     @Override
     public boolean canPlaceItemThroughFace(int index, ItemStack itemStack, @Nullable Direction direction) {
         return this.canPlaceItem(index, itemStack);
     }
 
+    /**
+     * Returns {@code true} if automation can extract the given item in the given slot from the given side.
+     */
     @Override
     public boolean canTakeItemThroughFace(int index, ItemStack stack, Direction direction) {
         return index == 3 ? stack.is(Items.GLASS_BOTTLE) : true;

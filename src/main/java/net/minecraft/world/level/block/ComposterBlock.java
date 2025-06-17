@@ -336,6 +336,9 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
         return true;
     }
 
+    /**
+     * Returns the analog signal this block emits. This is the signal a comparator can read from it.
+     */
     @Override
     protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos pos) {
         return blockState.getValue(LEVEL);
@@ -401,6 +404,9 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
             this.pos = pos;
         }
 
+        /**
+         * Returns the maximum stack size for an inventory slot. Seems to always be 64, possibly will be extended.
+         */
         @Override
         public int getMaxStackSize() {
             return 1;
@@ -411,16 +417,25 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
             return side == Direction.UP ? new int[]{0} : new int[0];
         }
 
+        /**
+         * Returns {@code true} if automation can insert the given item in the given slot from the given side.
+         */
         @Override
         public boolean canPlaceItemThroughFace(int index, ItemStack itemStack, @Nullable Direction direction) {
             return !this.changed && direction == Direction.UP && ComposterBlock.COMPOSTABLES.containsKey(itemStack.getItem());
         }
 
+        /**
+         * Returns {@code true} if automation can extract the given item in the given slot from the given side.
+         */
         @Override
         public boolean canTakeItemThroughFace(int index, ItemStack stack, Direction direction) {
             return false;
         }
 
+        /**
+         * For block entities, ensures the chunk containing the block entity is saved to disk later - the game won't think it hasn't changed and skip it.
+         */
         @Override
         public void setChanged() {
             ItemStack itemStack = this.getItem(0);
@@ -446,6 +461,9 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
             this.pos = pos;
         }
 
+        /**
+         * Returns the maximum stack size for an inventory slot. Seems to always be 64, possibly will be extended.
+         */
         @Override
         public int getMaxStackSize() {
             return 1;
@@ -456,16 +474,25 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
             return side == Direction.DOWN ? new int[]{0} : new int[0];
         }
 
+        /**
+         * Returns {@code true} if automation can insert the given item in the given slot from the given side.
+         */
         @Override
         public boolean canPlaceItemThroughFace(int index, ItemStack itemStack, @Nullable Direction direction) {
             return false;
         }
 
+        /**
+         * Returns {@code true} if automation can extract the given item in the given slot from the given side.
+         */
         @Override
         public boolean canTakeItemThroughFace(int index, ItemStack stack, Direction direction) {
             return !this.changed && direction == Direction.DOWN && stack.is(Items.BONE_MEAL);
         }
 
+        /**
+         * For block entities, ensures the chunk containing the block entity is saved to disk later - the game won't think it hasn't changed and skip it.
+         */
         @Override
         public void setChanged() {
             ComposterBlock.empty(null, this.state, this.level, this.pos);

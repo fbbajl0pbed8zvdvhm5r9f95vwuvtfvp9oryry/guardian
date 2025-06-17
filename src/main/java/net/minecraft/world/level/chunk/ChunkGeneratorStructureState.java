@@ -67,12 +67,12 @@ public class ChunkGeneratorStructureState {
     }
 
     private ChunkGeneratorStructureState(
-        RandomState randomState, BiomeSource biomeSource, long levelSeed, long cocentricRingsSeed, List<Holder<StructureSet>> possibleStructureSets
+        RandomState randomState, BiomeSource biomeSource, long levelSeed, long concentricRingsSeed, List<Holder<StructureSet>> possibleStructureSets
     ) {
         this.randomState = randomState;
         this.levelSeed = levelSeed;
         this.biomeSource = biomeSource;
-        this.concentricRingsSeed = cocentricRingsSeed;
+        this.concentricRingsSeed = concentricRingsSeed;
         this.possibleStructureSets = possibleStructureSets;
     }
 

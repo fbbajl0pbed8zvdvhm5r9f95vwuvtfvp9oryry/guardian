@@ -57,7 +57,7 @@ public class SimpleReloadInstance<S> implements ReloadInstance {
 
     protected CompletableFuture<List<S>> prepareTasks(
         Executor backgroundExecutor,
-        Executor gameExectutor,
+        Executor gameExecutor,
         ResourceManager resourceManager,
         List<PreparableReloadListener> listeners,
         SimpleReloadInstance.StateFactory<S> stateFactory,
@@ -72,7 +72,7 @@ public class SimpleReloadInstance<S> implements ReloadInstance {
         };
         Executor executor2 = runnable -> {
             this.startedReloads.incrementAndGet();
-            gameExectutor.execute(() -> {
+            gameExecutor.execute(() -> {
                 runnable.run();
                 this.finishedReloads.incrementAndGet();
             });
@@ -84,7 +84,7 @@ public class SimpleReloadInstance<S> implements ReloadInstance {
 
         for (PreparableReloadListener preparableReloadListener : listeners) {
             PreparableReloadListener.PreparationBarrier preparationBarrier = this.createBarrierForListener(
-                preparableReloadListener, completableFuture, gameExectutor
+                preparableReloadListener, completableFuture, gameExecutor
             );
             CompletableFuture<S> completableFuture2 = stateFactory.create(preparationBarrier, resourceManager, preparableReloadListener, executor, executor2);
             list.add(completableFuture2);
@@ -148,7 +148,7 @@ public class SimpleReloadInstance<S> implements ReloadInstance {
         );
 
         CompletableFuture<S> create(
-            PreparableReloadListener.PreparationBarrier preperationBarrier,
+            PreparableReloadListener.PreparationBarrier preparationBarrier,
             ResourceManager resourceManager,
             PreparableReloadListener listener,
             Executor backgroundExecutor,

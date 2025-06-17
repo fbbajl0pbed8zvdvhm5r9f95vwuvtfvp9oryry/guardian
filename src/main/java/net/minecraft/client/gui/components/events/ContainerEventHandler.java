@@ -177,6 +177,8 @@ public interface ContainerEventHandler extends GuiEventListener {
 
     /**
      * Sets the focus state of the GUI element.
+     * 
+     * @param focused {@code true} to apply focus, {@code false} to remove focus
      */
     @Override
     default void setFocused(boolean focused) {
@@ -204,6 +206,8 @@ public interface ContainerEventHandler extends GuiEventListener {
      * Retrieves the next focus path based on the given focus navigation event.
      * <p>
      * @return The next focus path as a ComponentPath, or {@code null} if there is no next focus path.
+     * 
+     * @param event the focus navigation event.
      */
     @Nullable
     @Override

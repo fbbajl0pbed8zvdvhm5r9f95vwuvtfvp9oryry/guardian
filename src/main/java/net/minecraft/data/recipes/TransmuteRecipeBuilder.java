@@ -37,13 +37,13 @@ public class TransmuteRecipeBuilder implements RecipeBuilder {
         return new TransmuteRecipeBuilder(category, result.builtInRegistryHolder(), input, material);
     }
 
-    public TransmuteRecipeBuilder unlockedBy(String string, Criterion<?> criterion) {
-        this.criteria.put(string, criterion);
+    public TransmuteRecipeBuilder unlockedBy(String name, Criterion<?> criterion) {
+        this.criteria.put(name, criterion);
         return this;
     }
 
-    public TransmuteRecipeBuilder group(@Nullable String string) {
-        this.group = string;
+    public TransmuteRecipeBuilder group(@Nullable String groupName) {
+        this.group = groupName;
         return this;
     }
 

@@ -18,6 +18,12 @@ public class VegetationPatchFeature extends Feature<VegetationPatchConfiguration
         super(codec);
     }
 
+    /**
+     * Places the given feature at the given location.
+     * During world generation, features are provided with a 3x3 region of chunks, centered on the chunk being generated, that they can safely generate into.
+     * 
+     * @param context A context object with a reference to the level and the position the feature is being placed at
+     */
     @Override
     public boolean place(FeaturePlaceContext<VegetationPatchConfiguration> context) {
         WorldGenLevel worldGenLevel = context.level();
@@ -103,7 +109,7 @@ public class VegetationPatchFeature extends Feature<VegetationPatchConfiguration
     protected boolean placeGround(
         WorldGenLevel level,
         VegetationPatchConfiguration config,
-        Predicate<BlockState> replaceableblocks,
+        Predicate<BlockState> replaceableBlocks,
         RandomSource random,
         BlockPos.MutableBlockPos mutablePos,
         int maxDistance
@@ -112,7 +118,7 @@ public class VegetationPatchFeature extends Feature<VegetationPatchConfiguration
             BlockState blockState = config.groundState.getState(random, mutablePos);
             BlockState blockState2 = level.getBlockState(mutablePos);
             if (!blockState.is(blockState2.getBlock())) {
-                if (!replaceableblocks.test(blockState2)) {
+                if (!replaceableBlocks.test(blockState2)) {
                     return i != 0;
                 }
 

@@ -40,15 +40,15 @@ public enum RealmsRegion {
     public final String nameId;
     public final String translationKey;
 
-    RealmsRegion(final String string, final String string2) {
-        this.nameId = string;
-        this.translationKey = string2;
+    RealmsRegion(final String nameId, final String translationKey) {
+        this.nameId = nameId;
+        this.translationKey = translationKey;
     }
 
     @Nullable
-    public static RealmsRegion findByNameId(String string) {
+    public static RealmsRegion findByNameId(String nameId) {
         for (RealmsRegion realmsRegion : values()) {
-            if (realmsRegion.nameId.equals(string)) {
+            if (realmsRegion.nameId.equals(nameId)) {
                 return realmsRegion;
             }
         }
@@ -60,12 +60,12 @@ public enum RealmsRegion {
     public static class RealmsRegionJsonAdapter extends TypeAdapter<RealmsRegion> {
         private static final Logger LOGGER = LogUtils.getLogger();
 
-        public void write(JsonWriter jsonWriter, RealmsRegion realmsRegion) throws IOException {
-            jsonWriter.value(realmsRegion.nameId);
+        public void write(JsonWriter writer, RealmsRegion region) throws IOException {
+            writer.value(region.nameId);
         }
 
-        public RealmsRegion read(JsonReader jsonReader) throws IOException {
-            String string = jsonReader.nextString();
+        public RealmsRegion read(JsonReader reader) throws IOException {
+            String string = reader.nextString();
             RealmsRegion realmsRegion = RealmsRegion.findByNameId(string);
             if (realmsRegion == null) {
                 LOGGER.warn("Unsupported RealmsRegion {}", string);

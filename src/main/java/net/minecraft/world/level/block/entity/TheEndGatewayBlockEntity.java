@@ -41,26 +41,26 @@ public class TheEndGatewayBlockEntity extends TheEndPortalBlockEntity {
     private BlockPos exitPortal;
     private boolean exactTeleport = false;
 
-    public TheEndGatewayBlockEntity(BlockPos blockPos, BlockState blockState) {
-        super(BlockEntityType.END_GATEWAY, blockPos, blockState);
+    public TheEndGatewayBlockEntity(BlockPos pos, BlockState blockState) {
+        super(BlockEntityType.END_GATEWAY, pos, blockState);
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
-        valueOutput.putLong("Age", this.age);
-        valueOutput.storeNullable("exit_portal", BlockPos.CODEC, this.exitPortal);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.putLong("Age", this.age);
+        output.storeNullable("exit_portal", BlockPos.CODEC, this.exitPortal);
         if (this.exactTeleport) {
-            valueOutput.putBoolean("ExactTeleport", true);
+            output.putBoolean("ExactTeleport", true);
         }
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
-        this.age = valueInput.getLongOr("Age", 0L);
-        this.exitPortal = valueInput.read("exit_portal", BlockPos.CODEC).filter(Level::isInSpawnableBounds).orElse(null);
-        this.exactTeleport = valueInput.getBooleanOr("ExactTeleport", false);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        this.age = input.getLongOr("Age", 0L);
+        this.exitPortal = input.read("exit_portal", BlockPos.CODEC).filter(Level::isInSpawnableBounds).orElse(null);
+        this.exactTeleport = input.getBooleanOr("ExactTeleport", false);
     }
 
     public static void beamAnimationTick(Level level, BlockPos pos, BlockState state, TheEndGatewayBlockEntity blockEntity) {

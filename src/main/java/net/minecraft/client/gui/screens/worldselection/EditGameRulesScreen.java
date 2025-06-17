@@ -138,6 +138,9 @@ public class EditGameRulesScreen extends Screen {
             guiGraphics.drawCenteredString(EditGameRulesScreen.this.minecraft.font, this.label, left + width / 2, top + 5, -1);
         }
 
+        /**
+         * {@return a List containing all GUI element children of this GUI element}
+         */
         @Override
         public List<? extends GuiEventListener> children() {
             return ImmutableList.of();
@@ -175,6 +178,9 @@ public class EditGameRulesScreen extends Screen {
             this.label = EditGameRulesScreen.this.minecraft.font.split(label, 175);
         }
 
+        /**
+         * {@return a List containing all GUI element children of this GUI element}
+         */
         @Override
         public List<? extends GuiEventListener> children() {
             return this.children;

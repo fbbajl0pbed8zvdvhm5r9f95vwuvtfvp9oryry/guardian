@@ -18,14 +18,14 @@ import net.minecraft.server.dialog.ServerLinksDialog;
 public class DialogScreens {
     private static final Map<MapCodec<? extends Dialog>, DialogScreens.Factory<?>> FACTORIES = new HashMap<>();
 
-    private static <T extends Dialog> void register(MapCodec<T> mapCodec, DialogScreens.Factory<? super T> factory) {
-        FACTORIES.put(mapCodec, factory);
+    private static <T extends Dialog> void register(MapCodec<T> codec, DialogScreens.Factory<? super T> factory) {
+        FACTORIES.put(codec, factory);
     }
 
     @Nullable
-    public static <T extends Dialog> DialogScreen<T> createFromData(T dialog, @Nullable Screen screen, DialogConnectionAccess dialogConnectionAccess) {
+    public static <T extends Dialog> DialogScreen<T> createFromData(T dialog, @Nullable Screen previousScreen, DialogConnectionAccess connectionAccess) {
         DialogScreens.Factory<T> factory = (DialogScreens.Factory<T>)FACTORIES.get(dialog.codec());
-        return factory != null ? factory.create(screen, dialog, dialogConnectionAccess) : null;
+        return factory != null ? factory.create(previousScreen, dialog, connectionAccess) : null;
     }
 
     public static void bootstrap() {
@@ -39,7 +39,7 @@ public class DialogScreens {
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     public interface Factory<T extends Dialog> {
-        DialogScreen<T> create(@Nullable Screen screen, T dialog, DialogConnectionAccess dialogConnectionAccess);
+        DialogScreen<T> create(@Nullable Screen previousScreen, T dialog, DialogConnectionAccess connectionAccess);
     }
 }
 

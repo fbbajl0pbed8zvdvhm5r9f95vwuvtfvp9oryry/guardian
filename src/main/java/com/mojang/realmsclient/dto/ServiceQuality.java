@@ -22,15 +22,15 @@ public enum ServiceQuality {
     final int value;
     private final ResourceLocation icon;
 
-    ServiceQuality(final int i, final String string) {
-        this.value = i;
-        this.icon = ResourceLocation.withDefaultNamespace(string);
+    ServiceQuality(final int value, final String icon) {
+        this.value = value;
+        this.icon = ResourceLocation.withDefaultNamespace(icon);
     }
 
     @Nullable
-    public static ServiceQuality byValue(int i) {
+    public static ServiceQuality byValue(int value) {
         for (ServiceQuality serviceQuality : values()) {
-            if (serviceQuality.getValue() == i) {
+            if (serviceQuality.getValue() == value) {
                 return serviceQuality;
             }
         }
@@ -50,12 +50,12 @@ public enum ServiceQuality {
     public static class RealmsServiceQualityJsonAdapter extends TypeAdapter<ServiceQuality> {
         private static final Logger LOGGER = LogUtils.getLogger();
 
-        public void write(JsonWriter jsonWriter, ServiceQuality serviceQuality) throws IOException {
-            jsonWriter.value(serviceQuality.value);
+        public void write(JsonWriter writer, ServiceQuality serviceQuality) throws IOException {
+            writer.value(serviceQuality.value);
         }
 
-        public ServiceQuality read(JsonReader jsonReader) throws IOException {
-            int i = jsonReader.nextInt();
+        public ServiceQuality read(JsonReader reader) throws IOException {
+            int i = reader.nextInt();
             ServiceQuality serviceQuality = ServiceQuality.byValue(i);
             if (serviceQuality == null) {
                 LOGGER.warn("Unsupported ServiceQuality {}", i);

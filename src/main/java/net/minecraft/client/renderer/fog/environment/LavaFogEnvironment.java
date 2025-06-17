@@ -18,15 +18,15 @@ public class LavaFogEnvironment extends FogEnvironment {
     private static final int COLOR = -6743808;
 
     @Override
-    public int getBaseColor(ClientLevel clientLevel, Camera camera, int i, float f) {
+    public int getBaseColor(ClientLevel level, Camera camera, int renderDistance, float partialTick) {
         return -6743808;
     }
 
     @Override
-    public void setupFog(FogData fogData, Entity entity, BlockPos blockPos, ClientLevel clientLevel, float f, DeltaTracker deltaTracker) {
+    public void setupFog(FogData fogData, Entity entity, BlockPos pos, ClientLevel level, float renderDistance, DeltaTracker deltaTracker) {
         if (entity.isSpectator()) {
             fogData.environmentalStart = -8.0F;
-            fogData.environmentalEnd = f * 0.5F;
+            fogData.environmentalEnd = renderDistance * 0.5F;
         } else if (entity instanceof LivingEntity livingEntity && livingEntity.hasEffect(MobEffects.FIRE_RESISTANCE)) {
             fogData.environmentalStart = 0.0F;
             fogData.environmentalEnd = 5.0F;

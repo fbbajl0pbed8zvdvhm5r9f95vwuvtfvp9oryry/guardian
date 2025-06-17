@@ -66,17 +66,25 @@ public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity>
         this.modelByType = Util.memoize(type -> createModel(entityModelSet, type));
     }
 
-    public void render(SkullBlockEntity skullBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Vec3 vec3) {
-        float g = skullBlockEntity.getAnimation(f);
-        BlockState blockState = skullBlockEntity.getBlockState();
+    public void render(
+        SkullBlockEntity blockEntity,
+        float partialTick,
+        PoseStack poseStack,
+        MultiBufferSource bufferSource,
+        int packedLight,
+        int packedOverlay,
+        Vec3 cameraPos
+    ) {
+        float f = blockEntity.getAnimation(partialTick);
+        BlockState blockState = blockEntity.getBlockState();
         boolean bl = blockState.getBlock() instanceof WallSkullBlock;
         Direction direction = bl ? blockState.getValue(WallSkullBlock.FACING) : null;
-        int k = bl ? RotationSegment.convertToSegment(direction.getOpposite()) : blockState.getValue(SkullBlock.ROTATION);
-        float h = RotationSegment.convertToDegrees(k);
+        int i = bl ? RotationSegment.convertToSegment(direction.getOpposite()) : blockState.getValue(SkullBlock.ROTATION);
+        float g = RotationSegment.convertToDegrees(i);
         SkullBlock.Type type = ((AbstractSkullBlock)blockState.getBlock()).getType();
         SkullModelBase skullModelBase = this.modelByType.apply(type);
-        RenderType renderType = getRenderType(type, skullBlockEntity.getOwnerProfile());
-        renderSkull(direction, h, g, poseStack, multiBufferSource, i, skullModelBase, renderType);
+        RenderType renderType = getRenderType(type, blockEntity.getOwnerProfile());
+        renderSkull(direction, g, f, poseStack, bufferSource, packedLight, skullModelBase, renderType);
     }
 
     public static void renderSkull(
@@ -110,12 +118,12 @@ public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity>
             : getSkullRenderType(type, null);
     }
 
-    public static RenderType getSkullRenderType(SkullBlock.Type type, @Nullable ResourceLocation resourceLocation) {
-        return RenderType.entityCutoutNoCullZOffset(resourceLocation != null ? resourceLocation : SKIN_BY_TYPE.get(type));
+    public static RenderType getSkullRenderType(SkullBlock.Type type, @Nullable ResourceLocation textureLocation) {
+        return RenderType.entityCutoutNoCullZOffset(textureLocation != null ? textureLocation : SKIN_BY_TYPE.get(type));
     }
 
-    public static RenderType getPlayerSkinRenderType(ResourceLocation resourceLocation) {
-        return RenderType.entityTranslucent(resourceLocation);
+    public static RenderType getPlayerSkinRenderType(ResourceLocation textureLocation) {
+        return RenderType.entityTranslucent(textureLocation);
     }
 }
 

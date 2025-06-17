@@ -116,17 +116,17 @@ public class Slime extends Mob implements Enemy {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putInt("Size", this.getSize() - 1);
-        valueOutput.putBoolean("wasOnGround", this.wasOnGround);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("Size", this.getSize() - 1);
+        output.putBoolean("wasOnGround", this.wasOnGround);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        this.setSize(valueInput.getIntOr("Size", 0) + 1, false);
-        super.readAdditionalSaveData(valueInput);
-        this.wasOnGround = valueInput.getBooleanOr("wasOnGround", false);
+    protected void readAdditionalSaveData(ValueInput input) {
+        this.setSize(input.getIntOr("Size", 0) + 1, false);
+        super.readAdditionalSaveData(input);
+        this.wasOnGround = input.getBooleanOr("wasOnGround", false);
     }
 
     public boolean isTiny() {

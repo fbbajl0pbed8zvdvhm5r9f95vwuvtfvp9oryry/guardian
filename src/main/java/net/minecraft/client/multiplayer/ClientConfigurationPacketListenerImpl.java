@@ -172,23 +172,23 @@ public class ClientConfigurationPacketListenerImpl extends ClientCommonPacketLis
     protected DialogConnectionAccess createDialogAccess() {
         return new DialogConnectionAccess() {
             @Override
-            public void disconnect(Component component) {
-                ClientConfigurationPacketListenerImpl.this.connection.disconnect(component);
+            public void disconnect(Component message) {
+                ClientConfigurationPacketListenerImpl.this.connection.disconnect(message);
             }
 
             @Override
-            public void runCommand(String string, @Nullable Screen screen) {
-                ClientConfigurationPacketListenerImpl.LOGGER.warn("Commands are not supported in configuration phase, trying to run '{}'", string);
+            public void runCommand(String command, @Nullable Screen previousScreen) {
+                ClientConfigurationPacketListenerImpl.LOGGER.warn("Commands are not supported in configuration phase, trying to run '{}'", command);
             }
 
             @Override
-            public void openDialog(Holder<Dialog> holder, @Nullable Screen screen) {
-                ClientConfigurationPacketListenerImpl.this.showDialog(holder, this, screen);
+            public void openDialog(Holder<Dialog> dialog, @Nullable Screen previousScreen) {
+                ClientConfigurationPacketListenerImpl.this.showDialog(dialog, this, previousScreen);
             }
 
             @Override
-            public void sendCustomAction(ResourceLocation resourceLocation, Optional<Tag> optional) {
-                ClientConfigurationPacketListenerImpl.this.send(new ServerboundCustomClickActionPacket(resourceLocation, optional));
+            public void sendCustomAction(ResourceLocation id, Optional<Tag> payload) {
+                ClientConfigurationPacketListenerImpl.this.send(new ServerboundCustomClickActionPacket(id, payload));
             }
 
             @Override

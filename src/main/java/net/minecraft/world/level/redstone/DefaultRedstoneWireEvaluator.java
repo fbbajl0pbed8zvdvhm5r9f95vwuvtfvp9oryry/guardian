@@ -10,8 +10,8 @@ import net.minecraft.world.level.block.RedStoneWireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class DefaultRedstoneWireEvaluator extends RedstoneWireEvaluator {
-    public DefaultRedstoneWireEvaluator(RedStoneWireBlock redStoneWireBlock) {
-        super(redStoneWireBlock);
+    public DefaultRedstoneWireEvaluator(RedStoneWireBlock wireBlock) {
+        super(wireBlock);
     }
 
     @Override

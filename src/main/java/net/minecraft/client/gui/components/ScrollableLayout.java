@@ -21,32 +21,33 @@ import net.minecraft.network.chat.CommonComponents;
 @Environment(EnvType.CLIENT)
 public class ScrollableLayout implements Layout {
     private static final int SCROLLBAR_SPACING = 4;
+    private static final int SCROLLBAR_RESERVE = 10;
     final Layout content;
     private final ScrollableLayout.Container container;
     private int minWidth;
     private int maxHeight;
 
-    public ScrollableLayout(Minecraft minecraft, Layout layout, int i) {
-        this.content = layout;
-        this.container = new ScrollableLayout.Container(minecraft, 0, i);
+    public ScrollableLayout(Minecraft minecraft, Layout content, int height) {
+        this.content = content;
+        this.container = new ScrollableLayout.Container(minecraft, 0, height);
     }
 
-    public void setMinWidth(int i) {
-        this.minWidth = i;
-        this.container.setWidth(Math.max(this.content.getWidth(), i));
+    public void setMinWidth(int minWidth) {
+        this.minWidth = minWidth;
+        this.container.setWidth(Math.max(this.content.getWidth(), minWidth));
     }
 
-    public void setMaxHeight(int i) {
-        this.maxHeight = i;
-        this.container.setHeight(Math.min(this.content.getHeight(), i));
+    public void setMaxHeight(int maxHeight) {
+        this.maxHeight = maxHeight;
+        this.container.setHeight(Math.min(this.content.getHeight(), maxHeight));
         this.container.refreshScrollAmount();
     }
 
     @Override
     public void arrangeElements() {
         this.content.arrangeElements();
-        int i = this.content.getWidth() + 6 + 4;
-        this.container.setWidth(Math.max(i, this.minWidth));
+        int i = this.content.getWidth();
+        this.container.setWidth(Math.max(i + 20, this.minWidth));
         this.container.setHeight(Math.min(this.content.getHeight(), this.maxHeight));
         this.container.refreshScrollAmount();
     }
@@ -91,8 +92,8 @@ public class ScrollableLayout implements Layout {
         private final Minecraft minecraft;
         private final List<AbstractWidget> children = new ArrayList<>();
 
-        public Container(final Minecraft minecraft, final int i, final int j) {
-            super(0, 0, i, j, CommonComponents.EMPTY);
+        public Container(final Minecraft minecraft, final int width, final int height) {
+            super(0, 0, width, height, CommonComponents.EMPTY);
             this.minecraft = minecraft;
             ScrollableLayout.this.content.visitWidgets(this.children::add);
         }
@@ -128,6 +129,11 @@ public class ScrollableLayout implements Layout {
             return new ScreenRectangle(this.getX(), this.getY(), this.width, this.contentHeight());
         }
 
+        /**
+         * Sets the focus state of the GUI element.
+         * 
+         * @param focused the focused GUI element.
+         */
         @Override
         public void setFocused(@Nullable GuiEventListener focused) {
             super.setFocused(focused);
@@ -147,7 +153,7 @@ public class ScrollableLayout implements Layout {
         @Override
         public void setX(int x) {
             super.setX(x);
-            ScrollableLayout.this.content.setX(x);
+            ScrollableLayout.this.content.setX(x + 10);
         }
 
         @Override
@@ -162,6 +168,9 @@ public class ScrollableLayout implements Layout {
             ScrollableLayout.this.content.setY(this.getRectangle().top() - (int)this.scrollAmount());
         }
 
+        /**
+         * {@return a List containing all GUI element children of this GUI element}
+         */
         @Override
         public List<? extends GuiEventListener> children() {
             return this.children;

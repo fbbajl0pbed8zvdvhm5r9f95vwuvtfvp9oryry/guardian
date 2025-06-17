@@ -83,21 +83,21 @@ public class TimeArgument implements ArgumentType<Integer> {
     }
 
     public static class Info implements ArgumentTypeInfo<TimeArgument, TimeArgument.Info.Template> {
-        public void serializeToNetwork(TimeArgument.Info.Template template, FriendlyByteBuf friendlyByteBuf) {
-            friendlyByteBuf.writeInt(template.min);
+        public void serializeToNetwork(TimeArgument.Info.Template template, FriendlyByteBuf buffer) {
+            buffer.writeInt(template.min);
         }
 
-        public TimeArgument.Info.Template deserializeFromNetwork(FriendlyByteBuf friendlyByteBuf) {
-            int i = friendlyByteBuf.readInt();
+        public TimeArgument.Info.Template deserializeFromNetwork(FriendlyByteBuf buffer) {
+            int i = buffer.readInt();
             return new TimeArgument.Info.Template(i);
         }
 
-        public void serializeToJson(TimeArgument.Info.Template template, JsonObject jsonObject) {
-            jsonObject.addProperty("min", template.min);
+        public void serializeToJson(TimeArgument.Info.Template template, JsonObject json) {
+            json.addProperty("min", template.min);
         }
 
-        public TimeArgument.Info.Template unpack(TimeArgument timeArgument) {
-            return new TimeArgument.Info.Template(timeArgument.minimum);
+        public TimeArgument.Info.Template unpack(TimeArgument argument) {
+            return new TimeArgument.Info.Template(argument.minimum);
         }
 
         public final class Template implements ArgumentTypeInfo.Template<TimeArgument> {
@@ -107,7 +107,7 @@ public class TimeArgument implements ArgumentType<Integer> {
                 this.min = min;
             }
 
-            public TimeArgument instantiate(CommandBuildContext commandBuildContext) {
+            public TimeArgument instantiate(CommandBuildContext context) {
                 return TimeArgument.time(this.min);
             }
 

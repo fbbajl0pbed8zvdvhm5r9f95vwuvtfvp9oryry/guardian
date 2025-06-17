@@ -279,7 +279,7 @@ public class RenderPipeline {
             return this;
         }
 
-        public RenderPipeline.Builder withUniform(String name, UniformType type) {
+        public RenderPipeline.Builder withUniform(String uniform, UniformType type) {
             if (this.uniforms.isEmpty()) {
                 this.uniforms = Optional.of(new ArrayList<>());
             }
@@ -288,11 +288,11 @@ public class RenderPipeline {
                 throw new IllegalArgumentException("Cannot use texel buffer without specifying texture format");
             }
 
-            this.uniforms.get().add(new RenderPipeline.UniformDescription(name, type));
+            this.uniforms.get().add(new RenderPipeline.UniformDescription(uniform, type));
             return this;
         }
 
-        public RenderPipeline.Builder withUniform(String name, UniformType type, TextureFormat textureFOrmat) {
+        public RenderPipeline.Builder withUniform(String uniform, UniformType type, TextureFormat format) {
             if (this.uniforms.isEmpty()) {
                 this.uniforms = Optional.of(new ArrayList<>());
             }
@@ -301,7 +301,7 @@ public class RenderPipeline {
                 throw new IllegalArgumentException("Only texel buffer can specify texture format");
             }
 
-            this.uniforms.get().add(new RenderPipeline.UniformDescription(name, textureFOrmat));
+            this.uniforms.get().add(new RenderPipeline.UniformDescription(uniform, format));
             return this;
         }
 
@@ -389,18 +389,18 @@ public class RenderPipeline {
                 }
             }
 
-            snippet.samplers.ifPresent(snippetSamplers -> {
+            snippet.samplers.ifPresent(list -> {
                 if (this.samplers.isPresent()) {
-                    this.samplers.get().addAll((Collection<? extends String>)snippetSamplers);
+                    this.samplers.get().addAll((Collection<? extends String>)list);
                 } else {
-                    this.samplers = Optional.of(new ArrayList<>((Collection<? extends String>)snippetSamplers));
+                    this.samplers = Optional.of(new ArrayList<>((Collection<? extends String>)list));
                 }
             });
-            snippet.uniforms.ifPresent(snippetUniforms -> {
+            snippet.uniforms.ifPresent(list -> {
                 if (this.uniforms.isPresent()) {
-                    this.uniforms.get().addAll((Collection<? extends RenderPipeline.UniformDescription>)snippetUniforms);
+                    this.uniforms.get().addAll((Collection<? extends RenderPipeline.UniformDescription>)list);
                 } else {
-                    this.uniforms = Optional.of(new ArrayList<>((Collection<? extends RenderPipeline.UniformDescription>)snippetUniforms));
+                    this.uniforms = Optional.of(new ArrayList<>((Collection<? extends RenderPipeline.UniformDescription>)list));
                 }
             });
             if (snippet.depthTestFunction.isPresent()) {
@@ -528,8 +528,8 @@ public class RenderPipeline {
             }
         }
 
-        public UniformDescription(String name, TextureFormat textureFormat) {
-            this(name, UniformType.TEXEL_BUFFER, textureFormat);
+        public UniformDescription(String name, TextureFormat format) {
+            this(name, UniformType.TEXEL_BUFFER, format);
         }
     }
 }

@@ -306,16 +306,16 @@ public abstract class PlayerList {
         });
     }
 
-    public Optional<ValueInput> load(ServerPlayer serverPlayer, ProblemReporter problemReporter) {
+    public Optional<ValueInput> load(ServerPlayer player, ProblemReporter problemReporter) {
         CompoundTag compoundTag = this.server.getWorldData().getLoadedPlayerTag();
         Optional<ValueInput> optional;
-        if (this.server.isSingleplayerOwner(serverPlayer.getGameProfile()) && compoundTag != null) {
-            ValueInput valueInput = TagValueInput.create(problemReporter, serverPlayer.registryAccess(), compoundTag);
+        if (this.server.isSingleplayerOwner(player.getGameProfile()) && compoundTag != null) {
+            ValueInput valueInput = TagValueInput.create(problemReporter, player.registryAccess(), compoundTag);
             optional = Optional.of(valueInput);
-            serverPlayer.load(valueInput);
+            player.load(valueInput);
             LOGGER.debug("loading single player");
         } else {
-            optional = this.playerIo.load(serverPlayer, problemReporter);
+            optional = this.playerIo.load(player, problemReporter);
         }
 
         return optional;

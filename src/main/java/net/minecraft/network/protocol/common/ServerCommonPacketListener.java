@@ -13,6 +13,6 @@ public interface ServerCommonPacketListener extends ServerCookiePacketListener {
 
     void handleClientInformation(ServerboundClientInformationPacket packet);
 
-    void handleCustomClickAction(ServerboundCustomClickActionPacket serverboundCustomClickActionPacket);
+    void handleCustomClickAction(ServerboundCustomClickActionPacket packet);
 }
 

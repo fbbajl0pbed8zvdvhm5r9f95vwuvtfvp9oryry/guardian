@@ -69,9 +69,9 @@ public class ItemUsedOnLocationTrigger extends SimpleCriterionTrigger<ItemUsedOn
         }
 
         public static <T extends Comparable<T>> Criterion<ItemUsedOnLocationTrigger.TriggerInstance> placedBlockWithProperties(
-            Block block, Property<T> property, String string
+            Block block, Property<T> property, String value
         ) {
-            StatePropertiesPredicate.Builder builder = StatePropertiesPredicate.Builder.properties().hasProperty(property, string);
+            StatePropertiesPredicate.Builder builder = StatePropertiesPredicate.Builder.properties().hasProperty(property, value);
             ContextAwarePredicate contextAwarePredicate = ContextAwarePredicate.create(
                 LootItemBlockStatePropertyCondition.hasBlockStateProperties(block).setProperties(builder).build()
             );
@@ -79,18 +79,18 @@ public class ItemUsedOnLocationTrigger extends SimpleCriterionTrigger<ItemUsedOn
                 .createCriterion(new ItemUsedOnLocationTrigger.TriggerInstance(Optional.empty(), Optional.of(contextAwarePredicate)));
         }
 
-        public static Criterion<ItemUsedOnLocationTrigger.TriggerInstance> placedBlockWithProperties(Block block, Property<Boolean> property, boolean bl) {
-            return placedBlockWithProperties(block, property, String.valueOf(bl));
+        public static Criterion<ItemUsedOnLocationTrigger.TriggerInstance> placedBlockWithProperties(Block block, Property<Boolean> property, boolean value) {
+            return placedBlockWithProperties(block, property, String.valueOf(value));
         }
 
-        public static Criterion<ItemUsedOnLocationTrigger.TriggerInstance> placedBlockWithProperties(Block block, Property<Integer> property, int i) {
-            return placedBlockWithProperties(block, property, String.valueOf(i));
+        public static Criterion<ItemUsedOnLocationTrigger.TriggerInstance> placedBlockWithProperties(Block block, Property<Integer> property, int value) {
+            return placedBlockWithProperties(block, property, String.valueOf(value));
         }
 
         public static <T extends Comparable<T> & StringRepresentable> Criterion<ItemUsedOnLocationTrigger.TriggerInstance> placedBlockWithProperties(
-            Block block, Property<T> property, T comparable
+            Block block, Property<T> property, T value
         ) {
-            return placedBlockWithProperties(block, property, comparable.getSerializedName());
+            return placedBlockWithProperties(block, property, value.getSerializedName());
         }
 
         private static ItemUsedOnLocationTrigger.TriggerInstance itemUsedOnLocation(LocationPredicate.Builder location, ItemPredicate.Builder tool) {

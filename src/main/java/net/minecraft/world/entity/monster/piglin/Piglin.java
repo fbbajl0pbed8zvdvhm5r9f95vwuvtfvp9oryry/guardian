@@ -132,19 +132,19 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putBoolean("IsBaby", this.isBaby());
-        valueOutput.putBoolean("CannotHunt", this.cannotHunt);
-        this.writeInventoryToTag(valueOutput);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("IsBaby", this.isBaby());
+        output.putBoolean("CannotHunt", this.cannotHunt);
+        this.writeInventoryToTag(output);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setBaby(valueInput.getBooleanOr("IsBaby", false));
-        this.setCannotHunt(valueInput.getBooleanOr("CannotHunt", false));
-        this.readInventoryFromTag(valueInput);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setBaby(input.getBooleanOr("IsBaby", false));
+        this.setCannotHunt(input.getBooleanOr("CannotHunt", false));
+        this.readInventoryFromTag(input);
     }
 
     @VisibleForDebug

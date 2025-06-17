@@ -131,6 +131,9 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
         }
     }
 
+    /**
+     * Returns the number of slots in the inventory.
+     */
     @Override
     public int getContainerSize() {
         return this.itemStacks.size();
@@ -199,23 +202,23 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
-        this.loadFromTag(valueInput);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        this.loadFromTag(input);
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
-        if (!this.trySaveLootTable(valueOutput)) {
-            ContainerHelper.saveAllItems(valueOutput, this.itemStacks, false);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        if (!this.trySaveLootTable(output)) {
+            ContainerHelper.saveAllItems(output, this.itemStacks, false);
         }
     }
 
-    public void loadFromTag(ValueInput valueInput) {
+    public void loadFromTag(ValueInput input) {
         this.itemStacks = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
-        if (!this.tryLoadLootTable(valueInput)) {
-            ContainerHelper.loadAllItems(valueInput, this.itemStacks);
+        if (!this.tryLoadLootTable(input)) {
+            ContainerHelper.loadAllItems(input, this.itemStacks);
         }
     }
 
@@ -234,11 +237,17 @@ public class ShulkerBoxBlockEntity extends RandomizableContainerBlockEntity impl
         return SLOTS;
     }
 
+    /**
+     * Returns {@code true} if automation can insert the given item in the given slot from the given side.
+     */
     @Override
     public boolean canPlaceItemThroughFace(int index, ItemStack itemStack, @Nullable Direction direction) {
         return !(Block.byItem(itemStack.getItem()) instanceof ShulkerBoxBlock);
     }
 
+    /**
+     * Returns {@code true} if automation can extract the given item in the given slot from the given side.
+     */
     @Override
     public boolean canTakeItemThroughFace(int index, ItemStack stack, Direction direction) {
         return true;

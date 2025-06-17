@@ -537,6 +537,9 @@ public abstract class Player extends LivingEntity {
         return 20;
     }
 
+    /**
+     * Handler for {@link World#setEntityState}
+     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 9) {
@@ -575,6 +578,9 @@ public abstract class Player extends LivingEntity {
         }
     }
 
+    /**
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     */
     @Override
     public void aiStep() {
         if (this.jumpTriggerTime > 0) {
@@ -799,60 +805,60 @@ public abstract class Player extends LivingEntity {
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
         this.setUUID(this.gameProfile.getId());
-        this.inventory.load(valueInput.listOrEmpty("Inventory", ItemStackWithSlot.CODEC));
-        this.inventory.setSelectedSlot(valueInput.getIntOr("SelectedItemSlot", 0));
-        this.sleepCounter = valueInput.getShortOr("SleepTimer", (short)0);
-        this.experienceProgress = valueInput.getFloatOr("XpP", 0.0F);
-        this.experienceLevel = valueInput.getIntOr("XpLevel", 0);
-        this.totalExperience = valueInput.getIntOr("XpTotal", 0);
-        this.enchantmentSeed = valueInput.getIntOr("XpSeed", 0);
+        this.inventory.load(input.listOrEmpty("Inventory", ItemStackWithSlot.CODEC));
+        this.inventory.setSelectedSlot(input.getIntOr("SelectedItemSlot", 0));
+        this.sleepCounter = input.getShortOr("SleepTimer", (short)0);
+        this.experienceProgress = input.getFloatOr("XpP", 0.0F);
+        this.experienceLevel = input.getIntOr("XpLevel", 0);
+        this.totalExperience = input.getIntOr("XpTotal", 0);
+        this.enchantmentSeed = input.getIntOr("XpSeed", 0);
         if (this.enchantmentSeed == 0) {
             this.enchantmentSeed = this.random.nextInt();
         }
 
-        this.setScore(valueInput.getIntOr("Score", 0));
-        this.foodData.readAdditionalSaveData(valueInput);
-        valueInput.read("abilities", Abilities.Packed.CODEC).ifPresent(this.abilities::apply);
+        this.setScore(input.getIntOr("Score", 0));
+        this.foodData.readAdditionalSaveData(input);
+        input.read("abilities", Abilities.Packed.CODEC).ifPresent(this.abilities::apply);
         this.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(this.abilities.getWalkingSpeed());
-        this.enderChestInventory.fromSlots(valueInput.listOrEmpty("EnderItems", ItemStackWithSlot.CODEC));
-        this.setShoulderEntityLeft(valueInput.read("ShoulderEntityLeft", CompoundTag.CODEC).orElseGet(CompoundTag::new));
-        this.setShoulderEntityRight(valueInput.read("ShoulderEntityRight", CompoundTag.CODEC).orElseGet(CompoundTag::new));
-        this.setLastDeathLocation(valueInput.read("LastDeathLocation", GlobalPos.CODEC));
-        this.currentImpulseImpactPos = valueInput.read("current_explosion_impact_pos", Vec3.CODEC).orElse(null);
-        this.ignoreFallDamageFromCurrentImpulse = valueInput.getBooleanOr("ignore_fall_damage_from_current_explosion", false);
-        this.currentImpulseContextResetGraceTime = valueInput.getIntOr("current_impulse_context_reset_grace_time", 0);
+        this.enderChestInventory.fromSlots(input.listOrEmpty("EnderItems", ItemStackWithSlot.CODEC));
+        this.setShoulderEntityLeft(input.read("ShoulderEntityLeft", CompoundTag.CODEC).orElseGet(CompoundTag::new));
+        this.setShoulderEntityRight(input.read("ShoulderEntityRight", CompoundTag.CODEC).orElseGet(CompoundTag::new));
+        this.setLastDeathLocation(input.read("LastDeathLocation", GlobalPos.CODEC));
+        this.currentImpulseImpactPos = input.read("current_explosion_impact_pos", Vec3.CODEC).orElse(null);
+        this.ignoreFallDamageFromCurrentImpulse = input.getBooleanOr("ignore_fall_damage_from_current_explosion", false);
+        this.currentImpulseContextResetGraceTime = input.getIntOr("current_impulse_context_reset_grace_time", 0);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        NbtUtils.addCurrentDataVersion(valueOutput);
-        this.inventory.save(valueOutput.list("Inventory", ItemStackWithSlot.CODEC));
-        valueOutput.putInt("SelectedItemSlot", this.inventory.getSelectedSlot());
-        valueOutput.putShort("SleepTimer", (short)this.sleepCounter);
-        valueOutput.putFloat("XpP", this.experienceProgress);
-        valueOutput.putInt("XpLevel", this.experienceLevel);
-        valueOutput.putInt("XpTotal", this.totalExperience);
-        valueOutput.putInt("XpSeed", this.enchantmentSeed);
-        valueOutput.putInt("Score", this.getScore());
-        this.foodData.addAdditionalSaveData(valueOutput);
-        valueOutput.store("abilities", Abilities.Packed.CODEC, this.abilities.pack());
-        this.enderChestInventory.storeAsSlots(valueOutput.list("EnderItems", ItemStackWithSlot.CODEC));
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        NbtUtils.addCurrentDataVersion(output);
+        this.inventory.save(output.list("Inventory", ItemStackWithSlot.CODEC));
+        output.putInt("SelectedItemSlot", this.inventory.getSelectedSlot());
+        output.putShort("SleepTimer", (short)this.sleepCounter);
+        output.putFloat("XpP", this.experienceProgress);
+        output.putInt("XpLevel", this.experienceLevel);
+        output.putInt("XpTotal", this.totalExperience);
+        output.putInt("XpSeed", this.enchantmentSeed);
+        output.putInt("Score", this.getScore());
+        this.foodData.addAdditionalSaveData(output);
+        output.store("abilities", Abilities.Packed.CODEC, this.abilities.pack());
+        this.enderChestInventory.storeAsSlots(output.list("EnderItems", ItemStackWithSlot.CODEC));
         if (!this.getShoulderEntityLeft().isEmpty()) {
-            valueOutput.store("ShoulderEntityLeft", CompoundTag.CODEC, this.getShoulderEntityLeft());
+            output.store("ShoulderEntityLeft", CompoundTag.CODEC, this.getShoulderEntityLeft());
         }
 
         if (!this.getShoulderEntityRight().isEmpty()) {
-            valueOutput.store("ShoulderEntityRight", CompoundTag.CODEC, this.getShoulderEntityRight());
+            output.store("ShoulderEntityRight", CompoundTag.CODEC, this.getShoulderEntityRight());
         }
 
-        this.lastDeathLocation.ifPresent(globalPos -> valueOutput.store("LastDeathLocation", GlobalPos.CODEC, globalPos));
-        valueOutput.storeNullable("current_explosion_impact_pos", Vec3.CODEC, this.currentImpulseImpactPos);
-        valueOutput.putBoolean("ignore_fall_damage_from_current_explosion", this.ignoreFallDamageFromCurrentImpulse);
-        valueOutput.putInt("current_impulse_context_reset_grace_time", this.currentImpulseContextResetGraceTime);
+        this.lastDeathLocation.ifPresent(globalPos -> output.store("LastDeathLocation", GlobalPos.CODEC, globalPos));
+        output.storeNullable("current_explosion_impact_pos", Vec3.CODEC, this.currentImpulseImpactPos);
+        output.putBoolean("ignore_fall_damage_from_current_explosion", this.ignoreFallDamageFromCurrentImpulse);
+        output.putInt("current_impulse_context_reset_grace_time", this.currentImpulseContextResetGraceTime);
     }
 
     @Override
@@ -997,7 +1003,7 @@ public abstract class Player extends LivingEntity {
         return OptionalInt.empty();
     }
 
-    public void openDialog(Holder<Dialog> holder) {
+    public void openDialog(Holder<Dialog> dialog) {
     }
 
     public void sendMerchantOffers(int containerId, MerchantOffers offers, int villagerLevel, int villagerXp, boolean showProgress, boolean canRestock) {
@@ -2230,6 +2236,9 @@ public abstract class Player extends LivingEntity {
         return false;
     }
 
+    /**
+     * Returns {@code true} if this entity should move as if it were on a ladder (either because it's actually on a ladder, or for AI reasons)
+     */
     @Override
     public boolean onClimbable() {
         return this.abilities.flying ? false : super.onClimbable();

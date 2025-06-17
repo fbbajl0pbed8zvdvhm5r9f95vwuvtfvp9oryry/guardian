@@ -59,6 +59,9 @@ public class ModelProvider implements DataProvider {
         );
     }
 
+    /**
+     * Gets a name for this provider, to use in logging.
+     */
     @Override
     public final String getName() {
         return "Model Definitions";
@@ -68,10 +71,10 @@ public class ModelProvider implements DataProvider {
     static class BlockStateGeneratorCollector implements Consumer<BlockModelDefinitionGenerator> {
         private final Map<Block, BlockModelDefinitionGenerator> generators = new HashMap<>();
 
-        public void accept(BlockModelDefinitionGenerator blockModelDefinitionGenerator) {
-            Block block = blockModelDefinitionGenerator.block();
-            BlockModelDefinitionGenerator blockModelDefinitionGenerator2 = this.generators.put(block, blockModelDefinitionGenerator);
-            if (blockModelDefinitionGenerator2 != null) {
+        public void accept(BlockModelDefinitionGenerator generator) {
+            Block block = generator.block();
+            BlockModelDefinitionGenerator blockModelDefinitionGenerator = this.generators.put(block, generator);
+            if (blockModelDefinitionGenerator != null) {
                 throw new IllegalStateException("Duplicate blockstate definition for " + block);
             }
         }
@@ -149,10 +152,10 @@ public class ModelProvider implements DataProvider {
     static class SimpleModelCollector implements BiConsumer<ResourceLocation, ModelInstance> {
         private final Map<ResourceLocation, ModelInstance> models = new HashMap<>();
 
-        public void accept(ResourceLocation resourceLocation, ModelInstance modelInstance) {
-            Supplier<JsonElement> supplier = this.models.put(resourceLocation, modelInstance);
+        public void accept(ResourceLocation location, ModelInstance model) {
+            Supplier<JsonElement> supplier = this.models.put(location, model);
             if (supplier != null) {
-                throw new IllegalStateException("Duplicate model definition for " + resourceLocation);
+                throw new IllegalStateException("Duplicate model definition for " + location);
             }
         }
 

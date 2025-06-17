@@ -23,16 +23,16 @@ public class CreakingModel extends EntityModel<CreakingRenderState> {
     private final KeyframeAnimation invulnerableAnimation;
     private final KeyframeAnimation deathAnimation;
 
-    public CreakingModel(ModelPart modelPart) {
-        super(modelPart);
-        ModelPart modelPart2 = modelPart.getChild("root");
-        ModelPart modelPart3 = modelPart2.getChild("upper_body");
-        this.head = modelPart3.getChild("head");
+    public CreakingModel(ModelPart root) {
+        super(root);
+        ModelPart modelPart = root.getChild("root");
+        ModelPart modelPart2 = modelPart.getChild("upper_body");
+        this.head = modelPart2.getChild("head");
         this.headParts = List.of(this.head);
-        this.walkAnimation = CreakingAnimation.CREAKING_WALK.bake(modelPart2);
-        this.attackAnimation = CreakingAnimation.CREAKING_ATTACK.bake(modelPart2);
-        this.invulnerableAnimation = CreakingAnimation.CREAKING_INVULNERABLE.bake(modelPart2);
-        this.deathAnimation = CreakingAnimation.CREAKING_DEATH.bake(modelPart2);
+        this.walkAnimation = CreakingAnimation.CREAKING_WALK.bake(modelPart);
+        this.attackAnimation = CreakingAnimation.CREAKING_ATTACK.bake(modelPart);
+        this.invulnerableAnimation = CreakingAnimation.CREAKING_INVULNERABLE.bake(modelPart);
+        this.deathAnimation = CreakingAnimation.CREAKING_DEATH.bake(modelPart);
     }
 
     private static MeshDefinition createMesh() {
@@ -106,17 +106,17 @@ public class CreakingModel extends EntityModel<CreakingRenderState> {
         return LayerDefinition.create(meshDefinition, 64, 64);
     }
 
-    public void setupAnim(CreakingRenderState creakingRenderState) {
-        super.setupAnim(creakingRenderState);
-        this.head.xRot = creakingRenderState.xRot * (float) (Math.PI / 180.0);
-        this.head.yRot = creakingRenderState.yRot * (float) (Math.PI / 180.0);
-        if (creakingRenderState.canMove) {
-            this.walkAnimation.applyWalk(creakingRenderState.walkAnimationPos, creakingRenderState.walkAnimationSpeed, 1.0F, 1.0F);
+    public void setupAnim(CreakingRenderState renderState) {
+        super.setupAnim(renderState);
+        this.head.xRot = renderState.xRot * (float) (Math.PI / 180.0);
+        this.head.yRot = renderState.yRot * (float) (Math.PI / 180.0);
+        if (renderState.canMove) {
+            this.walkAnimation.applyWalk(renderState.walkAnimationPos, renderState.walkAnimationSpeed, 1.0F, 1.0F);
         }
 
-        this.attackAnimation.apply(creakingRenderState.attackAnimationState, creakingRenderState.ageInTicks);
-        this.invulnerableAnimation.apply(creakingRenderState.invulnerabilityAnimationState, creakingRenderState.ageInTicks);
-        this.deathAnimation.apply(creakingRenderState.deathAnimationState, creakingRenderState.ageInTicks);
+        this.attackAnimation.apply(renderState.attackAnimationState, renderState.ageInTicks);
+        this.invulnerableAnimation.apply(renderState.invulnerabilityAnimationState, renderState.ageInTicks);
+        this.deathAnimation.apply(renderState.deathAnimationState, renderState.ageInTicks);
     }
 
     public List<ModelPart> getHeadModelParts(CreakingRenderState renderState) {

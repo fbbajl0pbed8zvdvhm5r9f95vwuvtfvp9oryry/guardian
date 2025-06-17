@@ -515,36 +515,36 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.store("VillagerData", VillagerData.CODEC, this.getVillagerData());
-        valueOutput.putByte("FoodLevel", (byte)this.foodLevel);
-        valueOutput.store("Gossips", GossipContainer.CODEC, this.gossips);
-        valueOutput.putInt("Xp", this.villagerXp);
-        valueOutput.putLong("LastRestock", this.lastRestockGameTime);
-        valueOutput.putLong("LastGossipDecay", this.lastGossipDecayTime);
-        valueOutput.putInt("RestocksToday", this.numberOfRestocksToday);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.store("VillagerData", VillagerData.CODEC, this.getVillagerData());
+        output.putByte("FoodLevel", (byte)this.foodLevel);
+        output.store("Gossips", GossipContainer.CODEC, this.gossips);
+        output.putInt("Xp", this.villagerXp);
+        output.putLong("LastRestock", this.lastRestockGameTime);
+        output.putLong("LastGossipDecay", this.lastGossipDecayTime);
+        output.putInt("RestocksToday", this.numberOfRestocksToday);
         if (this.assignProfessionWhenSpawned) {
-            valueOutput.putBoolean("AssignProfessionWhenSpawned", true);
+            output.putBoolean("AssignProfessionWhenSpawned", true);
         }
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.entityData.set(DATA_VILLAGER_DATA, valueInput.read("VillagerData", VillagerData.CODEC).orElseGet(Villager::createDefaultVillagerData));
-        this.foodLevel = valueInput.getByteOr("FoodLevel", (byte)0);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.entityData.set(DATA_VILLAGER_DATA, input.read("VillagerData", VillagerData.CODEC).orElseGet(Villager::createDefaultVillagerData));
+        this.foodLevel = input.getByteOr("FoodLevel", (byte)0);
         this.gossips.clear();
-        valueInput.read("Gossips", GossipContainer.CODEC).ifPresent(this.gossips::putAll);
-        this.villagerXp = valueInput.getIntOr("Xp", 0);
-        this.lastRestockGameTime = valueInput.getLongOr("LastRestock", 0L);
-        this.lastGossipDecayTime = valueInput.getLongOr("LastGossipDecay", 0L);
+        input.read("Gossips", GossipContainer.CODEC).ifPresent(this.gossips::putAll);
+        this.villagerXp = input.getIntOr("Xp", 0);
+        this.lastRestockGameTime = input.getLongOr("LastRestock", 0L);
+        this.lastGossipDecayTime = input.getLongOr("LastGossipDecay", 0L);
         if (this.level() instanceof ServerLevel) {
             this.refreshBrain((ServerLevel)this.level());
         }
 
-        this.numberOfRestocksToday = valueInput.getIntOr("RestocksToday", 0);
-        this.assignProfessionWhenSpawned = valueInput.getBooleanOr("AssignProfessionWhenSpawned", false);
+        this.numberOfRestocksToday = input.getIntOr("RestocksToday", 0);
+        this.assignProfessionWhenSpawned = input.getBooleanOr("AssignProfessionWhenSpawned", false);
     }
 
     @Override
@@ -736,6 +736,9 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
         return this.getVillagerData().profession().value().name();
     }
 
+    /**
+     * Handler for {@link World#setEntityState}
+     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 12) {
@@ -775,19 +778,19 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
     }
 
     @Nullable
-    public Villager getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+    public Villager getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
         double d = this.random.nextDouble();
         Holder<VillagerType> holder;
         if (d < 0.5) {
-            holder = serverLevel.registryAccess().getOrThrow(VillagerType.byBiome(serverLevel.getBiome(this.blockPosition())));
+            holder = level.registryAccess().getOrThrow(VillagerType.byBiome(level.getBiome(this.blockPosition())));
         } else if (d < 0.75) {
             holder = this.getVillagerData().type();
         } else {
-            holder = ((Villager)ageableMob).getVillagerData().type();
+            holder = ((Villager)otherParent).getVillagerData().type();
         }
 
-        Villager villager = new Villager(EntityType.VILLAGER, serverLevel, holder);
-        villager.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(villager.blockPosition()), EntitySpawnReason.BREEDING, null);
+        Villager villager = new Villager(EntityType.VILLAGER, level, holder);
+        villager.finalizeSpawn(level, level.getCurrentDifficultyAt(villager.blockPosition()), EntitySpawnReason.BREEDING, null);
         return villager;
     }
 

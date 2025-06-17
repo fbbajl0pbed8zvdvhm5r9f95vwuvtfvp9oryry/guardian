@@ -34,12 +34,12 @@ public abstract class AbstractTexture implements AutoCloseable {
         this.texture.setTextureFilter(blur ? FilterMode.LINEAR : FilterMode.NEAREST, mipmap);
     }
 
-    public void setUseMipmaps(boolean bl) {
+    public void setUseMipmaps(boolean useMipmaps) {
         if (this.texture == null) {
             throw new IllegalStateException("Texture does not exist, can't get change its filter before something initializes it");
         }
 
-        this.texture.setUseMipmaps(bl);
+        this.texture.setUseMipmaps(useMipmaps);
     }
 
     @Override

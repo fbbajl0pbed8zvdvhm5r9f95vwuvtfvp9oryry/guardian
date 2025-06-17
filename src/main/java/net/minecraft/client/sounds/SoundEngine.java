@@ -113,11 +113,11 @@ public class SoundEngine {
     private final List<TickableSoundInstance> queuedTickableSounds = Lists.newArrayList();
     private final List<Sound> preloadQueue = Lists.newArrayList();
 
-    public SoundEngine(MusicManager musicManager, SoundManager soundManager, Options options, ResourceProvider resourceProvider) {
+    public SoundEngine(MusicManager musicManager, SoundManager soundManager, Options options, ResourceProvider resourceManager) {
         this.musicManager = musicManager;
         this.soundManager = soundManager;
         this.options = options;
-        this.soundBuffers = new SoundBufferLibrary(resourceProvider);
+        this.soundBuffers = new SoundBufferLibrary(resourceManager);
     }
 
     /**
@@ -152,6 +152,7 @@ public class SoundEngine {
                 String string = this.options.soundDevice().get();
                 this.library.init("".equals(string) ? null : string, this.options.directionalAudio().get());
                 this.listener.reset();
+                this.listener.setGain(this.options.getSoundSourceVolume(SoundSource.MASTER));
                 this.soundBuffers.preload(this.preloadQueue).thenRun(this.preloadQueue::clear);
                 this.loaded = true;
                 LOGGER.info(MARKER, "Sound engine started");
@@ -161,16 +162,39 @@ public class SoundEngine {
         }
     }
 
-    public void updateCategoryVolume(SoundSource soundSource) {
-        if (this.loaded) {
-            if ((soundSource == SoundSource.MASTER || soundSource == SoundSource.MUSIC) && this.options.getFinalSoundSourceVolume(SoundSource.MUSIC) > 0.0F) {
-                this.musicManager.showNowPlayingToastIfNeeded();
-            }
+    /**
+     * {@return the volume value pinned between 0.0f and 1.0f for a given {@linkplain SoundSource} category}
+     */
+    private float getVolume(@Nullable SoundSource category) {
+        return category != null && category != SoundSource.MASTER ? this.options.getSoundSourceVolume(category) : 1.0F;
+    }
 
-            this.instanceToChannel.forEach((instance, source) -> {
-                float f = this.calculateVolume(instance);
-                source.execute(channel -> channel.setVolume(f));
-            });
+    /**
+     * Updates the volume for a specific sound category.
+     * <p>
+     * If the sound engine has not been loaded, the method returns without performing any action.
+     * <p>
+     * If the category is the "MASTER" category, the overall listener gain (volume) is set to the specified value.
+     * <p>
+     * For other categories, the volume is updated for each sound instance associated with the category.
+     * <p>
+     * If the calculated volume for an instance is less than or equal to 0.0, the instance is stopped.
+     * Otherwise, the volume of the instance is set to the calculated value.
+     */
+    public void updateCategoryVolume(SoundSource category, float volume) {
+        if (this.loaded) {
+            if (category == SoundSource.MASTER) {
+                this.listener.setGain(volume);
+            } else {
+                if (category == SoundSource.MUSIC && this.options.getSoundSourceVolume(SoundSource.MUSIC) > 0.0F) {
+                    this.musicManager.showNowPlayingToastIfNeeded();
+                }
+
+                this.instanceToChannel.forEach((instance, source) -> {
+                    float f = this.calculateVolume(instance);
+                    source.execute(channel -> channel.setVolume(f));
+                });
+            }
         }
     }
 
@@ -193,7 +217,7 @@ public class SoundEngine {
     }
 
     /**
-     * Stops the provided {@linkplain SoundInstace} from continuing to play.
+     * Stops the provided {@linkplain SoundInstance} from continuing to play.
      */
     public void stop(SoundInstance sound) {
         if (this.loaded) {
@@ -436,17 +460,17 @@ public class SoundEngine {
         }
     }
 
-    public SoundEngine.PlayResult play(SoundInstance soundInstance) {
+    public SoundEngine.PlayResult play(SoundInstance sound) {
         if (!this.loaded) {
             return SoundEngine.PlayResult.NOT_STARTED;
         }
 
-        if (!soundInstance.canPlaySound()) {
+        if (!sound.canPlaySound()) {
             return SoundEngine.PlayResult.NOT_STARTED;
         }
 
-        WeighedSoundEvents weighedSoundEvents = soundInstance.resolve(this.soundManager);
-        ResourceLocation resourceLocation = soundInstance.getLocation();
+        WeighedSoundEvents weighedSoundEvents = sound.resolve(this.soundManager);
+        ResourceLocation resourceLocation = sound.getLocation();
         if (weighedSoundEvents == null) {
             if (ONLY_WARN_ONCE.add(resourceLocation)) {
                 LOGGER.warn(MARKER, "Unable to play unknown soundEvent: {}", resourceLocation);
@@ -454,48 +478,53 @@ public class SoundEngine {
 
             return SoundEngine.PlayResult.NOT_STARTED;
         } else {
-            Sound sound = soundInstance.getSound();
-            if (sound == SoundManager.INTENTIONALLY_EMPTY_SOUND) {
+            Sound sound2 = sound.getSound();
+            if (sound2 == SoundManager.INTENTIONALLY_EMPTY_SOUND) {
                 return SoundEngine.PlayResult.NOT_STARTED;
             }
 
-            if (sound == SoundManager.EMPTY_SOUND) {
+            if (sound2 == SoundManager.EMPTY_SOUND) {
                 if (ONLY_WARN_ONCE.add(resourceLocation)) {
                     LOGGER.warn(MARKER, "Unable to play empty soundEvent: {}", resourceLocation);
                 }
 
                 return SoundEngine.PlayResult.NOT_STARTED;
             } else {
-                float f = soundInstance.getVolume();
-                float g = Math.max(f, 1.0F) * sound.getAttenuationDistance();
-                SoundSource soundSource = soundInstance.getSource();
+                float f = sound.getVolume();
+                float g = Math.max(f, 1.0F) * sound2.getAttenuationDistance();
+                SoundSource soundSource = sound.getSource();
                 float h = this.calculateVolume(f, soundSource);
-                float i = this.calculatePitch(soundInstance);
-                SoundInstance.Attenuation attenuation = soundInstance.getAttenuation();
-                boolean bl = soundInstance.isRelative();
+                float i = this.calculatePitch(sound);
+                SoundInstance.Attenuation attenuation = sound.getAttenuation();
+                boolean bl = sound.isRelative();
+                if (!this.listeners.isEmpty()) {
+                    float j = !bl && attenuation != SoundInstance.Attenuation.NONE ? g : Float.POSITIVE_INFINITY;
+
+                    for (SoundEventListener soundEventListener : this.listeners) {
+                        soundEventListener.onPlaySound(sound, weighedSoundEvents, j);
+                    }
+                }
+
                 boolean bl2 = false;
                 if (h == 0.0F) {
-                    if (!soundInstance.canStartSilent() && soundSource != SoundSource.MUSIC) {
-                        LOGGER.debug(MARKER, "Skipped playing sound {}, volume was zero.", sound.getLocation());
+                    if (!sound.canStartSilent() && soundSource != SoundSource.MUSIC) {
+                        LOGGER.debug(MARKER, "Skipped playing sound {}, volume was zero.", sound2.getLocation());
                         return SoundEngine.PlayResult.NOT_STARTED;
                     }
 
                     bl2 = true;
                 }
 
-                Vec3 vec3 = new Vec3(soundInstance.getX(), soundInstance.getY(), soundInstance.getZ());
-                if (!this.listeners.isEmpty()) {
-                    float j = !bl && attenuation != SoundInstance.Attenuation.NONE ? g : Float.POSITIVE_INFINITY;
-
-                    for (SoundEventListener soundEventListener : this.listeners) {
-                        soundEventListener.onPlaySound(soundInstance, weighedSoundEvents, j);
-                    }
+                Vec3 vec3 = new Vec3(sound.getX(), sound.getY(), sound.getZ());
+                if (this.listener.getGain() <= 0.0F && soundSource != SoundSource.MUSIC) {
+                    LOGGER.debug(MARKER, "Skipped playing soundEvent: {}, master volume was zero", resourceLocation);
+                    return SoundEngine.PlayResult.NOT_STARTED;
                 }
 
-                boolean bl3 = shouldLoopAutomatically(soundInstance);
-                boolean bl4 = sound.shouldStream();
+                boolean bl3 = shouldLoopAutomatically(sound);
+                boolean bl4 = sound2.shouldStream();
                 CompletableFuture<ChannelAccess.ChannelHandle> completableFuture = this.channelAccess
-                    .createHandle(sound.shouldStream() ? Library.Pool.STREAMING : Library.Pool.STATIC);
+                    .createHandle(sound2.shouldStream() ? Library.Pool.STREAMING : Library.Pool.STATIC);
                 ChannelAccess.ChannelHandle channelHandle = completableFuture.join();
                 if (channelHandle == null) {
                     if (SharedConstants.IS_RUNNING_IN_IDE) {
@@ -504,10 +533,10 @@ public class SoundEngine {
 
                     return SoundEngine.PlayResult.NOT_STARTED;
                 } else {
-                    LOGGER.debug(MARKER, "Playing sound {} for event {}", sound.getLocation(), resourceLocation);
-                    this.soundDeleteTime.put(soundInstance, this.tickCount + 20);
-                    this.instanceToChannel.put(soundInstance, channelHandle);
-                    this.instanceBySource.put(soundSource, soundInstance);
+                    LOGGER.debug(MARKER, "Playing sound {} for event {}", sound2.getLocation(), resourceLocation);
+                    this.soundDeleteTime.put(sound, this.tickCount + 20);
+                    this.instanceToChannel.put(sound, channelHandle);
+                    this.instanceBySource.put(soundSource, sound);
                     channelHandle.execute(channel -> {
                         channel.setPitch(i);
                         channel.setVolume(h);
@@ -522,19 +551,19 @@ public class SoundEngine {
                         channel.setRelative(bl);
                     });
                     if (!bl4) {
-                        this.soundBuffers.getCompleteBuffer(sound.getPath()).thenAccept(buffer -> channelHandle.execute(channel -> {
+                        this.soundBuffers.getCompleteBuffer(sound2.getPath()).thenAccept(buffer -> channelHandle.execute(channel -> {
                             channel.attachStaticBuffer(buffer);
                             channel.play();
                         }));
                     } else {
-                        this.soundBuffers.getStream(sound.getPath(), bl3).thenAccept(audioStream -> channelHandle.execute(channel -> {
+                        this.soundBuffers.getStream(sound2.getPath(), bl3).thenAccept(audioStream -> channelHandle.execute(channel -> {
                             channel.attachBufferStream(audioStream);
                             channel.play();
                         }));
                     }
 
-                    if (soundInstance instanceof TickableSoundInstance) {
-                        this.tickingSounds.add((TickableSoundInstance)soundInstance);
+                    if (sound instanceof TickableSoundInstance) {
+                        this.tickingSounds.add((TickableSoundInstance)sound);
                     }
 
                     return bl2 ? SoundEngine.PlayResult.STARTED_SILENTLY : SoundEngine.PlayResult.STARTED;
@@ -585,7 +614,7 @@ public class SoundEngine {
      * Clamps the sound between 0.0f and 1.0f.
      */
     private float calculateVolume(float volumeMultiplier, SoundSource source) {
-        return Mth.clamp(volumeMultiplier * this.options.getFinalSoundSourceVolume(source), 0.0F, 1.0F);
+        return Mth.clamp(volumeMultiplier * this.getVolume(source), 0.0F, 1.0F);
     }
 
     public void pauseAllExcept(SoundSource... soundSources) {

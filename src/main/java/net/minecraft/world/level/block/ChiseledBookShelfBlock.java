@@ -106,8 +106,8 @@ public class ChiseledBookShelfBlock extends BaseEntityBlock {
         }
     }
 
-    private OptionalInt getHitSlot(BlockHitResult hitReselt, BlockState state) {
-        return getRelativeHitCoordinatesForBlockFace(hitReselt, state.getValue(HorizontalDirectionalBlock.FACING)).map(vec2 -> {
+    private OptionalInt getHitSlot(BlockHitResult hitResult, BlockState state) {
+        return getRelativeHitCoordinatesForBlockFace(hitResult, state.getValue(HorizontalDirectionalBlock.FACING)).map(vec2 -> {
             int i = vec2.y >= 0.5F ? 0 : 1;
             int j = getSection(vec2.x);
             return OptionalInt.of(j + i * 3);
@@ -194,11 +194,17 @@ public class ChiseledBookShelfBlock extends BaseEntityBlock {
         return this.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, context.getHorizontalDirection().getOpposite());
     }
 
+    /**
+     * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
+     */
     @Override
     public BlockState rotate(BlockState state, Rotation rotation) {
         return state.setValue(HorizontalDirectionalBlock.FACING, rotation.rotate(state.getValue(HorizontalDirectionalBlock.FACING)));
     }
 
+    /**
+     * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
+     */
     @Override
     public BlockState mirror(BlockState state, Mirror mirror) {
         return state.rotate(mirror.getRotation(state.getValue(HorizontalDirectionalBlock.FACING)));
@@ -209,6 +215,9 @@ public class ChiseledBookShelfBlock extends BaseEntityBlock {
         return true;
     }
 
+    /**
+     * Returns the analog signal this block emits. This is the signal a comparator can read from it.
+     */
     @Override
     protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
         if (level.isClientSide()) {

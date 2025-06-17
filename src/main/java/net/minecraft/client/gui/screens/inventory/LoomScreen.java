@@ -75,6 +75,14 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
         this.flag = this.minecraft.getEntityModels().bakeLayer(ModelLayers.STANDING_BANNER_FLAG).getChild("flag");
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
@@ -154,21 +162,30 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
         Minecraft.getInstance().gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_3D);
     }
 
-    private void renderBannerOnButton(GuiGraphics guiGraphics, int i, int j, TextureAtlasSprite textureAtlasSprite) {
+    private void renderBannerOnButton(GuiGraphics guiGraphics, int x, int y, TextureAtlasSprite sprite) {
         guiGraphics.pose().pushMatrix();
-        guiGraphics.pose().translate(i + 4, j + 2);
-        float f = textureAtlasSprite.getU0();
-        float g = f + (textureAtlasSprite.getU1() - textureAtlasSprite.getU0()) * 21.0F / 64.0F;
-        float h = textureAtlasSprite.getV1() - textureAtlasSprite.getV0();
-        float k = textureAtlasSprite.getV0() + h / 64.0F;
-        float l = k + h * 40.0F / 64.0F;
-        int m = 5;
-        int n = 10;
+        guiGraphics.pose().translate(x + 4, y + 2);
+        float f = sprite.getU0();
+        float g = f + (sprite.getU1() - sprite.getU0()) * 21.0F / 64.0F;
+        float h = sprite.getV1() - sprite.getV0();
+        float i = sprite.getV0() + h / 64.0F;
+        float j = i + h * 40.0F / 64.0F;
+        int k = 5;
+        int l = 10;
         guiGraphics.fill(0, 0, 5, 10, DyeColor.GRAY.getTextureDiffuseColor());
-        guiGraphics.blit(textureAtlasSprite.atlasLocation(), 0, 0, 5, 10, f, g, k, l);
+        guiGraphics.blit(sprite.atlasLocation(), 0, 0, 5, 10, f, g, i, j);
         guiGraphics.pose().popMatrix();
     }
 
+    /**
+     * Called when a mouse button is clicked within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param button the button that was clicked.
+     */
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         this.scrolling = false;
@@ -200,6 +217,17 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
         return super.mouseClicked(mouseX, mouseY, button);
     }
 
+    /**
+     * Called when the mouse is dragged within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param button the button that is being dragged.
+     * @param dragX the X distance of the drag.
+     * @param dragY the Y distance of the drag.
+     */
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
         int i = this.totalRowCount() - 4;

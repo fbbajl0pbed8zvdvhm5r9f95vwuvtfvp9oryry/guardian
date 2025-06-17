@@ -68,8 +68,8 @@ public class LayeredCauldronBlock extends AbstractCauldronBlock {
         return getPixelContentHeight(state.getValue(LEVEL)) / 16.0;
     }
 
-    private static double getPixelContentHeight(int i) {
-        return 6.0 + i * 3.0;
+    private static double getPixelContentHeight(int level) {
+        return 6.0 + level * 3.0;
     }
 
     @Override
@@ -115,6 +115,9 @@ public class LayeredCauldronBlock extends AbstractCauldronBlock {
         }
     }
 
+    /**
+     * Returns the analog signal this block emits. This is the signal a comparator can read from it.
+     */
     @Override
     protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
         return state.getValue(LEVEL);

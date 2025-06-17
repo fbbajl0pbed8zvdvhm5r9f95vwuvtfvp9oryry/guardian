@@ -14,11 +14,11 @@ public class RealmsServerList extends ValueObject implements ReflectionBasedSeri
     @SerializedName("servers")
     public List<RealmsServer> servers = new ArrayList<>();
 
-    public static RealmsServerList parse(GuardedSerializer guardedSerializer, String string) {
+    public static RealmsServerList parse(GuardedSerializer serializer, String json) {
         try {
-            RealmsServerList realmsServerList = guardedSerializer.fromJson(string, RealmsServerList.class);
+            RealmsServerList realmsServerList = serializer.fromJson(json, RealmsServerList.class);
             if (realmsServerList == null) {
-                LOGGER.error("Could not parse McoServerList: {}", string);
+                LOGGER.error("Could not parse McoServerList: {}", json);
                 return new RealmsServerList();
             } else {
                 realmsServerList.servers.forEach(RealmsServer::finalize);

@@ -269,8 +269,8 @@ public class RealmsClient {
         return RealmsServerPlayerLists.parse(string2);
     }
 
-    public RealmsJoinInformation join(long l) throws RealmsServiceException {
-        String string = this.url("worlds" + "/v1/$ID/join/pc".replace("$ID", l + ""));
+    public RealmsJoinInformation join(long worldId) throws RealmsServiceException {
+        String string = this.url("worlds" + "/v1/$ID/join/pc".replace("$ID", worldId + ""));
         String string2 = this.execute(Request.get(string, 5000, 30000));
         return RealmsJoinInformation.parse(GSON, string2);
     }
@@ -311,12 +311,12 @@ public class RealmsClient {
         this.execute(Request.delete(string));
     }
 
-    public List<PlayerInfo> invite(long l, String string) throws RealmsServiceException {
+    public List<PlayerInfo> invite(long worldId, String playerName) throws RealmsServiceException {
         PlayerInfo playerInfo = new PlayerInfo();
-        playerInfo.setName(string);
-        String string2 = this.url("invites" + "/$WORLD_ID".replace("$WORLD_ID", String.valueOf(l)));
-        String string3 = this.execute(Request.post(string2, GSON.toJson(playerInfo)));
-        return RealmsServer.parse(GSON, string3).players;
+        playerInfo.setName(playerName);
+        String string = this.url("invites" + "/$WORLD_ID".replace("$WORLD_ID", String.valueOf(worldId)));
+        String string2 = this.execute(Request.post(string, GSON.toJson(playerInfo)));
+        return RealmsServer.parse(GSON, string2).players;
     }
 
     public BackupList backupsFor(long worldId) throws RealmsServiceException {
@@ -326,29 +326,31 @@ public class RealmsClient {
     }
 
     public void updateConfiguration(
-        long l,
-        String string,
-        String string2,
-        @Nullable RegionSelectionPreferenceDto regionSelectionPreferenceDto,
-        int i,
-        RealmsWorldOptions realmsWorldOptions,
-        List<RealmsSetting> list
+        long worldId,
+        String name,
+        String description,
+        @Nullable RegionSelectionPreferenceDto regionSettings,
+        int slotId,
+        RealmsWorldOptions options,
+        List<RealmsSetting> settings
     ) throws RealmsServiceException {
-        RegionSelectionPreferenceDto regionSelectionPreferenceDto2 = regionSelectionPreferenceDto != null
-            ? regionSelectionPreferenceDto
+        RegionSelectionPreferenceDto regionSelectionPreferenceDto = regionSettings != null
+            ? regionSettings
             : new RegionSelectionPreferenceDto(RegionSelectionPreference.DEFAULT_SELECTION, null);
-        RealmsDescriptionDto realmsDescriptionDto = new RealmsDescriptionDto(string, string2);
-        RealmsSlotUpdateDto realmsSlotUpdateDto = new RealmsSlotUpdateDto(i, realmsWorldOptions, RealmsSetting.isHardcore(list));
+        RealmsDescriptionDto realmsDescriptionDto = new RealmsDescriptionDto(name, description);
+        RealmsSlotUpdateDto realmsSlotUpdateDto = new RealmsSlotUpdateDto(slotId, options, RealmsSetting.isHardcore(settings));
         RealmsConfigurationDto realmsConfigurationDto = new RealmsConfigurationDto(
-            realmsSlotUpdateDto, list, regionSelectionPreferenceDto2, realmsDescriptionDto
+            realmsSlotUpdateDto, settings, regionSelectionPreferenceDto, realmsDescriptionDto
         );
-        String string3 = this.url("worlds" + "/$WORLD_ID/configuration".replace("$WORLD_ID", String.valueOf(l)));
-        this.execute(Request.post(string3, GSON.toJson(realmsConfigurationDto)));
+        String string = this.url("worlds" + "/$WORLD_ID/configuration".replace("$WORLD_ID", String.valueOf(worldId)));
+        this.execute(Request.post(string, GSON.toJson(realmsConfigurationDto)));
     }
 
-    public void updateSlot(long l, int i, RealmsWorldOptions realmsWorldOptions, List<RealmsSetting> list) throws RealmsServiceException {
-        String string = this.url("worlds" + "/$WORLD_ID/slot/$SLOT_ID".replace("$WORLD_ID", String.valueOf(l)).replace("$SLOT_ID", String.valueOf(i)));
-        String string2 = GSON.toJson(new RealmsSlotUpdateDto(i, realmsWorldOptions, RealmsSetting.isHardcore(list)));
+    public void updateSlot(long worldId, int slotId, RealmsWorldOptions options, List<RealmsSetting> settings) throws RealmsServiceException {
+        String string = this.url(
+            "worlds" + "/$WORLD_ID/slot/$SLOT_ID".replace("$WORLD_ID", String.valueOf(worldId)).replace("$SLOT_ID", String.valueOf(slotId))
+        );
+        String string2 = GSON.toJson(new RealmsSlotUpdateDto(slotId, options, RealmsSetting.isHardcore(settings)));
         this.execute(Request.post(string, string2));
     }
 

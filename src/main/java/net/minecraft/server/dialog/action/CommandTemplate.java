@@ -17,8 +17,8 @@ public record CommandTemplate(ParsedTemplate template) implements Action {
     }
 
     @Override
-    public Optional<ClickEvent> createAction(Map<String, Action.ValueGetter> map) {
-        String string = this.template.instantiate(Action.ValueGetter.getAsTemplateSubstitutions(map));
+    public Optional<ClickEvent> createAction(Map<String, Action.ValueGetter> valueGetters) {
+        String string = this.template.instantiate(Action.ValueGetter.getAsTemplateSubstitutions(valueGetters));
         return Optional.of(new ClickEvent.RunCommand(string));
     }
 }

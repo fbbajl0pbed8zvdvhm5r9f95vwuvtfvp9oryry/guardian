@@ -6,12 +6,12 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public interface RealmsConfigurationTab {
-    void updateData(RealmsServer realmsServer);
+    void updateData(RealmsServer server);
 
-    default void onSelected(RealmsServer realmsServer) {
+    default void onSelected(RealmsServer server) {
     }
 
-    default void onDeselected(RealmsServer realmsServer) {
+    default void onDeselected(RealmsServer server) {
     }
 }
 

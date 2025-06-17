@@ -28,9 +28,13 @@ public class DynamicUniforms implements AutoCloseable {
         this.transforms.close();
     }
 
-    public GpuBufferSlice writeTransform(Matrix4fc matrix4fc, Vector4fc vector4fc, Vector3fc vector3fc, Matrix4fc matrix4fc2, float f) {
+    public GpuBufferSlice writeTransform(Matrix4fc modelView, Vector4fc colorModulator, Vector3fc modelOffset, Matrix4fc textureMatrix, float lineWidth) {
         return this.transforms
-            .writeUniform(new DynamicUniforms.Transform(new Matrix4f(matrix4fc), new Vector4f(vector4fc), new Vector3f(vector3fc), new Matrix4f(matrix4fc2), f));
+            .writeUniform(
+                new DynamicUniforms.Transform(
+                    new Matrix4f(modelView), new Vector4f(colorModulator), new Vector3f(modelOffset), new Matrix4f(textureMatrix), lineWidth
+                )
+            );
     }
 
     public GpuBufferSlice[] writeTransforms(DynamicUniforms.Transform... transforms) {
@@ -41,8 +45,8 @@ public class DynamicUniforms implements AutoCloseable {
     public record Transform(Matrix4fc modelView, Vector4fc colorModulator, Vector3fc modelOffset, Matrix4fc textureMatrix, float lineWidth)
         implements DynamicUniformStorage.DynamicUniform {
         @Override
-        public void write(ByteBuffer byteBuffer) {
-            Std140Builder.intoBuffer(byteBuffer)
+        public void write(ByteBuffer buffer) {
+            Std140Builder.intoBuffer(buffer)
                 .putMat4f(this.modelView)
                 .putVec4(this.colorModulator)
                 .putVec3(this.modelOffset)

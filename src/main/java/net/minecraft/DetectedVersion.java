@@ -20,27 +20,27 @@ public class DetectedVersion {
     private static WorldVersion createFromConstants() {
         return new WorldVersion.Simple(
             UUID.randomUUID().toString().replaceAll("-", ""),
-            "1.21.6-pre1",
-            new DataVersion(4430, "main"),
+            "1.21.6",
+            new DataVersion(4435, "main"),
             SharedConstants.getProtocolVersion(),
             63,
-            79,
+            80,
             new Date(),
-            false
+            true
         );
     }
 
-    private static WorldVersion createFromJson(JsonObject jsonObject) {
-        JsonObject jsonObject2 = GsonHelper.getAsJsonObject(jsonObject, "pack_version");
+    private static WorldVersion createFromJson(JsonObject json) {
+        JsonObject jsonObject = GsonHelper.getAsJsonObject(json, "pack_version");
         return new WorldVersion.Simple(
-            GsonHelper.getAsString(jsonObject, "id"),
-            GsonHelper.getAsString(jsonObject, "name"),
-            new DataVersion(GsonHelper.getAsInt(jsonObject, "world_version"), GsonHelper.getAsString(jsonObject, "series_id", "main")),
-            GsonHelper.getAsInt(jsonObject, "protocol_version"),
-            GsonHelper.getAsInt(jsonObject2, "resource"),
-            GsonHelper.getAsInt(jsonObject2, "data"),
-            Date.from(ZonedDateTime.parse(GsonHelper.getAsString(jsonObject, "build_time")).toInstant()),
-            GsonHelper.getAsBoolean(jsonObject, "stable")
+            GsonHelper.getAsString(json, "id"),
+            GsonHelper.getAsString(json, "name"),
+            new DataVersion(GsonHelper.getAsInt(json, "world_version"), GsonHelper.getAsString(json, "series_id", "main")),
+            GsonHelper.getAsInt(json, "protocol_version"),
+            GsonHelper.getAsInt(jsonObject, "resource"),
+            GsonHelper.getAsInt(jsonObject, "data"),
+            Date.from(ZonedDateTime.parse(GsonHelper.getAsString(json, "build_time")).toInstant()),
+            GsonHelper.getAsBoolean(json, "stable")
         );
     }
 

@@ -82,6 +82,15 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
         this.tickBook();
     }
 
+    /**
+     * Called when a mouse button is clicked within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param button the button that was clicked.
+     */
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         int i = (this.width - this.imageWidth) / 2;
@@ -144,17 +153,25 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
         }
     }
 
-    private void renderBook(GuiGraphics guiGraphics, int i, int j) {
+    private void renderBook(GuiGraphics guiGraphics, int x, int y) {
         float f = this.minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         float g = Mth.lerp(f, this.oOpen, this.open);
         float h = Mth.lerp(f, this.oFlip, this.flip);
-        int k = i + 14;
-        int l = j + 14;
-        int m = k + 38;
-        int n = l + 31;
-        guiGraphics.submitBookModelRenderState(this.bookModel, ENCHANTING_BOOK_LOCATION, 40.0F, g, h, k, l, m, n);
+        int i = x + 14;
+        int j = y + 14;
+        int k = i + 38;
+        int l = j + 31;
+        guiGraphics.submitBookModelRenderState(this.bookModel, ENCHANTING_BOOK_LOCATION, 40.0F, g, h, i, j, k, l);
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         float f = this.minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);

@@ -144,6 +144,9 @@ public class Phantom extends Mob implements Enemy {
         }
     }
 
+    /**
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     */
     @Override
     public void aiStep() {
         if (this.isAlive() && this.isSunBurnTick()) {
@@ -157,6 +160,9 @@ public class Phantom extends Mob implements Enemy {
     protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) {
     }
 
+    /**
+     * Returns {@code true} if this entity should move as if it were on a ladder (either because it's actually on a ladder, or for AI reasons)
+     */
     @Override
     public boolean onClimbable() {
         return false;
@@ -177,17 +183,17 @@ public class Phantom extends Mob implements Enemy {
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.anchorPoint = valueInput.read("anchor_pos", BlockPos.CODEC).orElse(null);
-        this.setPhantomSize(valueInput.getIntOr("size", 0));
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.anchorPoint = input.read("anchor_pos", BlockPos.CODEC).orElse(null);
+        this.setPhantomSize(input.getIntOr("size", 0));
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.storeNullable("anchor_pos", BlockPos.CODEC, this.anchorPoint);
-        valueOutput.putInt("size", this.getPhantomSize());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.storeNullable("anchor_pos", BlockPos.CODEC, this.anchorPoint);
+        output.putInt("size", this.getPhantomSize());
     }
 
     /**

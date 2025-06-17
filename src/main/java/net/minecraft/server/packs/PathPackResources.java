@@ -98,10 +98,10 @@ public class PathPackResources extends AbstractPackResources {
         }
     }
 
-    private static boolean isRegularFile(Path path, BasicFileAttributes basicFileAttributes) {
+    private static boolean isRegularFile(Path path, BasicFileAttributes attributes) {
         return !SharedConstants.IS_RUNNING_IN_IDE
-            ? basicFileAttributes.isRegularFile()
-            : basicFileAttributes.isRegularFile() && !StringUtils.equalsIgnoreCase(path.getFileName().toString(), ".ds_store");
+            ? attributes.isRegularFile()
+            : attributes.isRegularFile() && !StringUtils.equalsIgnoreCase(path.getFileName().toString(), ".ds_store");
     }
 
     @Override

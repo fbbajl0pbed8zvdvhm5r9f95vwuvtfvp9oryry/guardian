@@ -97,8 +97,8 @@ public class PartNames {
     public static final String CHEST_LID = "chest_lid";
     public static final String CHEST_LOCK = "chest_lock";
 
-    public static String tentacle(int i) {
-        return "tentacle" + i;
+    public static String tentacle(int index) {
+        return "tentacle" + index;
     }
 }
 

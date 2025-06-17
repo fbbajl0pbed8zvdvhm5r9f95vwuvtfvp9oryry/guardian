@@ -21,45 +21,45 @@ public class AmbientDesertBlockSoundsPlayer {
     private static final int SURROUNDING_BLOCKS_DISTANCE_VERTICAL_CHECK = 5;
     private static final int HORIZONTAL_DIRECTIONS = 4;
 
-    public static void playAmbientSandSounds(Level level, BlockPos blockPos, RandomSource randomSource) {
-        if (level.getBlockState(blockPos.above()).is(Blocks.AIR)) {
-            if (randomSource.nextInt(2100) == 0 && shouldPlayAmbientSandSound(level, blockPos)) {
-                level.playLocalSound(blockPos.getX(), blockPos.getY(), blockPos.getZ(), SoundEvents.SAND_IDLE, SoundSource.AMBIENT, 1.0F, 1.0F, false);
+    public static void playAmbientSandSounds(Level level, BlockPos pos, RandomSource random) {
+        if (level.getBlockState(pos.above()).is(Blocks.AIR)) {
+            if (random.nextInt(2100) == 0 && shouldPlayAmbientSandSound(level, pos)) {
+                level.playLocalSound(pos.getX(), pos.getY(), pos.getZ(), SoundEvents.SAND_IDLE, SoundSource.AMBIENT, 1.0F, 1.0F, false);
             }
         }
     }
 
-    public static void playAmbientDryGrassSounds(Level level, BlockPos blockPos, RandomSource randomSource) {
-        if (randomSource.nextInt(200) == 0 && shouldPlayDesertDryVegetationBlockSounds(level, blockPos.below())) {
+    public static void playAmbientDryGrassSounds(Level level, BlockPos pos, RandomSource random) {
+        if (random.nextInt(200) == 0 && shouldPlayDesertDryVegetationBlockSounds(level, pos.below())) {
             level.playPlayerSound(SoundEvents.DRY_GRASS, SoundSource.AMBIENT, 1.0F, 1.0F);
         }
     }
 
-    public static void playAmbientDeadBushSounds(Level level, BlockPos blockPos, RandomSource randomSource) {
-        if (randomSource.nextInt(130) == 0) {
-            BlockState blockState = level.getBlockState(blockPos.below());
-            if ((blockState.is(Blocks.RED_SAND) || blockState.is(BlockTags.TERRACOTTA)) && randomSource.nextInt(3) != 0) {
+    public static void playAmbientDeadBushSounds(Level level, BlockPos pos, RandomSource random) {
+        if (random.nextInt(130) == 0) {
+            BlockState blockState = level.getBlockState(pos.below());
+            if ((blockState.is(Blocks.RED_SAND) || blockState.is(BlockTags.TERRACOTTA)) && random.nextInt(3) != 0) {
                 return;
             }
 
-            if (shouldPlayDesertDryVegetationBlockSounds(level, blockPos.below())) {
-                level.playLocalSound(blockPos.getX(), blockPos.getY(), blockPos.getZ(), SoundEvents.DEAD_BUSH_IDLE, SoundSource.AMBIENT, 1.0F, 1.0F, false);
+            if (shouldPlayDesertDryVegetationBlockSounds(level, pos.below())) {
+                level.playLocalSound(pos.getX(), pos.getY(), pos.getZ(), SoundEvents.DEAD_BUSH_IDLE, SoundSource.AMBIENT, 1.0F, 1.0F, false);
             }
         }
     }
 
-    public static boolean shouldPlayDesertDryVegetationBlockSounds(Level level, BlockPos blockPos) {
-        return level.getBlockState(blockPos).is(BlockTags.TRIGGERS_AMBIENT_DESERT_DRY_VEGETATION_BLOCK_SOUNDS)
-            && level.getBlockState(blockPos.below()).is(BlockTags.TRIGGERS_AMBIENT_DESERT_DRY_VEGETATION_BLOCK_SOUNDS);
+    public static boolean shouldPlayDesertDryVegetationBlockSounds(Level level, BlockPos pos) {
+        return level.getBlockState(pos).is(BlockTags.TRIGGERS_AMBIENT_DESERT_DRY_VEGETATION_BLOCK_SOUNDS)
+            && level.getBlockState(pos.below()).is(BlockTags.TRIGGERS_AMBIENT_DESERT_DRY_VEGETATION_BLOCK_SOUNDS);
     }
 
-    private static boolean shouldPlayAmbientSandSound(Level level, BlockPos blockPos) {
+    private static boolean shouldPlayAmbientSandSound(Level level, BlockPos pos) {
         int i = 0;
         int j = 0;
-        BlockPos.MutableBlockPos mutableBlockPos = blockPos.mutable();
+        BlockPos.MutableBlockPos mutableBlockPos = pos.mutable();
 
         for (Direction direction : Direction.Plane.HORIZONTAL) {
-            mutableBlockPos.set(blockPos).move(direction, 8);
+            mutableBlockPos.set(pos).move(direction, 8);
             if (columnContainsTriggeringBlock(level, mutableBlockPos) && i++ >= 3) {
                 return true;
             }
@@ -76,32 +76,32 @@ public class AmbientDesertBlockSoundsPlayer {
         return false;
     }
 
-    private static boolean columnContainsTriggeringBlock(Level level, BlockPos.MutableBlockPos mutableBlockPos) {
-        int i = level.getHeight(Heightmap.Types.WORLD_SURFACE, mutableBlockPos) - 1;
-        if (Math.abs(i - mutableBlockPos.getY()) > 5) {
-            mutableBlockPos.move(Direction.UP, 6);
-            BlockState blockState = level.getBlockState(mutableBlockPos);
-            mutableBlockPos.move(Direction.DOWN);
+    private static boolean columnContainsTriggeringBlock(Level level, BlockPos.MutableBlockPos pos) {
+        int i = level.getHeight(Heightmap.Types.WORLD_SURFACE, pos) - 1;
+        if (Math.abs(i - pos.getY()) > 5) {
+            pos.move(Direction.UP, 6);
+            BlockState blockState = level.getBlockState(pos);
+            pos.move(Direction.DOWN);
 
             for (int j = 0; j < 10; j++) {
-                BlockState blockState2 = level.getBlockState(mutableBlockPos);
+                BlockState blockState2 = level.getBlockState(pos);
                 if (blockState.isAir() && canTriggerAmbientDesertSandSounds(blockState2)) {
                     return true;
                 }
 
                 blockState = blockState2;
-                mutableBlockPos.move(Direction.DOWN);
+                pos.move(Direction.DOWN);
             }
 
             return false;
         } else {
-            boolean bl = level.getBlockState(mutableBlockPos.setY(i + 1)).isAir();
-            return bl && canTriggerAmbientDesertSandSounds(level.getBlockState(mutableBlockPos.setY(i)));
+            boolean bl = level.getBlockState(pos.setY(i + 1)).isAir();
+            return bl && canTriggerAmbientDesertSandSounds(level.getBlockState(pos.setY(i)));
         }
     }
 
-    private static boolean canTriggerAmbientDesertSandSounds(BlockState blockState) {
-        return blockState.is(BlockTags.TRIGGERS_AMBIENT_DESERT_SAND_BLOCK_SOUNDS);
+    private static boolean canTriggerAmbientDesertSandSounds(BlockState state) {
+        return state.is(BlockTags.TRIGGERS_AMBIENT_DESERT_SAND_BLOCK_SOUNDS);
     }
 }
 

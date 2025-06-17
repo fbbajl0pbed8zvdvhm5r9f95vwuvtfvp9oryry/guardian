@@ -16,9 +16,9 @@ import net.minecraft.util.datafix.schemas.NamespacedSchema;
 public class RemoveBlockEntityTagFix extends DataFix {
     private final Set<String> blockEntityIdsToDrop;
 
-    public RemoveBlockEntityTagFix(Schema schema, Set<String> set) {
-        super(schema, true);
-        this.blockEntityIdsToDrop = set;
+    public RemoveBlockEntityTagFix(Schema outputSchema, Set<String> blockEntityIdsToDrop) {
+        super(outputSchema, true);
+        this.blockEntityIdsToDrop = blockEntityIdsToDrop;
     }
 
     @Override
@@ -62,14 +62,14 @@ public class RemoveBlockEntityTagFix extends DataFix {
         );
     }
 
-    private Typed<?> removeBlockEntity(Typed<?> typed, OpticFinder<?> opticFinder, OpticFinder<String> opticFinder2, String string) {
-        Optional<? extends Typed<?>> optional = typed.getOptionalTyped(opticFinder);
+    private Typed<?> removeBlockEntity(Typed<?> data, OpticFinder<?> tagFinder, OpticFinder<String> idFinder, String key) {
+        Optional<? extends Typed<?>> optional = data.getOptionalTyped(tagFinder);
         if (optional.isEmpty()) {
-            return typed;
+            return data;
         }
 
-        String string2 = optional.get().getOptional(opticFinder2).orElse("");
-        return !this.blockEntityIdsToDrop.contains(string2) ? typed : Util.writeAndReadTypedOrThrow(typed, typed.getType(), dynamic -> dynamic.remove(string));
+        String string = optional.get().getOptional(idFinder).orElse("");
+        return !this.blockEntityIdsToDrop.contains(string) ? data : Util.writeAndReadTypedOrThrow(data, data.getType(), dynamic -> dynamic.remove(key));
     }
 }
 

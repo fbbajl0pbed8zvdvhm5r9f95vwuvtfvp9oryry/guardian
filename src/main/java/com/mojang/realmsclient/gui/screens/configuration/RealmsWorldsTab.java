@@ -32,11 +32,11 @@ class RealmsWorldsTab extends GridLayoutTab implements RealmsConfigurationTab {
     private final Button resetWorldButton;
     private final List<RealmsWorldSlotButton> slotButtonList = Lists.newArrayList();
 
-    RealmsWorldsTab(RealmsConfigureWorldScreen realmsConfigureWorldScreen, Minecraft minecraft, RealmsServer realmsServer) {
+    RealmsWorldsTab(RealmsConfigureWorldScreen configurationScreen, Minecraft minecraft, RealmsServer serverData) {
         super(TITLE);
-        this.configurationScreen = realmsConfigureWorldScreen;
+        this.configurationScreen = configurationScreen;
         this.minecraft = minecraft;
-        this.serverData = realmsServer;
+        this.serverData = serverData;
         GridLayout.RowHelper rowHelper = this.layout.spacing(20).createRowHelper(1);
         GridLayout.RowHelper rowHelper2 = new GridLayout().spacing(16).createRowHelper(4);
         this.slotButtonList.clear();
@@ -52,10 +52,7 @@ class RealmsWorldsTab extends GridLayoutTab implements RealmsConfigurationTab {
                     Component.translatable("mco.configure.world.buttons.options"),
                     button -> minecraft.setScreen(
                         new RealmsSlotOptionsScreen(
-                            realmsConfigureWorldScreen,
-                            realmsServer.slots.get(realmsServer.activeSlot).clone(),
-                            realmsServer.worldType,
-                            realmsServer.activeSlot
+                            configurationScreen, serverData.slots.get(serverData.activeSlot).clone(), serverData.worldType, serverData.activeSlot
                         )
                     )
                 )
@@ -65,7 +62,7 @@ class RealmsWorldsTab extends GridLayoutTab implements RealmsConfigurationTab {
         this.backupButton = rowHelper3.addChild(
             Button.builder(
                     Component.translatable("mco.configure.world.backup"),
-                    button -> minecraft.setScreen(new RealmsBackupScreen(realmsConfigureWorldScreen, realmsServer.clone(), realmsServer.activeSlot))
+                    button -> minecraft.setScreen(new RealmsBackupScreen(configurationScreen, serverData.clone(), serverData.activeSlot))
                 )
                 .bounds(0, 0, 150, 20)
                 .build()
@@ -73,7 +70,7 @@ class RealmsWorldsTab extends GridLayoutTab implements RealmsConfigurationTab {
         this.resetWorldButton = rowHelper3.addChild(Button.builder(Component.empty(), button -> this.resetButtonPressed()).bounds(0, 0, 150, 20).build());
         rowHelper.addChild(rowHelper3.getGrid(), LayoutSettings.defaults().alignHorizontallyCenter());
         this.backupButton.active = true;
-        this.updateData(realmsServer);
+        this.updateData(serverData);
     }
 
     private void resetButtonPressed() {
@@ -96,14 +93,14 @@ class RealmsWorldsTab extends GridLayoutTab implements RealmsConfigurationTab {
         }
     }
 
-    private void templateSelectionCallback(@Nullable WorldTemplate worldTemplate) {
-        if (worldTemplate != null && WorldTemplate.WorldTemplateType.MINIGAME == worldTemplate.type) {
+    private void templateSelectionCallback(@Nullable WorldTemplate template) {
+        if (template != null && WorldTemplate.WorldTemplateType.MINIGAME == template.type) {
             this.configurationScreen.stateChanged();
             RealmsConfigureWorldScreen realmsConfigureWorldScreen = this.configurationScreen.getNewScreen();
             this.minecraft
                 .setScreen(
                     new RealmsLongRunningMcoTaskScreen(
-                        realmsConfigureWorldScreen, new SwitchMinigameTask(this.serverData.id, worldTemplate, realmsConfigureWorldScreen)
+                        realmsConfigureWorldScreen, new SwitchMinigameTask(this.serverData.id, template, realmsConfigureWorldScreen)
                     )
                 );
         } else {
@@ -116,19 +113,19 @@ class RealmsWorldsTab extends GridLayoutTab implements RealmsConfigurationTab {
     }
 
     @Override
-    public void onSelected(RealmsServer realmsServer) {
-        this.updateData(realmsServer);
+    public void onSelected(RealmsServer server) {
+        this.updateData(server);
     }
 
     @Override
-    public void updateData(RealmsServer realmsServer) {
-        this.serverData = realmsServer;
-        this.optionsButton.active = !realmsServer.expired && !this.isMinigame();
-        this.resetWorldButton.active = !realmsServer.expired;
+    public void updateData(RealmsServer server) {
+        this.serverData = server;
+        this.optionsButton.active = !server.expired && !this.isMinigame();
+        this.resetWorldButton.active = !server.expired;
         if (this.isMinigame()) {
             this.resetWorldButton.setMessage(Component.translatable("mco.configure.world.buttons.switchminigame"));
         } else {
-            boolean bl = realmsServer.slots.containsKey(realmsServer.activeSlot) && realmsServer.slots.get(realmsServer.activeSlot).options.empty;
+            boolean bl = server.slots.containsKey(server.activeSlot) && server.slots.get(server.activeSlot).options.empty;
             if (bl) {
                 this.resetWorldButton.setMessage(Component.translatable("mco.configure.world.buttons.newworld"));
             } else {
@@ -139,7 +136,7 @@ class RealmsWorldsTab extends GridLayoutTab implements RealmsConfigurationTab {
         this.backupButton.active = !this.isMinigame();
 
         for (RealmsWorldSlotButton realmsWorldSlotButton : this.slotButtonList) {
-            RealmsWorldSlotButton.State state = realmsWorldSlotButton.setServerData(realmsServer);
+            RealmsWorldSlotButton.State state = realmsWorldSlotButton.setServerData(server);
             if (state.activeSlot) {
                 realmsWorldSlotButton.setSize(80, 80);
             } else {
@@ -148,17 +145,17 @@ class RealmsWorldsTab extends GridLayoutTab implements RealmsConfigurationTab {
         }
     }
 
-    private RealmsWorldSlotButton createSlotButton(int i) {
-        return new RealmsWorldSlotButton(0, 0, 80, 80, i, this.serverData, button -> {
+    private RealmsWorldSlotButton createSlotButton(int slotIndex) {
+        return new RealmsWorldSlotButton(0, 0, 80, 80, slotIndex, this.serverData, button -> {
             RealmsWorldSlotButton.State state = ((RealmsWorldSlotButton)button).getState();
             switch (state.action) {
                 case SWITCH_SLOT:
                     if (state.minigame) {
                         this.switchToMinigame();
                     } else if (state.empty) {
-                        this.switchToEmptySlot(i, this.serverData);
+                        this.switchToEmptySlot(slotIndex, this.serverData);
                     } else {
-                        this.switchToFullSlot(i, this.serverData);
+                        this.switchToFullSlot(slotIndex, this.serverData);
                     }
                 case NOTHING:
                     return;
@@ -178,27 +175,30 @@ class RealmsWorldsTab extends GridLayoutTab implements RealmsConfigurationTab {
         this.minecraft.setScreen(realmsSelectWorldTemplateScreen);
     }
 
-    private void switchToFullSlot(int i, RealmsServer realmsServer) {
+    private void switchToFullSlot(int slotIndex, RealmsServer serverData) {
         this.minecraft
             .setScreen(
                 RealmsPopups.infoPopupScreen(
                     this.configurationScreen,
                     Component.translatable("mco.configure.world.slot.switch.question.line1"),
                     popupScreen -> {
+                        RealmsConfigureWorldScreen realmsConfigureWorldScreen = this.configurationScreen.getNewScreen();
                         this.configurationScreen.stateChanged();
                         this.minecraft
                             .setScreen(
-                                new RealmsLongRunningMcoTaskScreen(this.configurationScreen.getNewScreen(), new SwitchSlotTask(realmsServer.id, i, () -> {
-                                    realmsServer.activeSlot = i;
-                                    this.minecraft.execute(() -> this.minecraft.setScreen(this.configurationScreen.getNewScreenWithKnownData(realmsServer)));
-                                }))
+                                new RealmsLongRunningMcoTaskScreen(
+                                    realmsConfigureWorldScreen,
+                                    new SwitchSlotTask(
+                                        serverData.id, slotIndex, () -> this.minecraft.execute(() -> this.minecraft.setScreen(realmsConfigureWorldScreen))
+                                    )
+                                )
                             );
                     }
                 )
             );
     }
 
-    private void switchToEmptySlot(int i, RealmsServer realmsServer) {
+    private void switchToEmptySlot(int slotIndex, RealmsServer serverData) {
         this.minecraft
             .setScreen(
                 RealmsPopups.infoPopupScreen(
@@ -208,8 +208,8 @@ class RealmsWorldsTab extends GridLayoutTab implements RealmsConfigurationTab {
                         this.configurationScreen.stateChanged();
                         RealmsResetWorldScreen realmsResetWorldScreen = RealmsResetWorldScreen.forEmptySlot(
                             this.configurationScreen,
-                            i,
-                            realmsServer,
+                            slotIndex,
+                            serverData,
                             () -> this.minecraft.execute(() -> this.minecraft.setScreen(this.configurationScreen.getNewScreen()))
                         );
                         this.minecraft.setScreen(realmsResetWorldScreen);

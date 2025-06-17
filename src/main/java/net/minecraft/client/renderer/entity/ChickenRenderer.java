@@ -41,28 +41,26 @@ public class ChickenRenderer extends MobRenderer<Chicken, ChickenRenderState, Ch
         );
     }
 
-    public void render(ChickenRenderState chickenRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
-        if (chickenRenderState.variant != null) {
-            this.model = this.models.get(chickenRenderState.variant.modelAndTexture().model()).getModel(chickenRenderState.isBaby);
-            super.render(chickenRenderState, poseStack, multiBufferSource, i);
+    public void render(ChickenRenderState renderState, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
+        if (renderState.variant != null) {
+            this.model = this.models.get(renderState.variant.modelAndTexture().model()).getModel(renderState.isBaby);
+            super.render(renderState, poseStack, bufferSource, packedLight);
         }
     }
 
-    public ResourceLocation getTextureLocation(ChickenRenderState chickenRenderState) {
-        return chickenRenderState.variant == null
-            ? MissingTextureAtlasSprite.getLocation()
-            : chickenRenderState.variant.modelAndTexture().asset().texturePath();
+    public ResourceLocation getTextureLocation(ChickenRenderState renderState) {
+        return renderState.variant == null ? MissingTextureAtlasSprite.getLocation() : renderState.variant.modelAndTexture().asset().texturePath();
     }
 
     public ChickenRenderState createRenderState() {
         return new ChickenRenderState();
     }
 
-    public void extractRenderState(Chicken chicken, ChickenRenderState chickenRenderState, float f) {
-        super.extractRenderState(chicken, chickenRenderState, f);
-        chickenRenderState.flap = Mth.lerp(f, chicken.oFlap, chicken.flap);
-        chickenRenderState.flapSpeed = Mth.lerp(f, chicken.oFlapSpeed, chicken.flapSpeed);
-        chickenRenderState.variant = chicken.getVariant().value();
+    public void extractRenderState(Chicken entity, ChickenRenderState reusedState, float partialTick) {
+        super.extractRenderState(entity, reusedState, partialTick);
+        reusedState.flap = Mth.lerp(partialTick, entity.oFlap, entity.flap);
+        reusedState.flapSpeed = Mth.lerp(partialTick, entity.oFlapSpeed, entity.flapSpeed);
+        reusedState.variant = entity.getVariant().value();
     }
 }
 

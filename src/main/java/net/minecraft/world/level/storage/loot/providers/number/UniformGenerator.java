@@ -39,6 +39,9 @@ public record UniformGenerator(NumberProvider min, NumberProvider max) implement
         return Mth.nextFloat(lootContext.getRandom(), this.min.getFloat(lootContext), this.max.getFloat(lootContext));
     }
 
+    /**
+     * Get the parameters used by this object.
+     */
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
         return Sets.union(this.min.getReferencedContextParams(), this.max.getReferencedContextParams());

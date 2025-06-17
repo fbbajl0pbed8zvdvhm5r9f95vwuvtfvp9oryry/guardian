@@ -104,8 +104,8 @@ public class RandomStrollGoal extends Goal {
     /**
      * Changes task random possibility for execution
      */
-    public void setInterval(int newchance) {
-        this.interval = newchance;
+    public void setInterval(int newChance) {
+        this.interval = newChance;
     }
 }
 

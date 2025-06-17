@@ -74,15 +74,15 @@ public class Ocelot extends Animal {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putBoolean("Trusting", this.isTrusting());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("Trusting", this.isTrusting());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setTrusting(valueInput.getBooleanOr("Trusting", false));
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setTrusting(input.getBooleanOr("Trusting", false));
     }
 
     @Override
@@ -180,6 +180,9 @@ public class Ocelot extends Animal {
         }
     }
 
+    /**
+     * Handler for {@link World#setEntityState}
+     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 41) {
@@ -217,8 +220,8 @@ public class Ocelot extends Animal {
     }
 
     @Nullable
-    public Ocelot getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        return EntityType.OCELOT.create(serverLevel, EntitySpawnReason.BREEDING);
+    public Ocelot getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
+        return EntityType.OCELOT.create(level, EntitySpawnReason.BREEDING);
     }
 
     /**

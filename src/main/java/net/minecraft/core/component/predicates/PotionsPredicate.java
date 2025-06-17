@@ -21,8 +21,8 @@ public record PotionsPredicate(HolderSet<Potion> potions) implements SingleCompo
         return DataComponents.POTION_CONTENTS;
     }
 
-    public boolean matches(PotionContents potionContents) {
-        Optional<Holder<Potion>> optional = potionContents.potion();
+    public boolean matches(PotionContents value) {
+        Optional<Holder<Potion>> optional = value.potion();
         return !optional.isEmpty() && this.potions.contains(optional.get());
     }
 

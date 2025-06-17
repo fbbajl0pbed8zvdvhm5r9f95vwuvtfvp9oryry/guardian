@@ -100,6 +100,9 @@ public class MangrovePropaguleBlock extends SaplingBlock implements SimpleWaterl
         return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
+    /**
+     * Performs a random tick on a block.
+     */
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (!isHanging(state)) {

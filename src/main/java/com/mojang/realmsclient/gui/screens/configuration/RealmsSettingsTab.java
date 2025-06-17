@@ -47,29 +47,27 @@ public class RealmsSettingsTab extends GridLayoutTab implements RealmsConfigurat
     private RealmsSettingsTab.RegionSelection preferredRegionSelection;
 
     RealmsSettingsTab(
-        RealmsConfigureWorldScreen realmsConfigureWorldScreen, Minecraft minecraft, RealmsServer realmsServer, Map<RealmsRegion, ServiceQuality> map
+        RealmsConfigureWorldScreen configurationScreen, Minecraft minecraft, RealmsServer serverData, Map<RealmsRegion, ServiceQuality> regionServiceQuality
     ) {
         super(TITLE);
-        this.configurationScreen = realmsConfigureWorldScreen;
+        this.configurationScreen = configurationScreen;
         this.minecraft = minecraft;
-        this.serverData = realmsServer;
-        this.regionServiceQuality = map;
+        this.serverData = serverData;
+        this.regionServiceQuality = regionServiceQuality;
         GridLayout.RowHelper rowHelper = this.layout.rowSpacing(6).createRowHelper(1);
-        rowHelper.addChild(new StringWidget(NAME_LABEL, realmsConfigureWorldScreen.getFont()));
+        rowHelper.addChild(new StringWidget(NAME_LABEL, configurationScreen.getFont()));
         this.nameEdit = new EditBox(minecraft.font, 0, 0, 212, 20, Component.translatable("mco.configure.world.name"));
         this.nameEdit.setMaxLength(32);
         rowHelper.addChild(this.nameEdit);
         rowHelper.addChild(SpacerElement.height(2));
-        rowHelper.addChild(new StringWidget(DESCRIPTION_LABEL, realmsConfigureWorldScreen.getFont()));
+        rowHelper.addChild(new StringWidget(DESCRIPTION_LABEL, configurationScreen.getFont()));
         this.descEdit = new EditBox(minecraft.font, 0, 0, 212, 20, Component.translatable("mco.configure.world.description"));
         this.descEdit.setMaxLength(32);
         rowHelper.addChild(this.descEdit);
         rowHelper.addChild(SpacerElement.height(2));
-        rowHelper.addChild(new StringWidget(REGION_PREFERENCE_LABEL, realmsConfigureWorldScreen.getFont()));
+        rowHelper.addChild(new StringWidget(REGION_PREFERENCE_LABEL, configurationScreen.getFont()));
         EqualSpacingLayout equalSpacingLayout = new EqualSpacingLayout(0, 0, 212, 9, EqualSpacingLayout.Orientation.HORIZONTAL);
-        this.selectedRegionStringWidget = equalSpacingLayout.addChild(
-            new StringWidget(192, 9, Component.empty(), realmsConfigureWorldScreen.getFont()).alignLeft()
-        );
+        this.selectedRegionStringWidget = equalSpacingLayout.addChild(new StringWidget(192, 9, Component.empty(), configurationScreen.getFont()).alignLeft());
         this.selectedRegionImageWidget = equalSpacingLayout.addChild(ImageWidget.sprite(10, 8, ServiceQuality.UNKNOWN.getIcon()));
         rowHelper.addChild(equalSpacingLayout);
         rowHelper.addChild(
@@ -82,17 +80,21 @@ public class RealmsSettingsTab extends GridLayoutTab implements RealmsConfigurat
             Button.builder(
                     Component.empty(),
                     button -> {
-                        if (realmsServer.state == RealmsServer.State.OPEN) {
+                        if (serverData.state == RealmsServer.State.OPEN) {
                             minecraft.setScreen(
                                 RealmsPopups.customPopupScreen(
-                                    realmsConfigureWorldScreen,
+                                    configurationScreen,
                                     Component.translatable("mco.configure.world.close.question.title"),
                                     Component.translatable("mco.configure.world.close.question.line1"),
-                                    popupScreen -> realmsConfigureWorldScreen.closeTheWorld()
+                                    popupScreen -> {
+                                        this.save();
+                                        configurationScreen.closeTheWorld();
+                                    }
                                 )
                             );
                         } else {
-                            realmsConfigureWorldScreen.openTheWorld(false);
+                            this.save();
+                            configurationScreen.openTheWorld(false);
                         }
                     }
                 )
@@ -100,7 +102,7 @@ public class RealmsSettingsTab extends GridLayoutTab implements RealmsConfigurat
                 .build()
         );
         this.closeOpenButton.active = false;
-        this.updateData(realmsServer);
+        this.updateData(serverData);
     }
 
     private static MutableComponent getTranslatableFromPreference(RealmsSettingsTab.RegionSelection regionSelection) {
@@ -110,9 +112,9 @@ public class RealmsSettingsTab extends GridLayoutTab implements RealmsConfigurat
             .withStyle(ChatFormatting.GRAY);
     }
 
-    private static ResourceLocation getServiceQualityIcon(RealmsSettingsTab.RegionSelection regionSelection, Map<RealmsRegion, ServiceQuality> map) {
-        if (regionSelection.region() != null && map.containsKey(regionSelection.region())) {
-            ServiceQuality serviceQuality = map.getOrDefault(regionSelection.region(), ServiceQuality.UNKNOWN);
+    private static ResourceLocation getServiceQualityIcon(RealmsSettingsTab.RegionSelection regionSelection, Map<RealmsRegion, ServiceQuality> qualities) {
+        if (regionSelection.region() != null && qualities.containsKey(regionSelection.region())) {
+            ServiceQuality serviceQuality = qualities.getOrDefault(regionSelection.region(), ServiceQuality.UNKNOWN);
             return serviceQuality.getIcon();
         } else {
             return ServiceQuality.UNKNOWN.getIcon();
@@ -128,8 +130,8 @@ public class RealmsSettingsTab extends GridLayoutTab implements RealmsConfigurat
             );
     }
 
-    private void applyRegionPreferenceSelection(RegionSelectionPreference regionSelectionPreference, RealmsRegion realmsRegion) {
-        this.preferredRegionSelection = new RealmsSettingsTab.RegionSelection(regionSelectionPreference, realmsRegion);
+    private void applyRegionPreferenceSelection(RegionSelectionPreference regionSelectionPreference, RealmsRegion preferredRegion) {
+        this.preferredRegionSelection = new RealmsSettingsTab.RegionSelection(regionSelectionPreference, preferredRegion);
         this.updateRegionPreferenceValues();
     }
 
@@ -140,36 +142,36 @@ public class RealmsSettingsTab extends GridLayoutTab implements RealmsConfigurat
     }
 
     @Override
-    public void onSelected(RealmsServer realmsServer) {
-        this.updateData(realmsServer);
+    public void onSelected(RealmsServer server) {
+        this.updateData(server);
     }
 
     @Override
-    public void updateData(RealmsServer realmsServer) {
-        this.serverData = realmsServer;
-        if (realmsServer.regionSelectionPreference == null) {
-            realmsServer.regionSelectionPreference = RegionSelectionPreferenceDto.DEFAULT;
+    public void updateData(RealmsServer server) {
+        this.serverData = server;
+        if (server.regionSelectionPreference == null) {
+            server.regionSelectionPreference = RegionSelectionPreferenceDto.DEFAULT;
         }
 
-        if (realmsServer.regionSelectionPreference.regionSelectionPreference == RegionSelectionPreference.MANUAL
-            && realmsServer.regionSelectionPreference.preferredRegion == null) {
+        if (server.regionSelectionPreference.regionSelectionPreference == RegionSelectionPreference.MANUAL
+            && server.regionSelectionPreference.preferredRegion == null) {
             Optional<RealmsRegion> optional = this.regionServiceQuality.keySet().stream().findFirst();
-            optional.ifPresent(realmsRegion -> realmsServer.regionSelectionPreference.preferredRegion = realmsRegion);
+            optional.ifPresent(realmsRegion -> server.regionSelectionPreference.preferredRegion = realmsRegion);
         }
 
-        String string = realmsServer.state == RealmsServer.State.OPEN ? "mco.configure.world.buttons.close" : "mco.configure.world.buttons.open";
+        String string = server.state == RealmsServer.State.OPEN ? "mco.configure.world.buttons.close" : "mco.configure.world.buttons.open";
         this.closeOpenButton.setMessage(Component.translatable(string));
         this.closeOpenButton.active = true;
         this.preferredRegionSelection = new RealmsSettingsTab.RegionSelection(
-            realmsServer.regionSelectionPreference.regionSelectionPreference, realmsServer.regionSelectionPreference.preferredRegion
+            server.regionSelectionPreference.regionSelectionPreference, server.regionSelectionPreference.preferredRegion
         );
-        this.nameEdit.setValue(Objects.requireNonNullElse(realmsServer.getName(), ""));
-        this.descEdit.setValue(realmsServer.getDescription());
+        this.nameEdit.setValue(Objects.requireNonNullElse(server.getName(), ""));
+        this.descEdit.setValue(server.getDescription());
         this.updateRegionPreferenceValues();
     }
 
     @Override
-    public void onDeselected(RealmsServer realmsServer) {
+    public void onDeselected(RealmsServer server) {
         this.save();
     }
 

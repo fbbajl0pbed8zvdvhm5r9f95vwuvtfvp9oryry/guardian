@@ -170,12 +170,12 @@ public class Goat extends Animal {
     }
 
     @Nullable
-    public Goat getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        Goat goat = EntityType.GOAT.create(serverLevel, EntitySpawnReason.BREEDING);
+    public Goat getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
+        Goat goat = EntityType.GOAT.create(level, EntitySpawnReason.BREEDING);
         if (goat != null) {
-            GoatAi.initMemories(goat, serverLevel.getRandom());
-            boolean bl = (serverLevel.getRandom().nextBoolean() ? this : ageableMob) instanceof Goat goat2 && goat2.isScreamingGoat()
-                || serverLevel.getRandom().nextDouble() < 0.02;
+            GoatAi.initMemories(goat, level.getRandom());
+            boolean bl = (level.getRandom().nextBoolean() ? this : otherParent) instanceof Goat goat2 && goat2.isScreamingGoat()
+                || level.getRandom().nextDouble() < 0.02;
             goat.setScreamingGoat(bl);
         }
 
@@ -204,6 +204,9 @@ public class Goat extends Animal {
         return 15;
     }
 
+    /**
+     * Sets the head's yaw rotation of the entity.
+     */
     @Override
     public void setYHeadRot(float rotation) {
         int i = this.getMaxHeadYRot();
@@ -225,6 +228,9 @@ public class Goat extends Animal {
             );
     }
 
+    /**
+     * Checks if the parameter is an item which this animal can be fed to breed it (wheat, carrots or seeds depending on the animal type)
+     */
     @Override
     public boolean isFood(ItemStack stack) {
         return stack.is(ItemTags.GOAT_FOOD);
@@ -276,21 +282,24 @@ public class Goat extends Animal {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putBoolean("IsScreamingGoat", this.isScreamingGoat());
-        valueOutput.putBoolean("HasLeftHorn", this.hasLeftHorn());
-        valueOutput.putBoolean("HasRightHorn", this.hasRightHorn());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("IsScreamingGoat", this.isScreamingGoat());
+        output.putBoolean("HasLeftHorn", this.hasLeftHorn());
+        output.putBoolean("HasRightHorn", this.hasRightHorn());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setScreamingGoat(valueInput.getBooleanOr("IsScreamingGoat", false));
-        this.entityData.set(DATA_HAS_LEFT_HORN, valueInput.getBooleanOr("HasLeftHorn", true));
-        this.entityData.set(DATA_HAS_RIGHT_HORN, valueInput.getBooleanOr("HasRightHorn", true));
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setScreamingGoat(input.getBooleanOr("IsScreamingGoat", false));
+        this.entityData.set(DATA_HAS_LEFT_HORN, input.getBooleanOr("HasLeftHorn", true));
+        this.entityData.set(DATA_HAS_RIGHT_HORN, input.getBooleanOr("HasRightHorn", true));
     }
 
+    /**
+     * Handler for {@link World#setEntityState}
+     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 58) {
@@ -302,6 +311,9 @@ public class Goat extends Animal {
         }
     }
 
+    /**
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     */
     @Override
     public void aiStep() {
         if (this.isLoweringHead) {

@@ -126,6 +126,14 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         this.itemSlotMouseActions.add(itemSlotMouseAction);
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         this.renderContents(guiGraphics, mouseX, mouseY, partialTick);
@@ -133,14 +141,15 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         this.renderSnapbackItem(guiGraphics);
     }
 
-    public void renderContents(GuiGraphics guiGraphics, int i, int j, float f) {
-        int k = this.leftPos;
-        int l = this.topPos;
-        super.render(guiGraphics, i, j, f);
+    public void renderContents(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+        int i = this.leftPos;
+        int j = this.topPos;
+        super.render(guiGraphics, mouseX, mouseY, partialTick);
         guiGraphics.pose().pushMatrix();
-        guiGraphics.pose().translate(k, l);
+        guiGraphics.pose().translate(i, j);
+        this.renderLabels(guiGraphics, mouseX, mouseY);
         Slot slot = this.hoveredSlot;
-        this.hoveredSlot = this.getHoveredSlot(i, j);
+        this.hoveredSlot = this.getHoveredSlot(mouseX, mouseY);
         this.renderSlotHighlightBack(guiGraphics);
         this.renderSlots(guiGraphics);
         this.renderSlotHighlightFront(guiGraphics);
@@ -148,15 +157,14 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
             this.onStopHovering(slot);
         }
 
-        this.renderLabels(guiGraphics, i, j);
         guiGraphics.pose().popMatrix();
     }
 
-    public void renderCarriedItem(GuiGraphics guiGraphics, int i, int j) {
+    public void renderCarriedItem(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         ItemStack itemStack = this.draggingItem.isEmpty() ? this.menu.getCarried() : this.draggingItem;
         if (!itemStack.isEmpty()) {
-            int k = 8;
-            int l = this.draggingItem.isEmpty() ? 8 : 16;
+            int i = 8;
+            int j = this.draggingItem.isEmpty() ? 8 : 16;
             String string = null;
             if (!this.draggingItem.isEmpty() && this.isSplittingStack) {
                 itemStack = itemStack.copyWithCount(Mth.ceil(itemStack.getCount() / 2.0F));
@@ -168,7 +176,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
             }
 
             guiGraphics.nextStratum();
-            this.renderFloatingItem(guiGraphics, itemStack, i - 8, j - l, string);
+            this.renderFloatingItem(guiGraphics, itemStack, mouseX - 8, mouseY - j, string);
         }
     }
 
@@ -344,6 +352,15 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         return null;
     }
 
+    /**
+     * Called when a mouse button is clicked within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param button the button that was clicked.
+     */
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (super.mouseClicked(mouseX, mouseY, button)) {
@@ -447,6 +464,17 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         return mouseX < guiLeft || mouseY < guiTop || mouseX >= guiLeft + this.imageWidth || mouseY >= guiTop + this.imageHeight;
     }
 
+    /**
+     * Called when the mouse is dragged within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param button the button that is being dragged.
+     * @param dragX the X distance of the drag.
+     * @param dragY the Y distance of the drag.
+     */
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
         Slot slot = this.getHoveredSlot(mouseX, mouseY);
@@ -487,6 +515,15 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         return true;
     }
 
+    /**
+     * Called when a mouse button is released within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param button the button that was released.
+     */
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
         Slot slot = this.getHoveredSlot(mouseX, mouseY);
@@ -653,6 +690,15 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         this.minecraft.gameMode.handleSlotStateChanged(slotId, containerId, newState);
     }
 
+    /**
+     * Called when a keyboard key is pressed within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param keyCode the key code of the pressed key.
+     * @param scanCode the scan code of the pressed key.
+     * @param modifiers the keyboard modifiers.
+     */
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (super.keyPressed(keyCode, scanCode, modifiers)) {

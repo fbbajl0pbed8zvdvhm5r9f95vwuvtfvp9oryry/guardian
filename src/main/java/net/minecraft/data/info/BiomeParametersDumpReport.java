@@ -64,6 +64,9 @@ public class BiomeParametersDumpReport implements DataProvider {
         return this.topPath.resolve(location.getNamespace()).resolve(location.getPath() + ".json");
     }
 
+    /**
+     * Gets a name for this provider, to use in logging.
+     */
     @Override
     public final String getName() {
         return "Biome Parameters";

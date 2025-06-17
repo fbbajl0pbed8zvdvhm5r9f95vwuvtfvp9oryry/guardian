@@ -75,6 +75,8 @@ public interface ComponentPath {
         /**
          * Applies focus to or removes focus from the component associated with this leaf path.
          * focused {@code true} to apply focus, {@code false} to remove focus
+         * 
+         * @param focused {@code true} to apply focus, {@code false} to remove focus.
          */
         @Override
         public void applyFocus(boolean focused) {
@@ -90,6 +92,8 @@ public interface ComponentPath {
         /**
          * Applies focus to or removes focus from the component associated with this component path.
          * focused {@code true} to apply focus, {@code false} to remove focus
+         * 
+         * @param focused {@code true} to apply focus, {@code false} to remove focus.
          */
         @Override
         public void applyFocus(boolean focused) {

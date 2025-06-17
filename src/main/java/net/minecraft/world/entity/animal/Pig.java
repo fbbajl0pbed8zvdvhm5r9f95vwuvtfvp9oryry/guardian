@@ -108,15 +108,15 @@ public class Pig extends Animal implements ItemSteerable {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        VariantUtils.writeVariant(valueOutput, this.getVariant());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        VariantUtils.writeVariant(output, this.getVariant());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        VariantUtils.readVariant(valueInput, Registries.PIG_VARIANT).ifPresent(this::setVariant);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        VariantUtils.readVariant(input, Registries.PIG_VARIANT).ifPresent(this::setVariant);
     }
 
     @Override
@@ -246,9 +246,9 @@ public class Pig extends Animal implements ItemSteerable {
     }
 
     @Nullable
-    public Pig getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        Pig pig = EntityType.PIG.create(serverLevel, EntitySpawnReason.BREEDING);
-        if (pig != null && ageableMob instanceof Pig pig2) {
+    public Pig getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
+        Pig pig = EntityType.PIG.create(level, EntitySpawnReason.BREEDING);
+        if (pig != null && otherParent instanceof Pig pig2) {
             pig.setVariant(this.random.nextBoolean() ? this.getVariant() : pig2.getVariant());
         }
 

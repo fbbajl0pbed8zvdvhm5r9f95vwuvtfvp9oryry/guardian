@@ -23,8 +23,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerConfigurationPacketListenerImpl;
 
 public class DebugConfigCommand {
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher, CommandBuildContext commandBuildContext) {
-        commandDispatcher.register(
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
+        dispatcher.register(
             Commands.literal("debugconfig")
                 .requires(Commands.hasPermission(3))
                 .then(
@@ -56,7 +56,7 @@ public class DebugConfigCommand {
                                     )
                                 )
                                 .then(
-                                    Commands.argument("dialog", ResourceOrIdArgument.dialog(commandBuildContext))
+                                    Commands.argument("dialog", ResourceOrIdArgument.dialog(context))
                                         .executes(
                                             commandContext -> showDialog(
                                                 (CommandSourceStack)commandContext.getSource(),
@@ -90,10 +90,10 @@ public class DebugConfigCommand {
     }
 
     @Nullable
-    private static ServerConfigurationPacketListenerImpl findConfigPlayer(MinecraftServer minecraftServer, UUID uUID) {
-        for (Connection connection : minecraftServer.getConnection().getConnections()) {
+    private static ServerConfigurationPacketListenerImpl findConfigPlayer(MinecraftServer server, UUID target) {
+        for (Connection connection : server.getConnection().getConnections()) {
             if (connection.getPacketListener() instanceof ServerConfigurationPacketListenerImpl serverConfigurationPacketListenerImpl
-                && serverConfigurationPacketListenerImpl.getOwner().getId().equals(uUID)) {
+                && serverConfigurationPacketListenerImpl.getOwner().getId().equals(target)) {
                 return serverConfigurationPacketListenerImpl;
             }
         }
@@ -112,13 +112,13 @@ public class DebugConfigCommand {
         }
     }
 
-    private static int showDialog(CommandSourceStack commandSourceStack, UUID uUID, Holder<Dialog> holder) {
-        ServerConfigurationPacketListenerImpl serverConfigurationPacketListenerImpl = findConfigPlayer(commandSourceStack.getServer(), uUID);
+    private static int showDialog(CommandSourceStack source, UUID target, Holder<Dialog> dialog) {
+        ServerConfigurationPacketListenerImpl serverConfigurationPacketListenerImpl = findConfigPlayer(source.getServer(), target);
         if (serverConfigurationPacketListenerImpl != null) {
-            serverConfigurationPacketListenerImpl.send(new ClientboundShowDialogPacket(holder));
+            serverConfigurationPacketListenerImpl.send(new ClientboundShowDialogPacket(dialog));
             return 1;
         } else {
-            commandSourceStack.sendFailure(Component.literal("Can't find player to talk to"));
+            source.sendFailure(Component.literal("Can't find player to talk to"));
             return 0;
         }
     }

@@ -21,12 +21,12 @@ public abstract class Fireball extends AbstractHurtingProjectile implements Item
         super(entityType, level);
     }
 
-    public Fireball(EntityType<? extends Fireball> entityType, double d, double e, double f, Vec3 vec3, Level level) {
-        super(entityType, d, e, f, vec3, level);
+    public Fireball(EntityType<? extends Fireball> entityType, double x, double y, double z, Vec3 movement, Level level) {
+        super(entityType, x, y, z, movement, level);
     }
 
-    public Fireball(EntityType<? extends Fireball> entityType, LivingEntity livingEntity, Vec3 vec3, Level level) {
-        super(entityType, livingEntity, vec3, level);
+    public Fireball(EntityType<? extends Fireball> entityType, LivingEntity owner, Vec3 movement, Level level) {
+        super(entityType, owner, movement, level);
     }
 
     public void setItem(ItemStack stack) {
@@ -52,15 +52,15 @@ public abstract class Fireball extends AbstractHurtingProjectile implements Item
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.store("Item", ItemStack.CODEC, this.getItem());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.store("Item", ItemStack.CODEC, this.getItem());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setItem(valueInput.read("Item", ItemStack.CODEC).orElse(this.getDefaultItem()));
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setItem(input.read("Item", ItemStack.CODEC).orElse(this.getDefaultItem()));
     }
 
     private ItemStack getDefaultItem() {
@@ -72,6 +72,9 @@ public abstract class Fireball extends AbstractHurtingProjectile implements Item
         return slot == 0 ? SlotAccess.of(this::getItem, this::setItem) : super.getSlot(slot);
     }
 
+    /**
+     * Checks if the entity is in range to render.
+     */
     @Override
     public boolean shouldRenderAtSqrDistance(double distance) {
         return this.tickCount < 2 && distance < 12.25 ? false : super.shouldRenderAtSqrDistance(distance);

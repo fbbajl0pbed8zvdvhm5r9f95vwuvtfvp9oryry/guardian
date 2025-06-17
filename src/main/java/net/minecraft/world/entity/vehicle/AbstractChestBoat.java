@@ -33,8 +33,8 @@ public abstract class AbstractChestBoat extends AbstractBoat implements HasCusto
     private ResourceKey<LootTable> lootTable;
     private long lootTableSeed;
 
-    public AbstractChestBoat(EntityType<? extends AbstractChestBoat> entityType, Level level, Supplier<Item> supplier) {
-        super(entityType, level, supplier);
+    public AbstractChestBoat(EntityType<? extends AbstractChestBoat> entityType, Level level, Supplier<Item> dropItem) {
+        super(entityType, level, dropItem);
     }
 
     @Override
@@ -48,15 +48,15 @@ public abstract class AbstractChestBoat extends AbstractBoat implements HasCusto
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        this.addChestVehicleSaveData(valueOutput);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        this.addChestVehicleSaveData(output);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.readChestVehicleSaveData(valueInput);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.readChestVehicleSaveData(input);
     }
 
     @Override
@@ -108,26 +108,41 @@ public abstract class AbstractChestBoat extends AbstractBoat implements HasCusto
         this.clearChestVehicleContent();
     }
 
+    /**
+     * Returns the number of slots in the inventory.
+     */
     @Override
     public int getContainerSize() {
         return 27;
     }
 
+    /**
+     * Returns the stack in the given slot.
+     */
     @Override
     public ItemStack getItem(int slot) {
         return this.getChestVehicleItem(slot);
     }
 
+    /**
+     * Removes up to a specified number of items from an inventory slot and returns them in a new stack.
+     */
     @Override
     public ItemStack removeItem(int slot, int amount) {
         return this.removeChestVehicleItem(slot, amount);
     }
 
+    /**
+     * Removes a stack from the given slot and returns it.
+     */
     @Override
     public ItemStack removeItemNoUpdate(int slot) {
         return this.removeChestVehicleItemNoUpdate(slot);
     }
 
+    /**
+     * Sets the given item stack to the specified slot in the inventory (can be crafting or armor sections).
+     */
     @Override
     public void setItem(int slot, ItemStack stack) {
         this.setChestVehicleItem(slot, stack);
@@ -138,10 +153,16 @@ public abstract class AbstractChestBoat extends AbstractBoat implements HasCusto
         return this.getChestVehicleSlot(slot);
     }
 
+    /**
+     * For block entities, ensures the chunk containing the block entity is saved to disk later - the game won't think it hasn't changed and skip it.
+     */
     @Override
     public void setChanged() {
     }
 
+    /**
+     * Don't rename this method to canInteractWith due to conflicts with Container
+     */
     @Override
     public boolean stillValid(Player player) {
         return this.isChestVehicleStillValid(player);

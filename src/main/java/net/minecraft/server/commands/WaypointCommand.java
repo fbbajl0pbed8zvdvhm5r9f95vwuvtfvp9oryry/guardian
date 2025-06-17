@@ -29,8 +29,8 @@ import net.minecraft.world.waypoints.WaypointStyleAssets;
 import net.minecraft.world.waypoints.WaypointTransmitter;
 
 public class WaypointCommand {
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher, CommandBuildContext commandBuildContext) {
-        commandDispatcher.register(
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext buildContext) {
+        dispatcher.register(
             Commands.literal("waypoint")
                 .requires(Commands.hasPermission(2))
                 .then(Commands.literal("list").executes(commandContext -> listWaypoints(commandContext.getSource())))
@@ -43,10 +43,10 @@ public class WaypointCommand {
                                         .then(
                                             Commands.argument("color", ColorArgument.color())
                                                 .executes(
-                                                    commandContext -> setWaypointColor(
-                                                        commandContext.getSource(),
-                                                        WaypointArgument.getWaypoint(commandContext, "waypoint"),
-                                                        ColorArgument.getColor(commandContext, "color")
+                                                    context -> setWaypointColor(
+                                                        context.getSource(),
+                                                        WaypointArgument.getWaypoint(context, "waypoint"),
+                                                        ColorArgument.getColor(context, "color")
                                                     )
                                                 )
                                         )
@@ -55,21 +55,17 @@ public class WaypointCommand {
                                                 .then(
                                                     Commands.argument("color", HexColorArgument.hexColor())
                                                         .executes(
-                                                            commandContext -> setWaypointColor(
-                                                                commandContext.getSource(),
-                                                                WaypointArgument.getWaypoint(commandContext, "waypoint"),
-                                                                HexColorArgument.getHexColor(commandContext, "color")
+                                                            context -> setWaypointColor(
+                                                                context.getSource(),
+                                                                WaypointArgument.getWaypoint(context, "waypoint"),
+                                                                HexColorArgument.getHexColor(context, "color")
                                                             )
                                                         )
                                                 )
                                         )
                                         .then(
                                             Commands.literal("reset")
-                                                .executes(
-                                                    commandContext -> resetWaypointColor(
-                                                        commandContext.getSource(), WaypointArgument.getWaypoint(commandContext, "waypoint")
-                                                    )
-                                                )
+                                                .executes(context -> resetWaypointColor(context.getSource(), WaypointArgument.getWaypoint(context, "waypoint")))
                                         )
                                 )
                                 .then(
@@ -77,10 +73,8 @@ public class WaypointCommand {
                                         .then(
                                             Commands.literal("reset")
                                                 .executes(
-                                                    commandContext -> setWaypointStyle(
-                                                        commandContext.getSource(),
-                                                        WaypointArgument.getWaypoint(commandContext, "waypoint"),
-                                                        WaypointStyleAssets.DEFAULT
+                                                    context -> setWaypointStyle(
+                                                        context.getSource(), WaypointArgument.getWaypoint(context, "waypoint"), WaypointStyleAssets.DEFAULT
                                                     )
                                                 )
                                         )
@@ -89,11 +83,11 @@ public class WaypointCommand {
                                                 .then(
                                                     Commands.argument("style", ResourceLocationArgument.id())
                                                         .executes(
-                                                            commandContext -> setWaypointStyle(
-                                                                commandContext.getSource(),
-                                                                WaypointArgument.getWaypoint(commandContext, "waypoint"),
+                                                            context -> setWaypointStyle(
+                                                                context.getSource(),
+                                                                WaypointArgument.getWaypoint(context, "waypoint"),
                                                                 ResourceKey.create(
-                                                                    WaypointStyleAssets.ROOT_ID, ResourceLocationArgument.getId(commandContext, "style")
+                                                                    WaypointStyleAssets.ROOT_ID, ResourceLocationArgument.getId(context, "style")
                                                                 )
                                                             )
                                                         )
@@ -105,43 +99,39 @@ public class WaypointCommand {
         );
     }
 
-    private static int setWaypointStyle(
-        CommandSourceStack commandSourceStack, WaypointTransmitter waypointTransmitter, ResourceKey<WaypointStyleAsset> resourceKey
-    ) {
-        mutateIcon(commandSourceStack, waypointTransmitter, icon -> icon.style = resourceKey);
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.waypoint.modify.style"), false);
+    private static int setWaypointStyle(CommandSourceStack source, WaypointTransmitter waypoint, ResourceKey<WaypointStyleAsset> style) {
+        mutateIcon(source, waypoint, icon -> icon.style = style);
+        source.sendSuccess(() -> Component.translatable("commands.waypoint.modify.style"), false);
         return 0;
     }
 
-    private static int setWaypointColor(CommandSourceStack commandSourceStack, WaypointTransmitter waypointTransmitter, ChatFormatting chatFormatting) {
-        mutateIcon(commandSourceStack, waypointTransmitter, icon -> icon.color = Optional.of(chatFormatting.getColor()));
-        commandSourceStack.sendSuccess(
-            () -> Component.translatable("commands.waypoint.modify.color", Component.literal(chatFormatting.getName()).withStyle(chatFormatting)), false
-        );
+    private static int setWaypointColor(CommandSourceStack source, WaypointTransmitter waypoint, ChatFormatting color) {
+        mutateIcon(source, waypoint, icon -> icon.color = Optional.of(color.getColor()));
+        source.sendSuccess(() -> Component.translatable("commands.waypoint.modify.color", Component.literal(color.getName()).withStyle(color)), false);
         return 0;
     }
 
-    private static int setWaypointColor(CommandSourceStack commandSourceStack, WaypointTransmitter waypointTransmitter, Integer integer) {
-        mutateIcon(commandSourceStack, waypointTransmitter, icon -> icon.color = Optional.of(integer));
-        commandSourceStack.sendSuccess(
-            () -> Component.translatable("commands.waypoint.modify.color", Component.literal(String.format("%06X", ARGB.color(0, integer))).withColor(integer)),
+    private static int setWaypointColor(CommandSourceStack source, WaypointTransmitter waypoint, Integer color) {
+        mutateIcon(source, waypoint, icon -> icon.color = Optional.of(color));
+        source.sendSuccess(
+            () -> Component.translatable("commands.waypoint.modify.color", Component.literal(String.format("%06X", ARGB.color(0, color))).withColor(color)),
             false
         );
         return 0;
     }
 
-    private static int resetWaypointColor(CommandSourceStack commandSourceStack, WaypointTransmitter waypointTransmitter) {
-        mutateIcon(commandSourceStack, waypointTransmitter, icon -> icon.color = Optional.empty());
-        commandSourceStack.sendSuccess(() -> Component.translatable("commands.waypoint.modify.color.reset"), false);
+    private static int resetWaypointColor(CommandSourceStack source, WaypointTransmitter waypoint) {
+        mutateIcon(source, waypoint, icon -> icon.color = Optional.empty());
+        source.sendSuccess(() -> Component.translatable("commands.waypoint.modify.color.reset"), false);
         return 0;
     }
 
-    private static int listWaypoints(CommandSourceStack commandSourceStack) {
-        ServerLevel serverLevel = commandSourceStack.getLevel();
+    private static int listWaypoints(CommandSourceStack source) {
+        ServerLevel serverLevel = source.getLevel();
         Set<WaypointTransmitter> set = serverLevel.getWaypointManager().transmitters();
         String string = serverLevel.dimension().location().toString();
         if (set.isEmpty()) {
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.waypoint.list.empty", string), false);
+            source.sendSuccess(() -> Component.translatable("commands.waypoint.list.empty", string), false);
             return 0;
         } else {
             Component component = ComponentUtils.formatList(
@@ -169,16 +159,16 @@ public class WaypointCommand {
                     .toList(),
                 Function.identity()
             );
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.waypoint.list.success", set.size(), string, component), false);
+            source.sendSuccess(() -> Component.translatable("commands.waypoint.list.success", set.size(), string, component), false);
             return set.size();
         }
     }
 
-    private static void mutateIcon(CommandSourceStack commandSourceStack, WaypointTransmitter waypointTransmitter, Consumer<Waypoint.Icon> consumer) {
-        ServerLevel serverLevel = commandSourceStack.getLevel();
-        serverLevel.getWaypointManager().untrackWaypoint(waypointTransmitter);
-        consumer.accept(waypointTransmitter.waypointIcon());
-        serverLevel.getWaypointManager().trackWaypoint(waypointTransmitter);
+    private static void mutateIcon(CommandSourceStack source, WaypointTransmitter waypoint, Consumer<Waypoint.Icon> mutator) {
+        ServerLevel serverLevel = source.getLevel();
+        serverLevel.getWaypointManager().untrackWaypoint(waypoint);
+        mutator.accept(waypoint.waypointIcon());
+        serverLevel.getWaypointManager().trackWaypoint(waypoint);
     }
 }
 

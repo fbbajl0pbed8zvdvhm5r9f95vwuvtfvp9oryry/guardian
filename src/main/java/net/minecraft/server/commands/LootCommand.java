@@ -472,17 +472,17 @@ public class LootCommand {
         return dropConsumer.accept(context, list, listx -> callback(commandSourceStack, listx, optional.get()));
     }
 
-    private static int dropChestLoot(CommandContext<CommandSourceStack> context, Holder<LootTable> lootTable, LootCommand.DropConsumer dropCOnsimer) throws CommandSyntaxException {
+    private static int dropChestLoot(CommandContext<CommandSourceStack> context, Holder<LootTable> lootTable, LootCommand.DropConsumer dropConsumer) throws CommandSyntaxException {
         CommandSourceStack commandSourceStack = context.getSource();
         LootParams lootParams = new LootParams.Builder(commandSourceStack.getLevel())
             .withOptionalParameter(LootContextParams.THIS_ENTITY, commandSourceStack.getEntity())
             .withParameter(LootContextParams.ORIGIN, commandSourceStack.getPosition())
             .create(LootContextParamSets.CHEST);
-        return drop(context, lootTable, lootParams, dropCOnsimer);
+        return drop(context, lootTable, lootParams, dropConsumer);
     }
 
     private static int dropFishingLoot(
-        CommandContext<CommandSourceStack> context, Holder<LootTable> lootTable, BlockPos pos, ItemStack tool, LootCommand.DropConsumer dropConsumet
+        CommandContext<CommandSourceStack> context, Holder<LootTable> lootTable, BlockPos pos, ItemStack tool, LootCommand.DropConsumer dropConsumer
     ) throws CommandSyntaxException {
         CommandSourceStack commandSourceStack = context.getSource();
         LootParams lootParams = new LootParams.Builder(commandSourceStack.getLevel())
@@ -490,7 +490,7 @@ public class LootCommand {
             .withParameter(LootContextParams.TOOL, tool)
             .withOptionalParameter(LootContextParams.THIS_ENTITY, commandSourceStack.getEntity())
             .create(LootContextParamSets.FISHING);
-        return drop(context, lootTable, lootParams, dropConsumet);
+        return drop(context, lootTable, lootParams, dropConsumer);
     }
 
     private static int drop(CommandContext<CommandSourceStack> context, Holder<LootTable> lootTable, LootParams params, LootCommand.DropConsumer dropConsumer) throws CommandSyntaxException {

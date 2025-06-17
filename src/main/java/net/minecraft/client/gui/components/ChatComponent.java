@@ -66,26 +66,26 @@ public class ChatComponent {
         }
     }
 
-    private int forEachLine(int i, int j, boolean bl, int k, ChatComponent.LineConsumer lineConsumer) {
-        int l = this.getLineHeight();
-        int m = 0;
+    private int forEachLine(int linesPerPage, int tickCount, boolean focused, int bottomY, ChatComponent.LineConsumer action) {
+        int i = this.getLineHeight();
+        int j = 0;
 
-        for (int n = Math.min(this.trimmedMessages.size() - this.chatScrollbarPos, i) - 1; n >= 0; n--) {
-            int o = n + this.chatScrollbarPos;
-            GuiMessage.Line line = this.trimmedMessages.get(o);
+        for (int k = Math.min(this.trimmedMessages.size() - this.chatScrollbarPos, linesPerPage) - 1; k >= 0; k--) {
+            int l = k + this.chatScrollbarPos;
+            GuiMessage.Line line = this.trimmedMessages.get(l);
             if (line != null) {
-                int p = j - line.addedTime();
-                float f = bl ? 1.0F : (float)getTimeFactor(p);
+                int m = tickCount - line.addedTime();
+                float f = focused ? 1.0F : (float)getTimeFactor(m);
                 if (f > 1.0E-5F) {
-                    m++;
-                    int q = k - n * l;
-                    int r = q - l;
-                    lineConsumer.accept(0, r, q, line, n, f);
+                    j++;
+                    int n = bottomY - k * i;
+                    int o = n - i;
+                    action.accept(0, o, n, line, k, f);
                 }
             }
         }
 
-        return m;
+        return j;
     }
 
     public void render(GuiGraphics guiGraphics, int tickCount, int mouseX, int mouseY, boolean focused) {
@@ -522,7 +522,7 @@ public class ChatComponent {
     @FunctionalInterface
     @Environment(EnvType.CLIENT)
     interface LineConsumer {
-        void accept(int i, int j, int k, GuiMessage.Line line, int l, float f);
+        void accept(int x, int startY, int endY, GuiMessage.Line line, int index, float fade);
     }
 
     @Environment(EnvType.CLIENT)

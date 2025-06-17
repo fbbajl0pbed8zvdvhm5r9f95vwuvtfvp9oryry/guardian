@@ -419,7 +419,7 @@ public class MouseHandler {
     }
 
     /**
-     * Will set the focus to ingame if the Minecraft window is the active with focus. Also clears any GUI screen currently displayed
+     * Will set the focus to in-game if the Minecraft window is the active with focus. Also clears any GUI screen currently displayed
      */
     public void grabMouse() {
         if (this.minecraft.isWindowActive()) {

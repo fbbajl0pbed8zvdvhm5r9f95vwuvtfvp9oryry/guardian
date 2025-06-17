@@ -210,19 +210,19 @@ public class LecternBlockEntity extends BlockEntity implements Clearable, MenuPr
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
-        this.book = valueInput.read("Book", ItemStack.CODEC).map(itemStack -> this.resolveBook(itemStack, null)).orElse(ItemStack.EMPTY);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        this.book = input.read("Book", ItemStack.CODEC).map(itemStack -> this.resolveBook(itemStack, null)).orElse(ItemStack.EMPTY);
         this.pageCount = getPageCount(this.book);
-        this.page = Mth.clamp(valueInput.getIntOr("Page", 0), 0, this.pageCount - 1);
+        this.page = Mth.clamp(input.getIntOr("Page", 0), 0, this.pageCount - 1);
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
         if (!this.getBook().isEmpty()) {
-            valueOutput.store("Book", ItemStack.CODEC, this.getBook());
-            valueOutput.putInt("Page", this.page);
+            output.store("Book", ItemStack.CODEC, this.getBook());
+            output.putInt("Page", this.page);
         }
     }
 

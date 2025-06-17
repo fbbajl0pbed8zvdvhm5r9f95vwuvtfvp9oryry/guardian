@@ -35,10 +35,10 @@ public class ConduitSpecialRenderer implements NoDataSpecialModelRenderer {
     }
 
     @Override
-    public void getExtents(Set<Vector3f> set) {
+    public void getExtents(Set<Vector3f> output) {
         PoseStack poseStack = new PoseStack();
         poseStack.translate(0.5F, 0.5F, 0.5F);
-        this.model.getExtentsForGui(poseStack, set);
+        this.model.getExtentsForGui(poseStack, output);
     }
 
     @Environment(EnvType.CLIENT)

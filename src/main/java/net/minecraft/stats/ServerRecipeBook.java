@@ -129,18 +129,18 @@ public class ServerRecipeBook extends RecipeBook {
         return new ServerRecipeBook.Packed(this.bookSettings.copy(), List.copyOf(this.known), List.copyOf(this.highlight));
     }
 
-    private void apply(ServerRecipeBook.Packed packed) {
+    private void apply(ServerRecipeBook.Packed recipeBook) {
         this.known.clear();
         this.highlight.clear();
-        this.bookSettings.replaceFrom(packed.settings);
-        this.known.addAll(packed.known);
-        this.highlight.addAll(packed.highlight);
+        this.bookSettings.replaceFrom(recipeBook.settings);
+        this.known.addAll(recipeBook.known);
+        this.highlight.addAll(recipeBook.highlight);
     }
 
-    public void loadUntrusted(ServerRecipeBook.Packed packed, Predicate<ResourceKey<Recipe<?>>> predicate) {
-        this.bookSettings.replaceFrom(packed.settings);
-        this.loadRecipes(packed.known, this.known::add, predicate);
-        this.loadRecipes(packed.highlight, this.highlight::add, predicate);
+    public void loadUntrusted(ServerRecipeBook.Packed recipeBook, Predicate<ResourceKey<Recipe<?>>> predicate) {
+        this.bookSettings.replaceFrom(recipeBook.settings);
+        this.loadRecipes(recipeBook.known, this.known::add, predicate);
+        this.loadRecipes(recipeBook.highlight, this.highlight::add, predicate);
     }
 
     @FunctionalInterface

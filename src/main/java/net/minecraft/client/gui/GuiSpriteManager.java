@@ -21,6 +21,9 @@ public class GuiSpriteManager extends TextureAtlasHolder {
         super(textureManager, ResourceLocation.withDefaultNamespace("textures/atlas/gui.png"), AtlasIds.GUI, METADATA_SECTIONS);
     }
 
+    /**
+     * Gets a sprite associated with the passed resource location.
+     */
     @Override
     public TextureAtlasSprite getSprite(ResourceLocation location) {
         return super.getSprite(location);

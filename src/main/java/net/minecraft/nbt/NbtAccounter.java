@@ -31,6 +31,10 @@ public class NbtAccounter {
      * @throws RuntimeException if the number of {@code usage} bytes exceed the number of {@code quota} bytes
      */
     public void accountBytes(long bytes) {
+        if (bytes < 0L) {
+            throw new IllegalArgumentException("Tried to account NBT tag with negative size: " + bytes);
+        }
+
         if (this.usage + bytes > this.quota) {
             throw new NbtAccounterException(
                 "Tried to read NBT tag that was too big; tried to allocate: " + this.usage + " + " + bytes + " bytes where max allowed: " + this.quota

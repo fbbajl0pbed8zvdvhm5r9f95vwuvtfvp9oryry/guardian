@@ -19,15 +19,15 @@ public class PanoramaRenderer {
         this.minecraft = Minecraft.getInstance();
     }
 
-    public void render(GuiGraphics guiGraphics, int i, int j, boolean bl) {
-        if (bl) {
+    public void render(GuiGraphics guiGraphics, int width, int height, boolean spin) {
+        if (spin) {
             float f = this.minecraft.getDeltaTracker().getRealtimeDeltaTicks();
             float g = (float)(f * this.minecraft.options.panoramaSpeed().get());
             this.spin = wrap(this.spin + g * 0.1F, 360.0F);
         }
 
         this.cubeMap.render(this.minecraft, 10.0F, -this.spin);
-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, PANORAMA_OVERLAY, 0, 0, 0.0F, 0.0F, i, j, 16, 128, 16, 128);
+        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, PANORAMA_OVERLAY, 0, 0, 0.0F, 0.0F, width, height, 16, 128, 16, 128);
     }
 
     private static float wrap(float value, float max) {

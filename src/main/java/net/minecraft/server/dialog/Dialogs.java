@@ -18,13 +18,13 @@ public class Dialogs {
     public static final int BIG_BUTTON_WIDTH = 310;
     private static final ActionButton DEFAULT_BACK_BUTTON = new ActionButton(new CommonButtonData(CommonComponents.GUI_BACK, 200), Optional.empty());
 
-    private static ResourceKey<Dialog> create(String string) {
-        return ResourceKey.create(Registries.DIALOG, ResourceLocation.withDefaultNamespace(string));
+    private static ResourceKey<Dialog> create(String name) {
+        return ResourceKey.create(Registries.DIALOG, ResourceLocation.withDefaultNamespace(name));
     }
 
-    public static void bootstrap(BootstrapContext<Dialog> bootstrapContext) {
-        HolderGetter<Dialog> holderGetter = bootstrapContext.lookup(Registries.DIALOG);
-        bootstrapContext.register(
+    public static void bootstrap(BootstrapContext<Dialog> context) {
+        HolderGetter<Dialog> holderGetter = context.lookup(Registries.DIALOG);
+        context.register(
             SERVER_LINKS,
             new ServerLinksDialog(
                 new CommonDialogData(
@@ -41,7 +41,7 @@ public class Dialogs {
                 310
             )
         );
-        bootstrapContext.register(
+        context.register(
             CUSTOM_OPTIONS,
             new DialogListDialog(
                 new CommonDialogData(
@@ -59,7 +59,7 @@ public class Dialogs {
                 310
             )
         );
-        bootstrapContext.register(
+        context.register(
             QUICK_ACTIONS,
             new DialogListDialog(
                 new CommonDialogData(

@@ -188,27 +188,30 @@ public class EnderMan extends Monster implements NeutralMob {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
         BlockState blockState = this.getCarriedBlock();
         if (blockState != null) {
-            valueOutput.store("carriedBlockState", BlockState.CODEC, blockState);
+            output.store("carriedBlockState", BlockState.CODEC, blockState);
         }
 
-        this.addPersistentAngerSaveData(valueOutput);
+        this.addPersistentAngerSaveData(output);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setCarriedBlock(valueInput.read("carriedBlockState", BlockState.CODEC).filter(blockState -> !blockState.isAir()).orElse(null));
-        this.readPersistentAngerSaveData(this.level(), valueInput);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setCarriedBlock(input.read("carriedBlockState", BlockState.CODEC).filter(blockState -> !blockState.isAir()).orElse(null));
+        this.readPersistentAngerSaveData(this.level(), input);
     }
 
     boolean isBeingStaredBy(Player player) {
         return !LivingEntity.PLAYER_NOT_WEARING_DISGUISE_ITEM.test(player) ? false : this.isLookingAtMe(player, 0.025, true, false, this.getEyeY());
     }
 
+    /**
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     */
     @Override
     public void aiStep() {
         if (this.level().isClientSide) {

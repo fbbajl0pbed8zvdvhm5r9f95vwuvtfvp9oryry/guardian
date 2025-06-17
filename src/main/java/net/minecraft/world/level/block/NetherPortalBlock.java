@@ -63,6 +63,9 @@ public class NetherPortalBlock extends Block implements Portal {
         return SHAPES.get(state.getValue(AXIS));
     }
 
+    /**
+     * Performs a random tick on a block.
+     */
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (level.dimensionType().natural()
@@ -224,6 +227,9 @@ public class NetherPortalBlock extends Block implements Portal {
         return Portal.Transition.CONFUSION;
     }
 
+    /**
+     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
+     */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (random.nextInt(100) == 0) {
@@ -264,6 +270,9 @@ public class NetherPortalBlock extends Block implements Portal {
         return ItemStack.EMPTY;
     }
 
+    /**
+     * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
+     */
     @Override
     protected BlockState rotate(BlockState state, Rotation rot) {
         switch (rot) {

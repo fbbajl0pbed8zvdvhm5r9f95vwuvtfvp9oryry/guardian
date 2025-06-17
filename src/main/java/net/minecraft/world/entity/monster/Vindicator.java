@@ -95,10 +95,10 @@ public class Vindicator extends AbstractIllager {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
         if (this.isJohnny) {
-            valueOutput.putBoolean("Johnny", true);
+            output.putBoolean("Johnny", true);
         }
     }
 
@@ -112,9 +112,9 @@ public class Vindicator extends AbstractIllager {
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.isJohnny = valueInput.getBooleanOr("Johnny", false);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.isJohnny = input.getBooleanOr("Johnny", false);
     }
 
     @Override

@@ -17,7 +17,7 @@ import org.slf4j.Logger;
 public interface ProblemReporter {
     ProblemReporter DISCARDING = new ProblemReporter() {
         @Override
-        public ProblemReporter forChild(ProblemReporter.PathElement pathElement) {
+        public ProblemReporter forChild(ProblemReporter.PathElement child) {
             return this;
         }
 
@@ -26,7 +26,7 @@ public interface ProblemReporter {
         }
     };
 
-    ProblemReporter forChild(ProblemReporter.PathElement pathElement);
+    ProblemReporter forChild(ProblemReporter.PathElement child);
 
     void report(ProblemReporter.Problem problem);
 
@@ -41,21 +41,21 @@ public interface ProblemReporter {
             this(EMPTY_ROOT);
         }
 
-        public Collector(ProblemReporter.PathElement pathElement) {
+        public Collector(ProblemReporter.PathElement element) {
             this.parent = null;
             this.problems = new LinkedHashSet<>();
-            this.element = pathElement;
+            this.element = element;
         }
 
-        private Collector(ProblemReporter.Collector collector, ProblemReporter.PathElement pathElement) {
-            this.problems = collector.problems;
-            this.parent = collector;
-            this.element = pathElement;
+        private Collector(ProblemReporter.Collector parent, ProblemReporter.PathElement element) {
+            this.problems = parent.problems;
+            this.parent = parent;
+            this.element = element;
         }
 
         @Override
-        public ProblemReporter forChild(ProblemReporter.PathElement pathElement) {
-            return new ProblemReporter.Collector(this, pathElement);
+        public ProblemReporter forChild(ProblemReporter.PathElement child) {
+            return new ProblemReporter.Collector(this, child);
         }
 
         @Override
@@ -67,7 +67,7 @@ public interface ProblemReporter {
             return this.problems.isEmpty();
         }
 
-        public void forEach(BiConsumer<String, ProblemReporter.Problem> biConsumer) {
+        public void forEach(BiConsumer<String, ProblemReporter.Problem> action) {
             List<ProblemReporter.PathElement> list = new ArrayList<>();
             StringBuilder stringBuilder = new StringBuilder();
 
@@ -80,7 +80,7 @@ public interface ProblemReporter {
                     stringBuilder.append(list.get(i).get());
                 }
 
-                biConsumer.accept(stringBuilder.toString(), entry.problem());
+                action.accept(stringBuilder.toString(), entry.problem());
                 stringBuilder.setLength(0);
                 list.clear();
             }
@@ -131,12 +131,12 @@ public interface ProblemReporter {
             List<ProblemReporter.Problem> problems,
             Map<ProblemReporter.PathElement, ProblemReporter.Collector.ProblemTreeNode> children
         ) {
-            public ProblemTreeNode(ProblemReporter.PathElement pathElement) {
-                this(pathElement, new ArrayList<>(), new LinkedHashMap<>());
+            public ProblemTreeNode(ProblemReporter.PathElement element) {
+                this(element, new ArrayList<>(), new LinkedHashMap<>());
             }
 
-            public ProblemReporter.Collector.ProblemTreeNode child(ProblemReporter.PathElement pathElement) {
-                return this.children.computeIfAbsent(pathElement, ProblemReporter.Collector.ProblemTreeNode::new);
+            public ProblemReporter.Collector.ProblemTreeNode child(ProblemReporter.PathElement element) {
+                return this.children.computeIfAbsent(element, ProblemReporter.Collector.ProblemTreeNode::new);
             }
 
             public List<String> getLines() {
@@ -229,8 +229,8 @@ public interface ProblemReporter {
             this.logger = logger;
         }
 
-        public ScopedCollector(ProblemReporter.PathElement pathElement, Logger logger) {
-            super(pathElement);
+        public ScopedCollector(ProblemReporter.PathElement element, Logger logger) {
+            super(element);
             this.logger = logger;
         }
 

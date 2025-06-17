@@ -20,16 +20,16 @@ public class HappyGhastModel extends EntityModel<HappyGhastRenderState> {
     private final ModelPart[] tentacles = new ModelPart[9];
     private final ModelPart body;
 
-    public HappyGhastModel(ModelPart modelPart) {
-        super(modelPart);
-        this.body = modelPart.getChild("body");
+    public HappyGhastModel(ModelPart root) {
+        super(root);
+        this.body = root.getChild("body");
 
         for (int i = 0; i < this.tentacles.length; i++) {
             this.tentacles[i] = this.body.getChild(PartNames.tentacle(i));
         }
     }
 
-    public static LayerDefinition createBodyLayer(boolean bl, CubeDeformation cubeDeformation) {
+    public static LayerDefinition createBodyLayer(boolean baby, CubeDeformation cubeDeformation) {
         MeshDefinition meshDefinition = new MeshDefinition();
         PartDefinition partDefinition = meshDefinition.getRoot();
         PartDefinition partDefinition2 = partDefinition.addOrReplaceChild(
@@ -37,7 +37,7 @@ public class HappyGhastModel extends EntityModel<HappyGhastRenderState> {
             CubeListBuilder.create().texOffs(0, 0).addBox(-8.0F, -8.0F, -8.0F, 16.0F, 16.0F, 16.0F, cubeDeformation),
             PartPose.offset(0.0F, 16.0F, 0.0F)
         );
-        if (bl) {
+        if (baby) {
             partDefinition2.addOrReplaceChild(
                 "inner_body",
                 CubeListBuilder.create().texOffs(0, 32).addBox(-8.0F, -16.0F, -8.0F, 16.0F, 16.0F, 16.0F, cubeDeformation.extend(-0.5F)),
@@ -93,15 +93,15 @@ public class HappyGhastModel extends EntityModel<HappyGhastRenderState> {
         return LayerDefinition.create(meshDefinition, 64, 64).apply(MeshTransformer.scaling(4.0F));
     }
 
-    public void setupAnim(HappyGhastRenderState happyGhastRenderState) {
-        super.setupAnim(happyGhastRenderState);
-        if (!happyGhastRenderState.bodyItem.isEmpty()) {
+    public void setupAnim(HappyGhastRenderState renderState) {
+        super.setupAnim(renderState);
+        if (!renderState.bodyItem.isEmpty()) {
             this.body.xScale = 0.9375F;
             this.body.yScale = 0.9375F;
             this.body.zScale = 0.9375F;
         }
 
-        GhastModel.animateTentacles(happyGhastRenderState, this.tentacles);
+        GhastModel.animateTentacles(renderState, this.tentacles);
     }
 }
 

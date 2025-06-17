@@ -20,19 +20,19 @@ public class RegionSelectionPreferenceDto extends ValueObject implements Reflect
     @Nullable
     public RealmsRegion preferredRegion;
 
-    public RegionSelectionPreferenceDto(RegionSelectionPreference regionSelectionPreference, @Nullable RealmsRegion realmsRegion) {
+    public RegionSelectionPreferenceDto(RegionSelectionPreference regionSelectionPreference, @Nullable RealmsRegion preferredRegion) {
         this.regionSelectionPreference = regionSelectionPreference;
-        this.preferredRegion = realmsRegion;
+        this.preferredRegion = preferredRegion;
     }
 
     private RegionSelectionPreferenceDto() {
     }
 
-    public static RegionSelectionPreferenceDto parse(GuardedSerializer guardedSerializer, String string) {
+    public static RegionSelectionPreferenceDto parse(GuardedSerializer serializer, String json) {
         try {
-            RegionSelectionPreferenceDto regionSelectionPreferenceDto = guardedSerializer.fromJson(string, RegionSelectionPreferenceDto.class);
+            RegionSelectionPreferenceDto regionSelectionPreferenceDto = serializer.fromJson(json, RegionSelectionPreferenceDto.class);
             if (regionSelectionPreferenceDto == null) {
-                LOGGER.error("Could not parse RegionSelectionPreference: {}", string);
+                LOGGER.error("Could not parse RegionSelectionPreference: {}", json);
                 return new RegionSelectionPreferenceDto();
             } else {
                 return regionSelectionPreferenceDto;

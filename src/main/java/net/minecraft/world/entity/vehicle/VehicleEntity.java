@@ -111,6 +111,9 @@ public abstract class VehicleEntity extends Entity {
         this.destroy(level, this.getDropItem());
     }
 
+    /**
+     * Return the amount of cooldown before this entity can use a portal again.
+     */
     @Override
     public int getDimensionChangingDelay() {
         return 10;

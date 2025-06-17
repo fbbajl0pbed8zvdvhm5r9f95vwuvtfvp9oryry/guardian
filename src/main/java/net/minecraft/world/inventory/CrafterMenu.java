@@ -67,6 +67,9 @@ public class CrafterMenu extends AbstractContainerMenu implements ContainerListe
         return this.containerData.get(9) == 1;
     }
 
+    /**
+     * Handle when the stack in slot {@code index} is shift-clicked. Normally this moves the stack between the player inventory and the other inventory(s).
+     */
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
         ItemStack itemStack = ItemStack.EMPTY;
@@ -98,6 +101,9 @@ public class CrafterMenu extends AbstractContainerMenu implements ContainerListe
         return itemStack;
     }
 
+    /**
+     * Determines whether supplied player can use this container
+     */
     @Override
     public boolean stillValid(Player player) {
         return this.container.stillValid(player);
@@ -118,6 +124,9 @@ public class CrafterMenu extends AbstractContainerMenu implements ContainerListe
         return this.container;
     }
 
+    /**
+     * Sends the contents of an inventory slot to the client-side Container. This doesn't have to match the actual contents of that slot.
+     */
     @Override
     public void slotChanged(AbstractContainerMenu containerToSend, int dataSlotIndex, ItemStack stack) {
         this.refreshRecipeResult();

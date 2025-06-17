@@ -196,6 +196,9 @@ public class TripWireBlock extends Block {
         return state.is(this.hook) ? state.getValue(TripWireHookBlock.FACING) == direction.getOpposite() : state.is(this);
     }
 
+    /**
+     * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
+     */
     @Override
     protected BlockState rotate(BlockState state, Rotation rot) {
         switch (rot) {
@@ -219,6 +222,9 @@ public class TripWireBlock extends Block {
         }
     }
 
+    /**
+     * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
+     */
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
         switch (mirror) {

@@ -36,12 +36,12 @@ public class AnimalPanic<E extends PathfinderMob> extends Behavior<E> {
         this(speedMultiplier, pathfinderMob -> DamageTypeTags.PANIC_CAUSES, pathfinderMob -> LandRandomPos.getPos(pathfinderMob, 5, 4));
     }
 
-    public AnimalPanic(float f, int i) {
+    public AnimalPanic(float speedMultiplier, int y) {
         this(
-            f,
+            speedMultiplier,
             pathfinderMob -> DamageTypeTags.PANIC_CAUSES,
             pathfinderMob -> AirAndWaterRandomPos.getPos(
-                pathfinderMob, 5, 4, i, pathfinderMob.getViewVector(0.0F).x, pathfinderMob.getViewVector(0.0F).z, (float) (Math.PI / 2)
+                pathfinderMob, 5, 4, y, pathfinderMob.getViewVector(0.0F).x, pathfinderMob.getViewVector(0.0F).z, (float) (Math.PI / 2)
             )
         );
     }
@@ -50,41 +50,41 @@ public class AnimalPanic<E extends PathfinderMob> extends Behavior<E> {
         this(speedMultiplier, panicCausingDamageTypes, pathfinderMob -> LandRandomPos.getPos(pathfinderMob, 5, 4));
     }
 
-    public AnimalPanic(float f, Function<PathfinderMob, TagKey<DamageType>> function, Function<E, Vec3> function2) {
+    public AnimalPanic(float speedMultiplier, Function<PathfinderMob, TagKey<DamageType>> panicCausingDamageTypes, Function<E, Vec3> positionGetter) {
         super(Map.of(MemoryModuleType.IS_PANICKING, MemoryStatus.REGISTERED, MemoryModuleType.HURT_BY, MemoryStatus.REGISTERED), 100, 120);
-        this.speedMultiplier = f;
-        this.panicCausingDamageTypes = function;
-        this.positionGetter = function2;
+        this.speedMultiplier = speedMultiplier;
+        this.panicCausingDamageTypes = panicCausingDamageTypes;
+        this.positionGetter = positionGetter;
     }
 
-    protected boolean checkExtraStartConditions(ServerLevel serverLevel, E pathfinderMob) {
-        return pathfinderMob.getBrain()
+    protected boolean checkExtraStartConditions(ServerLevel level, E owner) {
+        return owner.getBrain()
                 .getMemory(MemoryModuleType.HURT_BY)
-                .map(damageSource -> damageSource.is(this.panicCausingDamageTypes.apply(pathfinderMob)))
+                .map(damageSource -> damageSource.is(this.panicCausingDamageTypes.apply(owner)))
                 .orElse(false)
-            || pathfinderMob.getBrain().hasMemoryValue(MemoryModuleType.IS_PANICKING);
+            || owner.getBrain().hasMemoryValue(MemoryModuleType.IS_PANICKING);
     }
 
-    protected boolean canStillUse(ServerLevel serverLevel, E pathfinderMob, long l) {
+    protected boolean canStillUse(ServerLevel level, E entity, long gameTime) {
         return true;
     }
 
-    protected void start(ServerLevel serverLevel, E pathfinderMob, long l) {
-        pathfinderMob.getBrain().setMemory(MemoryModuleType.IS_PANICKING, true);
-        pathfinderMob.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
-        pathfinderMob.getNavigation().stop();
+    protected void start(ServerLevel level, E entity, long gameTime) {
+        entity.getBrain().setMemory(MemoryModuleType.IS_PANICKING, true);
+        entity.getBrain().eraseMemory(MemoryModuleType.WALK_TARGET);
+        entity.getNavigation().stop();
     }
 
-    protected void stop(ServerLevel serverLevel, E pathfinderMob, long l) {
-        Brain<?> brain = pathfinderMob.getBrain();
+    protected void stop(ServerLevel level, E entity, long gameTime) {
+        Brain<?> brain = entity.getBrain();
         brain.eraseMemory(MemoryModuleType.IS_PANICKING);
     }
 
-    protected void tick(ServerLevel serverLevel, E pathfinderMob, long l) {
-        if (pathfinderMob.getNavigation().isDone()) {
-            Vec3 vec3 = this.getPanicPos(pathfinderMob, serverLevel);
+    protected void tick(ServerLevel level, E owner, long gameTime) {
+        if (owner.getNavigation().isDone()) {
+            Vec3 vec3 = this.getPanicPos(owner, level);
             if (vec3 != null) {
-                pathfinderMob.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(vec3, this.speedMultiplier, 0));
+                owner.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(vec3, this.speedMultiplier, 0));
             }
         }
     }

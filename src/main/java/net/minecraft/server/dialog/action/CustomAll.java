@@ -22,9 +22,9 @@ public record CustomAll(ResourceLocation id, Optional<CompoundTag> additions) im
     }
 
     @Override
-    public Optional<ClickEvent> createAction(Map<String, Action.ValueGetter> map) {
+    public Optional<ClickEvent> createAction(Map<String, Action.ValueGetter> valueGetters) {
         CompoundTag compoundTag = this.additions.<CompoundTag>map(CompoundTag::copy).orElseGet(CompoundTag::new);
-        map.forEach((string, valueGetter) -> compoundTag.put(string, valueGetter.asTag()));
+        valueGetters.forEach((string, valueGetter) -> compoundTag.put(string, valueGetter.asTag()));
         return Optional.of(new ClickEvent.Custom(this.id, Optional.of(compoundTag)));
     }
 }

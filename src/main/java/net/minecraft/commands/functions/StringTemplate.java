@@ -5,31 +5,31 @@ import com.google.common.collect.ImmutableList.Builder;
 import java.util.List;
 
 public record StringTemplate(List<String> segments, List<String> variables) {
-    public static StringTemplate fromString(String string) {
+    public static StringTemplate fromString(String input) {
         Builder<String> builder = ImmutableList.builder();
         Builder<String> builder2 = ImmutableList.builder();
-        int i = string.length();
+        int i = input.length();
         int j = 0;
-        int k = string.indexOf(36);
+        int k = input.indexOf(36);
 
         while (k != -1) {
-            if (k != i - 1 && string.charAt(k + 1) == '(') {
-                builder.add(string.substring(j, k));
-                int l = string.indexOf(41, k + 1);
+            if (k != i - 1 && input.charAt(k + 1) == '(') {
+                builder.add(input.substring(j, k));
+                int l = input.indexOf(41, k + 1);
                 if (l == -1) {
                     throw new IllegalArgumentException("Unterminated macro variable");
                 }
 
-                String string2 = string.substring(k + 2, l);
-                if (!isValidVariableName(string2)) {
-                    throw new IllegalArgumentException("Invalid macro variable name '" + string2 + "'");
+                String string = input.substring(k + 2, l);
+                if (!isValidVariableName(string)) {
+                    throw new IllegalArgumentException("Invalid macro variable name '" + string + "'");
                 }
 
-                builder2.add(string2);
+                builder2.add(string);
                 j = l + 1;
-                k = string.indexOf(36, j);
+                k = input.indexOf(36, j);
             } else {
-                k = string.indexOf(36, k + 1);
+                k = input.indexOf(36, k + 1);
             }
         }
 
@@ -38,7 +38,7 @@ public record StringTemplate(List<String> segments, List<String> variables) {
         }
 
         if (j != i) {
-            builder.add(string.substring(j));
+            builder.add(input.substring(j));
         }
 
         return new StringTemplate(builder.build(), builder2.build());

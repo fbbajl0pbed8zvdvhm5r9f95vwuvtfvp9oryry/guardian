@@ -20,11 +20,14 @@ public class InfestedRotatedPillarBlock extends InfestedBlock {
         return CODEC;
     }
 
-    public InfestedRotatedPillarBlock(Block block, BlockBehaviour.Properties properties) {
-        super(block, properties);
+    public InfestedRotatedPillarBlock(Block hostBlock, BlockBehaviour.Properties properties) {
+        super(hostBlock, properties);
         this.registerDefaultState(this.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Y));
     }
 
+    /**
+     * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
+     */
     @Override
     protected BlockState rotate(BlockState state, Rotation rotation) {
         return RotatedPillarBlock.rotatePillar(state, rotation);

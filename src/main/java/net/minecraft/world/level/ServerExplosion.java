@@ -288,6 +288,9 @@ public class ServerExplosion implements Explosion {
         return Explosion.getIndirectSourceEntity(this.source);
     }
 
+    /**
+     * Returns either the entity that placed the explosive block, the entity that caused the explosion or null.
+     */
     @Nullable
     @Override
     public Entity getDirectSourceEntity() {

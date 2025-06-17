@@ -39,6 +39,9 @@ public class PackMetadataGenerator implements DataProvider {
         return DataProvider.saveStable(output, jsonObject, this.output.getOutputFolder().resolve("pack.mcmeta"));
     }
 
+    /**
+     * Gets a name for this provider, to use in logging.
+     */
     @Override
     public final String getName() {
         return "Pack Metadata";

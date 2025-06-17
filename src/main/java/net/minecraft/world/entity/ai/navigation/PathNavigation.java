@@ -223,14 +223,14 @@ public abstract class PathNavigation {
     /**
      * Sets a new path. If it's different from the old path. Checks to adjust path for sun avoiding, and stores start coords.
      */
-    public boolean moveTo(@Nullable Path pathentity, double speed) {
-        if (pathentity == null) {
+    public boolean moveTo(@Nullable Path pathEntity, double speed) {
+        if (pathEntity == null) {
             this.path = null;
             return false;
         }
 
-        if (!pathentity.sameAs(this.path)) {
-            this.path = pathentity;
+        if (!pathEntity.sameAs(this.path)) {
+            this.path = pathEntity;
         }
 
         if (this.isDone()) {
@@ -483,8 +483,8 @@ public abstract class PathNavigation {
 
     public abstract boolean canNavigateGround();
 
-    public void setCanOpenDoors(boolean bl) {
-        this.nodeEvaluator.setCanOpenDoors(bl);
+    public void setCanOpenDoors(boolean canOpenDoors) {
+        this.nodeEvaluator.setCanOpenDoors(canOpenDoors);
     }
 }
 

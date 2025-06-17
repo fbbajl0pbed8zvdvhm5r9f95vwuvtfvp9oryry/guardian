@@ -296,31 +296,31 @@ public class FallingBlockEntity extends Entity {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        valueOutput.store("BlockState", BlockState.CODEC, this.blockState);
-        valueOutput.putInt("Time", this.time);
-        valueOutput.putBoolean("DropItem", this.dropItem);
-        valueOutput.putBoolean("HurtEntities", this.hurtEntities);
-        valueOutput.putFloat("FallHurtAmount", this.fallDamagePerDistance);
-        valueOutput.putInt("FallHurtMax", this.fallDamageMax);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        output.store("BlockState", BlockState.CODEC, this.blockState);
+        output.putInt("Time", this.time);
+        output.putBoolean("DropItem", this.dropItem);
+        output.putBoolean("HurtEntities", this.hurtEntities);
+        output.putFloat("FallHurtAmount", this.fallDamagePerDistance);
+        output.putInt("FallHurtMax", this.fallDamageMax);
         if (this.blockData != null) {
-            valueOutput.store("TileEntityData", CompoundTag.CODEC, this.blockData);
+            output.store("TileEntityData", CompoundTag.CODEC, this.blockData);
         }
 
-        valueOutput.putBoolean("CancelDrop", this.cancelDrop);
+        output.putBoolean("CancelDrop", this.cancelDrop);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        this.blockState = valueInput.read("BlockState", BlockState.CODEC).orElse(DEFAULT_BLOCK_STATE);
-        this.time = valueInput.getIntOr("Time", 0);
+    protected void readAdditionalSaveData(ValueInput input) {
+        this.blockState = input.read("BlockState", BlockState.CODEC).orElse(DEFAULT_BLOCK_STATE);
+        this.time = input.getIntOr("Time", 0);
         boolean bl = this.blockState.is(BlockTags.ANVIL);
-        this.hurtEntities = valueInput.getBooleanOr("HurtEntities", bl);
-        this.fallDamagePerDistance = valueInput.getFloatOr("FallHurtAmount", 0.0F);
-        this.fallDamageMax = valueInput.getIntOr("FallHurtMax", 40);
-        this.dropItem = valueInput.getBooleanOr("DropItem", true);
-        this.blockData = valueInput.read("TileEntityData", CompoundTag.CODEC).orElse(null);
-        this.cancelDrop = valueInput.getBooleanOr("CancelDrop", false);
+        this.hurtEntities = input.getBooleanOr("HurtEntities", bl);
+        this.fallDamagePerDistance = input.getFloatOr("FallHurtAmount", 0.0F);
+        this.fallDamageMax = input.getIntOr("FallHurtMax", 40);
+        this.dropItem = input.getBooleanOr("DropItem", true);
+        this.blockData = input.read("TileEntityData", CompoundTag.CODEC).orElse(null);
+        this.cancelDrop = input.getBooleanOr("CancelDrop", false);
     }
 
     public void setHurtsEntities(float fallDamagePerDistance, int fallDamageMax) {

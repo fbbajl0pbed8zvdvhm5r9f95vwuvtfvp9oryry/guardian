@@ -37,21 +37,21 @@ public final class RealmsSlotUpdateDto implements ReflectionBasedSerialization {
     @SerializedName("hardcore")
     private final boolean hardcore;
 
-    public RealmsSlotUpdateDto(int i, RealmsWorldOptions realmsWorldOptions, boolean bl) {
-        this.slotId = i;
-        this.pvp = realmsWorldOptions.pvp;
-        this.spawnMonsters = realmsWorldOptions.spawnMonsters;
-        this.spawnProtection = realmsWorldOptions.spawnProtection;
-        this.commandBlocks = realmsWorldOptions.commandBlocks;
-        this.forceGameMode = realmsWorldOptions.forceGameMode;
-        this.difficulty = realmsWorldOptions.difficulty;
-        this.gameMode = realmsWorldOptions.gameMode;
-        this.slotName = realmsWorldOptions.getSlotName(i);
-        this.version = realmsWorldOptions.version;
-        this.compatibility = realmsWorldOptions.compatibility;
-        this.templateId = realmsWorldOptions.templateId;
-        this.templateImage = realmsWorldOptions.templateImage;
-        this.hardcore = bl;
+    public RealmsSlotUpdateDto(int slotId, RealmsWorldOptions options, boolean hardcore) {
+        this.slotId = slotId;
+        this.pvp = options.pvp;
+        this.spawnMonsters = options.spawnMonsters;
+        this.spawnProtection = options.spawnProtection;
+        this.commandBlocks = options.commandBlocks;
+        this.forceGameMode = options.forceGameMode;
+        this.difficulty = options.difficulty;
+        this.gameMode = options.gameMode;
+        this.slotName = options.getSlotName(slotId);
+        this.version = options.version;
+        this.compatibility = options.compatibility;
+        this.templateId = options.templateId;
+        this.templateImage = options.templateImage;
+        this.hardcore = hardcore;
     }
 }
 

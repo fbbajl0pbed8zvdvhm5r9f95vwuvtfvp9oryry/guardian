@@ -83,6 +83,9 @@ public class CrafterBlockEntity extends RandomizableContainerBlockEntity impleme
         return slot >= 0 && slot < 9 ? this.containerData.get(slot) == 1 : false;
     }
 
+    /**
+     * Returns {@code true} if automation is allowed to insert the given stack (ignoring stack size) into the given slot. For guis use Slot.isItemValid
+     */
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
         if (this.containerData.get(slot) == 1) {
@@ -112,40 +115,43 @@ public class CrafterBlockEntity extends RandomizableContainerBlockEntity impleme
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
-        this.craftingTicksRemaining = valueInput.getIntOr("crafting_ticks_remaining", 0);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        this.craftingTicksRemaining = input.getIntOr("crafting_ticks_remaining", 0);
         this.items = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
-        if (!this.tryLoadLootTable(valueInput)) {
-            ContainerHelper.loadAllItems(valueInput, this.items);
+        if (!this.tryLoadLootTable(input)) {
+            ContainerHelper.loadAllItems(input, this.items);
         }
 
         for (int i = 0; i < 9; i++) {
             this.containerData.set(i, 0);
         }
 
-        valueInput.getIntArray("disabled_slots").ifPresent(is -> {
+        input.getIntArray("disabled_slots").ifPresent(is -> {
             for (int ix : is) {
                 if (this.slotCanBeDisabled(ix)) {
                     this.containerData.set(ix, 1);
                 }
             }
         });
-        this.containerData.set(9, valueInput.getIntOr("triggered", 0));
+        this.containerData.set(9, input.getIntOr("triggered", 0));
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
-        valueOutput.putInt("crafting_ticks_remaining", this.craftingTicksRemaining);
-        if (!this.trySaveLootTable(valueOutput)) {
-            ContainerHelper.saveAllItems(valueOutput, this.items);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.putInt("crafting_ticks_remaining", this.craftingTicksRemaining);
+        if (!this.trySaveLootTable(output)) {
+            ContainerHelper.saveAllItems(output, this.items);
         }
 
-        this.addDisabledSlots(valueOutput);
-        this.addTriggered(valueOutput);
+        this.addDisabledSlots(output);
+        this.addTriggered(output);
     }
 
+    /**
+     * Returns the number of slots in the inventory.
+     */
     @Override
     public int getContainerSize() {
         return 9;
@@ -176,6 +182,9 @@ public class CrafterBlockEntity extends RandomizableContainerBlockEntity impleme
         super.setItem(index, stack);
     }
 
+    /**
+     * Don't rename this method to canInteractWith due to conflicts with Container
+     */
     @Override
     public boolean stillValid(Player player) {
         return Container.stillValidBlockEntity(this, player);
@@ -208,7 +217,7 @@ public class CrafterBlockEntity extends RandomizableContainerBlockEntity impleme
         }
     }
 
-    private void addDisabledSlots(ValueOutput valueOutput) {
+    private void addDisabledSlots(ValueOutput output) {
         IntList intList = new IntArrayList();
 
         for (int i = 0; i < 9; i++) {
@@ -217,11 +226,11 @@ public class CrafterBlockEntity extends RandomizableContainerBlockEntity impleme
             }
         }
 
-        valueOutput.putIntArray("disabled_slots", intList.toIntArray());
+        output.putIntArray("disabled_slots", intList.toIntArray());
     }
 
-    private void addTriggered(ValueOutput valueOutput) {
-        valueOutput.putInt("triggered", this.containerData.get(9));
+    private void addTriggered(ValueOutput output) {
+        output.putInt("triggered", this.containerData.get(9));
     }
 
     public void setTriggered(boolean triggered) {

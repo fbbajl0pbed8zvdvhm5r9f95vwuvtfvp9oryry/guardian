@@ -32,18 +32,18 @@ public class TrialSpawnerBlockEntity extends BlockEntity implements Spawner, Tri
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
-        this.trialSpawner.load(valueInput);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        this.trialSpawner.load(input);
         if (this.level != null) {
             this.markUpdated();
         }
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
-        this.trialSpawner.store(valueOutput);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        this.trialSpawner.store(output);
     }
 
     public ClientboundBlockEntityDataPacket getUpdatePacket() {

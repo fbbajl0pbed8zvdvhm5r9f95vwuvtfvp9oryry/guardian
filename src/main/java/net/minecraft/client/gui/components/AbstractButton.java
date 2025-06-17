@@ -20,8 +20,8 @@ public abstract class AbstractButton extends AbstractWidget {
         ResourceLocation.withDefaultNamespace("widget/button_highlighted")
     );
 
-    public AbstractButton(int i, int j, int k, int l, Component component) {
-        super(i, j, k, l, component);
+    public AbstractButton(int x, int y, int width, int height, Component message) {
+        super(x, y, width, height, message);
     }
 
     public abstract void onPress();
@@ -51,6 +51,15 @@ public abstract class AbstractButton extends AbstractWidget {
         this.onPress();
     }
 
+    /**
+     * Called when a keyboard key is pressed within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param keyCode the key code of the pressed key.
+     * @param scanCode the scan code of the pressed key.
+     * @param modifiers the keyboard modifiers.
+     */
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (!this.active || !this.visible) {

@@ -16,18 +16,18 @@ import net.minecraft.server.dialog.action.StaticAction;
 
 @Environment(EnvType.CLIENT)
 public class DialogListDialogScreen extends ButtonListDialogScreen<DialogListDialog> {
-    public DialogListDialogScreen(@Nullable Screen screen, DialogListDialog dialogListDialog, DialogConnectionAccess dialogConnectionAccess) {
-        super(screen, dialogListDialog, dialogConnectionAccess);
+    public DialogListDialogScreen(@Nullable Screen previousScreen, DialogListDialog dialog, DialogConnectionAccess connectionAccess) {
+        super(previousScreen, dialog, connectionAccess);
     }
 
-    protected Stream<ActionButton> createListActions(DialogListDialog dialogListDialog, DialogConnectionAccess dialogConnectionAccess) {
-        return dialogListDialog.dialogs().stream().map(holder -> createDialogClickAction(dialogListDialog, (Holder<Dialog>)holder));
+    protected Stream<ActionButton> createListActions(DialogListDialog dialog, DialogConnectionAccess connectionAccess) {
+        return dialog.dialogs().stream().map(holder -> createDialogClickAction(dialog, (Holder<Dialog>)holder));
     }
 
-    private static ActionButton createDialogClickAction(DialogListDialog dialogListDialog, Holder<Dialog> holder) {
+    private static ActionButton createDialogClickAction(DialogListDialog dialog, Holder<Dialog> dialogToOpen) {
         return new ActionButton(
-            new CommonButtonData(holder.value().common().computeExternalTitle(), dialogListDialog.buttonWidth()),
-            Optional.of(new StaticAction(new ClickEvent.ShowDialog(holder)))
+            new CommonButtonData(dialogToOpen.value().common().computeExternalTitle(), dialog.buttonWidth()),
+            Optional.of(new StaticAction(new ClickEvent.ShowDialog(dialogToOpen)))
         );
     }
 }

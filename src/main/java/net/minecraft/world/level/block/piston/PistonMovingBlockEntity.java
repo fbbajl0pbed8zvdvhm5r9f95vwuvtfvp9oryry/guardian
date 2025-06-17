@@ -350,24 +350,24 @@ public class PistonMovingBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
-        this.movedState = valueInput.read("blockState", BlockState.CODEC).orElse(DEFAULT_BLOCK_STATE);
-        this.direction = valueInput.read("facing", Direction.LEGACY_ID_CODEC).orElse(Direction.DOWN);
-        this.progress = valueInput.getFloatOr("progress", 0.0F);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        this.movedState = input.read("blockState", BlockState.CODEC).orElse(DEFAULT_BLOCK_STATE);
+        this.direction = input.read("facing", Direction.LEGACY_ID_CODEC).orElse(Direction.DOWN);
+        this.progress = input.getFloatOr("progress", 0.0F);
         this.progressO = this.progress;
-        this.extending = valueInput.getBooleanOr("extending", false);
-        this.isSourcePiston = valueInput.getBooleanOr("source", false);
+        this.extending = input.getBooleanOr("extending", false);
+        this.isSourcePiston = input.getBooleanOr("source", false);
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
-        valueOutput.store("blockState", BlockState.CODEC, this.movedState);
-        valueOutput.store("facing", Direction.LEGACY_ID_CODEC, this.direction);
-        valueOutput.putFloat("progress", this.progressO);
-        valueOutput.putBoolean("extending", this.extending);
-        valueOutput.putBoolean("source", this.isSourcePiston);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.store("blockState", BlockState.CODEC, this.movedState);
+        output.store("facing", Direction.LEGACY_ID_CODEC, this.direction);
+        output.putFloat("progress", this.progressO);
+        output.putBoolean("extending", this.extending);
+        output.putBoolean("source", this.isSourcePiston);
     }
 
     public VoxelShape getCollisionShape(BlockGetter level, BlockPos pos) {

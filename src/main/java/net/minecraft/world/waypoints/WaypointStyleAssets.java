@@ -9,8 +9,8 @@ public interface WaypointStyleAssets {
     ResourceKey<WaypointStyleAsset> DEFAULT = createId("default");
     ResourceKey<WaypointStyleAsset> BOWTIE = createId("bowtie");
 
-    static ResourceKey<WaypointStyleAsset> createId(String string) {
-        return ResourceKey.create(ROOT_ID, ResourceLocation.withDefaultNamespace(string));
+    static ResourceKey<WaypointStyleAsset> createId(String nsme) {
+        return ResourceKey.create(ROOT_ID, ResourceLocation.withDefaultNamespace(nsme));
     }
 }
 

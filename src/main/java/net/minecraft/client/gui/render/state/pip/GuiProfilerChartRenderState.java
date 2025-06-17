@@ -11,8 +11,8 @@ import net.minecraft.util.profiling.ResultField;
 public record GuiProfilerChartRenderState(
     List<ResultField> chartData, int x0, int y0, int x1, int y1, @Nullable ScreenRectangle scissorArea, @Nullable ScreenRectangle bounds
 ) implements PictureInPictureRenderState {
-    public GuiProfilerChartRenderState(List<ResultField> list, int i, int j, int k, int l, @Nullable ScreenRectangle screenRectangle) {
-        this(list, i, j, k, l, screenRectangle, PictureInPictureRenderState.getBounds(i, j, k, l, screenRectangle));
+    public GuiProfilerChartRenderState(List<ResultField> chartData, int x0, int y0, int x1, int y1, @Nullable ScreenRectangle scissorArea) {
+        this(chartData, x0, y0, x1, y1, scissorArea, PictureInPictureRenderState.getBounds(x0, y0, x1, y1, scissorArea));
     }
 
     @Override

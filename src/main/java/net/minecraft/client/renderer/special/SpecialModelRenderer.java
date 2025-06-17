@@ -24,7 +24,7 @@ public interface SpecialModelRenderer<T> {
         boolean hasFoilType
     );
 
-    void getExtents(Set<Vector3f> set);
+    void getExtents(Set<Vector3f> output);
 
     @Nullable
     T extractArgument(ItemStack stack);

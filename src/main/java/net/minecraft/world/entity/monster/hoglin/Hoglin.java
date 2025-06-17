@@ -178,6 +178,9 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
         }
     }
 
+    /**
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     */
     @Override
     public void aiStep() {
         if (this.attackAnimationRemainingTicks > 0) {
@@ -240,6 +243,9 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
         return interactionResult;
     }
 
+    /**
+     * Handler for {@link World#setEntityState}
+     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 4) {
@@ -293,19 +299,19 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putBoolean("IsImmuneToZombification", this.isImmuneToZombification());
-        valueOutput.putInt("TimeInOverworld", this.timeInOverworld);
-        valueOutput.putBoolean("CannotBeHunted", this.cannotBeHunted);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("IsImmuneToZombification", this.isImmuneToZombification());
+        output.putInt("TimeInOverworld", this.timeInOverworld);
+        output.putBoolean("CannotBeHunted", this.cannotBeHunted);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setImmuneToZombification(valueInput.getBooleanOr("IsImmuneToZombification", false));
-        this.timeInOverworld = valueInput.getIntOr("TimeInOverworld", 0);
-        this.setCannotBeHunted(valueInput.getBooleanOr("CannotBeHunted", false));
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setImmuneToZombification(input.getBooleanOr("IsImmuneToZombification", false));
+        this.timeInOverworld = input.getIntOr("TimeInOverworld", 0);
+        this.setCannotBeHunted(input.getBooleanOr("CannotBeHunted", false));
     }
 
     public void setImmuneToZombification(boolean immuneToZombification) {
@@ -385,6 +391,9 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
         DebugPackets.sendEntityBrain(this);
     }
 
+    /**
+     * Gets the active target the Goal system uses for tracking
+     */
     @Nullable
     @Override
     public LivingEntity getTarget() {

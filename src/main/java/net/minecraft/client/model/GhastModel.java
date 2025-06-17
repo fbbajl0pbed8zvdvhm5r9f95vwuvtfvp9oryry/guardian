@@ -47,14 +47,14 @@ public class GhastModel extends EntityModel<GhastRenderState> {
         return LayerDefinition.create(meshDefinition, 64, 32).apply(MeshTransformer.scaling(4.5F));
     }
 
-    public void setupAnim(GhastRenderState ghastRenderState) {
-        super.setupAnim(ghastRenderState);
-        animateTentacles(ghastRenderState, this.tentacles);
+    public void setupAnim(GhastRenderState renderState) {
+        super.setupAnim(renderState);
+        animateTentacles(renderState, this.tentacles);
     }
 
-    public static void animateTentacles(EntityRenderState entityRenderState, ModelPart[] modelParts) {
-        for (int i = 0; i < modelParts.length; i++) {
-            modelParts[i].xRot = 0.2F * Mth.sin(entityRenderState.ageInTicks * 0.3F + i) + 0.4F;
+    public static void animateTentacles(EntityRenderState renderState, ModelPart[] tentacles) {
+        for (int i = 0; i < tentacles.length; i++) {
+            tentacles[i].xRot = 0.2F * Mth.sin(renderState.ageInTicks * 0.3F + i) + 0.4F;
         }
     }
 }

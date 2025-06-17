@@ -953,7 +953,7 @@ public final class OverworldBiomeBuilder {
 
     private void addBottomBiome(
         Consumer<Pair<Climate.ParameterPoint, ResourceKey<Biome>>> consumer,
-        Climate.Parameter temerature,
+        Climate.Parameter temperature,
         Climate.Parameter humidity,
         Climate.Parameter continentalness,
         Climate.Parameter erosion,
@@ -961,7 +961,7 @@ public final class OverworldBiomeBuilder {
         float weirdness,
         ResourceKey<Biome> key
     ) {
-        consumer.accept(Pair.of(Climate.parameters(temerature, humidity, continentalness, erosion, Climate.Parameter.point(1.1F), depth, weirdness), key));
+        consumer.accept(Pair.of(Climate.parameters(temperature, humidity, continentalness, erosion, Climate.Parameter.point(1.1F), depth, weirdness), key));
     }
 
     public static boolean isDeepDarkRegion(DensityFunction erosionFunction, DensityFunction depthFunction, DensityFunction.FunctionContext functionContext) {

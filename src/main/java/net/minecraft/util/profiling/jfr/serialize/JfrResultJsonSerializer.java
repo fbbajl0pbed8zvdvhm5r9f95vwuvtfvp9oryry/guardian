@@ -47,11 +47,11 @@ public class JfrResultJsonSerializer {
         json.addProperty("packetId", packetIdentification.packetId());
     }
 
-    private static void serializeChunkId(ChunkIdentification chunkIndentification, JsonObject json) {
-        json.addProperty("level", chunkIndentification.level());
-        json.addProperty("dimension", chunkIndentification.dimension());
-        json.addProperty("x", chunkIndentification.x());
-        json.addProperty("z", chunkIndentification.z());
+    private static void serializeChunkId(ChunkIdentification chunkIdentification, JsonObject json) {
+        json.addProperty("level", chunkIdentification.level());
+        json.addProperty("dimension", chunkIdentification.dimension());
+        json.addProperty("x", chunkIdentification.x());
+        json.addProperty("z", chunkIdentification.z());
     }
 
     public String format(JfrStatsResult result) {

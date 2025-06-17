@@ -36,16 +36,16 @@ public class RealmsPreferredRegionSelectionScreen extends Screen {
     private Button doneButton;
 
     public RealmsPreferredRegionSelectionScreen(
-        Screen screen,
-        BiConsumer<RegionSelectionPreference, RealmsRegion> biConsumer,
-        Map<RealmsRegion, ServiceQuality> map,
-        RealmsSettingsTab.RegionSelection regionSelection
+        Screen parent,
+        BiConsumer<RegionSelectionPreference, RealmsRegion> applySettings,
+        Map<RealmsRegion, ServiceQuality> regionServiceQuality,
+        RealmsSettingsTab.RegionSelection selection
     ) {
         super(REGION_SELECTION_LABEL);
-        this.parent = screen;
-        this.applySettings = biConsumer;
-        this.regionServiceQuality = map;
-        this.selection = regionSelection;
+        this.parent = parent;
+        this.applySettings = applySettings;
+        this.regionServiceQuality = regionServiceQuality;
+        this.selection = selection;
     }
 
     @Override
@@ -66,8 +66,8 @@ public class RealmsPreferredRegionSelectionScreen extends Screen {
         }).build());
         linearLayout2.addChild(Button.builder(CommonComponents.GUI_CANCEL, button -> this.onClose()).build());
         this.list.setSelected(this.list.children().stream().filter(entry -> Objects.equals(entry.regionSelection, this.selection)).findFirst().orElse(null));
-        this.layout.visitWidgets(guiEventListener -> {
-            AbstractWidget var10000 = this.addRenderableWidget(guiEventListener);
+        this.layout.visitWidgets(widget -> {
+            AbstractWidget var10000 = this.addRenderableWidget(widget);
         });
         this.repositionElements();
     }
@@ -97,14 +97,14 @@ public class RealmsPreferredRegionSelectionScreen extends Screen {
             RealmsPreferredRegionSelectionScreen.this.regionServiceQuality
                 .keySet()
                 .stream()
-                .map(realmsRegion -> new RealmsPreferredRegionSelectionScreen.RegionSelectionList.Entry(RegionSelectionPreference.MANUAL, realmsRegion))
+                .map(region -> new RealmsPreferredRegionSelectionScreen.RegionSelectionList.Entry(RegionSelectionPreference.MANUAL, region))
                 .forEach(entry -> this.addEntry(entry));
         }
 
-        public void setSelected(@Nullable RealmsPreferredRegionSelectionScreen.RegionSelectionList.Entry entry) {
-            super.setSelected(entry);
-            if (entry != null) {
-                RealmsPreferredRegionSelectionScreen.this.selection = entry.regionSelection;
+        public void setSelected(@Nullable RealmsPreferredRegionSelectionScreen.RegionSelectionList.Entry selected) {
+            super.setSelected(selected);
+            if (selected != null) {
+                RealmsPreferredRegionSelectionScreen.this.selection = selected.regionSelection;
             }
 
             RealmsPreferredRegionSelectionScreen.this.updateButtonValidity();
@@ -115,8 +115,8 @@ public class RealmsPreferredRegionSelectionScreen extends Screen {
             final RealmsSettingsTab.RegionSelection regionSelection;
             private final Component name;
 
-            public Entry(final RegionSelectionPreference regionSelectionPreference, @Nullable final RealmsRegion realmsRegion) {
-                this(new RealmsSettingsTab.RegionSelection(regionSelectionPreference, realmsRegion));
+            public Entry(final RegionSelectionPreference regionSelectionPreference, @Nullable final RealmsRegion preferredRegion) {
+                this(new RealmsSettingsTab.RegionSelection(regionSelectionPreference, preferredRegion));
             }
 
             public Entry(final RealmsSettingsTab.RegionSelection regionSelection) {
@@ -150,6 +150,15 @@ public class RealmsPreferredRegionSelectionScreen extends Screen {
                 }
             }
 
+            /**
+             * Called when a mouse button is clicked within the GUI element.
+             * <p>
+             * @return {@code true} if the event is consumed, {@code false} otherwise.
+             * 
+             * @param mouseX the X coordinate of the mouse.
+             * @param mouseY the Y coordinate of the mouse.
+             * @param button the button that was clicked.
+             */
             @Override
             public boolean mouseClicked(double mouseX, double mouseY, int button) {
                 RegionSelectionList.this.setSelected(this);

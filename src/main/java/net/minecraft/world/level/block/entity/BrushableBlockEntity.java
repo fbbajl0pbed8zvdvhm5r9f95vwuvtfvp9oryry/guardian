@@ -168,20 +168,20 @@ public class BrushableBlockEntity extends BlockEntity {
         }
     }
 
-    private boolean tryLoadLootTable(ValueInput valueInput) {
-        this.lootTable = valueInput.read("LootTable", LootTable.KEY_CODEC).orElse(null);
-        this.lootTableSeed = valueInput.getLongOr("LootTableSeed", 0L);
+    private boolean tryLoadLootTable(ValueInput input) {
+        this.lootTable = input.read("LootTable", LootTable.KEY_CODEC).orElse(null);
+        this.lootTableSeed = input.getLongOr("LootTableSeed", 0L);
         return this.lootTable != null;
     }
 
-    private boolean trySaveLootTable(ValueOutput valueOutput) {
+    private boolean trySaveLootTable(ValueOutput output) {
         if (this.lootTable == null) {
             return false;
         }
 
-        valueOutput.store("LootTable", LootTable.KEY_CODEC, this.lootTable);
+        output.store("LootTable", LootTable.KEY_CODEC, this.lootTable);
         if (this.lootTableSeed != 0L) {
-            valueOutput.putLong("LootTableSeed", this.lootTableSeed);
+            output.putLong("LootTableSeed", this.lootTableSeed);
         }
 
         return true;
@@ -204,22 +204,22 @@ public class BrushableBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
-        if (!this.tryLoadLootTable(valueInput)) {
-            this.item = valueInput.read("item", ItemStack.CODEC).orElse(ItemStack.EMPTY);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        if (!this.tryLoadLootTable(input)) {
+            this.item = input.read("item", ItemStack.CODEC).orElse(ItemStack.EMPTY);
         } else {
             this.item = ItemStack.EMPTY;
         }
 
-        this.hitDirection = valueInput.read("hit_direction", Direction.LEGACY_ID_CODEC).orElse(null);
+        this.hitDirection = input.read("hit_direction", Direction.LEGACY_ID_CODEC).orElse(null);
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
-        if (!this.trySaveLootTable(valueOutput) && !this.item.isEmpty()) {
-            valueOutput.store("item", ItemStack.CODEC, this.item);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        if (!this.trySaveLootTable(output) && !this.item.isEmpty()) {
+            output.store("item", ItemStack.CODEC, this.item);
         }
     }
 

@@ -556,6 +556,14 @@ public class RealmsMainScreen extends RealmsScreen {
         };
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
@@ -724,12 +732,30 @@ public class RealmsMainScreen extends RealmsScreen {
                 .refreshTooltipForNextRenderPass(guiGraphics, mouseX, mouseY, hovering, this.isFocused(), new ScreenRectangle(left, top, width, height));
         }
 
+        /**
+         * Called when a mouse button is clicked within the GUI element.
+         * <p>
+         * @return {@code true} if the event is consumed, {@code false} otherwise.
+         * 
+         * @param mouseX the X coordinate of the mouse.
+         * @param mouseY the Y coordinate of the mouse.
+         * @param button the button that was clicked.
+         */
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
             this.addSnapshotRealm();
             return true;
         }
 
+        /**
+         * Called when a keyboard key is pressed within the GUI element.
+         * <p>
+         * @return {@code true} if the event is consumed, {@code false} otherwise.
+         * 
+         * @param keyCode the key code of the pressed key.
+         * @param scanCode the scan code of the pressed key.
+         * @param modifiers the keyboard modifiers.
+         */
         @Override
         public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
             if (CommonInputs.selected(keyCode)) {
@@ -774,12 +800,30 @@ public class RealmsMainScreen extends RealmsScreen {
             this.button = button;
         }
 
+        /**
+         * Called when a mouse button is clicked within the GUI element.
+         * <p>
+         * @return {@code true} if the event is consumed, {@code false} otherwise.
+         * 
+         * @param mouseX the X coordinate of the mouse.
+         * @param mouseY the Y coordinate of the mouse.
+         * @param button the button that was clicked.
+         */
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
             this.button.mouseClicked(mouseX, mouseY, button);
             return super.mouseClicked(mouseX, mouseY, button);
         }
 
+        /**
+         * Called when a keyboard key is pressed within the GUI element.
+         * <p>
+         * @return {@code true} if the event is consumed, {@code false} otherwise.
+         * 
+         * @param keyCode the key code of the pressed key.
+         * @param scanCode the scan code of the pressed key.
+         * @param modifiers the keyboard modifiers.
+         */
         @Override
         public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
             return this.button.keyPressed(keyCode, scanCode, modifiers) ? true : super.keyPressed(keyCode, scanCode, modifiers);
@@ -793,6 +837,11 @@ public class RealmsMainScreen extends RealmsScreen {
             this.button.render(guiGraphics, mouseX, mouseY, partialTick);
         }
 
+        /**
+         * Sets the focus state of the GUI element.
+         * 
+         * @param focused {@code true} to apply focus, {@code false} to remove focus
+         */
         @Override
         public void setFocused(boolean focused) {
             super.setFocused(focused);
@@ -877,29 +926,29 @@ public class RealmsMainScreen extends RealmsScreen {
             }
         }
 
-        protected void renderFirstLine(GuiGraphics guiGraphics, int i, int j, int k, int l, RealmsServer realmsServer) {
-            int m = this.textX(j);
-            int n = this.firstLineY(i);
-            Component component = RealmsMainScreen.getVersionComponent(realmsServer.activeVersion, realmsServer.isCompatible());
-            int o = this.versionTextX(j, k, component);
-            this.renderClampedString(guiGraphics, realmsServer.getName(), m, n, o, l);
-            if (component != CommonComponents.EMPTY && !realmsServer.isMinigameActive()) {
-                guiGraphics.drawString(RealmsMainScreen.this.font, component, o, n, -8355712);
+        protected void renderFirstLine(GuiGraphics guiGraphics, int top, int left, int width, int serverNameColor, RealmsServer server) {
+            int i = this.textX(left);
+            int j = this.firstLineY(top);
+            Component component = RealmsMainScreen.getVersionComponent(server.activeVersion, server.isCompatible());
+            int k = this.versionTextX(left, width, component);
+            this.renderClampedString(guiGraphics, server.getName(), i, j, k, serverNameColor);
+            if (component != CommonComponents.EMPTY && !server.isMinigameActive()) {
+                guiGraphics.drawString(RealmsMainScreen.this.font, component, k, j, -8355712);
             }
         }
 
-        protected void renderSecondLine(GuiGraphics guiGraphics, int i, int j, int k, RealmsServer realmsServer) {
-            int l = this.textX(j);
-            int m = this.firstLineY(i);
-            int n = this.secondLineY(m);
-            String string = realmsServer.getMinigameName();
-            boolean bl = realmsServer.isMinigameActive();
+        protected void renderSecondLine(GuiGraphics guiGraphics, int top, int left, int width, RealmsServer server) {
+            int i = this.textX(left);
+            int j = this.firstLineY(top);
+            int k = this.secondLineY(j);
+            String string = server.getMinigameName();
+            boolean bl = server.isMinigameActive();
             if (bl && string != null) {
                 Component component = Component.literal(string).withStyle(ChatFormatting.GRAY);
-                guiGraphics.drawString(RealmsMainScreen.this.font, Component.translatable("mco.selectServer.minigameName", component).withColor(-171), l, n, -1);
+                guiGraphics.drawString(RealmsMainScreen.this.font, Component.translatable("mco.selectServer.minigameName", component).withColor(-171), i, k, -1);
             } else {
-                int o = this.renderGameMode(realmsServer, guiGraphics, j, k, m);
-                this.renderClampedString(guiGraphics, realmsServer.getDescription(), l, this.secondLineY(m), o, -8355712);
+                int l = this.renderGameMode(server, guiGraphics, left, width, j);
+                this.renderClampedString(guiGraphics, server.getDescription(), i, this.secondLineY(j), l, -8355712);
             }
         }
 
@@ -1073,6 +1122,15 @@ public class RealmsMainScreen extends RealmsScreen {
             this.gridLayout.visitWidgets(this.children::add);
         }
 
+        /**
+         * Called when a keyboard key is pressed within the GUI element.
+         * <p>
+         * @return {@code true} if the event is consumed, {@code false} otherwise.
+         * 
+         * @param keyCode the key code of the pressed key.
+         * @param scanCode the scan code of the pressed key.
+         * @param modifiers the keyboard modifiers.
+         */
         @Override
         public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
             return this.dismissButton != null && this.dismissButton.keyPressed(keyCode, scanCode, modifiers)
@@ -1111,6 +1169,15 @@ public class RealmsMainScreen extends RealmsScreen {
             this.children.forEach(widget -> widget.render(guiGraphics, mouseX, mouseY, partialTick));
         }
 
+        /**
+         * Called when a mouse button is clicked within the GUI element.
+         * <p>
+         * @return {@code true} if the event is consumed, {@code false} otherwise.
+         * 
+         * @param mouseX the X coordinate of the mouse.
+         * @param mouseY the Y coordinate of the mouse.
+         * @param button the button that was clicked.
+         */
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
             if (this.dismissButton != null) {
@@ -1163,8 +1230,8 @@ public class RealmsMainScreen extends RealmsScreen {
             super(Minecraft.getInstance(), RealmsMainScreen.this.width, RealmsMainScreen.this.height, 0, 36);
         }
 
-        public void setSelected(@Nullable RealmsMainScreen.Entry entry) {
-            super.setSelected(entry);
+        public void setSelected(@Nullable RealmsMainScreen.Entry selected) {
+            super.setSelected(selected);
             RealmsMainScreen.this.updateButtonStates();
         }
 
@@ -1270,25 +1337,25 @@ public class RealmsMainScreen extends RealmsScreen {
             }
         }
 
-        private boolean renderOnlinePlayers(GuiGraphics guiGraphics, int i, int j, int k, int l, int m, int n, float f) {
+        private boolean renderOnlinePlayers(GuiGraphics guiGraphics, int top, int left, int width, int height, int mouseX, int mouseY, float partialTick) {
             List<ProfileResult> list = RealmsMainScreen.this.onlinePlayersPerRealm.getProfileResultsFor(this.serverData.id);
             if (!list.isEmpty()) {
-                int o = j + k - 21;
-                int p = i + l - 9 - 2;
-                int q = o;
+                int i = left + width - 21;
+                int j = top + height - 9 - 2;
+                int k = i;
 
-                for (int r = 0; r < list.size(); r++) {
-                    q -= 9 + (r == 0 ? 0 : 3);
-                    PlayerFaceRenderer.draw(guiGraphics, Minecraft.getInstance().getSkinManager().getInsecureSkin(list.get(r).profile()), q, p, 9);
+                for (int l = 0; l < list.size(); l++) {
+                    k -= 9 + (l == 0 ? 0 : 3);
+                    PlayerFaceRenderer.draw(guiGraphics, Minecraft.getInstance().getSkinManager().getInsecureSkin(list.get(l).profile()), k, j, 9);
                 }
 
-                if (m >= q && m <= o && n >= p && n <= p + 9) {
+                if (mouseX >= k && mouseX <= i && mouseY >= j && mouseY <= j + 9) {
                     guiGraphics.setTooltipForNextFrame(
                         RealmsMainScreen.this.font,
                         List.of(ONLINE_PLAYERS_TOOLTIP_HEADER),
                         Optional.of(new ClientActivePlayersTooltip.ActivePlayersTooltip(list)),
-                        m,
-                        n
+                        mouseX,
+                        mouseY
                     );
                     return true;
                 }
@@ -1310,6 +1377,15 @@ public class RealmsMainScreen extends RealmsScreen {
             RealmsMainScreen.this.minecraft.setScreen(realmsCreateRealmScreen);
         }
 
+        /**
+         * Called when a mouse button is clicked within the GUI element.
+         * <p>
+         * @return {@code true} if the event is consumed, {@code false} otherwise.
+         * 
+         * @param mouseX the X coordinate of the mouse.
+         * @param mouseY the Y coordinate of the mouse.
+         * @param button the button that was clicked.
+         */
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
             if (this.serverData.state == RealmsServer.State.UNINITIALIZED) {
@@ -1325,6 +1401,15 @@ public class RealmsMainScreen extends RealmsScreen {
             return true;
         }
 
+        /**
+         * Called when a keyboard key is pressed within the GUI element.
+         * <p>
+         * @return {@code true} if the event is consumed, {@code false} otherwise.
+         * 
+         * @param keyCode the key code of the pressed key.
+         * @param scanCode the scan code of the pressed key.
+         * @param modifiers the keyboard modifiers.
+         */
         @Override
         public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
             if (CommonInputs.selected(keyCode)) {

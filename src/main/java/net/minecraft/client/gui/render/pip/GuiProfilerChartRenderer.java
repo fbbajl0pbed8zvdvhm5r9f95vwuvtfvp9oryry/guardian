@@ -64,8 +64,8 @@ public class GuiProfilerChartRenderer extends PictureInPictureRenderer<GuiProfil
     }
 
     @Override
-    protected float getTranslateY(int i, int j) {
-        return i / 2.0F;
+    protected float getTranslateY(int height, int guiScale) {
+        return height / 2.0F;
     }
 
     @Override

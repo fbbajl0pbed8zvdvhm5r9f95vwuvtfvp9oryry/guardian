@@ -59,32 +59,30 @@ public interface SharedSuggestionProvider {
 
     FeatureFlagSet enabledFeatures();
 
-    default void suggestRegistryElements(
-        HolderLookup<?> holderLookup, SharedSuggestionProvider.ElementSuggestionType elementSuggestionType, SuggestionsBuilder suggestionsBuilder
-    ) {
-        if (elementSuggestionType.shouldSuggestTags()) {
-            suggestResource(holderLookup.listTagIds().map(TagKey::location), suggestionsBuilder, "#");
+    default void suggestRegistryElements(HolderLookup<?> lookup, SharedSuggestionProvider.ElementSuggestionType type, SuggestionsBuilder builder) {
+        if (type.shouldSuggestTags()) {
+            suggestResource(lookup.listTagIds().map(TagKey::location), builder, "#");
         }
 
-        if (elementSuggestionType.shouldSuggestElements()) {
-            suggestResource(holderLookup.listElementIds().map(ResourceKey::location), suggestionsBuilder);
+        if (type.shouldSuggestElements()) {
+            suggestResource(lookup.listElementIds().map(ResourceKey::location), builder);
         }
     }
 
     static <S> CompletableFuture<Suggestions> listSuggestions(
-        CommandContext<S> commandContext,
-        SuggestionsBuilder suggestionsBuilder,
-        ResourceKey<? extends Registry<?>> resourceKey,
-        SharedSuggestionProvider.ElementSuggestionType elementSuggestionType
+        CommandContext<S> context,
+        SuggestionsBuilder builder,
+        ResourceKey<? extends Registry<?>> registryKey,
+        SharedSuggestionProvider.ElementSuggestionType type
     ) {
-        return commandContext.getSource() instanceof SharedSuggestionProvider sharedSuggestionProvider
-            ? sharedSuggestionProvider.suggestRegistryElements(resourceKey, elementSuggestionType, suggestionsBuilder, commandContext)
-            : suggestionsBuilder.buildFuture();
+        return context.getSource() instanceof SharedSuggestionProvider sharedSuggestionProvider
+            ? sharedSuggestionProvider.suggestRegistryElements(registryKey, type, builder, context)
+            : builder.buildFuture();
     }
 
     CompletableFuture<Suggestions> suggestRegistryElements(
-        ResourceKey<? extends Registry<?>> resourceKey,
-        SharedSuggestionProvider.ElementSuggestionType registryKey,
+        ResourceKey<? extends Registry<?>> registryKey,
+        SharedSuggestionProvider.ElementSuggestionType type,
         SuggestionsBuilder builder,
         CommandContext<?> context
     );

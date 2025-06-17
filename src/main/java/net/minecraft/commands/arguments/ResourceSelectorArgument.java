@@ -37,11 +37,11 @@ public class ResourceSelectorArgument<T> implements ArgumentType<Collection<Hold
         this.registryLookup = buildContext.lookupOrThrow(registryKey);
     }
 
-    public Collection<Holder.Reference<T>> parse(StringReader stringReader) throws CommandSyntaxException {
-        String string = ensureNamespaced(readPattern(stringReader));
+    public Collection<Holder.Reference<T>> parse(StringReader reader) throws CommandSyntaxException {
+        String string = ensureNamespaced(readPattern(reader));
         List<Holder.Reference<T>> list = this.registryLookup.listElements().filter(reference -> matches(string, reference.key().location())).toList();
         if (list.isEmpty()) {
-            throw ERROR_NO_MATCHES.createWithContext(stringReader, string, this.registryKey.location());
+            throw ERROR_NO_MATCHES.createWithContext(reader, string, this.registryKey.location());
         } else {
             return list;
         }
@@ -78,8 +78,8 @@ public class ResourceSelectorArgument<T> implements ArgumentType<Collection<Hold
         return new ResourceSelectorArgument<>(buildContext, registryKey);
     }
 
-    public static <T> Collection<Holder.Reference<T>> getSelectedResources(CommandContext<CommandSourceStack> commandContext, String string) {
-        return commandContext.getArgument(string, Collection.class);
+    public static <T> Collection<Holder.Reference<T>> getSelectedResources(CommandContext<CommandSourceStack> context, String name) {
+        return context.getArgument(name, Collection.class);
     }
 
     @Override
@@ -93,20 +93,20 @@ public class ResourceSelectorArgument<T> implements ArgumentType<Collection<Hold
     }
 
     public static class Info<T> implements ArgumentTypeInfo<ResourceSelectorArgument<T>, ResourceSelectorArgument.Info<T>.Template> {
-        public void serializeToNetwork(ResourceSelectorArgument.Info<T>.Template template, FriendlyByteBuf friendlyByteBuf) {
-            friendlyByteBuf.writeResourceKey(template.registryKey);
+        public void serializeToNetwork(ResourceSelectorArgument.Info<T>.Template template, FriendlyByteBuf buffer) {
+            buffer.writeResourceKey(template.registryKey);
         }
 
-        public ResourceSelectorArgument.Info<T>.Template deserializeFromNetwork(FriendlyByteBuf friendlyByteBuf) {
-            return new ResourceSelectorArgument.Info.Template(friendlyByteBuf.readRegistryKey());
+        public ResourceSelectorArgument.Info<T>.Template deserializeFromNetwork(FriendlyByteBuf buffer) {
+            return new ResourceSelectorArgument.Info.Template(buffer.readRegistryKey());
         }
 
-        public void serializeToJson(ResourceSelectorArgument.Info<T>.Template template, JsonObject jsonObject) {
-            jsonObject.addProperty("registry", template.registryKey.location().toString());
+        public void serializeToJson(ResourceSelectorArgument.Info<T>.Template template, JsonObject json) {
+            json.addProperty("registry", template.registryKey.location().toString());
         }
 
-        public ResourceSelectorArgument.Info<T>.Template unpack(ResourceSelectorArgument<T> resourceSelectorArgument) {
-            return new ResourceSelectorArgument.Info.Template(resourceSelectorArgument.registryKey);
+        public ResourceSelectorArgument.Info<T>.Template unpack(ResourceSelectorArgument<T> argument) {
+            return new ResourceSelectorArgument.Info.Template(argument.registryKey);
         }
 
         public final class Template implements ArgumentTypeInfo.Template<ResourceSelectorArgument<T>> {
@@ -116,8 +116,8 @@ public class ResourceSelectorArgument<T> implements ArgumentType<Collection<Hold
                 this.registryKey = registryKey;
             }
 
-            public ResourceSelectorArgument<T> instantiate(CommandBuildContext commandBuildContext) {
-                return new ResourceSelectorArgument<>(commandBuildContext, this.registryKey);
+            public ResourceSelectorArgument<T> instantiate(CommandBuildContext context) {
+                return new ResourceSelectorArgument<>(context, this.registryKey);
             }
 
             @Override

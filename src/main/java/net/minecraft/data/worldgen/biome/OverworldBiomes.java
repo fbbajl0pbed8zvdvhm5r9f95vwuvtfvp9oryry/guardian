@@ -50,10 +50,10 @@ public class OverworldBiomes {
     }
 
     private static Biome biome(
-        boolean hasPercipitation,
+        boolean hasPrecipitation,
         float temperature,
         float downfall,
-        int wtaerColor,
+        int waterColor,
         int waterFogColor,
         @Nullable Integer grassColorOverride,
         @Nullable Integer foliageColorOverride,
@@ -63,7 +63,7 @@ public class OverworldBiomes {
         @Nullable Music backgroundMusic
     ) {
         BiomeSpecialEffects.Builder builder = new BiomeSpecialEffects.Builder()
-            .waterColor(wtaerColor)
+            .waterColor(waterColor)
             .waterFogColor(waterFogColor)
             .fogColor(12638463)
             .skyColor(calculateSkyColor(temperature))
@@ -82,7 +82,7 @@ public class OverworldBiomes {
         }
 
         return new Biome.BiomeBuilder()
-            .hasPrecipitation(hasPercipitation)
+            .hasPrecipitation(hasPrecipitation)
             .temperature(temperature)
             .downfall(downfall)
             .specialEffects(builder.build())
@@ -165,7 +165,7 @@ public class OverworldBiomes {
         boolean isSparse,
         boolean addBamboo,
         MobSpawnSettings.Builder mobSpawnSettings,
-        Music backgroudMusic
+        Music backgroundMusic
     ) {
         BiomeGenerationSettings.Builder builder = new BiomeGenerationSettings.Builder(placedFeatures, worldCarvers);
         globalOverworldGeneration(builder);
@@ -196,7 +196,7 @@ public class OverworldBiomes {
             BiomeDefaultFeatures.addJungleMelons(builder);
         }
 
-        return biome(true, 0.95F, downfall, mobSpawnSettings, builder, backgroudMusic);
+        return biome(true, 0.95F, downfall, mobSpawnSettings, builder, backgroundMusic);
     }
 
     public static Biome windsweptHills(HolderGetter<PlacedFeature> placedFeatures, HolderGetter<ConfiguredWorldCarver<?>> worldCarvers, boolean isForest) {

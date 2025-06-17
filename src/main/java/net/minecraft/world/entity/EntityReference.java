@@ -74,13 +74,13 @@ public final class EntityReference<StoredEntityType extends UniquelyIdentifyable
         return this.getUUID().equals(entity.getUUID());
     }
 
-    public void store(ValueOutput valueOutput, String string) {
-        valueOutput.store(string, UUIDUtil.CODEC, this.getUUID());
+    public void store(ValueOutput output, String key) {
+        output.store(key, UUIDUtil.CODEC, this.getUUID());
     }
 
-    public static void store(@Nullable EntityReference<?> entityReference, ValueOutput valueOutput, String string) {
-        if (entityReference != null) {
-            entityReference.store(valueOutput, string);
+    public static void store(@Nullable EntityReference<?> key, ValueOutput output, String uuid) {
+        if (key != null) {
+            key.store(output, uuid);
         }
     }
 
@@ -92,26 +92,26 @@ public final class EntityReference<StoredEntityType extends UniquelyIdentifyable
     }
 
     @Nullable
-    public static <StoredEntityType extends UniquelyIdentifyable> EntityReference<StoredEntityType> read(ValueInput valueInput, String string) {
-        return valueInput.read(string, codec()).orElse(null);
+    public static <StoredEntityType extends UniquelyIdentifyable> EntityReference<StoredEntityType> read(ValueInput input, String key) {
+        return input.read(key, codec()).orElse(null);
     }
 
     @Nullable
     public static <StoredEntityType extends UniquelyIdentifyable> EntityReference<StoredEntityType> readWithOldOwnerConversion(
-        ValueInput valueInput, String string, Level level
+        ValueInput input, String key, Level level
     ) {
-        Optional<UUID> optional = valueInput.read(string, UUIDUtil.CODEC);
+        Optional<UUID> optional = input.read(key, UUIDUtil.CODEC);
         return optional.isPresent()
             ? new EntityReference<>(optional.get())
-            : valueInput.getString(string)
-                .map(stringx -> OldUsersConverter.convertMobOwnerIfNecessary(level.getServer(), stringx))
+            : input.getString(key)
+                .map(string -> OldUsersConverter.convertMobOwnerIfNecessary(level.getServer(), string))
                 .map(EntityReference::new)
                 .orElse(null);
     }
 
     @Override
-    public boolean equals(Object object) {
-        return object == this ? true : object instanceof EntityReference<?> entityReference && this.getUUID().equals(entityReference.getUUID());
+    public boolean equals(Object other) {
+        return other == this ? true : other instanceof EntityReference<?> entityReference && this.getUUID().equals(entityReference.getUUID());
     }
 
     @Override

@@ -10,6 +10,7 @@ import com.mojang.realmsclient.dto.WorldDownload;
 import com.mojang.realmsclient.exception.RealmsServiceException;
 import com.mojang.realmsclient.gui.RealmsWorldSlotButton;
 import com.mojang.realmsclient.util.RealmsTextureManager;
+import com.mojang.realmsclient.util.RealmsUtil;
 import com.mojang.realmsclient.util.task.OpenServerTask;
 import com.mojang.realmsclient.util.task.SwitchSlotTask;
 import java.util.List;
@@ -114,6 +115,14 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
         this.animTick++;
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
@@ -162,18 +171,18 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
         return this.leftX + (index - 1) * 110;
     }
 
-    private void fetchServerData(long serverId) {
-        new Thread(() -> {
-            RealmsClient realmsClient = RealmsClient.getOrCreate();
+    public Screen createErrorScreen(RealmsServiceException exception) {
+        return new RealmsGenericErrorScreen(exception, this.lastScreen);
+    }
 
-            try {
-                this.serverData = realmsClient.getOwnRealm(serverId);
+    private void fetchServerData(long serverId) {
+        RealmsUtil.<RealmsServer>supplyAsync(
+                realmsClient -> realmsClient.getOwnRealm(serverId), RealmsUtil.openScreenAndLogOnFailure(this::createErrorScreen, "Couldn't get own world")
+            )
+            .thenAcceptAsync(realmsServer -> {
+                this.serverData = realmsServer;
                 this.addButtons();
-            } catch (RealmsServiceException realmsServiceException) {
-                LOGGER.error("Couldn't get own world", realmsServiceException);
-                this.minecraft.setScreen(new RealmsGenericErrorScreen(realmsServiceException, this.lastScreen));
-            }
-        }).start();
+            }, this.minecraft);
     }
 
     public void doSwitchOrReset() {
@@ -192,7 +201,7 @@ public class RealmsBrokenWorldScreen extends RealmsScreen {
                             this.minecraft.execute(() -> RealmsMainScreen.play(realmsServer, this));
                         } catch (RealmsServiceException realmsServiceException) {
                             LOGGER.error("Couldn't get own world", realmsServiceException);
-                            this.minecraft.execute(() -> this.minecraft.setScreen(this.lastScreen));
+                            this.minecraft.execute(() -> this.minecraft.setScreen(this.createErrorScreen(realmsServiceException)));
                         }
                     }
                 }

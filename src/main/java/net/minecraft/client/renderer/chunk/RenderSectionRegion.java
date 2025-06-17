@@ -24,12 +24,12 @@ public class RenderSectionRegion implements BlockAndTintGetter {
     private final SectionCopy[] sections;
     private final Level level;
 
-    RenderSectionRegion(Level level, int i, int j, int k, SectionCopy[] sectionCopys) {
+    RenderSectionRegion(Level level, int minSectionX, int minSectionY, int minSectionZ, SectionCopy[] sections) {
         this.level = level;
-        this.minSectionX = i;
-        this.minSectionY = j;
-        this.minSectionZ = k;
-        this.sections = sectionCopys;
+        this.minSectionX = minSectionX;
+        this.minSectionY = minSectionY;
+        this.minSectionZ = minSectionZ;
+        this.sections = sections;
     }
 
     @Override
@@ -68,8 +68,8 @@ public class RenderSectionRegion implements BlockAndTintGetter {
             .getBlockEntity(pos);
     }
 
-    private SectionCopy getSection(int i, int j, int k) {
-        return this.sections[index(this.minSectionX, this.minSectionY, this.minSectionZ, i, j, k)];
+    private SectionCopy getSection(int x, int y, int z) {
+        return this.sections[index(this.minSectionX, this.minSectionY, this.minSectionZ, x, y, z)];
     }
 
     @Override
@@ -87,8 +87,8 @@ public class RenderSectionRegion implements BlockAndTintGetter {
         return this.level.getHeight();
     }
 
-    public static int index(int i, int j, int k, int l, int m, int n) {
-        return l - i + (m - j) * 3 + (n - k) * 3 * 3;
+    public static int index(int minX, int minY, int minZ, int x, int y, int z) {
+        return x - minX + (y - minY) * 3 + (z - minZ) * 3 * 3;
     }
 }
 

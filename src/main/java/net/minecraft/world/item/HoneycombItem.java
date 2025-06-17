@@ -66,6 +66,9 @@ public class HoneycombItem extends Item implements SignApplicator {
         super(properties);
     }
 
+    /**
+     * Called when this item is used when targeting a Block
+     */
     @Override
     public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();

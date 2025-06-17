@@ -167,23 +167,23 @@ public class LocalPlayer extends AbstractClientPlayer {
 
     public LocalPlayer(
         Minecraft minecraft,
-        ClientLevel clientLevel,
-        ClientPacketListener clientPacketListener,
-        StatsCounter statsCounter,
-        ClientRecipeBook clientRecipeBook,
-        Input input,
-        boolean bl
+        ClientLevel level,
+        ClientPacketListener connection,
+        StatsCounter stats,
+        ClientRecipeBook recipeBook,
+        Input lastSentInput,
+        boolean wasSprinting
     ) {
-        super(clientLevel, clientPacketListener.getLocalGameProfile());
+        super(level, connection.getLocalGameProfile());
         this.minecraft = minecraft;
-        this.connection = clientPacketListener;
-        this.stats = statsCounter;
-        this.recipeBook = clientRecipeBook;
-        this.lastSentInput = input;
-        this.wasSprinting = bl;
+        this.connection = connection;
+        this.stats = stats;
+        this.recipeBook = recipeBook;
+        this.lastSentInput = lastSentInput;
+        this.wasSprinting = wasSprinting;
         this.ambientSoundHandlers.add(new UnderwaterAmbientSoundHandler(this, minecraft.getSoundManager()));
         this.ambientSoundHandlers.add(new BubbleColumnAmbientSoundHandler(this));
-        this.ambientSoundHandlers.add(new BiomeAmbientSoundsHandler(this, minecraft.getSoundManager(), clientLevel.getBiomeManager()));
+        this.ambientSoundHandlers.add(new BiomeAmbientSoundsHandler(this, minecraft.getSoundManager(), level.getBiomeManager()));
     }
 
     /**
@@ -496,6 +496,9 @@ public class LocalPlayer extends AbstractClientPlayer {
         this.experienceDisplayStartTick = this.tickCount;
     }
 
+    /**
+     * Handler for {@link World#setEntityState}
+     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id >= 24 && id <= 28) {
@@ -631,8 +634,8 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     @Override
-    public void openDialog(Holder<Dialog> holder) {
-        this.connection.showDialog(holder, this.minecraft.screen);
+    public void openDialog(Holder<Dialog> dialog) {
+        this.connection.showDialog(dialog, this.minecraft.screen);
     }
 
     @Override
@@ -745,6 +748,9 @@ public class LocalPlayer extends AbstractClientPlayer {
         this.deathTime = 0;
     }
 
+    /**
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     */
     @Override
     public void aiStep() {
         if (this.sprintTriggerTime > 0) {
@@ -925,6 +931,9 @@ public class LocalPlayer extends AbstractClientPlayer {
         return this.portalProcess == null ? Portal.Transition.NONE : this.portalProcess.getPortalLocalTransition();
     }
 
+    /**
+     * Handles entity death timer, experience orb, and particle creation.
+     */
     @Override
     protected void tickDeath() {
         this.deathTime++;

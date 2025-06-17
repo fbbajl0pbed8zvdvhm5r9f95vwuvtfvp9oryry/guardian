@@ -39,6 +39,9 @@ public record LootItemBlockStatePropertyCondition(Holder<Block> block, Optional<
         return LootItemConditions.BLOCK_STATE_PROPERTY;
     }
 
+    /**
+     * Get the parameters used by this object.
+     */
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
         return Set.of(LootContextParams.BLOCK_STATE);

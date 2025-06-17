@@ -340,16 +340,16 @@ public class TextureMapping {
             .put(TextureSlot.WEST, getBlockTexture(Blocks.SNIFFER_EGG, name + "_west"));
     }
 
-    public static TextureMapping driedGhast(String string) {
+    public static TextureMapping driedGhast(String name) {
         return new TextureMapping()
-            .put(TextureSlot.PARTICLE, getBlockTexture(Blocks.DRIED_GHAST, string + "_north"))
-            .put(TextureSlot.BOTTOM, getBlockTexture(Blocks.DRIED_GHAST, string + "_bottom"))
-            .put(TextureSlot.TOP, getBlockTexture(Blocks.DRIED_GHAST, string + "_top"))
-            .put(TextureSlot.NORTH, getBlockTexture(Blocks.DRIED_GHAST, string + "_north"))
-            .put(TextureSlot.SOUTH, getBlockTexture(Blocks.DRIED_GHAST, string + "_south"))
-            .put(TextureSlot.EAST, getBlockTexture(Blocks.DRIED_GHAST, string + "_east"))
-            .put(TextureSlot.WEST, getBlockTexture(Blocks.DRIED_GHAST, string + "_west"))
-            .put(TextureSlot.TENTACLES, getBlockTexture(Blocks.DRIED_GHAST, string + "_tentacles"));
+            .put(TextureSlot.PARTICLE, getBlockTexture(Blocks.DRIED_GHAST, name + "_north"))
+            .put(TextureSlot.BOTTOM, getBlockTexture(Blocks.DRIED_GHAST, name + "_bottom"))
+            .put(TextureSlot.TOP, getBlockTexture(Blocks.DRIED_GHAST, name + "_top"))
+            .put(TextureSlot.NORTH, getBlockTexture(Blocks.DRIED_GHAST, name + "_north"))
+            .put(TextureSlot.SOUTH, getBlockTexture(Blocks.DRIED_GHAST, name + "_south"))
+            .put(TextureSlot.EAST, getBlockTexture(Blocks.DRIED_GHAST, name + "_east"))
+            .put(TextureSlot.WEST, getBlockTexture(Blocks.DRIED_GHAST, name + "_west"))
+            .put(TextureSlot.TENTACLES, getBlockTexture(Blocks.DRIED_GHAST, name + "_tentacles"));
     }
 
     public static TextureMapping campfire(Block block) {

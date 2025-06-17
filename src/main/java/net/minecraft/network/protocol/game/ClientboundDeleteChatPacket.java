@@ -24,8 +24,11 @@ public record ClientboundDeleteChatPacket(MessageSignature.Packed messageSignatu
         return GamePacketTypes.CLIENTBOUND_DELETE_CHAT;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleDeleteChat(this);
+    /**
+     * Passes this Packet on to the PacketListener for processing.
+     */
+    public void handle(ClientGamePacketListener handler) {
+        handler.handleDeleteChat(this);
     }
 }
 

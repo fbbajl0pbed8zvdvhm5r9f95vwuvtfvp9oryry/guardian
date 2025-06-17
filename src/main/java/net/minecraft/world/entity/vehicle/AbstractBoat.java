@@ -120,6 +120,9 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
         return true;
     }
 
+    /**
+     * Returns {@code true} if this entity should push and be pushed by other entities when colliding.
+     */
     @Override
     public boolean isPushable() {
         return true;
@@ -174,6 +177,9 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
         }
     }
 
+    /**
+     * Applies a velocity to the entities, to push them away from each other.
+     */
     @Override
     public void push(Entity entity) {
         if (entity instanceof AbstractBoat) {
@@ -192,6 +198,9 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
         this.setDamage(this.getDamage() * 11.0F);
     }
 
+    /**
+     * Returns {@code true} if other Entities should be prevented from moving through this Entity.
+     */
     @Override
     public boolean isPickable() {
         return !this.isRemoved();
@@ -202,11 +211,17 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
         return this.interpolation;
     }
 
+    /**
+     * Gets the horizontal facing direction of this Entity, adjusted to take specially-treated entity types into account.
+     */
     @Override
     public Direction getMotionDirection() {
         return this.getDirection().getClockWise();
     }
 
+    /**
+     * Called to update the entity's position/logic.
+     */
     @Override
     public void tick() {
         this.oldStatus = this.status;
@@ -682,19 +697,22 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
         entity.setYHeadRot(entity.getYRot());
     }
 
+    /**
+     * Applies this entity's orientation to another entity. Used to update passenger orientation.
+     */
     @Override
     public void onPassengerTurned(Entity entityToUpdate) {
         this.clampRotation(entityToUpdate);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        this.writeLeashData(valueOutput, this.leashData);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        this.writeLeashData(output, this.leashData);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        this.readLeashData(valueInput);
+    protected void readAdditionalSaveData(ValueInput input) {
+        this.readLeashData(input);
     }
 
     @Override

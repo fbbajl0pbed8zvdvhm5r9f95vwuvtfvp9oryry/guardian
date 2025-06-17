@@ -37,6 +37,9 @@ public class WindCharge extends AbstractWindCharge {
         super(EntityType.WIND_CHARGE, x, y, z, movement, level);
     }
 
+    /**
+     * Called to update the entity's position/logic.
+     */
     @Override
     public void tick() {
         super.tick();
@@ -69,6 +72,9 @@ public class WindCharge extends AbstractWindCharge {
             );
     }
 
+    /**
+     * Checks if the entity is in range to render.
+     */
     @Override
     public boolean shouldRenderAtSqrDistance(double distance) {
         return this.tickCount < 2 && distance < MIN_CAMERA_DISTANCE_SQUARED ? false : super.shouldRenderAtSqrDistance(distance);

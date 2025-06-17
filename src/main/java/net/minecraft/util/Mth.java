@@ -367,11 +367,11 @@ public class Mth {
         return i + 1;
     }
 
-    public static int smallestSquareSide(int i) {
-        if (i < 0) {
+    public static int smallestSquareSide(int itemCount) {
+        if (itemCount < 0) {
             throw new IllegalArgumentException("itemCount must be greater than or equal to zero");
         } else {
-            return ceil(Math.sqrt(i));
+            return ceil(Math.sqrt(itemCount));
         }
     }
 
@@ -761,8 +761,8 @@ public class Mth {
         return value * value;
     }
 
-    public static double clampedMap(double input, double inputMin, double inputMax, double ouputMin, double outputMax) {
-        return clampedLerp(ouputMin, outputMax, inverseLerp(input, inputMin, inputMax));
+    public static double clampedMap(double input, double inputMin, double inputMax, double outputMin, double outputMax) {
+        return clampedLerp(outputMin, outputMax, inverseLerp(input, inputMin, inputMax));
     }
 
     public static float clampedMap(float input, float inputMin, float inputMax, float outputMin, float outputMax) {
@@ -872,9 +872,9 @@ public class Mth {
         }
     }
 
-    public static Quaternionf rotationAroundAxis(Vector3f axis, Quaternionf cameraOrentation, Quaternionf output) {
-        float f = axis.dot(cameraOrentation.x, cameraOrentation.y, cameraOrentation.z);
-        return output.set(axis.x * f, axis.y * f, axis.z * f, cameraOrentation.w).normalize();
+    public static Quaternionf rotationAroundAxis(Vector3f axis, Quaternionf cameraOrientation, Quaternionf output) {
+        float f = axis.dot(cameraOrientation.x, cameraOrientation.y, cameraOrientation.z);
+        return output.set(axis.x * f, axis.y * f, axis.z * f, cameraOrientation.w).normalize();
     }
 
     public static int mulAndTruncate(Fraction fraction, int factor) {

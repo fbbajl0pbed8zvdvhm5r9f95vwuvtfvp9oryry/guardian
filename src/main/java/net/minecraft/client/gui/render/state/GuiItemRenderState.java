@@ -23,15 +23,13 @@ public final class GuiItemRenderState implements ScreenArea {
     @Nullable
     private final ScreenRectangle bounds;
 
-    public GuiItemRenderState(
-        String string, Matrix3x2f matrix3x2f, ItemStackRenderState itemStackRenderState, int i, int j, @Nullable ScreenRectangle screenRectangle
-    ) {
-        this.name = string;
-        this.pose = matrix3x2f;
+    public GuiItemRenderState(String name, Matrix3x2f pose, ItemStackRenderState itemStackRenderState, int x, int y, @Nullable ScreenRectangle scissorArea) {
+        this.name = name;
+        this.pose = pose;
         this.itemStackRenderState = itemStackRenderState;
-        this.x = i;
-        this.y = j;
-        this.scissorArea = screenRectangle;
+        this.x = x;
+        this.y = y;
+        this.scissorArea = scissorArea;
         this.oversizedItemBounds = this.itemStackRenderState().isOversizedInGui() ? this.calculateOversizedItemBounds() : null;
         this.bounds = this.calculateBounds(this.oversizedItemBounds != null ? this.oversizedItemBounds : new ScreenRectangle(this.x, this.y, 16, 16));
     }
@@ -55,9 +53,9 @@ public final class GuiItemRenderState implements ScreenArea {
     }
 
     @Nullable
-    private ScreenRectangle calculateBounds(ScreenRectangle screenRectangle) {
-        ScreenRectangle screenRectangle2 = screenRectangle.transformMaxBounds(this.pose);
-        return this.scissorArea != null ? this.scissorArea.intersection(screenRectangle2) : screenRectangle2;
+    private ScreenRectangle calculateBounds(ScreenRectangle rectangle) {
+        ScreenRectangle screenRectangle = rectangle.transformMaxBounds(this.pose);
+        return this.scissorArea != null ? this.scissorArea.intersection(screenRectangle) : screenRectangle;
     }
 
     public String name() {

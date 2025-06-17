@@ -174,13 +174,13 @@ public class ItemModelGenerator implements UnbakedModel {
         int j = sprite.height();
         List<ItemModelGenerator.Span> list = new ArrayList<>();
         sprite.getUniqueFrames().forEach(k -> {
-            for (int frame = 0; frame < j; frame++) {
-                for (int l = 0; l < i; l++) {
-                    boolean bl = !isTransparent(sprite, k, l, frame, i, j);
-                    checkTransition(ItemModelGenerator.SpanFacing.UP, list, sprite, k, l, frame, i, j, bl);
-                    checkTransition(ItemModelGenerator.SpanFacing.DOWN, list, sprite, k, l, frame, i, j, bl);
-                    checkTransition(ItemModelGenerator.SpanFacing.LEFT, list, sprite, k, l, frame, i, j, bl);
-                    checkTransition(ItemModelGenerator.SpanFacing.RIGHT, list, sprite, k, l, frame, i, j, bl);
+            for (int l = 0; l < j; l++) {
+                for (int m = 0; m < i; m++) {
+                    boolean bl = !isTransparent(sprite, k, m, l, i, j);
+                    checkTransition(ItemModelGenerator.SpanFacing.UP, list, sprite, k, m, l, i, j, bl);
+                    checkTransition(ItemModelGenerator.SpanFacing.DOWN, list, sprite, k, m, l, i, j, bl);
+                    checkTransition(ItemModelGenerator.SpanFacing.LEFT, list, sprite, k, m, l, i, j, bl);
+                    checkTransition(ItemModelGenerator.SpanFacing.RIGHT, list, sprite, k, m, l, i, j, bl);
                 }
             }
         });

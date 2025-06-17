@@ -36,21 +36,21 @@ public class Cow extends AbstractCow {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        VariantUtils.writeVariant(valueOutput, this.getVariant());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        VariantUtils.writeVariant(output, this.getVariant());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        VariantUtils.readVariant(valueInput, Registries.COW_VARIANT).ifPresent(this::setVariant);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        VariantUtils.readVariant(input, Registries.COW_VARIANT).ifPresent(this::setVariant);
     }
 
     @Nullable
-    public Cow getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        Cow cow = EntityType.COW.create(serverLevel, EntitySpawnReason.BREEDING);
-        if (cow != null && ageableMob instanceof Cow cow2) {
+    public Cow getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
+        Cow cow = EntityType.COW.create(level, EntitySpawnReason.BREEDING);
+        if (cow != null && otherParent instanceof Cow cow2) {
             cow.setVariant(this.random.nextBoolean() ? this.getVariant() : cow2.getVariant());
         }
 

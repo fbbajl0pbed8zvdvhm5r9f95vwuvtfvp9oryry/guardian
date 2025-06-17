@@ -15,14 +15,14 @@ public record LockCode(ItemPredicate predicate) {
         return this.predicate.test(stack);
     }
 
-    public void addToTag(ValueOutput valueOutput) {
+    public void addToTag(ValueOutput output) {
         if (this != NO_LOCK) {
-            valueOutput.store("lock", CODEC, this);
+            output.store("lock", CODEC, this);
         }
     }
 
-    public static LockCode fromTag(ValueInput valueInput) {
-        return valueInput.read("lock", CODEC).orElse(NO_LOCK);
+    public static LockCode fromTag(ValueInput input) {
+        return input.read("lock", CODEC).orElse(NO_LOCK);
     }
 }
 

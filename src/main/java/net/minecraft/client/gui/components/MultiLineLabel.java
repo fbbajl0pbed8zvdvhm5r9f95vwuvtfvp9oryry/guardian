@@ -37,13 +37,13 @@ public interface MultiLineLabel {
 
         @Nullable
         @Override
-        public Style getStyleAtCentered(int i, int j, int k, double d, double e) {
+        public Style getStyleAtCentered(int x, int y, int height, double mouseX, double mouseY) {
             return null;
         }
 
         @Nullable
         @Override
-        public Style getStyleAtLeftAligned(int i, int j, int k, double d, double e) {
+        public Style getStyleAtLeftAligned(int x, int y, int height, double mouseX, double mouseY) {
             return null;
         }
 
@@ -118,18 +118,18 @@ public interface MultiLineLabel {
 
                 @Nullable
                 @Override
-                public Style getStyleAtCentered(int i, int j, int k, double d, double e) {
+                public Style getStyleAtCentered(int x, int y, int height, double mouseX, double mouseY) {
                     List<MultiLineLabel.TextAndWidth> list = this.getSplitMessage();
-                    int l = Mth.floor((e - j) / k);
-                    if (l >= 0 && l < list.size()) {
-                        MultiLineLabel.TextAndWidth textAndWidth = list.get(l);
-                        int m = i - textAndWidth.width / 2;
-                        if (d < m) {
+                    int i = Mth.floor((mouseY - y) / height);
+                    if (i >= 0 && i < list.size()) {
+                        MultiLineLabel.TextAndWidth textAndWidth = list.get(i);
+                        int j = x - textAndWidth.width / 2;
+                        if (mouseX < j) {
                             return null;
                         }
 
-                        int n = Mth.floor(d - m);
-                        return font.getSplitter().componentStyleAtWidth(textAndWidth.text, n);
+                        int k = Mth.floor(mouseX - j);
+                        return font.getSplitter().componentStyleAtWidth(textAndWidth.text, k);
                     } else {
                         return null;
                     }
@@ -137,16 +137,16 @@ public interface MultiLineLabel {
 
                 @Nullable
                 @Override
-                public Style getStyleAtLeftAligned(int i, int j, int k, double d, double e) {
-                    if (d < i) {
+                public Style getStyleAtLeftAligned(int x, int y, int height, double mouseX, double mouseY) {
+                    if (mouseX < x) {
                         return null;
                     } else {
                         List<MultiLineLabel.TextAndWidth> list = this.getSplitMessage();
-                        int l = Mth.floor((e - j) / k);
-                        if (l >= 0 && l < list.size()) {
-                            MultiLineLabel.TextAndWidth textAndWidth = list.get(l);
-                            int m = Mth.floor(d - i);
-                            return font.getSplitter().componentStyleAtWidth(textAndWidth.text, m);
+                        int i = Mth.floor((mouseY - y) / height);
+                        if (i >= 0 && i < list.size()) {
+                            MultiLineLabel.TextAndWidth textAndWidth = list.get(i);
+                            int j = Mth.floor(mouseX - x);
+                            return font.getSplitter().componentStyleAtWidth(textAndWidth.text, j);
                         } else {
                             return null;
                         }
@@ -207,10 +207,10 @@ public interface MultiLineLabel {
     int renderLeftAlignedNoShadow(GuiGraphics guiGraphics, int x, int y, int lineHeight, int color);
 
     @Nullable
-    Style getStyleAtCentered(int i, int j, int k, double d, double e);
+    Style getStyleAtCentered(int x, int y, int height, double mouseX, double mouseY);
 
     @Nullable
-    Style getStyleAtLeftAligned(int i, int j, int k, double d, double e);
+    Style getStyleAtLeftAligned(int x, int y, int height, double mouseX, double mouseY);
 
     int getLineCount();
 

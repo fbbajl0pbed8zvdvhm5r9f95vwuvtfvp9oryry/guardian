@@ -17,11 +17,11 @@ public record RealmsJoinInformation(
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final RealmsJoinInformation EMPTY = new RealmsJoinInformation(null, null, null, null);
 
-    public static RealmsJoinInformation parse(GuardedSerializer guardedSerializer, String string) {
+    public static RealmsJoinInformation parse(GuardedSerializer serializer, String json) {
         try {
-            RealmsJoinInformation realmsJoinInformation = guardedSerializer.fromJson(string, RealmsJoinInformation.class);
+            RealmsJoinInformation realmsJoinInformation = serializer.fromJson(json, RealmsJoinInformation.class);
             if (realmsJoinInformation == null) {
-                LOGGER.error("Could not parse RealmsServerAddress: {}", string);
+                LOGGER.error("Could not parse RealmsServerAddress: {}", json);
                 return EMPTY;
             } else {
                 return realmsJoinInformation;

@@ -52,8 +52,8 @@ public class WolfSoundVariants {
         private final String identifier;
         private final String soundEventSuffix;
 
-        SoundSet(final String indentifier, final String soundEventSuffix) {
-            this.identifier = indentifier;
+        SoundSet(final String identifier, final String soundEventSuffix) {
+            this.identifier = identifier;
             this.soundEventSuffix = soundEventSuffix;
         }
 

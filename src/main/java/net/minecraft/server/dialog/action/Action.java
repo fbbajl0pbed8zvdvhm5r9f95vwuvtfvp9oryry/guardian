@@ -16,41 +16,41 @@ public interface Action {
 
     MapCodec<? extends Action> codec();
 
-    Optional<ClickEvent> createAction(Map<String, Action.ValueGetter> map);
+    Optional<ClickEvent> createAction(Map<String, Action.ValueGetter> valueGetters);
 
     interface ValueGetter {
         String asTemplateSubstitution();
 
         Tag asTag();
 
-        static Map<String, String> getAsTemplateSubstitutions(Map<String, Action.ValueGetter> map) {
-            return Maps.transformValues(map, Action.ValueGetter::asTemplateSubstitution);
+        static Map<String, String> getAsTemplateSubstitutions(Map<String, Action.ValueGetter> valueGetters) {
+            return Maps.transformValues(valueGetters, Action.ValueGetter::asTemplateSubstitution);
         }
 
-        static Action.ValueGetter of(final String string) {
+        static Action.ValueGetter of(final String value) {
             return new Action.ValueGetter() {
                 @Override
                 public String asTemplateSubstitution() {
-                    return string;
+                    return value;
                 }
 
                 @Override
                 public Tag asTag() {
-                    return StringTag.valueOf(string);
+                    return StringTag.valueOf(value);
                 }
             };
         }
 
-        static Action.ValueGetter of(final Supplier<String> supplier) {
+        static Action.ValueGetter of(final Supplier<String> valueSupplier) {
             return new Action.ValueGetter() {
                 @Override
                 public String asTemplateSubstitution() {
-                    return supplier.get();
+                    return valueSupplier.get();
                 }
 
                 @Override
                 public Tag asTag() {
-                    return StringTag.valueOf(supplier.get());
+                    return StringTag.valueOf(valueSupplier.get());
                 }
             };
         }

@@ -33,6 +33,9 @@ public record LootItemRandomChanceWithEnchantedBonusCondition(float unenchantedC
         return LootItemConditions.RANDOM_CHANCE_WITH_ENCHANTED_BONUS;
     }
 
+    /**
+     * Get the parameters used by this object.
+     */
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
         return Set.of(LootContextParams.ATTACKING_ENTITY);

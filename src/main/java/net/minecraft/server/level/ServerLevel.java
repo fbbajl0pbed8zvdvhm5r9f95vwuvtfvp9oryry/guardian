@@ -794,17 +794,17 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         }
     }
 
-    public void updateNeighboursOnBlockSet(BlockPos blockPos, BlockState blockState) {
-        BlockState blockState2 = this.getBlockState(blockPos);
-        Block block = blockState2.getBlock();
-        boolean bl = !blockState.is(block);
+    public void updateNeighboursOnBlockSet(BlockPos pos, BlockState state) {
+        BlockState blockState = this.getBlockState(pos);
+        Block block = blockState.getBlock();
+        boolean bl = !state.is(block);
         if (bl) {
-            blockState.affectNeighborsAfterRemoval(this, blockPos, false);
+            state.affectNeighborsAfterRemoval(this, pos, false);
         }
 
-        this.updateNeighborsAt(blockPos, blockState2.getBlock());
-        if (blockState2.hasAnalogOutputSignal()) {
-            this.updateNeighbourForOutputSignal(blockPos, block);
+        this.updateNeighborsAt(pos, blockState.getBlock());
+        if (blockState.hasAnalogOutputSignal()) {
+            this.updateNeighbourForOutputSignal(pos, block);
         }
     }
 
@@ -951,7 +951,7 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
     }
 
     /**
-     * Attempts to summon an entity and it's passangers. They will only be summoned if all entities are unique and not already in queue to be summoned.
+     * Attempts to summon an entity and it's passengers. They will only be summoned if all entities are unique and not already in queue to be summoned.
      */
     public boolean tryAddFreshEntityWithPassengers(Entity entity) {
         if (entity.getSelfAndPassengers().map(Entity::getUUID).anyMatch(this.entityManager::isLoaded)) {
@@ -1682,9 +1682,9 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         return this.pathTypesByPosCache;
     }
 
-    public void waitForChunkAndEntities(ChunkPos chunkPos, int i) {
-        List<ChunkPos> list = ChunkPos.rangeClosed(chunkPos, i).toList();
-        this.chunkSource.addTicketWithRadius(TicketType.UNKNOWN, chunkPos, i);
+    public void waitForChunkAndEntities(ChunkPos chunkPos, int radius) {
+        List<ChunkPos> list = ChunkPos.rangeClosed(chunkPos, radius).toList();
+        this.chunkSource.addTicketWithRadius(TicketType.UNKNOWN, chunkPos, radius);
         list.forEach(chunkPosx -> this.getChunk(chunkPosx.x, chunkPosx.z));
         this.server.managedBlock(() -> {
             this.entityManager.processPendingLoads();
@@ -1705,6 +1705,9 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         this.entityManager.close();
     }
 
+    /**
+     * Returns the name of the current chunk provider, by calling chunkprovider.makeString()
+     */
     @Override
     public String gatherChunkSourceStats() {
         return "Chunks[S] W: " + this.chunkSource.gatherStats() + " E: " + this.entityManager.gatherStats();
@@ -1765,6 +1768,9 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         return this.serverLevelData.getGameRules();
     }
 
+    /**
+     * Adds some basic stats of the world to the given crash report.
+     */
     @Override
     public CrashReportCategory fillReportDetails(CrashReport report) {
         CrashReportCategory crashReportCategory = super.fillReportDetails(report);

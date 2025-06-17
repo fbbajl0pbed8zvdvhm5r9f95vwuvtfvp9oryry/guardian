@@ -47,23 +47,23 @@ public interface RandomizableContainer extends Container {
         }
     }
 
-    default boolean tryLoadLootTable(ValueInput valueInput) {
-        ResourceKey<LootTable> resourceKey = valueInput.read("LootTable", LootTable.KEY_CODEC).orElse(null);
+    default boolean tryLoadLootTable(ValueInput input) {
+        ResourceKey<LootTable> resourceKey = input.read("LootTable", LootTable.KEY_CODEC).orElse(null);
         this.setLootTable(resourceKey);
-        this.setLootTableSeed(valueInput.getLongOr("LootTableSeed", 0L));
+        this.setLootTableSeed(input.getLongOr("LootTableSeed", 0L));
         return resourceKey != null;
     }
 
-    default boolean trySaveLootTable(ValueOutput valueOutput) {
+    default boolean trySaveLootTable(ValueOutput output) {
         ResourceKey<LootTable> resourceKey = this.getLootTable();
         if (resourceKey == null) {
             return false;
         }
 
-        valueOutput.store("LootTable", LootTable.KEY_CODEC, resourceKey);
+        output.store("LootTable", LootTable.KEY_CODEC, resourceKey);
         long l = this.getLootTableSeed();
         if (l != 0L) {
-            valueOutput.putLong("LootTableSeed", l);
+            output.putLong("LootTableSeed", l);
         }
 
         return true;

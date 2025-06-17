@@ -152,6 +152,9 @@ public class MinecartTNT extends AbstractMinecart {
         }
     }
 
+    /**
+     * Handles an entity event received from a {@link net.minecraft.network.protocol.game.ClientboundEntityEventPacket}.
+     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 10) {
@@ -211,23 +214,23 @@ public class MinecartTNT extends AbstractMinecart {
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.fuse = valueInput.getIntOr("fuse", -1);
-        this.explosionPowerBase = Mth.clamp(valueInput.getFloatOr("explosion_power", 4.0F), 0.0F, 128.0F);
-        this.explosionSpeedFactor = Mth.clamp(valueInput.getFloatOr("explosion_speed_factor", 1.0F), 0.0F, 128.0F);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.fuse = input.getIntOr("fuse", -1);
+        this.explosionPowerBase = Mth.clamp(input.getFloatOr("explosion_power", 4.0F), 0.0F, 128.0F);
+        this.explosionSpeedFactor = Mth.clamp(input.getFloatOr("explosion_speed_factor", 1.0F), 0.0F, 128.0F);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putInt("fuse", this.fuse);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("fuse", this.fuse);
         if (this.explosionPowerBase != 4.0F) {
-            valueOutput.putFloat("explosion_power", this.explosionPowerBase);
+            output.putFloat("explosion_power", this.explosionPowerBase);
         }
 
         if (this.explosionSpeedFactor != 1.0F) {
-            valueOutput.putFloat("explosion_speed_factor", this.explosionSpeedFactor);
+            output.putFloat("explosion_speed_factor", this.explosionSpeedFactor);
         }
     }
 

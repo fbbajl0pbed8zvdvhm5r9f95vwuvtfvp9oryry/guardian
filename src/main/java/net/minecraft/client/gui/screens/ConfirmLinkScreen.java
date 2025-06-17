@@ -61,13 +61,13 @@ public class ConfirmLinkScreen extends ConfirmScreen {
     }
 
     @Override
-    protected void addButtons(LinearLayout linearLayout) {
-        this.yesButton = linearLayout.addChild(Button.builder(this.yesButtonComponent, button -> this.callback.accept(true)).width(100).build());
-        linearLayout.addChild(Button.builder(COPY_BUTTON_TEXT, button -> {
+    protected void addButtons(LinearLayout layout) {
+        this.yesButton = layout.addChild(Button.builder(this.yesButtonComponent, button -> this.callback.accept(true)).width(100).build());
+        layout.addChild(Button.builder(COPY_BUTTON_TEXT, button -> {
             this.copyToClipboard();
             this.callback.accept(false);
         }).width(100).build());
-        this.noButton = linearLayout.addChild(Button.builder(this.noButtonComponent, button -> this.callback.accept(false)).width(100).build());
+        this.noButton = layout.addChild(Button.builder(this.noButtonComponent, button -> this.callback.accept(false)).width(100).build());
     }
 
     /**

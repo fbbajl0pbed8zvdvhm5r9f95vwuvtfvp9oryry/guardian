@@ -48,7 +48,7 @@ public class WorldBorderRenderer {
     private void rebuildWorldBorderBuffer(
         WorldBorder worldBorder, double renderDistance, double camZ, double camX, float farPlaneDepth, float vBottom, float vTop
     ) {
-        try (ByteBufferBuilder byteBufferBuilder = new ByteBufferBuilder(DefaultVertexFormat.POSITION_TEX.getVertexSize() * 4)) {
+        try (ByteBufferBuilder byteBufferBuilder = ByteBufferBuilder.exactlySized(DefaultVertexFormat.POSITION_TEX.getVertexSize() * 4 * 4)) {
             double d = worldBorder.getMinX();
             double e = worldBorder.getMaxX();
             double f = worldBorder.getMinZ();

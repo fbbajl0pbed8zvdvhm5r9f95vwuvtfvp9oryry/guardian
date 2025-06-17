@@ -184,7 +184,7 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
         return set;
     }
 
-    private void apply(FontManager.Preparation preperation, ProfilerFiller profiler) {
+    private void apply(FontManager.Preparation preparation, ProfilerFiller profiler) {
         profiler.push("closing");
         this.lastFontSetCache = null;
         this.fontSets.values().forEach(FontSet::close);
@@ -193,12 +193,12 @@ public class FontManager implements PreparableReloadListener, AutoCloseable {
         this.providersToClose.clear();
         Set<FontOption> set = getFontOptions(Minecraft.getInstance().options);
         profiler.popPush("reloading");
-        preperation.fontSets().forEach((resourceLocation, list) -> {
+        preparation.fontSets().forEach((resourceLocation, list) -> {
             FontSet fontSet = new FontSet(this.textureManager, resourceLocation);
             fontSet.reload(Lists.reverse((List<GlyphProvider.Conditional>)list), set);
             this.fontSets.put(resourceLocation, fontSet);
         });
-        this.providersToClose.addAll(preperation.allProviders);
+        this.providersToClose.addAll(preparation.allProviders);
         profiler.pop();
         if (!this.fontSets.containsKey(Minecraft.DEFAULT_FONT)) {
             throw new IllegalStateException("Default font failed to load");

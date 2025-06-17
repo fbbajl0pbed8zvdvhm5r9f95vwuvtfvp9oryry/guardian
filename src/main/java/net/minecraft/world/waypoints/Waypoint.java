@@ -56,20 +56,20 @@ public interface Waypoint {
         public Icon() {
         }
 
-        private Icon(ResourceKey<WaypointStyleAsset> resourceKey, Optional<Integer> optional) {
-            this.style = resourceKey;
-            this.color = optional;
+        private Icon(ResourceKey<WaypointStyleAsset> style, Optional<Integer> color) {
+            this.style = style;
+            this.color = color;
         }
 
         public boolean hasData() {
             return this.style != WaypointStyleAssets.DEFAULT || this.color.isPresent();
         }
 
-        public Waypoint.Icon cloneAndAssignStyle(LivingEntity livingEntity) {
+        public Waypoint.Icon cloneAndAssignStyle(LivingEntity entity) {
             ResourceKey<WaypointStyleAsset> resourceKey = this.getOverrideStyle();
             Optional<Integer> optional = this.color
                 .or(
-                    () -> Optional.ofNullable(livingEntity.getTeam())
+                    () -> Optional.ofNullable(entity.getTeam())
                         .map(playerTeam -> playerTeam.getColor().getColor())
                         .map(integer -> integer == 0 ? -13619152 : integer)
                 );

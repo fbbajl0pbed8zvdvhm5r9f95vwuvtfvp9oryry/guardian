@@ -66,7 +66,7 @@ public class PlayerTabOverlay {
     @Nullable
     private Component header;
     /**
-     * Weither or not the playerlist is currently being rendered
+     * Whether or not the playerlist is currently being rendered
      */
     private boolean visible;
     private final Map<UUID, PlayerTabOverlay.HealthState> healthStates = new Object2ObjectOpenHashMap<>();

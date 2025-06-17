@@ -59,8 +59,8 @@ public class NowPlayingToast implements Toast {
         }
     }
 
-    private static Component getNowPlayingString(@Nullable String string) {
-        return string == null ? Component.empty() : Component.translatable(string.replace("/", "."));
+    private static Component getNowPlayingString(@Nullable String currentSong) {
+        return currentSong == null ? Component.empty() : Component.translatable(currentSong.replace("/", "."));
     }
 
     public void showToast(Options options) {
@@ -92,8 +92,8 @@ public class NowPlayingToast implements Toast {
         return getWidth(currentSong, this.minecraft.font);
     }
 
-    private static int getWidth(@Nullable String string, Font font) {
-        return 30 + font.width(getNowPlayingString(string)) + 7;
+    private static int getWidth(@Nullable String text, Font font) {
+        return 30 + font.width(getNowPlayingString(text)) + 7;
     }
 
     @Override
@@ -102,12 +102,12 @@ public class NowPlayingToast implements Toast {
     }
 
     @Override
-    public float xPos(int i, float f) {
-        return this.width() * f - this.width();
+    public float xPos(int guiWidth, float visiblePortion) {
+        return this.width() * visiblePortion - this.width();
     }
 
     @Override
-    public float yPos(int i) {
+    public float yPos(int firstSlotIndex) {
         return 0.0F;
     }
 
@@ -116,8 +116,8 @@ public class NowPlayingToast implements Toast {
         return this.wantedVisibility;
     }
 
-    public void setWantedVisibility(Toast.Visibility visibility) {
-        this.wantedVisibility = visibility;
+    public void setWantedVisibility(Toast.Visibility wantedVisibility) {
+        this.wantedVisibility = wantedVisibility;
     }
 }
 

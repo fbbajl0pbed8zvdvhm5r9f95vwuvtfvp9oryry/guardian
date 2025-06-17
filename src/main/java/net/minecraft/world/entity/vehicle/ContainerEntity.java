@@ -57,24 +57,24 @@ public interface ContainerEntity extends Container, MenuProvider {
         return this.isChestVehicleEmpty();
     }
 
-    default void addChestVehicleSaveData(ValueOutput valueOutput) {
+    default void addChestVehicleSaveData(ValueOutput output) {
         if (this.getContainerLootTable() != null) {
-            valueOutput.putString("LootTable", this.getContainerLootTable().location().toString());
+            output.putString("LootTable", this.getContainerLootTable().location().toString());
             if (this.getContainerLootTableSeed() != 0L) {
-                valueOutput.putLong("LootTableSeed", this.getContainerLootTableSeed());
+                output.putLong("LootTableSeed", this.getContainerLootTableSeed());
             }
         } else {
-            ContainerHelper.saveAllItems(valueOutput, this.getItemStacks());
+            ContainerHelper.saveAllItems(output, this.getItemStacks());
         }
     }
 
-    default void readChestVehicleSaveData(ValueInput valueInput) {
+    default void readChestVehicleSaveData(ValueInput input) {
         this.clearItemStacks();
-        ResourceKey<LootTable> resourceKey = valueInput.read("LootTable", LootTable.KEY_CODEC).orElse(null);
+        ResourceKey<LootTable> resourceKey = input.read("LootTable", LootTable.KEY_CODEC).orElse(null);
         this.setContainerLootTable(resourceKey);
-        this.setContainerLootTableSeed(valueInput.getLongOr("LootTableSeed", 0L));
+        this.setContainerLootTableSeed(input.getLongOr("LootTableSeed", 0L));
         if (resourceKey == null) {
-            ContainerHelper.loadAllItems(valueInput, this.getItemStacks());
+            ContainerHelper.loadAllItems(input, this.getItemStacks());
         }
     }
 

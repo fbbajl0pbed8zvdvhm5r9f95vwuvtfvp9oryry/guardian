@@ -27,23 +27,23 @@ public class DialogBodyHandlers {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final Map<MapCodec<? extends DialogBody>, DialogBodyHandler<?>> HANDLERS = new HashMap<>();
 
-    private static <B extends DialogBody> void register(MapCodec<B> mapCodec, DialogBodyHandler<? super B> dialogBodyHandler) {
-        HANDLERS.put(mapCodec, dialogBodyHandler);
+    private static <B extends DialogBody> void register(MapCodec<B> codec, DialogBodyHandler<? super B> handler) {
+        HANDLERS.put(codec, handler);
     }
 
     @Nullable
-    private static <B extends DialogBody> DialogBodyHandler<B> getHandler(B dialogBody) {
-        return (DialogBodyHandler<B>)HANDLERS.get(dialogBody.mapCodec());
+    private static <B extends DialogBody> DialogBodyHandler<B> getHandler(B body) {
+        return (DialogBodyHandler<B>)HANDLERS.get(body.mapCodec());
     }
 
     @Nullable
-    public static <B extends DialogBody> LayoutElement createBodyElement(DialogScreen<?> dialogScreen, B dialogBody) {
-        DialogBodyHandler<B> dialogBodyHandler = getHandler(dialogBody);
+    public static <B extends DialogBody> LayoutElement createBodyElement(DialogScreen<?> screen, B body) {
+        DialogBodyHandler<B> dialogBodyHandler = getHandler(body);
         if (dialogBodyHandler == null) {
-            LOGGER.warn("Unrecognized dialog body {}", dialogBody);
+            LOGGER.warn("Unrecognized dialog body {}", body);
             return null;
         } else {
-            return dialogBodyHandler.createControls(dialogScreen, dialogBody);
+            return dialogBodyHandler.createControls(screen, body);
         }
     }
 
@@ -52,11 +52,11 @@ public class DialogBodyHandlers {
         register(ItemBody.MAP_CODEC, new DialogBodyHandlers.ItemHandler());
     }
 
-    static void runActionOnParent(DialogScreen<?> dialogScreen, @Nullable Style style) {
+    static void runActionOnParent(DialogScreen<?> screen, @Nullable Style style) {
         if (style != null) {
             ClickEvent clickEvent = style.getClickEvent();
             if (clickEvent != null) {
-                dialogScreen.runAction(Optional.of(clickEvent));
+                screen.runAction(Optional.of(clickEvent));
             }
         }
     }

@@ -16,6 +16,7 @@ import com.mojang.realmsclient.dto.ServiceQuality;
 import com.mojang.realmsclient.exception.RealmsServiceException;
 import com.mojang.realmsclient.gui.screens.RealmsGenericErrorScreen;
 import com.mojang.realmsclient.gui.screens.RealmsLongRunningMcoTaskScreen;
+import com.mojang.realmsclient.util.RealmsUtil;
 import com.mojang.realmsclient.util.task.CloseServerTask;
 import com.mojang.realmsclient.util.task.OpenServerTask;
 import java.util.LinkedHashMap;
@@ -25,7 +26,6 @@ import java.util.Objects;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
@@ -67,18 +67,16 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     private TabNavigationBar tabNavigationBar;
     private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this);
 
-    public RealmsConfigureWorldScreen(
-        RealmsMainScreen realmsMainScreen, long l, @Nullable RealmsServer realmsServer, @Nullable PreferredRegionsDto preferredRegionsDto
-    ) {
+    public RealmsConfigureWorldScreen(RealmsMainScreen lastScreen, long serverId, @Nullable RealmsServer serverData, @Nullable PreferredRegionsDto regions) {
         super(Component.empty());
-        this.lastScreen = realmsMainScreen;
-        this.serverId = l;
-        this.serverData = realmsServer;
-        this.regions = preferredRegionsDto;
+        this.lastScreen = lastScreen;
+        this.serverId = serverId;
+        this.serverData = serverData;
+        this.regions = regions;
     }
 
-    public RealmsConfigureWorldScreen(RealmsMainScreen realmsMainScreen, long l) {
-        this(realmsMainScreen, l, null, null);
+    public RealmsConfigureWorldScreen(RealmsMainScreen lastScreen, long serverId) {
+        this(lastScreen, serverId, null, null);
     }
 
     @Override
@@ -108,9 +106,9 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
         }).width(150).build());
         this.playButton.active = false;
         linearLayout.addChild(Button.builder(CommonComponents.GUI_BACK, button -> this.onClose()).build());
-        this.layout.visitWidgets(abstractWidget -> {
-            abstractWidget.setTabOrderGroup(1);
-            this.addRenderableWidget(abstractWidget);
+        this.layout.visitWidgets(widget -> {
+            widget.setTabOrderGroup(1);
+            this.addRenderableWidget(widget);
         });
         this.tabNavigationBar.selectTab(0, false);
         this.repositionElements();
@@ -143,6 +141,10 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
         return this.lastScreen;
     }
 
+    public Screen createErrorScreen(RealmsServiceException exception) {
+        return new RealmsGenericErrorScreen(exception, this.lastScreen);
+    }
+
     @Override
     public void repositionElements() {
         if (this.tabNavigationBar != null) {
@@ -165,6 +167,14 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
         }
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
@@ -199,37 +209,23 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
     }
 
     public void fetchRegionData() {
-        Util.nonCriticalIoPool().execute(() -> {
-            RealmsClient realmsClient = RealmsClient.getOrCreate();
-
-            try {
-                PreferredRegionsDto preferredRegionsDto = realmsClient.getPreferredRegionSelections();
-                this.minecraft.execute(() -> {
-                    this.regions = preferredRegionsDto;
-                    this.onRealmsDataFetched();
-                });
-            } catch (RealmsServiceException realmsServiceException) {
-                LOGGER.error("Couldn't get realms region data", realmsServiceException);
-                this.minecraft.execute(() -> this.minecraft.setScreen(new RealmsGenericErrorScreen(realmsServiceException, this.lastScreen)));
-            }
-        });
+        RealmsUtil.supplyAsync(
+                RealmsClient::getPreferredRegionSelections, RealmsUtil.openScreenAndLogOnFailure(this::createErrorScreen, "Couldn't get realms region data")
+            )
+            .thenAcceptAsync(preferredRegionsDto -> {
+                this.regions = preferredRegionsDto;
+                this.onRealmsDataFetched();
+            }, this.minecraft);
     }
 
-    public void fetchServerData(long l) {
-        Util.nonCriticalIoPool().execute(() -> {
-            RealmsClient realmsClient = RealmsClient.getOrCreate();
-
-            try {
-                RealmsServer realmsServer = realmsClient.getOwnRealm(l);
-                this.minecraft.execute(() -> {
-                    this.serverData = realmsServer;
-                    this.onRealmsDataFetched();
-                });
-            } catch (RealmsServiceException realmsServiceException) {
-                LOGGER.error("Couldn't get own world", realmsServiceException);
-                this.minecraft.execute(() -> this.minecraft.setScreen(new RealmsGenericErrorScreen(realmsServiceException, this.lastScreen)));
-            }
-        });
+    public void fetchServerData(long serverId) {
+        RealmsUtil.<RealmsServer>supplyAsync(
+                realmsClient -> realmsClient.getOwnRealm(serverId), RealmsUtil.openScreenAndLogOnFailure(this::createErrorScreen, "Couldn't get own world")
+            )
+            .thenAcceptAsync(realmsServer -> {
+                this.serverData = realmsServer;
+                this.onRealmsDataFetched();
+            }, this.minecraft);
     }
 
     private void onRealmsDataFetched() {
@@ -268,20 +264,20 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
         }
     }
 
-    public void saveSlotSettings(RealmsSlot realmsSlot) {
-        RealmsSlot realmsSlot2 = this.serverData.slots.get(this.serverData.activeSlot);
-        realmsSlot.options.templateId = realmsSlot2.options.templateId;
-        realmsSlot.options.templateImage = realmsSlot2.options.templateImage;
+    public void saveSlotSettings(RealmsSlot slot) {
+        RealmsSlot realmsSlot = this.serverData.slots.get(this.serverData.activeSlot);
+        slot.options.templateId = realmsSlot.options.templateId;
+        slot.options.templateImage = realmsSlot.options.templateImage;
         RealmsClient realmsClient = RealmsClient.getOrCreate();
 
         try {
-            if (this.serverData.activeSlot != realmsSlot.slotId) {
+            if (this.serverData.activeSlot != slot.slotId) {
                 throw new RealmsServiceException(RealmsError.CustomError.configurationError());
             }
 
-            realmsClient.updateSlot(this.serverData.id, realmsSlot.slotId, realmsSlot.options, realmsSlot.settings);
-            this.serverData.slots.put(this.serverData.activeSlot, realmsSlot);
-            if (realmsSlot.options.gameMode != realmsSlot2.options.gameMode || realmsSlot.isHardcore() != realmsSlot2.isHardcore()) {
+            realmsClient.updateSlot(this.serverData.id, slot.slotId, slot.options, slot.settings);
+            this.serverData.slots.put(this.serverData.activeSlot, slot);
+            if (slot.options.gameMode != realmsSlot.options.gameMode || slot.isHardcore() != realmsSlot.isHardcore()) {
                 RealmsMainScreen.refreshServerList();
             }
 
@@ -295,21 +291,21 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
         this.minecraft.setScreen(this);
     }
 
-    public void saveSettings(String string, String string2, RegionSelectionPreference regionSelectionPreference, @Nullable RealmsRegion realmsRegion) {
-        String string3 = StringUtil.isBlank(string2) ? "" : string2;
-        String string4 = StringUtil.isBlank(string) ? "" : string;
+    public void saveSettings(String name, String description, RegionSelectionPreference regionSelectionPreference, @Nullable RealmsRegion preferredRegiom) {
+        String string = StringUtil.isBlank(description) ? "" : description;
+        String string2 = StringUtil.isBlank(name) ? "" : name;
         RealmsClient realmsClient = RealmsClient.getOrCreate();
 
         try {
             RealmsSlot realmsSlot = this.serverData.slots.get(this.serverData.activeSlot);
-            RealmsRegion realmsRegion2 = regionSelectionPreference == RegionSelectionPreference.MANUAL ? realmsRegion : null;
-            RegionSelectionPreferenceDto regionSelectionPreferenceDto = new RegionSelectionPreferenceDto(regionSelectionPreference, realmsRegion2);
+            RealmsRegion realmsRegion = regionSelectionPreference == RegionSelectionPreference.MANUAL ? preferredRegiom : null;
+            RegionSelectionPreferenceDto regionSelectionPreferenceDto = new RegionSelectionPreferenceDto(regionSelectionPreference, realmsRegion);
             realmsClient.updateConfiguration(
-                this.serverData.id, string4, string3, regionSelectionPreferenceDto, realmsSlot.slotId, realmsSlot.options, realmsSlot.settings
+                this.serverData.id, string2, string, regionSelectionPreferenceDto, realmsSlot.slotId, realmsSlot.options, realmsSlot.settings
             );
             this.serverData.regionSelectionPreference = regionSelectionPreferenceDto;
-            this.serverData.name = string;
-            this.serverData.motd = string3;
+            this.serverData.name = name;
+            this.serverData.motd = string;
             this.stateChanged();
         } catch (RealmsServiceException realmsServiceException) {
             LOGGER.error("Couldn't save settings", realmsServiceException);
@@ -320,11 +316,11 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
         this.minecraft.setScreen(this);
     }
 
-    public void openTheWorld(boolean bl) {
+    public void openTheWorld(boolean join) {
         RealmsConfigureWorldScreen realmsConfigureWorldScreen = this.getNewScreenWithKnownData(this.serverData);
         this.minecraft
             .setScreen(
-                new RealmsLongRunningMcoTaskScreen(this.getNewScreen(), new OpenServerTask(this.serverData, realmsConfigureWorldScreen, bl, this.minecraft))
+                new RealmsLongRunningMcoTaskScreen(this.getNewScreen(), new OpenServerTask(this.serverData, realmsConfigureWorldScreen, join, this.minecraft))
             );
     }
 
@@ -344,15 +340,15 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
         }
     }
 
-    public boolean invitePlayer(long l, String string) {
+    public boolean invitePlayer(long worldId, String playerName) {
         RealmsClient realmsClient = RealmsClient.getOrCreate();
 
         try {
-            List<PlayerInfo> list = realmsClient.invite(l, string);
+            List<PlayerInfo> list = realmsClient.invite(worldId, playerName);
             if (this.serverData != null) {
                 this.serverData.players = list;
             } else {
-                this.serverData = realmsClient.getOwnRealm(l);
+                this.serverData = realmsClient.getOwnRealm(worldId);
             }
 
             this.stateChanged();
@@ -369,8 +365,8 @@ public class RealmsConfigureWorldScreen extends RealmsScreen {
         return realmsConfigureWorldScreen;
     }
 
-    public RealmsConfigureWorldScreen getNewScreenWithKnownData(RealmsServer realmsServer) {
-        RealmsConfigureWorldScreen realmsConfigureWorldScreen = new RealmsConfigureWorldScreen(this.lastScreen, this.serverId, realmsServer, this.regions);
+    public RealmsConfigureWorldScreen getNewScreenWithKnownData(RealmsServer server) {
+        RealmsConfigureWorldScreen realmsConfigureWorldScreen = new RealmsConfigureWorldScreen(this.lastScreen, this.serverId, server, this.regions);
         realmsConfigureWorldScreen.stateChanged = this.stateChanged;
         return realmsConfigureWorldScreen;
     }

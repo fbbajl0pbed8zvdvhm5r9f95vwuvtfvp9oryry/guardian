@@ -21,20 +21,18 @@ public class ExecuteCommand<T extends ExecutionCommandSource<T>> implements Unbo
         this.executionContext = executionContext;
     }
 
-    public void execute(T executionCommandSource, ExecutionContext<T> executionContext, Frame frame) {
+    public void execute(T source, ExecutionContext<T> executionContext, Frame frame) {
         executionContext.profiler().push(() -> "execute " + this.commandInput);
 
         try {
             executionContext.incrementCost();
-            int i = ContextChain.runExecutable(
-                this.executionContext, executionCommandSource, ExecutionCommandSource.resultConsumer(), this.modifiers.isForked()
-            );
+            int i = ContextChain.runExecutable(this.executionContext, source, ExecutionCommandSource.resultConsumer(), this.modifiers.isForked());
             TraceCallbacks traceCallbacks = executionContext.tracer();
             if (traceCallbacks != null) {
                 traceCallbacks.onReturn(frame.depth(), this.commandInput, i);
             }
         } catch (CommandSyntaxException commandSyntaxException) {
-            executionCommandSource.handleError(commandSyntaxException, this.modifiers.isForked(), executionContext.tracer());
+            source.handleError(commandSyntaxException, this.modifiers.isForked(), executionContext.tracer());
         } finally {
             executionContext.profiler().pop();
         }

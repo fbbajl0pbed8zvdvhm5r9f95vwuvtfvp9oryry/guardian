@@ -29,26 +29,26 @@ public class BannerSpecialRenderer implements SpecialModelRenderer<BannerPattern
     }
 
     @Nullable
-    public BannerPatternLayers extractArgument(ItemStack itemStack) {
-        return itemStack.get(DataComponents.BANNER_PATTERNS);
+    public BannerPatternLayers extractArgument(ItemStack stack) {
+        return stack.get(DataComponents.BANNER_PATTERNS);
     }
 
     public void render(
-        @Nullable BannerPatternLayers bannerPatternLayers,
-        ItemDisplayContext itemDisplayContext,
+        @Nullable BannerPatternLayers patterns,
+        ItemDisplayContext displayContext,
         PoseStack poseStack,
-        MultiBufferSource multiBufferSource,
-        int i,
-        int j,
-        boolean bl
+        MultiBufferSource bufferSource,
+        int packedLight,
+        int packedOverlay,
+        boolean hasFoilType
     ) {
         this.bannerRenderer
-            .renderInHand(poseStack, multiBufferSource, i, j, this.baseColor, Objects.requireNonNullElse(bannerPatternLayers, BannerPatternLayers.EMPTY));
+            .renderInHand(poseStack, bufferSource, packedLight, packedOverlay, this.baseColor, Objects.requireNonNullElse(patterns, BannerPatternLayers.EMPTY));
     }
 
     @Override
-    public void getExtents(Set<Vector3f> set) {
-        this.bannerRenderer.getExtents(set);
+    public void getExtents(Set<Vector3f> output) {
+        this.bannerRenderer.getExtents(output);
     }
 
     @Environment(EnvType.CLIENT)

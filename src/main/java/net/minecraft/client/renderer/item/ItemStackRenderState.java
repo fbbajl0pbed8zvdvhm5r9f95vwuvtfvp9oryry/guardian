@@ -72,8 +72,8 @@ public class ItemStackRenderState {
         return this.animated;
     }
 
-    public void appendModelIdentityElement(Object object) {
-        this.modelIdentityElements.add(object);
+    public void appendModelIdentityElement(Object modelIdentityElement) {
+        this.modelIdentityElements.add(modelIdentityElement);
     }
 
     public Object getModelIdentity() {
@@ -137,8 +137,8 @@ public class ItemStackRenderState {
         return aABB;
     }
 
-    public void setOversizedInGui(boolean bl) {
-        this.oversizedInGui = bl;
+    public void setOversizedInGui(boolean oversizedInGui) {
+        this.oversizedInGui = oversizedInGui;
     }
 
     public boolean isOversizedInGui() {

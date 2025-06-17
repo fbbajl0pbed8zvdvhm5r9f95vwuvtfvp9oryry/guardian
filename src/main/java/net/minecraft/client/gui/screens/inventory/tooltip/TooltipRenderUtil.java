@@ -19,13 +19,13 @@ public class TooltipRenderUtil {
     public static final int PADDING_BOTTOM = 3;
     private static final int MARGIN = 9;
 
-    public static void renderTooltipBackground(GuiGraphics guiGraphics, int i, int j, int k, int l, @Nullable ResourceLocation resourceLocation) {
-        int m = i - 3 - 9;
-        int n = j - 3 - 9;
-        int o = k + 3 + 3 + 18;
-        int p = l + 3 + 3 + 18;
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, getBackgroundSprite(resourceLocation), m, n, o, p);
-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, getFrameSprite(resourceLocation), m, n, o, p);
+    public static void renderTooltipBackground(GuiGraphics guiGraphics, int x, int y, int width, int height, @Nullable ResourceLocation sprite) {
+        int i = x - 3 - 9;
+        int j = y - 3 - 9;
+        int k = width + 3 + 3 + 18;
+        int l = height + 3 + 3 + 18;
+        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, getBackgroundSprite(sprite), i, j, k, l);
+        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, getFrameSprite(sprite), i, j, k, l);
     }
 
     private static ResourceLocation getBackgroundSprite(@Nullable ResourceLocation name) {

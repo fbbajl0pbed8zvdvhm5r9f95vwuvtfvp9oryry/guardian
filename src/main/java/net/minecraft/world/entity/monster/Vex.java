@@ -109,13 +109,16 @@ public class Vex extends Monster implements TraceableEntity {
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.boundOrigin = valueInput.read("bound_pos", BlockPos.CODEC).orElse(null);
-        valueInput.getInt("life_ticks").ifPresentOrElse(this::setLimitedLife, () -> this.hasLimitedLife = false);
-        this.owner = EntityReference.read(valueInput, "owner");
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.boundOrigin = input.read("bound_pos", BlockPos.CODEC).orElse(null);
+        input.getInt("life_ticks").ifPresentOrElse(this::setLimitedLife, () -> this.hasLimitedLife = false);
+        this.owner = EntityReference.read(input, "owner");
     }
 
+    /**
+     * Prepares this entity in new dimension by copying NBT data from entity in old dimension
+     */
     @Override
     public void restoreFrom(Entity entity) {
         super.restoreFrom(entity);
@@ -125,14 +128,14 @@ public class Vex extends Monster implements TraceableEntity {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.storeNullable("bound_pos", BlockPos.CODEC, this.boundOrigin);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.storeNullable("bound_pos", BlockPos.CODEC, this.boundOrigin);
         if (this.hasLimitedLife) {
-            valueOutput.putInt("life_ticks", this.limitedLifeTicks);
+            output.putInt("life_ticks", this.limitedLifeTicks);
         }
 
-        EntityReference.store(this.owner, valueOutput, "owner");
+        EntityReference.store(this.owner, output, "owner");
     }
 
     @Nullable

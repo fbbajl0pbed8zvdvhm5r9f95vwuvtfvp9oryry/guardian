@@ -35,15 +35,15 @@ public interface ContextualBarRenderer {
 
     void render(GuiGraphics guiGraphics, DeltaTracker deltaTracker);
 
-    static void renderExperienceLevel(GuiGraphics guiGraphics, Font font, int i) {
-        Component component = Component.translatable("gui.experience.level", i);
-        int j = (guiGraphics.guiWidth() - font.width(component)) / 2;
-        int k = guiGraphics.guiHeight() - 24 - 9 - 2;
-        guiGraphics.drawString(font, component, j + 1, k, -16777216, false);
-        guiGraphics.drawString(font, component, j - 1, k, -16777216, false);
-        guiGraphics.drawString(font, component, j, k + 1, -16777216, false);
-        guiGraphics.drawString(font, component, j, k - 1, -16777216, false);
-        guiGraphics.drawString(font, component, j, k, -8323296, false);
+    static void renderExperienceLevel(GuiGraphics guiGraphics, Font font, int level) {
+        Component component = Component.translatable("gui.experience.level", level);
+        int i = (guiGraphics.guiWidth() - font.width(component)) / 2;
+        int j = guiGraphics.guiHeight() - 24 - 9 - 2;
+        guiGraphics.drawString(font, component, i + 1, j, -16777216, false);
+        guiGraphics.drawString(font, component, i - 1, j, -16777216, false);
+        guiGraphics.drawString(font, component, i, j + 1, -16777216, false);
+        guiGraphics.drawString(font, component, i, j - 1, -16777216, false);
+        guiGraphics.drawString(font, component, i, j, -8323296, false);
     }
 }
 

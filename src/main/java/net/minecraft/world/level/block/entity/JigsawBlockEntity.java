@@ -104,27 +104,27 @@ public class JigsawBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
-        valueOutput.store("name", ResourceLocation.CODEC, this.name);
-        valueOutput.store("target", ResourceLocation.CODEC, this.target);
-        valueOutput.store("pool", POOL_CODEC, this.pool);
-        valueOutput.putString("final_state", this.finalState);
-        valueOutput.store("joint", JigsawBlockEntity.JointType.CODEC, this.joint);
-        valueOutput.putInt("placement_priority", this.placementPriority);
-        valueOutput.putInt("selection_priority", this.selectionPriority);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.store("name", ResourceLocation.CODEC, this.name);
+        output.store("target", ResourceLocation.CODEC, this.target);
+        output.store("pool", POOL_CODEC, this.pool);
+        output.putString("final_state", this.finalState);
+        output.store("joint", JigsawBlockEntity.JointType.CODEC, this.joint);
+        output.putInt("placement_priority", this.placementPriority);
+        output.putInt("selection_priority", this.selectionPriority);
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
-        this.name = valueInput.read("name", ResourceLocation.CODEC).orElse(EMPTY_ID);
-        this.target = valueInput.read("target", ResourceLocation.CODEC).orElse(EMPTY_ID);
-        this.pool = valueInput.read("pool", POOL_CODEC).orElse(Pools.EMPTY);
-        this.finalState = valueInput.getStringOr("final_state", "minecraft:air");
-        this.joint = valueInput.read("joint", JigsawBlockEntity.JointType.CODEC).orElseGet(() -> StructureTemplate.getDefaultJointType(this.getBlockState()));
-        this.placementPriority = valueInput.getIntOr("placement_priority", 0);
-        this.selectionPriority = valueInput.getIntOr("selection_priority", 0);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        this.name = input.read("name", ResourceLocation.CODEC).orElse(EMPTY_ID);
+        this.target = input.read("target", ResourceLocation.CODEC).orElse(EMPTY_ID);
+        this.pool = input.read("pool", POOL_CODEC).orElse(Pools.EMPTY);
+        this.finalState = input.getStringOr("final_state", "minecraft:air");
+        this.joint = input.read("joint", JigsawBlockEntity.JointType.CODEC).orElseGet(() -> StructureTemplate.getDefaultJointType(this.getBlockState()));
+        this.placementPriority = input.getIntOr("placement_priority", 0);
+        this.selectionPriority = input.getIntOr("selection_priority", 0);
     }
 
     public ClientboundBlockEntityDataPacket getUpdatePacket() {

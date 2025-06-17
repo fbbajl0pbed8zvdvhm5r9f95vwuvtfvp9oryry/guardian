@@ -282,9 +282,9 @@ public class ServerPlayer extends Player {
                 new CacheLoader<TypedDataComponent<?>, Integer>() {
                     private final DynamicOps<HashCode> registryHashOps = ServerPlayer.this.registryAccess().createSerializationContext(HashOps.CRC32C_INSTANCE);
 
-                    public Integer load(TypedDataComponent<?> typedDataComponent) {
-                        return typedDataComponent.encodeValue(this.registryHashOps)
-                            .getOrThrow(string -> new IllegalArgumentException("Failed to hash " + typedDataComponent + ": " + string))
+                    public Integer load(TypedDataComponent<?> component) {
+                        return component.encodeValue(this.registryHashOps)
+                            .getOrThrow(string -> new IllegalArgumentException("Failed to hash " + component + ": " + string))
                             .asInt();
                     }
                 }
@@ -447,50 +447,50 @@ public class ServerPlayer extends Player {
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.wardenSpawnTracker = valueInput.read("warden_spawn_tracker", WardenSpawnTracker.CODEC).orElseGet(WardenSpawnTracker::new);
-        this.enteredNetherPosition = valueInput.read("entered_nether_pos", Vec3.CODEC).orElse(null);
-        this.seenCredits = valueInput.getBooleanOr("seenCredits", false);
-        valueInput.read("recipeBook", ServerRecipeBook.Packed.CODEC)
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.wardenSpawnTracker = input.read("warden_spawn_tracker", WardenSpawnTracker.CODEC).orElseGet(WardenSpawnTracker::new);
+        this.enteredNetherPosition = input.read("entered_nether_pos", Vec3.CODEC).orElse(null);
+        this.seenCredits = input.getBooleanOr("seenCredits", false);
+        input.read("recipeBook", ServerRecipeBook.Packed.CODEC)
             .ifPresent(packed -> this.recipeBook.loadUntrusted(packed, key -> this.server.getRecipeManager().byKey(key).isPresent()));
         if (this.isSleeping()) {
             this.stopSleeping();
         }
 
-        this.respawnConfig = valueInput.read("respawn", ServerPlayer.RespawnConfig.CODEC).orElse(null);
-        this.spawnExtraParticlesOnFall = valueInput.getBooleanOr("spawn_extra_particles_on_fall", false);
-        this.raidOmenPosition = valueInput.read("raid_omen_position", BlockPos.CODEC).orElse(null);
+        this.respawnConfig = input.read("respawn", ServerPlayer.RespawnConfig.CODEC).orElse(null);
+        this.spawnExtraParticlesOnFall = input.getBooleanOr("spawn_extra_particles_on_fall", false);
+        this.raidOmenPosition = input.read("raid_omen_position", BlockPos.CODEC).orElse(null);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.store("warden_spawn_tracker", WardenSpawnTracker.CODEC, this.wardenSpawnTracker);
-        this.storeGameTypes(valueOutput);
-        valueOutput.putBoolean("seenCredits", this.seenCredits);
-        valueOutput.storeNullable("entered_nether_pos", Vec3.CODEC, this.enteredNetherPosition);
-        this.saveParentVehicle(valueOutput);
-        valueOutput.store("recipeBook", ServerRecipeBook.Packed.CODEC, this.recipeBook.pack());
-        valueOutput.putString("Dimension", this.level().dimension().location().toString());
-        valueOutput.storeNullable("respawn", ServerPlayer.RespawnConfig.CODEC, this.respawnConfig);
-        valueOutput.putBoolean("spawn_extra_particles_on_fall", this.spawnExtraParticlesOnFall);
-        valueOutput.storeNullable("raid_omen_position", BlockPos.CODEC, this.raidOmenPosition);
-        this.saveEnderPearls(valueOutput);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.store("warden_spawn_tracker", WardenSpawnTracker.CODEC, this.wardenSpawnTracker);
+        this.storeGameTypes(output);
+        output.putBoolean("seenCredits", this.seenCredits);
+        output.storeNullable("entered_nether_pos", Vec3.CODEC, this.enteredNetherPosition);
+        this.saveParentVehicle(output);
+        output.store("recipeBook", ServerRecipeBook.Packed.CODEC, this.recipeBook.pack());
+        output.putString("Dimension", this.level().dimension().location().toString());
+        output.storeNullable("respawn", ServerPlayer.RespawnConfig.CODEC, this.respawnConfig);
+        output.putBoolean("spawn_extra_particles_on_fall", this.spawnExtraParticlesOnFall);
+        output.storeNullable("raid_omen_position", BlockPos.CODEC, this.raidOmenPosition);
+        this.saveEnderPearls(output);
     }
 
-    private void saveParentVehicle(ValueOutput valueOutput) {
+    private void saveParentVehicle(ValueOutput output) {
         Entity entity = this.getRootVehicle();
         Entity entity2 = this.getVehicle();
         if (entity2 != null && entity != this && entity.hasExactlyOnePlayerPassenger()) {
-            ValueOutput valueOutput2 = valueOutput.child("RootVehicle");
-            valueOutput2.store("Attach", UUIDUtil.CODEC, entity2.getUUID());
-            entity.save(valueOutput2.child("Entity"));
+            ValueOutput valueOutput = output.child("RootVehicle");
+            valueOutput.store("Attach", UUIDUtil.CODEC, entity2.getUUID());
+            entity.save(valueOutput.child("Entity"));
         }
     }
 
-    public void loadAndSpawnParentVehicle(ValueInput valueInput) {
-        Optional<ValueInput> optional = valueInput.child("RootVehicle");
+    public void loadAndSpawnParentVehicle(ValueInput input) {
+        Optional<ValueInput> optional = input.child("RootVehicle");
         if (!optional.isEmpty()) {
             ServerLevel serverLevel = this.level();
             Entity entity = EntityType.loadEntityRecursive(
@@ -521,33 +521,33 @@ public class ServerPlayer extends Player {
         }
     }
 
-    private void saveEnderPearls(ValueOutput valueOutput) {
+    private void saveEnderPearls(ValueOutput output) {
         if (!this.enderPearls.isEmpty()) {
-            ValueOutput.ValueOutputList valueOutputList = valueOutput.childrenList("ender_pearls");
+            ValueOutput.ValueOutputList valueOutputList = output.childrenList("ender_pearls");
 
             for (ThrownEnderpearl thrownEnderpearl : this.enderPearls) {
                 if (thrownEnderpearl.isRemoved()) {
                     LOGGER.warn("Trying to save removed ender pearl, skipping");
                 } else {
-                    ValueOutput valueOutput2 = valueOutputList.addChild();
-                    thrownEnderpearl.save(valueOutput2);
-                    valueOutput2.store("ender_pearl_dimension", Level.RESOURCE_KEY_CODEC, thrownEnderpearl.level().dimension());
+                    ValueOutput valueOutput = valueOutputList.addChild();
+                    thrownEnderpearl.save(valueOutput);
+                    valueOutput.store("ender_pearl_dimension", Level.RESOURCE_KEY_CODEC, thrownEnderpearl.level().dimension());
                 }
             }
         }
     }
 
-    public void loadAndSpawnEnderPearls(ValueInput valueInput) {
-        valueInput.childrenListOrEmpty("ender_pearls").forEach(this::loadAndSpawnEnderPearl);
+    public void loadAndSpawnEnderPearls(ValueInput input) {
+        input.childrenListOrEmpty("ender_pearls").forEach(this::loadAndSpawnEnderPearl);
     }
 
-    private void loadAndSpawnEnderPearl(ValueInput valueInput) {
-        Optional<ResourceKey<Level>> optional = valueInput.read("ender_pearl_dimension", Level.RESOURCE_KEY_CODEC);
+    private void loadAndSpawnEnderPearl(ValueInput input) {
+        Optional<ResourceKey<Level>> optional = input.read("ender_pearl_dimension", Level.RESOURCE_KEY_CODEC);
         if (!optional.isEmpty()) {
             ServerLevel serverLevel = this.level().getServer().getLevel(optional.get());
             if (serverLevel != null) {
                 Entity entity = EntityType.loadEntityRecursive(
-                    valueInput, serverLevel, EntitySpawnReason.LOAD, entityx -> !serverLevel.addWithUUID(entityx) ? null : entityx
+                    input, serverLevel, EntitySpawnReason.LOAD, entityx -> !serverLevel.addWithUUID(entityx) ? null : entityx
                 );
                 if (entity != null) {
                     placeEnderPearlTicket(serverLevel, entity.chunkPosition());
@@ -924,12 +924,12 @@ public class ServerPlayer extends Player {
         }
     }
 
-    private void handleTeamKill(ScoreHolder scoreHolder, ScoreHolder teamMember, ObjectiveCriteria[] crtieria) {
+    private void handleTeamKill(ScoreHolder scoreHolder, ScoreHolder teamMember, ObjectiveCriteria[] criteria) {
         PlayerTeam playerTeam = this.getScoreboard().getPlayersTeam(teamMember.getScoreboardName());
         if (playerTeam != null) {
             int i = playerTeam.getColor().getId();
-            if (i >= 0 && i < crtieria.length) {
-                this.getScoreboard().forAllObjectives(crtieria[i], scoreHolder, ScoreAccess::increment);
+            if (i >= 0 && i < criteria.length) {
+                this.getScoreboard().forAllObjectives(criteria[i], scoreHolder, ScoreAccess::increment);
             }
         }
     }
@@ -1266,8 +1266,8 @@ public class ServerPlayer extends Player {
     }
 
     @Override
-    public void openDialog(Holder<Dialog> holder) {
-        this.connection.send(new ClientboundShowDialogPacket(holder));
+    public void openDialog(Holder<Dialog> dialog) {
+        this.connection.send(new ClientboundShowDialogPacket(dialog));
     }
 
     /**
@@ -1356,6 +1356,9 @@ public class ServerPlayer extends Player {
         this.containerMenu = this.inventoryMenu;
     }
 
+    /**
+     * Handles updating while riding another entity
+     */
     @Override
     public void rideTick() {
         double d = this.getX();
@@ -1477,6 +1480,9 @@ public class ServerPlayer extends Player {
         return this.recipeBook.removeRecipes(recipes, this);
     }
 
+    /**
+     * Causes this entity to do an upwards motion (jumping).
+     */
     @Override
     public void jumpFromGround() {
         super.jumpFromGround();
@@ -2002,8 +2008,8 @@ public class ServerPlayer extends Player {
     }
 
     @Nullable
-    private static GameType readPlayerMode(@Nullable ValueInput valueInput, String string) {
-        return valueInput != null ? valueInput.read(string, GameType.LEGACY_ID_CODEC).orElse(null) : null;
+    private static GameType readPlayerMode(@Nullable ValueInput input, String key) {
+        return input != null ? input.read(key, GameType.LEGACY_ID_CODEC).orElse(null) : null;
     }
 
     private GameType calculateGameModeForNewPlayer(@Nullable GameType gameType) {
@@ -2015,17 +2021,15 @@ public class ServerPlayer extends Player {
         }
     }
 
-    public void loadGameTypes(@Nullable ValueInput valueInput) {
+    public void loadGameTypes(@Nullable ValueInput input) {
         this.gameMode
-            .setGameModeForPlayer(
-                this.calculateGameModeForNewPlayer(readPlayerMode(valueInput, "playerGameType")), readPlayerMode(valueInput, "previousPlayerGameType")
-            );
+            .setGameModeForPlayer(this.calculateGameModeForNewPlayer(readPlayerMode(input, "playerGameType")), readPlayerMode(input, "previousPlayerGameType"));
     }
 
-    private void storeGameTypes(ValueOutput valueOutput) {
-        valueOutput.store("playerGameType", GameType.LEGACY_ID_CODEC, this.gameMode.getGameModeForPlayer());
+    private void storeGameTypes(ValueOutput output) {
+        output.store("playerGameType", GameType.LEGACY_ID_CODEC, this.gameMode.getGameModeForPlayer());
         GameType gameType = this.gameMode.getPreviousGameModeForPlayer();
-        valueOutput.storeNullable("previousPlayerGameType", GameType.LEGACY_ID_CODEC, gameType);
+        output.storeNullable("previousPlayerGameType", GameType.LEGACY_ID_CODEC, gameType);
     }
 
     @Override

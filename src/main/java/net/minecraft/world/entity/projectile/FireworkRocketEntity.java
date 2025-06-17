@@ -271,6 +271,9 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
         return this.entityData.get(DATA_SHOT_AT_ANGLE);
     }
 
+    /**
+     * Handles an entity event received from a {@link net.minecraft.network.protocol.game.ClientboundEntityEventPacket}.
+     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 17 && this.level().isClientSide) {
@@ -282,21 +285,21 @@ public class FireworkRocketEntity extends Projectile implements ItemSupplier {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putInt("Life", this.life);
-        valueOutput.putInt("LifeTime", this.lifetime);
-        valueOutput.store("FireworksItem", ItemStack.CODEC, this.getItem());
-        valueOutput.putBoolean("ShotAtAngle", this.entityData.get(DATA_SHOT_AT_ANGLE));
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("Life", this.life);
+        output.putInt("LifeTime", this.lifetime);
+        output.store("FireworksItem", ItemStack.CODEC, this.getItem());
+        output.putBoolean("ShotAtAngle", this.entityData.get(DATA_SHOT_AT_ANGLE));
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.life = valueInput.getIntOr("Life", 0);
-        this.lifetime = valueInput.getIntOr("LifeTime", 0);
-        this.entityData.set(DATA_ID_FIREWORKS_ITEM, valueInput.read("FireworksItem", ItemStack.CODEC).orElse(getDefaultItem()));
-        this.entityData.set(DATA_SHOT_AT_ANGLE, valueInput.getBooleanOr("ShotAtAngle", false));
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.life = input.getIntOr("Life", 0);
+        this.lifetime = input.getIntOr("LifeTime", 0);
+        this.entityData.set(DATA_ID_FIREWORKS_ITEM, input.read("FireworksItem", ItemStack.CODEC).orElse(getDefaultItem()));
+        this.entityData.set(DATA_SHOT_AT_ANGLE, input.getBooleanOr("ShotAtAngle", false));
     }
 
     private List<FireworkExplosion> getExplosions() {

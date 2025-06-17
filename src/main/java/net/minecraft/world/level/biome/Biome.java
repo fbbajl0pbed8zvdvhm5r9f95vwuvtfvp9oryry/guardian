@@ -284,8 +284,8 @@ public final class Biome {
         @Nullable
         private BiomeGenerationSettings generationSettings;
 
-        public Biome.BiomeBuilder hasPrecipitation(boolean hasPercipitation) {
-            this.hasPrecipitation = hasPercipitation;
+        public Biome.BiomeBuilder hasPrecipitation(boolean hasPrecipitation) {
+            this.hasPrecipitation = hasPrecipitation;
             return this;
         }
 

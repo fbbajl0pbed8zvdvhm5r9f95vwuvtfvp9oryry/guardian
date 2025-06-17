@@ -39,14 +39,14 @@ public class Abilities {
         return new Abilities.Packed(this.invulnerable, this.flying, this.mayfly, this.instabuild, this.mayBuild, this.flyingSpeed, this.walkingSpeed);
     }
 
-    public void apply(Abilities.Packed packed) {
-        this.invulnerable = packed.invulnerable;
-        this.flying = packed.flying;
-        this.mayfly = packed.mayFly;
-        this.instabuild = packed.instabuild;
-        this.mayBuild = packed.mayBuild;
-        this.flyingSpeed = packed.flyingSpeed;
-        this.walkingSpeed = packed.walkingSpeed;
+    public void apply(Abilities.Packed abilities) {
+        this.invulnerable = abilities.invulnerable;
+        this.flying = abilities.flying;
+        this.mayfly = abilities.mayFly;
+        this.instabuild = abilities.instabuild;
+        this.mayBuild = abilities.mayBuild;
+        this.flyingSpeed = abilities.flyingSpeed;
+        this.walkingSpeed = abilities.walkingSpeed;
     }
 
     public record Packed(boolean invulnerable, boolean flying, boolean mayFly, boolean instabuild, boolean mayBuild, float flyingSpeed, float walkingSpeed) {

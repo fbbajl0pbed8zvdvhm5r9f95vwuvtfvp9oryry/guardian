@@ -64,6 +64,9 @@ public abstract class AbstractThrownPotion extends ThrowableItemProjectile {
         }
     }
 
+    /**
+     * Called when this EntityFireball hits a block or entity.
+     */
     @Override
     protected void onHit(HitResult result) {
         super.onHit(result);
@@ -103,7 +106,7 @@ public abstract class AbstractThrownPotion extends ThrowableItemProjectile {
         }
     }
 
-    protected abstract void onHitAsPotion(ServerLevel serverLevel, ItemStack itemStack, HitResult hitResult);
+    protected abstract void onHitAsPotion(ServerLevel level, ItemStack stack, HitResult hitResult);
 
     private void dowseFire(BlockPos pos) {
         BlockState blockState = this.level().getBlockState(pos);

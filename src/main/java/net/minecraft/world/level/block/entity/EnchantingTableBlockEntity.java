@@ -36,15 +36,15 @@ public class EnchantingTableBlockEntity extends BlockEntity implements Nameable 
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
-        valueOutput.storeNullable("CustomName", ComponentSerialization.CODEC, this.name);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.storeNullable("CustomName", ComponentSerialization.CODEC, this.name);
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
-        this.name = parseCustomNameSafe(valueInput, "CustomName");
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        this.name = parseCustomNameSafe(input, "CustomName");
     }
 
     public static void bookAnimationTick(Level level, BlockPos pos, BlockState state, EnchantingTableBlockEntity enchantingTable) {
@@ -133,8 +133,8 @@ public class EnchantingTableBlockEntity extends BlockEntity implements Nameable 
     }
 
     @Override
-    public void removeComponentsFromTag(ValueOutput valueOutput) {
-        valueOutput.discard("CustomName");
+    public void removeComponentsFromTag(ValueOutput output) {
+        output.discard("CustomName");
     }
 }
 

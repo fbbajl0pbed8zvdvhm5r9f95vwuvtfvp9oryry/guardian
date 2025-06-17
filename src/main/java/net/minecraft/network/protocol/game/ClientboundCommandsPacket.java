@@ -43,10 +43,10 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
     private final int rootIndex;
     private final List<ClientboundCommandsPacket.Entry> entries;
 
-    public <S> ClientboundCommandsPacket(RootCommandNode<S> rootCommandNode, ClientboundCommandsPacket.NodeInspector<S> nodeInspector) {
-        Object2IntMap<CommandNode<S>> object2IntMap = enumerateNodes(rootCommandNode);
+    public <S> ClientboundCommandsPacket(RootCommandNode<S> root, ClientboundCommandsPacket.NodeInspector<S> nodeInspector) {
+        Object2IntMap<CommandNode<S>> object2IntMap = enumerateNodes(root);
         this.entries = createEntries(object2IntMap, nodeInspector);
-        this.rootIndex = object2IntMap.getInt(rootCommandNode);
+        this.rootIndex = object2IntMap.getInt(root);
     }
 
     private ClientboundCommandsPacket(FriendlyByteBuf buffer) {
@@ -100,13 +100,13 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
     }
 
     private static <S> List<ClientboundCommandsPacket.Entry> createEntries(
-        Object2IntMap<CommandNode<S>> object2IntMap, ClientboundCommandsPacket.NodeInspector<S> nodeInspector
+        Object2IntMap<CommandNode<S>> nodes, ClientboundCommandsPacket.NodeInspector<S> nodeInspector
     ) {
-        ObjectArrayList<ClientboundCommandsPacket.Entry> objectArrayList = new ObjectArrayList<>(object2IntMap.size());
-        objectArrayList.size(object2IntMap.size());
+        ObjectArrayList<ClientboundCommandsPacket.Entry> objectArrayList = new ObjectArrayList<>(nodes.size());
+        objectArrayList.size(nodes.size());
 
-        for (Object2IntMap.Entry<CommandNode<S>> entry : Object2IntMaps.fastIterable(object2IntMap)) {
-            objectArrayList.set(entry.getIntValue(), createEntry(entry.getKey(), nodeInspector, object2IntMap));
+        for (Object2IntMap.Entry<CommandNode<S>> entry : Object2IntMaps.fastIterable(nodes)) {
+            objectArrayList.set(entry.getIntValue(), createEntry(entry.getKey(), nodeInspector, nodes));
         }
 
         return objectArrayList;
@@ -143,27 +143,27 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
     }
 
     private static <S> ClientboundCommandsPacket.Entry createEntry(
-        CommandNode<S> commandNode, ClientboundCommandsPacket.NodeInspector<S> nodeInspector, Object2IntMap<CommandNode<S>> object2IntMap
+        CommandNode<S> node, ClientboundCommandsPacket.NodeInspector<S> nodeInspector, Object2IntMap<CommandNode<S>> nodes
     ) {
         int i = 0;
         int j;
-        if (commandNode.getRedirect() != null) {
+        if (node.getRedirect() != null) {
             i |= 8;
-            j = object2IntMap.getInt(commandNode.getRedirect());
+            j = nodes.getInt(node.getRedirect());
         } else {
             j = 0;
         }
 
-        if (nodeInspector.isExecutable(commandNode)) {
+        if (nodeInspector.isExecutable(node)) {
             i |= 4;
         }
 
-        if (nodeInspector.isRestricted(commandNode)) {
+        if (nodeInspector.isRestricted(node)) {
             i |= 32;
         }
 
         ClientboundCommandsPacket.NodeStub nodeStub;
-        switch (commandNode) {
+        switch (node) {
             case RootCommandNode<S> rootCommandNode:
                 i |= 0;
                 nodeStub = null;
@@ -183,10 +183,10 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
                 i |= 1;
                 break;
             default:
-                throw new UnsupportedOperationException("Unknown node type " + commandNode);
+                throw new UnsupportedOperationException("Unknown node type " + node);
         }
 
-        int[] is = commandNode.getChildren().stream().mapToInt(object2IntMap::getInt).toArray();
+        int[] is = node.getChildren().stream().mapToInt(nodes::getInt).toArray();
         return new ClientboundCommandsPacket.Entry(nodeStub, i, j, is);
     }
 
@@ -202,15 +202,15 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
         handler.handleCommands(this);
     }
 
-    public <S> RootCommandNode<S> getRoot(CommandBuildContext commandBuildContext, ClientboundCommandsPacket.NodeBuilder<S> nodeBuilder) {
-        return (RootCommandNode<S>)new ClientboundCommandsPacket.NodeResolver<>(commandBuildContext, nodeBuilder, this.entries).resolve(this.rootIndex);
+    public <S> RootCommandNode<S> getRoot(CommandBuildContext context, ClientboundCommandsPacket.NodeBuilder<S> nodeBuilder) {
+        return (RootCommandNode<S>)new ClientboundCommandsPacket.NodeResolver<>(context, nodeBuilder, this.entries).resolve(this.rootIndex);
     }
 
     record ArgumentNodeStub(String id, ArgumentTypeInfo.Template<?> argumentType, @Nullable ResourceLocation suggestionId)
         implements ClientboundCommandsPacket.NodeStub {
         @Override
-        public <S> ArgumentBuilder<S, ?> build(CommandBuildContext commandBuildContext, ClientboundCommandsPacket.NodeBuilder<S> nodeBuilder) {
-            ArgumentType<?> argumentType = this.argumentType.instantiate(commandBuildContext);
+        public <S> ArgumentBuilder<S, ?> build(CommandBuildContext context, ClientboundCommandsPacket.NodeBuilder<S> nodeBuilder) {
+            ArgumentType<?> argumentType = this.argumentType.instantiate(context);
             return nodeBuilder.createArgument(this.id, argumentType, this.suggestionId);
         }
 
@@ -265,7 +265,7 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
 
     record LiteralNodeStub(String id) implements ClientboundCommandsPacket.NodeStub {
         @Override
-        public <S> ArgumentBuilder<S, ?> build(CommandBuildContext commandBuildContext, ClientboundCommandsPacket.NodeBuilder<S> nodeBuilder) {
+        public <S> ArgumentBuilder<S, ?> build(CommandBuildContext context, ClientboundCommandsPacket.NodeBuilder<S> nodeBuilder) {
             return nodeBuilder.createLiteral(this.id);
         }
 
@@ -276,20 +276,20 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
     }
 
     public interface NodeBuilder<S> {
-        ArgumentBuilder<S, ?> createLiteral(String string);
+        ArgumentBuilder<S, ?> createLiteral(String id);
 
-        ArgumentBuilder<S, ?> createArgument(String string, ArgumentType<?> argumentType, @Nullable ResourceLocation resourceLocation);
+        ArgumentBuilder<S, ?> createArgument(String id, ArgumentType<?> type, @Nullable ResourceLocation suggestionId);
 
-        ArgumentBuilder<S, ?> configure(ArgumentBuilder<S, ?> argumentBuilder, boolean bl, boolean bl2);
+        ArgumentBuilder<S, ?> configure(ArgumentBuilder<S, ?> argumentBuilder, boolean executable, boolean restricted);
     }
 
     public interface NodeInspector<S> {
         @Nullable
-        ResourceLocation suggestionId(ArgumentCommandNode<S, ?> argumentCommandNode);
+        ResourceLocation suggestionId(ArgumentCommandNode<S, ?> node);
 
-        boolean isExecutable(CommandNode<S> commandNode);
+        boolean isExecutable(CommandNode<S> node);
 
-        boolean isRestricted(CommandNode<S> commandNode);
+        boolean isRestricted(CommandNode<S> node);
     }
 
     static class NodeResolver<S> {
@@ -298,12 +298,12 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
         private final List<ClientboundCommandsPacket.Entry> entries;
         private final List<CommandNode<S>> nodes;
 
-        NodeResolver(CommandBuildContext commandBuildContext, ClientboundCommandsPacket.NodeBuilder<S> nodeBuilder, List<ClientboundCommandsPacket.Entry> list) {
-            this.context = commandBuildContext;
-            this.builder = nodeBuilder;
-            this.entries = list;
+        NodeResolver(CommandBuildContext context, ClientboundCommandsPacket.NodeBuilder<S> builder, List<ClientboundCommandsPacket.Entry> entries) {
+            this.context = context;
+            this.builder = builder;
+            this.entries = entries;
             ObjectArrayList<CommandNode<S>> objectArrayList = new ObjectArrayList<>();
-            objectArrayList.size(list.size());
+            objectArrayList.size(entries.size());
             this.nodes = objectArrayList;
         }
 
@@ -342,7 +342,7 @@ public class ClientboundCommandsPacket implements Packet<ClientGamePacketListene
     }
 
     interface NodeStub {
-        <S> ArgumentBuilder<S, ?> build(CommandBuildContext commandBuildContext, ClientboundCommandsPacket.NodeBuilder<S> nodeBuilder);
+        <S> ArgumentBuilder<S, ?> build(CommandBuildContext context, ClientboundCommandsPacket.NodeBuilder<S> nodeBuilder);
 
         void write(FriendlyByteBuf buffer);
     }

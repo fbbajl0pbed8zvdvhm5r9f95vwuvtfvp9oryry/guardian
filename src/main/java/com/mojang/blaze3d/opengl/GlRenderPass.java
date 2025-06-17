@@ -46,13 +46,13 @@ public class GlRenderPass implements RenderPass {
     }
 
     @Override
-    public void pushDebugGroup(Supplier<String> label) {
+    public void pushDebugGroup(Supplier<String> name) {
         if (this.closed) {
             throw new IllegalStateException("Can't use a closed render pass");
         }
 
         this.pushedDebugGroups++;
-        this.encoder.getDevice().debugLabels().pushDebugGroup(label);
+        this.encoder.getDevice().debugLabels().pushDebugGroup(name);
     }
 
     @Override
@@ -80,11 +80,11 @@ public class GlRenderPass implements RenderPass {
     }
 
     @Override
-    public void bindSampler(String name, @Nullable GpuTextureView textureView) {
-        if (textureView == null) {
+    public void bindSampler(String name, @Nullable GpuTextureView texture) {
+        if (texture == null) {
             this.samplers.remove(name);
         } else {
-            this.samplers.put(name, textureView);
+            this.samplers.put(name, texture);
         }
 
         this.dirtyUniforms.add(name);
@@ -153,12 +153,12 @@ public class GlRenderPass implements RenderPass {
     }
 
     @Override
-    public void drawIndexed(int firstVertex, int firstIndex, int indexCount, int instanceCount) {
+    public void drawIndexed(int firstIndex, int index, int indexCount, int primCount) {
         if (this.closed) {
             throw new IllegalStateException("Can't use a closed render pass");
         }
 
-        this.encoder.executeDraw(this, firstVertex, firstIndex, indexCount, this.indexType, instanceCount);
+        this.encoder.executeDraw(this, firstIndex, index, indexCount, this.indexType, primCount);
     }
 
     @Override
@@ -166,23 +166,23 @@ public class GlRenderPass implements RenderPass {
         Collection<RenderPass.Draw<T>> draws,
         @Nullable GpuBuffer indexBuffer,
         @Nullable VertexFormat.IndexType indexType,
-        Collection<String> dynamicUniforms,
+        Collection<String> uniformNames,
         T userData
     ) {
         if (this.closed) {
             throw new IllegalStateException("Can't use a closed render pass");
         }
 
-        this.encoder.executeDrawMultiple(this, draws, indexBuffer, indexType, dynamicUniforms, userData);
+        this.encoder.executeDrawMultiple(this, draws, indexBuffer, indexType, uniformNames, userData);
     }
 
     @Override
-    public void draw(int firstVertex, int vertexCount) {
+    public void draw(int firstIndex, int indexCount) {
         if (this.closed) {
             throw new IllegalStateException("Can't use a closed render pass");
         }
 
-        this.encoder.executeDraw(this, firstVertex, 0, vertexCount, null, 1);
+        this.encoder.executeDraw(this, firstIndex, 0, indexCount, null, 1);
     }
 
     @Override

@@ -35,8 +35,8 @@ public class WallTorchBlock extends TorchBlock {
         return CODEC;
     }
 
-    protected WallTorchBlock(SimpleParticleType simpleParticleType, BlockBehaviour.Properties properties) {
-        super(simpleParticleType, properties);
+    protected WallTorchBlock(SimpleParticleType flameParticle, BlockBehaviour.Properties properties) {
+        super(flameParticle, properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
 
@@ -95,6 +95,9 @@ public class WallTorchBlock extends TorchBlock {
         return direction.getOpposite() == state.getValue(FACING) && !state.canSurvive(level, pos) ? Blocks.AIR.defaultBlockState() : state;
     }
 
+    /**
+     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
+     */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         Direction direction = state.getValue(FACING);
@@ -108,11 +111,17 @@ public class WallTorchBlock extends TorchBlock {
         level.addParticle(this.flameParticle, d + 0.27 * direction2.getStepX(), e + 0.22, f + 0.27 * direction2.getStepZ(), 0.0, 0.0, 0.0);
     }
 
+    /**
+     * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
+     */
     @Override
     protected BlockState rotate(BlockState state, Rotation rotation) {
         return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
+    /**
+     * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
+     */
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
         return state.rotate(mirror.getRotation(state.getValue(FACING)));

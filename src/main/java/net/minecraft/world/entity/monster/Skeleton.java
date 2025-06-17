@@ -46,6 +46,9 @@ public class Skeleton extends AbstractSkeleton {
         return this.isFreezeConverting();
     }
 
+    /**
+     * Called to update the entity's position/logic.
+     */
     @Override
     public void tick() {
         if (!this.level().isClientSide && this.isAlive() && !this.isNoAi()) {
@@ -71,15 +74,15 @@ public class Skeleton extends AbstractSkeleton {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putInt("StrayConversionTime", this.isFreezeConverting() ? this.conversionTime : -1);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("StrayConversionTime", this.isFreezeConverting() ? this.conversionTime : -1);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        int i = valueInput.getIntOr("StrayConversionTime", -1);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        int i = input.getIntOr("StrayConversionTime", -1);
         if (i != -1) {
             this.startFreezeConversion(i);
         } else {

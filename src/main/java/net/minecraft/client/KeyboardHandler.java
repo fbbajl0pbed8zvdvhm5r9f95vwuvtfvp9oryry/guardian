@@ -120,32 +120,32 @@ public class KeyboardHandler {
         }
     }
 
-    private void showDebugChat(Component component) {
-        this.minecraft.gui.getChat().addMessage(component);
-        this.minecraft.getNarrator().saySystemQueued(component);
+    private void showDebugChat(Component message) {
+        this.minecraft.gui.getChat().addMessage(message);
+        this.minecraft.getNarrator().saySystemQueued(message);
     }
 
-    private static Component decorateDebugComponent(ChatFormatting chatFormatting, Component component) {
+    private static Component decorateDebugComponent(ChatFormatting formatting, Component component) {
         return Component.empty()
-            .append(Component.translatable("debug.prefix").withStyle(chatFormatting, ChatFormatting.BOLD))
+            .append(Component.translatable("debug.prefix").withStyle(formatting, ChatFormatting.BOLD))
             .append(CommonComponents.SPACE)
             .append(component);
     }
 
-    private void debugWarningComponent(Component component) {
-        this.showDebugChat(decorateDebugComponent(ChatFormatting.RED, component));
+    private void debugWarningComponent(Component message) {
+        this.showDebugChat(decorateDebugComponent(ChatFormatting.RED, message));
     }
 
     private void debugFeedbackComponent(Component message) {
         this.showDebugChat(decorateDebugComponent(ChatFormatting.YELLOW, message));
     }
 
-    private void debugFeedbackTranslated(String string) {
-        this.debugFeedbackComponent(Component.translatable(string));
+    private void debugFeedbackTranslated(String message) {
+        this.debugFeedbackComponent(Component.translatable(message));
     }
 
-    private void debugFeedbackFormatted(String string, Object... objects) {
-        this.debugFeedbackComponent(Component.literal(MessageFormat.format(string, objects)));
+    private void debugFeedbackFormatted(String message, Object... args) {
+        this.debugFeedbackComponent(Component.literal(MessageFormat.format(message, args)));
     }
 
     private boolean handleDebugKeys(int key) {

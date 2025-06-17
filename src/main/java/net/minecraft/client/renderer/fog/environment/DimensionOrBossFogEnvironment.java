@@ -13,9 +13,9 @@ import net.minecraft.world.level.material.FogType;
 @Environment(EnvType.CLIENT)
 public class DimensionOrBossFogEnvironment extends AirBasedFogEnvironment {
     @Override
-    public void setupFog(FogData fogData, Entity entity, BlockPos blockPos, ClientLevel clientLevel, float f, DeltaTracker deltaTracker) {
-        fogData.environmentalStart = f * 0.05F;
-        fogData.environmentalEnd = Math.min(f, 192.0F) * 0.5F;
+    public void setupFog(FogData fogData, Entity entity, BlockPos pos, ClientLevel level, float renderDistance, DeltaTracker deltaTracker) {
+        fogData.environmentalStart = renderDistance * 0.05F;
+        fogData.environmentalEnd = Math.min(renderDistance, 192.0F) * 0.5F;
         fogData.skyEnd = fogData.environmentalEnd;
         fogData.cloudEnd = fogData.environmentalEnd;
     }

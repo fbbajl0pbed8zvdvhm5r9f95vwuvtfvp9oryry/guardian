@@ -98,8 +98,8 @@ public class RealmsWorldOptions extends ValueObject implements ReflectionBasedSe
         this.empty = empty;
     }
 
-    public static RealmsWorldOptions parse(GuardedSerializer guardedSerializer, String string) {
-        RealmsWorldOptions realmsWorldOptions = guardedSerializer.fromJson(string, RealmsWorldOptions.class);
+    public static RealmsWorldOptions parse(GuardedSerializer serializer, String json) {
+        RealmsWorldOptions realmsWorldOptions = serializer.fromJson(json, RealmsWorldOptions.class);
         if (realmsWorldOptions == null) {
             return createDefaults();
         }
@@ -108,17 +108,17 @@ public class RealmsWorldOptions extends ValueObject implements ReflectionBasedSe
         return realmsWorldOptions;
     }
 
-    private static void finalize(RealmsWorldOptions realmsWorldOptions) {
-        if (realmsWorldOptions.slotName == null) {
-            realmsWorldOptions.slotName = "";
+    private static void finalize(RealmsWorldOptions options) {
+        if (options.slotName == null) {
+            options.slotName = "";
         }
 
-        if (realmsWorldOptions.version == null) {
-            realmsWorldOptions.version = "";
+        if (options.version == null) {
+            options.version = "";
         }
 
-        if (realmsWorldOptions.compatibility == null) {
-            realmsWorldOptions.compatibility = RealmsServer.Compatibility.UNVERIFIABLE;
+        if (options.compatibility == null) {
+            options.compatibility = RealmsServer.Compatibility.UNVERIFIABLE;
         }
     }
 

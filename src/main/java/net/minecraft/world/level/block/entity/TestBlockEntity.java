@@ -30,17 +30,17 @@ public class TestBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        valueOutput.store("mode", TestBlockMode.CODEC, this.mode);
-        valueOutput.putString("message", this.message);
-        valueOutput.putBoolean("powered", this.powered);
+    protected void saveAdditional(ValueOutput output) {
+        output.store("mode", TestBlockMode.CODEC, this.mode);
+        output.putString("message", this.message);
+        output.putBoolean("powered", this.powered);
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        this.mode = valueInput.read("mode", TestBlockMode.CODEC).orElse(TestBlockMode.FAIL);
-        this.message = valueInput.getStringOr("message", "");
-        this.powered = valueInput.getBooleanOr("powered", false);
+    protected void loadAdditional(ValueInput input) {
+        this.mode = input.read("mode", TestBlockMode.CODEC).orElse(TestBlockMode.FAIL);
+        this.message = input.getStringOr("message", "");
+        this.powered = input.getBooleanOr("powered", false);
     }
 
     private void updateBlockState() {

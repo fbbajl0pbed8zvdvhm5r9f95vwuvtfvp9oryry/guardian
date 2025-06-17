@@ -212,6 +212,9 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
         return SoundEvents.ALLAY_DEATH;
     }
 
+    /**
+     * Returns the volume for the sounds this mob makes.
+     */
     @Override
     protected float getSoundVolume() {
         return 0.4F;
@@ -229,6 +232,9 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
         super.customServerAiStep(level);
     }
 
+    /**
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     */
     @Override
     public void aiStep() {
         super.aiStep();
@@ -244,6 +250,9 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
         this.updateDuplicationCooldown();
     }
 
+    /**
+     * Called to update the entity's position/logic.
+     */
     @Override
     public void tick() {
         super.tick();
@@ -450,19 +459,19 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        this.writeInventoryToTag(valueOutput);
-        valueOutput.store("listener", VibrationSystem.Data.CODEC, this.vibrationData);
-        valueOutput.putLong("DuplicationCooldown", this.duplicationCooldown);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        this.writeInventoryToTag(output);
+        output.store("listener", VibrationSystem.Data.CODEC, this.vibrationData);
+        output.putLong("DuplicationCooldown", this.duplicationCooldown);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.readInventoryFromTag(valueInput);
-        this.vibrationData = valueInput.read("listener", VibrationSystem.Data.CODEC).orElseGet(VibrationSystem.Data::new);
-        this.setDuplicationCooldown(valueInput.getIntOr("DuplicationCooldown", 0));
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.readInventoryFromTag(input);
+        this.vibrationData = input.read("listener", VibrationSystem.Data.CODEC).orElseGet(VibrationSystem.Data::new);
+        this.setDuplicationCooldown(input.getIntOr("DuplicationCooldown", 0));
     }
 
     @Override
@@ -509,6 +518,9 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
         return new Vec3(0.0, this.getEyeHeight() * 0.6, this.getBbWidth() * 0.1);
     }
 
+    /**
+     * Handler for {@link World#setEntityState}
+     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 18) {
@@ -546,11 +558,17 @@ public class Allay extends PathfinderMob implements InventoryCarrier, VibrationS
             this.listenerRadius = listenerRadius;
         }
 
+        /**
+         * Gets the position of the listener itself.
+         */
         @Override
         public PositionSource getListenerSource() {
             return this.listenerSource;
         }
 
+        /**
+         * Gets the listening radius of the listener. Events within this radius will notify the listener when broadcasted.
+         */
         @Override
         public int getListenerRadius() {
             return this.listenerRadius;

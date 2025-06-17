@@ -34,6 +34,9 @@ public class TracyZoneFiller implements ProfilerFiller {
         }
     }
 
+    /**
+     * Start section
+     */
     @Override
     public void push(String name) {
         String string = "";
@@ -64,6 +67,9 @@ public class TracyZoneFiller implements ProfilerFiller {
         this.push(nameSupplier.get());
     }
 
+    /**
+     * End section
+     */
     @Override
     public void pop() {
         if (this.activeZones.isEmpty()) {

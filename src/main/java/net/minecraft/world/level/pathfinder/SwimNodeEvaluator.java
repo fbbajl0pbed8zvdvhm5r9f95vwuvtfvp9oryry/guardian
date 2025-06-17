@@ -28,6 +28,9 @@ public class SwimNodeEvaluator extends NodeEvaluator {
         this.pathTypesByPosCache.clear();
     }
 
+    /**
+     * This method is called when all nodes have been processed and PathEntity is created.
+     */
     @Override
     public void done() {
         super.done();

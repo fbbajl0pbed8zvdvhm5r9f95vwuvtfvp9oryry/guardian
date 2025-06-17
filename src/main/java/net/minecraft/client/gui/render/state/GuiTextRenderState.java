@@ -27,24 +27,24 @@ public final class GuiTextRenderState implements ScreenArea {
 
     public GuiTextRenderState(
         Font font,
-        FormattedCharSequence formattedCharSequence,
-        Matrix3x2f matrix3x2f,
-        int i,
-        int j,
-        int k,
-        int l,
-        boolean bl,
-        @Nullable ScreenRectangle screenRectangle
+        FormattedCharSequence text,
+        Matrix3x2f pose,
+        int x,
+        int y,
+        int color,
+        int backgroundColor,
+        boolean dropShadow,
+        @Nullable ScreenRectangle scissor
     ) {
         this.font = font;
-        this.text = formattedCharSequence;
-        this.pose = matrix3x2f;
-        this.x = i;
-        this.y = j;
-        this.color = k;
-        this.backgroundColor = l;
-        this.dropShadow = bl;
-        this.scissor = screenRectangle;
+        this.text = text;
+        this.pose = pose;
+        this.x = x;
+        this.y = y;
+        this.color = color;
+        this.backgroundColor = backgroundColor;
+        this.dropShadow = dropShadow;
+        this.scissor = scissor;
     }
 
     public Font.PreparedText ensurePrepared() {

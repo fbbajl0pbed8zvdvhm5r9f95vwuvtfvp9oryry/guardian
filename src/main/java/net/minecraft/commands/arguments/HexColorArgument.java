@@ -29,12 +29,12 @@ public class HexColorArgument implements ArgumentType<Integer> {
         return new HexColorArgument();
     }
 
-    public static Integer getHexColor(CommandContext<CommandSourceStack> commandContext, String string) {
-        return commandContext.getArgument(string, Integer.class);
+    public static Integer getHexColor(CommandContext<CommandSourceStack> context, String argument) {
+        return context.getArgument(argument, Integer.class);
     }
 
-    public Integer parse(StringReader stringReader) throws CommandSyntaxException {
-        String string = stringReader.readUnquotedString();
+    public Integer parse(StringReader reader) throws CommandSyntaxException {
+        String string = reader.readUnquotedString();
 
         return switch (string.length()) {
             case 3 -> ARGB.color(
@@ -45,13 +45,13 @@ public class HexColorArgument implements ArgumentType<Integer> {
             case 6 -> ARGB.color(
                 Integer.valueOf(string.substring(0, 2), 16), Integer.valueOf(string.substring(2, 4), 16), Integer.valueOf(string.substring(4, 6), 16)
             );
-            default -> throw ERROR_INVALID_HEX.createWithContext(stringReader, string);
+            default -> throw ERROR_INVALID_HEX.createWithContext(reader, string);
         };
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        return SharedSuggestionProvider.suggest(EXAMPLES, suggestionsBuilder);
+    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
+        return SharedSuggestionProvider.suggest(EXAMPLES, builder);
     }
 
     @Override

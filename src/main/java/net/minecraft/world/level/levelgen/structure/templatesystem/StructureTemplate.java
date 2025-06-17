@@ -92,44 +92,44 @@ public class StructureTemplate {
         return this.author;
     }
 
-    public void fillFromWorld(Level level, BlockPos blockPos, Vec3i vec3i, boolean bl, List<Block> list) {
-        if (vec3i.getX() >= 1 && vec3i.getY() >= 1 && vec3i.getZ() >= 1) {
-            BlockPos blockPos2 = blockPos.offset(vec3i).offset(-1, -1, -1);
+    public void fillFromWorld(Level level, BlockPos pos, Vec3i size, boolean includeEntities, List<Block> ignoredBlocks) {
+        if (size.getX() >= 1 && size.getY() >= 1 && size.getZ() >= 1) {
+            BlockPos blockPos = pos.offset(size).offset(-1, -1, -1);
+            List<StructureTemplate.StructureBlockInfo> list = Lists.newArrayList();
             List<StructureTemplate.StructureBlockInfo> list2 = Lists.newArrayList();
             List<StructureTemplate.StructureBlockInfo> list3 = Lists.newArrayList();
-            List<StructureTemplate.StructureBlockInfo> list4 = Lists.newArrayList();
+            BlockPos blockPos2 = new BlockPos(
+                Math.min(pos.getX(), blockPos.getX()), Math.min(pos.getY(), blockPos.getY()), Math.min(pos.getZ(), blockPos.getZ())
+            );
             BlockPos blockPos3 = new BlockPos(
-                Math.min(blockPos.getX(), blockPos2.getX()), Math.min(blockPos.getY(), blockPos2.getY()), Math.min(blockPos.getZ(), blockPos2.getZ())
+                Math.max(pos.getX(), blockPos.getX()), Math.max(pos.getY(), blockPos.getY()), Math.max(pos.getZ(), blockPos.getZ())
             );
-            BlockPos blockPos4 = new BlockPos(
-                Math.max(blockPos.getX(), blockPos2.getX()), Math.max(blockPos.getY(), blockPos2.getY()), Math.max(blockPos.getZ(), blockPos2.getZ())
-            );
-            this.size = vec3i;
+            this.size = size;
 
             try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(LOGGER)) {
-                for (BlockPos blockPos5 : BlockPos.betweenClosed(blockPos3, blockPos4)) {
-                    BlockPos blockPos6 = blockPos5.subtract(blockPos3);
-                    BlockState blockState = level.getBlockState(blockPos5);
-                    if (!list.stream().anyMatch(blockState::is)) {
-                        BlockEntity blockEntity = level.getBlockEntity(blockPos5);
+                for (BlockPos blockPos4 : BlockPos.betweenClosed(blockPos2, blockPos3)) {
+                    BlockPos blockPos5 = blockPos4.subtract(blockPos2);
+                    BlockState blockState = level.getBlockState(blockPos4);
+                    if (!ignoredBlocks.stream().anyMatch(blockState::is)) {
+                        BlockEntity blockEntity = level.getBlockEntity(blockPos4);
                         StructureTemplate.StructureBlockInfo structureBlockInfo;
                         if (blockEntity != null) {
                             TagValueOutput tagValueOutput = TagValueOutput.createWithContext(scopedCollector, level.registryAccess());
                             blockEntity.saveWithId(tagValueOutput);
-                            structureBlockInfo = new StructureTemplate.StructureBlockInfo(blockPos6, blockState, tagValueOutput.buildResult());
+                            structureBlockInfo = new StructureTemplate.StructureBlockInfo(blockPos5, blockState, tagValueOutput.buildResult());
                         } else {
-                            structureBlockInfo = new StructureTemplate.StructureBlockInfo(blockPos6, blockState, null);
+                            structureBlockInfo = new StructureTemplate.StructureBlockInfo(blockPos5, blockState, null);
                         }
 
-                        addToLists(structureBlockInfo, list2, list3, list4);
+                        addToLists(structureBlockInfo, list, list2, list3);
                     }
                 }
 
-                List<StructureTemplate.StructureBlockInfo> list5 = buildInfoList(list2, list3, list4);
+                List<StructureTemplate.StructureBlockInfo> list4 = buildInfoList(list, list2, list3);
                 this.palettes.clear();
-                this.palettes.add(new StructureTemplate.Palette(list5));
-                if (bl) {
-                    this.fillEntityList(level, blockPos3, blockPos4, scopedCollector);
+                this.palettes.add(new StructureTemplate.Palette(list4));
+                if (includeEntities) {
+                    this.fillEntityList(level, blockPos2, blockPos3, scopedCollector);
                 } else {
                     this.entityInfoList.clear();
                 }
@@ -172,22 +172,22 @@ public class StructureTemplate {
         return list;
     }
 
-    private void fillEntityList(Level level, BlockPos blockPos, BlockPos blockPos2, ProblemReporter problemReporter) {
-        List<Entity> list = level.getEntitiesOfClass(Entity.class, AABB.encapsulatingFullBlocks(blockPos, blockPos2), entityx -> !(entityx instanceof Player));
+    private void fillEntityList(Level level, BlockPos pos1, BlockPos pos2, ProblemReporter problemReporter) {
+        List<Entity> list = level.getEntitiesOfClass(Entity.class, AABB.encapsulatingFullBlocks(pos1, pos2), entityx -> !(entityx instanceof Player));
         this.entityInfoList.clear();
 
         for (Entity entity : list) {
-            Vec3 vec3 = new Vec3(entity.getX() - blockPos.getX(), entity.getY() - blockPos.getY(), entity.getZ() - blockPos.getZ());
+            Vec3 vec3 = new Vec3(entity.getX() - pos1.getX(), entity.getY() - pos1.getY(), entity.getZ() - pos1.getZ());
             TagValueOutput tagValueOutput = TagValueOutput.createWithContext(problemReporter.forChild(entity.problemPath()), entity.registryAccess());
             entity.save(tagValueOutput);
-            BlockPos blockPos3;
+            BlockPos blockPos;
             if (entity instanceof Painting painting) {
-                blockPos3 = painting.getPos().subtract(blockPos);
+                blockPos = painting.getPos().subtract(pos1);
             } else {
-                blockPos3 = BlockPos.containing(vec3);
+                blockPos = BlockPos.containing(vec3);
             }
 
-            this.entityInfoList.add(new StructureTemplate.StructureEntityInfo(vec3, blockPos3, tagValueOutput.buildResult().copy()));
+            this.entityInfoList.add(new StructureTemplate.StructureEntityInfo(vec3, blockPos, tagValueOutput.buildResult().copy()));
         }
     }
 
@@ -466,59 +466,44 @@ public class StructureTemplate {
     }
 
     private void placeEntities(
-        ServerLevelAccessor serverLevelAccessor,
-        BlockPos blockPos,
+        ServerLevelAccessor level,
+        BlockPos pos,
         Mirror mirror,
         Rotation rotation,
-        BlockPos blockPos2,
+        BlockPos offset,
         @Nullable BoundingBox boundingBox,
-        boolean bl,
+        boolean finalize,
         ProblemReporter problemReporter
     ) {
         for (StructureTemplate.StructureEntityInfo structureEntityInfo : this.entityInfoList) {
-            BlockPos blockPos3 = transform(structureEntityInfo.blockPos, mirror, rotation, blockPos2).offset(blockPos);
-            if (boundingBox == null || boundingBox.isInside(blockPos3)) {
+            BlockPos blockPos = transform(structureEntityInfo.blockPos, mirror, rotation, offset).offset(pos);
+            if (boundingBox == null || boundingBox.isInside(blockPos)) {
                 CompoundTag compoundTag = structureEntityInfo.nbt.copy();
-                Vec3 vec3 = transform(structureEntityInfo.pos, mirror, rotation, blockPos2);
-                Vec3 vec32 = vec3.add(blockPos.getX(), blockPos.getY(), blockPos.getZ());
+                Vec3 vec3 = transform(structureEntityInfo.pos, mirror, rotation, offset);
+                Vec3 vec32 = vec3.add(pos.getX(), pos.getY(), pos.getZ());
                 ListTag listTag = new ListTag();
                 listTag.add(DoubleTag.valueOf(vec32.x));
                 listTag.add(DoubleTag.valueOf(vec32.y));
                 listTag.add(DoubleTag.valueOf(vec32.z));
                 compoundTag.put("Pos", listTag);
                 compoundTag.remove("UUID");
-                createEntityIgnoreException(problemReporter, serverLevelAccessor, compoundTag)
-                    .ifPresent(
-                        entity -> {
-                            float f = entity.rotate(rotation);
-                            f += entity.mirror(mirror) - entity.getYRot();
-                            entity.snapTo(vec32.x, vec32.y, vec32.z, f, entity.getXRot());
-                            if (bl && entity instanceof Mob) {
-                                ((Mob)entity)
-                                    .finalizeSpawn(
-                                        serverLevelAccessor,
-                                        serverLevelAccessor.getCurrentDifficultyAt(BlockPos.containing(vec32)),
-                                        EntitySpawnReason.STRUCTURE,
-                                        null
-                                    );
-                            }
+                createEntityIgnoreException(problemReporter, level, compoundTag).ifPresent(entity -> {
+                    float f = entity.rotate(rotation);
+                    f += entity.mirror(mirror) - entity.getYRot();
+                    entity.snapTo(vec32.x, vec32.y, vec32.z, f, entity.getXRot());
+                    if (finalize && entity instanceof Mob) {
+                        ((Mob)entity).finalizeSpawn(level, level.getCurrentDifficultyAt(BlockPos.containing(vec32)), EntitySpawnReason.STRUCTURE, null);
+                    }
 
-                            serverLevelAccessor.addFreshEntityWithPassengers(entity);
-                        }
-                    );
+                    level.addFreshEntityWithPassengers(entity);
+                });
             }
         }
     }
 
-    private static Optional<Entity> createEntityIgnoreException(
-        ProblemReporter problemReporter, ServerLevelAccessor serverLevelAccessor, CompoundTag compoundTag
-    ) {
+    private static Optional<Entity> createEntityIgnoreException(ProblemReporter problemReporter, ServerLevelAccessor level, CompoundTag tag) {
         try {
-            return EntityType.create(
-                TagValueInput.create(problemReporter, serverLevelAccessor.registryAccess(), compoundTag),
-                serverLevelAccessor.getLevel(),
-                EntitySpawnReason.STRUCTURE
-            );
+            return EntityType.create(TagValueInput.create(problemReporter, level.registryAccess(), tag), level.getLevel(), EntitySpawnReason.STRUCTURE);
         } catch (Exception exception) {
             return Optional.empty();
         }

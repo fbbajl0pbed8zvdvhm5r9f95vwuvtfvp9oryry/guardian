@@ -26,11 +26,11 @@ public class TabManager {
         this(addWidget, removeWidget, tab -> {}, tab -> {});
     }
 
-    public TabManager(Consumer<AbstractWidget> consumer, Consumer<AbstractWidget> consumer2, Consumer<Tab> consumer3, Consumer<Tab> consumer4) {
-        this.addWidget = consumer;
-        this.removeWidget = consumer2;
-        this.onSelected = consumer3;
-        this.onDeselected = consumer4;
+    public TabManager(Consumer<AbstractWidget> addWidget, Consumer<AbstractWidget> removeWidget, Consumer<Tab> onSelected, Consumer<Tab> onDeselected) {
+        this.addWidget = addWidget;
+        this.removeWidget = removeWidget;
+        this.onSelected = onSelected;
+        this.onDeselected = onDeselected;
     }
 
     public void setTabArea(ScreenRectangle tabArea) {

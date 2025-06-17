@@ -326,13 +326,13 @@ public class ItemCommands {
         }
     }
 
-    private static int modifyEntityItem(CommandSourceStack source, Collection<? extends Entity> targets, int sourceSlot, Holder<LootItemFunction> modifer) throws CommandSyntaxException {
+    private static int modifyEntityItem(CommandSourceStack source, Collection<? extends Entity> targets, int sourceSlot, Holder<LootItemFunction> modifier) throws CommandSyntaxException {
         Map<Entity, ItemStack> map = Maps.newHashMapWithExpectedSize(targets.size());
 
         for (Entity entity : targets) {
             SlotAccess slotAccess = entity.getSlot(sourceSlot);
             if (slotAccess != SlotAccess.NULL) {
-                ItemStack itemStack = applyModifier(source, modifer, slotAccess.get().copy());
+                ItemStack itemStack = applyModifier(source, modifier, slotAccess.get().copy());
                 if (slotAccess.set(itemStack)) {
                     map.put(entity, itemStack);
                     if (entity instanceof ServerPlayer) {

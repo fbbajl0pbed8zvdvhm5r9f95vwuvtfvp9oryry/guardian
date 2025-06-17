@@ -14,8 +14,8 @@ public class DragonDeathPhase extends AbstractDragonPhaseInstance {
     private Vec3 targetLocation;
     private int time;
 
-    public DragonDeathPhase(EnderDragon enderDragon) {
-        super(enderDragon);
+    public DragonDeathPhase(EnderDragon dragon) {
+        super(dragon);
     }
 
     /**

@@ -14,21 +14,21 @@ import net.minecraft.world.inventory.RecipeBookType;
 public final class RecipeBookSettings {
     public static final StreamCodec<FriendlyByteBuf, RecipeBookSettings> STREAM_CODEC = StreamCodec.composite(
         RecipeBookSettings.TypeSettings.STREAM_CODEC,
-        recipeBookSettings -> recipeBookSettings.crafting,
+        settings -> settings.crafting,
         RecipeBookSettings.TypeSettings.STREAM_CODEC,
-        recipeBookSettings -> recipeBookSettings.furnace,
+        settings -> settings.furnace,
         RecipeBookSettings.TypeSettings.STREAM_CODEC,
-        recipeBookSettings -> recipeBookSettings.blastFurnace,
+        settings -> settings.blastFurnace,
         RecipeBookSettings.TypeSettings.STREAM_CODEC,
-        recipeBookSettings -> recipeBookSettings.smoker,
+        settings -> settings.smoker,
         RecipeBookSettings::new
     );
     public static final MapCodec<RecipeBookSettings> MAP_CODEC = RecordCodecBuilder.mapCodec(
         instance -> instance.group(
-                RecipeBookSettings.TypeSettings.CRAFTING_MAP_CODEC.forGetter(recipeBookSettings -> recipeBookSettings.crafting),
-                RecipeBookSettings.TypeSettings.FURNACE_MAP_CODEC.forGetter(recipeBookSettings -> recipeBookSettings.furnace),
-                RecipeBookSettings.TypeSettings.BLAST_FURNACE_MAP_CODEC.forGetter(recipeBookSettings -> recipeBookSettings.blastFurnace),
-                RecipeBookSettings.TypeSettings.SMOKER_MAP_CODEC.forGetter(recipeBookSettings -> recipeBookSettings.smoker)
+                RecipeBookSettings.TypeSettings.CRAFTING_MAP_CODEC.forGetter(settings -> settings.crafting),
+                RecipeBookSettings.TypeSettings.FURNACE_MAP_CODEC.forGetter(settings -> settings.furnace),
+                RecipeBookSettings.TypeSettings.BLAST_FURNACE_MAP_CODEC.forGetter(settings -> settings.blastFurnace),
+                RecipeBookSettings.TypeSettings.SMOKER_MAP_CODEC.forGetter(settings -> settings.smoker)
             )
             .apply(instance, RecipeBookSettings::new)
     );
@@ -47,15 +47,15 @@ public final class RecipeBookSettings {
     }
 
     private RecipeBookSettings(
-        RecipeBookSettings.TypeSettings typeSettings,
-        RecipeBookSettings.TypeSettings typeSettings2,
-        RecipeBookSettings.TypeSettings typeSettings3,
-        RecipeBookSettings.TypeSettings typeSettings4
+        RecipeBookSettings.TypeSettings crafting,
+        RecipeBookSettings.TypeSettings furnace,
+        RecipeBookSettings.TypeSettings blastFurnace,
+        RecipeBookSettings.TypeSettings smoker
     ) {
-        this.crafting = typeSettings;
-        this.furnace = typeSettings2;
-        this.blastFurnace = typeSettings3;
-        this.smoker = typeSettings4;
+        this.crafting = crafting;
+        this.furnace = furnace;
+        this.blastFurnace = blastFurnace;
+        this.smoker = smoker;
     }
 
     @VisibleForTesting
@@ -89,7 +89,7 @@ public final class RecipeBookSettings {
     }
 
     public void setOpen(RecipeBookType bookType, boolean open) {
-        this.updateSettings(bookType, typeSettings -> typeSettings.setOpen(open));
+        this.updateSettings(bookType, settings -> settings.setOpen(open));
     }
 
     public boolean isFiltering(RecipeBookType bookType) {
@@ -97,7 +97,7 @@ public final class RecipeBookSettings {
     }
 
     public void setFiltering(RecipeBookType bookType, boolean filtering) {
-        this.updateSettings(bookType, typeSettings -> typeSettings.setFiltering(filtering));
+        this.updateSettings(bookType, settings -> settings.setFiltering(filtering));
     }
 
     public RecipeBookSettings copy() {
@@ -140,11 +140,11 @@ public final class RecipeBookSettings {
             return new RecipeBookSettings.TypeSettings(this.open, filtering);
         }
 
-        private static MapCodec<RecipeBookSettings.TypeSettings> codec(String string, String string2) {
+        private static MapCodec<RecipeBookSettings.TypeSettings> codec(String openKey, String filteringKey) {
             return RecordCodecBuilder.mapCodec(
                 instance -> instance.group(
-                        Codec.BOOL.optionalFieldOf(string, false).forGetter(RecipeBookSettings.TypeSettings::open),
-                        Codec.BOOL.optionalFieldOf(string2, false).forGetter(RecipeBookSettings.TypeSettings::filtering)
+                        Codec.BOOL.optionalFieldOf(openKey, false).forGetter(RecipeBookSettings.TypeSettings::open),
+                        Codec.BOOL.optionalFieldOf(filteringKey, false).forGetter(RecipeBookSettings.TypeSettings::filtering)
                     )
                     .apply(instance, RecipeBookSettings.TypeSettings::new)
             );

@@ -6,8 +6,8 @@ import com.mojang.realmsclient.client.RealmsClient;
 import com.mojang.realmsclient.dto.RealmsServer;
 import com.mojang.realmsclient.dto.Subscription;
 import com.mojang.realmsclient.exception.RealmsServiceException;
-import com.mojang.realmsclient.gui.screens.RealmsGenericErrorScreen;
 import com.mojang.realmsclient.gui.screens.RealmsPopups;
+import com.mojang.realmsclient.util.RealmsUtil;
 import java.text.DateFormat;
 import java.util.Calendar;
 import java.util.GregorianCalendar;
@@ -16,7 +16,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.ChatFormatting;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.Button;
@@ -61,13 +60,13 @@ class RealmsSubscriptionTab extends GridLayoutTab implements RealmsConfiguration
     @Nullable
     private Subscription.SubscriptionType type;
 
-    RealmsSubscriptionTab(RealmsConfigureWorldScreen realmsConfigureWorldScreen, Minecraft minecraft, RealmsServer realmsServer) {
+    RealmsSubscriptionTab(RealmsConfigureWorldScreen configurationScreen, Minecraft minecraft, RealmsServer serverData) {
         super(TITLE);
-        this.configurationScreen = realmsConfigureWorldScreen;
+        this.configurationScreen = configurationScreen;
         this.minecraft = minecraft;
-        this.serverData = realmsServer;
+        this.serverData = serverData;
         GridLayout.RowHelper rowHelper = this.layout.rowSpacing(6).createRowHelper(1);
-        Font font = realmsConfigureWorldScreen.getFont();
+        Font font = configurationScreen.getFont();
         rowHelper.addChild(new StringWidget(200, 9, SUBSCRIPTION_START_LABEL, font).alignLeft());
         this.startDateWidget = rowHelper.addChild(new StringWidget(200, 9, this.startDate, font).alignLeft());
         rowHelper.addChild(SpacerElement.height(2));
@@ -78,7 +77,7 @@ class RealmsSubscriptionTab extends GridLayoutTab implements RealmsConfiguration
             Button.builder(
                     Component.translatable("mco.configure.world.subscription.extend"),
                     button -> ConfirmLinkScreen.confirmLinkNow(
-                        realmsConfigureWorldScreen, CommonLinks.extendRealms(realmsServer.remoteSubscriptionId, minecraft.getUser().getProfileId())
+                        configurationScreen, CommonLinks.extendRealms(serverData.remoteSubscriptionId, minecraft.getUser().getProfileId())
                     )
                 )
                 .bounds(0, 0, 200, 20)
@@ -90,7 +89,7 @@ class RealmsSubscriptionTab extends GridLayoutTab implements RealmsConfiguration
                     Component.translatable("mco.configure.world.delete.button"),
                     button -> minecraft.setScreen(
                         RealmsPopups.warningPopupScreen(
-                            realmsConfigureWorldScreen, Component.translatable("mco.configure.world.delete.question.line1"), popupScreen -> this.deleteRealm()
+                            configurationScreen, Component.translatable("mco.configure.world.delete.question.line1"), popupScreen -> this.deleteRealm()
                         )
                     )
                 )
@@ -103,75 +102,62 @@ class RealmsSubscriptionTab extends GridLayoutTab implements RealmsConfiguration
         );
         this.subscriptionInfo.setMaxWidth(200);
         this.subscriptionInfo.setCentered(false);
-        this.updateData(realmsServer);
+        this.updateData(serverData);
     }
 
     private void deleteRealm() {
-        Util.nonCriticalIoPool()
-            .execute(
-                () -> {
-                    try {
-                        RealmsClient realmsClient = RealmsClient.getOrCreate();
-                        realmsClient.deleteRealm(this.serverData.id);
-                    } catch (RealmsServiceException realmsServiceException) {
-                        LOGGER.error("Couldn't delete world", realmsServiceException);
-                        this.minecraft
-                            .execute(
-                                () -> this.minecraft.setScreen(new RealmsGenericErrorScreen(realmsServiceException, this.configurationScreen.getLastScreen()))
-                            );
-                        return;
-                    }
-
-                    this.minecraft.execute(() -> this.minecraft.setScreen(this.configurationScreen.getLastScreen()));
-                }
-            );
+        RealmsUtil.runAsync(
+                realmsClient -> realmsClient.deleteRealm(this.serverData.id),
+                RealmsUtil.openScreenAndLogOnFailure(this.configurationScreen::createErrorScreen, "Couldn't delete world")
+            )
+            .thenRunAsync(() -> this.minecraft.setScreen(this.configurationScreen.getLastScreen()), this.minecraft);
         this.minecraft.setScreen(this.configurationScreen);
     }
 
-    private void getSubscription(long l) {
+    private void getSubscription(long serverId) {
         RealmsClient realmsClient = RealmsClient.getOrCreate();
 
         try {
-            Subscription subscription = realmsClient.subscriptionFor(l);
+            Subscription subscription = realmsClient.subscriptionFor(serverId);
             this.daysLeft = this.daysLeftPresentation(subscription.daysLeft);
             this.startDate = localPresentation(subscription.startDate);
             this.type = subscription.type;
         } catch (RealmsServiceException realmsServiceException) {
             LOGGER.error("Couldn't get subscription", realmsServiceException);
-            this.minecraft.setScreen(new RealmsGenericErrorScreen(realmsServiceException, this.configurationScreen.getLastScreen()));
+            this.minecraft.setScreen(this.configurationScreen.createErrorScreen(realmsServiceException));
         }
     }
 
-    private static Component localPresentation(long l) {
+    private static Component localPresentation(long time) {
         Calendar calendar = new GregorianCalendar(TimeZone.getDefault());
-        calendar.setTimeInMillis(l);
+        calendar.setTimeInMillis(time);
         return Component.literal(DateFormat.getDateTimeInstance().format(calendar.getTime())).withStyle(ChatFormatting.GRAY);
     }
 
-    private Component daysLeftPresentation(int i) {
-        if (i < 0 && this.serverData.expired) {
+    private Component daysLeftPresentation(int daysLeft) {
+        if (daysLeft < 0 && this.serverData.expired) {
             return SUBSCRIPTION_EXPIRED_TEXT;
-        } else if (i <= 1) {
+        } else if (daysLeft <= 1) {
             return SUBSCRIPTION_LESS_THAN_A_DAY_TEXT;
         } else {
-            int j = i / 30;
-            int k = i % 30;
-            boolean bl = j > 0;
-            boolean bl2 = k > 0;
+            int i = daysLeft / 30;
+            int j = daysLeft % 30;
+            boolean bl = i > 0;
+            boolean bl2 = j > 0;
             if (bl && bl2) {
-                return Component.translatable("mco.configure.world.subscription.remaining.months.days", j, k).withStyle(ChatFormatting.GRAY);
+                return Component.translatable("mco.configure.world.subscription.remaining.months.days", i, j).withStyle(ChatFormatting.GRAY);
             } else if (bl) {
-                return Component.translatable("mco.configure.world.subscription.remaining.months", j).withStyle(ChatFormatting.GRAY);
+                return Component.translatable("mco.configure.world.subscription.remaining.months", i).withStyle(ChatFormatting.GRAY);
             } else {
-                return bl2 ? Component.translatable("mco.configure.world.subscription.remaining.days", k).withStyle(ChatFormatting.GRAY) : Component.empty();
+                return bl2 ? Component.translatable("mco.configure.world.subscription.remaining.days", j).withStyle(ChatFormatting.GRAY) : Component.empty();
             }
         }
     }
 
     @Override
-    public void updateData(RealmsServer realmsServer) {
-        this.serverData = realmsServer;
-        this.getSubscription(realmsServer.id);
+    public void updateData(RealmsServer server) {
+        this.serverData = server;
+        this.getSubscription(server.id);
         this.startDateWidget.setMessage(this.startDate);
         if (this.type == Subscription.SubscriptionType.NORMAL) {
             this.daysLeftLabelWidget.setMessage(TIME_LEFT_LABEL);
@@ -180,10 +166,10 @@ class RealmsSubscriptionTab extends GridLayoutTab implements RealmsConfiguration
         }
 
         this.daysLeftWidget.setMessage(this.daysLeft);
-        boolean bl = RealmsMainScreen.isSnapshot() && realmsServer.parentWorldName != null;
-        this.deleteButton.active = realmsServer.expired;
+        boolean bl = RealmsMainScreen.isSnapshot() && server.parentWorldName != null;
+        this.deleteButton.active = server.expired;
         if (bl) {
-            this.subscriptionInfo.setMessage(Component.translatable("mco.snapshot.subscription.info", realmsServer.parentWorldName));
+            this.subscriptionInfo.setMessage(Component.translatable("mco.snapshot.subscription.info", server.parentWorldName));
         } else {
             this.subscriptionInfo.setMessage(RECURRING_INFO);
         }

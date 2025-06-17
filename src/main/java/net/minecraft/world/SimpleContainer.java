@@ -239,19 +239,19 @@ public class SimpleContainer implements Container, StackedContentsCompatible {
         }
     }
 
-    public void fromItemList(ValueInput.TypedInputList<ItemStack> typedInputList) {
+    public void fromItemList(ValueInput.TypedInputList<ItemStack> input) {
         this.clearContent();
 
-        for (ItemStack itemStack : typedInputList) {
+        for (ItemStack itemStack : input) {
             this.addItem(itemStack);
         }
     }
 
-    public void storeAsItemList(ValueOutput.TypedOutputList<ItemStack> typedOutputList) {
+    public void storeAsItemList(ValueOutput.TypedOutputList<ItemStack> output) {
         for (int i = 0; i < this.getContainerSize(); i++) {
             ItemStack itemStack = this.getItem(i);
             if (!itemStack.isEmpty()) {
-                typedOutputList.add(itemStack);
+                output.add(itemStack);
             }
         }
     }

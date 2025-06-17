@@ -211,6 +211,14 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
         }
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
@@ -287,6 +295,15 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
             }
         }
 
+        /**
+         * Called when a mouse button is clicked within the GUI element.
+         * <p>
+         * @return {@code true} if the event is consumed, {@code false} otherwise.
+         * 
+         * @param mouseX the X coordinate of the mouse.
+         * @param mouseY the Y coordinate of the mouse.
+         * @param button the button that was clicked.
+         */
         @Override
         public boolean mouseClicked(double mouseX, double mouseY, int button) {
             RealmsSelectWorldTemplateScreen.this.selectedTemplate = this.template;
@@ -389,9 +406,9 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
             }
         }
 
-        public void setSelected(@Nullable RealmsSelectWorldTemplateScreen.Entry entry) {
-            super.setSelected(entry);
-            RealmsSelectWorldTemplateScreen.this.selectedTemplate = entry == null ? null : entry.template;
+        public void setSelected(@Nullable RealmsSelectWorldTemplateScreen.Entry selected) {
+            super.setSelected(selected);
+            RealmsSelectWorldTemplateScreen.this.selectedTemplate = selected == null ? null : selected.template;
             RealmsSelectWorldTemplateScreen.this.updateButtonStates();
         }
 

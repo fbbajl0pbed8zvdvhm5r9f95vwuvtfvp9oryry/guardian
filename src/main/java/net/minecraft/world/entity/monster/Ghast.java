@@ -97,6 +97,9 @@ public class Ghast extends Mob implements Enemy {
     protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) {
     }
 
+    /**
+     * Returns {@code true} if this entity should move as if it were on a ladder (either because it's actually on a ladder, or for AI reasons)
+     */
     @Override
     public boolean onClimbable() {
         return false;
@@ -174,15 +177,15 @@ public class Ghast extends Mob implements Enemy {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putByte("ExplosionPower", (byte)this.explosionPower);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putByte("ExplosionPower", (byte)this.explosionPower);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.explosionPower = valueInput.getByteOr("ExplosionPower", (byte)1);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.explosionPower = input.getByteOr("ExplosionPower", (byte)1);
     }
 
     @Override
@@ -220,8 +223,8 @@ public class Ghast extends Mob implements Enemy {
     public static class GhastLookGoal extends Goal {
         private final Mob ghast;
 
-        public GhastLookGoal(Mob mob) {
-            this.ghast = mob;
+        public GhastLookGoal(Mob ghast) {
+            this.ghast = ghast;
             this.setFlags(EnumSet.of(Goal.Flag.LOOK));
         }
 
@@ -253,11 +256,11 @@ public class Ghast extends Mob implements Enemy {
         private final boolean careful;
         private final BooleanSupplier shouldBeStopped;
 
-        public GhastMoveControl(Mob mob, boolean bl, BooleanSupplier booleanSupplier) {
-            super(mob);
-            this.ghast = mob;
-            this.careful = bl;
-            this.shouldBeStopped = booleanSupplier;
+        public GhastMoveControl(Mob ghast, boolean careful, BooleanSupplier shouldBeStopped) {
+            super(ghast);
+            this.ghast = ghast;
+            this.careful = careful;
+            this.shouldBeStopped = shouldBeStopped;
         }
 
         @Override
@@ -283,9 +286,9 @@ public class Ghast extends Mob implements Enemy {
             }
         }
 
-        private boolean canReach(Vec3 vec3) {
+        private boolean canReach(Vec3 delta) {
             AABB aABB = this.ghast.getBoundingBox();
-            AABB aABB2 = aABB.move(vec3);
+            AABB aABB2 = aABB.move(delta);
             if (this.careful) {
                 for (BlockPos blockPos : BlockPos.betweenClosed(aABB2.inflate(1.0))) {
                     if (!this.blockTraversalPossible(this.ghast.level(), null, null, blockPos, false, false)) {
@@ -296,46 +299,46 @@ public class Ghast extends Mob implements Enemy {
 
             boolean bl = this.ghast.isInWater();
             boolean bl2 = this.ghast.isInLava();
-            Vec3 vec32 = this.ghast.position();
-            Vec3 vec33 = vec32.add(vec3);
+            Vec3 vec3 = this.ghast.position();
+            Vec3 vec32 = vec3.add(delta);
             return BlockGetter.forEachBlockIntersectedBetween(
+                vec3,
                 vec32,
-                vec33,
                 aABB2,
-                (blockPos, i) -> aABB.intersects(blockPos) ? true : this.blockTraversalPossible(this.ghast.level(), vec32, vec33, blockPos, bl, bl2)
+                (blockPos, i) -> aABB.intersects(blockPos) ? true : this.blockTraversalPossible(this.ghast.level(), vec3, vec32, blockPos, bl, bl2)
             );
         }
 
-        private boolean blockTraversalPossible(BlockGetter blockGetter, @Nullable Vec3 vec3, @Nullable Vec3 vec32, BlockPos blockPos, boolean bl, boolean bl2) {
-            BlockState blockState = blockGetter.getBlockState(blockPos);
+        private boolean blockTraversalPossible(BlockGetter level, @Nullable Vec3 from, @Nullable Vec3 to, BlockPos pos, boolean isInLava, boolean isInWater) {
+            BlockState blockState = level.getBlockState(pos);
             if (blockState.isAir()) {
                 return true;
             }
 
-            boolean bl3 = vec3 != null && vec32 != null;
-            boolean bl4 = bl3
-                ? !this.ghast.collidedWithShapeMovingFrom(vec3, vec32, blockState.getCollisionShape(blockGetter, blockPos).move(new Vec3(blockPos)).toAabbs())
-                : blockState.getCollisionShape(blockGetter, blockPos).isEmpty();
+            boolean bl = from != null && to != null;
+            boolean bl2 = bl
+                ? !this.ghast.collidedWithShapeMovingFrom(from, to, blockState.getCollisionShape(level, pos).move(new Vec3(pos)).toAabbs())
+                : blockState.getCollisionShape(level, pos).isEmpty();
             if (!this.careful) {
-                return bl4;
+                return bl2;
             }
 
             if (blockState.is(BlockTags.HAPPY_GHAST_AVOIDS)) {
                 return false;
             }
 
-            FluidState fluidState = blockGetter.getFluidState(blockPos);
-            if (!fluidState.isEmpty() && (!bl3 || this.ghast.collidedWithFluid(fluidState, blockPos, vec3, vec32))) {
+            FluidState fluidState = level.getFluidState(pos);
+            if (!fluidState.isEmpty() && (!bl || this.ghast.collidedWithFluid(fluidState, pos, from, to))) {
                 if (fluidState.is(FluidTags.WATER)) {
-                    return bl;
+                    return isInLava;
                 }
 
                 if (fluidState.is(FluidTags.LAVA)) {
-                    return bl2;
+                    return isInWater;
                 }
             }
 
-            return bl4;
+            return bl2;
         }
     }
 
@@ -421,13 +424,13 @@ public class Ghast extends Mob implements Enemy {
         private final Mob ghast;
         private final int distanceToBlocks;
 
-        public RandomFloatAroundGoal(Mob mob) {
-            this(mob, 0);
+        public RandomFloatAroundGoal(Mob ghast) {
+            this(ghast, 0);
         }
 
-        public RandomFloatAroundGoal(Mob mob, int i) {
-            this.ghast = mob;
-            this.distanceToBlocks = i;
+        public RandomFloatAroundGoal(Mob ghast, int distanceToBlocks) {
+            this.ghast = ghast;
+            this.distanceToBlocks = distanceToBlocks;
             this.setFlags(EnumSet.of(Goal.Flag.MOVE));
         }
 
@@ -465,15 +468,15 @@ public class Ghast extends Mob implements Enemy {
             this.ghast.getMoveControl().setWantedPosition(vec3.x(), vec3.y(), vec3.z(), 1.0);
         }
 
-        public static Vec3 getSuitableFlyToPosition(Mob mob, int i) {
+        public static Vec3 getSuitableFlyToPosition(Mob mob, int distanceToBlocks) {
             Level level = mob.level();
             RandomSource randomSource = mob.getRandom();
             Vec3 vec3 = mob.position();
             Vec3 vec32 = null;
 
-            for (int j = 0; j < 64; j++) {
+            for (int i = 0; i < 64; i++) {
                 vec32 = chooseRandomPositionWithRestriction(mob, vec3, randomSource);
-                if (vec32 != null && isGoodTarget(level, vec32, i)) {
+                if (vec32 != null && isGoodTarget(level, vec32, distanceToBlocks)) {
                     return vec32;
                 }
             }
@@ -483,27 +486,27 @@ public class Ghast extends Mob implements Enemy {
             }
 
             BlockPos blockPos = BlockPos.containing(vec32);
-            int k = level.getHeight(Heightmap.Types.MOTION_BLOCKING, blockPos.getX(), blockPos.getZ());
-            if (k < blockPos.getY() && k > level.getMinY()) {
+            int j = level.getHeight(Heightmap.Types.MOTION_BLOCKING, blockPos.getX(), blockPos.getZ());
+            if (j < blockPos.getY() && j > level.getMinY()) {
                 vec32 = new Vec3(vec32.x(), mob.getY() - Math.abs(mob.getY() - vec32.y()), vec32.z());
             }
 
             return vec32;
         }
 
-        private static boolean isGoodTarget(Level level, Vec3 vec3, int i) {
-            if (i <= 0) {
+        private static boolean isGoodTarget(Level level, Vec3 pos, int distanceToBlocks) {
+            if (distanceToBlocks <= 0) {
                 return true;
             }
 
-            BlockPos blockPos = BlockPos.containing(vec3);
+            BlockPos blockPos = BlockPos.containing(pos);
             if (!level.getBlockState(blockPos).isAir()) {
                 return false;
             }
 
             for (Direction direction : Direction.values()) {
-                for (int j = 1; j < i; j++) {
-                    BlockPos blockPos2 = blockPos.relative(direction, j);
+                for (int i = 1; i < distanceToBlocks; i++) {
+                    BlockPos blockPos2 = blockPos.relative(direction, i);
                     if (!level.getBlockState(blockPos2).isAir()) {
                         return true;
                     }
@@ -513,17 +516,17 @@ public class Ghast extends Mob implements Enemy {
             return false;
         }
 
-        private static Vec3 chooseRandomPosition(Vec3 vec3, RandomSource randomSource) {
-            double d = vec3.x() + (randomSource.nextFloat() * 2.0F - 1.0F) * 16.0F;
-            double e = vec3.y() + (randomSource.nextFloat() * 2.0F - 1.0F) * 16.0F;
-            double f = vec3.z() + (randomSource.nextFloat() * 2.0F - 1.0F) * 16.0F;
+        private static Vec3 chooseRandomPosition(Vec3 pos, RandomSource random) {
+            double d = pos.x() + (random.nextFloat() * 2.0F - 1.0F) * 16.0F;
+            double e = pos.y() + (random.nextFloat() * 2.0F - 1.0F) * 16.0F;
+            double f = pos.z() + (random.nextFloat() * 2.0F - 1.0F) * 16.0F;
             return new Vec3(d, e, f);
         }
 
         @Nullable
-        private static Vec3 chooseRandomPositionWithRestriction(Mob mob, Vec3 vec3, RandomSource randomSource) {
-            Vec3 vec32 = chooseRandomPosition(vec3, randomSource);
-            return mob.hasHome() && !mob.isWithinHome(vec32) ? null : vec32;
+        private static Vec3 chooseRandomPositionWithRestriction(Mob mob, Vec3 pos, RandomSource random) {
+            Vec3 vec3 = chooseRandomPosition(pos, random);
+            return mob.hasHome() && !mob.isWithinHome(vec3) ? null : vec3;
         }
     }
 }

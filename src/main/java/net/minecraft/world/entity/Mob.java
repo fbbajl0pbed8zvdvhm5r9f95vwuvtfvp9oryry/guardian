@@ -327,6 +327,9 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         }
     }
 
+    /**
+     * Handler for {@link World#setEntityState}
+     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 20) {
@@ -369,47 +372,47 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putBoolean("CanPickUpLoot", this.canPickUpLoot());
-        valueOutput.putBoolean("PersistenceRequired", this.persistenceRequired);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("CanPickUpLoot", this.canPickUpLoot());
+        output.putBoolean("PersistenceRequired", this.persistenceRequired);
         if (!this.dropChances.equals(DropChances.DEFAULT)) {
-            valueOutput.store("drop_chances", DropChances.CODEC, this.dropChances);
+            output.store("drop_chances", DropChances.CODEC, this.dropChances);
         }
 
-        this.writeLeashData(valueOutput, this.leashData);
+        this.writeLeashData(output, this.leashData);
         if (this.hasHome()) {
-            valueOutput.putInt("home_radius", this.homeRadius);
-            valueOutput.store("home_pos", BlockPos.CODEC, this.homePosition);
+            output.putInt("home_radius", this.homeRadius);
+            output.store("home_pos", BlockPos.CODEC, this.homePosition);
         }
 
-        valueOutput.putBoolean("LeftHanded", this.isLeftHanded());
-        this.lootTable.ifPresent(resourceKey -> valueOutput.store("DeathLootTable", LootTable.KEY_CODEC, (ResourceKey<LootTable>)resourceKey));
+        output.putBoolean("LeftHanded", this.isLeftHanded());
+        this.lootTable.ifPresent(resourceKey -> output.store("DeathLootTable", LootTable.KEY_CODEC, (ResourceKey<LootTable>)resourceKey));
         if (this.lootTableSeed != 0L) {
-            valueOutput.putLong("DeathLootTableSeed", this.lootTableSeed);
+            output.putLong("DeathLootTableSeed", this.lootTableSeed);
         }
 
         if (this.isNoAi()) {
-            valueOutput.putBoolean("NoAI", this.isNoAi());
+            output.putBoolean("NoAI", this.isNoAi());
         }
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setCanPickUpLoot(valueInput.getBooleanOr("CanPickUpLoot", false));
-        this.persistenceRequired = valueInput.getBooleanOr("PersistenceRequired", false);
-        this.dropChances = valueInput.read("drop_chances", DropChances.CODEC).orElse(DropChances.DEFAULT);
-        this.readLeashData(valueInput);
-        this.homeRadius = valueInput.getIntOr("home_radius", -1);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setCanPickUpLoot(input.getBooleanOr("CanPickUpLoot", false));
+        this.persistenceRequired = input.getBooleanOr("PersistenceRequired", false);
+        this.dropChances = input.read("drop_chances", DropChances.CODEC).orElse(DropChances.DEFAULT);
+        this.readLeashData(input);
+        this.homeRadius = input.getIntOr("home_radius", -1);
         if (this.homeRadius >= 0) {
-            this.homePosition = valueInput.read("home_pos", BlockPos.CODEC).orElse(BlockPos.ZERO);
+            this.homePosition = input.read("home_pos", BlockPos.CODEC).orElse(BlockPos.ZERO);
         }
 
-        this.setLeftHanded(valueInput.getBooleanOr("LeftHanded", false));
-        this.lootTable = valueInput.read("DeathLootTable", LootTable.KEY_CODEC);
-        this.lootTableSeed = valueInput.getLongOr("DeathLootTableSeed", 0L);
-        this.setNoAi(valueInput.getBooleanOr("NoAI", false));
+        this.setLeftHanded(input.getBooleanOr("LeftHanded", false));
+        this.lootTable = input.read("DeathLootTable", LootTable.KEY_CODEC);
+        this.lootTableSeed = input.getLongOr("DeathLootTableSeed", 0L);
+        this.setNoAi(input.getBooleanOr("NoAI", false));
     }
 
     @Override
@@ -458,6 +461,9 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         this.resetAngularLeashMomentum();
     }
 
+    /**
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     */
     @Override
     public void aiStep() {
         super.aiStep();
@@ -824,8 +830,8 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         return this.hasValidEquippableItemForSlot(EquipmentSlot.BODY);
     }
 
-    private boolean hasValidEquippableItemForSlot(EquipmentSlot equipmentSlot) {
-        return this.hasItemInSlot(equipmentSlot) && this.isEquippableInSlot(this.getItemBySlot(equipmentSlot), equipmentSlot);
+    private boolean hasValidEquippableItemForSlot(EquipmentSlot slot) {
+        return this.hasItemInSlot(slot) && this.isEquippableInSlot(this.getItemBySlot(slot), slot);
     }
 
     public void setBodyArmorItem(ItemStack stack) {
@@ -1162,17 +1168,17 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         return this.isWithinHome(this.blockPosition());
     }
 
-    public boolean isWithinHome(BlockPos blockPos) {
-        return this.homeRadius == -1 ? true : this.homePosition.distSqr(blockPos) < this.homeRadius * this.homeRadius;
+    public boolean isWithinHome(BlockPos pos) {
+        return this.homeRadius == -1 ? true : this.homePosition.distSqr(pos) < this.homeRadius * this.homeRadius;
     }
 
-    public boolean isWithinHome(Vec3 vec3) {
-        return this.homeRadius == -1 ? true : this.homePosition.distToCenterSqr(vec3) < this.homeRadius * this.homeRadius;
+    public boolean isWithinHome(Vec3 pos) {
+        return this.homeRadius == -1 ? true : this.homePosition.distToCenterSqr(pos) < this.homeRadius * this.homeRadius;
     }
 
-    public void setHomeTo(BlockPos blockPos, int i) {
-        this.homePosition = blockPos;
-        this.homeRadius = i;
+    public void setHomeTo(BlockPos pos, int radius) {
+        this.homePosition = pos;
+        this.homeRadius = radius;
     }
 
     public BlockPos getHomePosition() {
@@ -1218,8 +1224,8 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     }
 
     @Nullable
-    public <T extends Mob> T convertTo(EntityType<T> entityType, ConversionParams coversionParams, ConversionParams.AfterConversion<T> afterConversion) {
-        return this.convertTo(entityType, coversionParams, EntitySpawnReason.CONVERSION, afterConversion);
+    public <T extends Mob> T convertTo(EntityType<T> entityType, ConversionParams conversionParams, ConversionParams.AfterConversion<T> afterConversion) {
+        return this.convertTo(entityType, conversionParams, EntitySpawnReason.CONVERSION, afterConversion);
     }
 
     @Nullable

@@ -107,8 +107,8 @@ public class SectionRenderDispatcher {
         }
     }
 
-    public void setCameraPosition(Vec3 vec3) {
-        this.cameraPosition = vec3;
+    public void setCameraPosition(Vec3 cameraPosition) {
+        this.cameraPosition = cameraPosition;
     }
 
     public void uploadAllPendingUploads() {
@@ -212,30 +212,28 @@ public class SectionRenderDispatcher {
             return this.bb;
         }
 
-        public CompletableFuture<Void> upload(Map<ChunkSectionLayer, MeshData> map, CompiledSectionMesh compiledSectionMesh) {
+        public CompletableFuture<Void> upload(Map<ChunkSectionLayer, MeshData> renderedLayers, CompiledSectionMesh mesh) {
             if (SectionRenderDispatcher.this.closed) {
-                map.values().forEach(MeshData::close);
+                renderedLayers.values().forEach(MeshData::close);
                 return CompletableFuture.completedFuture(null);
             } else {
-                return CompletableFuture.runAsync(() -> map.forEach((chunkSectionLayer, meshData) -> {
+                return CompletableFuture.runAsync(() -> renderedLayers.forEach((chunkSectionLayer, meshData) -> {
                     try (Zone zone = Profiler.get().zone("Upload Section Layer")) {
-                        compiledSectionMesh.uploadMeshLayer(chunkSectionLayer, meshData, this.sectionNode);
+                        mesh.uploadMeshLayer(chunkSectionLayer, meshData, this.sectionNode);
                         meshData.close();
                     }
                 }), SectionRenderDispatcher.this.mainThreadUploadExecutor);
             }
         }
 
-        public CompletableFuture<Void> uploadSectionIndexBuffer(
-            CompiledSectionMesh compiledSectionMesh, ByteBufferBuilder.Result result, ChunkSectionLayer chunkSectionLayer
-        ) {
+        public CompletableFuture<Void> uploadSectionIndexBuffer(CompiledSectionMesh mesh, ByteBufferBuilder.Result result, ChunkSectionLayer layer) {
             if (SectionRenderDispatcher.this.closed) {
                 result.close();
                 return CompletableFuture.completedFuture(null);
             } else {
                 return CompletableFuture.runAsync(() -> {
                     try (Zone zone = Profiler.get().zone("Upload Section Indices")) {
-                        compiledSectionMesh.uploadLayerIndexBuffer(chunkSectionLayer, result, this.sectionNode);
+                        mesh.uploadLayerIndexBuffer(layer, result, this.sectionNode);
                         result.close();
                     }
                 }, SectionRenderDispatcher.this.mainThreadUploadExecutor);
@@ -328,8 +326,8 @@ public class SectionRenderDispatcher {
             return this.lastRebuildTask;
         }
 
-        public void rebuildSectionAsync(RenderRegionCache renderRegionCache) {
-            SectionRenderDispatcher.RenderSection.CompileTask compileTask = this.createCompileTask(renderRegionCache);
+        public void rebuildSectionAsync(RenderRegionCache regionCache) {
+            SectionRenderDispatcher.RenderSection.CompileTask compileTask = this.createCompileTask(regionCache);
             SectionRenderDispatcher.this.schedule(compileTask);
         }
 
@@ -380,9 +378,9 @@ public class SectionRenderDispatcher {
         class RebuildTask extends SectionRenderDispatcher.RenderSection.CompileTask {
             protected final RenderSectionRegion region;
 
-            public RebuildTask(final RenderSectionRegion renderSectionRegion, final boolean bl) {
-                super(bl);
-                this.region = renderSectionRegion;
+            public RebuildTask(final RenderSectionRegion region, final boolean isRecompile) {
+                super(isRecompile);
+                this.region = region;
             }
 
             @Override

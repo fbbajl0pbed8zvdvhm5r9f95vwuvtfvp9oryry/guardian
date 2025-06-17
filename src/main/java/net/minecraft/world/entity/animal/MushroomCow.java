@@ -190,17 +190,17 @@ public class MushroomCow extends AbstractCow implements Shearable {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.store("Type", MushroomCow.Variant.CODEC, this.getVariant());
-        valueOutput.storeNullable("stew_effects", SuspiciousStewEffects.CODEC, this.stewEffects);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.store("Type", MushroomCow.Variant.CODEC, this.getVariant());
+        output.storeNullable("stew_effects", SuspiciousStewEffects.CODEC, this.stewEffects);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setVariant(valueInput.read("Type", MushroomCow.Variant.CODEC).orElse(MushroomCow.Variant.DEFAULT));
-        this.stewEffects = valueInput.read("stew_effects", SuspiciousStewEffects.CODEC).orElse(null);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setVariant(input.read("Type", MushroomCow.Variant.CODEC).orElse(MushroomCow.Variant.DEFAULT));
+        this.stewEffects = input.read("stew_effects", SuspiciousStewEffects.CODEC).orElse(null);
     }
 
     private Optional<SuspiciousStewEffects> getEffectsFromItemStack(ItemStack stack) {
@@ -239,10 +239,10 @@ public class MushroomCow extends AbstractCow implements Shearable {
     }
 
     @Nullable
-    public MushroomCow getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        MushroomCow mushroomCow = EntityType.MOOSHROOM.create(serverLevel, EntitySpawnReason.BREEDING);
+    public MushroomCow getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
+        MushroomCow mushroomCow = EntityType.MOOSHROOM.create(level, EntitySpawnReason.BREEDING);
         if (mushroomCow != null) {
-            mushroomCow.setVariant(this.getOffspringVariant((MushroomCow)ageableMob));
+            mushroomCow.setVariant(this.getOffspringVariant((MushroomCow)otherParent));
         }
 
         return mushroomCow;

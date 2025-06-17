@@ -126,12 +126,12 @@ public class GuiRenderer implements AutoCloseable {
     @Nullable
     private BufferBuilder bufferBuilder = null;
 
-    public GuiRenderer(GuiRenderState guiRenderState, MultiBufferSource.BufferSource bufferSource, List<PictureInPictureRenderer<?>> list) {
-        this.renderState = guiRenderState;
+    public GuiRenderer(GuiRenderState renderState, MultiBufferSource.BufferSource bufferSource, List<PictureInPictureRenderer<?>> pictureInPictureRenderers) {
+        this.renderState = renderState;
         this.bufferSource = bufferSource;
         Builder<Class<? extends PictureInPictureRenderState>, PictureInPictureRenderer<?>> builder = ImmutableMap.builder();
 
-        for (PictureInPictureRenderer<?> pictureInPictureRenderer : list) {
+        for (PictureInPictureRenderer<?> pictureInPictureRenderer : pictureInPictureRenderers) {
             builder.put((Class<? extends PictureInPictureRenderState>)pictureInPictureRenderer.getRenderStateClass(), pictureInPictureRenderer);
         }
 
@@ -142,9 +142,9 @@ public class GuiRenderer implements AutoCloseable {
         this.frameNumber++;
     }
 
-    public void render(GpuBufferSlice gpuBufferSlice) {
+    public void render(GpuBufferSlice bufferSlice) {
         this.prepare();
-        this.draw(gpuBufferSlice);
+        this.draw(bufferSlice);
 
         for (MappableRingBuffer mappableRingBuffer : this.vertexBuffers.values()) {
             mappableRingBuffer.rotate();
@@ -195,7 +195,7 @@ public class GuiRenderer implements AutoCloseable {
         }
     }
 
-    private void draw(GpuBufferSlice gpuBufferSlice) {
+    private void draw(GpuBufferSlice bufferSlice) {
         if (!this.draws.isEmpty()) {
             Minecraft minecraft = Minecraft.getInstance();
             Window window = minecraft.getWindow();
@@ -215,7 +215,7 @@ public class GuiRenderer implements AutoCloseable {
             RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
             GpuBuffer gpuBuffer = autoStorageIndexBuffer.getBuffer(i);
             VertexFormat.IndexType indexType = autoStorageIndexBuffer.type();
-            GpuBufferSlice gpuBufferSlice2 = RenderSystem.getDynamicUniforms()
+            GpuBufferSlice gpuBufferSlice = RenderSystem.getDynamicUniforms()
                 .writeTransform(
                     new Matrix4f().setTranslation(0.0F, 0.0F, -11000.0F), new Vector4f(1.0F, 1.0F, 1.0F, 1.0F), new Vector3f(), new Matrix4f(), 0.0F
                 );
@@ -223,8 +223,8 @@ public class GuiRenderer implements AutoCloseable {
                 this.executeDrawRange(
                     () -> "GUI before blur",
                     renderTarget,
+                    bufferSlice,
                     gpuBufferSlice,
-                    gpuBufferSlice2,
                     gpuBuffer,
                     indexType,
                     0,
@@ -236,53 +236,46 @@ public class GuiRenderer implements AutoCloseable {
                 RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(renderTarget.getDepthTexture(), 1.0);
                 minecraft.gameRenderer.processBlurEffect();
                 this.executeDrawRange(
-                    () -> "GUI after blur",
-                    renderTarget,
-                    gpuBufferSlice,
-                    gpuBufferSlice2,
-                    gpuBuffer,
-                    indexType,
-                    this.firstDrawIndexAfterBlur,
-                    this.draws.size()
+                    () -> "GUI after blur", renderTarget, bufferSlice, gpuBufferSlice, gpuBuffer, indexType, this.firstDrawIndexAfterBlur, this.draws.size()
                 );
             }
         }
     }
 
     private void executeDrawRange(
-        Supplier<String> supplier,
+        Supplier<String> debugGroup,
         RenderTarget renderTarget,
-        GpuBufferSlice gpuBufferSlice,
-        GpuBufferSlice gpuBufferSlice2,
-        GpuBuffer gpuBuffer,
+        GpuBufferSlice fog,
+        GpuBufferSlice dynamicTransforms,
+        GpuBuffer buffer,
         VertexFormat.IndexType indexType,
-        int i,
-        int j
+        int start,
+        int end
     ) {
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .createCommandEncoder()
                 .createRenderPass(
-                    supplier,
+                    debugGroup,
                     renderTarget.getColorTextureView(),
                     OptionalInt.empty(),
                     renderTarget.useDepth ? renderTarget.getDepthTextureView() : null,
                     OptionalDouble.empty()
                 )) {
             RenderSystem.bindDefaultUniforms(renderPass);
-            renderPass.setUniform("Fog", gpuBufferSlice);
-            renderPass.setUniform("DynamicTransforms", gpuBufferSlice2);
+            renderPass.setUniform("Fog", fog);
+            renderPass.setUniform("DynamicTransforms", dynamicTransforms);
 
-            for (int k = i; k < j; k++) {
-                GuiRenderer.Draw draw = this.draws.get(k);
-                this.executeDraw(draw, renderPass, gpuBuffer, indexType);
+            for (int i = start; i < end; i++) {
+                GuiRenderer.Draw draw = this.draws.get(i);
+                this.executeDraw(draw, renderPass, buffer, indexType);
             }
         }
     }
 
-    private void addElementToMesh(GuiElementRenderState guiElementRenderState, int i) {
-        RenderPipeline renderPipeline = guiElementRenderState.pipeline();
-        TextureSetup textureSetup = guiElementRenderState.textureSetup();
-        ScreenRectangle screenRectangle = guiElementRenderState.scissorArea();
+    private void addElementToMesh(GuiElementRenderState renderState, int layer) {
+        RenderPipeline renderPipeline = renderState.pipeline();
+        TextureSetup textureSetup = renderState.textureSetup();
+        ScreenRectangle screenRectangle = renderState.scissorArea();
         if (renderPipeline != this.previousPipeline
             || this.scissorChanged(screenRectangle, this.previousScissorArea)
             || !textureSetup.equals(this.previousTextureSetup)) {
@@ -296,25 +289,25 @@ public class GuiRenderer implements AutoCloseable {
             this.previousScissorArea = screenRectangle;
         }
 
-        guiElementRenderState.buildVertices(this.bufferBuilder, 0.0F + i * 0.01F);
+        renderState.buildVertices(this.bufferBuilder, 0.0F + layer * 0.01F);
     }
 
     private void prepareText() {
-        this.renderState.forEachText(guiTextRenderState -> {
-            final Matrix3x2f matrix3x2f = guiTextRenderState.pose;
-            final ScreenRectangle screenRectangle = guiTextRenderState.scissor;
-            guiTextRenderState.ensurePrepared().visit(new Font.GlyphVisitor() {
+        this.renderState.forEachText(renderState -> {
+            final Matrix3x2f matrix3x2f = renderState.pose;
+            final ScreenRectangle screenRectangle = renderState.scissor;
+            renderState.ensurePrepared().visit(new Font.GlyphVisitor() {
                 @Override
-                public void acceptGlyph(BakedGlyph.GlyphInstance glyphInstance) {
-                    if (glyphInstance.glyph().textureView() != null) {
-                        GuiRenderer.this.renderState.submitGlyphToCurrentLayer(new GlyphRenderState(matrix3x2f, glyphInstance, screenRectangle));
+                public void acceptGlyph(BakedGlyph.GlyphInstance glyph) {
+                    if (glyph.glyph().textureView() != null) {
+                        GuiRenderer.this.renderState.submitGlyphToCurrentLayer(new GlyphRenderState(matrix3x2f, glyph, screenRectangle));
                     }
                 }
 
                 @Override
-                public void acceptEffect(BakedGlyph bakedGlyph, BakedGlyph.Effect effect) {
-                    if (bakedGlyph.textureView() != null) {
-                        GuiRenderer.this.renderState.submitGlyphToCurrentLayer(new GlyphEffectRenderState(matrix3x2f, bakedGlyph, effect, screenRectangle));
+                public void acceptEffect(BakedGlyph glyph, BakedGlyph.Effect effect) {
+                    if (glyph.textureView() != null) {
+                        GuiRenderer.this.renderState.submitGlyphToCurrentLayer(new GlyphEffectRenderState(matrix3x2f, glyph, effect, screenRectangle));
                     }
                 }
             });
@@ -414,94 +407,93 @@ public class GuiRenderer implements AutoCloseable {
         this.renderState.forEachPictureInPicture(pictureInPictureRenderState -> this.preparePictureInPictureState(pictureInPictureRenderState, i));
     }
 
-    private <T extends PictureInPictureRenderState> void preparePictureInPictureState(T pictureInPictureRenderState, int i) {
-        PictureInPictureRenderer<T> pictureInPictureRenderer = (PictureInPictureRenderer<T>)this.pictureInPictureRenderers
-            .get(pictureInPictureRenderState.getClass());
+    private <T extends PictureInPictureRenderState> void preparePictureInPictureState(T state, int guiScale) {
+        PictureInPictureRenderer<T> pictureInPictureRenderer = (PictureInPictureRenderer<T>)this.pictureInPictureRenderers.get(state.getClass());
         if (pictureInPictureRenderer != null) {
-            pictureInPictureRenderer.prepare(pictureInPictureRenderState, this.renderState, i);
+            pictureInPictureRenderer.prepare(state, this.renderState, guiScale);
         }
     }
 
-    private void renderItemToAtlas(ItemStackRenderState itemStackRenderState, PoseStack poseStack, int i, int j, int k) {
+    private void renderItemToAtlas(ItemStackRenderState renderState, PoseStack poseStack, int x, int y, int itemSize) {
         poseStack.pushPose();
-        poseStack.translate(i + k / 2.0F, j + k / 2.0F, 0.0F);
-        poseStack.scale(k, -k, k);
-        boolean bl = !itemStackRenderState.usesBlockLight();
+        poseStack.translate(x + itemSize / 2.0F, y + itemSize / 2.0F, 0.0F);
+        poseStack.scale(itemSize, -itemSize, itemSize);
+        boolean bl = !renderState.usesBlockLight();
         if (bl) {
             Minecraft.getInstance().gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_FLAT);
         } else {
             Minecraft.getInstance().gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_3D);
         }
 
-        RenderSystem.enableScissorForRenderTypeDraws(i, this.itemsAtlas.getHeight(0) - j - k, k, k);
-        itemStackRenderState.render(poseStack, this.bufferSource, 15728880, OverlayTexture.NO_OVERLAY);
+        RenderSystem.enableScissorForRenderTypeDraws(x, this.itemsAtlas.getHeight(0) - y - itemSize, itemSize, itemSize);
+        renderState.render(poseStack, this.bufferSource, 15728880, OverlayTexture.NO_OVERLAY);
         this.bufferSource.endBatch();
         RenderSystem.disableScissorForRenderTypeDraws();
         poseStack.popPose();
     }
 
-    private void submitBlitFromItemAtlas(GuiItemRenderState guiItemRenderState, float f, float g, int i, int j) {
-        float h = f + (float)i / j;
-        float k = g + (float)(-i) / j;
+    private void submitBlitFromItemAtlas(GuiItemRenderState renderState, float x, float y, int itemSize, int atlasSize) {
+        float f = x + (float)itemSize / atlasSize;
+        float g = y + (float)(-itemSize) / atlasSize;
         this.renderState
             .submitBlitToCurrentLayer(
                 new BlitRenderState(
                     RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA,
                     TextureSetup.singleTexture(this.itemsAtlasView),
-                    guiItemRenderState.pose(),
-                    guiItemRenderState.x(),
-                    guiItemRenderState.y(),
-                    guiItemRenderState.x() + 16,
-                    guiItemRenderState.y() + 16,
+                    renderState.pose(),
+                    renderState.x(),
+                    renderState.y(),
+                    renderState.x() + 16,
+                    renderState.y() + 16,
+                    x,
                     f,
-                    h,
+                    y,
                     g,
-                    k,
                     -1,
-                    guiItemRenderState.scissorArea(),
+                    renderState.scissorArea(),
                     null
                 )
             );
     }
 
-    private void createAtlasTextures(int i) {
+    private void createAtlasTextures(int atlasSize) {
         GpuDevice gpuDevice = RenderSystem.getDevice();
-        this.itemsAtlas = gpuDevice.createTexture("UI items atlas", 12, TextureFormat.RGBA8, i, i, 1, 1);
+        this.itemsAtlas = gpuDevice.createTexture("UI items atlas", 12, TextureFormat.RGBA8, atlasSize, atlasSize, 1, 1);
         this.itemsAtlas.setTextureFilter(FilterMode.NEAREST, false);
         this.itemsAtlasView = gpuDevice.createTextureView(this.itemsAtlas);
-        this.itemsAtlasDepth = gpuDevice.createTexture("UI items atlas depth", 8, TextureFormat.DEPTH32, i, i, 1, 1);
+        this.itemsAtlasDepth = gpuDevice.createTexture("UI items atlas depth", 8, TextureFormat.DEPTH32, atlasSize, atlasSize, 1, 1);
         this.itemsAtlasDepthView = gpuDevice.createTextureView(this.itemsAtlasDepth);
         gpuDevice.createCommandEncoder().clearColorAndDepthTextures(this.itemsAtlas, 0, this.itemsAtlasDepth, 1.0);
     }
 
-    private int calculateAtlasSizeInPixels(int i) {
+    private int calculateAtlasSizeInPixels(int itemWidth) {
         Set<Object> set = this.renderState.getItemModelIdentities();
-        int j;
+        int i;
         if (this.atlasPositions.isEmpty()) {
-            j = set.size();
+            i = set.size();
         } else {
-            j = this.atlasPositions.size();
+            i = this.atlasPositions.size();
 
             for (Object object : set) {
                 if (!this.atlasPositions.containsKey(object)) {
-                    j++;
+                    i++;
                 }
             }
         }
 
         if (this.itemsAtlas != null) {
-            int l = this.itemsAtlas.getWidth(0) / i;
-            int m = l * l;
-            if (j < m) {
+            int k = this.itemsAtlas.getWidth(0) / itemWidth;
+            int l = k * k;
+            if (i < l) {
                 return this.itemsAtlas.getWidth(0);
             }
 
             this.invalidateItemAtlas();
         }
 
-        int n = set.size();
-        int o = Mth.smallestSquareSide(n + n / 2);
-        return Math.clamp(Mth.smallestEncompassingPowerOfTwo(o * i), 512, MAXIMUM_ITEM_ATLAS_SIZE);
+        int m = set.size();
+        int n = Mth.smallestSquareSide(m + m / 2);
+        return Math.clamp(Mth.smallestEncompassingPowerOfTwo(n * itemWidth), 512, MAXIMUM_ITEM_ATLAS_SIZE);
     }
 
     private int getGuiScaleInvalidatingItemAtlasIfChanged() {
@@ -544,9 +536,9 @@ public class GuiRenderer implements AutoCloseable {
         }
     }
 
-    private void recordMesh(BufferBuilder bufferBuilder, RenderPipeline renderPipeline, TextureSetup textureSetup, @Nullable ScreenRectangle screenRectangle) {
+    private void recordMesh(BufferBuilder bufferBuilder, RenderPipeline pipeline, TextureSetup textureSetup, @Nullable ScreenRectangle scissorArea) {
         MeshData meshData = bufferBuilder.buildOrThrow();
-        this.meshesToDraw.add(new GuiRenderer.MeshToDraw(meshData, renderPipeline, textureSetup, screenRectangle));
+        this.meshesToDraw.add(new GuiRenderer.MeshToDraw(meshData, pipeline, textureSetup, scissorArea));
     }
 
     private void recordDraws() {
@@ -621,7 +613,7 @@ public class GuiRenderer implements AutoCloseable {
         return object2IntMap;
     }
 
-    private void executeDraw(GuiRenderer.Draw draw, RenderPass renderPass, GpuBuffer gpuBuffer, VertexFormat.IndexType indexType) {
+    private void executeDraw(GuiRenderer.Draw draw, RenderPass renderPass, GpuBuffer buffer, VertexFormat.IndexType indexType) {
         RenderPipeline renderPipeline = draw.pipeline();
         renderPass.setPipeline(renderPipeline);
         renderPass.setVertexBuffer(0, draw.vertexBuffer);
@@ -644,30 +636,30 @@ public class GuiRenderer implements AutoCloseable {
             renderPass.bindSampler("Sampler2", draw.textureSetup.texure2());
         }
 
-        renderPass.setIndexBuffer(gpuBuffer, indexType);
+        renderPass.setIndexBuffer(buffer, indexType);
         renderPass.drawIndexed(draw.baseVertex, 0, draw.indexCount, 1);
     }
 
-    private BufferBuilder getBufferBuilder(RenderPipeline renderPipeline) {
-        return new BufferBuilder(this.byteBufferBuilder, renderPipeline.getVertexFormatMode(), renderPipeline.getVertexFormat());
+    private BufferBuilder getBufferBuilder(RenderPipeline pipeline) {
+        return new BufferBuilder(this.byteBufferBuilder, pipeline.getVertexFormatMode(), pipeline.getVertexFormat());
     }
 
-    private boolean scissorChanged(ScreenRectangle screenRectangle, @Nullable ScreenRectangle screenRectangle2) {
-        if (screenRectangle == screenRectangle2) {
+    private boolean scissorChanged(ScreenRectangle scissorArea, @Nullable ScreenRectangle oldScissorArea) {
+        if (scissorArea == oldScissorArea) {
             return false;
         } else {
-            return screenRectangle != null ? !screenRectangle.equals(screenRectangle2) : true;
+            return scissorArea != null ? !scissorArea.equals(oldScissorArea) : true;
         }
     }
 
-    private void enableScissor(ScreenRectangle screenRectangle, RenderPass renderPass) {
+    private void enableScissor(ScreenRectangle scissorArea, RenderPass renderPass) {
         Window window = Minecraft.getInstance().getWindow();
         int i = window.getHeight();
         int j = window.getGuiScale();
-        double d = screenRectangle.left() * j;
-        double e = i - screenRectangle.bottom() * j;
-        double f = screenRectangle.width() * j;
-        double g = screenRectangle.height() * j;
+        double d = scissorArea.left() * j;
+        double e = i - scissorArea.bottom() * j;
+        double f = scissorArea.width() * j;
+        double g = scissorArea.height() * j;
         renderPass.enableScissor((int)d, (int)e, Math.max(0, (int)f), Math.max(0, (int)g));
     }
 
@@ -709,12 +701,12 @@ public class GuiRenderer implements AutoCloseable {
         final float v;
         int lastAnimatedOnFrame;
 
-        AtlasPosition(int i, int j, float f, float g, int k) {
-            this.x = i;
-            this.y = j;
-            this.u = f;
-            this.v = g;
-            this.lastAnimatedOnFrame = k;
+        AtlasPosition(int x, int y, float u, float v, int lastAnimatedOnFrame) {
+            this.x = x;
+            this.y = y;
+            this.u = u;
+            this.v = v;
+            this.lastAnimatedOnFrame = lastAnimatedOnFrame;
         }
     }
 

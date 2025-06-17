@@ -124,20 +124,20 @@ public class MinecartFurnace extends AbstractMinecart {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putDouble("PushX", this.push.x);
-        valueOutput.putDouble("PushZ", this.push.z);
-        valueOutput.putShort("Fuel", (short)this.fuel);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putDouble("PushX", this.push.x);
+        output.putDouble("PushZ", this.push.z);
+        output.putShort("Fuel", (short)this.fuel);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        double d = valueInput.getDoubleOr("PushX", DEFAULT_PUSH.x);
-        double e = valueInput.getDoubleOr("PushZ", DEFAULT_PUSH.z);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        double d = input.getDoubleOr("PushX", DEFAULT_PUSH.x);
+        double e = input.getDoubleOr("PushZ", DEFAULT_PUSH.z);
         this.push = new Vec3(d, 0.0, e);
-        this.fuel = valueInput.getShortOr("Fuel", (short)0);
+        this.fuel = input.getShortOr("Fuel", (short)0);
     }
 
     protected boolean hasFuel() {

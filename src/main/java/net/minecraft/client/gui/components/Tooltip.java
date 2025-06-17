@@ -36,6 +36,11 @@ public class Tooltip implements NarrationSupplier {
         return new Tooltip(message, message);
     }
 
+    /**
+     * Updates the narration output with the current narration information.
+     * 
+     * @param narrationElementOutput the output to update with narration information.
+     */
     @Override
     public void updateNarration(NarrationElementOutput narrationElementOutput) {
         if (this.narration != null) {

@@ -27,7 +27,7 @@ public class SimpleSoundInstance extends AbstractSoundInstance {
     public static SimpleSoundInstance forUI(SoundEvent sound, float pitch, float volume) {
         return new SimpleSoundInstance(
             sound.location(),
-            SoundSource.MASTER,
+            SoundSource.UI,
             volume,
             pitch,
             SoundInstance.createUnseededRandom(),
@@ -41,11 +41,11 @@ public class SimpleSoundInstance extends AbstractSoundInstance {
         );
     }
 
-    public static SimpleSoundInstance forMusic(SoundEvent soundEvent, float f) {
+    public static SimpleSoundInstance forMusic(SoundEvent sound, float volume) {
         return new SimpleSoundInstance(
-            soundEvent.location(),
+            sound.location(),
             SoundSource.MUSIC,
-            f,
+            volume,
             1.0F,
             SoundInstance.createUnseededRandom(),
             false,

@@ -21,7 +21,7 @@ public class CallFunction<T extends ExecutionCommandSource<T>> implements Unboun
         this.returnParentFrame = returnParentFrame;
     }
 
-    public void execute(T executionCommandSource, ExecutionContext<T> executionContext, Frame frame) {
+    public void execute(T source, ExecutionContext<T> executionContext, Frame frame) {
         executionContext.incrementCost();
         List<UnboundEntryAction<T>> list = this.function.entries();
         TraceCallbacks traceCallbacks = executionContext.tracer();
@@ -32,7 +32,7 @@ public class CallFunction<T extends ExecutionCommandSource<T>> implements Unboun
         int i = frame.depth() + 1;
         Frame.FrameControl frameControl = this.returnParentFrame ? frame.frameControl() : executionContext.frameControlForDepth(i);
         Frame frame2 = new Frame(i, this.resultCallback, frameControl);
-        ContinuationTask.schedule(executionContext, frame2, list, (framex, argument) -> new CommandQueueEntry<>(framex, argument.bind(executionCommandSource)));
+        ContinuationTask.schedule(executionContext, frame2, list, (framex, argument) -> new CommandQueueEntry<>(framex, argument.bind(source)));
     }
 }
 

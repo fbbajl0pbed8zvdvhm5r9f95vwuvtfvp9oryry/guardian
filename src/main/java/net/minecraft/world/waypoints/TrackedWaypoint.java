@@ -24,8 +24,8 @@ public abstract class TrackedWaypoint implements Waypoint {
     private final Waypoint.Icon icon;
     private final TrackedWaypoint.Type type;
 
-    TrackedWaypoint(Either<UUID, String> either, Waypoint.Icon icon, TrackedWaypoint.Type type) {
-        this.identifier = either;
+    TrackedWaypoint(Either<UUID, String> identifier, Waypoint.Icon icon, TrackedWaypoint.Type type) {
+        this.identifier = identifier;
         this.icon = icon;
         this.type = type;
     }
@@ -34,40 +34,40 @@ public abstract class TrackedWaypoint implements Waypoint {
         return this.identifier;
     }
 
-    public abstract void update(TrackedWaypoint trackedWaypoint);
+    public abstract void update(TrackedWaypoint waypoint);
 
-    public void write(ByteBuf byteBuf) {
-        FriendlyByteBuf friendlyByteBuf = new FriendlyByteBuf(byteBuf);
+    public void write(ByteBuf buffer) {
+        FriendlyByteBuf friendlyByteBuf = new FriendlyByteBuf(buffer);
         friendlyByteBuf.writeEither(this.identifier, UUIDUtil.STREAM_CODEC, FriendlyByteBuf::writeUtf);
         Waypoint.Icon.STREAM_CODEC.encode(friendlyByteBuf, this.icon);
         friendlyByteBuf.writeEnum(this.type);
-        this.writeContents(byteBuf);
+        this.writeContents(buffer);
     }
 
-    public abstract void writeContents(ByteBuf byteBuf);
+    public abstract void writeContents(ByteBuf buffer);
 
-    private static TrackedWaypoint read(ByteBuf byteBuf) {
-        FriendlyByteBuf friendlyByteBuf = new FriendlyByteBuf(byteBuf);
+    private static TrackedWaypoint read(ByteBuf buffer) {
+        FriendlyByteBuf friendlyByteBuf = new FriendlyByteBuf(buffer);
         Either<UUID, String> either = friendlyByteBuf.readEither(UUIDUtil.STREAM_CODEC, FriendlyByteBuf::readUtf);
         Waypoint.Icon icon = Waypoint.Icon.STREAM_CODEC.decode(friendlyByteBuf);
         TrackedWaypoint.Type type = friendlyByteBuf.readEnum(TrackedWaypoint.Type.class);
         return type.constructor.apply(either, icon, friendlyByteBuf);
     }
 
-    public static TrackedWaypoint setPosition(UUID uUID, Waypoint.Icon icon, Vec3i vec3i) {
-        return new TrackedWaypoint.Vec3iWaypoint(uUID, icon, vec3i);
+    public static TrackedWaypoint setPosition(UUID uuid, Waypoint.Icon icon, Vec3i position) {
+        return new TrackedWaypoint.Vec3iWaypoint(uuid, icon, position);
     }
 
-    public static TrackedWaypoint setChunk(UUID uUID, Waypoint.Icon icon, ChunkPos chunkPos) {
-        return new TrackedWaypoint.ChunkWaypoint(uUID, icon, chunkPos);
+    public static TrackedWaypoint setChunk(UUID uuid, Waypoint.Icon icon, ChunkPos chunkPos) {
+        return new TrackedWaypoint.ChunkWaypoint(uuid, icon, chunkPos);
     }
 
-    public static TrackedWaypoint setAzimuth(UUID uUID, Waypoint.Icon icon, float f) {
-        return new TrackedWaypoint.AzimuthWaypoint(uUID, icon, f);
+    public static TrackedWaypoint setAzimuth(UUID uuid, Waypoint.Icon icon, float angle) {
+        return new TrackedWaypoint.AzimuthWaypoint(uuid, icon, angle);
     }
 
-    public static TrackedWaypoint empty(UUID uUID) {
-        return new TrackedWaypoint.EmptyWaypoint(uUID);
+    public static TrackedWaypoint empty(UUID uuid) {
+        return new TrackedWaypoint.EmptyWaypoint(uuid);
     }
 
     public abstract double yawAngleToCamera(Level level, TrackedWaypoint.Camera camera);
@@ -83,28 +83,28 @@ public abstract class TrackedWaypoint implements Waypoint {
     static class AzimuthWaypoint extends TrackedWaypoint {
         private float angle;
 
-        public AzimuthWaypoint(UUID uUID, Waypoint.Icon icon, float f) {
-            super(Either.left(uUID), icon, TrackedWaypoint.Type.AZIMUTH);
-            this.angle = f;
+        public AzimuthWaypoint(UUID uuid, Waypoint.Icon icon, float angle) {
+            super(Either.left(uuid), icon, TrackedWaypoint.Type.AZIMUTH);
+            this.angle = angle;
         }
 
-        public AzimuthWaypoint(Either<UUID, String> either, Waypoint.Icon icon, FriendlyByteBuf friendlyByteBuf) {
-            super(either, icon, TrackedWaypoint.Type.AZIMUTH);
-            this.angle = friendlyByteBuf.readFloat();
+        public AzimuthWaypoint(Either<UUID, String> identifier, Waypoint.Icon icon, FriendlyByteBuf buffer) {
+            super(identifier, icon, TrackedWaypoint.Type.AZIMUTH);
+            this.angle = buffer.readFloat();
         }
 
         @Override
-        public void update(TrackedWaypoint trackedWaypoint) {
-            if (trackedWaypoint instanceof TrackedWaypoint.AzimuthWaypoint azimuthWaypoint) {
+        public void update(TrackedWaypoint waypoint) {
+            if (waypoint instanceof TrackedWaypoint.AzimuthWaypoint azimuthWaypoint) {
                 this.angle = azimuthWaypoint.angle;
             } else {
-                TrackedWaypoint.LOGGER.warn("Unsupported Waypoint update operation: {}", trackedWaypoint.getClass());
+                TrackedWaypoint.LOGGER.warn("Unsupported Waypoint update operation: {}", waypoint.getClass());
             }
         }
 
         @Override
-        public void writeContents(ByteBuf byteBuf) {
-            byteBuf.writeFloat(this.angle);
+        public void writeContents(ByteBuf buffer) {
+            buffer.writeFloat(this.angle);
         }
 
         @Override
@@ -137,33 +137,33 @@ public abstract class TrackedWaypoint implements Waypoint {
     static class ChunkWaypoint extends TrackedWaypoint {
         private ChunkPos chunkPos;
 
-        public ChunkWaypoint(UUID uUID, Waypoint.Icon icon, ChunkPos chunkPos) {
-            super(Either.left(uUID), icon, TrackedWaypoint.Type.CHUNK);
+        public ChunkWaypoint(UUID uuid, Waypoint.Icon icon, ChunkPos chunkPos) {
+            super(Either.left(uuid), icon, TrackedWaypoint.Type.CHUNK);
             this.chunkPos = chunkPos;
         }
 
-        public ChunkWaypoint(Either<UUID, String> either, Waypoint.Icon icon, FriendlyByteBuf friendlyByteBuf) {
-            super(either, icon, TrackedWaypoint.Type.CHUNK);
-            this.chunkPos = new ChunkPos(friendlyByteBuf.readVarInt(), friendlyByteBuf.readVarInt());
+        public ChunkWaypoint(Either<UUID, String> identifier, Waypoint.Icon icon, FriendlyByteBuf buffer) {
+            super(identifier, icon, TrackedWaypoint.Type.CHUNK);
+            this.chunkPos = new ChunkPos(buffer.readVarInt(), buffer.readVarInt());
         }
 
         @Override
-        public void update(TrackedWaypoint trackedWaypoint) {
-            if (trackedWaypoint instanceof TrackedWaypoint.ChunkWaypoint chunkWaypoint) {
+        public void update(TrackedWaypoint waypoint) {
+            if (waypoint instanceof TrackedWaypoint.ChunkWaypoint chunkWaypoint) {
                 this.chunkPos = chunkWaypoint.chunkPos;
             } else {
-                TrackedWaypoint.LOGGER.warn("Unsupported Waypoint update operation: {}", trackedWaypoint.getClass());
+                TrackedWaypoint.LOGGER.warn("Unsupported Waypoint update operation: {}", waypoint.getClass());
             }
         }
 
         @Override
-        public void writeContents(ByteBuf byteBuf) {
-            VarInt.write(byteBuf, this.chunkPos.x);
-            VarInt.write(byteBuf, this.chunkPos.z);
+        public void writeContents(ByteBuf buffer) {
+            VarInt.write(buffer, this.chunkPos.x);
+            VarInt.write(buffer, this.chunkPos.z);
         }
 
-        private Vec3 position(double d) {
-            return Vec3.atCenterOf(this.chunkPos.getMiddleBlockPosition((int)d));
+        private Vec3 position(double y) {
+            return Vec3.atCenterOf(this.chunkPos.getMiddleBlockPosition((int)y));
         }
 
         @Override
@@ -191,20 +191,20 @@ public abstract class TrackedWaypoint implements Waypoint {
     }
 
     static class EmptyWaypoint extends TrackedWaypoint {
-        private EmptyWaypoint(Either<UUID, String> either, Waypoint.Icon icon, FriendlyByteBuf friendlyByteBuf) {
-            super(either, icon, TrackedWaypoint.Type.EMPTY);
+        private EmptyWaypoint(Either<UUID, String> identifier, Waypoint.Icon icon, FriendlyByteBuf buffer) {
+            super(identifier, icon, TrackedWaypoint.Type.EMPTY);
         }
 
-        EmptyWaypoint(UUID uUID) {
-            super(Either.left(uUID), Waypoint.Icon.NULL, TrackedWaypoint.Type.EMPTY);
-        }
-
-        @Override
-        public void update(TrackedWaypoint trackedWaypoint) {
+        EmptyWaypoint(UUID uuid) {
+            super(Either.left(uuid), Waypoint.Icon.NULL, TrackedWaypoint.Type.EMPTY);
         }
 
         @Override
-        public void writeContents(ByteBuf byteBuf) {
+        public void update(TrackedWaypoint waypoint) {
+        }
+
+        @Override
+        public void writeContents(ByteBuf buffer) {
         }
 
         @Override
@@ -230,7 +230,7 @@ public abstract class TrackedWaypoint implements Waypoint {
     }
 
     public interface Projector {
-        Vec3 projectPointToScreen(Vec3 vec3);
+        Vec3 projectPointToScreen(Vec3 point);
 
         double projectHorizonToScreen();
     }
@@ -243,38 +243,38 @@ public abstract class TrackedWaypoint implements Waypoint {
 
         final TriFunction<Either<UUID, String>, Waypoint.Icon, FriendlyByteBuf, TrackedWaypoint> constructor;
 
-        Type(final TriFunction<Either<UUID, String>, Waypoint.Icon, FriendlyByteBuf, TrackedWaypoint> triFunction) {
-            this.constructor = triFunction;
+        Type(final TriFunction<Either<UUID, String>, Waypoint.Icon, FriendlyByteBuf, TrackedWaypoint> constructor) {
+            this.constructor = constructor;
         }
     }
 
     static class Vec3iWaypoint extends TrackedWaypoint {
         private Vec3i vector;
 
-        public Vec3iWaypoint(UUID uUID, Waypoint.Icon icon, Vec3i vec3i) {
-            super(Either.left(uUID), icon, TrackedWaypoint.Type.VEC3I);
-            this.vector = vec3i;
+        public Vec3iWaypoint(UUID uuid, Waypoint.Icon icon, Vec3i vector) {
+            super(Either.left(uuid), icon, TrackedWaypoint.Type.VEC3I);
+            this.vector = vector;
         }
 
-        public Vec3iWaypoint(Either<UUID, String> either, Waypoint.Icon icon, FriendlyByteBuf friendlyByteBuf) {
-            super(either, icon, TrackedWaypoint.Type.VEC3I);
-            this.vector = new Vec3i(friendlyByteBuf.readVarInt(), friendlyByteBuf.readVarInt(), friendlyByteBuf.readVarInt());
+        public Vec3iWaypoint(Either<UUID, String> identifier, Waypoint.Icon icon, FriendlyByteBuf buffer) {
+            super(identifier, icon, TrackedWaypoint.Type.VEC3I);
+            this.vector = new Vec3i(buffer.readVarInt(), buffer.readVarInt(), buffer.readVarInt());
         }
 
         @Override
-        public void update(TrackedWaypoint trackedWaypoint) {
-            if (trackedWaypoint instanceof TrackedWaypoint.Vec3iWaypoint vec3iWaypoint) {
+        public void update(TrackedWaypoint waypoint) {
+            if (waypoint instanceof TrackedWaypoint.Vec3iWaypoint vec3iWaypoint) {
                 this.vector = vec3iWaypoint.vector;
             } else {
-                TrackedWaypoint.LOGGER.warn("Unsupported Waypoint update operation: {}", trackedWaypoint.getClass());
+                TrackedWaypoint.LOGGER.warn("Unsupported Waypoint update operation: {}", waypoint.getClass());
             }
         }
 
         @Override
-        public void writeContents(ByteBuf byteBuf) {
-            VarInt.write(byteBuf, this.vector.getX());
-            VarInt.write(byteBuf, this.vector.getY());
-            VarInt.write(byteBuf, this.vector.getZ());
+        public void writeContents(ByteBuf buffer) {
+            VarInt.write(buffer, this.vector.getX());
+            VarInt.write(buffer, this.vector.getY());
+            VarInt.write(buffer, this.vector.getZ());
         }
 
         private Vec3 position(Level level) {

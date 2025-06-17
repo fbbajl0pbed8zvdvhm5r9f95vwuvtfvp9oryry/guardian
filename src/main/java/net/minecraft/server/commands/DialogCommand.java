@@ -14,8 +14,8 @@ import net.minecraft.server.dialog.Dialog;
 import net.minecraft.server.level.ServerPlayer;
 
 public class DialogCommand {
-    public static void register(CommandDispatcher<CommandSourceStack> commandDispatcher, CommandBuildContext commandBuildContext) {
-        commandDispatcher.register(
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext buildContext) {
+        dispatcher.register(
             Commands.literal("dialog")
                 .requires(Commands.hasPermission(2))
                 .then(
@@ -23,7 +23,7 @@ public class DialogCommand {
                         .then(
                             Commands.argument("targets", EntityArgument.players())
                                 .then(
-                                    Commands.argument("dialog", ResourceOrIdArgument.dialog(commandBuildContext))
+                                    Commands.argument("dialog", ResourceOrIdArgument.dialog(buildContext))
                                         .executes(
                                             commandContext -> showDialog(
                                                 (CommandSourceStack)commandContext.getSource(),
@@ -44,32 +44,32 @@ public class DialogCommand {
         );
     }
 
-    private static int showDialog(CommandSourceStack commandSourceStack, Collection<ServerPlayer> collection, Holder<Dialog> holder) {
-        for (ServerPlayer serverPlayer : collection) {
-            serverPlayer.openDialog(holder);
+    private static int showDialog(CommandSourceStack source, Collection<ServerPlayer> targets, Holder<Dialog> dialog) {
+        for (ServerPlayer serverPlayer : targets) {
+            serverPlayer.openDialog(dialog);
         }
 
-        if (collection.size() == 1) {
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.dialog.show.single", collection.iterator().next().getDisplayName()), true);
+        if (targets.size() == 1) {
+            source.sendSuccess(() -> Component.translatable("commands.dialog.show.single", targets.iterator().next().getDisplayName()), true);
         } else {
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.dialog.show.multiple", collection.size()), true);
+            source.sendSuccess(() -> Component.translatable("commands.dialog.show.multiple", targets.size()), true);
         }
 
-        return collection.size();
+        return targets.size();
     }
 
-    private static int clearDialog(CommandSourceStack commandSourceStack, Collection<ServerPlayer> collection) {
-        for (ServerPlayer serverPlayer : collection) {
+    private static int clearDialog(CommandSourceStack source, Collection<ServerPlayer> targets) {
+        for (ServerPlayer serverPlayer : targets) {
             serverPlayer.connection.send(ClientboundClearDialogPacket.INSTANCE);
         }
 
-        if (collection.size() == 1) {
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.dialog.clear.single", collection.iterator().next().getDisplayName()), true);
+        if (targets.size() == 1) {
+            source.sendSuccess(() -> Component.translatable("commands.dialog.clear.single", targets.iterator().next().getDisplayName()), true);
         } else {
-            commandSourceStack.sendSuccess(() -> Component.translatable("commands.dialog.clear.multiple", collection.size()), true);
+            source.sendSuccess(() -> Component.translatable("commands.dialog.clear.multiple", targets.size()), true);
         }
 
-        return collection.size();
+        return targets.size();
     }
 }
 

@@ -19,21 +19,21 @@ public enum RegionSelectionPreference {
     public final int id;
     public final String translationKey;
 
-    RegionSelectionPreference(final int i, final String string) {
-        this.id = i;
-        this.translationKey = string;
+    RegionSelectionPreference(final int id, final String translationKey) {
+        this.id = id;
+        this.translationKey = translationKey;
     }
 
     @Environment(EnvType.CLIENT)
     public static class RegionSelectionPreferenceJsonAdapter extends TypeAdapter<RegionSelectionPreference> {
         private static final Logger LOGGER = LogUtils.getLogger();
 
-        public void write(JsonWriter jsonWriter, RegionSelectionPreference regionSelectionPreference) throws IOException {
-            jsonWriter.value(regionSelectionPreference.id);
+        public void write(JsonWriter writer, RegionSelectionPreference regionSelectionPreference) throws IOException {
+            writer.value(regionSelectionPreference.id);
         }
 
-        public RegionSelectionPreference read(JsonReader jsonReader) throws IOException {
-            int i = jsonReader.nextInt();
+        public RegionSelectionPreference read(JsonReader reader) throws IOException {
+            int i = reader.nextInt();
 
             for (RegionSelectionPreference regionSelectionPreference : RegionSelectionPreference.values()) {
                 if (regionSelectionPreference.id == i) {

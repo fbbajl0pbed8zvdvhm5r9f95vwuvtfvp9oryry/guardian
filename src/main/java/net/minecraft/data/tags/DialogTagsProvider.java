@@ -8,8 +8,8 @@ import net.minecraft.server.dialog.Dialog;
 import net.minecraft.tags.DialogTags;
 
 public class DialogTagsProvider extends KeyTagProvider<Dialog> {
-    public DialogTagsProvider(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> completableFuture) {
-        super(packOutput, Registries.DIALOG, completableFuture);
+    public DialogTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
+        super(output, Registries.DIALOG, lookupProvider);
     }
 
     @Override

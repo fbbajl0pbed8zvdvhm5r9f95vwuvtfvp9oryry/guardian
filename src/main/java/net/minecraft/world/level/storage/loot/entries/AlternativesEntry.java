@@ -22,8 +22,8 @@ public class AlternativesEntry extends CompositeEntryBase {
         }
     };
 
-    AlternativesEntry(List<LootPoolEntryContainer> list, List<LootItemCondition> list2) {
-        super(list, list2);
+    AlternativesEntry(List<LootPoolEntryContainer> children, List<LootItemCondition> conditions) {
+        super(children, conditions);
     }
 
     @Override

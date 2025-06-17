@@ -29,9 +29,9 @@ public abstract class DirectStateAccess {
 
     abstract void bufferSubData(int buffer, int offset, ByteBuffer data);
 
-    abstract void bufferStorage(int buffer, long size, int flags);
+    abstract void bufferStorage(int buffer, long size, int usage);
 
-    abstract void bufferStorage(int buffer, ByteBuffer data, int flags);
+    abstract void bufferStorage(int buffer, ByteBuffer data, int usage);
 
     @Nullable
     abstract ByteBuffer mapBufferRange(int buffer, int offset, int length, int access);
@@ -82,13 +82,13 @@ public abstract class DirectStateAccess {
         }
 
         @Override
-        void bufferStorage(int buffer, long size, int flags) {
-            ARBDirectStateAccess.glNamedBufferStorage(buffer, size, flags);
+        void bufferStorage(int buffer, long size, int usage) {
+            ARBDirectStateAccess.glNamedBufferStorage(buffer, size, usage);
         }
 
         @Override
-        void bufferStorage(int buffer, ByteBuffer data, int flags) {
-            ARBDirectStateAccess.glNamedBufferStorage(buffer, data, flags);
+        void bufferStorage(int buffer, ByteBuffer data, int usage) {
+            ARBDirectStateAccess.glNamedBufferStorage(buffer, data, usage);
         }
 
         @Nullable
@@ -171,16 +171,16 @@ public abstract class DirectStateAccess {
         }
 
         @Override
-        void bufferStorage(int buffer, long size, int flags) {
+        void bufferStorage(int buffer, long size, int usage) {
             GlStateManager._glBindBuffer(36663, buffer);
-            ARBBufferStorage.glBufferStorage(36663, size, flags);
+            ARBBufferStorage.glBufferStorage(36663, size, usage);
             GlStateManager._glBindBuffer(36663, 0);
         }
 
         @Override
-        void bufferStorage(int buffer, ByteBuffer data, int flags) {
+        void bufferStorage(int buffer, ByteBuffer data, int usage) {
             GlStateManager._glBindBuffer(36663, buffer);
-            ARBBufferStorage.glBufferStorage(36663, data, flags);
+            ARBBufferStorage.glBufferStorage(36663, data, usage);
             GlStateManager._glBindBuffer(36663, 0);
         }
 

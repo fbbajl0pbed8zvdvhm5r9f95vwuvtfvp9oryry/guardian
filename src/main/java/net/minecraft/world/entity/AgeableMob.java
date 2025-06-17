@@ -104,17 +104,17 @@ public abstract class AgeableMob extends PathfinderMob {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putInt("Age", this.getAge());
-        valueOutput.putInt("ForcedAge", this.forcedAge);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("Age", this.getAge());
+        output.putInt("ForcedAge", this.forcedAge);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setAge(valueInput.getIntOr("Age", 0));
-        this.forcedAge = valueInput.getIntOr("ForcedAge", 0);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setAge(input.getIntOr("Age", 0));
+        this.forcedAge = input.getIntOr("ForcedAge", 0);
     }
 
     @Override
@@ -126,6 +126,9 @@ public abstract class AgeableMob extends PathfinderMob {
         super.onSyncedDataUpdated(key);
     }
 
+    /**
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     */
     @Override
     public void aiStep() {
         super.aiStep();
@@ -153,11 +156,17 @@ public abstract class AgeableMob extends PathfinderMob {
         }
     }
 
+    /**
+     * If Animal, checks if the age timer is negative
+     */
     @Override
     public boolean isBaby() {
         return this.getAge() < 0;
     }
 
+    /**
+     * Set whether this mob is a child.
+     */
     @Override
     public void setBaby(boolean baby) {
         this.setAge(baby ? -24000 : 0);

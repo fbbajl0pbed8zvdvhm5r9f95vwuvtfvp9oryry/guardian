@@ -48,8 +48,8 @@ public class CommonComponents {
         return isEnabled ? OPTION_ON : OPTION_OFF;
     }
 
-    public static Component disconnectButtonLabel(boolean bl) {
-        return bl ? GUI_RETURN_TO_MENU : GUI_DISCONNECT;
+    public static Component disconnectButtonLabel(boolean isSinglePlayer) {
+        return isSinglePlayer ? GUI_RETURN_TO_MENU : GUI_DISCONNECT;
     }
 
     public static MutableComponent optionStatus(Component message, boolean composed) {

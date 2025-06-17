@@ -184,17 +184,17 @@ public class Cat extends TamableAnimal {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        VariantUtils.writeVariant(valueOutput, this.getVariant());
-        valueOutput.store("CollarColor", DyeColor.LEGACY_ID_CODEC, this.getCollarColor());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        VariantUtils.writeVariant(output, this.getVariant());
+        output.store("CollarColor", DyeColor.LEGACY_ID_CODEC, this.getCollarColor());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        VariantUtils.readVariant(valueInput, Registries.CAT_VARIANT).ifPresent(this::setVariant);
-        this.setCollarColor(valueInput.read("CollarColor", DyeColor.LEGACY_ID_CODEC).orElse(DEFAULT_COLLAR_COLOR));
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        VariantUtils.readVariant(input, Registries.CAT_VARIANT).ifPresent(this::setVariant);
+        this.setCollarColor(input.read("CollarColor", DyeColor.LEGACY_ID_CODEC).orElse(DEFAULT_COLLAR_COLOR));
     }
 
     @Override
@@ -333,9 +333,9 @@ public class Cat extends TamableAnimal {
     }
 
     @Nullable
-    public Cat getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        Cat cat = EntityType.CAT.create(serverLevel, EntitySpawnReason.BREEDING);
-        if (cat != null && ageableMob instanceof Cat cat2) {
+    public Cat getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
+        Cat cat = EntityType.CAT.create(level, EntitySpawnReason.BREEDING);
+        if (cat != null && otherParent instanceof Cat cat2) {
             if (this.random.nextBoolean()) {
                 cat.setVariant(this.getVariant());
             } else {
@@ -347,7 +347,7 @@ public class Cat extends TamableAnimal {
                 cat.setTame(true, true);
                 DyeColor dyeColor = this.getCollarColor();
                 DyeColor dyeColor2 = cat2.getCollarColor();
-                cat.setCollarColor(DyeColor.getMixedColor(serverLevel, dyeColor, dyeColor2));
+                cat.setCollarColor(DyeColor.getMixedColor(level, dyeColor, dyeColor2));
             }
         }
 

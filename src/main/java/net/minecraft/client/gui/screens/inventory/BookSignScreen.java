@@ -31,13 +31,13 @@ public class BookSignScreen extends Screen {
     private EditBox titleBox;
     private String titleValue = "";
 
-    public BookSignScreen(BookEditScreen bookEditScreen, Player player, InteractionHand interactionHand, List<String> list) {
+    public BookSignScreen(BookEditScreen bookEditScreen, Player owner, InteractionHand hand, List<String> pages) {
         super(TITLE);
         this.bookEditScreen = bookEditScreen;
-        this.owner = player;
-        this.hand = interactionHand;
-        this.pages = list;
-        this.ownerText = Component.translatable("book.byAuthor", player.getName()).withStyle(ChatFormatting.DARK_GRAY);
+        this.owner = owner;
+        this.hand = hand;
+        this.pages = pages;
+        this.ownerText = Component.translatable("book.byAuthor", owner.getName()).withStyle(ChatFormatting.DARK_GRAY);
     }
 
     @Override
@@ -72,6 +72,15 @@ public class BookSignScreen extends Screen {
         this.minecraft.getConnection().send(new ServerboundEditBookPacket(i, this.pages, Optional.of(this.titleBox.getValue().trim())));
     }
 
+    /**
+     * Called when a keyboard key is pressed within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param keyCode the key code of the pressed key.
+     * @param scanCode the scan code of the pressed key.
+     * @param modifiers the keyboard modifiers.
+     */
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (!this.titleBox.isFocused() || this.titleBox.getValue().isEmpty() || keyCode != 257 && keyCode != 335) {
@@ -83,6 +92,14 @@ public class BookSignScreen extends Screen {
         return true;
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);

@@ -74,11 +74,17 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         return this.children.get(0);
     }
 
+    /**
+     * Gets the focused GUI element.
+     */
     @Nullable
     public E getFocused() {
         return (E)super.getFocused();
     }
 
+    /**
+     * {@return a List containing all GUI element children of this GUI element}
+     */
     @Override
     public final List<E> children() {
         return this.children;
@@ -232,11 +238,19 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         return this.getRowRight() + 6 + 2;
     }
 
+    /**
+     * Returns the first event listener that intersects with the mouse coordinates.
+     */
     @Override
     public Optional<GuiEventListener> getChildAt(double mouseX, double mouseY) {
         return Optional.ofNullable(this.getEntryAtPosition(mouseX, mouseY));
     }
 
+    /**
+     * Sets the focus state of the GUI element.
+     * 
+     * @param focused the focused GUI element.
+     */
     @Override
     public void setFocused(@Nullable GuiEventListener focused) {
         E entry = this.getFocused();
@@ -344,6 +358,9 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         return 220;
     }
 
+    /**
+     * {@return the narration priority}
+     */
     @Override
     public NarratableEntry.NarrationPriority narrationPriority() {
         if (this.isFocused()) {
@@ -392,10 +409,18 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         @Deprecated
         AbstractSelectionList<E> list;
 
+        /**
+         * Sets the focus state of the GUI element.
+         * 
+         * @param focused {@code true} to apply focus, {@code false} to remove focus
+         */
         @Override
         public void setFocused(boolean focused) {
         }
 
+        /**
+         * {@return {@code true} if the GUI element is focused, {@code false} otherwise}
+         */
         @Override
         public boolean isFocused() {
             return this.list.getFocused() == this;
@@ -410,6 +435,14 @@ public abstract class AbstractSelectionList<E extends AbstractSelectionList.Entr
         ) {
         }
 
+        /**
+         * Checks if the given mouse coordinates are over the GUI element.
+         * <p>
+         * @return {@code true} if the mouse is over the GUI element, {@code false} otherwise.
+         * 
+         * @param mouseX the X coordinate of the mouse.
+         * @param mouseY the Y coordinate of the mouse.
+         */
         @Override
         public boolean isMouseOver(double mouseX, double mouseY) {
             return Objects.equals(this.list.getEntryAtPosition(mouseX, mouseY), this);

@@ -70,6 +70,9 @@ public class JOrbisAudioStream implements FloatSampleSource {
         return value < 0;
     }
 
+    /**
+     * {@return the {@linkplain AudioFormat} of the stream}
+     */
     @Override
     public AudioFormat getFormat() {
         return this.audioFormat;

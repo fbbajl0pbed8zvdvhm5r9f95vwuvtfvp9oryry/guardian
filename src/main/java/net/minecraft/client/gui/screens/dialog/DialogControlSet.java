@@ -23,40 +23,40 @@ public class DialogControlSet {
     private final DialogScreen<?> screen;
     private final Map<String, Action.ValueGetter> valueGetters = new HashMap<>();
 
-    public DialogControlSet(DialogScreen<?> dialogScreen) {
-        this.screen = dialogScreen;
+    public DialogControlSet(DialogScreen<?> screen) {
+        this.screen = screen;
     }
 
-    public void addInput(Input input, Consumer<LayoutElement> consumer) {
+    public void addInput(Input input, Consumer<LayoutElement> adder) {
         String string = input.key();
         InputControlHandlers.createHandler(input.control(), this.screen, (layoutElement, valueGetter) -> {
             this.valueGetters.put(string, valueGetter);
-            consumer.accept(layoutElement);
+            adder.accept(layoutElement);
         });
     }
 
-    private static Button.Builder createDialogButton(CommonButtonData commonButtonData, Button.OnPress onPress) {
-        Button.Builder builder = Button.builder(commonButtonData.label(), onPress);
-        builder.width(commonButtonData.width());
-        if (commonButtonData.tooltip().isPresent()) {
-            builder = builder.tooltip(Tooltip.create(commonButtonData.tooltip().get()));
+    private static Button.Builder createDialogButton(CommonButtonData buttonData, Button.OnPress onPress) {
+        Button.Builder builder = Button.builder(buttonData.label(), onPress);
+        builder.width(buttonData.width());
+        if (buttonData.tooltip().isPresent()) {
+            builder = builder.tooltip(Tooltip.create(buttonData.tooltip().get()));
         }
 
         return builder;
     }
 
-    public Supplier<Optional<ClickEvent>> bindAction(Optional<Action> optional) {
-        if (optional.isPresent()) {
-            Action action = optional.get();
-            return () -> action.createAction(this.valueGetters);
+    public Supplier<Optional<ClickEvent>> bindAction(Optional<Action> action) {
+        if (action.isPresent()) {
+            Action action2 = action.get();
+            return () -> action2.createAction(this.valueGetters);
         } else {
             return EMPTY_ACTION;
         }
     }
 
-    public Button.Builder createActionButton(ActionButton actionButton) {
-        Supplier<Optional<ClickEvent>> supplier = this.bindAction(actionButton.action());
-        return createDialogButton(actionButton.button(), button -> this.screen.runAction(supplier.get()));
+    public Button.Builder createActionButton(ActionButton button) {
+        Supplier<Optional<ClickEvent>> supplier = this.bindAction(button.action());
+        return createDialogButton(button.button(), buttonx -> this.screen.runAction(supplier.get()));
     }
 }
 

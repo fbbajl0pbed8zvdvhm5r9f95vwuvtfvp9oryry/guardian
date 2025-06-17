@@ -17,10 +17,10 @@ public class LoadingTab implements Tab {
     private final Component loadingTitle;
     protected final LinearLayout layout = LinearLayout.vertical();
 
-    public LoadingTab(Font font, Component component, Component component2) {
-        this.title = component;
-        this.loadingTitle = component2;
-        LoadingDotsWidget loadingDotsWidget = new LoadingDotsWidget(font, component2);
+    public LoadingTab(Font font, Component title, Component loadingTitle) {
+        this.title = title;
+        this.loadingTitle = loadingTitle;
+        LoadingDotsWidget loadingDotsWidget = new LoadingDotsWidget(font, loadingTitle);
         this.layout.defaultCellSetting().alignVerticallyMiddle().alignHorizontallyCenter();
         this.layout.addChild(loadingDotsWidget, layoutSettings -> layoutSettings.paddingBottom(30));
     }

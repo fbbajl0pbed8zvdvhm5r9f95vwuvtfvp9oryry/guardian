@@ -11,8 +11,8 @@ public class LenientJsonParser {
         return JsonParser.parseReader(reader);
     }
 
-    public static JsonElement parse(String string) throws JsonSyntaxException {
-        return JsonParser.parseString(string);
+    public static JsonElement parse(String reader) throws JsonSyntaxException {
+        return JsonParser.parseString(reader);
     }
 }
 

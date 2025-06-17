@@ -2,11 +2,9 @@ package com.mojang.realmsclient.gui.screens.configuration;
 
 import com.google.common.collect.ImmutableList;
 import com.mojang.logging.LogUtils;
-import com.mojang.realmsclient.client.RealmsClient;
 import com.mojang.realmsclient.dto.Ops;
 import com.mojang.realmsclient.dto.PlayerInfo;
 import com.mojang.realmsclient.dto.RealmsServer;
-import com.mojang.realmsclient.exception.RealmsServiceException;
 import com.mojang.realmsclient.gui.screens.RealmsConfirmScreen;
 import com.mojang.realmsclient.util.RealmsUtil;
 import java.util.List;
@@ -41,25 +39,25 @@ class RealmsPlayersTab extends GridLayoutTab implements RealmsConfigurationTab {
     RealmsServer serverData;
     private final RealmsPlayersTab.InvitedObjectSelectionList invitedList;
 
-    RealmsPlayersTab(RealmsConfigureWorldScreen realmsConfigureWorldScreen, Minecraft minecraft, RealmsServer realmsServer) {
+    RealmsPlayersTab(RealmsConfigureWorldScreen configurationScreen, Minecraft minecraft, RealmsServer serverData) {
         super(TITLE);
-        this.configurationScreen = realmsConfigureWorldScreen;
+        this.configurationScreen = configurationScreen;
         this.minecraft = minecraft;
-        this.serverData = realmsServer;
+        this.serverData = serverData;
         GridLayout.RowHelper rowHelper = this.layout.spacing(8).createRowHelper(1);
         this.invitedList = rowHelper.addChild(
-            new RealmsPlayersTab.InvitedObjectSelectionList(realmsConfigureWorldScreen.width, this.calculateListHeight()),
+            new RealmsPlayersTab.InvitedObjectSelectionList(configurationScreen.width, this.calculateListHeight()),
             LayoutSettings.defaults().alignVerticallyTop().alignHorizontallyCenter()
         );
         rowHelper.addChild(
             Button.builder(
                     Component.translatable("mco.configure.world.buttons.invite"),
-                    button -> minecraft.setScreen(new RealmsInviteScreen(realmsConfigureWorldScreen, realmsServer))
+                    button -> minecraft.setScreen(new RealmsInviteScreen(configurationScreen, serverData))
                 )
                 .build(),
             LayoutSettings.defaults().alignVerticallyBottom().alignHorizontallyCenter()
         );
-        this.updateData(realmsServer);
+        this.updateData(serverData);
     }
 
     public int calculateListHeight() {
@@ -73,11 +71,11 @@ class RealmsPlayersTab extends GridLayoutTab implements RealmsConfigurationTab {
     }
 
     @Override
-    public void updateData(RealmsServer realmsServer) {
-        this.serverData = realmsServer;
+    public void updateData(RealmsServer server) {
+        this.serverData = server;
         this.invitedList.children().clear();
 
-        for (PlayerInfo playerInfo : realmsServer.players) {
+        for (PlayerInfo playerInfo : server.players) {
             this.invitedList.children().add(new RealmsPlayersTab.Entry(playerInfo));
         }
     }
@@ -133,53 +131,51 @@ class RealmsPlayersTab extends GridLayoutTab implements RealmsConfigurationTab {
             this.updateOpButtons();
         }
 
-        private void op(int i) {
-            RealmsClient realmsClient = RealmsClient.getOrCreate();
-            UUID uUID = RealmsPlayersTab.this.serverData.players.get(i).getUuid();
-
-            try {
-                this.updateOps(realmsClient.op(RealmsPlayersTab.this.serverData.id, uUID));
-            } catch (RealmsServiceException realmsServiceException) {
-                RealmsPlayersTab.LOGGER.error("Couldn't op the user", realmsServiceException);
-            }
-
-            this.updateOpButtons();
-            this.setFocused(this.removeOpButton);
+        private void op(int player) {
+            UUID uUID = RealmsPlayersTab.this.serverData.players.get(player).getUuid();
+            RealmsUtil.<Ops>supplyAsync(
+                    realmsClient -> realmsClient.op(RealmsPlayersTab.this.serverData.id, uUID),
+                    realmsServiceException -> RealmsPlayersTab.LOGGER.error("Couldn't op the user", realmsServiceException)
+                )
+                .thenAcceptAsync(ops -> {
+                    this.updateOps(ops);
+                    this.updateOpButtons();
+                    this.setFocused(this.removeOpButton);
+                }, RealmsPlayersTab.this.minecraft);
         }
 
-        private void deop(int i) {
-            RealmsClient realmsClient = RealmsClient.getOrCreate();
-            UUID uUID = RealmsPlayersTab.this.serverData.players.get(i).getUuid();
-
-            try {
-                this.updateOps(realmsClient.deop(RealmsPlayersTab.this.serverData.id, uUID));
-            } catch (RealmsServiceException realmsServiceException) {
-                RealmsPlayersTab.LOGGER.error("Couldn't deop the user", realmsServiceException);
-            }
-
-            this.updateOpButtons();
-            this.setFocused(this.makeOpButton);
+        private void deop(int player) {
+            UUID uUID = RealmsPlayersTab.this.serverData.players.get(player).getUuid();
+            RealmsUtil.<Ops>supplyAsync(
+                    realmsClient -> realmsClient.deop(RealmsPlayersTab.this.serverData.id, uUID),
+                    realmsServiceException -> RealmsPlayersTab.LOGGER.error("Couldn't deop the user", realmsServiceException)
+                )
+                .thenAcceptAsync(ops -> {
+                    this.updateOps(ops);
+                    this.updateOpButtons();
+                    this.setFocused(this.makeOpButton);
+                }, RealmsPlayersTab.this.minecraft);
         }
 
-        private void uninvite(int i) {
-            if (i >= 0 && i < RealmsPlayersTab.this.serverData.players.size()) {
-                PlayerInfo playerInfo = RealmsPlayersTab.this.serverData.players.get(i);
-                RealmsConfirmScreen realmsConfirmScreen = new RealmsConfirmScreen(bl -> {
-                    if (bl) {
-                        RealmsClient realmsClient = RealmsClient.getOrCreate();
-
-                        try {
-                            realmsClient.uninvite(RealmsPlayersTab.this.serverData.id, playerInfo.getUuid());
-                        } catch (RealmsServiceException realmsServiceException) {
-                            RealmsPlayersTab.LOGGER.error("Couldn't uninvite user", realmsServiceException);
+        private void uninvite(int player) {
+            if (player >= 0 && player < RealmsPlayersTab.this.serverData.players.size()) {
+                PlayerInfo playerInfo = RealmsPlayersTab.this.serverData.players.get(player);
+                RealmsConfirmScreen realmsConfirmScreen = new RealmsConfirmScreen(
+                    bl -> {
+                        if (bl) {
+                            RealmsUtil.runAsync(
+                                realmsClient -> realmsClient.uninvite(RealmsPlayersTab.this.serverData.id, playerInfo.getUuid()),
+                                realmsServiceException -> RealmsPlayersTab.LOGGER.error("Couldn't uninvite user", realmsServiceException)
+                            );
+                            RealmsPlayersTab.this.serverData.players.remove(player);
+                            RealmsPlayersTab.this.updateData(RealmsPlayersTab.this.serverData);
                         }
 
-                        RealmsPlayersTab.this.serverData.players.remove(i);
-                        RealmsPlayersTab.this.updateData(RealmsPlayersTab.this.serverData);
-                    }
-
-                    RealmsPlayersTab.this.minecraft.setScreen(RealmsPlayersTab.this.configurationScreen);
-                }, RealmsPlayersTab.QUESTION_TITLE, Component.translatable("mco.configure.world.uninvite.player", playerInfo.getName()));
+                        RealmsPlayersTab.this.minecraft.setScreen(RealmsPlayersTab.this.configurationScreen);
+                    },
+                    RealmsPlayersTab.QUESTION_TITLE,
+                    Component.translatable("mco.configure.world.uninvite.player", playerInfo.getName())
+                );
                 RealmsPlayersTab.this.minecraft.setScreen(realmsConfirmScreen);
             }
         }
@@ -199,6 +195,9 @@ class RealmsPlayersTab extends GridLayoutTab implements RealmsConfigurationTab {
             return this.makeOpButton.visible ? this.makeOpButton : this.removeOpButton;
         }
 
+        /**
+         * {@return a List containing all GUI element children of this GUI element}
+         */
         @Override
         public List<? extends GuiEventListener> children() {
             return ImmutableList.of(this.activeOpButton(), this.removeButton);
@@ -242,8 +241,8 @@ class RealmsPlayersTab extends GridLayoutTab implements RealmsConfigurationTab {
     class InvitedObjectSelectionList extends ContainerObjectSelectionList<RealmsPlayersTab.Entry> {
         private static final int ITEM_HEIGHT = 36;
 
-        public InvitedObjectSelectionList(final int i, final int j) {
-            super(Minecraft.getInstance(), i, j, RealmsPlayersTab.this.configurationScreen.getHeaderHeight(), 36, (int)(9.0F * 1.5F));
+        public InvitedObjectSelectionList(final int width, final int height) {
+            super(Minecraft.getInstance(), width, height, RealmsPlayersTab.this.configurationScreen.getHeaderHeight(), 36, (int)(9.0F * 1.5F));
         }
 
         @Override

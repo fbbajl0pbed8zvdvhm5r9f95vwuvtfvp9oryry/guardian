@@ -66,6 +66,9 @@ public class StemBlock extends VegetationBlock implements BonemealableBlock {
         return state.is(Blocks.FARMLAND);
     }
 
+    /**
+     * Performs a random tick on a block.
+     */
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (level.getRawBrightness(pos, 0) >= 9) {

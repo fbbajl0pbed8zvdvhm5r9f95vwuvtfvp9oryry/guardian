@@ -158,8 +158,8 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
         }
     }
 
-    public void refreshHasDraftReport(ReportingContext reportingContext) {
-        this.hasDraftReport = reportingContext.hasDraftReportFor(this.id);
+    public void refreshHasDraftReport(ReportingContext context) {
+        this.hasDraftReport = context.hasDraftReportFor(this.id);
     }
 
     private Tooltip createReportButtonTooltip() {
@@ -213,6 +213,9 @@ public class PlayerEntry extends ContainerObjectSelectionList.Entry<PlayerEntry>
         }
     }
 
+    /**
+     * {@return a List containing all GUI element children of this GUI element}
+     */
     @Override
     public List<? extends GuiEventListener> children() {
         return this.children;

@@ -49,6 +49,9 @@ public abstract class AbstractClientPlayer extends Player {
         return this.playerInfo;
     }
 
+    /**
+     * Called to update the entity's position/logic.
+     */
     @Override
     public void tick() {
         this.walkDistO = this.walkDist;
@@ -56,8 +59,8 @@ public abstract class AbstractClientPlayer extends Player {
         super.tick();
     }
 
-    public Vec3 getDeltaMovementLerped(float patialTick) {
-        return this.deltaMovementOnPreviousTick.lerp(this.getDeltaMovement(), patialTick);
+    public Vec3 getDeltaMovementLerped(float partialTick) {
+        return this.deltaMovementOnPreviousTick.lerp(this.getDeltaMovement(), partialTick);
     }
 
     public PlayerSkin getSkin() {

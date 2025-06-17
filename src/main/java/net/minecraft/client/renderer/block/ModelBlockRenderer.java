@@ -220,7 +220,7 @@ public class ModelBlockRenderer {
     }
 
     private static void calculateShape(
-        BlockAndTintGetter level, BlockState state, BlockPos pos, int[] verticies, Direction direction, ModelBlockRenderer.CommonRenderStorage renderStorage
+        BlockAndTintGetter level, BlockState state, BlockPos pos, int[] vertices, Direction direction, ModelBlockRenderer.CommonRenderStorage renderStorage
     ) {
         float f = 32.0F;
         float g = 32.0F;
@@ -230,9 +230,9 @@ public class ModelBlockRenderer {
         float k = -32.0F;
 
         for (int l = 0; l < 4; l++) {
-            float m = Float.intBitsToFloat(verticies[l * 8]);
-            float n = Float.intBitsToFloat(verticies[l * 8 + 1]);
-            float o = Float.intBitsToFloat(verticies[l * 8 + 2]);
+            float m = Float.intBitsToFloat(vertices[l * 8]);
+            float n = Float.intBitsToFloat(vertices[l * 8 + 1]);
+            float o = Float.intBitsToFloat(vertices[l * 8 + 2]);
             f = Math.min(f, m);
             g = Math.min(g, n);
             h = Math.min(h, o);

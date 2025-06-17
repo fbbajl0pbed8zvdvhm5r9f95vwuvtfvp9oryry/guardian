@@ -92,15 +92,15 @@ public class Camel extends AbstractHorse {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putLong("LastPoseTick", this.entityData.get(LAST_POSE_CHANGE_TICK));
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putLong("LastPoseTick", this.entityData.get(LAST_POSE_CHANGE_TICK));
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        long l = valueInput.getLongOr("LastPoseTick", 0L);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        long l = input.getLongOr("LastPoseTick", 0L);
         if (l < 0L) {
             this.setPose(Pose.SITTING);
         }
@@ -170,6 +170,9 @@ public class Camel extends AbstractHorse {
         super.customServerAiStep(level);
     }
 
+    /**
+     * Called to update the entity's position/logic.
+     */
     @Override
     public void tick() {
         super.tick();
@@ -353,6 +356,9 @@ public class Camel extends AbstractHorse {
         }
     }
 
+    /**
+     * Checks if the parameter is an item which this animal can be fed to breed it (wheat, carrots or seeds depending on the animal type)
+     */
     @Override
     public boolean isFood(ItemStack stack) {
         return stack.is(ItemTags.CAMEL_FOOD);
@@ -453,14 +459,17 @@ public class Camel extends AbstractHorse {
         return false;
     }
 
+    /**
+     * Returns {@code true} if the mob is currently able to mate with the specified mob.
+     */
     @Override
     public boolean canMate(Animal otherAnimal) {
         return otherAnimal != this && otherAnimal instanceof Camel camel && this.canParent() && camel.canParent();
     }
 
     @Nullable
-    public Camel getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        return EntityType.CAMEL.create(serverLevel, EntitySpawnReason.BREEDING);
+    public Camel getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
+        return EntityType.CAMEL.create(level, EntitySpawnReason.BREEDING);
     }
 
     @Nullable
@@ -533,10 +542,10 @@ public class Camel extends AbstractHorse {
     }
 
     @Override
-    public Vec3 getLeashOffset(float f) {
+    public Vec3 getLeashOffset(float partialTick) {
         EntityDimensions entityDimensions = this.getDimensions(this.getPose());
-        float g = this.getAgeScale();
-        return new Vec3(0.0, this.getBodyAnchorAnimationYOffset(true, f, entityDimensions, g) - 0.2F * g, entityDimensions.width() * 0.56F);
+        float f = this.getAgeScale();
+        return new Vec3(0.0, this.getBodyAnchorAnimationYOffset(true, partialTick, entityDimensions, f) - 0.2F * f, entityDimensions.width() * 0.56F);
     }
 
     @Override
@@ -645,6 +654,9 @@ public class Camel extends AbstractHorse {
             super(camel);
         }
 
+        /**
+         * Update the Head and Body rendering angles
+         */
         @Override
         public void clientTick() {
             if (!Camel.this.refuseToMove()) {

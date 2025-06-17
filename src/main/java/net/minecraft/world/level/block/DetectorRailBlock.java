@@ -42,6 +42,9 @@ public class DetectorRailBlock extends BaseRailBlock {
         this.registerDefaultState(this.stateDefinition.any().setValue(POWERED, false).setValue(SHAPE, RailShape.NORTH_SOUTH).setValue(WATERLOGGED, false));
     }
 
+    /**
+     * Returns whether this block is capable of emitting redstone signals.
+     */
     @Override
     protected boolean isSignalSource(BlockState state) {
         return true;
@@ -63,11 +66,25 @@ public class DetectorRailBlock extends BaseRailBlock {
         }
     }
 
+    /**
+     * Returns the signal this block emits in the given direction.
+     * 
+     * <p>
+     * NOTE: directions in redstone signal related methods are backwards, so this method
+     * checks for the signal emitted in the <i>opposite</i> direction of the one given.
+     */
     @Override
     protected int getSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
         return blockState.getValue(POWERED) ? 15 : 0;
     }
 
+    /**
+     * Returns the direct signal this block emits in the given direction.
+     * 
+     * <p>
+     * NOTE: directions in redstone signal related methods are backwards, so this method
+     * checks for the signal emitted in the <i>opposite</i> direction of the one given.
+     */
     @Override
     protected int getDirectSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
         if (!blockState.getValue(POWERED)) {
@@ -139,6 +156,9 @@ public class DetectorRailBlock extends BaseRailBlock {
         return true;
     }
 
+    /**
+     * Returns the analog signal this block emits. This is the signal a comparator can read from it.
+     */
     @Override
     protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos pos) {
         if (blockState.getValue(POWERED)) {
@@ -165,6 +185,9 @@ public class DetectorRailBlock extends BaseRailBlock {
         return new AABB(pos.getX() + 0.2, pos.getY(), pos.getZ() + 0.2, pos.getX() + 1 - 0.2, pos.getY() + 1 - 0.2, pos.getZ() + 1 - 0.2);
     }
 
+    /**
+     * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
+     */
     @Override
     protected BlockState rotate(BlockState state, Rotation rotation) {
         RailShape railShape = state.getValue(SHAPE);
@@ -172,6 +195,9 @@ public class DetectorRailBlock extends BaseRailBlock {
         return state.setValue(SHAPE, railShape2);
     }
 
+    /**
+     * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
+     */
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
         RailShape railShape = state.getValue(SHAPE);

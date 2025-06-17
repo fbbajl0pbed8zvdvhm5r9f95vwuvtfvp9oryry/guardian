@@ -25,9 +25,9 @@ public class SkullSpecialRenderer implements NoDataSpecialModelRenderer {
     private final float animation;
     private final RenderType renderType;
 
-    public SkullSpecialRenderer(SkullModelBase skullModelBase, float f, RenderType renderType) {
-        this.model = skullModelBase;
-        this.animation = f;
+    public SkullSpecialRenderer(SkullModelBase model, float animation, RenderType renderType) {
+        this.model = model;
+        this.animation = animation;
         this.renderType = renderType;
     }
 
@@ -39,12 +39,12 @@ public class SkullSpecialRenderer implements NoDataSpecialModelRenderer {
     }
 
     @Override
-    public void getExtents(Set<Vector3f> set) {
+    public void getExtents(Set<Vector3f> output) {
         PoseStack poseStack = new PoseStack();
         poseStack.translate(0.5F, 0.0F, 0.5F);
         poseStack.scale(-1.0F, -1.0F, 1.0F);
         this.model.setupAnim(this.animation, 180.0F, 0.0F);
-        this.model.root().getExtentsForGui(poseStack, set);
+        this.model.root().getExtentsForGui(poseStack, output);
     }
 
     @Environment(EnvType.CLIENT)

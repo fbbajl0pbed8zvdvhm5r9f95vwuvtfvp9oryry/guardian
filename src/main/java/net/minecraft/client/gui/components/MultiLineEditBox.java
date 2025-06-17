@@ -30,14 +30,27 @@ public class MultiLineEditBox extends AbstractTextAreaWidget {
     private final int cursorColor;
     private long focusedTime = Util.getMillis();
 
-    MultiLineEditBox(Font font, int i, int j, int k, int l, Component component, Component component2, int m, boolean bl, int n, boolean bl2, boolean bl3) {
-        super(i, j, k, l, component2, bl2, bl3);
+    MultiLineEditBox(
+        Font font,
+        int x,
+        int y,
+        int width,
+        int height,
+        Component placeholder,
+        Component message,
+        int textColor,
+        boolean textShadow,
+        int cursorColor,
+        boolean showBackground,
+        boolean showDecorations
+    ) {
+        super(x, y, width, height, message, showBackground, showDecorations);
         this.font = font;
-        this.textShadow = bl;
-        this.textColor = m;
-        this.cursorColor = n;
-        this.placeholder = component;
-        this.textField = new MultilineTextField(font, k - this.totalInnerPadding());
+        this.textShadow = textShadow;
+        this.textColor = textColor;
+        this.cursorColor = cursorColor;
+        this.placeholder = placeholder;
+        this.textField = new MultilineTextField(font, width - this.totalInnerPadding());
         this.textField.setCursorListener(this::scrollToCursor);
     }
 
@@ -45,16 +58,20 @@ public class MultiLineEditBox extends AbstractTextAreaWidget {
         this.textField.setCharacterLimit(characterLimit);
     }
 
-    public void setLineLimit(int i) {
-        this.textField.setLineLimit(i);
+    public void setLineLimit(int lineLimit) {
+        this.textField.setLineLimit(lineLimit);
     }
 
     public void setValueListener(Consumer<String> valueListener) {
         this.textField.setValueListener(valueListener);
     }
 
-    public void setValue(String fullText) {
-        this.textField.setValue(fullText);
+    public void setValue(String value) {
+        this.setValue(value, false);
+    }
+
+    public void setValue(String value, boolean force) {
+        this.textField.setValue(value, force);
     }
 
     public String getValue() {
@@ -79,11 +96,28 @@ public class MultiLineEditBox extends AbstractTextAreaWidget {
         this.textField.setSelecting(Screen.hasShiftDown());
     }
 
+    /**
+     * Called when a keyboard key is pressed within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param keyCode the key code of the pressed key.
+     * @param scanCode the scan code of the pressed key.
+     * @param modifiers the keyboard modifiers.
+     */
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         return this.textField.keyPressed(keyCode);
     }
 
+    /**
+     * Called when a character is typed within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param codePoint the code point of the typed character.
+     * @param modifiers the keyboard modifiers.
+     */
     @Override
     public boolean charTyped(char codePoint, int modifiers) {
         if (this.visible && this.isFocused() && StringUtil.isAllowedChatCharacter(codePoint)) {
@@ -110,11 +144,11 @@ public class MultiLineEditBox extends AbstractTextAreaWidget {
             for (MultilineTextField.StringView stringView : this.textField.iterateLines()) {
                 boolean bl3 = this.withinContentAreaTopBottom(l, l + 9);
                 int m = this.getInnerLeft();
-                if (bl && bl2 && i >= stringView.beginIndex() && i <= stringView.endIndex()) {
+                if (bl && bl2 && i >= stringView.beginIndex() && i < stringView.endIndex()) {
                     if (bl3) {
                         String string2 = string.substring(stringView.beginIndex(), i);
                         guiGraphics.drawString(this.font, string2, m, l, this.textColor, this.textShadow);
-                        j = m + this.font.width(string2) - (this.textShadow ? 1 : 0);
+                        j = m + this.font.width(string2);
                         guiGraphics.fill(j, l - 1, j + 1, l + 1 + 9, this.cursorColor);
                         guiGraphics.drawString(this.font, string.substring(i, stringView.endIndex()), j, l, this.textColor, this.textShadow);
                     }
@@ -212,6 +246,11 @@ public class MultiLineEditBox extends AbstractTextAreaWidget {
         this.textField.seekCursorToPoint(d, e);
     }
 
+    /**
+     * Sets the focus state of the GUI element.
+     * 
+     * @param focused {@code true} to apply focus, {@code false} to remove focus
+     */
     @Override
     public void setFocused(boolean focused) {
         super.setFocused(focused);
@@ -235,55 +274,55 @@ public class MultiLineEditBox extends AbstractTextAreaWidget {
         private boolean showBackground = true;
         private boolean showDecorations = true;
 
-        public MultiLineEditBox.Builder setX(int i) {
-            this.x = i;
+        public MultiLineEditBox.Builder setX(int x) {
+            this.x = x;
             return this;
         }
 
-        public MultiLineEditBox.Builder setY(int i) {
-            this.y = i;
+        public MultiLineEditBox.Builder setY(int y) {
+            this.y = y;
             return this;
         }
 
-        public MultiLineEditBox.Builder setPlaceholder(Component component) {
-            this.placeholder = component;
+        public MultiLineEditBox.Builder setPlaceholder(Component placeholder) {
+            this.placeholder = placeholder;
             return this;
         }
 
-        public MultiLineEditBox.Builder setTextColor(int i) {
-            this.textColor = i;
+        public MultiLineEditBox.Builder setTextColor(int textColor) {
+            this.textColor = textColor;
             return this;
         }
 
-        public MultiLineEditBox.Builder setTextShadow(boolean bl) {
-            this.textShadow = bl;
+        public MultiLineEditBox.Builder setTextShadow(boolean textShadow) {
+            this.textShadow = textShadow;
             return this;
         }
 
-        public MultiLineEditBox.Builder setCursorColor(int i) {
-            this.cursorColor = i;
+        public MultiLineEditBox.Builder setCursorColor(int cursorColor) {
+            this.cursorColor = cursorColor;
             return this;
         }
 
-        public MultiLineEditBox.Builder setShowBackground(boolean bl) {
-            this.showBackground = bl;
+        public MultiLineEditBox.Builder setShowBackground(boolean showBackground) {
+            this.showBackground = showBackground;
             return this;
         }
 
-        public MultiLineEditBox.Builder setShowDecorations(boolean bl) {
-            this.showDecorations = bl;
+        public MultiLineEditBox.Builder setShowDecorations(boolean showDecorations) {
+            this.showDecorations = showDecorations;
             return this;
         }
 
-        public MultiLineEditBox build(Font font, int i, int j, Component component) {
+        public MultiLineEditBox build(Font font, int width, int height, Component message) {
             return new MultiLineEditBox(
                 font,
                 this.x,
                 this.y,
-                i,
-                j,
+                width,
+                height,
                 this.placeholder,
-                component,
+                message,
                 this.textColor,
                 this.textShadow,
                 this.cursorColor,

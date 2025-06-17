@@ -105,21 +105,21 @@ public class Creeper extends Monster {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putBoolean("powered", this.isPowered());
-        valueOutput.putShort("Fuse", (short)this.maxSwell);
-        valueOutput.putByte("ExplosionRadius", (byte)this.explosionRadius);
-        valueOutput.putBoolean("ignited", this.isIgnited());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("powered", this.isPowered());
+        output.putShort("Fuse", (short)this.maxSwell);
+        output.putByte("ExplosionRadius", (byte)this.explosionRadius);
+        output.putBoolean("ignited", this.isIgnited());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.entityData.set(DATA_IS_POWERED, valueInput.getBooleanOr("powered", false));
-        this.maxSwell = valueInput.getShortOr("Fuse", (short)30);
-        this.explosionRadius = valueInput.getByteOr("ExplosionRadius", (byte)3);
-        if (valueInput.getBooleanOr("ignited", false)) {
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.entityData.set(DATA_IS_POWERED, input.getBooleanOr("powered", false));
+        this.maxSwell = input.getShortOr("Fuse", (short)30);
+        this.explosionRadius = input.getByteOr("ExplosionRadius", (byte)3);
+        if (input.getBooleanOr("ignited", false)) {
             this.ignite();
         }
     }
@@ -155,6 +155,9 @@ public class Creeper extends Monster {
         super.tick();
     }
 
+    /**
+     * Sets the active target the Goal system uses for tracking
+     */
     @Override
     public void setTarget(@Nullable LivingEntity target) {
         if (!(target instanceof Goat)) {

@@ -42,10 +42,10 @@ public class ClientSuggestionProvider implements PermissionSource, SharedSuggest
     private final Set<String> customCompletionSuggestions = new HashSet<>();
     private final boolean allowsRestrictedCommands;
 
-    public ClientSuggestionProvider(ClientPacketListener clientPacketListener, Minecraft minecraft, boolean bl) {
-        this.connection = clientPacketListener;
+    public ClientSuggestionProvider(ClientPacketListener connection, Minecraft minecraft, boolean allowsRestrictedCommands) {
+        this.connection = connection;
         this.minecraft = minecraft;
-        this.allowsRestrictedCommands = bl;
+        this.allowsRestrictedCommands = allowsRestrictedCommands;
     }
 
     @Override
@@ -99,13 +99,13 @@ public class ClientSuggestionProvider implements PermissionSource, SharedSuggest
 
     @Override
     public CompletableFuture<Suggestions> suggestRegistryElements(
-        ResourceKey<? extends Registry<?>> resourceKey,
-        SharedSuggestionProvider.ElementSuggestionType registryKey,
+        ResourceKey<? extends Registry<?>> registryKey,
+        SharedSuggestionProvider.ElementSuggestionType type,
         SuggestionsBuilder builder,
         CommandContext<?> context
     ) {
-        return this.registryAccess().lookup(resourceKey).map(registry -> {
-            this.suggestRegistryElements(registry, registryKey, builder);
+        return this.registryAccess().lookup(registryKey).map(registry -> {
+            this.suggestRegistryElements(registry, type, builder);
             return builder.buildFuture();
         }).orElseGet(() -> this.customSuggestion(context));
     }

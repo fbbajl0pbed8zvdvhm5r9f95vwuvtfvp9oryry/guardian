@@ -63,19 +63,19 @@ public class VaultBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
-        valueOutput.store("config", VaultConfig.CODEC, this.config);
-        valueOutput.store("shared_data", VaultSharedData.CODEC, this.sharedData);
-        valueOutput.store("server_data", VaultServerData.CODEC, this.serverData);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.store("config", VaultConfig.CODEC, this.config);
+        output.store("shared_data", VaultSharedData.CODEC, this.sharedData);
+        output.store("server_data", VaultServerData.CODEC, this.serverData);
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
-        valueInput.read("server_data", VaultServerData.CODEC).ifPresent(this.serverData::set);
-        this.config = valueInput.read("config", VaultConfig.CODEC).orElse(VaultConfig.DEFAULT);
-        valueInput.read("shared_data", VaultSharedData.CODEC).ifPresent(this.sharedData::set);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        input.read("server_data", VaultServerData.CODEC).ifPresent(this.serverData::set);
+        this.config = input.read("config", VaultConfig.CODEC).orElse(VaultConfig.DEFAULT);
+        input.read("shared_data", VaultSharedData.CODEC).ifPresent(this.sharedData::set);
     }
 
     @Nullable

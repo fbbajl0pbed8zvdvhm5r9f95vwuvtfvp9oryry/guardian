@@ -21,12 +21,12 @@ public class AdultSensor extends Sensor<LivingEntity> {
             .ifPresent(nearestVisibleLivingEntities -> this.setNearestVisibleAdult(entity, nearestVisibleLivingEntities));
     }
 
-    protected void setNearestVisibleAdult(LivingEntity livingEntity, NearestVisibleLivingEntities nearestVisibleLivingEntities) {
+    protected void setNearestVisibleAdult(LivingEntity entity, NearestVisibleLivingEntities nearestVisibleLivingEntities) {
         Optional<LivingEntity> optional = nearestVisibleLivingEntities.findClosest(
-                livingEntity2 -> livingEntity2.getType() == livingEntity.getType() && !livingEntity2.isBaby()
+                livingEntity2 -> livingEntity2.getType() == entity.getType() && !livingEntity2.isBaby()
             )
             .map(LivingEntity.class::cast);
-        livingEntity.getBrain().setMemory(MemoryModuleType.NEAREST_VISIBLE_ADULT, optional);
+        entity.getBrain().setMemory(MemoryModuleType.NEAREST_VISIBLE_ADULT, optional);
     }
 }
 

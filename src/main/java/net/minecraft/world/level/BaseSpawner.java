@@ -204,30 +204,30 @@ public abstract class BaseSpawner {
         this.broadcastEvent(level, pos, 1);
     }
 
-    public void load(@Nullable Level level, BlockPos blockPos, ValueInput valueInput) {
-        this.spawnDelay = valueInput.getShortOr("Delay", (short)20);
-        valueInput.read("SpawnData", SpawnData.CODEC).ifPresent(spawnData -> this.setNextSpawnData(level, blockPos, spawnData));
-        this.spawnPotentials = valueInput.read("SpawnPotentials", SpawnData.LIST_CODEC)
+    public void load(@Nullable Level level, BlockPos pos, ValueInput input) {
+        this.spawnDelay = input.getShortOr("Delay", (short)20);
+        input.read("SpawnData", SpawnData.CODEC).ifPresent(spawnData -> this.setNextSpawnData(level, pos, spawnData));
+        this.spawnPotentials = input.read("SpawnPotentials", SpawnData.LIST_CODEC)
             .orElseGet(() -> WeightedList.of(this.nextSpawnData != null ? this.nextSpawnData : new SpawnData()));
-        this.minSpawnDelay = valueInput.getIntOr("MinSpawnDelay", 200);
-        this.maxSpawnDelay = valueInput.getIntOr("MaxSpawnDelay", 800);
-        this.spawnCount = valueInput.getIntOr("SpawnCount", 4);
-        this.maxNearbyEntities = valueInput.getIntOr("MaxNearbyEntities", 6);
-        this.requiredPlayerRange = valueInput.getIntOr("RequiredPlayerRange", 16);
-        this.spawnRange = valueInput.getIntOr("SpawnRange", 4);
+        this.minSpawnDelay = input.getIntOr("MinSpawnDelay", 200);
+        this.maxSpawnDelay = input.getIntOr("MaxSpawnDelay", 800);
+        this.spawnCount = input.getIntOr("SpawnCount", 4);
+        this.maxNearbyEntities = input.getIntOr("MaxNearbyEntities", 6);
+        this.requiredPlayerRange = input.getIntOr("RequiredPlayerRange", 16);
+        this.spawnRange = input.getIntOr("SpawnRange", 4);
         this.displayEntity = null;
     }
 
-    public void save(ValueOutput valueOutput) {
-        valueOutput.putShort("Delay", (short)this.spawnDelay);
-        valueOutput.putShort("MinSpawnDelay", (short)this.minSpawnDelay);
-        valueOutput.putShort("MaxSpawnDelay", (short)this.maxSpawnDelay);
-        valueOutput.putShort("SpawnCount", (short)this.spawnCount);
-        valueOutput.putShort("MaxNearbyEntities", (short)this.maxNearbyEntities);
-        valueOutput.putShort("RequiredPlayerRange", (short)this.requiredPlayerRange);
-        valueOutput.putShort("SpawnRange", (short)this.spawnRange);
-        valueOutput.storeNullable("SpawnData", SpawnData.CODEC, this.nextSpawnData);
-        valueOutput.store("SpawnPotentials", SpawnData.LIST_CODEC, this.spawnPotentials);
+    public void save(ValueOutput output) {
+        output.putShort("Delay", (short)this.spawnDelay);
+        output.putShort("MinSpawnDelay", (short)this.minSpawnDelay);
+        output.putShort("MaxSpawnDelay", (short)this.maxSpawnDelay);
+        output.putShort("SpawnCount", (short)this.spawnCount);
+        output.putShort("MaxNearbyEntities", (short)this.maxNearbyEntities);
+        output.putShort("RequiredPlayerRange", (short)this.requiredPlayerRange);
+        output.putShort("SpawnRange", (short)this.spawnRange);
+        output.storeNullable("SpawnData", SpawnData.CODEC, this.nextSpawnData);
+        output.store("SpawnPotentials", SpawnData.LIST_CODEC, this.spawnPotentials);
     }
 
     @Nullable

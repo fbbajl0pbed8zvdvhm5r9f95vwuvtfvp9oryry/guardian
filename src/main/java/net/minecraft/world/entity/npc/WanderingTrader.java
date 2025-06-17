@@ -141,17 +141,17 @@ public class WanderingTrader extends AbstractVillager implements Consumable.Over
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putInt("DespawnDelay", this.despawnDelay);
-        valueOutput.storeNullable("wander_target", BlockPos.CODEC, this.wanderTarget);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("DespawnDelay", this.despawnDelay);
+        output.storeNullable("wander_target", BlockPos.CODEC, this.wanderTarget);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.despawnDelay = valueInput.getIntOr("DespawnDelay", 0);
-        this.wanderTarget = valueInput.read("wander_target", BlockPos.CODEC).orElse(null);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.despawnDelay = input.getIntOr("DespawnDelay", 0);
+        this.wanderTarget = input.read("wander_target", BlockPos.CODEC).orElse(null);
         this.setAge(Math.max(0, this.getAge()));
     }
 
@@ -206,6 +206,9 @@ public class WanderingTrader extends AbstractVillager implements Consumable.Over
         return this.despawnDelay;
     }
 
+    /**
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     */
     @Override
     public void aiStep() {
         super.aiStep();

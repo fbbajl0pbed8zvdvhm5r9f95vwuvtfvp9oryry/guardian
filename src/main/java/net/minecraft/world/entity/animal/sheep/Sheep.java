@@ -76,6 +76,9 @@ public class Sheep extends Animal implements Shearable {
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
     }
 
+    /**
+     * Checks if the parameter is an item which this animal can be fed to breed it (wheat, carrots or seeds depending on the animal type)
+     */
     @Override
     public boolean isFood(ItemStack stack) {
         return stack.is(ItemTags.SHEEP_FOOD);
@@ -87,6 +90,9 @@ public class Sheep extends Animal implements Shearable {
         super.customServerAiStep(level);
     }
 
+    /**
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     */
     @Override
     public void aiStep() {
         if (this.level().isClientSide) {
@@ -106,6 +112,9 @@ public class Sheep extends Animal implements Shearable {
         builder.define(DATA_WOOL_ID, (byte)0);
     }
 
+    /**
+     * Handler for {@link World#setEntityState}
+     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 10) {
@@ -183,17 +192,17 @@ public class Sheep extends Animal implements Shearable {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putBoolean("Sheared", this.isSheared());
-        valueOutput.store("Color", DyeColor.LEGACY_ID_CODEC, this.getColor());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("Sheared", this.isSheared());
+        output.store("Color", DyeColor.LEGACY_ID_CODEC, this.getColor());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setSheared(valueInput.getBooleanOr("Sheared", false));
-        this.setColor(valueInput.read("Color", DyeColor.LEGACY_ID_CODEC).orElse(DEFAULT_COLOR));
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setSheared(input.getBooleanOr("Sheared", false));
+        this.setColor(input.read("Color", DyeColor.LEGACY_ID_CODEC).orElse(DEFAULT_COLOR));
     }
 
     @Override
@@ -266,17 +275,20 @@ public class Sheep extends Animal implements Shearable {
     }
 
     @Nullable
-    public Sheep getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        Sheep sheep = EntityType.SHEEP.create(serverLevel, EntitySpawnReason.BREEDING);
+    public Sheep getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
+        Sheep sheep = EntityType.SHEEP.create(level, EntitySpawnReason.BREEDING);
         if (sheep != null) {
             DyeColor dyeColor = this.getColor();
-            DyeColor dyeColor2 = ((Sheep)ageableMob).getColor();
-            sheep.setColor(DyeColor.getMixedColor(serverLevel, dyeColor, dyeColor2));
+            DyeColor dyeColor2 = ((Sheep)otherParent).getColor();
+            sheep.setColor(DyeColor.getMixedColor(level, dyeColor, dyeColor2));
         }
 
         return sheep;
     }
 
+    /**
+     * Applies the benefits of growing back wool and faster growing up to the acting entity. This function is used in the {@code EatBlockGoal}.
+     */
     @Override
     public void ate() {
         super.ate();

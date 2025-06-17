@@ -28,8 +28,11 @@ public record ClientboundTickingStepPacket(int tickSteps) implements Packet<Clie
         return GamePacketTypes.CLIENTBOUND_TICKING_STEP;
     }
 
-    public void handle(ClientGamePacketListener clientGamePacketListener) {
-        clientGamePacketListener.handleTickingStep(this);
+    /**
+     * Passes this Packet on to the PacketListener for processing.
+     */
+    public void handle(ClientGamePacketListener handler) {
+        handler.handleTickingStep(this);
     }
 }
 

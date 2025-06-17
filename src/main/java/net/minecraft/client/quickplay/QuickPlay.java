@@ -42,17 +42,17 @@ public class QuickPlay {
     private static final Component TO_WORLD_LIST = Component.translatable("gui.toWorld");
     private static final Component TO_REALMS_LIST = Component.translatable("gui.toRealms");
 
-    public static void connect(Minecraft minecraft, GameConfig.QuickPlayVariant quickPlayVariant, RealmsClient realmsClient) {
-        if (!quickPlayVariant.isEnabled()) {
+    public static void connect(Minecraft minecraft, GameConfig.QuickPlayVariant variant, RealmsClient client) {
+        if (!variant.isEnabled()) {
             LOGGER.error("Quick play disabled");
             minecraft.setScreen(new TitleScreen());
         } else {
-            switch (quickPlayVariant) {
+            switch (variant) {
                 case GameConfig.QuickPlayMultiplayerData quickPlayMultiplayerData:
                     joinMultiplayerWorld(minecraft, quickPlayMultiplayerData.serverAddress());
                     break;
                 case GameConfig.QuickPlayRealmsData quickPlayRealmsData:
-                    joinRealmsWorld(minecraft, realmsClient, quickPlayRealmsData.realmId());
+                    joinRealmsWorld(minecraft, client, quickPlayRealmsData.realmId());
                     break;
                 case GameConfig.QuickPlaySinglePlayerData quickPlaySinglePlayerData:
                     String string = quickPlaySinglePlayerData.worldId();
@@ -73,9 +73,9 @@ public class QuickPlay {
     }
 
     @Nullable
-    private static String getLatestSingleplayerWorld(LevelStorageSource levelStorageSource) {
+    private static String getLatestSingleplayerWorld(LevelStorageSource levelSource) {
         try {
-            List<LevelSummary> list = levelStorageSource.loadLevelSummaries(levelStorageSource.findLevelCandidates()).get();
+            List<LevelSummary> list = levelSource.loadLevelSummaries(levelSource.findLevelCandidates()).get();
             if (list.isEmpty()) {
                 LOGGER.warn("no latest singleplayer world found");
                 return null;

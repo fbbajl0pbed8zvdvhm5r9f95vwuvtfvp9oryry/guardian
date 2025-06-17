@@ -10,12 +10,12 @@ import net.minecraft.server.dialog.MultiActionDialog;
 
 @Environment(EnvType.CLIENT)
 public class MultiButtonDialogScreen extends ButtonListDialogScreen<MultiActionDialog> {
-    public MultiButtonDialogScreen(@Nullable Screen screen, MultiActionDialog multiActionDialog, DialogConnectionAccess dialogConnectionAccess) {
-        super(screen, multiActionDialog, dialogConnectionAccess);
+    public MultiButtonDialogScreen(@Nullable Screen previousScreen, MultiActionDialog dialog, DialogConnectionAccess connectionAccess) {
+        super(previousScreen, dialog, connectionAccess);
     }
 
-    protected Stream<ActionButton> createListActions(MultiActionDialog multiActionDialog, DialogConnectionAccess dialogConnectionAccess) {
-        return multiActionDialog.actions().stream();
+    protected Stream<ActionButton> createListActions(MultiActionDialog dialog, DialogConnectionAccess connectionAccess) {
+        return dialog.actions().stream();
     }
 }
 

@@ -58,8 +58,8 @@ public class HappyGhast extends Animal {
     public static final int FAST_HEALING_TICKS = 20;
     public static final int SLOW_HEALING_TICKS = 600;
     public static final int MAX_PASSANGERS = 4;
-    private static final int MAX_STILL_TIMEOUT = 40;
-    private static final int MAX_STILL_TIMEOUT_WHEN_RIDDEN = 10;
+    private static final int STILL_TIMEOUT_ON_LOAD_GRACE_PERIOD = 60;
+    private static final int MAX_STILL_TIMEOUT = 10;
     public static final float SPEED_MULTIPLIER_WHEN_PANICKING = 2.0F;
     public static final Predicate<ItemStack> IS_FOOD = itemStack -> itemStack.is(ItemTags.HAPPY_GHAST_FOOD);
     private int leashHolderTime = 0;
@@ -70,12 +70,12 @@ public class HappyGhast extends Animal {
 
     public HappyGhast(EntityType<? extends HappyGhast> entityType, Level level) {
         super(entityType, level);
-        this.moveControl = new Ghast.GhastMoveControl(this, true, this::isPlayerAboveGhast);
+        this.moveControl = new Ghast.GhastMoveControl(this, true, this::isOnStillTimeout);
         this.lookControl = new HappyGhast.HappyGhastLookControl();
     }
 
-    private void setServerStillTimeout(int i) {
-        this.serverStillTimeout = i;
+    private void setServerStillTimeout(int serverStillTimeout) {
+        this.serverStillTimeout = serverStillTimeout;
         this.syncStayStillFlag();
     }
 
@@ -101,7 +101,7 @@ public class HappyGhast extends Animal {
     }
 
     private void adultGhastSetup() {
-        this.moveControl = new Ghast.GhastMoveControl(this, true, this::isPlayerAboveGhast);
+        this.moveControl = new Ghast.GhastMoveControl(this, true, this::isOnStillTimeout);
         this.lookControl = new HappyGhast.HappyGhastLookControl();
         this.navigation = this.createNavigation(this.level());
         if (this.level() instanceof ServerLevel serverLevel) {
@@ -150,6 +150,9 @@ public class HappyGhast extends Animal {
     protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) {
     }
 
+    /**
+     * Returns {@code true} if this entity should move as if it were on a ladder (either because it's actually on a ladder, or for AI reasons)
+     */
     @Override
     public boolean onClimbable() {
         return false;
@@ -184,6 +187,9 @@ public class HappyGhast extends Animal {
     protected void playStepSound(BlockPos pos, BlockState state) {
     }
 
+    /**
+     * Gets the pitch of living sounds in living entities.
+     */
     @Override
     public float getVoicePitch() {
         return 1.0F;
@@ -194,6 +200,9 @@ public class HappyGhast extends Animal {
         return SoundSource.NEUTRAL;
     }
 
+    /**
+     * Get number of ticks, at least during which the living entity will be silent.
+     */
     @Override
     public int getAmbientSoundInterval() {
         int i = super.getAmbientSoundInterval();
@@ -215,6 +224,9 @@ public class HappyGhast extends Animal {
         return this.isBaby() ? SoundEvents.GHASTLING_DEATH : SoundEvents.HAPPY_GHAST_DEATH;
     }
 
+    /**
+     * Will return how many at most can spawn in a chunk at once.
+     */
     @Override
     public int getMaxSpawnClusterSize() {
         return 1;
@@ -236,6 +248,9 @@ public class HappyGhast extends Animal {
         return this.isBaby() ? 0.2375F : 1.0F;
     }
 
+    /**
+     * Checks if the parameter is an item which this animal can be fed to breed it (wheat, carrots or seeds depending on the animal type)
+     */
     @Override
     public boolean isFood(ItemStack stack) {
         return IS_FOOD.test(stack);
@@ -299,7 +314,7 @@ public class HappyGhast extends Animal {
     protected void removePassenger(Entity passenger) {
         super.removePassenger(passenger);
         if (!this.level().isClientSide) {
-            this.setServerStillTimeout(this.getPassengers().isEmpty() ? 40 : 10);
+            this.setServerStillTimeout(10);
         }
 
         if (!this.isVehicle()) {
@@ -316,7 +331,7 @@ public class HappyGhast extends Animal {
     @Nullable
     @Override
     public LivingEntity getControllingPassenger() {
-        return this.isWearingBodyArmor() && !this.isNoAi() && !this.isPlayerAboveGhast() && this.getFirstPassenger() instanceof Player player
+        return this.isWearingBodyArmor() && !this.isOnStillTimeout() && this.getFirstPassenger() instanceof Player player
             ? player
             : super.getControllingPassenger();
     }
@@ -345,8 +360,8 @@ public class HappyGhast extends Animal {
         return new Vec3(f, h, g).scale(3.9F * this.getAttributeValue(Attributes.FLYING_SPEED));
     }
 
-    protected Vec2 getRiddenRotation(LivingEntity livingEntity) {
-        return new Vec2(livingEntity.getXRot() * 0.5F, livingEntity.getYRot());
+    protected Vec2 getRiddenRotation(LivingEntity entity) {
+        return new Vec2(entity.getXRot() * 0.5F, entity.getYRot());
     }
 
     @Override
@@ -383,11 +398,13 @@ public class HappyGhast extends Animal {
             profilerFiller.pop();
         }
 
-        this.setRequiresPrecisePosition(this.isPlayerAboveGhast());
         this.checkRestriction();
         super.customServerAiStep(level);
     }
 
+    /**
+     * Called to update the entity's position/logic.
+     */
     @Override
     public void tick() {
         super.tick();
@@ -398,17 +415,28 @@ public class HappyGhast extends Animal {
 
             this.setLeashHolder(this.leashHolderTime > 0);
             if (this.serverStillTimeout > 0) {
-                this.setServerStillTimeout(this.serverStillTimeout - 1);
+                if (this.tickCount > 60) {
+                    this.serverStillTimeout--;
+                }
+
+                this.setServerStillTimeout(this.serverStillTimeout);
             }
 
             if (this.scanPlayerAboveGhast()) {
-                this.setServerStillTimeout(this.getPassengers().isEmpty() ? 40 : 10);
+                this.setServerStillTimeout(10);
             }
         }
     }
 
+    /**
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     */
     @Override
     public void aiStep() {
+        if (!this.level().isClientSide) {
+            this.setRequiresPrecisePosition(this.isOnStillTimeout());
+        }
+
         super.aiStep();
         this.continuousHeal();
     }
@@ -449,8 +477,8 @@ public class HappyGhast extends Animal {
         builder.define(STAYS_STILL, false);
     }
 
-    private void setLeashHolder(boolean bl) {
-        this.entityData.set(IS_LEASH_HOLDER, bl);
+    private void setLeashHolder(boolean leashHolder) {
+        this.entityData.set(IS_LEASH_HOLDER, leashHolder);
     }
 
     public boolean isLeashHolder() {
@@ -497,25 +525,25 @@ public class HappyGhast extends Animal {
     }
 
     @Override
-    public void notifyLeashHolder(Leashable leashable) {
-        if (leashable.supportQuadLeash()) {
+    public void notifyLeashHolder(Leashable leashHolder) {
+        if (leashHolder.supportQuadLeash()) {
             this.leashHolderTime = 5;
         }
     }
 
     @Override
-    public void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putInt("still_timeout", this.serverStillTimeout);
+    public void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("still_timeout", this.serverStillTimeout);
     }
 
     @Override
-    public void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setServerStillTimeout(valueInput.getIntOr("still_timeout", 0));
+    public void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setServerStillTimeout(input.getIntOr("still_timeout", 0));
     }
 
-    public boolean isPlayerAboveGhast() {
+    public boolean isOnStillTimeout() {
         return this.staysStill() || this.serverStillTimeout > 0;
     }
 
@@ -542,12 +570,14 @@ public class HappyGhast extends Animal {
 
     @Override
     public boolean canBeCollidedWith(@Nullable Entity entity) {
-        if (this.isBaby() || !this.isAlive()) {
-            return false;
-        } else if (this.level().isClientSide() && entity instanceof Player) {
-            return entity.position().y >= this.getBoundingBox().maxY;
+        if (!this.isBaby() && this.isAlive()) {
+            if (this.level().isClientSide() && entity instanceof Player && entity.position().y >= this.getBoundingBox().maxY) {
+                return true;
+            } else {
+                return this.isVehicle() && entity instanceof HappyGhast ? true : this.isOnStillTimeout();
+            }
         } else {
-            return this.isVehicle() && entity instanceof HappyGhast ? true : this.isPlayerAboveGhast();
+            return false;
         }
     }
 
@@ -557,13 +587,16 @@ public class HappyGhast extends Animal {
     }
 
     static class BabyFlyingPathNavigation extends FlyingPathNavigation {
-        public BabyFlyingPathNavigation(HappyGhast happyGhast, Level level) {
-            super(happyGhast, level);
+        public BabyFlyingPathNavigation(HappyGhast ghast, Level level) {
+            super(ghast, level);
             this.setCanOpenDoors(false);
             this.setCanFloat(true);
             this.setRequiredPathLength(48.0F);
         }
 
+        /**
+         * Checks if the specified entity can safely walk to the specified location.
+         */
         @Override
         protected boolean canMoveDirectly(Vec3 posVec31, Vec3 posVec32) {
             return isClearForMovementBetween(this.mob, posVec31, posVec32, false);
@@ -593,7 +626,7 @@ public class HappyGhast extends Animal {
 
         @Override
         public boolean canUse() {
-            return !HappyGhast.this.isPlayerAboveGhast() && super.canUse();
+            return !HappyGhast.this.isOnStillTimeout() && super.canUse();
         }
     }
 
@@ -602,9 +635,12 @@ public class HappyGhast extends Animal {
             super(HappyGhast.this);
         }
 
+        /**
+         * Updates look
+         */
         @Override
         public void tick() {
-            if (HappyGhast.this.isPlayerAboveGhast()) {
+            if (HappyGhast.this.isOnStillTimeout()) {
                 float f = wrapDegrees90(HappyGhast.this.getYRot());
                 HappyGhast.this.setYRot(HappyGhast.this.getYRot() - f);
                 HappyGhast.this.setYHeadRot(HappyGhast.this.getYRot());
@@ -620,17 +656,17 @@ public class HappyGhast extends Animal {
             }
         }
 
-        public static float wrapDegrees90(float f) {
-            float g = f % 90.0F;
-            if (g >= 45.0F) {
-                g -= 90.0F;
+        public static float wrapDegrees90(float degrees) {
+            float f = degrees % 90.0F;
+            if (f >= 45.0F) {
+                f -= 90.0F;
             }
 
-            if (g < -45.0F) {
-                g += 90.0F;
+            if (f < -45.0F) {
+                f += 90.0F;
             }
 
-            return g;
+            return f;
         }
     }
 }

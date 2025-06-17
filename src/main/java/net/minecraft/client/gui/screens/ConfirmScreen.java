@@ -71,9 +71,9 @@ public class ConfirmScreen extends Screen {
     protected void addAdditionalText() {
     }
 
-    protected void addButtons(LinearLayout linearLayout) {
-        this.yesButton = linearLayout.addChild(Button.builder(this.yesButtonComponent, button -> this.callback.accept(true)).build());
-        this.noButton = linearLayout.addChild(Button.builder(this.noButtonComponent, button -> this.callback.accept(false)).build());
+    protected void addButtons(LinearLayout layout) {
+        this.yesButton = layout.addChild(Button.builder(this.yesButtonComponent, button -> this.callback.accept(true)).build());
+        this.noButton = layout.addChild(Button.builder(this.noButtonComponent, button -> this.callback.accept(false)).build());
     }
 
     /**

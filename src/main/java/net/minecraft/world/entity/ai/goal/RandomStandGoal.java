@@ -12,6 +12,9 @@ public class RandomStandGoal extends Goal {
         this.resetStandInterval(horse);
     }
 
+    /**
+     * Called when the goal is about to start executing
+     */
     @Override
     public void start() {
         this.horse.standIfPossible();
@@ -25,11 +28,17 @@ public class RandomStandGoal extends Goal {
         }
     }
 
+    /**
+     * @return whether the goal should continue executing
+     */
     @Override
     public boolean canContinueToUse() {
         return false;
     }
 
+    /**
+     * Returns whether execution should begin. You can also read and cache any state necessary for execution in this method as well.
+     */
     @Override
     public boolean canUse() {
         this.nextStand++;

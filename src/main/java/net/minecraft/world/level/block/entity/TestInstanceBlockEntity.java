@@ -152,13 +152,13 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeaconBeamOw
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        valueInput.read("data", TestInstanceBlockEntity.Data.CODEC).ifPresent(this::set);
+    protected void loadAdditional(ValueInput input) {
+        input.read("data", TestInstanceBlockEntity.Data.CODEC).ifPresent(this::set);
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        valueOutput.store("data", TestInstanceBlockEntity.Data.CODEC, this.data);
+    protected void saveAdditional(ValueOutput output) {
+        output.store("data", TestInstanceBlockEntity.Data.CODEC, this.data);
     }
 
     @Override

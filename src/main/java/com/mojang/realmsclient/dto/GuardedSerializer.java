@@ -13,7 +13,7 @@ import net.fabricmc.api.Environment;
 public class GuardedSerializer {
     ExclusionStrategy strategy = new ExclusionStrategy() {
         @Override
-        public boolean shouldSkipClass(Class<?> class_) {
+        public boolean shouldSkipClass(Class<?> clazz) {
             return false;
         }
 

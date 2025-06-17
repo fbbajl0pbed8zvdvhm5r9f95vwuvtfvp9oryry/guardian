@@ -231,8 +231,8 @@ public abstract class RenderStateShard {
         public static final class Builder {
             private final ImmutableList.Builder<RenderStateShard.MultiTextureStateShard.Entry> builder = new ImmutableList.Builder<>();
 
-            public RenderStateShard.MultiTextureStateShard.Builder add(ResourceLocation resourceLocation, boolean bl) {
-                this.builder.add(new RenderStateShard.MultiTextureStateShard.Entry(resourceLocation, bl));
+            public RenderStateShard.MultiTextureStateShard.Builder add(ResourceLocation id, boolean mipmap) {
+                this.builder.add(new RenderStateShard.MultiTextureStateShard.Entry(id, mipmap));
                 return this;
             }
 
@@ -287,15 +287,15 @@ public abstract class RenderStateShard {
         private final Optional<ResourceLocation> texture;
         private final boolean mipmap;
 
-        public TextureStateShard(ResourceLocation resourceLocation, boolean bl) {
+        public TextureStateShard(ResourceLocation texture, boolean mipmap) {
             super(() -> {
                 TextureManager textureManager = Minecraft.getInstance().getTextureManager();
-                AbstractTexture abstractTexture = textureManager.getTexture(resourceLocation);
-                abstractTexture.setUseMipmaps(bl);
+                AbstractTexture abstractTexture = textureManager.getTexture(texture);
+                abstractTexture.setUseMipmaps(mipmap);
                 RenderSystem.setShaderTexture(0, abstractTexture.getTextureView());
             }, () -> {});
-            this.texture = Optional.of(resourceLocation);
-            this.mipmap = bl;
+            this.texture = Optional.of(texture);
+            this.mipmap = mipmap;
         }
 
         @Override

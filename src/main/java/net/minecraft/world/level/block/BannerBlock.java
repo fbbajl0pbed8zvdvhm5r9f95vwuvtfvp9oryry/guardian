@@ -35,10 +35,10 @@ public class BannerBlock extends AbstractBannerBlock {
         return CODEC;
     }
 
-    public BannerBlock(DyeColor dyeColor, BlockBehaviour.Properties properties) {
-        super(dyeColor, properties);
+    public BannerBlock(DyeColor color, BlockBehaviour.Properties properties) {
+        super(color, properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(ROTATION, 0));
-        BY_COLOR.put(dyeColor, this);
+        BY_COLOR.put(color, this);
     }
 
     @Override
@@ -72,11 +72,17 @@ public class BannerBlock extends AbstractBannerBlock {
             : super.updateShape(state, level, scheduledTickAccess, pos, direction, neighborPos, neighborState, random);
     }
 
+    /**
+     * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
+     */
     @Override
     protected BlockState rotate(BlockState state, Rotation rotation) {
         return state.setValue(ROTATION, rotation.rotate(state.getValue(ROTATION), 16));
     }
 
+    /**
+     * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
+     */
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
         return state.setValue(ROTATION, mirror.mirror(state.getValue(ROTATION), 16));

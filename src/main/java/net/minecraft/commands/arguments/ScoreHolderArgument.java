@@ -93,8 +93,8 @@ public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Res
         return this.parse(reader, true);
     }
 
-    public <S> ScoreHolderArgument.Result parse(StringReader stringReader, S object) throws CommandSyntaxException {
-        return this.parse(stringReader, EntitySelectorParser.allowSelectors(object));
+    public <S> ScoreHolderArgument.Result parse(StringReader reader, S suggestionProvider) throws CommandSyntaxException {
+        return this.parse(reader, EntitySelectorParser.allowSelectors(suggestionProvider));
     }
 
     private ScoreHolderArgument.Result parse(StringReader reader, boolean allowSelectors) throws CommandSyntaxException {
@@ -177,27 +177,27 @@ public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Res
     public static class Info implements ArgumentTypeInfo<ScoreHolderArgument, ScoreHolderArgument.Info.Template> {
         private static final byte FLAG_MULTIPLE = 1;
 
-        public void serializeToNetwork(ScoreHolderArgument.Info.Template template, FriendlyByteBuf friendlyByteBuf) {
+        public void serializeToNetwork(ScoreHolderArgument.Info.Template template, FriendlyByteBuf buffer) {
             int i = 0;
             if (template.multiple) {
                 i |= 1;
             }
 
-            friendlyByteBuf.writeByte(i);
+            buffer.writeByte(i);
         }
 
-        public ScoreHolderArgument.Info.Template deserializeFromNetwork(FriendlyByteBuf friendlyByteBuf) {
-            byte b = friendlyByteBuf.readByte();
+        public ScoreHolderArgument.Info.Template deserializeFromNetwork(FriendlyByteBuf buffer) {
+            byte b = buffer.readByte();
             boolean bl = (b & 1) != 0;
             return new ScoreHolderArgument.Info.Template(bl);
         }
 
-        public void serializeToJson(ScoreHolderArgument.Info.Template template, JsonObject jsonObject) {
-            jsonObject.addProperty("amount", template.multiple ? "multiple" : "single");
+        public void serializeToJson(ScoreHolderArgument.Info.Template template, JsonObject json) {
+            json.addProperty("amount", template.multiple ? "multiple" : "single");
         }
 
-        public ScoreHolderArgument.Info.Template unpack(ScoreHolderArgument scoreHolderArgument) {
-            return new ScoreHolderArgument.Info.Template(scoreHolderArgument.multiple);
+        public ScoreHolderArgument.Info.Template unpack(ScoreHolderArgument argument) {
+            return new ScoreHolderArgument.Info.Template(argument.multiple);
         }
 
         public final class Template implements ArgumentTypeInfo.Template<ScoreHolderArgument> {
@@ -207,7 +207,7 @@ public class ScoreHolderArgument implements ArgumentType<ScoreHolderArgument.Res
                 this.multiple = multiple;
             }
 
-            public ScoreHolderArgument instantiate(CommandBuildContext commandBuildContext) {
+            public ScoreHolderArgument instantiate(CommandBuildContext context) {
                 return new ScoreHolderArgument(this.multiple);
             }
 

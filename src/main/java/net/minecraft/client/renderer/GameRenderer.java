@@ -406,30 +406,30 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
         }
     }
 
-    private void renderItemInHand(float f, boolean bl, Matrix4f matrix4f) {
+    private void renderItemInHand(float partialTick, boolean sleeping, Matrix4f projectionMatrix) {
         if (!this.panoramicMode) {
             PoseStack poseStack = new PoseStack();
             poseStack.pushPose();
-            poseStack.mulPose(matrix4f.invert(new Matrix4f()));
+            poseStack.mulPose(projectionMatrix.invert(new Matrix4f()));
             Matrix4fStack matrix4fStack = RenderSystem.getModelViewStack();
-            matrix4fStack.pushMatrix().mul(matrix4f);
-            this.bobHurt(poseStack, f);
+            matrix4fStack.pushMatrix().mul(projectionMatrix);
+            this.bobHurt(poseStack, partialTick);
             if (this.minecraft.options.bobView().get()) {
-                this.bobView(poseStack, f);
+                this.bobView(poseStack, partialTick);
             }
 
             if (this.minecraft.options.getCameraType().isFirstPerson()
-                && !bl
+                && !sleeping
                 && !this.minecraft.options.hideGui
                 && this.minecraft.gameMode.getPlayerMode() != GameType.SPECTATOR) {
                 this.lightTexture.turnOnLightLayer();
                 this.itemInHandRenderer
                     .renderHandsWithItems(
-                        f,
+                        partialTick,
                         poseStack,
                         this.renderBuffers.bufferSource(),
                         this.minecraft.player,
-                        this.minecraft.getEntityRenderDispatcher().getPackedLightCoords(this.minecraft.player, f)
+                        this.minecraft.getEntityRenderDispatcher().getPackedLightCoords(this.minecraft.player, partialTick)
                     );
                 this.lightTexture.turnOffLightLayer();
             }
@@ -740,14 +740,14 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
     }
 
     @Override
-    public Vec3 projectPointToScreen(Vec3 vec3) {
+    public Vec3 projectPointToScreen(Vec3 point) {
         Matrix4f matrix4f = this.getProjectionMatrix(this.getFov(this.mainCamera, 0.0F, true));
         Quaternionf quaternionf = this.mainCamera.rotation().conjugate(new Quaternionf());
         Matrix4f matrix4f2 = new Matrix4f().rotation(quaternionf);
         Matrix4f matrix4f3 = matrix4f.mul(matrix4f2);
-        Vec3 vec32 = this.mainCamera.getPosition();
-        Vec3 vec33 = vec3.subtract(vec32);
-        Vector3f vector3f = matrix4f3.transformProject(vec33.toVector3f());
+        Vec3 vec3 = this.mainCamera.getPosition();
+        Vec3 vec32 = point.subtract(vec3);
+        Vector3f vector3f = matrix4f3.transformProject(vec32.toVector3f());
         return new Vec3(vector3f);
     }
 
@@ -774,9 +774,9 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
         return this.lighting;
     }
 
-    public void setLevel(@Nullable ClientLevel clientLevel) {
-        if (clientLevel != null) {
-            this.lighting.updateLevel(clientLevel.effects().constantAmbientLight());
+    public void setLevel(@Nullable ClientLevel level) {
+        if (level != null) {
+            this.lighting.updateLevel(level.effects().constantAmbientLight());
         }
     }
 

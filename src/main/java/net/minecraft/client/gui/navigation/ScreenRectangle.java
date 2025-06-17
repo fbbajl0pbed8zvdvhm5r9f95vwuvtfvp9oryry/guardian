@@ -75,18 +75,12 @@ public record ScreenRectangle(ScreenPosition position, int width, int height) {
         return i < k && j < l ? new ScreenRectangle(i, j, k - i, l - j) : null;
     }
 
-    public boolean intersects(ScreenRectangle screenRectangle) {
-        return this.left() < screenRectangle.right()
-            && this.right() > screenRectangle.left()
-            && this.top() < screenRectangle.bottom()
-            && this.bottom() > screenRectangle.top();
+    public boolean intersects(ScreenRectangle rectangle) {
+        return this.left() < rectangle.right() && this.right() > rectangle.left() && this.top() < rectangle.bottom() && this.bottom() > rectangle.top();
     }
 
-    public boolean encompasses(ScreenRectangle screenRectangle) {
-        return screenRectangle.left() >= this.left()
-            && screenRectangle.top() >= this.top()
-            && screenRectangle.right() <= this.right()
-            && screenRectangle.bottom() <= this.bottom();
+    public boolean encompasses(ScreenRectangle rectangle) {
+        return rectangle.left() >= this.left() && rectangle.top() >= this.top() && rectangle.right() <= this.right() && rectangle.bottom() <= this.bottom();
     }
 
     public int top() {
@@ -109,17 +103,17 @@ public record ScreenRectangle(ScreenPosition position, int width, int height) {
         return x >= this.left() && x < this.right() && y >= this.top() && y < this.bottom();
     }
 
-    public ScreenRectangle transformAxisAligned(Matrix3x2f matrix3x2f) {
-        Vector2f vector2f = matrix3x2f.transformPosition(this.left(), this.top(), new Vector2f());
-        Vector2f vector2f2 = matrix3x2f.transformPosition(this.right(), this.bottom(), new Vector2f());
+    public ScreenRectangle transformAxisAligned(Matrix3x2f pos) {
+        Vector2f vector2f = pos.transformPosition(this.left(), this.top(), new Vector2f());
+        Vector2f vector2f2 = pos.transformPosition(this.right(), this.bottom(), new Vector2f());
         return new ScreenRectangle(Mth.floor(vector2f.x), Mth.floor(vector2f.y), Mth.floor(vector2f2.x - vector2f.x), Mth.floor(vector2f2.y - vector2f.y));
     }
 
-    public ScreenRectangle transformMaxBounds(Matrix3x2f matrix3x2f) {
-        Vector2f vector2f = matrix3x2f.transformPosition(this.left(), this.top(), new Vector2f());
-        Vector2f vector2f2 = matrix3x2f.transformPosition(this.right(), this.top(), new Vector2f());
-        Vector2f vector2f3 = matrix3x2f.transformPosition(this.left(), this.bottom(), new Vector2f());
-        Vector2f vector2f4 = matrix3x2f.transformPosition(this.right(), this.bottom(), new Vector2f());
+    public ScreenRectangle transformMaxBounds(Matrix3x2f pos) {
+        Vector2f vector2f = pos.transformPosition(this.left(), this.top(), new Vector2f());
+        Vector2f vector2f2 = pos.transformPosition(this.right(), this.top(), new Vector2f());
+        Vector2f vector2f3 = pos.transformPosition(this.left(), this.bottom(), new Vector2f());
+        Vector2f vector2f4 = pos.transformPosition(this.right(), this.bottom(), new Vector2f());
         float f = Math.min(Math.min(vector2f.x(), vector2f3.x()), Math.min(vector2f2.x(), vector2f4.x()));
         float g = Math.max(Math.max(vector2f.x(), vector2f3.x()), Math.max(vector2f2.x(), vector2f4.x()));
         float h = Math.min(Math.min(vector2f.y(), vector2f3.y()), Math.min(vector2f2.y(), vector2f4.y()));

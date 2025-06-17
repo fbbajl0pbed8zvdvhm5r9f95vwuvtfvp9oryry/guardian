@@ -99,13 +99,13 @@ public class SculkSpreader {
         this.cursors.clear();
     }
 
-    public void load(ValueInput valueInput) {
+    public void load(ValueInput input) {
         this.cursors.clear();
-        valueInput.read("cursors", SculkSpreader.ChargeCursor.CODEC.sizeLimitedListOf(32)).orElse(List.of()).forEach(this::addCursor);
+        input.read("cursors", SculkSpreader.ChargeCursor.CODEC.sizeLimitedListOf(32)).orElse(List.of()).forEach(this::addCursor);
     }
 
-    public void save(ValueOutput valueOutput) {
-        valueOutput.store("cursors", SculkSpreader.ChargeCursor.CODEC.listOf(), this.cursors);
+    public void save(ValueOutput output) {
+        output.store("cursors", SculkSpreader.ChargeCursor.CODEC.listOf(), this.cursors);
     }
 
     public void addCursors(BlockPos pos, int charge) {

@@ -32,39 +32,37 @@ public class PlayerHeadSpecialRenderer implements SpecialModelRenderer<PlayerHea
     private final SkullModelBase modelBase;
     private final PlayerHeadSpecialRenderer.PlayerHeadRenderInfo defaultPlayerHeadRenderInfo;
 
-    PlayerHeadSpecialRenderer(SkinManager skinManager, SkullModelBase skullModelBase, PlayerHeadSpecialRenderer.PlayerHeadRenderInfo playerHeadRenderInfo) {
+    PlayerHeadSpecialRenderer(SkinManager skinManager, SkullModelBase modelBase, PlayerHeadSpecialRenderer.PlayerHeadRenderInfo defaultPlayerHeadRenderInfo) {
         this.skinManager = skinManager;
-        this.modelBase = skullModelBase;
-        this.defaultPlayerHeadRenderInfo = playerHeadRenderInfo;
+        this.modelBase = modelBase;
+        this.defaultPlayerHeadRenderInfo = defaultPlayerHeadRenderInfo;
     }
 
     public void render(
-        @Nullable PlayerHeadSpecialRenderer.PlayerHeadRenderInfo playerHeadRenderInfo,
-        ItemDisplayContext itemDisplayContext,
+        @Nullable PlayerHeadSpecialRenderer.PlayerHeadRenderInfo patterns,
+        ItemDisplayContext displayContext,
         PoseStack poseStack,
-        MultiBufferSource multiBufferSource,
-        int i,
-        int j,
-        boolean bl
+        MultiBufferSource bufferSource,
+        int packedLight,
+        int packedOverlay,
+        boolean hasFoilType
     ) {
-        PlayerHeadSpecialRenderer.PlayerHeadRenderInfo playerHeadRenderInfo2 = Objects.requireNonNullElse(
-            playerHeadRenderInfo, this.defaultPlayerHeadRenderInfo
-        );
-        RenderType renderType = playerHeadRenderInfo2.renderType();
-        SkullBlockRenderer.renderSkull(null, 180.0F, 0.0F, poseStack, multiBufferSource, i, this.modelBase, renderType);
+        PlayerHeadSpecialRenderer.PlayerHeadRenderInfo playerHeadRenderInfo = Objects.requireNonNullElse(patterns, this.defaultPlayerHeadRenderInfo);
+        RenderType renderType = playerHeadRenderInfo.renderType();
+        SkullBlockRenderer.renderSkull(null, 180.0F, 0.0F, poseStack, bufferSource, packedLight, this.modelBase, renderType);
     }
 
     @Override
-    public void getExtents(Set<Vector3f> set) {
+    public void getExtents(Set<Vector3f> output) {
         PoseStack poseStack = new PoseStack();
         poseStack.translate(0.5F, 0.0F, 0.5F);
         poseStack.scale(-1.0F, -1.0F, 1.0F);
-        this.modelBase.root().getExtentsForGui(poseStack, set);
+        this.modelBase.root().getExtentsForGui(poseStack, output);
     }
 
     @Nullable
-    public PlayerHeadSpecialRenderer.PlayerHeadRenderInfo extractArgument(ItemStack itemStack) {
-        ResolvableProfile resolvableProfile = itemStack.get(DataComponents.PROFILE);
+    public PlayerHeadSpecialRenderer.PlayerHeadRenderInfo extractArgument(ItemStack stack) {
+        ResolvableProfile resolvableProfile = stack.get(DataComponents.PROFILE);
         if (resolvableProfile == null) {
             return null;
         }
@@ -79,11 +77,11 @@ public class PlayerHeadSpecialRenderer implements SpecialModelRenderer<PlayerHea
     }
 
     @Nullable
-    private PlayerHeadSpecialRenderer.PlayerHeadRenderInfo createAndCacheIfTextureIsUnpacked(ResolvableProfile resolvableProfile) {
-        PlayerSkin playerSkin = this.skinManager.getInsecureSkin(resolvableProfile.gameProfile(), null);
+    private PlayerHeadSpecialRenderer.PlayerHeadRenderInfo createAndCacheIfTextureIsUnpacked(ResolvableProfile profile) {
+        PlayerSkin playerSkin = this.skinManager.getInsecureSkin(profile.gameProfile(), null);
         if (playerSkin != null) {
             PlayerHeadSpecialRenderer.PlayerHeadRenderInfo playerHeadRenderInfo = PlayerHeadSpecialRenderer.PlayerHeadRenderInfo.create(playerSkin);
-            this.updatedResolvableProfiles.put(resolvableProfile, playerHeadRenderInfo);
+            this.updatedResolvableProfiles.put(profile, playerHeadRenderInfo);
             return playerHeadRenderInfo;
         } else {
             return null;
@@ -92,8 +90,8 @@ public class PlayerHeadSpecialRenderer implements SpecialModelRenderer<PlayerHea
 
     @Environment(EnvType.CLIENT)
     public record PlayerHeadRenderInfo(RenderType renderType) {
-        static PlayerHeadSpecialRenderer.PlayerHeadRenderInfo create(PlayerSkin playerSkin) {
-            return new PlayerHeadSpecialRenderer.PlayerHeadRenderInfo(SkullBlockRenderer.getPlayerSkinRenderType(playerSkin.texture()));
+        static PlayerHeadSpecialRenderer.PlayerHeadRenderInfo create(PlayerSkin skin) {
+            return new PlayerHeadSpecialRenderer.PlayerHeadRenderInfo(SkullBlockRenderer.getPlayerSkinRenderType(skin.texture()));
         }
     }
 

@@ -26,11 +26,11 @@ public enum ChunkSectionLayer {
     private final boolean sortOnUpload;
     private final String label;
 
-    ChunkSectionLayer(final RenderPipeline renderPipeline, final int i, final boolean bl, final boolean bl2) {
-        this.pipeline = renderPipeline;
-        this.bufferSize = i;
-        this.useMipmaps = bl;
-        this.sortOnUpload = bl2;
+    ChunkSectionLayer(final RenderPipeline pipeline, final int bufferSize, final boolean useMipmaps, final boolean sortOnUpload) {
+        this.pipeline = pipeline;
+        this.bufferSize = bufferSize;
+        this.useMipmaps = useMipmaps;
+        this.sortOnUpload = sortOnUpload;
         this.label = this.toString().toLowerCase(Locale.ROOT);
     }
 

@@ -52,6 +52,9 @@ public class EnchantedCountIncreaseFunction extends LootItemConditionalFunction 
         return LootItemFunctions.ENCHANTED_COUNT_INCREASE;
     }
 
+    /**
+     * Get the parameters used by this object.
+     */
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
         return Sets.union(ImmutableSet.of(LootContextParams.ATTACKING_ENTITY), this.value.getReferencedContextParams());
@@ -61,6 +64,9 @@ public class EnchantedCountIncreaseFunction extends LootItemConditionalFunction 
         return this.limit > 0;
     }
 
+    /**
+     * Called to perform the actual action of this function, after conditions have been checked.
+     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         Entity entity = context.getOptionalParameter(LootContextParams.ATTACKING_ENTITY);

@@ -13,8 +13,8 @@ public record ItemStackWithSlot(int slot, ItemStack stack) {
             .apply(instance, ItemStackWithSlot::new)
     );
 
-    public boolean isValidInContainer(int i) {
-        return this.slot >= 0 && this.slot < i;
+    public boolean isValidInContainer(int numSlots) {
+        return this.slot >= 0 && this.slot < numSlots;
     }
 }
 

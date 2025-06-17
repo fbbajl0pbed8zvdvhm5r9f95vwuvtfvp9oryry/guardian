@@ -34,25 +34,25 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRen
         return new ItemEntityRenderState();
     }
 
-    public void extractRenderState(ItemEntity itemEntity, ItemEntityRenderState itemEntityRenderState, float f) {
-        super.extractRenderState(itemEntity, itemEntityRenderState, f);
-        itemEntityRenderState.ageInTicks = itemEntity.getAge() + f;
-        itemEntityRenderState.bobOffset = itemEntity.bobOffs;
-        itemEntityRenderState.extractItemGroupRenderState(itemEntity, itemEntity.getItem(), this.itemModelResolver);
+    public void extractRenderState(ItemEntity entity, ItemEntityRenderState reusedState, float partialTick) {
+        super.extractRenderState(entity, reusedState, partialTick);
+        reusedState.ageInTicks = entity.getAge() + partialTick;
+        reusedState.bobOffset = entity.bobOffs;
+        reusedState.extractItemGroupRenderState(entity, entity.getItem(), this.itemModelResolver);
     }
 
-    public void render(ItemEntityRenderState itemEntityRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
-        if (!itemEntityRenderState.item.isEmpty()) {
+    public void render(ItemEntityRenderState renderState, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
+        if (!renderState.item.isEmpty()) {
             poseStack.pushPose();
-            AABB aABB = itemEntityRenderState.item.getModelBoundingBox();
+            AABB aABB = renderState.item.getModelBoundingBox();
             float f = -((float)aABB.minY) + 0.0625F;
-            float g = Mth.sin(itemEntityRenderState.ageInTicks / 10.0F + itemEntityRenderState.bobOffset) * 0.1F + 0.1F;
+            float g = Mth.sin(renderState.ageInTicks / 10.0F + renderState.bobOffset) * 0.1F + 0.1F;
             poseStack.translate(0.0F, g + f, 0.0F);
-            float h = ItemEntity.getSpin(itemEntityRenderState.ageInTicks, itemEntityRenderState.bobOffset);
+            float h = ItemEntity.getSpin(renderState.ageInTicks, renderState.bobOffset);
             poseStack.mulPose(Axis.YP.rotation(h));
-            renderMultipleFromCount(poseStack, multiBufferSource, i, itemEntityRenderState, this.random, aABB);
+            renderMultipleFromCount(poseStack, bufferSource, packedLight, renderState, this.random, aABB);
             poseStack.popPose();
-            super.render(itemEntityRenderState, poseStack, multiBufferSource, i);
+            super.render(renderState, poseStack, bufferSource, packedLight);
         }
     }
 

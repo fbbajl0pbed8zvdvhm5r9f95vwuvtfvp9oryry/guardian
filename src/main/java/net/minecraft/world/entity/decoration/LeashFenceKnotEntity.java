@@ -66,11 +66,11 @@ public class LeashFenceKnotEntity extends BlockAttachedEntity {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+    protected void addAdditionalSaveData(ValueOutput output) {
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
+    protected void readAdditionalSaveData(ValueInput input) {
     }
 
     @Override
@@ -115,7 +115,7 @@ public class LeashFenceKnotEntity extends BlockAttachedEntity {
     }
 
     @Override
-    public void notifyLeasheeRemoved(Leashable leashable) {
+    public void notifyLeasheeRemoved(Leashable leashHolder) {
         if (Leashable.leashableLeashedTo(this).isEmpty()) {
             this.discard();
         }

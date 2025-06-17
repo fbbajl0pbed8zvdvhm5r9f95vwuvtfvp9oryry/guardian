@@ -26,6 +26,9 @@ public record TimeCheck(Optional<Long> period, IntRange value) implements LootIt
         return LootItemConditions.TIME_CHECK;
     }
 
+    /**
+     * Get the parameters used by this object.
+     */
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
         return this.value.getReferencedContextParams();

@@ -35,8 +35,8 @@ public class FlatLayerInfo {
         return this.block.defaultBlockState();
     }
 
-    public FlatLayerInfo heightLimited(int i) {
-        return this.height > i ? new FlatLayerInfo(i, this.block) : this;
+    public FlatLayerInfo heightLimited(int height) {
+        return this.height > height ? new FlatLayerInfo(height, this.block) : this;
     }
 
     @Override

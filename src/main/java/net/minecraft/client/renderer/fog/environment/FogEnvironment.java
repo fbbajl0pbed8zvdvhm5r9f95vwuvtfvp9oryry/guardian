@@ -14,13 +14,13 @@ import net.minecraft.world.level.material.FogType;
 
 @Environment(EnvType.CLIENT)
 public abstract class FogEnvironment {
-    public abstract void setupFog(FogData fogData, Entity entity, BlockPos blockPos, ClientLevel clientLevel, float f, DeltaTracker deltaTracker);
+    public abstract void setupFog(FogData fogData, Entity entity, BlockPos pos, ClientLevel level, float renderDistance, DeltaTracker deltaTracker);
 
     public boolean providesColor() {
         return true;
     }
 
-    public int getBaseColor(ClientLevel clientLevel, Camera camera, int i, float f) {
+    public int getBaseColor(ClientLevel level, Camera camera, int renderDistance, float partialTick) {
         return -1;
     }
 
@@ -28,8 +28,8 @@ public abstract class FogEnvironment {
         return false;
     }
 
-    public float getModifiedDarkness(LivingEntity livingEntity, float f, float g) {
-        return f;
+    public float getModifiedDarkness(LivingEntity entity, float darkness, float partialTick) {
+        return darkness;
     }
 
     public abstract boolean isApplicable(@Nullable FogType fogType, Entity entity);

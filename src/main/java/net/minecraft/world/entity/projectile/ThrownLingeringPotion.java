@@ -29,7 +29,7 @@ public class ThrownLingeringPotion extends AbstractThrownPotion {
     }
 
     @Override
-    public void onHitAsPotion(ServerLevel serverLevel, ItemStack itemStack, HitResult hitResult) {
+    public void onHitAsPotion(ServerLevel level, ItemStack stack, HitResult hitResult) {
         AreaEffectCloud areaEffectCloud = new AreaEffectCloud(this.level(), this.getX(), this.getY(), this.getZ());
         if (this.getOwner() instanceof LivingEntity livingEntity) {
             areaEffectCloud.setOwner(livingEntity);
@@ -40,8 +40,8 @@ public class ThrownLingeringPotion extends AbstractThrownPotion {
         areaEffectCloud.setDuration(600);
         areaEffectCloud.setWaitTime(10);
         areaEffectCloud.setRadiusPerTick(-areaEffectCloud.getRadius() / areaEffectCloud.getDuration());
-        areaEffectCloud.applyComponentsFromItemStack(itemStack);
-        serverLevel.addFreshEntity(areaEffectCloud);
+        areaEffectCloud.applyComponentsFromItemStack(stack);
+        level.addFreshEntity(areaEffectCloud);
     }
 }
 

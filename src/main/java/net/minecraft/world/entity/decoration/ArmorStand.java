@@ -141,31 +141,31 @@ public class ArmorStand extends LivingEntity {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putBoolean("Invisible", this.isInvisible());
-        valueOutput.putBoolean("Small", this.isSmall());
-        valueOutput.putBoolean("ShowArms", this.showArms());
-        valueOutput.putInt("DisabledSlots", this.disabledSlots);
-        valueOutput.putBoolean("NoBasePlate", !this.showBasePlate());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("Invisible", this.isInvisible());
+        output.putBoolean("Small", this.isSmall());
+        output.putBoolean("ShowArms", this.showArms());
+        output.putInt("DisabledSlots", this.disabledSlots);
+        output.putBoolean("NoBasePlate", !this.showBasePlate());
         if (this.isMarker()) {
-            valueOutput.putBoolean("Marker", this.isMarker());
+            output.putBoolean("Marker", this.isMarker());
         }
 
-        valueOutput.store("Pose", ArmorStand.ArmorStandPose.CODEC, this.getArmorStandPose());
+        output.store("Pose", ArmorStand.ArmorStandPose.CODEC, this.getArmorStandPose());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setInvisible(valueInput.getBooleanOr("Invisible", false));
-        this.setSmall(valueInput.getBooleanOr("Small", false));
-        this.setShowArms(valueInput.getBooleanOr("ShowArms", false));
-        this.disabledSlots = valueInput.getIntOr("DisabledSlots", 0);
-        this.setNoBasePlate(valueInput.getBooleanOr("NoBasePlate", false));
-        this.setMarker(valueInput.getBooleanOr("Marker", false));
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setInvisible(input.getBooleanOr("Invisible", false));
+        this.setSmall(input.getBooleanOr("Small", false));
+        this.setShowArms(input.getBooleanOr("ShowArms", false));
+        this.disabledSlots = input.getIntOr("DisabledSlots", 0);
+        this.setNoBasePlate(input.getBooleanOr("NoBasePlate", false));
+        this.setMarker(input.getBooleanOr("Marker", false));
         this.noPhysics = !this.hasPhysics();
-        valueInput.read("Pose", ArmorStand.ArmorStandPose.CODEC).ifPresent(this::setArmorStandPose);
+        input.read("Pose", ArmorStand.ArmorStandPose.CODEC).ifPresent(this::setArmorStandPose);
     }
 
     /**
@@ -351,6 +351,9 @@ public class ArmorStand extends LivingEntity {
         }
     }
 
+    /**
+     * Handler for {@link World#setEntityState}
+     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 32) {
@@ -498,6 +501,9 @@ public class ArmorStand extends LivingEntity {
         return this.isMarker() ? PushReaction.IGNORE : super.getPistonPushReaction();
     }
 
+    /**
+     * Return whether this entity should NOT trigger a pressure plate or a tripwire.
+     */
     @Override
     public boolean isIgnoringBlockTriggers() {
         return this.isMarker();

@@ -367,10 +367,10 @@ public class Brain<E extends LivingEntity> {
     public void addActivityAndRemoveMemoriesWhenStopped(
         Activity activity,
         ImmutableList<? extends Pair<Integer, ? extends BehaviorControl<? super E>>> tasks,
-        Set<Pair<MemoryModuleType<?>, MemoryStatus>> memorieStatuses,
+        Set<Pair<MemoryModuleType<?>, MemoryStatus>> memoryStatuses,
         Set<MemoryModuleType<?>> memoryTypes
     ) {
-        this.activityRequirements.put(activity, memorieStatuses);
+        this.activityRequirements.put(activity, memoryStatuses);
         if (!memoryTypes.isEmpty()) {
             this.activityMemoriesToEraseWhenStopped.put(activity, memoryTypes);
         }

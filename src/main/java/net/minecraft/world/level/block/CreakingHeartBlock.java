@@ -71,6 +71,9 @@ public class CreakingHeartBlock extends BaseEntityBlock {
         return level.isMoonVisible();
     }
 
+    /**
+     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
+     */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (isNaturalNight(level)) {
@@ -142,6 +145,9 @@ public class CreakingHeartBlock extends BaseEntityBlock {
         return updateState(this.defaultBlockState().setValue(AXIS, context.getClickedFace().getAxis()), context.getLevel(), context.getClickedPos());
     }
 
+    /**
+     * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
+     */
     @Override
     protected BlockState rotate(BlockState state, Rotation rotation) {
         return RotatedPillarBlock.rotatePillar(state, rotation);
@@ -192,6 +198,9 @@ public class CreakingHeartBlock extends BaseEntityBlock {
         return true;
     }
 
+    /**
+     * Returns the analog signal this block emits. This is the signal a comparator can read from it.
+     */
     @Override
     protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
         if (state.getValue(STATE) == CreakingHeartState.UPROOTED) {

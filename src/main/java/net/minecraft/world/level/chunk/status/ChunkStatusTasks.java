@@ -205,9 +205,9 @@ public class ChunkStatusTasks {
         }, worldGenContext.mainThreadExecutor());
     }
 
-    private static void postLoadProtoChunk(ServerLevel serverLevel, ValueInput.ValueInputList valueInputList) {
-        if (!valueInputList.isEmpty()) {
-            serverLevel.addWorldGenChunkEntities(EntityType.loadEntitiesRecursive(valueInputList, serverLevel, EntitySpawnReason.LOAD));
+    private static void postLoadProtoChunk(ServerLevel level, ValueInput.ValueInputList input) {
+        if (!input.isEmpty()) {
+            level.addWorldGenChunkEntities(EntityType.loadEntitiesRecursive(input, level, EntitySpawnReason.LOAD));
         }
     }
 }

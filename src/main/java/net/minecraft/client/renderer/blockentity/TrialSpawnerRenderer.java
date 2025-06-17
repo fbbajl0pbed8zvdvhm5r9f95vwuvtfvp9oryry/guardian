@@ -21,16 +21,29 @@ public class TrialSpawnerRenderer implements BlockEntityRenderer<TrialSpawnerBlo
     }
 
     public void render(
-        TrialSpawnerBlockEntity trialSpawnerBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Vec3 vec3
+        TrialSpawnerBlockEntity blockEntity,
+        float partialTick,
+        PoseStack poseStack,
+        MultiBufferSource bufferSource,
+        int packedLight,
+        int packedOverlay,
+        Vec3 cameraPos
     ) {
-        Level level = trialSpawnerBlockEntity.getLevel();
+        Level level = blockEntity.getLevel();
         if (level != null) {
-            TrialSpawner trialSpawner = trialSpawnerBlockEntity.getTrialSpawner();
+            TrialSpawner trialSpawner = blockEntity.getTrialSpawner();
             TrialSpawnerStateData trialSpawnerStateData = trialSpawner.getStateData();
             Entity entity = trialSpawnerStateData.getOrCreateDisplayEntity(trialSpawner, level, trialSpawner.getState());
             if (entity != null) {
                 SpawnerRenderer.renderEntityInSpawner(
-                    f, poseStack, multiBufferSource, i, entity, this.entityRenderer, trialSpawnerStateData.getOSpin(), trialSpawnerStateData.getSpin()
+                    partialTick,
+                    poseStack,
+                    bufferSource,
+                    packedLight,
+                    entity,
+                    this.entityRenderer,
+                    trialSpawnerStateData.getOSpin(),
+                    trialSpawnerStateData.getSpin()
                 );
             }
         }

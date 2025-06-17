@@ -42,19 +42,19 @@ public abstract class PatrollingMonster extends Monster {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.storeNullable("patrol_target", BlockPos.CODEC, this.patrolTarget);
-        valueOutput.putBoolean("PatrolLeader", this.patrolLeader);
-        valueOutput.putBoolean("Patrolling", this.patrolling);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.storeNullable("patrol_target", BlockPos.CODEC, this.patrolTarget);
+        output.putBoolean("PatrolLeader", this.patrolLeader);
+        output.putBoolean("Patrolling", this.patrolling);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.patrolTarget = valueInput.read("patrol_target", BlockPos.CODEC).orElse(null);
-        this.patrolLeader = valueInput.getBooleanOr("PatrolLeader", false);
-        this.patrolling = valueInput.getBooleanOr("Patrolling", false);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.patrolTarget = input.read("patrol_target", BlockPos.CODEC).orElse(null);
+        this.patrolLeader = input.getBooleanOr("PatrolLeader", false);
+        this.patrolling = input.getBooleanOr("Patrolling", false);
     }
 
     public boolean canBeLeader() {

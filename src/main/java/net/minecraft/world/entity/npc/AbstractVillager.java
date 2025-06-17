@@ -159,23 +159,23 @@ public abstract class AbstractVillager extends AgeableMob implements InventoryCa
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
         if (!this.level().isClientSide) {
             MerchantOffers merchantOffers = this.getOffers();
             if (!merchantOffers.isEmpty()) {
-                valueOutput.store("Offers", MerchantOffers.CODEC, merchantOffers);
+                output.store("Offers", MerchantOffers.CODEC, merchantOffers);
             }
         }
 
-        this.writeInventoryToTag(valueOutput);
+        this.writeInventoryToTag(output);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.offers = valueInput.read("Offers", MerchantOffers.CODEC).orElse(null);
-        this.readInventoryFromTag(valueInput);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.offers = input.read("Offers", MerchantOffers.CODEC).orElse(null);
+        this.readInventoryFromTag(input);
     }
 
     @Nullable

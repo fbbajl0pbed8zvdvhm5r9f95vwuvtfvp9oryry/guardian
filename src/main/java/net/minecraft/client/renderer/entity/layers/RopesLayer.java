@@ -20,18 +20,18 @@ public class RopesLayer<M extends HappyGhastModel> extends RenderLayer<HappyGhas
     private final HappyGhastModel adultModel;
     private final HappyGhastModel babyModel;
 
-    public RopesLayer(RenderLayerParent<HappyGhastRenderState, M> renderLayerParent, EntityModelSet entityModelSet, ResourceLocation resourceLocation) {
-        super(renderLayerParent);
-        this.ropes = RenderType.entityCutoutNoCull(resourceLocation);
-        this.adultModel = new HappyGhastModel(entityModelSet.bakeLayer(ModelLayers.HAPPY_GHAST_ROPES));
-        this.babyModel = new HappyGhastModel(entityModelSet.bakeLayer(ModelLayers.HAPPY_GHAST_BABY_ROPES));
+    public RopesLayer(RenderLayerParent<HappyGhastRenderState, M> renderer, EntityModelSet entityModels, ResourceLocation texture) {
+        super(renderer);
+        this.ropes = RenderType.entityCutoutNoCull(texture);
+        this.adultModel = new HappyGhastModel(entityModels.bakeLayer(ModelLayers.HAPPY_GHAST_ROPES));
+        this.babyModel = new HappyGhastModel(entityModels.bakeLayer(ModelLayers.HAPPY_GHAST_BABY_ROPES));
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, HappyGhastRenderState happyGhastRenderState, float f, float g) {
-        if (happyGhastRenderState.isLeashHolder && happyGhastRenderState.bodyItem.is(ItemTags.HARNESSES)) {
-            HappyGhastModel happyGhastModel = happyGhastRenderState.isBaby ? this.babyModel : this.adultModel;
-            happyGhastModel.setupAnim(happyGhastRenderState);
-            happyGhastModel.renderToBuffer(poseStack, multiBufferSource.getBuffer(this.ropes), i, OverlayTexture.NO_OVERLAY);
+    public void render(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, HappyGhastRenderState renderState, float yRot, float xRot) {
+        if (renderState.isLeashHolder && renderState.bodyItem.is(ItemTags.HARNESSES)) {
+            HappyGhastModel happyGhastModel = renderState.isBaby ? this.babyModel : this.adultModel;
+            happyGhastModel.setupAnim(renderState);
+            happyGhastModel.renderToBuffer(poseStack, bufferSource.getBuffer(this.ropes), packedLight, OverlayTexture.NO_OVERLAY);
         }
     }
 }

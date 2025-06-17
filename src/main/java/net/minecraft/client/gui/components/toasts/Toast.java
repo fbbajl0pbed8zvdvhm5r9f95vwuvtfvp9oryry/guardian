@@ -32,12 +32,12 @@ public interface Toast {
         return NO_TOKEN;
     }
 
-    default float xPos(int i, float f) {
-        return i - this.width() * f;
+    default float xPos(int guiWidth, float visiblePortion) {
+        return guiWidth - this.width() * visiblePortion;
     }
 
-    default float yPos(int i) {
-        return i * this.height();
+    default float yPos(int firstSlotIndex) {
+        return firstSlotIndex * this.height();
     }
 
     default int width() {

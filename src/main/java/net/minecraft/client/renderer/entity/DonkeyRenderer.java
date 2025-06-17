@@ -31,7 +31,7 @@ public class DonkeyRenderer<T extends AbstractChestedHorse> extends AbstractHors
         );
     }
 
-    public ResourceLocation getTextureLocation(DonkeyRenderState donkeyRenderState) {
+    public ResourceLocation getTextureLocation(DonkeyRenderState renderState) {
         return this.texture;
     }
 
@@ -39,9 +39,9 @@ public class DonkeyRenderer<T extends AbstractChestedHorse> extends AbstractHors
         return new DonkeyRenderState();
     }
 
-    public void extractRenderState(T abstractChestedHorse, DonkeyRenderState donkeyRenderState, float f) {
-        super.extractRenderState(abstractChestedHorse, donkeyRenderState, f);
-        donkeyRenderState.hasChest = abstractChestedHorse.hasChest();
+    public void extractRenderState(T entity, DonkeyRenderState reusedState, float partialTick) {
+        super.extractRenderState(entity, reusedState, partialTick);
+        reusedState.hasChest = entity.hasChest();
     }
 
     @Environment(EnvType.CLIENT)

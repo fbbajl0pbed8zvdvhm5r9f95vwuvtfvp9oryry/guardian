@@ -47,98 +47,98 @@ public class ValueInputContextHelper {
     };
     private final ValueInput empty = new ValueInput() {
         @Override
-        public <T> Optional<T> read(String string, Codec<T> codec) {
+        public <T> Optional<T> read(String key, Codec<T> codec) {
             return Optional.empty();
         }
 
         @Override
-        public <T> Optional<T> read(MapCodec<T> mapCodec) {
+        public <T> Optional<T> read(MapCodec<T> codec) {
             return Optional.empty();
         }
 
         @Override
-        public Optional<ValueInput> child(String string) {
+        public Optional<ValueInput> child(String key) {
             return Optional.empty();
         }
 
         @Override
-        public ValueInput childOrEmpty(String string) {
+        public ValueInput childOrEmpty(String key) {
             return this;
         }
 
         @Override
-        public Optional<ValueInput.ValueInputList> childrenList(String string) {
+        public Optional<ValueInput.ValueInputList> childrenList(String key) {
             return Optional.empty();
         }
 
         @Override
-        public ValueInput.ValueInputList childrenListOrEmpty(String string) {
+        public ValueInput.ValueInputList childrenListOrEmpty(String key) {
             return ValueInputContextHelper.this.emptyChildList;
         }
 
         @Override
-        public <T> Optional<ValueInput.TypedInputList<T>> list(String string, Codec<T> codec) {
+        public <T> Optional<ValueInput.TypedInputList<T>> list(String key, Codec<T> elementCodec) {
             return Optional.empty();
         }
 
         @Override
-        public <T> ValueInput.TypedInputList<T> listOrEmpty(String string, Codec<T> codec) {
+        public <T> ValueInput.TypedInputList<T> listOrEmpty(String key, Codec<T> elementCodec) {
             return ValueInputContextHelper.this.emptyTypedList();
         }
 
         @Override
-        public boolean getBooleanOr(String string, boolean bl) {
-            return bl;
+        public boolean getBooleanOr(String key, boolean defaultValue) {
+            return defaultValue;
         }
 
         @Override
-        public byte getByteOr(String string, byte b) {
-            return b;
+        public byte getByteOr(String key, byte defaultValue) {
+            return defaultValue;
         }
 
         @Override
-        public int getShortOr(String string, short s) {
-            return s;
+        public int getShortOr(String key, short defaultValue) {
+            return defaultValue;
         }
 
         @Override
-        public Optional<Integer> getInt(String string) {
+        public Optional<Integer> getInt(String key) {
             return Optional.empty();
         }
 
         @Override
-        public int getIntOr(String string, int i) {
-            return i;
+        public int getIntOr(String key, int defaultValue) {
+            return defaultValue;
         }
 
         @Override
-        public long getLongOr(String string, long l) {
-            return l;
+        public long getLongOr(String key, long defaultValue) {
+            return defaultValue;
         }
 
         @Override
-        public Optional<Long> getLong(String string) {
+        public Optional<Long> getLong(String key) {
             return Optional.empty();
         }
 
         @Override
-        public float getFloatOr(String string, float f) {
-            return f;
+        public float getFloatOr(String key, float defaultValue) {
+            return defaultValue;
         }
 
         @Override
-        public double getDoubleOr(String string, double d) {
-            return d;
+        public double getDoubleOr(String key, double defaultValue) {
+            return defaultValue;
         }
 
         @Override
-        public Optional<String> getString(String string) {
+        public Optional<String> getString(String key) {
             return Optional.empty();
         }
 
         @Override
-        public String getStringOr(String string, String string2) {
-            return string2;
+        public String getStringOr(String key, String defaultValue) {
+            return defaultValue;
         }
 
         @Override
@@ -147,14 +147,14 @@ public class ValueInputContextHelper {
         }
 
         @Override
-        public Optional<int[]> getIntArray(String string) {
+        public Optional<int[]> getIntArray(String key) {
             return Optional.empty();
         }
     };
 
-    public ValueInputContextHelper(HolderLookup.Provider provider, DynamicOps<Tag> dynamicOps) {
-        this.lookup = provider;
-        this.ops = provider.createSerializationContext(dynamicOps);
+    public ValueInputContextHelper(HolderLookup.Provider lookup, DynamicOps<Tag> ops) {
+        this.lookup = lookup;
+        this.ops = lookup.createSerializationContext(ops);
     }
 
     public DynamicOps<Tag> ops() {

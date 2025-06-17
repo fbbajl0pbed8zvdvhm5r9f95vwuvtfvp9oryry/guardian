@@ -178,13 +178,13 @@ public class LightTexture implements AutoCloseable {
         return packedLight >>> 20 & 15;
     }
 
-    public static int lightCoordsWithEmission(int packedLight, int emmision) {
-        if (emmision == 0) {
+    public static int lightCoordsWithEmission(int packedLight, int emission) {
+        if (emission == 0) {
             return packedLight;
         }
 
-        int i = Math.max(sky(packedLight), emmision);
-        int j = Math.max(block(packedLight), emmision);
+        int i = Math.max(sky(packedLight), emission);
+        int j = Math.max(block(packedLight), emission);
         return pack(j, i);
     }
 }

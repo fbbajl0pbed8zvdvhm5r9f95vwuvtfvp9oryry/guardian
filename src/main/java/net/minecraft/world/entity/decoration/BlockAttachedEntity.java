@@ -35,6 +35,9 @@ public abstract class BlockAttachedEntity extends Entity {
 
     protected abstract void recalculateBoundingBox();
 
+    /**
+     * Called to update the entity's position/logic.
+     */
     @Override
     public void tick() {
         if (this.level() instanceof ServerLevel serverLevel) {
@@ -51,11 +54,17 @@ public abstract class BlockAttachedEntity extends Entity {
 
     public abstract boolean survives();
 
+    /**
+     * Returns {@code true} if other Entities should be prevented from moving through this Entity.
+     */
     @Override
     public boolean isPickable() {
         return true;
     }
 
+    /**
+     * Called when a player attacks an entity. If this returns true the attack will not happen.
+     */
     @Override
     public boolean skipAttackInteraction(Entity entity) {
         if (entity instanceof Player player) {
@@ -107,6 +116,9 @@ public abstract class BlockAttachedEntity extends Entity {
         }
     }
 
+    /**
+     * Adds to the current velocity of the entity, and sets {@link #isAirBorne} to true.
+     */
     @Override
     public void push(double x, double y, double z) {
         if (this.level() instanceof ServerLevel serverLevel && !this.isRemoved() && x * x + y * y + z * z > 0.0) {
@@ -116,13 +128,13 @@ public abstract class BlockAttachedEntity extends Entity {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        valueOutput.store("block_pos", BlockPos.CODEC, this.getPos());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        output.store("block_pos", BlockPos.CODEC, this.getPos());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        BlockPos blockPos = valueInput.read("block_pos", BlockPos.CODEC).orElse(null);
+    protected void readAdditionalSaveData(ValueInput input) {
+        BlockPos blockPos = input.read("block_pos", BlockPos.CODEC).orElse(null);
         if (blockPos != null && blockPos.closerThan(this.blockPosition(), 16.0)) {
             this.pos = blockPos;
         } else {
@@ -137,6 +149,9 @@ public abstract class BlockAttachedEntity extends Entity {
         return false;
     }
 
+    /**
+     * Sets the x,y,z of the entity from the given parameters. Also seems to set up a bounding box.
+     */
     @Override
     public void setPos(double x, double y, double z) {
         this.pos = BlockPos.containing(x, y, z);

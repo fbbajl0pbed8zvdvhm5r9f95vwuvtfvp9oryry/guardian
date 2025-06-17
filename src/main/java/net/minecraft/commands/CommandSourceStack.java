@@ -211,8 +211,8 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
             );
     }
 
-    public CommandSourceStack withCallback(CommandResultCallback commandResultCallback) {
-        return Objects.equals(this.resultCallback, commandResultCallback)
+    public CommandSourceStack withCallback(CommandResultCallback callback) {
+        return Objects.equals(this.resultCallback, callback)
             ? this
             : new CommandSourceStack(
                 this.source,
@@ -225,7 +225,7 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
                 this.server,
                 this.entity,
                 this.silent,
-                commandResultCallback,
+                callback,
                 this.anchor,
                 this.signingContext,
                 this.chatMessageChainer
@@ -543,29 +543,29 @@ public class CommandSourceStack implements ExecutionCommandSource<CommandSourceS
 
     @Override
     public CompletableFuture<Suggestions> suggestRegistryElements(
-        ResourceKey<? extends Registry<?>> resourceKey,
-        SharedSuggestionProvider.ElementSuggestionType registryKey,
+        ResourceKey<? extends Registry<?>> registryKey,
+        SharedSuggestionProvider.ElementSuggestionType type,
         SuggestionsBuilder builder,
         CommandContext<?> context
     ) {
-        if (resourceKey == Registries.RECIPE) {
+        if (registryKey == Registries.RECIPE) {
             return SharedSuggestionProvider.suggestResource(
                 this.server.getRecipeManager().getRecipes().stream().map(recipeHolder -> recipeHolder.id().location()), builder
             );
-        } else if (resourceKey == Registries.ADVANCEMENT) {
+        } else if (registryKey == Registries.ADVANCEMENT) {
             Collection<AdvancementHolder> collection = this.server.getAdvancements().getAllAdvancements();
             return SharedSuggestionProvider.suggestResource(collection.stream().map(AdvancementHolder::id), builder);
         } else {
-            return this.getLookup(resourceKey).map(holderLookup -> {
-                this.suggestRegistryElements((HolderLookup<?>)holderLookup, registryKey, builder);
+            return this.getLookup(registryKey).map(holderLookup -> {
+                this.suggestRegistryElements((HolderLookup<?>)holderLookup, type, builder);
                 return builder.buildFuture();
             }).orElseGet(Suggestions::empty);
         }
     }
 
-    private Optional<? extends HolderLookup<?>> getLookup(ResourceKey<? extends Registry<?>> resourceKey) {
-        Optional<? extends Registry<?>> optional = this.registryAccess().lookup(resourceKey);
-        return optional.isPresent() ? optional : this.server.reloadableRegistries().lookup().lookup(resourceKey);
+    private Optional<? extends HolderLookup<?>> getLookup(ResourceKey<? extends Registry<?>> registryKey) {
+        Optional<? extends Registry<?>> optional = this.registryAccess().lookup(registryKey);
+        return optional.isPresent() ? optional : this.server.reloadableRegistries().lookup().lookup(registryKey);
     }
 
     @Override

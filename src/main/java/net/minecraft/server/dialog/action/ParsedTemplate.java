@@ -15,24 +15,24 @@ public class ParsedTemplate {
     private final String raw;
     private final StringTemplate parsed;
 
-    private ParsedTemplate(String string, StringTemplate stringTemplate) {
-        this.raw = string;
-        this.parsed = stringTemplate;
+    private ParsedTemplate(String raw, StringTemplate parsed) {
+        this.raw = raw;
+        this.parsed = parsed;
     }
 
-    private static DataResult<ParsedTemplate> parse(String string) {
+    private static DataResult<ParsedTemplate> parse(String input) {
         StringTemplate stringTemplate;
         try {
-            stringTemplate = StringTemplate.fromString(string);
+            stringTemplate = StringTemplate.fromString(input);
         } catch (Exception exception) {
-            return DataResult.error(() -> "Failed to parse template " + string + ": " + exception.getMessage());
+            return DataResult.error(() -> "Failed to parse template " + input + ": " + exception.getMessage());
         }
 
-        return DataResult.success(new ParsedTemplate(string, stringTemplate));
+        return DataResult.success(new ParsedTemplate(input, stringTemplate));
     }
 
-    public String instantiate(Map<String, String> map) {
-        List<String> list = this.parsed.variables().stream().map(string -> map.getOrDefault(string, "")).toList();
+    public String instantiate(Map<String, String> variables) {
+        List<String> list = this.parsed.variables().stream().map(string -> variables.getOrDefault(string, "")).toList();
         return this.parsed.substitute(list);
     }
 }

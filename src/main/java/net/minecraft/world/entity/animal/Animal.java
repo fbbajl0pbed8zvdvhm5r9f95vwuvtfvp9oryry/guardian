@@ -61,6 +61,9 @@ public abstract class Animal extends AgeableMob {
         super.customServerAiStep(level);
     }
 
+    /**
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     */
     @Override
     public void aiStep() {
         super.aiStep();
@@ -91,17 +94,17 @@ public abstract class Animal extends AgeableMob {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putInt("InLove", this.inLove);
-        EntityReference.store(this.loveCause, valueOutput, "LoveCause");
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("InLove", this.inLove);
+        EntityReference.store(this.loveCause, output, "LoveCause");
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.inLove = valueInput.getIntOr("InLove", 0);
-        this.loveCause = EntityReference.read(valueInput, "LoveCause");
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.inLove = input.getIntOr("InLove", 0);
+        this.loveCause = EntityReference.read(input, "LoveCause");
     }
 
     public static boolean checkAnimalSpawnRules(
@@ -251,6 +254,9 @@ public abstract class Animal extends AgeableMob {
         }
     }
 
+    /**
+     * Handler for {@link World#setEntityState}
+     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 18) {

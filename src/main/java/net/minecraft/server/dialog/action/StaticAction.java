@@ -28,7 +28,7 @@ public record StaticAction(ClickEvent value) implements Action {
     }
 
     @Override
-    public Optional<ClickEvent> createAction(Map<String, Action.ValueGetter> map) {
+    public Optional<ClickEvent> createAction(Map<String, Action.ValueGetter> valueGetters) {
         return Optional.of(this.value);
     }
 }

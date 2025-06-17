@@ -49,8 +49,8 @@ public abstract class Projectile extends Entity implements TraceableEntity {
         super(entityType, level);
     }
 
-    protected void setOwner(@Nullable EntityReference<Entity> entityReference) {
-        this.owner = entityReference;
+    protected void setOwner(@Nullable EntityReference<Entity> owner) {
+        this.owner = owner;
     }
 
     public void setOwner(@Nullable Entity owner) {
@@ -68,13 +68,13 @@ public abstract class Projectile extends Entity implements TraceableEntity {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        EntityReference.store(this.owner, valueOutput, "Owner");
+    protected void addAdditionalSaveData(ValueOutput output) {
+        EntityReference.store(this.owner, output, "Owner");
         if (this.leftOwner) {
-            valueOutput.putBoolean("LeftOwner", true);
+            output.putBoolean("LeftOwner", true);
         }
 
-        valueOutput.putBoolean("HasBeenShot", this.hasBeenShot);
+        output.putBoolean("HasBeenShot", this.hasBeenShot);
     }
 
     protected boolean ownedBy(Entity entity) {
@@ -82,12 +82,15 @@ public abstract class Projectile extends Entity implements TraceableEntity {
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        this.setOwner(EntityReference.read(valueInput, "Owner"));
-        this.leftOwner = valueInput.getBooleanOr("LeftOwner", false);
-        this.hasBeenShot = valueInput.getBooleanOr("HasBeenShot", false);
+    protected void readAdditionalSaveData(ValueInput input) {
+        this.setOwner(EntityReference.read(input, "Owner"));
+        this.leftOwner = input.getBooleanOr("LeftOwner", false);
+        this.hasBeenShot = input.getBooleanOr("HasBeenShot", false);
     }
 
+    /**
+     * Prepares this entity in new dimension by copying NBT data from entity in old dimension
+     */
     @Override
     public void restoreFrom(Entity entity) {
         super.restoreFrom(entity);
@@ -175,13 +178,13 @@ public abstract class Projectile extends Entity implements TraceableEntity {
     }
 
     public static <T extends Projectile> T spawnProjectileFromRotation(
-        Projectile.ProjectileFactory<T> factory, ServerLevel level, ItemStack spawnedFrom, LivingEntity owner, float z, float velocity, float innaccuracy
+        Projectile.ProjectileFactory<T> factory, ServerLevel level, ItemStack spawnedFrom, LivingEntity owner, float z, float velocity, float inaccuracy
     ) {
         return spawnProjectile(
             factory.create(level, owner, spawnedFrom),
             level,
             spawnedFrom,
-            projectlie -> projectlie.shootFromRotation(owner, owner.getXRot(), owner.getYRot(), z, velocity, innaccuracy)
+            projectile -> projectile.shootFromRotation(owner, owner.getXRot(), owner.getYRot(), z, velocity, inaccuracy)
         );
     }
 
@@ -356,6 +359,9 @@ public abstract class Projectile extends Entity implements TraceableEntity {
         return this.getType().is(EntityTypeTags.IMPACT_PROJECTILES) && level.getGameRules().getBoolean(GameRules.RULE_PROJECTILESCANBREAKBLOCKS);
     }
 
+    /**
+     * Returns {@code true} if other Entities should be prevented from moving through this Entity.
+     */
     @Override
     public boolean isPickable() {
         return this.getType().is(EntityTypeTags.REDIRECTABLE_PROJECTILE);
@@ -372,6 +378,9 @@ public abstract class Projectile extends Entity implements TraceableEntity {
         return DoubleDoubleImmutablePair.of(d, e);
     }
 
+    /**
+     * Return the amount of cooldown before this entity can use a portal again.
+     */
     @Override
     public int getDimensionChangingDelay() {
         return 2;

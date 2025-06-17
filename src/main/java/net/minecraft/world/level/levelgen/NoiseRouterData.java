@@ -378,7 +378,7 @@ public class NoiseRouterData {
     }
 
     private static NoiseRouter noNewCaves(
-        HolderGetter<DensityFunction> densityFunctions, HolderGetter<NormalNoise.NoiseParameters> noiseParameters, DensityFunction postProccessor
+        HolderGetter<DensityFunction> densityFunctions, HolderGetter<NormalNoise.NoiseParameters> noiseParameters, DensityFunction postProcessor
     ) {
         DensityFunction densityFunction = getFunction(densityFunctions, SHIFT_X);
         DensityFunction densityFunction2 = getFunction(densityFunctions, SHIFT_Z);
@@ -388,7 +388,7 @@ public class NoiseRouterData {
         DensityFunction densityFunction4 = DensityFunctions.shiftedNoise2d(
             densityFunction, densityFunction2, 0.25, noiseParameters.getOrThrow(Noises.VEGETATION)
         );
-        DensityFunction densityFunction5 = postProcess(postProccessor);
+        DensityFunction densityFunction5 = postProcess(postProcessor);
         return new NoiseRouter(
             DensityFunctions.zero(),
             DensityFunctions.zero(),

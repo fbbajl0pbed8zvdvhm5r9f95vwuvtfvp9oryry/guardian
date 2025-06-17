@@ -191,15 +191,15 @@ public class Frog extends Animal {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        VariantUtils.writeVariant(valueOutput, this.getVariant());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        VariantUtils.writeVariant(output, this.getVariant());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        VariantUtils.readVariant(valueInput, Registries.FROG_VARIANT).ifPresent(this::setVariant);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        VariantUtils.readVariant(input, Registries.FROG_VARIANT).ifPresent(this::setVariant);
     }
 
     @Override
@@ -214,6 +214,9 @@ public class Frog extends Animal {
         super.customServerAiStep(level);
     }
 
+    /**
+     * Called to update the entity's position/logic.
+     */
     @Override
     public void tick() {
         if (this.level().isClientSide()) {
@@ -277,11 +280,17 @@ public class Frog extends Animal {
         return frog;
     }
 
+    /**
+     * If Animal, checks if the age timer is negative
+     */
     @Override
     public boolean isBaby() {
         return false;
     }
 
+    /**
+     * Set whether this mob is a child.
+     */
     @Override
     public void setBaby(boolean baby) {
     }
@@ -368,12 +377,18 @@ public class Frog extends Animal {
         return new Frog.FrogPathNavigation(this, level);
     }
 
+    /**
+     * Gets the active target the Goal system uses for tracking
+     */
     @Nullable
     @Override
     public LivingEntity getTarget() {
         return this.getTargetFromBrain();
     }
 
+    /**
+     * Checks if the parameter is an item which this animal can be fed to breed it (wheat, carrots or seeds depending on the animal type)
+     */
     @Override
     public boolean isFood(ItemStack stack) {
         return stack.is(ItemTags.FROG_FOOD);

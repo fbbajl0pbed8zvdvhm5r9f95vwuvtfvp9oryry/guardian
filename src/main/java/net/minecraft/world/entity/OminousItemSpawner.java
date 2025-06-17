@@ -41,6 +41,9 @@ public class OminousItemSpawner extends Entity {
         return ominousItemSpawner;
     }
 
+    /**
+     * Called to update the entity's position/logic.
+     */
     @Override
     public void tick() {
         super.tick();
@@ -111,18 +114,18 @@ public class OminousItemSpawner extends Entity {
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        this.setItem(valueInput.read("item", ItemStack.CODEC).orElse(ItemStack.EMPTY));
-        this.spawnItemAfterTicks = valueInput.getLongOr("spawn_item_after_ticks", 0L);
+    protected void readAdditionalSaveData(ValueInput input) {
+        this.setItem(input.read("item", ItemStack.CODEC).orElse(ItemStack.EMPTY));
+        this.spawnItemAfterTicks = input.getLongOr("spawn_item_after_ticks", 0L);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
+    protected void addAdditionalSaveData(ValueOutput output) {
         if (!this.getItem().isEmpty()) {
-            valueOutput.store("item", ItemStack.CODEC, this.getItem());
+            output.store("item", ItemStack.CODEC, this.getItem());
         }
 
-        valueOutput.putLong("spawn_item_after_ticks", this.spawnItemAfterTicks);
+        output.putLong("spawn_item_after_ticks", this.spawnItemAfterTicks);
     }
 
     @Override
@@ -145,6 +148,9 @@ public class OminousItemSpawner extends Entity {
         return PushReaction.IGNORE;
     }
 
+    /**
+     * Return whether this entity should NOT trigger a pressure plate or a tripwire.
+     */
     @Override
     public boolean isIgnoringBlockTriggers() {
         return true;

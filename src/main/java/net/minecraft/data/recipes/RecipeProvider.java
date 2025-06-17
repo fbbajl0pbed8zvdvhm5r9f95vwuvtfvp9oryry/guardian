@@ -291,8 +291,8 @@ public abstract class RecipeProvider {
             .save(this.output);
     }
 
-    protected void colorItemWithDye(List<Item> list, List<Item> list2, String string, RecipeCategory recipeCategory) {
-        this.colorWithDye(list, list2, null, string, recipeCategory);
+    protected void colorItemWithDye(List<Item> dyeItems, List<Item> dyeableItems, String group, RecipeCategory category) {
+        this.colorWithDye(dyeItems, dyeableItems, null, group, category);
     }
 
     protected void colorWithDye(List<Item> dyes, List<Item> dyeableItems, @Nullable Item dye, String group, RecipeCategory category) {
@@ -357,8 +357,8 @@ public abstract class RecipeProvider {
             .save(this.output);
     }
 
-    protected void dryGhast(ItemLike itemLike) {
-        this.shaped(RecipeCategory.BUILDING_BLOCKS, itemLike, 1)
+    protected void dryGhast(ItemLike dryGhast) {
+        this.shaped(RecipeCategory.BUILDING_BLOCKS, dryGhast, 1)
             .define('#', Items.GHAST_TEAR)
             .define('X', Items.SOUL_SAND)
             .pattern("###")
@@ -369,9 +369,9 @@ public abstract class RecipeProvider {
             .save(this.output);
     }
 
-    protected void harness(ItemLike itemLike, ItemLike itemLike2) {
-        this.shaped(RecipeCategory.COMBAT, itemLike)
-            .define('#', itemLike2)
+    protected void harness(ItemLike harness, ItemLike wool) {
+        this.shaped(RecipeCategory.COMBAT, harness)
+            .define('#', wool)
             .define('G', Items.GLASS)
             .define('L', Items.LEATHER)
             .pattern("LLL")

@@ -193,13 +193,13 @@ public class MusicManager {
         private final int maxFrequency;
         private final String key;
 
-        MusicFrequency(final int i) {
-            this.id = i;
-            this.maxFrequency = i * 1200;
+        MusicFrequency(final int maxFrequency) {
+            this.id = maxFrequency;
+            this.maxFrequency = maxFrequency * 1200;
             this.key = "options.music_frequency." + this.name().toLowerCase();
         }
 
-        int getNextSongDelay(@Nullable Music music, RandomSource randomSource) {
+        int getNextSongDelay(@Nullable Music music, RandomSource random) {
             if (music == null) {
                 return this.maxFrequency;
             }
@@ -210,7 +210,7 @@ public class MusicManager {
 
             int i = Math.min(music.minDelay(), this.maxFrequency);
             int j = Math.min(music.maxDelay(), this.maxFrequency);
-            return Mth.nextInt(randomSource, i, j);
+            return Mth.nextInt(random, i, j);
         }
 
         @Override

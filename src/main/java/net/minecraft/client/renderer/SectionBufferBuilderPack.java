@@ -15,8 +15,8 @@ public class SectionBufferBuilderPack implements AutoCloseable {
         ChunkSectionLayer.class, chunkSectionLayer -> new ByteBufferBuilder(chunkSectionLayer.bufferSize())
     );
 
-    public ByteBufferBuilder buffer(ChunkSectionLayer chunkSectionLayer) {
-        return this.buffers.get(chunkSectionLayer);
+    public ByteBufferBuilder buffer(ChunkSectionLayer layer) {
+        return this.buffers.get(layer);
     }
 
     public void clearAll() {

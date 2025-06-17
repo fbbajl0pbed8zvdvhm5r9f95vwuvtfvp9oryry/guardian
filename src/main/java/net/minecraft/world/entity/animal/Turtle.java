@@ -115,17 +115,17 @@ public class Turtle extends Animal {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.store("home_pos", BlockPos.CODEC, this.homePos);
-        valueOutput.putBoolean("has_egg", this.hasEgg());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.store("home_pos", BlockPos.CODEC, this.homePos);
+        output.putBoolean("has_egg", this.hasEgg());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        this.setHomePos(valueInput.read("home_pos", BlockPos.CODEC).orElse(this.blockPosition()));
-        super.readAdditionalSaveData(valueInput);
-        this.setHasEgg(valueInput.getBooleanOr("has_egg", false));
+    protected void readAdditionalSaveData(ValueInput input) {
+        this.setHomePos(input.read("home_pos", BlockPos.CODEC).orElse(this.blockPosition()));
+        super.readAdditionalSaveData(input);
+        this.setHasEgg(input.getBooleanOr("has_egg", false));
     }
 
     @Nullable
@@ -250,6 +250,9 @@ public class Turtle extends Animal {
         }
     }
 
+    /**
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     */
     @Override
     public void aiStep() {
         super.aiStep();

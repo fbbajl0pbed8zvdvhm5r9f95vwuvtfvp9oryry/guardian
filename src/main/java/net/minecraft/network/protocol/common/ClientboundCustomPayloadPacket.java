@@ -73,8 +73,11 @@ public record ClientboundCustomPayloadPacket(CustomPacketPayload payload) implem
         return CommonPacketTypes.CLIENTBOUND_CUSTOM_PAYLOAD;
     }
 
-    public void handle(ClientCommonPacketListener clientCommonPacketListener) {
-        clientCommonPacketListener.handleCustomPayload(this);
+    /**
+     * Passes this Packet on to the PacketListener for processing.
+     */
+    public void handle(ClientCommonPacketListener handler) {
+        handler.handleCustomPayload(this);
     }
 }
 

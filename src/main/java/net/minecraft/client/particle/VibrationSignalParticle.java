@@ -96,11 +96,9 @@ public class VibrationSignalParticle extends TextureSheetParticle {
         }
 
         public Particle createParticle(
-            VibrationParticleOption vibrationParticleOption, ClientLevel clientLevel, double d, double e, double f, double g, double h, double i
+            VibrationParticleOption type, ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed
         ) {
-            VibrationSignalParticle vibrationSignalParticle = new VibrationSignalParticle(
-                clientLevel, d, e, f, vibrationParticleOption.getDestination(), vibrationParticleOption.getArrivalInTicks()
-            );
+            VibrationSignalParticle vibrationSignalParticle = new VibrationSignalParticle(level, x, y, z, type.getDestination(), type.getArrivalInTicks());
             vibrationSignalParticle.pickSprite(this.sprite);
             vibrationSignalParticle.setAlpha(1.0F);
             return vibrationSignalParticle;

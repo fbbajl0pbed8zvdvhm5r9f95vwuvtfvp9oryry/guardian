@@ -86,8 +86,8 @@ public class FileUtil {
         return true;
     }
 
-    public static boolean isPathPartPortable(String string) {
-        return !RESERVED_WINDOWS_FILENAMES.matcher(string).matches();
+    public static boolean isPathPartPortable(String path) {
+        return !RESERVED_WINDOWS_FILENAMES.matcher(path).matches();
     }
 
     public static Path createPathToResource(Path dirPath, String locationPath, String fileFormat) {

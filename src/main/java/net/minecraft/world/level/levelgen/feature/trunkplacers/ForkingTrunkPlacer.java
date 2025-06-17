@@ -19,8 +19,8 @@ public class ForkingTrunkPlacer extends TrunkPlacer {
         instance -> trunkPlacerParts(instance).apply(instance, ForkingTrunkPlacer::new)
     );
 
-    public ForkingTrunkPlacer(int i, int j, int k) {
-        super(i, j, k);
+    public ForkingTrunkPlacer(int baseHeight, int heightRandA, int heightRandB) {
+        super(baseHeight, heightRandA, heightRandB);
     }
 
     @Override

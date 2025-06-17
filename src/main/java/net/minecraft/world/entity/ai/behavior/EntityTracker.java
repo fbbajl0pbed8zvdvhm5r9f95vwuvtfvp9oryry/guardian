@@ -17,10 +17,10 @@ public class EntityTracker implements PositionTracker {
         this(entity, trackEyeHeight, false);
     }
 
-    public EntityTracker(Entity entity, boolean bl, boolean bl2) {
+    public EntityTracker(Entity entity, boolean trackEyeHeight, boolean targetEyeHeight) {
         this.entity = entity;
-        this.trackEyeHeight = bl;
-        this.targetEyeHeight = bl2;
+        this.trackEyeHeight = trackEyeHeight;
+        this.targetEyeHeight = targetEyeHeight;
     }
 
     @Override

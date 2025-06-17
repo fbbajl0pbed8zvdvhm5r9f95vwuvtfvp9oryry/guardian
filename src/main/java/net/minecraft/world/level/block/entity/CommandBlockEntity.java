@@ -74,21 +74,21 @@ public class CommandBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
-        this.commandBlock.save(valueOutput);
-        valueOutput.putBoolean("powered", this.isPowered());
-        valueOutput.putBoolean("conditionMet", this.wasConditionMet());
-        valueOutput.putBoolean("auto", this.isAutomatic());
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        this.commandBlock.save(output);
+        output.putBoolean("powered", this.isPowered());
+        output.putBoolean("conditionMet", this.wasConditionMet());
+        output.putBoolean("auto", this.isAutomatic());
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
-        this.commandBlock.load(valueInput);
-        this.powered = valueInput.getBooleanOr("powered", false);
-        this.conditionMet = valueInput.getBooleanOr("conditionMet", false);
-        this.setAutomatic(valueInput.getBooleanOr("auto", false));
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        this.commandBlock.load(input);
+        this.powered = input.getBooleanOr("powered", false);
+        this.conditionMet = input.getBooleanOr("conditionMet", false);
+        this.setAutomatic(input.getBooleanOr("auto", false));
     }
 
     public BaseCommandBlock getCommandBlock() {
@@ -178,11 +178,11 @@ public class CommandBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void removeComponentsFromTag(ValueOutput valueOutput) {
-        super.removeComponentsFromTag(valueOutput);
-        valueOutput.discard("CustomName");
-        valueOutput.discard("conditionMet");
-        valueOutput.discard("powered");
+    public void removeComponentsFromTag(ValueOutput output) {
+        super.removeComponentsFromTag(output);
+        output.discard("CustomName");
+        output.discard("conditionMet");
+        output.discard("powered");
     }
 
     public enum Mode {

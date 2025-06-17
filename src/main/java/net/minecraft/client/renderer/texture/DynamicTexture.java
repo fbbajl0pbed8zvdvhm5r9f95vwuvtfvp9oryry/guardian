@@ -37,16 +37,16 @@ public class DynamicTexture extends AbstractTexture implements Dumpable {
         this.createTexture(label);
     }
 
-    private void createTexture(Supplier<String> supplier) {
+    private void createTexture(Supplier<String> label) {
         GpuDevice gpuDevice = RenderSystem.getDevice();
-        this.texture = gpuDevice.createTexture(supplier, 5, TextureFormat.RGBA8, this.pixels.getWidth(), this.pixels.getHeight(), 1, 1);
+        this.texture = gpuDevice.createTexture(label, 5, TextureFormat.RGBA8, this.pixels.getWidth(), this.pixels.getHeight(), 1, 1);
         this.texture.setTextureFilter(FilterMode.NEAREST, false);
         this.textureView = gpuDevice.createTextureView(this.texture);
     }
 
-    private void createTexture(String string) {
+    private void createTexture(String label) {
         GpuDevice gpuDevice = RenderSystem.getDevice();
-        this.texture = gpuDevice.createTexture(string, 5, TextureFormat.RGBA8, this.pixels.getWidth(), this.pixels.getHeight(), 1, 1);
+        this.texture = gpuDevice.createTexture(label, 5, TextureFormat.RGBA8, this.pixels.getWidth(), this.pixels.getHeight(), 1, 1);
         this.texture.setTextureFilter(FilterMode.NEAREST, false);
         this.textureView = gpuDevice.createTextureView(this.texture);
     }

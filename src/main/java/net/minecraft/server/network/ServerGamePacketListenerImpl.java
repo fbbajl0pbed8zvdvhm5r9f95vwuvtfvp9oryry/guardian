@@ -1173,10 +1173,10 @@ public class ServerGamePacketListenerImpl
         }
     }
 
-    private boolean isEntityCollidingWithAnythingNew(LevelReader levelReader, Entity entity, AABB aABB, double d, double e, double f) {
-        AABB aABB2 = entity.getBoundingBox().move(d - entity.getX(), e - entity.getY(), f - entity.getZ());
-        Iterable<VoxelShape> iterable = levelReader.getPreMoveCollisions(entity, aABB2.deflate(1.0E-5F), aABB.getBottomCenter());
-        VoxelShape voxelShape = Shapes.create(aABB.deflate(1.0E-5F));
+    private boolean isEntityCollidingWithAnythingNew(LevelReader level, Entity entity, AABB box, double x, double y, double z) {
+        AABB aABB = entity.getBoundingBox().move(x - entity.getX(), y - entity.getY(), z - entity.getZ());
+        Iterable<VoxelShape> iterable = level.getPreMoveCollisions(entity, aABB.deflate(1.0E-5F), box.getBottomCenter());
+        VoxelShape voxelShape = Shapes.create(box.deflate(1.0E-5F));
 
         for (VoxelShape voxelShape2 : iterable) {
             if (!Shapes.joinIsNotEmpty(voxelShape2, voxelShape, BooleanOp.AND)) {
@@ -2006,16 +2006,16 @@ public class ServerGamePacketListenerImpl
     }
 
     @Override
-    public void handleChangeGameMode(ServerboundChangeGameModePacket serverboundChangeGameModePacket) {
-        PacketUtils.ensureRunningOnSameThread(serverboundChangeGameModePacket, this, this.player.level());
+    public void handleChangeGameMode(ServerboundChangeGameModePacket packet) {
+        PacketUtils.ensureRunningOnSameThread(packet, this, this.player.level());
         if (!this.player.hasPermissions(2)) {
             LOGGER.warn(
                 "Player {} tried to change game mode to {} without required permissions",
                 this.player.getGameProfile().getName(),
-                serverboundChangeGameModePacket.mode().getShortDisplayName()
+                packet.mode().getShortDisplayName()
             );
         } else {
-            GameModeCommand.setGameMode(this.player, serverboundChangeGameModePacket.mode());
+            GameModeCommand.setGameMode(this.player, packet.mode());
         }
     }
 

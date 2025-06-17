@@ -36,6 +36,9 @@ public class BambooSaplingBlock extends Block implements BonemealableBlock {
         return SHAPE.move(state.getOffset(pos));
     }
 
+    /**
+     * Performs a random tick on a block.
+     */
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (random.nextInt(3) == 0 && level.isEmptyBlock(pos.above()) && level.getRawBrightness(pos.above(), 0) >= 9) {

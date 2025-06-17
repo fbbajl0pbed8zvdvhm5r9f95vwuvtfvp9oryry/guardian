@@ -141,22 +141,22 @@ public class PrimedTnt extends Entity implements TraceableEntity {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        valueOutput.putShort("fuse", (short)this.getFuse());
-        valueOutput.store("block_state", BlockState.CODEC, this.getBlockState());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        output.putShort("fuse", (short)this.getFuse());
+        output.store("block_state", BlockState.CODEC, this.getBlockState());
         if (this.explosionPower != 4.0F) {
-            valueOutput.putFloat("explosion_power", this.explosionPower);
+            output.putFloat("explosion_power", this.explosionPower);
         }
 
-        EntityReference.store(this.owner, valueOutput, "owner");
+        EntityReference.store(this.owner, output, "owner");
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        this.setFuse(valueInput.getShortOr("fuse", (short)80));
-        this.setBlockState(valueInput.read("block_state", BlockState.CODEC).orElse(DEFAULT_BLOCK_STATE));
-        this.explosionPower = Mth.clamp(valueInput.getFloatOr("explosion_power", 4.0F), 0.0F, 128.0F);
-        this.owner = EntityReference.read(valueInput, "owner");
+    protected void readAdditionalSaveData(ValueInput input) {
+        this.setFuse(input.getShortOr("fuse", (short)80));
+        this.setBlockState(input.read("block_state", BlockState.CODEC).orElse(DEFAULT_BLOCK_STATE));
+        this.explosionPower = Mth.clamp(input.getFloatOr("explosion_power", 4.0F), 0.0F, 128.0F);
+        this.owner = EntityReference.read(input, "owner");
     }
 
     /**
@@ -167,6 +167,9 @@ public class PrimedTnt extends Entity implements TraceableEntity {
         return EntityReference.get(this.owner, this.level(), LivingEntity.class);
     }
 
+    /**
+     * Prepares this entity in new dimension by copying NBT data from entity in old dimension
+     */
     @Override
     public void restoreFrom(Entity entity) {
         super.restoreFrom(entity);

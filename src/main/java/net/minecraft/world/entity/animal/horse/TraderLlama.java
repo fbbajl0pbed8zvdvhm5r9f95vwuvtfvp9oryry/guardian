@@ -43,15 +43,15 @@ public class TraderLlama extends Llama {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putInt("DespawnDelay", this.despawnDelay);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("DespawnDelay", this.despawnDelay);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.despawnDelay = valueInput.getIntOr("DespawnDelay", 47999);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.despawnDelay = input.getIntOr("DespawnDelay", 47999);
     }
 
     @Override
@@ -81,6 +81,9 @@ public class TraderLlama extends Llama {
         }
     }
 
+    /**
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     */
     @Override
     public void aiStep() {
         super.aiStep();

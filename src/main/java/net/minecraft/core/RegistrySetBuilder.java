@@ -407,8 +407,8 @@ public class RegistrySetBuilder {
     static class UniversalLookup extends RegistrySetBuilder.EmptyTagLookup<Object> {
         final Map<ResourceKey<Object>, Holder.Reference<Object>> holders = new HashMap<>();
 
-        public UniversalLookup(HolderOwner<Object> holderOwner) {
-            super(holderOwner);
+        public UniversalLookup(HolderOwner<Object> owner) {
+            super(owner);
         }
 
         @Override

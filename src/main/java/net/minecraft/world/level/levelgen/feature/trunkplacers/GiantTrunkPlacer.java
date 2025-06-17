@@ -17,8 +17,8 @@ public class GiantTrunkPlacer extends TrunkPlacer {
         instance -> trunkPlacerParts(instance).apply(instance, GiantTrunkPlacer::new)
     );
 
-    public GiantTrunkPlacer(int i, int j, int k) {
-        super(i, j, k);
+    public GiantTrunkPlacer(int baseHeight, int heightRandA, int heightRandB) {
+        super(baseHeight, heightRandA, heightRandB);
     }
 
     @Override

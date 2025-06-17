@@ -34,19 +34,19 @@ public class RealmsWorldSlotButton extends Button {
     private final int slotIndex;
     private RealmsWorldSlotButton.State state;
 
-    public RealmsWorldSlotButton(int i, int j, int k, int l, int m, RealmsServer realmsServer, Button.OnPress onPress) {
-        super(i, j, k, l, CommonComponents.EMPTY, onPress, DEFAULT_NARRATION);
-        this.slotIndex = m;
-        this.state = this.setServerData(realmsServer);
+    public RealmsWorldSlotButton(int x, int y, int width, int height, int slotIndex, RealmsServer serverData, Button.OnPress onPress) {
+        super(x, y, width, height, CommonComponents.EMPTY, onPress, DEFAULT_NARRATION);
+        this.slotIndex = slotIndex;
+        this.state = this.setServerData(serverData);
     }
 
     public RealmsWorldSlotButton.State getState() {
         return this.state;
     }
 
-    public RealmsWorldSlotButton.State setServerData(RealmsServer realmsServer) {
-        this.state = new RealmsWorldSlotButton.State(realmsServer, this.slotIndex);
-        this.setTooltipAndNarration(this.state, realmsServer.minigameName);
+    public RealmsWorldSlotButton.State setServerData(RealmsServer serverData) {
+        this.state = new RealmsWorldSlotButton.State(serverData, this.slotIndex);
+        this.setTooltipAndNarration(this.state, serverData.minigameName);
         return this.state;
     }
 

@@ -7,12 +7,12 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public record RealmsSetting(@SerializedName("name") String name, @SerializedName("value") String value) implements ReflectionBasedSerialization {
-    public static RealmsSetting hardcoreSetting(boolean bl) {
-        return new RealmsSetting("hardcore", Boolean.toString(bl));
+    public static RealmsSetting hardcoreSetting(boolean hardcore) {
+        return new RealmsSetting("hardcore", Boolean.toString(hardcore));
     }
 
-    public static boolean isHardcore(List<RealmsSetting> list) {
-        for (RealmsSetting realmsSetting : list) {
+    public static boolean isHardcore(List<RealmsSetting> settings) {
+        for (RealmsSetting realmsSetting : settings) {
             if (realmsSetting.name().equals("hardcore")) {
                 return Boolean.parseBoolean(realmsSetting.value());
             }

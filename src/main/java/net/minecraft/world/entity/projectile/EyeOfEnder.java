@@ -74,13 +74,13 @@ public class EyeOfEnder extends Entity implements ItemSupplier {
         return distance < d * d;
     }
 
-    public void signalTo(Vec3 vec3) {
-        Vec3 vec32 = vec3.subtract(this.position());
-        double d = vec32.horizontalDistance();
+    public void signalTo(Vec3 pos) {
+        Vec3 vec3 = pos.subtract(this.position());
+        double d = vec3.horizontalDistance();
         if (d > 12.0) {
-            this.target = this.position().add(vec32.x / d * 12.0, 8.0, vec32.z / d * 12.0);
+            this.target = this.position().add(vec3.x / d * 12.0, 8.0, vec3.z / d * 12.0);
         } else {
-            this.target = vec3;
+            this.target = pos;
         }
 
         this.life = 0;
@@ -118,47 +118,47 @@ public class EyeOfEnder extends Entity implements ItemSupplier {
         }
     }
 
-    private void spawnParticles(Vec3 vec3, Vec3 vec32) {
+    private void spawnParticles(Vec3 pos, Vec3 deltaMovement) {
         if (this.isInWater()) {
             for (int i = 0; i < 4; i++) {
-                this.level().addParticle(ParticleTypes.BUBBLE, vec3.x, vec3.y, vec3.z, vec32.x, vec32.y, vec32.z);
+                this.level().addParticle(ParticleTypes.BUBBLE, pos.x, pos.y, pos.z, deltaMovement.x, deltaMovement.y, deltaMovement.z);
             }
         } else {
             this.level()
                 .addParticle(
                     ParticleTypes.PORTAL,
-                    vec3.x + this.random.nextDouble() * 0.6 - 0.3,
-                    vec3.y - 0.5,
-                    vec3.z + this.random.nextDouble() * 0.6 - 0.3,
-                    vec32.x,
-                    vec32.y,
-                    vec32.z
+                    pos.x + this.random.nextDouble() * 0.6 - 0.3,
+                    pos.y - 0.5,
+                    pos.z + this.random.nextDouble() * 0.6 - 0.3,
+                    deltaMovement.x,
+                    deltaMovement.y,
+                    deltaMovement.z
                 );
         }
     }
 
-    private static Vec3 updateDeltaMovement(Vec3 vec3, Vec3 vec32, Vec3 vec33) {
-        Vec3 vec34 = new Vec3(vec33.x - vec32.x, 0.0, vec33.z - vec32.z);
-        double d = vec34.length();
-        double e = Mth.lerp(0.0025, vec3.horizontalDistance(), d);
-        double f = vec3.y;
+    private static Vec3 updateDeltaMovement(Vec3 deltaMovement, Vec3 pos, Vec3 target) {
+        Vec3 vec3 = new Vec3(target.x - pos.x, 0.0, target.z - pos.z);
+        double d = vec3.length();
+        double e = Mth.lerp(0.0025, deltaMovement.horizontalDistance(), d);
+        double f = deltaMovement.y;
         if (d < 1.0) {
             e *= 0.8;
             f *= 0.8;
         }
 
-        double g = vec32.y - vec3.y < vec33.y ? 1.0 : -1.0;
-        return vec34.scale(e / d).add(0.0, f + (g - f) * 0.015, 0.0);
+        double g = pos.y - deltaMovement.y < target.y ? 1.0 : -1.0;
+        return vec3.scale(e / d).add(0.0, f + (g - f) * 0.015, 0.0);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        valueOutput.store("Item", ItemStack.CODEC, this.getItem());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        output.store("Item", ItemStack.CODEC, this.getItem());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        this.setItem(valueInput.read("Item", ItemStack.CODEC).orElse(this.getDefaultItem()));
+    protected void readAdditionalSaveData(ValueInput input) {
+        this.setItem(input.read("Item", ItemStack.CODEC).orElse(this.getDefaultItem()));
     }
 
     private ItemStack getDefaultItem() {

@@ -26,7 +26,7 @@ import org.apache.commons.lang3.mutable.MutableInt;
 
 public class FeatureSorter {
     public static <T> List<FeatureSorter.StepFeatureData> buildFeaturesPerStep(
-        List<T> featureSetSources, Function<T, List<HolderSet<PlacedFeature>>> toFeatueSetFunction, boolean notRecursiveFlag
+        List<T> featureSetSources, Function<T, List<HolderSet<PlacedFeature>>> toFeatureSetFunction, boolean notRecursiveFlag
     ) {
         Object2IntMap<PlacedFeature> object2IntMap = new Object2IntOpenHashMap<>();
         MutableInt mutableInt = new MutableInt(0);
@@ -40,7 +40,7 @@ public class FeatureSorter {
 
         for (T object : featureSetSources) {
             List<FeatureData> list = Lists.newArrayList();
-            List<HolderSet<PlacedFeature>> list2 = toFeatueSetFunction.apply(object);
+            List<HolderSet<PlacedFeature>> list2 = toFeatureSetFunction.apply(object);
             i = Math.max(i, list2.size());
 
             for (int j = 0; j < list2.size(); j++) {
@@ -84,7 +84,7 @@ public class FeatureSorter {
                         listIterator.remove();
 
                         try {
-                            buildFeaturesPerStep(list4, toFeatueSetFunction, false);
+                            buildFeaturesPerStep(list4, toFeatureSetFunction, false);
                         } catch (IllegalStateException illegalStateException) {
                             continue;
                         }

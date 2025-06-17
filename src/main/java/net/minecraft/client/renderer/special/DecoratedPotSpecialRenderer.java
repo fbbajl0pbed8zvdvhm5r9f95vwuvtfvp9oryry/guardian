@@ -25,25 +25,25 @@ public class DecoratedPotSpecialRenderer implements SpecialModelRenderer<PotDeco
     }
 
     @Nullable
-    public PotDecorations extractArgument(ItemStack itemStack) {
-        return itemStack.get(DataComponents.POT_DECORATIONS);
+    public PotDecorations extractArgument(ItemStack stack) {
+        return stack.get(DataComponents.POT_DECORATIONS);
     }
 
     public void render(
-        @Nullable PotDecorations potDecorations,
-        ItemDisplayContext itemDisplayContext,
+        @Nullable PotDecorations patterns,
+        ItemDisplayContext displayContext,
         PoseStack poseStack,
-        MultiBufferSource multiBufferSource,
-        int i,
-        int j,
-        boolean bl
+        MultiBufferSource bufferSource,
+        int packedLight,
+        int packedOverlay,
+        boolean hasFoilType
     ) {
-        this.decoratedPotRenderer.renderInHand(poseStack, multiBufferSource, i, j, Objects.requireNonNullElse(potDecorations, PotDecorations.EMPTY));
+        this.decoratedPotRenderer.renderInHand(poseStack, bufferSource, packedLight, packedOverlay, Objects.requireNonNullElse(patterns, PotDecorations.EMPTY));
     }
 
     @Override
-    public void getExtents(Set<Vector3f> set) {
-        this.decoratedPotRenderer.getExtents(set);
+    public void getExtents(Set<Vector3f> output) {
+        this.decoratedPotRenderer.getExtents(output);
     }
 
     @Environment(EnvType.CLIENT)

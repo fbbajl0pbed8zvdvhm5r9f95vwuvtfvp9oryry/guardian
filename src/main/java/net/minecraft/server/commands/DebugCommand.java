@@ -98,7 +98,7 @@ public class DebugCommand {
         extends CustomCommandExecutor.WithErrorHandling<CommandSourceStack>
         implements CustomCommandExecutor.CommandAdapter<CommandSourceStack> {
         public void runGuarded(
-            CommandSourceStack commandSourceStack,
+            CommandSourceStack source,
             ContextChain<CommandSourceStack> contextChain,
             ChainModifiers chainModifiers,
             ExecutionControl<CommandSourceStack> executionControl
@@ -113,9 +113,9 @@ public class DebugCommand {
 
             CommandContext<CommandSourceStack> commandContext = contextChain.getTopContext();
             Collection<CommandFunction<CommandSourceStack>> collection = FunctionArgument.getFunctions(commandContext, "name");
-            MinecraftServer minecraftServer = commandSourceStack.getServer();
+            MinecraftServer minecraftServer = source.getServer();
             String string = "debug-trace-" + Util.getFilenameFormattedDateTime() + ".txt";
-            CommandDispatcher<CommandSourceStack> commandDispatcher = commandSourceStack.getServer().getFunctions().getDispatcher();
+            CommandDispatcher<CommandSourceStack> commandDispatcher = source.getServer().getFunctions().getDispatcher();
             int i = 0;
 
             try {
@@ -127,38 +127,36 @@ public class DebugCommand {
 
                 for (final CommandFunction<CommandSourceStack> commandFunction : collection) {
                     try {
-                        CommandSourceStack commandSourceStack2 = commandSourceStack.withSource(tracer).withMaximumPermission(2);
+                        CommandSourceStack commandSourceStack = source.withSource(tracer).withMaximumPermission(2);
                         InstantiatedFunction<CommandSourceStack> instantiatedFunction = commandFunction.instantiate(null, commandDispatcher);
                         executionControl.queueNext((new CallFunction<CommandSourceStack>(instantiatedFunction, CommandResultCallback.EMPTY, false) {
                             public void execute(CommandSourceStack commandSourceStack, ExecutionContext<CommandSourceStack> executionContext, Frame frame) {
                                 printWriter.println(commandFunction.id());
                                 super.execute(commandSourceStack, executionContext, frame);
                             }
-                        }).bind(commandSourceStack2));
+                        }).bind(commandSourceStack));
                         i += instantiatedFunction.entries().size();
                     } catch (FunctionInstantiationException functionInstantiationException) {
-                        commandSourceStack.sendFailure(functionInstantiationException.messageComponent());
+                        source.sendFailure(functionInstantiationException.messageComponent());
                     }
                 }
             } catch (UncheckedIOException | IOException exception) {
                 DebugCommand.LOGGER.warn("Tracing failed", exception);
-                commandSourceStack.sendFailure(Component.translatable("commands.debug.function.traceFailed"));
+                source.sendFailure(Component.translatable("commands.debug.function.traceFailed"));
             }
 
             int j = i;
             executionControl.queueNext(
                 (executionContext, frame) -> {
                     if (collection.size() == 1) {
-                        commandSourceStack.sendSuccess(
+                        source.sendSuccess(
                             () -> Component.translatable(
                                 "commands.debug.function.success.single", j, Component.translationArg(collection.iterator().next().id()), string
                             ),
                             true
                         );
                     } else {
-                        commandSourceStack.sendSuccess(
-                            () -> Component.translatable("commands.debug.function.success.multiple", j, collection.size(), string), true
-                        );
+                        source.sendSuccess(() -> Component.translatable("commands.debug.function.success.multiple", j, collection.size(), string), true);
                     }
                 }
             );

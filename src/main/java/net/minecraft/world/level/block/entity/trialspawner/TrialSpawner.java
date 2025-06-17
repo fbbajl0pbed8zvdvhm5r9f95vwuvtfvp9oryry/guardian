@@ -66,12 +66,9 @@ public final class TrialSpawner {
     private boolean isOminous;
 
     public TrialSpawner(
-        TrialSpawner.FullConfig fullConfig,
-        TrialSpawner.StateAccessor stateAccessor,
-        PlayerDetector playerDetector,
-        PlayerDetector.EntitySelector entitySelector
+        TrialSpawner.FullConfig config, TrialSpawner.StateAccessor stateAccessor, PlayerDetector playerDetector, PlayerDetector.EntitySelector entitySelector
     ) {
-        this.config = fullConfig;
+        this.config = config;
         this.stateAccessor = stateAccessor;
         this.playerDetector = playerDetector;
         this.entitySelector = entitySelector;
@@ -89,14 +86,14 @@ public final class TrialSpawner {
         return this.config.ominous.value();
     }
 
-    public void load(ValueInput valueInput) {
-        valueInput.read(TrialSpawnerStateData.Packed.MAP_CODEC).ifPresent(this.data::apply);
-        this.config = valueInput.read(TrialSpawner.FullConfig.MAP_CODEC).orElse(TrialSpawner.FullConfig.DEFAULT);
+    public void load(ValueInput input) {
+        input.read(TrialSpawnerStateData.Packed.MAP_CODEC).ifPresent(this.data::apply);
+        this.config = input.read(TrialSpawner.FullConfig.MAP_CODEC).orElse(TrialSpawner.FullConfig.DEFAULT);
     }
 
-    public void store(ValueOutput valueOutput) {
-        valueOutput.store(TrialSpawnerStateData.Packed.MAP_CODEC, this.data.pack());
-        valueOutput.store(TrialSpawner.FullConfig.MAP_CODEC, this.config);
+    public void store(ValueOutput output) {
+        output.store(TrialSpawnerStateData.Packed.MAP_CODEC, this.data.pack());
+        output.store(TrialSpawner.FullConfig.MAP_CODEC, this.config);
     }
 
     public void applyOminous(ServerLevel level, BlockPos pos) {
@@ -393,10 +390,10 @@ public final class TrialSpawner {
             Holder.direct(TrialSpawnerConfig.DEFAULT), Holder.direct(TrialSpawnerConfig.DEFAULT), 36000, 14
         );
 
-        public TrialSpawner.FullConfig overrideEntity(EntityType<?> entityType) {
+        public TrialSpawner.FullConfig overrideEntity(EntityType<?> entity) {
             return new TrialSpawner.FullConfig(
-                Holder.direct(this.normal.value().withSpawning(entityType)),
-                Holder.direct(this.ominous.value().withSpawning(entityType)),
+                Holder.direct(this.normal.value().withSpawning(entity)),
+                Holder.direct(this.ominous.value().withSpawning(entity)),
                 this.targetCooldownLength,
                 this.requiredPlayerRange
             );

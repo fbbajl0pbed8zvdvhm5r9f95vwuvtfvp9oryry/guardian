@@ -100,6 +100,15 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
         }
     }
 
+    /**
+     * Called when a mouse button is clicked within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param button the button that was clicked.
+     */
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0) {
@@ -117,6 +126,15 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
         return super.mouseClicked(mouseX, mouseY, button);
     }
 
+    /**
+     * Called when a keyboard key is pressed within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param keyCode the key code of the pressed key.
+     * @param scanCode the scan code of the pressed key.
+     * @param modifiers the keyboard modifiers.
+     */
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (this.minecraft.options.keyAdvancements.matches(keyCode, scanCode)) {
@@ -128,6 +146,14 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
         }
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
@@ -140,6 +166,17 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
         this.renderTooltips(guiGraphics, mouseX, mouseY, i, j);
     }
 
+    /**
+     * Called when the mouse is dragged within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     * @param button the button that is being dragged.
+     * @param dragX the X distance of the drag.
+     * @param dragY the Y distance of the drag.
+     */
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
         if (button != 0) {
@@ -166,15 +203,15 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
         }
     }
 
-    private void renderInside(GuiGraphics guiGraphics, int i, int j) {
+    private void renderInside(GuiGraphics guiGraphics, int x, int y) {
         AdvancementTab advancementTab = this.selectedTab;
         if (advancementTab == null) {
-            guiGraphics.fill(i + 9, j + 18, i + 9 + 234, j + 18 + 113, -16777216);
-            int k = i + 9 + 117;
-            guiGraphics.drawCenteredString(this.font, NO_ADVANCEMENTS_LABEL, k, j + 18 + 56 - 9 / 2, -1);
-            guiGraphics.drawCenteredString(this.font, VERY_SAD_LABEL, k, j + 18 + 113 - 9, -1);
+            guiGraphics.fill(x + 9, y + 18, x + 9 + 234, y + 18 + 113, -16777216);
+            int i = x + 9 + 117;
+            guiGraphics.drawCenteredString(this.font, NO_ADVANCEMENTS_LABEL, i, y + 18 + 56 - 9 / 2, -1);
+            guiGraphics.drawCenteredString(this.font, VERY_SAD_LABEL, i, y + 18 + 113 - 9, -1);
         } else {
-            advancementTab.drawContents(guiGraphics, i + 9, j + 18);
+            advancementTab.drawContents(guiGraphics, x + 9, y + 18);
         }
     }
 

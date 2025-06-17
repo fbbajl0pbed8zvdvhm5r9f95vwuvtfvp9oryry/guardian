@@ -102,17 +102,17 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.store("Variant", Llama.Variant.LEGACY_CODEC, this.getVariant());
-        valueOutput.putInt("Strength", this.getStrength());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.store("Variant", Llama.Variant.LEGACY_CODEC, this.getVariant());
+        output.putInt("Strength", this.getStrength());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        this.setStrength(valueInput.getIntOr("Strength", 0));
-        super.readAdditionalSaveData(valueInput);
-        this.setVariant(valueInput.read("Variant", Llama.Variant.LEGACY_CODEC).orElse(Llama.Variant.DEFAULT));
+    protected void readAdditionalSaveData(ValueInput input) {
+        this.setStrength(input.getIntOr("Strength", 0));
+        super.readAdditionalSaveData(input);
+        this.setVariant(input.read("Variant", Llama.Variant.LEGACY_CODEC).orElse(Llama.Variant.DEFAULT));
     }
 
     @Override
@@ -331,11 +331,11 @@ public class Llama extends AbstractChestedHorse implements RangedAttackMob {
     }
 
     @Nullable
-    public Llama getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
+    public Llama getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
         Llama llama = this.makeNewLlama();
         if (llama != null) {
-            this.setOffspringAttributes(ageableMob, llama);
-            Llama llama2 = (Llama)ageableMob;
+            this.setOffspringAttributes(otherParent, llama);
+            Llama llama2 = (Llama)otherParent;
             int i = this.random.nextInt(Math.max(this.getStrength(), llama2.getStrength())) + 1;
             if (this.random.nextFloat() < 0.03F) {
                 i++;

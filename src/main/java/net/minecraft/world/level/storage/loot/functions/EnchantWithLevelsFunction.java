@@ -40,8 +40,8 @@ public class EnchantWithLevelsFunction extends LootItemConditionalFunction {
     private final NumberProvider levels;
     private final Optional<HolderSet<Enchantment>> options;
 
-    EnchantWithLevelsFunction(List<LootItemCondition> condtions, NumberProvider levels, Optional<HolderSet<Enchantment>> options) {
-        super(condtions);
+    EnchantWithLevelsFunction(List<LootItemCondition> conditions, NumberProvider levels, Optional<HolderSet<Enchantment>> options) {
+        super(conditions);
         this.levels = levels;
         this.options = options;
     }
@@ -51,11 +51,17 @@ public class EnchantWithLevelsFunction extends LootItemConditionalFunction {
         return LootItemFunctions.ENCHANT_WITH_LEVELS;
     }
 
+    /**
+     * Get the parameters used by this object.
+     */
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
         return this.levels.getReferencedContextParams();
     }
 
+    /**
+     * Called to perform the actual action of this function, after conditions have been checked.
+     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         RandomSource randomSource = context.getRandom();

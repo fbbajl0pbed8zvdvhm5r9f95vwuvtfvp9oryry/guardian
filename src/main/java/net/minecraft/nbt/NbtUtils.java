@@ -556,13 +556,13 @@ public final class NbtUtils {
         return tag;
     }
 
-    public static void addCurrentDataVersion(ValueOutput valueOutput) {
+    public static void addCurrentDataVersion(ValueOutput output) {
         int i = SharedConstants.getCurrentVersion().dataVersion().version();
-        addDataVersion(valueOutput, i);
+        addDataVersion(output, i);
     }
 
-    public static void addDataVersion(ValueOutput valueOutput, int i) {
-        valueOutput.putInt("DataVersion", i);
+    public static void addDataVersion(ValueOutput output, int dataVersion) {
+        output.putInt("DataVersion", dataVersion);
     }
 
     public static int getDataVersion(CompoundTag tag, int defaultValue) {

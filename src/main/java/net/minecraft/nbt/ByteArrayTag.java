@@ -10,8 +10,8 @@ import org.apache.commons.lang3.ArrayUtils;
 public final class ByteArrayTag implements CollectionTag {
     private static final int SELF_SIZE_IN_BYTES = 24;
     public static final TagType<ByteArrayTag> TYPE = new TagType.VariableSize<ByteArrayTag>() {
-        public ByteArrayTag load(DataInput dataInput, NbtAccounter nbtAccounter) throws IOException {
-            return new ByteArrayTag(readAccounted(dataInput, nbtAccounter));
+        public ByteArrayTag load(DataInput input, NbtAccounter accounter) throws IOException {
+            return new ByteArrayTag(readAccounted(input, accounter));
         }
 
         @Override
@@ -77,6 +77,9 @@ public final class ByteArrayTag implements CollectionTag {
         return stringTagVisitor.build();
     }
 
+    /**
+     * Creates a deep copy of the value held by this tag. Primitive and string tage will return the same tag instance while all other objects will return a new tag instance with the copied data.
+     */
     @Override
     public Tag copy() {
         byte[] bs = new byte[this.data.length];
@@ -132,9 +135,9 @@ public final class ByteArrayTag implements CollectionTag {
         }
     }
 
-    public ByteTag remove(int i) {
-        byte b = this.data[i];
-        this.data = ArrayUtils.remove(this.data, i);
+    public ByteTag remove(int index) {
+        byte b = this.data[index];
+        this.data = ArrayUtils.remove(this.data, index);
         return ByteTag.valueOf(b);
     }
 

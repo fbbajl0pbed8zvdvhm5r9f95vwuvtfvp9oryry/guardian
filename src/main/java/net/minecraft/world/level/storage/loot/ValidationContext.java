@@ -36,13 +36,13 @@ public class ValidationContext {
         this.visitedElements = visitedElements;
     }
 
-    public ValidationContext forChild(ProblemReporter.PathElement pathElement) {
-        return new ValidationContext(this.reporter.forChild(pathElement), this.contextKeySet, this.resolver, this.visitedElements);
+    public ValidationContext forChild(ProblemReporter.PathElement child) {
+        return new ValidationContext(this.reporter.forChild(child), this.contextKeySet, this.resolver, this.visitedElements);
     }
 
-    public ValidationContext enterElement(ProblemReporter.PathElement pathElement, ResourceKey<?> resourceKey) {
-        Set<ResourceKey<?>> set = ImmutableSet.<ResourceKey<?>>builder().addAll(this.visitedElements).add(resourceKey).build();
-        return new ValidationContext(this.reporter.forChild(pathElement), this.contextKeySet, this.resolver, set);
+    public ValidationContext enterElement(ProblemReporter.PathElement element, ResourceKey<?> key) {
+        Set<ResourceKey<?>> set = ImmutableSet.<ResourceKey<?>>builder().addAll(this.visitedElements).add(key).build();
+        return new ValidationContext(this.reporter.forChild(element), this.contextKeySet, this.resolver, set);
     }
 
     public boolean hasVisitedElement(ResourceKey<?> key) {

@@ -13,6 +13,9 @@ public class SmoothSwimmingLookControl extends LookControl {
         this.maxYRotFromCenter = maxYRotFromCenter;
     }
 
+    /**
+     * Updates look
+     */
     @Override
     public void tick() {
         if (this.lookAtCooldown > 0) {

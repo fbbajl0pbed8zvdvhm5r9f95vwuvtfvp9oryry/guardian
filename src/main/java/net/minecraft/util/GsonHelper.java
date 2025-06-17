@@ -522,11 +522,11 @@ public class GsonHelper {
     }
 
     @Nullable
-    public static <T> T fromNullableJson(Gson gson, Reader reader, TypeToken<T> typeToken) {
+    public static <T> T fromNullableJson(Gson gson, Reader reader, TypeToken<T> token) {
         try {
             JsonReader jsonReader = new JsonReader(reader);
             jsonReader.setStrictness(Strictness.STRICT);
-            return gson.getAdapter(typeToken).read(jsonReader);
+            return gson.getAdapter(token).read(jsonReader);
         } catch (IOException iOException) {
             throw new JsonParseException(iOException);
         }

@@ -44,26 +44,29 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
         this.items = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
-        if (!this.tryLoadLootTable(valueInput)) {
-            ContainerHelper.loadAllItems(valueInput, this.items);
+        if (!this.tryLoadLootTable(input)) {
+            ContainerHelper.loadAllItems(input, this.items);
         }
 
-        this.cooldownTime = valueInput.getIntOr("TransferCooldown", -1);
+        this.cooldownTime = input.getIntOr("TransferCooldown", -1);
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
-        if (!this.trySaveLootTable(valueOutput)) {
-            ContainerHelper.saveAllItems(valueOutput, this.items);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        if (!this.trySaveLootTable(output)) {
+            ContainerHelper.saveAllItems(output, this.items);
         }
 
-        valueOutput.putInt("TransferCooldown", this.cooldownTime);
+        output.putInt("TransferCooldown", this.cooldownTime);
     }
 
+    /**
+     * Returns the number of slots in the inventory.
+     */
     @Override
     public int getContainerSize() {
         return this.items.size();
@@ -409,16 +412,25 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
         return stack1.getCount() <= stack1.getMaxStackSize() && ItemStack.isSameItemSameComponents(stack1, stack2);
     }
 
+    /**
+     * @return the x position for this hopper.
+     */
     @Override
     public double getLevelX() {
         return this.worldPosition.getX() + 0.5;
     }
 
+    /**
+     * @return the x position for this hopper.
+     */
     @Override
     public double getLevelY() {
         return this.worldPosition.getY() + 0.5;
     }
 
+    /**
+     * @return the x position for this hopper.
+     */
     @Override
     public double getLevelZ() {
         return this.worldPosition.getZ() + 0.5;

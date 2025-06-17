@@ -18,14 +18,16 @@ public class ItemDisplayWidget extends AbstractWidget {
     private final boolean decorations;
     private final boolean tooltip;
 
-    public ItemDisplayWidget(Minecraft minecraft, int i, int j, int k, int l, Component component, ItemStack itemStack, boolean bl, boolean bl2) {
-        super(0, 0, k, l, component);
+    public ItemDisplayWidget(
+        Minecraft minecraft, int offsetX, int offsetY, int width, int height, Component message, ItemStack itemStack, boolean decorations, boolean tooltip
+    ) {
+        super(0, 0, width, height, message);
         this.minecraft = minecraft;
-        this.offsetX = i;
-        this.offsetY = j;
+        this.offsetX = offsetX;
+        this.offsetY = offsetY;
         this.itemStack = itemStack;
-        this.decorations = bl;
-        this.tooltip = bl2;
+        this.decorations = decorations;
+        this.tooltip = tooltip;
     }
 
     @Override

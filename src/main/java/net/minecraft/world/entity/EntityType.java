@@ -505,7 +505,7 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         EntityType.Builder.of(HappyGhast::new, MobCategory.CREATURE)
             .sized(4.0F, 4.0F)
             .eyeHeight(2.6F)
-            .passengerAttachments(new Vec3(0.0, 4.0, 1.8), new Vec3(-1.8, 4.0, 0.0), new Vec3(0.0, 4.0, -1.8), new Vec3(1.8, 4.0, 0.0))
+            .passengerAttachments(new Vec3(0.0, 4.0, 1.7), new Vec3(-1.7, 4.0, 0.0), new Vec3(0.0, 4.0, -1.7), new Vec3(1.7, 4.0, 0.0))
             .ridingOffset(0.5F)
             .clientTrackingRange(10)
     );
@@ -1204,14 +1204,14 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     }
 
     @Nullable
-    public T create(ServerLevel level, @Nullable Consumer<T> consumer, BlockPos pos, EntitySpawnReason reason, boolean shoulOffsetY, boolean shouldOffsetYMore) {
+    public T create(ServerLevel level, @Nullable Consumer<T> consumer, BlockPos pos, EntitySpawnReason reason, boolean shouldOffsetY, boolean shouldOffsetYMore) {
         T entity = this.create(level, reason);
         if (entity == null) {
             return null;
         }
 
         double d;
-        if (shoulOffsetY) {
+        if (shouldOffsetY) {
             entity.setPos(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5);
             d = getYOffset(level, pos, shouldOffsetYMore, entity.getBoundingBox());
         } else {
@@ -1320,11 +1320,11 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         return !this.isEnabled(level.enabledFeatures()) ? null : this.factory.create(this, level);
     }
 
-    public static Optional<Entity> create(ValueInput valueInput, Level level, EntitySpawnReason entitySpawnReason) {
+    public static Optional<Entity> create(ValueInput input, Level level, EntitySpawnReason spawnReason) {
         return Util.ifElse(
-            by(valueInput).map(entityType -> entityType.create(level, entitySpawnReason)),
-            entity -> entity.load(valueInput),
-            () -> LOGGER.warn("Skipping Entity with id {}", valueInput.getStringOr("id", "[invalid]"))
+            by(input).map(entityType -> entityType.create(level, spawnReason)),
+            entity -> entity.load(input),
+            () -> LOGGER.warn("Skipping Entity with id {}", input.getStringOr("id", "[invalid]"))
         );
     }
 
@@ -1348,8 +1348,8 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         return this.dimensions;
     }
 
-    public static Optional<EntityType<?>> by(ValueInput valueInput) {
-        return valueInput.read("id", CODEC);
+    public static Optional<EntityType<?>> by(ValueInput input) {
+        return input.read("id", CODEC);
     }
 
     @Nullable
@@ -1360,10 +1360,10 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
     }
 
     @Nullable
-    public static Entity loadEntityRecursive(ValueInput valueInput, Level level, EntitySpawnReason entitySpawnReason, Function<Entity, Entity> function) {
-        return loadStaticEntity(valueInput, level, entitySpawnReason).map(function).map(entity -> {
-            for (ValueInput valueInput2 : valueInput.childrenListOrEmpty("Passengers")) {
-                Entity entity2 = loadEntityRecursive(valueInput2, level, entitySpawnReason, function);
+    public static Entity loadEntityRecursive(ValueInput input, Level level, EntitySpawnReason spawnReason, Function<Entity, Entity> adapter) {
+        return loadStaticEntity(input, level, spawnReason).map(adapter).map(entity -> {
+            for (ValueInput valueInput2 : input.childrenListOrEmpty("Passengers")) {
+                Entity entity2 = loadEntityRecursive(valueInput2, level, spawnReason, adapter);
                 if (entity2 != null) {
                     entity2.startRiding(entity, true);
                 }
@@ -1373,16 +1373,16 @@ public class EntityType<T extends Entity> implements FeatureElement, EntityTypeT
         }).orElse(null);
     }
 
-    public static Stream<Entity> loadEntitiesRecursive(ValueInput.ValueInputList valueInputList, Level level, EntitySpawnReason entitySpawnReason) {
-        return valueInputList.stream().mapMulti((valueInput, consumer) -> loadEntityRecursive(valueInput, level, entitySpawnReason, entity -> {
+    public static Stream<Entity> loadEntitiesRecursive(ValueInput.ValueInputList input, Level level, EntitySpawnReason spawnReason) {
+        return input.stream().mapMulti((valueInput, consumer) -> loadEntityRecursive(valueInput, level, spawnReason, entity -> {
             consumer.accept(entity);
             return entity;
         }));
     }
 
-    private static Optional<Entity> loadStaticEntity(ValueInput valueInput, Level level, EntitySpawnReason entitySpawnReason) {
+    private static Optional<Entity> loadStaticEntity(ValueInput input, Level level, EntitySpawnReason spawnReason) {
         try {
-            return create(valueInput, level, entitySpawnReason);
+            return create(input, level, spawnReason);
         } catch (RuntimeException runtimeException) {
             LOGGER.warn("Exception loading entity: ", runtimeException);
             return Optional.empty();

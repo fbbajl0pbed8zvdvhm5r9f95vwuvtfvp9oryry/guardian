@@ -28,77 +28,73 @@ public class BakedGlyph {
     private final float down;
 
     public BakedGlyph(
-        GlyphRenderTypes glyphRenderTypes, @Nullable GpuTextureView gpuTextureView, float f, float g, float h, float i, float j, float k, float l, float m
+        GlyphRenderTypes renderTypes,
+        @Nullable GpuTextureView textureView,
+        float u0,
+        float u1,
+        float v0,
+        float v1,
+        float left,
+        float right,
+        float up,
+        float down
     ) {
-        this.renderTypes = glyphRenderTypes;
-        this.textureView = gpuTextureView;
-        this.u0 = f;
-        this.u1 = g;
-        this.v0 = h;
-        this.v1 = i;
-        this.left = j;
-        this.right = k;
-        this.up = l;
-        this.down = m;
+        this.renderTypes = renderTypes;
+        this.textureView = textureView;
+        this.u0 = u0;
+        this.u1 = u1;
+        this.v0 = v0;
+        this.v1 = v1;
+        this.left = left;
+        this.right = right;
+        this.up = up;
+        this.down = down;
     }
 
-    public float left(BakedGlyph.GlyphInstance glyphInstance) {
-        return glyphInstance.x
-            + this.left
-            + (glyphInstance.style.isItalic() ? Math.min(this.shearTop(), this.shearBottom()) : 0.0F)
-            - extraThickness(glyphInstance.style.isBold());
+    public float left(BakedGlyph.GlyphInstance glyph) {
+        return glyph.x + this.left + (glyph.style.isItalic() ? Math.min(this.shearTop(), this.shearBottom()) : 0.0F) - extraThickness(glyph.style.isBold());
     }
 
-    public float top(BakedGlyph.GlyphInstance glyphInstance) {
-        return glyphInstance.y + this.up - extraThickness(glyphInstance.style.isBold());
+    public float top(BakedGlyph.GlyphInstance glyph) {
+        return glyph.y + this.up - extraThickness(glyph.style.isBold());
     }
 
-    public float right(BakedGlyph.GlyphInstance glyphInstance) {
-        return glyphInstance.x
+    public float right(BakedGlyph.GlyphInstance glyph) {
+        return glyph.x
             + this.right
-            + (glyphInstance.hasShadow() ? glyphInstance.shadowOffset : 0.0F)
-            + (glyphInstance.style.isItalic() ? Math.max(this.shearTop(), this.shearBottom()) : 0.0F)
-            + extraThickness(glyphInstance.style.isBold());
+            + (glyph.hasShadow() ? glyph.shadowOffset : 0.0F)
+            + (glyph.style.isItalic() ? Math.max(this.shearTop(), this.shearBottom()) : 0.0F)
+            + extraThickness(glyph.style.isBold());
     }
 
-    public float bottom(BakedGlyph.GlyphInstance glyphInstance) {
-        return glyphInstance.y + this.down + (glyphInstance.hasShadow() ? glyphInstance.shadowOffset : 0.0F) + extraThickness(glyphInstance.style.isBold());
+    public float bottom(BakedGlyph.GlyphInstance glyph) {
+        return glyph.y + this.down + (glyph.hasShadow() ? glyph.shadowOffset : 0.0F) + extraThickness(glyph.style.isBold());
     }
 
-    public void renderChar(BakedGlyph.GlyphInstance glyphInstance, Matrix4f matrix4f, VertexConsumer vertexConsumer, int i, boolean bl) {
-        Style style = glyphInstance.style();
-        boolean bl2 = style.isItalic();
-        float f = glyphInstance.x();
-        float g = glyphInstance.y();
-        int j = glyphInstance.color();
-        boolean bl3 = style.isBold();
-        float h = bl ? 0.0F : 0.001F;
-        float l;
-        if (glyphInstance.hasShadow()) {
-            int k = glyphInstance.shadowColor();
-            this.render(bl2, f + glyphInstance.shadowOffset(), g + glyphInstance.shadowOffset(), 0.0F, matrix4f, vertexConsumer, k, bl3, i);
-            if (bl3) {
-                this.render(
-                    bl2,
-                    f + glyphInstance.boldOffset() + glyphInstance.shadowOffset(),
-                    g + glyphInstance.shadowOffset(),
-                    h,
-                    matrix4f,
-                    vertexConsumer,
-                    k,
-                    true,
-                    i
-                );
+    public void renderChar(BakedGlyph.GlyphInstance glyph, Matrix4f pose, VertexConsumer buffer, int packedLight, boolean noDepth) {
+        Style style = glyph.style();
+        boolean bl = style.isItalic();
+        float f = glyph.x();
+        float g = glyph.y();
+        int i = glyph.color();
+        boolean bl2 = style.isBold();
+        float h = noDepth ? 0.0F : 0.001F;
+        float k;
+        if (glyph.hasShadow()) {
+            int j = glyph.shadowColor();
+            this.render(bl, f + glyph.shadowOffset(), g + glyph.shadowOffset(), 0.0F, pose, buffer, j, bl2, packedLight);
+            if (bl2) {
+                this.render(bl, f + glyph.boldOffset() + glyph.shadowOffset(), g + glyph.shadowOffset(), h, pose, buffer, j, true, packedLight);
             }
 
-            l = bl ? 0.0F : 0.003F;
+            k = noDepth ? 0.0F : 0.003F;
         } else {
-            l = 0.0F;
+            k = 0.0F;
         }
 
-        this.render(bl2, f, g, l, matrix4f, vertexConsumer, j, bl3, i);
-        if (bl3) {
-            this.render(bl2, f + glyphInstance.boldOffset(), g, l + h, matrix4f, vertexConsumer, j, true, i);
+        this.render(bl, f, g, k, pose, buffer, i, bl2, packedLight);
+        if (bl2) {
+            this.render(bl, f + glyph.boldOffset(), g, k + h, pose, buffer, i, true, packedLight);
         }
     }
 
@@ -116,8 +112,8 @@ public class BakedGlyph {
         buffer.addVertex(pose, g + j + l, h - l, z).setColor(color).setUv(this.u1, this.v0).setLight(packedLight);
     }
 
-    private static float extraThickness(boolean bl) {
-        return bl ? 0.1F : 0.0F;
+    private static float extraThickness(boolean bold) {
+        return bold ? 0.1F : 0.0F;
     }
 
     private float shearBottom() {
@@ -128,14 +124,14 @@ public class BakedGlyph {
         return 1.0F - 0.25F * this.up;
     }
 
-    public void renderEffect(BakedGlyph.Effect effect, Matrix4f matrix4f, VertexConsumer vertexConsumer, int i, boolean bl) {
-        float f = bl ? 0.0F : effect.depth;
+    public void renderEffect(BakedGlyph.Effect effect, Matrix4f pose, VertexConsumer buffer, int packedLight, boolean noDepth) {
+        float f = noDepth ? 0.0F : effect.depth;
         if (effect.hasShadow()) {
-            this.buildEffect(effect, effect.shadowOffset(), f, effect.shadowColor(), vertexConsumer, i, matrix4f);
-            f += bl ? 0.0F : 0.003F;
+            this.buildEffect(effect, effect.shadowOffset(), f, effect.shadowColor(), buffer, packedLight, pose);
+            f += noDepth ? 0.0F : 0.003F;
         }
 
-        this.buildEffect(effect, 0.0F, f, effect.color, vertexConsumer, i, matrix4f);
+        this.buildEffect(effect, 0.0F, f, effect.color, buffer, packedLight, pose);
     }
 
     private void buildEffect(

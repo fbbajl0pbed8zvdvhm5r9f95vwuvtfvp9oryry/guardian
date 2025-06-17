@@ -279,16 +279,16 @@ public class ServerScoreboard extends Scoreboard {
         return scoreboardSaveData;
     }
 
-    private void updatePlayerWaypoint(String string) {
-        ServerPlayer serverPlayer = this.server.getPlayerList().getPlayerByName(string);
+    private void updatePlayerWaypoint(String playerName) {
+        ServerPlayer serverPlayer = this.server.getPlayerList().getPlayerByName(playerName);
         if (serverPlayer != null && serverPlayer.level() instanceof ServerLevel serverLevel) {
             serverLevel.getWaypointManager().remakeConnections(serverPlayer);
         }
     }
 
-    private void updateTeamWaypoints(PlayerTeam playerTeam) {
+    private void updateTeamWaypoints(PlayerTeam team) {
         for (ServerLevel serverLevel : this.server.getAllLevels()) {
-            playerTeam.getPlayers()
+            team.getPlayers()
                 .stream()
                 .map(string -> this.server.getPlayerList().getPlayerByName(string))
                 .filter(Objects::nonNull)

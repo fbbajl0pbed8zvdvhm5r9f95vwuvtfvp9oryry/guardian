@@ -36,15 +36,15 @@ public abstract class SpellcasterIllager extends AbstractIllager {
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.spellCastingTickCount = valueInput.getIntOr("SpellTicks", 0);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.spellCastingTickCount = input.getIntOr("SpellTicks", 0);
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putInt("SpellTicks", this.spellCastingTickCount);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("SpellTicks", this.spellCastingTickCount);
     }
 
     @Override

@@ -195,29 +195,29 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.storeNullable("hive_pos", BlockPos.CODEC, this.hivePos);
-        valueOutput.storeNullable("flower_pos", BlockPos.CODEC, this.savedFlowerPos);
-        valueOutput.putBoolean("HasNectar", this.hasNectar());
-        valueOutput.putBoolean("HasStung", this.hasStung());
-        valueOutput.putInt("TicksSincePollination", this.ticksWithoutNectarSinceExitingHive);
-        valueOutput.putInt("CannotEnterHiveTicks", this.stayOutOfHiveCountdown);
-        valueOutput.putInt("CropsGrownSincePollination", this.numCropsGrownSincePollination);
-        this.addPersistentAngerSaveData(valueOutput);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.storeNullable("hive_pos", BlockPos.CODEC, this.hivePos);
+        output.storeNullable("flower_pos", BlockPos.CODEC, this.savedFlowerPos);
+        output.putBoolean("HasNectar", this.hasNectar());
+        output.putBoolean("HasStung", this.hasStung());
+        output.putInt("TicksSincePollination", this.ticksWithoutNectarSinceExitingHive);
+        output.putInt("CannotEnterHiveTicks", this.stayOutOfHiveCountdown);
+        output.putInt("CropsGrownSincePollination", this.numCropsGrownSincePollination);
+        this.addPersistentAngerSaveData(output);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setHasNectar(valueInput.getBooleanOr("HasNectar", false));
-        this.setHasStung(valueInput.getBooleanOr("HasStung", false));
-        this.ticksWithoutNectarSinceExitingHive = valueInput.getIntOr("TicksSincePollination", 0);
-        this.stayOutOfHiveCountdown = valueInput.getIntOr("CannotEnterHiveTicks", 0);
-        this.numCropsGrownSincePollination = valueInput.getIntOr("CropsGrownSincePollination", 0);
-        this.hivePos = valueInput.read("hive_pos", BlockPos.CODEC).orElse(null);
-        this.savedFlowerPos = valueInput.read("flower_pos", BlockPos.CODEC).orElse(null);
-        this.readPersistentAngerSaveData(this.level(), valueInput);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setHasNectar(input.getBooleanOr("HasNectar", false));
+        this.setHasStung(input.getBooleanOr("HasStung", false));
+        this.ticksWithoutNectarSinceExitingHive = input.getIntOr("TicksSincePollination", 0);
+        this.stayOutOfHiveCountdown = input.getIntOr("CannotEnterHiveTicks", 0);
+        this.numCropsGrownSincePollination = input.getIntOr("CropsGrownSincePollination", 0);
+        this.hivePos = input.read("hive_pos", BlockPos.CODEC).orElse(null);
+        this.savedFlowerPos = input.read("flower_pos", BlockPos.CODEC).orElse(null);
+        this.readPersistentAngerSaveData(this.level(), input);
     }
 
     @Override
@@ -632,8 +632,8 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
     }
 
     @Nullable
-    public Bee getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        return EntityType.BEE.create(serverLevel, EntitySpawnReason.BREEDING);
+    public Bee getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
+        return EntityType.BEE.create(level, EntitySpawnReason.BREEDING);
     }
 
     @Override
@@ -1379,6 +1379,9 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
         private final int validateFlowerCooldown = Mth.nextInt(Bee.this.random, 20, 40);
         private long lastValidateTick = -1L;
 
+        /**
+         * Called when the goal is about to start executing
+         */
         @Override
         public void start() {
             if (Bee.this.savedFlowerPos != null && Bee.this.level().isLoaded(Bee.this.savedFlowerPos) && !this.isFlower(Bee.this.savedFlowerPos)) {

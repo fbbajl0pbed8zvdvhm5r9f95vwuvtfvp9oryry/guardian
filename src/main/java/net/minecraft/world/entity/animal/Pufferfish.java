@@ -72,15 +72,15 @@ public class Pufferfish extends AbstractFish {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putInt("PuffState", this.getPuffState());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("PuffState", this.getPuffState());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setPuffState(Math.min(valueInput.getIntOr("PuffState", 0), 2));
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setPuffState(Math.min(input.getIntOr("PuffState", 0), 2));
     }
 
     @Override
@@ -126,6 +126,9 @@ public class Pufferfish extends AbstractFish {
         super.tick();
     }
 
+    /**
+     * Called every tick so the entity can update its state as required. For example, zombies and skeletons use this to react to sunlight and start to burn.
+     */
     @Override
     public void aiStep() {
         super.aiStep();

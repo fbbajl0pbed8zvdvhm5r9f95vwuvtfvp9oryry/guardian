@@ -751,37 +751,37 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        valueOutput.putFloat("Health", this.getHealth());
-        valueOutput.putShort("HurtTime", (short)this.hurtTime);
-        valueOutput.putInt("HurtByTimestamp", this.lastHurtByMobTimestamp);
-        valueOutput.putShort("DeathTime", (short)this.deathTime);
-        valueOutput.putFloat("AbsorptionAmount", this.getAbsorptionAmount());
-        valueOutput.store("attributes", AttributeInstance.Packed.LIST_CODEC, this.getAttributes().pack());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        output.putFloat("Health", this.getHealth());
+        output.putShort("HurtTime", (short)this.hurtTime);
+        output.putInt("HurtByTimestamp", this.lastHurtByMobTimestamp);
+        output.putShort("DeathTime", (short)this.deathTime);
+        output.putFloat("AbsorptionAmount", this.getAbsorptionAmount());
+        output.store("attributes", AttributeInstance.Packed.LIST_CODEC, this.getAttributes().pack());
         if (!this.activeEffects.isEmpty()) {
-            valueOutput.store("active_effects", MobEffectInstance.CODEC.listOf(), List.copyOf(this.activeEffects.values()));
+            output.store("active_effects", MobEffectInstance.CODEC.listOf(), List.copyOf(this.activeEffects.values()));
         }
 
-        valueOutput.putBoolean("FallFlying", this.isFallFlying());
-        this.getSleepingPos().ifPresent(blockPos -> valueOutput.store("sleeping_pos", BlockPos.CODEC, blockPos));
+        output.putBoolean("FallFlying", this.isFallFlying());
+        this.getSleepingPos().ifPresent(blockPos -> output.store("sleeping_pos", BlockPos.CODEC, blockPos));
         DataResult<Dynamic<?>> dataResult = this.brain.serializeStart(NbtOps.INSTANCE).map(tag -> new Dynamic<>(NbtOps.INSTANCE, tag));
-        dataResult.resultOrPartial(LOGGER::error).ifPresent(dynamic -> valueOutput.store("Brain", Codec.PASSTHROUGH, (Dynamic<?>)dynamic));
+        dataResult.resultOrPartial(LOGGER::error).ifPresent(dynamic -> output.store("Brain", Codec.PASSTHROUGH, (Dynamic<?>)dynamic));
         if (this.lastHurtByPlayer != null) {
-            this.lastHurtByPlayer.store(valueOutput, "last_hurt_by_player");
-            valueOutput.putInt("last_hurt_by_player_memory_time", this.lastHurtByPlayerMemoryTime);
+            this.lastHurtByPlayer.store(output, "last_hurt_by_player");
+            output.putInt("last_hurt_by_player_memory_time", this.lastHurtByPlayerMemoryTime);
         }
 
         if (this.lastHurtByMob != null) {
-            this.lastHurtByMob.store(valueOutput, "last_hurt_by_mob");
-            valueOutput.putInt("ticks_since_last_hurt_by_mob", this.tickCount - this.lastHurtByMobTimestamp);
+            this.lastHurtByMob.store(output, "last_hurt_by_mob");
+            output.putInt("ticks_since_last_hurt_by_mob", this.tickCount - this.lastHurtByMobTimestamp);
         }
 
         if (!this.equipment.isEmpty()) {
-            valueOutput.store("equipment", EntityEquipment.CODEC, this.equipment);
+            output.store("equipment", EntityEquipment.CODEC, this.equipment);
         }
 
         if (this.locatorBarIcon.hasData()) {
-            valueOutput.store("locator_bar_icon", Waypoint.Icon.CODEC, this.locatorBarIcon);
+            output.store("locator_bar_icon", Waypoint.Icon.CODEC, this.locatorBarIcon);
         }
     }
 
@@ -805,24 +805,24 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        this.internalSetAbsorptionAmount(valueInput.getFloatOr("AbsorptionAmount", 0.0F));
+    protected void readAdditionalSaveData(ValueInput input) {
+        this.internalSetAbsorptionAmount(input.getFloatOr("AbsorptionAmount", 0.0F));
         if (this.level() != null && !this.level().isClientSide) {
-            valueInput.read("attributes", AttributeInstance.Packed.LIST_CODEC).ifPresent(this.getAttributes()::apply);
+            input.read("attributes", AttributeInstance.Packed.LIST_CODEC).ifPresent(this.getAttributes()::apply);
         }
 
-        List<MobEffectInstance> list = valueInput.read("active_effects", MobEffectInstance.CODEC.listOf()).orElse(List.of());
+        List<MobEffectInstance> list = input.read("active_effects", MobEffectInstance.CODEC.listOf()).orElse(List.of());
         this.activeEffects.clear();
 
         for (MobEffectInstance mobEffectInstance : list) {
             this.activeEffects.put(mobEffectInstance.getEffect(), mobEffectInstance);
         }
 
-        this.setHealth(valueInput.getFloatOr("Health", this.getMaxHealth()));
-        this.hurtTime = valueInput.getShortOr("HurtTime", (short)0);
-        this.deathTime = valueInput.getShortOr("DeathTime", (short)0);
-        this.lastHurtByMobTimestamp = valueInput.getIntOr("HurtByTimestamp", 0);
-        valueInput.getString("Team").ifPresent(string -> {
+        this.setHealth(input.getFloatOr("Health", this.getMaxHealth()));
+        this.hurtTime = input.getShortOr("HurtTime", (short)0);
+        this.deathTime = input.getShortOr("DeathTime", (short)0);
+        this.lastHurtByMobTimestamp = input.getIntOr("HurtByTimestamp", 0);
+        input.getString("Team").ifPresent(string -> {
             Scoreboard scoreboard = this.level().getScoreboard();
             PlayerTeam playerTeam = scoreboard.getPlayerTeam(string);
             boolean bl = playerTeam != null && scoreboard.addPlayerToTeam(this.getStringUUID(), playerTeam);
@@ -830,21 +830,21 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
                 LOGGER.warn("Unable to add mob to team \"{}\" (that team probably doesn't exist)", string);
             }
         });
-        this.setSharedFlag(7, valueInput.getBooleanOr("FallFlying", false));
-        valueInput.read("sleeping_pos", BlockPos.CODEC).ifPresentOrElse(blockPos -> {
+        this.setSharedFlag(7, input.getBooleanOr("FallFlying", false));
+        input.read("sleeping_pos", BlockPos.CODEC).ifPresentOrElse(blockPos -> {
             this.setSleepingPos(blockPos);
             this.entityData.set(DATA_POSE, Pose.SLEEPING);
             if (!this.firstTick) {
                 this.setPosToBed(blockPos);
             }
         }, this::clearSleepingPos);
-        valueInput.read("Brain", Codec.PASSTHROUGH).ifPresent(dynamic -> this.brain = this.makeBrain((Dynamic<?>)dynamic));
-        this.lastHurtByPlayer = EntityReference.read(valueInput, "last_hurt_by_player");
-        this.lastHurtByPlayerMemoryTime = valueInput.getIntOr("last_hurt_by_player_memory_time", 0);
-        this.lastHurtByMob = EntityReference.read(valueInput, "last_hurt_by_mob");
-        this.lastHurtByMobTimestamp = valueInput.getIntOr("ticks_since_last_hurt_by_mob", 0) + this.tickCount;
-        this.equipment.setAll(valueInput.read("equipment", EntityEquipment.CODEC).orElseGet(EntityEquipment::new));
-        this.locatorBarIcon = valueInput.read("locator_bar_icon", Waypoint.Icon.CODEC).orElseGet(Waypoint.Icon::new);
+        input.read("Brain", Codec.PASSTHROUGH).ifPresent(dynamic -> this.brain = this.makeBrain((Dynamic<?>)dynamic));
+        this.lastHurtByPlayer = EntityReference.read(input, "last_hurt_by_player");
+        this.lastHurtByPlayerMemoryTime = input.getIntOr("last_hurt_by_player_memory_time", 0);
+        this.lastHurtByMob = EntityReference.read(input, "last_hurt_by_mob");
+        this.lastHurtByMobTimestamp = input.getIntOr("ticks_since_last_hurt_by_mob", 0) + this.tickCount;
+        this.equipment.setAll(input.read("equipment", EntityEquipment.CODEC).orElseGet(EntityEquipment::new));
+        this.locatorBarIcon = input.read("locator_bar_icon", Waypoint.Icon.CODEC).orElseGet(Waypoint.Icon::new);
     }
 
     protected void tickEffects() {
@@ -1753,6 +1753,9 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         return false;
     }
 
+    /**
+     * The maximum height from where the entity is allowed to jump (used in pathfinder)
+     */
     @Override
     public int getMaxFallDistance() {
         return this.getComfortableFallDistance(0.0F);
@@ -2379,21 +2382,21 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
         }
     }
 
-    protected void travelFlying(Vec3 vec3, float f) {
-        this.travelFlying(vec3, 0.02F, 0.02F, f);
+    protected void travelFlying(Vec3 relative, float amount) {
+        this.travelFlying(relative, 0.02F, 0.02F, amount);
     }
 
-    protected void travelFlying(Vec3 vec3, float f, float g, float h) {
+    protected void travelFlying(Vec3 relative, float inWaterAmount, float inLavaAmount, float amount) {
         if (this.isInWater()) {
-            this.moveRelative(f, vec3);
+            this.moveRelative(inWaterAmount, relative);
             this.move(MoverType.SELF, this.getDeltaMovement());
             this.setDeltaMovement(this.getDeltaMovement().scale(0.8F));
         } else if (this.isInLava()) {
-            this.moveRelative(g, vec3);
+            this.moveRelative(inLavaAmount, relative);
             this.move(MoverType.SELF, this.getDeltaMovement());
             this.setDeltaMovement(this.getDeltaMovement().scale(0.5));
         } else {
-            this.moveRelative(h, vec3);
+            this.moveRelative(amount, relative);
             this.move(MoverType.SELF, this.getDeltaMovement());
             this.setDeltaMovement(this.getDeltaMovement().scale(0.91F));
         }
@@ -3903,19 +3906,19 @@ public abstract class LivingEntity extends Entity implements Attackable, Waypoin
     }
 
     @Override
-    public Optional<WaypointTransmitter.Connection> makeWaypointConnectionWith(ServerPlayer serverPlayer) {
-        if (this.firstTick || serverPlayer == this) {
+    public Optional<WaypointTransmitter.Connection> makeWaypointConnectionWith(ServerPlayer player) {
+        if (this.firstTick || player == this) {
             return Optional.empty();
-        } else if (WaypointTransmitter.doesSourceIgnoreReceiver(this, serverPlayer)) {
+        } else if (WaypointTransmitter.doesSourceIgnoreReceiver(this, player)) {
             return Optional.empty();
         } else {
             Waypoint.Icon icon = this.locatorBarIcon.cloneAndAssignStyle(this);
-            if (WaypointTransmitter.isReallyFar(this, serverPlayer)) {
-                return Optional.of(new WaypointTransmitter.EntityAzimuthConnection(this, icon, serverPlayer));
+            if (WaypointTransmitter.isReallyFar(this, player)) {
+                return Optional.of(new WaypointTransmitter.EntityAzimuthConnection(this, icon, player));
             } else {
-                return !WaypointTransmitter.isChunkVisible(this.chunkPosition(), serverPlayer)
-                    ? Optional.of(new WaypointTransmitter.EntityChunkConnection(this, icon, serverPlayer))
-                    : Optional.of(new WaypointTransmitter.EntityBlockConnection(this, icon, serverPlayer));
+                return !WaypointTransmitter.isChunkVisible(this.chunkPosition(), player)
+                    ? Optional.of(new WaypointTransmitter.EntityChunkConnection(this, icon, player))
+                    : Optional.of(new WaypointTransmitter.EntityBlockConnection(this, icon, player));
             }
         }
     }

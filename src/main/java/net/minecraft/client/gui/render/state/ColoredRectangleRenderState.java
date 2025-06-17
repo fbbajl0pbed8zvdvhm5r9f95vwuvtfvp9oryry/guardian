@@ -24,32 +24,32 @@ public record ColoredRectangleRenderState(
     @Nullable ScreenRectangle bounds
 ) implements GuiElementRenderState {
     public ColoredRectangleRenderState(
-        RenderPipeline renderPipeline,
+        RenderPipeline pipeline,
         TextureSetup textureSetup,
-        Matrix3x2f matrix3x2f,
-        int i,
-        int j,
-        int k,
-        int l,
-        int m,
-        int n,
-        @Nullable ScreenRectangle screenRectangle
+        Matrix3x2f pose,
+        int x0,
+        int y0,
+        int x1,
+        int y1,
+        int col1,
+        int col2,
+        @Nullable ScreenRectangle scissorArea
     ) {
-        this(renderPipeline, textureSetup, matrix3x2f, i, j, k, l, m, n, screenRectangle, getBounds(i, j, k, l, matrix3x2f, screenRectangle));
+        this(pipeline, textureSetup, pose, x0, y0, x1, y1, col1, col2, scissorArea, getBounds(x0, y0, x1, y1, pose, scissorArea));
     }
 
     @Override
-    public void buildVertices(VertexConsumer vertexConsumer, float f) {
-        vertexConsumer.addVertexWith2DPose(this.pose(), this.x0(), this.y0(), f).setColor(this.col1());
-        vertexConsumer.addVertexWith2DPose(this.pose(), this.x0(), this.y1(), f).setColor(this.col2());
-        vertexConsumer.addVertexWith2DPose(this.pose(), this.x1(), this.y1(), f).setColor(this.col2());
-        vertexConsumer.addVertexWith2DPose(this.pose(), this.x1(), this.y0(), f).setColor(this.col1());
+    public void buildVertices(VertexConsumer consumer, float z) {
+        consumer.addVertexWith2DPose(this.pose(), this.x0(), this.y0(), z).setColor(this.col1());
+        consumer.addVertexWith2DPose(this.pose(), this.x0(), this.y1(), z).setColor(this.col2());
+        consumer.addVertexWith2DPose(this.pose(), this.x1(), this.y1(), z).setColor(this.col2());
+        consumer.addVertexWith2DPose(this.pose(), this.x1(), this.y0(), z).setColor(this.col1());
     }
 
     @Nullable
-    private static ScreenRectangle getBounds(int i, int j, int k, int l, Matrix3x2f matrix3x2f, @Nullable ScreenRectangle screenRectangle) {
-        ScreenRectangle screenRectangle2 = new ScreenRectangle(i, j, k - i, l - j).transformMaxBounds(matrix3x2f);
-        return screenRectangle != null ? screenRectangle.intersection(screenRectangle2) : screenRectangle2;
+    private static ScreenRectangle getBounds(int x0, int y0, int x1, int y1, Matrix3x2f pose, @Nullable ScreenRectangle scissorArea) {
+        ScreenRectangle screenRectangle = new ScreenRectangle(x0, y0, x1 - x0, y1 - y0).transformMaxBounds(pose);
+        return scissorArea != null ? scissorArea.intersection(screenRectangle) : screenRectangle;
     }
 }
 

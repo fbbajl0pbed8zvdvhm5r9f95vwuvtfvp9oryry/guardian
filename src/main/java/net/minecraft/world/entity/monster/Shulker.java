@@ -158,19 +158,19 @@ public class Shulker extends AbstractGolem implements Enemy {
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setAttachFace(valueInput.read("AttachFace", Direction.LEGACY_ID_CODEC).orElse(DEFAULT_ATTACH_FACE));
-        this.entityData.set(DATA_PEEK_ID, valueInput.getByteOr("Peek", (byte)0));
-        this.entityData.set(DATA_COLOR_ID, valueInput.getByteOr("Color", (byte)16));
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setAttachFace(input.read("AttachFace", Direction.LEGACY_ID_CODEC).orElse(DEFAULT_ATTACH_FACE));
+        this.entityData.set(DATA_PEEK_ID, input.getByteOr("Peek", (byte)0));
+        this.entityData.set(DATA_COLOR_ID, input.getByteOr("Color", (byte)16));
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.store("AttachFace", Direction.LEGACY_ID_CODEC, this.getAttachFace());
-        valueOutput.putByte("Peek", this.entityData.get(DATA_PEEK_ID));
-        valueOutput.putByte("Color", this.entityData.get(DATA_COLOR_ID));
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.store("AttachFace", Direction.LEGACY_ID_CODEC, this.getAttachFace());
+        output.putByte("Peek", this.entityData.get(DATA_PEEK_ID));
+        output.putByte("Color", this.entityData.get(DATA_COLOR_ID));
     }
 
     /**
@@ -282,6 +282,9 @@ public class Shulker extends AbstractGolem implements Enemy {
         return super.startRiding(entity, force);
     }
 
+    /**
+     * Dismounts this entity from the entity it is riding.
+     */
     @Override
     public void stopRiding() {
         super.stopRiding();

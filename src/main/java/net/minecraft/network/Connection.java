@@ -313,16 +313,16 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
         this.send(packet, null);
     }
 
-    public void send(Packet<?> packet, @Nullable ChannelFutureListener channelFutureListener) {
-        this.send(packet, channelFutureListener, true);
+    public void send(Packet<?> packet, @Nullable ChannelFutureListener sendListener) {
+        this.send(packet, sendListener, true);
     }
 
-    public void send(Packet<?> packet, @Nullable ChannelFutureListener channelFutureListener, boolean bl) {
+    public void send(Packet<?> packet, @Nullable ChannelFutureListener sendListener, boolean flush) {
         if (this.isConnected()) {
             this.flushQueue();
-            this.sendPacket(packet, channelFutureListener, bl);
+            this.sendPacket(packet, sendListener, flush);
         } else {
-            this.pendingActions.add(connection -> connection.sendPacket(packet, channelFutureListener, bl));
+            this.pendingActions.add(connection -> connection.sendPacket(packet, sendListener, flush));
         }
     }
 
@@ -335,20 +335,20 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
         }
     }
 
-    private void sendPacket(Packet<?> packet, @Nullable ChannelFutureListener channelFutureListener, boolean bl) {
+    private void sendPacket(Packet<?> packet, @Nullable ChannelFutureListener sendListener, boolean flush) {
         this.sentPackets++;
         if (this.channel.eventLoop().inEventLoop()) {
-            this.doSendPacket(packet, channelFutureListener, bl);
+            this.doSendPacket(packet, sendListener, flush);
         } else {
-            this.channel.eventLoop().execute(() -> this.doSendPacket(packet, channelFutureListener, bl));
+            this.channel.eventLoop().execute(() -> this.doSendPacket(packet, sendListener, flush));
         }
     }
 
-    private void doSendPacket(Packet<?> packet, @Nullable ChannelFutureListener channelFutureListener, boolean bl) {
-        if (channelFutureListener != null) {
-            ChannelFuture channelFuture = bl ? this.channel.writeAndFlush(packet) : this.channel.write(packet);
-            channelFuture.addListener(channelFutureListener);
-        } else if (bl) {
+    private void doSendPacket(Packet<?> packet, @Nullable ChannelFutureListener sendListener, boolean flush) {
+        if (sendListener != null) {
+            ChannelFuture channelFuture = flush ? this.channel.writeAndFlush(packet) : this.channel.write(packet);
+            channelFuture.addListener(sendListener);
+        } else if (flush) {
             this.channel.writeAndFlush(packet, this.channel.voidPromise());
         } else {
             this.channel.write(packet, this.channel.voidPromise());

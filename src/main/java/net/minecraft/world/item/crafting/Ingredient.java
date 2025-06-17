@@ -64,8 +64,8 @@ public final class Ingredient implements StackedContents.IngredientInfo<Holder<I
         return stack.is(this.values);
     }
 
-    public boolean acceptsItem(Holder<Item> holder) {
-        return this.values.contains(holder);
+    public boolean acceptsItem(Holder<Item> item) {
+        return this.values.contains(item);
     }
 
     @Override

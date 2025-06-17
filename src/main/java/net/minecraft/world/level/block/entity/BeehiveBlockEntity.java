@@ -283,18 +283,18 @@ public class BeehiveBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
         this.stored.clear();
-        valueInput.read("bees", BeehiveBlockEntity.Occupant.LIST_CODEC).orElse(List.of()).forEach(this::storeBee);
-        this.savedFlowerPos = valueInput.read("flower_pos", BlockPos.CODEC).orElse(null);
+        input.read("bees", BeehiveBlockEntity.Occupant.LIST_CODEC).orElse(List.of()).forEach(this::storeBee);
+        this.savedFlowerPos = input.read("flower_pos", BlockPos.CODEC).orElse(null);
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
-        valueOutput.store("bees", BeehiveBlockEntity.Occupant.LIST_CODEC, this.getBees());
-        valueOutput.storeNullable("flower_pos", BlockPos.CODEC, this.savedFlowerPos);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.store("bees", BeehiveBlockEntity.Occupant.LIST_CODEC, this.getBees());
+        output.storeNullable("flower_pos", BlockPos.CODEC, this.savedFlowerPos);
     }
 
     @Override
@@ -312,9 +312,9 @@ public class BeehiveBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void removeComponentsFromTag(ValueOutput valueOutput) {
-        super.removeComponentsFromTag(valueOutput);
-        valueOutput.discard("bees");
+    public void removeComponentsFromTag(ValueOutput output) {
+        super.removeComponentsFromTag(output);
+        output.discard("bees");
     }
 
     private List<BeehiveBlockEntity.Occupant> getBees() {

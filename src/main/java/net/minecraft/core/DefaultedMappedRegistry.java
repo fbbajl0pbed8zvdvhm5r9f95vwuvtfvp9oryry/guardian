@@ -27,12 +27,18 @@ public class DefaultedMappedRegistry<T> extends MappedRegistry<T> implements Def
         return reference;
     }
 
+    /**
+     * @return the integer ID used to identify the given object
+     */
     @Override
     public int getId(@Nullable T value) {
         int i = super.getId(value);
         return i == -1 ? super.getId(this.defaultValue.value()) : i;
     }
 
+    /**
+     * @return the name used to identify the given object within this registry or {@code null} if the object is not within this registry
+     */
     @Nonnull
     @Override
     public ResourceLocation getKey(T value) {

@@ -124,14 +124,12 @@ public class GetServerDetailsTask extends LongRunningTask {
         throw new TimeoutException();
     }
 
-    public RealmsLongRunningMcoTaskScreen connectScreen(RealmsJoinInformation realmsJoinInformation) {
-        return new RealmsLongRunningMcoConnectTaskScreen(
-            this.lastScreen, realmsJoinInformation, new ConnectTask(this.lastScreen, this.server, realmsJoinInformation)
-        );
+    public RealmsLongRunningMcoTaskScreen connectScreen(RealmsJoinInformation serverAddress) {
+        return new RealmsLongRunningMcoConnectTaskScreen(this.lastScreen, serverAddress, new ConnectTask(this.lastScreen, this.server, serverAddress));
     }
 
     private PopupScreen resourcePackDownloadConfirmationScreen(
-        RealmsJoinInformation realmsJoinInformation, UUID uUID, Function<RealmsJoinInformation, Screen> function
+        RealmsJoinInformation serverAddress, UUID packId, Function<RealmsJoinInformation, Screen> connectScreenSupplier
     ) {
         Component component = Component.translatable("mco.configure.world.resourcepack.question");
         return RealmsPopups.infoPopupScreen(
@@ -139,11 +137,11 @@ public class GetServerDetailsTask extends LongRunningTask {
             component,
             popupScreen -> {
                 setScreen(new GenericMessageScreen(APPLYING_PACK_TEXT));
-                this.scheduleResourcePackDownload(realmsJoinInformation, uUID)
-                    .thenRun(() -> setScreen(function.apply(realmsJoinInformation)))
+                this.scheduleResourcePackDownload(serverAddress, packId)
+                    .thenRun(() -> setScreen(connectScreenSupplier.apply(serverAddress)))
                     .exceptionally(throwable -> {
                         Minecraft.getInstance().getDownloadedPackSource().cleanupAfterDisconnect();
-                        LOGGER.error("Failed to download resource pack from {}", realmsJoinInformation, throwable);
+                        LOGGER.error("Failed to download resource pack from {}", serverAddress, throwable);
                         setScreen(new RealmsGenericErrorScreen(Component.translatable("mco.download.resourcePack.fail"), this.lastScreen));
                         return null;
                     });
@@ -151,20 +149,20 @@ public class GetServerDetailsTask extends LongRunningTask {
         );
     }
 
-    private CompletableFuture<?> scheduleResourcePackDownload(RealmsJoinInformation realmsJoinInformation, UUID uUID) {
+    private CompletableFuture<?> scheduleResourcePackDownload(RealmsJoinInformation serverAddress, UUID packId) {
         try {
-            if (realmsJoinInformation.resourcePackUrl() == null) {
+            if (serverAddress.resourcePackUrl() == null) {
                 return CompletableFuture.failedFuture(new IllegalStateException("resourcePackUrl was null"));
             }
 
-            if (realmsJoinInformation.resourcePackHash() == null) {
+            if (serverAddress.resourcePackHash() == null) {
                 return CompletableFuture.failedFuture(new IllegalStateException("resourcePackHash was null"));
             }
 
             DownloadedPackSource downloadedPackSource = Minecraft.getInstance().getDownloadedPackSource();
-            CompletableFuture<Void> completableFuture = downloadedPackSource.waitForPackFeedback(uUID);
+            CompletableFuture<Void> completableFuture = downloadedPackSource.waitForPackFeedback(packId);
             downloadedPackSource.allowServerPacks();
-            downloadedPackSource.pushPack(uUID, new URL(realmsJoinInformation.resourcePackUrl()), realmsJoinInformation.resourcePackHash());
+            downloadedPackSource.pushPack(packId, new URL(serverAddress.resourcePackUrl()), serverAddress.resourcePackHash());
             return completableFuture;
         } catch (Exception exception) {
             return CompletableFuture.failedFuture(exception);

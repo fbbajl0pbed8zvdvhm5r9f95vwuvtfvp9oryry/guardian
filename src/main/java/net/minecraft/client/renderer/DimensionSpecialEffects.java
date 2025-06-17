@@ -25,10 +25,10 @@ public abstract class DimensionSpecialEffects {
     private final boolean forceBrightLightmap;
     private final boolean constantAmbientLight;
 
-    public DimensionSpecialEffects(DimensionSpecialEffects.SkyType skyType, boolean bl, boolean bl2) {
+    public DimensionSpecialEffects(DimensionSpecialEffects.SkyType skyType, boolean forceBrightLightmap, boolean constantAmbientLight) {
         this.skyType = skyType;
-        this.forceBrightLightmap = bl;
-        this.constantAmbientLight = bl2;
+        this.forceBrightLightmap = forceBrightLightmap;
+        this.constantAmbientLight = constantAmbientLight;
     }
 
     public static DimensionSpecialEffects forType(DimensionType dimensionType) {

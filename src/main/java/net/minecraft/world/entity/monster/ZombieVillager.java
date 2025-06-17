@@ -84,32 +84,32 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.store("VillagerData", VillagerData.CODEC, this.getVillagerData());
-        valueOutput.storeNullable("Offers", MerchantOffers.CODEC, this.tradeOffers);
-        valueOutput.storeNullable("Gossips", GossipContainer.CODEC, this.gossips);
-        valueOutput.putInt("ConversionTime", this.isConverting() ? this.villagerConversionTime : -1);
-        valueOutput.storeNullable("ConversionPlayer", UUIDUtil.CODEC, this.conversionStarter);
-        valueOutput.putInt("Xp", this.villagerXp);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.store("VillagerData", VillagerData.CODEC, this.getVillagerData());
+        output.storeNullable("Offers", MerchantOffers.CODEC, this.tradeOffers);
+        output.storeNullable("Gossips", GossipContainer.CODEC, this.gossips);
+        output.putInt("ConversionTime", this.isConverting() ? this.villagerConversionTime : -1);
+        output.storeNullable("ConversionPlayer", UUIDUtil.CODEC, this.conversionStarter);
+        output.putInt("Xp", this.villagerXp);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.entityData.set(DATA_VILLAGER_DATA, valueInput.read("VillagerData", VillagerData.CODEC).orElseGet(Villager::createDefaultVillagerData));
-        this.tradeOffers = valueInput.read("Offers", MerchantOffers.CODEC).orElse(null);
-        this.gossips = valueInput.read("Gossips", GossipContainer.CODEC).orElse(null);
-        int i = valueInput.getIntOr("ConversionTime", -1);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.entityData.set(DATA_VILLAGER_DATA, input.read("VillagerData", VillagerData.CODEC).orElseGet(Villager::createDefaultVillagerData));
+        this.tradeOffers = input.read("Offers", MerchantOffers.CODEC).orElse(null);
+        this.gossips = input.read("Gossips", GossipContainer.CODEC).orElse(null);
+        int i = input.getIntOr("ConversionTime", -1);
         if (i != -1) {
-            UUID uUID = valueInput.read("ConversionPlayer", UUIDUtil.CODEC).orElse(null);
+            UUID uUID = input.read("ConversionPlayer", UUIDUtil.CODEC).orElse(null);
             this.startConverting(uUID, i);
         } else {
             this.getEntityData().set(DATA_CONVERTING_ID, false);
             this.villagerConversionTime = -1;
         }
 
-        this.villagerXp = valueInput.getIntOr("Xp", 0);
+        this.villagerXp = input.getIntOr("Xp", 0);
     }
 
     /**
@@ -176,6 +176,9 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
         this.level().broadcastEntityEvent(this, (byte)16);
     }
 
+    /**
+     * Handler for {@link World#setEntityState}
+     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 16) {

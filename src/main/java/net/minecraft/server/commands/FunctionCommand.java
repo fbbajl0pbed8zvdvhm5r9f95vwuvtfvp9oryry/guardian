@@ -157,24 +157,24 @@ public class FunctionCommand {
         @Nullable CompoundTag arguments,
         T originalSource,
         T source,
-        ExecutionControl<T> exectutionControl,
+        ExecutionControl<T> executionControl,
         FunctionCommand.Callbacks<T> callbacks
     ) throws CommandSyntaxException {
         CommandDispatcher<T> commandDispatcher = originalSource.dispatcher();
         T executionCommandSource = source.clearCallbacks();
         CommandResultCallback commandResultCallback = CommandResultCallback.chain(
-            originalSource.callback(), exectutionControl.currentFrame().returnValueConsumer()
+            originalSource.callback(), executionControl.currentFrame().returnValueConsumer()
         );
 
         for (CommandFunction<T> commandFunction : functions) {
             ResourceLocation resourceLocation = commandFunction.id();
             CommandResultCallback commandResultCallback2 = decorateOutputIfNeeded(originalSource, callbacks, resourceLocation, commandResultCallback);
             instantiateAndQueueFunctions(
-                arguments, exectutionControl, commandDispatcher, executionCommandSource, commandFunction, resourceLocation, commandResultCallback2, true
+                arguments, executionControl, commandDispatcher, executionCommandSource, commandFunction, resourceLocation, commandResultCallback2, true
             );
         }
 
-        exectutionControl.queueNext(FallthroughTask.instance());
+        executionControl.queueNext(FallthroughTask.instance());
     }
 
     private static <T extends ExecutionCommandSource<T>> void queueFunctionsNoReturn(
@@ -260,12 +260,12 @@ public class FunctionCommand {
         protected abstract CompoundTag arguments(CommandContext<CommandSourceStack> context) throws CommandSyntaxException;
 
         public void runGuarded(
-            CommandSourceStack commandSourceStack,
+            CommandSourceStack source,
             ContextChain<CommandSourceStack> contextChain,
             ChainModifiers chainModifiers,
             ExecutionControl<CommandSourceStack> executionControl
         ) throws CommandSyntaxException {
-            CommandContext<CommandSourceStack> commandContext = contextChain.getTopContext().copyFor(commandSourceStack);
+            CommandContext<CommandSourceStack> commandContext = contextChain.getTopContext().copyFor(source);
             Pair<ResourceLocation, Collection<CommandFunction<CommandSourceStack>>> pair = FunctionArgument.getFunctionCollection(commandContext, "name");
             Collection<CommandFunction<CommandSourceStack>> collection = pair.getSecond();
             if (collection.isEmpty()) {
@@ -273,13 +273,13 @@ public class FunctionCommand {
             }
 
             CompoundTag compoundTag = this.arguments(commandContext);
-            CommandSourceStack commandSourceStack2 = FunctionCommand.modifySenderForExecution(commandSourceStack);
+            CommandSourceStack commandSourceStack = FunctionCommand.modifySenderForExecution(source);
             if (collection.size() == 1) {
-                commandSourceStack.sendSuccess(
+                source.sendSuccess(
                     () -> Component.translatable("commands.function.scheduled.single", Component.translationArg(collection.iterator().next().id())), true
                 );
             } else {
-                commandSourceStack.sendSuccess(
+                source.sendSuccess(
                     () -> Component.translatable(
                         "commands.function.scheduled.multiple",
                         ComponentUtils.formatList(collection.stream().map(CommandFunction::id).toList(), Component::translationArg)
@@ -289,7 +289,7 @@ public class FunctionCommand {
             }
 
             FunctionCommand.queueFunctions(
-                collection, compoundTag, commandSourceStack, commandSourceStack2, executionControl, FunctionCommand.FULL_CONTEXT_CALLBACKS, chainModifiers
+                collection, compoundTag, source, commandSourceStack, executionControl, FunctionCommand.FULL_CONTEXT_CALLBACKS, chainModifiers
             );
         }
     }

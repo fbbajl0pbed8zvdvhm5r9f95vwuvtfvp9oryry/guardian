@@ -94,8 +94,8 @@ public class Dolphin extends AgeableWaterCreature {
     }
 
     @Nullable
-    public Dolphin getBreedOffspring(ServerLevel serverLevel, AgeableMob ageableMob) {
-        return EntityType.DOLPHIN.create(serverLevel, EntitySpawnReason.BREEDING);
+    public Dolphin getBreedOffspring(ServerLevel level, AgeableMob otherParent) {
+        return EntityType.DOLPHIN.create(level, EntitySpawnReason.BREEDING);
     }
 
     @Override
@@ -131,17 +131,17 @@ public class Dolphin extends AgeableWaterCreature {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putBoolean("GotFish", this.gotFish());
-        valueOutput.putInt("Moistness", this.getMoistnessLevel());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("GotFish", this.gotFish());
+        output.putInt("Moistness", this.getMoistnessLevel());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setGotFish(valueInput.getBooleanOr("GotFish", false));
-        this.setMoisntessLevel(valueInput.getIntOr("Moistness", 2400));
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setGotFish(input.getBooleanOr("GotFish", false));
+        this.setMoisntessLevel(input.getIntOr("Moistness", 2400));
     }
 
     @Override
@@ -270,6 +270,9 @@ public class Dolphin extends AgeableWaterCreature {
         }
     }
 
+    /**
+     * Handler for {@link World#setEntityState}
+     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 38) {

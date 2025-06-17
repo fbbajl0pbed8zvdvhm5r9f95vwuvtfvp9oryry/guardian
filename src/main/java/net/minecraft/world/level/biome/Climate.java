@@ -436,8 +436,8 @@ public class Climate {
         static final class SubTree<T> extends Climate.RTree.Node<T> {
             final Climate.RTree.Node<T>[] children;
 
-            protected SubTree(List<? extends Climate.RTree.Node<T>> list) {
-                this(Climate.RTree.buildParameterSpace(list), list);
+            protected SubTree(List<? extends Climate.RTree.Node<T>> parameters) {
+                this(Climate.RTree.buildParameterSpace(parameters), parameters);
             }
 
             protected SubTree(List<Climate.Parameter> parameters, List<? extends Climate.RTree.Node<T>> children) {

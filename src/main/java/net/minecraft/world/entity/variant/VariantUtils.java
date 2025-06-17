@@ -23,22 +23,22 @@ public class VariantUtils {
         return registryAccess.lookupOrThrow(registryKey).getAny().orElseThrow();
     }
 
-    public static <T> void writeVariant(ValueOutput valueOutput, Holder<T> holder) {
-        holder.unwrapKey().ifPresent(resourceKey -> valueOutput.store("variant", ResourceLocation.CODEC, resourceKey.location()));
+    public static <T> void writeVariant(ValueOutput output, Holder<T> variant) {
+        variant.unwrapKey().ifPresent(resourceKey -> output.store("variant", ResourceLocation.CODEC, resourceKey.location()));
     }
 
-    public static <T> Optional<Holder<T>> readVariant(ValueInput valueInput, ResourceKey<? extends Registry<T>> resourceKey) {
-        return valueInput.read("variant", ResourceLocation.CODEC)
-            .map(resourceLocation -> ResourceKey.create(resourceKey, resourceLocation))
-            .flatMap(valueInput.lookup()::get);
+    public static <T> Optional<Holder<T>> readVariant(ValueInput input, ResourceKey<? extends Registry<T>> registryKey) {
+        return input.read("variant", ResourceLocation.CODEC)
+            .map(resourceLocation -> ResourceKey.create(registryKey, resourceLocation))
+            .flatMap(input.lookup()::get);
     }
 
     public static <T extends PriorityProvider<SpawnContext, ?>> Optional<Holder.Reference<T>> selectVariantToSpawn(
-        SpawnContext spawnContext, ResourceKey<Registry<T>> resourceKey
+        SpawnContext context, ResourceKey<Registry<T>> registryKey
     ) {
-        ServerLevelAccessor serverLevelAccessor = spawnContext.level();
-        Stream<Holder.Reference<T>> stream = serverLevelAccessor.registryAccess().lookupOrThrow(resourceKey).listElements();
-        return PriorityProvider.pick(stream, Holder::value, serverLevelAccessor.getRandom(), spawnContext);
+        ServerLevelAccessor serverLevelAccessor = context.level();
+        Stream<Holder.Reference<T>> stream = serverLevelAccessor.registryAccess().lookupOrThrow(registryKey).listElements();
+        return PriorityProvider.pick(stream, Holder::value, serverLevelAccessor.getRandom(), context);
     }
 }
 

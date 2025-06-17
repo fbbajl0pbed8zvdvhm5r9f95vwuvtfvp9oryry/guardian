@@ -60,6 +60,13 @@ public class RedstoneTorchBlock extends BaseTorchBlock {
         }
     }
 
+    /**
+     * Returns the signal this block emits in the given direction.
+     * 
+     * <p>
+     * NOTE: directions in redstone signal related methods are backwards, so this method
+     * checks for the signal emitted in the <i>opposite</i> direction of the one given.
+     */
     @Override
     protected int getSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
         return blockState.getValue(LIT) && Direction.UP != side ? 15 : 0;
@@ -98,16 +105,29 @@ public class RedstoneTorchBlock extends BaseTorchBlock {
         }
     }
 
+    /**
+     * Returns the direct signal this block emits in the given direction.
+     * 
+     * <p>
+     * NOTE: directions in redstone signal related methods are backwards, so this method
+     * checks for the signal emitted in the <i>opposite</i> direction of the one given.
+     */
     @Override
     protected int getDirectSignal(BlockState blockState, BlockGetter blockAccess, BlockPos pos, Direction side) {
         return side == Direction.DOWN ? blockState.getSignal(blockAccess, pos, side) : 0;
     }
 
+    /**
+     * Returns whether this block is capable of emitting redstone signals.
+     */
     @Override
     protected boolean isSignalSource(BlockState state) {
         return true;
     }
 
+    /**
+     * Called periodically clientside on blocks near the player to show effects (like furnace fire particles).
+     */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (state.getValue(LIT)) {

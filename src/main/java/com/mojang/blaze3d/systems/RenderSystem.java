@@ -168,8 +168,8 @@ public class RenderSystem {
         return shaderFog;
     }
 
-    public static void setShaderLights(GpuBufferSlice shaderLightDirections) {
-        RenderSystem.shaderLightDirections = shaderLightDirections;
+    public static void setShaderLights(GpuBufferSlice shaderLights) {
+        shaderLightDirections = shaderLights;
     }
 
     @Nullable
@@ -218,7 +218,7 @@ public class RenderSystem {
         apiDescription = getDevice().getImplementationInformation();
         dynamicUniforms = new DynamicUniforms();
 
-        try (ByteBufferBuilder byteBufferBuilder = new ByteBufferBuilder(DefaultVertexFormat.POSITION.getVertexSize() * 4)) {
+        try (ByteBufferBuilder byteBufferBuilder = ByteBufferBuilder.exactlySized(DefaultVertexFormat.POSITION.getVertexSize() * 4)) {
             BufferBuilder bufferBuilder = new BufferBuilder(byteBufferBuilder, VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
             bufferBuilder.addVertex(0.0F, 0.0F, 0.0F);
             bufferBuilder.addVertex(1.0F, 0.0F, 0.0F);
@@ -240,9 +240,9 @@ public class RenderSystem {
         textureMatrix.identity();
     }
 
-    public static void setupOverlayColor(@Nullable GpuTextureView textureView) {
+    public static void setupOverlayColor(@Nullable GpuTextureView texture) {
         assertOnRenderThread();
-        setShaderTexture(1, textureView);
+        setShaderTexture(1, texture);
     }
 
     public static void teardownOverlayColor() {
@@ -250,17 +250,17 @@ public class RenderSystem {
         setShaderTexture(1, null);
     }
 
-    public static void setShaderTexture(int index, @Nullable GpuTextureView textureView) {
+    public static void setShaderTexture(int textureId, @Nullable GpuTextureView texture) {
         assertOnRenderThread();
-        if (index >= 0 && index < shaderTextures.length) {
-            shaderTextures[index] = textureView;
+        if (textureId >= 0 && textureId < shaderTextures.length) {
+            shaderTextures[textureId] = texture;
         }
     }
 
     @Nullable
-    public static GpuTextureView getShaderTexture(int index) {
+    public static GpuTextureView getShaderTexture(int id) {
         assertOnRenderThread();
-        return index >= 0 && index < shaderTextures.length ? shaderTextures[index] : null;
+        return id >= 0 && id < shaderTextures.length ? shaderTextures[id] : null;
     }
 
     public static void setProjectionMatrix(GpuBufferSlice projectionMatrixBuffer, ProjectionType projectionType) {
@@ -482,7 +482,7 @@ public class RenderSystem {
         private it.unimi.dsi.fastutil.ints.IntConsumer intConsumer(ByteBuffer buffer) {
             switch (this.type) {
                 case SHORT:
-                    return val -> buffer.putShort((short)val);
+                    return i -> buffer.putShort((short)i);
                 case INT:
                 default:
                     return buffer::putInt;

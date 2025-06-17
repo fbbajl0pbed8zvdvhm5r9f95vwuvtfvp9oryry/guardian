@@ -56,36 +56,36 @@ public class GuiRenderState {
         this.current = this.current.down;
     }
 
-    public void submitItem(GuiItemRenderState guiItemRenderState) {
-        if (this.findAppropriateNode(guiItemRenderState)) {
-            this.itemModelIdentities.add(guiItemRenderState.itemStackRenderState().getModelIdentity());
-            this.current.submitItem(guiItemRenderState);
-            this.sumbitDebugRectangleIfEnabled(guiItemRenderState.bounds());
+    public void submitItem(GuiItemRenderState renderState) {
+        if (this.findAppropriateNode(renderState)) {
+            this.itemModelIdentities.add(renderState.itemStackRenderState().getModelIdentity());
+            this.current.submitItem(renderState);
+            this.sumbitDebugRectangleIfEnabled(renderState.bounds());
         }
     }
 
-    public void submitText(GuiTextRenderState guiTextRenderState) {
-        if (this.findAppropriateNode(guiTextRenderState)) {
-            this.current.submitText(guiTextRenderState);
-            this.sumbitDebugRectangleIfEnabled(guiTextRenderState.bounds());
+    public void submitText(GuiTextRenderState renderState) {
+        if (this.findAppropriateNode(renderState)) {
+            this.current.submitText(renderState);
+            this.sumbitDebugRectangleIfEnabled(renderState.bounds());
         }
     }
 
-    public void submitPicturesInPictureState(PictureInPictureRenderState pictureInPictureRenderState) {
-        if (this.findAppropriateNode(pictureInPictureRenderState)) {
-            this.current.submitPicturesInPictureState(pictureInPictureRenderState);
-            this.sumbitDebugRectangleIfEnabled(pictureInPictureRenderState.bounds());
+    public void submitPicturesInPictureState(PictureInPictureRenderState renderState) {
+        if (this.findAppropriateNode(renderState)) {
+            this.current.submitPicturesInPictureState(renderState);
+            this.sumbitDebugRectangleIfEnabled(renderState.bounds());
         }
     }
 
-    public void submitGuiElement(GuiElementRenderState guiElementRenderState) {
-        if (this.findAppropriateNode(guiElementRenderState)) {
-            this.current.submitGuiElement(guiElementRenderState);
-            this.sumbitDebugRectangleIfEnabled(guiElementRenderState.bounds());
+    public void submitGuiElement(GuiElementRenderState renderState) {
+        if (this.findAppropriateNode(renderState)) {
+            this.current.submitGuiElement(renderState);
+            this.sumbitDebugRectangleIfEnabled(renderState.bounds());
         }
     }
 
-    private void sumbitDebugRectangleIfEnabled(@Nullable ScreenRectangle screenRectangle) {
+    private void sumbitDebugRectangleIfEnabled(@Nullable ScreenRectangle debugRectangle) {
     }
 
     private boolean findAppropriateNode(ScreenArea screenArea) {
@@ -104,7 +104,7 @@ public class GuiRenderState {
         return true;
     }
 
-    private void navigateToAboveHighestElementWithIntersectingBounds(ScreenRectangle screenRectangle) {
+    private void navigateToAboveHighestElementWithIntersectingBounds(ScreenRectangle rectangle) {
         GuiRenderState.Node node = this.strata.getLast();
 
         while (node.up != null) {
@@ -114,10 +114,10 @@ public class GuiRenderState {
         boolean bl = false;
 
         while (!bl) {
-            bl = this.hasIntersection(screenRectangle, node.elementStates)
-                || this.hasIntersection(screenRectangle, node.itemStates)
-                || this.hasIntersection(screenRectangle, node.textStates)
-                || this.hasIntersection(screenRectangle, node.picturesInPictureStates);
+            bl = this.hasIntersection(rectangle, node.elementStates)
+                || this.hasIntersection(rectangle, node.itemStates)
+                || this.hasIntersection(rectangle, node.textStates)
+                || this.hasIntersection(rectangle, node.picturesInPictureStates);
             if (node.parent == null) {
                 break;
             }
@@ -133,11 +133,11 @@ public class GuiRenderState {
         }
     }
 
-    private boolean hasIntersection(ScreenRectangle screenRectangle, @Nullable List<? extends ScreenArea> list) {
-        if (list != null) {
-            for (ScreenArea screenArea : list) {
-                ScreenRectangle screenRectangle2 = screenArea.bounds();
-                if (screenRectangle2 != null && screenRectangle2.intersects(screenRectangle)) {
+    private boolean hasIntersection(ScreenRectangle rectangle, @Nullable List<? extends ScreenArea> screenAreas) {
+        if (screenAreas != null) {
+            for (ScreenArea screenArea : screenAreas) {
+                ScreenRectangle screenRectangle = screenArea.bounds();
+                if (screenRectangle != null && screenRectangle.intersects(rectangle)) {
                     return true;
                 }
             }
@@ -146,73 +146,73 @@ public class GuiRenderState {
         return false;
     }
 
-    public void submitBlitToCurrentLayer(BlitRenderState blitRenderState) {
-        this.current.submitGuiElement(blitRenderState);
+    public void submitBlitToCurrentLayer(BlitRenderState renderState) {
+        this.current.submitGuiElement(renderState);
     }
 
-    public void submitGlyphToCurrentLayer(GuiElementRenderState guiElementRenderState) {
-        this.current.submitGlyph(guiElementRenderState);
+    public void submitGlyphToCurrentLayer(GuiElementRenderState renderState) {
+        this.current.submitGlyph(renderState);
     }
 
     public Set<Object> getItemModelIdentities() {
         return this.itemModelIdentities;
     }
 
-    public void forEachElement(GuiRenderState.LayeredElementConsumer layeredElementConsumer, GuiRenderState.TraverseRange traverseRange) {
+    public void forEachElement(GuiRenderState.LayeredElementConsumer action, GuiRenderState.TraverseRange traverseRange) {
         MutableInt mutableInt = new MutableInt(0);
         this.traverse(node -> {
             if (node.elementStates != null || node.glyphStates != null) {
                 int i = mutableInt.incrementAndGet();
                 if (node.elementStates != null) {
                     for (GuiElementRenderState guiElementRenderState : node.elementStates) {
-                        layeredElementConsumer.accept(guiElementRenderState, i);
+                        action.accept(guiElementRenderState, i);
                     }
                 }
 
                 if (node.glyphStates != null) {
                     for (GuiElementRenderState guiElementRenderState2 : node.glyphStates) {
-                        layeredElementConsumer.accept(guiElementRenderState2, i);
+                        action.accept(guiElementRenderState2, i);
                     }
                 }
             }
         }, traverseRange);
     }
 
-    public void forEachItem(Consumer<GuiItemRenderState> consumer) {
+    public void forEachItem(Consumer<GuiItemRenderState> action) {
         GuiRenderState.Node node = this.current;
         this.traverse(nodex -> {
             if (nodex.itemStates != null) {
                 this.current = nodex;
 
                 for (GuiItemRenderState guiItemRenderState : nodex.itemStates) {
-                    consumer.accept(guiItemRenderState);
+                    action.accept(guiItemRenderState);
                 }
             }
         }, GuiRenderState.TraverseRange.ALL);
         this.current = node;
     }
 
-    public void forEachText(Consumer<GuiTextRenderState> consumer) {
+    public void forEachText(Consumer<GuiTextRenderState> action) {
         GuiRenderState.Node node = this.current;
         this.traverse(nodex -> {
             if (nodex.textStates != null) {
                 for (GuiTextRenderState guiTextRenderState : nodex.textStates) {
                     this.current = nodex;
-                    consumer.accept(guiTextRenderState);
+                    action.accept(guiTextRenderState);
                 }
             }
         }, GuiRenderState.TraverseRange.ALL);
         this.current = node;
     }
 
-    public void forEachPictureInPicture(Consumer<PictureInPictureRenderState> consumer) {
+    public void forEachPictureInPicture(Consumer<PictureInPictureRenderState> action) {
         GuiRenderState.Node node = this.current;
         this.traverse(nodex -> {
             if (nodex.picturesInPictureStates != null) {
                 this.current = nodex;
 
                 for (PictureInPictureRenderState pictureInPictureRenderState : nodex.picturesInPictureStates) {
-                    consumer.accept(pictureInPictureRenderState);
+                    action.accept(pictureInPictureRenderState);
                 }
             }
         }, GuiRenderState.TraverseRange.ALL);
@@ -227,7 +227,7 @@ public class GuiRenderState {
         }, GuiRenderState.TraverseRange.ALL);
     }
 
-    private void traverse(Consumer<GuiRenderState.Node> consumer, GuiRenderState.TraverseRange traverseRange) {
+    private void traverse(Consumer<GuiRenderState.Node> action, GuiRenderState.TraverseRange traverseRange) {
         int i = 0;
         int j = this.strata.size();
         if (traverseRange == GuiRenderState.TraverseRange.BEFORE_BLUR) {
@@ -238,18 +238,18 @@ public class GuiRenderState {
 
         for (int k = i; k < j; k++) {
             GuiRenderState.Node node = this.strata.get(k);
-            this.traverse(node, consumer);
+            this.traverse(node, action);
         }
     }
 
-    private void traverse(GuiRenderState.Node node, Consumer<GuiRenderState.Node> consumer) {
+    private void traverse(GuiRenderState.Node node, Consumer<GuiRenderState.Node> action) {
         if (node.down != null) {
-            this.traverse(node.down, consumer);
+            this.traverse(node.down, action);
         }
 
-        consumer.accept(node);
+        action.accept(node);
         if (node.up != null) {
-            this.traverse(node.up, consumer);
+            this.traverse(node.up, action);
         }
     }
 
@@ -262,7 +262,7 @@ public class GuiRenderState {
 
     @Environment(EnvType.CLIENT)
     public interface LayeredElementConsumer {
-        void accept(GuiElementRenderState guiElementRenderState, int i);
+        void accept(GuiElementRenderState renderState, int layer);
     }
 
     @Environment(EnvType.CLIENT)
@@ -284,48 +284,48 @@ public class GuiRenderState {
         @Nullable
         public List<PictureInPictureRenderState> picturesInPictureStates;
 
-        Node(@Nullable GuiRenderState.Node node) {
-            this.parent = node;
+        Node(@Nullable GuiRenderState.Node parent) {
+            this.parent = parent;
         }
 
-        public void submitItem(GuiItemRenderState guiItemRenderState) {
+        public void submitItem(GuiItemRenderState renderState) {
             if (this.itemStates == null) {
                 this.itemStates = new ArrayList<>();
             }
 
-            this.itemStates.add(guiItemRenderState);
+            this.itemStates.add(renderState);
         }
 
-        public void submitText(GuiTextRenderState guiTextRenderState) {
+        public void submitText(GuiTextRenderState renderState) {
             if (this.textStates == null) {
                 this.textStates = new ArrayList<>();
             }
 
-            this.textStates.add(guiTextRenderState);
+            this.textStates.add(renderState);
         }
 
-        public void submitPicturesInPictureState(PictureInPictureRenderState pictureInPictureRenderState) {
+        public void submitPicturesInPictureState(PictureInPictureRenderState renderState) {
             if (this.picturesInPictureStates == null) {
                 this.picturesInPictureStates = new ArrayList<>();
             }
 
-            this.picturesInPictureStates.add(pictureInPictureRenderState);
+            this.picturesInPictureStates.add(renderState);
         }
 
-        public void submitGuiElement(GuiElementRenderState guiElementRenderState) {
+        public void submitGuiElement(GuiElementRenderState renderState) {
             if (this.elementStates == null) {
                 this.elementStates = new ArrayList<>();
             }
 
-            this.elementStates.add(guiElementRenderState);
+            this.elementStates.add(renderState);
         }
 
-        public void submitGlyph(GuiElementRenderState guiElementRenderState) {
+        public void submitGlyph(GuiElementRenderState renderState) {
             if (this.glyphStates == null) {
                 this.glyphStates = new ArrayList<>();
             }
 
-            this.glyphStates.add(guiElementRenderState);
+            this.glyphStates.add(renderState);
         }
     }
 

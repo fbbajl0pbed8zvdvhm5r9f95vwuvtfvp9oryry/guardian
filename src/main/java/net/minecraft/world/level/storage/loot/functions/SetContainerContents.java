@@ -45,6 +45,9 @@ public class SetContainerContents extends LootItemConditionalFunction {
         return LootItemFunctions.SET_CONTENTS;
     }
 
+    /**
+     * Called to perform the actual action of this function, after conditions have been checked.
+     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         if (stack.isEmpty()) {
@@ -62,6 +65,9 @@ public class SetContainerContents extends LootItemConditionalFunction {
         return stack;
     }
 
+    /**
+     * Validate that this object is used correctly according to the given ValidationContext.
+     */
     @Override
     public void validate(ValidationContext context) {
         super.validate(context);

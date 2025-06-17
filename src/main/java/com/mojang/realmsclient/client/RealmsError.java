@@ -96,15 +96,15 @@ public interface RealmsError {
             return new RealmsError.CustomError(httpCode, null);
         }
 
-        public static RealmsError.CustomError htmlPayload(int i, String string) {
-            int j = string.indexOf("<body>");
-            int k = string.indexOf("</body>");
-            if (j >= 0 && k > j) {
-                return new RealmsError.CustomError(i, Component.literal(string.substring(j + "<body>".length(), k).trim()));
+        public static RealmsError.CustomError htmlPayload(int httpCode, String payload) {
+            int i = payload.indexOf("<body>");
+            int j = payload.indexOf("</body>");
+            if (i >= 0 && j > i) {
+                return new RealmsError.CustomError(httpCode, Component.literal(payload.substring(i + "<body>".length(), j).trim()));
             }
 
-            LOGGER.error("Got an error with an unreadable html body {}", string);
-            return new RealmsError.CustomError(i, null);
+            LOGGER.error("Got an error with an unreadable html body {}", payload);
+            return new RealmsError.CustomError(httpCode, null);
         }
 
         @Override

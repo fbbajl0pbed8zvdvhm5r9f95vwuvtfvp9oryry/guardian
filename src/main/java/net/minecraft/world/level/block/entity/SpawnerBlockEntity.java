@@ -39,15 +39,15 @@ public class SpawnerBlockEntity extends BlockEntity implements Spawner {
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
-        this.spawner.load(this.level, this.worldPosition, valueInput);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        this.spawner.load(this.level, this.worldPosition, input);
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
-        this.spawner.save(valueOutput);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        this.spawner.save(output);
     }
 
     public static void clientTick(Level level, BlockPos pos, BlockState state, SpawnerBlockEntity blockEntity) {

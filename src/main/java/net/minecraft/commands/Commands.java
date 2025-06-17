@@ -158,19 +158,19 @@ public class Commands {
     private static final ClientboundCommandsPacket.NodeInspector<CommandSourceStack> COMMAND_NODE_INSPECTOR = new ClientboundCommandsPacket.NodeInspector<CommandSourceStack>() {
         @Nullable
         @Override
-        public ResourceLocation suggestionId(ArgumentCommandNode<CommandSourceStack, ?> argumentCommandNode) {
-            SuggestionProvider<CommandSourceStack> suggestionProvider = argumentCommandNode.getCustomSuggestions();
+        public ResourceLocation suggestionId(ArgumentCommandNode<CommandSourceStack, ?> node) {
+            SuggestionProvider<CommandSourceStack> suggestionProvider = node.getCustomSuggestions();
             return suggestionProvider != null ? SuggestionProviders.getName(suggestionProvider) : null;
         }
 
         @Override
-        public boolean isExecutable(CommandNode<CommandSourceStack> commandNode) {
-            return commandNode.getCommand() != null;
+        public boolean isExecutable(CommandNode<CommandSourceStack> node) {
+            return node.getCommand() != null;
         }
 
         @Override
-        public boolean isRestricted(CommandNode<CommandSourceStack> commandNode) {
-            return commandNode.getRequirement() instanceof PermissionCheck<?> permissionCheck && permissionCheck.requiredLevel() > 0;
+        public boolean isRestricted(CommandNode<CommandSourceStack> node) {
+            return node.getRequirement() instanceof PermissionCheck<?> permissionCheck && permissionCheck.requiredLevel() > 0;
         }
     };
     private final CommandDispatcher<CommandSourceStack> dispatcher = new CommandDispatcher<>();
@@ -294,8 +294,8 @@ public class Commands {
         this.performCommand(this.dispatcher.parse(command, source), command);
     }
 
-    public static String trimOptionalPrefix(String string) {
-        return string.startsWith("/") ? string.substring(1) : string;
+    public static String trimOptionalPrefix(String command) {
+        return command.startsWith("/") ? command.substring(1) : command;
     }
 
     public void performCommand(ParseResults<CommandSourceStack> parseResults, String command) {
@@ -400,19 +400,19 @@ public class Commands {
         player.connection.send(new ClientboundCommandsPacket(rootCommandNode, COMMAND_NODE_INSPECTOR));
     }
 
-    private static <S> void fillUsableCommands(CommandNode<S> commandNode, CommandNode<S> commandNode2, S object, Map<CommandNode<S>, CommandNode<S>> map) {
-        for (CommandNode<S> commandNode3 : commandNode.getChildren()) {
-            if (commandNode3.canUse(object)) {
-                ArgumentBuilder<S, ?> argumentBuilder = commandNode3.createBuilder();
+    private static <S> void fillUsableCommands(CommandNode<S> root, CommandNode<S> current, S source, Map<CommandNode<S>, CommandNode<S>> output) {
+        for (CommandNode<S> commandNode : root.getChildren()) {
+            if (commandNode.canUse(source)) {
+                ArgumentBuilder<S, ?> argumentBuilder = commandNode.createBuilder();
                 if (argumentBuilder.getRedirect() != null) {
-                    argumentBuilder.redirect(map.get(argumentBuilder.getRedirect()));
+                    argumentBuilder.redirect(output.get(argumentBuilder.getRedirect()));
                 }
 
-                CommandNode<S> commandNode4 = argumentBuilder.build();
-                map.put(commandNode3, commandNode4);
-                commandNode2.addChild(commandNode4);
-                if (!commandNode3.getChildren().isEmpty()) {
-                    fillUsableCommands(commandNode3, commandNode4, object, map);
+                CommandNode<S> commandNode2 = argumentBuilder.build();
+                output.put(commandNode, commandNode2);
+                current.addChild(commandNode2);
+                if (!commandNode.getChildren().isEmpty()) {
+                    fillUsableCommands(commandNode, commandNode2, source, output);
                 }
             }
         }
@@ -531,8 +531,8 @@ public class Commands {
         }
     }
 
-    public static <T extends PermissionSource> PermissionCheck<T> hasPermission(int i) {
-        return new PermissionSource.Check<>(i);
+    public static <T extends PermissionSource> PermissionCheck<T> hasPermission(int level) {
+        return new PermissionSource.Check<>(level);
     }
 
     public enum CommandSelection {

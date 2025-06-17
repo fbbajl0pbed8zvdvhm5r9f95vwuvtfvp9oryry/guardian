@@ -108,6 +108,14 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         guiGraphics.renderDeferredTooltip();
     }
 
+    /**
+     * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
+     */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         for (Renderable renderable : this.renderables) {
@@ -115,6 +123,15 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         }
     }
 
+    /**
+     * Called when a keyboard key is pressed within the GUI element.
+     * <p>
+     * @return {@code true} if the event is consumed, {@code false} otherwise.
+     * 
+     * @param keyCode the key code of the pressed key.
+     * @param scanCode the scan code of the pressed key.
+     * @param modifiers the keyboard modifiers.
+     */
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (keyCode == 256 && this.shouldCloseOnEsc()) {
@@ -310,7 +327,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         }
     }
 
-    protected static boolean clickUrlAction(Minecraft minecraft, @Nullable Screen screen, URI uRI) {
+    protected static boolean clickUrlAction(Minecraft minecraft, @Nullable Screen screen, URI url) {
         if (!minecraft.options.chatLinks().get()) {
             return false;
         }
@@ -318,20 +335,20 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         if (minecraft.options.chatLinksPrompt().get()) {
             minecraft.setScreen(new ConfirmLinkScreen(bl -> {
                 if (bl) {
-                    Util.getPlatform().openUri(uRI);
+                    Util.getPlatform().openUri(url);
                 }
 
                 minecraft.setScreen(screen);
-            }, uRI.toString(), false));
+            }, url.toString(), false));
         } else {
-            Util.getPlatform().openUri(uRI);
+            Util.getPlatform().openUri(url);
         }
 
         return true;
     }
 
-    protected static void clickCommandAction(LocalPlayer localPlayer, String string, @Nullable Screen screen) {
-        localPlayer.connection.sendUnattendedCommand(Commands.trimOptionalPrefix(string), screen);
+    protected static void clickCommandAction(LocalPlayer player, String command, @Nullable Screen screen) {
+        player.connection.sendUnattendedCommand(Commands.trimOptionalPrefix(command), screen);
     }
 
     public final void init(Minecraft minecraft, int width, int height) {
@@ -358,14 +375,17 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         this.setInitialFocus();
     }
 
-    protected void fadeWidgets(float f) {
+    protected void fadeWidgets(float fade) {
         for (GuiEventListener guiEventListener : this.children()) {
             if (guiEventListener instanceof AbstractWidget abstractWidget) {
-                abstractWidget.setAlpha(f);
+                abstractWidget.setAlpha(fade);
             }
         }
     }
 
+    /**
+     * {@return a List containing all GUI element children of this GUI element}
+     */
     @Override
     public List<? extends GuiEventListener> children() {
         return this.children;
@@ -487,6 +507,14 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         }
     }
 
+    /**
+     * Checks if the given mouse coordinates are over the GUI element.
+     * <p>
+     * @return {@code true} if the mouse is over the GUI element, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     */
     @Override
     public boolean isMouseOver(double mouseX, double mouseY) {
         return true;
@@ -631,6 +659,9 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         return false;
     }
 
+    /**
+     * {@return the {@link ScreenRectangle} occupied by the GUI element}
+     */
     @Override
     public ScreenRectangle getRectangle() {
         return new ScreenRectangle(0, 0, this.width, this.height);

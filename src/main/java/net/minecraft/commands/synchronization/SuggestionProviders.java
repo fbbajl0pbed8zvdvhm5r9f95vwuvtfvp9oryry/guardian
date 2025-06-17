@@ -46,8 +46,8 @@ public class SuggestionProviders {
         }
     }
 
-    public static <S extends SharedSuggestionProvider> SuggestionProvider<S> cast(SuggestionProvider<SharedSuggestionProvider> suggestionProvider) {
-        return (SuggestionProvider<S>)suggestionProvider;
+    public static <S extends SharedSuggestionProvider> SuggestionProvider<S> cast(SuggestionProvider<SharedSuggestionProvider> provider) {
+        return (SuggestionProvider<S>)provider;
     }
 
     public static <S extends SharedSuggestionProvider> SuggestionProvider<S> getProvider(ResourceLocation name) {
@@ -64,8 +64,8 @@ public class SuggestionProviders {
     record RegisteredSuggestion(ResourceLocation name, SuggestionProvider<SharedSuggestionProvider> delegate)
         implements SuggestionProvider<SharedSuggestionProvider> {
         @Override
-        public CompletableFuture<Suggestions> getSuggestions(CommandContext<SharedSuggestionProvider> commandContext, SuggestionsBuilder suggestionsBuilder) throws CommandSyntaxException {
-            return this.delegate.getSuggestions(commandContext, suggestionsBuilder);
+        public CompletableFuture<Suggestions> getSuggestions(CommandContext<SharedSuggestionProvider> context, SuggestionsBuilder builder) throws CommandSyntaxException {
+            return this.delegate.getSuggestions(context, builder);
         }
     }
 }

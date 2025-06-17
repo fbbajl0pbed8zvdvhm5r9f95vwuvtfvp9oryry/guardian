@@ -86,8 +86,8 @@ public class FogRenderer implements AutoCloseable {
         };
     }
 
-    private Vector4f computeFogColor(Camera camera, float f, ClientLevel clientLevel, int i, float g, boolean bl) {
-        FogType fogType = this.getFogType(camera, bl);
+    private Vector4f computeFogColor(Camera camera, float partialTick, ClientLevel level, int renderDistance, float darkenWorldAmount, boolean isFoggy) {
+        FogType fogType = this.getFogType(camera, isFoggy);
         Entity entity = camera.getEntity();
         FogEnvironment fogEnvironment = null;
         FogEnvironment fogEnvironment2 = null;
@@ -110,77 +110,77 @@ public class FogRenderer implements AutoCloseable {
             throw new IllegalStateException("No color source environment found");
         }
 
-        int j = fogEnvironment.getBaseColor(clientLevel, camera, i, g);
-        float h = clientLevel.getLevelData().voidDarknessOnsetRange();
-        float k = Mth.clamp((h + clientLevel.getMinY() - (float)camera.getPosition().y) / h, 0.0F, 1.0F);
+        int i = fogEnvironment.getBaseColor(level, camera, renderDistance, darkenWorldAmount);
+        float f = level.getLevelData().voidDarknessOnsetRange();
+        float g = Mth.clamp((f + level.getMinY() - (float)camera.getPosition().y) / f, 0.0F, 1.0F);
         if (fogEnvironment2 != null) {
             LivingEntity livingEntity = (LivingEntity)entity;
-            k = fogEnvironment2.getModifiedDarkness(livingEntity, k, f);
+            g = fogEnvironment2.getModifiedDarkness(livingEntity, g, partialTick);
         }
 
-        float l = ARGB.redFloat(j);
-        float m = ARGB.greenFloat(j);
-        float n = ARGB.blueFloat(j);
-        if (k > 0.0F && fogType != FogType.LAVA && fogType != FogType.POWDER_SNOW) {
-            float o = Mth.square(1.0F - k);
-            l *= o;
-            m *= o;
-            n *= o;
+        float h = ARGB.redFloat(i);
+        float j = ARGB.greenFloat(i);
+        float k = ARGB.blueFloat(i);
+        if (g > 0.0F && fogType != FogType.LAVA && fogType != FogType.POWDER_SNOW) {
+            float l = Mth.square(1.0F - g);
+            h *= l;
+            j *= l;
+            k *= l;
         }
 
-        if (g > 0.0F) {
-            l = Mth.lerp(g, l, l * 0.7F);
-            m = Mth.lerp(g, m, m * 0.6F);
-            n = Mth.lerp(g, n, n * 0.6F);
+        if (darkenWorldAmount > 0.0F) {
+            h = Mth.lerp(darkenWorldAmount, h, h * 0.7F);
+            j = Mth.lerp(darkenWorldAmount, j, j * 0.6F);
+            k = Mth.lerp(darkenWorldAmount, k, k * 0.6F);
         }
 
-        float p;
+        float m;
         if (fogType == FogType.WATER) {
             if (entity instanceof LocalPlayer) {
-                p = ((LocalPlayer)entity).getWaterVision();
+                m = ((LocalPlayer)entity).getWaterVision();
             } else {
-                p = 1.0F;
+                m = 1.0F;
             }
         } else if (entity instanceof LivingEntity livingEntity2
             && livingEntity2.hasEffect(MobEffects.NIGHT_VISION)
             && !livingEntity2.hasEffect(MobEffects.DARKNESS)) {
-            p = GameRenderer.getNightVisionScale(livingEntity2, f);
+            m = GameRenderer.getNightVisionScale(livingEntity2, partialTick);
         } else {
-            p = 0.0F;
+            m = 0.0F;
         }
 
-        if (l != 0.0F && m != 0.0F && n != 0.0F) {
-            float t = 1.0F / Math.max(l, Math.max(m, n));
-            l = Mth.lerp(p, l, l * t);
-            m = Mth.lerp(p, m, m * t);
-            n = Mth.lerp(p, n, n * t);
+        if (h != 0.0F && j != 0.0F && k != 0.0F) {
+            float q = 1.0F / Math.max(h, Math.max(j, k));
+            h = Mth.lerp(m, h, h * q);
+            j = Mth.lerp(m, j, j * q);
+            k = Mth.lerp(m, k, k * q);
         }
 
-        return new Vector4f(l, m, n, 1.0F);
+        return new Vector4f(h, j, k, 1.0F);
     }
 
     public static boolean toggleFog() {
         return fogEnabled = !fogEnabled;
     }
 
-    public Vector4f setupFog(Camera camera, int i, boolean bl, DeltaTracker deltaTracker, float f, ClientLevel clientLevel) {
-        float g = deltaTracker.getGameTimeDeltaPartialTick(false);
-        Vector4f vector4f = this.computeFogColor(camera, g, clientLevel, i, f, bl);
-        float h = i * 16;
-        FogType fogType = this.getFogType(camera, bl);
+    public Vector4f setupFog(Camera camera, int renderDistance, boolean isFoggy, DeltaTracker deltaTracker, float darkenWorldAmount, ClientLevel level) {
+        float f = deltaTracker.getGameTimeDeltaPartialTick(false);
+        Vector4f vector4f = this.computeFogColor(camera, f, level, renderDistance, darkenWorldAmount, isFoggy);
+        float g = renderDistance * 16;
+        FogType fogType = this.getFogType(camera, isFoggy);
         Entity entity = camera.getEntity();
         FogData fogData = new FogData();
 
         for (FogEnvironment fogEnvironment : FOG_ENVIRONMENTS) {
             if (fogEnvironment.isApplicable(fogType, entity)) {
-                fogEnvironment.setupFog(fogData, entity, camera.getBlockPosition(), clientLevel, h, deltaTracker);
+                fogEnvironment.setupFog(fogData, entity, camera.getBlockPosition(), level, g, deltaTracker);
                 break;
             }
         }
 
-        float j = Mth.clamp(h / 10.0F, 4.0F, 64.0F);
-        fogData.renderDistanceStart = h - j;
-        fogData.renderDistanceEnd = h;
+        float h = Mth.clamp(g / 10.0F, 4.0F, 64.0F);
+        fogData.renderDistanceStart = g - h;
+        fogData.renderDistanceEnd = g;
 
         try (GpuBuffer.MappedView mappedView = RenderSystem.getDevice().createCommandEncoder().mapBuffer(this.regularBuffer.currentBuffer(), false, true)) {
             this.updateBuffer(
@@ -199,18 +199,35 @@ public class FogRenderer implements AutoCloseable {
         return vector4f;
     }
 
-    private FogType getFogType(Camera camera, boolean bl) {
+    private FogType getFogType(Camera camera, boolean isFoggy) {
         FogType fogType = camera.getFluidInCamera();
         if (fogType == FogType.NONE) {
-            return bl ? FogType.DIMENSION_OR_BOSS : FogType.ATMOSPHERIC;
+            return isFoggy ? FogType.DIMENSION_OR_BOSS : FogType.ATMOSPHERIC;
         } else {
             return fogType;
         }
     }
 
-    private void updateBuffer(ByteBuffer byteBuffer, int i, Vector4f vector4f, float f, float g, float h, float j, float k, float l) {
-        byteBuffer.position(i);
-        Std140Builder.intoBuffer(byteBuffer).putVec4(vector4f).putFloat(f).putFloat(g).putFloat(h).putFloat(j).putFloat(k).putFloat(l);
+    private void updateBuffer(
+        ByteBuffer buffer,
+        int position,
+        Vector4f fogColor,
+        float environmentalStart,
+        float environmentalEnd,
+        float renderDistanceStart,
+        float renderDistanceEnd,
+        float skyEnd,
+        float cloudEnd
+    ) {
+        buffer.position(position);
+        Std140Builder.intoBuffer(buffer)
+            .putVec4(fogColor)
+            .putFloat(environmentalStart)
+            .putFloat(environmentalEnd)
+            .putFloat(renderDistanceStart)
+            .putFloat(renderDistanceEnd)
+            .putFloat(skyEnd)
+            .putFloat(cloudEnd);
     }
 
     @Environment(EnvType.CLIENT)

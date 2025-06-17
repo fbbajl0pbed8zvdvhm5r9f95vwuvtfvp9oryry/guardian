@@ -39,18 +39,18 @@ public class PostPass implements AutoCloseable {
     private final MappableRingBuffer infoUbo;
     private final List<PostPass.Input> inputs;
 
-    public PostPass(RenderPipeline renderPipeline, ResourceLocation resourceLocation, Map<String, List<UniformValue>> map, List<PostPass.Input> list) {
-        this.pipeline = renderPipeline;
-        this.name = renderPipeline.getLocation().toString();
-        this.outputTargetId = resourceLocation;
-        this.inputs = list;
+    public PostPass(RenderPipeline pipeline, ResourceLocation outputTargetId, Map<String, List<UniformValue>> uniforms, List<PostPass.Input> inputs) {
+        this.pipeline = pipeline;
+        this.name = pipeline.getLocation().toString();
+        this.outputTargetId = outputTargetId;
+        this.inputs = inputs;
 
-        for (Entry<String, List<UniformValue>> entry : map.entrySet()) {
-            List<UniformValue> list2 = entry.getValue();
-            if (!list2.isEmpty()) {
+        for (Entry<String, List<UniformValue>> entry : uniforms.entrySet()) {
+            List<UniformValue> list = entry.getValue();
+            if (!list.isEmpty()) {
                 Std140SizeCalculator std140SizeCalculator = new Std140SizeCalculator();
 
-                for (UniformValue uniformValue : list2) {
+                for (UniformValue uniformValue : list) {
                     uniformValue.addSize(std140SizeCalculator);
                 }
 
@@ -59,7 +59,7 @@ public class PostPass implements AutoCloseable {
                 try (MemoryStack memoryStack = MemoryStack.stackPush()) {
                     Std140Builder std140Builder = Std140Builder.onStack(memoryStack, i);
 
-                    for (UniformValue uniformValue2 : list2) {
+                    for (UniformValue uniformValue2 : list) {
                         uniformValue2.writeTo(std140Builder);
                     }
 
@@ -69,17 +69,19 @@ public class PostPass implements AutoCloseable {
             }
         }
 
-        this.infoUbo = new MappableRingBuffer(() -> this.name + " SamplerInfo", 130, (list.size() + 1) * UBO_SIZE_PER_SAMPLER);
+        this.infoUbo = new MappableRingBuffer(() -> this.name + " SamplerInfo", 130, (inputs.size() + 1) * UBO_SIZE_PER_SAMPLER);
     }
 
-    public void addToFrame(FrameGraphBuilder frameGraphBuilder, Map<ResourceLocation, ResourceHandle<RenderTarget>> map, GpuBufferSlice gpuBufferSlice) {
+    public void addToFrame(
+        FrameGraphBuilder frameGraphBuilder, Map<ResourceLocation, ResourceHandle<RenderTarget>> targets, GpuBufferSlice projectionMatrixBuffer
+    ) {
         FramePass framePass = frameGraphBuilder.addPass(this.name);
 
         for (PostPass.Input input : this.inputs) {
-            input.addToPass(framePass, map);
+            input.addToPass(framePass, targets);
         }
 
-        ResourceHandle<RenderTarget> resourceHandle = map.computeIfPresent(
+        ResourceHandle<RenderTarget> resourceHandle = targets.computeIfPresent(
             this.outputTargetId, (resourceLocation, resourceHandlex) -> framePass.readsAndWrites((ResourceHandle<RenderTarget>)resourceHandlex)
         );
         if (resourceHandle == null) {
@@ -90,9 +92,12 @@ public class PostPass implements AutoCloseable {
             () -> {
                 RenderTarget renderTarget = resourceHandle.get();
                 RenderSystem.backupProjectionMatrix();
-                RenderSystem.setProjectionMatrix(gpuBufferSlice, ProjectionType.ORTHOGRAPHIC);
+                RenderSystem.setProjectionMatrix(projectionMatrixBuffer, ProjectionType.ORTHOGRAPHIC);
                 CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
-                List<Pair<String, GpuTextureView>> list = this.inputs.stream().map(inputxx -> Pair.of(inputxx.samplerName(), inputxx.texture(map))).toList();
+                List<Pair<String, GpuTextureView>> list = this.inputs
+                    .stream()
+                    .map(inputxx -> Pair.of(inputxx.samplerName(), inputxx.texture(targets)))
+                    .toList();
 
                 try (GpuBuffer.MappedView mappedView = commandEncoder.mapBuffer(this.infoUbo.currentBuffer(), false, true)) {
                     Std140Builder std140Builder = Std140Builder.intoBuffer(mappedView.data());
@@ -136,7 +141,7 @@ public class PostPass implements AutoCloseable {
                 RenderSystem.restoreProjectionMatrix();
 
                 for (PostPass.Input inputx : this.inputs) {
-                    inputx.cleanup(map);
+                    inputx.cleanup(targets);
                 }
             }
         );
@@ -158,7 +163,7 @@ public class PostPass implements AutoCloseable {
         default void cleanup(Map<ResourceLocation, ResourceHandle<RenderTarget>> targets) {
         }
 
-        GpuTextureView texture(Map<ResourceLocation, ResourceHandle<RenderTarget>> map);
+        GpuTextureView texture(Map<ResourceLocation, ResourceHandle<RenderTarget>> targets);
 
         String samplerName();
     }
@@ -187,8 +192,8 @@ public class PostPass implements AutoCloseable {
         }
 
         @Override
-        public GpuTextureView texture(Map<ResourceLocation, ResourceHandle<RenderTarget>> map) {
-            ResourceHandle<RenderTarget> resourceHandle = this.getHandle(map);
+        public GpuTextureView texture(Map<ResourceLocation, ResourceHandle<RenderTarget>> targets) {
+            ResourceHandle<RenderTarget> resourceHandle = this.getHandle(targets);
             RenderTarget renderTarget = resourceHandle.get();
             renderTarget.setFilterMode(this.bilinear ? FilterMode.LINEAR : FilterMode.NEAREST);
             GpuTextureView gpuTextureView = this.depthBuffer ? renderTarget.getDepthTextureView() : renderTarget.getColorTextureView();
@@ -207,7 +212,7 @@ public class PostPass implements AutoCloseable {
         }
 
         @Override
-        public GpuTextureView texture(Map<ResourceLocation, ResourceHandle<RenderTarget>> map) {
+        public GpuTextureView texture(Map<ResourceLocation, ResourceHandle<RenderTarget>> targets) {
             return this.texture.getTextureView();
         }
     }

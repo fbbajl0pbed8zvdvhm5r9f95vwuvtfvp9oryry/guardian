@@ -512,8 +512,8 @@ public final class ItemStack implements DataComponentHolder {
         }
     }
 
-    public void hurtAndBreak(int i, LivingEntity livingEntity, InteractionHand interactionHand) {
-        this.hurtAndBreak(i, livingEntity, LivingEntity.getSlotForHand(interactionHand));
+    public void hurtAndBreak(int amount, LivingEntity entity, InteractionHand hand) {
+        this.hurtAndBreak(amount, entity, LivingEntity.getSlotForHand(hand));
     }
 
     public void hurtAndBreak(int amount, LivingEntity entity, EquipmentSlot slot) {
@@ -862,7 +862,7 @@ public final class ItemStack implements DataComponentHolder {
     }
 
     public void addDetailsToTooltip(
-        Item.TooltipContext context, TooltipDisplay tooltipDisplay, @Nullable Player playef, TooltipFlag tooltipFlag, Consumer<Component> tooltipAdder
+        Item.TooltipContext context, TooltipDisplay tooltipDisplay, @Nullable Player player, TooltipFlag tooltipFlag, Consumer<Component> tooltipAdder
     ) {
         this.getItem().appendHoverText(this, context, tooltipDisplay, tooltipAdder, tooltipFlag);
         this.addToTooltip(DataComponents.TROPICAL_FISH_PATTERN, context, tooltipDisplay, tooltipAdder, tooltipFlag);
@@ -884,7 +884,7 @@ public final class ItemStack implements DataComponentHolder {
         this.addToTooltip(DataComponents.ENCHANTMENTS, context, tooltipDisplay, tooltipAdder, tooltipFlag);
         this.addToTooltip(DataComponents.DYED_COLOR, context, tooltipDisplay, tooltipAdder, tooltipFlag);
         this.addToTooltip(DataComponents.LORE, context, tooltipDisplay, tooltipAdder, tooltipFlag);
-        this.addAttributeTooltips(tooltipAdder, tooltipDisplay, playef);
+        this.addAttributeTooltips(tooltipAdder, tooltipDisplay, player);
         if (this.has(DataComponents.UNBREAKABLE) && tooltipDisplay.shows(DataComponents.UNBREAKABLE)) {
             tooltipAdder.accept(UNBREAKABLE_TOOLTIP);
         }
@@ -923,11 +923,11 @@ public final class ItemStack implements DataComponentHolder {
             }
         }
 
-        if (playef != null && !this.getItem().isEnabled(playef.level().enabledFeatures())) {
+        if (player != null && !this.getItem().isEnabled(player.level().enabledFeatures())) {
             tooltipAdder.accept(DISABLED_ITEM_TOOLTIP);
         }
 
-        boolean bl = this.getItem().shouldPrintOpWarning(this, playef);
+        boolean bl = this.getItem().shouldPrintOpWarning(this, player);
         if (bl) {
             OP_NBT_WARNING.forEach(tooltipAdder);
         }
@@ -1031,15 +1031,11 @@ public final class ItemStack implements DataComponentHolder {
         return !this.isEmpty() ? this.entityRepresentation : null;
     }
 
-    public void forEachModifier(
-        EquipmentSlotGroup equipmentSlotGroup, TriConsumer<Holder<Attribute>, AttributeModifier, ItemAttributeModifiers.Display> triConsumer
-    ) {
+    public void forEachModifier(EquipmentSlotGroup slot, TriConsumer<Holder<Attribute>, AttributeModifier, ItemAttributeModifiers.Display> action) {
         ItemAttributeModifiers itemAttributeModifiers = this.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY);
-        itemAttributeModifiers.forEach(equipmentSlotGroup, triConsumer);
+        itemAttributeModifiers.forEach(slot, action);
         EnchantmentHelper.forEachModifier(
-            this,
-            equipmentSlotGroup,
-            (holder, attributeModifier) -> triConsumer.accept(holder, attributeModifier, ItemAttributeModifiers.Display.attributeModifiers())
+            this, slot, (holder, attributeModifier) -> action.accept(holder, attributeModifier, ItemAttributeModifiers.Display.attributeModifiers())
         );
     }
 

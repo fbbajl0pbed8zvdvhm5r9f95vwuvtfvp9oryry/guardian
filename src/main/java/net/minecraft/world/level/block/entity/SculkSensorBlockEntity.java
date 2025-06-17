@@ -22,8 +22,8 @@ public class SculkSensorBlockEntity extends BlockEntity implements GameEventList
     private final VibrationSystem.User vibrationUser;
     private int lastVibrationFrequency = 0;
 
-    protected SculkSensorBlockEntity(BlockEntityType<?> blockEntityType, BlockPos blockPos, BlockState blockState) {
-        super(blockEntityType, blockPos, blockState);
+    protected SculkSensorBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState blockState) {
+        super(type, pos, blockState);
         this.vibrationUser = this.createVibrationUser();
         this.vibrationData = new VibrationSystem.Data();
         this.vibrationListener = new VibrationSystem.Listener(this);
@@ -38,17 +38,17 @@ public class SculkSensorBlockEntity extends BlockEntity implements GameEventList
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
-        this.lastVibrationFrequency = valueInput.getIntOr("last_vibration_frequency", 0);
-        this.vibrationData = valueInput.read("listener", VibrationSystem.Data.CODEC).orElseGet(VibrationSystem.Data::new);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        this.lastVibrationFrequency = input.getIntOr("last_vibration_frequency", 0);
+        this.vibrationData = input.read("listener", VibrationSystem.Data.CODEC).orElseGet(VibrationSystem.Data::new);
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
-        valueOutput.putInt("last_vibration_frequency", this.lastVibrationFrequency);
-        valueOutput.store("listener", VibrationSystem.Data.CODEC, this.vibrationData);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.putInt("last_vibration_frequency", this.lastVibrationFrequency);
+        output.store("listener", VibrationSystem.Data.CODEC, this.vibrationData);
     }
 
     @Override

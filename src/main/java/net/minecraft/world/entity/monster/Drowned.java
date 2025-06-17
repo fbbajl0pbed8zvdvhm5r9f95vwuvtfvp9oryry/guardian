@@ -540,8 +540,8 @@ public class Drowned extends Zombie implements RangedAttackMob {
     static class DrownedTridentAttackGoal extends RangedAttackGoal {
         private final Drowned drowned;
 
-        public DrownedTridentAttackGoal(RangedAttackMob rangedAttackMob, double d, int i, float f) {
-            super(rangedAttackMob, d, i, f);
+        public DrownedTridentAttackGoal(RangedAttackMob rangedAttackMob, double speedModifier, int attackInterval, float attackRadius) {
+            super(rangedAttackMob, speedModifier, attackInterval, attackRadius);
             this.drowned = (Drowned)rangedAttackMob;
         }
 

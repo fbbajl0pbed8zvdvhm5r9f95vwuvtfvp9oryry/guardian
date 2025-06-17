@@ -36,9 +36,9 @@ public class ScreenEffectRenderer {
     private float itemActivationOffX;
     private float itemActivationOffY;
 
-    public ScreenEffectRenderer(Minecraft minecraft, MultiBufferSource multiBufferSource) {
+    public ScreenEffectRenderer(Minecraft minecraft, MultiBufferSource bufferSource) {
         this.minecraft = minecraft;
-        this.bufferSource = multiBufferSource;
+        this.bufferSource = bufferSource;
     }
 
     public void tick() {
@@ -50,10 +50,10 @@ public class ScreenEffectRenderer {
         }
     }
 
-    public void renderScreenEffect(boolean bl, float f) {
+    public void renderScreenEffect(boolean sleeping, float partialTick) {
         PoseStack poseStack = new PoseStack();
         Player player = this.minecraft.player;
-        if (this.minecraft.options.getCameraType().isFirstPerson() && !bl) {
+        if (this.minecraft.options.getCameraType().isFirstPerson() && !sleeping) {
             if (!player.noPhysics) {
                 BlockState blockState = getViewBlockingState(player);
                 if (blockState != null) {
@@ -73,28 +73,28 @@ public class ScreenEffectRenderer {
         }
 
         if (!this.minecraft.options.hideGui) {
-            this.renderItemActivationAnimation(poseStack, f);
+            this.renderItemActivationAnimation(poseStack, partialTick);
         }
     }
 
-    private void renderItemActivationAnimation(PoseStack poseStack, float f) {
+    private void renderItemActivationAnimation(PoseStack poseStack, float partialTick) {
         if (this.itemActivationItem != null && this.itemActivationTicks > 0) {
             int i = 40 - this.itemActivationTicks;
-            float g = (i + f) / 40.0F;
-            float h = g * g;
-            float j = g * h;
-            float k = 10.25F * j * h - 24.95F * h * h + 25.5F * j - 13.8F * h + 4.0F * g;
-            float l = k * (float) Math.PI;
-            float m = (float)this.minecraft.getWindow().getWidth() / this.minecraft.getWindow().getHeight();
-            float n = this.itemActivationOffX * 0.3F * m;
-            float o = this.itemActivationOffY * 0.3F;
+            float f = (i + partialTick) / 40.0F;
+            float g = f * f;
+            float h = f * g;
+            float j = 10.25F * h * g - 24.95F * g * g + 25.5F * h - 13.8F * g + 4.0F * f;
+            float k = j * (float) Math.PI;
+            float l = (float)this.minecraft.getWindow().getWidth() / this.minecraft.getWindow().getHeight();
+            float m = this.itemActivationOffX * 0.3F * l;
+            float n = this.itemActivationOffY * 0.3F;
             poseStack.pushPose();
-            poseStack.translate(n * Mth.abs(Mth.sin(l * 2.0F)), o * Mth.abs(Mth.sin(l * 2.0F)), -10.0F + 9.0F * Mth.sin(l));
-            float p = 0.8F;
+            poseStack.translate(m * Mth.abs(Mth.sin(k * 2.0F)), n * Mth.abs(Mth.sin(k * 2.0F)), -10.0F + 9.0F * Mth.sin(k));
+            float o = 0.8F;
             poseStack.scale(0.8F, 0.8F, 0.8F);
-            poseStack.mulPose(Axis.YP.rotationDegrees(900.0F * Mth.abs(Mth.sin(l))));
-            poseStack.mulPose(Axis.XP.rotationDegrees(6.0F * Mth.cos(g * 8.0F)));
-            poseStack.mulPose(Axis.ZP.rotationDegrees(6.0F * Mth.cos(g * 8.0F)));
+            poseStack.mulPose(Axis.YP.rotationDegrees(900.0F * Mth.abs(Mth.sin(k))));
+            poseStack.mulPose(Axis.XP.rotationDegrees(6.0F * Mth.cos(f * 8.0F)));
+            poseStack.mulPose(Axis.ZP.rotationDegrees(6.0F * Mth.cos(f * 8.0F)));
             this.minecraft.gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_3D);
             this.minecraft
                 .getItemRenderer()
@@ -116,11 +116,11 @@ public class ScreenEffectRenderer {
         this.itemActivationItem = null;
     }
 
-    public void displayItemActivation(ItemStack itemStack, RandomSource randomSource) {
-        this.itemActivationItem = itemStack;
+    public void displayItemActivation(ItemStack item, RandomSource random) {
+        this.itemActivationItem = item;
         this.itemActivationTicks = 40;
-        this.itemActivationOffX = randomSource.nextFloat() * 2.0F - 1.0F;
-        this.itemActivationOffY = randomSource.nextFloat() * 2.0F - 1.0F;
+        this.itemActivationOffX = random.nextFloat() * 2.0F - 1.0F;
+        this.itemActivationOffY = random.nextFloat() * 2.0F - 1.0F;
     }
 
     @Nullable
@@ -161,9 +161,9 @@ public class ScreenEffectRenderer {
         vertexConsumer.addVertex(matrix4f, -1.0F, 1.0F, -0.5F).setUv(n, o).setColor(i);
     }
 
-    private static void renderWater(Minecraft mnecraft, PoseStack poseStack, MultiBufferSource bufferSource) {
-        BlockPos blockPos = BlockPos.containing(mnecraft.player.getX(), mnecraft.player.getEyeY(), mnecraft.player.getZ());
-        float f = LightTexture.getBrightness(mnecraft.player.level().dimensionType(), mnecraft.player.level().getMaxLocalRawBrightness(blockPos));
+    private static void renderWater(Minecraft minecraft, PoseStack poseStack, MultiBufferSource bufferSource) {
+        BlockPos blockPos = BlockPos.containing(minecraft.player.getX(), minecraft.player.getEyeY(), minecraft.player.getZ());
+        float f = LightTexture.getBrightness(minecraft.player.level().dimensionType(), minecraft.player.level().getMaxLocalRawBrightness(blockPos));
         int i = ARGB.colorFromFloat(0.1F, f, f, f);
         float g = 4.0F;
         float h = -1.0F;
@@ -171,8 +171,8 @@ public class ScreenEffectRenderer {
         float k = -1.0F;
         float l = 1.0F;
         float m = -0.5F;
-        float n = -mnecraft.player.getYRot() / 64.0F;
-        float o = mnecraft.player.getXRot() / 64.0F;
+        float n = -minecraft.player.getYRot() / 64.0F;
+        float o = minecraft.player.getXRot() / 64.0F;
         Matrix4f matrix4f = poseStack.last().pose();
         VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.blockScreenEffect(UNDERWATER_LOCATION));
         vertexConsumer.addVertex(matrix4f, -1.0F, -1.0F, -0.5F).setUv(4.0F + n, 4.0F + o).setColor(i);

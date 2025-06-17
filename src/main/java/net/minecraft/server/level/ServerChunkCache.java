@@ -333,7 +333,7 @@ public class ServerChunkCache extends ChunkSource {
         ProfilerFiller profilerFiller = Profiler.get();
         profilerFiller.push("purge");
         if (this.level.tickRateManager().runsNormally() || !tickChunks) {
-            this.ticketStorage.purgeStaleTickets();
+            this.ticketStorage.purgeStaleTickets(this.chunkMap);
         }
 
         this.runDistanceManagerUpdates();
@@ -592,6 +592,9 @@ public class ServerChunkCache extends ChunkSource {
             super("Chunk source main thread executor for " + level.dimension().location());
         }
 
+        /**
+         * Drive the executor until the given BooleanSupplier returns true
+         */
         @Override
         public void managedBlock(BooleanSupplier isDone) {
             super.managedBlock(() -> MinecraftServer.throwIfFatalException() && isDone.getAsBoolean());

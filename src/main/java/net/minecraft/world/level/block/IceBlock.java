@@ -31,6 +31,9 @@ public class IceBlock extends HalfTransparentBlock {
         return Blocks.WATER.defaultBlockState();
     }
 
+    /**
+     * Called after a player has successfully harvested this block. This method will only be called if the player has used the correct tool and drops should be spawned.
+     */
     @Override
     public void playerDestroy(Level level, Player player, BlockPos pos, BlockState state, @Nullable BlockEntity te, ItemStack stack) {
         super.playerDestroy(level, player, pos, state, te, stack);
@@ -47,6 +50,9 @@ public class IceBlock extends HalfTransparentBlock {
         }
     }
 
+    /**
+     * Performs a random tick on a block.
+     */
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (level.getBrightness(LightLayer.BLOCK, pos) > 11 - state.getLightBlock()) {

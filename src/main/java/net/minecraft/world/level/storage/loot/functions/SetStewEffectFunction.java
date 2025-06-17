@@ -54,6 +54,9 @@ public class SetStewEffectFunction extends LootItemConditionalFunction {
         return LootItemFunctions.SET_STEW_EFFECT;
     }
 
+    /**
+     * Get the parameters used by this object.
+     */
     @Override
     public Set<ContextKey<?>> getReferencedContextParams() {
         return this.effects
@@ -62,6 +65,9 @@ public class SetStewEffectFunction extends LootItemConditionalFunction {
             .collect(ImmutableSet.toImmutableSet());
     }
 
+    /**
+     * Called to perform the actual action of this function, after conditions have been checked.
+     */
     @Override
     public ItemStack run(ItemStack stack, LootContext context) {
         if (stack.is(Items.SUSPICIOUS_STEW) && !this.effects.isEmpty()) {

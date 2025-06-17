@@ -78,11 +78,13 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity> {
         return LayerDefinition.create(meshDefinition, 64, 64);
     }
 
-    public void render(BedBlockEntity bedBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Vec3 vec3) {
-        Level level = bedBlockEntity.getLevel();
+    public void render(
+        BedBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay, Vec3 cameraPos
+    ) {
+        Level level = blockEntity.getLevel();
         if (level != null) {
-            Material material = Sheets.getBedMaterial(bedBlockEntity.getColor());
-            BlockState blockState = bedBlockEntity.getBlockState();
+            Material material = Sheets.getBedMaterial(blockEntity.getColor());
+            BlockState blockState = blockEntity.getBlockState();
             DoubleBlockCombiner.NeighborCombineResult<? extends BedBlockEntity> neighborCombineResult = DoubleBlockCombiner.combineWithNeigbour(
                 BlockEntityType.BED,
                 BedBlock::getBlockType,
@@ -90,18 +92,18 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity> {
                 ChestBlock.FACING,
                 blockState,
                 level,
-                bedBlockEntity.getBlockPos(),
+                blockEntity.getBlockPos(),
                 (levelAccessor, pos) -> false
             );
-            int k = neighborCombineResult.apply(new BrightnessCombiner<>()).get(i);
+            int i = neighborCombineResult.apply(new BrightnessCombiner<>()).get(packedLight);
             this.renderPiece(
                 poseStack,
-                multiBufferSource,
+                bufferSource,
                 blockState.getValue(BedBlock.PART) == BedPart.HEAD ? this.headModel : this.footModel,
                 blockState.getValue(BedBlock.FACING),
                 material,
-                k,
-                j,
+                i,
+                packedOverlay,
                 false
             );
         }
@@ -129,21 +131,21 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity> {
         poseStack.popPose();
     }
 
-    private static void preparePose(PoseStack poseStack, boolean bl, Direction direction) {
-        poseStack.translate(0.0F, 0.5625F, bl ? -1.0F : 0.0F);
+    private static void preparePose(PoseStack poseStack, boolean isFeet, Direction direction) {
+        poseStack.translate(0.0F, 0.5625F, isFeet ? -1.0F : 0.0F);
         poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
         poseStack.translate(0.5F, 0.5F, 0.5F);
         poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F + direction.toYRot()));
         poseStack.translate(-0.5F, -0.5F, -0.5F);
     }
 
-    public void getExtents(Set<Vector3f> set) {
+    public void getExtents(Set<Vector3f> output) {
         PoseStack poseStack = new PoseStack();
         preparePose(poseStack, false, Direction.SOUTH);
-        this.headModel.root().getExtentsForGui(poseStack, set);
+        this.headModel.root().getExtentsForGui(poseStack, output);
         poseStack.setIdentity();
         preparePose(poseStack, true, Direction.SOUTH);
-        this.footModel.root().getExtentsForGui(poseStack, set);
+        this.footModel.root().getExtentsForGui(poseStack, output);
     }
 }
 

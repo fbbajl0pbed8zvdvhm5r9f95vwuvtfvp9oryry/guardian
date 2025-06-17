@@ -78,11 +78,11 @@ public abstract class AbstractChestedHorse extends AbstractHorse {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putBoolean("ChestedHorse", this.hasChest());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("ChestedHorse", this.hasChest());
         if (this.hasChest()) {
-            ValueOutput.TypedOutputList<ItemStackWithSlot> typedOutputList = valueOutput.list("Items", ItemStackWithSlot.CODEC);
+            ValueOutput.TypedOutputList<ItemStackWithSlot> typedOutputList = output.list("Items", ItemStackWithSlot.CODEC);
 
             for (int i = 0; i < this.inventory.getContainerSize(); i++) {
                 ItemStack itemStack = this.inventory.getItem(i);
@@ -94,12 +94,12 @@ public abstract class AbstractChestedHorse extends AbstractHorse {
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setChest(valueInput.getBooleanOr("ChestedHorse", false));
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setChest(input.getBooleanOr("ChestedHorse", false));
         this.createInventory();
         if (this.hasChest()) {
-            for (ItemStackWithSlot itemStackWithSlot : valueInput.listOrEmpty("Items", ItemStackWithSlot.CODEC)) {
+            for (ItemStackWithSlot itemStackWithSlot : input.listOrEmpty("Items", ItemStackWithSlot.CODEC)) {
                 if (itemStackWithSlot.isValidInContainer(this.inventory.getContainerSize())) {
                     this.inventory.setItem(itemStackWithSlot.slot(), itemStackWithSlot.stack());
                 }

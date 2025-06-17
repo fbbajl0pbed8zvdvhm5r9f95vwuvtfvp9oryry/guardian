@@ -160,13 +160,13 @@ public class LootPool {
             return this;
         }
 
-        public LootPool.Builder when(LootItemCondition.Builder builder) {
-            this.conditions.add(builder.build());
+        public LootPool.Builder when(LootItemCondition.Builder conditionBuilder) {
+            this.conditions.add(conditionBuilder.build());
             return this;
         }
 
-        public LootPool.Builder apply(LootItemFunction.Builder builder) {
-            this.functions.add(builder.build());
+        public LootPool.Builder apply(LootItemFunction.Builder functionBuilder) {
+            this.functions.add(functionBuilder.build());
             return this;
         }
 

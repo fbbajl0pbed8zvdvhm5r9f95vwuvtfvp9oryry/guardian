@@ -176,8 +176,8 @@ public class GameProfileCache {
         return Optional.of(gameProfileInfo.getProfile());
     }
 
-    public void setExecutor(Executor exectutor) {
-        this.executor = exectutor;
+    public void setExecutor(Executor executor) {
+        this.executor = executor;
     }
 
     public void clearExecutor() {

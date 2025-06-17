@@ -24,11 +24,17 @@ public class WrappedGoal extends Goal {
         return this.isInterruptable() && other.getPriority() < this.getPriority();
     }
 
+    /**
+     * Returns whether execution should begin. You can also read and cache any state necessary for execution in this method as well.
+     */
     @Override
     public boolean canUse() {
         return this.goal.canUse();
     }
 
+    /**
+     * @return whether the goal should continue executing
+     */
     @Override
     public boolean canContinueToUse() {
         return this.goal.canContinueToUse();
@@ -39,6 +45,9 @@ public class WrappedGoal extends Goal {
         return this.goal.isInterruptable();
     }
 
+    /**
+     * Called when the goal is about to start executing
+     */
     @Override
     public void start() {
         if (!this.isRunning) {
@@ -47,6 +56,9 @@ public class WrappedGoal extends Goal {
         }
     }
 
+    /**
+     * Called when the goal stops executing, usually to reset the mob's state.
+     */
     @Override
     public void stop() {
         if (this.isRunning) {
@@ -65,6 +77,9 @@ public class WrappedGoal extends Goal {
         return this.goal.adjustedTickDelay(adjustment);
     }
 
+    /**
+     * Called every tick to update a goal that is in progress.
+     */
     @Override
     public void tick() {
         this.goal.tick();

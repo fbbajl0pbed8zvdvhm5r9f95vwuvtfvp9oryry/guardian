@@ -304,9 +304,9 @@ public abstract class AbstractArrow extends Projectile {
         }
     }
 
-    private void applyInertia(float intertia) {
+    private void applyInertia(float inertia) {
         Vec3 vec3 = this.getDeltaMovement();
-        this.setDeltaMovement(vec3.scale(intertia));
+        this.setDeltaMovement(vec3.scale(inertia));
     }
 
     private void addBubbleParticles(Vec3 pos) {
@@ -391,6 +391,9 @@ public abstract class AbstractArrow extends Projectile {
         }
     }
 
+    /**
+     * Adds to the current velocity of the entity, and sets {@link #isAirBorne} to true.
+     */
     @Override
     public void push(double x, double y, double z) {
         if (!this.isInGround()) {
@@ -584,35 +587,35 @@ public abstract class AbstractArrow extends Projectile {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.putShort("life", (short)this.life);
-        valueOutput.storeNullable("inBlockState", BlockState.CODEC, this.lastState);
-        valueOutput.putByte("shake", (byte)this.shakeTime);
-        valueOutput.putBoolean("inGround", this.isInGround());
-        valueOutput.store("pickup", AbstractArrow.Pickup.LEGACY_CODEC, this.pickup);
-        valueOutput.putDouble("damage", this.baseDamage);
-        valueOutput.putBoolean("crit", this.isCritArrow());
-        valueOutput.putByte("PierceLevel", this.getPierceLevel());
-        valueOutput.store("SoundEvent", BuiltInRegistries.SOUND_EVENT.byNameCodec(), this.soundEvent);
-        valueOutput.store("item", ItemStack.CODEC, this.pickupItemStack);
-        valueOutput.storeNullable("weapon", ItemStack.CODEC, this.firedFromWeapon);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putShort("life", (short)this.life);
+        output.storeNullable("inBlockState", BlockState.CODEC, this.lastState);
+        output.putByte("shake", (byte)this.shakeTime);
+        output.putBoolean("inGround", this.isInGround());
+        output.store("pickup", AbstractArrow.Pickup.LEGACY_CODEC, this.pickup);
+        output.putDouble("damage", this.baseDamage);
+        output.putBoolean("crit", this.isCritArrow());
+        output.putByte("PierceLevel", this.getPierceLevel());
+        output.store("SoundEvent", BuiltInRegistries.SOUND_EVENT.byNameCodec(), this.soundEvent);
+        output.store("item", ItemStack.CODEC, this.pickupItemStack);
+        output.storeNullable("weapon", ItemStack.CODEC, this.firedFromWeapon);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.life = valueInput.getShortOr("life", (short)0);
-        this.lastState = valueInput.read("inBlockState", BlockState.CODEC).orElse(null);
-        this.shakeTime = valueInput.getByteOr("shake", (byte)0) & 255;
-        this.setInGround(valueInput.getBooleanOr("inGround", false));
-        this.baseDamage = valueInput.getDoubleOr("damage", 2.0);
-        this.pickup = valueInput.read("pickup", AbstractArrow.Pickup.LEGACY_CODEC).orElse(AbstractArrow.Pickup.DISALLOWED);
-        this.setCritArrow(valueInput.getBooleanOr("crit", false));
-        this.setPierceLevel(valueInput.getByteOr("PierceLevel", (byte)0));
-        this.soundEvent = valueInput.read("SoundEvent", BuiltInRegistries.SOUND_EVENT.byNameCodec()).orElse(this.getDefaultHitGroundSoundEvent());
-        this.setPickupItemStack(valueInput.read("item", ItemStack.CODEC).orElse(this.getDefaultPickupItem()));
-        this.firedFromWeapon = valueInput.read("weapon", ItemStack.CODEC).orElse(null);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.life = input.getShortOr("life", (short)0);
+        this.lastState = input.read("inBlockState", BlockState.CODEC).orElse(null);
+        this.shakeTime = input.getByteOr("shake", (byte)0) & 255;
+        this.setInGround(input.getBooleanOr("inGround", false));
+        this.baseDamage = input.getDoubleOr("damage", 2.0);
+        this.pickup = input.read("pickup", AbstractArrow.Pickup.LEGACY_CODEC).orElse(AbstractArrow.Pickup.DISALLOWED);
+        this.setCritArrow(input.getBooleanOr("crit", false));
+        this.setPierceLevel(input.getByteOr("PierceLevel", (byte)0));
+        this.soundEvent = input.read("SoundEvent", BuiltInRegistries.SOUND_EVENT.byNameCodec()).orElse(this.getDefaultHitGroundSoundEvent());
+        this.setPickupItemStack(input.read("item", ItemStack.CODEC).orElse(this.getDefaultPickupItem()));
+        this.firedFromWeapon = input.read("weapon", ItemStack.CODEC).orElse(null);
     }
 
     @Override
@@ -737,6 +740,9 @@ public abstract class AbstractArrow extends Projectile {
         return !this.level().isClientSide ? this.noPhysics : (this.entityData.get(ID_FLAGS) & 2) != 0;
     }
 
+    /**
+     * Returns {@code true} if other Entities should be prevented from moving through this Entity.
+     */
     @Override
     public boolean isPickable() {
         return super.isPickable() && !this.isInGround();

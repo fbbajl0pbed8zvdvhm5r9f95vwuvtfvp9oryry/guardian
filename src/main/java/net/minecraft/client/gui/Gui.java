@@ -28,6 +28,7 @@ import net.minecraft.client.gui.contextualbar.ContextualBarRenderer;
 import net.minecraft.client.gui.contextualbar.ExperienceBarRenderer;
 import net.minecraft.client.gui.contextualbar.JumpableVehicleBarRenderer;
 import net.minecraft.client.gui.contextualbar.LocatorBarRenderer;
+import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -240,25 +241,27 @@ public class Gui {
     }
 
     public void render(GuiGraphics guiGraphics, DeltaTracker deltaTracker) {
-        if (!this.minecraft.options.hideGui) {
-            this.renderCameraOverlays(guiGraphics, deltaTracker);
-            this.renderCrosshair(guiGraphics, deltaTracker);
-            guiGraphics.nextStratum();
-            this.renderHotbarAndDecorations(guiGraphics, deltaTracker);
-            this.renderEffects(guiGraphics, deltaTracker);
-            this.renderBossOverlay(guiGraphics, deltaTracker);
-        }
+        if (this.minecraft.screen == null || !(this.minecraft.screen instanceof ReceivingLevelScreen)) {
+            if (!this.minecraft.options.hideGui) {
+                this.renderCameraOverlays(guiGraphics, deltaTracker);
+                this.renderCrosshair(guiGraphics, deltaTracker);
+                guiGraphics.nextStratum();
+                this.renderHotbarAndDecorations(guiGraphics, deltaTracker);
+                this.renderEffects(guiGraphics, deltaTracker);
+                this.renderBossOverlay(guiGraphics, deltaTracker);
+            }
 
-        this.renderSleepOverlay(guiGraphics, deltaTracker);
-        if (!this.minecraft.options.hideGui) {
-            this.renderDemoOverlay(guiGraphics, deltaTracker);
-            this.renderDebugOverlay(guiGraphics, deltaTracker);
-            this.renderScoreboardSidebar(guiGraphics, deltaTracker);
-            this.renderOverlayMessage(guiGraphics, deltaTracker);
-            this.renderTitle(guiGraphics, deltaTracker);
-            this.renderChat(guiGraphics, deltaTracker);
-            this.renderTabList(guiGraphics, deltaTracker);
-            this.renderSubtitleOverlay(guiGraphics, deltaTracker);
+            this.renderSleepOverlay(guiGraphics, deltaTracker);
+            if (!this.minecraft.options.hideGui) {
+                this.renderDemoOverlay(guiGraphics, deltaTracker);
+                this.renderDebugOverlay(guiGraphics, deltaTracker);
+                this.renderScoreboardSidebar(guiGraphics, deltaTracker);
+                this.renderOverlayMessage(guiGraphics, deltaTracker);
+                this.renderTitle(guiGraphics, deltaTracker);
+                this.renderChat(guiGraphics, deltaTracker);
+                this.renderTabList(guiGraphics, deltaTracker);
+                this.renderSubtitleOverlay(guiGraphics, deltaTracker);
+            }
         }
     }
 
@@ -552,8 +555,8 @@ public class Gui {
         }
     }
 
-    public static ResourceLocation getMobEffectSprite(Holder<MobEffect> holder) {
-        return holder.unwrapKey()
+    public static ResourceLocation getMobEffectSprite(Holder<MobEffect> effect) {
+        return effect.unwrapKey()
             .map(ResourceKey::location)
             .map(resourceLocation -> resourceLocation.withPrefix("mob_effect/"))
             .orElseGet(MissingTextureAtlasSprite::getLocation);

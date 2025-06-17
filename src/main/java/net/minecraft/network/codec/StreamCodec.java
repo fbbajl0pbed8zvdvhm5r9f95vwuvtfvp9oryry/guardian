@@ -425,60 +425,60 @@ public interface StreamCodec<B, V> extends StreamDecoder<B, V>, StreamEncoder<B,
     }
 
     static <B, C, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11> StreamCodec<B, C> composite(
-        final StreamCodec<? super B, T1> streamCodec,
-        final Function<C, T1> function,
-        final StreamCodec<? super B, T2> streamCodec2,
-        final Function<C, T2> function2,
-        final StreamCodec<? super B, T3> streamCodec3,
-        final Function<C, T3> function3,
-        final StreamCodec<? super B, T4> streamCodec4,
-        final Function<C, T4> function4,
-        final StreamCodec<? super B, T5> streamCodec5,
-        final Function<C, T5> function5,
-        final StreamCodec<? super B, T6> streamCodec6,
-        final Function<C, T6> function6,
-        final StreamCodec<? super B, T7> streamCodec7,
-        final Function<C, T7> function7,
-        final StreamCodec<? super B, T8> streamCodec8,
-        final Function<C, T8> function8,
-        final StreamCodec<? super B, T9> streamCodec9,
-        final Function<C, T9> function9,
-        final StreamCodec<? super B, T10> streamCodec10,
-        final Function<C, T10> function10,
-        final StreamCodec<? super B, T11> streamCodec11,
-        final Function<C, T11> function11,
-        final Function11<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, C> function112
+        final StreamCodec<? super B, T1> codec1,
+        final Function<C, T1> getter1,
+        final StreamCodec<? super B, T2> codec2,
+        final Function<C, T2> getter2,
+        final StreamCodec<? super B, T3> codec3,
+        final Function<C, T3> getter3,
+        final StreamCodec<? super B, T4> codec4,
+        final Function<C, T4> getter4,
+        final StreamCodec<? super B, T5> codec5,
+        final Function<C, T5> getter5,
+        final StreamCodec<? super B, T6> codec6,
+        final Function<C, T6> getter6,
+        final StreamCodec<? super B, T7> codec7,
+        final Function<C, T7> getter7,
+        final StreamCodec<? super B, T8> codec8,
+        final Function<C, T8> getter8,
+        final StreamCodec<? super B, T9> codec9,
+        final Function<C, T9> getter9,
+        final StreamCodec<? super B, T10> codec10,
+        final Function<C, T10> getter10,
+        final StreamCodec<? super B, T11> codec11,
+        final Function<C, T11> getter11,
+        final Function11<T1, T2, T3, T4, T5, T6, T7, T8, T9, T10, T11, C> factory
     ) {
         return new StreamCodec<B, C>() {
             @Override
             public C decode(B buffer) {
-                T1 object = streamCodec.decode(buffer);
-                T2 object2 = streamCodec2.decode(buffer);
-                T3 object3 = streamCodec3.decode(buffer);
-                T4 object4 = streamCodec4.decode(buffer);
-                T5 object5 = streamCodec5.decode(buffer);
-                T6 object6 = streamCodec6.decode(buffer);
-                T7 object7 = streamCodec7.decode(buffer);
-                T8 object8 = streamCodec8.decode(buffer);
-                T9 object9 = streamCodec9.decode(buffer);
-                T10 object10 = streamCodec10.decode(buffer);
-                T11 object11 = streamCodec11.decode(buffer);
-                return function112.apply(object, object2, object3, object4, object5, object6, object7, object8, object9, object10, object11);
+                T1 object = codec1.decode(buffer);
+                T2 object2 = codec2.decode(buffer);
+                T3 object3 = codec3.decode(buffer);
+                T4 object4 = codec4.decode(buffer);
+                T5 object5 = codec5.decode(buffer);
+                T6 object6 = codec6.decode(buffer);
+                T7 object7 = codec7.decode(buffer);
+                T8 object8 = codec8.decode(buffer);
+                T9 object9 = codec9.decode(buffer);
+                T10 object10 = codec10.decode(buffer);
+                T11 object11 = codec11.decode(buffer);
+                return factory.apply(object, object2, object3, object4, object5, object6, object7, object8, object9, object10, object11);
             }
 
             @Override
             public void encode(B buffer, C value) {
-                streamCodec.encode(buffer, function.apply(value));
-                streamCodec2.encode(buffer, function2.apply(value));
-                streamCodec3.encode(buffer, function3.apply(value));
-                streamCodec4.encode(buffer, function4.apply(value));
-                streamCodec5.encode(buffer, function5.apply(value));
-                streamCodec6.encode(buffer, function6.apply(value));
-                streamCodec7.encode(buffer, function7.apply(value));
-                streamCodec8.encode(buffer, function8.apply(value));
-                streamCodec9.encode(buffer, function9.apply(value));
-                streamCodec10.encode(buffer, function10.apply(value));
-                streamCodec11.encode(buffer, function11.apply(value));
+                codec1.encode(buffer, getter1.apply(value));
+                codec2.encode(buffer, getter2.apply(value));
+                codec3.encode(buffer, getter3.apply(value));
+                codec4.encode(buffer, getter4.apply(value));
+                codec5.encode(buffer, getter5.apply(value));
+                codec6.encode(buffer, getter6.apply(value));
+                codec7.encode(buffer, getter7.apply(value));
+                codec8.encode(buffer, getter8.apply(value));
+                codec9.encode(buffer, getter9.apply(value));
+                codec10.encode(buffer, getter10.apply(value));
+                codec11.encode(buffer, getter11.apply(value));
             }
         };
     }

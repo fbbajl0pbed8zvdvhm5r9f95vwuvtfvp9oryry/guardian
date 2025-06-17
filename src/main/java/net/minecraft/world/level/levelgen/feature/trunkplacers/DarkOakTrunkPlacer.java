@@ -19,8 +19,8 @@ public class DarkOakTrunkPlacer extends TrunkPlacer {
         instance -> trunkPlacerParts(instance).apply(instance, DarkOakTrunkPlacer::new)
     );
 
-    public DarkOakTrunkPlacer(int i, int j, int k) {
-        super(i, j, k);
+    public DarkOakTrunkPlacer(int baseHeight, int heightRandA, int heightRandB) {
+        super(baseHeight, heightRandA, heightRandB);
     }
 
     @Override

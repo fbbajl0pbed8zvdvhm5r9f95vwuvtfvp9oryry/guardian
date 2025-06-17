@@ -158,6 +158,9 @@ public class Armadillo extends Animal {
         return this.random.nextInt(20 * TimeUtil.SECONDS_PER_MINUTE * 5) + 20 * TimeUtil.SECONDS_PER_MINUTE * 5;
     }
 
+    /**
+     * Called to update the entity's position/logic.
+     */
     @Override
     public void tick() {
         super.tick();
@@ -211,6 +214,9 @@ public class Armadillo extends Animal {
         }
     }
 
+    /**
+     * Handler for {@link World#setEntityState}
+     */
     @Override
     public void handleEntityEvent(byte id) {
         if (id == 64 && this.level().isClientSide) {
@@ -221,6 +227,9 @@ public class Armadillo extends Animal {
         }
     }
 
+    /**
+     * Checks if the parameter is an item which this animal can be fed to breed it (wheat, carrots or seeds depending on the animal type)
+     */
     @Override
     public boolean isFood(ItemStack stack) {
         return stack.is(ItemTags.ARMADILLO_FOOD);
@@ -247,17 +256,17 @@ public class Armadillo extends Animal {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.store("state", Armadillo.ArmadilloState.CODEC, this.getState());
-        valueOutput.putInt("scute_time", this.scuteTime);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.store("state", Armadillo.ArmadilloState.CODEC, this.getState());
+        output.putInt("scute_time", this.scuteTime);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.switchToState(valueInput.read("state", Armadillo.ArmadilloState.CODEC).orElse(Armadillo.ArmadilloState.IDLE));
-        valueInput.getInt("scute_time").ifPresent(integer -> this.scuteTime = integer);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.switchToState(input.read("state", Armadillo.ArmadilloState.CODEC).orElse(Armadillo.ArmadilloState.IDLE));
+        input.getInt("scute_time").ifPresent(integer -> this.scuteTime = integer);
     }
 
     public void rollUp() {

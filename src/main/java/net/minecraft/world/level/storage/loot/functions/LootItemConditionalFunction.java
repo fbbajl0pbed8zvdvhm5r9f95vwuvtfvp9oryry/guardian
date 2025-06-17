@@ -48,6 +48,9 @@ public abstract class LootItemConditionalFunction implements LootItemFunction {
      */
     protected abstract ItemStack run(ItemStack stack, LootContext context);
 
+    /**
+     * Validate that this object is used correctly according to the given ValidationContext.
+     */
     @Override
     public void validate(ValidationContext context) {
         LootItemFunction.super.validate(context);

@@ -267,12 +267,12 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
 
     public static DoubleBlockCombiner.Combiner<ChestBlockEntity, Float2FloatFunction> opennessCombiner(final LidBlockEntity lid) {
         return new DoubleBlockCombiner.Combiner<ChestBlockEntity, Float2FloatFunction>() {
-            public Float2FloatFunction acceptDouble(ChestBlockEntity chestBlockEntity, ChestBlockEntity chestBlockEntity2) {
-                return partialTicks -> Math.max(chestBlockEntity.getOpenNess(partialTicks), chestBlockEntity2.getOpenNess(partialTicks));
+            public Float2FloatFunction acceptDouble(ChestBlockEntity first, ChestBlockEntity second) {
+                return partialTicks -> Math.max(first.getOpenNess(partialTicks), second.getOpenNess(partialTicks));
             }
 
-            public Float2FloatFunction acceptSingle(ChestBlockEntity chestBlockEntity) {
-                return chestBlockEntity::getOpenNess;
+            public Float2FloatFunction acceptSingle(ChestBlockEntity single) {
+                return single::getOpenNess;
             }
 
             public Float2FloatFunction acceptNone() {
@@ -319,16 +319,25 @@ public class ChestBlock extends AbstractChestBlock<ChestBlockEntity> implements 
         return true;
     }
 
+    /**
+     * Returns the analog signal this block emits. This is the signal a comparator can read from it.
+     */
     @Override
     protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos pos) {
         return AbstractContainerMenu.getRedstoneSignalFromContainer(getContainer(this, blockState, level, pos, false));
     }
 
+    /**
+     * Returns the blockstate with the given rotation from the passed blockstate. If inapplicable, returns the passed blockstate.
+     */
     @Override
     protected BlockState rotate(BlockState state, Rotation rotation) {
         return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
+    /**
+     * Returns the blockstate with the given mirror of the passed blockstate. If inapplicable, returns the passed blockstate.
+     */
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
         return state.rotate(mirror.getRotation(state.getValue(FACING)));

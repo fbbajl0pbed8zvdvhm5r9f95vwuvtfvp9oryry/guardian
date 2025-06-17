@@ -347,8 +347,8 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         return this.requiresPrecisePosition;
     }
 
-    public void setRequiresPrecisePosition(boolean bl) {
-        this.requiresPrecisePosition = bl;
+    public void setRequiresPrecisePosition(boolean requiresPercisePosition) {
+        this.requiresPrecisePosition = requiresPercisePosition;
     }
 
     @Override
@@ -1157,10 +1157,9 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
             LongSet longSet = this.visitedBlocks;
 
             for (Entity.Movement movement : movements) {
-                if (movement.axisIndependant) {
-                    Vec3 vec3 = movement.from;
-                    Vec3 vec32 = movement.to().subtract(movement.from());
-
+                Vec3 vec3 = movement.from;
+                Vec3 vec32 = movement.to().subtract(movement.from());
+                if (movement.axisIndependant && vec32.lengthSqr() > 0.0) {
                     for (Direction.Axis axis : axisStepOrder(vec32)) {
                         double d = vec32.get(axis);
                         if (d != 0.0) {
@@ -1178,52 +1177,52 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         }
     }
 
-    private void checkInsideBlocks(Vec3 vec3, Vec3 vec32, InsideBlockEffectApplier.StepBasedCollector stepBasedCollector, LongSet longSet) {
-        AABB aABB = this.makeBoundingBox(vec32).deflate(1.0E-5F);
-        BlockGetter.forEachBlockIntersectedBetween(vec3, vec32, aABB, (blockPos, i) -> {
+    private void checkInsideBlocks(Vec3 from, Vec3 to, InsideBlockEffectApplier.StepBasedCollector stepBasedCollector, LongSet visited) {
+        AABB aABB = this.makeBoundingBox(to).deflate(1.0E-5F);
+        BlockGetter.forEachBlockIntersectedBetween(from, to, aABB, (pos, index) -> {
             if (!this.isAlive()) {
                 return false;
             }
 
-            BlockState blockState = this.level().getBlockState(blockPos);
+            BlockState blockState = this.level().getBlockState(pos);
             if (blockState.isAir()) {
-                this.debugBlockIntersection(blockPos, false, false);
+                this.debugBlockIntersection(pos, false, false);
                 return true;
             }
 
-            if (!longSet.add(blockPos.asLong())) {
+            if (!visited.add(pos.asLong())) {
                 return true;
             }
 
-            VoxelShape voxelShape = blockState.getEntityInsideCollisionShape(this.level(), blockPos, this);
-            boolean bl = voxelShape == Shapes.block() || this.collidedWithShapeMovingFrom(vec3, vec32, voxelShape.move(new Vec3(blockPos)).toAabbs());
+            VoxelShape voxelShape = blockState.getEntityInsideCollisionShape(this.level(), pos, this);
+            boolean bl = voxelShape == Shapes.block() || this.collidedWithShapeMovingFrom(from, to, voxelShape.move(new Vec3(pos)).toAabbs());
             if (bl) {
                 try {
-                    stepBasedCollector.advanceStep(i);
-                    blockState.entityInside(this.level(), blockPos, this, stepBasedCollector);
+                    stepBasedCollector.advanceStep(index);
+                    blockState.entityInside(this.level(), pos, this, stepBasedCollector);
                     this.onInsideBlock(blockState);
                 } catch (Throwable throwable) {
                     CrashReport crashReport = CrashReport.forThrowable(throwable, "Colliding entity with block");
                     CrashReportCategory crashReportCategory = crashReport.addCategory("Block being collided with");
-                    CrashReportCategory.populateBlockDetails(crashReportCategory, this.level(), blockPos, blockState);
+                    CrashReportCategory.populateBlockDetails(crashReportCategory, this.level(), pos, blockState);
                     CrashReportCategory crashReportCategory2 = crashReport.addCategory("Entity being checked for collision");
                     this.fillCrashReportCategory(crashReportCategory2);
                     throw new ReportedException(crashReport);
                 }
             }
 
-            boolean bl2 = this.collidedWithFluid(blockState.getFluidState(), blockPos, vec3, vec32);
+            boolean bl2 = this.collidedWithFluid(blockState.getFluidState(), pos, from, to);
             if (bl2) {
-                stepBasedCollector.advanceStep(i);
-                blockState.getFluidState().entityInside(this.level(), blockPos, this, stepBasedCollector);
+                stepBasedCollector.advanceStep(index);
+                blockState.getFluidState().entityInside(this.level(), pos, this, stepBasedCollector);
             }
 
-            this.debugBlockIntersection(blockPos, bl, bl2);
+            this.debugBlockIntersection(pos, bl, bl2);
             return true;
         });
     }
 
-    private void debugBlockIntersection(BlockPos blockPos, boolean bl, boolean bl2) {
+    private void debugBlockIntersection(BlockPos pos, boolean isBlock, boolean isFluid) {
     }
 
     public boolean collidedWithFluid(FluidState fluid, BlockPos pos, Vec3 from, Vec3 to) {
@@ -1934,7 +1933,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         return distance < d * d;
     }
 
-    public boolean saveAsPassenger(ValueOutput valueOutput) {
+    public boolean saveAsPassenger(ValueOutput output) {
         if (this.removalReason != null && !this.removalReason.shouldSave()) {
             return false;
         }
@@ -1944,79 +1943,79 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
             return false;
         }
 
-        valueOutput.putString("id", string);
-        this.saveWithoutId(valueOutput);
+        output.putString("id", string);
+        this.saveWithoutId(output);
         return true;
     }
 
-    public boolean save(ValueOutput valueOutput) {
-        return this.isPassenger() ? false : this.saveAsPassenger(valueOutput);
+    public boolean save(ValueOutput output) {
+        return this.isPassenger() ? false : this.saveAsPassenger(output);
     }
 
-    public void saveWithoutId(ValueOutput valueOutput) {
+    public void saveWithoutId(ValueOutput output) {
         try {
             if (this.vehicle != null) {
-                valueOutput.store("Pos", Vec3.CODEC, new Vec3(this.vehicle.getX(), this.getY(), this.vehicle.getZ()));
+                output.store("Pos", Vec3.CODEC, new Vec3(this.vehicle.getX(), this.getY(), this.vehicle.getZ()));
             } else {
-                valueOutput.store("Pos", Vec3.CODEC, this.position());
+                output.store("Pos", Vec3.CODEC, this.position());
             }
 
-            valueOutput.store("Motion", Vec3.CODEC, this.getDeltaMovement());
-            valueOutput.store("Rotation", Vec2.CODEC, new Vec2(this.getYRot(), this.getXRot()));
-            valueOutput.putDouble("fall_distance", this.fallDistance);
-            valueOutput.putShort("Fire", (short)this.remainingFireTicks);
-            valueOutput.putShort("Air", (short)this.getAirSupply());
-            valueOutput.putBoolean("OnGround", this.onGround());
-            valueOutput.putBoolean("Invulnerable", this.invulnerable);
-            valueOutput.putInt("PortalCooldown", this.portalCooldown);
-            valueOutput.store("UUID", UUIDUtil.CODEC, this.getUUID());
-            valueOutput.storeNullable("CustomName", ComponentSerialization.CODEC, this.getCustomName());
+            output.store("Motion", Vec3.CODEC, this.getDeltaMovement());
+            output.store("Rotation", Vec2.CODEC, new Vec2(this.getYRot(), this.getXRot()));
+            output.putDouble("fall_distance", this.fallDistance);
+            output.putShort("Fire", (short)this.remainingFireTicks);
+            output.putShort("Air", (short)this.getAirSupply());
+            output.putBoolean("OnGround", this.onGround());
+            output.putBoolean("Invulnerable", this.invulnerable);
+            output.putInt("PortalCooldown", this.portalCooldown);
+            output.store("UUID", UUIDUtil.CODEC, this.getUUID());
+            output.storeNullable("CustomName", ComponentSerialization.CODEC, this.getCustomName());
             if (this.isCustomNameVisible()) {
-                valueOutput.putBoolean("CustomNameVisible", this.isCustomNameVisible());
+                output.putBoolean("CustomNameVisible", this.isCustomNameVisible());
             }
 
             if (this.isSilent()) {
-                valueOutput.putBoolean("Silent", this.isSilent());
+                output.putBoolean("Silent", this.isSilent());
             }
 
             if (this.isNoGravity()) {
-                valueOutput.putBoolean("NoGravity", this.isNoGravity());
+                output.putBoolean("NoGravity", this.isNoGravity());
             }
 
             if (this.hasGlowingTag) {
-                valueOutput.putBoolean("Glowing", true);
+                output.putBoolean("Glowing", true);
             }
 
             int i = this.getTicksFrozen();
             if (i > 0) {
-                valueOutput.putInt("TicksFrozen", this.getTicksFrozen());
+                output.putInt("TicksFrozen", this.getTicksFrozen());
             }
 
             if (this.hasVisualFire) {
-                valueOutput.putBoolean("HasVisualFire", this.hasVisualFire);
+                output.putBoolean("HasVisualFire", this.hasVisualFire);
             }
 
             if (!this.tags.isEmpty()) {
-                valueOutput.store("Tags", TAG_LIST_CODEC, List.copyOf(this.tags));
+                output.store("Tags", TAG_LIST_CODEC, List.copyOf(this.tags));
             }
 
             if (!this.customData.isEmpty()) {
-                valueOutput.store("data", CustomData.CODEC, this.customData);
+                output.store("data", CustomData.CODEC, this.customData);
             }
 
-            this.addAdditionalSaveData(valueOutput);
+            this.addAdditionalSaveData(output);
             if (this.isVehicle()) {
-                ValueOutput.ValueOutputList valueOutputList = valueOutput.childrenList("Passengers");
+                ValueOutput.ValueOutputList valueOutputList = output.childrenList("Passengers");
 
                 for (Entity entity : this.getPassengers()) {
-                    ValueOutput valueOutput2 = valueOutputList.addChild();
-                    if (!entity.saveAsPassenger(valueOutput2)) {
+                    ValueOutput valueOutput = valueOutputList.addChild();
+                    if (!entity.saveAsPassenger(valueOutput)) {
                         valueOutputList.discardLast();
                     }
                 }
 
                 if (valueOutputList.isEmpty()) {
-                    valueOutput.discard("Passengers");
+                    output.discard("Passengers");
                 }
             }
         } catch (Throwable throwable) {
@@ -2027,11 +2026,11 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         }
     }
 
-    public void load(ValueInput valueInput) {
+    public void load(ValueInput input) {
         try {
-            Vec3 vec3 = valueInput.read("Pos", Vec3.CODEC).orElse(Vec3.ZERO);
-            Vec3 vec32 = valueInput.read("Motion", Vec3.CODEC).orElse(Vec3.ZERO);
-            Vec2 vec2 = valueInput.read("Rotation", Vec2.CODEC).orElse(Vec2.ZERO);
+            Vec3 vec3 = input.read("Pos", Vec3.CODEC).orElse(Vec3.ZERO);
+            Vec3 vec32 = input.read("Motion", Vec3.CODEC).orElse(Vec3.ZERO);
+            Vec2 vec2 = input.read("Rotation", Vec2.CODEC).orElse(Vec2.ZERO);
             this.setDeltaMovement(Math.abs(vec32.x) > 10.0 ? 0.0 : vec32.x, Math.abs(vec32.y) > 10.0 ? 0.0 : vec32.y, Math.abs(vec32.z) > 10.0 ? 0.0 : vec32.z);
             this.hasImpulse = true;
             double d = 3.0000512E7;
@@ -2041,13 +2040,13 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
             this.setOldPosAndRot();
             this.setYHeadRot(this.getYRot());
             this.setYBodyRot(this.getYRot());
-            this.fallDistance = valueInput.getDoubleOr("fall_distance", 0.0);
-            this.remainingFireTicks = valueInput.getShortOr("Fire", (short)0);
-            this.setAirSupply(valueInput.getIntOr("Air", this.getMaxAirSupply()));
-            this.onGround = valueInput.getBooleanOr("OnGround", false);
-            this.invulnerable = valueInput.getBooleanOr("Invulnerable", false);
-            this.portalCooldown = valueInput.getIntOr("PortalCooldown", 0);
-            valueInput.read("UUID", UUIDUtil.CODEC).ifPresent(uuid -> {
+            this.fallDistance = input.getDoubleOr("fall_distance", 0.0);
+            this.remainingFireTicks = input.getShortOr("Fire", (short)0);
+            this.setAirSupply(input.getIntOr("Air", this.getMaxAirSupply()));
+            this.onGround = input.getBooleanOr("OnGround", false);
+            this.invulnerable = input.getBooleanOr("Invulnerable", false);
+            this.portalCooldown = input.getIntOr("PortalCooldown", 0);
+            input.read("UUID", UUIDUtil.CODEC).ifPresent(uuid -> {
                 this.uuid = uuid;
                 this.stringUUID = this.uuid.toString();
             });
@@ -2058,17 +2057,17 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
             if (Double.isFinite(this.getYRot()) && Double.isFinite(this.getXRot())) {
                 this.reapplyPosition();
                 this.setRot(this.getYRot(), this.getXRot());
-                this.setCustomName(valueInput.read("CustomName", ComponentSerialization.CODEC).orElse(null));
-                this.setCustomNameVisible(valueInput.getBooleanOr("CustomNameVisible", false));
-                this.setSilent(valueInput.getBooleanOr("Silent", false));
-                this.setNoGravity(valueInput.getBooleanOr("NoGravity", false));
-                this.setGlowingTag(valueInput.getBooleanOr("Glowing", false));
-                this.setTicksFrozen(valueInput.getIntOr("TicksFrozen", 0));
-                this.hasVisualFire = valueInput.getBooleanOr("HasVisualFire", false);
-                this.customData = valueInput.read("data", CustomData.CODEC).orElse(CustomData.EMPTY);
+                this.setCustomName(input.read("CustomName", ComponentSerialization.CODEC).orElse(null));
+                this.setCustomNameVisible(input.getBooleanOr("CustomNameVisible", false));
+                this.setSilent(input.getBooleanOr("Silent", false));
+                this.setNoGravity(input.getBooleanOr("NoGravity", false));
+                this.setGlowingTag(input.getBooleanOr("Glowing", false));
+                this.setTicksFrozen(input.getIntOr("TicksFrozen", 0));
+                this.hasVisualFire = input.getBooleanOr("HasVisualFire", false);
+                this.customData = input.read("data", CustomData.CODEC).orElse(CustomData.EMPTY);
                 this.tags.clear();
-                valueInput.read("Tags", TAG_LIST_CODEC).ifPresent(this.tags::addAll);
-                this.readAdditionalSaveData(valueInput);
+                input.read("Tags", TAG_LIST_CODEC).ifPresent(this.tags::addAll);
+                this.readAdditionalSaveData(input);
                 if (this.repositionEntityAfterLoad()) {
                     this.reapplyPosition();
                 }
@@ -2097,9 +2096,9 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         return entityType.canSerialize() && resourceLocation != null ? resourceLocation.toString() : null;
     }
 
-    protected abstract void readAdditionalSaveData(ValueInput valueInput);
+    protected abstract void readAdditionalSaveData(ValueInput input);
 
-    protected abstract void addAdditionalSaveData(ValueOutput valueOutput);
+    protected abstract void addAdditionalSaveData(ValueOutput output);
 
     @Nullable
     public ItemEntity spawnAtLocation(ServerLevel level, ItemLike item) {
@@ -2117,14 +2116,14 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
     }
 
     @Nullable
-    public ItemEntity spawnAtLocation(ServerLevel serverLevel, ItemStack itemStack, Vec3 vec3) {
-        if (itemStack.isEmpty()) {
+    public ItemEntity spawnAtLocation(ServerLevel level, ItemStack stack, Vec3 offset) {
+        if (stack.isEmpty()) {
             return null;
         }
 
-        ItemEntity itemEntity = new ItemEntity(serverLevel, this.getX() + vec3.x, this.getY() + vec3.y, this.getZ() + vec3.z, itemStack);
+        ItemEntity itemEntity = new ItemEntity(level, this.getX() + offset.x, this.getY() + offset.y, this.getZ() + offset.z, stack);
         itemEntity.setDefaultPickUpDelay();
-        serverLevel.addFreshEntity(itemEntity);
+        level.addFreshEntity(itemEntity);
         return itemEntity;
     }
 
@@ -2263,20 +2262,21 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         }
     }
 
-    private boolean attemptToShearEquipment(Player player, InteractionHand interactionHand, ItemStack itemStack, Mob mob) {
+    private boolean attemptToShearEquipment(Player player, InteractionHand hand, ItemStack stack, Mob mob) {
         for (EquipmentSlot equipmentSlot : EquipmentSlot.VALUES) {
-            ItemStack itemStack2 = mob.getItemBySlot(equipmentSlot);
-            Equippable equippable = itemStack2.get(DataComponents.EQUIPPABLE);
+            ItemStack itemStack = mob.getItemBySlot(equipmentSlot);
+            Equippable equippable = itemStack.get(DataComponents.EQUIPPABLE);
             if (equippable != null
                 && equippable.canBeSheared()
-                && (!EnchantmentHelper.has(itemStack2, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE) || player.isCreative())) {
-                itemStack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(interactionHand));
+                && (!EnchantmentHelper.has(itemStack, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE) || player.isCreative())) {
+                stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
                 Vec3 vec3 = this.dimensions.attachments().getAverage(EntityAttachment.PASSENGER);
                 mob.setItemSlotAndDropWhenKilled(equipmentSlot, ItemStack.EMPTY);
                 this.gameEvent(GameEvent.SHEAR, player);
                 this.playSound(equippable.shearingSound().value());
                 if (this.level() instanceof ServerLevel serverLevel) {
-                    this.spawnAtLocation(serverLevel, itemStack2, vec3);
+                    this.spawnAtLocation(serverLevel, itemStack, vec3);
+                    CriteriaTriggers.PLAYER_SHEARED_EQUIPMENT.trigger((ServerPlayer)player, itemStack, mob);
                 }
 
                 return true;
@@ -3059,7 +3059,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         return this;
     }
 
-    private Entity teleportCrossDimension(ServerLevel serverLevel, ServerLevel serverLevel2, TeleportTransition teleportTransition) {
+    private Entity teleportCrossDimension(ServerLevel oldLevel, ServerLevel newLevel, TeleportTransition teleportTransition) {
         List<Entity> list = this.getPassengers();
         List<Entity> list2 = new ArrayList<>(list.size());
         this.ejectPassengers();
@@ -3073,7 +3073,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
 
         ProfilerFiller profilerFiller = Profiler.get();
         profilerFiller.push("teleportCrossDimension");
-        Entity entity3 = this.getType().create(serverLevel2, EntitySpawnReason.DIMENSION_TRAVEL);
+        Entity entity3 = this.getType().create(newLevel, EntitySpawnReason.DIMENSION_TRAVEL);
         if (entity3 == null) {
             profilerFiller.pop();
             return null;
@@ -3082,21 +3082,21 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         entity3.restoreFrom(this);
         this.removeAfterChangingDimensions();
         entity3.teleportSetPosition(PositionMoveRotation.of(teleportTransition), teleportTransition.relatives());
-        serverLevel2.addDuringTeleport(entity3);
+        newLevel.addDuringTeleport(entity3);
 
         for (Entity entity4 : list2) {
             entity4.startRiding(entity3, true);
         }
 
-        serverLevel2.resetEmptyTime();
+        newLevel.resetEmptyTime();
         teleportTransition.postTeleportTransition().onTransition(entity3);
-        this.teleportSpectators(teleportTransition, serverLevel);
+        this.teleportSpectators(teleportTransition, oldLevel);
         profilerFiller.pop();
         return entity3;
     }
 
-    protected void teleportSpectators(TeleportTransition teleportTransition, ServerLevel serverLevel) {
-        for (ServerPlayer serverPlayer : List.copyOf(serverLevel.players())) {
+    protected void teleportSpectators(TeleportTransition teleportTransition, ServerLevel oldLevel) {
+        for (ServerPlayer serverPlayer : List.copyOf(oldLevel.players())) {
             if (serverPlayer.getCamera() == this) {
                 serverPlayer.teleport(teleportTransition);
                 serverPlayer.setCamera(null);
@@ -3891,7 +3891,7 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
             }
 
             this.levelCallback.onMove();
-            if (!this.firstTick && this.level instanceof ServerLevel serverLevel) {
+            if (!this.firstTick && this.level instanceof ServerLevel serverLevel && !this.isRemoved()) {
                 if (this instanceof WaypointTransmitter waypointTransmitter && waypointTransmitter.isTransmittingWaypoint()) {
                     serverLevel.getWaypointManager().updateWaypoint(waypointTransmitter);
                 }
@@ -3917,10 +3917,10 @@ public abstract class Entity implements SyncedDataHolder, Nameable, EntityAccess
         return false;
     }
 
-    public void notifyLeashHolder(Leashable leashable) {
+    public void notifyLeashHolder(Leashable leashHolder) {
     }
 
-    public void notifyLeasheeRemoved(Leashable leashable) {
+    public void notifyLeasheeRemoved(Leashable leashHolder) {
     }
 
     public Vec3 getRopeHoldPosition(float partialTicks) {

@@ -80,6 +80,9 @@ public class LoomMenu extends AbstractContainerMenu {
             }
         });
         this.resultSlot = this.addSlot(new Slot(this.outputContainer, 0, 143, 57) {
+            /**
+             * Check if the stack is allowed to be placed in this slot, used for armor slots as well as furnace fuel.
+             */
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return false;

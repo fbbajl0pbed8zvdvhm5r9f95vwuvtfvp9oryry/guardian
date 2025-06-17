@@ -41,6 +41,9 @@ public class IdMapper<T> implements IdMap<T> {
         this.addMapping(key, this.nextId);
     }
 
+    /**
+     * @return the integer ID used to identify the given object
+     */
     @Override
     public int getId(T value) {
         return this.tToId.getInt(value);

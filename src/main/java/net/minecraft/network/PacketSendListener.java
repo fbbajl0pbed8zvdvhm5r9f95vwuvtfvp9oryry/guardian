@@ -9,19 +9,19 @@ import org.slf4j.Logger;
 public class PacketSendListener {
     private static final Logger LOGGER = LogUtils.getLogger();
 
-    public static ChannelFutureListener thenRun(Runnable runnable) {
+    public static ChannelFutureListener thenRun(Runnable action) {
         return channelFuture -> {
-            runnable.run();
+            action.run();
             if (!channelFuture.isSuccess()) {
                 channelFuture.channel().pipeline().fireExceptionCaught(channelFuture.cause());
             }
         };
     }
 
-    public static ChannelFutureListener exceptionallySend(Supplier<Packet<?>> supplier) {
+    public static ChannelFutureListener exceptionallySend(Supplier<Packet<?>> packetSupplier) {
         return channelFuture -> {
             if (!channelFuture.isSuccess()) {
-                Packet<?> packet = supplier.get();
+                Packet<?> packet = packetSupplier.get();
                 if (packet != null) {
                     LOGGER.warn("Failed to deliver packet, sending fallback {}", packet.type(), channelFuture.cause());
                     channelFuture.channel().writeAndFlush(packet, channelFuture.channel().voidPromise());

@@ -223,12 +223,10 @@ public class GameRules {
         "tntExplodes", GameRules.Category.MISC, GameRules.BooleanValue.create(true)
     );
     public static final GameRules.Key<GameRules.BooleanValue> RULE_LOCATOR_BAR = register(
-        "locatorBar",
-        GameRules.Category.PLAYER,
-        GameRules.BooleanValue.create(true, (minecraftServer, booleanValue) -> minecraftServer.getAllLevels().forEach(serverLevel -> {
-            ServerWaypointManager serverWaypointManager = serverLevel.getWaypointManager();
-            if (booleanValue.get()) {
-                serverLevel.players().forEach(serverWaypointManager::updatePlayer);
+        "locatorBar", GameRules.Category.PLAYER, GameRules.BooleanValue.create(true, (server, value) -> server.getAllLevels().forEach(level -> {
+            ServerWaypointManager serverWaypointManager = level.getWaypointManager();
+            if (value.get()) {
+                level.players().forEach(serverWaypointManager::updatePlayer);
             } else {
                 serverWaypointManager.breakAllConnections();
             }
@@ -353,15 +351,15 @@ public class GameRules {
         private boolean value;
 
         private static GameRules.Type<GameRules.BooleanValue> create(
-            boolean bl, BiConsumer<MinecraftServer, GameRules.BooleanValue> biConsumer, FeatureFlagSet featureFlagSet
+            boolean defaultValue, BiConsumer<MinecraftServer, GameRules.BooleanValue> changeListener, FeatureFlagSet requiredFeatures
         ) {
             return new GameRules.Type<>(
                 BoolArgumentType::bool,
-                type -> new GameRules.BooleanValue(type, bl),
-                biConsumer,
+                type -> new GameRules.BooleanValue(type, defaultValue),
+                changeListener,
                 GameRules.GameRuleTypeVisitor::visitBoolean,
                 GameRules.BooleanValue.class,
-                featureFlagSet
+                requiredFeatures
             );
         }
 

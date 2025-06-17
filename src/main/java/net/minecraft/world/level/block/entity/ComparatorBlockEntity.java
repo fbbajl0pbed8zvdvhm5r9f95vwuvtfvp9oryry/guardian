@@ -14,15 +14,15 @@ public class ComparatorBlockEntity extends BlockEntity {
     }
 
     @Override
-    protected void saveAdditional(ValueOutput valueOutput) {
-        super.saveAdditional(valueOutput);
-        valueOutput.putInt("OutputSignal", this.output);
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.putInt("OutputSignal", this.output);
     }
 
     @Override
-    protected void loadAdditional(ValueInput valueInput) {
-        super.loadAdditional(valueInput);
-        this.output = valueInput.getIntOr("OutputSignal", 0);
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        this.output = input.getIntOr("OutputSignal", 0);
     }
 
     public int getOutputSignal() {

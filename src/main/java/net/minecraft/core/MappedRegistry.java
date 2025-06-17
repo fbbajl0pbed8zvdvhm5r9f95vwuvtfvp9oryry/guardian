@@ -119,6 +119,9 @@ public class MappedRegistry<T> implements WritableRegistry<T> {
         return reference;
     }
 
+    /**
+     * @return the name used to identify the given object within this registry or {@code null} if the object is not within this registry
+     */
     @Nullable
     @Override
     public ResourceLocation getKey(T value) {
@@ -131,6 +134,9 @@ public class MappedRegistry<T> implements WritableRegistry<T> {
         return Optional.ofNullable(this.byValue.get(value)).map(Holder.Reference::key);
     }
 
+    /**
+     * @return the integer ID used to identify the given object
+     */
     @Override
     public int getId(@Nullable T value) {
         return this.toId.getInt(value);
@@ -217,6 +223,9 @@ public class MappedRegistry<T> implements WritableRegistry<T> {
         return holder != null ? holder.value() : null;
     }
 
+    /**
+     * @return all keys in this registry
+     */
     @Override
     public Set<ResourceLocation> keySet() {
         return Collections.unmodifiableSet(this.byLocation.keySet());

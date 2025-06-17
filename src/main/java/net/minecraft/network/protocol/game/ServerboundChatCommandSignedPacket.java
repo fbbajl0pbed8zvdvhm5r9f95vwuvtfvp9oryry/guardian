@@ -32,8 +32,11 @@ public record ServerboundChatCommandSignedPacket(
         return GamePacketTypes.SERVERBOUND_CHAT_COMMAND_SIGNED;
     }
 
-    public void handle(ServerGamePacketListener serverGamePacketListener) {
-        serverGamePacketListener.handleSignedChatCommand(this);
+    /**
+     * Passes this Packet on to the PacketListener for processing.
+     */
+    public void handle(ServerGamePacketListener handler) {
+        handler.handleSignedChatCommand(this);
     }
 }
 

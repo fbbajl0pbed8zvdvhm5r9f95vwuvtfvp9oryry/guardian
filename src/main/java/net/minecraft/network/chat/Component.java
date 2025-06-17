@@ -31,6 +31,9 @@ public interface Component extends Message, FormattedText {
 
     ComponentContents getContents();
 
+    /**
+     * Get the plain text of this FormattedText, without any styling or formatting codes.
+     */
     @Override
     default String getString() {
         return FormattedText.super.getString();
@@ -197,8 +200,8 @@ public interface Component extends Message, FormattedText {
         return MutableComponent.create(new ScoreContents(Either.right(name), objective));
     }
 
-    static MutableComponent selector(SelectorPattern selectorPattern, Optional<Component> seperator) {
-        return MutableComponent.create(new SelectorContents(selectorPattern, seperator));
+    static MutableComponent selector(SelectorPattern selectorPattern, Optional<Component> separator) {
+        return MutableComponent.create(new SelectorContents(selectorPattern, separator));
     }
 
     static Component translationArg(Date date) {

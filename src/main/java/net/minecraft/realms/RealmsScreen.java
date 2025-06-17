@@ -30,8 +30,8 @@ public abstract class RealmsScreen extends Screen {
     protected static final int LOGO_TEXTURE_HEIGHT = 64;
     private final List<RealmsLabel> labels = Lists.newArrayList();
 
-    public RealmsScreen(Component component) {
-        super(component);
+    public RealmsScreen(Component title) {
+        super(title);
     }
 
     protected static int row(int position) {

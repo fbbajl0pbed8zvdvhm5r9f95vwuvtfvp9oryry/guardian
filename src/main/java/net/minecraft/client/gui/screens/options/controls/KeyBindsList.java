@@ -85,12 +85,22 @@ public class KeyBindsList extends ContainerObjectSelectionList<KeyBindsList.Entr
             guiGraphics.drawString(KeyBindsList.this.minecraft.font, this.name, KeyBindsList.this.width / 2 - this.width / 2, top + height - 9 - 1, -1);
         }
 
+        /**
+         * Retrieves the next focus path based on the given focus navigation event.
+         * <p>
+         * @return the next focus path as a ComponentPath, or {@code null} if there is no next focus path.
+         * 
+         * @param event the focus navigation event.
+         */
         @Nullable
         @Override
         public ComponentPath nextFocusPath(FocusNavigationEvent event) {
             return null;
         }
 
+        /**
+         * {@return a List containing all GUI element children of this GUI element}
+         */
         @Override
         public List<? extends GuiEventListener> children() {
             return Collections.emptyList();
@@ -171,6 +181,9 @@ public class KeyBindsList extends ContainerObjectSelectionList<KeyBindsList.Entr
             }
         }
 
+        /**
+         * {@return a List containing all GUI element children of this GUI element}
+         */
         @Override
         public List<? extends GuiEventListener> children() {
             return ImmutableList.of(this.changeButton, this.resetButton);

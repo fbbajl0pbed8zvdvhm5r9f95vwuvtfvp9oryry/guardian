@@ -136,19 +136,22 @@ public class Axolotl extends Animal implements Bucketable {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
-        valueOutput.store("Variant", Axolotl.Variant.LEGACY_CODEC, this.getVariant());
-        valueOutput.putBoolean("FromBucket", this.fromBucket());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.store("Variant", Axolotl.Variant.LEGACY_CODEC, this.getVariant());
+        output.putBoolean("FromBucket", this.fromBucket());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        this.setVariant(valueInput.read("Variant", Axolotl.Variant.LEGACY_CODEC).orElse(Axolotl.Variant.DEFAULT));
-        this.setFromBucket(valueInput.getBooleanOr("FromBucket", false));
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.setVariant(input.read("Variant", Axolotl.Variant.LEGACY_CODEC).orElse(Axolotl.Variant.DEFAULT));
+        this.setFromBucket(input.getBooleanOr("FromBucket", false));
     }
 
+    /**
+     * Plays living's sound at its position
+     */
     @Override
     public void playAmbientSound() {
         if (!this.isPlayingDead()) {
@@ -184,6 +187,9 @@ public class Axolotl extends Animal implements Bucketable {
         return super.finalizeSpawn(level, difficulty, spawnReason, spawnGroupData);
     }
 
+    /**
+     * Gets called every tick from main Entity class
+     */
     @Override
     public void baseTick() {
         int i = this.getAirSupply();
@@ -319,6 +325,9 @@ public class Axolotl extends Animal implements Bucketable {
         return axolotl;
     }
 
+    /**
+     * Checks if the parameter is an item which this animal can be fed to breed it (wheat, carrots or seeds depending on the animal type)
+     */
     @Override
     public boolean isFood(ItemStack stack) {
         return stack.is(ItemTags.AXOLOTL_FOOD);
@@ -378,6 +387,9 @@ public class Axolotl extends Animal implements Bucketable {
         return super.hurtServer(level, damageSource, amount);
     }
 
+    /**
+     * The speed it takes to move the entity's head rotation through the faceEntity method.
+     */
     @Override
     public int getMaxHeadXRot() {
         return 1;
@@ -537,6 +549,9 @@ public class Axolotl extends Animal implements Bucketable {
         return !this.fromBucket() && !this.hasCustomName();
     }
 
+    /**
+     * Gets the active target the Goal system uses for tracking
+     */
     @Nullable
     @Override
     public LivingEntity getTarget() {
@@ -574,6 +589,9 @@ public class Axolotl extends Animal implements Bucketable {
             super(axolotl, maxYRotFromCenter);
         }
 
+        /**
+         * Updates look
+         */
         @Override
         public void tick() {
             if (!Axolotl.this.isPlayingDead()) {

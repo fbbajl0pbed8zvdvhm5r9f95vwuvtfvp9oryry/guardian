@@ -63,6 +63,14 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
         this.width = width;
     }
 
+    /**
+     * Checks if the given mouse coordinates are over the GUI element.
+     * <p>
+     * @return {@code true} if the mouse is over the GUI element, {@code false} otherwise.
+     * 
+     * @param mouseX the X coordinate of the mouse.
+     * @param mouseY the Y coordinate of the mouse.
+     */
     @Override
     public boolean isMouseOver(double mouseX, double mouseY) {
         return mouseX >= this.layout.getX()
@@ -73,6 +81,8 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
 
     /**
      * Sets the focus state of the GUI element.
+     * 
+     * @param focused {@code true} to apply focus, {@code false} to remove focus
      */
     @Override
     public void setFocused(boolean focused) {
@@ -84,6 +94,8 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
 
     /**
      * Sets the focus state of the GUI element.
+     * 
+     * @param listener the focused GUI element.
      */
     @Override
     public void setFocused(@Nullable GuiEventListener listener) {
@@ -97,6 +109,8 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
      * Retrieves the next focus path based on the given focus navigation event.
      * <p>
      * @return the next focus path as a ComponentPath, or {@code null} if there is no next focus path.
+     * 
+     * @param event the focus navigation event.
      */
     @Nullable
     @Override
@@ -133,6 +147,8 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
 
     /**
      * Updates the narration output with the current narration information.
+     * 
+     * @param narrationElementOutput the output to update with narration information.
      */
     @Override
     public void updateNarration(NarrationElementOutput narrationElementOutput) {
@@ -167,6 +183,11 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
 
     /**
      * Renders the graphical user interface (GUI) element.
+     * 
+     * @param guiGraphics the GuiGraphics object used for rendering.
+     * @param mouseX the x-coordinate of the mouse cursor.
+     * @param mouseY the y-coordinate of the mouse cursor.
+     * @param partialTick the partial tick time.
      */
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
@@ -230,15 +251,15 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
         }
     }
 
-    public void setTabActiveState(int i, boolean bl) {
-        if (i >= 0 && i < this.tabButtons.size()) {
-            this.tabButtons.get(i).active = bl;
+    public void setTabActiveState(int index, boolean active) {
+        if (index >= 0 && index < this.tabButtons.size()) {
+            this.tabButtons.get(index).active = active;
         }
     }
 
-    public void setTabTooltip(int i, @Nullable Tooltip tooltip) {
-        if (i >= 0 && i < this.tabButtons.size()) {
-            this.tabButtons.get(i).setTooltip(tooltip);
+    public void setTabTooltip(int index, @Nullable Tooltip tooltip) {
+        if (index >= 0 && index < this.tabButtons.size()) {
+            this.tabButtons.get(index).setTooltip(tooltip);
         }
     }
 
@@ -272,13 +293,13 @@ public class TabNavigationBar extends AbstractContainerEventHandler implements R
         return this.getNextTabIndex(this.currentTabIndex(), keycode);
     }
 
-    private int getNextTabIndex(int i, int j) {
-        if (j >= 49 && j <= 57) {
-            return j - 49;
-        } else if (j == 258 && i != -1) {
-            int k = Screen.hasShiftDown() ? i - 1 : i + 1;
-            int l = Math.floorMod(k, this.tabs.size());
-            return this.tabButtons.get(l).active ? l : this.getNextTabIndex(l, j);
+    private int getNextTabIndex(int currentTabIndex, int keyCode) {
+        if (keyCode >= 49 && keyCode <= 57) {
+            return keyCode - 49;
+        } else if (keyCode == 258 && currentTabIndex != -1) {
+            int i = Screen.hasShiftDown() ? currentTabIndex - 1 : currentTabIndex + 1;
+            int j = Math.floorMod(i, this.tabs.size());
+            return this.tabButtons.get(j).active ? j : this.getNextTabIndex(j, keyCode);
         } else {
             return -1;
         }

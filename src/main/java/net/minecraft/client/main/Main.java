@@ -252,21 +252,21 @@ public class Main {
     }
 
     private static GameConfig.QuickPlayVariant getQuickPlayVariant(
-        OptionSet optionSet, OptionSpec<String> optionSpec, OptionSpec<String> optionSpec2, OptionSpec<String> optionSpec3
+        OptionSet options, OptionSpec<String> singleplayer, OptionSpec<String> multiplayer, OptionSpec<String> realms
     ) {
-        long l = Stream.of(optionSpec, optionSpec2, optionSpec3).filter(optionSet::has).count();
+        long l = Stream.of(singleplayer, multiplayer, realms).filter(options::has).count();
         if (l == 0L) {
             return GameConfig.QuickPlayVariant.DISABLED;
         } else if (l > 1L) {
             throw new IllegalArgumentException("Only one quick play option can be specified");
-        } else if (optionSet.has(optionSpec)) {
-            String string = unescapeJavaArgument(parseArgument(optionSet, optionSpec));
+        } else if (options.has(singleplayer)) {
+            String string = unescapeJavaArgument(parseArgument(options, singleplayer));
             return new GameConfig.QuickPlaySinglePlayerData(string);
-        } else if (optionSet.has(optionSpec2)) {
-            String string2 = unescapeJavaArgument(parseArgument(optionSet, optionSpec2));
+        } else if (options.has(multiplayer)) {
+            String string2 = unescapeJavaArgument(parseArgument(options, multiplayer));
             return Optionull.mapOrDefault(string2, GameConfig.QuickPlayMultiplayerData::new, GameConfig.QuickPlayVariant.DISABLED);
-        } else if (optionSet.has(optionSpec3)) {
-            String string3 = unescapeJavaArgument(parseArgument(optionSet, optionSpec3));
+        } else if (options.has(realms)) {
+            String string3 = unescapeJavaArgument(parseArgument(options, realms));
             return Optionull.mapOrDefault(string3, GameConfig.QuickPlayRealmsData::new, GameConfig.QuickPlayVariant.DISABLED);
         } else {
             return GameConfig.QuickPlayVariant.DISABLED;

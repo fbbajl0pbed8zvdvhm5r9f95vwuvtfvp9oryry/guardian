@@ -193,8 +193,8 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
         this.soundEngine.queueTickingSound(tickableSound);
     }
 
-    public SoundEngine.PlayResult play(SoundInstance soundInstance) {
-        return this.soundEngine.play(soundInstance);
+    public SoundEngine.PlayResult play(SoundInstance sound) {
+        return this.soundEngine.play(sound);
     }
 
     /**
@@ -245,8 +245,14 @@ public class SoundManager extends SimplePreparableReloadListener<SoundManager.Pr
         this.soundEngine.resume();
     }
 
-    public void updateSourceVolume(SoundSource soundSource) {
-        this.soundEngine.updateCategoryVolume(soundSource);
+    /**
+     * Updates the volume of the specified sound source category.
+     * 
+     * @param category The sound source category
+     * @param volume The new volume
+     */
+    public void updateSourceVolume(SoundSource category, float volume) {
+        this.soundEngine.updateCategoryVolume(category, volume);
     }
 
     public void stop(SoundInstance sound) {

@@ -36,39 +36,39 @@ public class PostChain implements AutoCloseable {
     private final CachedOrthoProjectionMatrixBuffer projectionMatrixBuffer;
 
     private PostChain(
-        List<PostPass> list,
-        Map<ResourceLocation, PostChainConfig.InternalTarget> map,
-        Set<ResourceLocation> set,
-        CachedOrthoProjectionMatrixBuffer cachedOrthoProjectionMatrixBuffer
+        List<PostPass> passes,
+        Map<ResourceLocation, PostChainConfig.InternalTarget> internalTargets,
+        Set<ResourceLocation> externalTargets,
+        CachedOrthoProjectionMatrixBuffer projectionMatrixBuffer
     ) {
-        this.passes = list;
-        this.internalTargets = map;
-        this.externalTargets = set;
-        this.projectionMatrixBuffer = cachedOrthoProjectionMatrixBuffer;
+        this.passes = passes;
+        this.internalTargets = internalTargets;
+        this.externalTargets = externalTargets;
+        this.projectionMatrixBuffer = projectionMatrixBuffer;
     }
 
     public static PostChain load(
-        PostChainConfig postChainConfig,
+        PostChainConfig config,
         TextureManager textureManager,
-        Set<ResourceLocation> set,
-        ResourceLocation resourceLocation,
-        CachedOrthoProjectionMatrixBuffer cachedOrthoProjectionMatrixBuffer
+        Set<ResourceLocation> externalTargets,
+        ResourceLocation name,
+        CachedOrthoProjectionMatrixBuffer projectionMatrixBuffer
     ) throws ShaderManager.CompilationException {
-        Stream<ResourceLocation> stream = postChainConfig.passes().stream().flatMap(PostChainConfig.Pass::referencedTargets);
-        Set<ResourceLocation> set2 = stream.filter(location -> !postChainConfig.internalTargets().containsKey(location)).collect(Collectors.toSet());
-        Set<ResourceLocation> set3 = Sets.difference(set2, set);
-        if (!set3.isEmpty()) {
-            throw new ShaderManager.CompilationException("Referenced external targets are not available in this context: " + set3);
+        Stream<ResourceLocation> stream = config.passes().stream().flatMap(PostChainConfig.Pass::referencedTargets);
+        Set<ResourceLocation> set = stream.filter(location -> !config.internalTargets().containsKey(location)).collect(Collectors.toSet());
+        Set<ResourceLocation> set2 = Sets.difference(set, externalTargets);
+        if (!set2.isEmpty()) {
+            throw new ShaderManager.CompilationException("Referenced external targets are not available in this context: " + set2);
         }
 
         Builder<PostPass> builder = ImmutableList.builder();
 
-        for (int i = 0; i < postChainConfig.passes().size(); i++) {
-            PostChainConfig.Pass pass = postChainConfig.passes().get(i);
-            builder.add(createPass(textureManager, pass, resourceLocation.withSuffix("/" + i)));
+        for (int i = 0; i < config.passes().size(); i++) {
+            PostChainConfig.Pass pass = config.passes().get(i);
+            builder.add(createPass(textureManager, pass, name.withSuffix("/" + i)));
         }
 
-        return new PostChain(builder.build(), postChainConfig.internalTargets(), set2, cachedOrthoProjectionMatrixBuffer);
+        return new PostChain(builder.build(), config.internalTargets(), set, projectionMatrixBuffer);
     }
 
     private static PostPass createPass(TextureManager textureManager, PostChainConfig.Pass pass, ResourceLocation location) throws ShaderManager.CompilationException {
@@ -147,16 +147,16 @@ public class PostChain implements AutoCloseable {
         frameGraphBuilder.execute(graphicsResourceAllocator);
     }
 
-    private RenderTarget getOrCreatePersistentTarget(ResourceLocation resourceLocation, RenderTargetDescriptor renderTargetDescriptor) {
-        RenderTarget renderTarget = this.persistentTargets.get(resourceLocation);
-        if (renderTarget == null || renderTarget.width != renderTargetDescriptor.width() || renderTarget.height != renderTargetDescriptor.height()) {
+    private RenderTarget getOrCreatePersistentTarget(ResourceLocation name, RenderTargetDescriptor descriptor) {
+        RenderTarget renderTarget = this.persistentTargets.get(name);
+        if (renderTarget == null || renderTarget.width != descriptor.width() || renderTarget.height != descriptor.height()) {
             if (renderTarget != null) {
                 renderTarget.destroyBuffers();
             }
 
-            renderTarget = renderTargetDescriptor.allocate();
-            renderTargetDescriptor.prepare(renderTarget);
-            this.persistentTargets.put(resourceLocation, renderTarget);
+            renderTarget = descriptor.allocate();
+            descriptor.prepare(renderTarget);
+            this.persistentTargets.put(name, renderTarget);
         }
 
         return renderTarget;

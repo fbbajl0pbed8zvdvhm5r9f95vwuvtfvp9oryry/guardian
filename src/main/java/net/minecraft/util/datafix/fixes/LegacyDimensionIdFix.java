@@ -10,8 +10,8 @@ import com.mojang.datafixers.types.Type;
 import com.mojang.serialization.Dynamic;
 
 public class LegacyDimensionIdFix extends DataFix {
-    public LegacyDimensionIdFix(Schema schema) {
-        super(schema, false);
+    public LegacyDimensionIdFix(Schema outputSchema) {
+        super(outputSchema, false);
     }
 
     @Override
@@ -27,22 +27,22 @@ public class LegacyDimensionIdFix extends DataFix {
         return TypeRewriteRule.seq(typeRewriteRule, typeRewriteRule2);
     }
 
-    private <T> Dynamic<T> fixMap(Dynamic<T> dynamic) {
-        return dynamic.update("dimension", this::fixDimensionId);
+    private <T> Dynamic<T> fixMap(Dynamic<T> data) {
+        return data.update("dimension", this::fixDimensionId);
     }
 
-    private <T> Dynamic<T> fixPlayer(Dynamic<T> dynamic) {
-        return dynamic.update("Dimension", this::fixDimensionId);
+    private <T> Dynamic<T> fixPlayer(Dynamic<T> data) {
+        return data.update("Dimension", this::fixDimensionId);
     }
 
-    private <T> Dynamic<T> fixDimensionId(Dynamic<T> dynamic) {
-        return DataFixUtils.orElse(dynamic.asNumber().result().map(number -> {
+    private <T> Dynamic<T> fixDimensionId(Dynamic<T> data) {
+        return DataFixUtils.orElse(data.asNumber().result().map(number -> {
             return switch (number.intValue()) {
-                case -1 -> dynamic.createString("minecraft:the_nether");
-                case 1 -> dynamic.createString("minecraft:the_end");
-                default -> dynamic.createString("minecraft:overworld");
+                case -1 -> data.createString("minecraft:the_nether");
+                case 1 -> data.createString("minecraft:the_end");
+                default -> data.createString("minecraft:overworld");
             };
-        }), dynamic);
+        }), data);
     }
 }
 

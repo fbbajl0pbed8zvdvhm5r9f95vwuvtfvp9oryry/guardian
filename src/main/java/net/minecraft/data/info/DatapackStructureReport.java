@@ -57,6 +57,9 @@ public class DatapackStructureReport implements DataProvider {
         return DataProvider.saveStable(output, DatapackStructureReport.Report.CODEC.encodeStart(JsonOps.INSTANCE, report).getOrThrow(), path);
     }
 
+    /**
+     * Gets a name for this provider, to use in logging.
+     */
     @Override
     public String getName() {
         return "Datapack Structure";

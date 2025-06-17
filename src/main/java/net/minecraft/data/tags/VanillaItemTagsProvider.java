@@ -15,16 +15,16 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 
 public class VanillaItemTagsProvider extends IntrinsicHolderTagsProvider<Item> {
-    public VanillaItemTagsProvider(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> completableFuture) {
-        super(packOutput, Registries.ITEM, completableFuture, item -> item.builtInRegistryHolder().key());
+    public VanillaItemTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
+        super(output, Registries.ITEM, lookupProvider, item -> item.builtInRegistryHolder().key());
     }
 
     @Override
     protected void addTags(HolderLookup.Provider provider) {
         (new BlockItemTagsProvider() {
             @Override
-            protected TagAppender<Block, Block> tag(TagKey<Block> tagKey, TagKey<Item> tagKey2) {
-                return new VanillaItemTagsProvider.BlockToItemConverter(VanillaItemTagsProvider.this.tag(tagKey2));
+            protected TagAppender<Block, Block> tag(TagKey<Block> blockTag, TagKey<Item> itemTag) {
+                return new VanillaItemTagsProvider.BlockToItemConverter(VanillaItemTagsProvider.this.tag(itemTag));
             }
         }).run();
         this.tag(ItemTags.BANNERS)
@@ -459,8 +459,8 @@ public class VanillaItemTagsProvider extends IntrinsicHolderTagsProvider<Item> {
     static class BlockToItemConverter implements TagAppender<Block, Block> {
         private final TagAppender<Item, Item> itemAppender;
 
-        public BlockToItemConverter(TagAppender<Item, Item> tagAppender) {
-            this.itemAppender = tagAppender;
+        public BlockToItemConverter(TagAppender<Item, Item> itemAppender) {
+            this.itemAppender = itemAppender;
         }
 
         public TagAppender<Block, Block> add(Block block) {
@@ -473,19 +473,19 @@ public class VanillaItemTagsProvider extends IntrinsicHolderTagsProvider<Item> {
             return this;
         }
 
-        private static TagKey<Item> blockTagToItemTag(TagKey<Block> tagKey) {
-            return TagKey.create(Registries.ITEM, tagKey.location());
+        private static TagKey<Item> blockTagToItemTag(TagKey<Block> tag) {
+            return TagKey.create(Registries.ITEM, tag.location());
         }
 
         @Override
-        public TagAppender<Block, Block> addTag(TagKey<Block> tagKey) {
-            this.itemAppender.addTag(blockTagToItemTag(tagKey));
+        public TagAppender<Block, Block> addTag(TagKey<Block> tag) {
+            this.itemAppender.addTag(blockTagToItemTag(tag));
             return this;
         }
 
         @Override
-        public TagAppender<Block, Block> addOptionalTag(TagKey<Block> tagKey) {
-            this.itemAppender.addOptionalTag(blockTagToItemTag(tagKey));
+        public TagAppender<Block, Block> addOptionalTag(TagKey<Block> tag) {
+            this.itemAppender.addOptionalTag(blockTagToItemTag(tag));
             return this;
         }
     }

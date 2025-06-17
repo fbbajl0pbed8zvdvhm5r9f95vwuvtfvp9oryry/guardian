@@ -47,11 +47,13 @@ public abstract class AbstractSignRenderer implements BlockEntityRenderer<SignBl
 
     protected abstract void translateSign(PoseStack poseStack, float yRot, BlockState state);
 
-    public void render(SignBlockEntity signBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Vec3 vec3) {
-        BlockState blockState = signBlockEntity.getBlockState();
+    public void render(
+        SignBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay, Vec3 cameraPos
+    ) {
+        BlockState blockState = blockEntity.getBlockState();
         SignBlock signBlock = (SignBlock)blockState.getBlock();
         Model model = this.getSignModel(blockState, signBlock.type());
-        this.renderSignWithText(signBlockEntity, poseStack, multiBufferSource, i, j, blockState, signBlock, signBlock.type(), model);
+        this.renderSignWithText(blockEntity, poseStack, bufferSource, packedLight, packedOverlay, blockState, signBlock, signBlock.type(), model);
     }
 
     private void renderSignWithText(

@@ -10,8 +10,8 @@ import net.minecraft.client.model.geom.ModelPart;
 
 @Environment(EnvType.CLIENT)
 public record AnimationDefinition(float lengthInSeconds, boolean looping, Map<String, List<AnimationChannel>> boneAnimations) {
-    public KeyframeAnimation bake(ModelPart modelPart) {
-        return KeyframeAnimation.bake(modelPart, this);
+    public KeyframeAnimation bake(ModelPart root) {
+        return KeyframeAnimation.bake(root, this);
     }
 
     @Environment(EnvType.CLIENT)

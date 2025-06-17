@@ -22,31 +22,33 @@ public class BlindnessFogEnvironment extends MobEffectFogEnvironment {
     }
 
     @Override
-    public void setupFog(FogData fogData, Entity entity, BlockPos blockPos, ClientLevel clientLevel, float f, DeltaTracker deltaTracker) {
+    public void setupFog(FogData fogData, Entity entity, BlockPos pos, ClientLevel level, float renderDistance, DeltaTracker deltaTracker) {
         if (entity instanceof LivingEntity livingEntity) {
             MobEffectInstance mobEffectInstance = livingEntity.getEffect(this.getMobEffect());
             if (mobEffectInstance != null) {
-                float g = mobEffectInstance.isInfiniteDuration() ? 5.0F : Mth.lerp(Math.min(1.0F, mobEffectInstance.getDuration() / 20.0F), f, 5.0F);
-                fogData.environmentalStart = g * 0.25F;
-                fogData.environmentalEnd = g;
-                fogData.skyEnd = g * 0.8F;
-                fogData.cloudEnd = g * 0.8F;
+                float f = mobEffectInstance.isInfiniteDuration()
+                    ? 5.0F
+                    : Mth.lerp(Math.min(1.0F, mobEffectInstance.getDuration() / 20.0F), renderDistance, 5.0F);
+                fogData.environmentalStart = f * 0.25F;
+                fogData.environmentalEnd = f;
+                fogData.skyEnd = f * 0.8F;
+                fogData.cloudEnd = f * 0.8F;
             }
         }
     }
 
     @Override
-    public float getModifiedDarkness(LivingEntity livingEntity, float f, float g) {
-        MobEffectInstance mobEffectInstance = livingEntity.getEffect(this.getMobEffect());
+    public float getModifiedDarkness(LivingEntity entity, float darkness, float partialTick) {
+        MobEffectInstance mobEffectInstance = entity.getEffect(this.getMobEffect());
         if (mobEffectInstance != null) {
             if (mobEffectInstance.endsWithin(19)) {
-                f = Math.max(mobEffectInstance.getDuration() / 20.0F, f);
+                darkness = Math.max(mobEffectInstance.getDuration() / 20.0F, darkness);
             } else {
-                f = 1.0F;
+                darkness = 1.0F;
             }
         }
 
-        return f;
+        return darkness;
     }
 }
 

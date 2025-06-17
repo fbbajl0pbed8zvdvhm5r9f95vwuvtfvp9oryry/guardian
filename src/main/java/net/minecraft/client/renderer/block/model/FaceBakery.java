@@ -167,15 +167,15 @@ public class FaceBakery {
         }
     }
 
-    private static Vector3fc computeRescale(BlockElementRotation blockElementRotation) {
-        if (blockElementRotation.angle() == 0.0F) {
+    private static Vector3fc computeRescale(BlockElementRotation partRotation) {
+        if (partRotation.angle() == 0.0F) {
             return NO_RESCALE;
         }
 
-        float f = Math.abs(blockElementRotation.angle());
+        float f = Math.abs(partRotation.angle());
         float g = 1.0F / Mth.cos(f * (float) (Math.PI / 180.0));
 
-        return switch (blockElementRotation.axis()) {
+        return switch (partRotation.axis()) {
             case X -> new Vector3f(1.0F, g, g);
             case Y -> new Vector3f(g, 1.0F, g);
             case Z -> new Vector3f(g, g, 1.0F);

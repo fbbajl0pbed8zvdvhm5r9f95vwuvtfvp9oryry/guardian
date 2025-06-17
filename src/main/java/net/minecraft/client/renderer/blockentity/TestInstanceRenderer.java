@@ -18,10 +18,16 @@ public class TestInstanceRenderer implements BlockEntityRenderer<TestInstanceBlo
     }
 
     public void render(
-        TestInstanceBlockEntity testInstanceBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Vec3 vec3
+        TestInstanceBlockEntity blockEntity,
+        float partialTick,
+        PoseStack poseStack,
+        MultiBufferSource bufferSource,
+        int packedLight,
+        int packedOverlay,
+        Vec3 cameraPos
     ) {
-        this.beacon.render(testInstanceBlockEntity, f, poseStack, multiBufferSource, i, j, vec3);
-        this.box.render(testInstanceBlockEntity, f, poseStack, multiBufferSource, i, j, vec3);
+        this.beacon.render(blockEntity, partialTick, poseStack, bufferSource, packedLight, packedOverlay, cameraPos);
+        this.box.render(blockEntity, partialTick, poseStack, bufferSource, packedLight, packedOverlay, cameraPos);
     }
 
     @Override
@@ -34,8 +40,8 @@ public class TestInstanceRenderer implements BlockEntityRenderer<TestInstanceBlo
         return Math.max(this.beacon.getViewDistance(), this.box.getViewDistance());
     }
 
-    public boolean shouldRender(TestInstanceBlockEntity testInstanceBlockEntity, Vec3 vec3) {
-        return this.beacon.shouldRender(testInstanceBlockEntity, vec3) || this.box.shouldRender(testInstanceBlockEntity, vec3);
+    public boolean shouldRender(TestInstanceBlockEntity blockEntity, Vec3 cameraPos) {
+        return this.beacon.shouldRender(blockEntity, cameraPos) || this.box.shouldRender(blockEntity, cameraPos);
     }
 }
 

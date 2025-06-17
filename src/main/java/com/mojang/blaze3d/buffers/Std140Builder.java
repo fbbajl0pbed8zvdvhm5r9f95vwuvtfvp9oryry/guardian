@@ -43,15 +43,15 @@ public class Std140Builder {
         return this;
     }
 
-    public Std140Builder putFloat(float val) {
+    public Std140Builder putFloat(float value) {
         this.align(4);
-        this.buffer.putFloat(val);
+        this.buffer.putFloat(value);
         return this;
     }
 
-    public Std140Builder putInt(int val) {
+    public Std140Builder putInt(int value) {
         this.align(4);
-        this.buffer.putInt(val);
+        this.buffer.putInt(value);
         return this;
     }
 
@@ -62,9 +62,9 @@ public class Std140Builder {
         return this;
     }
 
-    public Std140Builder putVec2(Vector2fc vec) {
+    public Std140Builder putVec2(Vector2fc vector) {
         this.align(8);
-        vec.get(this.buffer);
+        vector.get(this.buffer);
         this.buffer.position(this.buffer.position() + 8);
         return this;
     }
@@ -76,9 +76,9 @@ public class Std140Builder {
         return this;
     }
 
-    public Std140Builder putIVec2(Vector2ic vec) {
+    public Std140Builder putIVec2(Vector2ic vector) {
         this.align(8);
-        vec.get(this.buffer);
+        vector.get(this.buffer);
         this.buffer.position(this.buffer.position() + 8);
         return this;
     }
@@ -92,9 +92,9 @@ public class Std140Builder {
         return this;
     }
 
-    public Std140Builder putVec3(Vector3fc vec) {
+    public Std140Builder putVec3(Vector3fc vector) {
         this.align(16);
-        vec.get(this.buffer);
+        vector.get(this.buffer);
         this.buffer.position(this.buffer.position() + 16);
         return this;
     }
@@ -108,9 +108,9 @@ public class Std140Builder {
         return this;
     }
 
-    public Std140Builder putIVec3(Vector3ic vec) {
+    public Std140Builder putIVec3(Vector3ic vector) {
         this.align(16);
-        vec.get(this.buffer);
+        vector.get(this.buffer);
         this.buffer.position(this.buffer.position() + 16);
         return this;
     }
@@ -124,9 +124,9 @@ public class Std140Builder {
         return this;
     }
 
-    public Std140Builder putVec4(Vector4fc vec) {
+    public Std140Builder putVec4(Vector4fc vector) {
         this.align(16);
-        vec.get(this.buffer);
+        vector.get(this.buffer);
         this.buffer.position(this.buffer.position() + 16);
         return this;
     }
@@ -140,16 +140,16 @@ public class Std140Builder {
         return this;
     }
 
-    public Std140Builder putIVec4(Vector4ic vec) {
+    public Std140Builder putIVec4(Vector4ic vector) {
         this.align(16);
-        vec.get(this.buffer);
+        vector.get(this.buffer);
         this.buffer.position(this.buffer.position() + 16);
         return this;
     }
 
-    public Std140Builder putMat4f(Matrix4fc mat) {
+    public Std140Builder putMat4f(Matrix4fc matrix) {
         this.align(16);
-        mat.get(this.buffer);
+        matrix.get(this.buffer);
         this.buffer.position(this.buffer.position() + 64);
         return this;
     }

@@ -66,15 +66,15 @@ public class EndCrystal extends Entity {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        valueOutput.storeNullable("beam_target", BlockPos.CODEC, this.getBeamTarget());
-        valueOutput.putBoolean("ShowBottom", this.showsBottom());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        output.storeNullable("beam_target", BlockPos.CODEC, this.getBeamTarget());
+        output.putBoolean("ShowBottom", this.showsBottom());
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        this.setBeamTarget(valueInput.read("beam_target", BlockPos.CODEC).orElse(null));
-        this.setShowBottom(valueInput.getBooleanOr("ShowBottom", true));
+    protected void readAdditionalSaveData(ValueInput input) {
+        this.setBeamTarget(input.read("beam_target", BlockPos.CODEC).orElse(null));
+        this.setShowBottom(input.getBooleanOr("ShowBottom", true));
     }
 
     /**

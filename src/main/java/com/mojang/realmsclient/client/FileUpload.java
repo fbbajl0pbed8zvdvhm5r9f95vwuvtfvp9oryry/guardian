@@ -56,7 +56,7 @@ public class FileUpload {
         .build();
 
     public FileUpload(
-        File file, long realmId, int slotId, UploadInfo uploadInfo, User user, String clientVersiob, String worldVersion, UploadStatus uploadStatus
+        File file, long realmId, int slotId, UploadInfo uploadInfo, User user, String clientVersion, String worldVersion, UploadStatus uploadStatus
     ) {
         this.file = file;
         this.realmId = realmId;
@@ -64,7 +64,7 @@ public class FileUpload {
         this.uploadInfo = uploadInfo;
         this.sessionId = user.getSessionId();
         this.username = user.getName();
-        this.clientVersion = clientVersiob;
+        this.clientVersion = clientVersion;
         this.worldVersion = worldVersion;
         this.uploadStatus = uploadStatus;
     }

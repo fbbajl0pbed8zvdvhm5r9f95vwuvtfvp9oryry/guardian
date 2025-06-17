@@ -44,8 +44,8 @@ public class GuiBookModelRenderer extends PictureInPictureRenderer<GuiBookModelR
     }
 
     @Override
-    protected float getTranslateY(int i, int j) {
-        return 17 * j;
+    protected float getTranslateY(int height, int guiScale) {
+        return 17 * guiScale;
     }
 
     @Override

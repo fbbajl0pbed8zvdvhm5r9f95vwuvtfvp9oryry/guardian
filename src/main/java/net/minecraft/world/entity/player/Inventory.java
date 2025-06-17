@@ -417,19 +417,19 @@ public class Inventory implements Container, Nameable {
         }
     }
 
-    public void save(ValueOutput.TypedOutputList<ItemStackWithSlot> typedOutputList) {
+    public void save(ValueOutput.TypedOutputList<ItemStackWithSlot> output) {
         for (int i = 0; i < this.items.size(); i++) {
             ItemStack itemStack = this.items.get(i);
             if (!itemStack.isEmpty()) {
-                typedOutputList.add(new ItemStackWithSlot(i, itemStack));
+                output.add(new ItemStackWithSlot(i, itemStack));
             }
         }
     }
 
-    public void load(ValueInput.TypedInputList<ItemStackWithSlot> typedInputList) {
+    public void load(ValueInput.TypedInputList<ItemStackWithSlot> input) {
         this.items.clear();
 
-        for (ItemStackWithSlot itemStackWithSlot : typedInputList) {
+        for (ItemStackWithSlot itemStackWithSlot : input) {
             if (itemStackWithSlot.isValidInContainer(this.items.size())) {
                 this.setItem(itemStackWithSlot.slot(), itemStackWithSlot.stack());
             }

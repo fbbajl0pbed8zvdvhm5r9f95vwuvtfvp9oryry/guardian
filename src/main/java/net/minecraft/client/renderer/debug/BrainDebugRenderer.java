@@ -310,7 +310,7 @@ public class BrainDebugRenderer implements DebugRenderer.SimpleDebugRenderer {
         return this.brainDumpsPerEntity
             .values()
             .stream()
-            .filter(drump -> drump.hasPotentialPoi(pos))
+            .filter(dump -> dump.hasPotentialPoi(pos))
             .map(BrainDebugPayload.BrainDump::uuid)
             .collect(Collectors.toSet());
     }

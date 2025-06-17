@@ -62,6 +62,10 @@ public class MegaPineFoliagePlacer extends FoliagePlacer {
         return this.crownHeight.sample(random);
     }
 
+    /**
+     * Skips certain positions based on the provided shape, such as rounding corners randomly.
+     * The coordinates are passed in as absolute value, and should be within [0, {@code range}].
+     */
     @Override
     protected boolean shouldSkipLocation(RandomSource random, int localX, int localY, int localZ, int range, boolean large) {
         return localX + localZ >= 7 ? true : localX * localX + localZ * localZ > range * range;

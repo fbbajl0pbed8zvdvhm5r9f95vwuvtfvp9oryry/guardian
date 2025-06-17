@@ -97,6 +97,9 @@ public class ItemFrame extends HangingEntity {
         this.recalculateBoundingBox();
     }
 
+    /**
+     * Updates the entity bounding box based on current facing
+     */
     @Override
     protected final void recalculateBoundingBox() {
         super.recalculateBoundingBox();
@@ -339,35 +342,35 @@ public class ItemFrame extends HangingEntity {
     }
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput valueOutput) {
-        super.addAdditionalSaveData(valueOutput);
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
         ItemStack itemStack = this.getItem();
         if (!itemStack.isEmpty()) {
-            valueOutput.store("Item", ItemStack.CODEC, itemStack);
+            output.store("Item", ItemStack.CODEC, itemStack);
         }
 
-        valueOutput.putByte("ItemRotation", (byte)this.getRotation());
-        valueOutput.putFloat("ItemDropChance", this.dropChance);
-        valueOutput.store("Facing", Direction.LEGACY_ID_CODEC, this.getDirection());
-        valueOutput.putBoolean("Invisible", this.isInvisible());
-        valueOutput.putBoolean("Fixed", this.fixed);
+        output.putByte("ItemRotation", (byte)this.getRotation());
+        output.putFloat("ItemDropChance", this.dropChance);
+        output.store("Facing", Direction.LEGACY_ID_CODEC, this.getDirection());
+        output.putBoolean("Invisible", this.isInvisible());
+        output.putBoolean("Fixed", this.fixed);
     }
 
     @Override
-    protected void readAdditionalSaveData(ValueInput valueInput) {
-        super.readAdditionalSaveData(valueInput);
-        ItemStack itemStack = valueInput.read("Item", ItemStack.CODEC).orElse(ItemStack.EMPTY);
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        ItemStack itemStack = input.read("Item", ItemStack.CODEC).orElse(ItemStack.EMPTY);
         ItemStack itemStack2 = this.getItem();
         if (!itemStack2.isEmpty() && !ItemStack.matches(itemStack, itemStack2)) {
             this.removeFramedMap(itemStack2);
         }
 
         this.setItem(itemStack, false);
-        this.setRotation(valueInput.getByteOr("ItemRotation", (byte)0), false);
-        this.dropChance = valueInput.getFloatOr("ItemDropChance", 1.0F);
-        this.setDirection(valueInput.read("Facing", Direction.LEGACY_ID_CODEC).orElse(Direction.DOWN));
-        this.setInvisible(valueInput.getBooleanOr("Invisible", false));
-        this.fixed = valueInput.getBooleanOr("Fixed", false);
+        this.setRotation(input.getByteOr("ItemRotation", (byte)0), false);
+        this.dropChance = input.getFloatOr("ItemDropChance", 1.0F);
+        this.setDirection(input.read("Facing", Direction.LEGACY_ID_CODEC).orElse(Direction.DOWN));
+        this.setInvisible(input.getBooleanOr("Invisible", false));
+        this.fixed = input.getBooleanOr("Fixed", false);
     }
 
     @Override
