@@ -9,7 +9,6 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.font.TextFieldHelper;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientPacketListener;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.blockentity.AbstractSignRenderer;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -191,7 +190,7 @@ public abstract class AbstractSignEditScreen extends Screen {
                     int x = this.font.width(string2.substring(0, v)) - this.font.width(string2) / 2;
                     int y = Math.min(w, x);
                     int z = Math.max(w, x);
-                    guiGraphics.fill(RenderPipelines.GUI_TEXT_HIGHLIGHT, y, m, z, m + this.sign.getTextLineHeight(), -16776961);
+                    guiGraphics.textHighlight(y, m, z, m + this.sign.getTextLineHeight());
                 }
             }
         }

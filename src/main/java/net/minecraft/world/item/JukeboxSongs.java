@@ -31,6 +31,7 @@ public interface JukeboxSongs {
     ResourceKey<JukeboxSong> CREATOR = create("creator");
     ResourceKey<JukeboxSong> CREATOR_MUSIC_BOX = create("creator_music_box");
     ResourceKey<JukeboxSong> TEARS = create("tears");
+    ResourceKey<JukeboxSong> LAVA_CHICKEN = create("lava_chicken");
 
     private static ResourceKey<JukeboxSong> create(String string) {
         return ResourceKey.create(Registries.JUKEBOX_SONG, ResourceLocation.withDefaultNamespace(string));
@@ -65,6 +66,7 @@ public interface JukeboxSongs {
         register(bootstrapContext, CREATOR, SoundEvents.MUSIC_DISC_CREATOR, 176, 12);
         register(bootstrapContext, CREATOR_MUSIC_BOX, SoundEvents.MUSIC_DISC_CREATOR_MUSIC_BOX, 73, 11);
         register(bootstrapContext, TEARS, SoundEvents.MUSIC_DISC_TEARS, 175, 10);
+        register(bootstrapContext, LAVA_CHICKEN, SoundEvents.MUSIC_DISC_LAVA_CHICKEN, 134, 9);
     }
 }
 

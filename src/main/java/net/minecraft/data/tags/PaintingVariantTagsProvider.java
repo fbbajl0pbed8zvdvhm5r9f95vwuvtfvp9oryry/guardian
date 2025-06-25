@@ -62,7 +62,8 @@ public class PaintingVariantTagsProvider extends KeyTagProvider<PaintingVariant>
                 PaintingVariants.PASSAGE,
                 PaintingVariants.POND,
                 PaintingVariants.SUNFLOWERS,
-                PaintingVariants.TIDES
+                PaintingVariants.TIDES,
+                PaintingVariants.DENNIS
             );
     }
 }

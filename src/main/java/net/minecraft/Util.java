@@ -477,6 +477,11 @@ public class Util {
         }
     }
 
+    public static boolean isAarch64() {
+        String string = System.getProperty("os.arch").toLowerCase(Locale.ROOT);
+        return string.equals("aarch64");
+    }
+
     public static URI parseAndValidateUntrustedUri(String string) throws URISyntaxException {
         URI uRI = new URI(string);
         String string2 = uRI.getScheme();

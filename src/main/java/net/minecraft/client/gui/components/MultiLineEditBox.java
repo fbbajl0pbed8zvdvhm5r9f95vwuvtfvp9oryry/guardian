@@ -9,7 +9,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.StringUtil;
@@ -161,7 +160,7 @@ public class MultiLineEditBox extends AbstractTextAreaWidget {
                                 r = this.font.width(string.substring(stringView3.beginIndex(), stringView2.endIndex()));
                             }
 
-                            this.renderHighlight(guiGraphics, p + q, n, p + r, n + 9);
+                            guiGraphics.textHighlight(p + q, n, p + r, n + 9);
                         }
 
                         n += 9;
@@ -189,10 +188,6 @@ public class MultiLineEditBox extends AbstractTextAreaWidget {
     @Override
     protected double scrollRate() {
         return 9.0 / 2.0;
-    }
-
-    private void renderHighlight(GuiGraphics guiGraphics, int i, int j, int k, int l) {
-        guiGraphics.fill(RenderPipelines.GUI_TEXT_HIGHLIGHT, i, j, k, l, -16776961);
     }
 
     private void scrollToCursor() {

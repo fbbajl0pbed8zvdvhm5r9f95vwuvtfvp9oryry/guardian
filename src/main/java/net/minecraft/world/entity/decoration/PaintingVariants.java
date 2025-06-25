@@ -59,6 +59,7 @@ public class PaintingVariants {
     public static final ResourceKey<PaintingVariant> POND = create("pond");
     public static final ResourceKey<PaintingVariant> SUNFLOWERS = create("sunflowers");
     public static final ResourceKey<PaintingVariant> TIDES = create("tides");
+    public static final ResourceKey<PaintingVariant> DENNIS = create("dennis");
 
     public static void bootstrap(BootstrapContext<PaintingVariant> bootstrapContext) {
         register(bootstrapContext, KEBAB, 1, 1);
@@ -111,6 +112,7 @@ public class PaintingVariants {
         register(bootstrapContext, POND, 3, 4);
         register(bootstrapContext, SUNFLOWERS, 3, 3);
         register(bootstrapContext, TIDES, 3, 3);
+        register(bootstrapContext, DENNIS, 3, 3);
     }
 
     private static void register(BootstrapContext<PaintingVariant> bootstrapContext, ResourceKey<PaintingVariant> resourceKey, int i, int j) {

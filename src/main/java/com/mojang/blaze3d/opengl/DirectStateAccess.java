@@ -8,6 +8,7 @@ import net.fabricmc.api.Environment;
 import org.lwjgl.opengl.ARBBufferStorage;
 import org.lwjgl.opengl.ARBDirectStateAccess;
 import org.lwjgl.opengl.GL30;
+import org.lwjgl.opengl.GL31;
 import org.lwjgl.opengl.GLCapabilities;
 
 @Environment(EnvType.CLIENT)
@@ -45,6 +46,8 @@ public abstract class DirectStateAccess {
     abstract void blitFrameBuffers(int i, int j, int k, int l, int m, int n, int o, int p, int q, int r, int s, int t);
 
     abstract void flushMappedBufferRange(int i, int j, int k);
+
+    abstract void copyBufferSubData(int i, int j, int k, int l, int m);
 
     @Environment(EnvType.CLIENT)
     static class Core extends DirectStateAccess {
@@ -112,6 +115,11 @@ public abstract class DirectStateAccess {
         void flushMappedBufferRange(int i, int j, int k) {
             ARBDirectStateAccess.glFlushMappedNamedBufferRange(i, j, k);
         }
+
+        @Override
+        void copyBufferSubData(int i, int j, int k, int l, int m) {
+            ARBDirectStateAccess.glCopyNamedBufferSubData(i, j, k, l, m);
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -176,6 +184,15 @@ public abstract class DirectStateAccess {
         void flushMappedBufferRange(int i, int j, int k) {
             GlStateManager._glBindBuffer(36663, i);
             GL30.glFlushMappedBufferRange(36663, j, k);
+            GlStateManager._glBindBuffer(36663, 0);
+        }
+
+        @Override
+        void copyBufferSubData(int i, int j, int k, int l, int m) {
+            GlStateManager._glBindBuffer(36662, i);
+            GlStateManager._glBindBuffer(36663, j);
+            GL31.glCopyBufferSubData(36662, 36663, k, l, m);
+            GlStateManager._glBindBuffer(36662, 0);
             GlStateManager._glBindBuffer(36663, 0);
         }
 
