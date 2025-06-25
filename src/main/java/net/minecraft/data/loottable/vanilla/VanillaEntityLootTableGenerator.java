@@ -31,6 +31,7 @@ import net.minecraft.potion.Potions;
 import net.minecraft.predicate.NumberRange;
 import net.minecraft.predicate.TagPredicate;
 import net.minecraft.predicate.entity.DamageSourcePredicate;
+import net.minecraft.predicate.entity.EntityFlagsPredicate;
 import net.minecraft.predicate.entity.EntityPredicate;
 import net.minecraft.predicate.entity.RaiderPredicate;
 import net.minecraft.predicate.entity.SlimePredicate;
@@ -1071,6 +1072,19 @@ public class VanillaEntityLootTableGenerator extends EntityLootTableGenerator {
                         .with(ItemEntry.builder(Items.POTATO).apply(FurnaceSmeltLootFunction.builder().conditionally(this.createSmeltLootCondition())))
                         .conditionally(KilledByPlayerLootCondition.builder())
                         .conditionally(RandomChanceWithEnchantedBonusLootCondition.builder(this.registries, 0.025F, 0.01F))
+                )
+                .pool(
+                    LootPool.builder()
+                        .with(ItemEntry.builder(Items.MUSIC_DISC_LAVA_CHICKEN))
+                        .conditionally(KilledByPlayerLootCondition.builder())
+                        .conditionally(
+                            EntityPropertiesLootCondition.builder(
+                                LootContext.EntityTarget.THIS,
+                                EntityPredicate.Builder.create()
+                                    .flags(EntityFlagsPredicate.Builder.create().isBaby(true))
+                                    .vehicle(EntityPredicate.Builder.create().type(registryEntryLookup, EntityType.CHICKEN))
+                            )
+                        )
                 )
         );
         this.register(

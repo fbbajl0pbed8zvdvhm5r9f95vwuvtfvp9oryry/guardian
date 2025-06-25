@@ -45,6 +45,8 @@ public interface CommandEncoder {
 
     GpuBuffer.MappedView mapBuffer(GpuBufferSlice slice, boolean read, boolean write);
 
+    void copyToBuffer(GpuBufferSlice gpuBufferSlice, GpuBufferSlice gpuBufferSlice2);
+
     void writeToTexture(GpuTexture target, NativeImage source);
 
     void writeToTexture(

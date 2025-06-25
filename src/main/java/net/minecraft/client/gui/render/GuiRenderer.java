@@ -33,6 +33,7 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11540;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.BakedGlyph;
 import net.minecraft.client.font.TextRenderer;
@@ -54,7 +55,6 @@ import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.ProjectionMatrix2;
 import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.item.ItemRenderState;
 import net.minecraft.client.texture.TextureSetup;
 import net.minecraft.client.util.BufferAllocator;
 import net.minecraft.client.util.Window;
@@ -72,7 +72,7 @@ import org.slf4j.Logger;
 public class GuiRenderer implements AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final float field_59906 = 10000.0F;
-    public static final float field_59901 = 0.0F;
+    private static final float field_59901 = 0.0F;
     private static final float field_59907 = 1000.0F;
     public static final int field_59902 = 1000;
     public static final int field_59903 = -1000;
@@ -273,7 +273,7 @@ public class GuiRenderer implements AutoCloseable {
             this.scissorArea = screenRect;
         }
 
-        state.setupVertices(this.buffer, 0.0F + depth * 0.01F);
+        state.setupVertices(this.buffer, 0.0F + depth);
     }
 
     private void prepareTextElements() {
@@ -320,8 +320,8 @@ public class GuiRenderer implements AutoCloseable {
                         if (itemGuiElementRenderState.oversizedBounds() != null) {
                             mutableBoolean2.setTrue();
                         } else {
-                            ItemRenderState itemRenderState = itemGuiElementRenderState.state();
-                            GuiRenderer.RenderedItem renderedItem = this.renderedItems.get(itemRenderState.getModelKey());
+                            class_11540 itemRenderState = itemGuiElementRenderState.state();
+                            GuiRenderer.RenderedItem renderedItem = this.renderedItems.get(itemRenderState.method_72239());
                             if (renderedItem == null || itemRenderState.isAnimated() && renderedItem.frame != this.frame) {
                                 if (this.itemAtlasX + j > k) {
                                     this.itemAtlasX = 0;
@@ -352,7 +352,7 @@ public class GuiRenderer implements AutoCloseable {
                                     } else {
                                         this.renderedItems
                                             .put(
-                                                itemGuiElementRenderState.state().getModelKey(),
+                                                itemGuiElementRenderState.state().method_72239(),
                                                 new GuiRenderer.RenderedItem(this.itemAtlasX, this.itemAtlasY, f, g, this.frame)
                                             );
                                         this.itemAtlasX += j;
@@ -371,9 +371,9 @@ public class GuiRenderer implements AutoCloseable {
                     .forEachItemElement(
                         itemGuiElementRenderState -> {
                             if (itemGuiElementRenderState.oversizedBounds() != null) {
-                                ItemRenderState itemRenderState = itemGuiElementRenderState.state();
+                                class_11540 itemRenderState = itemGuiElementRenderState.state();
                                 OversizedItemGuiElementRenderer oversizedItemGuiElementRenderer = this.oversizedItems
-                                    .computeIfAbsent(itemRenderState.getModelKey(), object -> new OversizedItemGuiElementRenderer(this.vertexConsumers));
+                                    .computeIfAbsent(itemRenderState.method_72239(), object -> new OversizedItemGuiElementRenderer(this.vertexConsumers));
                                 ScreenRect screenRect = itemGuiElementRenderState.oversizedBounds();
                                 OversizedItemGuiElementRenderState oversizedItemGuiElementRenderState = new OversizedItemGuiElementRenderState(
                                     itemGuiElementRenderState, screenRect.getLeft(), screenRect.getTop(), screenRect.getRight(), screenRect.getBottom()
@@ -398,7 +398,7 @@ public class GuiRenderer implements AutoCloseable {
         }
     }
 
-    private void prepareItemInitially(ItemRenderState itemRenderState, MatrixStack matrices, int x, int y, int scale) {
+    private void prepareItemInitially(class_11540 itemRenderState, MatrixStack matrices, int x, int y, int scale) {
         matrices.push();
         matrices.translate(x + scale / 2.0F, y + scale / 2.0F, 0.0F);
         matrices.scale(scale, -scale, scale);
@@ -628,7 +628,7 @@ public class GuiRenderer implements AutoCloseable {
         return new BufferBuilder(this.allocator, pipeline.getVertexFormatMode(), pipeline.getVertexFormat());
     }
 
-    private boolean scissorChanged(ScreenRect oldScissorArea, @Nullable ScreenRect newScissorArea) {
+    private boolean scissorChanged(@Nullable ScreenRect oldScissorArea, @Nullable ScreenRect newScissorArea) {
         if (oldScissorArea == newScissorArea) {
             return false;
         } else {

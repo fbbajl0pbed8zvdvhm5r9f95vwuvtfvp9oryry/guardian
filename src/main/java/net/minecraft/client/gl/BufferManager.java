@@ -10,6 +10,7 @@ import net.fabricmc.api.Environment;
 import org.lwjgl.opengl.ARBBufferStorage;
 import org.lwjgl.opengl.ARBDirectStateAccess;
 import org.lwjgl.opengl.GL30;
+import org.lwjgl.opengl.GL31;
 import org.lwjgl.opengl.GLCapabilities;
 
 @Environment(EnvType.CLIENT)
@@ -49,6 +50,8 @@ public abstract class BufferManager {
     );
 
     abstract void flushMappedBufferRange(int buffer, int offset, int length);
+
+    abstract void method_72237(int i, int j, int k, int l, int m);
 
     @Environment(EnvType.CLIENT)
     static class ARBBufferManager extends BufferManager {
@@ -129,6 +132,11 @@ public abstract class BufferManager {
         void flushMappedBufferRange(int buffer, int offset, int length) {
             ARBDirectStateAccess.glFlushMappedNamedBufferRange(buffer, offset, length);
         }
+
+        @Override
+        void method_72237(int i, int j, int k, int l, int m) {
+            ARBDirectStateAccess.glCopyNamedBufferSubData(i, j, k, l, m);
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -193,6 +201,15 @@ public abstract class BufferManager {
         void flushMappedBufferRange(int buffer, int offset, int length) {
             GlStateManager._glBindBuffer(GlConst.GL_COPY_WRITE_BUFFER, buffer);
             GL30.glFlushMappedBufferRange(GlConst.GL_COPY_WRITE_BUFFER, offset, length);
+            GlStateManager._glBindBuffer(GlConst.GL_COPY_WRITE_BUFFER, 0);
+        }
+
+        @Override
+        void method_72237(int i, int j, int k, int l, int m) {
+            GlStateManager._glBindBuffer(GlConst.GL_COPY_READ_BUFFER, i);
+            GlStateManager._glBindBuffer(GlConst.GL_COPY_WRITE_BUFFER, j);
+            GL31.glCopyBufferSubData(36662, 36663, k, l, m);
+            GlStateManager._glBindBuffer(GlConst.GL_COPY_READ_BUFFER, 0);
             GlStateManager._glBindBuffer(GlConst.GL_COPY_WRITE_BUFFER, 0);
         }
 

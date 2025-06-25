@@ -63,7 +63,8 @@ public class VanillaPaintingVariantTagProvider extends SimpleTagProvider<Paintin
                 PaintingVariants.PASSAGE,
                 PaintingVariants.POND,
                 PaintingVariants.SUNFLOWERS,
-                PaintingVariants.TIDES
+                PaintingVariants.TIDES,
+                PaintingVariants.DENNIS
             );
     }
 }

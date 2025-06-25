@@ -32,9 +32,9 @@ public class FogRenderer implements AutoCloseable {
     private static final List<FogModifier> FOG_MODIFIERS = Lists.newArrayList(
         new LavaFogModifier(),
         new PowderSnowFogModifier(),
-        new WaterFogModifier(),
         new BlindnessEffectFogModifier(),
         new DarknessEffectFogModifier(),
+        new WaterFogModifier(),
         new DimensionOrBossFogModifier(),
         new AtmosphericFogModifier()
     );

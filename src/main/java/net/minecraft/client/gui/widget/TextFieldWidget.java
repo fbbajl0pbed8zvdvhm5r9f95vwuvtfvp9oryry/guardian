@@ -434,7 +434,7 @@ public class TextFieldWidget extends ClickableWidget {
 
             if (l != j) {
                 int n = this.textX + this.textRenderer.getWidth(string.substring(0, l));
-                this.drawSelectionHighlight(context, m, this.textY - 1, n - 1, this.textY + 1 + 9);
+                context.method_72238(Math.min(m, this.getX() + this.width), this.textY - 1, Math.min(n - 1, this.getX() + this.width), this.textY + 1 + 9);
             }
 
             if (bl2) {
@@ -453,30 +453,6 @@ public class TextFieldWidget extends ClickableWidget {
             this.textX = this.getX() + (this.isCentered() ? (this.getWidth() - this.textRenderer.getWidth(string)) / 2 : (this.drawsBackground ? 4 : 0));
             this.textY = this.drawsBackground ? this.getY() + (this.height - 8) / 2 : this.getY();
         }
-    }
-
-    private void drawSelectionHighlight(DrawContext context, int x1, int y1, int x2, int y2) {
-        if (x1 < x2) {
-            int i = x1;
-            x1 = x2;
-            x2 = i;
-        }
-
-        if (y1 < y2) {
-            int j = y1;
-            y1 = y2;
-            y2 = j;
-        }
-
-        if (x2 > this.getX() + this.width) {
-            x2 = this.getX() + this.width;
-        }
-
-        if (x1 > this.getX() + this.width) {
-            x1 = this.getX() + this.width;
-        }
-
-        context.fill(RenderPipelines.GUI_TEXT_HIGHLIGHT, x1, y1, x2, y2, -16776961);
     }
 
     public void setMaxLength(int maxLength) {

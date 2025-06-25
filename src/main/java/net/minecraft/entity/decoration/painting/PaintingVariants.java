@@ -59,6 +59,7 @@ public class PaintingVariants {
     public static final RegistryKey<PaintingVariant> POND = of("pond");
     public static final RegistryKey<PaintingVariant> SUNFLOWERS = of("sunflowers");
     public static final RegistryKey<PaintingVariant> TIDES = of("tides");
+    public static final RegistryKey<PaintingVariant> DENNIS = of("dennis");
 
     public static void bootstrap(Registerable<PaintingVariant> registry) {
         register(registry, KEBAB, 1, 1);
@@ -111,6 +112,7 @@ public class PaintingVariants {
         register(registry, POND, 3, 4);
         register(registry, SUNFLOWERS, 3, 3);
         register(registry, TIDES, 3, 3);
+        register(registry, DENNIS, 3, 3);
     }
 
     private static void register(Registerable<PaintingVariant> registry, RegistryKey<PaintingVariant> key, int width, int height) {

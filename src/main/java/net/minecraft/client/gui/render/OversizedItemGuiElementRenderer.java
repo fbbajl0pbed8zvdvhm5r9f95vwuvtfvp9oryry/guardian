@@ -4,6 +4,7 @@ import java.util.Objects;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11540;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.ScreenRect;
 import net.minecraft.client.gui.render.state.GuiRenderState;
@@ -12,7 +13,6 @@ import net.minecraft.client.gui.render.state.special.OversizedItemGuiElementRend
 import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.item.ItemRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 
 @Environment(EnvType.CLIENT)
@@ -52,7 +52,7 @@ public class OversizedItemGuiElementRenderer extends SpecialGuiElementRenderer<O
         float h = itemGuiElementRenderState.x() + 8.0F;
         float i = itemGuiElementRenderState.y() + 8.0F;
         matrixStack.translate((h - f) / 16.0F, (g - i) / 16.0F, 0.0F);
-        ItemRenderState itemRenderState = itemGuiElementRenderState.state();
+        class_11540 itemRenderState = itemGuiElementRenderState.state();
         boolean bl = !itemRenderState.isSideLit();
         if (bl) {
             MinecraftClient.getInstance().gameRenderer.getDiffuseLighting().setShaderLights(DiffuseLighting.Type.ITEMS_FLAT);
@@ -61,7 +61,7 @@ public class OversizedItemGuiElementRenderer extends SpecialGuiElementRenderer<O
         }
 
         itemRenderState.render(matrixStack, this.vertexConsumers, 15728880, OverlayTexture.DEFAULT_UV);
-        this.modelKey = itemRenderState.getModelKey();
+        this.modelKey = itemRenderState.method_72239();
     }
 
     public void renderElement(OversizedItemGuiElementRenderState oversizedItemGuiElementRenderState, GuiRenderState guiRenderState) {
@@ -70,8 +70,8 @@ public class OversizedItemGuiElementRenderer extends SpecialGuiElementRenderer<O
     }
 
     public boolean shouldBypassScaling(OversizedItemGuiElementRenderState oversizedItemGuiElementRenderState) {
-        ItemRenderState itemRenderState = oversizedItemGuiElementRenderState.guiItemRenderState().state();
-        return !itemRenderState.isAnimated() && itemRenderState.getModelKey().equals(this.modelKey);
+        class_11540 itemRenderState = oversizedItemGuiElementRenderState.guiItemRenderState().state();
+        return !itemRenderState.isAnimated() && itemRenderState.method_72239().equals(this.modelKey);
     }
 
     @Override

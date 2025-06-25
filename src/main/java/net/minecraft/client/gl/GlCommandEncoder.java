@@ -361,6 +361,65 @@ public class GlCommandEncoder implements CommandEncoder {
     }
 
     @Override
+    public void copyToBuffer(GpuBufferSlice gpuBufferSlice, GpuBufferSlice gpuBufferSlice2) {
+        if (this.renderPassOpen) {
+            throw new IllegalStateException("Close the existing render pass before performing additional commands");
+        }
+
+        GlGpuBuffer glGpuBuffer = (GlGpuBuffer)gpuBufferSlice.buffer();
+        if (glGpuBuffer.closed) {
+            throw new IllegalStateException("Source buffer already closed");
+        }
+
+        if ((glGpuBuffer.usage() & GpuBuffer.USAGE_COPY_DST) == 0) {
+            throw new IllegalStateException("Source buffer needs USAGE_COPY_DST to be a destination for a copy");
+        }
+
+        GlGpuBuffer glGpuBuffer2 = (GlGpuBuffer)gpuBufferSlice2.buffer();
+        if (glGpuBuffer2.closed) {
+            throw new IllegalStateException("Target buffer already closed");
+        }
+
+        if ((glGpuBuffer2.usage() & GpuBuffer.USAGE_COPY_DST) == 0) {
+            throw new IllegalStateException("Target buffer needs USAGE_COPY_DST to be a destination for a copy");
+        }
+
+        if (gpuBufferSlice.length() != gpuBufferSlice2.length()) {
+            throw new IllegalArgumentException(
+                "Cannot copy from slice of size " + gpuBufferSlice.length() + " to slice of size " + gpuBufferSlice2.length() + ", they must be equal"
+            );
+        }
+
+        if (gpuBufferSlice.offset() + gpuBufferSlice.length() > glGpuBuffer.size) {
+            throw new IllegalArgumentException(
+                "Cannot copy more data than the source buffer holds (attempting to copy "
+                    + gpuBufferSlice.length()
+                    + " bytes at offset "
+                    + gpuBufferSlice.offset()
+                    + " from "
+                    + glGpuBuffer.size
+                    + " size buffer)"
+            );
+        }
+
+        if (gpuBufferSlice2.offset() + gpuBufferSlice2.length() > glGpuBuffer2.size) {
+            throw new IllegalArgumentException(
+                "Cannot copy more data than the target buffer can hold (attempting to copy "
+                    + gpuBufferSlice2.length()
+                    + " bytes at offset "
+                    + gpuBufferSlice2.offset()
+                    + " to "
+                    + glGpuBuffer2.size
+                    + " size buffer)"
+            );
+        }
+
+        this.backend
+            .getBufferManager()
+            .method_72237(glGpuBuffer.id, glGpuBuffer2.id, gpuBufferSlice.offset(), gpuBufferSlice2.offset(), gpuBufferSlice.length());
+    }
+
+    @Override
     public void writeToTexture(GpuTexture target, NativeImage source) {
         int i = target.getWidth(0);
         int j = target.getHeight(0);

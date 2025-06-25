@@ -149,7 +149,6 @@ public class ItemRenderer {
     ) {
         this.itemModelManager.clearAndUpdate(this.itemRenderState, stack, displayContext, world, entity, seed);
         this.itemRenderState.render(matrices, vertexConsumers, light, overlay);
-        this.itemRenderState.clearModelKey();
     }
 }
 

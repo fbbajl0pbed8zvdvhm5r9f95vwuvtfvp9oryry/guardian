@@ -26,6 +26,7 @@ import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.GhastEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.network.packet.s2c.play.EntityPositionSyncS2CPacket;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.network.DebugInfoSender;
 import net.minecraft.server.world.ServerWorld;
@@ -74,6 +75,11 @@ public class HappyGhastEntity extends AnimalEntity {
     }
 
     private void setStillTimeout(int stillTimeout) {
+        if (this.stillTimeout <= 0 && stillTimeout > 0 && this.getWorld() instanceof ServerWorld serverWorld) {
+            this.updateTrackedPosition(this.getX(), this.getY(), this.getZ());
+            serverWorld.getChunkManager().chunkLoadingManager.sendToOtherNearbyPlayers(this, EntityPositionSyncS2CPacket.create(this));
+        }
+
         this.stillTimeout = stillTimeout;
         this.syncStayingStill();
     }
@@ -531,7 +537,7 @@ public class HappyGhastEntity extends AnimalEntity {
 
     private boolean hasPlayerOnTop() {
         Box box = this.getBoundingBox();
-        Box box2 = new Box(box.minX - 1.0, box.maxY, box.minZ - 1.0, box.maxX + 1.0, box.maxY + box.getLengthY() / 2.0, box.maxZ + 1.0);
+        Box box2 = new Box(box.minX - 1.0, box.maxY - 1.0E-5F, box.minZ - 1.0, box.maxX + 1.0, box.maxY + box.getLengthY() / 2.0, box.maxZ + 1.0);
 
         for (PlayerEntity playerEntity : this.getWorld().getPlayers()) {
             if (!playerEntity.isSpectator()) {

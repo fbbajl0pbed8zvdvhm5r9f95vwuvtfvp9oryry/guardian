@@ -8,7 +8,6 @@ import net.minecraft.block.AbstractSignBlock;
 import net.minecraft.block.WoodType;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.entity.SignText;
-import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -191,7 +190,7 @@ public abstract class AbstractSignEditScreen extends Screen {
                     int x = this.textRenderer.getWidth(string2.substring(0, v)) - this.textRenderer.getWidth(string2) / 2;
                     int y = Math.min(w, x);
                     int z = Math.max(w, x);
-                    context.fill(RenderPipelines.GUI_TEXT_HIGHLIGHT, y, m, z, m + this.blockEntity.getTextLineHeight(), -16776961);
+                    context.method_72238(y, m, z, m + this.blockEntity.getTextLineHeight());
                 }
             }
         }

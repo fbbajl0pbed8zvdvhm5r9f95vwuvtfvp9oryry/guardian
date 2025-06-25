@@ -36,10 +36,10 @@ import org.joml.Matrix4f;
  */
 @Environment(EnvType.CLIENT)
 public class TextRenderer {
-    private static final float Z_INDEX = 0.001F;
-    private static final float field_60693 = 0.001F;
-    private static final float field_60694 = -0.001F;
-    public static final float FORWARD_SHIFT = 0.003F;
+    private static final float Z_INDEX = 0.01F;
+    private static final float field_60693 = 0.01F;
+    private static final float field_60694 = -0.01F;
+    public static final float FORWARD_SHIFT = 0.03F;
     public static final int field_55090 = 0;
     /**
      * The font height of the text that is rendered by the text renderer.
@@ -364,11 +364,11 @@ public class TextRenderer {
 
             this.updateBackgroundBounds(this.x, this.y, f);
             if (style.isStrikethrough()) {
-                this.addRectangle(new BakedGlyph.Rectangle(g, this.y + 4.5F - 1.0F, this.x + f, this.y + 4.5F, 0.001F, i, j, h));
+                this.addRectangle(new BakedGlyph.Rectangle(g, this.y + 4.5F - 1.0F, this.x + f, this.y + 4.5F, 0.01F, i, j, h));
             }
 
             if (style.isUnderlined()) {
-                this.addRectangle(new BakedGlyph.Rectangle(g, this.y + 9.0F - 1.0F, this.x + f, this.y + 9.0F, 0.001F, i, j, h));
+                this.addRectangle(new BakedGlyph.Rectangle(g, this.y + 9.0F - 1.0F, this.x + f, this.y + 9.0F, 0.01F, i, j, h));
             }
 
             this.x += f;
@@ -380,7 +380,7 @@ public class TextRenderer {
             BakedGlyph bakedGlyph = null;
             if (ColorHelper.getAlpha(this.backgroundColor) != 0) {
                 BakedGlyph.Rectangle rectangle = new BakedGlyph.Rectangle(
-                    this.minBackgroundX, this.minBackgroundY, this.maxBackgroundX, this.maxBackgroundY, -0.001F, this.backgroundColor
+                    this.minBackgroundX, this.minBackgroundY, this.maxBackgroundX, this.maxBackgroundY, -0.01F, this.backgroundColor
                 );
                 bakedGlyph = TextRenderer.this.getFontStorage(Style.DEFAULT_FONT_ID).getRectangleBakedGlyph();
                 glyphDrawer.drawRectangle(bakedGlyph, rectangle);

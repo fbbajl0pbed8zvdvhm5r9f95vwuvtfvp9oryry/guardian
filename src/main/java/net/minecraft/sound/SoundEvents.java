@@ -946,6 +946,7 @@ public class SoundEvents {
     public static final RegistryEntry.Reference<SoundEvent> MUSIC_DISC_CAT = registerReference("music_disc.cat");
     public static final RegistryEntry.Reference<SoundEvent> MUSIC_DISC_CHIRP = registerReference("music_disc.chirp");
     public static final RegistryEntry.Reference<SoundEvent> MUSIC_DISC_FAR = registerReference("music_disc.far");
+    public static final RegistryEntry.Reference<SoundEvent> MUSIC_DISC_LAVA_CHICKEN = registerReference("music_disc.lava_chicken");
     public static final RegistryEntry.Reference<SoundEvent> MUSIC_DISC_MALL = registerReference("music_disc.mall");
     public static final RegistryEntry.Reference<SoundEvent> MUSIC_DISC_MELLOHI = registerReference("music_disc.mellohi");
     public static final RegistryEntry.Reference<SoundEvent> MUSIC_DISC_PIGSTEP = registerReference("music_disc.pigstep");

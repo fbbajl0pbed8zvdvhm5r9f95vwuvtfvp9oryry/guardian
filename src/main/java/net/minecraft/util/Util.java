@@ -541,6 +541,11 @@ public class Util {
         }
     }
 
+    public static boolean method_72236() {
+        String string = System.getProperty("os.arch").toLowerCase(Locale.ROOT);
+        return string.equals("aarch64");
+    }
+
     public static URI validateUri(String uri) throws URISyntaxException {
         URI uRI = new URI(uri);
         String string = uRI.getScheme();

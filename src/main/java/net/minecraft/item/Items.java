@@ -1928,6 +1928,9 @@ public class Items {
     public static final Item MUSIC_DISC_FAR = register(
         "music_disc_far", new Item.Settings().maxCount(1).rarity(Rarity.UNCOMMON).jukeboxPlayable(JukeboxSongs.FAR)
     );
+    public static final Item MUSIC_DISC_LAVA_CHICKEN = register(
+        "music_disc_lava_chicken", new Item.Settings().maxCount(1).rarity(Rarity.RARE).jukeboxPlayable(JukeboxSongs.LAVA_CHICKEN)
+    );
     public static final Item MUSIC_DISC_MALL = register(
         "music_disc_mall", new Item.Settings().maxCount(1).rarity(Rarity.UNCOMMON).jukeboxPlayable(JukeboxSongs.MALL)
     );

@@ -4,7 +4,6 @@ import java.util.function.Consumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.font.TextRenderer;
-import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.EditBox;
 import net.minecraft.client.gui.screen.Screen;
@@ -206,7 +205,7 @@ public class EditBoxWidget extends ScrollableTextFieldWidget {
                                 p = this.textRenderer.getWidth(string.substring(substring3.beginIndex(), substring2.endIndex()));
                             }
 
-                            this.drawSelection(context, n + o, l, n + p, l + 9);
+                            context.method_72238(n + o, l, n + p, l + 9);
                         }
 
                         l += 9;
@@ -236,10 +235,6 @@ public class EditBoxWidget extends ScrollableTextFieldWidget {
     @Override
     protected double getDeltaYPerScroll() {
         return 9.0 / 2.0;
-    }
-
-    private void drawSelection(DrawContext context, int left, int top, int right, int bottom) {
-        context.fill(RenderPipelines.GUI_TEXT_HIGHLIGHT, left, top, right, bottom, -16776961);
     }
 
     private void onCursorChange() {
