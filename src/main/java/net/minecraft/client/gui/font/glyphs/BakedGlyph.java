@@ -91,7 +91,7 @@ public class BakedGlyph {
                 );
             }
 
-            l = bl ? 0.0F : 0.003F;
+            l = bl ? 0.0F : 0.03F;
         } else {
             l = 0.0F;
         }
@@ -132,7 +132,7 @@ public class BakedGlyph {
         float f = bl ? 0.0F : effect.depth;
         if (effect.hasShadow()) {
             this.buildEffect(effect, effect.shadowOffset(), f, effect.shadowColor(), vertexConsumer, i, matrix4f);
-            f += bl ? 0.0F : 0.003F;
+            f += bl ? 0.0F : 0.03F;
         }
 
         this.buildEffect(effect, 0.0F, f, effect.color, vertexConsumer, i, matrix4f);

@@ -4,7 +4,7 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
-import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import org.joml.Matrix3x2f;
@@ -13,7 +13,7 @@ import org.joml.Matrix3x2f;
 public final class GuiItemRenderState implements ScreenArea {
     private final String name;
     private final Matrix3x2f pose;
-    private final ItemStackRenderState itemStackRenderState;
+    private final TrackingItemStackRenderState itemStackRenderState;
     private final int x;
     private final int y;
     @Nullable
@@ -24,11 +24,16 @@ public final class GuiItemRenderState implements ScreenArea {
     private final ScreenRectangle bounds;
 
     public GuiItemRenderState(
-        String string, Matrix3x2f matrix3x2f, ItemStackRenderState itemStackRenderState, int i, int j, @Nullable ScreenRectangle screenRectangle
+        String string,
+        Matrix3x2f matrix3x2f,
+        TrackingItemStackRenderState trackingItemStackRenderState,
+        int i,
+        int j,
+        @Nullable ScreenRectangle screenRectangle
     ) {
         this.name = string;
         this.pose = matrix3x2f;
-        this.itemStackRenderState = itemStackRenderState;
+        this.itemStackRenderState = trackingItemStackRenderState;
         this.x = i;
         this.y = j;
         this.scissorArea = screenRectangle;
@@ -68,7 +73,7 @@ public final class GuiItemRenderState implements ScreenArea {
         return this.pose;
     }
 
-    public ItemStackRenderState itemStackRenderState() {
+    public TrackingItemStackRenderState itemStackRenderState() {
         return this.itemStackRenderState;
     }
 

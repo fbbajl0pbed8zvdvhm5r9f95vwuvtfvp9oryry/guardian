@@ -41,7 +41,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
 import net.minecraft.client.renderer.state.MapRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureManager;
@@ -181,6 +181,11 @@ public class GuiGraphics {
                     renderPipeline, textureSetup, new Matrix3x2f(this.pose), i, j, k, l, m, integer != null ? integer : m, this.scissorStack.peek()
                 )
             );
+    }
+
+    public void textHighlight(int i, int j, int k, int l) {
+        this.fill(RenderPipelines.GUI_INVERT, i, j, k, l, -1);
+        this.fill(RenderPipelines.GUI_TEXT_HIGHLIGHT, i, j, k, l, -16776961);
     }
 
     public void drawCenteredString(Font font, String string, int i, int j, int k) {
@@ -593,14 +598,14 @@ public class GuiGraphics {
 
     private void renderItem(@Nullable LivingEntity livingEntity, @Nullable Level level, ItemStack itemStack, int i, int j, int k) {
         if (!itemStack.isEmpty()) {
-            ItemStackRenderState itemStackRenderState = new ItemStackRenderState();
-            this.minecraft.getItemModelResolver().updateForTopItem(itemStackRenderState, itemStack, ItemDisplayContext.GUI, level, livingEntity, k);
+            TrackingItemStackRenderState trackingItemStackRenderState = new TrackingItemStackRenderState();
+            this.minecraft.getItemModelResolver().updateForTopItem(trackingItemStackRenderState, itemStack, ItemDisplayContext.GUI, level, livingEntity, k);
 
             try {
                 this.guiRenderState
                     .submitItem(
                         new GuiItemRenderState(
-                            itemStack.getItem().getName().toString(), new Matrix3x2f(this.pose), itemStackRenderState, i, j, this.scissorStack.peek()
+                            itemStack.getItem().getName().toString(), new Matrix3x2f(this.pose), trackingItemStackRenderState, i, j, this.scissorStack.peek()
                         )
                     );
             } catch (Throwable throwable) {

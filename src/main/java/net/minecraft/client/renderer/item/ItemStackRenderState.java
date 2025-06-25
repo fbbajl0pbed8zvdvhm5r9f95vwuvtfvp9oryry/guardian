@@ -29,7 +29,6 @@ public class ItemStackRenderState {
     private int activeLayerCount;
     private boolean animated;
     private boolean oversizedInGui;
-    private final List<Object> modelIdentityElements = new ArrayList<>();
     @Nullable
     private AABB cachedModelBoundingBox;
     private ItemStackRenderState.LayerRenderState[] layers = new ItemStackRenderState.LayerRenderState[]{new ItemStackRenderState.LayerRenderState()};
@@ -73,15 +72,6 @@ public class ItemStackRenderState {
     }
 
     public void appendModelIdentityElement(Object object) {
-        this.modelIdentityElements.add(object);
-    }
-
-    public Object getModelIdentity() {
-        return this.modelIdentityElements;
-    }
-
-    public void clearModelIdentity() {
-        this.modelIdentityElements.clear();
     }
 
     private ItemStackRenderState.LayerRenderState firstLayer() {

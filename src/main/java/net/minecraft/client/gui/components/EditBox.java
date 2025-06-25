@@ -427,7 +427,7 @@ public class EditBox extends AbstractWidget {
 
             if (n != l) {
                 int p = this.textX + this.font.width(string.substring(0, n));
-                this.renderHighlight(guiGraphics, o, this.textY - 1, p - 1, this.textY + 1 + 9);
+                guiGraphics.textHighlight(Math.min(o, this.getX() + this.width), this.textY - 1, Math.min(p - 1, this.getX() + this.width), this.textY + 1 + 9);
             }
 
             if (bl2) {
@@ -446,30 +446,6 @@ public class EditBox extends AbstractWidget {
             this.textX = this.getX() + (this.isCentered() ? (this.getWidth() - this.font.width(string)) / 2 : (this.bordered ? 4 : 0));
             this.textY = this.bordered ? this.getY() + (this.height - 8) / 2 : this.getY();
         }
-    }
-
-    private void renderHighlight(GuiGraphics guiGraphics, int i, int j, int k, int l) {
-        if (i < k) {
-            int m = i;
-            i = k;
-            k = m;
-        }
-
-        if (j < l) {
-            int n = j;
-            j = l;
-            l = n;
-        }
-
-        if (k > this.getX() + this.width) {
-            k = this.getX() + this.width;
-        }
-
-        if (i > this.getX() + this.width) {
-            i = this.getX() + this.width;
-        }
-
-        guiGraphics.fill(RenderPipelines.GUI_TEXT_HIGHLIGHT, i, j, k, l, -16776961);
     }
 
     public void setMaxLength(int i) {

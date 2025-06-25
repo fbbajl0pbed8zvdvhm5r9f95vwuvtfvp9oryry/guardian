@@ -33,10 +33,10 @@ import org.joml.Matrix4f;
 
 @Environment(EnvType.CLIENT)
 public class Font {
-    private static final float EFFECT_DEPTH = 0.001F;
-    private static final float OVER_EFFECT_DEPTH = 0.001F;
-    private static final float UNDER_EFFECT_DEPTH = -0.001F;
-    public static final float SHADOW_DEPTH = 0.003F;
+    private static final float EFFECT_DEPTH = 0.01F;
+    private static final float OVER_EFFECT_DEPTH = 0.01F;
+    private static final float UNDER_EFFECT_DEPTH = -0.01F;
+    public static final float SHADOW_DEPTH = 0.03F;
     public static final int NO_SHADOW = 0;
     public final int lineHeight = 9;
     public final RandomSource random = RandomSource.create();
@@ -325,11 +325,11 @@ public class Font {
 
             this.markBackground(this.x, this.y, f);
             if (style.isStrikethrough()) {
-                this.addEffect(new BakedGlyph.Effect(g, this.y + 4.5F - 1.0F, this.x + f, this.y + 4.5F, 0.001F, k, l, h));
+                this.addEffect(new BakedGlyph.Effect(g, this.y + 4.5F - 1.0F, this.x + f, this.y + 4.5F, 0.01F, k, l, h));
             }
 
             if (style.isUnderlined()) {
-                this.addEffect(new BakedGlyph.Effect(g, this.y + 9.0F - 1.0F, this.x + f, this.y + 9.0F, 0.001F, k, l, h));
+                this.addEffect(new BakedGlyph.Effect(g, this.y + 9.0F - 1.0F, this.x + f, this.y + 9.0F, 0.01F, k, l, h));
             }
 
             this.x += f;
@@ -341,7 +341,7 @@ public class Font {
             BakedGlyph bakedGlyph = null;
             if (ARGB.alpha(this.backgroundColor) != 0) {
                 BakedGlyph.Effect effect = new BakedGlyph.Effect(
-                    this.backgroundLeft, this.backgroundTop, this.backgroundRight, this.backgroundBottom, -0.001F, this.backgroundColor
+                    this.backgroundLeft, this.backgroundTop, this.backgroundRight, this.backgroundBottom, -0.01F, this.backgroundColor
                 );
                 bakedGlyph = Font.this.getFontSet(Style.DEFAULT_FONT).whiteGlyph();
                 glyphVisitor.acceptEffect(bakedGlyph, effect);

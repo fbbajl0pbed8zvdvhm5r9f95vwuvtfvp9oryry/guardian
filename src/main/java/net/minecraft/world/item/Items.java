@@ -1961,6 +1961,9 @@ public class Items {
     public static final Item MUSIC_DISC_FAR = registerItem(
         "music_disc_far", new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON).jukeboxPlayable(JukeboxSongs.FAR)
     );
+    public static final Item MUSIC_DISC_LAVA_CHICKEN = registerItem(
+        "music_disc_lava_chicken", new Item.Properties().stacksTo(1).rarity(Rarity.RARE).jukeboxPlayable(JukeboxSongs.LAVA_CHICKEN)
+    );
     public static final Item MUSIC_DISC_MALL = registerItem(
         "music_disc_mall", new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON).jukeboxPlayable(JukeboxSongs.MALL)
     );

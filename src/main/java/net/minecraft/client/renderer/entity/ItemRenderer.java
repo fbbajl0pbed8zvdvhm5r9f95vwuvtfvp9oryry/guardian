@@ -152,7 +152,6 @@ public class ItemRenderer {
     ) {
         this.resolver.updateForTopItem(this.scratchItemStackRenderState, itemStack, itemDisplayContext, level, livingEntity, k);
         this.scratchItemStackRenderState.render(poseStack, multiBufferSource, i, j);
-        this.scratchItemStackRenderState.clearModelIdentity();
     }
 }
 
