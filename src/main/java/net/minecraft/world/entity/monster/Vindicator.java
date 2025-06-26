@@ -29,7 +29,6 @@ import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.util.GoalUtils;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.monster.creaking.Creaking;
@@ -80,7 +79,7 @@ public class Vindicator extends AbstractIllager {
     protected void customServerAiStep(ServerLevel serverLevel) {
         if (!this.isNoAi() && GoalUtils.hasGroundPathNavigation(this)) {
             boolean bl = serverLevel.isRaided(this.blockPosition());
-            ((GroundPathNavigation)this.getNavigation()).setCanOpenDoors(bl);
+            this.getNavigation().setCanOpenDoors(bl);
         }
 
         super.customServerAiStep(serverLevel);
@@ -131,7 +130,7 @@ public class Vindicator extends AbstractIllager {
         @Nullable SpawnGroupData spawnGroupData
     ) {
         SpawnGroupData spawnGroupData2 = super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
-        ((GroundPathNavigation)this.getNavigation()).setCanOpenDoors(true);
+        this.getNavigation().setCanOpenDoors(true);
         RandomSource randomSource = serverLevelAccessor.getRandom();
         this.populateDefaultEquipmentSlots(randomSource, difficultyInstance);
         this.populateDefaultEquipmentEnchantments(serverLevelAccessor, randomSource, difficultyInstance);
