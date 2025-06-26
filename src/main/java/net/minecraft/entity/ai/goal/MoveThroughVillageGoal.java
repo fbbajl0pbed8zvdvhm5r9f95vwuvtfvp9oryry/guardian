@@ -11,7 +11,7 @@ import net.minecraft.block.DoorBlock;
 import net.minecraft.entity.ai.FuzzyTargeting;
 import net.minecraft.entity.ai.NavigationConditions;
 import net.minecraft.entity.ai.NoPenaltyTargeting;
-import net.minecraft.entity.ai.pathing.MobNavigation;
+import net.minecraft.entity.ai.pathing.EntityNavigation;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathNode;
 import net.minecraft.entity.mob.PathAwareEntity;
@@ -98,19 +98,19 @@ public class MoveThroughVillageGoal extends Goal {
         }
 
         this.target = optional.get().toImmutable();
-        MobNavigation mobNavigation = (MobNavigation)this.mob.getNavigation();
-        mobNavigation.setCanOpenDoors(this.doorPassingThroughGetter.getAsBoolean());
-        this.targetPath = mobNavigation.findPathTo(this.target, 0);
-        mobNavigation.setCanOpenDoors(true);
+        EntityNavigation entityNavigation = this.mob.getNavigation();
+        entityNavigation.setCanOpenDoors(this.doorPassingThroughGetter.getAsBoolean());
+        this.targetPath = entityNavigation.findPathTo(this.target, 0);
+        entityNavigation.setCanOpenDoors(true);
         if (this.targetPath == null) {
             Vec3d vec3d2 = NoPenaltyTargeting.findTo(this.mob, 10, 7, Vec3d.ofBottomCenter(this.target), (float) (Math.PI / 2));
             if (vec3d2 == null) {
                 return false;
             }
 
-            mobNavigation.setCanOpenDoors(this.doorPassingThroughGetter.getAsBoolean());
+            entityNavigation.setCanOpenDoors(this.doorPassingThroughGetter.getAsBoolean());
             this.targetPath = this.mob.getNavigation().findPathTo(vec3d2.x, vec3d2.y, vec3d2.z, 0);
-            mobNavigation.setCanOpenDoors(true);
+            entityNavigation.setCanOpenDoors(true);
             if (this.targetPath == null) {
                 return false;
             }

@@ -608,7 +608,7 @@ public class RenderPipelines {
             .build()
     );
     public static final RenderPipeline GUI = register(RenderPipeline.builder(GUI_SNIPPET).withLocation("pipeline/gui").build());
-    public static final RenderPipeline field_61068 = register(
+    public static final RenderPipeline GUI_INVERT = register(
         RenderPipeline.builder(GUI_SNIPPET).withLocation("pipeline/gui_invert").withBlend(BlendFunction.INVERT).build()
     );
     public static final RenderPipeline GUI_TEXT_HIGHLIGHT = register(

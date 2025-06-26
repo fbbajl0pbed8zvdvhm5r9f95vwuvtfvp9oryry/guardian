@@ -11,7 +11,6 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11540;
 import net.minecraft.block.WoodType;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
@@ -39,6 +38,7 @@ import net.minecraft.client.render.MapRenderState;
 import net.minecraft.client.render.entity.model.BookModel;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.client.render.entity.state.EntityRenderState;
+import net.minecraft.client.render.item.KeyedItemRenderState;
 import net.minecraft.client.texture.GuiAtlasManager;
 import net.minecraft.client.texture.Scaling;
 import net.minecraft.client.texture.Sprite;
@@ -185,9 +185,9 @@ public class DrawContext {
             );
     }
 
-    public void method_72238(int i, int j, int k, int l) {
-        this.fill(RenderPipelines.field_61068, i, j, k, l, -1);
-        this.fill(RenderPipelines.GUI_TEXT_HIGHLIGHT, i, j, k, l, -16776961);
+    public void drawSelection(int x1, int y1, int x2, int y2) {
+        this.fill(RenderPipelines.GUI_INVERT, x1, y1, x2, y2, -1);
+        this.fill(RenderPipelines.GUI_TEXT_HIGHLIGHT, x1, y1, x2, y2, -16776961);
     }
 
     public void drawCenteredTextWithShadow(TextRenderer textRenderer, String text, int centerX, int y, int color) {
@@ -668,14 +668,14 @@ public class DrawContext {
 
     private void drawItem(@Nullable LivingEntity entity, @Nullable World world, ItemStack stack, int x, int y, int seed) {
         if (!stack.isEmpty()) {
-            class_11540 itemRenderState = new class_11540();
-            this.client.getItemModelManager().clearAndUpdate(itemRenderState, stack, ItemDisplayContext.GUI, world, entity, seed);
+            KeyedItemRenderState keyedItemRenderState = new KeyedItemRenderState();
+            this.client.getItemModelManager().clearAndUpdate(keyedItemRenderState, stack, ItemDisplayContext.GUI, world, entity, seed);
 
             try {
                 this.state
                     .addItem(
                         new ItemGuiElementRenderState(
-                            stack.getItem().getName().toString(), new Matrix3x2f(this.matrices), itemRenderState, x, y, this.scissorStack.peekLast()
+                            stack.getItem().getName().toString(), new Matrix3x2f(this.matrices), keyedItemRenderState, x, y, this.scissorStack.peekLast()
                         )
                     );
             } catch (Throwable throwable) {

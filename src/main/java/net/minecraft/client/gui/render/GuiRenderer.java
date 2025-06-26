@@ -33,7 +33,6 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11540;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.BakedGlyph;
 import net.minecraft.client.font.TextRenderer;
@@ -55,6 +54,7 @@ import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.ProjectionMatrix2;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.item.KeyedItemRenderState;
 import net.minecraft.client.texture.TextureSetup;
 import net.minecraft.client.util.BufferAllocator;
 import net.minecraft.client.util.Window;
@@ -316,19 +316,19 @@ public class GuiRenderer implements AutoCloseable {
             MutableBoolean mutableBoolean2 = new MutableBoolean(false);
             this.state
                 .forEachItemElement(
-                    itemGuiElementRenderState -> {
-                        if (itemGuiElementRenderState.oversizedBounds() != null) {
+                    elem -> {
+                        if (elem.oversizedBounds() != null) {
                             mutableBoolean2.setTrue();
                         } else {
-                            class_11540 itemRenderState = itemGuiElementRenderState.state();
-                            GuiRenderer.RenderedItem renderedItem = this.renderedItems.get(itemRenderState.method_72239());
-                            if (renderedItem == null || itemRenderState.isAnimated() && renderedItem.frame != this.frame) {
+                            KeyedItemRenderState keyedItemRenderState = elem.state();
+                            GuiRenderer.RenderedItem renderedItem = this.renderedItems.get(keyedItemRenderState.getModelKey());
+                            if (renderedItem == null || keyedItemRenderState.isAnimated() && renderedItem.frame != this.frame) {
                                 if (this.itemAtlasX + j > k) {
                                     this.itemAtlasX = 0;
                                     this.itemAtlasY += j;
                                 }
 
-                                boolean bl = itemRenderState.isAnimated() && renderedItem != null;
+                                boolean bl = keyedItemRenderState.isAnimated() && renderedItem != null;
                                 if (!bl && this.itemAtlasY + j > k) {
                                     if (mutableBoolean.isFalse()) {
                                         LOGGER.warn("Trying to render too many items in GUI at the same time. Skipping some of them.");
@@ -343,23 +343,20 @@ public class GuiRenderer implements AutoCloseable {
                                             .clearColorAndDepthTextures(this.itemAtlasTexture, 0, this.itemAtlasDepthTexture, 1.0, kx, k - l - j, j, j);
                                     }
 
-                                    this.prepareItemInitially(itemRenderState, matrixStack, kx, l, j);
+                                    this.prepareItemInitially(keyedItemRenderState, matrixStack, kx, l, j);
                                     float f = (float)kx / k;
                                     float g = (float)(k - l) / k;
-                                    this.prepareItem(itemGuiElementRenderState, f, g, j, k);
+                                    this.prepareItem(elem, f, g, j, k);
                                     if (bl) {
                                         renderedItem.frame = this.frame;
                                     } else {
                                         this.renderedItems
-                                            .put(
-                                                itemGuiElementRenderState.state().method_72239(),
-                                                new GuiRenderer.RenderedItem(this.itemAtlasX, this.itemAtlasY, f, g, this.frame)
-                                            );
+                                            .put(elem.state().getModelKey(), new GuiRenderer.RenderedItem(this.itemAtlasX, this.itemAtlasY, f, g, this.frame));
                                         this.itemAtlasX += j;
                                     }
                                 }
                             } else {
-                                this.prepareItem(itemGuiElementRenderState, renderedItem.u, renderedItem.v, j, k);
+                                this.prepareItem(elem, renderedItem.u, renderedItem.v, j, k);
                             }
                         }
                     }
@@ -369,14 +366,14 @@ public class GuiRenderer implements AutoCloseable {
             if (mutableBoolean2.getValue()) {
                 this.state
                     .forEachItemElement(
-                        itemGuiElementRenderState -> {
-                            if (itemGuiElementRenderState.oversizedBounds() != null) {
-                                class_11540 itemRenderState = itemGuiElementRenderState.state();
+                        elem -> {
+                            if (elem.oversizedBounds() != null) {
+                                KeyedItemRenderState keyedItemRenderState = elem.state();
                                 OversizedItemGuiElementRenderer oversizedItemGuiElementRenderer = this.oversizedItems
-                                    .computeIfAbsent(itemRenderState.method_72239(), object -> new OversizedItemGuiElementRenderer(this.vertexConsumers));
-                                ScreenRect screenRect = itemGuiElementRenderState.oversizedBounds();
+                                    .computeIfAbsent(keyedItemRenderState.getModelKey(), object -> new OversizedItemGuiElementRenderer(this.vertexConsumers));
+                                ScreenRect screenRect = elem.oversizedBounds();
                                 OversizedItemGuiElementRenderState oversizedItemGuiElementRenderState = new OversizedItemGuiElementRenderState(
-                                    itemGuiElementRenderState, screenRect.getLeft(), screenRect.getTop(), screenRect.getRight(), screenRect.getBottom()
+                                    elem, screenRect.getLeft(), screenRect.getTop(), screenRect.getRight(), screenRect.getBottom()
                                 );
                                 oversizedItemGuiElementRenderer.render(oversizedItemGuiElementRenderState, this.state, i);
                             }
@@ -398,11 +395,11 @@ public class GuiRenderer implements AutoCloseable {
         }
     }
 
-    private void prepareItemInitially(class_11540 itemRenderState, MatrixStack matrices, int x, int y, int scale) {
+    private void prepareItemInitially(KeyedItemRenderState state, MatrixStack matrices, int x, int y, int scale) {
         matrices.push();
         matrices.translate(x + scale / 2.0F, y + scale / 2.0F, 0.0F);
         matrices.scale(scale, -scale, scale);
-        boolean bl = !itemRenderState.isSideLit();
+        boolean bl = !state.isSideLit();
         if (bl) {
             MinecraftClient.getInstance().gameRenderer.getDiffuseLighting().setShaderLights(DiffuseLighting.Type.ITEMS_FLAT);
         } else {
@@ -410,7 +407,7 @@ public class GuiRenderer implements AutoCloseable {
         }
 
         RenderSystem.enableScissorForRenderTypeDraws(x, this.itemAtlasTexture.getHeight(0) - y - scale, scale, scale);
-        itemRenderState.render(matrices, this.vertexConsumers, 15728880, OverlayTexture.DEFAULT_UV);
+        state.render(matrices, this.vertexConsumers, 15728880, OverlayTexture.DEFAULT_UV);
         this.vertexConsumers.draw();
         RenderSystem.disableScissorForRenderTypeDraws();
         matrices.pop();

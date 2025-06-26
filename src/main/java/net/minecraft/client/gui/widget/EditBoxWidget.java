@@ -94,11 +94,11 @@ public class EditBoxWidget extends ScrollableTextFieldWidget {
      * Sets the text of the edit box and moves the cursor to the end of the edit box.
      */
     public void setText(String text) {
-        this.method_72234(text, false);
+        this.setText(text, false);
     }
 
-    public void method_72234(String string, boolean bl) {
-        this.editBox.setText(string, bl);
+    public void setText(String text, boolean allowOverflow) {
+        this.editBox.setText(text, allowOverflow);
     }
 
     /**
@@ -205,7 +205,7 @@ public class EditBoxWidget extends ScrollableTextFieldWidget {
                                 p = this.textRenderer.getWidth(string.substring(substring3.beginIndex(), substring2.endIndex()));
                             }
 
-                            context.method_72238(n + o, l, n + p, l + 9);
+                            context.drawSelection(n + o, l, n + p, l + 9);
                         }
 
                         l += 9;

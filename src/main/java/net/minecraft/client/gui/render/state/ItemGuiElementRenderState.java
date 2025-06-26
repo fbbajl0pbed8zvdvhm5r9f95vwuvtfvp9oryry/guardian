@@ -3,8 +3,8 @@ package net.minecraft.client.gui.render.state;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_11540;
 import net.minecraft.client.gui.ScreenRect;
+import net.minecraft.client.render.item.KeyedItemRenderState;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import org.joml.Matrix3x2f;
@@ -13,7 +13,7 @@ import org.joml.Matrix3x2f;
 public final class ItemGuiElementRenderState implements GuiElementRenderState {
     private final String name;
     private final Matrix3x2f pose;
-    private final class_11540 state;
+    private final KeyedItemRenderState state;
     private final int x;
     private final int y;
     @Nullable
@@ -23,10 +23,10 @@ public final class ItemGuiElementRenderState implements GuiElementRenderState {
     @Nullable
     private final ScreenRect bounds;
 
-    public ItemGuiElementRenderState(String name, Matrix3x2f pose, class_11540 itemRenderState, int x, int y, @Nullable ScreenRect scissor) {
+    public ItemGuiElementRenderState(String name, Matrix3x2f pose, KeyedItemRenderState state, int x, int y, @Nullable ScreenRect scissor) {
         this.name = name;
         this.pose = pose;
-        this.state = itemRenderState;
+        this.state = state;
         this.x = x;
         this.y = y;
         this.scissorArea = scissor;
@@ -66,7 +66,7 @@ public final class ItemGuiElementRenderState implements GuiElementRenderState {
         return this.pose;
     }
 
-    public class_11540 state() {
+    public KeyedItemRenderState state() {
         return this.state;
     }
 

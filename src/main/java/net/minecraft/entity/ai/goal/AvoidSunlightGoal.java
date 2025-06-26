@@ -19,13 +19,15 @@ public class AvoidSunlightGoal extends Goal {
 
     @Override
     public void start() {
-        ((MobNavigation)this.mob.getNavigation()).setAvoidSunlight(true);
+        if (this.mob.getNavigation() instanceof MobNavigation mobNavigation) {
+            mobNavigation.setAvoidSunlight(true);
+        }
     }
 
     @Override
     public void stop() {
-        if (NavigationConditions.hasMobNavigation(this.mob)) {
-            ((MobNavigation)this.mob.getNavigation()).setAvoidSunlight(false);
+        if (NavigationConditions.hasMobNavigation(this.mob) && this.mob.getNavigation() instanceof MobNavigation mobNavigation) {
+            mobNavigation.setAvoidSunlight(false);
         }
     }
 }

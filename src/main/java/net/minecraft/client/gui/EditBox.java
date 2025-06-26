@@ -23,7 +23,7 @@ import org.slf4j.Logger;
  */
 @Environment(EnvType.CLIENT)
 public class EditBox {
-    private static final Logger field_61063 = LogUtils.getLogger();
+    private static final Logger LOGGER = LogUtils.getLogger();
     /**
      * A constant denoting that the edit box accepts unlimited amount of text. Edit box
      * widgets with such edit boxes do not show the current text length indicator.
@@ -45,7 +45,7 @@ public class EditBox {
     public EditBox(TextRenderer textRenderer, int width) {
         this.textRenderer = textRenderer;
         this.width = width;
-        this.method_72235("");
+        this.setText("");
     }
 
     /**
@@ -122,16 +122,16 @@ public class EditBox {
         this.cursorChangeListener = cursorChangeListener;
     }
 
-    public void method_72235(String string) {
-        this.setText(string, false);
+    public void setText(String setText) {
+        this.setText(setText, false);
     }
 
     /**
      * Sets the text of the edit box and moves the cursor to the end of the edit box.
      */
-    public void setText(String text, boolean bl) {
+    public void setText(String text, boolean allowOverflow) {
         String string = this.truncateForReplacement(text);
-        if (bl || !this.exceedsMaxLines(string)) {
+        if (allowOverflow || !this.exceedsMaxLines(string)) {
             this.text = string;
             this.cursor = this.text.length();
             this.selectionEnd = this.cursor;
@@ -421,7 +421,7 @@ public class EditBox {
     private EditBox.Substring getOffsetLine(int offsetFromCurrent) {
         int i = this.getCurrentLineIndex();
         if (i < 0) {
-            field_61063.error("Cursor is not within text (cursor = {}, length = {})", this.cursor, this.text.length());
+            LOGGER.error("Cursor is not within text (cursor = {}, length = {})", this.cursor, this.text.length());
             return this.lines.getLast();
         } else {
             return this.lines.get(MathHelper.clamp(i + offsetFromCurrent, 0, this.lines.size() - 1));

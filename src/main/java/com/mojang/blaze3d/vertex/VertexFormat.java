@@ -22,7 +22,7 @@ import net.minecraft.util.annotation.DeobfuscateClass;
 @DeobfuscateClass
 public class VertexFormat {
     public static final int UNKNOWN_ELEMENT = -1;
-    private static final boolean USE_STAGING_BUFFER_WORKAROUND = Util.getOperatingSystem() == Util.OperatingSystem.WINDOWS && Util.method_72236();
+    private static final boolean USE_STAGING_BUFFER_WORKAROUND = Util.getOperatingSystem() == Util.OperatingSystem.WINDOWS && Util.isOnAarch64();
     @Nullable
     private static GpuBuffer UPLOAD_STAGING_BUFFER;
     private final List<VertexFormatElement> elements;
