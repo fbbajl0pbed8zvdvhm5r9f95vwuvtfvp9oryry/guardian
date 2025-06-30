@@ -596,9 +596,6 @@ public abstract class AbstractBlock implements ToggleableFeature {
     /**
      * {@return the block's render type (invisible, animated, model)}
      * 
-     * @apiNote {@link BlockWithEntity} overrides this to return {@link BlockRenderType#INVISIBLE};
-     * therefore, custom blocks extending that class must override it again to render the block.
-     * 
      * @see AbstractBlockState#getRenderType
      */
     protected BlockRenderType getRenderType(BlockState state) {

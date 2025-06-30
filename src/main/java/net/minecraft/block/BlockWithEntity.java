@@ -16,10 +16,6 @@ import net.minecraft.world.World;
  * to the block entity. However, <strong>it is generally easier to just implement
  * {@link BlockEntityProvider}</strong>.
  * 
- * <p><strong>Subclasses must override {@link #getRenderType}</strong> to render the
- * block entity. By default, all block entities are rendered invisible, which is not
- * intended in most, if not all, cases.
- * 
  * @see net.minecraft.block.entity.BlockEntity
  * @see BlockEntityProvider
  */

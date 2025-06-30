@@ -472,11 +472,7 @@ public class Item implements ToggleableFeature, ItemConvertible {
     }
 
     /**
-     * Called on both the client and the server every tick if the item is in a player or other entity's inventory.
-     * 
-     * <p>This method is called on both the logical client and logical server, so take caution
-     * when overriding this method. The logical side can be checked using {@link
-     * World#isClient}.
+     * Called on the server every tick if the item is in a player or other entity's inventory.
      * 
      * @param entity the entity holding the item
      */

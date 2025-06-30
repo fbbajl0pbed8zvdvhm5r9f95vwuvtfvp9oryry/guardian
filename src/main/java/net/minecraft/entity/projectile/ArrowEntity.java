@@ -12,8 +12,8 @@ import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.particle.EntityEffectParticleEffect;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.particle.TintedParticleEffect;
 import net.minecraft.world.World;
 
 public class ArrowEntity extends PersistentProjectileEntity {
@@ -95,7 +95,7 @@ public class ArrowEntity extends PersistentProjectileEntity {
             for (int j = 0; j < amount; j++) {
                 this.getWorld()
                     .addParticleClient(
-                        EntityEffectParticleEffect.create(ParticleTypes.ENTITY_EFFECT, i),
+                        TintedParticleEffect.create(ParticleTypes.ENTITY_EFFECT, i),
                         this.getParticleX(0.5),
                         this.getRandomBodyY(),
                         this.getParticleZ(0.5),
@@ -137,7 +137,7 @@ public class ArrowEntity extends PersistentProjectileEntity {
                 for (int j = 0; j < 20; j++) {
                     this.getWorld()
                         .addParticleClient(
-                            EntityEffectParticleEffect.create(ParticleTypes.ENTITY_EFFECT, f, g, h),
+                            TintedParticleEffect.create(ParticleTypes.ENTITY_EFFECT, f, g, h),
                             this.getParticleX(0.5),
                             this.getRandomBodyY(),
                             this.getParticleZ(0.5),

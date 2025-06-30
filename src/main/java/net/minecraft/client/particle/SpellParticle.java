@@ -5,8 +5,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.client.world.ClientWorld;
-import net.minecraft.particle.EntityEffectParticleEffect;
 import net.minecraft.particle.SimpleParticleType;
+import net.minecraft.particle.TintedParticleEffect;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
 
@@ -84,7 +84,7 @@ public class SpellParticle extends SpriteBillboardParticle {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class EntityFactory implements ParticleFactory<EntityEffectParticleEffect> {
+    public static class EntityFactory implements ParticleFactory<TintedParticleEffect> {
         private final SpriteProvider spriteProvider;
 
         public EntityFactory(SpriteProvider spriteProvider) {
@@ -92,11 +92,11 @@ public class SpellParticle extends SpriteBillboardParticle {
         }
 
         public Particle createParticle(
-            EntityEffectParticleEffect entityEffectParticleEffect, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
+            TintedParticleEffect tintedParticleEffect, ClientWorld clientWorld, double d, double e, double f, double g, double h, double i
         ) {
             Particle particle = new SpellParticle(clientWorld, d, e, f, g, h, i, this.spriteProvider);
-            particle.setColor(entityEffectParticleEffect.getRed(), entityEffectParticleEffect.getGreen(), entityEffectParticleEffect.getBlue());
-            particle.setAlpha(entityEffectParticleEffect.getAlpha());
+            particle.setColor(tintedParticleEffect.getRed(), tintedParticleEffect.getGreen(), tintedParticleEffect.getBlue());
+            particle.setAlpha(tintedParticleEffect.getAlpha());
             return particle;
         }
     }

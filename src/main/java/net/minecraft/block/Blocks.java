@@ -13,8 +13,8 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ItemKeys;
-import net.minecraft.particle.EntityEffectParticleEffect;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.particle.TintedParticleEffect;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
@@ -667,12 +667,12 @@ public class Blocks {
     );
     public static final Block AZALEA_LEAVES = register(
         "azalea_leaves",
-        settings -> new UntintedParticleLeavesBlock(0.01F, EntityEffectParticleEffect.create(ParticleTypes.TINTED_LEAVES, -9399763), settings),
+        settings -> new UntintedParticleLeavesBlock(0.01F, TintedParticleEffect.create(ParticleTypes.TINTED_LEAVES, -9399763), settings),
         createLeavesSettings(BlockSoundGroup.AZALEA_LEAVES)
     );
     public static final Block FLOWERING_AZALEA_LEAVES = register(
         "flowering_azalea_leaves",
-        settings -> new UntintedParticleLeavesBlock(0.01F, EntityEffectParticleEffect.create(ParticleTypes.TINTED_LEAVES, -9399763), settings),
+        settings -> new UntintedParticleLeavesBlock(0.01F, TintedParticleEffect.create(ParticleTypes.TINTED_LEAVES, -9399763), settings),
         createLeavesSettings(BlockSoundGroup.AZALEA_LEAVES)
     );
     public static final Block SPONGE = register(

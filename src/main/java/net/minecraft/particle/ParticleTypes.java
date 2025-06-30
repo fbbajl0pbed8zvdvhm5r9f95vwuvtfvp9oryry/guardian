@@ -39,8 +39,8 @@ public class ParticleTypes {
     public static final SimpleParticleType ENCHANTED_HIT = register("enchanted_hit", false);
     public static final SimpleParticleType ENCHANT = register("enchant", false);
     public static final SimpleParticleType END_ROD = register("end_rod", false);
-    public static final ParticleType<EntityEffectParticleEffect> ENTITY_EFFECT = register(
-        "entity_effect", false, EntityEffectParticleEffect::createCodec, EntityEffectParticleEffect::createPacketCodec
+    public static final ParticleType<TintedParticleEffect> ENTITY_EFFECT = register(
+        "entity_effect", false, TintedParticleEffect::createCodec, TintedParticleEffect::createPacketCodec
     );
     public static final SimpleParticleType EXPLOSION_EMITTER = register("explosion_emitter", true);
     public static final SimpleParticleType EXPLOSION = register("explosion", true);
@@ -58,8 +58,8 @@ public class ParticleTypes {
     public static final SimpleParticleType INFESTED = register("infested", false);
     public static final SimpleParticleType CHERRY_LEAVES = register("cherry_leaves", false);
     public static final SimpleParticleType PALE_OAK_LEAVES = register("pale_oak_leaves", false);
-    public static final ParticleType<EntityEffectParticleEffect> TINTED_LEAVES = register(
-        "tinted_leaves", false, EntityEffectParticleEffect::createCodec, EntityEffectParticleEffect::createPacketCodec
+    public static final ParticleType<TintedParticleEffect> TINTED_LEAVES = register(
+        "tinted_leaves", false, TintedParticleEffect::createCodec, TintedParticleEffect::createPacketCodec
     );
     public static final SimpleParticleType SCULK_SOUL = register("sculk_soul", false);
     public static final ParticleType<SculkChargeParticleEffect> SCULK_CHARGE = register(

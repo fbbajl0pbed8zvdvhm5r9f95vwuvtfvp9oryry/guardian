@@ -401,7 +401,7 @@ public abstract class Screen extends AbstractParentElement implements Drawable {
 
     /**
      * Called when the screen is displayed using {@link MinecraftClient#setScreen}
-     * before {@link #init()} or {@link #initTabNavigation()} is called.
+     * before {@link #init()} or {@link #refreshWidgetPositions()} is called.
      */
     public void onDisplayed() {
     }

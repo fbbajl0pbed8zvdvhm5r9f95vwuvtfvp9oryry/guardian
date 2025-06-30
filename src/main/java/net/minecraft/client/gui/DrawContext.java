@@ -152,7 +152,7 @@ public class DrawContext {
         this.fill(RenderPipelines.GUI, x1, y1, x2, y2, color);
     }
 
-    public void fill(RenderPipeline pipeline, int x1, int y1, int x2, int y2, int z) {
+    public void fill(RenderPipeline pipeline, int x1, int y1, int x2, int y2, int color) {
         if (x1 < x2) {
             int i = x1;
             x1 = x2;
@@ -165,7 +165,7 @@ public class DrawContext {
             y2 = j;
         }
 
-        this.fill(pipeline, TextureSetup.empty(), x1, y1, x2, y2, z, null);
+        this.fill(pipeline, TextureSetup.empty(), x1, y1, x2, y2, color, null);
     }
 
     public void fillGradient(int startX, int startY, int endX, int endY, int colorStart, int colorEnd) {

@@ -35,8 +35,8 @@ import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.entity.projectile.WindChargeEntity;
 import net.minecraft.entity.projectile.WitherSkullEntity;
 import net.minecraft.item.Items;
-import net.minecraft.particle.EntityEffectParticleEffect;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.particle.TintedParticleEffect;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.registry.tag.EntityTypeTags;
@@ -224,7 +224,7 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
             if (bl && this.getWorld().random.nextInt(4) == 0) {
                 this.getWorld()
                     .addParticleClient(
-                        EntityEffectParticleEffect.create(ParticleTypes.ENTITY_EFFECT, 0.7F, 0.7F, 0.5F),
+                        TintedParticleEffect.create(ParticleTypes.ENTITY_EFFECT, 0.7F, 0.7F, 0.5F),
                         r + this.random.nextGaussian() * u,
                         s + this.random.nextGaussian() * u,
                         t + this.random.nextGaussian() * u,
@@ -241,7 +241,7 @@ public class WitherEntity extends HostileEntity implements RangedAttackMob {
             for (int w = 0; w < 3; w++) {
                 this.getWorld()
                     .addParticleClient(
-                        EntityEffectParticleEffect.create(ParticleTypes.ENTITY_EFFECT, 0.7F, 0.7F, 0.9F),
+                        TintedParticleEffect.create(ParticleTypes.ENTITY_EFFECT, 0.7F, 0.7F, 0.9F),
                         this.getX() + this.random.nextGaussian(),
                         this.getY() + this.random.nextFloat() * v,
                         this.getZ() + this.random.nextGaussian(),

@@ -327,11 +327,11 @@ public class GlBackend implements GpuDevice {
         this.shaderCompileCache.clear();
         String string = GlStateManager._getString(GL11.GL_RENDERER);
         if (string.contains("AMD")) {
-            method_72241();
+            applyAmdCleanupHack();
         }
     }
 
-    private static void method_72241() {
+    private static void applyAmdCleanupHack() {
         int i = GlStateManager.glCreateShader(35633);
         GlStateManager.glShaderSource(i, "#version 150\nvoid main() {\n    gl_Position = vec4(0.0);\n}\n");
         GlStateManager.glCompileShader(i);

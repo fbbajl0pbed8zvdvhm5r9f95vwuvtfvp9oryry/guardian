@@ -9,8 +9,8 @@ import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.particle.EntityEffectParticleEffect;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.particle.TintedParticleEffect;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.storage.ReadView;
@@ -92,23 +92,11 @@ public abstract class SpellcastingIllagerEntity extends IllagerEntity {
             double e = 1.8 * this.getScale();
             this.getWorld()
                 .addParticleClient(
-                    EntityEffectParticleEffect.create(ParticleTypes.ENTITY_EFFECT, f, g, h),
-                    this.getX() + j * d,
-                    this.getY() + e,
-                    this.getZ() + k * d,
-                    0.0,
-                    0.0,
-                    0.0
+                    TintedParticleEffect.create(ParticleTypes.ENTITY_EFFECT, f, g, h), this.getX() + j * d, this.getY() + e, this.getZ() + k * d, 0.0, 0.0, 0.0
                 );
             this.getWorld()
                 .addParticleClient(
-                    EntityEffectParticleEffect.create(ParticleTypes.ENTITY_EFFECT, f, g, h),
-                    this.getX() - j * d,
-                    this.getY() + e,
-                    this.getZ() - k * d,
-                    0.0,
-                    0.0,
-                    0.0
+                    TintedParticleEffect.create(ParticleTypes.ENTITY_EFFECT, f, g, h), this.getX() - j * d, this.getY() + e, this.getZ() - k * d, 0.0, 0.0, 0.0
                 );
         }
     }
