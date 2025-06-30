@@ -263,7 +263,7 @@ public class GlCommandEncoder implements CommandEncoder {
     }
 
     @Override
-    public void writeToBuffer(GpuBufferSlice slice, ByteBuffer data) {
+    public void writeToBuffer(GpuBufferSlice slice, ByteBuffer buffer) {
         if (this.inRenderPass) {
             throw new IllegalStateException("Close the existing render pass before performing additional commands");
         }
@@ -277,7 +277,7 @@ public class GlCommandEncoder implements CommandEncoder {
             throw new IllegalStateException("Buffer needs USAGE_COPY_DST to be a destination for a copy");
         }
 
-        int i = data.remaining();
+        int i = buffer.remaining();
         if (i > slice.length()) {
             throw new IllegalArgumentException(
                 "Cannot write more data than the slice allows (attempting to write " + i + " bytes into a slice of length " + slice.length() + ")"
@@ -296,7 +296,7 @@ public class GlCommandEncoder implements CommandEncoder {
             );
         }
 
-        this.device.directStateAccess().bufferSubData(glBuffer.handle, slice.offset(), data);
+        this.device.directStateAccess().bufferSubData(glBuffer.handle, slice.offset(), buffer);
     }
 
     @Override
@@ -349,6 +349,63 @@ public class GlCommandEncoder implements CommandEncoder {
         }
 
         return this.device.getBufferStorage().mapBuffer(this.device.directStateAccess(), glBuffer, slice.offset(), slice.length(), i);
+    }
+
+    @Override
+    public void copyToBuffer(GpuBufferSlice source, GpuBufferSlice target) {
+        if (this.inRenderPass) {
+            throw new IllegalStateException("Close the existing render pass before performing additional commands");
+        }
+
+        GlBuffer glBuffer = (GlBuffer)source.buffer();
+        if (glBuffer.closed) {
+            throw new IllegalStateException("Source buffer already closed");
+        }
+
+        if ((glBuffer.usage() & 8) == 0) {
+            throw new IllegalStateException("Source buffer needs USAGE_COPY_DST to be a destination for a copy");
+        }
+
+        GlBuffer glBuffer2 = (GlBuffer)target.buffer();
+        if (glBuffer2.closed) {
+            throw new IllegalStateException("Target buffer already closed");
+        }
+
+        if ((glBuffer2.usage() & 8) == 0) {
+            throw new IllegalStateException("Target buffer needs USAGE_COPY_DST to be a destination for a copy");
+        }
+
+        if (source.length() != target.length()) {
+            throw new IllegalArgumentException(
+                "Cannot copy from slice of size " + source.length() + " to slice of size " + target.length() + ", they must be equal"
+            );
+        }
+
+        if (source.offset() + source.length() > glBuffer.size) {
+            throw new IllegalArgumentException(
+                "Cannot copy more data than the source buffer holds (attempting to copy "
+                    + source.length()
+                    + " bytes at offset "
+                    + source.offset()
+                    + " from "
+                    + glBuffer.size
+                    + " size buffer)"
+            );
+        }
+
+        if (target.offset() + target.length() > glBuffer2.size) {
+            throw new IllegalArgumentException(
+                "Cannot copy more data than the target buffer can hold (attempting to copy "
+                    + target.length()
+                    + " bytes at offset "
+                    + target.offset()
+                    + " to "
+                    + glBuffer2.size
+                    + " size buffer)"
+            );
+        }
+
+        this.device.directStateAccess().copyBufferSubData(glBuffer.handle, glBuffer2.handle, source.offset(), target.offset(), source.length());
     }
 
     @Override

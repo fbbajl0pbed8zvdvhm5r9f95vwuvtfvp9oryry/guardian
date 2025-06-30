@@ -1428,6 +1428,7 @@ public class CreativeModeTabs {
                         output.accept(Items.MUSIC_DISC_5);
                         output.accept(Items.MUSIC_DISC_PIGSTEP);
                         output.accept(Items.MUSIC_DISC_TEARS);
+                        output.accept(Items.MUSIC_DISC_LAVA_CHICKEN);
                     }
                 )
                 .build()

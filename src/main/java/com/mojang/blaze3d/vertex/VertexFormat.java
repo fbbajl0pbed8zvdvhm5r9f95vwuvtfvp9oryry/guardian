@@ -12,14 +12,19 @@ import it.unimi.dsi.fastutil.ints.IntList;
 import java.nio.ByteBuffer;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.Util;
 
 @Environment(EnvType.CLIENT)
 @DontObfuscate
 public class VertexFormat {
     public static final int UNKNOWN_ELEMENT = -1;
+    private static final boolean USE_STAGING_BUFFER_WORKAROUND = Util.getPlatform() == Util.OS.WINDOWS && Util.isAarch64();
+    @Nullable
+    private static GpuBuffer UPLOAD_STAGING_BUFFER;
     private final List<VertexFormatElement> elements;
     private final List<String> names;
     private final int vertexSize;
@@ -105,37 +110,54 @@ public class VertexFormat {
         return this.elementsMask * 31 + Arrays.hashCode(this.offsetsByElement);
     }
 
-    public GpuBuffer uploadImmediateVertexBuffer(ByteBuffer buffer) {
+    private static GpuBuffer uploadToBuffer(@Nullable GpuBuffer buffer, ByteBuffer data, int usage, Supplier<String> label) {
         GpuDevice gpuDevice = RenderSystem.getDevice();
-        if (this.immediateDrawVertexBuffer == null) {
-            this.immediateDrawVertexBuffer = gpuDevice.createBuffer(() -> "Immediate vertex buffer for " + this, 40, buffer);
+        if (buffer == null) {
+            buffer = gpuDevice.createBuffer(label, usage, data);
         } else {
             CommandEncoder commandEncoder = gpuDevice.createCommandEncoder();
-            if (this.immediateDrawVertexBuffer.size() < buffer.remaining()) {
-                this.immediateDrawVertexBuffer.close();
-                this.immediateDrawVertexBuffer = gpuDevice.createBuffer(() -> "Immediate vertex buffer for " + this, 40, buffer);
+            if (buffer.size() < data.remaining()) {
+                buffer.close();
+                buffer = gpuDevice.createBuffer(label, usage, data);
             } else {
-                commandEncoder.writeToBuffer(this.immediateDrawVertexBuffer.slice(), buffer);
+                commandEncoder.writeToBuffer(buffer.slice(), data);
             }
         }
 
+        return buffer;
+    }
+
+    private GpuBuffer uploadToBufferWithWorkaround(@Nullable GpuBuffer buffer, ByteBuffer data, int usage, Supplier<String> label) {
+        if (USE_STAGING_BUFFER_WORKAROUND) {
+            GpuDevice gpuDevice = RenderSystem.getDevice();
+            if (buffer == null) {
+                buffer = gpuDevice.createBuffer(label, usage, data);
+            } else {
+                CommandEncoder commandEncoder = gpuDevice.createCommandEncoder();
+                if (buffer.size() < data.remaining()) {
+                    buffer.close();
+                    buffer = gpuDevice.createBuffer(label, usage, data);
+                } else {
+                    UPLOAD_STAGING_BUFFER = uploadToBuffer(UPLOAD_STAGING_BUFFER, data, usage, label);
+                    commandEncoder.copyToBuffer(UPLOAD_STAGING_BUFFER.slice(0, data.remaining()), buffer.slice(0, data.remaining()));
+                }
+            }
+
+            return buffer;
+        } else {
+            return uploadToBuffer(buffer, data, usage, label);
+        }
+    }
+
+    public GpuBuffer uploadImmediateVertexBuffer(ByteBuffer buffer) {
+        this.immediateDrawVertexBuffer = this.uploadToBufferWithWorkaround(
+            this.immediateDrawVertexBuffer, buffer, 40, () -> "Immediate vertex buffer for " + this
+        );
         return this.immediateDrawVertexBuffer;
     }
 
     public GpuBuffer uploadImmediateIndexBuffer(ByteBuffer buffer) {
-        GpuDevice gpuDevice = RenderSystem.getDevice();
-        if (this.immediateDrawIndexBuffer == null) {
-            this.immediateDrawIndexBuffer = RenderSystem.getDevice().createBuffer(() -> "Immediate index buffer for " + this, 72, buffer);
-        } else {
-            CommandEncoder commandEncoder = gpuDevice.createCommandEncoder();
-            if (this.immediateDrawIndexBuffer.size() < buffer.remaining()) {
-                this.immediateDrawIndexBuffer.close();
-                this.immediateDrawIndexBuffer = RenderSystem.getDevice().createBuffer(() -> "Immediate index buffer for " + this, 72, buffer);
-            } else {
-                commandEncoder.writeToBuffer(this.immediateDrawIndexBuffer.slice(), buffer);
-            }
-        }
-
+        this.immediateDrawIndexBuffer = this.uploadToBufferWithWorkaround(this.immediateDrawIndexBuffer, buffer, 72, () -> "Immediate index buffer for " + this);
         return this.immediateDrawIndexBuffer;
     }
 

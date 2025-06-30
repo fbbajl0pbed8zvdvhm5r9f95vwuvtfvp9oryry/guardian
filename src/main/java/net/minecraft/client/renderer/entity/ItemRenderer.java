@@ -150,7 +150,6 @@ public class ItemRenderer {
     ) {
         this.resolver.updateForTopItem(this.scratchItemStackRenderState, stack, displayContext, level, entity, seed);
         this.scratchItemStackRenderState.render(poseStack, bufferSource, packedLight, packedOverlay);
-        this.scratchItemStackRenderState.clearModelIdentity();
     }
 }
 

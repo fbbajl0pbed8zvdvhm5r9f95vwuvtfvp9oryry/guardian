@@ -46,16 +46,19 @@ public class TextureAtlas extends AbstractTexture implements Dumpable, Tickable 
         this.maxSupportedTextureSize = RenderSystem.getDevice().getMaxTextureSize();
     }
 
-    public void upload(SpriteLoader.Preparations preparations) {
-        LOGGER.info("Created: {}x{}x{} {}-atlas", preparations.width(), preparations.height(), preparations.mipLevel(), this.location);
+    private void createTexture(int width, int height, int mipLevel) {
+        LOGGER.info("Created: {}x{}x{} {}-atlas", width, height, mipLevel, this.location);
         GpuDevice gpuDevice = RenderSystem.getDevice();
-        this.texture = gpuDevice.createTexture(
-            this.location::toString, 7, TextureFormat.RGBA8, preparations.width(), preparations.height(), 1, preparations.mipLevel() + 1
-        );
+        this.close();
+        this.texture = gpuDevice.createTexture(this.location::toString, 7, TextureFormat.RGBA8, width, height, 1, mipLevel + 1);
         this.textureView = gpuDevice.createTextureView(this.texture);
-        this.width = preparations.width();
-        this.height = preparations.height();
-        this.mipLevel = preparations.mipLevel();
+        this.width = width;
+        this.height = height;
+        this.mipLevel = mipLevel;
+    }
+
+    public void upload(SpriteLoader.Preparations preparations) {
+        this.createTexture(preparations.width(), preparations.height(), preparations.mipLevel());
         this.clearTextureData();
         this.setFilter(false, this.mipLevel > 1);
         this.texturesByName = Map.copyOf(preparations.regions());

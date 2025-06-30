@@ -1,6 +1,7 @@
 package net.minecraft.data.loot.packs;
 
 import net.minecraft.advancements.critereon.DamageSourcePredicate;
+import net.minecraft.advancements.critereon.EntityFlagsPredicate;
 import net.minecraft.advancements.critereon.EntityPredicate;
 import net.minecraft.advancements.critereon.MinMaxBounds;
 import net.minecraft.advancements.critereon.RaiderPredicate;
@@ -1065,6 +1066,19 @@ public class VanillaEntityLoot extends EntityLootSubProvider {
                         .add(LootItem.lootTableItem(Items.POTATO).apply(SmeltItemFunction.smelted().when(this.shouldSmeltLoot())))
                         .when(LootItemKilledByPlayerCondition.killedByPlayer())
                         .when(LootItemRandomChanceWithEnchantedBonusCondition.randomChanceAndLootingBoost(this.registries, 0.025F, 0.01F))
+                )
+                .withPool(
+                    LootPool.lootPool()
+                        .add(LootItem.lootTableItem(Items.MUSIC_DISC_LAVA_CHICKEN))
+                        .when(LootItemKilledByPlayerCondition.killedByPlayer())
+                        .when(
+                            LootItemEntityPropertyCondition.hasProperties(
+                                LootContext.EntityTarget.THIS,
+                                EntityPredicate.Builder.entity()
+                                    .flags(EntityFlagsPredicate.Builder.flags().setIsBaby(true))
+                                    .vehicle(EntityPredicate.Builder.entity().of(holderGetter, EntityType.CHICKEN))
+                            )
+                        )
                 )
         );
         this.add(

@@ -35,11 +35,13 @@ public interface CommandEncoder {
 
     void clearDepthTexture(GpuTexture depthTexture, double clearDepth);
 
-    void writeToBuffer(GpuBufferSlice slice, ByteBuffer data);
+    void writeToBuffer(GpuBufferSlice slice, ByteBuffer buffer);
 
     GpuBuffer.MappedView mapBuffer(GpuBuffer buffer, boolean read, boolean write);
 
     GpuBuffer.MappedView mapBuffer(GpuBufferSlice slice, boolean read, boolean write);
+
+    void copyToBuffer(GpuBufferSlice source, GpuBufferSlice target);
 
     void writeToTexture(GpuTexture texture, NativeImage image);
 

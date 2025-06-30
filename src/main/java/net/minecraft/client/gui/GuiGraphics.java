@@ -41,7 +41,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
 import net.minecraft.client.renderer.state.MapRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureManager;
@@ -244,6 +244,11 @@ public class GuiGraphics {
                     this.scissorStack.peek()
                 )
             );
+    }
+
+    public void textHighlight(int minX, int minY, int maxX, int maxY) {
+        this.fill(RenderPipelines.GUI_INVERT, minX, minY, maxX, maxY, -1);
+        this.fill(RenderPipelines.GUI_TEXT_HIGHLIGHT, minX, minY, maxX, maxY, -16776961);
     }
 
     /**
@@ -777,14 +782,14 @@ public class GuiGraphics {
      */
     private void renderItem(@Nullable LivingEntity entity, @Nullable Level level, ItemStack stack, int x, int y, int seed) {
         if (!stack.isEmpty()) {
-            ItemStackRenderState itemStackRenderState = new ItemStackRenderState();
-            this.minecraft.getItemModelResolver().updateForTopItem(itemStackRenderState, stack, ItemDisplayContext.GUI, level, entity, seed);
+            TrackingItemStackRenderState trackingItemStackRenderState = new TrackingItemStackRenderState();
+            this.minecraft.getItemModelResolver().updateForTopItem(trackingItemStackRenderState, stack, ItemDisplayContext.GUI, level, entity, seed);
 
             try {
                 this.guiRenderState
                     .submitItem(
                         new GuiItemRenderState(
-                            stack.getItem().getName().toString(), new Matrix3x2f(this.pose), itemStackRenderState, x, y, this.scissorStack.peek()
+                            stack.getItem().getName().toString(), new Matrix3x2f(this.pose), trackingItemStackRenderState, x, y, this.scissorStack.peek()
                         )
                     );
             } catch (Throwable throwable) {

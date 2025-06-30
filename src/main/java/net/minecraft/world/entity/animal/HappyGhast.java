@@ -3,6 +3,7 @@ package net.minecraft.world.entity.animal;
 import com.mojang.serialization.Dynamic;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.protocol.game.ClientboundEntityPositionSyncPacket;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -75,6 +76,11 @@ public class HappyGhast extends Animal {
     }
 
     private void setServerStillTimeout(int serverStillTimeout) {
+        if (this.serverStillTimeout <= 0 && serverStillTimeout > 0 && this.level() instanceof ServerLevel serverLevel) {
+            this.syncPacketPositionCodec(this.getX(), this.getY(), this.getZ());
+            serverLevel.getChunkSource().chunkMap.broadcast(this, ClientboundEntityPositionSyncPacket.of(this));
+        }
+
         this.serverStillTimeout = serverStillTimeout;
         this.syncStayStillFlag();
     }
@@ -549,7 +555,7 @@ public class HappyGhast extends Animal {
 
     private boolean scanPlayerAboveGhast() {
         AABB aABB = this.getBoundingBox();
-        AABB aABB2 = new AABB(aABB.minX - 1.0, aABB.maxY, aABB.minZ - 1.0, aABB.maxX + 1.0, aABB.maxY + aABB.getYsize() / 2.0, aABB.maxZ + 1.0);
+        AABB aABB2 = new AABB(aABB.minX - 1.0, aABB.maxY - 1.0E-5F, aABB.minZ - 1.0, aABB.maxX + 1.0, aABB.maxY + aABB.getYsize() / 2.0, aABB.maxZ + 1.0);
 
         for (Player player : this.level().players()) {
             if (!player.isSpectator()) {

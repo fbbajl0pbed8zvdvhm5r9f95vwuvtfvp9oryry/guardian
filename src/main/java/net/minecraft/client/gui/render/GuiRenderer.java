@@ -58,7 +58,7 @@ import net.minecraft.client.renderer.CachedOrthoProjectionMatrixBuffer;
 import net.minecraft.client.renderer.MappableRingBuffer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 import org.apache.commons.lang3.mutable.MutableBoolean;
@@ -73,7 +73,7 @@ import org.slf4j.Logger;
 public class GuiRenderer implements AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final float MAX_GUI_Z = 10000.0F;
-    public static final float MIN_GUI_Z = 0.0F;
+    private static final float MIN_GUI_Z = 0.0F;
     private static final float GUI_Z_NEAR = 1000.0F;
     public static final int GUI_3D_Z_FAR = 1000;
     public static final int GUI_3D_Z_NEAR = -1000;
@@ -289,7 +289,7 @@ public class GuiRenderer implements AutoCloseable {
             this.previousScissorArea = screenRectangle;
         }
 
-        renderState.buildVertices(this.bufferBuilder, 0.0F + layer * 0.01F);
+        renderState.buildVertices(this.bufferBuilder, 0.0F + layer);
     }
 
     private void prepareText() {
@@ -336,15 +336,15 @@ public class GuiRenderer implements AutoCloseable {
                         if (guiItemRenderState.oversizedItemBounds() != null) {
                             mutableBoolean2.setTrue();
                         } else {
-                            ItemStackRenderState itemStackRenderState = guiItemRenderState.itemStackRenderState();
-                            GuiRenderer.AtlasPosition atlasPosition = this.atlasPositions.get(itemStackRenderState.getModelIdentity());
-                            if (atlasPosition == null || itemStackRenderState.isAnimated() && atlasPosition.lastAnimatedOnFrame != this.frameNumber) {
+                            TrackingItemStackRenderState trackingItemStackRenderState = guiItemRenderState.itemStackRenderState();
+                            GuiRenderer.AtlasPosition atlasPosition = this.atlasPositions.get(trackingItemStackRenderState.getModelIdentity());
+                            if (atlasPosition == null || trackingItemStackRenderState.isAnimated() && atlasPosition.lastAnimatedOnFrame != this.frameNumber) {
                                 if (this.itemAtlasX + j > k) {
                                     this.itemAtlasX = 0;
                                     this.itemAtlasY += j;
                                 }
 
-                                boolean bl = itemStackRenderState.isAnimated() && atlasPosition != null;
+                                boolean bl = trackingItemStackRenderState.isAnimated() && atlasPosition != null;
                                 if (!bl && this.itemAtlasY + j > k) {
                                     if (mutableBoolean.isFalse()) {
                                         LOGGER.warn("Trying to render too many items in GUI at the same time. Skipping some of them.");
@@ -359,7 +359,7 @@ public class GuiRenderer implements AutoCloseable {
                                             .clearColorAndDepthTextures(this.itemsAtlas, 0, this.itemsAtlasDepth, 1.0, kx, k - l - j, j, j);
                                     }
 
-                                    this.renderItemToAtlas(itemStackRenderState, poseStack, kx, l, j);
+                                    this.renderItemToAtlas(trackingItemStackRenderState, poseStack, kx, l, j);
                                     float f = (float)kx / k;
                                     float g = (float)(k - l) / k;
                                     this.submitBlitFromItemAtlas(guiItemRenderState, f, g, j, k);
@@ -387,9 +387,9 @@ public class GuiRenderer implements AutoCloseable {
                     .forEachItem(
                         guiItemRenderState -> {
                             if (guiItemRenderState.oversizedItemBounds() != null) {
-                                ItemStackRenderState itemStackRenderState = guiItemRenderState.itemStackRenderState();
+                                TrackingItemStackRenderState trackingItemStackRenderState = guiItemRenderState.itemStackRenderState();
                                 OversizedItemRenderer oversizedItemRenderer = this.oversizedItemRenderers
-                                    .computeIfAbsent(itemStackRenderState.getModelIdentity(), object -> new OversizedItemRenderer(this.bufferSource));
+                                    .computeIfAbsent(trackingItemStackRenderState.getModelIdentity(), object -> new OversizedItemRenderer(this.bufferSource));
                                 ScreenRectangle screenRectangle = guiItemRenderState.oversizedItemBounds();
                                 OversizedItemRenderState oversizedItemRenderState = new OversizedItemRenderState(
                                     guiItemRenderState, screenRectangle.left(), screenRectangle.top(), screenRectangle.right(), screenRectangle.bottom()
@@ -414,10 +414,10 @@ public class GuiRenderer implements AutoCloseable {
         }
     }
 
-    private void renderItemToAtlas(ItemStackRenderState renderState, PoseStack poseStack, int x, int y, int itemSize) {
+    private void renderItemToAtlas(TrackingItemStackRenderState renderState, PoseStack poseStack, int x, int y, int size) {
         poseStack.pushPose();
-        poseStack.translate(x + itemSize / 2.0F, y + itemSize / 2.0F, 0.0F);
-        poseStack.scale(itemSize, -itemSize, itemSize);
+        poseStack.translate(x + size / 2.0F, y + size / 2.0F, 0.0F);
+        poseStack.scale(size, -size, size);
         boolean bl = !renderState.usesBlockLight();
         if (bl) {
             Minecraft.getInstance().gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_FLAT);
@@ -425,7 +425,7 @@ public class GuiRenderer implements AutoCloseable {
             Minecraft.getInstance().gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_3D);
         }
 
-        RenderSystem.enableScissorForRenderTypeDraws(x, this.itemsAtlas.getHeight(0) - y - itemSize, itemSize, itemSize);
+        RenderSystem.enableScissorForRenderTypeDraws(x, this.itemsAtlas.getHeight(0) - y - size, size, size);
         renderState.render(poseStack, this.bufferSource, 15728880, OverlayTexture.NO_OVERLAY);
         this.bufferSource.endBatch();
         RenderSystem.disableScissorForRenderTypeDraws();
@@ -644,7 +644,7 @@ public class GuiRenderer implements AutoCloseable {
         return new BufferBuilder(this.byteBufferBuilder, pipeline.getVertexFormatMode(), pipeline.getVertexFormat());
     }
 
-    private boolean scissorChanged(ScreenRectangle scissorArea, @Nullable ScreenRectangle oldScissorArea) {
+    private boolean scissorChanged(@Nullable ScreenRectangle scissorArea, @Nullable ScreenRectangle oldScissorArea) {
         if (scissorArea == oldScissorArea) {
             return false;
         } else {
