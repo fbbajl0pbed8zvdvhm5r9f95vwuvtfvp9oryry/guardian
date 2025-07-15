@@ -15,6 +15,7 @@ import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.class_11541;
 import net.minecraft.util.Util;
 import net.minecraft.util.annotation.DeobfuscateClass;
 
@@ -128,8 +129,8 @@ public class VertexFormat {
     }
 
     private GpuBuffer uploadToBufferWithWorkaround(@Nullable GpuBuffer gpuBuffer, ByteBuffer byteBuffer, int i, Supplier<String> supplier) {
+        GpuDevice gpuDevice = RenderSystem.getDevice();
         if (USE_STAGING_BUFFER_WORKAROUND) {
-            GpuDevice gpuDevice = RenderSystem.getDevice();
             if (gpuBuffer == null) {
                 gpuBuffer = gpuDevice.createBuffer(supplier, i, byteBuffer);
             } else {
@@ -144,6 +145,12 @@ public class VertexFormat {
             }
 
             return gpuBuffer;
+        } else if (class_11541.method_72243(gpuDevice).method_72242()) {
+            if (gpuBuffer != null) {
+                gpuBuffer.close();
+            }
+
+            return gpuDevice.createBuffer(supplier, i, byteBuffer);
         } else {
             return uploadToBuffer(gpuBuffer, byteBuffer, i, supplier);
         }

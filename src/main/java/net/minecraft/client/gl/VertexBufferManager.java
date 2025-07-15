@@ -50,7 +50,6 @@ public abstract class VertexBufferManager {
             if (allocatedBuffer == null) {
                 int i = GlStateManager._glGenVertexArrays();
                 GlStateManager._glBindVertexArray(i);
-                ARBVertexAttribBinding.glBindVertexBuffer(0, into.id, 0L, format.getVertexSize());
                 List<VertexFormatElement> list = format.getElements();
 
                 for (int j = 0; j < list.size(); j++) {
@@ -80,6 +79,7 @@ public abstract class VertexBufferManager {
                     ARBVertexAttribBinding.glVertexAttribBinding(j, 0);
                 }
 
+                ARBVertexAttribBinding.glBindVertexBuffer(0, into.id, 0L, format.getVertexSize());
                 VertexBufferManager.AllocatedBuffer allocatedBuffer2 = new VertexBufferManager.AllocatedBuffer(i, format, into);
                 this.labeler.labelAllocatedBuffer(allocatedBuffer2);
                 this.cache.put(format, allocatedBuffer2);
