@@ -36,46 +36,6 @@ public record ClientboundMapItemDataPacket(
         this(mapId, b, bl, collection != null ? Optional.of(List.copyOf(collection)) : Optional.empty(), Optional.ofNullable(mapPatch));
     }
 
-    public ClientboundMapItemDataPacket(
-        MapId mapId, byte scale, boolean locked, Optional<List<MapDecoration>> decorations, Optional<MapItemSavedData.MapPatch> colorPatch
-    ) {
-        // $VF: Couldn't be decompiled
-        // Please report this to the Vineflower issue tracker, at https://github.com/Vineflower/vineflower/issues with a copy of the class file (if you have the rights to distribute it!)
-        // java.lang.OutOfMemoryError: Java heap space
-        //   at org.jetbrains.java.decompiler.util.collections.SFormsFastMapDirect.ensureCapacity
-        //   at org.jetbrains.java.decompiler.util.collections.SFormsFastMapDirect.putInternal
-        //   at org.jetbrains.java.decompiler.util.collections.SFormsFastMapDirect.put
-        //   at org.jetbrains.java.decompiler.util.collections.SFormsFastMapDirect.setCurrentVar
-        //   at org.jetbrains.java.decompiler.util.collections.SFormsFastMapDirect.setCurrentVar
-        //   at org.jetbrains.java.decompiler.modules.decompiler.sforms.SSAUConstructorSparseEx.initParameter
-        //   at org.jetbrains.java.decompiler.modules.decompiler.sforms.SFormsConstructor.createFirstMap
-        //   at org.jetbrains.java.decompiler.modules.decompiler.sforms.SFormsConstructor.splitVariables
-        //   at org.jetbrains.java.decompiler.modules.decompiler.sforms.SSAUConstructorSparseEx.splitVariables
-        //   at org.jetbrains.java.decompiler.modules.decompiler.StackVarsProcessor.simplifyStackVars
-        //   at org.jetbrains.java.decompiler.modules.decompiler.StackVarsProcessor.simplifyStackVars
-        //   at org.jetbrains.java.decompiler.main.rels.MethodProcessor.codeToJava
-        //
-        // Bytecode:
-        // 00: aload 0
-        // 01: invokespecial java/lang/Record.<init> ()V
-        // 04: aload 0
-        // 05: aload 1
-        // 06: putfield net/minecraft/network/protocol/game/ClientboundMapItemDataPacket.mapId Lnet/minecraft/world/level/saveddata/maps/MapId;
-        // 09: aload 0
-        // 0a: iload 2
-        // 0b: putfield net/minecraft/network/protocol/game/ClientboundMapItemDataPacket.scale B
-        // 0e: aload 0
-        // 0f: iload 3
-        // 10: putfield net/minecraft/network/protocol/game/ClientboundMapItemDataPacket.locked Z
-        // 13: aload 0
-        // 14: aload 4
-        // 16: putfield net/minecraft/network/protocol/game/ClientboundMapItemDataPacket.decorations Ljava/util/Optional;
-        // 19: aload 0
-        // 1a: aload 5
-        // 1c: putfield net/minecraft/network/protocol/game/ClientboundMapItemDataPacket.colorPatch Ljava/util/Optional;
-        // 1f: return
-    }
-
     @Override
     public PacketType<ClientboundMapItemDataPacket> type() {
         return GamePacketTypes.CLIENTBOUND_MAP_ITEM_DATA;

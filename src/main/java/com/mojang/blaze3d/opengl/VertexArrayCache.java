@@ -111,7 +111,6 @@ public abstract class VertexArrayCache {
             if (vertexArray == null) {
                 int i = GlStateManager._glGenVertexArrays();
                 GlStateManager._glBindVertexArray(i);
-                ARBVertexAttribBinding.glBindVertexBuffer(0, glBuffer.handle, 0L, vertexFormat.getVertexSize());
                 List<VertexFormatElement> list = vertexFormat.getElements();
 
                 for (int j = 0; j < list.size(); j++) {
@@ -145,6 +144,7 @@ public abstract class VertexArrayCache {
                     ARBVertexAttribBinding.glVertexAttribBinding(j, 0);
                 }
 
+                ARBVertexAttribBinding.glBindVertexBuffer(0, glBuffer.handle, 0L, vertexFormat.getVertexSize());
                 VertexArrayCache.VertexArray vertexArray2 = new VertexArrayCache.VertexArray(i, vertexFormat, glBuffer);
                 this.debugLabels.applyLabel(vertexArray2);
                 this.cache.put(vertexFormat, vertexArray2);
