@@ -3,6 +3,7 @@ package net.minecraft;
 import com.mojang.blaze3d.platform.GLX;
 import com.mojang.blaze3d.systems.GpuDevice;
 import java.lang.ref.WeakReference;
+import java.util.List;
 import java.util.Locale;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -10,6 +11,30 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class class_11541 {
+    private static final List<String> field_61073 = List.of(
+        "i3-1000g1",
+        "i3-1000g4",
+        "i3-1000ng4",
+        "i3-1005g1",
+        "i3-l13g4",
+        "i5-1030g4",
+        "i5-1030g7",
+        "i5-1030ng7",
+        "i5-1034g1",
+        "i5-1035g1",
+        "i5-1035g4",
+        "i5-1035g7",
+        "i5-1038ng7",
+        "i5-l16g7",
+        "i7-1060g7",
+        "i7-1060ng7",
+        "i7-1065g7",
+        "i7-1068g7",
+        "i7-1068ng7"
+    );
+    private static final List<String> field_61074 = List.of("x6211e", "x6212re", "x6214re", "x6413e", "x6414re", "x6416re", "x6425e", "x6425re", "x6427fe");
+    private static final List<String> field_61075 = List.of("j6412", "j6413", "n4500", "n4505", "n5095", "n5095a", "n5100", "n5105", "n6210", "n6211");
+    private static final List<String> field_61076 = List.of("6805", "j6426", "n6415", "n6000", "n6005");
     @Nullable
     private static class_11541 field_61070;
     private final WeakReference<GpuDevice> field_61071;
@@ -35,28 +60,19 @@ public class class_11541 {
 
     private static boolean method_72244(GpuDevice gpuDevice) {
         String string = GLX._getCpuInfo().toLowerCase(Locale.ROOT);
-        if (!string.contains("intel")) {
+        String string2 = gpuDevice.getRenderer().toLowerCase(Locale.ROOT);
+        if (!string.contains("intel") || !string2.contains("intel") || string2.contains("mesa")) {
             return false;
+        } else if (string2.endsWith("gen11")) {
+            return true;
+        } else {
+            return !string2.contains("uhd graphics") && !string2.contains("iris")
+                ? false
+                : string.contains("atom") && field_61074.stream().anyMatch(string::contains)
+                    || string.contains("celeron") && field_61075.stream().anyMatch(string::contains)
+                    || string.contains("pentium") && field_61076.stream().anyMatch(string::contains)
+                    || field_61073.stream().anyMatch(string::contains);
         }
-
-        return switch (gpuDevice.getRenderer()) {
-            case "Intel(R) HD Graphics Gen11" -> true;
-            case "Intel(R) UHD Graphics" -> string.contains("i3-1005g1")
-                || string.contains("i5-1035g1")
-                || string.contains("i3-l13g4")
-                || string.contains("i5-l16g7")
-                || string.contains("atom") && string.contains("x6413e")
-                || string.contains("celeron") && (string.contains("n6210") || string.contains("j6412"))
-                || string.contains("atom") && (string.contains("x6425re") || string.contains("x6425e"))
-                || string.contains("celeron") && (string.contains("n4500") || string.contains("n4505") || string.contains("n5095"))
-                || string.contains("celeron") && (string.contains("n5100") || string.contains("n5105"))
-                || string.contains("pentium(r) silver") && (string.contains("n6000") || string.contains("n6005"));
-            case "Intel(R) Iris(R) Plus Graphics" -> string.contains("i5-1035g4")
-                || string.contains("i5-1035g7")
-                || string.contains("i5-1038ng7")
-                || string.contains("i7-1065g7");
-            default -> false;
-        };
     }
 }
 
