@@ -195,7 +195,7 @@ public class GuiRenderer implements AutoCloseable {
         }
     }
 
-    private void draw(GpuBufferSlice bufferSlice) {
+    private void draw(GpuBufferSlice fogUniforms) {
         if (!this.draws.isEmpty()) {
             Minecraft minecraft = Minecraft.getInstance();
             Window window = minecraft.getWindow();
@@ -223,7 +223,7 @@ public class GuiRenderer implements AutoCloseable {
                 this.executeDrawRange(
                     () -> "GUI before blur",
                     renderTarget,
-                    bufferSlice,
+                    fogUniforms,
                     gpuBufferSlice,
                     gpuBuffer,
                     indexType,
@@ -236,7 +236,7 @@ public class GuiRenderer implements AutoCloseable {
                 RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(renderTarget.getDepthTexture(), 1.0);
                 minecraft.gameRenderer.processBlurEffect();
                 this.executeDrawRange(
-                    () -> "GUI after blur", renderTarget, bufferSlice, gpuBufferSlice, gpuBuffer, indexType, this.firstDrawIndexAfterBlur, this.draws.size()
+                    () -> "GUI after blur", renderTarget, fogUniforms, gpuBufferSlice, gpuBuffer, indexType, this.firstDrawIndexAfterBlur, this.draws.size()
                 );
             }
         }
@@ -245,7 +245,7 @@ public class GuiRenderer implements AutoCloseable {
     private void executeDrawRange(
         Supplier<String> debugGroup,
         RenderTarget renderTarget,
-        GpuBufferSlice fog,
+        GpuBufferSlice fogUniforms,
         GpuBufferSlice dynamicTransforms,
         GpuBuffer buffer,
         VertexFormat.IndexType indexType,
@@ -262,7 +262,7 @@ public class GuiRenderer implements AutoCloseable {
                     OptionalDouble.empty()
                 )) {
             RenderSystem.bindDefaultUniforms(renderPass);
-            renderPass.setUniform("Fog", fog);
+            renderPass.setUniform("Fog", fogUniforms);
             renderPass.setUniform("DynamicTransforms", dynamicTransforms);
 
             for (int i = start; i < end; i++) {

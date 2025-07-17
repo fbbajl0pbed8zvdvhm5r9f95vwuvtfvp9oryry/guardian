@@ -51,8 +51,8 @@ public class ItemModelUtils {
         return new SpecialModelWrapper.Unbaked(base, specialModel);
     }
 
-    public static RangeSelectItemModel.Entry override(ItemModel.Unbaked threshold, float model) {
-        return new RangeSelectItemModel.Entry(model, threshold);
+    public static RangeSelectItemModel.Entry override(ItemModel.Unbaked model, float threshold) {
+        return new RangeSelectItemModel.Entry(threshold, model);
     }
 
     public static ItemModel.Unbaked rangeSelect(RangeSelectItemModelProperty property, ItemModel.Unbaked fallback, RangeSelectItemModel.Entry... entries) {

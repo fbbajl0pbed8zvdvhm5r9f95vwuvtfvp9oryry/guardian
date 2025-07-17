@@ -138,9 +138,6 @@ import net.minecraft.world.waypoints.WaypointTransmitter;
 import org.jetbrains.annotations.Contract;
 import org.slf4j.Logger;
 
-/**
- * @return null or the {@linkplain LivingEntity} it was ignited by
- */
 public abstract class LivingEntity extends Entity implements Attackable, WaypointTransmitter {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String TAG_ACTIVE_EFFECTS = "active_effects";

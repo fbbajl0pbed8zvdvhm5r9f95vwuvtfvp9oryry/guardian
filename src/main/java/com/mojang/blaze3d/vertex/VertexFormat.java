@@ -3,6 +3,7 @@ package com.mojang.blaze3d.vertex;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.mojang.blaze3d.DontObfuscate;
+import com.mojang.blaze3d.GraphicsWorkarounds;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.GpuDevice;
@@ -128,8 +129,8 @@ public class VertexFormat {
     }
 
     private GpuBuffer uploadToBufferWithWorkaround(@Nullable GpuBuffer buffer, ByteBuffer data, int usage, Supplier<String> label) {
+        GpuDevice gpuDevice = RenderSystem.getDevice();
         if (USE_STAGING_BUFFER_WORKAROUND) {
-            GpuDevice gpuDevice = RenderSystem.getDevice();
             if (buffer == null) {
                 buffer = gpuDevice.createBuffer(label, usage, data);
             } else {
@@ -144,6 +145,12 @@ public class VertexFormat {
             }
 
             return buffer;
+        } else if (GraphicsWorkarounds.get(gpuDevice).alwaysCreateFreshImmediateBuffer()) {
+            if (buffer != null) {
+                buffer.close();
+            }
+
+            return gpuDevice.createBuffer(label, usage, data);
         } else {
             return uploadToBuffer(buffer, data, usage, label);
         }

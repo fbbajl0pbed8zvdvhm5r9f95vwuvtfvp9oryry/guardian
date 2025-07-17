@@ -114,9 +114,9 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
         }
     }
 
-    protected void renderScrollingString(GuiGraphics guiGraphics, Font font, int width, int color) {
-        int i = this.getX() + width;
-        int j = this.getX() + this.getWidth() - width;
+    protected void renderScrollingString(GuiGraphics guiGraphics, Font font, int padding, int color) {
+        int i = this.getX() + padding;
+        int j = this.getX() + this.getWidth() - padding;
         renderScrollingString(guiGraphics, font, this.getMessage(), i, this.getY(), j, this.getY() + this.getHeight(), color);
     }
 

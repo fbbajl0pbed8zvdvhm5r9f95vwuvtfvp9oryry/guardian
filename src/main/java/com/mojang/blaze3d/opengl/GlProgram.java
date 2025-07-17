@@ -49,8 +49,14 @@ public class GlProgram implements AutoCloseable {
         GlStateManager.glAttachShader(i, fragmentShader.getShaderId());
         GlStateManager.glLinkProgram(i);
         int k = GlStateManager.glGetProgrami(i, 35714);
-        if (k == 0) {
-            String string2 = GlStateManager.glGetProgramInfoLog(i, 32768);
+        String string2 = GlStateManager.glGetProgramInfoLog(i, 32768);
+        if (k != 0 && !string2.contains("Failed for unknown reason")) {
+            if (!string2.isEmpty()) {
+                LOGGER.info("Info log when linking program containing VS {} and FS {}. Log output: {}", vertexShader.getId(), fragmentShader.getId(), string2);
+            }
+
+            return new GlProgram(i, debugLabel);
+        } else {
             throw new ShaderManager.CompilationException(
                 "Error encountered when linking program containing VS "
                     + vertexShader.getId()
@@ -59,8 +65,6 @@ public class GlProgram implements AutoCloseable {
                     + ". Log output: "
                     + string2
             );
-        } else {
-            return new GlProgram(i, debugLabel);
         }
     }
 

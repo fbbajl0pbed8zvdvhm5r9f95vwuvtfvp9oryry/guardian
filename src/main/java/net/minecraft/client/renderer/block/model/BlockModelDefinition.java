@@ -42,9 +42,9 @@ public record BlockModelDefinition(
                 : DataResult.success(blockModelDefinition)
         );
 
-    public Map<BlockState, BlockStateModel.UnbakedRoot> instantiate(StateDefinition<Block, BlockState> stateDefinition, Supplier<String> name) {
+    public Map<BlockState, BlockStateModel.UnbakedRoot> instantiate(StateDefinition<Block, BlockState> stateDefinition, Supplier<String> sourceSupplier) {
         Map<BlockState, BlockStateModel.UnbakedRoot> map = new IdentityHashMap<>();
-        this.simpleModels.ifPresent(simpleModelSelectors -> simpleModelSelectors.instantiate(stateDefinition, name, (blockState, unbakedRoot) -> {
+        this.simpleModels.ifPresent(simpleModelSelectors -> simpleModelSelectors.instantiate(stateDefinition, sourceSupplier, (blockState, unbakedRoot) -> {
             BlockStateModel.UnbakedRoot unbakedRoot2 = map.put(blockState, unbakedRoot);
             if (unbakedRoot2 != null) {
                 throw new IllegalArgumentException("Overlapping definition on state: " + blockState);
@@ -85,7 +85,7 @@ public record BlockModelDefinition(
             .xmap(BlockModelDefinition.SimpleModelSelectors::new, BlockModelDefinition.SimpleModelSelectors::models);
 
         public void instantiate(
-            StateDefinition<Block, BlockState> stateDefinition, Supplier<String> name, BiConsumer<BlockState, BlockStateModel.UnbakedRoot> output
+            StateDefinition<Block, BlockState> stateDefinition, Supplier<String> sourceSupplier, BiConsumer<BlockState, BlockStateModel.UnbakedRoot> output
         ) {
             this.models
                 .forEach(
@@ -101,7 +101,9 @@ public record BlockModelDefinition(
                             }
                         } catch (Exception exception) {
                             BlockModelDefinition.LOGGER
-                                .warn("Exception loading blockstate definition: '{}' for variant: '{}': {}", name.get(), string, exception.getMessage());
+                                .warn(
+                                    "Exception loading blockstate definition: '{}' for variant: '{}': {}", sourceSupplier.get(), string, exception.getMessage()
+                                );
                         }
                     }
                 );
