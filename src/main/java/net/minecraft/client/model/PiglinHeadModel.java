@@ -25,13 +25,13 @@ public class PiglinHeadModel extends SkullModelBase {
         return meshDefinition;
     }
 
-    @Override
-    public void setupAnim(float f, float g, float h) {
-        this.head.yRot = g * (float) (Math.PI / 180.0);
-        this.head.xRot = h * (float) (Math.PI / 180.0);
-        float i = 1.2F;
-        this.leftEar.zRot = (float)(-(Math.cos(f * (float) Math.PI * 0.2F * 1.2F) + 2.5)) * 0.2F;
-        this.rightEar.zRot = (float)(Math.cos(f * (float) Math.PI * 0.2F) + 2.5) * 0.2F;
+    public void setupAnim(SkullModelBase.State state) {
+        super.setupAnim(state);
+        this.head.yRot = state.yRot * (float) (Math.PI / 180.0);
+        this.head.xRot = state.xRot * (float) (Math.PI / 180.0);
+        float f = 1.2F;
+        this.leftEar.zRot = (float)(-(Math.cos(state.animationPos * (float) Math.PI * 0.2F * 1.2F) + 2.5)) * 0.2F;
+        this.rightEar.zRot = (float)(Math.cos(state.animationPos * (float) Math.PI * 0.2F) + 2.5) * 0.2F;
     }
 }
 

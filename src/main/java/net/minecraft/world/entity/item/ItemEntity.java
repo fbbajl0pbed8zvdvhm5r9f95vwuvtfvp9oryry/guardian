@@ -52,11 +52,10 @@ public class ItemEntity extends Entity implements TraceableEntity {
     private EntityReference<Entity> thrower;
     @Nullable
     private UUID target;
-    public final float bobOffs;
+    public final float bobOffs = this.random.nextFloat() * (float) Math.PI * 2.0F;
 
     public ItemEntity(EntityType<? extends ItemEntity> entityType, Level level) {
         super(entityType, level);
-        this.bobOffs = this.random.nextFloat() * (float) Math.PI * 2.0F;
         this.setYRot(this.random.nextFloat() * 360.0F);
     }
 
@@ -69,14 +68,6 @@ public class ItemEntity extends Entity implements TraceableEntity {
         this.setPos(d, e, f);
         this.setDeltaMovement(g, h, i);
         this.setItem(itemStack);
-    }
-
-    private ItemEntity(ItemEntity itemEntity) {
-        super(itemEntity.getType(), itemEntity.level());
-        this.setItem(itemEntity.getItem().copy());
-        this.copyPosition(itemEntity);
-        this.age = itemEntity.age;
-        this.bobOffs = itemEntity.bobOffs;
     }
 
     @Override
@@ -135,7 +126,7 @@ public class ItemEntity extends Entity implements TraceableEntity {
                 this.applyGravity();
             }
 
-            if (this.level().isClientSide) {
+            if (this.level().isClientSide()) {
                 this.noPhysics = false;
             } else {
                 this.noPhysics = !this.level().noCollision(this, this.getBoundingBox().deflate(1.0E-7));
@@ -165,7 +156,7 @@ public class ItemEntity extends Entity implements TraceableEntity {
                 || Mth.floor(this.yo) != Mth.floor(this.getY())
                 || Mth.floor(this.zo) != Mth.floor(this.getZ());
             int i = bl ? 2 : 40;
-            if (this.tickCount % i == 0 && !this.level().isClientSide && this.isMergable()) {
+            if (this.tickCount % i == 0 && !this.level().isClientSide() && this.isMergable()) {
                 this.mergeWithNeighbours();
             }
 
@@ -174,14 +165,14 @@ public class ItemEntity extends Entity implements TraceableEntity {
             }
 
             this.hasImpulse = this.hasImpulse | this.updateInWaterStateAndDoFluidPushing();
-            if (!this.level().isClientSide) {
+            if (!this.level().isClientSide()) {
                 double d = this.getDeltaMovement().subtract(vec3).lengthSqr();
                 if (d > 0.01) {
                     this.hasImpulse = true;
                 }
             }
 
-            if (!this.level().isClientSide && this.age >= 6000) {
+            if (!this.level().isClientSide() && this.age >= 6000) {
                 this.discard();
             }
         }
@@ -335,7 +326,7 @@ public class ItemEntity extends Entity implements TraceableEntity {
 
     @Override
     public void playerTouch(Player player) {
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             ItemStack itemStack = this.getItem();
             Item item = itemStack.getItem();
             int i = itemStack.getCount();
@@ -367,7 +358,7 @@ public class ItemEntity extends Entity implements TraceableEntity {
     @Override
     public Entity teleport(TeleportTransition teleportTransition) {
         Entity entity = super.teleport(teleportTransition);
-        if (!this.level().isClientSide && entity instanceof ItemEntity itemEntity) {
+        if (!this.level().isClientSide() && entity instanceof ItemEntity itemEntity) {
             itemEntity.mergeWithNeighbours();
         }
 
@@ -437,10 +428,6 @@ public class ItemEntity extends Entity implements TraceableEntity {
 
     public static float getSpin(float f, float g) {
         return f / 20.0F + g;
-    }
-
-    public ItemEntity copy() {
-        return new ItemEntity(this);
     }
 
     @Override

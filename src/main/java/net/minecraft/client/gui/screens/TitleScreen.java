@@ -312,8 +312,8 @@ public class TitleScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double d, double e, int i) {
-        return super.mouseClicked(d, e, i) ? true : this.realmsNotificationsEnabled() && this.realmsNotificationsScreen.mouseClicked(d, e, i);
+    public boolean mouseClicked(double d, double e, int i, boolean bl) {
+        return super.mouseClicked(d, e, i, bl) ? true : this.realmsNotificationsEnabled() && this.realmsNotificationsScreen.mouseClicked(d, e, i, bl);
     }
 
     @Override

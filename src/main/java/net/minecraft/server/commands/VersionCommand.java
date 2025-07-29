@@ -33,8 +33,8 @@ public class VersionCommand {
             Component.translatable("commands.version.protocol", worldVersion.protocolVersion(), "0x" + Integer.toHexString(worldVersion.protocolVersion()))
         );
         consumer.accept(Component.translatable("commands.version.build_time", Component.translationArg(worldVersion.buildTime())));
-        consumer.accept(Component.translatable("commands.version.pack.resource", worldVersion.packVersion(PackType.CLIENT_RESOURCES)));
-        consumer.accept(Component.translatable("commands.version.pack.data", worldVersion.packVersion(PackType.SERVER_DATA)));
+        consumer.accept(Component.translatable("commands.version.pack.resource", worldVersion.packVersion(PackType.CLIENT_RESOURCES).toString()));
+        consumer.accept(Component.translatable("commands.version.pack.data", worldVersion.packVersion(PackType.SERVER_DATA).toString()));
         consumer.accept(worldVersion.stable() ? STABLE : UNSTABLE);
     }
 }

@@ -21,6 +21,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.block.CeilingHangingSignBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -41,7 +42,7 @@ public class HangingSignRenderer extends AbstractSignRenderer {
     public static final float MODEL_RENDER_SCALE = 1.0F;
     private static final float TEXT_RENDER_SCALE = 0.9F;
     private static final Vec3 TEXT_OFFSET = new Vec3(0.0, -0.32F, 0.073F);
-    private final Map<HangingSignRenderer.ModelKey, Model> hangingSignModels;
+    private final Map<HangingSignRenderer.ModelKey, Model.Simple> hangingSignModels;
 
     public HangingSignRenderer(BlockEntityRendererProvider.Context context) {
         super(context);
@@ -53,12 +54,12 @@ public class HangingSignRenderer extends AbstractSignRenderer {
         this.hangingSignModels = stream.collect(
             ImmutableMap.toImmutableMap(
                 modelKey -> (HangingSignRenderer.ModelKey)modelKey,
-                modelKey -> createSignModel(context.getModelSet(), modelKey.woodType, modelKey.attachmentType)
+                modelKey -> createSignModel(context.entityModelSet(), modelKey.woodType, modelKey.attachmentType)
             )
         );
     }
 
-    public static Model createSignModel(EntityModelSet entityModelSet, WoodType woodType, HangingSignRenderer.AttachmentType attachmentType) {
+    public static Model.Simple createSignModel(EntityModelSet entityModelSet, WoodType woodType, HangingSignRenderer.AttachmentType attachmentType) {
         return new Model.Simple(entityModelSet.bakeLayer(ModelLayers.createHangingSignModelName(woodType, attachmentType)), RenderType::entityCutoutNoCull);
     }
 
@@ -84,7 +85,7 @@ public class HangingSignRenderer extends AbstractSignRenderer {
     }
 
     @Override
-    protected Model getSignModel(BlockState blockState, WoodType woodType) {
+    protected Model.Simple getSignModel(BlockState blockState, WoodType woodType) {
         HangingSignRenderer.AttachmentType attachmentType = HangingSignRenderer.AttachmentType.byBlockState(blockState);
         return this.hangingSignModels.get(new HangingSignRenderer.ModelKey(woodType, attachmentType));
     }
@@ -99,12 +100,14 @@ public class HangingSignRenderer extends AbstractSignRenderer {
         return TEXT_OFFSET;
     }
 
-    public static void renderInHand(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Model model, Material material) {
+    public static void renderInHand(
+        MaterialSet materialSet, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Model.Simple simple, Material material
+    ) {
         poseStack.pushPose();
         translateBase(poseStack, 0.0F);
         poseStack.scale(1.0F, -1.0F, -1.0F);
-        VertexConsumer vertexConsumer = material.buffer(multiBufferSource, model::renderType);
-        model.renderToBuffer(poseStack, vertexConsumer, i, j);
+        VertexConsumer vertexConsumer = material.buffer(materialSet, multiBufferSource, simple::renderType);
+        simple.renderToBuffer(poseStack, vertexConsumer, i, j);
         poseStack.popPose();
     }
 

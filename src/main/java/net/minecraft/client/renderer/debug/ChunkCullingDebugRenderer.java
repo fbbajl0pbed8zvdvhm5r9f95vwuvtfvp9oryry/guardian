@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -29,7 +30,9 @@ public class ChunkCullingDebugRenderer implements DebugRenderer.SimpleDebugRende
     @Override
     public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, double d, double e, double f) {
         LevelRenderer levelRenderer = this.minecraft.levelRenderer;
-        if (this.minecraft.sectionPath || this.minecraft.sectionVisibility) {
+        boolean bl = this.minecraft.debugEntries.isCurrentlyEnabled(DebugScreenEntries.CHUNK_SECTION_PATHS);
+        boolean bl2 = this.minecraft.debugEntries.isCurrentlyEnabled(DebugScreenEntries.CHUNK_SECTION_VISIBILITY);
+        if (bl || bl2) {
             SectionOcclusionGraph sectionOcclusionGraph = levelRenderer.getSectionOcclusionGraph();
 
             for (SectionRenderDispatcher.RenderSection renderSection : levelRenderer.getVisibleSections()) {
@@ -39,7 +42,7 @@ public class ChunkCullingDebugRenderer implements DebugRenderer.SimpleDebugRende
                     poseStack.pushPose();
                     poseStack.translate(blockPos.getX() - d, blockPos.getY() - e, blockPos.getZ() - f);
                     Matrix4f matrix4f = poseStack.last().pose();
-                    if (this.minecraft.sectionPath) {
+                    if (bl) {
                         VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.lines());
                         int i = node.step == 0 ? 0 : Mth.hsvToRgb(node.step / 50.0F, 0.9F, 0.9F);
                         int j = i >> 16 & 0xFF;
@@ -59,14 +62,14 @@ public class ChunkCullingDebugRenderer implements DebugRenderer.SimpleDebugRende
                         }
                     }
 
-                    if (this.minecraft.sectionVisibility && renderSection.getSectionMesh().hasRenderableLayers()) {
+                    if (bl2 && renderSection.getSectionMesh().hasRenderableLayers()) {
                         VertexConsumer vertexConsumer2 = multiBufferSource.getBuffer(RenderType.lines());
                         int n = 0;
 
                         for (Direction direction2 : DIRECTIONS) {
                             for (Direction direction3 : DIRECTIONS) {
-                                boolean bl = renderSection.getSectionMesh().facesCanSeeEachother(direction2, direction3);
-                                if (!bl) {
+                                boolean bl3 = renderSection.getSectionMesh().facesCanSeeEachother(direction2, direction3);
+                                if (!bl3) {
                                     n++;
                                     vertexConsumer2.addVertex(
                                             matrix4f, 8 + 8 * direction2.getStepX(), 8 + 8 * direction2.getStepY(), 8 + 8 * direction2.getStepZ()

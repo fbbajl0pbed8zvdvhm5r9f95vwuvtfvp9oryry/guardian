@@ -148,9 +148,9 @@ public class RealmsSelectFileToUploadScreen extends RealmsScreen {
         }
 
         @Override
-        public boolean mouseClicked(double d, double e, int i) {
+        public boolean mouseClicked(double d, double e, int i, boolean bl) {
             RealmsSelectFileToUploadScreen.this.worldSelectionList.setSelectedIndex(RealmsSelectFileToUploadScreen.this.levelList.indexOf(this.levelSummary));
-            return super.mouseClicked(d, e, i);
+            return super.mouseClicked(d, e, i, bl);
         }
 
         protected void renderItem(GuiGraphics guiGraphics, int i, int j, int k) {

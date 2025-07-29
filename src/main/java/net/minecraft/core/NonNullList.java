@@ -4,9 +4,9 @@ import com.google.common.collect.Lists;
 import java.util.AbstractList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import org.apache.commons.lang3.Validate;
 
 public class NonNullList<E> extends AbstractList<E> {
     private final List<E> list;
@@ -22,7 +22,7 @@ public class NonNullList<E> extends AbstractList<E> {
     }
 
     public static <E> NonNullList<E> withSize(int i, E object) {
-        Validate.notNull(object);
+        Objects.requireNonNull(object);
         Object[] objects = new Object[i];
         Arrays.fill(objects, object);
         return new NonNullList<>(Arrays.asList((E[])objects), object);
@@ -46,13 +46,13 @@ public class NonNullList<E> extends AbstractList<E> {
 
     @Override
     public E set(int i, E object) {
-        Validate.notNull(object);
+        Objects.requireNonNull(object);
         return this.list.set(i, object);
     }
 
     @Override
     public void add(int i, E object) {
-        Validate.notNull(object);
+        Objects.requireNonNull(object);
         this.list.add(i, object);
     }
 

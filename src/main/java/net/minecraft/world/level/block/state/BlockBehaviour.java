@@ -252,6 +252,10 @@ public abstract class BlockBehaviour implements FeatureElement {
         return this.requiredFeatures;
     }
 
+    protected boolean shouldChangedStateKeepBlockEntity(BlockState blockState) {
+        return false;
+    }
+
     protected BlockState rotate(BlockState blockState, Rotation rotation) {
         return blockState;
     }
@@ -316,7 +320,7 @@ public abstract class BlockBehaviour implements FeatureElement {
         return blockState.isCollisionShapeFullBlock(blockGetter, blockPos) ? 0.2F : 1.0F;
     }
 
-    protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos) {
+    protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos, Direction direction) {
         return 0;
     }
 
@@ -629,8 +633,8 @@ public abstract class BlockBehaviour implements FeatureElement {
             return this.getBlock().hasAnalogOutputSignal(this.asState());
         }
 
-        public int getAnalogOutputSignal(Level level, BlockPos blockPos) {
-            return this.getBlock().getAnalogOutputSignal(this.asState(), level, blockPos);
+        public int getAnalogOutputSignal(Level level, BlockPos blockPos, Direction direction) {
+            return this.getBlock().getAnalogOutputSignal(this.asState(), level, blockPos, direction);
         }
 
         public float getDestroySpeed(BlockGetter blockGetter, BlockPos blockPos) {
@@ -855,6 +859,10 @@ public abstract class BlockBehaviour implements FeatureElement {
 
         public boolean hasBlockEntity() {
             return this.getBlock() instanceof EntityBlock;
+        }
+
+        public boolean shouldChangedStateKeepBlockEntity(BlockState blockState) {
+            return this.getBlock().shouldChangedStateKeepBlockEntity(blockState);
         }
 
         @Nullable

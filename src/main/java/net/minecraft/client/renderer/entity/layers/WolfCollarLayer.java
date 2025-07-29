@@ -1,12 +1,11 @@
 package net.minecraft.client.renderer.entity.layers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.WolfModel;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.WolfRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -21,12 +20,22 @@ public class WolfCollarLayer extends RenderLayer<WolfRenderState, WolfModel> {
         super(renderLayerParent);
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, WolfRenderState wolfRenderState, float f, float g) {
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, WolfRenderState wolfRenderState, float f, float g) {
         DyeColor dyeColor = wolfRenderState.collarColor;
         if (dyeColor != null && !wolfRenderState.isInvisible) {
             int j = dyeColor.getTextureDiffuseColor();
-            VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.entityCutoutNoCull(WOLF_COLLAR_LOCATION));
-            this.getParentModel().renderToBuffer(poseStack, vertexConsumer, i, OverlayTexture.NO_OVERLAY, j);
+            submitNodeCollector.submitModel(
+                this.getParentModel(),
+                wolfRenderState,
+                poseStack,
+                RenderType.entityCutoutNoCull(WOLF_COLLAR_LOCATION),
+                i,
+                OverlayTexture.NO_OVERLAY,
+                j,
+                null,
+                wolfRenderState.outlineColor,
+                1
+            );
         }
     }
 }

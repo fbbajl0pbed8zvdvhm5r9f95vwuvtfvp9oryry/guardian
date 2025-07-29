@@ -189,7 +189,7 @@ public class BookViewScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double d, double e, int i) {
+    public boolean mouseClicked(double d, double e, int i, boolean bl) {
         if (i == 0) {
             Style style = this.getClickedComponentStyleAt(d, e);
             if (style != null && this.handleComponentClicked(style)) {
@@ -197,7 +197,7 @@ public class BookViewScreen extends Screen {
             }
         }
 
-        return super.mouseClicked(d, e, i);
+        return super.mouseClicked(d, e, i, bl);
     }
 
     @Override

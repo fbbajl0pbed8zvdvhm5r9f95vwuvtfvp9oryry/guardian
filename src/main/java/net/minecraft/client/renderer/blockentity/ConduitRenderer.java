@@ -18,6 +18,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.entity.ConduitBlockEntity;
 import net.minecraft.world.phys.Vec3;
@@ -33,6 +34,7 @@ public class ConduitRenderer implements BlockEntityRenderer<ConduitBlockEntity> 
     public static final Material VERTICAL_WIND_TEXTURE = MAPPER.defaultNamespaceApply("wind_vertical");
     public static final Material OPEN_EYE_TEXTURE = MAPPER.defaultNamespaceApply("open_eye");
     public static final Material CLOSED_EYE_TEXTURE = MAPPER.defaultNamespaceApply("closed_eye");
+    private final MaterialSet materials;
     private final ModelPart eye;
     private final ModelPart wind;
     private final ModelPart shell;
@@ -40,7 +42,8 @@ public class ConduitRenderer implements BlockEntityRenderer<ConduitBlockEntity> 
     private final BlockEntityRenderDispatcher renderer;
 
     public ConduitRenderer(BlockEntityRendererProvider.Context context) {
-        this.renderer = context.getBlockEntityRenderDispatcher();
+        this.materials = context.materials();
+        this.renderer = context.blockEntityRenderDispatcher();
         this.eye = context.bakeLayer(ModelLayers.CONDUIT_EYE);
         this.wind = context.bakeLayer(ModelLayers.CONDUIT_WIND);
         this.shell = context.bakeLayer(ModelLayers.CONDUIT_SHELL);
@@ -81,7 +84,7 @@ public class ConduitRenderer implements BlockEntityRenderer<ConduitBlockEntity> 
         float g = conduitBlockEntity.tickCount + f;
         if (!conduitBlockEntity.isActive()) {
             float h = conduitBlockEntity.getActiveRotation(0.0F);
-            VertexConsumer vertexConsumer = SHELL_TEXTURE.buffer(multiBufferSource, RenderType::entitySolid);
+            VertexConsumer vertexConsumer = SHELL_TEXTURE.buffer(this.materials, multiBufferSource, RenderType::entitySolid);
             poseStack.pushPose();
             poseStack.translate(0.5F, 0.5F, 0.5F);
             poseStack.mulPose(new Quaternionf().rotationY(h * (float) (Math.PI / 180.0)));
@@ -95,7 +98,7 @@ public class ConduitRenderer implements BlockEntityRenderer<ConduitBlockEntity> 
             poseStack.translate(0.5F, 0.3F + l * 0.2F, 0.5F);
             Vector3f vector3f = new Vector3f(0.5F, 1.0F, 0.5F).normalize();
             poseStack.mulPose(new Quaternionf().rotationAxis(k * (float) (Math.PI / 180.0), vector3f));
-            this.cage.render(poseStack, ACTIVE_SHELL_TEXTURE.buffer(multiBufferSource, RenderType::entityCutoutNoCull), i, j);
+            this.cage.render(poseStack, ACTIVE_SHELL_TEXTURE.buffer(this.materials, multiBufferSource, RenderType::entityCutoutNoCull), i, j);
             poseStack.popPose();
             int m = conduitBlockEntity.tickCount / 66 % 3;
             poseStack.pushPose();
@@ -106,7 +109,8 @@ public class ConduitRenderer implements BlockEntityRenderer<ConduitBlockEntity> 
                 poseStack.mulPose(new Quaternionf().rotationZ((float) (Math.PI / 2)));
             }
 
-            VertexConsumer vertexConsumer2 = (m == 1 ? VERTICAL_WIND_TEXTURE : WIND_TEXTURE).buffer(multiBufferSource, RenderType::entityCutoutNoCull);
+            VertexConsumer vertexConsumer2 = (m == 1 ? VERTICAL_WIND_TEXTURE : WIND_TEXTURE)
+                .buffer(this.materials, multiBufferSource, RenderType::entityCutoutNoCull);
             this.wind.render(poseStack, vertexConsumer2, i, j);
             poseStack.popPose();
             poseStack.pushPose();
@@ -126,7 +130,8 @@ public class ConduitRenderer implements BlockEntityRenderer<ConduitBlockEntity> 
             this.eye
                 .render(
                     poseStack,
-                    (conduitBlockEntity.isHunting() ? OPEN_EYE_TEXTURE : CLOSED_EYE_TEXTURE).buffer(multiBufferSource, RenderType::entityCutoutNoCull),
+                    (conduitBlockEntity.isHunting() ? OPEN_EYE_TEXTURE : CLOSED_EYE_TEXTURE)
+                        .buffer(this.materials, multiBufferSource, RenderType::entityCutoutNoCull),
                     i,
                     j
                 );

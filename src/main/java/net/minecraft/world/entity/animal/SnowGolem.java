@@ -155,7 +155,7 @@ public class SnowGolem extends AbstractGolem implements Shearable, RangedAttackM
             serverLevel,
             BuiltInLootTables.SHEAR_SNOW_GOLEM,
             itemStack,
-            (serverLevelx, itemStackx) -> this.spawnAtLocation(serverLevelx, itemStackx, (float)this.getEyeHeight())
+            (serverLevelx, itemStackx) -> this.spawnAtLocation(serverLevelx, itemStackx, this.getEyeHeight())
         );
     }
 

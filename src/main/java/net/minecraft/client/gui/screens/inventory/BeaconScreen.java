@@ -71,8 +71,6 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
     protected void init() {
         super.init();
         this.beaconButtons.clear();
-        this.addBeaconButton(new BeaconScreen.BeaconConfirmButton(this.leftPos + 164, this.topPos + 107));
-        this.addBeaconButton(new BeaconScreen.BeaconCancelButton(this.leftPos + 190, this.topPos + 107));
 
         for (int i = 0; i <= 2; i++) {
             int j = BeaconBlockEntity.BEACON_EFFECTS.get(i).size();
@@ -107,6 +105,8 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
         );
         beaconPowerButton3.visible = false;
         this.addBeaconButton(beaconPowerButton3);
+        this.addBeaconButton(new BeaconScreen.BeaconConfirmButton(this.leftPos + 164, this.topPos + 107));
+        this.addBeaconButton(new BeaconScreen.BeaconCancelButton(this.leftPos + 190, this.topPos + 107));
     }
 
     @Override
@@ -290,6 +290,7 @@ public class BeaconScreen extends AbstractContainerScreen<BeaconMenu> {
 
         protected BeaconSpriteScreenButton(int i, int j, ResourceLocation resourceLocation, Component component) {
             super(i, j, component);
+            this.setTooltip(Tooltip.create(component));
             this.sprite = resourceLocation;
         }
 

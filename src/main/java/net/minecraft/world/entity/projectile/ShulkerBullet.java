@@ -193,7 +193,7 @@ public class ShulkerBullet extends Projectile {
         super.tick();
         Entity entity = !this.level().isClientSide() ? EntityReference.get(this.finalTarget, this.level(), Entity.class) : null;
         HitResult hitResult = null;
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             if (entity == null) {
                 this.finalTarget = null;
             }
@@ -223,7 +223,7 @@ public class ShulkerBullet extends Projectile {
         }
 
         ProjectileUtil.rotateTowardsMovement(this, 0.5F);
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             this.level().addParticle(ParticleTypes.END_ROD, this.getX() - vec32.x, this.getY() - vec32.y + 0.15, this.getZ() - vec32.z, 0.0, 0.0, 0.0);
         } else if (entity != null) {
             if (this.flightSteps > 0) {

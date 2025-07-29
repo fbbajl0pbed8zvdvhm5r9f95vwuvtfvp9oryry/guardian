@@ -26,15 +26,15 @@ public class ProfiledReloadInstance extends SimpleReloadInstance<ProfiledReloadI
             executor2,
             resourceManager,
             list,
-            (preparationBarrier, resourceManagerx, preparableReloadListener, executor2x, executor3) -> {
+            (sharedState, preparationBarrier, preparableReloadListener, executor2x, executor3) -> {
                 AtomicLong atomicLong = new AtomicLong();
                 AtomicLong atomicLong2 = new AtomicLong();
                 AtomicLong atomicLong3 = new AtomicLong();
                 AtomicLong atomicLong4 = new AtomicLong();
                 CompletableFuture<Void> completableFuturex = preparableReloadListener.reload(
-                    preparationBarrier,
-                    resourceManagerx,
+                    sharedState,
                     profiledExecutor(executor2x, atomicLong, atomicLong2, preparableReloadListener.getName()),
+                    preparationBarrier,
                     profiledExecutor(executor3, atomicLong3, atomicLong4, preparableReloadListener.getName())
                 );
                 return completableFuturex.thenApplyAsync(void_ -> {

@@ -63,11 +63,11 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.ServerScoreboard;
-import net.minecraft.server.level.progress.ChunkProgressListener;
 import net.minecraft.server.players.SleepStatus;
 import net.minecraft.server.waypoints.ServerWaypointManager;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.AbortableIterationConsumer;
 import net.minecraft.util.CsvOutput;
@@ -181,7 +181,6 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
     private final ServerChunkCache chunkSource;
     private final MinecraftServer server;
     private final ServerLevelData serverLevelData;
-    private int lastSpawnChunkRadius;
     final EntityTickList entityTickList = new EntityTickList();
     private final ServerWaypointManager waypointManager;
     private final PersistentEntitySectionManager<Entity> entityManager;
@@ -215,7 +214,6 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         ServerLevelData serverLevelData,
         ResourceKey<Level> resourceKey,
         LevelStem levelStem,
-        ChunkProgressListener chunkProgressListener,
         boolean bl,
         long l,
         List<CustomSpawner> list,
@@ -252,7 +250,6 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
             minecraftServer.getPlayerList().getViewDistance(),
             minecraftServer.getPlayerList().getSimulationDistance(),
             bl3,
-            chunkProgressListener,
             this.entityManager::updateChunkStatus,
             () -> minecraftServer.overworld().getDataStorage()
         );
@@ -370,12 +367,16 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
 
         this.handlingTick = false;
         profilerFiller.pop();
-        boolean bl2 = !this.players.isEmpty() || !this.getForceLoadedChunks().isEmpty();
+        boolean bl2 = this.chunkSource.hasActiveTickets();
         if (bl2) {
             this.resetEmptyTime();
         }
 
-        if (bl2 || this.emptyTime++ < 300) {
+        if (bl) {
+            this.emptyTime++;
+        }
+
+        if (this.emptyTime < 300) {
             profilerFiller.push("entities");
             if (this.dragonFight != null && bl) {
                 profilerFiller.push("dragonFight");
@@ -510,7 +511,7 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
                 DifficultyInstance difficultyInstance = this.getCurrentDifficultyAt(blockPos);
                 boolean bl2 = this.getGameRules().getBoolean(GameRules.RULE_DOMOBSPAWNING)
                     && this.random.nextDouble() < difficultyInstance.getEffectiveDifficulty() * 0.01
-                    && !this.getBlockState(blockPos.below()).is(Blocks.LIGHTNING_ROD);
+                    && !this.getBlockState(blockPos.below()).is(BlockTags.LIGHTNING_RODS);
                 if (bl2) {
                     SkeletonHorse skeletonHorse = EntityType.SKELETON_HORSE.create(this, EntitySpawnReason.EVENT);
                     if (skeletonHorse != null) {
@@ -1346,17 +1347,6 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
             this.levelData.setSpawn(blockPos, f);
             this.getServer().getPlayerList().broadcastAll(new ClientboundSetDefaultSpawnPositionPacket(blockPos, f));
         }
-
-        if (this.lastSpawnChunkRadius > 1) {
-            this.getChunkSource().removeTicketWithRadius(TicketType.START, new ChunkPos(blockPos2), this.lastSpawnChunkRadius);
-        }
-
-        int i = this.getGameRules().getInt(GameRules.RULE_SPAWN_CHUNK_RADIUS) + 1;
-        if (i > 1) {
-            this.getChunkSource().addTicketWithRadius(TicketType.START, new ChunkPos(blockPos), i);
-        }
-
-        this.lastSpawnChunkRadius = i;
     }
 
     public LongSet getForceLoadedChunks() {
@@ -1619,10 +1609,8 @@ public class ServerLevel extends Level implements ServerEntityGetter, WorldGenLe
         return this.pathTypesByPosCache;
     }
 
-    public void waitForChunkAndEntities(ChunkPos chunkPos, int i) {
+    public void waitForEntities(ChunkPos chunkPos, int i) {
         List<ChunkPos> list = ChunkPos.rangeClosed(chunkPos, i).toList();
-        this.chunkSource.addTicketWithRadius(TicketType.UNKNOWN, chunkPos, i);
-        list.forEach(chunkPosx -> this.getChunk(chunkPosx.x, chunkPosx.z));
         this.server.managedBlock(() -> {
             this.entityManager.processPendingLoads();
 

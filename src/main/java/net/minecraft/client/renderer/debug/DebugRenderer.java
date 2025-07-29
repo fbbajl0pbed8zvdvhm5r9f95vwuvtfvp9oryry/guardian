@@ -10,6 +10,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.ShapeRenderer;
@@ -53,8 +54,6 @@ public class DebugRenderer {
     public final BreezeDebugRenderer breezeDebugRenderer;
     public final ChunkCullingDebugRenderer chunkCullingDebugRenderer;
     public final OctreeDebugRenderer octreeDebugRenderer;
-    private boolean renderChunkborder;
-    private boolean renderOctree;
 
     public DebugRenderer(Minecraft minecraft) {
         this.waterDebugRenderer = new WaterDebugRenderer(minecraft);
@@ -107,21 +106,12 @@ public class DebugRenderer {
         this.chunkCullingDebugRenderer.clear();
     }
 
-    public boolean switchRenderChunkborder() {
-        this.renderChunkborder = !this.renderChunkborder;
-        return this.renderChunkborder;
-    }
-
-    public boolean toggleRenderOctree() {
-        return this.renderOctree = !this.renderOctree;
-    }
-
     public void render(PoseStack poseStack, Frustum frustum, MultiBufferSource.BufferSource bufferSource, double d, double e, double f) {
-        if (this.renderChunkborder && !Minecraft.getInstance().showOnlyReducedInfo()) {
+        if (Minecraft.getInstance().debugEntries.isCurrentlyEnabled(DebugScreenEntries.CHUNK_BORDERS) && !Minecraft.getInstance().showOnlyReducedInfo()) {
             this.chunkBorderRenderer.render(poseStack, bufferSource, d, e, f);
         }
 
-        if (this.renderOctree) {
+        if (Minecraft.getInstance().debugEntries.isCurrentlyEnabled(DebugScreenEntries.CHUNK_SECTION_OCTREE)) {
             this.octreeDebugRenderer.render(poseStack, frustum, bufferSource, d, e, f);
         }
 

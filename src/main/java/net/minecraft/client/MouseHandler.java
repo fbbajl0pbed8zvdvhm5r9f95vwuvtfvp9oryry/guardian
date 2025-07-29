@@ -15,6 +15,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
 import net.minecraft.ReportedException;
+import net.minecraft.Util;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.toasts.SystemToast;
@@ -29,12 +30,15 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class MouseHandler {
     private static final Logger LOGGER = LogUtils.getLogger();
+    public static final long DOUBLE_CLICK_THRESHOLD_MS = 250L;
     private final Minecraft minecraft;
     private boolean isLeftPressed;
     private boolean isMiddlePressed;
     private boolean isRightPressed;
     private double xpos;
     private double ypos;
+    protected long lastClickTime;
+    protected int lastClickButton;
     private int fakeRightMouse;
     private int activeButton = -1;
     private boolean ignoreFirstMove = true;
@@ -103,7 +107,11 @@ public class MouseHandler {
                         screen.afterMouseAction();
 
                         try {
-                            if (screen.mouseClicked(d, e, m)) {
+                            long n = Util.getMillis();
+                            boolean bl2 = n - this.lastClickTime < 250L && this.lastClickButton == m;
+                            if (screen.mouseClicked(d, e, m, bl2)) {
+                                this.lastClickTime = n;
+                                this.lastClickButton = m;
                                 return;
                             }
                         } catch (Throwable throwable) {
@@ -359,14 +367,9 @@ public class MouseHandler {
             k = this.accumulatedDY * g;
         }
 
-        int p = 1;
-        if (this.minecraft.options.invertYMouse().get()) {
-            p = -1;
-        }
-
         this.minecraft.getTutorial().onMouse(j, k);
         if (this.minecraft.player != null) {
-            this.minecraft.player.turn(j, k * p);
+            this.minecraft.player.turn(this.minecraft.options.invertMouseX().get() ? -j : j, this.minecraft.options.invertMouseY().get() ? -k : k);
         }
     }
 

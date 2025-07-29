@@ -51,7 +51,6 @@ public class EndermiteModel extends EntityModel<EntityRenderState> {
         return LayerDefinition.create(meshDefinition, 64, 32);
     }
 
-    @Override
     public void setupAnim(EntityRenderState entityRenderState) {
         super.setupAnim(entityRenderState);
 

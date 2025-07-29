@@ -1,5 +1,6 @@
 package net.minecraft.client.renderer.entity.state;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import javax.annotation.Nullable;
@@ -9,9 +10,11 @@ import net.minecraft.CrashReportCategory;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 @Environment(EnvType.CLIENT)
 public class EntityRenderState {
+    public static final int NO_OUTLINE = 0;
     public EntityType<?> entityType;
     public double x;
     public double y;
@@ -24,6 +27,8 @@ public class EntityRenderState {
     public boolean isInvisible;
     public boolean isDiscrete;
     public boolean displayFireAnimation;
+    public int lightCoords;
+    public int outlineColor = 0;
     @Nullable
     public Vec3 passengerOffset;
     @Nullable
@@ -36,6 +41,12 @@ public class EntityRenderState {
     public HitboxesRenderState hitboxesRenderState;
     @Nullable
     public ServerHitboxesRenderState serverHitboxesRenderState;
+    public float shadowRadius;
+    public final List<EntityRenderState.ShadowPiece> shadowPieces = new ArrayList<>();
+
+    public boolean appearsGlowing() {
+        return this.outlineColor != 0;
+    }
 
     public void fillCrashReportCategory(CrashReportCategory crashReportCategory) {
         crashReportCategory.setDetail("EntityRenderState", this.getClass().getCanonicalName());
@@ -52,6 +63,10 @@ public class EntityRenderState {
         public int startSkyLight = 15;
         public int endSkyLight = 15;
         public boolean slack = true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public record ShadowPiece(float relativeX, float relativeY, float relativeZ, VoxelShape shapeBelow, float alpha) {
     }
 }
 

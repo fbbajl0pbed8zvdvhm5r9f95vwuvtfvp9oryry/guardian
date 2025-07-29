@@ -107,13 +107,13 @@ public class OverlayRecipeComponent implements Renderable, GuiEventListener {
     }
 
     @Override
-    public boolean mouseClicked(double d, double e, int i) {
+    public boolean mouseClicked(double d, double e, int i, boolean bl) {
         if (i != 0) {
             return false;
         }
 
         for (OverlayRecipeComponent.OverlayRecipeButton overlayRecipeButton : this.recipeButtons) {
-            if (overlayRecipeButton.mouseClicked(d, e, i)) {
+            if (overlayRecipeButton.mouseClicked(d, e, i, bl)) {
                 this.lastRecipeClicked = overlayRecipeButton.recipe;
                 return true;
             }

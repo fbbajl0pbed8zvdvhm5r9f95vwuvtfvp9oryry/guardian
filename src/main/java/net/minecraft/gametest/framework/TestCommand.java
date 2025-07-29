@@ -52,16 +52,15 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.TestInstanceBlockEntity;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.BlockHitResult;
 import org.apache.commons.lang3.mutable.MutableInt;
 
 public class TestCommand {
     public static final int TEST_NEARBY_SEARCH_RADIUS = 15;
-    public static final int TEST_FULL_SEARCH_RADIUS = 200;
+    public static final int TEST_FULL_SEARCH_RADIUS = 250;
     public static final int VERIFY_TEST_GRID_AXIS_SIZE = 10;
     public static final int VERIFY_TEST_BATCH_SIZE = 100;
-    private static final int DEFAULT_CLEAR_RADIUS = 200;
+    private static final int DEFAULT_CLEAR_RADIUS = 250;
     private static final int MAX_CLEAR_RADIUS = 1024;
     private static final int TEST_POS_Z_OFFSET_FROM_PLAYER = 3;
     private static final int SHOW_POS_DURATION_MS = 10000;
@@ -109,11 +108,16 @@ public class TestCommand {
         CommandSourceStack commandSourceStack = testFinder.source();
         ServerLevel serverLevel = commandSourceStack.getLevel();
         GameTestRunner.clearMarkers(serverLevel);
-        List<BoundingBox> list = testFinder.findTestPos()
+        List<TestInstanceBlockEntity> list = testFinder.findTestPos()
             .flatMap(blockPos -> serverLevel.getBlockEntity(blockPos, BlockEntityType.TEST_INSTANCE_BLOCK).stream())
-            .map(TestInstanceBlockEntity::getStructureBoundingBox)
             .toList();
-        list.forEach(boundingBox -> StructureUtils.clearSpaceForStructure(boundingBox, serverLevel));
+
+        for (TestInstanceBlockEntity testInstanceBlockEntity : list) {
+            StructureUtils.clearSpaceForStructure(testInstanceBlockEntity.getStructureBoundingBox(), serverLevel);
+            testInstanceBlockEntity.removeBarriers();
+            serverLevel.destroyBlock(testInstanceBlockEntity.getBlockPos(), false);
+        }
+
         if (list.isEmpty()) {
             throw CLEAR_NO_TESTS.create();
         }
@@ -182,7 +186,8 @@ public class TestCommand {
             .batcher(GameTestBatchFactory.fromGameTestInfo(100))
             .newStructureSpawner(structureGridSpawner)
             .existingStructureSpawner(structureGridSpawner)
-            .haltOnError(true)
+            .haltOnError()
+            .clearBetweenBatches()
             .build();
         return trackAndStartRunner(commandSourceStack, gameTestRunner);
     }
@@ -404,7 +409,7 @@ public class TestCommand {
             .then(Commands.literal("clearthese").executes(commandContext -> clear(TestFinder.builder().allNearby(commandContext))))
             .then(
                 Commands.literal("clearall")
-                    .executes(commandContext -> clear(TestFinder.builder().radius(commandContext, 200)))
+                    .executes(commandContext -> clear(TestFinder.builder().radius(commandContext, 250)))
                     .then(
                         Commands.argument("radius", IntegerArgumentType.integer())
                             .executes(
@@ -557,7 +562,7 @@ public class TestCommand {
         ServerLevel serverLevel = commandSourceStack.getLevel();
         Optional<BlockPos> optional = StructureUtils.findTestContainingPos(blockPos, 15, serverLevel);
         if (optional.isEmpty()) {
-            optional = StructureUtils.findTestContainingPos(blockPos, 200, serverLevel);
+            optional = StructureUtils.findTestContainingPos(blockPos, 250, serverLevel);
         }
 
         if (optional.isEmpty()) {

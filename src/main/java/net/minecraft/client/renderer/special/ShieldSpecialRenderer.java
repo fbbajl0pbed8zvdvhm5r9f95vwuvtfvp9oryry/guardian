@@ -9,12 +9,12 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.ShieldModel;
-import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BannerRenderer;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
@@ -26,9 +26,11 @@ import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class ShieldSpecialRenderer implements SpecialModelRenderer<DataComponentMap> {
+    private final MaterialSet materials;
     private final ShieldModel model;
 
-    public ShieldSpecialRenderer(ShieldModel shieldModel) {
+    public ShieldSpecialRenderer(MaterialSet materialSet, ShieldModel shieldModel) {
+        this.materials = materialSet;
         this.model = shieldModel;
     }
 
@@ -54,13 +56,15 @@ public class ShieldSpecialRenderer implements SpecialModelRenderer<DataComponent
         poseStack.pushPose();
         poseStack.scale(1.0F, -1.0F, -1.0F);
         Material material = bl2 ? ModelBakery.SHIELD_BASE : ModelBakery.NO_PATTERN_SHIELD;
-        VertexConsumer vertexConsumer = material.sprite()
+        VertexConsumer vertexConsumer = this.materials
+            .get(material)
             .wrap(
                 ItemRenderer.getFoilBuffer(multiBufferSource, this.model.renderType(material.atlasLocation()), itemDisplayContext == ItemDisplayContext.GUI, bl)
             );
         this.model.handle().render(poseStack, vertexConsumer, i, j);
         if (bl2) {
             BannerRenderer.renderPatterns(
+                this.materials,
                 poseStack,
                 multiBufferSource,
                 i,
@@ -98,8 +102,8 @@ public class ShieldSpecialRenderer implements SpecialModelRenderer<DataComponent
         }
 
         @Override
-        public SpecialModelRenderer<?> bake(EntityModelSet entityModelSet) {
-            return new ShieldSpecialRenderer(new ShieldModel(entityModelSet.bakeLayer(ModelLayers.SHIELD)));
+        public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakingContext bakingContext) {
+            return new ShieldSpecialRenderer(bakingContext.materials(), new ShieldModel(bakingContext.entityModelSet().bakeLayer(ModelLayers.SHIELD)));
         }
     }
 }

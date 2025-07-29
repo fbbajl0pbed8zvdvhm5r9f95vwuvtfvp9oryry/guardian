@@ -16,6 +16,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -25,6 +26,9 @@ import net.minecraft.world.phys.Vec3;
 
 public class SummonCommand {
     private static final SimpleCommandExceptionType ERROR_FAILED = new SimpleCommandExceptionType(Component.translatable("commands.summon.failed"));
+    private static final SimpleCommandExceptionType ERROR_FAILED_PEACEFUL = new SimpleCommandExceptionType(
+        Component.translatable("commands.summon.failed.peaceful")
+    );
     private static final SimpleCommandExceptionType ERROR_DUPLICATE_UUID = new SimpleCommandExceptionType(Component.translatable("commands.summon.failed.uuid"));
     private static final SimpleCommandExceptionType INVALID_POSITION = new SimpleCommandExceptionType(Component.translatable("commands.summon.invalidPosition"));
 
@@ -80,6 +84,10 @@ public class SummonCommand {
             throw INVALID_POSITION.create();
         }
 
+        if (commandSourceStack.getLevel().getDifficulty() == Difficulty.PEACEFUL && !reference.value().isAllowedInPeaceful()) {
+            throw ERROR_FAILED_PEACEFUL.create();
+        }
+
         CompoundTag compoundTag2 = compoundTag.copy();
         compoundTag2.putString("id", reference.key().location().toString());
         ServerLevel serverLevel = commandSourceStack.getLevel();
@@ -91,14 +99,10 @@ public class SummonCommand {
             throw ERROR_FAILED.create();
         }
 
-        if (bl && entity instanceof Mob) {
-            ((Mob)entity)
-                .finalizeSpawn(
-                    commandSourceStack.getLevel(),
-                    commandSourceStack.getLevel().getCurrentDifficultyAt(entity.blockPosition()),
-                    EntitySpawnReason.COMMAND,
-                    null
-                );
+        if (bl && entity instanceof Mob mob) {
+            mob.finalizeSpawn(
+                commandSourceStack.getLevel(), commandSourceStack.getLevel().getCurrentDifficultyAt(entity.blockPosition()), EntitySpawnReason.COMMAND, null
+            );
         }
 
         if (!serverLevel.tryAddFreshEntityWithPassengers(entity)) {

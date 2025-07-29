@@ -78,7 +78,7 @@ public class MovingPistonBlock extends BaseEntityBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
-        if (!level.isClientSide && level.getBlockEntity(blockPos) == null) {
+        if (!level.isClientSide() && level.getBlockEntity(blockPos) == null) {
             level.removeBlock(blockPos, false);
             return InteractionResult.CONSUME;
         } else {

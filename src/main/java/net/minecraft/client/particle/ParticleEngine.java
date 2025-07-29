@@ -39,8 +39,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.SpriteLoader;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.renderer.texture.TextureManager;
-import net.minecraft.client.resources.model.AtlasIds;
+import net.minecraft.client.resources.model.AtlasManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleGroup;
@@ -80,12 +79,9 @@ public class ParticleEngine implements PreparableReloadListener {
     private final Int2ObjectMap<ParticleProvider<?>> providers = new Int2ObjectOpenHashMap<>();
     private final Queue<Particle> particlesToAdd = Queues.newArrayDeque();
     private final Map<ResourceLocation, ParticleEngine.MutableSpriteSet> spriteSets = Maps.newHashMap();
-    private final TextureAtlas textureAtlas;
     private final Object2IntOpenHashMap<ParticleGroup> trackedParticleCounts = new Object2IntOpenHashMap<>();
 
-    public ParticleEngine(ClientLevel clientLevel, TextureManager textureManager) {
-        this.textureAtlas = new TextureAtlas(TextureAtlas.LOCATION_PARTICLES);
-        textureManager.register(this.textureAtlas.location(), this.textureAtlas);
+    public ParticleEngine(ClientLevel clientLevel) {
         this.level = clientLevel;
         this.registerProviders();
     }
@@ -230,8 +226,10 @@ public class ParticleEngine implements PreparableReloadListener {
 
     @Override
     public CompletableFuture<Void> reload(
-        PreparableReloadListener.PreparationBarrier preparationBarrier, ResourceManager resourceManager, Executor executor, Executor executor2
+        PreparableReloadListener.SharedState sharedState, Executor executor, PreparableReloadListener.PreparationBarrier preparationBarrier, Executor executor2
     ) {
+        ResourceManager resourceManager = sharedState.resourceManager();
+
         @Environment(EnvType.CLIENT)
         record ParticleDefinition(ResourceLocation id, Optional<List<ResourceLocation>> sprites) {
         }
@@ -255,15 +253,12 @@ public class ParticleEngine implements PreparableReloadListener {
                     return Util.sequence(list);
                 }
             );
-        CompletableFuture<SpriteLoader.Preparations> completableFuture2 = SpriteLoader.create(this.textureAtlas)
-            .loadAndStitch(resourceManager, AtlasIds.PARTICLES, 0, executor)
-            .thenCompose(SpriteLoader.Preparations::waitForUpload);
-        return CompletableFuture.allOf(completableFuture2, completableFuture).thenCompose(preparationBarrier::wait).thenAcceptAsync(void_ -> {
+        CompletableFuture<SpriteLoader.Preparations> completableFuture2 = sharedState.get(AtlasManager.PENDING_STITCH).get(TextureAtlas.LOCATION_PARTICLES);
+        return CompletableFuture.allOf(completableFuture, completableFuture2).thenCompose(preparationBarrier::wait).thenAcceptAsync(void_ -> {
             this.clearParticles();
             ProfilerFiller profilerFiller = Profiler.get();
             profilerFiller.push("upload");
             SpriteLoader.Preparations preparations = completableFuture2.join();
-            this.textureAtlas.upload(preparations);
             profilerFiller.popPush("bindSpriteSets");
             Set<ResourceLocation> set = new HashSet<>();
             TextureAtlasSprite textureAtlasSprite = preparations.missing();
@@ -273,7 +268,7 @@ public class ParticleEngine implements PreparableReloadListener {
                     List<TextureAtlasSprite> list = new ArrayList<>();
 
                     for (ResourceLocation resourceLocation : optional.get()) {
-                        TextureAtlasSprite textureAtlasSprite2 = preparations.regions().get(resourceLocation);
+                        TextureAtlasSprite textureAtlasSprite2 = preparations.getSprite(resourceLocation);
                         if (textureAtlasSprite2 == null) {
                             set.add(resourceLocation);
                             list.add(textureAtlasSprite);
@@ -295,10 +290,6 @@ public class ParticleEngine implements PreparableReloadListener {
 
             profilerFiller.pop();
         }, executor2);
-    }
-
-    public void close() {
-        this.textureAtlas.clearTextureData();
     }
 
     private Optional<List<ResourceLocation>> loadParticleDescription(ResourceLocation resourceLocation, Resource resource) {

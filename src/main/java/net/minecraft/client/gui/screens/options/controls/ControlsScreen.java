@@ -15,7 +15,15 @@ public class ControlsScreen extends OptionsSubScreen {
     private static final Component TITLE = Component.translatable("controls.title");
 
     private static OptionInstance<?>[] options(Options options) {
-        return new OptionInstance[]{options.toggleCrouch(), options.toggleSprint(), options.autoJump(), options.operatorItemsTab()};
+        return new OptionInstance[]{
+            options.toggleCrouch(),
+            options.toggleSprint(),
+            options.toggleAttack(),
+            options.toggleUse(),
+            options.autoJump(),
+            options.sprintWindow(),
+            options.operatorItemsTab()
+        };
     }
 
     public ControlsScreen(Screen screen, Options options) {

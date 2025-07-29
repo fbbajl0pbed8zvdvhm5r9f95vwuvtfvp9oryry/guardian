@@ -11,7 +11,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.SkullModelBase;
-import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.SkullBlockRenderer;
@@ -108,8 +107,8 @@ public class PlayerHeadSpecialRenderer implements SpecialModelRenderer<PlayerHea
 
         @Nullable
         @Override
-        public SpecialModelRenderer<?> bake(EntityModelSet entityModelSet) {
-            SkullModelBase skullModelBase = SkullBlockRenderer.createModel(entityModelSet, SkullBlock.Types.PLAYER);
+        public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakingContext bakingContext) {
+            SkullModelBase skullModelBase = SkullBlockRenderer.createModel(bakingContext.entityModelSet(), SkullBlock.Types.PLAYER);
             return skullModelBase == null
                 ? null
                 : new PlayerHeadSpecialRenderer(

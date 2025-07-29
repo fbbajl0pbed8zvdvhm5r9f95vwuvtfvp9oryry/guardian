@@ -46,7 +46,7 @@ public class JukeboxBlockEntity extends BlockEntity implements ContainerSingleIt
     }
 
     public void popOutTheItem() {
-        if (this.level != null && !this.level.isClientSide) {
+        if (this.level != null && !this.level.isClientSide()) {
             BlockPos blockPos = this.getBlockPos();
             ItemStack itemStack = this.getTheItem();
             if (!itemStack.isEmpty()) {

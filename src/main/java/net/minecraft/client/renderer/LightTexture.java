@@ -11,7 +11,6 @@ import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.textures.TextureFormat;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.OptionalInt;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -124,8 +123,6 @@ public class LightTexture implements AutoCloseable {
                 float r = clientLevel.dimensionType().ambientLight();
                 boolean bl = clientLevel.effects().forceBrightLightmap();
                 float s = this.minecraft.options.gamma().get().floatValue();
-                RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
-                GpuBuffer gpuBuffer = autoStorageIndexBuffer.getBuffer(6);
                 CommandEncoder commandEncoder = RenderSystem.getDevice().createCommandEncoder();
 
                 try (GpuBuffer.MappedView mappedView = commandEncoder.mapBuffer(this.ubo.currentBuffer(), false, true)) {
@@ -145,9 +142,7 @@ public class LightTexture implements AutoCloseable {
                     renderPass.setPipeline(RenderPipelines.LIGHTMAP);
                     RenderSystem.bindDefaultUniforms(renderPass);
                     renderPass.setUniform("LightmapInfo", this.ubo.currentBuffer());
-                    renderPass.setVertexBuffer(0, RenderSystem.getQuadVertexBuffer());
-                    renderPass.setIndexBuffer(gpuBuffer, autoStorageIndexBuffer.type());
-                    renderPass.drawIndexed(0, 0, 6, 1);
+                    renderPass.draw(0, 3);
                 }
 
                 this.ubo.rotate();

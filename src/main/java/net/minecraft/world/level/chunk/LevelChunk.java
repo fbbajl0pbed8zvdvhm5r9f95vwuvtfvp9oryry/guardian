@@ -299,8 +299,8 @@ public class LevelChunk extends ChunkAccess {
         boolean bl3 = !blockState2.is(block);
         boolean bl4 = (i & 64) != 0;
         boolean bl5 = (i & 256) == 0;
-        if (bl3 && blockState2.hasBlockEntity()) {
-            if (!this.level.isClientSide && bl5) {
+        if (bl3 && blockState2.hasBlockEntity() && !blockState.shouldChangedStateKeepBlockEntity(blockState2)) {
+            if (!this.level.isClientSide() && bl5) {
                 BlockEntity blockEntity = this.level.getBlockEntity(blockPos);
                 if (blockEntity != null) {
                     blockEntity.preRemoveSideEffects(blockPos, blockState2);
@@ -318,7 +318,7 @@ public class LevelChunk extends ChunkAccess {
             return null;
         }
 
-        if (!this.level.isClientSide && (i & 512) == 0) {
+        if (!this.level.isClientSide() && (i & 512) == 0) {
             blockState.onPlace(this.level, blockPos, blockState2, bl4);
         }
 

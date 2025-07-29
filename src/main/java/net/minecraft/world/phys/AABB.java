@@ -398,7 +398,7 @@ public class AABB {
         Vec3 vec33 = vec32.add(vec3);
 
         for (AABB aABB : list) {
-            AABB aABB2 = aABB.inflate(this.getXsize() * 0.5, this.getYsize() * 0.5, this.getZsize() * 0.5);
+            AABB aABB2 = aABB.inflate(this.getXsize() * 0.5 - 1.0E-7, this.getYsize() * 0.5 - 1.0E-7, this.getZsize() * 0.5 - 1.0E-7);
             if (aABB2.contains(vec33) || aABB2.contains(vec32)) {
                 return true;
             }

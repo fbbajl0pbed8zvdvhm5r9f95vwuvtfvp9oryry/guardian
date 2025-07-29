@@ -74,7 +74,7 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
     }
 
     @Override
-    public boolean mouseClicked(double d, double e, int i) {
+    public boolean mouseClicked(double d, double e, int i, boolean bl) {
         int j = (this.width - this.imageWidth) / 2;
         int k = (this.height - this.imageHeight) / 2;
 
@@ -87,7 +87,7 @@ public class EnchantmentScreen extends AbstractContainerScreen<EnchantmentMenu> 
             }
         }
 
-        return super.mouseClicked(d, e, i);
+        return super.mouseClicked(d, e, i, bl);
     }
 
     @Override

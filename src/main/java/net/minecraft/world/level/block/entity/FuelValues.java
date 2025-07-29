@@ -56,6 +56,7 @@ public class FuelValues {
             .add(Blocks.BAMBOO_MOSAIC_SLAB, i * 3 / 4)
             .add(ItemTags.WOODEN_TRAPDOORS, i * 3 / 2)
             .add(ItemTags.WOODEN_PRESSURE_PLATES, i * 3 / 2)
+            .add(ItemTags.WOODEN_SHELVES, i * 3 / 2)
             .add(ItemTags.WOODEN_FENCES, i * 3 / 2)
             .add(ItemTags.FENCE_GATES, i * 3 / 2)
             .add(Blocks.NOTE_BLOCK, i * 3 / 2)

@@ -1,31 +1,30 @@
 package net.minecraft.server.players;
 
 import com.google.gson.JsonObject;
-import com.mojang.authlib.GameProfile;
 import java.io.File;
 import java.util.Objects;
 
-public class UserBanList extends StoredUserList<GameProfile, UserBanListEntry> {
+public class UserBanList extends StoredUserList<NameAndId, UserBanListEntry> {
     public UserBanList(File file) {
         super(file);
     }
 
     @Override
-    protected StoredUserEntry<GameProfile> createEntry(JsonObject jsonObject) {
+    protected StoredUserEntry<NameAndId> createEntry(JsonObject jsonObject) {
         return new UserBanListEntry(jsonObject);
     }
 
-    public boolean isBanned(GameProfile gameProfile) {
-        return this.contains(gameProfile);
+    public boolean isBanned(NameAndId nameAndId) {
+        return this.contains(nameAndId);
     }
 
     @Override
     public String[] getUserList() {
-        return this.getEntries().stream().map(StoredUserEntry::getUser).filter(Objects::nonNull).map(GameProfile::getName).toArray(String[]::new);
+        return this.getEntries().stream().map(StoredUserEntry::getUser).filter(Objects::nonNull).map(NameAndId::name).toArray(String[]::new);
     }
 
-    protected String getKeyForUser(GameProfile gameProfile) {
-        return gameProfile.getId().toString();
+    protected String getKeyForUser(NameAndId nameAndId) {
+        return nameAndId.id().toString();
     }
 }
 

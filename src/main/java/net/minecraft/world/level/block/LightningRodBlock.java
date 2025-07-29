@@ -32,7 +32,7 @@ public class LightningRodBlock extends RodBlock implements SimpleWaterloggedBloc
     private static final int SPARK_CYCLE = 200;
 
     @Override
-    public MapCodec<LightningRodBlock> codec() {
+    public MapCodec<? extends LightningRodBlock> codec() {
         return CODEC;
     }
 

@@ -55,7 +55,7 @@ public class JigsawPlacement {
         BlockPos blockPos,
         boolean bl,
         Optional<Heightmap.Types> optional2,
-        int j,
+        JigsawStructure.MaxDistance maxDistance,
         PoolAliasLookup poolAliasLookup,
         DimensionPadding dimensionPadding,
         LiquidSettings liquidSettings
@@ -107,13 +107,13 @@ public class JigsawPlacement {
             liquidSettings
         );
         BoundingBox boundingBox = poolElementStructurePiece.getBoundingBox();
-        int k = (boundingBox.maxX() + boundingBox.minX()) / 2;
-        int l = (boundingBox.maxZ() + boundingBox.minZ()) / 2;
-        int m = optional2.isEmpty()
+        int j = (boundingBox.maxX() + boundingBox.minX()) / 2;
+        int k = (boundingBox.maxZ() + boundingBox.minZ()) / 2;
+        int l = optional2.isEmpty()
             ? blockPos4.getY()
-            : blockPos.getY() + chunkGenerator.getFirstFreeHeight(k, l, optional2.get(), levelHeightAccessor, generationContext.randomState());
-        int n = boundingBox.minY() + poolElementStructurePiece.getGroundLevelDelta();
-        poolElementStructurePiece.move(0, m - n, 0);
+            : blockPos.getY() + chunkGenerator.getFirstFreeHeight(j, k, optional2.get(), levelHeightAccessor, generationContext.randomState());
+        int m = boundingBox.minY() + poolElementStructurePiece.getGroundLevelDelta();
+        poolElementStructurePiece.move(0, l - m, 0);
         if (isStartTooCloseToWorldHeightLimits(levelHeightAccessor, dimensionPadding, poolElementStructurePiece.getBoundingBox())) {
             LOGGER.debug(
                 "Center piece {} with bounding box {} does not fit dimension padding {}",
@@ -123,21 +123,21 @@ public class JigsawPlacement {
             );
             return Optional.empty();
         } else {
-            int o = m + vec3i.getY();
+            int n = l + vec3i.getY();
             return Optional.of(
                 new Structure.GenerationStub(
-                    new BlockPos(k, o, l),
+                    new BlockPos(j, n, k),
                     structurePiecesBuilder -> {
                         List<PoolElementStructurePiece> list = Lists.newArrayList();
                         list.add(poolElementStructurePiece);
                         if (i > 0) {
                             AABB aABB = new AABB(
-                                k - j,
-                                Math.max(o - j, levelHeightAccessor.getMinY() + dimensionPadding.bottom()),
-                                l - j,
-                                k + j + 1,
-                                Math.min(o + j + 1, levelHeightAccessor.getMaxY() + 1 - dimensionPadding.top()),
-                                l + j + 1
+                                j - maxDistance.horizontal(),
+                                Math.max(n - maxDistance.vertical(), levelHeightAccessor.getMinY() + dimensionPadding.bottom()),
+                                k - maxDistance.horizontal(),
+                                j + maxDistance.horizontal() + 1,
+                                Math.min(n + maxDistance.vertical() + 1, levelHeightAccessor.getMaxY() + 1 - dimensionPadding.top()),
+                                k + maxDistance.horizontal() + 1
                             );
                             VoxelShape voxelShape = Shapes.join(Shapes.create(aABB), Shapes.create(AABB.of(boundingBox)), BooleanOp.ONLY_FIRST);
                             addPieces(
@@ -248,7 +248,7 @@ public class JigsawPlacement {
             blockPos,
             false,
             Optional.empty(),
-            128,
+            new JigsawStructure.MaxDistance(128),
             PoolAliasLookup.EMPTY,
             JigsawStructure.DEFAULT_DIMENSION_PADDING,
             JigsawStructure.DEFAULT_LIQUID_SETTINGS

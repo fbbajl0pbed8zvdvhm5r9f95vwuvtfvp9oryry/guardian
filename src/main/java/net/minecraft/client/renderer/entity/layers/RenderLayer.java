@@ -1,12 +1,12 @@
 package net.minecraft.client.renderer.entity.layers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
@@ -22,37 +22,48 @@ public abstract class RenderLayer<S extends EntityRenderState, M extends EntityM
     }
 
     protected static <S extends LivingEntityRenderState> void coloredCutoutModelCopyLayerRender(
-        EntityModel<S> entityModel,
+        Model<? super S> model,
         ResourceLocation resourceLocation,
         PoseStack poseStack,
-        MultiBufferSource multiBufferSource,
+        SubmitNodeCollector submitNodeCollector,
         int i,
         S livingEntityRenderState,
-        int j
+        int j,
+        int k
     ) {
         if (!livingEntityRenderState.isInvisible) {
-            entityModel.setupAnim(livingEntityRenderState);
-            renderColoredCutoutModel(entityModel, resourceLocation, poseStack, multiBufferSource, i, livingEntityRenderState, j);
+            renderColoredCutoutModel(model, resourceLocation, poseStack, submitNodeCollector, i, livingEntityRenderState, j, k);
         }
     }
 
-    protected static void renderColoredCutoutModel(
-        EntityModel<?> entityModel,
+    protected static <S extends LivingEntityRenderState> void renderColoredCutoutModel(
+        Model<? super S> model,
         ResourceLocation resourceLocation,
         PoseStack poseStack,
-        MultiBufferSource multiBufferSource,
+        SubmitNodeCollector submitNodeCollector,
         int i,
-        LivingEntityRenderState livingEntityRenderState,
-        int j
+        S livingEntityRenderState,
+        int j,
+        int k
     ) {
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.entityCutoutNoCull(resourceLocation));
-        entityModel.renderToBuffer(poseStack, vertexConsumer, i, LivingEntityRenderer.getOverlayCoords(livingEntityRenderState, 0.0F), j);
+        submitNodeCollector.submitModel(
+            model,
+            livingEntityRenderState,
+            poseStack,
+            RenderType.entityCutoutNoCull(resourceLocation),
+            i,
+            LivingEntityRenderer.getOverlayCoords(livingEntityRenderState, 0.0F),
+            j,
+            null,
+            livingEntityRenderState.outlineColor,
+            k
+        );
     }
 
     public M getParentModel() {
         return this.renderer.getModel();
     }
 
-    public abstract void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, S entityRenderState, float f, float g);
+    public abstract void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, S entityRenderState, float f, float g);
 }
 

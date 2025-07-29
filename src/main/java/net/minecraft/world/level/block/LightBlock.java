@@ -52,7 +52,7 @@ public class LightBlock extends Block implements SimpleWaterloggedBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
-        if (!level.isClientSide && player.canUseGameMasterBlocks()) {
+        if (!level.isClientSide() && player.canUseGameMasterBlocks()) {
             level.setBlock(blockPos, blockState.cycle(LEVEL), 2);
             return InteractionResult.SUCCESS_SERVER;
         } else {

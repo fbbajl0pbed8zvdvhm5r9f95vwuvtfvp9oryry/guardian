@@ -217,7 +217,7 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
             this.outOfControlTicks++;
         }
 
-        if (!this.level().isClientSide && this.outOfControlTicks >= 60.0F) {
+        if (!this.level().isClientSide() && this.outOfControlTicks >= 60.0F) {
             this.ejectPassengers();
         }
 
@@ -237,7 +237,7 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
             }
 
             this.floatBoat();
-            if (this.level().isClientSide) {
+            if (this.level().isClientSide()) {
                 this.controlBoat();
                 this.level().sendPacketToServer(new ServerboundPaddleBoatPacket(this.getPaddleState(0), this.getPaddleState(1)));
             }
@@ -283,7 +283,7 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
 
         List<Entity> list = this.level().getEntities(this, this.getBoundingBox().inflate(0.2F, -0.01F, 0.2F), EntitySelector.pushableBy(this));
         if (!list.isEmpty()) {
-            boolean bl = !this.level().isClientSide && !(this.getControllingPassenger() instanceof Player);
+            boolean bl = !this.level().isClientSide() && !(this.getControllingPassenger() instanceof Player);
 
             for (Entity entity : list) {
                 if (!entity.hasPassenger(this)) {
@@ -305,7 +305,7 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
     }
 
     private void tickBubbleColumn() {
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             int i = this.getBubbleTime();
             if (i > 0) {
                 this.bubbleMultiplier += 0.05F;
@@ -703,7 +703,7 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
         if (interactionResult != InteractionResult.PASS) {
             return interactionResult;
         } else {
-            return player.isSecondaryUseActive() || !(this.outOfControlTicks < 60.0F) || !this.level().isClientSide && !player.startRiding(this)
+            return player.isSecondaryUseActive() || !(this.outOfControlTicks < 60.0F) || !this.level().isClientSide() && !player.startRiding(this)
                 ? InteractionResult.PASS
                 : InteractionResult.SUCCESS;
         }
@@ -711,7 +711,7 @@ public abstract class AbstractBoat extends VehicleEntity implements Leashable {
 
     @Override
     public void remove(Entity.RemovalReason removalReason) {
-        if (!this.level().isClientSide && removalReason.shouldDestroy() && this.isLeashed()) {
+        if (!this.level().isClientSide() && removalReason.shouldDestroy() && this.isLeashed()) {
             this.dropLeash();
         }
 

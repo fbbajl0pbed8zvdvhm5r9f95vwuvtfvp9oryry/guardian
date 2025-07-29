@@ -1,0 +1,414 @@
+package net.minecraft.world.entity.animal.coppergolem;
+
+import com.mojang.serialization.Dynamic;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.protocol.game.DebugPackets;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.util.RandomSource;
+import net.minecraft.util.profiling.Profiler;
+import net.minecraft.util.profiling.ProfilerFiller;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.AnimationState;
+import net.minecraft.world.entity.ContainerUser;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.ai.Brain;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.behavior.BehaviorUtils;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.animal.AbstractGolem;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CopperGolemStatueBlock;
+import net.minecraft.world.level.block.WeatheringCopper;
+import net.minecraft.world.level.block.entity.ContainerOpenersCounter;
+import net.minecraft.world.level.block.entity.CopperGolemStatueBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
+
+public class CopperGolem extends AbstractGolem implements ContainerUser {
+    private static final long IGNORE_WEATHERING_TICK = -2L;
+    private static final long UNSET_WEATHERING_TICK = -1L;
+    private static final int WEATHERING_TICK_FROM = 504000;
+    private static final int WEATHERING_TICK_TO = 552000;
+    private static final int SPIN_ANIMATION_MIN_COOLDOWN = 200;
+    private static final int SPIN_ANIMATION_MAX_COOLDOWN = 240;
+    private static final float SPIN_SOUND_TIME_INTERVAL_OFFSET = 10.0F;
+    private static final EntityDataAccessor<WeatheringCopper.WeatherState> DATA_WEATHER_STATE = SynchedEntityData.defineId(
+        CopperGolem.class, EntityDataSerializers.WEATHERING_COPPER_STATE
+    );
+    private static final EntityDataAccessor<CopperGolemState> COPPER_GOLEM_STATE = SynchedEntityData.defineId(
+        CopperGolem.class, EntityDataSerializers.COPPER_GOLEM_STATE
+    );
+    @Nullable
+    private BlockPos openedChestPos;
+    private long nextWeatheringTick = -1L;
+    private int idleAnimationStartTick = 0;
+    private final AnimationState walkAnimationState = new AnimationState();
+    private final AnimationState walkWithItemAnimationState = new AnimationState();
+    private final AnimationState idleAnimationState = new AnimationState();
+    private final AnimationState interactionGetItemAnimationState = new AnimationState();
+    private final AnimationState interactionGetNoItemAnimationState = new AnimationState();
+    private final AnimationState interactionDropItemAnimationState = new AnimationState();
+    private final AnimationState interactionDropNoItemAnimationState = new AnimationState();
+
+    public CopperGolem(EntityType<? extends AbstractGolem> entityType, Level level) {
+        super(entityType, level);
+        this.getNavigation().setRequiredPathLength(48.0F);
+        this.setPersistenceRequired();
+        this.setState(CopperGolemState.IDLE);
+    }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        return Mob.createMobAttributes().add(Attributes.MOVEMENT_SPEED, 0.2F).add(Attributes.STEP_HEIGHT, 1.0).add(Attributes.MAX_HEALTH, 12.0);
+    }
+
+    public CopperGolemState getState() {
+        return this.entityData.get(COPPER_GOLEM_STATE);
+    }
+
+    public void setState(CopperGolemState copperGolemState) {
+        this.entityData.set(COPPER_GOLEM_STATE, copperGolemState);
+    }
+
+    public WeatheringCopper.WeatherState getWeatherState() {
+        return this.entityData.get(DATA_WEATHER_STATE);
+    }
+
+    public void setWeatherState(WeatheringCopper.WeatherState weatherState) {
+        this.entityData.set(DATA_WEATHER_STATE, weatherState);
+    }
+
+    public void setOpenedChestPos(BlockPos blockPos) {
+        this.openedChestPos = blockPos;
+    }
+
+    public void clearOpenedChestPos() {
+        this.openedChestPos = null;
+    }
+
+    public AnimationState getIdleAnimationState() {
+        return this.idleAnimationState;
+    }
+
+    public AnimationState getWalkAnimationState() {
+        return this.walkAnimationState;
+    }
+
+    public AnimationState getWalkWithItemAnimationState() {
+        return this.walkWithItemAnimationState;
+    }
+
+    public AnimationState getInteractionGetItemAnimationState() {
+        return this.interactionGetItemAnimationState;
+    }
+
+    public AnimationState getInteractionGetNoItemAnimationState() {
+        return this.interactionGetNoItemAnimationState;
+    }
+
+    public AnimationState getInteractionDropItemAnimationState() {
+        return this.interactionDropItemAnimationState;
+    }
+
+    public AnimationState getInteractionDropNoItemAnimationState() {
+        return this.interactionDropNoItemAnimationState;
+    }
+
+    @Override
+    protected Brain.Provider<CopperGolem> brainProvider() {
+        return CopperGolemAi.brainProvider();
+    }
+
+    @Override
+    protected Brain<?> makeBrain(Dynamic<?> dynamic) {
+        return CopperGolemAi.makeBrain(this.brainProvider().makeBrain(dynamic));
+    }
+
+    @Override
+    public Brain<CopperGolem> getBrain() {
+        return (Brain<CopperGolem>)super.getBrain();
+    }
+
+    @Override
+    protected void sendDebugPackets() {
+        super.sendDebugPackets();
+        DebugPackets.sendEntityBrain(this);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_WEATHER_STATE, WeatheringCopper.WeatherState.UNAFFECTED);
+        builder.define(COPPER_GOLEM_STATE, CopperGolemState.IDLE);
+    }
+
+    @Override
+    public void addAdditionalSaveData(ValueOutput valueOutput) {
+        super.addAdditionalSaveData(valueOutput);
+        valueOutput.putLong("next_weather_age", this.nextWeatheringTick);
+        valueOutput.putInt("weather_state", this.getWeatherState().ordinal());
+    }
+
+    @Override
+    public void readAdditionalSaveData(ValueInput valueInput) {
+        super.readAdditionalSaveData(valueInput);
+        this.nextWeatheringTick = valueInput.getLongOr("next_weather_age", -1L);
+        this.entityData
+            .set(
+                DATA_WEATHER_STATE,
+                valueInput.getInt("weather_state").map(WeatheringCopper.WeatherState.BY_ID::apply).orElse(WeatheringCopper.WeatherState.UNAFFECTED)
+            );
+    }
+
+    @Override
+    protected void customServerAiStep(ServerLevel serverLevel) {
+        ProfilerFiller profilerFiller = Profiler.get();
+        profilerFiller.push("copperGolemBrain");
+        this.getBrain().tick(serverLevel, this);
+        profilerFiller.pop();
+        profilerFiller.push("copperGolemActivityUpdate");
+        CopperGolemAi.updateActivity(this);
+        profilerFiller.pop();
+        super.customServerAiStep(serverLevel);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (this.level().isClientSide()) {
+            this.setupAnimationStates();
+        } else {
+            this.updateWeathering((ServerLevel)this.level(), this.level().getRandom(), this.level().getDayTime());
+        }
+    }
+
+    @Override
+    public InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
+        Level level = this.level();
+        if (level.isClientSide()) {
+            return InteractionResult.SUCCESS;
+        }
+
+        ItemStack itemStack = player.getItemInHand(interactionHand);
+        if (itemStack.isEmpty()) {
+            ItemStack itemStack2 = this.getMainHandItem();
+            if (!itemStack2.isEmpty()) {
+                this.swing(InteractionHand.MAIN_HAND);
+                BehaviorUtils.throwItem(this, itemStack2, player.position());
+                this.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+                return InteractionResult.SUCCESS;
+            }
+        }
+
+        if (itemStack.is(Items.HONEYCOMB) && this.nextWeatheringTick != -2L) {
+            level.levelEvent(this, 3003, this.blockPosition(), 0);
+            this.nextWeatheringTick = -2L;
+            this.usePlayerItem(player, interactionHand, itemStack);
+            return InteractionResult.SUCCESS;
+        }
+
+        if (itemStack.is(ItemTags.AXES) && this.nextWeatheringTick == -2L) {
+            level.playSound(null, this, SoundEvents.AXE_SCRAPE, this.getSoundSource(), 1.0F, 1.0F);
+            level.levelEvent(this, 3004, this.blockPosition(), 0);
+            this.nextWeatheringTick = -1L;
+            itemStack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(interactionHand));
+            return InteractionResult.SUCCESS;
+        }
+
+        if (itemStack.is(ItemTags.AXES)) {
+            WeatheringCopper.WeatherState weatherState = this.getWeatherState();
+            if (weatherState != WeatheringCopper.WeatherState.UNAFFECTED) {
+                level.playSound(null, this, SoundEvents.AXE_SCRAPE, this.getSoundSource(), 1.0F, 1.0F);
+                level.levelEvent(player, 3005, this.blockPosition(), 0);
+                this.nextWeatheringTick = -1L;
+                this.entityData.set(DATA_WEATHER_STATE, weatherState.previous(), true);
+                itemStack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(interactionHand));
+                return InteractionResult.SUCCESS;
+            }
+        }
+
+        return super.mobInteract(player, interactionHand);
+    }
+
+    private void updateWeathering(ServerLevel serverLevel, RandomSource randomSource, long l) {
+        if (this.nextWeatheringTick != -2L) {
+            if (this.nextWeatheringTick == -1L) {
+                this.nextWeatheringTick = l + randomSource.nextIntBetweenInclusive(504000, 552000);
+            } else {
+                if (l >= this.nextWeatheringTick) {
+                    WeatheringCopper.WeatherState weatherState = this.entityData.get(DATA_WEATHER_STATE);
+                    if (weatherState.equals(WeatheringCopper.WeatherState.OXIDIZED)) {
+                        if (this.canTurnToStatue(serverLevel)) {
+                            this.turnToStatue(serverLevel);
+                        }
+                    } else {
+                        this.setWeatherState(weatherState.next());
+                        this.nextWeatheringTick = this.nextWeatheringTick + randomSource.nextIntBetweenInclusive(504000, 552000);
+                    }
+                }
+            }
+        }
+    }
+
+    private boolean canTurnToStatue(Level level) {
+        BlockPos blockPos = this.blockPosition();
+        return level.getBlockState(blockPos).is(Blocks.AIR) && blockPos.getCenter().closerThan(this.position().add(0.0, 0.5, 0.0), 0.15, 0.2);
+    }
+
+    private void turnToStatue(ServerLevel serverLevel) {
+        BlockPos blockPos = this.blockPosition();
+        serverLevel.setBlock(
+            blockPos,
+            Blocks.OXIDIZED_COPPER_GOLEM_STATUE
+                .defaultBlockState()
+                .setValue(
+                    CopperGolemStatueBlock.POSE, CopperGolemStatueBlock.Pose.values()[this.random.nextInt(0, CopperGolemStatueBlock.Pose.values().length)]
+                )
+                .setValue(CopperGolemStatueBlock.FACING, Direction.fromYRot(this.getYRot())),
+            3
+        );
+        if (serverLevel.getBlockEntity(blockPos) instanceof CopperGolemStatueBlockEntity copperGolemStatueBlockEntity) {
+            copperGolemStatueBlockEntity.createStatue(this);
+            this.dropPreservedEquipment(serverLevel);
+            this.discard();
+            serverLevel.playSound(null, this.blockPosition(), SoundEvents.COPPER_GOLEM_BECOME_STATUE, SoundSource.BLOCKS);
+        }
+    }
+
+    private void setupAnimationStates() {
+        switch (this.getState()) {
+            case IDLE:
+                this.interactionGetNoItemAnimationState.stop();
+                this.interactionGetItemAnimationState.stop();
+                this.interactionDropItemAnimationState.stop();
+                this.interactionDropNoItemAnimationState.stop();
+                if (this.idleAnimationStartTick == this.tickCount) {
+                    this.idleAnimationState.start(this.tickCount);
+                } else if (this.idleAnimationStartTick == 0) {
+                    this.idleAnimationStartTick = this.tickCount + this.random.nextInt(200, 240);
+                }
+
+                if (this.tickCount == this.idleAnimationStartTick + 10.0F) {
+                    this.playHeadSpinSound();
+                    this.idleAnimationStartTick = 0;
+                }
+                break;
+            case GETTING_ITEM:
+                this.idleAnimationState.stop();
+                this.idleAnimationStartTick = 0;
+                this.interactionGetNoItemAnimationState.stop();
+                this.interactionDropItemAnimationState.stop();
+                this.interactionDropNoItemAnimationState.stop();
+                this.interactionGetItemAnimationState.startIfStopped(this.tickCount);
+                break;
+            case GETTING_NO_ITEM:
+                this.idleAnimationState.stop();
+                this.idleAnimationStartTick = 0;
+                this.interactionGetItemAnimationState.stop();
+                this.interactionDropNoItemAnimationState.stop();
+                this.interactionDropItemAnimationState.stop();
+                this.interactionGetNoItemAnimationState.startIfStopped(this.tickCount);
+                break;
+            case DROPPING_ITEM:
+                this.idleAnimationState.stop();
+                this.idleAnimationStartTick = 0;
+                this.interactionGetItemAnimationState.stop();
+                this.interactionGetNoItemAnimationState.stop();
+                this.interactionDropNoItemAnimationState.stop();
+                this.interactionDropItemAnimationState.startIfStopped(this.tickCount);
+                break;
+            case DROPPING_NO_ITEM:
+                this.idleAnimationState.stop();
+                this.idleAnimationStartTick = 0;
+                this.interactionGetItemAnimationState.stop();
+                this.interactionGetNoItemAnimationState.stop();
+                this.interactionDropItemAnimationState.stop();
+                this.interactionDropNoItemAnimationState.startIfStopped(this.tickCount);
+        }
+    }
+
+    public void spawn(LevelAccessor levelAccessor, WeatheringCopper.WeatherState weatherState) {
+        this.setWeatherState(weatherState);
+        this.playSpawnSound(levelAccessor);
+        this.getBrain().setMemory(MemoryModuleType.TRANSPORT_ITEMS_COOLDOWN_TICKS, 60);
+    }
+
+    @Nullable
+    @Override
+    public SpawnGroupData finalizeSpawn(
+        ServerLevelAccessor serverLevelAccessor,
+        DifficultyInstance difficultyInstance,
+        EntitySpawnReason entitySpawnReason,
+        @Nullable SpawnGroupData spawnGroupData
+    ) {
+        this.playSpawnSound(serverLevelAccessor);
+        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
+    }
+
+    public void playSpawnSound(LevelAccessor levelAccessor) {
+        levelAccessor.playSound(null, this.blockPosition(), SoundEvents.COPPER_GOLEM_SPAWN, SoundSource.NEUTRAL);
+    }
+
+    private void playHeadSpinSound() {
+        this.level().playLocalSound(this.getX(), this.getY(), this.getZ(), this.getSpinHeadSound(), this.getSoundSource(), 1.0F, 1.0F, false);
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource damageSource) {
+        return CopperGolemOxidationLevels.getOxidationLevel(this.getWeatherState()).hurtSound();
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return CopperGolemOxidationLevels.getOxidationLevel(this.getWeatherState()).deathSound();
+    }
+
+    @Override
+    protected void playStepSound(BlockPos blockPos, BlockState blockState) {
+        this.playSound(CopperGolemOxidationLevels.getOxidationLevel(this.getWeatherState()).stepSound(), 1.0F, 1.0F);
+    }
+
+    private SoundEvent getSpinHeadSound() {
+        return CopperGolemOxidationLevels.getOxidationLevel(this.getWeatherState()).spinHeadSound();
+    }
+
+    @Override
+    public Vec3 getLeashOffset() {
+        return new Vec3(0.0, 0.75F * this.getEyeHeight(), 0.0);
+    }
+
+    @Override
+    public boolean hasContainerOpen(ContainerOpenersCounter containerOpenersCounter, BlockPos blockPos) {
+        return this.openedChestPos != null && this.openedChestPos.equals(blockPos);
+    }
+
+    @Override
+    public double getContainerInteractionRange() {
+        return 3.0;
+    }
+}
+

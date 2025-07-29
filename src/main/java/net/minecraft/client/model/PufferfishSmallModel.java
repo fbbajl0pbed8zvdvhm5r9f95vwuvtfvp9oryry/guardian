@@ -47,7 +47,6 @@ public class PufferfishSmallModel extends EntityModel<EntityRenderState> {
         return LayerDefinition.create(meshDefinition, 32, 32);
     }
 
-    @Override
     public void setupAnim(EntityRenderState entityRenderState) {
         super.setupAnim(entityRenderState);
         this.rightFin.zRot = -0.2F + 0.4F * Mth.sin(entityRenderState.ageInTicks * 0.2F);

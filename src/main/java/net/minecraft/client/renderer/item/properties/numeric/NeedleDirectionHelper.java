@@ -5,8 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
@@ -17,20 +16,19 @@ public abstract class NeedleDirectionHelper {
         this.wobble = bl;
     }
 
-    public float get(ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable LivingEntity livingEntity, int i) {
-        Entity entity = livingEntity != null ? livingEntity : itemStack.getEntityRepresentation();
-        if (entity == null) {
-            return 0.0F;
+    public float get(ItemStack itemStack, @Nullable ClientLevel clientLevel, @Nullable ItemOwner itemOwner, int i) {
+        if (itemOwner == null) {
+            itemOwner = itemStack.getEntityRepresentation();
         }
 
-        if (clientLevel == null && entity.level() instanceof ClientLevel clientLevel2) {
+        if (clientLevel == null && itemOwner != null && itemOwner.level() instanceof ClientLevel clientLevel2) {
             clientLevel = clientLevel2;
         }
 
-        return clientLevel == null ? 0.0F : this.calculate(itemStack, clientLevel, i, entity);
+        return clientLevel == null ? 0.0F : this.calculate(itemStack, clientLevel, i, itemOwner);
     }
 
-    protected abstract float calculate(ItemStack itemStack, ClientLevel clientLevel, int i, Entity entity);
+    protected abstract float calculate(ItemStack itemStack, ClientLevel clientLevel, int i, @Nullable ItemOwner itemOwner);
 
     protected boolean wobble() {
         return this.wobble;

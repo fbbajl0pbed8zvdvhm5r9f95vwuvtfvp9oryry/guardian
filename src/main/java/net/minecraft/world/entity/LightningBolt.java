@@ -13,12 +13,12 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LightningRodBlock;
 import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.state.BlockState;
@@ -69,7 +69,7 @@ public class LightningBolt extends Entity {
     private void powerLightningRod() {
         BlockPos blockPos = this.getStrikePosition();
         BlockState blockState = this.level().getBlockState(blockPos);
-        if (blockState.is(Blocks.LIGHTNING_ROD)) {
+        if (blockState.is(BlockTags.LIGHTNING_RODS)) {
             ((LightningRodBlock)blockState.getBlock()).onLightningStrike(blockState, this.level(), blockPos);
         }
     }
@@ -192,7 +192,7 @@ public class LightningBolt extends Entity {
         BlockState blockState = level.getBlockState(blockPos);
         BlockPos blockPos2;
         BlockState blockState2;
-        if (blockState.is(Blocks.LIGHTNING_ROD)) {
+        if (blockState.is(BlockTags.LIGHTNING_RODS)) {
             blockPos2 = blockPos.relative(blockState.getValue(LightningRodBlock.FACING).getOpposite());
             blockState2 = level.getBlockState(blockPos2);
         } else {

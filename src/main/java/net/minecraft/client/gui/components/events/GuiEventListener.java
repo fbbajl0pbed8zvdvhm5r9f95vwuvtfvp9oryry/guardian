@@ -11,12 +11,10 @@ import net.minecraft.client.gui.navigation.ScreenRectangle;
 
 @Environment(EnvType.CLIENT)
 public interface GuiEventListener extends TabOrderedElement {
-    long DOUBLE_CLICK_THRESHOLD_MS = 250L;
-
     default void mouseMoved(double d, double e) {
     }
 
-    default boolean mouseClicked(double d, double e, int i) {
+    default boolean mouseClicked(double d, double e, int i, boolean bl) {
         return false;
     }
 
@@ -56,6 +54,10 @@ public interface GuiEventListener extends TabOrderedElement {
     void setFocused(boolean bl);
 
     boolean isFocused();
+
+    default boolean shouldTakeFocusAfterInteraction() {
+        return true;
+    }
 
     @Nullable
     default ComponentPath getCurrentFocusPath() {

@@ -54,6 +54,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
@@ -65,7 +66,6 @@ public class BeehiveBlock extends BaseEntityBlock {
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     public static final IntegerProperty HONEY_LEVEL = BlockStateProperties.LEVEL_HONEY;
     public static final int MAX_HONEY_LEVELS = 5;
-    private static final int SHEARED_HONEYCOMB_COUNT = 3;
 
     @Override
     public MapCodec<BeehiveBlock> codec() {
@@ -83,14 +83,14 @@ public class BeehiveBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos) {
+    protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos, Direction direction) {
         return blockState.getValue(HONEY_LEVEL);
     }
 
     @Override
     public void playerDestroy(Level level, Player player, BlockPos blockPos, BlockState blockState, @Nullable BlockEntity blockEntity, ItemStack itemStack) {
         super.playerDestroy(level, player, blockPos, blockState, blockEntity, itemStack);
-        if (!level.isClientSide && blockEntity instanceof BeehiveBlockEntity beehiveBlockEntity) {
+        if (!level.isClientSide() && blockEntity instanceof BeehiveBlockEntity beehiveBlockEntity) {
             if (!EnchantmentHelper.hasTag(itemStack, EnchantmentTags.PREVENTS_BEE_SPAWNS_WHEN_MINING)) {
                 beehiveBlockEntity.emptyAllLivingFromHive(player, blockState, BeehiveBlockEntity.BeeReleaseStatus.EMERGENCY);
                 Containers.updateNeighboursAfterDestroy(blockState, level, blockPos);
@@ -127,8 +127,18 @@ public class BeehiveBlock extends BaseEntityBlock {
         }
     }
 
-    public static void dropHoneycomb(Level level, BlockPos blockPos) {
-        popResource(level, blockPos, new ItemStack(Items.HONEYCOMB, 3));
+    public static void dropHoneycomb(
+        ServerLevel serverLevel, ItemStack itemStack, BlockState blockState, @Nullable BlockEntity blockEntity, @Nullable Entity entity, BlockPos blockPos
+    ) {
+        dropFromBlockInteractLootTable(
+            serverLevel,
+            BuiltInLootTables.HARVEST_BEEHIVE,
+            blockState,
+            blockEntity,
+            itemStack,
+            entity,
+            (serverLevelx, itemStackx) -> popResource(serverLevelx, blockPos, itemStackx)
+        );
     }
 
     @Override
@@ -145,9 +155,9 @@ public class BeehiveBlock extends BaseEntityBlock {
         boolean bl = false;
         if (i >= 5) {
             Item item = itemStack.getItem();
-            if (itemStack.is(Items.SHEARS)) {
-                level.playSound(player, player.getX(), player.getY(), player.getZ(), SoundEvents.BEEHIVE_SHEAR, SoundSource.BLOCKS, 1.0F, 1.0F);
-                dropHoneycomb(level, blockPos);
+            if (level instanceof ServerLevel serverLevel && itemStack.is(Items.SHEARS)) {
+                dropHoneycomb(serverLevel, itemStack, blockState, level.getBlockEntity(blockPos), player, blockPos);
+                level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.BEEHIVE_SHEAR, SoundSource.BLOCKS, 1.0F, 1.0F);
                 itemStack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(interactionHand));
                 bl = true;
                 level.gameEvent(player, GameEvent.SHEAR, blockPos);
@@ -267,7 +277,7 @@ public class BeehiveBlock extends BaseEntityBlock {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> blockEntityType) {
-        return level.isClientSide ? null : createTickerHelper(blockEntityType, BlockEntityType.BEEHIVE, BeehiveBlockEntity::serverTick);
+        return level.isClientSide() ? null : createTickerHelper(blockEntityType, BlockEntityType.BEEHIVE, BeehiveBlockEntity::serverTick);
     }
 
     @Override

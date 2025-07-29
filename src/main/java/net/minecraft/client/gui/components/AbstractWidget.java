@@ -110,7 +110,7 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
         renderScrollingString(guiGraphics, font, this.getMessage(), k, this.getY(), l, this.getY() + this.getHeight(), j);
     }
 
-    public void onClick(double d, double e) {
+    public void onClick(double d, double e, boolean bl) {
     }
 
     public void onRelease(double d, double e) {
@@ -120,21 +120,21 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
     }
 
     @Override
-    public boolean mouseClicked(double d, double e, int i) {
-        if (this.active && this.visible) {
-            if (this.isValidClickButton(i)) {
-                boolean bl = this.isMouseOver(d, e);
-                if (bl) {
-                    this.playDownSound(Minecraft.getInstance().getSoundManager());
-                    this.onClick(d, e);
-                    return true;
-                }
-            }
-
-            return false;
-        } else {
+    public boolean mouseClicked(double d, double e, int i, boolean bl) {
+        if (!this.isActive()) {
             return false;
         }
+
+        if (this.isValidClickButton(i)) {
+            boolean bl2 = this.isMouseOver(d, e);
+            if (bl2) {
+                this.playDownSound(Minecraft.getInstance().getSoundManager());
+                this.onClick(d, e, bl);
+                return true;
+            }
+        }
+
+        return false;
     }
 
     @Override
@@ -164,7 +164,7 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
     @Nullable
     @Override
     public ComponentPath nextFocusPath(FocusNavigationEvent focusNavigationEvent) {
-        if (!this.active || !this.visible) {
+        if (!this.isActive()) {
             return null;
         } else {
             return !this.isFocused() ? ComponentPath.leaf(this) : null;
@@ -173,7 +173,7 @@ public abstract class AbstractWidget implements Renderable, GuiEventListener, La
 
     @Override
     public boolean isMouseOver(double d, double e) {
-        return this.active && this.visible && this.areCoordinatesInRectangle(d, e);
+        return this.isActive() && this.areCoordinatesInRectangle(d, e);
     }
 
     public void playDownSound(SoundManager soundManager) {

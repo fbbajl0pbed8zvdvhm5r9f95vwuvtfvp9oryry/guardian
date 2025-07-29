@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.ItemClusterRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.util.Mth;
@@ -34,7 +34,7 @@ public class OminousItemSpawnerRenderer extends EntityRenderer<OminousItemSpawne
         itemClusterRenderState.extractItemGroupRenderState(ominousItemSpawner, itemStack, this.itemModelResolver);
     }
 
-    public void render(ItemClusterRenderState itemClusterRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
+    public void submit(ItemClusterRenderState itemClusterRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
         if (!itemClusterRenderState.item.isEmpty()) {
             poseStack.pushPose();
             if (itemClusterRenderState.ageInTicks <= 50.0F) {
@@ -44,7 +44,7 @@ public class OminousItemSpawnerRenderer extends EntityRenderer<OminousItemSpawne
 
             float g = Mth.wrapDegrees(itemClusterRenderState.ageInTicks * 40.0F);
             poseStack.mulPose(Axis.YP.rotationDegrees(g));
-            ItemEntityRenderer.renderMultipleFromCount(poseStack, multiBufferSource, 15728880, itemClusterRenderState, this.random);
+            ItemEntityRenderer.submitMultipleFromCount(poseStack, submitNodeCollector, 15728880, itemClusterRenderState, this.random);
             poseStack.popPose();
         }
     }

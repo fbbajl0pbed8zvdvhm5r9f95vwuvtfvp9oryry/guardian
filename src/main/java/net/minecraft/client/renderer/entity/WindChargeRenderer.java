@@ -1,13 +1,12 @@
 package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.WindChargeModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
@@ -24,13 +23,17 @@ public class WindChargeRenderer extends EntityRenderer<AbstractWindCharge, Entit
     }
 
     @Override
-    public void render(EntityRenderState entityRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(
-            RenderType.breezeWind(TEXTURE_LOCATION, this.xOffset(entityRenderState.ageInTicks) % 1.0F, 0.0F)
+    public void submit(EntityRenderState entityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+        submitNodeCollector.submitModel(
+            this.model,
+            entityRenderState,
+            poseStack,
+            RenderType.breezeWind(TEXTURE_LOCATION, this.xOffset(entityRenderState.ageInTicks) % 1.0F, 0.0F),
+            entityRenderState.lightCoords,
+            OverlayTexture.NO_OVERLAY,
+            entityRenderState.outlineColor
         );
-        this.model.setupAnim(entityRenderState);
-        this.model.renderToBuffer(poseStack, vertexConsumer, i, OverlayTexture.NO_OVERLAY);
-        super.render(entityRenderState, poseStack, multiBufferSource, i);
+        super.submit(entityRenderState, poseStack, submitNodeCollector);
     }
 
     protected float xOffset(float f) {

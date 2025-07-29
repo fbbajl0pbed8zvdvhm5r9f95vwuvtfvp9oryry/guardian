@@ -60,7 +60,6 @@ import net.minecraft.network.protocol.status.StatusProtocols;
 import net.minecraft.server.RunningOnDifferentThreadException;
 import net.minecraft.util.Mth;
 import net.minecraft.util.debugchart.LocalSampleLogger;
-import org.apache.commons.lang3.Validate;
 import org.slf4j.Logger;
 import org.slf4j.Marker;
 import org.slf4j.MarkerFactory;
@@ -195,7 +194,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
     }
 
     private void validateListener(ProtocolInfo<?> protocolInfo, PacketListener packetListener) {
-        Validate.notNull(packetListener, "packetListener");
+        Objects.requireNonNull(packetListener, "packetListener");
         PacketFlow packetFlow = packetListener.flow();
         if (packetFlow != this.receiving) {
             throw new IllegalStateException("Trying to set listener for wrong side: connection is " + this.receiving + ", but listener is " + packetFlow);

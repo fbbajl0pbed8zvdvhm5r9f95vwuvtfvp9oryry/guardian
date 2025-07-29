@@ -169,7 +169,7 @@ public class ChatComponent {
     }
 
     public void clearMessages(boolean bl) {
-        this.minecraft.getChatListener().clearQueue();
+        this.minecraft.getChatListener().flushQueue();
         this.messageDeletionQueue.clear();
         this.trimmedMessages.clear();
         this.allMessages.clear();

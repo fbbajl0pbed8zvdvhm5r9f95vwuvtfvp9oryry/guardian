@@ -52,7 +52,11 @@ public abstract class AbstractSliderButton extends AbstractWidget {
         narrationElementOutput.add(NarratedElementType.TITLE, this.createNarrationMessage());
         if (this.active) {
             if (this.isFocused()) {
-                narrationElementOutput.add(NarratedElementType.USAGE, Component.translatable("narration.slider.usage.focused"));
+                if (this.canChangeValue) {
+                    narrationElementOutput.add(NarratedElementType.USAGE, Component.translatable("narration.slider.usage.focused"));
+                } else {
+                    narrationElementOutput.add(NarratedElementType.USAGE, Component.translatable("narration.slider.usage.focused.keyboard_cannot_change_value"));
+                }
             } else {
                 narrationElementOutput.add(NarratedElementType.USAGE, Component.translatable("narration.slider.usage.hovered"));
             }
@@ -79,7 +83,7 @@ public abstract class AbstractSliderButton extends AbstractWidget {
     }
 
     @Override
-    public void onClick(double d, double e) {
+    public void onClick(double d, double e, boolean bl) {
         this.setValueFromMouse(d);
     }
 

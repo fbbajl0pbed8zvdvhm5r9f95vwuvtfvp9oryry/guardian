@@ -263,7 +263,12 @@ public class CommandSuggestions {
                 }
 
                 if (i > 0) {
-                    this.commandUsage.add(getExceptionMessage(CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownCommand().create()));
+                    this.commandUsage
+                        .add(
+                            getExceptionMessage(
+                                CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownArgument().createWithContext(this.currentParse.getReader())
+                            )
+                        );
                 }
             } else if (this.currentParse.getReader().canRead()) {
                 bl = true;

@@ -106,7 +106,7 @@ public class Strider extends Animal implements ItemSteerable {
 
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> entityDataAccessor) {
-        if (DATA_BOOST_TIME.equals(entityDataAccessor) && this.level().isClientSide) {
+        if (DATA_BOOST_TIME.equals(entityDataAccessor) && this.level().isClientSide()) {
             this.steering.onSynced();
         }
 
@@ -327,6 +327,7 @@ public class Strider extends Animal implements ItemSteerable {
         return Animal.createAnimalAttributes().add(Attributes.MOVEMENT_SPEED, 0.175F);
     }
 
+    @Nullable
     @Override
     protected SoundEvent getAmbientSound() {
         return !this.isPanicking() && !this.isBeingTempted() ? SoundEvents.STRIDER_AMBIENT : null;
@@ -385,7 +386,7 @@ public class Strider extends Animal implements ItemSteerable {
     public InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
         boolean bl = this.isFood(player.getItemInHand(interactionHand));
         if (!bl && this.isSaddled() && !this.isVehicle() && !player.isSecondaryUseActive()) {
-            if (!this.level().isClientSide) {
+            if (!this.level().isClientSide()) {
                 player.startRiding(this);
             }
 
@@ -463,7 +464,7 @@ public class Strider extends Animal implements ItemSteerable {
     ) {
         mob.snapTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
         mob.finalizeSpawn(serverLevelAccessor, difficultyInstance, EntitySpawnReason.JOCKEY, spawnGroupData);
-        mob.startRiding(this, true);
+        mob.startRiding(this, true, false);
         return new AgeableMob.AgeableMobGroupData(0.0F);
     }
 

@@ -36,6 +36,7 @@ import net.minecraft.network.protocol.login.ServerboundHelloPacket;
 import net.minecraft.network.protocol.login.ServerboundKeyPacket;
 import net.minecraft.network.protocol.login.ServerboundLoginAcknowledgedPacket;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.players.NameAndId;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.util.Crypt;
 import net.minecraft.util.CryptException;
@@ -137,7 +138,7 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
 
     private void verifyLoginAndFinishConnectionSetup(GameProfile gameProfile) {
         PlayerList playerList = this.server.getPlayerList();
-        Component component = playerList.canPlayerLogin(this.connection.getRemoteAddress(), gameProfile);
+        Component component = playerList.canPlayerLogin(this.connection.getRemoteAddress(), new NameAndId(gameProfile));
         if (component != null) {
             this.disconnect(component);
         } else {
@@ -149,7 +150,7 @@ public class ServerLoginPacketListenerImpl implements ServerLoginPacketListener,
                     );
             }
 
-            boolean bl = playerList.disconnectAllPlayersWithProfile(gameProfile);
+            boolean bl = playerList.disconnectAllPlayersWithProfile(gameProfile.getId());
             if (bl) {
                 this.state = ServerLoginPacketListenerImpl.State.WAITING_FOR_DUPE_DISCONNECT;
             } else {

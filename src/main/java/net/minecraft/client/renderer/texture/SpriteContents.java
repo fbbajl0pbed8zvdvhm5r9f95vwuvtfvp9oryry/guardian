@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.IntStream;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -21,7 +22,7 @@ import net.minecraft.client.resources.metadata.animation.AnimationFrame;
 import net.minecraft.client.resources.metadata.animation.AnimationMetadataSection;
 import net.minecraft.client.resources.metadata.animation.FrameSize;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.ResourceMetadata;
+import net.minecraft.server.packs.metadata.MetadataSectionType;
 import net.minecraft.util.ARGB;
 import org.slf4j.Logger;
 
@@ -35,15 +36,26 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
     NativeImage[] byMipLevel;
     @Nullable
     private final SpriteContents.AnimatedTexture animatedTexture;
-    private final ResourceMetadata metadata;
+    private final List<MetadataSectionType.WithValue<?>> additionalMetadata;
 
-    public SpriteContents(ResourceLocation resourceLocation, FrameSize frameSize, NativeImage nativeImage, ResourceMetadata resourceMetadata) {
+    public SpriteContents(ResourceLocation resourceLocation, FrameSize frameSize, NativeImage nativeImage) {
+        this(resourceLocation, frameSize, nativeImage, Optional.empty(), List.of());
+    }
+
+    public SpriteContents(
+        ResourceLocation resourceLocation,
+        FrameSize frameSize,
+        NativeImage nativeImage,
+        Optional<AnimationMetadataSection> optional,
+        List<MetadataSectionType.WithValue<?>> list
+    ) {
         this.name = resourceLocation;
         this.width = frameSize.width();
         this.height = frameSize.height();
-        this.metadata = resourceMetadata;
-        this.animatedTexture = resourceMetadata.getSection(AnimationMetadataSection.TYPE)
-            .map(animationMetadataSection -> this.createAnimatedTexture(frameSize, nativeImage.getWidth(), nativeImage.getHeight(), animationMetadataSection))
+        this.additionalMetadata = list;
+        this.animatedTexture = optional.<SpriteContents.AnimatedTexture>map(
+                animationMetadataSection -> this.createAnimatedTexture(frameSize, nativeImage.getWidth(), nativeImage.getHeight(), animationMetadataSection)
+            )
             .orElse(null);
         this.originalImage = nativeImage;
         this.byMipLevel = new NativeImage[]{this.originalImage};
@@ -54,27 +66,22 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
             this.byMipLevel = MipmapGenerator.generateMipLevels(this.byMipLevel, i);
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.forThrowable(throwable, "Generating mipmaps for frame");
-            CrashReportCategory crashReportCategory = crashReport.addCategory("Sprite being mipmapped");
-            crashReportCategory.setDetail("First frame", () -> {
-                StringBuilder stringBuilder = new StringBuilder();
-                if (stringBuilder.length() > 0) {
-                    stringBuilder.append(", ");
-                }
-
-                stringBuilder.append(this.originalImage.getWidth()).append("x").append(this.originalImage.getHeight());
-                return stringBuilder.toString();
-            });
-            CrashReportCategory crashReportCategory2 = crashReport.addCategory("Frame being iterated");
-            crashReportCategory2.setDetail("Sprite name", this.name);
-            crashReportCategory2.setDetail("Sprite size", () -> this.width + " x " + this.height);
-            crashReportCategory2.setDetail("Sprite frames", () -> this.getFrameCount() + " frames");
-            crashReportCategory2.setDetail("Mipmap levels", i);
+            CrashReportCategory crashReportCategory = crashReport.addCategory("Frame being iterated");
+            crashReportCategory.setDetail("Sprite name", this.name);
+            crashReportCategory.setDetail("Sprite size", () -> this.width + " x " + this.height);
+            crashReportCategory.setDetail("Sprite frames", () -> this.getFrameCount() + " frames");
+            crashReportCategory.setDetail("Mipmap levels", i);
+            crashReportCategory.setDetail("Original image size", () -> this.originalImage.getWidth() + "x" + this.originalImage.getHeight());
             throw new ReportedException(crashReport);
         }
     }
 
     private int getFrameCount() {
         return this.animatedTexture != null ? this.animatedTexture.frames.size() : 1;
+    }
+
+    public boolean isAnimated() {
+        return this.getFrameCount() > 1;
     }
 
     @Nullable
@@ -162,8 +169,15 @@ public class SpriteContents implements Stitcher.Entry, AutoCloseable {
         return this.animatedTexture != null ? this.animatedTexture.createTicker() : null;
     }
 
-    public ResourceMetadata metadata() {
-        return this.metadata;
+    public <T> Optional<T> getAdditionalMetadata(MetadataSectionType<T> metadataSectionType) {
+        for (MetadataSectionType.WithValue<?> withValue : this.additionalMetadata) {
+            Optional<T> optional = withValue.unwrapToType(metadataSectionType);
+            if (optional.isPresent()) {
+                return optional;
+            }
+        }
+
+        return Optional.empty();
     }
 
     @Override

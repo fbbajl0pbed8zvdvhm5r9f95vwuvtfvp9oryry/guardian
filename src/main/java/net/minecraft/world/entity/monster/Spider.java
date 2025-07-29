@@ -78,7 +78,7 @@ public class Spider extends Monster {
     @Override
     public void tick() {
         super.tick();
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.setClimbing(this.horizontalCollision);
         }
     }
@@ -154,7 +154,7 @@ public class Spider extends Monster {
             if (skeleton != null) {
                 skeleton.snapTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
                 skeleton.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, null);
-                skeleton.startRiding(this);
+                skeleton.startRiding(this, false, false);
             }
         }
 

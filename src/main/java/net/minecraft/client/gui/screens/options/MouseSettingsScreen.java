@@ -16,7 +16,12 @@ public class MouseSettingsScreen extends OptionsSubScreen {
 
     private static OptionInstance<?>[] options(Options options) {
         return new OptionInstance[]{
-            options.sensitivity(), options.invertYMouse(), options.mouseWheelSensitivity(), options.discreteMouseScroll(), options.touchscreen()
+            options.sensitivity(),
+            options.touchscreen(),
+            options.mouseWheelSensitivity(),
+            options.discreteMouseScroll(),
+            options.invertMouseX(),
+            options.invertMouseY()
         };
     }
 

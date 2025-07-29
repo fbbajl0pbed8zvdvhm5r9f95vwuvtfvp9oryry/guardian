@@ -6,8 +6,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.HappyGhastModel;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.HappyGhastRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -27,11 +27,12 @@ public class RopesLayer<M extends HappyGhastModel> extends RenderLayer<HappyGhas
         this.babyModel = new HappyGhastModel(entityModelSet.bakeLayer(ModelLayers.HAPPY_GHAST_BABY_ROPES));
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, HappyGhastRenderState happyGhastRenderState, float f, float g) {
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, HappyGhastRenderState happyGhastRenderState, float f, float g) {
         if (happyGhastRenderState.isLeashHolder && happyGhastRenderState.bodyItem.is(ItemTags.HARNESSES)) {
             HappyGhastModel happyGhastModel = happyGhastRenderState.isBaby ? this.babyModel : this.adultModel;
-            happyGhastModel.setupAnim(happyGhastRenderState);
-            happyGhastModel.renderToBuffer(poseStack, multiBufferSource.getBuffer(this.ropes), i, OverlayTexture.NO_OVERLAY);
+            submitNodeCollector.submitModel(
+                happyGhastModel, happyGhastRenderState, poseStack, this.ropes, i, OverlayTexture.NO_OVERLAY, happyGhastRenderState.outlineColor
+            );
         }
     }
 }

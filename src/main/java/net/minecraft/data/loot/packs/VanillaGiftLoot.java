@@ -335,6 +335,10 @@ public record VanillaGiftLoot(HolderLookup.Provider registries) implements LootT
             BuiltInLootTables.ARMADILLO_SHED,
             LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Items.ARMADILLO_SCUTE)))
         );
+        biConsumer.accept(
+            BuiltInLootTables.TURTLE_GROW,
+            LootTable.lootTable().withPool(LootPool.lootPool().setRolls(ConstantValue.exactly(1.0F)).add(LootItem.lootTableItem(Items.TURTLE_SCUTE)))
+        );
     }
 }
 

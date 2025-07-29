@@ -99,7 +99,7 @@ public class RespawnAnchorBlock extends Block {
         }
 
         if (!canSetSpawn(level)) {
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 this.explode(blockState, level, blockPos);
             }
 
@@ -216,7 +216,7 @@ public class RespawnAnchorBlock extends Block {
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos) {
+    protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos, Direction direction) {
         return getScaledChargeLevel(blockState, 15);
     }
 

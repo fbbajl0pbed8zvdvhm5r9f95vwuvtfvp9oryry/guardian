@@ -9,6 +9,7 @@ import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -41,13 +42,13 @@ public class ItemModelResolver {
         ItemStack itemStack,
         ItemDisplayContext itemDisplayContext,
         @Nullable Level level,
-        @Nullable LivingEntity livingEntity,
+        @Nullable ItemOwner itemOwner,
         int i
     ) {
         itemStackRenderState.clear();
         if (!itemStack.isEmpty()) {
             itemStackRenderState.displayContext = itemDisplayContext;
-            this.appendItemLayers(itemStackRenderState, itemStack, itemDisplayContext, level, livingEntity, i);
+            this.appendItemLayers(itemStackRenderState, itemStack, itemDisplayContext, level, itemOwner, i);
         }
     }
 
@@ -56,7 +57,7 @@ public class ItemModelResolver {
         ItemStack itemStack,
         ItemDisplayContext itemDisplayContext,
         @Nullable Level level,
-        @Nullable LivingEntity livingEntity,
+        @Nullable ItemOwner itemOwner,
         int i
     ) {
         ResourceLocation resourceLocation = itemStack.get(DataComponents.ITEM_MODEL);
@@ -64,9 +65,7 @@ public class ItemModelResolver {
             itemStackRenderState.setOversizedInGui(this.clientProperties.apply(resourceLocation).oversizedInGui());
             this.modelGetter
                 .apply(resourceLocation)
-                .update(
-                    itemStackRenderState, itemStack, this, itemDisplayContext, level instanceof ClientLevel clientLevel ? clientLevel : null, livingEntity, i
-                );
+                .update(itemStackRenderState, itemStack, this, itemDisplayContext, level instanceof ClientLevel clientLevel ? clientLevel : null, itemOwner, i);
         }
     }
 

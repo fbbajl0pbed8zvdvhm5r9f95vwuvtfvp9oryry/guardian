@@ -100,7 +100,7 @@ public class DoublePlantBlock extends VegetationBlock {
 
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos blockPos, BlockState blockState, Player player) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             if (player.preventsBlockDrops()) {
                 preventDropFromBottomPart(level, blockPos, blockState, player);
             } else {

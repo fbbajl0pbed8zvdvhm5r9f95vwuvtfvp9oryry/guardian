@@ -8,7 +8,7 @@ import net.minecraft.client.model.ElytraModel;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.entity.state.PlayerRenderState;
@@ -32,7 +32,7 @@ public class WingsLayer<S extends HumanoidRenderState, M extends EntityModel<S>>
         this.equipmentRenderer = equipmentLayerRenderer;
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, S humanoidRenderState, float f, float g) {
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, S humanoidRenderState, float f, float g) {
         ItemStack itemStack = humanoidRenderState.chestEquipment;
         Equippable equippable = itemStack.get(DataComponents.EQUIPPABLE);
         if (equippable != null && !equippable.assetId().isEmpty()) {
@@ -40,10 +40,18 @@ public class WingsLayer<S extends HumanoidRenderState, M extends EntityModel<S>>
             ElytraModel elytraModel = humanoidRenderState.isBaby ? this.elytraBabyModel : this.elytraModel;
             poseStack.pushPose();
             poseStack.translate(0.0F, 0.0F, 0.125F);
-            elytraModel.setupAnim(humanoidRenderState);
             this.equipmentRenderer
                 .renderLayers(
-                    EquipmentClientInfo.LayerType.WINGS, equippable.assetId().get(), elytraModel, itemStack, poseStack, multiBufferSource, i, resourceLocation
+                    EquipmentClientInfo.LayerType.WINGS,
+                    equippable.assetId().get(),
+                    elytraModel,
+                    humanoidRenderState,
+                    itemStack,
+                    poseStack,
+                    submitNodeCollector,
+                    i,
+                    resourceLocation,
+                    humanoidRenderState.outlineColor
                 );
             poseStack.popPose();
         }

@@ -44,8 +44,8 @@ import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.client.gui.screens.DemoIntroScreen;
+import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.gui.screens.MenuScreens;
-import net.minecraft.client.gui.screens.ReceivingLevelScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.WinScreen;
 import net.minecraft.client.gui.screens.achievement.StatsScreen;
@@ -421,7 +421,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     private final PingDebugMonitor pingDebugMonitor;
     private final DebugSampleSubscriber debugSampleSubscriber;
     @Nullable
-    private LevelLoadStatusManager levelLoadStatusManager;
+    private LevelLoadTracker levelLoadTracker;
     private boolean serverEnforcesSecureChat;
     private boolean seenInsecureChatWarning = false;
     private volatile boolean closed;
@@ -450,6 +450,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
         this.potionBrewing = PotionBrewing.bootstrap(this.enabledFeatures);
         this.fuelValues = FuelValues.vanillaBurnTimes(commonListenerCookie.receivedRegistries(), this.enabledFeatures);
+        this.levelLoadTracker = commonListenerCookie.levelLoadTracker();
     }
 
     public ClientSuggestionProvider getSuggestionsProvider() {
@@ -465,7 +466,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     public void clearLevel() {
         this.clearCacheSlots();
         this.level = null;
-        this.levelLoadStatusManager = null;
+        this.levelLoadTracker = null;
     }
 
     private void clearCacheSlots() {
@@ -512,7 +513,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
             commonPlayerSpawnInfo.seed(),
             i
         );
-        this.minecraft.setLevel(this.level, ReceivingLevelScreen.Reason.OTHER);
+        this.minecraft.setLevel(this.level);
         if (this.minecraft.player == null) {
             this.minecraft.player = this.minecraft.gameMode.createPlayer(this.level, new StatsCounter(), new ClientRecipeBook());
             this.minecraft.player.setYRot(-180.0F);
@@ -528,7 +529,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         this.minecraft.player.input = new KeyboardInput(this.minecraft.options);
         this.minecraft.gameMode.adjustPlayer(this.minecraft.player);
         this.minecraft.cameraEntity = this.minecraft.player;
-        this.startWaitingForNewLevel(this.minecraft.player, this.level, ReceivingLevelScreen.Reason.OTHER);
+        this.startWaitingForNewLevel(this.minecraft.player, this.level, LevelLoadingScreen.Reason.OTHER);
         this.minecraft.player.setReducedDebugInfo(clientboundLoginPacket.reducedDebugInfo());
         this.minecraft.player.setShowDeathScreen(clientboundLoginPacket.showDeathScreen());
         this.minecraft.player.setDoLimitedCrafting(clientboundLoginPacket.doLimitedCrafting());
@@ -933,7 +934,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
     @Override
     public void handleConfigurationStart(ClientboundStartConfigurationPacket clientboundStartConfigurationPacket) {
         PacketUtils.ensureRunningOnSameThread(clientboundStartConfigurationPacket, this, this.minecraft);
-        this.minecraft.getChatListener().clearQueue();
+        this.minecraft.getChatListener().flushQueue();
         this.sendChatAcknowledgement();
         ChatComponent.State state = this.minecraft.gui.getChat().storeState();
         this.minecraft.clearClientLevel(new ServerReconfigScreen(RECONFIGURE_SCREEN_MESSAGE, this.connection));
@@ -944,6 +945,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
                     this.minecraft,
                     this.connection,
                     new CommonListenerCookie(
+                        new LevelLoadTracker(),
                         this.localGameProfile,
                         this.telemetryManager,
                         this.registryAccess,
@@ -1149,7 +1151,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
             for (int i : clientboundSetPassengersPacket.getPassengers()) {
                 Entity entity2 = this.level.getEntity(i);
                 if (entity2 != null) {
-                    entity2.startRiding(entity, true);
+                    entity2.startRiding(entity, true, false);
                     if (entity2 == this.minecraft.player) {
                         this.removedPlayerVehicleId = OptionalInt.empty();
                         if (!bl) {
@@ -1252,7 +1254,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         LocalPlayer localPlayer = this.minecraft.player;
         ResourceKey<Level> resourceKey2 = localPlayer.level().dimension();
         boolean bl = resourceKey != resourceKey2;
-        ReceivingLevelScreen.Reason reason = this.determineLevelLoadingReason(localPlayer.isDeadOrDying(), resourceKey, resourceKey2);
+        LevelLoadingScreen.Reason reason = this.determineLevelLoadingReason(localPlayer.isDeadOrDying(), resourceKey, resourceKey2);
         if (bl) {
             Map<MapId, MapItemSavedData> map = this.level.getAllMapData();
             boolean bl2 = commonPlayerSpawnInfo.isDebug();
@@ -1273,7 +1275,7 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
                 i
             );
             this.level.addMapData(map);
-            this.minecraft.setLevel(this.level, reason);
+            this.minecraft.setLevel(this.level);
         }
 
         this.minecraft.cameraEntity = null;
@@ -1334,13 +1336,13 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
         this.minecraft.gameMode.setLocalMode(commonPlayerSpawnInfo.gameType(), commonPlayerSpawnInfo.previousGameType());
     }
 
-    private ReceivingLevelScreen.Reason determineLevelLoadingReason(boolean bl, ResourceKey<Level> resourceKey, ResourceKey<Level> resourceKey2) {
-        ReceivingLevelScreen.Reason reason = ReceivingLevelScreen.Reason.OTHER;
+    private LevelLoadingScreen.Reason determineLevelLoadingReason(boolean bl, ResourceKey<Level> resourceKey, ResourceKey<Level> resourceKey2) {
+        LevelLoadingScreen.Reason reason = LevelLoadingScreen.Reason.OTHER;
         if (!bl) {
             if (resourceKey == Level.NETHER || resourceKey2 == Level.NETHER) {
-                reason = ReceivingLevelScreen.Reason.NETHER_PORTAL;
+                reason = LevelLoadingScreen.Reason.NETHER_PORTAL;
             } else if (resourceKey == Level.END || resourceKey2 == Level.END) {
-                reason = ReceivingLevelScreen.Reason.END_PORTAL;
+                reason = LevelLoadingScreen.Reason.END_PORTAL;
             }
         }
 
@@ -1608,14 +1610,22 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
             this.minecraft.player.setShowDeathScreen(f == 0.0F);
         } else if (type == ClientboundGameEventPacket.LIMITED_CRAFTING) {
             this.minecraft.player.setDoLimitedCrafting(f == 1.0F);
-        } else if (type == ClientboundGameEventPacket.LEVEL_CHUNKS_LOAD_START && this.levelLoadStatusManager != null) {
-            this.levelLoadStatusManager.loadingPacketsReceived();
+        } else if (type == ClientboundGameEventPacket.LEVEL_CHUNKS_LOAD_START && this.levelLoadTracker != null) {
+            this.levelLoadTracker.loadingPacketsReceived();
         }
     }
 
-    private void startWaitingForNewLevel(LocalPlayer localPlayer, ClientLevel clientLevel, ReceivingLevelScreen.Reason reason) {
-        this.levelLoadStatusManager = new LevelLoadStatusManager(localPlayer, clientLevel, this.minecraft.levelRenderer);
-        this.minecraft.setScreen(new ReceivingLevelScreen(this.levelLoadStatusManager::levelReady, reason));
+    private void startWaitingForNewLevel(LocalPlayer localPlayer, ClientLevel clientLevel, LevelLoadingScreen.Reason reason) {
+        if (this.levelLoadTracker == null) {
+            this.levelLoadTracker = new LevelLoadTracker();
+        }
+
+        this.levelLoadTracker.startClientLoad(localPlayer, clientLevel, this.minecraft.levelRenderer);
+        if (this.minecraft.screen instanceof LevelLoadingScreen levelLoadingScreen) {
+            levelLoadingScreen.update(this.levelLoadTracker, reason);
+        } else {
+            this.minecraft.setScreen(new LevelLoadingScreen(this.levelLoadTracker, reason));
+        }
     }
 
     @Override
@@ -2774,12 +2784,19 @@ public class ClientPacketListener extends ClientCommonPacketListenerImpl impleme
 
         this.debugSampleSubscriber.tick();
         this.telemetryManager.tick();
-        if (this.levelLoadStatusManager != null) {
-            this.levelLoadStatusManager.tick();
-            if (this.levelLoadStatusManager.levelReady() && !this.minecraft.player.hasClientLoaded()) {
-                this.connection.send(new ServerboundPlayerLoadedPacket());
-                this.minecraft.player.setClientLoaded(true);
+        if (this.levelLoadTracker != null) {
+            this.levelLoadTracker.tickClientLoad();
+            if (this.levelLoadTracker.isLevelReady()) {
+                this.notifyPlayerLoaded();
+                this.levelLoadTracker = null;
             }
+        }
+    }
+
+    private void notifyPlayerLoaded() {
+        if (!this.minecraft.player.hasClientLoaded()) {
+            this.connection.send(new ServerboundPlayerLoadedPacket());
+            this.minecraft.player.setClientLoaded(true);
         }
     }
 

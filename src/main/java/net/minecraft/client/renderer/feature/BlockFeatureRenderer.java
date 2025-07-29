@@ -1,0 +1,64 @@
+package net.minecraft.client.renderer.feature;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeStorage;
+import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.renderer.block.ModelBlockRenderer;
+import net.minecraft.client.renderer.block.model.BlockModelPart;
+import net.minecraft.client.renderer.entity.state.FallingBlockRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.state.BlockState;
+
+@Environment(EnvType.CLIENT)
+public class BlockFeatureRenderer {
+    private final PoseStack poseStack = new PoseStack();
+
+    public void render(SubmitNodeStorage submitNodeStorage, MultiBufferSource.BufferSource bufferSource, BlockRenderDispatcher blockRenderDispatcher) {
+        for (SubmitNodeStorage.FallingBlockSubmit fallingBlockSubmit : submitNodeStorage.getFallingBlockSubmits()) {
+            FallingBlockRenderState fallingBlockRenderState = fallingBlockSubmit.fallingBlockRenderState();
+            BlockState blockState = fallingBlockRenderState.blockState;
+            List<BlockModelPart> list = blockRenderDispatcher.getBlockModel(blockState)
+                .collectParts(RandomSource.create(blockState.getSeed(fallingBlockRenderState.startBlockPos)));
+            PoseStack poseStack = new PoseStack();
+            poseStack.mulPose(fallingBlockSubmit.pose());
+            blockRenderDispatcher.getModelRenderer()
+                .tesselateBlock(
+                    fallingBlockRenderState,
+                    list,
+                    blockState,
+                    fallingBlockRenderState.blockPos,
+                    poseStack,
+                    bufferSource.getBuffer(ItemBlockRenderTypes.getMovingBlockRenderType(blockState)),
+                    false,
+                    OverlayTexture.NO_OVERLAY
+                );
+        }
+
+        for (SubmitNodeStorage.BlockSubmit blockSubmit : submitNodeStorage.getBlockSubmits()) {
+            this.poseStack.pushPose();
+            this.poseStack.last().set(blockSubmit.pose());
+            blockRenderDispatcher.renderSingleBlock(blockSubmit.state(), this.poseStack, bufferSource, blockSubmit.lightCoords(), blockSubmit.overlayCoords());
+            this.poseStack.popPose();
+        }
+
+        for (SubmitNodeStorage.BlockModelSubmit blockModelSubmit : submitNodeStorage.getBlockModelSubmits()) {
+            ModelBlockRenderer.renderModel(
+                blockModelSubmit.pose(),
+                bufferSource.getBuffer(blockModelSubmit.renderType()),
+                blockModelSubmit.model(),
+                blockModelSubmit.r(),
+                blockModelSubmit.g(),
+                blockModelSubmit.b(),
+                blockModelSubmit.lightCoords(),
+                blockModelSubmit.overlayCoords()
+            );
+        }
+    }
+}
+

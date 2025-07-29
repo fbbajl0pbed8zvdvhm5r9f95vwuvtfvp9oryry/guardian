@@ -189,21 +189,20 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
             guiGraphics.drawString(this.minecraft.font, LAN_SERVER_HEADER, k + 32 + 3, j + 1, -1);
             guiGraphics.drawString(this.minecraft.font, this.serverData.getMotd(), k + 32 + 3, j + 12, -8355712);
             if (this.minecraft.options.hideServerAddress) {
-                guiGraphics.drawString(this.minecraft.font, HIDDEN_ADDRESS_TEXT, k + 32 + 3, j + 12 + 11, -13619152);
+                guiGraphics.drawString(this.minecraft.font, HIDDEN_ADDRESS_TEXT, k + 32 + 3, j + 12 + 11, -8355712);
             } else {
-                guiGraphics.drawString(this.minecraft.font, this.serverData.getAddress(), k + 32 + 3, j + 12 + 11, -13619152);
+                guiGraphics.drawString(this.minecraft.font, this.serverData.getAddress(), k + 32 + 3, j + 12 + 11, -8355712);
             }
         }
 
         @Override
-        public boolean mouseClicked(double d, double e, int i) {
+        public boolean mouseClicked(double d, double e, int i, boolean bl) {
             this.screen.setSelected(this);
-            if (Util.getMillis() - this.lastClickTime < 250L) {
+            if (bl) {
                 this.screen.joinSelectedServer();
             }
 
-            this.lastClickTime = Util.getMillis();
-            return super.mouseClicked(d, e, i);
+            return super.mouseClicked(d, e, i, bl);
         }
 
         public LanServer getServerData() {
@@ -233,7 +232,6 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
         private final FaviconTexture icon;
         @Nullable
         private byte[] lastIconBytes;
-        private long lastClickTime;
         @Nullable
         private List<Component> onlinePlayersTooltip;
         @Nullable
@@ -455,7 +453,7 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
         }
 
         @Override
-        public boolean mouseClicked(double d, double e, int i) {
+        public boolean mouseClicked(double d, double e, int i, boolean bl) {
             double f = d - ServerSelectionList.this.getRowLeft();
             double g = e - ServerSelectionList.this.getRowTop(ServerSelectionList.this.children().indexOf(this));
             if (f <= 32.0) {
@@ -478,12 +476,11 @@ public class ServerSelectionList extends ObjectSelectionList<ServerSelectionList
             }
 
             this.screen.setSelected(this);
-            if (Util.getMillis() - this.lastClickTime < 250L) {
+            if (bl) {
                 this.screen.joinSelectedServer();
             }
 
-            this.lastClickTime = Util.getMillis();
-            return super.mouseClicked(d, e, i);
+            return super.mouseClicked(d, e, i, bl);
         }
 
         public ServerData getServerData() {

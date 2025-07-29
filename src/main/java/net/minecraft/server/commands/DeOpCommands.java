@@ -1,6 +1,5 @@
 package net.minecraft.server.commands;
 
-import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
@@ -10,6 +9,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.players.NameAndId;
 import net.minecraft.server.players.PlayerList;
 
 public class DeOpCommands {
@@ -31,15 +31,15 @@ public class DeOpCommands {
         );
     }
 
-    private static int deopPlayers(CommandSourceStack commandSourceStack, Collection<GameProfile> collection) throws CommandSyntaxException {
+    private static int deopPlayers(CommandSourceStack commandSourceStack, Collection<NameAndId> collection) throws CommandSyntaxException {
         PlayerList playerList = commandSourceStack.getServer().getPlayerList();
         int i = 0;
 
-        for (GameProfile gameProfile : collection) {
-            if (playerList.isOp(gameProfile)) {
-                playerList.deop(gameProfile);
+        for (NameAndId nameAndId : collection) {
+            if (playerList.isOp(nameAndId)) {
+                playerList.deop(nameAndId);
                 i++;
-                commandSourceStack.sendSuccess(() -> Component.translatable("commands.deop.success", collection.iterator().next().getName()), true);
+                commandSourceStack.sendSuccess(() -> Component.translatable("commands.deop.success", collection.iterator().next().name()), true);
             }
         }
 

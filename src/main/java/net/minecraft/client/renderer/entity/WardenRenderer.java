@@ -27,12 +27,16 @@ public class WardenRenderer extends MobRenderer<Warden, WardenRenderState, Warde
 
     public WardenRenderer(EntityRendererProvider.Context context) {
         super(context, new WardenModel(context.bakeLayer(ModelLayers.WARDEN)), 0.9F);
+        WardenModel wardenModel = new WardenModel(context.bakeLayer(ModelLayers.WARDEN_BIOLUMINESCENT));
+        WardenModel wardenModel2 = new WardenModel(context.bakeLayer(ModelLayers.WARDEN_PULSATING_SPOTS));
+        WardenModel wardenModel3 = new WardenModel(context.bakeLayer(ModelLayers.WARDEN_TENDRILS));
+        WardenModel wardenModel4 = new WardenModel(context.bakeLayer(ModelLayers.WARDEN_HEART));
         this.addLayer(
             new LivingEntityEmissiveLayer<>(
                 this,
-                BIOLUMINESCENT_LAYER_TEXTURE,
+                wardenRenderState -> BIOLUMINESCENT_LAYER_TEXTURE,
                 (wardenRenderState, f) -> 1.0F,
-                WardenModel::getBioluminescentLayerModelParts,
+                wardenModel,
                 RenderType::entityTranslucentEmissive,
                 false
             )
@@ -40,9 +44,9 @@ public class WardenRenderer extends MobRenderer<Warden, WardenRenderState, Warde
         this.addLayer(
             new LivingEntityEmissiveLayer<>(
                 this,
-                PULSATING_SPOTS_TEXTURE_1,
+                wardenRenderState -> PULSATING_SPOTS_TEXTURE_1,
                 (wardenRenderState, f) -> Math.max(0.0F, Mth.cos(f * 0.045F) * 0.25F),
-                WardenModel::getPulsatingSpotsLayerModelParts,
+                wardenModel2,
                 RenderType::entityTranslucentEmissive,
                 false
             )
@@ -50,9 +54,9 @@ public class WardenRenderer extends MobRenderer<Warden, WardenRenderState, Warde
         this.addLayer(
             new LivingEntityEmissiveLayer<>(
                 this,
-                PULSATING_SPOTS_TEXTURE_2,
+                wardenRenderState -> PULSATING_SPOTS_TEXTURE_2,
                 (wardenRenderState, f) -> Math.max(0.0F, Mth.cos(f * 0.045F + (float) Math.PI) * 0.25F),
-                WardenModel::getPulsatingSpotsLayerModelParts,
+                wardenModel2,
                 RenderType::entityTranslucentEmissive,
                 false
             )
@@ -60,9 +64,9 @@ public class WardenRenderer extends MobRenderer<Warden, WardenRenderState, Warde
         this.addLayer(
             new LivingEntityEmissiveLayer<>(
                 this,
-                TEXTURE,
+                wardenRenderState -> TEXTURE,
                 (wardenRenderState, f) -> wardenRenderState.tendrilAnimation,
-                WardenModel::getTendrilsLayerModelParts,
+                wardenModel3,
                 RenderType::entityTranslucentEmissive,
                 false
             )
@@ -70,9 +74,9 @@ public class WardenRenderer extends MobRenderer<Warden, WardenRenderState, Warde
         this.addLayer(
             new LivingEntityEmissiveLayer<>(
                 this,
-                HEART_TEXTURE,
+                wardenRenderState -> HEART_TEXTURE,
                 (wardenRenderState, f) -> wardenRenderState.heartAnimation,
-                WardenModel::getHeartLayerModelParts,
+                wardenModel4,
                 RenderType::entityTranslucentEmissive,
                 false
             )

@@ -94,7 +94,7 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
                     BeaconBlockEntity.this.levels = j;
                     break;
                 case 1:
-                    if (!BeaconBlockEntity.this.level.isClientSide && !BeaconBlockEntity.this.beamSections.isEmpty()) {
+                    if (!BeaconBlockEntity.this.level.isClientSide() && !BeaconBlockEntity.this.beamSections.isEmpty()) {
                         BeaconBlockEntity.playSound(BeaconBlockEntity.this.level, BeaconBlockEntity.this.worldPosition, SoundEvents.BEACON_POWER_SELECT);
                     }
 
@@ -183,7 +183,7 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
             beaconBlockEntity.lastCheckY = level.getMinY() - 1;
             boolean bl = o > 0;
             beaconBlockEntity.beamSections = beaconBlockEntity.checkingBeamSections;
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 boolean bl2 = beaconBlockEntity.levels > 0;
                 if (!bl && bl2) {
                     playSound(level, blockPos, SoundEvents.BEACON_ACTIVATE);
@@ -233,7 +233,7 @@ public class BeaconBlockEntity extends BlockEntity implements MenuProvider, Name
     }
 
     private static void applyEffects(Level level, BlockPos blockPos, int i, @Nullable Holder<MobEffect> holder, @Nullable Holder<MobEffect> holder2) {
-        if (!level.isClientSide && holder != null) {
+        if (!level.isClientSide() && holder != null) {
             double d = i * 10 + 10;
             int j = 0;
             if (i >= 4 && Objects.equals(holder, holder2)) {

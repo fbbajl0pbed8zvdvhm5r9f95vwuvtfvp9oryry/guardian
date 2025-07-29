@@ -5,7 +5,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resources.metadata.animation.FrameSize;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.ResourceMetadata;
 
 @Environment(EnvType.CLIENT)
 public final class MissingTextureAtlasSprite {
@@ -37,7 +36,7 @@ public final class MissingTextureAtlasSprite {
 
     public static SpriteContents create() {
         NativeImage nativeImage = generateMissingImage(16, 16);
-        return new SpriteContents(MISSING_TEXTURE_LOCATION, new FrameSize(16, 16), nativeImage, ResourceMetadata.EMPTY);
+        return new SpriteContents(MISSING_TEXTURE_LOCATION, new FrameSize(16, 16), nativeImage);
     }
 
     public static ResourceLocation getLocation() {

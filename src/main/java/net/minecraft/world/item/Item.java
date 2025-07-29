@@ -22,6 +22,7 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -37,6 +38,7 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -63,6 +65,7 @@ import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.ProvidesTrimMaterial;
 import net.minecraft.world.item.component.Tool;
 import net.minecraft.world.item.component.TooltipDisplay;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.item.component.UseCooldown;
 import net.minecraft.world.item.component.UseRemainder;
 import net.minecraft.world.item.context.UseOnContext;
@@ -241,7 +244,7 @@ public class Item implements FeatureElement, ItemLike {
             return false;
         }
 
-        if (!level.isClientSide && blockState.getDestroySpeed(level, blockPos) != 0.0F && tool.damagePerBlock() > 0) {
+        if (!level.isClientSide() && blockState.getDestroySpeed(level, blockPos) != 0.0F && tool.damagePerBlock() > 0) {
             itemStack.hurtAndBreak(tool.damagePerBlock(), livingEntity, EquipmentSlot.MAINHAND);
         }
 
@@ -455,6 +458,10 @@ public class Item implements FeatureElement, ItemLike {
             return toolMaterial.applySwordProperties(this, f, g);
         }
 
+        public Item.Properties spawnEgg(EntityType<?> entityType) {
+            return this.component(DataComponents.ENTITY_DATA, TypedEntityData.of(entityType, new CompoundTag()));
+        }
+
         public Item.Properties humanoidArmor(ArmorMaterial armorMaterial, ArmorType armorType) {
             return this.durability(armorType.getDurability(armorMaterial.durability()))
                 .attributes(armorMaterial.createAttributes(armorType))
@@ -578,6 +585,11 @@ public class Item implements FeatureElement, ItemLike {
             public MapItemSavedData mapData(MapId mapId) {
                 return null;
             }
+
+            @Override
+            public boolean isPeaceful() {
+                return false;
+            }
         };
 
         @Nullable
@@ -587,6 +599,8 @@ public class Item implements FeatureElement, ItemLike {
 
         @Nullable
         MapItemSavedData mapData(MapId mapId);
+
+        boolean isPeaceful();
 
         static Item.TooltipContext of(@Nullable final Level level) {
             return level == null ? EMPTY : new Item.TooltipContext() {
@@ -603,6 +617,11 @@ public class Item implements FeatureElement, ItemLike {
                 @Override
                 public MapItemSavedData mapData(MapId mapId) {
                     return level.getMapData(mapId);
+                }
+
+                @Override
+                public boolean isPeaceful() {
+                    return level.getDifficulty() == Difficulty.PEACEFUL;
                 }
             };
         }
@@ -623,6 +642,11 @@ public class Item implements FeatureElement, ItemLike {
                 @Override
                 public MapItemSavedData mapData(MapId mapId) {
                     return null;
+                }
+
+                @Override
+                public boolean isPeaceful() {
+                    return false;
                 }
             };
         }

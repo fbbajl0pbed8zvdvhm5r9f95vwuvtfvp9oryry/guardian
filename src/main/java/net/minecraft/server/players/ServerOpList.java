@@ -1,32 +1,31 @@
 package net.minecraft.server.players;
 
 import com.google.gson.JsonObject;
-import com.mojang.authlib.GameProfile;
 import java.io.File;
 import java.util.Objects;
 
-public class ServerOpList extends StoredUserList<GameProfile, ServerOpListEntry> {
+public class ServerOpList extends StoredUserList<NameAndId, ServerOpListEntry> {
     public ServerOpList(File file) {
         super(file);
     }
 
     @Override
-    protected StoredUserEntry<GameProfile> createEntry(JsonObject jsonObject) {
+    protected StoredUserEntry<NameAndId> createEntry(JsonObject jsonObject) {
         return new ServerOpListEntry(jsonObject);
     }
 
     @Override
     public String[] getUserList() {
-        return this.getEntries().stream().map(StoredUserEntry::getUser).filter(Objects::nonNull).map(GameProfile::getName).toArray(String[]::new);
+        return this.getEntries().stream().map(StoredUserEntry::getUser).filter(Objects::nonNull).map(NameAndId::name).toArray(String[]::new);
     }
 
-    public boolean canBypassPlayerLimit(GameProfile gameProfile) {
-        ServerOpListEntry serverOpListEntry = this.get(gameProfile);
+    public boolean canBypassPlayerLimit(NameAndId nameAndId) {
+        ServerOpListEntry serverOpListEntry = this.get(nameAndId);
         return serverOpListEntry != null ? serverOpListEntry.getBypassesPlayerLimit() : false;
     }
 
-    protected String getKeyForUser(GameProfile gameProfile) {
-        return gameProfile.getId().toString();
+    protected String getKeyForUser(NameAndId nameAndId) {
+        return nameAndId.id().toString();
     }
 }
 

@@ -41,7 +41,7 @@ public class EnderEyeItem extends Item {
             return InteractionResult.PASS;
         }
 
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
 

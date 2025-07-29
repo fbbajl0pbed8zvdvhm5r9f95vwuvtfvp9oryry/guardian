@@ -127,7 +127,6 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeaconBeamOw
 
     public void setSuccess() {
         this.set(this.data.withStatus(TestInstanceBlockEntity.Status.FINISHED));
-        this.removeBarriers();
     }
 
     public void setRunning() {
@@ -313,6 +312,7 @@ public class TestInstanceBlockEntity extends BlockEntity implements BeaconBeamOw
             .setKnownShape(true);
         BlockPos blockPos = this.getStartCorner();
         this.forceLoadChunks();
+        StructureUtils.clearSpaceForStructure(this.getStructureBoundingBox(), serverLevel);
         this.removeEntities();
         structureTemplate.placeInWorld(serverLevel, blockPos, blockPos, structurePlaceSettings, serverLevel.getRandom(), 818);
     }

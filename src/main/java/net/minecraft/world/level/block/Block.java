@@ -11,6 +11,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.IntFunction;
 import java.util.function.Supplier;
@@ -25,6 +26,7 @@ import net.minecraft.core.IdMapper;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.BlockTags;
@@ -59,6 +61,8 @@ import net.minecraft.world.level.block.state.StateHolder;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.BooleanOp;
@@ -244,6 +248,44 @@ public class Block extends BlockBehaviour implements ItemLike {
             || blockState.is(Blocks.MELON)
             || blockState.is(Blocks.PUMPKIN)
             || blockState.is(BlockTags.SHULKER_BOXES);
+    }
+
+    protected static boolean dropFromBlockInteractLootTable(
+        ServerLevel serverLevel,
+        ResourceKey<LootTable> resourceKey,
+        BlockState blockState,
+        @Nullable BlockEntity blockEntity,
+        @Nullable ItemStack itemStack,
+        @Nullable Entity entity,
+        BiConsumer<ServerLevel, ItemStack> biConsumer
+    ) {
+        return dropFromLootTable(
+            serverLevel,
+            resourceKey,
+            builder -> builder.withParameter(LootContextParams.BLOCK_STATE, blockState)
+                .withOptionalParameter(LootContextParams.BLOCK_ENTITY, blockEntity)
+                .withOptionalParameter(LootContextParams.INTERACTING_ENTITY, entity)
+                .withOptionalParameter(LootContextParams.TOOL, itemStack)
+                .create(LootContextParamSets.BLOCK_INTERACT),
+            biConsumer
+        );
+    }
+
+    protected static boolean dropFromLootTable(
+        ServerLevel serverLevel,
+        ResourceKey<LootTable> resourceKey,
+        Function<LootParams.Builder, LootParams> function,
+        BiConsumer<ServerLevel, ItemStack> biConsumer
+    ) {
+        LootTable lootTable = serverLevel.getServer().reloadableRegistries().getLootTable(resourceKey);
+        LootParams lootParams = function.apply(new LootParams.Builder(serverLevel));
+        List<ItemStack> list = lootTable.getRandomItems(lootParams);
+        if (!list.isEmpty()) {
+            list.forEach(itemStack -> biConsumer.accept(serverLevel, itemStack));
+            return true;
+        } else {
+            return false;
+        }
     }
 
     public static boolean shouldRenderFace(BlockState blockState, BlockState blockState2, Direction direction) {

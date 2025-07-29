@@ -5,6 +5,7 @@ import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.ItemClusterRenderState;
 import net.minecraft.client.renderer.entity.state.ItemEntityRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
@@ -36,12 +37,11 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRen
 
     public void extractRenderState(ItemEntity itemEntity, ItemEntityRenderState itemEntityRenderState, float f) {
         super.extractRenderState(itemEntity, itemEntityRenderState, f);
-        itemEntityRenderState.ageInTicks = itemEntity.getAge() + f;
         itemEntityRenderState.bobOffset = itemEntity.bobOffs;
         itemEntityRenderState.extractItemGroupRenderState(itemEntity, itemEntity.getItem(), this.itemModelResolver);
     }
 
-    public void render(ItemEntityRenderState itemEntityRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
+    public void submit(ItemEntityRenderState itemEntityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
         if (!itemEntityRenderState.item.isEmpty()) {
             poseStack.pushPose();
             AABB aABB = itemEntityRenderState.item.getModelBoundingBox();
@@ -50,21 +50,66 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity, ItemEntityRen
             poseStack.translate(0.0F, g + f, 0.0F);
             float h = ItemEntity.getSpin(itemEntityRenderState.ageInTicks, itemEntityRenderState.bobOffset);
             poseStack.mulPose(Axis.YP.rotation(h));
-            renderMultipleFromCount(poseStack, multiBufferSource, i, itemEntityRenderState, this.random, aABB);
+            submitMultipleFromCount(poseStack, submitNodeCollector, itemEntityRenderState.lightCoords, itemEntityRenderState, this.random, aABB);
             poseStack.popPose();
-            super.render(itemEntityRenderState, poseStack, multiBufferSource, i);
+            super.submit(itemEntityRenderState, poseStack, submitNodeCollector);
+        }
+    }
+
+    public static void submitMultipleFromCount(
+        PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, ItemClusterRenderState itemClusterRenderState, RandomSource randomSource
+    ) {
+        submitMultipleFromCount(poseStack, submitNodeCollector, i, itemClusterRenderState, randomSource, itemClusterRenderState.item.getModelBoundingBox());
+    }
+
+    public static void submitMultipleFromCount(
+        PoseStack poseStack,
+        SubmitNodeCollector submitNodeCollector,
+        int i,
+        ItemClusterRenderState itemClusterRenderState,
+        RandomSource randomSource,
+        AABB aABB
+    ) {
+        int j = itemClusterRenderState.count;
+        if (j != 0) {
+            randomSource.setSeed(itemClusterRenderState.seed);
+            ItemStackRenderState itemStackRenderState = itemClusterRenderState.item;
+            float f = (float)aABB.getZsize();
+            if (f > 0.0625F) {
+                submitNodeCollector.submitItem(poseStack, itemStackRenderState, i, OverlayTexture.NO_OVERLAY);
+
+                for (int k = 1; k < j; k++) {
+                    poseStack.pushPose();
+                    float g = (randomSource.nextFloat() * 2.0F - 1.0F) * 0.15F;
+                    float h = (randomSource.nextFloat() * 2.0F - 1.0F) * 0.15F;
+                    float l = (randomSource.nextFloat() * 2.0F - 1.0F) * 0.15F;
+                    poseStack.translate(g, h, l);
+                    submitNodeCollector.submitItem(poseStack, itemStackRenderState, i, OverlayTexture.NO_OVERLAY);
+                    poseStack.popPose();
+                }
+            } else {
+                float m = f * 1.5F;
+                poseStack.translate(0.0F, 0.0F, -(m * (j - 1) / 2.0F));
+                submitNodeCollector.submitItem(poseStack, itemStackRenderState, i, OverlayTexture.NO_OVERLAY);
+                poseStack.translate(0.0F, 0.0F, m);
+
+                for (int n = 1; n < j; n++) {
+                    poseStack.pushPose();
+                    float o = (randomSource.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
+                    float p = (randomSource.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
+                    poseStack.translate(o, p, 0.0F);
+                    submitNodeCollector.submitItem(poseStack, itemStackRenderState, i, OverlayTexture.NO_OVERLAY);
+                    poseStack.popPose();
+                    poseStack.translate(0.0F, 0.0F, m);
+                }
+            }
         }
     }
 
     public static void renderMultipleFromCount(
         PoseStack poseStack, MultiBufferSource multiBufferSource, int i, ItemClusterRenderState itemClusterRenderState, RandomSource randomSource
     ) {
-        renderMultipleFromCount(poseStack, multiBufferSource, i, itemClusterRenderState, randomSource, itemClusterRenderState.item.getModelBoundingBox());
-    }
-
-    public static void renderMultipleFromCount(
-        PoseStack poseStack, MultiBufferSource multiBufferSource, int i, ItemClusterRenderState itemClusterRenderState, RandomSource randomSource, AABB aABB
-    ) {
+        AABB aABB = itemClusterRenderState.item.getModelBoundingBox();
         int j = itemClusterRenderState.count;
         if (j != 0) {
             randomSource.setSeed(itemClusterRenderState.seed);

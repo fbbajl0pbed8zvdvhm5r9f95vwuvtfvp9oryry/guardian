@@ -5,10 +5,10 @@ import com.mojang.blaze3d.font.SheetGlyphInfo;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTexture;
-import java.util.function.Function;
 import java.util.function.Supplier;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.font.GlyphStitcher;
 
 @Environment(EnvType.CLIENT)
 public enum SpecialGlyphs implements GlyphInfo {
@@ -47,8 +47,8 @@ public enum SpecialGlyphs implements GlyphInfo {
     }
 
     @Override
-    public BakedGlyph bake(Function<SheetGlyphInfo, BakedGlyph> function) {
-        return function.apply(
+    public BakedGlyph bake(GlyphStitcher glyphStitcher) {
+        return glyphStitcher.stitch(
             new SheetGlyphInfo() {
                 @Override
                 public int getPixelWidth() {

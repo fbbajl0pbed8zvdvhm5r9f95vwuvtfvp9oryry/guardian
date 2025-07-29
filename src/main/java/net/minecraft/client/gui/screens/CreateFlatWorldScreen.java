@@ -215,9 +215,9 @@ public class CreateFlatWorldScreen extends Screen {
             }
 
             @Override
-            public boolean mouseClicked(double d, double e, int i) {
+            public boolean mouseClicked(double d, double e, int i, boolean bl) {
                 DetailsList.this.setSelected(this);
-                return super.mouseClicked(d, e, i);
+                return super.mouseClicked(d, e, i, bl);
             }
 
             private void blitSlot(GuiGraphics guiGraphics, int i, int j, ItemStack itemStack) {

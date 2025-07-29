@@ -7,7 +7,7 @@ import net.minecraft.client.model.ArmedModel;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HeadedModel;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.PlayerRenderState;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
@@ -25,12 +25,12 @@ public class PlayerItemInHandLayer<S extends PlayerRenderState, M extends Entity
         super(renderLayerParent);
     }
 
-    protected void renderArmWithItem(
+    protected void submitArmWithItem(
         S playerRenderState,
         ItemStackRenderState itemStackRenderState,
         HumanoidArm humanoidArm,
         PoseStack poseStack,
-        MultiBufferSource multiBufferSource,
+        SubmitNodeCollector submitNodeCollector,
         int i
     ) {
         if (!itemStackRenderState.isEmpty()) {
@@ -39,15 +39,15 @@ public class PlayerItemInHandLayer<S extends PlayerRenderState, M extends Entity
                 && playerRenderState.useItemHand == interactionHand
                 && playerRenderState.attackTime < 1.0E-5F
                 && !playerRenderState.heldOnHead.isEmpty()) {
-                this.renderItemHeldToEye(playerRenderState.heldOnHead, humanoidArm, poseStack, multiBufferSource, i);
+                this.renderItemHeldToEye(playerRenderState.heldOnHead, humanoidArm, poseStack, submitNodeCollector, i);
             } else {
-                super.renderArmWithItem(playerRenderState, itemStackRenderState, humanoidArm, poseStack, multiBufferSource, i);
+                super.submitArmWithItem(playerRenderState, itemStackRenderState, humanoidArm, poseStack, submitNodeCollector, i);
             }
         }
     }
 
     private void renderItemHeldToEye(
-        ItemStackRenderState itemStackRenderState, HumanoidArm humanoidArm, PoseStack poseStack, MultiBufferSource multiBufferSource, int i
+        ItemStackRenderState itemStackRenderState, HumanoidArm humanoidArm, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i
     ) {
         poseStack.pushPose();
         this.getParentModel().root().translateAndRotate(poseStack);
@@ -59,7 +59,7 @@ public class PlayerItemInHandLayer<S extends PlayerRenderState, M extends Entity
         CustomHeadLayer.translateToHead(poseStack, CustomHeadLayer.Transforms.DEFAULT);
         boolean bl = humanoidArm == HumanoidArm.LEFT;
         poseStack.translate((bl ? -2.5F : 2.5F) / 16.0F, -0.0625F, 0.0F);
-        itemStackRenderState.render(poseStack, multiBufferSource, i, OverlayTexture.NO_OVERLAY);
+        submitNodeCollector.submitItem(poseStack, itemStackRenderState, i, OverlayTexture.NO_OVERLAY);
         poseStack.popPose();
     }
 }

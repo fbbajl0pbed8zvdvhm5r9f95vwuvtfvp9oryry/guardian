@@ -43,14 +43,7 @@ public class ScreenNarrationCollector {
     }
 
     @Environment(EnvType.CLIENT)
-    static class EntryKey {
-        final NarratedElementType type;
-        final int depth;
-
-        EntryKey(NarratedElementType narratedElementType, int i) {
-            this.type = narratedElementType;
-            this.depth = i;
-        }
+    record EntryKey(NarratedElementType type, int depth) {
     }
 
     @Environment(EnvType.CLIENT)

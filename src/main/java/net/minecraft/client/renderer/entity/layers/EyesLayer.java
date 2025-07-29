@@ -1,12 +1,11 @@
 package net.minecraft.client.renderer.entity.layers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -18,9 +17,10 @@ public abstract class EyesLayer<S extends EntityRenderState, M extends EntityMod
     }
 
     @Override
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, S entityRenderState, float f, float g) {
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(this.renderType());
-        this.getParentModel().renderToBuffer(poseStack, vertexConsumer, i, OverlayTexture.NO_OVERLAY);
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, S entityRenderState, float f, float g) {
+        submitNodeCollector.submitModel(
+            this.getParentModel(), entityRenderState, poseStack, this.renderType(), i, OverlayTexture.NO_OVERLAY, -1, null, entityRenderState.outlineColor, 1
+        );
     }
 
     public abstract RenderType renderType();

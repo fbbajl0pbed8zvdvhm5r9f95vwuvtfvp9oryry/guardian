@@ -13,7 +13,9 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.DyeColor;
@@ -30,16 +32,22 @@ import org.joml.Vector3f;
 public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity> {
     private static final int MAX_PATTERNS = 16;
     private static final float SIZE = 0.6666667F;
+    private final MaterialSet materials;
     private final BannerModel standingModel;
     private final BannerModel wallModel;
     private final BannerFlagModel standingFlagModel;
     private final BannerFlagModel wallFlagModel;
 
     public BannerRenderer(BlockEntityRendererProvider.Context context) {
-        this(context.getModelSet());
+        this(context.entityModelSet(), context.materials());
     }
 
-    public BannerRenderer(EntityModelSet entityModelSet) {
+    public BannerRenderer(SpecialModelRenderer.BakingContext bakingContext) {
+        this(bakingContext.entityModelSet(), bakingContext.materials());
+    }
+
+    public BannerRenderer(EntityModelSet entityModelSet, MaterialSet materialSet) {
+        this.materials = materialSet;
         this.standingModel = new BannerModel(entityModelSet.bakeLayer(ModelLayers.STANDING_BANNER));
         this.wallModel = new BannerModel(entityModelSet.bakeLayer(ModelLayers.WALL_BANNER));
         this.standingFlagModel = new BannerFlagModel(entityModelSet.bakeLayer(ModelLayers.STANDING_BANNER_FLAG));
@@ -64,14 +72,27 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity> {
         long l = bannerBlockEntity.getLevel().getGameTime();
         BlockPos blockPos = bannerBlockEntity.getBlockPos();
         float k = ((float)Math.floorMod(blockPos.getX() * 7 + blockPos.getY() * 9 + blockPos.getZ() * 13 + l, 100L) + f) / 100.0F;
-        renderBanner(poseStack, multiBufferSource, i, j, g, bannerModel, bannerFlagModel, k, bannerBlockEntity.getBaseColor(), bannerBlockEntity.getPatterns());
+        renderBanner(
+            this.materials,
+            poseStack,
+            multiBufferSource,
+            i,
+            j,
+            g,
+            bannerModel,
+            bannerFlagModel,
+            k,
+            bannerBlockEntity.getBaseColor(),
+            bannerBlockEntity.getPatterns()
+        );
     }
 
     public void renderInHand(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, DyeColor dyeColor, BannerPatternLayers bannerPatternLayers) {
-        renderBanner(poseStack, multiBufferSource, i, j, 0.0F, this.standingModel, this.standingFlagModel, 0.0F, dyeColor, bannerPatternLayers);
+        renderBanner(this.materials, poseStack, multiBufferSource, i, j, 0.0F, this.standingModel, this.standingFlagModel, 0.0F, dyeColor, bannerPatternLayers);
     }
 
     private static void renderBanner(
+        MaterialSet materialSet,
         PoseStack poseStack,
         MultiBufferSource multiBufferSource,
         int i,
@@ -87,13 +108,14 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity> {
         poseStack.translate(0.5F, 0.0F, 0.5F);
         poseStack.mulPose(Axis.YP.rotationDegrees(f));
         poseStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
-        bannerModel.renderToBuffer(poseStack, ModelBakery.BANNER_BASE.buffer(multiBufferSource, RenderType::entitySolid), i, j);
+        bannerModel.renderToBuffer(poseStack, ModelBakery.BANNER_BASE.buffer(materialSet, multiBufferSource, RenderType::entitySolid), i, j);
         bannerFlagModel.setupAnim(g);
-        renderPatterns(poseStack, multiBufferSource, i, j, bannerFlagModel.root(), ModelBakery.BANNER_BASE, true, dyeColor, bannerPatternLayers);
+        renderPatterns(materialSet, poseStack, multiBufferSource, i, j, bannerFlagModel.root(), ModelBakery.BANNER_BASE, true, dyeColor, bannerPatternLayers);
         poseStack.popPose();
     }
 
     public static void renderPatterns(
+        MaterialSet materialSet,
         PoseStack poseStack,
         MultiBufferSource multiBufferSource,
         int i,
@@ -104,10 +126,11 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity> {
         DyeColor dyeColor,
         BannerPatternLayers bannerPatternLayers
     ) {
-        renderPatterns(poseStack, multiBufferSource, i, j, modelPart, material, bl, dyeColor, bannerPatternLayers, false, true);
+        renderPatterns(materialSet, poseStack, multiBufferSource, i, j, modelPart, material, bl, dyeColor, bannerPatternLayers, false, true);
     }
 
     public static void renderPatterns(
+        MaterialSet materialSet,
         PoseStack poseStack,
         MultiBufferSource multiBufferSource,
         int i,
@@ -120,21 +143,28 @@ public class BannerRenderer implements BlockEntityRenderer<BannerBlockEntity> {
         boolean bl2,
         boolean bl3
     ) {
-        modelPart.render(poseStack, material.buffer(multiBufferSource, RenderType::entitySolid, bl3, bl2), i, j);
-        renderPatternLayer(poseStack, multiBufferSource, i, j, modelPart, bl ? Sheets.BANNER_BASE : Sheets.SHIELD_BASE, dyeColor);
+        modelPart.render(poseStack, material.buffer(materialSet, multiBufferSource, RenderType::entitySolid, bl3, bl2), i, j);
+        renderPatternLayer(materialSet, poseStack, multiBufferSource, i, j, modelPart, bl ? Sheets.BANNER_BASE : Sheets.SHIELD_BASE, dyeColor);
 
         for (int k = 0; k < 16 && k < bannerPatternLayers.layers().size(); k++) {
             BannerPatternLayers.Layer layer = bannerPatternLayers.layers().get(k);
             Material material2 = bl ? Sheets.getBannerMaterial(layer.pattern()) : Sheets.getShieldMaterial(layer.pattern());
-            renderPatternLayer(poseStack, multiBufferSource, i, j, modelPart, material2, layer.color());
+            renderPatternLayer(materialSet, poseStack, multiBufferSource, i, j, modelPart, material2, layer.color());
         }
     }
 
     private static void renderPatternLayer(
-        PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, ModelPart modelPart, Material material, DyeColor dyeColor
+        MaterialSet materialSet,
+        PoseStack poseStack,
+        MultiBufferSource multiBufferSource,
+        int i,
+        int j,
+        ModelPart modelPart,
+        Material material,
+        DyeColor dyeColor
     ) {
         int k = dyeColor.getTextureDiffuseColor();
-        modelPart.render(poseStack, material.buffer(multiBufferSource, RenderType::entityNoOutline), i, j, k);
+        modelPart.render(poseStack, material.buffer(materialSet, multiBufferSource, RenderType::entityNoOutline), i, j, k);
     }
 
     public void getExtents(Set<Vector3f> set) {

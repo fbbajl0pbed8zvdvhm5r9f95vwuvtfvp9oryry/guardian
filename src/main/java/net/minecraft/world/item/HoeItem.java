@@ -55,7 +55,7 @@ public class HoeItem extends Item {
         if (predicate.test(useOnContext)) {
             Player player = useOnContext.getPlayer();
             level.playSound(player, blockPos, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 1.0F, 1.0F);
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 consumer.accept(useOnContext);
                 if (player != null) {
                     useOnContext.getItemInHand().hurtAndBreak(1, player, LivingEntity.getSlotForHand(useOnContext.getHand()));

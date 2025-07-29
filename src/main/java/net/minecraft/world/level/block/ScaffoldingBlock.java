@@ -86,7 +86,7 @@ public class ScaffoldingBlock extends Block implements SimpleWaterloggedBlock {
 
     @Override
     protected void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             level.scheduleTick(blockPos, this, 1);
         }
     }

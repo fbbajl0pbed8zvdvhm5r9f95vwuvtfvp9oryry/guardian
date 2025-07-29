@@ -10,8 +10,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.GuardianModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.state.GuardianRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -61,8 +61,8 @@ public class GuardianRenderer extends MobRenderer<Guardian, GuardianRenderState,
         return new Vec3(e, g, h);
     }
 
-    public void render(GuardianRenderState guardianRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
-        super.render(guardianRenderState, poseStack, multiBufferSource, i);
+    public void submit(GuardianRenderState guardianRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+        super.submit(guardianRenderState, poseStack, submitNodeCollector);
         Vec3 vec3 = guardianRenderState.attackTargetPosition;
         if (vec3 != null) {
             float f = guardianRenderState.attackTime * 0.5F % 1.0F;
@@ -70,7 +70,7 @@ public class GuardianRenderer extends MobRenderer<Guardian, GuardianRenderState,
             poseStack.translate(0.0F, guardianRenderState.eyeHeight, 0.0F);
             renderBeam(
                 poseStack,
-                multiBufferSource.getBuffer(BEAM_RENDER_TYPE),
+                submitNodeCollector,
                 vec3.subtract(guardianRenderState.eyePosition),
                 guardianRenderState.attackTime,
                 guardianRenderState.attackScale,
@@ -80,7 +80,7 @@ public class GuardianRenderer extends MobRenderer<Guardian, GuardianRenderState,
         }
     }
 
-    private static void renderBeam(PoseStack poseStack, VertexConsumer vertexConsumer, Vec3 vec3, float f, float g, float h) {
+    private static void renderBeam(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, Vec3 vec3, float f, float g, float h) {
         float i = (float)(vec3.length() + 1.0);
         vec3 = vec3.normalize();
         float j = (float)Math.acos(vec3.y);
@@ -115,20 +115,21 @@ public class GuardianRenderer extends MobRenderer<Guardian, GuardianRenderState,
         float kb = 0.4999F;
         float lb = -1.0F + h;
         float mb = lb + i * 2.5F;
-        PoseStack.Pose pose = poseStack.last();
-        vertex(vertexConsumer, pose, ab, ib, bb, n, o, p, 0.4999F, mb);
-        vertex(vertexConsumer, pose, ab, 0.0F, bb, n, o, p, 0.4999F, lb);
-        vertex(vertexConsumer, pose, cb, 0.0F, db, n, o, p, 0.0F, lb);
-        vertex(vertexConsumer, pose, cb, ib, db, n, o, p, 0.0F, mb);
-        vertex(vertexConsumer, pose, eb, ib, fb, n, o, p, 0.4999F, mb);
-        vertex(vertexConsumer, pose, eb, 0.0F, fb, n, o, p, 0.4999F, lb);
-        vertex(vertexConsumer, pose, gb, 0.0F, hb, n, o, p, 0.0F, lb);
-        vertex(vertexConsumer, pose, gb, ib, hb, n, o, p, 0.0F, mb);
-        float nb = Mth.floor(f) % 2 == 0 ? 0.5F : 0.0F;
-        vertex(vertexConsumer, pose, s, ib, t, n, o, p, 0.5F, nb + 0.5F);
-        vertex(vertexConsumer, pose, u, ib, v, n, o, p, 1.0F, nb + 0.5F);
-        vertex(vertexConsumer, pose, y, ib, z, n, o, p, 1.0F, nb);
-        vertex(vertexConsumer, pose, w, ib, x, n, o, p, 0.5F, nb);
+        submitNodeCollector.submitCustomGeometry(poseStack, BEAM_RENDER_TYPE, (pose, vertexConsumer) -> {
+            vertex(vertexConsumer, pose, ab, ib, bb, n, o, p, 0.4999F, mb);
+            vertex(vertexConsumer, pose, ab, 0.0F, bb, n, o, p, 0.4999F, lb);
+            vertex(vertexConsumer, pose, cb, 0.0F, db, n, o, p, 0.0F, lb);
+            vertex(vertexConsumer, pose, cb, ib, db, n, o, p, 0.0F, mb);
+            vertex(vertexConsumer, pose, eb, ib, fb, n, o, p, 0.4999F, mb);
+            vertex(vertexConsumer, pose, eb, 0.0F, fb, n, o, p, 0.4999F, lb);
+            vertex(vertexConsumer, pose, gb, 0.0F, hb, n, o, p, 0.0F, lb);
+            vertex(vertexConsumer, pose, gb, ib, hb, n, o, p, 0.0F, mb);
+            float cbx = Mth.floor(f) % 2 == 0 ? 0.5F : 0.0F;
+            vertex(vertexConsumer, pose, s, ib, t, n, o, p, 0.5F, cbx + 0.5F);
+            vertex(vertexConsumer, pose, u, ib, v, n, o, p, 1.0F, cbx + 0.5F);
+            vertex(vertexConsumer, pose, y, ib, z, n, o, p, 1.0F, cbx);
+            vertex(vertexConsumer, pose, w, ib, x, n, o, p, 0.5F, cbx);
+        });
     }
 
     private static void vertex(VertexConsumer vertexConsumer, PoseStack.Pose pose, float f, float g, float h, int i, int j, int k, float l, float m) {

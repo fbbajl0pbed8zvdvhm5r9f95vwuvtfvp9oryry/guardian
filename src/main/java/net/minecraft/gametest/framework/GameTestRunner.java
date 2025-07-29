@@ -15,6 +15,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.entity.TestInstanceBlockEntity;
 import org.slf4j.Logger;
 
 public class GameTestRunner {
@@ -33,6 +34,7 @@ public class GameTestRunner {
     private final GameTestRunner.StructureSpawner existingStructureSpawner;
     private final GameTestRunner.StructureSpawner newStructureSpawner;
     final boolean haltOnError;
+    private final boolean clearBetweenBatches;
 
     protected GameTestRunner(
         GameTestRunner.GameTestBatcher gameTestBatcher,
@@ -41,7 +43,8 @@ public class GameTestRunner {
         GameTestTicker gameTestTicker,
         GameTestRunner.StructureSpawner structureSpawner,
         GameTestRunner.StructureSpawner structureSpawner2,
-        boolean bl
+        boolean bl,
+        boolean bl2
     ) {
         this.level = serverLevel;
         this.testTicker = gameTestTicker;
@@ -50,6 +53,7 @@ public class GameTestRunner {
         this.newStructureSpawner = structureSpawner2;
         this.batches = ImmutableList.copyOf(collection);
         this.haltOnError = bl;
+        this.clearBetweenBatches = bl2;
         this.allTestInfos = this.batches.stream().flatMap(gameTestBatch -> gameTestBatch.gameTestInfos().stream()).collect(Util.toMutableList());
         gameTestTicker.setRunner(this);
         this.allTestInfos.forEach(gameTestInfo -> gameTestInfo.addListener(new ReportGameListener()));
@@ -86,29 +90,36 @@ public class GameTestRunner {
             this.endCurrentEnvironment();
             this.runScheduledRerunTests();
         } else {
-            final GameTestBatch gameTestBatch = this.batches.get(i);
-            this.existingStructureSpawner.onBatchStart(this.level);
-            this.newStructureSpawner.onBatchStart(this.level);
-            Collection<GameTestInfo> collection = this.createStructuresForBatch(gameTestBatch.gameTestInfos());
-            LOGGER.info(
-                "Running test environment '{}' batch {} ({} tests)...",
-                gameTestBatch.environment().getRegisteredName(),
-                gameTestBatch.index(),
-                collection.size()
-            );
-            if (this.currentEnvironment != gameTestBatch.environment()) {
-                this.endCurrentEnvironment();
-                this.currentEnvironment = gameTestBatch.environment();
-                this.currentEnvironment.value().setup(this.level);
+            if (i > 0 && this.clearBetweenBatches) {
+                GameTestBatch gameTestBatch = this.batches.get(i - 1);
+                gameTestBatch.gameTestInfos().forEach(gameTestInfo -> {
+                    TestInstanceBlockEntity testInstanceBlockEntity = gameTestInfo.getTestInstanceBlockEntity();
+                    StructureUtils.clearSpaceForStructure(testInstanceBlockEntity.getStructureBoundingBox(), this.level);
+                    this.level.destroyBlock(testInstanceBlockEntity.getBlockPos(), false);
+                });
             }
 
-            this.batchListeners.forEach(gameTestBatchListener -> gameTestBatchListener.testBatchStarting(gameTestBatch));
+            final GameTestBatch gameTestBatch2 = this.batches.get(i);
+            this.existingStructureSpawner.onBatchStart(this.level);
+            this.newStructureSpawner.onBatchStart(this.level);
+            Collection<GameTestInfo> collection = this.createStructuresForBatch(gameTestBatch2.gameTestInfos());
+            LOGGER.info(
+                "Running test environment '{}' batch {} ({} tests)...",
+                gameTestBatch2.environment().getRegisteredName(),
+                gameTestBatch2.index(),
+                collection.size()
+            );
+            this.endCurrentEnvironment();
+            this.currentEnvironment = gameTestBatch2.environment();
+            this.currentEnvironment.value().setup(this.level);
+            this.batchListeners.forEach(gameTestBatchListener -> gameTestBatchListener.testBatchStarting(gameTestBatch2));
             final MultipleTestTracker multipleTestTracker = new MultipleTestTracker();
             collection.forEach(multipleTestTracker::addTestToTrack);
             multipleTestTracker.addListener(new GameTestListener() {
-                private void testCompleted() {
+                private void testCompleted(GameTestInfo gameTestInfo) {
+                    gameTestInfo.getTestInstanceBlockEntity().removeBarriers();
                     if (multipleTestTracker.isDone()) {
-                        GameTestRunner.this.batchListeners.forEach(gameTestBatchListener -> gameTestBatchListener.testBatchFinished(gameTestBatch));
+                        GameTestRunner.this.batchListeners.forEach(gameTestBatchListener -> gameTestBatchListener.testBatchFinished(gameTestBatch2));
                         LongSet longSet = new LongArraySet(GameTestRunner.this.level.getForceLoadedChunks());
                         longSet.forEach(l -> GameTestRunner.this.level.setChunkForced(ChunkPos.getX(l), ChunkPos.getZ(l), false));
                         GameTestRunner.this.runBatch(i + 1);
@@ -121,7 +132,7 @@ public class GameTestRunner {
 
                 @Override
                 public void testPassed(GameTestInfo gameTestInfo, GameTestRunner gameTestRunner) {
-                    this.testCompleted();
+                    this.testCompleted(gameTestInfo);
                 }
 
                 @Override
@@ -131,8 +142,9 @@ public class GameTestRunner {
                         LongSet longSet = new LongArraySet(GameTestRunner.this.level.getForceLoadedChunks());
                         longSet.forEach(l -> GameTestRunner.this.level.setChunkForced(ChunkPos.getX(l), ChunkPos.getZ(l), false));
                         GameTestTicker.SINGLETON.clear();
+                        gameTestInfo.getTestInstanceBlockEntity().removeBarriers();
                     } else {
-                        this.testCompleted();
+                        this.testCompleted(gameTestInfo);
                     }
                 }
 
@@ -193,6 +205,7 @@ public class GameTestRunner {
         private GameTestRunner.StructureSpawner newStructureSpawner = GameTestRunner.StructureSpawner.NOT_SET;
         private final Collection<GameTestBatch> batches;
         private boolean haltOnError = false;
+        private boolean clearBetweenBatches = false;
 
         private Builder(Collection<GameTestBatch> collection, ServerLevel serverLevel) {
             this.batches = collection;
@@ -207,8 +220,13 @@ public class GameTestRunner {
             return fromBatches(GameTestBatchFactory.fromGameTestInfo().batch(collection), serverLevel);
         }
 
-        public GameTestRunner.Builder haltOnError(boolean bl) {
-            this.haltOnError = bl;
+        public GameTestRunner.Builder haltOnError() {
+            this.haltOnError = true;
+            return this;
+        }
+
+        public GameTestRunner.Builder clearBetweenBatches() {
+            this.clearBetweenBatches = true;
             return this;
         }
 
@@ -229,7 +247,14 @@ public class GameTestRunner {
 
         public GameTestRunner build() {
             return new GameTestRunner(
-                this.batcher, this.batches, this.level, this.testTicker, this.existingStructureSpawner, this.newStructureSpawner, this.haltOnError
+                this.batcher,
+                this.batches,
+                this.level,
+                this.testTicker,
+                this.existingStructureSpawner,
+                this.newStructureSpawner,
+                this.haltOnError,
+                this.clearBetweenBatches
             );
         }
     }

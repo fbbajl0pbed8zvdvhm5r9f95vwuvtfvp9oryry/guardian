@@ -224,7 +224,7 @@ public class Creaking extends Monster {
             this.attackAnimationRemainingTicks--;
         }
 
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             boolean bl = this.entityData.get(CAN_MOVE);
             boolean bl2 = this.checkCanMove();
             if (bl2 != bl) {
@@ -245,7 +245,7 @@ public class Creaking extends Monster {
 
     @Override
     public void tick() {
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             BlockPos blockPos = this.getHomePos();
             if (blockPos != null) {
                 boolean bl = this.level().getBlockEntity(blockPos) instanceof CreakingHeartBlockEntity creakingHeartBlockEntity
@@ -257,7 +257,7 @@ public class Creaking extends Monster {
         }
 
         super.tick();
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             this.setupAnimationStates();
             this.checkEyeBlink();
         }

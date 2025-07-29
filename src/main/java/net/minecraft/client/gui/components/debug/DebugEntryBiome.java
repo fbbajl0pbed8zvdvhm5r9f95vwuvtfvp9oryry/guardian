@@ -1,0 +1,35 @@
+package net.minecraft.client.gui.components.debug;
+
+import javax.annotation.Nullable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.chunk.LevelChunk;
+
+@Environment(EnvType.CLIENT)
+public class DebugEntryBiome implements DebugScreenEntry {
+    private static final ResourceLocation GROUP = ResourceLocation.withDefaultNamespace("biome");
+
+    @Override
+    public void display(DebugScreenDisplayer debugScreenDisplayer, @Nullable Level level, @Nullable LevelChunk levelChunk, @Nullable LevelChunk levelChunk2) {
+        Minecraft minecraft = Minecraft.getInstance();
+        Entity entity = minecraft.getCameraEntity();
+        if (entity != null && minecraft.level != null) {
+            BlockPos blockPos = entity.blockPosition();
+            if (minecraft.level.isInsideBuildHeight(blockPos.getY())) {
+                debugScreenDisplayer.addLine("Biome:" + printBiome(minecraft.level.getBiome(blockPos)));
+            }
+        }
+    }
+
+    private static String printBiome(Holder<Biome> holder) {
+        return holder.unwrap().map(resourceKey -> resourceKey.location().toString(), biome -> "[unregistered " + biome + "]");
+    }
+}
+

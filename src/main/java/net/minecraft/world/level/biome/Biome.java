@@ -180,7 +180,7 @@ public final class Biome {
     }
 
     public boolean shouldSnow(LevelReader levelReader, BlockPos blockPos) {
-        if (this.warmEnoughToRain(blockPos, levelReader.getSeaLevel())) {
+        if (this.getPrecipitationAt(blockPos, levelReader.getSeaLevel()) != Biome.Precipitation.SNOW) {
             return false;
         }
 

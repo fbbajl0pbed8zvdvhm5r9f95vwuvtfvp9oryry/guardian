@@ -9,12 +9,16 @@ import net.minecraft.client.gui.render.state.pip.GuiBannerResultRenderState;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BannerRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.client.resources.model.ModelBakery;
 
 @Environment(EnvType.CLIENT)
 public class GuiBannerResultRenderer extends PictureInPictureRenderer<GuiBannerResultRenderState> {
-    public GuiBannerResultRenderer(MultiBufferSource.BufferSource bufferSource) {
+    private final MaterialSet materials;
+
+    public GuiBannerResultRenderer(MultiBufferSource.BufferSource bufferSource, MaterialSet materialSet) {
         super(bufferSource);
+        this.materials = materialSet;
     }
 
     @Override
@@ -26,6 +30,7 @@ public class GuiBannerResultRenderer extends PictureInPictureRenderer<GuiBannerR
         Minecraft.getInstance().gameRenderer.getLighting().setupFor(Lighting.Entry.ITEMS_FLAT);
         poseStack.translate(0.0F, 0.25F, 0.0F);
         BannerRenderer.renderPatterns(
+            this.materials,
             poseStack,
             this.bufferSource,
             15728880,

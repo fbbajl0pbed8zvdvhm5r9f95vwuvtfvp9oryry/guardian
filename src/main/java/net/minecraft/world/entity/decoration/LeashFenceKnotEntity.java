@@ -69,7 +69,7 @@ public class LeashFenceKnotEntity extends BlockAttachedEntity {
 
     @Override
     public InteractionResult interact(Player player, InteractionHand interactionHand) {
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             return InteractionResult.SUCCESS;
         }
 

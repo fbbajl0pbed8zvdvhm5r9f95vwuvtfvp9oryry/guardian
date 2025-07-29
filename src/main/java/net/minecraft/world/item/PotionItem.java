@@ -44,7 +44,7 @@ public class PotionItem extends Item {
             level.playSound(null, blockPos, SoundEvents.GENERIC_SPLASH, SoundSource.BLOCKS, 1.0F, 1.0F);
             player.setItemInHand(useOnContext.getHand(), ItemUtils.createFilledResult(itemStack, player, new ItemStack(Items.GLASS_BOTTLE)));
             player.awardStat(Stats.ITEM_USED.get(itemStack.getItem()));
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 ServerLevel serverLevel = (ServerLevel)level;
 
                 for (int i = 0; i < 5; i++) {

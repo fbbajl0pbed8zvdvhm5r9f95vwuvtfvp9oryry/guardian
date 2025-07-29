@@ -168,11 +168,6 @@ public class Drowned extends Zombie implements RangedAttackMob {
     }
 
     @Override
-    protected ItemStack getSkull() {
-        return ItemStack.EMPTY;
-    }
-
-    @Override
     protected void populateDefaultEquipmentSlots(RandomSource randomSource, DifficultyInstance difficultyInstance) {
         if (randomSource.nextFloat() > 0.9) {
             int i = randomSource.nextInt(16);
@@ -230,7 +225,7 @@ public class Drowned extends Zombie implements RangedAttackMob {
 
     @Override
     public void updateSwimming() {
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.setSwimming(this.isEffectiveAi() && this.isUnderWater() && this.wantsToSwim());
         }
     }

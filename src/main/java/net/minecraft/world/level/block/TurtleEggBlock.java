@@ -127,7 +127,7 @@ public class TurtleEggBlock extends Block {
 
     @Override
     protected void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (onSand(level, blockPos) && !level.isClientSide) {
+        if (onSand(level, blockPos) && !level.isClientSide()) {
             level.levelEvent(2012, blockPos, 15);
         }
     }

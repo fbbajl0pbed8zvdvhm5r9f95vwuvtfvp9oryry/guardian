@@ -10,7 +10,7 @@ import net.minecraft.client.gui.render.TextureSetup;
 
 @Environment(EnvType.CLIENT)
 public interface GuiElementRenderState extends ScreenArea {
-    void buildVertices(VertexConsumer vertexConsumer, float f);
+    void buildVertices(VertexConsumer vertexConsumer);
 
     RenderPipeline pipeline();
 

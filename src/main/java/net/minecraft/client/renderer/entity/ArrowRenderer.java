@@ -1,14 +1,13 @@
 package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.ArrowModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.ArrowRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
@@ -23,15 +22,21 @@ public abstract class ArrowRenderer<T extends AbstractArrow, S extends ArrowRend
         this.model = new ArrowModel(context.bakeLayer(ModelLayers.ARROW));
     }
 
-    public void render(S arrowRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
+    public void submit(S arrowRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
         poseStack.pushPose();
         poseStack.mulPose(Axis.YP.rotationDegrees(arrowRenderState.yRot - 90.0F));
         poseStack.mulPose(Axis.ZP.rotationDegrees(arrowRenderState.xRot));
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.entityCutout(this.getTextureLocation(arrowRenderState)));
-        this.model.setupAnim(arrowRenderState);
-        this.model.renderToBuffer(poseStack, vertexConsumer, i, OverlayTexture.NO_OVERLAY);
+        submitNodeCollector.submitModel(
+            this.model,
+            arrowRenderState,
+            poseStack,
+            RenderType.entityCutout(this.getTextureLocation(arrowRenderState)),
+            arrowRenderState.lightCoords,
+            OverlayTexture.NO_OVERLAY,
+            arrowRenderState.outlineColor
+        );
         poseStack.popPose();
-        super.render(arrowRenderState, poseStack, multiBufferSource, i);
+        super.submit(arrowRenderState, poseStack, submitNodeCollector);
     }
 
     protected abstract ResourceLocation getTextureLocation(S arrowRenderState);

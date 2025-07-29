@@ -6,7 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.IronGolemModel;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.IronGolemRenderState;
@@ -22,7 +22,7 @@ public class IronGolemFlowerLayer extends RenderLayer<IronGolemRenderState, Iron
         this.blockRenderer = blockRenderDispatcher;
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, IronGolemRenderState ironGolemRenderState, float f, float g) {
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, IronGolemRenderState ironGolemRenderState, float f, float g) {
         if (ironGolemRenderState.offerFlowerTick != 0) {
             poseStack.pushPose();
             ModelPart modelPart = this.getParentModel().getFlowerHoldingArm();
@@ -33,7 +33,7 @@ public class IronGolemFlowerLayer extends RenderLayer<IronGolemRenderState, Iron
             poseStack.scale(0.5F, 0.5F, 0.5F);
             poseStack.mulPose(Axis.XP.rotationDegrees(-90.0F));
             poseStack.translate(-0.5F, -0.5F, -0.5F);
-            this.blockRenderer.renderSingleBlock(Blocks.POPPY.defaultBlockState(), poseStack, multiBufferSource, i, OverlayTexture.NO_OVERLAY);
+            submitNodeCollector.submitBlock(poseStack, Blocks.POPPY.defaultBlockState(), i, OverlayTexture.NO_OVERLAY);
             poseStack.popPose();
         }
     }

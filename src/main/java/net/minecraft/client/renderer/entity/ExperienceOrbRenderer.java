@@ -4,8 +4,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.ExperienceOrbRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
@@ -28,33 +28,33 @@ public class ExperienceOrbRenderer extends EntityRenderer<ExperienceOrb, Experie
         return Mth.clamp(super.getBlockLightLevel(experienceOrb, blockPos) + 7, 0, 15);
     }
 
-    public void render(ExperienceOrbRenderState experienceOrbRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
+    public void submit(ExperienceOrbRenderState experienceOrbRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
         poseStack.pushPose();
-        int j = experienceOrbRenderState.icon;
-        float f = (j % 4 * 16 + 0) / 64.0F;
-        float g = (j % 4 * 16 + 16) / 64.0F;
-        float h = (j / 4 * 16 + 0) / 64.0F;
-        float k = (j / 4 * 16 + 16) / 64.0F;
-        float l = 1.0F;
-        float m = 0.5F;
-        float n = 0.25F;
-        float o = 255.0F;
-        float p = experienceOrbRenderState.ageInTicks / 2.0F;
-        int q = (int)((Mth.sin(p + 0.0F) + 1.0F) * 0.5F * 255.0F);
-        int r = 255;
-        int s = (int)((Mth.sin(p + (float) (Math.PI * 4.0 / 3.0)) + 1.0F) * 0.1F * 255.0F);
+        int i = experienceOrbRenderState.icon;
+        float f = (i % 4 * 16 + 0) / 64.0F;
+        float g = (i % 4 * 16 + 16) / 64.0F;
+        float h = (i / 4 * 16 + 0) / 64.0F;
+        float j = (i / 4 * 16 + 16) / 64.0F;
+        float k = 1.0F;
+        float l = 0.5F;
+        float m = 0.25F;
+        float n = 255.0F;
+        float o = experienceOrbRenderState.ageInTicks / 2.0F;
+        int p = (int)((Mth.sin(o + 0.0F) + 1.0F) * 0.5F * 255.0F);
+        int q = 255;
+        int r = (int)((Mth.sin(o + (float) (Math.PI * 4.0 / 3.0)) + 1.0F) * 0.1F * 255.0F);
         poseStack.translate(0.0F, 0.1F, 0.0F);
         poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
-        float t = 0.3F;
+        float s = 0.3F;
         poseStack.scale(0.3F, 0.3F, 0.3F);
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RENDER_TYPE);
-        PoseStack.Pose pose = poseStack.last();
-        vertex(vertexConsumer, pose, -0.5F, -0.25F, q, 255, s, f, k, i);
-        vertex(vertexConsumer, pose, 0.5F, -0.25F, q, 255, s, g, k, i);
-        vertex(vertexConsumer, pose, 0.5F, 0.75F, q, 255, s, g, h, i);
-        vertex(vertexConsumer, pose, -0.5F, 0.75F, q, 255, s, f, h, i);
+        submitNodeCollector.submitCustomGeometry(poseStack, RENDER_TYPE, (pose, vertexConsumer) -> {
+            vertex(vertexConsumer, pose, -0.5F, -0.25F, p, 255, r, f, j, experienceOrbRenderState.lightCoords);
+            vertex(vertexConsumer, pose, 0.5F, -0.25F, p, 255, r, g, j, experienceOrbRenderState.lightCoords);
+            vertex(vertexConsumer, pose, 0.5F, 0.75F, p, 255, r, g, h, experienceOrbRenderState.lightCoords);
+            vertex(vertexConsumer, pose, -0.5F, 0.75F, p, 255, r, f, h, experienceOrbRenderState.lightCoords);
+        });
         poseStack.popPose();
-        super.render(experienceOrbRenderState, poseStack, multiBufferSource, i);
+        super.submit(experienceOrbRenderState, poseStack, submitNodeCollector);
     }
 
     private static void vertex(VertexConsumer vertexConsumer, PoseStack.Pose pose, float f, float g, int i, int j, int k, float h, float l, int m) {

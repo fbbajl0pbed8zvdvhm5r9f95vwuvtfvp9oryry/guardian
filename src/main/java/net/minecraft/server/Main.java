@@ -29,7 +29,6 @@ import net.minecraft.commands.Commands;
 import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.gametest.framework.GameTestTicker;
 import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.ReportedNbtException;
 import net.minecraft.network.chat.Component;
@@ -37,7 +36,6 @@ import net.minecraft.obfuscate.DontObfuscate;
 import net.minecraft.server.dedicated.DedicatedServer;
 import net.minecraft.server.dedicated.DedicatedServerProperties;
 import net.minecraft.server.dedicated.DedicatedServerSettings;
-import net.minecraft.server.level.progress.LoggerChunkProgressListener;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.server.packs.repository.ServerPacksSource;
 import net.minecraft.util.Mth;
@@ -249,14 +247,7 @@ public class Main {
             final DedicatedServer dedicatedServer = MinecraftServer.spin(
                 threadx -> {
                     DedicatedServer dedicatedServerx = new DedicatedServer(
-                        threadx,
-                        levelStorageAccess,
-                        packRepository,
-                        worldStem,
-                        dedicatedServerSettings,
-                        DataFixers.getDataFixer(),
-                        services,
-                        LoggerChunkProgressListener::createFromGameruleRadius
+                        threadx, levelStorageAccess, packRepository, worldStem, dedicatedServerSettings, DataFixers.getDataFixer(), services
                     );
                     dedicatedServerx.setPort(optionSet.valueOf(optionSpec12));
                     dedicatedServerx.setDemo(optionSet.has(optionSpec3));
@@ -266,7 +257,6 @@ public class Main {
                         dedicatedServerx.showGui();
                     }
 
-                    GameTestTicker.SINGLETON.startTicking();
                     return dedicatedServerx;
                 }
             );

@@ -307,14 +307,14 @@ public class Wolf extends TamableAnimal implements NeutralMob {
     @Override
     public void aiStep() {
         super.aiStep();
-        if (!this.level().isClientSide && this.isWet && !this.isShaking && !this.isPathFinding() && this.onGround()) {
+        if (!this.level().isClientSide() && this.isWet && !this.isShaking && !this.isPathFinding() && this.onGround()) {
             this.isShaking = true;
             this.shakeAnim = 0.0F;
             this.shakeAnimO = 0.0F;
             this.level().broadcastEntityEvent(this, (byte)8);
         }
 
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.updatePersistentAnger((ServerLevel)this.level(), true);
         }
     }
@@ -332,7 +332,7 @@ public class Wolf extends TamableAnimal implements NeutralMob {
 
             if (this.isInWaterOrRain()) {
                 this.isWet = true;
-                if (this.isShaking && !this.level().isClientSide) {
+                if (this.isShaking && !this.level().isClientSide()) {
                     this.level().broadcastEntityEvent(this, (byte)56);
                     this.cancelShake();
                 }
@@ -509,7 +509,7 @@ public class Wolf extends TamableAnimal implements NeutralMob {
                 itemStack.consume(1, player);
                 return InteractionResult.SUCCESS;
             }
-        } else if (!this.level().isClientSide && itemStack.is(Items.BONE) && !this.isAngry()) {
+        } else if (!this.level().isClientSide() && itemStack.is(Items.BONE) && !this.isAngry()) {
             itemStack.consume(1, player);
             this.tryToTame(player);
             return InteractionResult.SUCCESS_SERVER;

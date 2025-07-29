@@ -71,18 +71,6 @@ public final class ModelPart {
         this.zScale = partPose.zScale();
     }
 
-    public void copyFrom(ModelPart modelPart) {
-        this.xScale = modelPart.xScale;
-        this.yScale = modelPart.yScale;
-        this.zScale = modelPart.zScale;
-        this.xRot = modelPart.xRot;
-        this.yRot = modelPart.yRot;
-        this.zRot = modelPart.zRot;
-        this.x = modelPart.x;
-        this.y = modelPart.y;
-        this.z = modelPart.z;
-    }
-
     public boolean hasChild(String string) {
         return this.children.containsKey(string);
     }

@@ -6,7 +6,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.BedRenderer;
@@ -53,8 +52,8 @@ public class BedSpecialRenderer implements NoDataSpecialModelRenderer {
         }
 
         @Override
-        public SpecialModelRenderer<?> bake(EntityModelSet entityModelSet) {
-            return new BedSpecialRenderer(new BedRenderer(entityModelSet), Sheets.BED_MAPPER.apply(this.texture));
+        public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakingContext bakingContext) {
+            return new BedSpecialRenderer(new BedRenderer(bakingContext), Sheets.BED_MAPPER.apply(this.texture));
         }
     }
 }

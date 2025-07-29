@@ -265,7 +265,7 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
                     );
             }
 
-            if (!this.level().isClientSide) {
+            if (!this.level().isClientSide()) {
                 if (this.random.nextInt(10) == 0) {
                     this.tame(player);
                     this.level().broadcastEntityEvent(this, (byte)7);
@@ -277,7 +277,7 @@ public class Parrot extends ShoulderRidingEntity implements FlyingAnimal {
             return InteractionResult.SUCCESS;
         } else if (!itemStack.is(ItemTags.PARROT_POISONOUS_FOOD)) {
             if (!this.isFlying() && this.isTame() && this.isOwnedBy(player)) {
-                if (!this.level().isClientSide) {
+                if (!this.level().isClientSide()) {
                     this.setOrderedToSit(!this.isOrderedToSit());
                 }
 

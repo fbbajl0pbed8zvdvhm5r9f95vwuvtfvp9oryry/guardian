@@ -1192,6 +1192,66 @@ public class Blocks {
             .sound(SoundType.CHISELED_BOOKSHELF)
             .ignitedByLava()
     );
+    public static final Block ACACIA_SHELF = register(
+        "acacia_shelf",
+        ShelfBlock::new,
+        BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).sound(SoundType.SHELF).ignitedByLava().strength(2.0F, 3.0F)
+    );
+    public static final Block BAMBOO_SHELF = register(
+        "bamboo_shelf",
+        ShelfBlock::new,
+        BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).sound(SoundType.SHELF).ignitedByLava().strength(2.0F, 3.0F)
+    );
+    public static final Block BIRCH_SHELF = register(
+        "birch_shelf",
+        ShelfBlock::new,
+        BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).sound(SoundType.SHELF).ignitedByLava().strength(2.0F, 3.0F)
+    );
+    public static final Block CHERRY_SHELF = register(
+        "cherry_shelf",
+        ShelfBlock::new,
+        BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).sound(SoundType.SHELF).ignitedByLava().strength(2.0F, 3.0F)
+    );
+    public static final Block CRIMSON_SHELF = register(
+        "crimson_shelf",
+        ShelfBlock::new,
+        BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).sound(SoundType.SHELF).ignitedByLava().strength(2.0F, 3.0F)
+    );
+    public static final Block DARK_OAK_SHELF = register(
+        "dark_oak_shelf",
+        ShelfBlock::new,
+        BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).sound(SoundType.SHELF).ignitedByLava().strength(2.0F, 3.0F)
+    );
+    public static final Block JUNGLE_SHELF = register(
+        "jungle_shelf",
+        ShelfBlock::new,
+        BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).sound(SoundType.SHELF).ignitedByLava().strength(2.0F, 3.0F)
+    );
+    public static final Block MANGROVE_SHELF = register(
+        "mangrove_shelf",
+        ShelfBlock::new,
+        BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).sound(SoundType.SHELF).ignitedByLava().strength(2.0F, 3.0F)
+    );
+    public static final Block OAK_SHELF = register(
+        "oak_shelf",
+        ShelfBlock::new,
+        BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).sound(SoundType.SHELF).ignitedByLava().strength(2.0F, 3.0F)
+    );
+    public static final Block PALE_OAK_SHELF = register(
+        "pale_oak_shelf",
+        ShelfBlock::new,
+        BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).sound(SoundType.SHELF).ignitedByLava().strength(2.0F, 3.0F)
+    );
+    public static final Block SPRUCE_SHELF = register(
+        "spruce_shelf",
+        ShelfBlock::new,
+        BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).sound(SoundType.SHELF).ignitedByLava().strength(2.0F, 3.0F)
+    );
+    public static final Block WARPED_SHELF = register(
+        "warped_shelf",
+        ShelfBlock::new,
+        BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).sound(SoundType.SHELF).ignitedByLava().strength(2.0F, 3.0F)
+    );
     public static final Block MOSSY_COBBLESTONE = register(
         "mossy_cobblestone",
         BlockBehaviour.Properties.of().mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(2.0F, 6.0F)
@@ -1257,7 +1317,7 @@ public class Blocks {
     public static final Block OAK_STAIRS = registerLegacyStair("oak_stairs", OAK_PLANKS);
     public static final Block CHEST = register(
         "chest",
-        properties -> new ChestBlock(() -> BlockEntityType.CHEST, properties),
+        properties -> new ChestBlock(() -> BlockEntityType.CHEST, SoundEvents.CHEST_OPEN, SoundEvents.CHEST_CLOSE, properties),
         BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).instrument(NoteBlockInstrument.BASS).strength(2.5F).sound(SoundType.WOOD).ignitedByLava()
     );
     public static final Block REDSTONE_WIRE = register(
@@ -6502,9 +6562,106 @@ public class Blocks {
     public static final Block WAXED_OXIDIZED_COPPER_BULB = register(
         "waxed_oxidized_copper_bulb", CopperBulbBlock::new, BlockBehaviour.Properties.ofFullCopy(OXIDIZED_COPPER_BULB)
     );
+    public static final Block COPPER_CHEST = register(
+        "copper_chest",
+        properties -> new WeatheringCopperChestBlock(
+            WeatheringCopper.WeatherState.UNAFFECTED, SoundEvents.COPPER_CHEST_OPEN, SoundEvents.COPPER_CHEST_CLOSE, properties
+        ),
+        BlockBehaviour.Properties.of()
+            .mapColor(COPPER_BLOCK.defaultMapColor())
+            .strength(3.0F, 6.0F)
+            .explosionResistance(2.5F)
+            .sound(SoundType.COPPER)
+            .requiresCorrectToolForDrops()
+    );
+    public static final Block EXPOSED_COPPER_CHEST = register(
+        "exposed_copper_chest",
+        properties -> new WeatheringCopperChestBlock(
+            WeatheringCopper.WeatherState.EXPOSED, SoundEvents.COPPER_CHEST_OPEN, SoundEvents.COPPER_CHEST_CLOSE, properties
+        ),
+        BlockBehaviour.Properties.ofFullCopy(COPPER_CHEST).mapColor(MapColor.TERRACOTTA_LIGHT_GRAY)
+    );
+    public static final Block WEATHERED_COPPER_CHEST = register(
+        "weathered_copper_chest",
+        properties -> new WeatheringCopperChestBlock(
+            WeatheringCopper.WeatherState.WEATHERED, SoundEvents.COPPER_CHEST_WEATHERED_OPEN, SoundEvents.COPPER_CHEST_WEATHERED_CLOSE, properties
+        ),
+        BlockBehaviour.Properties.ofFullCopy(COPPER_CHEST).mapColor(MapColor.WARPED_STEM)
+    );
+    public static final Block OXIDIZED_COPPER_CHEST = register(
+        "oxidized_copper_chest",
+        properties -> new WeatheringCopperChestBlock(
+            WeatheringCopper.WeatherState.OXIDIZED, SoundEvents.COPPER_CHEST_OXIDIZED_OPEN, SoundEvents.COPPER_CHEST_OXIDIZED_CLOSE, properties
+        ),
+        BlockBehaviour.Properties.ofFullCopy(COPPER_CHEST).mapColor(MapColor.WARPED_NYLIUM)
+    );
+    public static final Block WAXED_COPPER_CHEST = register(
+        "waxed_copper_chest",
+        properties -> new CopperChestBlock(WeatheringCopper.WeatherState.UNAFFECTED, SoundEvents.COPPER_CHEST_OPEN, SoundEvents.COPPER_CHEST_CLOSE, properties),
+        BlockBehaviour.Properties.ofFullCopy(COPPER_CHEST)
+    );
+    public static final Block WAXED_EXPOSED_COPPER_CHEST = register(
+        "waxed_exposed_copper_chest",
+        properties -> new CopperChestBlock(WeatheringCopper.WeatherState.EXPOSED, SoundEvents.COPPER_CHEST_OPEN, SoundEvents.COPPER_CHEST_CLOSE, properties),
+        BlockBehaviour.Properties.ofFullCopy(EXPOSED_COPPER_CHEST)
+    );
+    public static final Block WAXED_WEATHERED_COPPER_CHEST = register(
+        "waxed_weathered_copper_chest",
+        properties -> new CopperChestBlock(
+            WeatheringCopper.WeatherState.WEATHERED, SoundEvents.COPPER_CHEST_WEATHERED_OPEN, SoundEvents.COPPER_CHEST_WEATHERED_CLOSE, properties
+        ),
+        BlockBehaviour.Properties.ofFullCopy(WEATHERED_COPPER_CHEST)
+    );
+    public static final Block WAXED_OXIDIZED_COPPER_CHEST = register(
+        "waxed_oxidized_copper_chest",
+        properties -> new CopperChestBlock(
+            WeatheringCopper.WeatherState.OXIDIZED, SoundEvents.COPPER_CHEST_OXIDIZED_OPEN, SoundEvents.COPPER_CHEST_OXIDIZED_CLOSE, properties
+        ),
+        BlockBehaviour.Properties.ofFullCopy(OXIDIZED_COPPER_CHEST)
+    );
+    public static final Block COPPER_GOLEM_STATUE = register(
+        "copper_golem_statue",
+        properties -> new WeatheringCopperGolemStatueBlock(WeatheringCopper.WeatherState.UNAFFECTED, properties),
+        BlockBehaviour.Properties.of().mapColor(COPPER_BLOCK.defaultMapColor()).strength(3.0F, 6.0F).sound(SoundType.COPPER_GOLEM_STATUE)
+    );
+    public static final Block EXPOSED_COPPER_GOLEM_STATUE = register(
+        "exposed_copper_golem_statue",
+        properties -> new WeatheringCopperGolemStatueBlock(WeatheringCopper.WeatherState.EXPOSED, properties),
+        BlockBehaviour.Properties.ofFullCopy(COPPER_CHEST).mapColor(MapColor.TERRACOTTA_LIGHT_GRAY)
+    );
+    public static final Block WEATHERED_COPPER_GOLEM_STATUE = register(
+        "weathered_copper_golem_statue",
+        properties -> new WeatheringCopperGolemStatueBlock(WeatheringCopper.WeatherState.WEATHERED, properties),
+        BlockBehaviour.Properties.ofFullCopy(COPPER_CHEST).mapColor(MapColor.WARPED_STEM)
+    );
+    public static final Block OXIDIZED_COPPER_GOLEM_STATUE = register(
+        "oxidized_copper_golem_statue",
+        properties -> new WeatheringCopperGolemStatueBlock(WeatheringCopper.WeatherState.OXIDIZED, properties),
+        BlockBehaviour.Properties.ofFullCopy(COPPER_CHEST).mapColor(MapColor.WARPED_NYLIUM)
+    );
+    public static final Block WAXED_COPPER_GOLEM_STATUE = register(
+        "waxed_copper_golem_statue",
+        properties -> new CopperGolemStatueBlock(WeatheringCopper.WeatherState.UNAFFECTED, properties),
+        BlockBehaviour.Properties.ofFullCopy(COPPER_GOLEM_STATUE)
+    );
+    public static final Block WAXED_EXPOSED_COPPER_GOLEM_STATUE = register(
+        "waxed_exposed_copper_golem_statue",
+        properties -> new CopperGolemStatueBlock(WeatheringCopper.WeatherState.EXPOSED, properties),
+        BlockBehaviour.Properties.ofFullCopy(EXPOSED_COPPER_GOLEM_STATUE)
+    );
+    public static final Block WAXED_WEATHERED_COPPER_GOLEM_STATUE = register(
+        "waxed_weathered_copper_golem_statue",
+        properties -> new CopperGolemStatueBlock(WeatheringCopper.WeatherState.WEATHERED, properties),
+        BlockBehaviour.Properties.ofFullCopy(WEATHERED_COPPER_GOLEM_STATUE)
+    );
+    public static final Block WAXED_OXIDIZED_COPPER_GOLEM_STATUE = register(
+        "waxed_oxidized_copper_golem_statue",
+        properties -> new CopperGolemStatueBlock(WeatheringCopper.WeatherState.OXIDIZED, properties),
+        BlockBehaviour.Properties.ofFullCopy(OXIDIZED_COPPER_GOLEM_STATUE)
+    );
     public static final Block LIGHTNING_ROD = register(
         "lightning_rod",
-        LightningRodBlock::new,
+        properties -> new WeatheringLightningRodBlock(WeatheringCopper.WeatherState.UNAFFECTED, properties),
         BlockBehaviour.Properties.of()
             .mapColor(MapColor.COLOR_ORANGE)
             .forceSolidOn()
@@ -6512,6 +6669,31 @@ public class Blocks {
             .strength(3.0F, 6.0F)
             .sound(SoundType.COPPER)
             .noOcclusion()
+    );
+    public static final Block EXPOSED_LIGHTNING_ROD = register(
+        "exposed_lightning_rod",
+        properties -> new WeatheringLightningRodBlock(WeatheringCopper.WeatherState.EXPOSED, properties),
+        BlockBehaviour.Properties.ofFullCopy(LIGHTNING_ROD).mapColor(MapColor.TERRACOTTA_LIGHT_GRAY)
+    );
+    public static final Block WEATHERED_LIGHTNING_ROD = register(
+        "weathered_lightning_rod",
+        properties -> new WeatheringLightningRodBlock(WeatheringCopper.WeatherState.WEATHERED, properties),
+        BlockBehaviour.Properties.ofFullCopy(LIGHTNING_ROD).mapColor(MapColor.WARPED_STEM)
+    );
+    public static final Block OXIDIZED_LIGHTNING_ROD = register(
+        "oxidized_lightning_rod",
+        properties -> new WeatheringLightningRodBlock(WeatheringCopper.WeatherState.OXIDIZED, properties),
+        BlockBehaviour.Properties.ofFullCopy(LIGHTNING_ROD).mapColor(MapColor.WARPED_NYLIUM)
+    );
+    public static final Block WAXED_LIGHTNING_ROD = register("waxed_lightning_rod", LightningRodBlock::new, BlockBehaviour.Properties.ofFullCopy(LIGHTNING_ROD));
+    public static final Block WAXED_EXPOSED_LIGHTNING_ROD = register(
+        "waxed_exposed_lightning_rod", LightningRodBlock::new, BlockBehaviour.Properties.ofFullCopy(EXPOSED_LIGHTNING_ROD)
+    );
+    public static final Block WAXED_WEATHERED_LIGHTNING_ROD = register(
+        "waxed_weathered_lightning_rod", LightningRodBlock::new, BlockBehaviour.Properties.ofFullCopy(WEATHERED_LIGHTNING_ROD)
+    );
+    public static final Block WAXED_OXIDIZED_LIGHTNING_ROD = register(
+        "waxed_oxidized_lightning_rod", LightningRodBlock::new, BlockBehaviour.Properties.ofFullCopy(OXIDIZED_LIGHTNING_ROD)
     );
     public static final Block POINTED_DRIPSTONE = register(
         "pointed_dripstone",

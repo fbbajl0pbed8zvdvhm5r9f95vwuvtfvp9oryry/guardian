@@ -38,7 +38,7 @@ public abstract class AbstractSkullBlock extends BaseEntityBlock {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> blockEntityType) {
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             boolean bl = blockState.is(Blocks.DRAGON_HEAD)
                 || blockState.is(Blocks.DRAGON_WALL_HEAD)
                 || blockState.is(Blocks.PIGLIN_HEAD)
@@ -72,7 +72,7 @@ public abstract class AbstractSkullBlock extends BaseEntityBlock {
 
     @Override
     protected void neighborChanged(BlockState blockState, Level level, BlockPos blockPos, Block block, @Nullable Orientation orientation, boolean bl) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             boolean bl2 = level.hasNeighborSignal(blockPos);
             if (bl2 != blockState.getValue(POWERED)) {
                 level.setBlock(blockPos, blockState.setValue(POWERED, bl2), 2);

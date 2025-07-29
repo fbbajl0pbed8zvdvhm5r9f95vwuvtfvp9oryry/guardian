@@ -145,7 +145,7 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
                     }
 
                     guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, resourceLocation2, v, w, 14, 14);
-                    TextureAtlasSprite textureAtlasSprite = Sheets.getBannerMaterial(list.get(u)).sprite();
+                    TextureAtlasSprite textureAtlasSprite = guiGraphics.getSprite(Sheets.getBannerMaterial(list.get(u)));
                     this.renderBannerOnButton(guiGraphics, v, w, textureAtlasSprite);
                 }
             }
@@ -170,7 +170,7 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
     }
 
     @Override
-    public boolean mouseClicked(double d, double e, int i) {
+    public boolean mouseClicked(double d, double e, int i, boolean bl) {
         this.scrolling = false;
         if (this.displayPatterns) {
             int j = this.leftPos + 60;
@@ -197,7 +197,7 @@ public class LoomScreen extends AbstractContainerScreen<LoomMenu> {
             }
         }
 
-        return super.mouseClicked(d, e, i);
+        return super.mouseClicked(d, e, i, bl);
     }
 
     @Override

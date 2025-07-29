@@ -8,11 +8,11 @@ import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.Model;
-import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.SignRenderer;
 import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.state.properties.WoodType;
@@ -20,17 +20,19 @@ import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class StandingSignSpecialRenderer implements NoDataSpecialModelRenderer {
-    private final Model model;
+    private final MaterialSet materials;
+    private final Model.Simple model;
     private final Material material;
 
-    public StandingSignSpecialRenderer(Model model, Material material) {
-        this.model = model;
+    public StandingSignSpecialRenderer(MaterialSet materialSet, Model.Simple simple, Material material) {
+        this.materials = materialSet;
+        this.model = simple;
         this.material = material;
     }
 
     @Override
     public void render(ItemDisplayContext itemDisplayContext, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, boolean bl) {
-        SignRenderer.renderInHand(poseStack, multiBufferSource, i, j, this.model, this.material);
+        SignRenderer.renderInHand(this.materials, poseStack, multiBufferSource, i, j, this.model, this.material);
     }
 
     @Override
@@ -60,10 +62,10 @@ public class StandingSignSpecialRenderer implements NoDataSpecialModelRenderer {
         }
 
         @Override
-        public SpecialModelRenderer<?> bake(EntityModelSet entityModelSet) {
-            Model model = SignRenderer.createSignModel(entityModelSet, this.woodType, true);
+        public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakingContext bakingContext) {
+            Model.Simple simple = SignRenderer.createSignModel(bakingContext.entityModelSet(), this.woodType, true);
             Material material = this.texture.map(Sheets.SIGN_MAPPER::apply).orElseGet(() -> Sheets.getSignMaterial(this.woodType));
-            return new StandingSignSpecialRenderer(model, material);
+            return new StandingSignSpecialRenderer(bakingContext.materials(), simple, material);
         }
     }
 }

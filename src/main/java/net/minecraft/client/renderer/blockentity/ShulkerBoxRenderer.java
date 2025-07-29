@@ -12,7 +12,9 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.ShulkerBoxBlock;
@@ -22,13 +24,19 @@ import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class ShulkerBoxRenderer implements BlockEntityRenderer<ShulkerBoxBlockEntity> {
+    private final MaterialSet materials;
     private final ShulkerBoxRenderer.ShulkerBoxModel model;
 
     public ShulkerBoxRenderer(BlockEntityRendererProvider.Context context) {
-        this(context.getModelSet());
+        this(context.entityModelSet(), context.materials());
     }
 
-    public ShulkerBoxRenderer(EntityModelSet entityModelSet) {
+    public ShulkerBoxRenderer(SpecialModelRenderer.BakingContext bakingContext) {
+        this(bakingContext.entityModelSet(), bakingContext.materials());
+    }
+
+    public ShulkerBoxRenderer(EntityModelSet entityModelSet, MaterialSet materialSet) {
+        this.materials = materialSet;
         this.model = new ShulkerBoxRenderer.ShulkerBoxModel(entityModelSet.bakeLayer(ModelLayers.SHULKER_BOX));
     }
 
@@ -49,7 +57,7 @@ public class ShulkerBoxRenderer implements BlockEntityRenderer<ShulkerBoxBlockEn
     public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Direction direction, float f, Material material) {
         poseStack.pushPose();
         this.prepareModel(poseStack, direction, f);
-        VertexConsumer vertexConsumer = material.buffer(multiBufferSource, this.model::renderType);
+        VertexConsumer vertexConsumer = material.buffer(this.materials, multiBufferSource, this.model::renderType);
         this.model.renderToBuffer(poseStack, vertexConsumer, i, j);
         poseStack.popPose();
     }
@@ -61,7 +69,7 @@ public class ShulkerBoxRenderer implements BlockEntityRenderer<ShulkerBoxBlockEn
         poseStack.mulPose(direction.getRotation());
         poseStack.scale(1.0F, -1.0F, -1.0F);
         poseStack.translate(0.0F, -1.0F, 0.0F);
-        this.model.animate(f);
+        this.model.setupAnim(f);
     }
 
     public void getExtents(Direction direction, float f, Set<Vector3f> set) {
@@ -71,7 +79,7 @@ public class ShulkerBoxRenderer implements BlockEntityRenderer<ShulkerBoxBlockEn
     }
 
     @Environment(EnvType.CLIENT)
-    static class ShulkerBoxModel extends Model {
+    static class ShulkerBoxModel extends Model<Float> {
         private final ModelPart lid;
 
         public ShulkerBoxModel(ModelPart modelPart) {
@@ -79,9 +87,10 @@ public class ShulkerBoxRenderer implements BlockEntityRenderer<ShulkerBoxBlockEn
             this.lid = modelPart.getChild("lid");
         }
 
-        public void animate(float f) {
-            this.lid.setPos(0.0F, 24.0F - f * 0.5F * 16.0F, 0.0F);
-            this.lid.yRot = 270.0F * f * (float) (Math.PI / 180.0);
+        public void setupAnim(Float float_) {
+            super.setupAnim(float_);
+            this.lid.setPos(0.0F, 24.0F - float_ * 0.5F * 16.0F, 0.0F);
+            this.lid.yRot = 270.0F * float_ * (float) (Math.PI / 180.0);
         }
     }
 }

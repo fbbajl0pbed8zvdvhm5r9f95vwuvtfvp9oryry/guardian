@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.AbstractChestBlock;
@@ -27,12 +28,15 @@ import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class ChestRenderer<T extends BlockEntity & LidBlockEntity> implements BlockEntityRenderer<T> {
+    private final MaterialSet materials;
     private final ChestModel singleModel;
     private final ChestModel doubleLeftModel;
     private final ChestModel doubleRightModel;
-    private final boolean xmasTextures = xmasTextures();
+    private final boolean xmasTextures;
 
     public ChestRenderer(BlockEntityRendererProvider.Context context) {
+        this.materials = context.materials();
+        this.xmasTextures = xmasTextures();
         this.singleModel = new ChestModel(context.bakeLayer(ModelLayers.CHEST));
         this.doubleLeftModel = new ChestModel(context.bakeLayer(ModelLayers.DOUBLE_CHEST_LEFT));
         this.doubleRightModel = new ChestModel(context.bakeLayer(ModelLayers.DOUBLE_CHEST_RIGHT));
@@ -68,7 +72,7 @@ public class ChestRenderer<T extends BlockEntity & LidBlockEntity> implements Bl
             h = 1.0F - h * h * h;
             int k = neighborCombineResult.apply(new BrightnessCombiner<>()).applyAsInt(i);
             Material material = Sheets.chooseMaterial(blockEntity, chestType, this.xmasTextures);
-            VertexConsumer vertexConsumer = material.buffer(multiBufferSource, RenderType::entityCutout);
+            VertexConsumer vertexConsumer = material.buffer(this.materials, multiBufferSource, RenderType::entityCutout);
             if (bl2) {
                 if (chestType == ChestType.LEFT) {
                     this.render(poseStack, vertexConsumer, this.doubleLeftModel, h, k, j);

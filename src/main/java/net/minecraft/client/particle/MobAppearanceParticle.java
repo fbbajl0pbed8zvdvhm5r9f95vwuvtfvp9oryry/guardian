@@ -14,6 +14,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.ElderGuardianRenderer;
+import net.minecraft.client.renderer.entity.state.GuardianRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.ARGB;
@@ -21,7 +22,7 @@ import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
 public class MobAppearanceParticle extends Particle {
-    private final Model model;
+    private final Model<GuardianRenderState> model;
     private final RenderType renderType = RenderType.entityTranslucent(ElderGuardianRenderer.GUARDIAN_ELDER_LOCATION);
 
     MobAppearanceParticle(ClientLevel clientLevel, double d, double e, double f) {

@@ -138,6 +138,17 @@ public class BoundingBox {
         return this;
     }
 
+    public static BoundingBox encapsulating(BoundingBox boundingBox, BoundingBox boundingBox2) {
+        return new BoundingBox(
+            Math.min(boundingBox.minX, boundingBox2.minX),
+            Math.min(boundingBox.minY, boundingBox2.minY),
+            Math.min(boundingBox.minZ, boundingBox2.minZ),
+            Math.max(boundingBox.maxX, boundingBox2.maxX),
+            Math.max(boundingBox.maxY, boundingBox2.maxY),
+            Math.max(boundingBox.maxZ, boundingBox2.maxZ)
+        );
+    }
+
     @Deprecated
     public BoundingBox encapsulate(BlockPos blockPos) {
         this.minX = Math.min(this.minX, blockPos.getX());

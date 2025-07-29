@@ -18,6 +18,10 @@ public class CrashReportCategory {
         this.title = string;
     }
 
+    public static String formatLocation(double d, double e, double f) {
+        return String.format(Locale.ROOT, "%.2f,%.2f,%.2f", d, e, f);
+    }
+
     public static String formatLocation(LevelHeightAccessor levelHeightAccessor, double d, double e, double f) {
         return String.format(Locale.ROOT, "%.2f,%.2f,%.2f - %s", d, e, f, formatLocation(levelHeightAccessor, BlockPos.containing(d, e, f)));
     }

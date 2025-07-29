@@ -84,7 +84,7 @@ public class TraderLlama extends Llama {
     @Override
     public void aiStep() {
         super.aiStep();
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.maybeDespawn();
         }
     }

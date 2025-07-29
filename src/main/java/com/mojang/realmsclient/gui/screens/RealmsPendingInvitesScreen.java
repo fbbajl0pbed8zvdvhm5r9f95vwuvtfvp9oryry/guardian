@@ -155,9 +155,9 @@ public class RealmsPendingInvitesScreen extends RealmsScreen {
         }
 
         @Override
-        public boolean mouseClicked(double d, double e, int i) {
+        public boolean mouseClicked(double d, double e, int i, boolean bl) {
             RowButton.rowButtonMouseClicked(RealmsPendingInvitesScreen.this.pendingInvitationSelectionList, this, this.rowButtons, i, d, e);
-            return super.mouseClicked(d, e, i);
+            return super.mouseClicked(d, e, i, bl);
         }
 
         private void renderPendingInvitationItem(GuiGraphics guiGraphics, PendingInvite pendingInvite, int i, int j, int k, int l) {

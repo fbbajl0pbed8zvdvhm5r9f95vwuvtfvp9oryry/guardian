@@ -10,6 +10,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.client.resources.model.ModelBakery;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
@@ -28,6 +29,7 @@ import org.joml.Matrix4f;
 public class ScreenEffectRenderer {
     private static final ResourceLocation UNDERWATER_LOCATION = ResourceLocation.withDefaultNamespace("textures/misc/underwater.png");
     private final Minecraft minecraft;
+    private final MaterialSet materials;
     private final MultiBufferSource bufferSource;
     public static final int ITEM_ACTIVATION_ANIMATION_LENGTH = 40;
     @Nullable
@@ -36,8 +38,9 @@ public class ScreenEffectRenderer {
     private float itemActivationOffX;
     private float itemActivationOffY;
 
-    public ScreenEffectRenderer(Minecraft minecraft, MultiBufferSource multiBufferSource) {
+    public ScreenEffectRenderer(Minecraft minecraft, MaterialSet materialSet, MultiBufferSource multiBufferSource) {
         this.minecraft = minecraft;
+        this.materials = materialSet;
         this.bufferSource = multiBufferSource;
     }
 
@@ -67,7 +70,8 @@ public class ScreenEffectRenderer {
                 }
 
                 if (this.minecraft.player.isOnFire()) {
-                    renderFire(poseStack, this.bufferSource);
+                    TextureAtlasSprite textureAtlasSprite = this.materials.get(ModelBakery.FIRE_1);
+                    renderFire(poseStack, this.bufferSource, textureAtlasSprite);
                 }
             }
         }
@@ -181,8 +185,7 @@ public class ScreenEffectRenderer {
         vertexConsumer.addVertex(matrix4f, -1.0F, 1.0F, -0.5F).setUv(4.0F + n, 0.0F + o).setColor(i);
     }
 
-    private static void renderFire(PoseStack poseStack, MultiBufferSource multiBufferSource) {
-        TextureAtlasSprite textureAtlasSprite = ModelBakery.FIRE_1.sprite();
+    private static void renderFire(PoseStack poseStack, MultiBufferSource multiBufferSource, TextureAtlasSprite textureAtlasSprite) {
         VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.fireScreenEffect(textureAtlasSprite.atlasLocation()));
         float f = textureAtlasSprite.getU0();
         float g = textureAtlasSprite.getU1();

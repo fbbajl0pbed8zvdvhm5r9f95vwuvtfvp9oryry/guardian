@@ -47,7 +47,7 @@ public abstract class AbstractThrownPotion extends ThrowableItemProjectile {
     @Override
     protected void onHitBlock(BlockHitResult blockHitResult) {
         super.onHitBlock(blockHitResult);
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             ItemStack itemStack = this.getItem();
             Direction direction = blockHitResult.getDirection();
             BlockPos blockPos = blockHitResult.getBlockPos();

@@ -131,6 +131,13 @@ public class ModelTemplates {
     public static final ModelTemplate CHISELED_BOOKSHELF_SLOT_BOTTOM_RIGHT = create(
         "template_chiseled_bookshelf_slot_bottom_right", "_slot_bottom_right", TextureSlot.TEXTURE
     );
+    public static final ModelTemplate SHELF_BODY = create("template_shelf_body", TextureSlot.ALL);
+    public static final ModelTemplate SHELF_INVENTORY = create("template_shelf_inventory", "_inventory", TextureSlot.ALL);
+    public static final ModelTemplate SHELF_UNPOWERED = create("template_shelf_unpowered", "_unpowered", TextureSlot.ALL);
+    public static final ModelTemplate SHELF_UNCONNECTED = create("template_shelf_unconnected", "_unconnected", TextureSlot.ALL);
+    public static final ModelTemplate SHELF_LEFT = create("template_shelf_left", "_left", TextureSlot.ALL);
+    public static final ModelTemplate SHELF_CENTER = create("template_shelf_center", "_center", TextureSlot.ALL);
+    public static final ModelTemplate SHELF_RIGHT = create("template_shelf_right", "_right", TextureSlot.ALL);
     public static final ModelTemplate ANVIL = create("template_anvil", TextureSlot.TOP);
     public static final ModelTemplate[] STEMS = IntStream.range(0, 8)
         .mapToObj(i -> create("stem_growth" + i, "_stage" + i, TextureSlot.STEM))
@@ -212,6 +219,7 @@ public class ModelTemplates {
     );
     public static final ModelTemplate VAULT = create("template_vault", TextureSlot.TOP, TextureSlot.BOTTOM, TextureSlot.SIDE, TextureSlot.FRONT);
     public static final ModelTemplate FLAT_HANDHELD_MACE_ITEM = createItem("handheld_mace", TextureSlot.LAYER0);
+    public static final ModelTemplate LIGHTNING_ROD = create("template_lightning_rod", TextureSlot.TEXTURE);
 
     private static ModelTemplate create(TextureSlot... textureSlots) {
         return new ModelTemplate(Optional.empty(), Optional.empty(), textureSlots);

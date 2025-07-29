@@ -20,7 +20,7 @@ public class CampfireRenderer implements BlockEntityRenderer<CampfireBlockEntity
     private final ItemRenderer itemRenderer;
 
     public CampfireRenderer(BlockEntityRendererProvider.Context context) {
-        this.itemRenderer = context.getItemRenderer();
+        this.itemRenderer = context.itemRenderer();
     }
 
     public void render(CampfireBlockEntity campfireBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Vec3 vec3) {

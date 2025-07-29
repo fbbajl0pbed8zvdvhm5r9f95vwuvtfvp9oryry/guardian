@@ -15,7 +15,7 @@ public record GlyphRenderTypes(RenderType normal, RenderType seeThrough, RenderT
             RenderType.textIntensity(resourceLocation),
             RenderType.textIntensitySeeThrough(resourceLocation),
             RenderType.textIntensityPolygonOffset(resourceLocation),
-            RenderPipelines.TEXT_INTENSITY
+            RenderPipelines.GUI_TEXT_INTENSITY
         );
     }
 
@@ -24,7 +24,7 @@ public record GlyphRenderTypes(RenderType normal, RenderType seeThrough, RenderT
             RenderType.text(resourceLocation),
             RenderType.textSeeThrough(resourceLocation),
             RenderType.textPolygonOffset(resourceLocation),
-            RenderPipelines.TEXT
+            RenderPipelines.GUI_TEXT
         );
     }
 

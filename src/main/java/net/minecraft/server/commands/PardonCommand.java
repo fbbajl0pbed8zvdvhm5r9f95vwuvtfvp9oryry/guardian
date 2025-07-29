@@ -1,6 +1,5 @@
 package net.minecraft.server.commands;
 
-import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
@@ -10,6 +9,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.GameProfileArgument;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.players.NameAndId;
 import net.minecraft.server.players.UserBanList;
 
 public class PardonCommand {
@@ -31,15 +31,15 @@ public class PardonCommand {
         );
     }
 
-    private static int pardonPlayers(CommandSourceStack commandSourceStack, Collection<GameProfile> collection) throws CommandSyntaxException {
+    private static int pardonPlayers(CommandSourceStack commandSourceStack, Collection<NameAndId> collection) throws CommandSyntaxException {
         UserBanList userBanList = commandSourceStack.getServer().getPlayerList().getBans();
         int i = 0;
 
-        for (GameProfile gameProfile : collection) {
-            if (userBanList.isBanned(gameProfile)) {
-                userBanList.remove(gameProfile);
+        for (NameAndId nameAndId : collection) {
+            if (userBanList.isBanned(nameAndId)) {
+                userBanList.remove(nameAndId);
                 i++;
-                commandSourceStack.sendSuccess(() -> Component.translatable("commands.pardon.success", Component.literal(gameProfile.getName())), true);
+                commandSourceStack.sendSuccess(() -> Component.translatable("commands.pardon.success", Component.literal(nameAndId.name())), true);
             }
         }
 

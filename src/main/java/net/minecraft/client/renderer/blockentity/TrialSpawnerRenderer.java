@@ -17,7 +17,7 @@ public class TrialSpawnerRenderer implements BlockEntityRenderer<TrialSpawnerBlo
     private final EntityRenderDispatcher entityRenderer;
 
     public TrialSpawnerRenderer(BlockEntityRendererProvider.Context context) {
-        this.entityRenderer = context.getEntityRenderer();
+        this.entityRenderer = context.entityRenderer();
     }
 
     public void render(
@@ -30,7 +30,7 @@ public class TrialSpawnerRenderer implements BlockEntityRenderer<TrialSpawnerBlo
             Entity entity = trialSpawnerStateData.getOrCreateDisplayEntity(trialSpawner, level, trialSpawner.getState());
             if (entity != null) {
                 SpawnerRenderer.renderEntityInSpawner(
-                    f, poseStack, multiBufferSource, i, entity, this.entityRenderer, trialSpawnerStateData.getOSpin(), trialSpawnerStateData.getSpin()
+                    f, poseStack, multiBufferSource, entity, this.entityRenderer, trialSpawnerStateData.getOSpin(), trialSpawnerStateData.getSpin()
                 );
             }
         }

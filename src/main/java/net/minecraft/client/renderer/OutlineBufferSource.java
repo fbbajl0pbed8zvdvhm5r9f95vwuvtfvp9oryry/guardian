@@ -2,50 +2,33 @@ package net.minecraft.client.renderer;
 
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexMultiConsumer;
 import java.util.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.util.ARGB;
 
 @Environment(EnvType.CLIENT)
 public class OutlineBufferSource implements MultiBufferSource {
-    private final MultiBufferSource.BufferSource bufferSource;
     private final MultiBufferSource.BufferSource outlineBufferSource = MultiBufferSource.immediate(new ByteBufferBuilder(1536));
-    private int teamR = 255;
-    private int teamG = 255;
-    private int teamB = 255;
-    private int teamA = 255;
-
-    public OutlineBufferSource(MultiBufferSource.BufferSource bufferSource) {
-        this.bufferSource = bufferSource;
-    }
+    private int outlineColor = -1;
 
     @Override
     public VertexConsumer getBuffer(RenderType renderType) {
         if (renderType.isOutline()) {
             VertexConsumer vertexConsumer = this.outlineBufferSource.getBuffer(renderType);
-            return new OutlineBufferSource.EntityOutlineGenerator(vertexConsumer, this.teamR, this.teamG, this.teamB, this.teamA);
+            return new OutlineBufferSource.EntityOutlineGenerator(vertexConsumer, this.outlineColor);
         } else {
-            VertexConsumer vertexConsumer2 = this.bufferSource.getBuffer(renderType);
             Optional<RenderType> optional = renderType.outline();
             if (optional.isPresent()) {
-                VertexConsumer vertexConsumer3 = this.outlineBufferSource.getBuffer(optional.get());
-                OutlineBufferSource.EntityOutlineGenerator entityOutlineGenerator = new OutlineBufferSource.EntityOutlineGenerator(
-                    vertexConsumer3, this.teamR, this.teamG, this.teamB, this.teamA
-                );
-                return VertexMultiConsumer.create(entityOutlineGenerator, vertexConsumer2);
+                VertexConsumer vertexConsumer2 = this.outlineBufferSource.getBuffer(optional.get());
+                return new OutlineBufferSource.EntityOutlineGenerator(vertexConsumer2, this.outlineColor);
             } else {
-                return vertexConsumer2;
+                throw new IllegalStateException("Can't render an outline for this rendertype!");
             }
         }
     }
 
-    public void setColor(int i, int j, int k, int l) {
-        this.teamR = i;
-        this.teamG = j;
-        this.teamB = k;
-        this.teamA = l;
+    public void setColor(int i) {
+        this.outlineColor = i;
     }
 
     public void endOutlineBatch() {
@@ -54,10 +37,6 @@ public class OutlineBufferSource implements MultiBufferSource {
 
     @Environment(EnvType.CLIENT)
     record EntityOutlineGenerator(VertexConsumer delegate, int color) implements VertexConsumer {
-        public EntityOutlineGenerator(VertexConsumer vertexConsumer, int i, int j, int k, int l) {
-            this(vertexConsumer, ARGB.color(l, i, j, k));
-        }
-
         @Override
         public VertexConsumer addVertex(float f, float g, float h) {
             this.delegate.addVertex(f, g, h).setColor(this.color);

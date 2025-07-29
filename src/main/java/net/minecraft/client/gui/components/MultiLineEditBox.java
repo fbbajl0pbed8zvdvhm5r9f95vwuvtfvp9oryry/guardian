@@ -70,9 +70,13 @@ public class MultiLineEditBox extends AbstractTextAreaWidget {
     }
 
     @Override
-    public void onClick(double d, double e) {
-        this.textField.setSelecting(Screen.hasShiftDown());
-        this.seekCursorScreen(d, e);
+    public void onClick(double d, double e, boolean bl) {
+        if (bl) {
+            this.textField.selectWordAtCursor();
+        } else {
+            this.textField.setSelecting(Screen.hasShiftDown());
+            this.seekCursorScreen(d, e);
+        }
     }
 
     @Override
@@ -109,20 +113,25 @@ public class MultiLineEditBox extends AbstractTextAreaWidget {
             int l = 0;
             int m = 0;
             int n = this.getInnerTop();
+            boolean bl3 = false;
 
             for (MultilineTextField.StringView stringView : this.textField.iterateLines()) {
-                boolean bl3 = this.withinContentAreaTopBottom(n, n + 9);
+                boolean bl4 = this.withinContentAreaTopBottom(n, n + 9);
                 int o = this.getInnerLeft();
-                if (bl && bl2 && k >= stringView.beginIndex() && k < stringView.endIndex()) {
-                    if (bl3) {
+                if (bl && bl2 && k >= stringView.beginIndex() && k <= stringView.endIndex()) {
+                    if (bl4) {
                         String string2 = string.substring(stringView.beginIndex(), k);
                         guiGraphics.drawString(this.font, string2, o, n, this.textColor, this.textShadow);
                         l = o + this.font.width(string2);
-                        guiGraphics.fill(l, n - 1, l + 1, n + 1 + 9, this.cursorColor);
+                        if (!bl3) {
+                            guiGraphics.fill(l, n - 1, l + 1, n + 1 + 9, this.cursorColor);
+                            bl3 = true;
+                        }
+
                         guiGraphics.drawString(this.font, string.substring(k, stringView.endIndex()), l, n, this.textColor, this.textShadow);
                     }
                 } else {
-                    if (bl3) {
+                    if (bl4) {
                         String string3 = string.substring(stringView.beginIndex(), stringView.endIndex());
                         guiGraphics.drawString(this.font, string3, o, n, this.textColor, this.textShadow);
                         l = o + this.font.width(string3) - 1;
@@ -135,7 +144,7 @@ public class MultiLineEditBox extends AbstractTextAreaWidget {
             }
 
             if (bl && !bl2 && this.withinContentAreaTopBottom(m, m + 9)) {
-                guiGraphics.drawString(this.font, "_", l, m, this.cursorColor, this.textShadow);
+                guiGraphics.drawString(this.font, "_", l + 1, m, this.cursorColor, this.textShadow);
             }
 
             if (this.textField.hasSelection()) {

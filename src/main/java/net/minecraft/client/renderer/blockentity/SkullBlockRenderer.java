@@ -18,6 +18,7 @@ import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.core.Direction;
@@ -62,7 +63,7 @@ public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity>
     }
 
     public SkullBlockRenderer(BlockEntityRendererProvider.Context context) {
-        EntityModelSet entityModelSet = context.getModelSet();
+        EntityModelSet entityModelSet = context.entityModelSet();
         this.modelByType = Util.memoize(type -> createModel(entityModelSet, type));
     }
 
@@ -99,8 +100,24 @@ public class SkullBlockRenderer implements BlockEntityRenderer<SkullBlockEntity>
 
         poseStack.scale(-1.0F, -1.0F, 1.0F);
         VertexConsumer vertexConsumer = multiBufferSource.getBuffer(renderType);
-        skullModelBase.setupAnim(g, f, 0.0F);
+        SkullModelBase.State state = new SkullModelBase.State();
+        state.animationPos = g;
+        state.yRot = f;
+        skullModelBase.setupAnim(state);
         skullModelBase.renderToBuffer(poseStack, vertexConsumer, i, OverlayTexture.NO_OVERLAY);
+        poseStack.popPose();
+    }
+
+    public static void submitSkull(
+        float f, float g, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, SkullModelBase skullModelBase, RenderType renderType, int j
+    ) {
+        poseStack.pushPose();
+        poseStack.translate(0.5F, 0.0F, 0.5F);
+        poseStack.scale(-1.0F, -1.0F, 1.0F);
+        SkullModelBase.State state = new SkullModelBase.State();
+        state.animationPos = g;
+        state.yRot = f;
+        submitNodeCollector.submitModel(skullModelBase, state, poseStack, renderType, i, OverlayTexture.NO_OVERLAY, j);
         poseStack.popPose();
     }
 

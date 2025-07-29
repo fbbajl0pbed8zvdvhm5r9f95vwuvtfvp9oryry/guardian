@@ -1,10 +1,10 @@
 package net.minecraft.server.dedicated;
 
-import com.mojang.authlib.GameProfile;
 import com.mojang.logging.LogUtils;
 import java.io.IOException;
 import net.minecraft.core.LayeredRegistryAccess;
 import net.minecraft.server.RegistryLayer;
+import net.minecraft.server.players.NameAndId;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.level.storage.PlayerDataStorage;
 import org.slf4j.Logger;
@@ -37,14 +37,14 @@ public class DedicatedPlayerList extends PlayerList {
     }
 
     @Override
-    public void op(GameProfile gameProfile) {
-        super.op(gameProfile);
+    public void op(NameAndId nameAndId) {
+        super.op(nameAndId);
         this.saveOps();
     }
 
     @Override
-    public void deop(GameProfile gameProfile) {
-        super.deop(gameProfile);
+    public void deop(NameAndId nameAndId) {
+        super.deop(nameAndId);
         this.saveOps();
     }
 
@@ -118,8 +118,8 @@ public class DedicatedPlayerList extends PlayerList {
     }
 
     @Override
-    public boolean isWhiteListed(GameProfile gameProfile) {
-        return !this.isUsingWhitelist() || this.isOp(gameProfile) || this.getWhiteList().isWhiteListed(gameProfile);
+    public boolean isWhiteListed(NameAndId nameAndId) {
+        return !this.isUsingWhitelist() || this.isOp(nameAndId) || this.getWhiteList().isWhiteListed(nameAndId);
     }
 
     public DedicatedServer getServer() {
@@ -127,8 +127,8 @@ public class DedicatedPlayerList extends PlayerList {
     }
 
     @Override
-    public boolean canBypassPlayerLimit(GameProfile gameProfile) {
-        return this.getOps().canBypassPlayerLimit(gameProfile);
+    public boolean canBypassPlayerLimit(NameAndId nameAndId) {
+        return this.getOps().canBypassPlayerLimit(nameAndId);
     }
 }
 

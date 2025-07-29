@@ -1,30 +1,21 @@
 package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
-import net.minecraft.client.renderer.block.model.BlockModelPart;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.state.FallingBlockRenderState;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 
 @Environment(EnvType.CLIENT)
 public class FallingBlockRenderer extends EntityRenderer<FallingBlockEntity, FallingBlockRenderState> {
-    private final BlockRenderDispatcher dispatcher;
-
     public FallingBlockRenderer(EntityRendererProvider.Context context) {
         super(context);
         this.shadowRadius = 0.5F;
-        this.dispatcher = context.getBlockRenderDispatcher();
     }
 
     public boolean shouldRender(FallingBlockEntity fallingBlockEntity, Frustum frustum, double d, double e, double f) {
@@ -33,28 +24,14 @@ public class FallingBlockRenderer extends EntityRenderer<FallingBlockEntity, Fal
             : fallingBlockEntity.getBlockState() != fallingBlockEntity.level().getBlockState(fallingBlockEntity.blockPosition());
     }
 
-    public void render(FallingBlockRenderState fallingBlockRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
+    public void submit(FallingBlockRenderState fallingBlockRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
         BlockState blockState = fallingBlockRenderState.blockState;
         if (blockState.getRenderShape() == RenderShape.MODEL) {
             poseStack.pushPose();
             poseStack.translate(-0.5, 0.0, -0.5);
-            List<BlockModelPart> list = this.dispatcher
-                .getBlockModel(blockState)
-                .collectParts(RandomSource.create(blockState.getSeed(fallingBlockRenderState.startBlockPos)));
-            this.dispatcher
-                .getModelRenderer()
-                .tesselateBlock(
-                    fallingBlockRenderState,
-                    list,
-                    blockState,
-                    fallingBlockRenderState.blockPos,
-                    poseStack,
-                    multiBufferSource.getBuffer(ItemBlockRenderTypes.getMovingBlockRenderType(blockState)),
-                    false,
-                    OverlayTexture.NO_OVERLAY
-                );
+            submitNodeCollector.submitFallingBlock(poseStack, fallingBlockRenderState);
             poseStack.popPose();
-            super.render(fallingBlockRenderState, poseStack, multiBufferSource, i);
+            super.submit(fallingBlockRenderState, poseStack, submitNodeCollector);
         }
     }
 

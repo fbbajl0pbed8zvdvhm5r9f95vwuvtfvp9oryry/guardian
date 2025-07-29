@@ -11,8 +11,11 @@ import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.entity.layers.EquipmentLayerRenderer;
 import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.resources.model.AtlasManager;
 import net.minecraft.client.resources.model.EquipmentAssetManager;
-import net.minecraft.client.resources.model.ModelManager;
+import net.minecraft.client.resources.model.MaterialSet;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.entity.Entity;
 
@@ -32,6 +35,7 @@ public interface EntityRendererProvider<T extends Entity> {
         private final EquipmentAssetManager equipmentAssets;
         private final Font font;
         private final EquipmentLayerRenderer equipmentRenderer;
+        private final AtlasManager atlasManager;
 
         public Context(
             EntityRenderDispatcher entityRenderDispatcher,
@@ -41,6 +45,7 @@ public interface EntityRendererProvider<T extends Entity> {
             ResourceManager resourceManager,
             EntityModelSet entityModelSet,
             EquipmentAssetManager equipmentAssetManager,
+            AtlasManager atlasManager,
             Font font
         ) {
             this.entityRenderDispatcher = entityRenderDispatcher;
@@ -51,7 +56,8 @@ public interface EntityRendererProvider<T extends Entity> {
             this.modelSet = entityModelSet;
             this.equipmentAssets = equipmentAssetManager;
             this.font = font;
-            this.equipmentRenderer = new EquipmentLayerRenderer(equipmentAssetManager, this.getModelManager().getAtlas(Sheets.ARMOR_TRIMS_SHEET));
+            this.atlasManager = atlasManager;
+            this.equipmentRenderer = new EquipmentLayerRenderer(equipmentAssetManager, atlasManager.getAtlas(Sheets.ARMOR_TRIMS_SHEET));
         }
 
         public EntityRenderDispatcher getEntityRenderDispatcher() {
@@ -86,8 +92,12 @@ public interface EntityRendererProvider<T extends Entity> {
             return this.equipmentRenderer;
         }
 
-        public ModelManager getModelManager() {
-            return this.blockRenderDispatcher.getBlockModelShaper().getModelManager();
+        public MaterialSet getMaterials() {
+            return this.atlasManager;
+        }
+
+        public TextureAtlas getAtlas(ResourceLocation resourceLocation) {
+            return this.atlasManager.getAtlas(resourceLocation);
         }
 
         public ModelPart bakeLayer(ModelLayerLocation modelLayerLocation) {

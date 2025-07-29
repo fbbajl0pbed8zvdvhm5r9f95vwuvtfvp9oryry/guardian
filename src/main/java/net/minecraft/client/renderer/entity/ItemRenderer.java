@@ -16,12 +16,14 @@ import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ARGB;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class ItemRenderer {
@@ -66,12 +68,6 @@ public class ItemRenderer {
         renderQuadList(poseStack, vertexConsumer, list, is, i, j);
     }
 
-    public static VertexConsumer getArmorFoilBuffer(MultiBufferSource multiBufferSource, RenderType renderType, boolean bl) {
-        return bl
-            ? VertexMultiConsumer.create(multiBufferSource.getBuffer(RenderType.armorEntityGlint()), multiBufferSource.getBuffer(renderType))
-            : multiBufferSource.getBuffer(renderType);
-    }
-
     private static VertexConsumer getSpecialFoilBuffer(MultiBufferSource multiBufferSource, RenderType renderType, PoseStack.Pose pose) {
         return VertexMultiConsumer.create(
             new SheetedDecalTextureGenerator(
@@ -90,6 +86,16 @@ public class ItemRenderer {
                 );
         } else {
             return multiBufferSource.getBuffer(renderType);
+        }
+    }
+
+    public static List<RenderType> getFoilRenderTypes(RenderType renderType, boolean bl, boolean bl2) {
+        if (bl2) {
+            return useTransparentGlint(renderType)
+                ? List.of(renderType, RenderType.glintTranslucent())
+                : List.of(renderType, bl ? RenderType.glint() : RenderType.entityGlint());
+        } else {
+            return List.of(renderType);
         }
     }
 
@@ -140,7 +146,22 @@ public class ItemRenderer {
     }
 
     public void renderStatic(
-        @Nullable LivingEntity livingEntity,
+        ItemStack itemStack,
+        ItemDisplayContext itemDisplayContext,
+        int i,
+        int j,
+        PoseStack poseStack,
+        MultiBufferSource multiBufferSource,
+        Level level,
+        Vec3 vec3,
+        Direction direction,
+        int k
+    ) {
+        this.renderStatic(ItemOwner.custom(vec3, direction, level), itemStack, itemDisplayContext, poseStack, multiBufferSource, level, i, j, k);
+    }
+
+    public void renderStatic(
+        @Nullable ItemOwner itemOwner,
         ItemStack itemStack,
         ItemDisplayContext itemDisplayContext,
         PoseStack poseStack,
@@ -150,7 +171,7 @@ public class ItemRenderer {
         int j,
         int k
     ) {
-        this.resolver.updateForTopItem(this.scratchItemStackRenderState, itemStack, itemDisplayContext, level, livingEntity, k);
+        this.resolver.updateForTopItem(this.scratchItemStackRenderState, itemStack, itemDisplayContext, level, itemOwner, k);
         this.scratchItemStackRenderState.render(poseStack, multiBufferSource, i, j);
     }
 }

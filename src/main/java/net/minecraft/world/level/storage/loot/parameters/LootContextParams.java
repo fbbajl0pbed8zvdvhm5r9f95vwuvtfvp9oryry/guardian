@@ -11,6 +11,8 @@ import net.minecraft.world.phys.Vec3;
 
 public class LootContextParams {
     public static final ContextKey<Entity> THIS_ENTITY = ContextKey.vanilla("this_entity");
+    public static final ContextKey<Entity> INTERACTING_ENTITY = ContextKey.vanilla("interacting_entity");
+    public static final ContextKey<Entity> TARGET_ENTITY = ContextKey.vanilla("target_entity");
     public static final ContextKey<Player> LAST_DAMAGE_PLAYER = ContextKey.vanilla("last_damage_player");
     public static final ContextKey<DamageSource> DAMAGE_SOURCE = ContextKey.vanilla("damage_source");
     public static final ContextKey<Entity> ATTACKING_ENTITY = ContextKey.vanilla("attacking_entity");

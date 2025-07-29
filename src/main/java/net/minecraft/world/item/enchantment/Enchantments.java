@@ -68,7 +68,6 @@ import net.minecraft.world.level.storage.loot.predicates.DamageSourceCondition;
 import net.minecraft.world.level.storage.loot.predicates.EnchantmentActiveCheck;
 import net.minecraft.world.level.storage.loot.predicates.InvertedLootItemCondition;
 import net.minecraft.world.level.storage.loot.predicates.LocationCheck;
-import net.minecraft.world.level.storage.loot.predicates.LootItemBlockStatePropertyCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemEntityPropertyCondition;
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
 import net.minecraft.world.level.storage.loot.predicates.MatchTool;
@@ -1056,8 +1055,11 @@ public class Enchantments {
                         LootItemEntityPropertyCondition.hasProperties(
                             LootContext.EntityTarget.THIS, EntityPredicate.Builder.entity().of(holderGetter5, EntityType.TRIDENT)
                         ),
-                        LocationCheck.checkLocation(LocationPredicate.Builder.location().setCanSeeSky(true)),
-                        LootItemBlockStatePropertyCondition.hasBlockStateProperties(Blocks.LIGHTNING_ROD)
+                        LocationCheck.checkLocation(
+                            LocationPredicate.Builder.location()
+                                .setCanSeeSky(true)
+                                .setBlock(net.minecraft.advancements.critereon.BlockPredicate.Builder.block().of(holderGetter4, BlockTags.LIGHTNING_RODS))
+                        )
                     )
                 )
         );

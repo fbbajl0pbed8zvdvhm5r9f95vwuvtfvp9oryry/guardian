@@ -1,7 +1,6 @@
 package net.minecraft.client.model;
 
-import com.google.common.collect.ImmutableList;
-import java.util.List;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.animation.KeyframeAnimation;
@@ -31,10 +30,6 @@ public class WardenModel extends EntityModel<WardenRenderState> {
     protected final ModelPart rightArm;
     protected final ModelPart rightLeg;
     protected final ModelPart rightRibcage;
-    private final List<ModelPart> tendrilsLayerModelParts;
-    private final List<ModelPart> heartLayerModelParts;
-    private final List<ModelPart> bioluminescentLayerModelParts;
-    private final List<ModelPart> pulsatingSpotsLayerModelParts;
     private final KeyframeAnimation attackAnimation;
     private final KeyframeAnimation sonicBoomAnimation;
     private final KeyframeAnimation diggingAnimation;
@@ -55,10 +50,6 @@ public class WardenModel extends EntityModel<WardenRenderState> {
         this.leftTendril = this.head.getChild("left_tendril");
         this.rightRibcage = this.body.getChild("right_ribcage");
         this.leftRibcage = this.body.getChild("left_ribcage");
-        this.tendrilsLayerModelParts = ImmutableList.of(this.leftTendril, this.rightTendril);
-        this.heartLayerModelParts = ImmutableList.of(this.body);
-        this.bioluminescentLayerModelParts = ImmutableList.of(this.head, this.leftArm, this.rightArm, this.leftLeg, this.rightLeg);
-        this.pulsatingSpotsLayerModelParts = ImmutableList.of(this.body, this.head, this.leftArm, this.rightArm, this.leftLeg, this.rightLeg);
         this.attackAnimation = WardenAnimation.WARDEN_ATTACK.bake(modelPart);
         this.sonicBoomAnimation = WardenAnimation.WARDEN_SONIC_BOOM.bake(modelPart);
         this.diggingAnimation = WardenAnimation.WARDEN_DIG.bake(modelPart);
@@ -104,6 +95,34 @@ public class WardenModel extends EntityModel<WardenRenderState> {
             "left_leg", CubeListBuilder.create().texOffs(76, 76).addBox(-2.9F, 0.0F, -3.0F, 6.0F, 13.0F, 6.0F), PartPose.offset(5.9F, -13.0F, 0.0F)
         );
         return LayerDefinition.create(meshDefinition, 128, 128);
+    }
+
+    public static LayerDefinition createTendrilsLayer() {
+        return createBodyLayer().apply(meshDefinition -> {
+            meshDefinition.getRoot().retainExactParts(Set.of("left_tendril", "right_tendril"));
+            return meshDefinition;
+        });
+    }
+
+    public static LayerDefinition createHeartLayer() {
+        return createBodyLayer().apply(meshDefinition -> {
+            meshDefinition.getRoot().retainExactParts(Set.of("body"));
+            return meshDefinition;
+        });
+    }
+
+    public static LayerDefinition createBioluminescentLayer() {
+        return createBodyLayer().apply(meshDefinition -> {
+            meshDefinition.getRoot().retainExactParts(Set.of("head", "left_arm", "right_arm", "left_leg", "right_leg"));
+            return meshDefinition;
+        });
+    }
+
+    public static LayerDefinition createPulsatingSpotsLayer() {
+        return createBodyLayer().apply(meshDefinition -> {
+            meshDefinition.getRoot().retainExactParts(Set.of("body", "head", "left_arm", "right_arm", "left_leg", "right_leg"));
+            return meshDefinition;
+        });
     }
 
     public void setupAnim(WardenRenderState wardenRenderState) {
@@ -169,22 +188,6 @@ public class WardenModel extends EntityModel<WardenRenderState> {
         float g = wardenRenderState.tendrilAnimation * (float)(Math.cos(f * 2.25) * Math.PI * 0.1F);
         this.leftTendril.xRot = g;
         this.rightTendril.xRot = -g;
-    }
-
-    public List<ModelPart> getTendrilsLayerModelParts(WardenRenderState wardenRenderState) {
-        return this.tendrilsLayerModelParts;
-    }
-
-    public List<ModelPart> getHeartLayerModelParts(WardenRenderState wardenRenderState) {
-        return this.heartLayerModelParts;
-    }
-
-    public List<ModelPart> getBioluminescentLayerModelParts(WardenRenderState wardenRenderState) {
-        return this.bioluminescentLayerModelParts;
-    }
-
-    public List<ModelPart> getPulsatingSpotsLayerModelParts(WardenRenderState wardenRenderState) {
-        return this.pulsatingSpotsLayerModelParts;
     }
 }
 

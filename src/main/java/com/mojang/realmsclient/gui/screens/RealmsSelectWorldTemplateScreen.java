@@ -18,7 +18,6 @@ import java.util.stream.Collectors;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -267,7 +266,6 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
         private static final Component PUBLISHER_LINK_TOOLTIP = Component.translatable("mco.template.info.tooltip");
         private static final Component TRAILER_LINK_TOOLTIP = Component.translatable("mco.template.trailer.tooltip");
         public final WorldTemplate template;
-        private long lastClickTime;
         @Nullable
         private ImageButton websiteButton;
         @Nullable
@@ -299,23 +297,22 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
         }
 
         @Override
-        public boolean mouseClicked(double d, double e, int i) {
+        public boolean mouseClicked(double d, double e, int i, boolean bl) {
             RealmsSelectWorldTemplateScreen.this.selectedTemplate = this.template;
             RealmsSelectWorldTemplateScreen.this.updateButtonStates();
-            if (Util.getMillis() - this.lastClickTime < 250L && this.isFocused()) {
+            if (bl && this.isFocused()) {
                 RealmsSelectWorldTemplateScreen.this.callback.accept(this.template);
             }
 
-            this.lastClickTime = Util.getMillis();
             if (this.websiteButton != null) {
-                this.websiteButton.mouseClicked(d, e, i);
+                this.websiteButton.mouseClicked(d, e, i, bl);
             }
 
             if (this.trailerButton != null) {
-                this.trailerButton.mouseClicked(d, e, i);
+                this.trailerButton.mouseClicked(d, e, i, bl);
             }
 
-            return super.mouseClicked(d, e, i);
+            return super.mouseClicked(d, e, i, bl);
         }
 
         @Override
@@ -389,12 +386,12 @@ public class RealmsSelectWorldTemplateScreen extends RealmsScreen {
         }
 
         @Override
-        public boolean mouseClicked(double d, double e, int i) {
+        public boolean mouseClicked(double d, double e, int i, boolean bl) {
             if (RealmsSelectWorldTemplateScreen.this.currentLink != null) {
                 ConfirmLinkScreen.confirmLinkNow(RealmsSelectWorldTemplateScreen.this, RealmsSelectWorldTemplateScreen.this.currentLink);
                 return true;
             } else {
-                return super.mouseClicked(d, e, i);
+                return super.mouseClicked(d, e, i, bl);
             }
         }
 

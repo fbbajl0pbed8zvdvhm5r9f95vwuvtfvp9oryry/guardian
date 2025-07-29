@@ -37,7 +37,7 @@ public class RenderBuffers {
             put((Object2ObjectLinkedOpenHashMap<RenderType, ByteBufferBuilder>)object2ObjectLinkedOpenHashMap, RenderType.waterMask());
         });
         this.bufferSource = MultiBufferSource.immediateWithBuffers(sequencedMap, new ByteBufferBuilder(786432));
-        this.outlineBufferSource = new OutlineBufferSource(this.bufferSource);
+        this.outlineBufferSource = new OutlineBufferSource();
         SequencedMap<RenderType, ByteBufferBuilder> sequencedMap2 = Util.make(
             new Object2ObjectLinkedOpenHashMap<>(),
             object2ObjectLinkedOpenHashMap -> ModelBakery.DESTROY_TYPES

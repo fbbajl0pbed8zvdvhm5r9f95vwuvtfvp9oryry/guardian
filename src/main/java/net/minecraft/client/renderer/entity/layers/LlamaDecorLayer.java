@@ -6,7 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.model.LlamaModel;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.LlamaRenderState;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
@@ -32,27 +32,37 @@ public class LlamaDecorLayer extends RenderLayer<LlamaRenderState, LlamaModel> {
         this.babyModel = new LlamaModel(entityModelSet.bakeLayer(ModelLayers.LLAMA_BABY_DECOR));
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, LlamaRenderState llamaRenderState, float f, float g) {
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, LlamaRenderState llamaRenderState, float f, float g) {
         ItemStack itemStack = llamaRenderState.bodyItem;
         Equippable equippable = itemStack.get(DataComponents.EQUIPPABLE);
         if (equippable != null && equippable.assetId().isPresent()) {
-            this.renderEquipment(poseStack, multiBufferSource, llamaRenderState, itemStack, equippable.assetId().get(), i);
+            this.renderEquipment(poseStack, submitNodeCollector, llamaRenderState, itemStack, equippable.assetId().get(), i);
         } else if (llamaRenderState.isTraderLlama) {
-            this.renderEquipment(poseStack, multiBufferSource, llamaRenderState, ItemStack.EMPTY, EquipmentAssets.TRADER_LLAMA, i);
+            this.renderEquipment(poseStack, submitNodeCollector, llamaRenderState, ItemStack.EMPTY, EquipmentAssets.TRADER_LLAMA, i);
         }
     }
 
     private void renderEquipment(
         PoseStack poseStack,
-        MultiBufferSource multiBufferSource,
+        SubmitNodeCollector submitNodeCollector,
         LlamaRenderState llamaRenderState,
         ItemStack itemStack,
         ResourceKey<EquipmentAsset> resourceKey,
         int i
     ) {
         LlamaModel llamaModel = llamaRenderState.isBaby ? this.babyModel : this.adultModel;
-        llamaModel.setupAnim(llamaRenderState);
-        this.equipmentRenderer.renderLayers(EquipmentClientInfo.LayerType.LLAMA_BODY, resourceKey, llamaModel, itemStack, poseStack, multiBufferSource, i);
+        this.equipmentRenderer
+            .renderLayers(
+                EquipmentClientInfo.LayerType.LLAMA_BODY,
+                resourceKey,
+                llamaModel,
+                llamaRenderState,
+                itemStack,
+                poseStack,
+                submitNodeCollector,
+                i,
+                llamaRenderState.outlineColor
+            );
     }
 }
 

@@ -82,7 +82,7 @@ public abstract class BasePressurePlateBlock extends Block {
 
     @Override
     protected void entityInside(BlockState blockState, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             int i = this.getSignalForState(blockState);
             if (i == 0) {
                 this.checkPressed(entity, level, blockPos, blockState, i);

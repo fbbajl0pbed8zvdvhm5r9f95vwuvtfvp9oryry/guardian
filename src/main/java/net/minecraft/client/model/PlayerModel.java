@@ -12,16 +12,17 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.ArmorModelSet;
 import net.minecraft.client.renderer.entity.state.PlayerRenderState;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.HumanoidArm;
 
 @Environment(EnvType.CLIENT)
 public class PlayerModel extends HumanoidModel<PlayerRenderState> {
-    private static final String LEFT_SLEEVE = "left_sleeve";
-    private static final String RIGHT_SLEEVE = "right_sleeve";
-    private static final String LEFT_PANTS = "left_pants";
-    private static final String RIGHT_PANTS = "right_pants";
+    protected static final String LEFT_SLEEVE = "left_sleeve";
+    protected static final String RIGHT_SLEEVE = "right_sleeve";
+    protected static final String LEFT_PANTS = "left_pants";
+    protected static final String RIGHT_PANTS = "right_pants";
     private final List<ModelPart> bodyParts;
     public final ModelPart leftSleeve;
     public final ModelPart rightSleeve;
@@ -104,6 +105,23 @@ public class PlayerModel extends HumanoidModel<PlayerRenderState> {
         return meshDefinition;
     }
 
+    public static ArmorModelSet<MeshDefinition> createArmorMeshSet(CubeDeformation cubeDeformation, CubeDeformation cubeDeformation2) {
+        return HumanoidModel.createArmorMeshSet(cubeDeformation, cubeDeformation2).map(meshDefinition -> {
+            PartDefinition partDefinition = meshDefinition.getRoot();
+            PartDefinition partDefinition2 = partDefinition.getChild("left_arm");
+            PartDefinition partDefinition3 = partDefinition.getChild("right_arm");
+            partDefinition2.addOrReplaceChild("left_sleeve", CubeListBuilder.create(), PartPose.ZERO);
+            partDefinition3.addOrReplaceChild("right_sleeve", CubeListBuilder.create(), PartPose.ZERO);
+            PartDefinition partDefinition4 = partDefinition.getChild("left_leg");
+            PartDefinition partDefinition5 = partDefinition.getChild("right_leg");
+            partDefinition4.addOrReplaceChild("left_pants", CubeListBuilder.create(), PartPose.ZERO);
+            partDefinition5.addOrReplaceChild("right_pants", CubeListBuilder.create(), PartPose.ZERO);
+            PartDefinition partDefinition6 = partDefinition.getChild("body");
+            partDefinition6.addOrReplaceChild("jacket", CubeListBuilder.create(), PartPose.ZERO);
+            return (MeshDefinition)meshDefinition;
+        });
+    }
+
     public void setupAnim(PlayerRenderState playerRenderState) {
         boolean bl = !playerRenderState.isSpectator;
         this.body.visible = bl;
@@ -130,8 +148,7 @@ public class PlayerModel extends HumanoidModel<PlayerRenderState> {
         this.jacket.visible = bl;
     }
 
-    @Override
-    public void translateToHand(HumanoidArm humanoidArm, PoseStack poseStack) {
+    public void translateToHand(PlayerRenderState playerRenderState, HumanoidArm humanoidArm, PoseStack poseStack) {
         this.root().translateAndRotate(poseStack);
         ModelPart modelPart = this.getArm(humanoidArm);
         if (this.slim) {

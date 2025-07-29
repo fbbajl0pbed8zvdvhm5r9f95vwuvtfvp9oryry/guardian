@@ -139,7 +139,7 @@ public class SculkShriekerBlock extends BaseEntityBlock implements SimpleWaterlo
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> blockEntityType) {
-        return !level.isClientSide
+        return !level.isClientSide()
             ? BaseEntityBlock.createTickerHelper(
                 blockEntityType,
                 BlockEntityType.SCULK_SHRIEKER,

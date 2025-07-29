@@ -137,7 +137,7 @@ public class Bogged extends AbstractSkeleton implements Shearable {
             serverLevel,
             BuiltInLootTables.BOGGED_SHEAR,
             itemStack,
-            (serverLevelx, itemStackx) -> this.spawnAtLocation(serverLevelx, itemStackx, (float)this.getBbHeight())
+            (serverLevelx, itemStackx) -> this.spawnAtLocation(serverLevelx, itemStackx, this.getBbHeight())
         );
     }
 

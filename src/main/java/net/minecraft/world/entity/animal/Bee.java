@@ -463,7 +463,7 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
     @Override
     public void aiStep() {
         super.aiStep();
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             if (this.stayOutOfHiveCountdown > 0) {
                 this.stayOutOfHiveCountdown--;
             }
@@ -577,7 +577,7 @@ public class Bee extends Animal implements NeutralMob, FlyingAnimal {
             MobEffectInstance mobEffectInstance = flowerBlock.getBeeInteractionEffect();
             if (mobEffectInstance != null) {
                 this.usePlayerItem(player, interactionHand, itemStack);
-                if (!this.level().isClientSide) {
+                if (!this.level().isClientSide()) {
                     this.addEffect(mobEffectInstance);
                 }
 

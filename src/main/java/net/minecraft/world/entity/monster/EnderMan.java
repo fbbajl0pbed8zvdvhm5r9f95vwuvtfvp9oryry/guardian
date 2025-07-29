@@ -177,7 +177,7 @@ public class EnderMan extends Monster implements NeutralMob {
 
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> entityDataAccessor) {
-        if (DATA_CREEPY.equals(entityDataAccessor) && this.hasBeenStaredAt() && this.level().isClientSide) {
+        if (DATA_CREEPY.equals(entityDataAccessor) && this.hasBeenStaredAt() && this.level().isClientSide()) {
             this.playStareSound();
         }
 
@@ -208,7 +208,7 @@ public class EnderMan extends Monster implements NeutralMob {
 
     @Override
     public void aiStep() {
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             for (int i = 0; i < 2; i++) {
                 this.level()
                     .addParticle(
@@ -224,7 +224,7 @@ public class EnderMan extends Monster implements NeutralMob {
         }
 
         this.jumping = false;
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.updatePersistentAnger((ServerLevel)this.level(), true);
         }
 

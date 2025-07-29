@@ -135,11 +135,6 @@ public class Slime extends Mob implements Enemy {
     }
 
     @Override
-    protected boolean shouldDespawnInPeaceful() {
-        return this.getSize() > 0;
-    }
-
-    @Override
     public void tick() {
         this.oSquish = this.squish;
         this.squish = this.squish + (this.targetSquish - this.squish) * 0.5F;
@@ -205,7 +200,7 @@ public class Slime extends Mob implements Enemy {
     @Override
     public void remove(Entity.RemovalReason removalReason) {
         int i = this.getSize();
-        if (!this.level().isClientSide && i > 1 && this.isDeadOrDying()) {
+        if (!this.level().isClientSide() && i > 1 && this.isDeadOrDying()) {
             float f = this.getDimensions(this.getPose()).width();
             float g = f / 2.0F;
             int j = i / 2;

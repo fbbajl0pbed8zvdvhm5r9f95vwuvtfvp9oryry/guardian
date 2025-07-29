@@ -49,7 +49,7 @@ public class DetectorRailBlock extends BaseRailBlock {
 
     @Override
     protected void entityInside(BlockState blockState, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             if (!blockState.getValue(POWERED)) {
                 this.checkPressed(level, blockPos, blockState);
             }
@@ -140,7 +140,7 @@ public class DetectorRailBlock extends BaseRailBlock {
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos) {
+    protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos, Direction direction) {
         if (blockState.getValue(POWERED)) {
             List<MinecartCommandBlock> list = this.getInteractingMinecartOfType(level, blockPos, MinecartCommandBlock.class, entity -> true);
             if (!list.isEmpty()) {

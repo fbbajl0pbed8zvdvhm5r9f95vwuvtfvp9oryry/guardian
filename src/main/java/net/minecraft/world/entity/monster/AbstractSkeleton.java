@@ -163,7 +163,7 @@ public abstract class AbstractSkeleton extends Monster implements RangedAttackMo
     }
 
     public void reassessWeaponGoal() {
-        if (this.level() != null && !this.level().isClientSide) {
+        if (this.level() != null && !this.level().isClientSide()) {
             this.goalSelector.removeGoal(this.meleeGoal);
             this.goalSelector.removeGoal(this.bowGoal);
             ItemStack itemStack = this.getItemInHand(ProjectileUtil.getWeaponHoldingHand(this, Items.BOW));
@@ -228,7 +228,7 @@ public abstract class AbstractSkeleton extends Monster implements RangedAttackMo
     @Override
     public void onEquipItem(EquipmentSlot equipmentSlot, ItemStack itemStack, ItemStack itemStack2) {
         super.onEquipItem(equipmentSlot, itemStack, itemStack2);
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.reassessWeaponGoal();
         }
     }

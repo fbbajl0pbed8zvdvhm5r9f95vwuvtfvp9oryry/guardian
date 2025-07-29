@@ -1,5 +1,6 @@
 package net.minecraft.client.model;
 
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.ModelPart;
@@ -11,10 +12,9 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
-import net.minecraft.world.level.block.entity.BellBlockEntity;
 
 @Environment(EnvType.CLIENT)
-public class BellModel extends Model {
+public class BellModel extends Model<BellModel.State> {
     private static final String BELL_BODY = "bell_body";
     private final ModelPart bellBody;
 
@@ -35,25 +35,36 @@ public class BellModel extends Model {
         return LayerDefinition.create(meshDefinition, 32, 32);
     }
 
-    public void setupAnim(BellBlockEntity bellBlockEntity, float f) {
-        float g = bellBlockEntity.ticks + f;
-        float h = 0.0F;
-        float i = 0.0F;
-        if (bellBlockEntity.shaking) {
-            float j = Mth.sin(g / (float) Math.PI) / (4.0F + g / 3.0F);
-            if (bellBlockEntity.clickDirection == Direction.NORTH) {
-                h = -j;
-            } else if (bellBlockEntity.clickDirection == Direction.SOUTH) {
-                h = j;
-            } else if (bellBlockEntity.clickDirection == Direction.EAST) {
-                i = -j;
-            } else if (bellBlockEntity.clickDirection == Direction.WEST) {
-                i = j;
+    public void setupAnim(BellModel.State state) {
+        super.setupAnim(state);
+        float f = 0.0F;
+        float g = 0.0F;
+        if (state.shakeDirection != null) {
+            float h = Mth.sin(state.ticks / (float) Math.PI) / (4.0F + state.ticks / 3.0F);
+            switch (state.shakeDirection) {
+                case NORTH:
+                    f = -h;
+                    break;
+                case SOUTH:
+                    f = h;
+                    break;
+                case EAST:
+                    g = -h;
+                    break;
+                case WEST:
+                    g = h;
             }
         }
 
-        this.bellBody.xRot = h;
-        this.bellBody.zRot = i;
+        this.bellBody.xRot = f;
+        this.bellBody.zRot = g;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class State {
+        public float ticks;
+        @Nullable
+        public Direction shakeDirection;
     }
 }
 

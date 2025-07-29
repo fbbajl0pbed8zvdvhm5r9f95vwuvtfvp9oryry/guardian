@@ -253,6 +253,17 @@ public abstract class RecipeProvider {
         this.slabBuilder(recipeCategory, itemLike, Ingredient.of(itemLike2)).unlockedBy(getHasName(itemLike2), this.has(itemLike2)).save(this.output);
     }
 
+    protected void shelf(ItemLike itemLike, ItemLike itemLike2) {
+        this.shaped(RecipeCategory.DECORATIONS, itemLike, 6)
+            .define('#', itemLike2)
+            .pattern("###")
+            .pattern("   ")
+            .pattern("###")
+            .group("shelf")
+            .unlockedBy(getHasName(itemLike2), this.has(itemLike2))
+            .save(this.output);
+    }
+
     protected RecipeBuilder slabBuilder(RecipeCategory recipeCategory, ItemLike itemLike, Ingredient ingredient) {
         return this.shaped(recipeCategory, itemLike, 6).define('#', ingredient).pattern("###");
     }

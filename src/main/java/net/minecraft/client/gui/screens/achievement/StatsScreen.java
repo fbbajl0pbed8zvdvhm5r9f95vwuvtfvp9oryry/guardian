@@ -291,14 +291,14 @@ public class StatsScreen extends Screen {
         }
 
         @Override
-        public boolean mouseClicked(double d, double e, int i) {
-            boolean bl = super.mouseClicked(d, e, i);
-            return !bl
+        public boolean mouseClicked(double d, double e, int i, boolean bl) {
+            boolean bl2 = super.mouseClicked(d, e, i, bl);
+            return !bl2
                     && this.clickedHeader(
                         (int)(d - (this.getX() + this.width / 2.0 - this.getRowWidth() / 2.0)), (int)(e - this.getY()) + (int)this.scrollAmount() - 4
                     )
                 ? true
-                : bl;
+                : bl2;
         }
 
         protected boolean clickedHeader(int i, int j) {

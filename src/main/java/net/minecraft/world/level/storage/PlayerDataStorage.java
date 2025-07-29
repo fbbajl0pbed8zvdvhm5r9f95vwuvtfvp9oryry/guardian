@@ -14,6 +14,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.server.players.NameAndId;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.entity.player.Player;
@@ -47,44 +48,42 @@ public class PlayerDataStorage {
         }
     }
 
-    private void backup(Player player, String string) {
+    private void backup(NameAndId nameAndId, String string) {
         Path path = this.playerDir.toPath();
-        Path path2 = path.resolve(player.getStringUUID() + string);
-        Path path3 = path.resolve(player.getStringUUID() + "_corrupted_" + LocalDateTime.now().format(FORMATTER) + string);
+        String string2 = nameAndId.id().toString();
+        Path path2 = path.resolve(string2 + string);
+        Path path3 = path.resolve(string2 + "_corrupted_" + LocalDateTime.now().format(FORMATTER) + string);
         if (Files.isRegularFile(path2)) {
             try {
                 Files.copy(path2, path3, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.COPY_ATTRIBUTES);
             } catch (Exception exception) {
-                LOGGER.warn("Failed to copy the player.dat file for {}", player.getName().getString(), exception);
+                LOGGER.warn("Failed to copy the player.dat file for {}", nameAndId.name(), exception);
             }
         }
     }
 
-    private Optional<CompoundTag> load(Player player, String string) {
-        File file = new File(this.playerDir, player.getStringUUID() + string);
+    private Optional<CompoundTag> load(NameAndId nameAndId, String string) {
+        File file = new File(this.playerDir, nameAndId.id().toString() + string);
         if (file.exists() && file.isFile()) {
             try {
                 return Optional.of(NbtIo.readCompressed(file.toPath(), NbtAccounter.unlimitedHeap()));
             } catch (Exception exception) {
-                LOGGER.warn("Failed to load player data for {}", player.getName().getString());
+                LOGGER.warn("Failed to load player data for {}", nameAndId.name());
             }
         }
 
         return Optional.empty();
     }
 
-    public Optional<ValueInput> load(Player player, ProblemReporter problemReporter) {
-        Optional<CompoundTag> optional = this.load(player, ".dat");
+    public Optional<CompoundTag> load(NameAndId nameAndId) {
+        Optional<CompoundTag> optional = this.load(nameAndId, ".dat");
         if (optional.isEmpty()) {
-            this.backup(player, ".dat");
+            this.backup(nameAndId, ".dat");
         }
 
-        return optional.or(() -> this.load(player, ".dat_old")).map(compoundTag -> {
+        return optional.or(() -> this.load(nameAndId, ".dat_old")).map(compoundTag -> {
             int i = NbtUtils.getDataVersion(compoundTag, -1);
-            compoundTag = DataFixTypes.PLAYER.updateToCurrentVersion(this.fixerUpper, compoundTag, i);
-            ValueInput valueInput = TagValueInput.create(problemReporter, player.registryAccess(), compoundTag);
-            player.load(valueInput);
-            return valueInput;
+            return DataFixTypes.PLAYER.updateToCurrentVersion(this.fixerUpper, compoundTag, i);
         });
     }
 }

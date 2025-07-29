@@ -2,7 +2,6 @@ package net.minecraft.world.level.block.entity;
 
 import com.mojang.logging.LogUtils;
 import java.util.Objects;
-import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponentGetter;
@@ -22,7 +21,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.slf4j.Logger;
 
-public class ChiseledBookShelfBlockEntity extends BlockEntity implements Container {
+public class ChiseledBookShelfBlockEntity extends BlockEntity implements ListBackedContainer {
     public static final int MAX_BOOKS_IN_STORAGE = 6;
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int DEFAULT_LAST_INTERACTED_SLOT = -1;
@@ -66,34 +65,20 @@ public class ChiseledBookShelfBlockEntity extends BlockEntity implements Contain
         valueOutput.putInt("last_interacted_slot", this.lastInteractedSlot);
     }
 
-    public int count() {
-        return (int)this.items.stream().filter(Predicate.not(ItemStack::isEmpty)).count();
+    @Override
+    public int getMaxStackSize() {
+        return 1;
     }
 
     @Override
-    public void clearContent() {
-        this.items.clear();
-    }
-
-    @Override
-    public int getContainerSize() {
-        return 6;
-    }
-
-    @Override
-    public boolean isEmpty() {
-        return this.items.stream().allMatch(ItemStack::isEmpty);
-    }
-
-    @Override
-    public ItemStack getItem(int i) {
-        return this.items.get(i);
+    public boolean acceptsItemType(ItemStack itemStack) {
+        return itemStack.is(ItemTags.BOOKSHELF_BOOKS);
     }
 
     @Override
     public ItemStack removeItem(int i, int j) {
-        ItemStack itemStack = Objects.requireNonNullElse(this.items.get(i), ItemStack.EMPTY);
-        this.items.set(i, ItemStack.EMPTY);
+        ItemStack itemStack = Objects.requireNonNullElse(this.getItems().get(i), ItemStack.EMPTY);
+        this.getItems().set(i, ItemStack.EMPTY);
         if (!itemStack.isEmpty()) {
             this.updateState(i);
         }
@@ -102,43 +87,23 @@ public class ChiseledBookShelfBlockEntity extends BlockEntity implements Contain
     }
 
     @Override
-    public ItemStack removeItemNoUpdate(int i) {
-        return this.removeItem(i, 1);
-    }
-
-    @Override
     public void setItem(int i, ItemStack itemStack) {
-        if (itemStack.is(ItemTags.BOOKSHELF_BOOKS)) {
-            this.items.set(i, itemStack);
+        if (this.acceptsItemType(itemStack)) {
+            this.getItems().set(i, itemStack);
             this.updateState(i);
         } else if (itemStack.isEmpty()) {
-            this.removeItem(i, 1);
+            this.removeItem(i, this.getMaxStackSize());
         }
     }
 
     @Override
-    public boolean canTakeItem(Container container, int i, ItemStack itemStack) {
-        return container.hasAnyMatching(
-            itemStack2 -> itemStack2.isEmpty()
-                ? true
-                : ItemStack.isSameItemSameComponents(itemStack, itemStack2)
-                    && itemStack2.getCount() + itemStack.getCount() <= container.getMaxStackSize(itemStack2)
-        );
-    }
-
-    @Override
-    public int getMaxStackSize() {
-        return 1;
+    public NonNullList<ItemStack> getItems() {
+        return this.items;
     }
 
     @Override
     public boolean stillValid(Player player) {
         return Container.stillValidBlockEntity(this, player);
-    }
-
-    @Override
-    public boolean canPlaceItem(int i, ItemStack itemStack) {
-        return itemStack.is(ItemTags.BOOKSHELF_BOOKS) && this.getItem(i).isEmpty() && itemStack.getCount() == this.getMaxStackSize();
     }
 
     public int getLastInteractedSlot() {

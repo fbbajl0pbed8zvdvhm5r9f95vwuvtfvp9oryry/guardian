@@ -2,13 +2,16 @@ package net.minecraft.server.packs.repository;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.packs.metadata.pack.PackFormat;
 import net.minecraft.util.InclusiveRange;
 
 public enum PackCompatibility {
     TOO_OLD("old"),
     TOO_NEW("new"),
+    UNKNOWN("unknown"),
     COMPATIBLE("compatible");
 
+    public static final int UNKNOWN_VERSION = Integer.MAX_VALUE;
     private final Component description;
     private final Component confirmation;
 
@@ -21,11 +24,13 @@ public enum PackCompatibility {
         return this == COMPATIBLE;
     }
 
-    public static PackCompatibility forVersion(InclusiveRange<Integer> inclusiveRange, int i) {
-        if (inclusiveRange.maxInclusive() < i) {
+    public static PackCompatibility forVersion(InclusiveRange<PackFormat> inclusiveRange, PackFormat packFormat) {
+        if (inclusiveRange.minInclusive().major() == Integer.MAX_VALUE) {
+            return UNKNOWN;
+        } else if (inclusiveRange.maxInclusive().compareTo(packFormat) < 0) {
             return TOO_OLD;
         } else {
-            return i < inclusiveRange.minInclusive() ? TOO_NEW : COMPATIBLE;
+            return packFormat.compareTo(inclusiveRange.minInclusive()) < 0 ? TOO_NEW : COMPATIBLE;
         }
     }
 

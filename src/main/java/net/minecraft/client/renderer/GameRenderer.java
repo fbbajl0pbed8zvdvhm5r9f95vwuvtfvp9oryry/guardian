@@ -32,6 +32,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.client.gui.render.GuiRenderer;
 import net.minecraft.client.gui.render.pip.GuiBannerResultRenderer;
 import net.minecraft.client.gui.render.pip.GuiBookModelRenderer;
@@ -43,8 +44,11 @@ import net.minecraft.client.gui.render.state.GuiRenderState;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.fog.FogRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.AtlasManager;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -121,6 +125,9 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
     private final FogRenderer fogRenderer = new FogRenderer();
     private final GuiRenderer guiRenderer;
     private final GuiRenderState guiRenderState;
+    private final LevelRenderState levelRenderState = new LevelRenderState();
+    private final SubmitNodeStorage submitNodeStorage;
+    private final FeatureRenderDispatcher featureRenderDispatcher;
     @Nullable
     private ResourceLocation postEffectId;
     private boolean effectActive;
@@ -130,26 +137,31 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
     private final PerspectiveProjectionMatrixBuffer levelProjectionMatrixBuffer = new PerspectiveProjectionMatrixBuffer("level");
     private final CachedPerspectiveProjectionMatrixBuffer hud3dProjectionMatrixBuffer = new CachedPerspectiveProjectionMatrixBuffer("3d hud", 0.05F, 100.0F);
 
-    public GameRenderer(Minecraft minecraft, ItemInHandRenderer itemInHandRenderer, RenderBuffers renderBuffers) {
+    public GameRenderer(Minecraft minecraft, ItemInHandRenderer itemInHandRenderer, RenderBuffers renderBuffers, BlockRenderDispatcher blockRenderDispatcher) {
         this.minecraft = minecraft;
         this.itemInHandRenderer = itemInHandRenderer;
         this.lightTexture = new LightTexture(this, minecraft);
         this.renderBuffers = renderBuffers;
         this.guiRenderState = new GuiRenderState();
         MultiBufferSource.BufferSource bufferSource = renderBuffers.bufferSource();
+        AtlasManager atlasManager = minecraft.getAtlasManager();
+        this.submitNodeStorage = new SubmitNodeStorage();
+        this.featureRenderDispatcher = new FeatureRenderDispatcher(
+            this.submitNodeStorage, blockRenderDispatcher, bufferSource, atlasManager, renderBuffers.outlineBufferSource(), minecraft.font
+        );
         this.guiRenderer = new GuiRenderer(
             this.guiRenderState,
             bufferSource,
             List.of(
-                new GuiEntityRenderer(bufferSource, minecraft.getEntityRenderDispatcher()),
+                new GuiEntityRenderer(bufferSource, minecraft.getEntityRenderDispatcher(), this.featureRenderDispatcher),
                 new GuiSkinRenderer(bufferSource),
                 new GuiBookModelRenderer(bufferSource),
-                new GuiBannerResultRenderer(bufferSource),
-                new GuiSignRenderer(bufferSource),
+                new GuiBannerResultRenderer(bufferSource, atlasManager),
+                new GuiSignRenderer(bufferSource, atlasManager),
                 new GuiProfilerChartRenderer(bufferSource)
             )
         );
-        this.screenEffectRenderer = new ScreenEffectRenderer(minecraft, bufferSource);
+        this.screenEffectRenderer = new ScreenEffectRenderer(minecraft, atlasManager, bufferSource);
     }
 
     @Override
@@ -164,6 +176,18 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
         this.lighting.close();
         this.cubeMap.close();
         this.fogRenderer.close();
+    }
+
+    public SubmitNodeStorage getSubmitNodeStorage() {
+        return this.submitNodeStorage;
+    }
+
+    public FeatureRenderDispatcher getFeatureRenderDispatcher() {
+        return this.featureRenderDispatcher;
+    }
+
+    public LevelRenderState getLevelRenderState() {
+        return this.levelRenderState;
     }
 
     public void setRenderBlockOutline(boolean bl) {
@@ -505,7 +529,7 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
                 }
             } else if (bl2 && this.minecraft.screen != null) {
                 try {
-                    this.minecraft.screen.renderWithTooltip(guiGraphics, i, j, deltaTracker.getGameTimeDeltaTicks());
+                    this.minecraft.screen.renderWithTooltipAndSubtitles(guiGraphics, i, j, deltaTracker.getGameTimeDeltaTicks());
                 } catch (Throwable throwable2) {
                     CrashReport crashReport2 = CrashReport.forThrowable(throwable2, "Rendering screen");
                     CrashReportCategory crashReportCategory2 = crashReport2.addCategory("Screen render details");
@@ -536,8 +560,11 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
                 }
             }
 
+            this.minecraft.gui.renderDebugOverlay(guiGraphics);
+            this.minecraft.gui.renderDeferredSubtitles();
             this.guiRenderer.render(this.fogRenderer.getBuffer(FogRenderer.FogMode.NONE));
             this.guiRenderer.incrementFrameNumber();
+            this.submitNodeStorage.endFrame();
             this.resourcePool.endFrame();
         }
     }
@@ -687,7 +714,7 @@ public class GameRenderer implements TrackedWaypoint.Projector, AutoCloseable {
         bufferSource.endBatch();
         profilerFiller.pop();
         RenderSystem.setShaderFog(this.fogRenderer.getBuffer(FogRenderer.FogMode.NONE));
-        if (this.minecraft.gui.shouldRenderDebugCrosshair()) {
+        if (this.minecraft.debugEntries.isCurrentlyEnabled(DebugScreenEntries.THREE_DIMENSIONAL_CROSSHAIR)) {
             this.minecraft.getDebugOverlay().render3dCrosshair(camera);
         }
     }

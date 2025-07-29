@@ -2,7 +2,6 @@ package net.minecraft.client.gui.screens.options;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
@@ -11,6 +10,7 @@ import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.navigation.CommonInputs;
+import net.minecraft.client.gui.screens.AccessibilityOnboardingScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.language.LanguageInfo;
 import net.minecraft.client.resources.language.LanguageManager;
@@ -68,6 +68,11 @@ public class LanguageSelectScreen extends OptionsSubScreen {
         this.minecraft.setScreen(this.lastScreen);
     }
 
+    @Override
+    protected boolean panoramaShouldSpin() {
+        return !(this.lastScreen instanceof AccessibilityOnboardingScreen);
+    }
+
     @Environment(EnvType.CLIENT)
     class LanguageSelectionList extends ObjectSelectionList<LanguageSelectScreen.LanguageSelectionList.Entry> {
         public LanguageSelectionList(final Minecraft minecraft) {
@@ -94,7 +99,6 @@ public class LanguageSelectScreen extends OptionsSubScreen {
         public class Entry extends ObjectSelectionList.Entry<LanguageSelectScreen.LanguageSelectionList.Entry> {
             final String code;
             private final Component language;
-            private long lastClickTime;
 
             public Entry(final String string, final LanguageInfo languageInfo) {
                 this.code = string;
@@ -118,14 +122,13 @@ public class LanguageSelectScreen extends OptionsSubScreen {
             }
 
             @Override
-            public boolean mouseClicked(double d, double e, int i) {
+            public boolean mouseClicked(double d, double e, int i, boolean bl) {
                 this.select();
-                if (Util.getMillis() - this.lastClickTime < 250L) {
+                if (bl) {
                     LanguageSelectScreen.this.onDone();
                 }
 
-                this.lastClickTime = Util.getMillis();
-                return super.mouseClicked(d, e, i);
+                return super.mouseClicked(d, e, i, bl);
             }
 
             private void select() {

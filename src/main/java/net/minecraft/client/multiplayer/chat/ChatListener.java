@@ -35,12 +35,21 @@ public class ChatListener {
     }
 
     public void tick() {
-        if (this.messageDelay != 0L) {
-            if (Util.getMillis() >= this.previousMessageTime + this.messageDelay) {
-                ChatListener.Message message = this.delayedMessageQueue.poll();
-
-                while (message != null && !message.accept()) {
-                    message = this.delayedMessageQueue.poll();
+        if (this.minecraft.isPaused()) {
+            if (this.messageDelay > 0L) {
+                this.previousMessageTime += 50L;
+            }
+        } else {
+            if (this.messageDelay == 0L) {
+                if (!this.delayedMessageQueue.isEmpty()) {
+                    this.flushQueue();
+                }
+            } else {
+                ChatListener.Message message;
+                if (Util.getMillis() >= this.previousMessageTime + this.messageDelay) {
+                    do {
+                        message = this.delayedMessageQueue.poll();
+                    } while (message != null && !message.accept());
                 }
             }
         }
@@ -48,9 +57,8 @@ public class ChatListener {
 
     public void setMessageDelay(double d) {
         long l = (long)(d * 1000.0);
-        if (l == 0L && this.messageDelay > 0L) {
-            this.delayedMessageQueue.forEach(ChatListener.Message::accept);
-            this.delayedMessageQueue.clear();
+        if (l == 0L && this.messageDelay > 0L && !this.minecraft.isPaused()) {
+            this.flushQueue();
         }
 
         this.messageDelay = l;
@@ -64,9 +72,10 @@ public class ChatListener {
         return this.delayedMessageQueue.size();
     }
 
-    public void clearQueue() {
+    public void flushQueue() {
         this.delayedMessageQueue.forEach(ChatListener.Message::accept);
         this.delayedMessageQueue.clear();
+        this.previousMessageTime = 0L;
     }
 
     public boolean removeFromDelayedMessageQueue(MessageSignature messageSignature) {

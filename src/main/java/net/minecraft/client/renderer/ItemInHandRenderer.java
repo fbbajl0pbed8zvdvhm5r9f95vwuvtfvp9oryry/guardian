@@ -243,7 +243,7 @@ public class ItemInHandRenderer {
         if (mapItemSavedData != null) {
             MapRenderer mapRenderer = this.minecraft.getMapRenderer();
             mapRenderer.extractRenderState(mapId, mapItemSavedData, this.mapRenderState);
-            mapRenderer.render(this.mapRenderState, poseStack, multiBufferSource, false, i);
+            mapRenderer.render(this.mapRenderState, poseStack, this.minecraft.gameRenderer.getSubmitNodeStorage(), false, i);
         }
     }
 
@@ -355,6 +355,7 @@ public class ItemInHandRenderer {
             this.renderArmWithItem(localPlayer, f, h, InteractionHand.OFF_HAND, n, this.offHandItem, o, poseStack, bufferSource, i);
         }
 
+        this.minecraft.gameRenderer.getFeatureRenderDispatcher().renderAllFeatures();
         bufferSource.endBatch();
     }
 

@@ -201,7 +201,7 @@ public abstract class AbstractArrow extends Projectile {
                 this.applyEffectsFromBlocks();
             }
 
-            if (!this.level().isClientSide) {
+            if (!this.level().isClientSide()) {
                 this.setSharedFlagOnFire(this.getRemainingFireTicks() > 0);
             }
         } else {
@@ -432,7 +432,7 @@ public abstract class AbstractArrow extends Projectile {
             }
 
             if (entity instanceof LivingEntity livingEntity2) {
-                if (!this.level().isClientSide && this.getPierceLevel() <= 0) {
+                if (!this.level().isClientSide() && this.getPierceLevel() <= 0) {
                     livingEntity2.setArrowCount(livingEntity2.getArrowCount() + 1);
                 }
 
@@ -450,7 +450,7 @@ public abstract class AbstractArrow extends Projectile {
                     this.piercedAndKilledEntities.add(livingEntity2);
                 }
 
-                if (!this.level().isClientSide && entity2 instanceof ServerPlayer serverPlayer2) {
+                if (!this.level().isClientSide() && entity2 instanceof ServerPlayer serverPlayer2) {
                     if (this.piercedAndKilledEntities != null) {
                         CriteriaTriggers.KILLED_BY_ARROW.trigger(serverPlayer2, this.piercedAndKilledEntities, this.firedFromWeapon);
                     } else if (!entity.isAlive()) {
@@ -469,7 +469,7 @@ public abstract class AbstractArrow extends Projectile {
             this.setDeltaMovement(this.getDeltaMovement().scale(0.2));
             if (this.level() instanceof ServerLevel serverLevel3 && this.getDeltaMovement().lengthSqr() < 1.0E-7) {
                 if (this.pickup == AbstractArrow.Pickup.ALLOWED) {
-                    this.spawnAtLocation(serverLevel3, this.getPickupItem(), (float)0.1F);
+                    this.spawnAtLocation(serverLevel3, this.getPickupItem(), 0.1F);
                 }
 
                 this.discard();
@@ -602,7 +602,7 @@ public abstract class AbstractArrow extends Projectile {
 
     @Override
     public void playerTouch(Player player) {
-        if (!this.level().isClientSide && (this.isInGround() || this.isNoPhysics()) && this.shakeTime <= 0) {
+        if (!this.level().isClientSide() && (this.isInGround() || this.isNoPhysics()) && this.shakeTime <= 0) {
             if (this.tryPickup(player)) {
                 player.take(this, 1);
                 this.discard();
@@ -690,7 +690,7 @@ public abstract class AbstractArrow extends Projectile {
     }
 
     public boolean isNoPhysics() {
-        return !this.level().isClientSide ? this.noPhysics : (this.entityData.get(ID_FLAGS) & 2) != 0;
+        return !this.level().isClientSide() ? this.noPhysics : (this.entityData.get(ID_FLAGS) & 2) != 0;
     }
 
     @Override

@@ -10,6 +10,7 @@ import com.mojang.datafixers.util.Either;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DynamicOps;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.net.InetSocketAddress;
 import java.util.Collection;
@@ -19,6 +20,7 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -104,7 +106,6 @@ import net.minecraft.stats.Stats;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.HashOps;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
 import net.minecraft.util.Unit;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -125,7 +126,6 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.NeutralMob;
-import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.PositionMoveRotation;
 import net.minecraft.world.entity.Relative;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -185,6 +185,7 @@ import net.minecraft.world.level.storage.LevelData;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.ScoreAccess;
@@ -361,10 +362,11 @@ public class ServerPlayer extends Player {
 
     public ServerPlayer(MinecraftServer minecraftServer, ServerLevel serverLevel, GameProfile gameProfile, ClientInformation clientInformation) {
         super(serverLevel, gameProfile);
+        this.server = minecraftServer;
         this.textFilter = minecraftServer.createTextFilterForPlayer(this);
         this.gameMode = minecraftServer.createGameModeForPlayer(this);
+        this.gameMode.setGameModeForPlayer(this.calculateGameModeForNewPlayer(null), null);
         this.recipeBook = new ServerRecipeBook((resourceKey, consumer) -> minecraftServer.getRecipeManager().listDisplaysForRecipe(resourceKey, consumer));
-        this.server = minecraftServer;
         this.stats = minecraftServer.getPlayerList().getPlayerStats(this);
         this.advancements = minecraftServer.getPlayerList().getPlayerAdvancements(this);
         this.updateOptions(clientInformation);
@@ -373,70 +375,9 @@ public class ServerPlayer extends Player {
 
     @Override
     public BlockPos adjustSpawnLocation(ServerLevel serverLevel, BlockPos blockPos) {
-        AABB aABB = this.getDimensions(Pose.STANDING).makeBoundingBox(Vec3.ZERO);
-        BlockPos blockPos2 = blockPos;
-        if (serverLevel.dimensionType().hasSkyLight() && serverLevel.getServer().getWorldData().getGameType() != GameType.ADVENTURE) {
-            int i = Math.max(0, this.server.getSpawnRadius(serverLevel));
-            int j = Mth.floor(serverLevel.getWorldBorder().getDistanceToBorder(blockPos.getX(), blockPos.getZ()));
-            if (j < i) {
-                i = j;
-            }
-
-            if (j <= 1) {
-                i = 1;
-            }
-
-            long l = i * 2 + 1;
-            long m = l * l;
-            int k = m > 2147483647L ? Integer.MAX_VALUE : (int)m;
-            int n = this.getCoprime(k);
-            int o = RandomSource.create().nextInt(k);
-
-            for (int p = 0; p < k; p++) {
-                int q = (o + n * p) % k;
-                int r = q % (i * 2 + 1);
-                int s = q / (i * 2 + 1);
-                int t = blockPos.getX() + r - i;
-                int u = blockPos.getZ() + s - i;
-
-                try {
-                    blockPos2 = PlayerRespawnLogic.getOverworldRespawnPos(serverLevel, t, u);
-                    if (blockPos2 != null && this.noCollisionNoLiquid(serverLevel, aABB.move(blockPos2.getBottomCenter()))) {
-                        return blockPos2;
-                    }
-                } catch (Exception exception) {
-                    int v = p;
-                    int w = i;
-                    CrashReport crashReport = CrashReport.forThrowable(exception, "Searching for spawn");
-                    CrashReportCategory crashReportCategory = crashReport.addCategory("Spawn Lookup");
-                    crashReportCategory.setDetail("Origin", blockPos::toString);
-                    crashReportCategory.setDetail("Radius", () -> Integer.toString(w));
-                    crashReportCategory.setDetail("Candidate", () -> "[" + t + "," + u + "]");
-                    crashReportCategory.setDetail("Progress", () -> v + " out of " + k);
-                    throw new ReportedException(crashReport);
-                }
-            }
-
-            blockPos2 = blockPos;
-        }
-
-        while (!this.noCollisionNoLiquid(serverLevel, aABB.move(blockPos2.getBottomCenter())) && blockPos2.getY() < serverLevel.getMaxY()) {
-            blockPos2 = blockPos2.above();
-        }
-
-        while (this.noCollisionNoLiquid(serverLevel, aABB.move(blockPos2.below().getBottomCenter())) && blockPos2.getY() > serverLevel.getMinY() + 1) {
-            blockPos2 = blockPos2.below();
-        }
-
-        return blockPos2;
-    }
-
-    private boolean noCollisionNoLiquid(ServerLevel serverLevel, AABB aABB) {
-        return serverLevel.noCollision(this, aABB, true);
-    }
-
-    private int getCoprime(int i) {
-        return i <= 16 ? i - 1 : 17;
+        CompletableFuture<Vec3> completableFuture = PlayerSpawnFinder.findSpawn(serverLevel, blockPos);
+        this.server.managedBlock(completableFuture::isDone);
+        return BlockPos.containing(completableFuture.join());
     }
 
     @Override
@@ -454,6 +395,10 @@ public class ServerPlayer extends Player {
         this.respawnConfig = valueInput.read("respawn", ServerPlayer.RespawnConfig.CODEC).orElse(null);
         this.spawnExtraParticlesOnFall = valueInput.getBooleanOr("spawn_extra_particles_on_fall", false);
         this.raidOmenPosition = valueInput.read("raid_omen_position", BlockPos.CODEC).orElse(null);
+        this.gameMode
+            .setGameModeForPlayer(
+                this.calculateGameModeForNewPlayer(readPlayerMode(valueInput, "playerGameType")), readPlayerMode(valueInput, "previousPlayerGameType")
+            );
     }
 
     @Override
@@ -492,11 +437,11 @@ public class ServerPlayer extends Player {
             if (entity != null) {
                 UUID uUID = optional.get().read("Attach", UUIDUtil.CODEC).orElse(null);
                 if (entity.getUUID().equals(uUID)) {
-                    this.startRiding(entity, true);
+                    this.startRiding(entity, true, false);
                 } else {
                     for (Entity entity2 : entity.getIndirectPassengers()) {
                         if (entity2.getUUID().equals(uUID)) {
-                            this.startRiding(entity2, true);
+                            this.startRiding(entity2, true, false);
                             break;
                         }
                     }
@@ -1773,7 +1718,7 @@ public class ServerPlayer extends Player {
 
     @Override
     public int getPermissionLevel() {
-        return this.server.getProfilePermissions(this.getGameProfile());
+        return this.server.getProfilePermissions(this.nameAndId());
     }
 
     public void resetLastActionTime() {
@@ -1933,8 +1878,8 @@ public class ServerPlayer extends Player {
     }
 
     @Nullable
-    private static GameType readPlayerMode(@Nullable ValueInput valueInput, String string) {
-        return valueInput != null ? valueInput.read(string, GameType.LEGACY_ID_CODEC).orElse(null) : null;
+    private static GameType readPlayerMode(ValueInput valueInput, String string) {
+        return valueInput.read(string, GameType.LEGACY_ID_CODEC).orElse(null);
     }
 
     private GameType calculateGameModeForNewPlayer(@Nullable GameType gameType) {
@@ -1944,13 +1889,6 @@ public class ServerPlayer extends Player {
         } else {
             return gameType != null ? gameType : this.server.getDefaultGameType();
         }
-    }
-
-    public void loadGameTypes(@Nullable ValueInput valueInput) {
-        this.gameMode
-            .setGameModeForPlayer(
-                this.calculateGameModeForNewPlayer(readPlayerMode(valueInput, "playerGameType")), readPlayerMode(valueInput, "previousPlayerGameType")
-            );
     }
 
     private void storeGameTypes(ValueOutput valueOutput) {
@@ -2031,8 +1969,8 @@ public class ServerPlayer extends Player {
     }
 
     @Override
-    public boolean startRiding(Entity entity, boolean bl) {
-        if (super.startRiding(entity, bl)) {
+    public boolean startRiding(Entity entity, boolean bl, boolean bl2) {
+        if (super.startRiding(entity, bl, bl2)) {
             entity.positionRider(this);
             this.connection.teleport(new PositionMoveRotation(this.position(), Vec3.ZERO, 0.0F, 0.0F), Relative.ROTATION);
             if (entity instanceof LivingEntity livingEntity) {
@@ -2181,6 +2119,18 @@ public class ServerPlayer extends Player {
             Vec3 vec32 = Vec3.atBottomCenterOf(blockPos).subtract(vec3).normalize();
             return (float)Mth.wrapDegrees(Mth.atan2(vec32.z, vec32.x) * 180.0F / (float)Math.PI - 90.0);
         }
+    }
+
+    public record SavedPosition(Optional<ResourceKey<Level>> dimension, Optional<Vec3> position, Optional<Vec2> rotation) {
+        public static final MapCodec<ServerPlayer.SavedPosition> MAP_CODEC = RecordCodecBuilder.mapCodec(
+            instance -> instance.group(
+                    Level.RESOURCE_KEY_CODEC.optionalFieldOf("Dimension").forGetter(ServerPlayer.SavedPosition::dimension),
+                    Vec3.CODEC.optionalFieldOf("Pos").forGetter(ServerPlayer.SavedPosition::position),
+                    Vec2.CODEC.optionalFieldOf("Rotation").forGetter(ServerPlayer.SavedPosition::rotation)
+                )
+                .apply(instance, ServerPlayer.SavedPosition::new)
+        );
+        public static final ServerPlayer.SavedPosition EMPTY = new ServerPlayer.SavedPosition(Optional.empty(), Optional.empty(), Optional.empty());
     }
 }
 

@@ -48,11 +48,11 @@ public class BlockAgeProcessor extends StructureProcessor {
         if (blockState.is(Blocks.STONE_BRICKS) || blockState.is(Blocks.STONE) || blockState.is(Blocks.CHISELED_STONE_BRICKS)) {
             blockState2 = this.maybeReplaceFullStoneBlock(randomSource);
         } else if (blockState.is(BlockTags.STAIRS)) {
-            blockState2 = this.maybeReplaceStairs(randomSource, structureBlockInfo2.state());
+            blockState2 = this.maybeReplaceStairs(blockState, randomSource);
         } else if (blockState.is(BlockTags.SLABS)) {
-            blockState2 = this.maybeReplaceSlab(randomSource);
+            blockState2 = this.maybeReplaceSlab(blockState, randomSource);
         } else if (blockState.is(BlockTags.WALLS)) {
-            blockState2 = this.maybeReplaceWall(randomSource);
+            blockState2 = this.maybeReplaceWall(blockState, randomSource);
         } else if (blockState.is(Blocks.OBSIDIAN)) {
             blockState2 = this.maybeReplaceObsidian(randomSource);
         }
@@ -76,28 +76,25 @@ public class BlockAgeProcessor extends StructureProcessor {
     }
 
     @Nullable
-    private BlockState maybeReplaceStairs(RandomSource randomSource, BlockState blockState) {
-        Direction direction = blockState.getValue(StairBlock.FACING);
-        Half half = blockState.getValue(StairBlock.HALF);
+    private BlockState maybeReplaceStairs(BlockState blockState, RandomSource randomSource) {
         if (randomSource.nextFloat() >= 0.5F) {
             return null;
         }
 
         BlockState[] blockStates = new BlockState[]{
-            Blocks.MOSSY_STONE_BRICK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, direction).setValue(StairBlock.HALF, half),
-            Blocks.MOSSY_STONE_BRICK_SLAB.defaultBlockState()
+            Blocks.MOSSY_STONE_BRICK_STAIRS.withPropertiesOf(blockState), Blocks.MOSSY_STONE_BRICK_SLAB.defaultBlockState()
         };
         return this.getRandomBlock(randomSource, NON_MOSSY_REPLACEMENTS, blockStates);
     }
 
     @Nullable
-    private BlockState maybeReplaceSlab(RandomSource randomSource) {
-        return randomSource.nextFloat() < this.mossiness ? Blocks.MOSSY_STONE_BRICK_SLAB.defaultBlockState() : null;
+    private BlockState maybeReplaceSlab(BlockState blockState, RandomSource randomSource) {
+        return randomSource.nextFloat() < this.mossiness ? Blocks.MOSSY_STONE_BRICK_SLAB.withPropertiesOf(blockState) : null;
     }
 
     @Nullable
-    private BlockState maybeReplaceWall(RandomSource randomSource) {
-        return randomSource.nextFloat() < this.mossiness ? Blocks.MOSSY_STONE_BRICK_WALL.defaultBlockState() : null;
+    private BlockState maybeReplaceWall(BlockState blockState, RandomSource randomSource) {
+        return randomSource.nextFloat() < this.mossiness ? Blocks.MOSSY_STONE_BRICK_WALL.withPropertiesOf(blockState) : null;
     }
 
     @Nullable

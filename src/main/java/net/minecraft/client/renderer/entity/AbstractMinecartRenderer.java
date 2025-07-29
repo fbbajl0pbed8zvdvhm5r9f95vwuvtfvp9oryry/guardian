@@ -1,15 +1,13 @@
 package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.MinecartModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.MinecartRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
@@ -27,17 +25,15 @@ public abstract class AbstractMinecartRenderer<T extends AbstractMinecart, S ext
     private static final ResourceLocation MINECART_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/minecart.png");
     private static final float DISPLAY_BLOCK_SCALE = 0.75F;
     protected final MinecartModel model;
-    private final BlockRenderDispatcher blockRenderer;
 
     public AbstractMinecartRenderer(EntityRendererProvider.Context context, ModelLayerLocation modelLayerLocation) {
         super(context);
         this.shadowRadius = 0.7F;
         this.model = new MinecartModel(context.bakeLayer(modelLayerLocation));
-        this.blockRenderer = context.getBlockRenderDispatcher();
     }
 
-    public void render(S minecartRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
-        super.render(minecartRenderState, poseStack, multiBufferSource, i);
+    public void submit(S minecartRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+        super.submit(minecartRenderState, poseStack, submitNodeCollector);
         poseStack.pushPose();
         long l = minecartRenderState.offsetSeed;
         float f = (((float)(l >> 16 & 7L) + 0.5F) / 8.0F - 0.5F) * 0.004F;
@@ -50,9 +46,9 @@ public abstract class AbstractMinecartRenderer<T extends AbstractMinecart, S ext
             oldRender(minecartRenderState, poseStack);
         }
 
-        float j = minecartRenderState.hurtTime;
-        if (j > 0.0F) {
-            poseStack.mulPose(Axis.XP.rotationDegrees(Mth.sin(j) * j * minecartRenderState.damageTime / 10.0F * minecartRenderState.hurtDir));
+        float i = minecartRenderState.hurtTime;
+        if (i > 0.0F) {
+            poseStack.mulPose(Axis.XP.rotationDegrees(Mth.sin(i) * i * minecartRenderState.damageTime / 10.0F * minecartRenderState.hurtDir));
         }
 
         BlockState blockState = minecartRenderState.displayBlockState;
@@ -61,14 +57,20 @@ public abstract class AbstractMinecartRenderer<T extends AbstractMinecart, S ext
             poseStack.scale(0.75F, 0.75F, 0.75F);
             poseStack.translate(-0.5F, (minecartRenderState.displayOffset - 8) / 16.0F, 0.5F);
             poseStack.mulPose(Axis.YP.rotationDegrees(90.0F));
-            this.renderMinecartContents(minecartRenderState, blockState, poseStack, multiBufferSource, i);
+            this.submitMinecartContents(minecartRenderState, blockState, poseStack, submitNodeCollector, minecartRenderState.lightCoords);
             poseStack.popPose();
         }
 
         poseStack.scale(-1.0F, -1.0F, 1.0F);
-        this.model.setupAnim(minecartRenderState);
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(this.model.renderType(MINECART_LOCATION));
-        this.model.renderToBuffer(poseStack, vertexConsumer, i, OverlayTexture.NO_OVERLAY);
+        submitNodeCollector.submitModel(
+            this.model,
+            minecartRenderState,
+            poseStack,
+            this.model.renderType(MINECART_LOCATION),
+            minecartRenderState.lightCoords,
+            OverlayTexture.NO_OVERLAY,
+            minecartRenderState.outlineColor
+        );
         poseStack.popPose();
     }
 
@@ -157,8 +159,8 @@ public abstract class AbstractMinecartRenderer<T extends AbstractMinecart, S ext
         }
     }
 
-    protected void renderMinecartContents(S minecartRenderState, BlockState blockState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
-        this.blockRenderer.renderSingleBlock(blockState, poseStack, multiBufferSource, i, OverlayTexture.NO_OVERLAY);
+    protected void submitMinecartContents(S minecartRenderState, BlockState blockState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i) {
+        submitNodeCollector.submitBlock(poseStack, blockState, i, OverlayTexture.NO_OVERLAY);
     }
 
     protected AABB getBoundingBoxForCulling(T abstractMinecart) {

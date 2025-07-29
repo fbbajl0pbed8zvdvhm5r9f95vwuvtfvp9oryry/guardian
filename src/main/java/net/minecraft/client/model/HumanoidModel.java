@@ -13,6 +13,7 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.MeshTransformer;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.ArmorModelSet;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -20,7 +21,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 
 @Environment(EnvType.CLIENT)
-public class HumanoidModel<T extends HumanoidRenderState> extends EntityModel<T> implements ArmedModel, HeadedModel {
+public class HumanoidModel<T extends HumanoidRenderState> extends EntityModel<T> implements ArmedModel<T>, HeadedModel {
     public static final MeshTransformer BABY_TRANSFORMER = new BabyModelTransform(true, 16.0F, 0.0F, 2.0F, 2.0F, 24.0F, Set.of("head"));
     public static final float OVERLAY_SCALE = 0.25F;
     public static final float HAT_OVERLAY_SCALE = 0.5F;
@@ -92,6 +93,40 @@ public class HumanoidModel<T extends HumanoidRenderState> extends EntityModel<T>
             "left_leg",
             CubeListBuilder.create().texOffs(0, 16).mirror().addBox(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, cubeDeformation),
             PartPose.offset(1.9F, 12.0F + f, 0.0F)
+        );
+        return meshDefinition;
+    }
+
+    public static ArmorModelSet<MeshDefinition> createArmorMeshSet(CubeDeformation cubeDeformation, CubeDeformation cubeDeformation2) {
+        return createArmorMeshSet(HumanoidModel::createBaseArmorMesh, cubeDeformation, cubeDeformation2);
+    }
+
+    protected static ArmorModelSet<MeshDefinition> createArmorMeshSet(
+        Function<CubeDeformation, MeshDefinition> function, CubeDeformation cubeDeformation, CubeDeformation cubeDeformation2
+    ) {
+        MeshDefinition meshDefinition = function.apply(cubeDeformation2);
+        meshDefinition.getRoot().retainExactParts(Set.of("head"));
+        MeshDefinition meshDefinition2 = function.apply(cubeDeformation2);
+        meshDefinition2.getRoot().retainExactParts(Set.of("body", "left_arm", "right_arm"));
+        MeshDefinition meshDefinition3 = function.apply(cubeDeformation);
+        meshDefinition3.getRoot().retainExactParts(Set.of("left_leg", "right_leg"));
+        MeshDefinition meshDefinition4 = function.apply(cubeDeformation2);
+        meshDefinition4.getRoot().retainExactParts(Set.of("left_leg", "right_leg"));
+        return new ArmorModelSet<>(meshDefinition, meshDefinition2, meshDefinition3, meshDefinition4);
+    }
+
+    private static MeshDefinition createBaseArmorMesh(CubeDeformation cubeDeformation) {
+        MeshDefinition meshDefinition = createMesh(cubeDeformation, 0.0F);
+        PartDefinition partDefinition = meshDefinition.getRoot();
+        partDefinition.addOrReplaceChild(
+            "right_leg",
+            CubeListBuilder.create().texOffs(0, 16).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, cubeDeformation.extend(-0.1F)),
+            PartPose.offset(-1.9F, 12.0F, 0.0F)
+        );
+        partDefinition.addOrReplaceChild(
+            "left_leg",
+            CubeListBuilder.create().texOffs(0, 16).mirror().addBox(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, cubeDeformation.extend(-0.1F)),
+            PartPose.offset(1.9F, 12.0F, 0.0F)
         );
         return meshDefinition;
     }
@@ -342,15 +377,6 @@ public class HumanoidModel<T extends HumanoidRenderState> extends EntityModel<T>
         return -65.0F * f + f * f;
     }
 
-    public void copyPropertiesTo(HumanoidModel<T> humanoidModel) {
-        humanoidModel.head.copyFrom(this.head);
-        humanoidModel.body.copyFrom(this.body);
-        humanoidModel.rightArm.copyFrom(this.rightArm);
-        humanoidModel.leftArm.copyFrom(this.leftArm);
-        humanoidModel.rightLeg.copyFrom(this.rightLeg);
-        humanoidModel.leftLeg.copyFrom(this.leftLeg);
-    }
-
     public void setAllVisible(boolean bl) {
         this.head.visible = bl;
         this.hat.visible = bl;
@@ -361,8 +387,7 @@ public class HumanoidModel<T extends HumanoidRenderState> extends EntityModel<T>
         this.leftLeg.visible = bl;
     }
 
-    @Override
-    public void translateToHand(HumanoidArm humanoidArm, PoseStack poseStack) {
+    public void translateToHand(HumanoidRenderState humanoidRenderState, HumanoidArm humanoidArm, PoseStack poseStack) {
         this.root.translateAndRotate(poseStack);
         this.getArm(humanoidArm).translateAndRotate(poseStack);
     }

@@ -20,7 +20,7 @@ public class BrushableBlockRenderer implements BlockEntityRenderer<BrushableBloc
     private final ItemRenderer itemRenderer;
 
     public BrushableBlockRenderer(BlockEntityRendererProvider.Context context) {
-        this.itemRenderer = context.getItemRenderer();
+        this.itemRenderer = context.itemRenderer();
     }
 
     public void render(BrushableBlockEntity brushableBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Vec3 vec3) {

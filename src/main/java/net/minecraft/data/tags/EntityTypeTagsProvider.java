@@ -67,11 +67,13 @@ public class EntityTypeTagsProvider extends IntrinsicHolderTagsProvider<EntityTy
                 EntityType.SQUID,
                 EntityType.TROPICAL_FISH,
                 EntityType.TADPOLE,
-                EntityType.ARMOR_STAND
+                EntityType.ARMOR_STAND,
+                EntityType.COPPER_GOLEM
             );
         this.tag(EntityTypeTags.FROG_FOOD).add(EntityType.SLIME, EntityType.MAGMA_CUBE);
         this.tag(EntityTypeTags.FALL_DAMAGE_IMMUNE)
             .add(
+                EntityType.COPPER_GOLEM,
                 EntityType.IRON_GOLEM,
                 EntityType.SNOW_GOLEM,
                 EntityType.SHULKER,

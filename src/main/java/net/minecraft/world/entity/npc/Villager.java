@@ -332,7 +332,7 @@ public class Villager extends AbstractVillager implements ReputationEventHandler
             return InteractionResult.SUCCESS;
         }
 
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             boolean bl = this.getOffers().isEmpty();
             if (interactionHand == InteractionHand.MAIN_HAND) {
                 if (bl) {

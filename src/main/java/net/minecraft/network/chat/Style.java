@@ -13,7 +13,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ExtraCodecs;
 
-public class Style {
+public final class Style {
     public static final Style EMPTY = new Style(null, null, null, null, null, null, null, null, null, null, null);
     public static final ResourceLocation DEFAULT_FONT = ResourceLocation.withDefaultNamespace("default");
     @Nullable
@@ -182,23 +182,25 @@ public class Style {
     }
 
     public Style withShadowColor(int i) {
-        return checkEmptyAfterChange(
-            new Style(
-                this.color,
-                i,
-                this.bold,
-                this.italic,
-                this.underlined,
-                this.strikethrough,
-                this.obfuscated,
-                this.clickEvent,
-                this.hoverEvent,
-                this.insertion,
-                this.font
-            ),
-            this.shadowColor,
-            i
-        );
+        return Objects.equals(this.shadowColor, i)
+            ? this
+            : checkEmptyAfterChange(
+                new Style(
+                    this.color,
+                    i,
+                    this.bold,
+                    this.italic,
+                    this.underlined,
+                    this.strikethrough,
+                    this.obfuscated,
+                    this.clickEvent,
+                    this.hoverEvent,
+                    this.insertion,
+                    this.font
+                ),
+                this.shadowColor,
+                i
+            );
     }
 
     public Style withBold(@Nullable Boolean boolean_) {

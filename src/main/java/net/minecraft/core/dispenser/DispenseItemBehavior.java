@@ -81,7 +81,10 @@ public interface DispenseItemBehavior {
             @Override
             public ItemStack execute(BlockSource blockSource, ItemStack itemStack) {
                 Direction direction = blockSource.state().getValue(DispenserBlock.FACING);
-                EntityType<?> entityType = ((SpawnEggItem)itemStack.getItem()).getType(blockSource.level().registryAccess(), itemStack);
+                EntityType<?> entityType = ((SpawnEggItem)itemStack.getItem()).getType(itemStack);
+                if (entityType == null) {
+                    return itemStack;
+                }
 
                 try {
                     entityType.spawn(
@@ -256,7 +259,7 @@ public interface DispenseItemBehavior {
                 BlockPos blockPos = blockSource.pos().relative(blockSource.state().getValue(DispenserBlock.FACING));
                 if (!BoneMealItem.growCrop(itemStack, level, blockPos) && !BoneMealItem.growWaterPlant(itemStack, level, blockPos, null)) {
                     this.setSuccess(false);
-                } else if (!level.isClientSide) {
+                } else if (!level.isClientSide()) {
                     level.levelEvent(1505, blockPos, 15);
                 }
 
@@ -319,7 +322,7 @@ public interface DispenseItemBehavior {
                 BlockPos blockPos = blockSource.pos().relative(blockSource.state().getValue(DispenserBlock.FACING));
                 CarvedPumpkinBlock carvedPumpkinBlock = (CarvedPumpkinBlock)Blocks.CARVED_PUMPKIN;
                 if (level.isEmptyBlock(blockPos) && carvedPumpkinBlock.canSpawnGolem(level, blockPos)) {
-                    if (!level.isClientSide) {
+                    if (!level.isClientSide()) {
                         level.setBlock(blockPos, carvedPumpkinBlock.defaultBlockState(), 3);
                         level.gameEvent(null, GameEvent.BLOCK_PLACE, blockPos);
                     }
@@ -406,7 +409,7 @@ public interface DispenseItemBehavior {
                 }
 
                 for (Armadillo armadillo : list) {
-                    if (armadillo.brushOffScute()) {
+                    if (armadillo.brushOffScute(null, itemStack)) {
                         itemStack.hurtAndBreak(16, serverLevel, null, item -> {});
                         return itemStack;
                     }
@@ -453,7 +456,7 @@ public interface DispenseItemBehavior {
                         return this.defaultDispenseItemBehavior.dispense(blockSource, itemStack);
                     }
 
-                    if (!serverLevel.isClientSide) {
+                    if (!serverLevel.isClientSide()) {
                         for (int i = 0; i < 5; i++) {
                             serverLevel.sendParticles(
                                 ParticleTypes.SPLASH,

@@ -52,7 +52,7 @@ public class ExperienceOrb extends Entity {
     public ExperienceOrb(Level level, Vec3 vec3, Vec3 vec32, int i) {
         this(EntityType.EXPERIENCE_ORB, level);
         this.setPos(vec3);
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             this.setYRot(this.random.nextFloat() * 360.0F);
             Vec3 vec33 = new Vec3(
                 (this.random.nextDouble() * 0.2 - 0.1) * 2.0, this.random.nextDouble() * 0.2 * 2.0, (this.random.nextDouble() * 0.2 - 0.1) * 2.0
@@ -102,7 +102,7 @@ public class ExperienceOrb extends Entity {
     @Override
     public void tick() {
         this.interpolation.interpolate();
-        if (this.firstTick && this.level().isClientSide) {
+        if (this.firstTick && this.level().isClientSide()) {
             this.firstTick = false;
         } else {
             super.tick();
@@ -124,7 +124,7 @@ public class ExperienceOrb extends Entity {
             }
 
             this.followNearbyPlayer();
-            if (this.followingPlayer == null && !this.level().isClientSide && bl) {
+            if (this.followingPlayer == null && !this.level().isClientSide() && bl) {
                 boolean bl2 = !this.level().noCollision(this.getBoundingBox().move(this.getDeltaMovement()));
                 if (bl2) {
                     this.moveTowardsClosestSpace(this.getX(), (this.getBoundingBox().minY + this.getBoundingBox().maxY) / 2.0, this.getZ());

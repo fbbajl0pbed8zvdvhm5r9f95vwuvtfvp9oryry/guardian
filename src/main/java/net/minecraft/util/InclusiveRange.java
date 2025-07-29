@@ -2,6 +2,7 @@ package net.minecraft.util;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import java.util.function.Function;
 
 public record InclusiveRange<T extends Comparable<T>>(T minInclusive, T maxInclusive) {
     public static final Codec<InclusiveRange<Integer>> INT = codec(Codec.INT);
@@ -57,6 +58,10 @@ public record InclusiveRange<T extends Comparable<T>>(T minInclusive, T maxInclu
         return comparable.compareTo(comparable2) <= 0
             ? DataResult.success(new InclusiveRange<>(comparable, comparable2))
             : DataResult.error(() -> "min_inclusive must be less than or equal to max_inclusive");
+    }
+
+    public <S extends Comparable<S>> InclusiveRange<S> map(Function<? super T, ? extends S> function) {
+        return new InclusiveRange<>((S)function.apply(this.minInclusive), (S)function.apply(this.maxInclusive));
     }
 
     public boolean isValueInRange(T comparable) {

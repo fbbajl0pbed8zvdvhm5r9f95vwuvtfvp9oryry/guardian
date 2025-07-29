@@ -512,14 +512,15 @@ public class StructureTemplate {
                             float f = entity.rotate(rotation);
                             f += entity.mirror(mirror) - entity.getYRot();
                             entity.snapTo(vec32.x, vec32.y, vec32.z, f, entity.getXRot());
-                            if (bl && entity instanceof Mob) {
-                                ((Mob)entity)
-                                    .finalizeSpawn(
-                                        serverLevelAccessor,
-                                        serverLevelAccessor.getCurrentDifficultyAt(BlockPos.containing(vec32)),
-                                        EntitySpawnReason.STRUCTURE,
-                                        null
-                                    );
+                            entity.setYBodyRot(f);
+                            entity.setYHeadRot(f);
+                            if (bl && entity instanceof Mob mob) {
+                                mob.finalizeSpawn(
+                                    serverLevelAccessor,
+                                    serverLevelAccessor.getCurrentDifficultyAt(BlockPos.containing(vec32)),
+                                    EntitySpawnReason.STRUCTURE,
+                                    null
+                                );
                             }
 
                             serverLevelAccessor.addFreshEntityWithPassengers(entity);

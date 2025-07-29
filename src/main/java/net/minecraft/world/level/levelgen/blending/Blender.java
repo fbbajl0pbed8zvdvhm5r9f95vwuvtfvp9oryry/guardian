@@ -103,6 +103,10 @@ public class Blender {
         this.densityBlendingData = long2ObjectOpenHashMap2;
     }
 
+    public boolean isEmpty() {
+        return this.heightAndBiomeBlendingData.isEmpty() && this.densityBlendingData.isEmpty();
+    }
+
     public Blender.BlendingOutput blendOffsetAndFactor(int i, int j) {
         int k = QuartPos.fromBlock(i);
         int l = QuartPos.fromBlock(j);

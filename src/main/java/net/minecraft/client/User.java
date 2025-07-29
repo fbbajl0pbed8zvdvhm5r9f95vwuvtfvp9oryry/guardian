@@ -1,14 +1,8 @@
 package net.minecraft.client;
 
 import com.mojang.util.UndashedUuid;
-import java.util.Arrays;
-import java.util.Locale;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.function.Function;
-import java.util.stream.Collectors;
-import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
@@ -19,15 +13,13 @@ public class User {
     private final String accessToken;
     private final Optional<String> xuid;
     private final Optional<String> clientId;
-    private final User.Type type;
 
-    public User(String string, UUID uUID, String string2, Optional<String> optional, Optional<String> optional2, User.Type type) {
+    public User(String string, UUID uUID, String string2, Optional<String> optional, Optional<String> optional2) {
         this.name = string;
         this.uuid = uUID;
         this.accessToken = string2;
         this.xuid = optional;
         this.clientId = optional2;
-        this.type = type;
     }
 
     public String getSessionId() {
@@ -52,33 +44,6 @@ public class User {
 
     public Optional<String> getXuid() {
         return this.xuid;
-    }
-
-    public User.Type getType() {
-        return this.type;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public enum Type {
-        LEGACY("legacy"),
-        MOJANG("mojang"),
-        MSA("msa");
-
-        private static final Map<String, User.Type> BY_NAME = Arrays.stream(values()).collect(Collectors.toMap(type -> type.name, Function.identity()));
-        private final String name;
-
-        Type(final String string) {
-            this.name = string;
-        }
-
-        @Nullable
-        public static User.Type byName(String string) {
-            return BY_NAME.get(string.toLowerCase(Locale.ROOT));
-        }
-
-        public String getName() {
-            return this.name;
-        }
     }
 }
 

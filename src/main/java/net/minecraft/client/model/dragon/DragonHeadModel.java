@@ -44,11 +44,11 @@ public class DragonHeadModel extends SkullModelBase {
         return LayerDefinition.create(meshDefinition, 256, 256);
     }
 
-    @Override
-    public void setupAnim(float f, float g, float h) {
-        this.jaw.xRot = (float)(Math.sin(f * (float) Math.PI * 0.2F) + 1.0) * 0.2F;
-        this.head.yRot = g * (float) (Math.PI / 180.0);
-        this.head.xRot = h * (float) (Math.PI / 180.0);
+    public void setupAnim(SkullModelBase.State state) {
+        super.setupAnim(state);
+        this.jaw.xRot = (float)(Math.sin(state.animationPos * (float) Math.PI * 0.2F) + 1.0) * 0.2F;
+        this.head.yRot = state.yRot * (float) (Math.PI / 180.0);
+        this.head.xRot = state.xRot * (float) (Math.PI / 180.0);
     }
 }
 

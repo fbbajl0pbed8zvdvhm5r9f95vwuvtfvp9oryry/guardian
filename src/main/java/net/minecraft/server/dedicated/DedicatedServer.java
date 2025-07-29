@@ -1,7 +1,6 @@
 package net.minecraft.server.dedicated;
 
 import com.google.common.collect.Lists;
-import com.mojang.authlib.GameProfile;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.logging.LogUtils;
 import java.io.BufferedReader;
@@ -35,11 +34,11 @@ import net.minecraft.server.WorldStem;
 import net.minecraft.server.gui.MinecraftServerGui;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.level.progress.ChunkProgressListenerFactory;
+import net.minecraft.server.level.progress.LoggingLevelLoadListener;
 import net.minecraft.server.network.ServerTextFilter;
 import net.minecraft.server.network.TextFilter;
 import net.minecraft.server.packs.repository.PackRepository;
-import net.minecraft.server.players.GameProfileCache;
+import net.minecraft.server.players.NameAndId;
 import net.minecraft.server.players.OldUsersConverter;
 import net.minecraft.server.rcon.RconConsoleSource;
 import net.minecraft.server.rcon.thread.QueryThreadGs4;
@@ -52,10 +51,10 @@ import net.minecraft.util.debugchart.SampleLogger;
 import net.minecraft.util.debugchart.TpsDebugDimensions;
 import net.minecraft.util.monitoring.jmx.MinecraftServerStatistics;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.SkullBlockEntity;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import org.slf4j.Logger;
 
@@ -87,10 +86,9 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         WorldStem worldStem,
         DedicatedServerSettings dedicatedServerSettings,
         DataFixer dataFixer,
-        Services services,
-        ChunkProgressListenerFactory chunkProgressListenerFactory
+        Services services
     ) {
-        super(thread, levelStorageAccess, packRepository, worldStem, Proxy.NO_PROXY, dataFixer, services, chunkProgressListenerFactory);
+        super(thread, levelStorageAccess, packRepository, worldStem, Proxy.NO_PROXY, dataFixer, services, LoggingLevelLoadListener.forDedicatedServer());
         this.settings = dedicatedServerSettings;
         this.rconConsoleSource = new RconConsoleSource(this);
         this.serverTextFilter = ServerTextFilter.createFromConfig(dedicatedServerSettings.getProperties());
@@ -170,7 +168,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         }
 
         if (this.convertOldUsers()) {
-            this.getProfileCache().save();
+            this.nameToIdCache().save();
         }
 
         if (!OldUsersConverter.serverReadyAfterUserconversion(this)) {
@@ -181,8 +179,8 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
         this.debugSampleSubscriptionTracker = new DebugSampleSubscriptionTracker(this.getPlayerList());
         this.tickTimeLogger = new RemoteSampleLogger(TpsDebugDimensions.values().length, this.debugSampleSubscriptionTracker, RemoteDebugSampleType.TICK_TIME);
         long l = Util.getNanos();
-        SkullBlockEntity.setup(this.services, this);
-        GameProfileCache.setUsesAuthentication(this.usesAuthentication());
+        ResolvableProfile.setupResolver(this.services, this);
+        this.services.nameToIdCache().resolveOfflineUsers(!this.usesAuthentication());
         LOGGER.info("Preparing level \"{}\"", this.getLevelIdName());
         this.loadLevel();
         long m = Util.getNanos() - l;
@@ -369,7 +367,7 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
             return false;
         }
 
-        if (this.getPlayerList().isOp(player.getGameProfile())) {
+        if (this.getPlayerList().isOp(player.nameAndId())) {
             return false;
         }
 
@@ -536,11 +534,11 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface 
     public void stopServer() {
         super.stopServer();
         Util.shutdownExecutors();
-        SkullBlockEntity.clear();
+        ResolvableProfile.clearResolver();
     }
 
     @Override
-    public boolean isSingleplayerOwner(GameProfile gameProfile) {
+    public boolean isSingleplayerOwner(NameAndId nameAndId) {
         return false;
     }
 

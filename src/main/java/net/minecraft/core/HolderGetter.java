@@ -3,6 +3,7 @@ package net.minecraft.core;
 import java.util.Optional;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.RandomSource;
 
 public interface HolderGetter<T> {
     Optional<Holder.Reference<T>> get(ResourceKey<T> resourceKey);
@@ -15,6 +16,10 @@ public interface HolderGetter<T> {
 
     default HolderSet.Named<T> getOrThrow(TagKey<T> tagKey) {
         return this.get(tagKey).orElseThrow(() -> new IllegalStateException("Missing tag " + tagKey));
+    }
+
+    default Optional<Holder<T>> getRandomElementOf(TagKey<T> tagKey, RandomSource randomSource) {
+        return this.get(tagKey).flatMap(named -> named.getRandomElement(randomSource));
     }
 
     interface Provider {

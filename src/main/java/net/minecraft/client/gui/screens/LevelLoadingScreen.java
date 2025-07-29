@@ -2,25 +2,40 @@ package net.minecraft.client.gui.screens;
 
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.GameNarrator;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.render.TextureSetup;
+import net.minecraft.client.multiplayer.LevelLoadTracker;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.blockentity.TheEndPortalRenderer;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.progress.StoringChunkProgressListener;
+import net.minecraft.server.level.progress.ChunkLoadStatusView;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 
 @Environment(EnvType.CLIENT)
 public class LevelLoadingScreen extends Screen {
+    private static final Component DOWNLOADING_TERRAIN_TEXT = Component.translatable("multiplayer.downloadingTerrain");
+    private static final Component READY_TO_PLAY_TEXT = Component.translatable("narrator.ready_to_play");
     private static final long NARRATION_DELAY_MS = 2000L;
-    private final StoringChunkProgressListener progressListener;
+    private static final int PROGRESS_BAR_WIDTH = 200;
+    private LevelLoadTracker loadTracker;
+    private float smoothedProgress;
     private long lastNarration = -1L;
-    private boolean done;
+    private LevelLoadingScreen.Reason reason;
+    @Nullable
+    private TextureAtlasSprite cachedNetherPortalSprite;
     private static final Object2IntMap<ChunkStatus> COLORS = Util.make(new Object2IntOpenHashMap<>(), object2IntOpenHashMap -> {
         object2IntOpenHashMap.defaultReturnValue(0);
         object2IntOpenHashMap.put(ChunkStatus.EMPTY, 5526612);
@@ -37,9 +52,15 @@ public class LevelLoadingScreen extends Screen {
         object2IntOpenHashMap.put(ChunkStatus.FULL, 16777215);
     });
 
-    public LevelLoadingScreen(StoringChunkProgressListener storingChunkProgressListener) {
+    public LevelLoadingScreen(LevelLoadTracker levelLoadTracker, LevelLoadingScreen.Reason reason) {
         super(GameNarrator.NO_TITLE);
-        this.progressListener = storingChunkProgressListener;
+        this.loadTracker = levelLoadTracker;
+        this.reason = reason;
+    }
+
+    public void update(LevelLoadTracker levelLoadTracker, LevelLoadingScreen.Reason reason) {
+        this.loadTracker = levelLoadTracker;
+        this.reason = reason;
     }
 
     @Override
@@ -53,22 +74,21 @@ public class LevelLoadingScreen extends Screen {
     }
 
     @Override
-    public void removed() {
-        this.done = true;
-        this.triggerImmediateNarration(true);
-    }
-
-    @Override
     protected void updateNarratedWidget(NarrationElementOutput narrationElementOutput) {
-        if (this.done) {
-            narrationElementOutput.add(NarratedElementType.TITLE, Component.translatable("narrator.loading.done"));
-        } else {
-            narrationElementOutput.add(NarratedElementType.TITLE, this.getFormattedProgress());
+        if (this.loadTracker.hasProgress()) {
+            narrationElementOutput.add(
+                NarratedElementType.TITLE, Component.translatable("loading.progress", Mth.floor(this.loadTracker.serverProgress() * 100.0F))
+            );
         }
     }
 
-    private Component getFormattedProgress() {
-        return Component.translatable("loading.progress", Mth.clamp(this.progressListener.getProgress(), 0, 100));
+    @Override
+    public void tick() {
+        super.tick();
+        this.smoothedProgress = this.smoothedProgress + (this.loadTracker.serverProgress() - this.smoothedProgress) * 0.2F;
+        if (this.loadTracker.isLevelReady()) {
+            this.onClose();
+        }
     }
 
     @Override
@@ -82,36 +102,92 @@ public class LevelLoadingScreen extends Screen {
 
         int k = this.width / 2;
         int m = this.height / 2;
-        renderChunks(guiGraphics, this.progressListener, k, m, 2, 0);
-        int n = this.progressListener.getDiameter() + 9 + 2;
-        guiGraphics.drawCenteredString(this.font, this.getFormattedProgress(), k, m - n, -1);
+        ChunkLoadStatusView chunkLoadStatusView = this.loadTracker.statusView();
+        int o;
+        if (chunkLoadStatusView != null) {
+            int n = 2;
+            renderChunks(guiGraphics, k, m, 2, 0, chunkLoadStatusView);
+            o = m - chunkLoadStatusView.radius() * 2 - 9 * 3;
+        } else {
+            o = m - 50;
+        }
+
+        guiGraphics.drawCenteredString(this.font, DOWNLOADING_TERRAIN_TEXT, k, o, -1);
+        if (this.loadTracker.hasProgress()) {
+            this.drawProgressBar(guiGraphics, k - 100, o + 9 + 3, 200, 2, this.smoothedProgress);
+        }
     }
 
-    public static void renderChunks(GuiGraphics guiGraphics, StoringChunkProgressListener storingChunkProgressListener, int i, int j, int k, int l) {
-        int m = k + l;
-        int n = storingChunkProgressListener.getFullDiameter();
-        int o = n * m - l;
-        int p = storingChunkProgressListener.getDiameter();
-        int q = p * m - l;
-        int r = i - q / 2;
-        int s = j - q / 2;
-        int t = o / 2 + 1;
-        int u = -16772609;
-        if (l != 0) {
-            guiGraphics.fill(i - t, j - t, i - t + 1, j + t, -16772609);
-            guiGraphics.fill(i + t - 1, j - t, i + t, j + t, -16772609);
-            guiGraphics.fill(i - t, j - t, i + t, j - t + 1, -16772609);
-            guiGraphics.fill(i - t, j + t - 1, i + t, j + t, -16772609);
-        }
+    private void drawProgressBar(GuiGraphics guiGraphics, int i, int j, int k, int l, float f) {
+        guiGraphics.fill(i, j, i + k, j + l, -16777216);
+        guiGraphics.fill(i, j, i + Math.round(f * k), j + l, -16711936);
+    }
 
-        for (int v = 0; v < p; v++) {
-            for (int w = 0; w < p; w++) {
-                ChunkStatus chunkStatus = storingChunkProgressListener.getStatus(v, w);
-                int x = r + v * m;
-                int y = s + w * m;
-                guiGraphics.fill(x, y, x + k, y + k, ARGB.opaque(COLORS.getInt(chunkStatus)));
+    public static void renderChunks(GuiGraphics guiGraphics, int i, int j, int k, int l, ChunkLoadStatusView chunkLoadStatusView) {
+        int m = k + l;
+        int n = chunkLoadStatusView.radius() * 2 + 1;
+        int o = n * m - l;
+        int p = i - o / 2;
+        int q = j - o / 2;
+
+        for (int r = 0; r < n; r++) {
+            for (int s = 0; s < n; s++) {
+                ChunkStatus chunkStatus = chunkLoadStatusView.get(r, s);
+                int t = p + r * m;
+                int u = q + s * m;
+                guiGraphics.fill(t, u, t + k, u + k, ARGB.opaque(COLORS.getInt(chunkStatus)));
             }
         }
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics guiGraphics, int i, int j, float f) {
+        switch (this.reason) {
+            case NETHER_PORTAL:
+                guiGraphics.blitSprite(
+                    RenderPipelines.GUI_OPAQUE_TEXTURED_BACKGROUND, this.getNetherPortalSprite(), 0, 0, guiGraphics.guiWidth(), guiGraphics.guiHeight()
+                );
+                break;
+            case END_PORTAL:
+                TextureManager textureManager = Minecraft.getInstance().getTextureManager();
+                TextureSetup textureSetup = TextureSetup.doubleTexture(
+                    textureManager.getTexture(TheEndPortalRenderer.END_SKY_LOCATION).getTextureView(),
+                    textureManager.getTexture(TheEndPortalRenderer.END_PORTAL_LOCATION).getTextureView()
+                );
+                guiGraphics.fill(RenderPipelines.END_PORTAL, textureSetup, 0, 0, this.width, this.height);
+                break;
+            case OTHER:
+                this.renderPanorama(guiGraphics, f);
+                this.renderBlurredBackground(guiGraphics);
+                this.renderMenuBackground(guiGraphics);
+        }
+    }
+
+    private TextureAtlasSprite getNetherPortalSprite() {
+        if (this.cachedNetherPortalSprite != null) {
+            return this.cachedNetherPortalSprite;
+        }
+
+        this.cachedNetherPortalSprite = this.minecraft.getBlockRenderer().getBlockModelShaper().getParticleIcon(Blocks.NETHER_PORTAL.defaultBlockState());
+        return this.cachedNetherPortalSprite;
+    }
+
+    @Override
+    public void onClose() {
+        this.minecraft.getNarrator().saySystemNow(READY_TO_PLAY_TEXT);
+        super.onClose();
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum Reason {
+        NETHER_PORTAL,
+        END_PORTAL,
+        OTHER;
     }
 }
 

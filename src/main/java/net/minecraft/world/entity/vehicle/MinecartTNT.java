@@ -155,7 +155,7 @@ public class MinecartTNT extends AbstractMinecart {
     public void primeFuse(@Nullable DamageSource damageSource) {
         if (!(this.level() instanceof ServerLevel serverLevel && !serverLevel.getGameRules().getBoolean(GameRules.RULE_TNT_EXPLODES))) {
             this.fuse = 80;
-            if (!this.level().isClientSide) {
+            if (!this.level().isClientSide()) {
                 if (damageSource != null && this.ignitionSource == null) {
                     this.ignitionSource = this.damageSources().explosion(this, damageSource.getEntity());
                 }

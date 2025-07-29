@@ -551,6 +551,15 @@ public final class NbtUtils {
         return compoundTag;
     }
 
+    public static Dynamic<Tag> addCurrentDataVersion(Dynamic<Tag> dynamic) {
+        int i = SharedConstants.getCurrentVersion().dataVersion().version();
+        return addDataVersion(dynamic, i);
+    }
+
+    public static Dynamic<Tag> addDataVersion(Dynamic<Tag> dynamic, int i) {
+        return dynamic.set("DataVersion", dynamic.createInt(i));
+    }
+
     public static void addCurrentDataVersion(ValueOutput valueOutput) {
         int i = SharedConstants.getCurrentVersion().dataVersion().version();
         addDataVersion(valueOutput, i);

@@ -153,7 +153,7 @@ public class FishingHook extends Projectile {
         Player player = this.getPlayerOwner();
         if (player == null) {
             this.discard();
-        } else if (this.level().isClientSide || !this.shouldStopFishing(player)) {
+        } else if (this.level().isClientSide() || !this.shouldStopFishing(player)) {
             if (this.onGround()) {
                 this.life++;
                 if (this.life >= 1200) {
@@ -222,7 +222,7 @@ public class FishingHook extends Projectile {
                             );
                         }
 
-                        if (!this.level().isClientSide) {
+                        if (!this.level().isClientSide()) {
                             this.catchingFish(blockPos);
                         }
                     } else {
@@ -274,7 +274,7 @@ public class FishingHook extends Projectile {
     @Override
     protected void onHitEntity(EntityHitResult entityHitResult) {
         super.onHitEntity(entityHitResult);
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.setHookedEntity(entityHitResult.getEntity());
         }
     }
@@ -442,7 +442,7 @@ public class FishingHook extends Projectile {
 
     public int retrieve(ItemStack itemStack) {
         Player player = this.getPlayerOwner();
-        if (!this.level().isClientSide && player != null && !this.shouldStopFishing(player)) {
+        if (!this.level().isClientSide() && player != null && !this.shouldStopFishing(player)) {
             int i = 0;
             if (this.hookedIn != null) {
                 this.pullEntity(this.hookedIn);
@@ -491,7 +491,7 @@ public class FishingHook extends Projectile {
 
     @Override
     public void handleEntityEvent(byte b) {
-        if (b == 31 && this.level().isClientSide && this.hookedIn instanceof Player player && player.isLocalPlayer()) {
+        if (b == 31 && this.level().isClientSide() && this.hookedIn instanceof Player player && player.isLocalPlayer()) {
             this.pullEntity(this.hookedIn);
         }
 

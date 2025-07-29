@@ -8,16 +8,21 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.render.state.pip.GuiEntityRenderState;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class GuiEntityRenderer extends PictureInPictureRenderer<GuiEntityRenderState> {
     private final EntityRenderDispatcher entityRenderDispatcher;
+    private final FeatureRenderDispatcher featureRenderDispatcher;
 
-    public GuiEntityRenderer(MultiBufferSource.BufferSource bufferSource, EntityRenderDispatcher entityRenderDispatcher) {
+    public GuiEntityRenderer(
+        MultiBufferSource.BufferSource bufferSource, EntityRenderDispatcher entityRenderDispatcher, FeatureRenderDispatcher featureRenderDispatcher
+    ) {
         super(bufferSource);
         this.entityRenderDispatcher = entityRenderDispatcher;
+        this.featureRenderDispatcher = featureRenderDispatcher;
     }
 
     @Override
@@ -35,9 +40,8 @@ public class GuiEntityRenderer extends PictureInPictureRenderer<GuiEntityRenderS
             this.entityRenderDispatcher.overrideCameraOrientation(quaternionf.conjugate(new Quaternionf()).rotateY((float) Math.PI));
         }
 
-        this.entityRenderDispatcher.setRenderShadow(false);
-        this.entityRenderDispatcher.render(guiEntityRenderState.renderState(), 0.0, 0.0, 0.0, poseStack, this.bufferSource, 15728880);
-        this.entityRenderDispatcher.setRenderShadow(true);
+        this.entityRenderDispatcher.submit(guiEntityRenderState.renderState(), 0.0, 0.0, 0.0, poseStack, this.featureRenderDispatcher.getSubmitNodeStorage());
+        this.featureRenderDispatcher.renderAllFeatures();
     }
 
     @Override

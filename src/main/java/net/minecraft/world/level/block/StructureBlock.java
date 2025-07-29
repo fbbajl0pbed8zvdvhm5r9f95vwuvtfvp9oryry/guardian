@@ -51,7 +51,7 @@ public class StructureBlock extends BaseEntityBlock implements GameMasterBlock {
 
     @Override
     public void setPlacedBy(Level level, BlockPos blockPos, BlockState blockState, @Nullable LivingEntity livingEntity, ItemStack itemStack) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             if (livingEntity != null) {
                 BlockEntity blockEntity = level.getBlockEntity(blockPos);
                 if (blockEntity instanceof StructureBlockEntity) {

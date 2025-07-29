@@ -289,10 +289,6 @@ public class SectionStorage<R, P> implements AutoCloseable {
         }
     }
 
-    static int getVersion(Dynamic<?> dynamic) {
-        return dynamic.get("DataVersion").asInt(1945);
-    }
-
     public void flush(ChunkPos chunkPos) {
         if (this.dirtyChunks.remove(chunkPos.toLong())) {
             this.writeChunk(chunkPos);
@@ -309,19 +305,17 @@ public class SectionStorage<R, P> implements AutoCloseable {
             Codec<T> codec, DynamicOps<Tag> dynamicOps, Tag tag, SimpleRegionStorage simpleRegionStorage, LevelHeightAccessor levelHeightAccessor
         ) {
             Dynamic<Tag> dynamic = new Dynamic<>(dynamicOps, tag);
-            int i = SectionStorage.getVersion(dynamic);
-            int j = SharedConstants.getCurrentVersion().dataVersion().version();
-            boolean bl = i != j;
-            Dynamic<Tag> dynamic2 = simpleRegionStorage.upgradeChunkTag(dynamic, i);
+            Dynamic<Tag> dynamic2 = simpleRegionStorage.upgradeChunkTag(dynamic, 1945);
+            boolean bl = dynamic != dynamic2;
             OptionalDynamic<Tag> optionalDynamic = dynamic2.get("Sections");
             Int2ObjectMap<T> int2ObjectMap = new Int2ObjectOpenHashMap<>();
 
-            for (int k = levelHeightAccessor.getMinSectionY(); k <= levelHeightAccessor.getMaxSectionY(); k++) {
-                Optional<T> optional = optionalDynamic.get(Integer.toString(k))
+            for (int i = levelHeightAccessor.getMinSectionY(); i <= levelHeightAccessor.getMaxSectionY(); i++) {
+                Optional<T> optional = optionalDynamic.get(Integer.toString(i))
                     .result()
                     .flatMap(dynamicx -> codec.parse(dynamicx).resultOrPartial(SectionStorage.LOGGER::error));
                 if (optional.isPresent()) {
-                    int2ObjectMap.put(k, optional.get());
+                    int2ObjectMap.put(i, optional.get());
                 }
             }
 

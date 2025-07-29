@@ -81,13 +81,10 @@ public class StructureUtils {
 
     public static void clearSpaceForStructure(BoundingBox boundingBox, ServerLevel serverLevel) {
         int i = boundingBox.minY() - 1;
-        BoundingBox boundingBox2 = new BoundingBox(
-            boundingBox.minX() - 2, boundingBox.minY() - 3, boundingBox.minZ() - 3, boundingBox.maxX() + 3, boundingBox.maxY() + 20, boundingBox.maxZ() + 3
-        );
-        BlockPos.betweenClosedStream(boundingBox2).forEach(blockPos -> clearBlock(i, blockPos, serverLevel));
-        serverLevel.getBlockTicks().clearArea(boundingBox2);
-        serverLevel.clearBlockEvents(boundingBox2);
-        AABB aABB = AABB.of(boundingBox2);
+        BlockPos.betweenClosedStream(boundingBox).forEach(blockPos -> clearBlock(i, blockPos, serverLevel));
+        serverLevel.getBlockTicks().clearArea(boundingBox);
+        serverLevel.clearBlockEvents(boundingBox);
+        AABB aABB = AABB.of(boundingBox);
         List<Entity> list = serverLevel.getEntitiesOfClass(Entity.class, aABB, entity -> !(entity instanceof Player));
         list.forEach(Entity::discard);
     }
@@ -121,10 +118,10 @@ public class StructureUtils {
     }
 
     public static Stream<BlockPos> lookedAtTestPos(BlockPos blockPos, Entity entity, ServerLevel serverLevel) {
-        int i = 200;
+        int i = 250;
         Vec3 vec3 = entity.getEyePosition();
-        Vec3 vec32 = vec3.add(entity.getLookAngle().scale(200.0));
-        return findTestBlocks(blockPos, 200, serverLevel)
+        Vec3 vec32 = vec3.add(entity.getLookAngle().scale(250.0));
+        return findTestBlocks(blockPos, 250, serverLevel)
             .map(blockPosx -> serverLevel.getBlockEntity(blockPosx, BlockEntityType.TEST_INSTANCE_BLOCK))
             .flatMap(Optional::stream)
             .filter(testInstanceBlockEntity -> testInstanceBlockEntity.getStructureBounds().clip(vec3, vec32).isPresent())

@@ -80,7 +80,7 @@ public class DaylightDetectorBlock extends BaseEntityBlock {
             return super.useWithoutItem(blockState, level, blockPos, player, blockHitResult);
         }
 
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             BlockState blockState2 = blockState.cycle(INVERTED);
             level.setBlock(blockPos, blockState2, 2);
             level.gameEvent(GameEvent.BLOCK_CHANGE, blockPos, GameEvent.Context.of(player, blockState2));
@@ -103,7 +103,7 @@ public class DaylightDetectorBlock extends BaseEntityBlock {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> blockEntityType) {
-        return !level.isClientSide && level.dimensionType().hasSkyLight()
+        return !level.isClientSide() && level.dimensionType().hasSkyLight()
             ? createTickerHelper(blockEntityType, BlockEntityType.DAYLIGHT_DETECTOR, DaylightDetectorBlock::tickEntity)
             : null;
     }

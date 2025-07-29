@@ -308,6 +308,7 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
         this.tag(BlockTags.STRIDER_WARM_BLOCKS).add(Blocks.LAVA);
         this.tag(BlockTags.CAMPFIRES).add(Blocks.CAMPFIRE, Blocks.SOUL_CAMPFIRE);
         this.tag(BlockTags.GUARDED_BY_PIGLINS)
+            .addTag(BlockTags.COPPER_CHESTS)
             .add(Blocks.GOLD_BLOCK, Blocks.BARREL, Blocks.CHEST, Blocks.ENDER_CHEST, Blocks.GILDED_BLACKSTONE, Blocks.TRAPPED_CHEST, Blocks.RAW_GOLD_BLOCK)
             .addTag(BlockTags.SHULKER_BOXES)
             .addTag(BlockTags.GOLD_ORES);
@@ -475,6 +476,7 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
             .add(Blocks.BAMBOO_MOSAIC, Blocks.BAMBOO_MOSAIC_SLAB, Blocks.BAMBOO_MOSAIC_STAIRS)
             .addTag(BlockTags.BAMBOO_BLOCKS)
             .add(Blocks.CHISELED_BOOKSHELF)
+            .addTag(BlockTags.WOODEN_SHELVES)
             .add(Blocks.CREAKING_HEART);
         this.tag(BlockTags.MINEABLE_WITH_HOE)
             .addTag(BlockTags.LEAVES)
@@ -776,7 +778,6 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
                 Blocks.WAXED_WEATHERED_CUT_COPPER_SLAB,
                 Blocks.WAXED_EXPOSED_CUT_COPPER_SLAB,
                 Blocks.WAXED_CUT_COPPER_SLAB,
-                Blocks.LIGHTNING_ROD,
                 Blocks.POINTED_DRIPSTONE,
                 Blocks.DRIPSTONE_BLOCK,
                 Blocks.DEEPSLATE,
@@ -891,7 +892,10 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
                 Blocks.RESIN_BRICK_WALL,
                 Blocks.RESIN_BRICK_STAIRS,
                 Blocks.CHISELED_RESIN_BRICKS
-            );
+            )
+            .addTag(BlockTags.COPPER_CHESTS)
+            .addTag(BlockTags.COPPER_GOLEM_STATUES)
+            .addTag(BlockTags.LIGHTNING_RODS);
         this.tag(BlockTags.MINEABLE_WITH_SHOVEL)
             .add(
                 Blocks.CLAY,
@@ -983,7 +987,6 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
                 Blocks.WAXED_OXIDIZED_CUT_COPPER_SLAB,
                 Blocks.WAXED_OXIDIZED_CUT_COPPER_STAIRS,
                 Blocks.WAXED_OXIDIZED_CUT_COPPER,
-                Blocks.LIGHTNING_ROD,
                 Blocks.CRAFTER,
                 Blocks.CHISELED_COPPER,
                 Blocks.EXPOSED_CHISELED_COPPER,
@@ -1017,11 +1020,14 @@ public class VanillaBlockTagsProvider extends IntrinsicHolderTagsProvider<Block>
                 Blocks.WAXED_EXPOSED_COPPER_TRAPDOOR,
                 Blocks.WAXED_WEATHERED_COPPER_TRAPDOOR,
                 Blocks.WAXED_OXIDIZED_COPPER_TRAPDOOR
-            );
+            )
+            .addTag(BlockTags.COPPER_CHESTS)
+            .addTag(BlockTags.LIGHTNING_RODS);
         this.tag(BlockTags.INCORRECT_FOR_NETHERITE_TOOL);
         this.tag(BlockTags.INCORRECT_FOR_DIAMOND_TOOL);
         this.tag(BlockTags.INCORRECT_FOR_IRON_TOOL).addTag(BlockTags.NEEDS_DIAMOND_TOOL);
         this.tag(BlockTags.INCORRECT_FOR_STONE_TOOL).addTag(BlockTags.NEEDS_DIAMOND_TOOL).addTag(BlockTags.NEEDS_IRON_TOOL);
+        this.tag(BlockTags.INCORRECT_FOR_COPPER_TOOL).addTag(BlockTags.NEEDS_DIAMOND_TOOL).addTag(BlockTags.NEEDS_IRON_TOOL);
         this.tag(BlockTags.INCORRECT_FOR_GOLD_TOOL).addTag(BlockTags.NEEDS_DIAMOND_TOOL).addTag(BlockTags.NEEDS_IRON_TOOL).addTag(BlockTags.NEEDS_STONE_TOOL);
         this.tag(BlockTags.INCORRECT_FOR_WOODEN_TOOL).addTag(BlockTags.NEEDS_DIAMOND_TOOL).addTag(BlockTags.NEEDS_IRON_TOOL).addTag(BlockTags.NEEDS_STONE_TOOL);
         this.tag(BlockTags.FEATURES_CANNOT_REPLACE)

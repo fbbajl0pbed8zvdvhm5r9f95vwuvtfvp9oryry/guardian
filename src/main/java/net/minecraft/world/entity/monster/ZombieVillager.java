@@ -19,7 +19,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -30,7 +29,6 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.SlotAccess;
-import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.gossip.GossipContainer;
 import net.minecraft.world.entity.ai.village.ReputationEventType;
 import net.minecraft.world.entity.npc.Villager;
@@ -45,7 +43,6 @@ import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -80,7 +77,7 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(DATA_CONVERTING_ID, false);
-        builder.define(DATA_VILLAGER_DATA, Villager.createDefaultVillagerData());
+        builder.define(DATA_VILLAGER_DATA, this.initializeVillagerData());
     }
 
     @Override
@@ -97,7 +94,7 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
     @Override
     protected void readAdditionalSaveData(ValueInput valueInput) {
         super.readAdditionalSaveData(valueInput);
-        this.entityData.set(DATA_VILLAGER_DATA, valueInput.read("VillagerData", VillagerData.CODEC).orElseGet(Villager::createDefaultVillagerData));
+        this.entityData.set(DATA_VILLAGER_DATA, valueInput.read("VillagerData", VillagerData.CODEC).orElseGet(this::initializeVillagerData));
         this.tradeOffers = valueInput.read("Offers", MerchantOffers.CODEC).orElse(null);
         this.gossips = valueInput.read("Gossips", GossipContainer.CODEC).orElse(null);
         int i = valueInput.getIntOr("ConversionTime", -1);
@@ -112,9 +109,21 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
         this.villagerXp = valueInput.getIntOr("Xp", 0);
     }
 
+    private VillagerData initializeVillagerData() {
+        Level level = this.level();
+        Optional<Holder.Reference<VillagerProfession>> optional = BuiltInRegistries.VILLAGER_PROFESSION.getRandom(this.random);
+        VillagerData villagerData = Villager.createDefaultVillagerData()
+            .withType(level.registryAccess(), VillagerType.byBiome(level.getBiome(this.blockPosition())));
+        if (optional.isPresent()) {
+            villagerData = villagerData.withProfession(optional.get());
+        }
+
+        return villagerData;
+    }
+
     @Override
     public void tick() {
-        if (!this.level().isClientSide && this.isAlive() && this.isConverting()) {
+        if (!this.level().isClientSide() && this.isAlive() && this.isConverting()) {
             int i = this.getConversionProgress();
             this.villagerConversionTime -= i;
             if (this.villagerConversionTime <= 0) {
@@ -131,7 +140,7 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
         if (itemStack.is(Items.GOLDEN_APPLE)) {
             if (this.hasEffect(MobEffects.WEAKNESS)) {
                 itemStack.consume(1, player);
-                if (!this.level().isClientSide) {
+                if (!this.level().isClientSide()) {
                     this.startConverting(player.getUUID(), this.random.nextInt(2401) + 3600);
                 }
 
@@ -285,36 +294,12 @@ public class ZombieVillager extends Zombie implements VillagerDataHolder {
         return SoundEvents.ZOMBIE_VILLAGER_STEP;
     }
 
-    @Override
-    protected ItemStack getSkull() {
-        return ItemStack.EMPTY;
-    }
-
     public void setTradeOffers(MerchantOffers merchantOffers) {
         this.tradeOffers = merchantOffers;
     }
 
     public void setGossips(GossipContainer gossipContainer) {
         this.gossips = gossipContainer;
-    }
-
-    @Nullable
-    @Override
-    public SpawnGroupData finalizeSpawn(
-        ServerLevelAccessor serverLevelAccessor,
-        DifficultyInstance difficultyInstance,
-        EntitySpawnReason entitySpawnReason,
-        @Nullable SpawnGroupData spawnGroupData
-    ) {
-        VillagerData villagerData = this.getVillagerData()
-            .withType(serverLevelAccessor.registryAccess(), VillagerType.byBiome(serverLevelAccessor.getBiome(this.blockPosition())));
-        Optional<Holder.Reference<VillagerProfession>> optional = BuiltInRegistries.VILLAGER_PROFESSION.getRandom(this.random);
-        if (optional.isPresent()) {
-            villagerData = villagerData.withProfession(optional.get());
-        }
-
-        this.setVillagerData(villagerData);
-        return super.finalizeSpawn(serverLevelAccessor, difficultyInstance, entitySpawnReason, spawnGroupData);
     }
 
     @Override

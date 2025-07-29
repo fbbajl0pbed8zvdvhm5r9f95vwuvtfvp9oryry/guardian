@@ -91,7 +91,7 @@ public abstract class BaseCommandBlock implements CommandSource {
     }
 
     public boolean performCommand(Level level) {
-        if (level.isClientSide || level.getGameTime() == this.lastExecution) {
+        if (level.isClientSide() || level.getGameTime() == this.lastExecution) {
             return false;
         }
 
@@ -172,7 +172,7 @@ public abstract class BaseCommandBlock implements CommandSource {
             return InteractionResult.PASS;
         }
 
-        if (player.level().isClientSide) {
+        if (player.level().isClientSide()) {
             player.openMinecartCommandBlock(this);
         }
 

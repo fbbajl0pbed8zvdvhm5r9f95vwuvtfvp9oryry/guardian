@@ -1,8 +1,9 @@
 package com.mojang.blaze3d.font;
 
-import java.util.function.Function;
+import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.font.GlyphStitcher;
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
 import net.minecraft.client.gui.font.glyphs.EmptyGlyph;
 
@@ -22,12 +23,13 @@ public interface GlyphInfo {
         return 1.0F;
     }
 
-    BakedGlyph bake(Function<SheetGlyphInfo, BakedGlyph> function);
+    @Nullable
+    BakedGlyph bake(GlyphStitcher glyphStitcher);
 
     @Environment(EnvType.CLIENT)
     interface SpaceGlyphInfo extends GlyphInfo {
         @Override
-        default BakedGlyph bake(Function<SheetGlyphInfo, BakedGlyph> function) {
+        default BakedGlyph bake(GlyphStitcher glyphStitcher) {
             return EmptyGlyph.INSTANCE;
         }
     }

@@ -123,7 +123,7 @@ public class StonecutterScreen extends AbstractContainerScreen<StonecutterMenu> 
     }
 
     @Override
-    public boolean mouseClicked(double d, double e, int i) {
+    public boolean mouseClicked(double d, double e, int i, boolean bl) {
         this.scrolling = false;
         if (this.displayRecipes) {
             int j = this.leftPos + 52;
@@ -148,7 +148,7 @@ public class StonecutterScreen extends AbstractContainerScreen<StonecutterMenu> 
             }
         }
 
-        return super.mouseClicked(d, e, i);
+        return super.mouseClicked(d, e, i, bl);
     }
 
     @Override

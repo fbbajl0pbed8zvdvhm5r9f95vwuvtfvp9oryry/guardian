@@ -263,7 +263,7 @@ public class Zoglin extends Monster implements HoglinBase {
     @Override
     public void setBaby(boolean bl) {
         this.getEntityData().set(DATA_BABY_ID, bl);
-        if (!this.level().isClientSide && bl) {
+        if (!this.level().isClientSide() && bl) {
             this.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(0.5);
         }
     }
@@ -299,7 +299,7 @@ public class Zoglin extends Monster implements HoglinBase {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             return null;
         } else {
             return this.brain.hasMemoryValue(MemoryModuleType.ATTACK_TARGET) ? SoundEvents.ZOGLIN_ANGRY : SoundEvents.ZOGLIN_AMBIENT;

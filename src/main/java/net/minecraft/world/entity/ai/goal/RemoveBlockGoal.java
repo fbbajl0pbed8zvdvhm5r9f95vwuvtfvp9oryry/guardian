@@ -78,7 +78,7 @@ public class RemoveBlockGoal extends MoveToBlockGoal {
             if (this.ticksSinceReachedGoal > 0) {
                 Vec3 vec3 = this.removerMob.getDeltaMovement();
                 this.removerMob.setDeltaMovement(vec3.x, 0.3, vec3.z);
-                if (!level.isClientSide) {
+                if (!level.isClientSide()) {
                     double d = 0.08;
                     ((ServerLevel)level)
                         .sendParticles(
@@ -105,7 +105,7 @@ public class RemoveBlockGoal extends MoveToBlockGoal {
 
             if (this.ticksSinceReachedGoal > 60) {
                 level.removeBlock(blockPos2, false);
-                if (!level.isClientSide) {
+                if (!level.isClientSide()) {
                     for (int i = 0; i < 20; i++) {
                         double e = randomSource.nextGaussian() * 0.02;
                         double f = randomSource.nextGaussian() * 0.02;

@@ -103,7 +103,7 @@ public class MultiLineTextWidget extends AbstractStringWidget {
     }
 
     @Override
-    public void onClick(double d, double e) {
+    public void onClick(double d, double e, boolean bl) {
         if (this.componentClickHandler != null) {
             Style style = this.getComponentStyleAt(d, e);
             if (style != null) {
@@ -112,7 +112,7 @@ public class MultiLineTextWidget extends AbstractStringWidget {
             }
         }
 
-        super.onClick(d, e);
+        super.onClick(d, e, bl);
     }
 
     private MultiLineTextWidget.CacheKey getFreshCacheKey() {

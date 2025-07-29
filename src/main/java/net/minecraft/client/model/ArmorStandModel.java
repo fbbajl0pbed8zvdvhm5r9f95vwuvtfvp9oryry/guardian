@@ -81,12 +81,11 @@ public class ArmorStandModel extends ArmorStandArmorModel {
         this.shoulderStick.zRot = (float) (Math.PI / 180.0) * armorStandRenderState.bodyPose.z();
     }
 
-    @Override
-    public void translateToHand(HumanoidArm humanoidArm, PoseStack poseStack) {
+    public void translateToHand(ArmorStandRenderState armorStandRenderState, HumanoidArm humanoidArm, PoseStack poseStack) {
         ModelPart modelPart = this.getArm(humanoidArm);
         boolean bl = modelPart.visible;
         modelPart.visible = true;
-        super.translateToHand(humanoidArm, poseStack);
+        super.translateToHand(armorStandRenderState, humanoidArm, poseStack);
         modelPart.visible = bl;
     }
 }

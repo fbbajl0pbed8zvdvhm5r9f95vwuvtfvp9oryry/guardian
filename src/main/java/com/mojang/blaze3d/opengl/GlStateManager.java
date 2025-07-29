@@ -310,6 +310,13 @@ public class GlStateManager {
     public static void _glDeleteFramebuffers(int i) {
         RenderSystem.assertOnRenderThread();
         GL30.glDeleteFramebuffers(i);
+        if (readFbo == i) {
+            readFbo = 0;
+        }
+
+        if (writeFbo == i) {
+            writeFbo = 0;
+        }
     }
 
     public static int glGenFramebuffers() {

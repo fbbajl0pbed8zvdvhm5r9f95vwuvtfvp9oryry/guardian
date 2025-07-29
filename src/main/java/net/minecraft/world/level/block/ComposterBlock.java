@@ -256,7 +256,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
     ) {
         int i = blockState.getValue(LEVEL);
         if (i < 8 && COMPOSTABLES.containsKey(itemStack.getItem())) {
-            if (i < 7 && !level.isClientSide) {
+            if (i < 7 && !level.isClientSide()) {
                 BlockState blockState2 = addItem(player, blockState, level, blockPos, itemStack);
                 level.levelEvent(1500, blockPos, blockState != blockState2 ? 1 : 0);
                 player.awardStat(Stats.ITEM_USED.get(itemStack.getItem()));
@@ -292,7 +292,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
     }
 
     public static BlockState extractProduce(Entity entity, BlockState blockState, Level level, BlockPos blockPos) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             Vec3 vec3 = Vec3.atLowerCornerWithOffset(blockPos, 0.5, 1.01, 0.5).offsetRandom(level.random, 0.7F);
             ItemEntity itemEntity = new ItemEntity(level, vec3.x(), vec3.y(), vec3.z(), new ItemStack(Items.BONE_MEAL));
             itemEntity.setDefaultPickUpDelay();
@@ -343,7 +343,7 @@ public class ComposterBlock extends Block implements WorldlyContainerHolder {
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos) {
+    protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos, Direction direction) {
         return blockState.getValue(LEVEL);
     }
 

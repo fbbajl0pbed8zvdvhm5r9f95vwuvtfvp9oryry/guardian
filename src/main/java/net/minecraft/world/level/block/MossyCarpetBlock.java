@@ -183,7 +183,7 @@ public class MossyCarpetBlock extends Block implements BonemealableBlock {
 
     @Override
     public void setPlacedBy(Level level, BlockPos blockPos, BlockState blockState, @Nullable LivingEntity livingEntity, ItemStack itemStack) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             RandomSource randomSource = level.getRandom();
             BlockState blockState2 = createTopperWithSideChance(level, blockPos, randomSource::nextBoolean);
             if (!blockState2.isAir()) {

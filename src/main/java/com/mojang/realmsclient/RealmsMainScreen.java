@@ -149,7 +149,6 @@ public class RealmsMainScreen extends RealmsScreen {
     private volatile boolean trialsAvailable;
     @Nullable
     private volatile String newsLink;
-    long lastClickTime;
     final List<RealmsNotification> notifications = new ArrayList<>();
     private Button addRealmButton;
     private RealmsMainScreen.NotificationButton pendingInvitesButton;
@@ -722,7 +721,7 @@ public class RealmsMainScreen extends RealmsScreen {
         }
 
         @Override
-        public boolean mouseClicked(double d, double e, int i) {
+        public boolean mouseClicked(double d, double e, int i, boolean bl) {
             this.addSnapshotRealm();
             return true;
         }
@@ -772,9 +771,9 @@ public class RealmsMainScreen extends RealmsScreen {
         }
 
         @Override
-        public boolean mouseClicked(double d, double e, int i) {
-            this.button.mouseClicked(d, e, i);
-            return super.mouseClicked(d, e, i);
+        public boolean mouseClicked(double d, double e, int i, boolean bl) {
+            this.button.mouseClicked(d, e, i, bl);
+            return super.mouseClicked(d, e, i, bl);
         }
 
         @Override
@@ -1097,12 +1096,12 @@ public class RealmsMainScreen extends RealmsScreen {
         }
 
         @Override
-        public boolean mouseClicked(double d, double e, int i) {
+        public boolean mouseClicked(double d, double e, int i, boolean bl) {
             if (this.dismissButton != null) {
-                this.dismissButton.mouseClicked(d, e, i);
+                this.dismissButton.mouseClicked(d, e, i, bl);
             }
 
-            return super.mouseClicked(d, e, i);
+            return super.mouseClicked(d, e, i, bl);
         }
 
         @Override
@@ -1290,15 +1289,11 @@ public class RealmsMainScreen extends RealmsScreen {
         }
 
         @Override
-        public boolean mouseClicked(double d, double e, int i) {
+        public boolean mouseClicked(double d, double e, int i, boolean bl) {
             if (this.serverData.state == RealmsServer.State.UNINITIALIZED) {
                 this.createUnitializedRealm();
-            } else if (this.serverData.shouldPlayButtonBeActive()) {
-                if (Util.getMillis() - RealmsMainScreen.this.lastClickTime < 250L && this.isFocused()) {
-                    this.playRealm();
-                }
-
-                RealmsMainScreen.this.lastClickTime = Util.getMillis();
+            } else if (this.serverData.shouldPlayButtonBeActive() && bl && this.isFocused()) {
+                this.playRealm();
             }
 
             return true;

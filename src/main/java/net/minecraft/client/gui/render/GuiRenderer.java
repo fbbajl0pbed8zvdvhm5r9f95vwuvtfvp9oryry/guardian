@@ -73,7 +73,7 @@ import org.slf4j.Logger;
 public class GuiRenderer implements AutoCloseable {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final float MAX_GUI_Z = 10000.0F;
-    private static final float MIN_GUI_Z = 0.0F;
+    public static final float MIN_GUI_Z = 0.0F;
     private static final float GUI_Z_NEAR = 1000.0F;
     public static final int GUI_3D_Z_FAR = 1000;
     public static final int GUI_3D_Z_NEAR = -1000;
@@ -296,7 +296,7 @@ public class GuiRenderer implements AutoCloseable {
             this.previousScissorArea = screenRectangle;
         }
 
-        guiElementRenderState.buildVertices(this.bufferBuilder, 0.0F + i);
+        guiElementRenderState.buildVertices(this.bufferBuilder);
     }
 
     private void prepareText() {
@@ -652,7 +652,7 @@ public class GuiRenderer implements AutoCloseable {
         return new BufferBuilder(this.byteBufferBuilder, renderPipeline.getVertexFormatMode(), renderPipeline.getVertexFormat());
     }
 
-    private boolean scissorChanged(@Nullable ScreenRectangle screenRectangle, @Nullable ScreenRectangle screenRectangle2) {
+    private boolean scissorChanged(ScreenRectangle screenRectangle, @Nullable ScreenRectangle screenRectangle2) {
         if (screenRectangle == screenRectangle2) {
             return false;
         } else {
