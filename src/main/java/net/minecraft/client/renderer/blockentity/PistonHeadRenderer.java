@@ -27,7 +27,7 @@ public class PistonHeadRenderer implements BlockEntityRenderer<PistonMovingBlock
     private final BlockRenderDispatcher blockRenderer;
 
     public PistonHeadRenderer(BlockEntityRendererProvider.Context context) {
-        this.blockRenderer = context.getBlockRenderDispatcher();
+        this.blockRenderer = context.blockRenderDispatcher();
     }
 
     public void render(

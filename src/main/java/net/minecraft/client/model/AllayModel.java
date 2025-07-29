@@ -17,7 +17,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 
 @Environment(EnvType.CLIENT)
-public class AllayModel extends EntityModel<AllayRenderState> implements ArmedModel {
+public class AllayModel extends EntityModel<AllayRenderState> implements ArmedModel<AllayRenderState> {
     private final ModelPart head = this.root.getChild("head");
     private final ModelPart body = this.root.getChild("body");
     private final ModelPart right_arm = this.body.getChild("right_arm");
@@ -115,8 +115,7 @@ public class AllayModel extends EntityModel<AllayRenderState> implements ArmedMo
         this.left_arm.yRot = -0.27925268F * m;
     }
 
-    @Override
-    public void translateToHand(HumanoidArm humanoidArm, PoseStack poseStack) {
+    public void translateToHand(AllayRenderState allayRenderState, HumanoidArm humanoidArm, PoseStack poseStack) {
         float f = 1.0F;
         float g = 3.0F;
         this.root.translateAndRotate(poseStack);

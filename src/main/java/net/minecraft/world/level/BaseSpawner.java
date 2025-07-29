@@ -248,7 +248,7 @@ public abstract class BaseSpawner {
 
     public boolean onEventTriggered(Level level, int i) {
         if (i == 1) {
-            if (level.isClientSide) {
+            if (level.isClientSide()) {
                 this.spawnDelay = this.minSpawnDelay;
             }
 

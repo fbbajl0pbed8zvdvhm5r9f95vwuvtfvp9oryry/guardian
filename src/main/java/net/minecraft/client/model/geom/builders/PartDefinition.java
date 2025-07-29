@@ -38,12 +38,40 @@ public class PartDefinition {
         return partDefinition;
     }
 
+    public PartDefinition clearRecursively() {
+        for (String string : this.children.keySet()) {
+            this.clearChild(string).clearRecursively();
+        }
+
+        return this;
+    }
+
     public PartDefinition clearChild(String string) {
         PartDefinition partDefinition = this.children.get(string);
         if (partDefinition == null) {
             throw new IllegalArgumentException("No child with name: " + string);
         } else {
             return this.addOrReplaceChild(string, CubeListBuilder.create(), partDefinition.partPose);
+        }
+    }
+
+    public void retainPartsAndChildren(Set<String> set) {
+        for (Entry<String, PartDefinition> entry : this.children.entrySet()) {
+            PartDefinition partDefinition = entry.getValue();
+            if (!set.contains(entry.getKey())) {
+                this.addOrReplaceChild(entry.getKey(), CubeListBuilder.create(), partDefinition.partPose).retainPartsAndChildren(set);
+            }
+        }
+    }
+
+    public void retainExactParts(Set<String> set) {
+        for (Entry<String, PartDefinition> entry : this.children.entrySet()) {
+            PartDefinition partDefinition = entry.getValue();
+            if (set.contains(entry.getKey())) {
+                partDefinition.clearRecursively();
+            } else {
+                this.addOrReplaceChild(entry.getKey(), CubeListBuilder.create(), partDefinition.partPose).retainExactParts(set);
+            }
         }
     }
 

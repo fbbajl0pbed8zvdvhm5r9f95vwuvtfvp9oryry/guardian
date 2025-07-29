@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.client.renderer.special.SpecialModelRenderers;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -19,8 +18,8 @@ public class SpecialBlockModelRenderer {
         this.renderers = map;
     }
 
-    public static SpecialBlockModelRenderer vanilla(EntityModelSet entityModelSet) {
-        return new SpecialBlockModelRenderer(SpecialModelRenderers.createBlockRenderers(entityModelSet));
+    public static SpecialBlockModelRenderer vanilla(SpecialModelRenderer.BakingContext bakingContext) {
+        return new SpecialBlockModelRenderer(SpecialModelRenderers.createBlockRenderers(bakingContext));
     }
 
     public void renderByBlock(Block block, ItemDisplayContext itemDisplayContext, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j) {

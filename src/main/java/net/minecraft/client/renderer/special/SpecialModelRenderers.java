@@ -8,7 +8,6 @@ import java.util.HashMap;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.renderer.blockentity.ChestRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.ExtraCodecs;
@@ -16,6 +15,7 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SkullBlock;
+import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.state.properties.WoodType;
 
 @Environment(EnvType.CLIENT)
@@ -155,6 +155,14 @@ public class SpecialModelRenderers {
         .put(Blocks.CHEST, new ChestSpecialRenderer.Unbaked(ChestSpecialRenderer.NORMAL_CHEST_TEXTURE))
         .put(Blocks.TRAPPED_CHEST, new ChestSpecialRenderer.Unbaked(ChestSpecialRenderer.TRAPPED_CHEST_TEXTURE))
         .put(Blocks.ENDER_CHEST, new ChestSpecialRenderer.Unbaked(ChestSpecialRenderer.ENDER_CHEST_TEXTURE))
+        .put(Blocks.COPPER_GOLEM_STATUE, new CopperGolemStatueSpecialRenderer.Unbaked(WeatheringCopper.WeatherState.UNAFFECTED))
+        .put(Blocks.EXPOSED_COPPER_GOLEM_STATUE, new CopperGolemStatueSpecialRenderer.Unbaked(WeatheringCopper.WeatherState.EXPOSED))
+        .put(Blocks.WEATHERED_COPPER_GOLEM_STATUE, new CopperGolemStatueSpecialRenderer.Unbaked(WeatheringCopper.WeatherState.WEATHERED))
+        .put(Blocks.OXIDIZED_COPPER_GOLEM_STATUE, new CopperGolemStatueSpecialRenderer.Unbaked(WeatheringCopper.WeatherState.OXIDIZED))
+        .put(Blocks.WAXED_COPPER_GOLEM_STATUE, new CopperGolemStatueSpecialRenderer.Unbaked(WeatheringCopper.WeatherState.UNAFFECTED))
+        .put(Blocks.WAXED_EXPOSED_COPPER_GOLEM_STATUE, new CopperGolemStatueSpecialRenderer.Unbaked(WeatheringCopper.WeatherState.EXPOSED))
+        .put(Blocks.WAXED_WEATHERED_COPPER_GOLEM_STATUE, new CopperGolemStatueSpecialRenderer.Unbaked(WeatheringCopper.WeatherState.WEATHERED))
+        .put(Blocks.WAXED_OXIDIZED_COPPER_GOLEM_STATUE, new CopperGolemStatueSpecialRenderer.Unbaked(WeatheringCopper.WeatherState.OXIDIZED))
         .put(Blocks.DECORATED_POT, new DecoratedPotSpecialRenderer.Unbaked())
         .build();
     private static final ChestSpecialRenderer.Unbaked GIFT_CHEST = new ChestSpecialRenderer.Unbaked(ChestSpecialRenderer.GIFT_CHEST_TEXTURE);
@@ -164,6 +172,7 @@ public class SpecialModelRenderers {
         ID_MAPPER.put(ResourceLocation.withDefaultNamespace("banner"), BannerSpecialRenderer.Unbaked.MAP_CODEC);
         ID_MAPPER.put(ResourceLocation.withDefaultNamespace("conduit"), ConduitSpecialRenderer.Unbaked.MAP_CODEC);
         ID_MAPPER.put(ResourceLocation.withDefaultNamespace("chest"), ChestSpecialRenderer.Unbaked.MAP_CODEC);
+        ID_MAPPER.put(ResourceLocation.withDefaultNamespace("copper_golem_statue"), CopperGolemStatueSpecialRenderer.Unbaked.MAP_CODEC);
         ID_MAPPER.put(ResourceLocation.withDefaultNamespace("head"), SkullSpecialRenderer.Unbaked.MAP_CODEC);
         ID_MAPPER.put(ResourceLocation.withDefaultNamespace("player_head"), PlayerHeadSpecialRenderer.Unbaked.MAP_CODEC);
         ID_MAPPER.put(ResourceLocation.withDefaultNamespace("shulker_box"), ShulkerBoxSpecialRenderer.Unbaked.MAP_CODEC);
@@ -174,7 +183,7 @@ public class SpecialModelRenderers {
         ID_MAPPER.put(ResourceLocation.withDefaultNamespace("hanging_sign"), HangingSignSpecialRenderer.Unbaked.MAP_CODEC);
     }
 
-    public static Map<Block, SpecialModelRenderer<?>> createBlockRenderers(EntityModelSet entityModelSet) {
+    public static Map<Block, SpecialModelRenderer<?>> createBlockRenderers(SpecialModelRenderer.BakingContext bakingContext) {
         Map<Block, SpecialModelRenderer.Unbaked> map = new HashMap<>(STATIC_BLOCK_MAPPING);
         if (ChestRenderer.xmasTextures()) {
             map.put(Blocks.CHEST, GIFT_CHEST);
@@ -183,7 +192,7 @@ public class SpecialModelRenderers {
 
         Builder<Block, SpecialModelRenderer<?>> builder = ImmutableMap.builder();
         map.forEach((block, unbaked) -> {
-            SpecialModelRenderer<?> specialModelRenderer = unbaked.bake(entityModelSet);
+            SpecialModelRenderer<?> specialModelRenderer = unbaked.bake(bakingContext);
             if (specialModelRenderer != null) {
                 builder.put(block, specialModelRenderer);
             }

@@ -20,6 +20,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileWeaponItem;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
@@ -50,11 +51,6 @@ public abstract class Monster extends PathfinderMob implements Enemy {
         if (f > 0.5F) {
             this.noActionTime += 2;
         }
-    }
-
-    @Override
-    protected boolean shouldDespawnInPeaceful() {
-        return true;
     }
 
     @Override
@@ -136,8 +132,8 @@ public abstract class Monster extends PathfinderMob implements Enemy {
     }
 
     @Override
-    protected boolean shouldDropLoot() {
-        return true;
+    protected boolean shouldDropLoot(ServerLevel serverLevel) {
+        return serverLevel.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT);
     }
 
     public boolean isPreventingPlayerRest(ServerLevel serverLevel, Player player) {

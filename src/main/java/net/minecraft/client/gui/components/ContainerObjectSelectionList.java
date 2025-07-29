@@ -100,19 +100,13 @@ public abstract class ContainerObjectSelectionList<E extends ContainerObjectSele
 
     @Override
     public void updateWidgetNarration(NarrationElementOutput narrationElementOutput) {
-        E entry = this.getHovered();
-        if (entry != null) {
+        if (this.getHovered() instanceof E entry) {
             entry.updateNarration(narrationElementOutput.nest());
             this.narrateListElementPosition(narrationElementOutput, entry);
-        } else {
-            E entry2 = this.getFocused();
-            if (entry2 != null) {
-                entry2.updateNarration(narrationElementOutput.nest());
-                this.narrateListElementPosition(narrationElementOutput, entry2);
-            }
+        } else if (this.getFocused() instanceof E entry2) {
+            entry2.updateNarration(narrationElementOutput.nest());
+            this.narrateListElementPosition(narrationElementOutput, entry2);
         }
-
-        narrationElementOutput.add(NarratedElementType.USAGE, Component.translatable("narration.component_list.usage"));
     }
 
     @Environment(EnvType.CLIENT)
@@ -134,8 +128,8 @@ public abstract class ContainerObjectSelectionList<E extends ContainerObjectSele
         }
 
         @Override
-        public boolean mouseClicked(double d, double e, int i) {
-            return ContainerEventHandler.super.mouseClicked(d, e, i);
+        public boolean mouseClicked(double d, double e, int i, boolean bl) {
+            return ContainerEventHandler.super.mouseClicked(d, e, i, bl);
         }
 
         @Override
@@ -200,20 +194,17 @@ public abstract class ContainerObjectSelectionList<E extends ContainerObjectSele
             List<? extends NarratableEntry> list = this.narratables();
             Screen.NarratableSearchResult narratableSearchResult = Screen.findNarratableWidget(list, this.lastNarratable);
             if (narratableSearchResult != null) {
-                if (narratableSearchResult.priority.isTerminal()) {
-                    this.lastNarratable = narratableSearchResult.entry;
+                if (narratableSearchResult.priority().isTerminal()) {
+                    this.lastNarratable = narratableSearchResult.entry();
                 }
 
                 if (list.size() > 1) {
                     narrationElementOutput.add(
-                        NarratedElementType.POSITION, Component.translatable("narrator.position.object_list", narratableSearchResult.index + 1, list.size())
+                        NarratedElementType.POSITION, Component.translatable("narrator.position.object_list", narratableSearchResult.index() + 1, list.size())
                     );
-                    if (narratableSearchResult.priority == NarratableEntry.NarrationPriority.FOCUSED) {
-                        narrationElementOutput.add(NarratedElementType.USAGE, Component.translatable("narration.component_list.usage"));
-                    }
                 }
 
-                narratableSearchResult.entry.updateNarration(narrationElementOutput.nest());
+                narratableSearchResult.entry().updateNarration(narrationElementOutput.nest());
             }
         }
     }

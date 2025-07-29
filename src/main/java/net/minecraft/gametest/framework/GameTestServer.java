@@ -1,7 +1,6 @@
 package net.minecraft.gametest.framework;
 
 import com.google.common.base.Stopwatch;
-import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.yggdrasil.ServicesKeySet;
 import com.mojang.brigadier.StringReader;
 import com.mojang.logging.LogUtils;
@@ -9,8 +8,12 @@ import com.mojang.serialization.Lifecycle;
 import java.net.Proxy;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.function.BooleanSupplier;
 import java.util.stream.Stream;
@@ -35,9 +38,11 @@ import net.minecraft.server.Services;
 import net.minecraft.server.WorldLoader;
 import net.minecraft.server.WorldStem;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.progress.LoggerChunkProgressListener;
+import net.minecraft.server.level.progress.LoggingLevelLoadListener;
 import net.minecraft.server.packs.repository.PackRepository;
+import net.minecraft.server.players.NameAndId;
 import net.minecraft.server.players.PlayerList;
+import net.minecraft.server.players.UserNameToIdResolver;
 import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.util.debugchart.LocalSampleLogger;
 import net.minecraft.util.debugchart.SampleLogger;
@@ -62,7 +67,7 @@ public class GameTestServer extends MinecraftServer {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int PROGRESS_REPORT_INTERVAL = 20;
     private static final int TEST_POSITION_RANGE = 14999992;
-    private static final Services NO_SERVICES = new Services(null, ServicesKeySet.EMPTY, null, null);
+    private static final Services NO_SERVICES = new Services(null, ServicesKeySet.EMPTY, null, new GameTestServer.MockUserNameToIdResolver());
     private static final FeatureFlagSet ENABLED_FEATURES = FeatureFlags.REGISTRY
         .allFlags()
         .subtract(FeatureFlagSet.of(FeatureFlags.REDSTONE_EXPERIMENTS, FeatureFlags.MINECART_IMPROVEMENTS));
@@ -140,7 +145,7 @@ public class GameTestServer extends MinecraftServer {
             Proxy.NO_PROXY,
             DataFixers.getDataFixer(),
             NO_SERVICES,
-            LoggerChunkProgressListener::createFromGameruleRadius
+            LoggingLevelLoadListener.forDedicatedServer()
         );
         this.testSelection = optional;
         this.verify = bl;
@@ -347,8 +352,44 @@ public class GameTestServer extends MinecraftServer {
     }
 
     @Override
-    public boolean isSingleplayerOwner(GameProfile gameProfile) {
+    public boolean isSingleplayerOwner(NameAndId nameAndId) {
         return false;
+    }
+
+    static class MockUserNameToIdResolver implements UserNameToIdResolver {
+        private final Set<NameAndId> savedIds = new HashSet<>();
+
+        @Override
+        public void add(NameAndId nameAndId) {
+            this.savedIds.add(nameAndId);
+        }
+
+        @Override
+        public Optional<NameAndId> get(String string) {
+            return this.savedIds
+                .stream()
+                .filter(nameAndId -> nameAndId.name().equals(string))
+                .findFirst()
+                .or(() -> Optional.of(NameAndId.createOffline(string)));
+        }
+
+        @Override
+        public CompletableFuture<Optional<NameAndId>> getAsync(String string) {
+            return CompletableFuture.completedFuture(this.get(string));
+        }
+
+        @Override
+        public Optional<NameAndId> get(UUID uUID) {
+            return this.savedIds.stream().filter(nameAndId -> nameAndId.id().equals(uUID)).findFirst();
+        }
+
+        @Override
+        public void resolveOfflineUsers(boolean bl) {
+        }
+
+        @Override
+        public void save() {
+        }
     }
 }
 

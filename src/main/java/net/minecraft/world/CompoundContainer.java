@@ -1,5 +1,6 @@
 package net.minecraft.world;
 
+import net.minecraft.world.entity.ContainerUser;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
@@ -71,15 +72,15 @@ public class CompoundContainer implements Container {
     }
 
     @Override
-    public void startOpen(Player player) {
-        this.container1.startOpen(player);
-        this.container2.startOpen(player);
+    public void startOpen(ContainerUser containerUser) {
+        this.container1.startOpen(containerUser);
+        this.container2.startOpen(containerUser);
     }
 
     @Override
-    public void stopOpen(Player player) {
-        this.container1.stopOpen(player);
-        this.container2.stopOpen(player);
+    public void stopOpen(ContainerUser containerUser) {
+        this.container1.stopOpen(containerUser);
+        this.container2.stopOpen(containerUser);
     }
 
     @Override

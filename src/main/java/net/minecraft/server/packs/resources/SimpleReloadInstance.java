@@ -75,6 +75,8 @@ public class SimpleReloadInstance<S> implements ReloadInstance {
         };
         this.startedTasks.incrementAndGet();
         completableFuture.thenRun(this.finishedTasks::incrementAndGet);
+        PreparableReloadListener.SharedState sharedState = new PreparableReloadListener.SharedState(resourceManager);
+        list.forEach(preparableReloadListenerx -> preparableReloadListenerx.prepareSharedState(sharedState));
         CompletableFuture<?> completableFuture2 = completableFuture;
         List<CompletableFuture<S>> list2 = new ArrayList<>();
 
@@ -82,7 +84,7 @@ public class SimpleReloadInstance<S> implements ReloadInstance {
             PreparableReloadListener.PreparationBarrier preparationBarrier = this.createBarrierForListener(
                 preparableReloadListener, completableFuture2, executor2
             );
-            CompletableFuture<S> completableFuture3 = stateFactory.create(preparationBarrier, resourceManager, preparableReloadListener, executor3, executor4);
+            CompletableFuture<S> completableFuture3 = stateFactory.create(sharedState, preparationBarrier, preparableReloadListener, executor3, executor4);
             list2.add(completableFuture3);
             completableFuture2 = completableFuture3;
         }
@@ -139,13 +141,13 @@ public class SimpleReloadInstance<S> implements ReloadInstance {
 
     @FunctionalInterface
     protected interface StateFactory<S> {
-        SimpleReloadInstance.StateFactory<Void> SIMPLE = (preparationBarrier, resourceManager, preparableReloadListener, executor, executor2) -> preparableReloadListener.reload(
-            preparationBarrier, resourceManager, executor, executor2
+        SimpleReloadInstance.StateFactory<Void> SIMPLE = (sharedState, preparationBarrier, preparableReloadListener, executor, executor2) -> preparableReloadListener.reload(
+            sharedState, executor, preparationBarrier, executor2
         );
 
         CompletableFuture<S> create(
+            PreparableReloadListener.SharedState sharedState,
             PreparableReloadListener.PreparationBarrier preparationBarrier,
-            ResourceManager resourceManager,
             PreparableReloadListener preparableReloadListener,
             Executor executor,
             Executor executor2

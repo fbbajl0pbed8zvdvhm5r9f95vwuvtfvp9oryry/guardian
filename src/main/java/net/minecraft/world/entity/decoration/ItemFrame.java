@@ -1,5 +1,6 @@
 package net.minecraft.world.entity.decoration;
 
+import java.util.Objects;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -39,7 +40,6 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.apache.commons.lang3.Validate;
 
 public class ItemFrame extends HangingEntity {
     private static final EntityDataAccessor<ItemStack> DATA_ITEM = SynchedEntityData.defineId(ItemFrame.class, EntityDataSerializers.ITEM_STACK);
@@ -79,7 +79,7 @@ public class ItemFrame extends HangingEntity {
 
     @Override
     protected void setDirection(Direction direction) {
-        Validate.notNull(direction);
+        Objects.requireNonNull(direction);
         super.setDirectionRaw(direction);
         if (direction.getAxis().isHorizontal()) {
             this.setXRot(0.0F);
@@ -361,7 +361,7 @@ public class ItemFrame extends HangingEntity {
             return InteractionResult.PASS;
         }
 
-        if (!player.level().isClientSide) {
+        if (!player.level().isClientSide()) {
             if (!bl) {
                 if (bl2 && !this.isRemoved()) {
                     MapItemSavedData mapItemSavedData = MapItem.getSavedData(itemStack, this.level());

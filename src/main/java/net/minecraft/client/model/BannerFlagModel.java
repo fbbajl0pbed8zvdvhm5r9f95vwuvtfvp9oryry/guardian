@@ -12,7 +12,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
-public class BannerFlagModel extends Model {
+public class BannerFlagModel extends Model<Float> {
     private final ModelPart flag;
 
     public BannerFlagModel(ModelPart modelPart) {
@@ -31,8 +31,9 @@ public class BannerFlagModel extends Model {
         return LayerDefinition.create(meshDefinition, 64, 64);
     }
 
-    public void setupAnim(float f) {
-        this.flag.xRot = (-0.0125F + 0.01F * Mth.cos((float) (Math.PI * 2) * f)) * (float) Math.PI;
+    public void setupAnim(Float float_) {
+        super.setupAnim(float_);
+        this.flag.xRot = (-0.0125F + 0.01F * Mth.cos((float) (Math.PI * 2) * float_)) * (float) Math.PI;
     }
 }
 

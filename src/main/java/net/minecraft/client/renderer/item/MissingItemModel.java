@@ -9,7 +9,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.model.BakedQuad;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Vector3f;
@@ -33,7 +33,7 @@ public class MissingItemModel implements ItemModel {
         ItemModelResolver itemModelResolver,
         ItemDisplayContext itemDisplayContext,
         @Nullable ClientLevel clientLevel,
-        @Nullable LivingEntity livingEntity,
+        @Nullable ItemOwner itemOwner,
         int i
     ) {
         itemStackRenderState.appendModelIdentityElement(this);

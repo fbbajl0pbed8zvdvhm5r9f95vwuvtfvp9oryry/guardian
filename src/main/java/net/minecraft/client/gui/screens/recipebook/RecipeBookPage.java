@@ -149,11 +149,11 @@ public class RecipeBookPage {
         this.overlay.setVisible(false);
     }
 
-    public boolean mouseClicked(double d, double e, int i, int j, int k, int l, int m) {
+    public boolean mouseClicked(double d, double e, int i, int j, int k, int l, int m, boolean bl) {
         this.lastClickedRecipe = null;
         this.lastClickedRecipeCollection = null;
         if (this.overlay.isVisible()) {
-            if (this.overlay.mouseClicked(d, e, i)) {
+            if (this.overlay.mouseClicked(d, e, i, bl)) {
                 this.lastClickedRecipe = this.overlay.getLastRecipeClicked();
                 this.lastClickedRecipeCollection = this.overlay.getRecipeCollection();
             } else {
@@ -162,13 +162,13 @@ public class RecipeBookPage {
 
             return true;
         } else {
-            if (this.forwardButton.mouseClicked(d, e, i)) {
+            if (this.forwardButton.mouseClicked(d, e, i, bl)) {
                 this.currentPage++;
                 this.updateButtonsForPage();
                 return true;
             }
 
-            if (this.backButton.mouseClicked(d, e, i)) {
+            if (this.backButton.mouseClicked(d, e, i, bl)) {
                 this.currentPage--;
                 this.updateButtonsForPage();
                 return true;
@@ -177,7 +177,7 @@ public class RecipeBookPage {
             ContextMap contextMap = SlotDisplayContext.fromLevel(this.minecraft.level);
 
             for (RecipeButton recipeButton : this.buttons) {
-                if (recipeButton.mouseClicked(d, e, i)) {
+                if (recipeButton.mouseClicked(d, e, i, bl)) {
                     if (i == 0) {
                         this.lastClickedRecipe = recipeButton.getCurrentRecipe();
                         this.lastClickedRecipeCollection = recipeButton.getCollection();

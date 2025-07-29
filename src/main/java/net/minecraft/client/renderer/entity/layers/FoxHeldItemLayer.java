@@ -5,7 +5,7 @@ import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.FoxModel;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.FoxRenderState;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
@@ -17,7 +17,7 @@ public class FoxHeldItemLayer extends RenderLayer<FoxRenderState, FoxModel> {
         super(renderLayerParent);
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, FoxRenderState foxRenderState, float f, float g) {
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, FoxRenderState foxRenderState, float f, float g) {
         ItemStackRenderState itemStackRenderState = foxRenderState.heldItem;
         if (!itemStackRenderState.isEmpty()) {
             boolean bl = foxRenderState.isSleeping;
@@ -49,7 +49,7 @@ public class FoxHeldItemLayer extends RenderLayer<FoxRenderState, FoxModel> {
                 poseStack.mulPose(Axis.ZP.rotationDegrees(90.0F));
             }
 
-            itemStackRenderState.render(poseStack, multiBufferSource, i, OverlayTexture.NO_OVERLAY);
+            submitNodeCollector.submitItem(poseStack, itemStackRenderState, i, OverlayTexture.NO_OVERLAY);
             poseStack.popPose();
         }
     }

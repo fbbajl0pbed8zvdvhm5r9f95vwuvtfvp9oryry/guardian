@@ -12,6 +12,7 @@ import net.minecraft.client.model.Model;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
@@ -30,12 +31,14 @@ public abstract class AbstractSignRenderer implements BlockEntityRenderer<SignBl
     private static final int BLACK_TEXT_OUTLINE_COLOR = -988212;
     private static final int OUTLINE_RENDER_DISTANCE = Mth.square(16);
     private final Font font;
+    private final MaterialSet materials;
 
     public AbstractSignRenderer(BlockEntityRendererProvider.Context context) {
-        this.font = context.getFont();
+        this.font = context.font();
+        this.materials = context.materials();
     }
 
-    protected abstract Model getSignModel(BlockState blockState, WoodType woodType);
+    protected abstract Model.Simple getSignModel(BlockState blockState, WoodType woodType);
 
     protected abstract Material getSignMaterial(WoodType woodType);
 
@@ -50,8 +53,8 @@ public abstract class AbstractSignRenderer implements BlockEntityRenderer<SignBl
     public void render(SignBlockEntity signBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Vec3 vec3) {
         BlockState blockState = signBlockEntity.getBlockState();
         SignBlock signBlock = (SignBlock)blockState.getBlock();
-        Model model = this.getSignModel(blockState, signBlock.type());
-        this.renderSignWithText(signBlockEntity, poseStack, multiBufferSource, i, j, blockState, signBlock, signBlock.type(), model);
+        Model.Simple simple = this.getSignModel(blockState, signBlock.type());
+        this.renderSignWithText(signBlockEntity, poseStack, multiBufferSource, i, j, blockState, signBlock, signBlock.type(), simple);
     }
 
     private void renderSignWithText(
@@ -63,11 +66,11 @@ public abstract class AbstractSignRenderer implements BlockEntityRenderer<SignBl
         BlockState blockState,
         SignBlock signBlock,
         WoodType woodType,
-        Model model
+        Model.Simple simple
     ) {
         poseStack.pushPose();
         this.translateSign(poseStack, -signBlock.getYRotationDegrees(blockState), blockState);
-        this.renderSign(poseStack, multiBufferSource, i, j, woodType, model);
+        this.renderSign(poseStack, multiBufferSource, i, j, woodType, simple);
         this.renderSignText(
             signBlockEntity.getBlockPos(),
             signBlockEntity.getFrontText(),
@@ -91,13 +94,13 @@ public abstract class AbstractSignRenderer implements BlockEntityRenderer<SignBl
         poseStack.popPose();
     }
 
-    protected void renderSign(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, WoodType woodType, Model model) {
+    protected void renderSign(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, WoodType woodType, Model.Simple simple) {
         poseStack.pushPose();
         float f = this.getSignModelRenderScale();
         poseStack.scale(f, -f, -f);
         Material material = this.getSignMaterial(woodType);
-        VertexConsumer vertexConsumer = material.buffer(multiBufferSource, model::renderType);
-        model.renderToBuffer(poseStack, vertexConsumer, i, j);
+        VertexConsumer vertexConsumer = material.buffer(this.materials, multiBufferSource, simple::renderType);
+        simple.renderToBuffer(poseStack, vertexConsumer, i, j);
         poseStack.popPose();
     }
 

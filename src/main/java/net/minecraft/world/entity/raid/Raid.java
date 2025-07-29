@@ -515,7 +515,7 @@ public class Raid {
                     if (raider2 != null) {
                         this.joinRaid(serverLevel, i, raider2, blockPos, false);
                         raider2.snapTo(blockPos, 0.0F, 0.0F);
-                        raider2.startRiding(raider);
+                        raider2.startRiding(raider, false, false);
                     }
                 }
             }

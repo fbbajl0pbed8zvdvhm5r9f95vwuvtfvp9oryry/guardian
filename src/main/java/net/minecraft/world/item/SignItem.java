@@ -22,7 +22,7 @@ public class SignItem extends StandingAndWallBlockItem {
     @Override
     protected boolean updateCustomBlockEntityTag(BlockPos blockPos, Level level, @Nullable Player player, ItemStack itemStack, BlockState blockState) {
         boolean bl = super.updateCustomBlockEntityTag(blockPos, level, player, itemStack, blockState);
-        if (!level.isClientSide
+        if (!level.isClientSide()
             && !bl
             && player != null
             && level.getBlockEntity(blockPos) instanceof SignBlockEntity signBlockEntity

@@ -11,7 +11,7 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.RenderType;
 
 @Environment(EnvType.CLIENT)
-public class ChestModel extends Model {
+public class ChestModel extends Model<Float> {
     private static final String BOTTOM = "bottom";
     private static final String LID = "lid";
     private static final String LOCK = "lock";
@@ -63,8 +63,9 @@ public class ChestModel extends Model {
         return LayerDefinition.create(meshDefinition, 64, 64);
     }
 
-    public void setupAnim(float f) {
-        this.lid.xRot = -(f * (float) (Math.PI / 2));
+    public void setupAnim(Float float_) {
+        super.setupAnim(float_);
+        this.lid.xRot = -(float_ * (float) (Math.PI / 2));
         this.lock.xRot = this.lid.xRot;
     }
 }

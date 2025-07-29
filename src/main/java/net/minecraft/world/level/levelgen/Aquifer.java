@@ -68,8 +68,19 @@ public interface Aquifer {
         private static final int X_SPACING = 16;
         private static final int Y_SPACING = 12;
         private static final int Z_SPACING = 16;
+        private static final int X_SPACING_SHIFT = 4;
+        private static final int Z_SPACING_SHIFT = 4;
         private static final int MAX_REASONABLE_DISTANCE_TO_AQUIFER_CENTER = 11;
         private static final double FLOWING_UPDATE_SIMULARITY = similarity(Mth.square(10), Mth.square(12));
+        private static final int SAMPLE_OFFSET_X = -5;
+        private static final int SAMPLE_OFFSET_Y = 1;
+        private static final int SAMPLE_OFFSET_Z = -5;
+        private static final int MIN_CELL_SAMPLE_X = 0;
+        private static final int MIN_CELL_SAMPLE_Y = -1;
+        private static final int MIN_CELL_SAMPLE_Z = 0;
+        private static final int MAX_CELL_SAMPLE_X = 1;
+        private static final int MAX_CELL_SAMPLE_Y = 1;
+        private static final int MAX_CELL_SAMPLE_Z = 1;
         private final NoiseChunk noiseChunk;
         private final DensityFunction barrierNoise;
         private final DensityFunction fluidLevelFloodednessNoise;
@@ -82,6 +93,7 @@ public interface Aquifer {
         private final DensityFunction erosion;
         private final DensityFunction depth;
         private boolean shouldScheduleFluidUpdate;
+        private final int skipSamplingAboveY;
         private final int minGridX;
         private final int minGridY;
         private final int minGridZ;
@@ -108,20 +120,25 @@ public interface Aquifer {
             this.erosion = noiseRouter.erosion();
             this.depth = noiseRouter.depth();
             this.positionalRandomFactory = positionalRandomFactory;
-            this.minGridX = this.gridX(chunkPos.getMinBlockX()) - 1;
+            this.minGridX = gridX(chunkPos.getMinBlockX() + -5) + 0;
             this.globalFluidPicker = fluidPicker;
-            int k = this.gridX(chunkPos.getMaxBlockX()) + 1;
+            int k = gridX(chunkPos.getMaxBlockX() + -5) + 1;
             this.gridSizeX = k - this.minGridX + 1;
-            this.minGridY = this.gridY(i) - 1;
-            int l = this.gridY(i + j) + 1;
+            this.minGridY = gridY(i + 1) + -1;
+            int l = gridY(i + j + 1) + 1;
             int m = l - this.minGridY + 1;
-            this.minGridZ = this.gridZ(chunkPos.getMinBlockZ()) - 1;
-            int n = this.gridZ(chunkPos.getMaxBlockZ()) + 1;
+            this.minGridZ = gridZ(chunkPos.getMinBlockZ() + -5) + 0;
+            int n = gridZ(chunkPos.getMaxBlockZ() + -5) + 1;
             this.gridSizeZ = n - this.minGridZ + 1;
             int o = this.gridSizeX * m * this.gridSizeZ;
             this.aquiferCache = new Aquifer.FluidStatus[o];
             this.aquiferLocationCache = new long[o];
             Arrays.fill(this.aquiferLocationCache, Long.MAX_VALUE);
+            int p = this.adjustSurfaceLevel(
+                noiseChunk.maxPreliminarySurfaceLevel(fromGridX(this.minGridX, 0), fromGridZ(this.minGridZ, 0), fromGridX(k, 9), fromGridZ(n, 9))
+            );
+            int q = gridY(p + 12) - -1;
+            this.skipSamplingAboveY = fromGridY(q, 11) - 1;
         }
 
         private int getIndex(int i, int j, int k) {
@@ -134,31 +151,36 @@ public interface Aquifer {
         @Nullable
         @Override
         public BlockState computeSubstance(DensityFunction.FunctionContext functionContext, double d) {
-            int i = functionContext.blockX();
-            int j = functionContext.blockY();
-            int k = functionContext.blockZ();
             if (d > 0.0) {
                 this.shouldScheduleFluidUpdate = false;
                 return null;
             }
 
+            int i = functionContext.blockX();
+            int j = functionContext.blockY();
+            int k = functionContext.blockZ();
             Aquifer.FluidStatus fluidStatus = this.globalFluidPicker.computeFluid(i, j, k);
+            if (j > this.skipSamplingAboveY) {
+                this.shouldScheduleFluidUpdate = false;
+                return fluidStatus.at(j);
+            }
+
             if (fluidStatus.at(j).is(Blocks.LAVA)) {
                 this.shouldScheduleFluidUpdate = false;
                 return Blocks.LAVA.defaultBlockState();
             }
 
-            int l = Math.floorDiv(i - 5, 16);
-            int m = Math.floorDiv(j + 1, 12);
-            int n = Math.floorDiv(k - 5, 16);
+            int l = gridX(i + -5);
+            int m = gridY(j + 1);
+            int n = gridZ(k + -5);
             int o = Integer.MAX_VALUE;
             int p = Integer.MAX_VALUE;
             int q = Integer.MAX_VALUE;
             int r = Integer.MAX_VALUE;
-            long s = 0L;
-            long t = 0L;
-            long u = 0L;
-            long v = 0L;
+            int s = 0;
+            int t = 0;
+            int u = 0;
+            int v = 0;
 
             for (int w = 0; w <= 1; w++) {
                 for (int x = -1; x <= 1; x++) {
@@ -173,7 +195,9 @@ public interface Aquifer {
                             eb = db;
                         } else {
                             RandomSource randomSource = this.positionalRandomFactory.at(z, ab, bb);
-                            eb = BlockPos.asLong(z * 16 + randomSource.nextInt(10), ab * 12 + randomSource.nextInt(9), bb * 16 + randomSource.nextInt(10));
+                            eb = BlockPos.asLong(
+                                fromGridX(z, randomSource.nextInt(10)), fromGridY(ab, randomSource.nextInt(9)), fromGridZ(bb, randomSource.nextInt(10))
+                            );
                             this.aquiferLocationCache[cb] = eb;
                         }
 
@@ -185,7 +209,7 @@ public interface Aquifer {
                             v = u;
                             u = t;
                             t = s;
-                            s = eb;
+                            s = cb;
                             r = q;
                             q = p;
                             p = o;
@@ -193,17 +217,17 @@ public interface Aquifer {
                         } else if (p >= jb) {
                             v = u;
                             u = t;
-                            t = eb;
+                            t = cb;
                             r = q;
                             q = p;
                             p = jb;
                         } else if (q >= jb) {
                             v = u;
-                            u = eb;
+                            u = cb;
                             r = q;
                             q = jb;
                         } else if (r >= jb) {
-                            v = eb;
+                            v = cb;
                             r = jb;
                         }
                     }
@@ -278,7 +302,7 @@ public interface Aquifer {
 
         private static double similarity(int i, int j) {
             double d = 25.0;
-            return 1.0 - Math.abs(j - i) / 25.0;
+            return 1.0 - (j - i) / 25.0;
         }
 
         private double calculatePressure(
@@ -341,33 +365,39 @@ public interface Aquifer {
             }
         }
 
-        private int gridX(int i) {
-            return Math.floorDiv(i, 16);
+        private static int gridX(int i) {
+            return i >> 4;
         }
 
-        private int gridY(int i) {
+        private static int fromGridX(int i, int j) {
+            return (i << 4) + j;
+        }
+
+        private static int gridY(int i) {
             return Math.floorDiv(i, 12);
         }
 
-        private int gridZ(int i) {
-            return Math.floorDiv(i, 16);
+        private static int fromGridY(int i, int j) {
+            return i * 12 + j;
         }
 
-        private Aquifer.FluidStatus getAquiferStatus(long l) {
-            int i = BlockPos.getX(l);
-            int j = BlockPos.getY(l);
-            int k = BlockPos.getZ(l);
-            int m = this.gridX(i);
-            int n = this.gridY(j);
-            int o = this.gridZ(k);
-            int p = this.getIndex(m, n, o);
-            Aquifer.FluidStatus fluidStatus = this.aquiferCache[p];
+        private static int gridZ(int i) {
+            return i >> 4;
+        }
+
+        private static int fromGridZ(int i, int j) {
+            return (i << 4) + j;
+        }
+
+        private Aquifer.FluidStatus getAquiferStatus(int i) {
+            Aquifer.FluidStatus fluidStatus = this.aquiferCache[i];
             if (fluidStatus != null) {
                 return fluidStatus;
             }
 
-            Aquifer.FluidStatus fluidStatus2 = this.computeFluid(i, j, k);
-            this.aquiferCache[p] = fluidStatus2;
+            long l = this.aquiferLocationCache[i];
+            Aquifer.FluidStatus fluidStatus2 = this.computeFluid(BlockPos.getX(l), BlockPos.getY(l), BlockPos.getZ(l));
+            this.aquiferCache[i] = fluidStatus2;
             return fluidStatus2;
         }
 
@@ -382,7 +412,7 @@ public interface Aquifer {
                 int o = i + SectionPos.sectionToBlockCoord(is[0]);
                 int p = k + SectionPos.sectionToBlockCoord(is[1]);
                 int q = this.noiseChunk.preliminarySurfaceLevel(o, p);
-                int r = q + 8;
+                int r = this.adjustSurfaceLevel(q);
                 boolean bl2 = is[0] == 0 && is[1] == 0;
                 if (bl2 && n > r) {
                     return fluidStatus;
@@ -407,6 +437,10 @@ public interface Aquifer {
 
             int s = this.computeSurfaceLevel(i, j, k, fluidStatus, l, bl);
             return new Aquifer.FluidStatus(s, this.computeFluidType(i, j, k, fluidStatus, s));
+        }
+
+        private int adjustSurfaceLevel(int i) {
+            return i + 8;
         }
 
         private int computeSurfaceLevel(int i, int j, int k, Aquifer.FluidStatus fluidStatus, int l, boolean bl) {

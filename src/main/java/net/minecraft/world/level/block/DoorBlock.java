@@ -123,7 +123,7 @@ public class DoorBlock extends Block {
 
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos blockPos, BlockState blockState, Player player) {
-        if (!level.isClientSide && (player.preventsBlockDrops() || !player.hasCorrectToolForDrops(blockState))) {
+        if (!level.isClientSide() && (player.preventsBlockDrops() || !player.hasCorrectToolForDrops(blockState))) {
             DoublePlantBlock.preventDropFromBottomPart(level, blockPos, blockState, player);
         }
 

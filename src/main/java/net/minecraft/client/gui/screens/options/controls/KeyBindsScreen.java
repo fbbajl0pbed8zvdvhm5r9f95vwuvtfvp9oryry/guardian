@@ -58,14 +58,14 @@ public class KeyBindsScreen extends OptionsSubScreen {
     }
 
     @Override
-    public boolean mouseClicked(double d, double e, int i) {
+    public boolean mouseClicked(double d, double e, int i, boolean bl) {
         if (this.selectedKey != null) {
             this.selectedKey.setKey(InputConstants.Type.MOUSE.getOrCreate(i));
             this.selectedKey = null;
             this.keyBindsList.resetMappingAndUpdateButtons();
             return true;
         } else {
-            return super.mouseClicked(d, e, i);
+            return super.mouseClicked(d, e, i, bl);
         }
     }
 

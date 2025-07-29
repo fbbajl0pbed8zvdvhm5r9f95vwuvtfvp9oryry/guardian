@@ -27,7 +27,6 @@ import net.minecraft.client.resources.metadata.animation.FrameSize;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.ResourceMetadata;
 import net.minecraft.util.ARGB;
 import org.slf4j.Logger;
 
@@ -135,9 +134,7 @@ public record PalettedPermutations(List<ResourceLocation> textures, ResourceLoca
         public SpriteContents apply(SpriteResourceLoader spriteResourceLoader) {
             try {
                 NativeImage nativeImage = this.baseImage.get().mappedCopy(this.palette.get());
-                return new SpriteContents(
-                    this.permutationLocation, new FrameSize(nativeImage.getWidth(), nativeImage.getHeight()), nativeImage, ResourceMetadata.EMPTY
-                );
+                return new SpriteContents(this.permutationLocation, new FrameSize(nativeImage.getWidth(), nativeImage.getHeight()), nativeImage);
             } catch (IOException | IllegalArgumentException exception) {
                 PalettedPermutations.LOGGER.error("unable to apply palette to {}", this.permutationLocation, exception);
                 return null;

@@ -33,6 +33,7 @@ import net.minecraft.world.entity.animal.allay.Allay;
 import net.minecraft.world.entity.animal.armadillo.Armadillo;
 import net.minecraft.world.entity.animal.axolotl.Axolotl;
 import net.minecraft.world.entity.animal.camel.Camel;
+import net.minecraft.world.entity.animal.coppergolem.CopperGolem;
 import net.minecraft.world.entity.animal.frog.Frog;
 import net.minecraft.world.entity.animal.frog.Tadpole;
 import net.minecraft.world.entity.animal.goat.Goat;
@@ -101,6 +102,7 @@ public class DefaultAttributes {
         .put(EntityType.CAVE_SPIDER, CaveSpider.createCaveSpider().build())
         .put(EntityType.CHICKEN, Chicken.createAttributes().build())
         .put(EntityType.COD, AbstractFish.createAttributes().build())
+        .put(EntityType.COPPER_GOLEM, CopperGolem.createAttributes().build())
         .put(EntityType.COW, Cow.createAttributes().build())
         .put(EntityType.CREAKING, Creaking.createAttributes().build())
         .put(EntityType.CREEPER, Creeper.createAttributes().build())

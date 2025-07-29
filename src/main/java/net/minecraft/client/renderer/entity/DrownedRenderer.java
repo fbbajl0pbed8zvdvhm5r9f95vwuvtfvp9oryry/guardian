@@ -25,10 +25,8 @@ public class DrownedRenderer extends AbstractZombieRenderer<Drowned, ZombieRende
             context,
             new DrownedModel(context.bakeLayer(ModelLayers.DROWNED)),
             new DrownedModel(context.bakeLayer(ModelLayers.DROWNED_BABY)),
-            new DrownedModel(context.bakeLayer(ModelLayers.DROWNED_INNER_ARMOR)),
-            new DrownedModel(context.bakeLayer(ModelLayers.DROWNED_OUTER_ARMOR)),
-            new DrownedModel(context.bakeLayer(ModelLayers.DROWNED_BABY_INNER_ARMOR)),
-            new DrownedModel(context.bakeLayer(ModelLayers.DROWNED_BABY_OUTER_ARMOR))
+            ArmorModelSet.bake(ModelLayers.DROWNED_ARMOR, context.getModelSet(), DrownedModel::new),
+            ArmorModelSet.bake(ModelLayers.DROWNED_BABY_ARMOR, context.getModelSet(), DrownedModel::new)
         );
         this.addLayer(new DrownedOuterLayer(this, context.getModelSet()));
     }

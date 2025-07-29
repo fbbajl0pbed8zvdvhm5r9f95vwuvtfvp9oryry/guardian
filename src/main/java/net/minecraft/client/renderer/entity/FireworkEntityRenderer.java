@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.FireworkRocketRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -20,7 +20,7 @@ public class FireworkEntityRenderer extends EntityRenderer<FireworkRocketEntity,
         this.itemModelResolver = context.getItemModelResolver();
     }
 
-    public void render(FireworkRocketRenderState fireworkRocketRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
+    public void submit(FireworkRocketRenderState fireworkRocketRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
         poseStack.pushPose();
         poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
         if (fireworkRocketRenderState.isShotAtAngle) {
@@ -29,9 +29,9 @@ public class FireworkEntityRenderer extends EntityRenderer<FireworkRocketEntity,
             poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
         }
 
-        fireworkRocketRenderState.item.render(poseStack, multiBufferSource, i, OverlayTexture.NO_OVERLAY);
+        submitNodeCollector.submitItem(poseStack, fireworkRocketRenderState.item, fireworkRocketRenderState.lightCoords, OverlayTexture.NO_OVERLAY);
         poseStack.popPose();
-        super.render(fireworkRocketRenderState, poseStack, multiBufferSource, i);
+        super.submit(fireworkRocketRenderState, poseStack, submitNodeCollector);
     }
 
     public FireworkRocketRenderState createRenderState() {

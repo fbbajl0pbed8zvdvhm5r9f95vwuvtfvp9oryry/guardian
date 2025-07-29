@@ -7,7 +7,6 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.DecoratedPotRenderer;
 import net.minecraft.core.component.DataComponents;
@@ -56,8 +55,8 @@ public class DecoratedPotSpecialRenderer implements SpecialModelRenderer<PotDeco
         }
 
         @Override
-        public SpecialModelRenderer<?> bake(EntityModelSet entityModelSet) {
-            return new DecoratedPotSpecialRenderer(new DecoratedPotRenderer(entityModelSet));
+        public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakingContext bakingContext) {
+            return new DecoratedPotSpecialRenderer(new DecoratedPotRenderer(bakingContext));
         }
     }
 }

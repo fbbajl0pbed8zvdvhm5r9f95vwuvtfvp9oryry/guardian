@@ -7,7 +7,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.ShulkerBoxRenderer;
@@ -67,9 +66,9 @@ public class ShulkerBoxSpecialRenderer implements NoDataSpecialModelRenderer {
         }
 
         @Override
-        public SpecialModelRenderer<?> bake(EntityModelSet entityModelSet) {
+        public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakingContext bakingContext) {
             return new ShulkerBoxSpecialRenderer(
-                new ShulkerBoxRenderer(entityModelSet), this.openness, this.orientation, Sheets.SHULKER_MAPPER.apply(this.texture)
+                new ShulkerBoxRenderer(bakingContext), this.openness, this.orientation, Sheets.SHULKER_MAPPER.apply(this.texture)
             );
         }
     }

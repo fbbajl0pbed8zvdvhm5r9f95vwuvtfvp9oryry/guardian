@@ -8,6 +8,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Vector3f;
@@ -22,9 +23,20 @@ public interface SpecialModelRenderer<T> {
     T extractArgument(ItemStack itemStack);
 
     @Environment(EnvType.CLIENT)
+    interface BakingContext {
+        EntityModelSet entityModelSet();
+
+        MaterialSet materials();
+
+        @Environment(EnvType.CLIENT)
+        record Simple(EntityModelSet entityModelSet, MaterialSet materials) implements SpecialModelRenderer.BakingContext {
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
     interface Unbaked {
         @Nullable
-        SpecialModelRenderer<?> bake(EntityModelSet entityModelSet);
+        SpecialModelRenderer<?> bake(SpecialModelRenderer.BakingContext bakingContext);
 
         MapCodec<? extends SpecialModelRenderer.Unbaked> type();
     }

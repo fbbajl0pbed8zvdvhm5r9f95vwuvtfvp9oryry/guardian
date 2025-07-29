@@ -105,7 +105,7 @@ public class HopperBlockEntity extends RandomizableContainerBlockEntity implemen
     private static boolean tryMoveItems(
         Level level, BlockPos blockPos, BlockState blockState, HopperBlockEntity hopperBlockEntity, BooleanSupplier booleanSupplier
     ) {
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return false;
         }
 

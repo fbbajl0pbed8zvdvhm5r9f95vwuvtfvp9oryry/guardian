@@ -6,7 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.resources.model.ResolvableModel;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.BundleItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -22,13 +22,13 @@ public class BundleSelectedItemSpecialRenderer implements ItemModel {
         ItemModelResolver itemModelResolver,
         ItemDisplayContext itemDisplayContext,
         @Nullable ClientLevel clientLevel,
-        @Nullable LivingEntity livingEntity,
+        @Nullable ItemOwner itemOwner,
         int i
     ) {
         itemStackRenderState.appendModelIdentityElement(this);
         ItemStack itemStack2 = BundleItem.getSelectedItemStack(itemStack);
         if (!itemStack2.isEmpty()) {
-            itemModelResolver.appendItemLayers(itemStackRenderState, itemStack2, itemDisplayContext, clientLevel, livingEntity, i);
+            itemModelResolver.appendItemLayers(itemStackRenderState, itemStack2, itemDisplayContext, clientLevel, itemOwner, i);
         }
     }
 

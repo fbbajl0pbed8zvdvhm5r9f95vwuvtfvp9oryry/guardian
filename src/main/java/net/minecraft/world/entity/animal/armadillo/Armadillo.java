@@ -30,6 +30,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.AnimationState;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -213,7 +214,7 @@ public class Armadillo extends Animal {
 
     @Override
     public void handleEntityEvent(byte b) {
-        if (b == 64 && this.level().isClientSide) {
+        if (b == 64 && this.level().isClientSide()) {
             this.peekReceivedClient = true;
             this.level().playLocalSound(this.getX(), this.getY(), this.getZ(), SoundEvents.ARMADILLO_PEEK, this.getSoundSource(), 1.0F, 1.0F, false);
         } else {
@@ -305,7 +306,7 @@ public class Armadillo extends Animal {
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand interactionHand) {
         ItemStack itemStack = player.getItemInHand(interactionHand);
-        if (itemStack.is(Items.BRUSH) && this.brushOffScute()) {
+        if (itemStack.is(Items.BRUSH) && this.brushOffScute(player, itemStack)) {
             itemStack.hurtAndBreak(16, player, getSlotForHand(interactionHand));
             return InteractionResult.SUCCESS;
         } else {
@@ -313,15 +314,15 @@ public class Armadillo extends Animal {
         }
     }
 
-    public boolean brushOffScute() {
+    public boolean brushOffScute(@Nullable Entity entity, ItemStack itemStack) {
         if (this.isBaby()) {
             return false;
         }
 
         if (this.level() instanceof ServerLevel serverLevel) {
-            this.spawnAtLocation(serverLevel, new ItemStack(Items.ARMADILLO_SCUTE));
-            this.gameEvent(GameEvent.ENTITY_INTERACT);
+            this.dropFromEntityInteractLootTable(serverLevel, BuiltInLootTables.ARMADILLO_BRUSH, entity, itemStack, this::spawnAtLocation);
             this.playSound(SoundEvents.ARMADILLO_BRUSH);
+            this.gameEvent(GameEvent.ENTITY_INTERACT);
         }
 
         return true;

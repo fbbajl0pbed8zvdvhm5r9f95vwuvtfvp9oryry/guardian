@@ -22,7 +22,7 @@ public class ShearsDispenseItemBehavior extends OptionalDispenseItemBehavior {
         ServerLevel serverLevel = blockSource.level();
         if (!serverLevel.isClientSide()) {
             BlockPos blockPos = blockSource.pos().relative(blockSource.state().getValue(DispenserBlock.FACING));
-            this.setSuccess(tryShearBeehive(serverLevel, blockPos) || tryShearEntity(serverLevel, blockPos, itemStack));
+            this.setSuccess(tryShearBeehive(serverLevel, itemStack, blockPos) || tryShearEntity(serverLevel, blockPos, itemStack));
             if (this.isSuccess()) {
                 itemStack.hurtAndBreak(1, serverLevel, null, item -> {});
             }
@@ -31,7 +31,7 @@ public class ShearsDispenseItemBehavior extends OptionalDispenseItemBehavior {
         return itemStack;
     }
 
-    private static boolean tryShearBeehive(ServerLevel serverLevel, BlockPos blockPos) {
+    private static boolean tryShearBeehive(ServerLevel serverLevel, ItemStack itemStack, BlockPos blockPos) {
         BlockState blockState = serverLevel.getBlockState(blockPos);
         if (blockState.is(
             BlockTags.BEEHIVES, blockStateBase -> blockStateBase.hasProperty(BeehiveBlock.HONEY_LEVEL) && blockStateBase.getBlock() instanceof BeehiveBlock
@@ -39,7 +39,7 @@ public class ShearsDispenseItemBehavior extends OptionalDispenseItemBehavior {
             int i = blockState.getValue(BeehiveBlock.HONEY_LEVEL);
             if (i >= 5) {
                 serverLevel.playSound(null, blockPos, SoundEvents.BEEHIVE_SHEAR, SoundSource.BLOCKS, 1.0F, 1.0F);
-                BeehiveBlock.dropHoneycomb(serverLevel, blockPos);
+                BeehiveBlock.dropHoneycomb(serverLevel, itemStack, blockState, serverLevel.getBlockEntity(blockPos), null, blockPos);
                 ((BeehiveBlock)blockState.getBlock())
                     .releaseBeesAndResetHoneyLevel(serverLevel, blockState, blockPos, null, BeehiveBlockEntity.BeeReleaseStatus.BEE_RELEASED);
                 serverLevel.gameEvent(null, GameEvent.SHEAR, blockPos);

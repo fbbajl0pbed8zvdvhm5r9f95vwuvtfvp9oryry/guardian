@@ -55,9 +55,9 @@ public abstract class AbstractContainerWidget extends AbstractScrollArea impleme
     }
 
     @Override
-    public boolean mouseClicked(double d, double e, int i) {
-        boolean bl = this.updateScrolling(d, e, i);
-        return ContainerEventHandler.super.mouseClicked(d, e, i) || bl;
+    public boolean mouseClicked(double d, double e, int i, boolean bl) {
+        boolean bl2 = this.updateScrolling(d, e, i);
+        return ContainerEventHandler.super.mouseClicked(d, e, i, bl) || bl2;
     }
 
     @Override

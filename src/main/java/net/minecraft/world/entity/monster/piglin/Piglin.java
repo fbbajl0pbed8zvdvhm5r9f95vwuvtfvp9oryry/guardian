@@ -40,7 +40,6 @@ import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.sensing.Sensor;
 import net.minecraft.world.entity.ai.sensing.SensorType;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.CrossbowAttackMob;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.npc.InventoryCarrier;
@@ -156,13 +155,7 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     @Override
     protected void dropCustomDeathLoot(ServerLevel serverLevel, DamageSource damageSource, boolean bl) {
         super.dropCustomDeathLoot(serverLevel, damageSource, bl);
-        if (damageSource.getEntity() instanceof Creeper creeper && creeper.canDropMobsSkull()) {
-            ItemStack itemStack = new ItemStack(Items.PIGLIN_HEAD);
-            creeper.increaseDroppedSkulls();
-            this.spawnAtLocation(serverLevel, itemStack);
-        }
-
-        this.inventory.removeAllItems().forEach(itemStackx -> this.spawnAtLocation(serverLevel, itemStackx));
+        this.inventory.removeAllItems().forEach(itemStack -> this.spawnAtLocation(serverLevel, itemStack));
     }
 
     protected ItemStack addToInventory(ItemStack itemStack) {
@@ -223,11 +216,6 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     }
 
     @Override
-    protected boolean shouldDespawnInPeaceful() {
-        return false;
-    }
-
-    @Override
     public boolean removeWhenFarAway(double d) {
         return !this.isPersistenceRequired();
     }
@@ -284,7 +272,7 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     @Override
     public void setBaby(boolean bl) {
         this.getEntityData().set(DATA_BABY_ID, bl);
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             AttributeInstance attributeInstance = this.getAttribute(Attributes.MOVEMENT_SPEED);
             attributeInstance.removeModifier(SPEED_MODIFIER_BABY.id());
             if (bl) {
@@ -443,12 +431,12 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     }
 
     @Override
-    public boolean startRiding(Entity entity, boolean bl) {
+    public boolean startRiding(Entity entity, boolean bl, boolean bl2) {
         if (this.isBaby() && entity.getType() == EntityType.HOGLIN) {
             entity = this.getTopPassenger(entity, 3);
         }
 
-        return super.startRiding(entity, bl);
+        return super.startRiding(entity, bl, bl2);
     }
 
     private Entity getTopPassenger(Entity entity, int i) {
@@ -459,7 +447,7 @@ public class Piglin extends AbstractPiglin implements CrossbowAttackMob, Invento
     @Nullable
     @Override
     protected SoundEvent getAmbientSound() {
-        return this.level().isClientSide ? null : PiglinAi.getSoundForCurrentActivity(this).orElse(null);
+        return this.level().isClientSide() ? null : PiglinAi.getSoundForCurrentActivity(this).orElse(null);
     }
 
     @Override

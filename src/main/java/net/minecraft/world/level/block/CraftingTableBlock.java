@@ -30,7 +30,7 @@ public class CraftingTableBlock extends Block {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             player.openMenu(blockState.getMenuProvider(level, blockPos));
             player.awardStat(Stats.INTERACT_WITH_CRAFTING_TABLE);
         }

@@ -18,11 +18,11 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.font.CodepointMap;
+import net.minecraft.client.gui.font.GlyphStitcher;
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManager;
@@ -184,8 +184,8 @@ public class BitmapProvider implements GlyphProvider {
         }
 
         @Override
-        public BakedGlyph bake(Function<SheetGlyphInfo, BakedGlyph> function) {
-            return function.apply(
+        public BakedGlyph bake(GlyphStitcher glyphStitcher) {
+            return glyphStitcher.stitch(
                 new SheetGlyphInfo() {
                     @Override
                     public float getOversample() {

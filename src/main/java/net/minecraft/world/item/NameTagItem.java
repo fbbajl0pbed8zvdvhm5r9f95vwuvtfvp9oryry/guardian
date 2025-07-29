@@ -17,7 +17,7 @@ public class NameTagItem extends Item {
     public InteractionResult interactLivingEntity(ItemStack itemStack, Player player, LivingEntity livingEntity, InteractionHand interactionHand) {
         Component component = itemStack.get(DataComponents.CUSTOM_NAME);
         if (component != null && livingEntity.getType().canSerialize()) {
-            if (!player.level().isClientSide && livingEntity.isAlive()) {
+            if (!player.level().isClientSide() && livingEntity.isAlive()) {
                 livingEntity.setCustomName(component);
                 if (livingEntity instanceof Mob mob) {
                     mob.setPersistenceRequired();

@@ -1,7 +1,6 @@
 package net.minecraft.client.renderer.entity.layers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
@@ -10,10 +9,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.model.Model;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
-import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -41,41 +39,51 @@ public class EquipmentLayerRenderer {
         this.trimSpriteLookup = Util.memoize(trimSpriteKey -> textureAtlas.getSprite(trimSpriteKey.spriteId()));
     }
 
-    public void renderLayers(
+    public <S> void renderLayers(
         EquipmentClientInfo.LayerType layerType,
         ResourceKey<EquipmentAsset> resourceKey,
-        Model model,
+        Model<? super S> model,
+        S object,
         ItemStack itemStack,
         PoseStack poseStack,
-        MultiBufferSource multiBufferSource,
-        int i
+        SubmitNodeCollector submitNodeCollector,
+        int i,
+        int j
     ) {
-        this.renderLayers(layerType, resourceKey, model, itemStack, poseStack, multiBufferSource, i, null);
+        this.renderLayers(layerType, resourceKey, model, object, itemStack, poseStack, submitNodeCollector, i, null, j);
     }
 
-    public void renderLayers(
+    public <S> void renderLayers(
         EquipmentClientInfo.LayerType layerType,
         ResourceKey<EquipmentAsset> resourceKey,
-        Model model,
+        Model<? super S> model,
+        S object,
         ItemStack itemStack,
         PoseStack poseStack,
-        MultiBufferSource multiBufferSource,
+        SubmitNodeCollector submitNodeCollector,
         int i,
-        @Nullable ResourceLocation resourceLocation
+        @Nullable ResourceLocation resourceLocation,
+        int j
     ) {
         List<EquipmentClientInfo.Layer> list = this.equipmentAssets.get(resourceKey).getLayers(layerType);
         if (!list.isEmpty()) {
-            int j = DyedItemColor.getOrDefault(itemStack, 0);
+            int k = DyedItemColor.getOrDefault(itemStack, 0);
             boolean bl = itemStack.hasFoil();
+            int l = 1;
 
             for (EquipmentClientInfo.Layer layer : list) {
-                int k = getColorForLayer(layer, j);
-                if (k != 0) {
+                int m = getColorForLayer(layer, k);
+                if (m != 0) {
                     ResourceLocation resourceLocation2 = layer.usePlayerTexture() && resourceLocation != null
                         ? resourceLocation
                         : this.layerTextureLookup.apply(new EquipmentLayerRenderer.LayerTextureKey(layerType, layer));
-                    VertexConsumer vertexConsumer = ItemRenderer.getArmorFoilBuffer(multiBufferSource, RenderType.armorCutoutNoCull(resourceLocation2), bl);
-                    model.renderToBuffer(poseStack, vertexConsumer, i, OverlayTexture.NO_OVERLAY, k);
+                    submitNodeCollector.submitModel(
+                        model, object, poseStack, RenderType.armorCutoutNoCull(resourceLocation2), i, OverlayTexture.NO_OVERLAY, m, null, j, l++
+                    );
+                    if (bl) {
+                        submitNodeCollector.submitModel(model, object, poseStack, RenderType.armorEntityGlint(), i, OverlayTexture.NO_OVERLAY, m, null, j, l++);
+                    }
+
                     bl = false;
                 }
             }
@@ -84,10 +92,8 @@ public class EquipmentLayerRenderer {
             if (armorTrim != null) {
                 TextureAtlasSprite textureAtlasSprite = this.trimSpriteLookup
                     .apply(new EquipmentLayerRenderer.TrimSpriteKey(armorTrim, layerType, resourceKey));
-                VertexConsumer vertexConsumer2 = textureAtlasSprite.wrap(
-                    multiBufferSource.getBuffer(Sheets.armorTrimsSheet(armorTrim.pattern().value().decal()))
-                );
-                model.renderToBuffer(poseStack, vertexConsumer2, i, OverlayTexture.NO_OVERLAY);
+                RenderType renderType = Sheets.armorTrimsSheet(armorTrim.pattern().value().decal());
+                submitNodeCollector.submitModel(model, object, poseStack, renderType, i, OverlayTexture.NO_OVERLAY, -1, textureAtlasSprite, j, l++);
             }
         }
     }

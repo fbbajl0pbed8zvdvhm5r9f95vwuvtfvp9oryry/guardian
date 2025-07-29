@@ -24,7 +24,7 @@ public class FoodOnAStickItem<T extends Entity & ItemSteerable> extends Item {
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand interactionHand) {
         ItemStack itemStack = player.getItemInHand(interactionHand);
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return InteractionResult.PASS;
         } else {
             Entity entity = player.getControlledVehicle();

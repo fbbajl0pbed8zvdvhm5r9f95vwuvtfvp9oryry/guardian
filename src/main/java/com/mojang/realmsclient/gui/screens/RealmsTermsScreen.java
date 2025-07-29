@@ -70,13 +70,13 @@ public class RealmsTermsScreen extends RealmsScreen {
     }
 
     @Override
-    public boolean mouseClicked(double d, double e, int i) {
+    public boolean mouseClicked(double d, double e, int i, boolean bl) {
         if (this.onLink) {
             this.minecraft.keyboardHandler.setClipboard(CommonLinks.REALMS_TERMS.toString());
             Util.getPlatform().openUri(CommonLinks.REALMS_TERMS);
             return true;
         } else {
-            return super.mouseClicked(d, e, i);
+            return super.mouseClicked(d, e, i, bl);
         }
     }
 

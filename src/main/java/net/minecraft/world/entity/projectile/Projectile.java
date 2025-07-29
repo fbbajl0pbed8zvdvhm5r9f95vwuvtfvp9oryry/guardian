@@ -248,7 +248,7 @@ public abstract class Projectile extends Entity implements TraceableEntity {
 
     public boolean deflect(ProjectileDeflection projectileDeflection, @Nullable Entity entity, @Nullable Entity entity2, boolean bl) {
         projectileDeflection.deflect(this, entity, this.random);
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.setOwner(entity2);
             this.onDeflection(entity, bl);
         }

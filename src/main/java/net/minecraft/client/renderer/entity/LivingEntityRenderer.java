@@ -3,7 +3,6 @@ package net.minecraft.client.renderer.entity;
 import com.google.common.collect.Lists;
 import com.google.common.collect.ImmutableList.Builder;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import java.util.List;
 import javax.annotation.Nullable;
@@ -13,8 +12,8 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.HitboxRenderState;
@@ -74,7 +73,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         }
     }
 
-    public void render(S livingEntityRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
+    public void submit(S livingEntityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
         poseStack.pushPose();
         if (livingEntityRenderState.hasPose(Pose.SLEEPING)) {
             Direction direction = livingEntityRenderState.bedOrientation;
@@ -90,26 +89,42 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         poseStack.scale(-1.0F, -1.0F, 1.0F);
         this.scale(livingEntityRenderState, poseStack);
         poseStack.translate(0.0F, -1.501F, 0.0F);
-        this.model.setupAnim(livingEntityRenderState);
         boolean bl = this.isBodyVisible(livingEntityRenderState);
         boolean bl2 = !bl && !livingEntityRenderState.isInvisibleToPlayer;
-        RenderType renderType = this.getRenderType(livingEntityRenderState, bl, bl2, livingEntityRenderState.appearsGlowing);
+        RenderType renderType = this.getRenderType(livingEntityRenderState, bl, bl2, livingEntityRenderState.appearsGlowing());
         if (renderType != null) {
-            VertexConsumer vertexConsumer = multiBufferSource.getBuffer(renderType);
-            int j = getOverlayCoords(livingEntityRenderState, this.getWhiteOverlayProgress(livingEntityRenderState));
-            int k = bl2 ? 654311423 : -1;
-            int l = ARGB.multiply(k, this.getModelTint(livingEntityRenderState));
-            this.model.renderToBuffer(poseStack, vertexConsumer, i, j, l);
+            int i = getOverlayCoords(livingEntityRenderState, this.getWhiteOverlayProgress(livingEntityRenderState));
+            int j = bl2 ? 654311423 : -1;
+            int k = ARGB.multiply(j, this.getModelTint(livingEntityRenderState));
+            submitNodeCollector.submitModel(
+                this.model,
+                livingEntityRenderState,
+                poseStack,
+                renderType,
+                livingEntityRenderState.lightCoords,
+                i,
+                k,
+                null,
+                livingEntityRenderState.outlineColor,
+                0
+            );
         }
 
         if (this.shouldRenderLayers(livingEntityRenderState)) {
             for (RenderLayer<S, M> renderLayer : this.layers) {
-                renderLayer.render(poseStack, multiBufferSource, i, livingEntityRenderState, livingEntityRenderState.yRot, livingEntityRenderState.xRot);
+                renderLayer.submit(
+                    poseStack,
+                    submitNodeCollector,
+                    livingEntityRenderState.lightCoords,
+                    livingEntityRenderState,
+                    livingEntityRenderState.yRot,
+                    livingEntityRenderState.xRot
+                );
             }
         }
 
         poseStack.popPose();
-        super.render(livingEntityRenderState, poseStack, multiBufferSource, i);
+        super.submit(livingEntityRenderState, poseStack, submitNodeCollector);
     }
 
     protected boolean shouldRenderLayers(S livingEntityRenderState) {
@@ -311,7 +326,6 @@ public abstract class LivingEntityRenderer<T extends LivingEntity, S extends Liv
         livingEntityRenderState.deathTime = livingEntity.deathTime > 0 ? livingEntity.deathTime + f : 0.0F;
         Minecraft minecraft = Minecraft.getInstance();
         livingEntityRenderState.isInvisibleToPlayer = livingEntityRenderState.isInvisible && livingEntity.isInvisibleTo(minecraft.player);
-        livingEntityRenderState.appearsGlowing = minecraft.shouldEntityAppearGlowing(livingEntity);
     }
 
     protected void extractAdditionalHitboxes(T livingEntity, Builder<HitboxRenderState> builder, float f) {

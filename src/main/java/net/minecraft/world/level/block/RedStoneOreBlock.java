@@ -60,7 +60,7 @@ public class RedStoneOreBlock extends Block {
         InteractionHand interactionHand,
         BlockHitResult blockHitResult
     ) {
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             spawnParticles(level, blockPos);
         } else {
             interact(blockState, level, blockPos);

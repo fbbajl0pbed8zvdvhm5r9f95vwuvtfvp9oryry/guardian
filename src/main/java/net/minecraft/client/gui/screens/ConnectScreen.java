@@ -15,6 +15,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.multiplayer.ClientHandshakePacketListenerImpl;
+import net.minecraft.client.multiplayer.LevelLoadTracker;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.TransferState;
 import net.minecraft.client.multiplayer.chat.report.ReportEnvironment;
@@ -149,6 +150,7 @@ public class ConnectScreen extends Screen {
                                 false,
                                 null,
                                 ConnectScreen.this::updateStatus,
+                                new LevelLoadTracker(),
                                 transferState
                             ),
                             transferState != null

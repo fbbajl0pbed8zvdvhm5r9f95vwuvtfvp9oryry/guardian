@@ -293,7 +293,6 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
         private final FaviconTexture icon;
         @Nullable
         private Path iconFile;
-        private long lastClickTime;
 
         public WorldListEntry(final WorldSelectionList worldSelectionList2, final LevelSummary levelSummary) {
             this.minecraft = worldSelectionList2.minecraft;
@@ -429,15 +428,14 @@ public class WorldSelectionList extends ObjectSelectionList<WorldSelectionList.E
         }
 
         @Override
-        public boolean mouseClicked(double d, double e, int i) {
+        public boolean mouseClicked(double d, double e, int i, boolean bl) {
             if (!this.summary.primaryActionActive()) {
                 return true;
             }
 
             WorldSelectionList.this.setSelected(this);
-            if (!(d - WorldSelectionList.this.getRowLeft() <= 32.0) && Util.getMillis() - this.lastClickTime >= 250L) {
-                this.lastClickTime = Util.getMillis();
-                return super.mouseClicked(d, e, i);
+            if (!(d - WorldSelectionList.this.getRowLeft() <= 32.0) && !bl) {
+                return super.mouseClicked(d, e, i, bl);
             }
 
             if (this.canJoin()) {

@@ -58,7 +58,7 @@ public class CanyonCarverConfiguration extends CarverConfiguration {
             instance -> instance.group(
                     FloatProvider.CODEC.fieldOf("distance_factor").forGetter(canyonShapeConfiguration -> canyonShapeConfiguration.distanceFactor),
                     FloatProvider.CODEC.fieldOf("thickness").forGetter(canyonShapeConfiguration -> canyonShapeConfiguration.thickness),
-                    ExtraCodecs.NON_NEGATIVE_INT.fieldOf("width_smoothness").forGetter(canyonShapeConfiguration -> canyonShapeConfiguration.widthSmoothness),
+                    ExtraCodecs.POSITIVE_INT.fieldOf("width_smoothness").forGetter(canyonShapeConfiguration -> canyonShapeConfiguration.widthSmoothness),
                     FloatProvider.CODEC
                         .fieldOf("horizontal_radius_factor")
                         .forGetter(canyonShapeConfiguration -> canyonShapeConfiguration.horizontalRadiusFactor),

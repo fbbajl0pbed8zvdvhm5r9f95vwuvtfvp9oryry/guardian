@@ -1,6 +1,5 @@
 package com.mojang.blaze3d.pipeline;
 
-import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -9,7 +8,6 @@ import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.textures.TextureFormat;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import java.util.OptionalInt;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -134,19 +132,14 @@ public abstract class RenderTarget {
 
     public void blitAndBlendToTexture(GpuTextureView gpuTextureView) {
         RenderSystem.assertOnRenderThread();
-        RenderSystem.AutoStorageIndexBuffer autoStorageIndexBuffer = RenderSystem.getSequentialBuffer(VertexFormat.Mode.QUADS);
-        GpuBuffer gpuBuffer = autoStorageIndexBuffer.getBuffer(6);
-        GpuBuffer gpuBuffer2 = RenderSystem.getQuadVertexBuffer();
 
         try (RenderPass renderPass = RenderSystem.getDevice()
                 .createCommandEncoder()
                 .createRenderPass(() -> "Blit render target", gpuTextureView, OptionalInt.empty())) {
             renderPass.setPipeline(RenderPipelines.ENTITY_OUTLINE_BLIT);
             RenderSystem.bindDefaultUniforms(renderPass);
-            renderPass.setVertexBuffer(0, gpuBuffer2);
-            renderPass.setIndexBuffer(gpuBuffer, autoStorageIndexBuffer.type());
             renderPass.bindSampler("InSampler", this.colorTextureView);
-            renderPass.drawIndexed(0, 0, 6, 1);
+            renderPass.draw(0, 3);
         }
     }
 

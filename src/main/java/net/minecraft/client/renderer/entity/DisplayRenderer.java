@@ -1,7 +1,6 @@
 package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.mojang.math.Transformation;
 import java.util.ArrayList;
@@ -12,8 +11,8 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.entity.state.BlockDisplayEntityRenderState;
 import net.minecraft.client.renderer.entity.state.DisplayEntityRenderState;
@@ -71,16 +70,16 @@ public abstract class DisplayRenderer<T extends Display, S, ST extends DisplayEn
         return renderState == null ? 0.0F : renderState.shadowStrength().get(displayEntityRenderState.interpolationProgress);
     }
 
-    public void render(ST displayEntityRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
+    public void submit(ST displayEntityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
         Display.RenderState renderState = displayEntityRenderState.renderState;
         if (renderState != null && displayEntityRenderState.hasSubState()) {
             float f = displayEntityRenderState.interpolationProgress;
-            super.render(displayEntityRenderState, poseStack, multiBufferSource, i);
+            super.submit(displayEntityRenderState, poseStack, submitNodeCollector);
             poseStack.pushPose();
             poseStack.mulPose(this.calculateOrientation(renderState, displayEntityRenderState, new Quaternionf()));
             Transformation transformation = renderState.transformation().get(f);
             poseStack.mulPose(transformation.getMatrix());
-            this.renderInner(displayEntityRenderState, poseStack, multiBufferSource, i, f);
+            this.submitInner(displayEntityRenderState, poseStack, submitNodeCollector, displayEntityRenderState.lightCoords, f);
             poseStack.popPose();
         }
     }
@@ -118,7 +117,7 @@ public abstract class DisplayRenderer<T extends Display, S, ST extends DisplayEn
         return display.getXRot(f);
     }
 
-    protected abstract void renderInner(ST displayEntityRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, float f);
+    protected abstract void submitInner(ST displayEntityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, float f);
 
     public void extractRenderState(T display, ST displayEntityRenderState, float f) {
         super.extractRenderState(display, displayEntityRenderState, f);
@@ -147,11 +146,10 @@ public abstract class DisplayRenderer<T extends Display, S, ST extends DisplayEn
             blockDisplayEntityRenderState.blockRenderState = blockDisplay.blockRenderState();
         }
 
-        public void renderInner(
-            BlockDisplayEntityRenderState blockDisplayEntityRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, float f
+        public void submitInner(
+            BlockDisplayEntityRenderState blockDisplayEntityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, float f
         ) {
-            this.blockRenderer
-                .renderSingleBlock(blockDisplayEntityRenderState.blockRenderState.blockState(), poseStack, multiBufferSource, i, OverlayTexture.NO_OVERLAY);
+            submitNodeCollector.submitBlock(poseStack, blockDisplayEntityRenderState.blockRenderState.blockState(), i, OverlayTexture.NO_OVERLAY);
         }
     }
 
@@ -179,12 +177,12 @@ public abstract class DisplayRenderer<T extends Display, S, ST extends DisplayEn
             }
         }
 
-        public void renderInner(
-            ItemDisplayEntityRenderState itemDisplayEntityRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, float f
+        public void submitInner(
+            ItemDisplayEntityRenderState itemDisplayEntityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, float f
         ) {
             if (!itemDisplayEntityRenderState.item.isEmpty()) {
                 poseStack.mulPose(Axis.YP.rotation((float) Math.PI));
-                itemDisplayEntityRenderState.item.render(poseStack, multiBufferSource, i, OverlayTexture.NO_OVERLAY);
+                submitNodeCollector.submitItem(poseStack, itemDisplayEntityRenderState.item, i, OverlayTexture.NO_OVERLAY);
             }
         }
     }
@@ -222,8 +220,8 @@ public abstract class DisplayRenderer<T extends Display, S, ST extends DisplayEn
             return new Display.TextDisplay.CachedInfo(list2, j);
         }
 
-        public void renderInner(
-            TextDisplayEntityRenderState textDisplayEntityRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, float f
+        public void submitInner(
+            TextDisplayEntityRenderState textDisplayEntityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, float f
         ) {
             Display.TextDisplay.TextRenderState textRenderState = textDisplayEntityRenderState.textRenderState;
             byte b = textRenderState.flags();
@@ -251,11 +249,14 @@ public abstract class DisplayRenderer<T extends Display, S, ST extends DisplayEn
             int o = cachedInfo.lines().size() * m - 1;
             matrix4f.translate(1.0F - n / 2.0F, -o, 0.0F);
             if (j != 0) {
-                VertexConsumer vertexConsumer = multiBufferSource.getBuffer(bl ? RenderType.textBackgroundSeeThrough() : RenderType.textBackground());
-                vertexConsumer.addVertex(matrix4f, -1.0F, -1.0F, 0.0F).setColor(j).setLight(i);
-                vertexConsumer.addVertex(matrix4f, -1.0F, o, 0.0F).setColor(j).setLight(i);
-                vertexConsumer.addVertex(matrix4f, n, o, 0.0F).setColor(j).setLight(i);
-                vertexConsumer.addVertex(matrix4f, n, -1.0F, 0.0F).setColor(j).setLight(i);
+                submitNodeCollector.submitCustomGeometry(
+                    poseStack, bl ? RenderType.textBackgroundSeeThrough() : RenderType.textBackground(), (pose, vertexConsumer) -> {
+                        vertexConsumer.addVertex(pose, -1.0F, -1.0F, 0.0F).setColor(j).setLight(i);
+                        vertexConsumer.addVertex(pose, -1.0F, o, 0.0F).setColor(j).setLight(i);
+                        vertexConsumer.addVertex(pose, n, o, 0.0F).setColor(j).setLight(i);
+                        vertexConsumer.addVertex(pose, n, -1.0F, 0.0F).setColor(j).setLight(i);
+                    }
+                );
             }
 
             for (Display.TextDisplay.CachedLine cachedLine : cachedInfo.lines()) {
@@ -264,19 +265,9 @@ public abstract class DisplayRenderer<T extends Display, S, ST extends DisplayEn
                     case RIGHT -> n - cachedLine.width();
                     case CENTER -> n / 2.0F - cachedLine.width() / 2.0F;
                 };
-                this.font
-                    .drawInBatch(
-                        cachedLine.contents(),
-                        p,
-                        h,
-                        c << 24 | 16777215,
-                        bl3,
-                        matrix4f,
-                        multiBufferSource,
-                        bl ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.POLYGON_OFFSET,
-                        0,
-                        i
-                    );
+                submitNodeCollector.submitText(
+                    poseStack, p, h, cachedLine.contents(), bl3, bl ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.POLYGON_OFFSET, i, c << 24 | 16777215, 0
+                );
                 h += m;
             }
         }

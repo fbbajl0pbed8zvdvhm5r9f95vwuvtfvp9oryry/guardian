@@ -69,8 +69,9 @@ public class ServerFunctionLibrary implements PreparableReloadListener {
 
     @Override
     public CompletableFuture<Void> reload(
-        PreparableReloadListener.PreparationBarrier preparationBarrier, ResourceManager resourceManager, Executor executor, Executor executor2
+        PreparableReloadListener.SharedState sharedState, Executor executor, PreparableReloadListener.PreparationBarrier preparationBarrier, Executor executor2
     ) {
+        ResourceManager resourceManager = sharedState.resourceManager();
         CompletableFuture<Map<ResourceLocation, List<TagLoader.EntryWithSource>>> completableFuture = CompletableFuture.supplyAsync(
             () -> this.tagsLoader.load(resourceManager), executor
         );

@@ -112,7 +112,7 @@ public record BlocksAttacks(
 
     public void hurtBlockingItem(Level level, ItemStack itemStack, LivingEntity livingEntity, InteractionHand interactionHand, float f) {
         if (livingEntity instanceof Player player) {
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 player.awardStat(Stats.ITEM_USED.get(itemStack.getItem()));
             }
 

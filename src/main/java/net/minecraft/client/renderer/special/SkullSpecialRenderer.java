@@ -10,7 +10,6 @@ import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.SkullModelBase;
-import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.SkullBlockRenderer;
@@ -41,7 +40,10 @@ public class SkullSpecialRenderer implements NoDataSpecialModelRenderer {
         PoseStack poseStack = new PoseStack();
         poseStack.translate(0.5F, 0.0F, 0.5F);
         poseStack.scale(-1.0F, -1.0F, 1.0F);
-        this.model.setupAnim(this.animation, 180.0F, 0.0F);
+        SkullModelBase.State state = new SkullModelBase.State();
+        state.animationPos = this.animation;
+        state.yRot = 180.0F;
+        this.model.setupAnim(state);
         this.model.root().getExtentsForGui(poseStack, set);
     }
 
@@ -67,8 +69,8 @@ public class SkullSpecialRenderer implements NoDataSpecialModelRenderer {
 
         @Nullable
         @Override
-        public SpecialModelRenderer<?> bake(EntityModelSet entityModelSet) {
-            SkullModelBase skullModelBase = SkullBlockRenderer.createModel(entityModelSet, this.kind);
+        public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakingContext bakingContext) {
+            SkullModelBase skullModelBase = SkullBlockRenderer.createModel(bakingContext.entityModelSet(), this.kind);
             ResourceLocation resourceLocation = this.textureOverride
                 .<ResourceLocation>map(resourceLocationx -> resourceLocationx.withPath(string -> "textures/entity/" + string + ".png"))
                 .orElse(null);

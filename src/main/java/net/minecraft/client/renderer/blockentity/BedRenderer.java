@@ -17,7 +17,9 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
+import net.minecraft.client.renderer.special.SpecialModelRenderer;
 import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BedBlock;
@@ -32,14 +34,20 @@ import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class BedRenderer implements BlockEntityRenderer<BedBlockEntity> {
-    private final Model headModel;
-    private final Model footModel;
+    private final MaterialSet materials;
+    private final Model.Simple headModel;
+    private final Model.Simple footModel;
 
     public BedRenderer(BlockEntityRendererProvider.Context context) {
-        this(context.getModelSet());
+        this(context.materials(), context.entityModelSet());
     }
 
-    public BedRenderer(EntityModelSet entityModelSet) {
+    public BedRenderer(SpecialModelRenderer.BakingContext bakingContext) {
+        this(bakingContext.materials(), bakingContext.entityModelSet());
+    }
+
+    public BedRenderer(MaterialSet materialSet, EntityModelSet entityModelSet) {
+        this.materials = materialSet;
         this.headModel = new Model.Simple(entityModelSet.bakeLayer(ModelLayers.BED_HEAD), RenderType::entitySolid);
         this.footModel = new Model.Simple(entityModelSet.bakeLayer(ModelLayers.BED_FOOT), RenderType::entitySolid);
     }
@@ -113,12 +121,12 @@ public class BedRenderer implements BlockEntityRenderer<BedBlockEntity> {
     }
 
     private void renderPiece(
-        PoseStack poseStack, MultiBufferSource multiBufferSource, Model model, Direction direction, Material material, int i, int j, boolean bl
+        PoseStack poseStack, MultiBufferSource multiBufferSource, Model.Simple simple, Direction direction, Material material, int i, int j, boolean bl
     ) {
         poseStack.pushPose();
         preparePose(poseStack, bl, direction);
-        VertexConsumer vertexConsumer = material.buffer(multiBufferSource, RenderType::entitySolid);
-        model.renderToBuffer(poseStack, vertexConsumer, i, j);
+        VertexConsumer vertexConsumer = material.buffer(this.materials, multiBufferSource, RenderType::entitySolid);
+        simple.renderToBuffer(poseStack, vertexConsumer, i, j);
         poseStack.popPose();
     }
 

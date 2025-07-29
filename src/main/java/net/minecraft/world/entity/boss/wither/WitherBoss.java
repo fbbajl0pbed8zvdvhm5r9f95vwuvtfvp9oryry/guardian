@@ -154,7 +154,7 @@ public class WitherBoss extends Monster implements RangedAttackMob {
     @Override
     public void aiStep() {
         Vec3 vec3 = this.getDeltaMovement().multiply(1.0, 0.6, 1.0);
-        if (!this.level().isClientSide && this.getAlternativeTarget(0) > 0) {
+        if (!this.level().isClientSide() && this.getAlternativeTarget(0) > 0) {
             Entity entity = this.level().getEntity(this.getAlternativeTarget(0));
             if (entity != null) {
                 double d = vec3.y;
@@ -496,7 +496,7 @@ public class WitherBoss extends Monster implements RangedAttackMob {
 
     @Override
     public void checkDespawn() {
-        if (this.level().getDifficulty() == Difficulty.PEACEFUL && this.shouldDespawnInPeaceful()) {
+        if (this.level().getDifficulty() == Difficulty.PEACEFUL && !this.getType().isAllowedInPeaceful()) {
             this.discard();
         } else {
             this.noActionTime = 0;

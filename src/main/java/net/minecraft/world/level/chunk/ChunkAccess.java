@@ -189,7 +189,7 @@ public abstract class ChunkAccess implements BiomeManager.NoiseBiomeSource, Ligh
         Heightmap heightmap = this.heightmaps.get(types);
         if (heightmap == null) {
             if (SharedConstants.IS_RUNNING_IN_IDE && this instanceof LevelChunk) {
-                LOGGER.error("Unprimed heightmap: " + types + " " + i + " " + j);
+                LOGGER.error("Unprimed heightmap: {} {} {}", types, i, j);
             }
 
             Heightmap.primeHeightmaps(this, EnumSet.of(types));

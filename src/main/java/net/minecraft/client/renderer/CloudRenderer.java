@@ -218,10 +218,8 @@ public class CloudRenderer extends SimplePreparableReloadListener<Optional<Cloud
                     RenderSystem.bindDefaultUniforms(renderPass);
                     renderPass.setUniform("DynamicTransforms", gpuBufferSlice);
                     renderPass.setIndexBuffer(gpuBuffer, autoStorageIndexBuffer.type());
-                    renderPass.setVertexBuffer(0, RenderSystem.getQuadVertexBuffer());
                     renderPass.setUniform("CloudInfo", this.ubo.currentBuffer());
                     renderPass.setUniform("CloudFaces", this.utb.currentBuffer());
-                    renderPass.setPipeline(renderPipeline);
                     renderPass.drawIndexed(0, 0, 6 * this.quadCount, 1);
                 }
             }

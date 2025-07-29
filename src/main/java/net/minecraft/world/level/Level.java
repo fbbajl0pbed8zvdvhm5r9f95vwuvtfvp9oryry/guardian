@@ -113,7 +113,7 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
     private final RandomSource threadSafeRandom = RandomSource.createThreadSafe();
     private final Holder<DimensionType> dimensionTypeRegistration;
     protected final WritableLevelData levelData;
-    public final boolean isClientSide;
+    private final boolean isClientSide;
     private final WorldBorder worldBorder;
     private final BiomeManager biomeManager;
     private final ResourceKey<Level> dimension;
@@ -217,7 +217,7 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
             return false;
         }
 
-        if (!this.isClientSide && this.isDebug()) {
+        if (!this.isClientSide() && this.isDebug()) {
             return false;
         }
 
@@ -235,14 +235,14 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
             }
 
             if ((i & 2) != 0
-                && (!this.isClientSide || (i & 4) == 0)
-                && (this.isClientSide || levelChunk.getFullStatus() != null && levelChunk.getFullStatus().isOrAfter(FullChunkStatus.BLOCK_TICKING))) {
+                && (!this.isClientSide() || (i & 4) == 0)
+                && (this.isClientSide() || levelChunk.getFullStatus() != null && levelChunk.getFullStatus().isOrAfter(FullChunkStatus.BLOCK_TICKING))) {
                 this.sendBlockUpdated(blockPos, blockState2, blockState, i);
             }
 
             if ((i & 1) != 0) {
                 this.updateNeighborsAt(blockPos, blockState2.getBlock());
-                if (!this.isClientSide && blockState.hasAnalogOutputSignal()) {
+                if (!this.isClientSide() && blockState.hasAnalogOutputSignal()) {
                     this.updateNeighbourForOutputSignal(blockPos, block);
                 }
             }
@@ -604,7 +604,7 @@ public abstract class Level implements LevelAccessor, UUIDLookup<Entity>, AutoCl
         if (this.isOutsideBuildHeight(blockPos)) {
             return null;
         } else {
-            return !this.isClientSide && Thread.currentThread() != this.thread
+            return !this.isClientSide() && Thread.currentThread() != this.thread
                 ? null
                 : this.getChunkAt(blockPos).getBlockEntity(blockPos, LevelChunk.EntityCreationType.IMMEDIATE);
         }

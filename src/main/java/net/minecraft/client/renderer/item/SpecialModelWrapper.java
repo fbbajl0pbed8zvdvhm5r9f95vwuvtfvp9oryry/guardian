@@ -15,7 +15,7 @@ import net.minecraft.client.resources.model.ModelBaker;
 import net.minecraft.client.resources.model.ResolvableModel;
 import net.minecraft.client.resources.model.ResolvedModel;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Vector3f;
@@ -37,7 +37,7 @@ public class SpecialModelWrapper<T> implements ItemModel {
         ItemModelResolver itemModelResolver,
         ItemDisplayContext itemDisplayContext,
         @Nullable ClientLevel clientLevel,
-        @Nullable LivingEntity livingEntity,
+        @Nullable ItemOwner itemOwner,
         int i
     ) {
         itemStackRenderState.appendModelIdentityElement(this);
@@ -80,7 +80,7 @@ public class SpecialModelWrapper<T> implements ItemModel {
 
         @Override
         public ItemModel bake(ItemModel.BakingContext bakingContext) {
-            SpecialModelRenderer<?> specialModelRenderer = this.specialModel.bake(bakingContext.entityModelSet());
+            SpecialModelRenderer<?> specialModelRenderer = this.specialModel.bake(bakingContext);
             if (specialModelRenderer == null) {
                 return bakingContext.missingItemModel();
             }

@@ -1,16 +1,18 @@
 package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.TridentModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.ThrownTridentRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Unit;
 import net.minecraft.world.entity.projectile.ThrownTrident;
 
 @Environment(EnvType.CLIENT)
@@ -23,16 +25,29 @@ public class ThrownTridentRenderer extends EntityRenderer<ThrownTrident, ThrownT
         this.model = new TridentModel(context.bakeLayer(ModelLayers.TRIDENT));
     }
 
-    public void render(ThrownTridentRenderState thrownTridentRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
+    public void submit(ThrownTridentRenderState thrownTridentRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
         poseStack.pushPose();
         poseStack.mulPose(Axis.YP.rotationDegrees(thrownTridentRenderState.yRot - 90.0F));
         poseStack.mulPose(Axis.ZP.rotationDegrees(thrownTridentRenderState.xRot + 90.0F));
-        VertexConsumer vertexConsumer = ItemRenderer.getFoilBuffer(
-            multiBufferSource, this.model.renderType(TRIDENT_LOCATION), false, thrownTridentRenderState.isFoil
-        );
-        this.model.renderToBuffer(poseStack, vertexConsumer, i, OverlayTexture.NO_OVERLAY);
+        List<RenderType> list = ItemRenderer.getFoilRenderTypes(this.model.renderType(TRIDENT_LOCATION), false, thrownTridentRenderState.isFoil);
+
+        for (int i = 0; i < list.size(); i++) {
+            submitNodeCollector.submitModel(
+                this.model,
+                Unit.INSTANCE,
+                poseStack,
+                list.get(i),
+                thrownTridentRenderState.lightCoords,
+                OverlayTexture.NO_OVERLAY,
+                -1,
+                null,
+                thrownTridentRenderState.outlineColor,
+                i
+            );
+        }
+
         poseStack.popPose();
-        super.render(thrownTridentRenderState, poseStack, multiBufferSource, i);
+        super.submit(thrownTridentRenderState, poseStack, submitNodeCollector);
     }
 
     public ThrownTridentRenderState createRenderState() {

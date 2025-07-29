@@ -57,7 +57,7 @@ public class KeyMapping implements Comparable<KeyMapping> {
 
     public static void setAll() {
         for (KeyMapping keyMapping : ALL.values()) {
-            if (keyMapping.key.getType() == InputConstants.Type.KEYSYM && keyMapping.key.getValue() != InputConstants.UNKNOWN.getValue()) {
+            if (keyMapping.shouldSetOnIngameFocus()) {
                 keyMapping.setDown(InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), keyMapping.key.getValue()));
             }
         }
@@ -119,6 +119,10 @@ public class KeyMapping implements Comparable<KeyMapping> {
     private void release() {
         this.clickCount = 0;
         this.setDown(false);
+    }
+
+    protected boolean shouldSetOnIngameFocus() {
+        return this.key.getType() == InputConstants.Type.KEYSYM && this.key.getValue() != InputConstants.UNKNOWN.getValue();
     }
 
     public String getName() {

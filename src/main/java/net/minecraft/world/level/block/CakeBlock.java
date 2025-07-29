@@ -76,7 +76,7 @@ public class CakeBlock extends Block {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState blockState, Level level, BlockPos blockPos, Player player, BlockHitResult blockHitResult) {
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             if (eat(level, blockPos, blockState, player).consumesAction()) {
                 return InteractionResult.SUCCESS;
             }
@@ -135,7 +135,7 @@ public class CakeBlock extends Block {
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos) {
+    protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos, Direction direction) {
         return getOutputSignal(blockState.getValue(BITES));
     }
 

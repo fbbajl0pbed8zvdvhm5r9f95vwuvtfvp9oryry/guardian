@@ -67,8 +67,6 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
     private int quickCraftingButton;
     private boolean skipNextRelease;
     private int quickCraftingRemainder;
-    private long lastClickTime;
-    private int lastClickButton;
     private boolean doubleclick;
     private ItemStack lastQuickMoved = ItemStack.EMPTY;
 
@@ -315,37 +313,36 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
     }
 
     @Override
-    public boolean mouseClicked(double d, double e, int i) {
-        if (super.mouseClicked(d, e, i)) {
+    public boolean mouseClicked(double d, double e, int i, boolean bl) {
+        if (super.mouseClicked(d, e, i, bl)) {
             return true;
         }
 
-        boolean bl = this.minecraft.options.keyPickItem.matchesMouse(i) && this.minecraft.player.hasInfiniteMaterials();
+        boolean bl2 = this.minecraft.options.keyPickItem.matchesMouse(i) && this.minecraft.player.hasInfiniteMaterials();
         Slot slot = this.getHoveredSlot(d, e);
-        long l = Util.getMillis();
-        this.doubleclick = this.lastClickSlot == slot && l - this.lastClickTime < 250L && this.lastClickButton == i;
+        this.doubleclick = this.lastClickSlot == slot && bl;
         this.skipNextRelease = false;
-        if (i != 0 && i != 1 && !bl) {
+        if (i != 0 && i != 1 && !bl2) {
             this.checkHotbarMouseClicked(i);
         } else {
             int j = this.leftPos;
             int k = this.topPos;
-            boolean bl2 = this.hasClickedOutside(d, e, j, k, i);
-            int m = -1;
+            boolean bl3 = this.hasClickedOutside(d, e, j, k, i);
+            int l = -1;
             if (slot != null) {
-                m = slot.index;
+                l = slot.index;
             }
 
-            if (bl2) {
-                m = -999;
+            if (bl3) {
+                l = -999;
             }
 
-            if (this.minecraft.options.touchscreen().get() && bl2 && this.menu.getCarried().isEmpty()) {
+            if (this.minecraft.options.touchscreen().get() && bl3 && this.menu.getCarried().isEmpty()) {
                 this.onClose();
                 return true;
             }
 
-            if (m != -1) {
+            if (l != -1) {
                 if (this.minecraft.options.touchscreen().get()) {
                     if (slot != null && slot.hasItem()) {
                         this.clickedSlot = slot;
@@ -356,23 +353,23 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
                     }
                 } else if (!this.isQuickCrafting) {
                     if (this.menu.getCarried().isEmpty()) {
-                        if (bl) {
-                            this.slotClicked(slot, m, i, ClickType.CLONE);
+                        if (bl2) {
+                            this.slotClicked(slot, l, i, ClickType.CLONE);
                         } else {
-                            boolean bl3 = m != -999
+                            boolean bl4 = l != -999
                                 && (
                                     InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), 340)
                                         || InputConstants.isKeyDown(Minecraft.getInstance().getWindow().getWindow(), 344)
                                 );
                             ClickType clickType = ClickType.PICKUP;
-                            if (bl3) {
+                            if (bl4) {
                                 this.lastQuickMoved = slot != null && slot.hasItem() ? slot.getItem().copy() : ItemStack.EMPTY;
                                 clickType = ClickType.QUICK_MOVE;
-                            } else if (m == -999) {
+                            } else if (l == -999) {
                                 clickType = ClickType.THROW;
                             }
 
-                            this.slotClicked(slot, m, i, clickType);
+                            this.slotClicked(slot, l, i, clickType);
                         }
 
                         this.skipNextRelease = true;
@@ -384,7 +381,7 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
                             this.quickCraftingType = 0;
                         } else if (i == 1) {
                             this.quickCraftingType = 1;
-                        } else if (bl) {
+                        } else if (bl2) {
                             this.quickCraftingType = 2;
                         }
                     }
@@ -393,8 +390,6 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
         }
 
         this.lastClickSlot = slot;
-        this.lastClickTime = l;
-        this.lastClickButton = i;
         return true;
     }
 
@@ -490,7 +485,6 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
             }
 
             this.doubleclick = false;
-            this.lastClickTime = 0L;
         } else {
             if (this.isQuickCrafting && this.quickCraftingButton != i) {
                 this.isQuickCrafting = false;
@@ -554,10 +548,6 @@ public abstract class AbstractContainerScreen<T extends AbstractContainerMenu> e
                     this.slotClicked(slot, l, i, bl3 ? ClickType.QUICK_MOVE : ClickType.PICKUP);
                 }
             }
-        }
-
-        if (this.menu.getCarried().isEmpty()) {
-            this.lastClickTime = 0L;
         }
 
         this.isQuickCrafting = false;

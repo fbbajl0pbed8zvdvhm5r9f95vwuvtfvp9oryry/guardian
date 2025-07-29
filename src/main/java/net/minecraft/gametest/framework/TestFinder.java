@@ -100,7 +100,7 @@ public class TestFinder implements TestInstanceFinder, TestPosFinder {
         public TestFinder allNearby(CommandContext<CommandSourceStack> commandContext) {
             CommandSourceStack commandSourceStack = commandContext.getSource();
             BlockPos blockPos = BlockPos.containing(commandSourceStack.getPosition());
-            return this.build(commandSourceStack, TestFinder.NO_FUNCTIONS, () -> StructureUtils.findTestBlocks(blockPos, 200, commandSourceStack.getLevel()));
+            return this.build(commandSourceStack, TestFinder.NO_FUNCTIONS, () -> StructureUtils.findTestBlocks(blockPos, 250, commandSourceStack.getLevel()));
         }
 
         public TestFinder lookedAt(CommandContext<CommandSourceStack> commandContext) {

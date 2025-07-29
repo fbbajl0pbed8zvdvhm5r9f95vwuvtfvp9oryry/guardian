@@ -35,14 +35,14 @@ public interface ContainerEventHandler extends GuiEventListener {
     }
 
     @Override
-    default boolean mouseClicked(double d, double e, int i) {
+    default boolean mouseClicked(double d, double e, int i, boolean bl) {
         Optional<GuiEventListener> optional = this.getChildAt(d, e);
         if (optional.isEmpty()) {
             return false;
         }
 
         GuiEventListener guiEventListener = optional.get();
-        if (guiEventListener.mouseClicked(d, e, i)) {
+        if (guiEventListener.mouseClicked(d, e, i, bl) && guiEventListener.shouldTakeFocusAfterInteraction()) {
             this.setFocused(guiEventListener);
             if (i == 0) {
                 this.setDragging(true);

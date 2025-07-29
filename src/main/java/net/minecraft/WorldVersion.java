@@ -2,6 +2,7 @@ package net.minecraft;
 
 import java.util.Date;
 import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.metadata.pack.PackFormat;
 import net.minecraft.world.level.storage.DataVersion;
 
 public interface WorldVersion {
@@ -13,17 +14,24 @@ public interface WorldVersion {
 
     int protocolVersion();
 
-    int packVersion(PackType packType);
+    PackFormat packVersion(PackType packType);
 
     Date buildTime();
 
     boolean stable();
 
     record Simple(
-        String id, String name, DataVersion dataVersion, int protocolVersion, int resourcePackVersion, int datapackVersion, Date buildTime, boolean stable
+        String id,
+        String name,
+        DataVersion dataVersion,
+        int protocolVersion,
+        PackFormat resourcePackVersion,
+        PackFormat datapackVersion,
+        Date buildTime,
+        boolean stable
     ) implements WorldVersion {
         @Override
-        public int packVersion(PackType packType) {
+        public PackFormat packVersion(PackType packType) {
             return switch (packType) {
                 case CLIENT_RESOURCES -> this.resourcePackVersion;
                 case SERVER_DATA -> this.datapackVersion;

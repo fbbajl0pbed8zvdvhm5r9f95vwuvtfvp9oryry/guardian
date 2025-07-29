@@ -1,15 +1,13 @@
 package net.minecraft.client.renderer.entity.layers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.BreezeModel;
+import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.entity.BreezeRenderer;
-import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.BreezeRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -20,17 +18,16 @@ public class BreezeWindLayer extends RenderLayer<BreezeRenderState, BreezeModel>
     private static final ResourceLocation TEXTURE_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/breeze/breeze_wind.png");
     private final BreezeModel model;
 
-    public BreezeWindLayer(EntityRendererProvider.Context context, RenderLayerParent<BreezeRenderState, BreezeModel> renderLayerParent) {
+    public BreezeWindLayer(RenderLayerParent<BreezeRenderState, BreezeModel> renderLayerParent, EntityModelSet entityModelSet) {
         super(renderLayerParent);
-        this.model = new BreezeModel(context.bakeLayer(ModelLayers.BREEZE_WIND));
+        this.model = new BreezeModel(entityModelSet.bakeLayer(ModelLayers.BREEZE_WIND));
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, BreezeRenderState breezeRenderState, float f, float g) {
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(
-            RenderType.breezeWind(TEXTURE_LOCATION, this.xOffset(breezeRenderState.ageInTicks) % 1.0F, 0.0F)
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, BreezeRenderState breezeRenderState, float f, float g) {
+        RenderType renderType = RenderType.breezeWind(TEXTURE_LOCATION, this.xOffset(breezeRenderState.ageInTicks) % 1.0F, 0.0F);
+        submitNodeCollector.submitModel(
+            this.model, breezeRenderState, poseStack, renderType, i, OverlayTexture.NO_OVERLAY, -1, null, breezeRenderState.outlineColor, 1
         );
-        this.model.setupAnim(breezeRenderState);
-        BreezeRenderer.enable(this.model, this.model.wind()).renderToBuffer(poseStack, vertexConsumer, i, OverlayTexture.NO_OVERLAY);
     }
 
     private float xOffset(float f) {

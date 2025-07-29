@@ -52,7 +52,7 @@ public class KickCommand {
         int i = 0;
 
         for (ServerPlayer serverPlayer : collection) {
-            if (!commandSourceStack.getServer().isSingleplayerOwner(serverPlayer.getGameProfile())) {
+            if (!commandSourceStack.getServer().isSingleplayerOwner(serverPlayer.nameAndId())) {
                 serverPlayer.connection.disconnect(component);
                 commandSourceStack.sendSuccess(() -> Component.translatable("commands.kick.success", serverPlayer.getDisplayName(), component), true);
                 i++;

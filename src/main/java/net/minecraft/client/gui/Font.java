@@ -7,12 +7,11 @@ import com.mojang.blaze3d.font.GlyphInfo;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.StringSplitter;
-import net.minecraft.client.gui.font.FontSet;
+import net.minecraft.client.gui.font.glyphs.BakeableGlyph;
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
 import net.minecraft.client.gui.font.glyphs.EmptyGlyph;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
@@ -39,19 +38,17 @@ public class Font {
     public static final float SHADOW_DEPTH = 0.03F;
     public static final int NO_SHADOW = 0;
     public final int lineHeight = 9;
-    public final RandomSource random = RandomSource.create();
-    private final Function<ResourceLocation, FontSet> fonts;
-    final boolean filterFishyGlyphs;
+    private final RandomSource random = RandomSource.create();
+    final Font.Provider provider;
     private final StringSplitter splitter;
 
-    public Font(Function<ResourceLocation, FontSet> function, boolean bl) {
-        this.fonts = function;
-        this.filterFishyGlyphs = bl;
-        this.splitter = new StringSplitter((i, style) -> this.getFontSet(style.getFont()).getGlyphInfo(i, this.filterFishyGlyphs).getAdvance(style.isBold()));
+    public Font(Font.Provider provider) {
+        this.provider = provider;
+        this.splitter = new StringSplitter((i, style) -> this.getGlyphSource(style.getFont()).getGlyph(i).info().getAdvance(style.isBold()));
     }
 
-    FontSet getFontSet(ResourceLocation resourceLocation) {
-        return this.fonts.apply(resourceLocation);
+    private GlyphSource getGlyphSource(ResourceLocation resourceLocation) {
+        return this.provider.glyphs(resourceLocation);
     }
 
     public String bidirectionalShaping(String string) {
@@ -116,12 +113,11 @@ public class Font {
                     int o = m;
                     formattedCharSequence.accept((lx, style, mx) -> {
                         boolean bl = style.isBold();
-                        FontSet fontSet = this.getFontSet(style.getFont());
-                        GlyphInfo glyphInfo = fontSet.getGlyphInfo(mx, this.filterFishyGlyphs);
-                        preparedTextBuilder.x = fs[0] + n * glyphInfo.getShadowOffset();
-                        preparedTextBuilder.y = g + o * glyphInfo.getShadowOffset();
-                        fs[0] += glyphInfo.getAdvance(bl);
-                        return preparedTextBuilder.accept(lx, style.withColor(j), mx);
+                        BakeableGlyph bakeableGlyph = this.getGlyph(mx, style);
+                        preparedTextBuilder.x = fs[0] + n * bakeableGlyph.info().getShadowOffset();
+                        preparedTextBuilder.y = g + o * bakeableGlyph.info().getShadowOffset();
+                        fs[0] += bakeableGlyph.info().getAdvance(bl);
+                        return preparedTextBuilder.accept(lx, style.withColor(j), bakeableGlyph);
                     });
                 }
             }
@@ -136,6 +132,17 @@ public class Font {
         Font.PreparedTextBuilder preparedTextBuilder2 = new Font.PreparedTextBuilder(f, g, i, false);
         formattedCharSequence.accept(preparedTextBuilder2);
         preparedTextBuilder2.visit(Font.GlyphVisitor.forMultiBufferSource(multiBufferSource, matrix4f, Font.DisplayMode.POLYGON_OFFSET, k));
+    }
+
+    BakeableGlyph getGlyph(int i, Style style) {
+        GlyphSource glyphSource = this.getGlyphSource(style.getFont());
+        BakeableGlyph bakeableGlyph = glyphSource.getGlyph(i);
+        if (style.isObfuscated() && i != 32) {
+            int j = Mth.ceil(bakeableGlyph.info().getAdvance(false));
+            bakeableGlyph = glyphSource.getRandomGlyph(this.random, j);
+        }
+
+        return bakeableGlyph;
     }
 
     public Font.PreparedText prepareText(String string, float f, float g, int i, boolean bl, int j) {
@@ -308,28 +315,32 @@ public class Font {
 
         @Override
         public boolean accept(int i, Style style, int j) {
-            FontSet fontSet = Font.this.getFontSet(style.getFont());
-            GlyphInfo glyphInfo = fontSet.getGlyphInfo(j, Font.this.filterFishyGlyphs);
-            BakedGlyph bakedGlyph = style.isObfuscated() && j != 32 ? fontSet.getRandomGlyph(glyphInfo) : fontSet.getGlyph(j);
+            BakeableGlyph bakeableGlyph = Font.this.getGlyph(j, style);
+            return this.accept(i, style, bakeableGlyph);
+        }
+
+        public boolean accept(int i, Style style, BakeableGlyph bakeableGlyph) {
+            GlyphInfo glyphInfo = bakeableGlyph.info();
+            BakedGlyph bakedGlyph = bakeableGlyph.baked();
             boolean bl = style.isBold();
             TextColor textColor = style.getColor();
-            int k = this.getTextColor(textColor);
-            int l = this.getShadowColor(style, k);
+            int j = this.getTextColor(textColor);
+            int k = this.getShadowColor(style, j);
             float f = glyphInfo.getAdvance(bl);
             float g = i == 0 ? this.x - 1.0F : this.x;
             float h = glyphInfo.getShadowOffset();
             if (!(bakedGlyph instanceof EmptyGlyph)) {
-                float m = bl ? glyphInfo.getBoldOffset() : 0.0F;
-                this.addGlyph(new BakedGlyph.GlyphInstance(this.x, this.y, k, l, bakedGlyph, style, m, h));
+                float l = bl ? glyphInfo.getBoldOffset() : 0.0F;
+                this.addGlyph(new BakedGlyph.GlyphInstance(this.x, this.y, j, k, bakedGlyph, style, l, h));
             }
 
             this.markBackground(this.x, this.y, f);
             if (style.isStrikethrough()) {
-                this.addEffect(new BakedGlyph.Effect(g, this.y + 4.5F - 1.0F, this.x + f, this.y + 4.5F, 0.01F, k, l, h));
+                this.addEffect(new BakedGlyph.Effect(g, this.y + 4.5F - 1.0F, this.x + f, this.y + 4.5F, 0.01F, j, k, h));
             }
 
             if (style.isUnderlined()) {
-                this.addEffect(new BakedGlyph.Effect(g, this.y + 9.0F - 1.0F, this.x + f, this.y + 9.0F, 0.01F, k, l, h));
+                this.addEffect(new BakedGlyph.Effect(g, this.y + 9.0F - 1.0F, this.x + f, this.y + 9.0F, 0.01F, j, k, h));
             }
 
             this.x += f;
@@ -338,12 +349,11 @@ public class Font {
 
         @Override
         public void visit(Font.GlyphVisitor glyphVisitor) {
-            BakedGlyph bakedGlyph = null;
+            BakedGlyph bakedGlyph = Font.this.provider.whiteGlyph().baked();
             if (ARGB.alpha(this.backgroundColor) != 0) {
                 BakedGlyph.Effect effect = new BakedGlyph.Effect(
                     this.backgroundLeft, this.backgroundTop, this.backgroundRight, this.backgroundBottom, -0.01F, this.backgroundColor
                 );
-                bakedGlyph = Font.this.getFontSet(Style.DEFAULT_FONT).whiteGlyph();
                 glyphVisitor.acceptEffect(bakedGlyph, effect);
             }
 
@@ -352,10 +362,6 @@ public class Font {
             }
 
             if (this.effects != null) {
-                if (bakedGlyph == null) {
-                    bakedGlyph = Font.this.getFontSet(Style.DEFAULT_FONT).whiteGlyph();
-                }
-
                 for (BakedGlyph.Effect effect2 : this.effects) {
                     glyphVisitor.acceptEffect(bakedGlyph, effect2);
                 }
@@ -396,6 +402,13 @@ public class Font {
                 return null;
             }
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public interface Provider {
+        GlyphSource glyphs(ResourceLocation resourceLocation);
+
+        BakeableGlyph whiteGlyph();
     }
 }
 

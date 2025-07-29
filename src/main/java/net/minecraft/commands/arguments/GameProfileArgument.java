@@ -1,7 +1,5 @@
 package net.minecraft.commands.arguments;
 
-import com.google.common.collect.Lists;
-import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -9,6 +7,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
@@ -21,12 +20,13 @@ import net.minecraft.commands.arguments.selector.EntitySelector;
 import net.minecraft.commands.arguments.selector.EntitySelectorParser;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.NameAndId;
 
 public class GameProfileArgument implements ArgumentType<GameProfileArgument.Result> {
     private static final Collection<String> EXAMPLES = Arrays.asList("Player", "0123", "dd12be42-52a9-4a91-a8a1-11c01849e498", "@e");
     public static final SimpleCommandExceptionType ERROR_UNKNOWN_PLAYER = new SimpleCommandExceptionType(Component.translatable("argument.player.unknown"));
 
-    public static Collection<GameProfile> getGameProfiles(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
+    public static Collection<NameAndId> getGameProfiles(CommandContext<CommandSourceStack> commandContext, String string) throws CommandSyntaxException {
         return commandContext.getArgument(string, GameProfileArgument.Result.class).getNames(commandContext.getSource());
     }
 
@@ -60,7 +60,7 @@ public class GameProfileArgument implements ArgumentType<GameProfileArgument.Res
 
             String string = stringReader.getString().substring(i, stringReader.getCursor());
             return commandSourceStack -> {
-                Optional<GameProfile> optional = commandSourceStack.getServer().getProfileCache().get(string);
+                Optional<NameAndId> optional = commandSourceStack.getServer().nameToIdCache().get(string);
                 return Collections.singleton(optional.orElseThrow(ERROR_UNKNOWN_PLAYER::create));
             };
         }
@@ -94,7 +94,7 @@ public class GameProfileArgument implements ArgumentType<GameProfileArgument.Res
 
     @FunctionalInterface
     public interface Result {
-        Collection<GameProfile> getNames(CommandSourceStack commandSourceStack) throws CommandSyntaxException;
+        Collection<NameAndId> getNames(CommandSourceStack commandSourceStack) throws CommandSyntaxException;
     }
 
     public static class SelectorResult implements GameProfileArgument.Result {
@@ -105,16 +105,16 @@ public class GameProfileArgument implements ArgumentType<GameProfileArgument.Res
         }
 
         @Override
-        public Collection<GameProfile> getNames(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
+        public Collection<NameAndId> getNames(CommandSourceStack commandSourceStack) throws CommandSyntaxException {
             List<ServerPlayer> list = this.selector.findPlayers(commandSourceStack);
             if (list.isEmpty()) {
                 throw EntityArgument.NO_PLAYERS_FOUND.create();
             }
 
-            List<GameProfile> list2 = Lists.newArrayList();
+            List<NameAndId> list2 = new ArrayList<>();
 
             for (ServerPlayer serverPlayer : list) {
-                list2.add(serverPlayer.getGameProfile());
+                list2.add(serverPlayer.nameAndId());
             }
 
             return list2;

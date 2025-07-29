@@ -293,7 +293,7 @@ public class RedStoneWireBlock extends Block {
 
     @Override
     protected void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
-        if (!blockState2.is(blockState.getBlock()) && !level.isClientSide) {
+        if (!blockState2.is(blockState.getBlock()) && !level.isClientSide()) {
             this.updatePowerStrength(level, blockPos, blockState, null, true);
 
             for (Direction direction : Direction.Plane.VERTICAL) {
@@ -333,7 +333,7 @@ public class RedStoneWireBlock extends Block {
 
     @Override
     protected void neighborChanged(BlockState blockState, Level level, BlockPos blockPos, Block block, @Nullable Orientation orientation, boolean bl) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             if (block != this || !useExperimentalEvaluator(level)) {
                 if (blockState.canSurvive(level, blockPos)) {
                     this.updatePowerStrength(level, blockPos, blockState, orientation, false);

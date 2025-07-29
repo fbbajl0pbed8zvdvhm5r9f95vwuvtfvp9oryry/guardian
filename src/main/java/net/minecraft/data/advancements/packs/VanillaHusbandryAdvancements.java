@@ -130,7 +130,7 @@ public class VanillaHusbandryAdvancements implements AdvancementSubProvider {
         Items.GLOW_BERRIES
     };
     public static final Item[] WAX_SCRAPING_TOOLS = new Item[]{
-        Items.WOODEN_AXE, Items.GOLDEN_AXE, Items.STONE_AXE, Items.IRON_AXE, Items.DIAMOND_AXE, Items.NETHERITE_AXE
+        Items.WOODEN_AXE, Items.GOLDEN_AXE, Items.STONE_AXE, Items.COPPER_AXE, Items.IRON_AXE, Items.DIAMOND_AXE, Items.NETHERITE_AXE
     };
     private static final Comparator<Holder.Reference<?>> HOLDER_KEY_COMPARATOR = Comparator.comparing(reference -> reference.key().location());
 

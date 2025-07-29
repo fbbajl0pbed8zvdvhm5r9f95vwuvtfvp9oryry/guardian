@@ -5,7 +5,7 @@ import java.util.function.Function;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.resources.model.EquipmentClientInfo;
@@ -48,13 +48,23 @@ public class SimpleEquipmentLayer<S extends LivingEntityRenderState, RM extends 
         this(renderLayerParent, equipmentLayerRenderer, layerType, function, entityModel, entityModel);
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, S livingEntityRenderState, float f, float g) {
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, S livingEntityRenderState, float f, float g) {
         ItemStack itemStack = this.itemGetter.apply(livingEntityRenderState);
         Equippable equippable = itemStack.get(DataComponents.EQUIPPABLE);
         if (equippable != null && !equippable.assetId().isEmpty()) {
             EM entityModel = livingEntityRenderState.isBaby ? this.babyModel : this.adultModel;
-            entityModel.setupAnim(livingEntityRenderState);
-            this.equipmentRenderer.renderLayers(this.layer, equippable.assetId().get(), entityModel, itemStack, poseStack, multiBufferSource, i);
+            this.equipmentRenderer
+                .renderLayers(
+                    this.layer,
+                    equippable.assetId().get(),
+                    entityModel,
+                    livingEntityRenderState,
+                    itemStack,
+                    poseStack,
+                    submitNodeCollector,
+                    i,
+                    livingEntityRenderState.outlineColor
+                );
         }
     }
 }

@@ -8,7 +8,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.resources.model.ResolvableModel;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ItemOwner;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 
@@ -27,14 +27,14 @@ public class CompositeModel implements ItemModel {
         ItemModelResolver itemModelResolver,
         ItemDisplayContext itemDisplayContext,
         @Nullable ClientLevel clientLevel,
-        @Nullable LivingEntity livingEntity,
+        @Nullable ItemOwner itemOwner,
         int i
     ) {
         itemStackRenderState.appendModelIdentityElement(this);
         itemStackRenderState.ensureCapacity(this.models.size());
 
         for (ItemModel itemModel : this.models) {
-            itemModel.update(itemStackRenderState, itemStack, itemModelResolver, itemDisplayContext, clientLevel, livingEntity, i);
+            itemModel.update(itemStackRenderState, itemStack, itemModelResolver, itemDisplayContext, clientLevel, itemOwner, i);
         }
     }
 

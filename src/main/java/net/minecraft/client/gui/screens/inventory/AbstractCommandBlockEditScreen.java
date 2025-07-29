@@ -143,8 +143,8 @@ public abstract class AbstractCommandBlockEditScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double d, double e, int i) {
-        return this.commandSuggestions.mouseClicked(d, e, i) ? true : super.mouseClicked(d, e, i);
+    public boolean mouseClicked(double d, double e, int i, boolean bl) {
+        return this.commandSuggestions.mouseClicked(d, e, i) ? true : super.mouseClicked(d, e, i, bl);
     }
 
     @Override

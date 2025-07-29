@@ -61,7 +61,7 @@ public class EndPortalFrameBlock extends Block {
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos) {
+    protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos, Direction direction) {
         return blockState.getValue(HAS_EYE) ? 15 : 0;
     }
 

@@ -5,7 +5,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.SkullBlockEntity;
 
 public class PlayerHeadItem extends StandingAndWallBlockItem {
     public PlayerHeadItem(Block block, Block block2, Item.Properties properties) {
@@ -25,7 +24,9 @@ public class PlayerHeadItem extends StandingAndWallBlockItem {
         ResolvableProfile resolvableProfile = itemStack.get(DataComponents.PROFILE);
         if (resolvableProfile != null && !resolvableProfile.isResolved()) {
             resolvableProfile.resolve()
-                .thenAcceptAsync(resolvableProfilex -> itemStack.set(DataComponents.PROFILE, resolvableProfilex), SkullBlockEntity.CHECKED_MAIN_THREAD_EXECUTOR);
+                .thenAcceptAsync(
+                    resolvableProfilex -> itemStack.set(DataComponents.PROFILE, resolvableProfilex), ResolvableProfile.CHECKED_MAIN_THREAD_EXECUTOR
+                );
         }
     }
 }

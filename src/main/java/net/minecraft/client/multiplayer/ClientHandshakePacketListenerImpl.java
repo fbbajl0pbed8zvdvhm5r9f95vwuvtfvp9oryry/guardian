@@ -70,6 +70,7 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
     private final Duration worldLoadDuration;
     @Nullable
     private String minigameName;
+    private final LevelLoadTracker levelLoadTracker;
     private final Map<ResourceLocation, byte[]> cookies;
     private final boolean wasTransferredTo;
     private final AtomicReference<ClientHandshakePacketListenerImpl.State> state = new AtomicReference<>(ClientHandshakePacketListenerImpl.State.CONNECTING);
@@ -82,6 +83,7 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
         boolean bl,
         @Nullable Duration duration,
         Consumer<Component> consumer,
+        LevelLoadTracker levelLoadTracker,
         @Nullable TransferState transferState
     ) {
         this.connection = connection;
@@ -91,6 +93,7 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
         this.updateStatus = consumer;
         this.newWorld = bl;
         this.worldLoadDuration = duration;
+        this.levelLoadTracker = levelLoadTracker;
         this.cookies = transferState != null ? new HashMap<>(transferState.cookies()) : new HashMap<>();
         this.wasTransferredTo = transferState != null;
     }
@@ -183,6 +186,7 @@ public class ClientHandshakePacketListenerImpl implements ClientLoginPacketListe
                     this.minecraft,
                     this.connection,
                     new CommonListenerCookie(
+                        this.levelLoadTracker,
                         gameProfile,
                         this.minecraft.getTelemetryManager().createWorldSessionManager(this.newWorld, this.worldLoadDuration, this.minigameName),
                         ClientRegistryLayer.createRegistryAccess().compositeAccess(),

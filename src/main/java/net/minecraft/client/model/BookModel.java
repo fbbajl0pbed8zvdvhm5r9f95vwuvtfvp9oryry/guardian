@@ -12,7 +12,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.util.Mth;
 
 @Environment(EnvType.CLIENT)
-public class BookModel extends Model {
+public class BookModel extends Model<BookModel.State> {
     private static final String LEFT_PAGES = "left_pages";
     private static final String RIGHT_PAGES = "right_pages";
     private static final String FLIP_PAGE_1 = "flip_page1";
@@ -56,18 +56,27 @@ public class BookModel extends Model {
         return LayerDefinition.create(meshDefinition, 64, 32);
     }
 
-    public void setupAnim(float f, float g, float h, float i) {
-        float j = (Mth.sin(f * 0.02F) * 0.1F + 1.25F) * i;
-        this.leftLid.yRot = (float) Math.PI + j;
-        this.rightLid.yRot = -j;
-        this.leftPages.yRot = j;
-        this.rightPages.yRot = -j;
-        this.flipPage1.yRot = j - j * 2.0F * g;
-        this.flipPage2.yRot = j - j * 2.0F * h;
-        this.leftPages.x = Mth.sin(j);
-        this.rightPages.x = Mth.sin(j);
-        this.flipPage1.x = Mth.sin(j);
-        this.flipPage2.x = Mth.sin(j);
+    public void setupAnim(BookModel.State state) {
+        super.setupAnim(state);
+        float f = (Mth.sin(state.animationPos * 0.02F) * 0.1F + 1.25F) * state.open;
+        this.leftLid.yRot = (float) Math.PI + f;
+        this.rightLid.yRot = -f;
+        this.leftPages.yRot = f;
+        this.rightPages.yRot = -f;
+        this.flipPage1.yRot = f - f * 2.0F * state.pageFlip1;
+        this.flipPage2.yRot = f - f * 2.0F * state.pageFlip2;
+        this.leftPages.x = Mth.sin(f);
+        this.rightPages.x = Mth.sin(f);
+        this.flipPage1.x = Mth.sin(f);
+        this.flipPage2.x = Mth.sin(f);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class State {
+        public float animationPos;
+        public float pageFlip1;
+        public float pageFlip2;
+        public float open;
     }
 }
 

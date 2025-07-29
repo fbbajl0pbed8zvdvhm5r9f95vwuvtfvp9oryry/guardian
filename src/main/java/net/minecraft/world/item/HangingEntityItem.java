@@ -62,7 +62,7 @@ public class HangingEntityItem extends Item {
 
         EntityType.<HangingEntity>createDefaultStackConfig(level, itemStack, player).accept(hangingEntity);
         if (hangingEntity.survives()) {
-            if (!level.isClientSide) {
+            if (!level.isClientSide()) {
                 hangingEntity.playPlacementSound();
                 level.gameEvent(player, GameEvent.ENTITY_PLACE, hangingEntity.position());
                 level.addFreshEntity(hangingEntity);

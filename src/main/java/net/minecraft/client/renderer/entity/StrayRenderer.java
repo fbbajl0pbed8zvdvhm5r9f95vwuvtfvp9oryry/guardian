@@ -14,7 +14,7 @@ public class StrayRenderer extends AbstractSkeletonRenderer<Stray, SkeletonRende
     private static final ResourceLocation STRAY_CLOTHES_LOCATION = ResourceLocation.withDefaultNamespace("textures/entity/skeleton/stray_overlay.png");
 
     public StrayRenderer(EntityRendererProvider.Context context) {
-        super(context, ModelLayers.STRAY, ModelLayers.STRAY_INNER_ARMOR, ModelLayers.STRAY_OUTER_ARMOR);
+        super(context, ModelLayers.STRAY, ModelLayers.STRAY_ARMOR);
         this.addLayer(new SkeletonClothingLayer<>(this, context.getModelSet(), ModelLayers.STRAY_OUTER_LAYER, STRAY_CLOTHES_LOCATION));
     }
 

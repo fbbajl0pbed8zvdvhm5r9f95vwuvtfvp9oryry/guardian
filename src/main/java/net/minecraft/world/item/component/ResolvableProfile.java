@@ -1,22 +1,40 @@
 package net.minecraft.world.item.component;
 
+import com.google.common.cache.CacheBuilder;
+import com.google.common.cache.CacheLoader;
+import com.google.common.cache.LoadingCache;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.PropertyMap;
+import com.mojang.authlib.yggdrasil.ProfileResult;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
+import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
+import java.util.concurrent.Executor;
 import javax.annotation.Nullable;
 import net.minecraft.Util;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.server.Services;
 import net.minecraft.util.ExtraCodecs;
-import net.minecraft.world.level.block.entity.SkullBlockEntity;
+import net.minecraft.util.StringUtil;
 
 public record ResolvableProfile(Optional<String> name, Optional<UUID> id, PropertyMap properties, GameProfile gameProfile) {
+    @Nullable
+    private static volatile ResolvableProfile.Resolver resolver;
+    @Nullable
+    private static volatile Executor mainThreadExecutor;
+    public static final Executor CHECKED_MAIN_THREAD_EXECUTOR = runnable -> {
+        Executor executor = mainThreadExecutor;
+        if (executor != null) {
+            executor.execute(runnable);
+        }
+    };
     private static final Codec<ResolvableProfile> FULL_CODEC = RecordCodecBuilder.create(
         instance -> instance.group(
                 ExtraCodecs.PLAYER_NAME.optionalFieldOf("name").forGetter(ResolvableProfile::name),
@@ -52,24 +70,17 @@ public record ResolvableProfile(Optional<String> name, Optional<UUID> id, Proper
             return this;
         }
 
-        Optional<GameProfile> optional;
-        if (this.id.isPresent()) {
-            optional = SkullBlockEntity.fetchGameProfile(this.id.get()).getNow(null);
-        } else {
-            optional = SkullBlockEntity.fetchGameProfile(this.name.orElseThrow()).getNow(null);
-        }
-
+        Optional<GameProfile> optional = this.fetchProfile().getNow(null);
         return optional != null ? this.createProfile(optional) : null;
     }
 
     public CompletableFuture<ResolvableProfile> resolve() {
-        if (this.isResolved()) {
-            return CompletableFuture.completedFuture(this);
-        } else {
-            return this.id.isPresent()
-                ? SkullBlockEntity.fetchGameProfile(this.id.get()).thenApply(this::createProfile)
-                : SkullBlockEntity.fetchGameProfile(this.name.orElseThrow()).thenApply(this::createProfile);
-        }
+        return this.isResolved() ? CompletableFuture.completedFuture(this) : this.fetchProfile().thenApply(this::createProfile);
+    }
+
+    private CompletableFuture<Optional<GameProfile>> fetchProfile() {
+        ResolvableProfile.Resolver resolver = ResolvableProfile.resolver;
+        return resolver == null ? CompletableFuture.completedFuture(Optional.empty()) : resolver.fetchProfile(this);
     }
 
     private ResolvableProfile createProfile(Optional<GameProfile> optional) {
@@ -88,6 +99,61 @@ public record ResolvableProfile(Optional<String> name, Optional<UUID> id, Proper
 
     public boolean isResolved() {
         return !this.properties.isEmpty() ? true : this.id.isPresent() == this.name.isPresent();
+    }
+
+    public static void setupResolver(Services services, Executor executor) {
+        resolver = new ResolvableProfile.Resolver(services);
+        mainThreadExecutor = executor;
+    }
+
+    public static void clearResolver() {
+        resolver = null;
+        mainThreadExecutor = null;
+    }
+
+    public static class Resolver {
+        private final LoadingCache<String, CompletableFuture<Optional<GameProfile>>> profileCacheByName;
+        final LoadingCache<UUID, CompletableFuture<Optional<GameProfile>>> profileCacheById;
+
+        Resolver(final Services services) {
+            this.profileCacheById = CacheBuilder.newBuilder()
+                .expireAfterAccess(Duration.ofMinutes(10L))
+                .maximumSize(256L)
+                .build(new CacheLoader<UUID, CompletableFuture<Optional<GameProfile>>>() {
+                    public CompletableFuture<Optional<GameProfile>> load(UUID uUID) {
+                        return CompletableFuture.supplyAsync(() -> {
+                            ProfileResult profileResult = services.sessionService().fetchProfile(uUID, true);
+                            return Optional.ofNullable(profileResult).map(ProfileResult::profile);
+                        }, Util.backgroundExecutor().forName("fetchProfile"));
+                    }
+                });
+            this.profileCacheByName = CacheBuilder.newBuilder()
+                .expireAfterAccess(Duration.ofMinutes(10L))
+                .maximumSize(256L)
+                .build(
+                    new CacheLoader<String, CompletableFuture<Optional<GameProfile>>>() {
+                        public CompletableFuture<Optional<GameProfile>> load(String string) {
+                            return services.nameToIdCache()
+                                .getAsync(string)
+                                .thenCompose(
+                                    optional -> optional.<CompletionStage<Optional<GameProfile>>>map(
+                                            nameAndId -> Resolver.this.profileCacheById.getUnchecked(nameAndId.id())
+                                        )
+                                        .orElseGet(() -> CompletableFuture.completedFuture(Optional.empty()))
+                                );
+                        }
+                    }
+                );
+        }
+
+        CompletableFuture<Optional<GameProfile>> fetchProfile(ResolvableProfile resolvableProfile) {
+            if (resolvableProfile.id().isPresent()) {
+                return this.profileCacheById.getUnchecked(resolvableProfile.id().get());
+            }
+
+            String string = resolvableProfile.name().orElseThrow();
+            return StringUtil.isValidPlayerName(string) ? this.profileCacheByName.getUnchecked(string) : CompletableFuture.completedFuture(Optional.empty());
+        }
     }
 }
 

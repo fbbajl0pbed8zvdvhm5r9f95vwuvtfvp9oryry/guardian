@@ -77,7 +77,7 @@ public class AreaEffectCloud extends Entity implements TraceableEntity {
     }
 
     public void setRadius(float f) {
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.getEntityData().set(DATA_RADIUS, Mth.clamp(f, 0.0F, 32.0F));
         }
     }

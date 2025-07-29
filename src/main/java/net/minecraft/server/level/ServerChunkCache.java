@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
@@ -24,7 +25,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.progress.ChunkProgressListener;
 import net.minecraft.util.VisibleForDebug;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -88,7 +88,6 @@ public class ServerChunkCache extends ChunkSource {
         int i,
         int j,
         boolean bl,
-        ChunkProgressListener chunkProgressListener,
         ChunkStatusUpdateListener chunkStatusUpdateListener,
         Supplier<DimensionDataStorage> supplier
     ) {
@@ -114,7 +113,6 @@ public class ServerChunkCache extends ChunkSource {
             this.mainThreadProcessor,
             this,
             chunkGenerator,
-            chunkProgressListener,
             chunkStatusUpdateListener,
             supplier,
             this.ticketStorage,
@@ -134,10 +132,6 @@ public class ServerChunkCache extends ChunkSource {
     @Nullable
     private ChunkHolder getVisibleChunkIfPresent(long l) {
         return this.chunkMap.getVisibleChunkIfPresent(l);
-    }
-
-    public int getTickingGenerated() {
-        return this.chunkMap.getTickingGenerated();
     }
 
     private void storeInCache(long l, @Nullable ChunkAccess chunkAccess, ChunkStatus chunkStatus) {
@@ -488,8 +482,28 @@ public class ServerChunkCache extends ChunkSource {
         });
     }
 
+    public boolean hasActiveTickets() {
+        return this.ticketStorage.shouldKeepDimensionActive();
+    }
+
     public void addTicket(Ticket ticket, ChunkPos chunkPos) {
         this.ticketStorage.addTicket(ticket, chunkPos);
+    }
+
+    public CompletableFuture<?> addTicketAndLoadWithRadius(TicketType ticketType, ChunkPos chunkPos, int i) {
+        if (!ticketType.doesLoad()) {
+            throw new IllegalStateException("Ticket type " + ticketType + " does not trigger chunk loading");
+        }
+
+        if (ticketType.canExpireIfUnloaded()) {
+            throw new IllegalStateException("Ticket type " + ticketType + " can expire before it loads, cannot fetch asynchronously");
+        }
+
+        this.addTicketWithRadius(ticketType, chunkPos, i);
+        this.runDistanceManagerUpdates();
+        ChunkHolder chunkHolder = this.getVisibleChunkIfPresent(chunkPos.toLong());
+        Objects.requireNonNull(chunkHolder, "No chunk was scheduled for loading");
+        return this.chunkMap.getChunkRangeFuture(chunkHolder, i, ix -> ChunkStatus.FULL);
     }
 
     public void addTicketWithRadius(TicketType ticketType, ChunkPos chunkPos, int i) {

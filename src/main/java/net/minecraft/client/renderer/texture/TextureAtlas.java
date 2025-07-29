@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Map.Entry;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
@@ -143,6 +144,10 @@ public class TextureAtlas extends AbstractTexture implements Dumpable, Tickable 
         } else {
             return textureAtlasSprite;
         }
+    }
+
+    public TextureAtlasSprite missingSprite() {
+        return Objects.requireNonNull(this.missingSprite, "Atlas not initialized");
     }
 
     public void clearTextureData() {

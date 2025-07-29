@@ -372,7 +372,7 @@ public class EditBox extends AbstractWidget {
     }
 
     @Override
-    public void onClick(double d, double e) {
+    public void onClick(double d, double e, boolean bl) {
         int i = Mth.floor(d) - this.textX;
         String string = this.font.plainSubstrByWidth(this.value.substring(this.displayPos), this.getInnerWidth());
         this.moveCursorTo(this.font.plainSubstrByWidth(string, i).length() + this.displayPos, Screen.hasShiftDown());

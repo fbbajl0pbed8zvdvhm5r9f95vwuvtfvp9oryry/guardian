@@ -59,7 +59,7 @@ public class EndPortalBlock extends BaseEntityBlock implements Portal {
     @Override
     protected void entityInside(BlockState blockState, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier) {
         if (entity.canUsePortal(false)) {
-            if (!level.isClientSide && level.dimension() == Level.END && entity instanceof ServerPlayer serverPlayer && !serverPlayer.seenCredits) {
+            if (!level.isClientSide() && level.dimension() == Level.END && entity instanceof ServerPlayer serverPlayer && !serverPlayer.seenCredits) {
                 serverPlayer.showEndCredits();
             } else {
                 entity.setAsInsidePortal(this, blockPos);

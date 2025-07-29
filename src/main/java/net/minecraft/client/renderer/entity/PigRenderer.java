@@ -9,7 +9,7 @@ import net.minecraft.client.model.AdultAndBabyModelPair;
 import net.minecraft.client.model.ColdPigModel;
 import net.minecraft.client.model.PigModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.layers.SimpleEquipmentLayer;
 import net.minecraft.client.renderer.entity.state.PigRenderState;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
@@ -51,10 +51,10 @@ public class PigRenderer extends MobRenderer<Pig, PigRenderState, PigModel> {
         );
     }
 
-    public void render(PigRenderState pigRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
+    public void submit(PigRenderState pigRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
         if (pigRenderState.variant != null) {
             this.model = this.models.get(pigRenderState.variant.modelAndTexture().model()).getModel(pigRenderState.isBaby);
-            super.render(pigRenderState, poseStack, multiBufferSource, i);
+            super.submit(pigRenderState, poseStack, submitNodeCollector);
         }
     }
 

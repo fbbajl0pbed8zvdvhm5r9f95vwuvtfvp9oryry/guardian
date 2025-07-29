@@ -90,6 +90,17 @@ public class LootContextParamSets {
     public static final ContextKeySet SHEARING = register(
         "shearing", builder -> builder.required(LootContextParams.ORIGIN).required(LootContextParams.THIS_ENTITY).required(LootContextParams.TOOL)
     );
+    public static final ContextKeySet ENTITY_INTERACT = register(
+        "entity_interact",
+        builder -> builder.required(LootContextParams.TARGET_ENTITY).optional(LootContextParams.INTERACTING_ENTITY).required(LootContextParams.TOOL)
+    );
+    public static final ContextKeySet BLOCK_INTERACT = register(
+        "block_interact",
+        builder -> builder.required(LootContextParams.BLOCK_STATE)
+            .optional(LootContextParams.BLOCK_ENTITY)
+            .optional(LootContextParams.INTERACTING_ENTITY)
+            .optional(LootContextParams.TOOL)
+    );
     public static final ContextKeySet ENCHANTED_DAMAGE = register(
         "enchanted_damage",
         builder -> builder.required(LootContextParams.THIS_ENTITY)

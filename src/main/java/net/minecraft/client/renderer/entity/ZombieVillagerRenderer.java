@@ -27,14 +27,20 @@ public class ZombieVillagerRenderer extends HumanoidMobRenderer<ZombieVillager, 
         this.addLayer(
             new HumanoidArmorLayer<>(
                 this,
-                new ZombieVillagerModel(context.bakeLayer(ModelLayers.ZOMBIE_VILLAGER_INNER_ARMOR)),
-                new ZombieVillagerModel(context.bakeLayer(ModelLayers.ZOMBIE_VILLAGER_OUTER_ARMOR)),
-                new ZombieVillagerModel(context.bakeLayer(ModelLayers.ZOMBIE_VILLAGER_BABY_INNER_ARMOR)),
-                new ZombieVillagerModel(context.bakeLayer(ModelLayers.ZOMBIE_VILLAGER_BABY_OUTER_ARMOR)),
+                ArmorModelSet.bake(ModelLayers.ZOMBIE_VILLAGER_ARMOR, context.getModelSet(), ZombieVillagerModel::new),
+                ArmorModelSet.bake(ModelLayers.ZOMBIE_VILLAGER_BABY_ARMOR, context.getModelSet(), ZombieVillagerModel::new),
                 context.getEquipmentRenderer()
             )
         );
-        this.addLayer(new VillagerProfessionLayer<>(this, context.getResourceManager(), "zombie_villager"));
+        this.addLayer(
+            new VillagerProfessionLayer<>(
+                this,
+                context.getResourceManager(),
+                "zombie_villager",
+                new ZombieVillagerModel<>(context.bakeLayer(ModelLayers.ZOMBIE_VILLAGER_NO_HAT)),
+                new ZombieVillagerModel<>(context.bakeLayer(ModelLayers.ZOMBIE_VILLAGER_BABY_NO_HAT))
+            )
+        );
     }
 
     public ResourceLocation getTextureLocation(ZombieVillagerRenderState zombieVillagerRenderState) {

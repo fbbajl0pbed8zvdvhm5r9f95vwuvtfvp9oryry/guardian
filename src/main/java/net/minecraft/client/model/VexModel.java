@@ -16,7 +16,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 
 @Environment(EnvType.CLIENT)
-public class VexModel extends EntityModel<VexRenderState> implements ArmedModel {
+public class VexModel extends EntityModel<VexRenderState> implements ArmedModel<VexRenderState> {
     private final ModelPart body = this.root.getChild("body");
     private final ModelPart rightArm = this.body.getChild("right_arm");
     private final ModelPart leftArm = this.body.getChild("left_arm");
@@ -114,8 +114,7 @@ public class VexModel extends EntityModel<VexRenderState> implements ArmedModel 
         }
     }
 
-    @Override
-    public void translateToHand(HumanoidArm humanoidArm, PoseStack poseStack) {
+    public void translateToHand(VexRenderState vexRenderState, HumanoidArm humanoidArm, PoseStack poseStack) {
         boolean bl = humanoidArm == HumanoidArm.RIGHT;
         ModelPart modelPart = bl ? this.rightArm : this.leftArm;
         this.root.translateAndRotate(poseStack);

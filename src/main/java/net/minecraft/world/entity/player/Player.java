@@ -37,6 +37,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.dialog.Dialog;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.players.NameAndId;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -60,6 +61,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffectUtil;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.ContainerUser;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityAttachment;
 import net.minecraft.world.entity.EntityAttachments;
@@ -107,6 +109,7 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.CommandBlockEntity;
+import net.minecraft.world.level.block.entity.ContainerOpenersCounter;
 import net.minecraft.world.level.block.entity.JigsawBlockEntity;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.level.block.entity.StructureBlockEntity;
@@ -125,7 +128,7 @@ import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.scores.Team;
 import org.slf4j.Logger;
 
-public abstract class Player extends LivingEntity {
+public abstract class Player extends LivingEntity implements ContainerUser {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final HumanoidArm DEFAULT_MAIN_HAND = HumanoidArm.RIGHT;
     public static final int DEFAULT_MODEL_CUSTOMIZATION = 0;
@@ -223,7 +226,7 @@ public abstract class Player extends LivingEntity {
         this.setUUID(gameProfile.getId());
         this.gameProfile = gameProfile;
         this.inventory = new Inventory(this, this.equipment);
-        this.inventoryMenu = new InventoryMenu(this.inventory, !level.isClientSide, this);
+        this.inventoryMenu = new InventoryMenu(this.inventory, !level.isClientSide(), this);
         this.containerMenu = this.inventoryMenu;
     }
 
@@ -294,7 +297,7 @@ public abstract class Player extends LivingEntity {
                 this.sleepCounter = 100;
             }
 
-            if (!this.level().isClientSide && this.level().isBrightOutside()) {
+            if (!this.level().isClientSide() && this.level().isBrightOutside()) {
                 this.stopSleepInBed(false, true);
             }
         } else if (this.sleepCounter > 0) {
@@ -306,7 +309,7 @@ public abstract class Player extends LivingEntity {
 
         this.updateIsUnderwater();
         super.tick();
-        if (!this.level().isClientSide && this.containerMenu != null && !this.containerMenu.stillValid(this)) {
+        if (!this.level().isClientSide() && this.containerMenu != null && !this.containerMenu.stillValid(this)) {
             this.closeContainer();
             this.containerMenu = this.inventoryMenu;
         }
@@ -533,9 +536,9 @@ public abstract class Player extends LivingEntity {
         if (b == 9) {
             this.completeUsingItem();
         } else if (b == 23) {
-            this.reducedDebugInfo = false;
+            this.setReducedDebugInfo(false);
         } else if (b == 22) {
-            this.reducedDebugInfo = true;
+            this.setReducedDebugInfo(true);
         } else {
             super.handleEntityEvent(b);
         }
@@ -550,7 +553,7 @@ public abstract class Player extends LivingEntity {
 
     @Override
     public void rideTick() {
-        if (!this.level().isClientSide && this.wantsToStopRiding() && this.isPassenger()) {
+        if (!this.level().isClientSide() && this.wantsToStopRiding() && this.isPassenger()) {
             this.stopRiding();
             this.setShiftKeyDown(false);
         } else {
@@ -611,7 +614,7 @@ public abstract class Player extends LivingEntity {
 
         this.playShoulderEntityAmbientSound(this.getShoulderEntityLeft());
         this.playShoulderEntityAmbientSound(this.getShoulderEntityRight());
-        if (!this.level().isClientSide && (this.fallDistance > 0.5 || this.isInWater()) || this.abilities.flying || this.isSleeping() || this.isInPowderSnow) {
+        if (!this.level().isClientSide() && (this.fallDistance > 0.5 || this.isInWater()) || this.abilities.flying || this.isSleeping() || this.isInPowderSnow) {
             this.removeEntitiesOnShoulder();
         }
     }
@@ -661,7 +664,7 @@ public abstract class Player extends LivingEntity {
         this.autoSpinAttackTicks = i;
         this.autoSpinAttackDmg = f;
         this.autoSpinAttackItemStack = itemStack;
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.removeEntitiesOnShoulder();
             this.setLivingEntityFlag(4, true);
         }
@@ -1246,7 +1249,7 @@ public abstract class Player extends LivingEntity {
                                 EnchantmentHelper.doPostAttackEffects(serverLevel2, entity, damageSource);
                             }
 
-                            if (!this.level().isClientSide && !itemStack.isEmpty() && entity2 instanceof LivingEntity) {
+                            if (!this.level().isClientSide() && !itemStack.isEmpty() && entity2 instanceof LivingEntity) {
                                 if (bl7) {
                                     itemStack.postHurtEnemy((LivingEntity)entity2, this);
                                 }
@@ -1332,16 +1335,20 @@ public abstract class Player extends LivingEntity {
 
     @Override
     public boolean canSimulateMovement() {
-        return !this.level().isClientSide || this.isLocalPlayer();
+        return !this.level().isClientSide() || this.isLocalPlayer();
     }
 
     @Override
     public boolean isEffectiveAi() {
-        return !this.level().isClientSide || this.isLocalPlayer();
+        return !this.level().isClientSide() || this.isLocalPlayer();
     }
 
     public GameProfile getGameProfile() {
         return this.gameProfile;
+    }
+
+    public NameAndId nameAndId() {
+        return new NameAndId(this.gameProfile);
     }
 
     public Inventory getInventory() {
@@ -1561,7 +1568,7 @@ public abstract class Player extends LivingEntity {
     }
 
     @Override
-    public boolean killedEntity(ServerLevel serverLevel, LivingEntity livingEntity) {
+    public boolean killedEntity(ServerLevel serverLevel, LivingEntity livingEntity, DamageSource damageSource) {
         this.awardStat(Stats.ENTITY_KILLED.get(livingEntity.getType()));
         return true;
     }
@@ -1638,7 +1645,7 @@ public abstract class Player extends LivingEntity {
 
     public void causeFoodExhaustion(float f) {
         if (!this.abilities.invulnerable) {
-            if (!this.level().isClientSide) {
+            if (!this.level().isClientSide()) {
                 this.foodData.addExhaustion(f);
             }
         }
@@ -2068,6 +2075,16 @@ public abstract class Player extends LivingEntity {
         if (!this.clientLoaded) {
             this.clientLoadedTimeoutTimer = 60;
         }
+    }
+
+    @Override
+    public boolean hasContainerOpen(ContainerOpenersCounter containerOpenersCounter, BlockPos blockPos) {
+        return containerOpenersCounter.isOwnContainer(this);
+    }
+
+    @Override
+    public double getContainerInteractionRange() {
+        return this.blockInteractionRange();
     }
 
     public double blockInteractionRange() {

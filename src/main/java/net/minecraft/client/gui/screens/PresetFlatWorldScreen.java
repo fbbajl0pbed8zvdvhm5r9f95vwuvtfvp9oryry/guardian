@@ -313,9 +313,9 @@ public class PresetFlatWorldScreen extends Screen {
             }
 
             @Override
-            public boolean mouseClicked(double d, double e, int i) {
+            public boolean mouseClicked(double d, double e, int i, boolean bl) {
                 this.select();
-                return super.mouseClicked(d, e, i);
+                return super.mouseClicked(d, e, i, bl);
             }
 
             void select() {

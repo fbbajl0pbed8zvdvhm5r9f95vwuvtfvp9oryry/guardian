@@ -35,7 +35,7 @@ public class RedstoneLampBlock extends Block {
 
     @Override
     protected void neighborChanged(BlockState blockState, Level level, BlockPos blockPos, Block block, @Nullable Orientation orientation, boolean bl) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             boolean bl2 = blockState.getValue(LIT);
             if (bl2 != level.hasNeighborSignal(blockPos)) {
                 if (bl2) {

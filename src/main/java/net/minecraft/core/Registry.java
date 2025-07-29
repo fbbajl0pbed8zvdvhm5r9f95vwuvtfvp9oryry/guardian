@@ -143,10 +143,6 @@ public interface Registry<T> extends Keyable, HolderLookup.RegistryLookup<T>, Id
         return DataFixUtils.orElse(this.get(tagKey), List.<T>of());
     }
 
-    default Optional<Holder<T>> getRandomElementOf(TagKey<T> tagKey, RandomSource randomSource) {
-        return this.get(tagKey).flatMap(named -> named.getRandomElement(randomSource));
-    }
-
     Stream<HolderSet.Named<T>> getTags();
 
     default IdMap<Holder<T>> asHolderIdMap() {

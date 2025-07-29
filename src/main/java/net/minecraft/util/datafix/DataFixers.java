@@ -364,6 +364,9 @@ import net.minecraft.util.datafix.schemas.V4307;
 import net.minecraft.util.datafix.schemas.V4312;
 import net.minecraft.util.datafix.schemas.V4420;
 import net.minecraft.util.datafix.schemas.V4421;
+import net.minecraft.util.datafix.schemas.V4531;
+import net.minecraft.util.datafix.schemas.V4532;
+import net.minecraft.util.datafix.schemas.V4533;
 import net.minecraft.util.datafix.schemas.V501;
 import net.minecraft.util.datafix.schemas.V700;
 import net.minecraft.util.datafix.schemas.V701;
@@ -1555,6 +1558,12 @@ public class DataFixers {
         dataFixerBuilder.addFixer(new AddNewChoices(schema268, "Added Happy Ghast", References.ENTITY));
         Schema schema269 = dataFixerBuilder.addSchema(4424, SAME_NAMESPACED);
         dataFixerBuilder.addFixer(new FeatureFlagRemoveFix(schema269, "Remove Locator Bar experimental feature flag", Set.of("minecraft:locator_bar")));
+        Schema schema270 = dataFixerBuilder.addSchema(4531, V4531::new);
+        dataFixerBuilder.addFixer(new AddNewChoices(schema270, "Added Copper Golem", References.ENTITY));
+        Schema schema271 = dataFixerBuilder.addSchema(4532, V4532::new);
+        dataFixerBuilder.addFixer(new AddNewChoices(schema271, "Added Copper Golem Statue Block Entity", References.BLOCK_ENTITY));
+        Schema schema272 = dataFixerBuilder.addSchema(4533, V4533::new);
+        dataFixerBuilder.addFixer(new AddNewChoices(schema272, "Added Shelf", References.BLOCK_ENTITY));
     }
 
     private static UnaryOperator<String> createRenamerNoNamespace(Map<String, String> map) {

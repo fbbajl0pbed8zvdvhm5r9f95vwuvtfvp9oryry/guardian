@@ -40,12 +40,18 @@ import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
 import net.minecraft.client.renderer.state.MapRenderState;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureManager;
+import net.minecraft.client.resources.metadata.gui.GuiMetadataSection;
 import net.minecraft.client.resources.metadata.gui.GuiSpriteScaling;
+import net.minecraft.client.resources.model.AtlasManager;
+import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
@@ -77,7 +83,8 @@ public class GuiGraphics {
     private final Minecraft minecraft;
     private final Matrix3x2fStack pose;
     private final GuiGraphics.ScissorStack scissorStack = new GuiGraphics.ScissorStack();
-    private final GuiSpriteManager sprites;
+    private final MaterialSet materials;
+    private final TextureAtlas guiSprites;
     private final GuiRenderState guiRenderState;
     @Nullable
     private Runnable deferredTooltip;
@@ -85,7 +92,9 @@ public class GuiGraphics {
     private GuiGraphics(Minecraft minecraft, Matrix3x2fStack matrix3x2fStack, GuiRenderState guiRenderState) {
         this.minecraft = minecraft;
         this.pose = matrix3x2fStack;
-        this.sprites = minecraft.getGuiSprites();
+        AtlasManager atlasManager = minecraft.getAtlasManager();
+        this.materials = atlasManager;
+        this.guiSprites = atlasManager.getAtlas(Sheets.GUI_SHEET);
         this.guiRenderState = guiRenderState;
     }
 
@@ -266,15 +275,24 @@ public class GuiGraphics {
         this.blitSprite(renderPipeline, resourceLocation, i, j, k, l, ARGB.color(f, -1));
     }
 
+    private static GuiSpriteScaling getSpriteScaling(TextureAtlasSprite textureAtlasSprite) {
+        return textureAtlasSprite.contents().getAdditionalMetadata(GuiMetadataSection.TYPE).orElse(GuiMetadataSection.DEFAULT).scaling();
+    }
+
     public void blitSprite(RenderPipeline renderPipeline, ResourceLocation resourceLocation, int i, int j, int k, int l, int m) {
-        TextureAtlasSprite textureAtlasSprite = this.sprites.getSprite(resourceLocation);
-        GuiSpriteScaling guiSpriteScaling = this.sprites.getSpriteScaling(textureAtlasSprite);
-        if (guiSpriteScaling instanceof GuiSpriteScaling.Stretch) {
-            this.blitSprite(renderPipeline, textureAtlasSprite, i, j, k, l, m);
-        } else if (guiSpriteScaling instanceof GuiSpriteScaling.Tile tile) {
-            this.blitTiledSprite(renderPipeline, textureAtlasSprite, i, j, k, l, 0, 0, tile.width(), tile.height(), tile.width(), tile.height(), m);
-        } else if (guiSpriteScaling instanceof GuiSpriteScaling.NineSlice nineSlice) {
-            this.blitNineSlicedSprite(renderPipeline, textureAtlasSprite, nineSlice, i, j, k, l, m);
+        TextureAtlasSprite textureAtlasSprite = this.guiSprites.getSprite(resourceLocation);
+        GuiSpriteScaling guiSpriteScaling = getSpriteScaling(textureAtlasSprite);
+        switch (guiSpriteScaling) {
+            case GuiSpriteScaling.Stretch stretch:
+                this.blitSprite(renderPipeline, textureAtlasSprite, i, j, k, l, m);
+                break;
+            case GuiSpriteScaling.Tile tile:
+                this.blitTiledSprite(renderPipeline, textureAtlasSprite, i, j, k, l, 0, 0, tile.width(), tile.height(), tile.width(), tile.height(), m);
+                break;
+            case GuiSpriteScaling.NineSlice nineSlice:
+                this.blitNineSlicedSprite(renderPipeline, textureAtlasSprite, nineSlice, i, j, k, l, m);
+                break;
+            default:
         }
     }
 
@@ -283,8 +301,8 @@ public class GuiGraphics {
     }
 
     public void blitSprite(RenderPipeline renderPipeline, ResourceLocation resourceLocation, int i, int j, int k, int l, int m, int n, int o, int p, int q) {
-        TextureAtlasSprite textureAtlasSprite = this.sprites.getSprite(resourceLocation);
-        GuiSpriteScaling guiSpriteScaling = this.sprites.getSpriteScaling(textureAtlasSprite);
+        TextureAtlasSprite textureAtlasSprite = this.guiSprites.getSprite(resourceLocation);
+        GuiSpriteScaling guiSpriteScaling = getSpriteScaling(textureAtlasSprite);
         if (guiSpriteScaling instanceof GuiSpriteScaling.Stretch) {
             this.blitSprite(renderPipeline, textureAtlasSprite, i, j, k, l, m, n, o, p, q);
         } else {
@@ -915,12 +933,16 @@ public class GuiGraphics {
             .submitPicturesInPictureState(new GuiBannerResultRenderState(modelPart, dyeColor, bannerPatternLayers, i, j, k, l, this.scissorStack.peek()));
     }
 
-    public void submitSignRenderState(Model model, float f, WoodType woodType, int i, int j, int k, int l) {
-        this.guiRenderState.submitPicturesInPictureState(new GuiSignRenderState(model, woodType, i, j, k, l, f, this.scissorStack.peek()));
+    public void submitSignRenderState(Model.Simple simple, float f, WoodType woodType, int i, int j, int k, int l) {
+        this.guiRenderState.submitPicturesInPictureState(new GuiSignRenderState(simple, woodType, i, j, k, l, f, this.scissorStack.peek()));
     }
 
     public void submitProfilerChartRenderState(List<ResultField> list, int i, int j, int k, int l) {
         this.guiRenderState.submitPicturesInPictureState(new GuiProfilerChartRenderState(list, i, j, k, l, this.scissorStack.peek()));
+    }
+
+    public TextureAtlasSprite getSprite(Material material) {
+        return this.materials.get(material);
     }
 
     @Environment(EnvType.CLIENT)

@@ -12,8 +12,8 @@ import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackSelectionConfig;
 import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.metadata.pack.PackFormat;
 import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
-import net.minecraft.util.InclusiveRange;
 import net.minecraft.world.flag.FeatureFlagSet;
 import org.slf4j.Logger;
 
@@ -28,8 +28,8 @@ public class Pack {
     public static Pack readMetaAndCreate(
         PackLocationInfo packLocationInfo, Pack.ResourcesSupplier resourcesSupplier, PackType packType, PackSelectionConfig packSelectionConfig
     ) {
-        int i = SharedConstants.getCurrentVersion().packVersion(packType);
-        Pack.Metadata metadata = readPackMetadata(packLocationInfo, resourcesSupplier, i);
+        PackFormat packFormat = SharedConstants.getCurrentVersion().packVersion(packType);
+        Pack.Metadata metadata = readPackMetadata(packLocationInfo, resourcesSupplier, packFormat, packType);
         return metadata != null ? new Pack(packLocationInfo, resourcesSupplier, metadata, packSelectionConfig) : null;
     }
 
@@ -41,39 +41,29 @@ public class Pack {
     }
 
     @Nullable
-    public static Pack.Metadata readPackMetadata(PackLocationInfo packLocationInfo, Pack.ResourcesSupplier resourcesSupplier, int i) {
+    public static Pack.Metadata readPackMetadata(
+        PackLocationInfo packLocationInfo, Pack.ResourcesSupplier resourcesSupplier, PackFormat packFormat, PackType packType
+    ) {
         try (PackResources packResources = resourcesSupplier.openPrimary(packLocationInfo)) {
-            PackMetadataSection packMetadataSection = packResources.getMetadataSection(PackMetadataSection.TYPE);
+            PackMetadataSection packMetadataSection = packResources.getMetadataSection(PackMetadataSection.forPackType(packType));
+            if (packMetadataSection == null) {
+                packMetadataSection = packResources.getMetadataSection(PackMetadataSection.FALLBACK_TYPE);
+            }
+
             if (packMetadataSection == null) {
                 LOGGER.warn("Missing metadata in pack {}", packLocationInfo.id());
                 return null;
             } else {
                 FeatureFlagsMetadataSection featureFlagsMetadataSection = packResources.getMetadataSection(FeatureFlagsMetadataSection.TYPE);
                 FeatureFlagSet featureFlagSet = featureFlagsMetadataSection != null ? featureFlagsMetadataSection.flags() : FeatureFlagSet.of();
-                InclusiveRange<Integer> inclusiveRange = getDeclaredPackVersions(packLocationInfo.id(), packMetadataSection);
-                PackCompatibility packCompatibility = PackCompatibility.forVersion(inclusiveRange, i);
-                OverlayMetadataSection overlayMetadataSection = packResources.getMetadataSection(OverlayMetadataSection.TYPE);
-                List<String> list = overlayMetadataSection != null ? overlayMetadataSection.overlaysForVersion(i) : List.of();
+                PackCompatibility packCompatibility = PackCompatibility.forVersion(packMetadataSection.supportedFormats(), packFormat);
+                OverlayMetadataSection overlayMetadataSection = packResources.getMetadataSection(OverlayMetadataSection.forPackType(packType));
+                List<String> list = overlayMetadataSection != null ? overlayMetadataSection.overlaysForVersion(packFormat) : List.of();
                 return new Pack.Metadata(packMetadataSection.description(), packCompatibility, featureFlagSet, list);
             }
         } catch (Exception exception) {
             LOGGER.warn("Failed to read pack {} metadata", packLocationInfo.id(), exception);
             return null;
-        }
-    }
-
-    private static InclusiveRange<Integer> getDeclaredPackVersions(String string, PackMetadataSection packMetadataSection) {
-        int i = packMetadataSection.packFormat();
-        if (packMetadataSection.supportedFormats().isEmpty()) {
-            return new InclusiveRange<>(i);
-        } else {
-            InclusiveRange<Integer> inclusiveRange = packMetadataSection.supportedFormats().get();
-            if (!inclusiveRange.isValueInRange(i)) {
-                LOGGER.warn("Pack {} declared support for versions {} but declared main format is {}, defaulting to {}", string, inclusiveRange, i, i);
-                return new InclusiveRange<>(i);
-            } else {
-                return inclusiveRange;
-            }
         }
     }
 

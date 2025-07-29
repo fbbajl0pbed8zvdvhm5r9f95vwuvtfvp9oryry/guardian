@@ -282,7 +282,6 @@ public class ItemBlockRenderTypes {
         hashMap.put(Blocks.MEDIUM_AMETHYST_BUD, chunkSectionLayer3);
         hashMap.put(Blocks.LARGE_AMETHYST_BUD, chunkSectionLayer3);
         hashMap.put(Blocks.AMETHYST_CLUSTER, chunkSectionLayer3);
-        hashMap.put(Blocks.LIGHTNING_ROD, chunkSectionLayer3);
         hashMap.put(Blocks.CAVE_VINES, chunkSectionLayer3);
         hashMap.put(Blocks.CAVE_VINES_PLANT, chunkSectionLayer3);
         hashMap.put(Blocks.SPORE_BLOSSOM, chunkSectionLayer3);

@@ -4,6 +4,7 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.datafixers.util.Either;
 import io.netty.channel.embedded.EmbeddedChannel;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -51,12 +52,14 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ButtonBlock;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.LeverBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -140,6 +143,20 @@ public class GameTestHelper {
         return this.spawn(entityType, Vec3.atBottomCenterOf(blockPos));
     }
 
+    public <E extends Entity> List<E> spawn(EntityType<E> entityType, BlockPos blockPos, int i) {
+        return this.spawn(entityType, Vec3.atBottomCenterOf(blockPos), i);
+    }
+
+    public <E extends Entity> List<E> spawn(EntityType<E> entityType, Vec3 vec3, int i) {
+        List<E> list = new ArrayList<>();
+
+        for (int j = 0; j < i; j++) {
+            list.add(this.spawn(entityType, vec3));
+        }
+
+        return list;
+    }
+
     public <E extends Entity> E spawn(EntityType<E> entityType, Vec3 vec3) {
         ServerLevel serverLevel = this.getLevel();
         E entity = entityType.create(serverLevel, EntitySpawnReason.STRUCTURE);
@@ -152,7 +169,10 @@ public class GameTestHelper {
         }
 
         Vec3 vec32 = this.absoluteVec(vec3);
-        entity.snapTo(vec32.x, vec32.y, vec32.z, entity.getYRot(), entity.getXRot());
+        float f = entity.rotate(this.getTestRotation());
+        entity.snapTo(vec32.x, vec32.y, vec32.z, f, entity.getXRot());
+        entity.setYBodyRot(f);
+        entity.setYHeadRot(f);
         serverLevel.addFreshEntity(entity);
         return entity;
     }
@@ -355,6 +375,23 @@ public class GameTestHelper {
 
     public void setBlock(BlockPos blockPos, BlockState blockState) {
         this.getLevel().setBlock(this.absolutePos(blockPos), blockState, 3);
+    }
+
+    public void setBlock(BlockPos blockPos, Block block, Direction direction) {
+        this.setBlock(blockPos, block.defaultBlockState(), direction);
+    }
+
+    public void setBlock(BlockPos blockPos, BlockState blockState, Direction direction) {
+        BlockState blockState2 = blockState;
+        if (blockState.hasProperty(HorizontalDirectionalBlock.FACING)) {
+            blockState2 = blockState.setValue(HorizontalDirectionalBlock.FACING, direction);
+        }
+
+        if (blockState.hasProperty(BlockStateProperties.FACING)) {
+            blockState2 = blockState.setValue(BlockStateProperties.FACING, direction);
+        }
+
+        this.getLevel().setBlock(this.absolutePos(blockPos), blockState2, 3);
     }
 
     public void setNight() {
@@ -879,6 +916,10 @@ public class GameTestHelper {
         throw this.assertionException(component);
     }
 
+    public void fail(String string) {
+        throw this.assertionException(Component.literal(string));
+    }
+
     public void failIf(Runnable runnable) {
         this.testInfo.createSequence().thenWaitUntil(runnable).thenFail(() -> this.assertionException("test.error.fail"));
     }
@@ -928,6 +969,10 @@ public class GameTestHelper {
 
     public Rotation getTestRotation() {
         return this.testInfo.getRotation();
+    }
+
+    public Direction getTestDirection() {
+        return this.testInfo.getRotation().rotate(Direction.SOUTH);
     }
 
     public void assertTrue(boolean bl, Component component) {

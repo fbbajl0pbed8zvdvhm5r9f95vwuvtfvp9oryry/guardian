@@ -68,6 +68,8 @@ public class BlockTypes {
         Registry.register(registry, "concrete_powder", ConcretePowderBlock.CODEC);
         Registry.register(registry, "conduit", ConduitBlock.CODEC);
         Registry.register(registry, "copper_bulb_block", CopperBulbBlock.CODEC);
+        Registry.register(registry, "copper_chest", CopperChestBlock.CODEC);
+        Registry.register(registry, "copper_golem_statue", CopperGolemStatueBlock.CODEC);
         Registry.register(registry, "coral", CoralBlock.CODEC);
         Registry.register(registry, "coral_fan", CoralFanBlock.CODEC);
         Registry.register(registry, "coral_plant", CoralPlantBlock.CODEC);
@@ -192,6 +194,7 @@ public class BlockTypes {
         Registry.register(registry, "sculk_vein", SculkVeinBlock.CODEC);
         Registry.register(registry, "seagrass", SeagrassBlock.CODEC);
         Registry.register(registry, "sea_pickle", SeaPickleBlock.CODEC);
+        Registry.register(registry, "shelf", ShelfBlock.CODEC);
         Registry.register(registry, "short_dry_grass", ShortDryGrassBlock.CODEC);
         Registry.register(registry, "shulker_box", ShulkerBoxBlock.CODEC);
         Registry.register(registry, "skull", SkullBlock.CODEC);
@@ -252,12 +255,15 @@ public class BlockTypes {
         Registry.register(registry, "waterlily", WaterlilyBlock.CODEC);
         Registry.register(registry, "waterlogged_transparent", WaterloggedTransparentBlock.CODEC);
         Registry.register(registry, "weathering_copper_bulb", WeatheringCopperBulbBlock.CODEC);
+        Registry.register(registry, "weathering_copper_chest", WeatheringCopperChestBlock.CODEC);
         Registry.register(registry, "weathering_copper_door", WeatheringCopperDoorBlock.CODEC);
         Registry.register(registry, "weathering_copper_full", WeatheringCopperFullBlock.CODEC);
+        Registry.register(registry, "weathering_copper_golem_statue", WeatheringCopperGolemStatueBlock.CODEC);
         Registry.register(registry, "weathering_copper_grate", WeatheringCopperGrateBlock.CODEC);
         Registry.register(registry, "weathering_copper_slab", WeatheringCopperSlabBlock.CODEC);
         Registry.register(registry, "weathering_copper_stair", WeatheringCopperStairBlock.CODEC);
         Registry.register(registry, "weathering_copper_trap_door", WeatheringCopperTrapDoorBlock.CODEC);
+        Registry.register(registry, "weathering_lightning_rod", WeatheringLightningRodBlock.CODEC);
         Registry.register(registry, "web", WebBlock.CODEC);
         Registry.register(registry, "weeping_vines_plant", WeepingVinesPlantBlock.CODEC);
         Registry.register(registry, "weeping_vines", WeepingVinesBlock.CODEC);

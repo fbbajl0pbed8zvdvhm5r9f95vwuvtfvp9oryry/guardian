@@ -7,11 +7,9 @@ import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.ItemRenderer;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
 
 @Environment(EnvType.CLIENT)
@@ -35,10 +33,6 @@ public class Material {
         return this.texture;
     }
 
-    public TextureAtlasSprite sprite() {
-        return Minecraft.getInstance().getTextureAtlas(this.atlasLocation()).apply(this.texture());
-    }
-
     public RenderType renderType(Function<ResourceLocation, RenderType> function) {
         if (this.renderType == null) {
             this.renderType = function.apply(this.atlasLocation);
@@ -47,12 +41,14 @@ public class Material {
         return this.renderType;
     }
 
-    public VertexConsumer buffer(MultiBufferSource multiBufferSource, Function<ResourceLocation, RenderType> function) {
-        return this.sprite().wrap(multiBufferSource.getBuffer(this.renderType(function)));
+    public VertexConsumer buffer(MaterialSet materialSet, MultiBufferSource multiBufferSource, Function<ResourceLocation, RenderType> function) {
+        return materialSet.get(this).wrap(multiBufferSource.getBuffer(this.renderType(function)));
     }
 
-    public VertexConsumer buffer(MultiBufferSource multiBufferSource, Function<ResourceLocation, RenderType> function, boolean bl, boolean bl2) {
-        return this.sprite().wrap(ItemRenderer.getFoilBuffer(multiBufferSource, this.renderType(function), bl, bl2));
+    public VertexConsumer buffer(
+        MaterialSet materialSet, MultiBufferSource multiBufferSource, Function<ResourceLocation, RenderType> function, boolean bl, boolean bl2
+    ) {
+        return materialSet.get(this).wrap(ItemRenderer.getFoilBuffer(multiBufferSource, this.renderType(function), bl, bl2));
     }
 
     @Override

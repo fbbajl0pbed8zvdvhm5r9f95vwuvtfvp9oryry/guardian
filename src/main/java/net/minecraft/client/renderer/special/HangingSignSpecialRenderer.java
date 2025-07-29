@@ -8,11 +8,11 @@ import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.Model;
-import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.HangingSignRenderer;
 import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.block.state.properties.WoodType;
@@ -20,17 +20,19 @@ import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class HangingSignSpecialRenderer implements NoDataSpecialModelRenderer {
-    private final Model model;
+    private final MaterialSet materials;
+    private final Model.Simple model;
     private final Material material;
 
-    public HangingSignSpecialRenderer(Model model, Material material) {
-        this.model = model;
+    public HangingSignSpecialRenderer(MaterialSet materialSet, Model.Simple simple, Material material) {
+        this.materials = materialSet;
+        this.model = simple;
         this.material = material;
     }
 
     @Override
     public void render(ItemDisplayContext itemDisplayContext, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, boolean bl) {
-        HangingSignRenderer.renderInHand(poseStack, multiBufferSource, i, j, this.model, this.material);
+        HangingSignRenderer.renderInHand(this.materials, poseStack, multiBufferSource, i, j, this.model, this.material);
     }
 
     @Override
@@ -61,10 +63,12 @@ public class HangingSignSpecialRenderer implements NoDataSpecialModelRenderer {
         }
 
         @Override
-        public SpecialModelRenderer<?> bake(EntityModelSet entityModelSet) {
-            Model model = HangingSignRenderer.createSignModel(entityModelSet, this.woodType, HangingSignRenderer.AttachmentType.CEILING_MIDDLE);
+        public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakingContext bakingContext) {
+            Model.Simple simple = HangingSignRenderer.createSignModel(
+                bakingContext.entityModelSet(), this.woodType, HangingSignRenderer.AttachmentType.CEILING_MIDDLE
+            );
             Material material = this.texture.map(Sheets.HANGING_SIGN_MAPPER::apply).orElseGet(() -> Sheets.getHangingSignMaterial(this.woodType));
-            return new HangingSignSpecialRenderer(model, material);
+            return new HangingSignSpecialRenderer(bakingContext.materials(), simple, material);
         }
     }
 }

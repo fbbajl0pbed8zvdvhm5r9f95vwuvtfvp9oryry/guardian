@@ -150,7 +150,7 @@ public class StructureBlockEntity extends BlockEntity implements BoundingBoxRend
             return false;
         }
 
-        if (player.level().isClientSide) {
+        if (player.level().isClientSide()) {
             player.openStructureBlock(this);
         }
 
@@ -437,7 +437,7 @@ public class StructureBlockEntity extends BlockEntity implements BoundingBoxRend
     }
 
     public boolean isStructureLoadable() {
-        if (this.mode == StructureMode.LOAD && !this.level.isClientSide && this.structureName != null) {
+        if (this.mode == StructureMode.LOAD && !this.level.isClientSide() && this.structureName != null) {
             ServerLevel serverLevel = (ServerLevel)this.level;
             StructureTemplateManager structureTemplateManager = serverLevel.getStructureManager();
 

@@ -51,7 +51,11 @@ public class MetricSampler {
     public static <T> MetricSampler.MetricSamplerBuilder<T> builder(
         String string, MetricCategory metricCategory, ToDoubleFunction<T> toDoubleFunction, T object
     ) {
-        return new MetricSampler.MetricSamplerBuilder<>(string, metricCategory, toDoubleFunction, object);
+        if (toDoubleFunction == null) {
+            throw new IllegalStateException();
+        } else {
+            return new MetricSampler.MetricSamplerBuilder<>(string, metricCategory, toDoubleFunction, object);
+        }
     }
 
     public void onStartTick() {

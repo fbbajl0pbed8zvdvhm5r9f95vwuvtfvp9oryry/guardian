@@ -68,7 +68,7 @@ public class EvokerFangs extends Entity implements TraceableEntity {
     @Override
     public void tick() {
         super.tick();
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             if (this.clientSideAttackStarted) {
                 this.lifeTicks--;
                 if (this.lifeTicks == 14) {

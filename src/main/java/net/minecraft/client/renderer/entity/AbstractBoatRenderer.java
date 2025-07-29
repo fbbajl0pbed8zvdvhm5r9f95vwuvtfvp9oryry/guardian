@@ -1,13 +1,12 @@
 package net.minecraft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.BoatRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
@@ -21,7 +20,7 @@ public abstract class AbstractBoatRenderer extends EntityRenderer<AbstractBoat, 
         this.shadowRadius = 0.8F;
     }
 
-    public void render(BoatRenderState boatRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
+    public void submit(BoatRenderState boatRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
         poseStack.pushPose();
         poseStack.translate(0.0F, 0.375F, 0.0F);
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - boatRenderState.yRot));
@@ -36,16 +35,15 @@ public abstract class AbstractBoatRenderer extends EntityRenderer<AbstractBoat, 
 
         poseStack.scale(-1.0F, -1.0F, 1.0F);
         poseStack.mulPose(Axis.YP.rotationDegrees(90.0F));
-        EntityModel<BoatRenderState> entityModel = this.model();
-        entityModel.setupAnim(boatRenderState);
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(this.renderType());
-        entityModel.renderToBuffer(poseStack, vertexConsumer, i, OverlayTexture.NO_OVERLAY);
-        this.renderTypeAdditions(boatRenderState, poseStack, multiBufferSource, i);
+        submitNodeCollector.submitModel(
+            this.model(), boatRenderState, poseStack, this.renderType(), boatRenderState.lightCoords, OverlayTexture.NO_OVERLAY, boatRenderState.outlineColor
+        );
+        this.submitTypeAdditions(boatRenderState, poseStack, submitNodeCollector, boatRenderState.lightCoords);
         poseStack.popPose();
-        super.render(boatRenderState, poseStack, multiBufferSource, i);
+        super.submit(boatRenderState, poseStack, submitNodeCollector);
     }
 
-    protected void renderTypeAdditions(BoatRenderState boatRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
+    protected void submitTypeAdditions(BoatRenderState boatRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i) {
     }
 
     protected abstract EntityModel<BoatRenderState> model();

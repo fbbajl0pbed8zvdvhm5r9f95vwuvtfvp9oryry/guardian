@@ -2,16 +2,15 @@ package net.minecraft.client.renderer.entity;
 
 import com.google.common.collect.ImmutableList.Builder;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.ArrayList;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.client.renderer.LightTexture;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.HitboxRenderState;
@@ -20,27 +19,31 @@ import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityAttachment;
 import net.minecraft.world.entity.Leashable;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.entity.vehicle.NewMinecartBehavior;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Matrix4f;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 @Environment(EnvType.CLIENT)
 public abstract class EntityRenderer<T extends Entity, S extends EntityRenderState> {
-    protected static final float NAMETAG_SCALE = 0.025F;
-    public static final int LEASH_RENDER_STEPS = 24;
-    public static final float LEASH_WIDTH = 0.05F;
+    private static final float SHADOW_POWER_FALLOFF_Y = 0.5F;
+    private static final float MAX_SHADOW_RADIUS = 32.0F;
+    public static final float NAMETAG_SCALE = 0.025F;
     protected final EntityRenderDispatcher entityRenderDispatcher;
     private final Font font;
     protected float shadowRadius;
     protected float shadowStrength = 1.0F;
-    private final S reusedState = this.createRenderState();
 
     protected EntityRenderer(EntityRendererProvider.Context context) {
         this.entityRenderDispatcher = context.getEntityRenderDispatcher();
@@ -101,74 +104,14 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
         return entityRenderState.passengerOffset != null ? entityRenderState.passengerOffset : Vec3.ZERO;
     }
 
-    public void render(S entityRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
+    public void submit(S entityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
         if (entityRenderState.leashStates != null) {
             for (EntityRenderState.LeashState leashState : entityRenderState.leashStates) {
-                renderLeash(poseStack, multiBufferSource, leashState);
+                submitNodeCollector.submitLeash(poseStack, leashState);
             }
         }
 
-        if (entityRenderState.nameTag != null) {
-            this.renderNameTag(entityRenderState, entityRenderState.nameTag, poseStack, multiBufferSource, i);
-        }
-    }
-
-    private static void renderLeash(PoseStack poseStack, MultiBufferSource multiBufferSource, EntityRenderState.LeashState leashState) {
-        float f = (float)(leashState.end.x - leashState.start.x);
-        float g = (float)(leashState.end.y - leashState.start.y);
-        float h = (float)(leashState.end.z - leashState.start.z);
-        float i = Mth.invSqrt(f * f + h * h) * 0.05F / 2.0F;
-        float j = h * i;
-        float k = f * i;
-        poseStack.pushPose();
-        poseStack.translate(leashState.offset);
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.leash());
-        Matrix4f matrix4f = poseStack.last().pose();
-
-        for (int l = 0; l <= 24; l++) {
-            addVertexPair(vertexConsumer, matrix4f, f, g, h, 0.05F, 0.05F, j, k, l, false, leashState);
-        }
-
-        for (int m = 24; m >= 0; m--) {
-            addVertexPair(vertexConsumer, matrix4f, f, g, h, 0.05F, 0.0F, j, k, m, true, leashState);
-        }
-
-        poseStack.popPose();
-    }
-
-    private static void addVertexPair(
-        VertexConsumer vertexConsumer,
-        Matrix4f matrix4f,
-        float f,
-        float g,
-        float h,
-        float i,
-        float j,
-        float k,
-        float l,
-        int m,
-        boolean bl,
-        EntityRenderState.LeashState leashState
-    ) {
-        float n = m / 24.0F;
-        int o = (int)Mth.lerp(n, leashState.startBlockLight, leashState.endBlockLight);
-        int p = (int)Mth.lerp(n, leashState.startSkyLight, leashState.endSkyLight);
-        int q = LightTexture.pack(o, p);
-        float r = m % 2 == (bl ? 1 : 0) ? 0.7F : 1.0F;
-        float s = 0.5F * r;
-        float t = 0.4F * r;
-        float u = 0.3F * r;
-        float v = f * n;
-        float w;
-        if (leashState.slack) {
-            w = g > 0.0F ? g * n * n : g - g * (1.0F - n) * (1.0F - n);
-        } else {
-            w = g * n;
-        }
-
-        float y = h * n;
-        vertexConsumer.addVertex(matrix4f, v - k, w + j, y + l).setColor(s, t, u, 1.0F).setLight(q);
-        vertexConsumer.addVertex(matrix4f, v + k, w + i - j, y - l).setColor(s, t, u, 1.0F).setLight(q);
+        this.submitNameTag(entityRenderState, poseStack, submitNodeCollector);
     }
 
     protected boolean shouldShowName(T entity, double d) {
@@ -179,29 +122,16 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
         return this.font;
     }
 
-    protected void renderNameTag(S entityRenderState, Component component, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
-        Vec3 vec3 = entityRenderState.nameTagAttachment;
-        if (vec3 != null) {
-            boolean bl = !entityRenderState.isDiscrete;
-            int j = "deadmau5".equals(component.getString()) ? -10 : 0;
-            poseStack.pushPose();
-            poseStack.translate(vec3.x, vec3.y + 0.5, vec3.z);
-            poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
-            poseStack.scale(0.025F, -0.025F, 0.025F);
-            Matrix4f matrix4f = poseStack.last().pose();
-            Font font = this.getFont();
-            float f = -font.width(component) / 2.0F;
-            int k = (int)(Minecraft.getInstance().options.getBackgroundOpacity(0.25F) * 255.0F) << 24;
-            font.drawInBatch(
-                component, f, j, -2130706433, false, matrix4f, multiBufferSource, bl ? Font.DisplayMode.SEE_THROUGH : Font.DisplayMode.NORMAL, k, i
+    protected void submitNameTag(S entityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+        if (entityRenderState.nameTag != null) {
+            submitNodeCollector.submitNameTag(
+                poseStack,
+                entityRenderState.nameTagAttachment,
+                entityRenderState.nameTag,
+                !entityRenderState.isDiscrete,
+                entityRenderState.lightCoords,
+                entityRenderState.distanceToCameraSq
             );
-            if (bl) {
-                font.drawInBatch(
-                    component, f, j, -1, false, matrix4f, multiBufferSource, Font.DisplayMode.NORMAL, 0, LightTexture.lightCoordsWithEmission(i, 2)
-                );
-            }
-
-            poseStack.popPose();
         }
     }
 
@@ -221,7 +151,7 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
     public abstract S createRenderState();
 
     public final S createRenderState(T entity, float f) {
-        S entityRenderState = this.reusedState;
+        S entityRenderState = this.createRenderState();
         this.extractRenderState(entity, entityRenderState, f);
         return entityRenderState;
     }
@@ -258,6 +188,7 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
         }
 
         entityRenderState.isDiscrete = entity.isDiscrete();
+        Level level = entity.level();
         if (entity instanceof Leashable leashable && leashable.getLeashHolder() instanceof Entity entity2) {
             float h = entity.getPreciseBodyRotation(f) * (float) (Math.PI / 180.0);
             Vec3 vec3 = leashable.getLeashOffset(f);
@@ -265,8 +196,8 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
             BlockPos blockPos2 = BlockPos.containing(entity2.getEyePosition(f));
             int i = this.getBlockLightLevel(entity, blockPos);
             int j = this.entityRenderDispatcher.getRenderer(entity2).getBlockLightLevel(entity2, blockPos2);
-            int k = entity.level().getBrightness(LightLayer.SKY, blockPos);
-            int l = entity.level().getBrightness(LightLayer.SKY, blockPos2);
+            int k = level.getBrightness(LightLayer.SKY, blockPos);
+            int l = level.getBrightness(LightLayer.SKY, blockPos2);
             boolean bl2 = entity2.supportQuadLeashAsHolder() && leashable.supportQuadLeash();
             int m = bl2 ? 4 : 1;
             if (entityRenderState.leashStates == null || entityRenderState.leashStates.size() != m) {
@@ -311,11 +242,75 @@ public abstract class EntityRenderer<T extends Entity, S extends EntityRenderSta
 
         entityRenderState.displayFireAnimation = entity.displayFireAnimation();
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.getEntityRenderDispatcher().shouldRenderHitBoxes() && !entityRenderState.isInvisible && !minecraft.showOnlyReducedInfo()) {
+        boolean bl3 = minecraft.shouldEntityAppearGlowing(entity);
+        entityRenderState.outlineColor = bl3 ? ARGB.opaque(entity.getTeamColor()) : 0;
+        if (minecraft.debugEntries.isCurrentlyEnabled(DebugScreenEntries.ENTITY_HITBOXES) && !entityRenderState.isInvisible && !minecraft.showOnlyReducedInfo()
+            )
+         {
             this.extractHitboxes(entity, entityRenderState, f);
         } else {
             entityRenderState.hitboxesRenderState = null;
             entityRenderState.serverHitboxesRenderState = null;
+        }
+
+        entityRenderState.lightCoords = this.getPackedLightCoords(entity, f);
+        this.extractShadow(entityRenderState, minecraft, level);
+    }
+
+    private void extractShadow(S entityRenderState, Minecraft minecraft, Level level) {
+        entityRenderState.shadowPieces.clear();
+        if (minecraft.options.entityShadows().get() && !entityRenderState.isInvisible) {
+            float f = Math.min(this.getShadowRadius(entityRenderState), 32.0F);
+            entityRenderState.shadowRadius = f;
+            if (f > 0.0F) {
+                double d = entityRenderState.distanceToCameraSq;
+                float g = (float)((1.0 - d / 256.0) * this.getShadowStrength(entityRenderState));
+                if (g > 0.0F) {
+                    int i = Mth.floor(entityRenderState.x - f);
+                    int j = Mth.floor(entityRenderState.x + f);
+                    int k = Mth.floor(entityRenderState.z - f);
+                    int l = Mth.floor(entityRenderState.z + f);
+                    float h = Math.min(g / 0.5F - 1.0F, f);
+                    int m = Mth.floor(entityRenderState.y - h);
+                    int n = Mth.floor(entityRenderState.y);
+                    BlockPos.MutableBlockPos mutableBlockPos = new BlockPos.MutableBlockPos();
+
+                    for (int o = k; o <= l; o++) {
+                        for (int p = i; p <= j; p++) {
+                            mutableBlockPos.set(p, 0, o);
+                            ChunkAccess chunkAccess = level.getChunk(mutableBlockPos);
+
+                            for (int q = m; q <= n; q++) {
+                                mutableBlockPos.setY(q);
+                                this.extractShadowPiece(entityRenderState, level, g, mutableBlockPos, chunkAccess);
+                            }
+                        }
+                    }
+                }
+            }
+        } else {
+            entityRenderState.shadowRadius = 0.0F;
+        }
+    }
+
+    private void extractShadowPiece(S entityRenderState, Level level, float f, BlockPos.MutableBlockPos mutableBlockPos, ChunkAccess chunkAccess) {
+        float g = f - (float)(entityRenderState.y - mutableBlockPos.getY()) * 0.5F;
+        BlockPos blockPos = mutableBlockPos.below();
+        BlockState blockState = chunkAccess.getBlockState(blockPos);
+        if (blockState.getRenderShape() != RenderShape.INVISIBLE) {
+            int i = level.getMaxLocalRawBrightness(mutableBlockPos);
+            if (i > 3) {
+                if (blockState.isCollisionShapeFullBlock(chunkAccess, blockPos)) {
+                    VoxelShape voxelShape = blockState.getShape(chunkAccess, blockPos);
+                    if (!voxelShape.isEmpty()) {
+                        float h = Mth.clamp(g * 0.5F * LightTexture.getBrightness(level.dimensionType(), i), 0.0F, 1.0F);
+                        float j = (float)(mutableBlockPos.getX() - entityRenderState.x);
+                        float k = (float)(mutableBlockPos.getY() - entityRenderState.y);
+                        float l = (float)(mutableBlockPos.getZ() - entityRenderState.z);
+                        entityRenderState.shadowPieces.add(new EntityRenderState.ShadowPiece(j, k, l, voxelShape, h));
+                    }
+                }
+            }
         }
     }
 

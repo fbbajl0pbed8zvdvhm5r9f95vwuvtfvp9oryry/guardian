@@ -114,7 +114,7 @@ public class TripWireBlock extends Block {
 
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos blockPos, BlockState blockState, Player player) {
-        if (!level.isClientSide && !player.getMainHandItem().isEmpty() && player.getMainHandItem().is(Items.SHEARS)) {
+        if (!level.isClientSide() && !player.getMainHandItem().isEmpty() && player.getMainHandItem().is(Items.SHEARS)) {
             level.setBlock(blockPos, blockState.setValue(DISARMED, true), 260);
             level.gameEvent(player, GameEvent.SHEAR, blockPos);
         }
@@ -148,7 +148,7 @@ public class TripWireBlock extends Block {
 
     @Override
     protected void entityInside(BlockState blockState, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             if (!blockState.getValue(POWERED)) {
                 this.checkPressed(level, blockPos, List.of(entity));
             }

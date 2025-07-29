@@ -191,7 +191,7 @@ public class ArmorStand extends LivingEntity {
             return InteractionResult.SUCCESS;
         }
 
-        if (player.level().isClientSide) {
+        if (player.level().isClientSide()) {
             return InteractionResult.SUCCESS_SERVER;
         }
 
@@ -342,7 +342,7 @@ public class ArmorStand extends LivingEntity {
     @Override
     public void handleEntityEvent(byte b) {
         if (b == 32) {
-            if (this.level().isClientSide) {
+            if (this.level().isClientSide()) {
                 this.level().playLocalSound(this.getX(), this.getY(), this.getZ(), SoundEvents.ARMOR_STAND_HIT, this.getSoundSource(), 0.3F, 1.0F, false);
                 this.lastHit = this.level().getGameTime();
             }

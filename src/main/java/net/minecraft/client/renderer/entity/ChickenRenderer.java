@@ -9,7 +9,7 @@ import net.minecraft.client.model.AdultAndBabyModelPair;
 import net.minecraft.client.model.ChickenModel;
 import net.minecraft.client.model.ColdChickenModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.ChickenRenderState;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
@@ -41,10 +41,10 @@ public class ChickenRenderer extends MobRenderer<Chicken, ChickenRenderState, Ch
         );
     }
 
-    public void render(ChickenRenderState chickenRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
+    public void submit(ChickenRenderState chickenRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
         if (chickenRenderState.variant != null) {
             this.model = this.models.get(chickenRenderState.variant.modelAndTexture().model()).getModel(chickenRenderState.isBaby);
-            super.render(chickenRenderState, poseStack, multiBufferSource, i);
+            super.submit(chickenRenderState, poseStack, submitNodeCollector);
         }
     }
 

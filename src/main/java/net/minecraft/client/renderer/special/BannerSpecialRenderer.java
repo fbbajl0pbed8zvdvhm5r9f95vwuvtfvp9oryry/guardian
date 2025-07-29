@@ -8,7 +8,6 @@ import java.util.Set;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.blockentity.BannerRenderer;
 import net.minecraft.core.component.DataComponents;
@@ -64,8 +63,8 @@ public class BannerSpecialRenderer implements SpecialModelRenderer<BannerPattern
         }
 
         @Override
-        public SpecialModelRenderer<?> bake(EntityModelSet entityModelSet) {
-            return new BannerSpecialRenderer(this.baseColor, new BannerRenderer(entityModelSet));
+        public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakingContext bakingContext) {
+            return new BannerSpecialRenderer(this.baseColor, new BannerRenderer(bakingContext));
         }
     }
 }

@@ -181,6 +181,13 @@ public class MultilineTextField {
         this.seekCursor(Whence.ABSOLUTE, stringView.beginIndex + k);
     }
 
+    public void selectWordAtCursor() {
+        MultilineTextField.StringView stringView = this.getPreviousWord();
+        this.seekCursor(Whence.ABSOLUTE, stringView.beginIndex);
+        this.setSelecting(true);
+        this.seekCursor(Whence.ABSOLUTE, stringView.endIndex);
+    }
+
     public boolean keyPressed(int i) {
         this.selecting = Screen.hasShiftDown();
         if (Screen.isSelectAll(i)) {

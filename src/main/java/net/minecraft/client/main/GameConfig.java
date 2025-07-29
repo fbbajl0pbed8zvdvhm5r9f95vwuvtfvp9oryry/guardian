@@ -63,8 +63,9 @@ public class GameConfig {
         public final boolean disableChat;
         public final boolean captureTracyImages;
         public final boolean renderDebugLabels;
+        public final boolean offlineDeveloperMode;
 
-        public GameData(boolean bl, String string, String string2, boolean bl2, boolean bl3, boolean bl4, boolean bl5) {
+        public GameData(boolean bl, String string, String string2, boolean bl2, boolean bl3, boolean bl4, boolean bl5, boolean bl6) {
             this.demo = bl;
             this.launchVersion = string;
             this.versionType = string2;
@@ -72,6 +73,7 @@ public class GameConfig {
             this.disableChat = bl3;
             this.captureTracyImages = bl4;
             this.renderDebugLabels = bl5;
+            this.offlineDeveloperMode = bl6;
         }
     }
 

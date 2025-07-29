@@ -6,10 +6,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MapRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
-import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.renderer.entity.state.ItemFrameRenderState;
 import net.minecraft.client.renderer.item.ItemModelResolver;
@@ -49,8 +48,8 @@ public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T, It
             : super.getBlockLightLevel(itemFrame, blockPos);
     }
 
-    public void render(ItemFrameRenderState itemFrameRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
-        super.render(itemFrameRenderState, poseStack, multiBufferSource, i);
+    public void submit(ItemFrameRenderState itemFrameRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
+        super.submit(itemFrameRenderState, poseStack, submitNodeCollector);
         poseStack.pushPose();
         Direction direction = itemFrameRenderState.direction;
         Vec3 vec3 = this.getRenderOffset(itemFrameRenderState);
@@ -74,14 +73,14 @@ public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T, It
             BlockStateModel blockStateModel = this.blockRenderer.getBlockModel(blockState);
             poseStack.pushPose();
             poseStack.translate(-0.5F, -0.5F, -0.5F);
-            ModelBlockRenderer.renderModel(
-                poseStack.last(),
-                multiBufferSource.getBuffer(RenderType.entitySolidZOffsetForward(TextureAtlas.LOCATION_BLOCKS)),
+            submitNodeCollector.submitBlockModel(
+                poseStack,
+                RenderType.entitySolidZOffsetForward(TextureAtlas.LOCATION_BLOCKS),
                 blockStateModel,
                 1.0F,
                 1.0F,
                 1.0F,
-                i,
+                itemFrameRenderState.lightCoords,
                 OverlayTexture.NO_OVERLAY
             );
             poseStack.popPose();
@@ -94,20 +93,20 @@ public class ItemFrameRenderer<T extends ItemFrame> extends EntityRenderer<T, It
         }
 
         if (itemFrameRenderState.mapId != null) {
-            int k = itemFrameRenderState.rotation % 4 * 2;
-            poseStack.mulPose(Axis.ZP.rotationDegrees(k * 360.0F / 8.0F));
+            int j = itemFrameRenderState.rotation % 4 * 2;
+            poseStack.mulPose(Axis.ZP.rotationDegrees(j * 360.0F / 8.0F));
             poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
-            float l = 0.0078125F;
+            float k = 0.0078125F;
             poseStack.scale(0.0078125F, 0.0078125F, 0.0078125F);
             poseStack.translate(-64.0F, -64.0F, 0.0F);
             poseStack.translate(0.0F, 0.0F, -1.0F);
-            int m = this.getLightCoords(itemFrameRenderState.isGlowFrame, 15728850, i);
-            this.mapRenderer.render(itemFrameRenderState.mapRenderState, poseStack, multiBufferSource, true, m);
+            int l = this.getLightCoords(itemFrameRenderState.isGlowFrame, 15728850, itemFrameRenderState.lightCoords);
+            this.mapRenderer.render(itemFrameRenderState.mapRenderState, poseStack, submitNodeCollector, true, l);
         } else if (!itemFrameRenderState.item.isEmpty()) {
             poseStack.mulPose(Axis.ZP.rotationDegrees(itemFrameRenderState.rotation * 360.0F / 8.0F));
-            int n = this.getLightCoords(itemFrameRenderState.isGlowFrame, 15728880, i);
+            int m = this.getLightCoords(itemFrameRenderState.isGlowFrame, 15728880, itemFrameRenderState.lightCoords);
             poseStack.scale(0.5F, 0.5F, 0.5F);
-            itemFrameRenderState.item.render(poseStack, multiBufferSource, n, OverlayTexture.NO_OVERLAY);
+            submitNodeCollector.submitItem(poseStack, itemFrameRenderState.item, m, OverlayTexture.NO_OVERLAY);
         }
 
         poseStack.popPose();

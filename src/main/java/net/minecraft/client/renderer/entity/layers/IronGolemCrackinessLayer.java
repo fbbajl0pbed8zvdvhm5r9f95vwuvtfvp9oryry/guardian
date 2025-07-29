@@ -6,7 +6,7 @@ import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.IronGolemModel;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.IronGolemRenderState;
 import net.minecraft.resources.ResourceLocation;
@@ -27,12 +27,12 @@ public class IronGolemCrackinessLayer extends RenderLayer<IronGolemRenderState, 
         super(renderLayerParent);
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, IronGolemRenderState ironGolemRenderState, float f, float g) {
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, IronGolemRenderState ironGolemRenderState, float f, float g) {
         if (!ironGolemRenderState.isInvisible) {
             Crackiness.Level level = ironGolemRenderState.crackiness;
             if (level != Crackiness.Level.NONE) {
                 ResourceLocation resourceLocation = resourceLocations.get(level);
-                renderColoredCutoutModel(this.getParentModel(), resourceLocation, poseStack, multiBufferSource, i, ironGolemRenderState, -1);
+                renderColoredCutoutModel(this.getParentModel(), resourceLocation, poseStack, submitNodeCollector, i, ironGolemRenderState, -1, 1);
             }
         }
     }

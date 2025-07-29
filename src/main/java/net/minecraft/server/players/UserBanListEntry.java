@@ -1,56 +1,37 @@
 package net.minecraft.server.players;
 
 import com.google.gson.JsonObject;
-import com.mojang.authlib.GameProfile;
 import java.util.Date;
-import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.network.chat.Component;
 
-public class UserBanListEntry extends BanListEntry<GameProfile> {
-    public UserBanListEntry(@Nullable GameProfile gameProfile) {
-        this(gameProfile, null, null, null, null);
+public class UserBanListEntry extends BanListEntry<NameAndId> {
+    private static final Component MESSAGE_UNKNOWN_USER = Component.translatable("commands.banlist.entry.unknown");
+
+    public UserBanListEntry(@Nullable NameAndId nameAndId) {
+        this(nameAndId, null, null, null, null);
     }
 
-    public UserBanListEntry(@Nullable GameProfile gameProfile, @Nullable Date date, @Nullable String string, @Nullable Date date2, @Nullable String string2) {
-        super(gameProfile, date, string, date2, string2);
+    public UserBanListEntry(@Nullable NameAndId nameAndId, @Nullable Date date, @Nullable String string, @Nullable Date date2, @Nullable String string2) {
+        super(nameAndId, date, string, date2, string2);
     }
 
     public UserBanListEntry(JsonObject jsonObject) {
-        super(createGameProfile(jsonObject), jsonObject);
+        super(NameAndId.fromJson(jsonObject), jsonObject);
     }
 
     @Override
     protected void serialize(JsonObject jsonObject) {
         if (this.getUser() != null) {
-            jsonObject.addProperty("uuid", this.getUser().getId().toString());
-            jsonObject.addProperty("name", this.getUser().getName());
+            this.getUser().appendTo(jsonObject);
             super.serialize(jsonObject);
         }
     }
 
     @Override
     public Component getDisplayName() {
-        GameProfile gameProfile = this.getUser();
-        return gameProfile != null ? Component.literal(gameProfile.getName()) : Component.translatable("commands.banlist.entry.unknown");
-    }
-
-    @Nullable
-    private static GameProfile createGameProfile(JsonObject jsonObject) {
-        if (jsonObject.has("uuid") && jsonObject.has("name")) {
-            String string = jsonObject.get("uuid").getAsString();
-
-            UUID uUID;
-            try {
-                uUID = UUID.fromString(string);
-            } catch (Throwable throwable) {
-                return null;
-            }
-
-            return new GameProfile(uUID, jsonObject.get("name").getAsString());
-        } else {
-            return null;
-        }
+        NameAndId nameAndId = this.getUser();
+        return nameAndId != null ? Component.literal(nameAndId.name()) : MESSAGE_UNKNOWN_USER;
     }
 }
 

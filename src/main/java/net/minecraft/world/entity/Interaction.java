@@ -119,7 +119,7 @@ public class Interaction extends Entity implements Attackable, Targeting {
 
     @Override
     public InteractionResult interact(Player player, InteractionHand interactionHand) {
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             return this.getResponse() ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
         }
 

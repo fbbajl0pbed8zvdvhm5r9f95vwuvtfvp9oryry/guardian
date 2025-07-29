@@ -57,7 +57,7 @@ public abstract class SpellcasterIllager extends AbstractIllager {
     }
 
     public boolean isCastingSpell() {
-        return this.level().isClientSide ? this.entityData.get(DATA_SPELL_CASTING_ID) > 0 : this.spellCastingTickCount > 0;
+        return this.level().isClientSide() ? this.entityData.get(DATA_SPELL_CASTING_ID) > 0 : this.spellCastingTickCount > 0;
     }
 
     public void setIsCastingSpell(SpellcasterIllager.IllagerSpell illagerSpell) {
@@ -66,7 +66,7 @@ public abstract class SpellcasterIllager extends AbstractIllager {
     }
 
     protected SpellcasterIllager.IllagerSpell getCurrentSpell() {
-        return !this.level().isClientSide ? this.currentSpell : SpellcasterIllager.IllagerSpell.byId(this.entityData.get(DATA_SPELL_CASTING_ID));
+        return !this.level().isClientSide() ? this.currentSpell : SpellcasterIllager.IllagerSpell.byId(this.entityData.get(DATA_SPELL_CASTING_ID));
     }
 
     @Override
@@ -80,7 +80,7 @@ public abstract class SpellcasterIllager extends AbstractIllager {
     @Override
     public void tick() {
         super.tick();
-        if (this.level().isClientSide && this.isCastingSpell()) {
+        if (this.level().isClientSide() && this.isCastingSpell()) {
             SpellcasterIllager.IllagerSpell illagerSpell = this.getCurrentSpell();
             float f = (float)illagerSpell.spellColor[0];
             float g = (float)illagerSpell.spellColor[1];

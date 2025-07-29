@@ -135,7 +135,7 @@ public class CandleCakeBlock extends AbstractCandleBlock {
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos) {
+    protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos, Direction direction) {
         return CakeBlock.FULL_CAKE_SIGNAL;
     }
 

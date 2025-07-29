@@ -124,8 +124,9 @@ public class TextureManager implements PreparableReloadListener, Tickable, AutoC
 
     @Override
     public CompletableFuture<Void> reload(
-        PreparableReloadListener.PreparationBarrier preparationBarrier, ResourceManager resourceManager, Executor executor, Executor executor2
+        PreparableReloadListener.SharedState sharedState, Executor executor, PreparableReloadListener.PreparationBarrier preparationBarrier, Executor executor2
     ) {
+        ResourceManager resourceManager = sharedState.resourceManager();
         List<TextureManager.PendingReload> list = new ArrayList<>();
         this.byPath.forEach((resourceLocation, abstractTexture) -> {
             if (abstractTexture instanceof ReloadableTexture reloadableTexture) {

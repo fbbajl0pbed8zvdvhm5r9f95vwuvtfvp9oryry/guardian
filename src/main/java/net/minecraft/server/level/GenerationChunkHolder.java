@@ -312,15 +312,13 @@ public abstract class GenerationChunkHolder {
     @Nullable
     @VisibleForDebug
     public ChunkStatus getLatestStatus() {
-        for (int i = CHUNK_STATUSES.size() - 1; i >= 0; i--) {
-            ChunkStatus chunkStatus = CHUNK_STATUSES.get(i);
-            ChunkAccess chunkAccess = this.getChunkIfPresentUnchecked(chunkStatus);
-            if (chunkAccess != null) {
-                return chunkStatus;
-            }
+        ChunkStatus chunkStatus = this.startedWork.get();
+        if (chunkStatus == null) {
+            return null;
         }
 
-        return null;
+        ChunkAccess chunkAccess = this.getChunkIfPresentUnchecked(chunkStatus);
+        return chunkAccess != null ? chunkStatus : chunkStatus.getParent();
     }
 }
 

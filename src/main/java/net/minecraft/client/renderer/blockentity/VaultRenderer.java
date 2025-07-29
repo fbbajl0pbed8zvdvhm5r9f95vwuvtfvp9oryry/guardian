@@ -24,7 +24,7 @@ public class VaultRenderer implements BlockEntityRenderer<VaultBlockEntity> {
     private final ItemClusterRenderState renderState = new ItemClusterRenderState();
 
     public VaultRenderer(BlockEntityRendererProvider.Context context) {
-        this.itemModelResolver = context.getItemModelResolver();
+        this.itemModelResolver = context.itemModelResolver();
     }
 
     public void render(VaultBlockEntity vaultBlockEntity, float f, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Vec3 vec3) {

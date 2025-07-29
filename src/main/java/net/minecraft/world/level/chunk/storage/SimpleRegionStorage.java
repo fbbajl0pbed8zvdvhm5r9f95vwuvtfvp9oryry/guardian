@@ -39,7 +39,9 @@ public class SimpleRegionStorage implements AutoCloseable {
     }
 
     public Dynamic<Tag> upgradeChunkTag(Dynamic<Tag> dynamic, int i) {
-        return this.dataFixType.updateToCurrentVersion(this.fixerUpper, dynamic, i);
+        int j = NbtUtils.getDataVersion(dynamic, i);
+        Dynamic<Tag> dynamic2 = this.dataFixType.updateToCurrentVersion(this.fixerUpper, dynamic, j);
+        return NbtUtils.addCurrentDataVersion(dynamic2);
     }
 
     public CompletableFuture<Void> synchronize(boolean bl) {

@@ -4,8 +4,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
@@ -26,18 +26,18 @@ public class DragonFireballRenderer extends EntityRenderer<DragonFireball, Entit
     }
 
     @Override
-    public void render(EntityRenderState entityRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
+    public void submit(EntityRenderState entityRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
         poseStack.pushPose();
         poseStack.scale(2.0F, 2.0F, 2.0F);
         poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
-        PoseStack.Pose pose = poseStack.last();
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RENDER_TYPE);
-        vertex(vertexConsumer, pose, i, 0.0F, 0, 0, 1);
-        vertex(vertexConsumer, pose, i, 1.0F, 0, 1, 1);
-        vertex(vertexConsumer, pose, i, 1.0F, 1, 1, 0);
-        vertex(vertexConsumer, pose, i, 0.0F, 1, 0, 0);
+        submitNodeCollector.submitCustomGeometry(poseStack, RENDER_TYPE, (pose, vertexConsumer) -> {
+            vertex(vertexConsumer, pose, entityRenderState.lightCoords, 0.0F, 0, 0, 1);
+            vertex(vertexConsumer, pose, entityRenderState.lightCoords, 1.0F, 0, 1, 1);
+            vertex(vertexConsumer, pose, entityRenderState.lightCoords, 1.0F, 1, 1, 0);
+            vertex(vertexConsumer, pose, entityRenderState.lightCoords, 0.0F, 1, 0, 0);
+        });
         poseStack.popPose();
-        super.render(entityRenderState, poseStack, multiBufferSource, i);
+        super.submit(entityRenderState, poseStack, submitNodeCollector);
     }
 
     private static void vertex(VertexConsumer vertexConsumer, PoseStack.Pose pose, int i, float f, int j, int k, int l) {

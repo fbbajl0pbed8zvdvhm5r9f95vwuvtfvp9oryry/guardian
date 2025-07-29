@@ -100,11 +100,12 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
         return this.getTitle();
     }
 
-    public final void renderWithTooltip(GuiGraphics guiGraphics, int i, int j, float f) {
+    public final void renderWithTooltipAndSubtitles(GuiGraphics guiGraphics, int i, int j, float f) {
         guiGraphics.nextStratum();
         this.renderBackground(guiGraphics, i, j, f);
         guiGraphics.nextStratum();
         this.render(guiGraphics, i, j, f);
+        this.minecraft.gui.renderDeferredSubtitles();
         guiGraphics.renderDeferredTooltip();
     }
 
@@ -348,7 +349,11 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
 
         this.initialized = true;
         this.triggerImmediateNarration(false);
-        this.suppressNarration(NARRATE_SUPPRESS_AFTER_INIT_TIME);
+        if (minecraft.getLastInputType().isKeyboard()) {
+            this.setNarrationSuppressTime(Long.MAX_VALUE);
+        } else {
+            this.suppressNarration(NARRATE_SUPPRESS_AFTER_INIT_TIME);
+        }
     }
 
     protected void rebuildWidgets() {
@@ -400,7 +405,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     }
 
     protected void renderPanorama(GuiGraphics guiGraphics, float f) {
-        this.minecraft.gameRenderer.getPanorama().render(guiGraphics, this.width, this.height, true);
+        this.minecraft.gameRenderer.getPanorama().render(guiGraphics, this.width, this.height, this.panoramaShouldSpin());
     }
 
     protected void renderMenuBackground(GuiGraphics guiGraphics) {
@@ -421,6 +426,10 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     }
 
     public boolean isPauseScreen() {
+        return true;
+    }
+
+    protected boolean panoramaShouldSpin() {
         return true;
     }
 
@@ -499,7 +508,11 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     }
 
     private void suppressNarration(long l) {
-        this.narrationSuppressTime = Util.getMillis() + l;
+        this.setNarrationSuppressTime(Util.getMillis() + l);
+    }
+
+    private void setNarrationSuppressTime(long l) {
+        this.narrationSuppressTime = l;
     }
 
     public void afterMouseMove() {
@@ -638,16 +651,7 @@ public abstract class Screen extends AbstractContainerEventHandler implements Re
     }
 
     @Environment(EnvType.CLIENT)
-    public static class NarratableSearchResult {
-        public final NarratableEntry entry;
-        public final int index;
-        public final NarratableEntry.NarrationPriority priority;
-
-        public NarratableSearchResult(NarratableEntry narratableEntry, int i, NarratableEntry.NarrationPriority narrationPriority) {
-            this.entry = narratableEntry;
-            this.index = i;
-            this.priority = narrationPriority;
-        }
+    public record NarratableSearchResult(NarratableEntry entry, int index, NarratableEntry.NarrationPriority priority) {
     }
 }
 

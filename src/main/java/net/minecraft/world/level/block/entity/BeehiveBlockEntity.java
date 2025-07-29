@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import io.netty.buffer.ByteBuf;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
@@ -14,8 +13,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.game.DebugPackets;
@@ -31,7 +30,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Bee;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.component.Bees;
-import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BeehiveBlock;
 import net.minecraft.world.level.block.CampfireBlock;
@@ -352,18 +351,18 @@ public class BeehiveBlockEntity extends BlockEntity {
         EMERGENCY;
     }
 
-    public record Occupant(CustomData entityData, int ticksInHive, int minTicksInHive) {
+    public record Occupant(TypedEntityData<EntityType<?>> entityData, int ticksInHive, int minTicksInHive) {
         public static final Codec<BeehiveBlockEntity.Occupant> CODEC = RecordCodecBuilder.create(
             instance -> instance.group(
-                    CustomData.CODEC.optionalFieldOf("entity_data", CustomData.EMPTY).forGetter(BeehiveBlockEntity.Occupant::entityData),
+                    TypedEntityData.codec(EntityType.CODEC).fieldOf("entity_data").forGetter(BeehiveBlockEntity.Occupant::entityData),
                     Codec.INT.fieldOf("ticks_in_hive").forGetter(BeehiveBlockEntity.Occupant::ticksInHive),
                     Codec.INT.fieldOf("min_ticks_in_hive").forGetter(BeehiveBlockEntity.Occupant::minTicksInHive)
                 )
                 .apply(instance, BeehiveBlockEntity.Occupant::new)
         );
         public static final Codec<List<BeehiveBlockEntity.Occupant>> LIST_CODEC = CODEC.listOf();
-        public static final StreamCodec<ByteBuf, BeehiveBlockEntity.Occupant> STREAM_CODEC = StreamCodec.composite(
-            CustomData.STREAM_CODEC,
+        public static final StreamCodec<RegistryFriendlyByteBuf, BeehiveBlockEntity.Occupant> STREAM_CODEC = StreamCodec.composite(
+            TypedEntityData.streamCodec(EntityType.STREAM_CODEC),
             BeehiveBlockEntity.Occupant::entityData,
             ByteBufCodecs.VAR_INT,
             BeehiveBlockEntity.Occupant::ticksInHive,
@@ -379,21 +378,19 @@ public class BeehiveBlockEntity extends BlockEntity {
                 BeehiveBlockEntity.IGNORED_BEE_TAGS.forEach(tagValueOutput::discard);
                 CompoundTag compoundTag = tagValueOutput.buildResult();
                 boolean bl = compoundTag.getBooleanOr("HasNectar", false);
-                return new BeehiveBlockEntity.Occupant(CustomData.of(compoundTag), 0, bl ? 2400 : 600);
+                return new BeehiveBlockEntity.Occupant(TypedEntityData.of(entity.getType(), compoundTag), 0, bl ? 2400 : 600);
             }
         }
 
         public static BeehiveBlockEntity.Occupant create(int i) {
-            CompoundTag compoundTag = new CompoundTag();
-            compoundTag.putString("id", BuiltInRegistries.ENTITY_TYPE.getKey(EntityType.BEE).toString());
-            return new BeehiveBlockEntity.Occupant(CustomData.of(compoundTag), i, 600);
+            return new BeehiveBlockEntity.Occupant(TypedEntityData.of(EntityType.BEE, new CompoundTag()), i, 600);
         }
 
         @Nullable
         public Entity createEntity(Level level, BlockPos blockPos) {
-            CompoundTag compoundTag = this.entityData.copyTag();
+            CompoundTag compoundTag = this.entityData.copyTagWithoutId();
             BeehiveBlockEntity.IGNORED_BEE_TAGS.forEach(compoundTag::remove);
-            Entity entity = EntityType.loadEntityRecursive(compoundTag, level, EntitySpawnReason.LOAD, entityx -> entityx);
+            Entity entity = EntityType.loadEntityRecursive(this.entityData.type(), compoundTag, level, EntitySpawnReason.LOAD, entityx -> entityx);
             if (entity != null && entity.getType().is(EntityTypeTags.BEEHIVE_INHABITORS)) {
                 entity.setNoGravity(true);
                 if (entity instanceof Bee bee) {

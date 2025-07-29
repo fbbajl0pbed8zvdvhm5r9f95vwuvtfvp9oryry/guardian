@@ -58,7 +58,7 @@ public class CreakingHeartBlock extends BaseEntityBlock {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState blockState, BlockEntityType<T> blockEntityType) {
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return null;
         } else {
             return blockState.getValue(STATE) != CreakingHeartState.UPROOTED
@@ -201,7 +201,7 @@ public class CreakingHeartBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos) {
+    protected int getAnalogOutputSignal(BlockState blockState, Level level, BlockPos blockPos, Direction direction) {
         if (blockState.getValue(STATE) == CreakingHeartState.UPROOTED) {
             return 0;
         } else {

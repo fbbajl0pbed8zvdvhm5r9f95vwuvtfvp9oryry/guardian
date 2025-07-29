@@ -181,7 +181,7 @@ public class Zombie extends Monster {
     @Override
     public void setBaby(boolean bl) {
         this.getEntityData().set(DATA_BABY_ID, bl);
-        if (this.level() != null && !this.level().isClientSide) {
+        if (this.level() != null && !this.level().isClientSide()) {
             AttributeInstance attributeInstance = this.getAttribute(Attributes.MOVEMENT_SPEED);
             attributeInstance.removeModifier(SPEED_MODIFIER_BABY_ID);
             if (bl) {
@@ -205,7 +205,7 @@ public class Zombie extends Monster {
 
     @Override
     public void tick() {
-        if (!this.level().isClientSide && this.isAlive() && !this.isNoAi()) {
+        if (!this.level().isClientSide() && this.isAlive() && !this.isNoAi()) {
             if (this.isUnderWaterConverting()) {
                 this.conversionTime--;
                 if (this.conversionTime < 0) {
@@ -441,8 +441,8 @@ public class Zombie extends Monster {
     }
 
     @Override
-    public boolean killedEntity(ServerLevel serverLevel, LivingEntity livingEntity) {
-        boolean bl = super.killedEntity(serverLevel, livingEntity);
+    public boolean killedEntity(ServerLevel serverLevel, LivingEntity livingEntity, DamageSource damageSource) {
+        boolean bl = super.killedEntity(serverLevel, livingEntity, damageSource);
         if ((serverLevel.getDifficulty() == Difficulty.NORMAL || serverLevel.getDifficulty() == Difficulty.HARD) && livingEntity instanceof Villager villager) {
             if (serverLevel.getDifficulty() != Difficulty.HARD && this.random.nextBoolean()) {
                 return bl;
@@ -501,7 +501,7 @@ public class Zombie extends Monster {
                         if (!list.isEmpty()) {
                             Chicken chicken = list.get(0);
                             chicken.setChickenJockey(true);
-                            this.startRiding(chicken);
+                            this.startRiding(chicken, false, false);
                         }
                     } else if (randomSource.nextFloat() < 0.05) {
                         Chicken chicken2 = EntityType.CHICKEN.create(this.level(), EntitySpawnReason.JOCKEY);
@@ -509,7 +509,7 @@ public class Zombie extends Monster {
                             chicken2.snapTo(this.getX(), this.getY(), this.getZ(), this.getYRot(), 0.0F);
                             chicken2.finalizeSpawn(serverLevelAccessor, difficultyInstance, EntitySpawnReason.JOCKEY, null);
                             chicken2.setChickenJockey(true);
-                            this.startRiding(chicken2);
+                            this.startRiding(chicken2, false, false);
                             serverLevelAccessor.addFreshEntity(chicken2);
                         }
                     }
@@ -578,22 +578,6 @@ public class Zombie extends Monster {
 
     protected void randomizeReinforcementsChance() {
         this.getAttribute(Attributes.SPAWN_REINFORCEMENTS_CHANCE).setBaseValue(this.random.nextDouble() * 0.1F);
-    }
-
-    @Override
-    protected void dropCustomDeathLoot(ServerLevel serverLevel, DamageSource damageSource, boolean bl) {
-        super.dropCustomDeathLoot(serverLevel, damageSource, bl);
-        if (damageSource.getEntity() instanceof Creeper creeper && creeper.canDropMobsSkull()) {
-            ItemStack itemStack = this.getSkull();
-            if (!itemStack.isEmpty()) {
-                creeper.increaseDroppedSkulls();
-                this.spawnAtLocation(serverLevel, itemStack);
-            }
-        }
-    }
-
-    protected ItemStack getSkull() {
-        return new ItemStack(Items.ZOMBIE_HEAD);
     }
 
     class ZombieAttackTurtleEggGoal extends RemoveBlockGoal {

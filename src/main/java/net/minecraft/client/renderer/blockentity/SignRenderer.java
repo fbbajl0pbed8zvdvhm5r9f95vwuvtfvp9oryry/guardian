@@ -20,6 +20,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.world.level.block.StandingSignBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.WoodType;
@@ -38,14 +39,14 @@ public class SignRenderer extends AbstractSignRenderer {
                 ImmutableMap.toImmutableMap(
                     woodType -> (WoodType)woodType,
                     woodType -> new SignRenderer.Models(
-                        createSignModel(context.getModelSet(), woodType, true), createSignModel(context.getModelSet(), woodType, false)
+                        createSignModel(context.entityModelSet(), woodType, true), createSignModel(context.entityModelSet(), woodType, false)
                     )
                 )
             );
     }
 
     @Override
-    protected Model getSignModel(BlockState blockState, WoodType woodType) {
+    protected Model.Simple getSignModel(BlockState blockState, WoodType woodType) {
         SignRenderer.Models models = this.signModels.get(woodType);
         return blockState.getBlock() instanceof StandingSignBlock ? models.standing() : models.wall();
     }
@@ -83,11 +84,13 @@ public class SignRenderer extends AbstractSignRenderer {
         return TEXT_OFFSET;
     }
 
-    public static void renderInHand(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Model model, Material material) {
+    public static void renderInHand(
+        MaterialSet materialSet, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, Model.Simple simple, Material material
+    ) {
         poseStack.pushPose();
         applyInHandTransforms(poseStack);
-        VertexConsumer vertexConsumer = material.buffer(multiBufferSource, model::renderType);
-        model.renderToBuffer(poseStack, vertexConsumer, i, j);
+        VertexConsumer vertexConsumer = material.buffer(materialSet, multiBufferSource, simple::renderType);
+        simple.renderToBuffer(poseStack, vertexConsumer, i, j);
         poseStack.popPose();
     }
 
@@ -96,7 +99,7 @@ public class SignRenderer extends AbstractSignRenderer {
         poseStack.scale(0.6666667F, -0.6666667F, -0.6666667F);
     }
 
-    public static Model createSignModel(EntityModelSet entityModelSet, WoodType woodType, boolean bl) {
+    public static Model.Simple createSignModel(EntityModelSet entityModelSet, WoodType woodType, boolean bl) {
         ModelLayerLocation modelLayerLocation = bl ? ModelLayers.createStandingSignModelName(woodType) : ModelLayers.createWallSignModelName(woodType);
         return new Model.Simple(entityModelSet.bakeLayer(modelLayerLocation), RenderType::entityCutoutNoCull);
     }
@@ -113,7 +116,7 @@ public class SignRenderer extends AbstractSignRenderer {
     }
 
     @Environment(EnvType.CLIENT)
-    record Models(Model standing, Model wall) {
+    record Models(Model.Simple standing, Model.Simple wall) {
     }
 }
 

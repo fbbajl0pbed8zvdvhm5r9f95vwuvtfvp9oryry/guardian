@@ -10,8 +10,17 @@ public class ToggleKeyMapping extends KeyMapping {
     private final BooleanSupplier needsToggle;
 
     public ToggleKeyMapping(String string, int i, String string2, BooleanSupplier booleanSupplier) {
-        super(string, InputConstants.Type.KEYSYM, i, string2);
+        this(string, InputConstants.Type.KEYSYM, i, string2, booleanSupplier);
+    }
+
+    public ToggleKeyMapping(String string, InputConstants.Type type, int i, String string2, BooleanSupplier booleanSupplier) {
+        super(string, type, i, string2);
         this.needsToggle = booleanSupplier;
+    }
+
+    @Override
+    protected boolean shouldSetOnIngameFocus() {
+        return super.shouldSetOnIngameFocus() && !this.needsToggle.getAsBoolean();
     }
 
     @Override

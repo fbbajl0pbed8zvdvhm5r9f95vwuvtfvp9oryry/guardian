@@ -124,9 +124,9 @@ public interface VertexConsumer {
         return this.addVertex(vector3f.x(), vector3f.y(), vector3f.z());
     }
 
-    default VertexConsumer addVertexWith2DPose(Matrix3x2f matrix3x2f, float f, float g, float h) {
+    default VertexConsumer addVertexWith2DPose(Matrix3x2f matrix3x2f, float f, float g) {
         Vector2f vector2f = matrix3x2f.transformPosition(f, g, new Vector2f());
-        return this.addVertex(vector2f.x(), vector2f.y(), h);
+        return this.addVertex(vector2f.x(), vector2f.y(), 0.0F);
     }
 
     default VertexConsumer setNormal(PoseStack.Pose pose, float f, float g, float h) {

@@ -7,13 +7,14 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.TypedEntityData;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 
 public interface Spawner {
     void setEntityId(EntityType<?> entityType, RandomSource randomSource);
 
-    static void appendHoverText(CustomData customData, Consumer<Component> consumer, String string) {
-        Component component = getSpawnEntityDisplayName(customData, string);
+    static void appendHoverText(@Nullable TypedEntityData<BlockEntityType<?>> typedEntityData, Consumer<Component> consumer, String string) {
+        Component component = getSpawnEntityDisplayName(typedEntityData, string);
         if (component != null) {
             consumer.accept(component);
         } else {
@@ -24,13 +25,15 @@ public interface Spawner {
     }
 
     @Nullable
-    static Component getSpawnEntityDisplayName(CustomData customData, String string) {
-        return customData.getUnsafe()
-            .getCompound(string)
-            .flatMap(compoundTag -> compoundTag.getCompound("entity"))
-            .flatMap(compoundTag -> compoundTag.read("id", EntityType.CODEC))
-            .map(entityType -> Component.translatable(entityType.getDescriptionId()).withStyle(ChatFormatting.GRAY))
-            .orElse(null);
+    static Component getSpawnEntityDisplayName(@Nullable TypedEntityData<BlockEntityType<?>> typedEntityData, String string) {
+        return typedEntityData == null
+            ? null
+            : typedEntityData.getUnsafe()
+                .getCompound(string)
+                .flatMap(compoundTag -> compoundTag.getCompound("entity"))
+                .flatMap(compoundTag -> compoundTag.read("id", EntityType.CODEC))
+                .map(entityType -> Component.translatable(entityType.getDescriptionId()).withStyle(ChatFormatting.GRAY))
+                .orElse(null);
     }
 }
 

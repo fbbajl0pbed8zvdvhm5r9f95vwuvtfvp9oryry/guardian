@@ -9,10 +9,18 @@ import net.minecraft.world.level.block.state.properties.WoodType;
 
 @Environment(EnvType.CLIENT)
 public record GuiSignRenderState(
-    Model signModel, WoodType woodType, int x0, int y0, int x1, int y1, float scale, @Nullable ScreenRectangle scissorArea, @Nullable ScreenRectangle bounds
+    Model.Simple signModel,
+    WoodType woodType,
+    int x0,
+    int y0,
+    int x1,
+    int y1,
+    float scale,
+    @Nullable ScreenRectangle scissorArea,
+    @Nullable ScreenRectangle bounds
 ) implements PictureInPictureRenderState {
-    public GuiSignRenderState(Model model, WoodType woodType, int i, int j, int k, int l, float f, @Nullable ScreenRectangle screenRectangle) {
-        this(model, woodType, i, j, k, l, f, screenRectangle, PictureInPictureRenderState.getBounds(i, j, k, l, screenRectangle));
+    public GuiSignRenderState(Model.Simple simple, WoodType woodType, int i, int j, int k, int l, float f, @Nullable ScreenRectangle screenRectangle) {
+        this(simple, woodType, i, j, k, l, f, screenRectangle, PictureInPictureRenderState.getBounds(i, j, k, l, screenRectangle));
     }
 }
 

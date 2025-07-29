@@ -298,7 +298,7 @@ public class GlCommandEncoder implements CommandEncoder {
             );
         }
 
-        this.device.directStateAccess().bufferSubData(glBuffer.handle, gpuBufferSlice.offset(), byteBuffer);
+        this.device.directStateAccess().bufferSubData(glBuffer.handle, gpuBufferSlice.offset(), byteBuffer, glBuffer.usage());
     }
 
     @Override
@@ -364,8 +364,8 @@ public class GlCommandEncoder implements CommandEncoder {
             throw new IllegalStateException("Source buffer already closed");
         }
 
-        if ((glBuffer.usage() & 8) == 0) {
-            throw new IllegalStateException("Source buffer needs USAGE_COPY_DST to be a destination for a copy");
+        if ((glBuffer.usage() & 16) == 0) {
+            throw new IllegalStateException("Source buffer needs USAGE_COPY_SRC to be a source for a copy");
         }
 
         GlBuffer glBuffer2 = (GlBuffer)gpuBufferSlice2.buffer();
@@ -857,15 +857,16 @@ public class GlCommandEncoder implements CommandEncoder {
                     }
                 }
 
-                if (glRenderPass.vertexBuffers[0] == null) {
-                    throw new IllegalStateException("Missing vertex buffer at slot 0");
+                GlRenderPipeline glRenderPipeline = glRenderPass.pipeline;
+                if (glRenderPass.vertexBuffers[0] == null && glRenderPipeline != null && !glRenderPipeline.info().getVertexFormat().getElements().isEmpty()) {
+                    throw new IllegalStateException("Vertex format contains elements but vertex buffer at slot 0 is null");
                 }
 
-                if (glRenderPass.vertexBuffers[0].isClosed()) {
+                if (glRenderPass.vertexBuffers[0] != null && glRenderPass.vertexBuffers[0].isClosed()) {
                     throw new IllegalStateException("Vertex buffer at slot 0 has been closed!");
                 }
 
-                if ((glRenderPass.vertexBuffers[0].usage() & 32) == 0) {
+                if (glRenderPass.vertexBuffers[0] != null && (glRenderPass.vertexBuffers[0].usage() & 32) == 0) {
                     throw new IllegalStateException("Vertex buffer must have GpuBuffer.USAGE_VERTEX!");
                 }
             }

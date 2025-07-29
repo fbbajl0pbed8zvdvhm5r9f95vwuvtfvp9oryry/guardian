@@ -160,8 +160,8 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int i, int j, float f) {
-        super.render(guiGraphics, i, j, f);
+    public void renderContents(GuiGraphics guiGraphics, int i, int j, float f) {
+        super.renderContents(guiGraphics, i, j, f);
         MerchantOffers merchantOffers = this.menu.getOffers();
         if (!merchantOffers.isEmpty()) {
             int k = (this.width - this.imageWidth) / 2;
@@ -271,7 +271,7 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
     }
 
     @Override
-    public boolean mouseClicked(double d, double e, int i) {
+    public boolean mouseClicked(double d, double e, int i, boolean bl) {
         this.isDragging = false;
         int j = (this.width - this.imageWidth) / 2;
         int k = (this.height - this.imageHeight) / 2;
@@ -279,7 +279,7 @@ public class MerchantScreen extends AbstractContainerScreen<MerchantMenu> {
             this.isDragging = true;
         }
 
-        return super.mouseClicked(d, e, i);
+        return super.mouseClicked(d, e, i, bl);
     }
 
     @Environment(EnvType.CLIENT)

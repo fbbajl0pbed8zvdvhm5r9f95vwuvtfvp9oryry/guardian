@@ -195,7 +195,7 @@ public class FenceGateBlock extends HorizontalDirectionalBlock {
 
     @Override
     protected void neighborChanged(BlockState blockState, Level level, BlockPos blockPos, Block block, @Nullable Orientation orientation, boolean bl) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             boolean bl2 = level.hasNeighborSignal(blockPos);
             if (blockState.getValue(POWERED) != bl2) {
                 level.setBlock(blockPos, blockState.setValue(POWERED, bl2).setValue(OPEN, bl2), 2);

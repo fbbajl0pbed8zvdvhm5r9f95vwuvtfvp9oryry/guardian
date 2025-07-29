@@ -20,13 +20,11 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.client.model.geom.EntityModelSet;
-import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SpecialBlockModelRenderer;
 import net.minecraft.client.renderer.block.BlockModelShaper;
 import net.minecraft.client.renderer.block.model.BlockModel;
@@ -34,9 +32,10 @@ import net.minecraft.client.renderer.block.model.BlockStateModel;
 import net.minecraft.client.renderer.block.model.ItemModelGenerator;
 import net.minecraft.client.renderer.item.ClientItem;
 import net.minecraft.client.renderer.item.ItemModel;
+import net.minecraft.client.renderer.special.SpecialModelRenderer;
+import net.minecraft.client.renderer.texture.SpriteLoader;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
@@ -44,7 +43,6 @@ import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.profiling.Profiler;
-import net.minecraft.util.profiling.ProfilerFiller;
 import net.minecraft.util.profiling.Zone;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -52,45 +50,23 @@ import net.minecraft.world.level.material.FluidState;
 import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class ModelManager implements PreparableReloadListener, AutoCloseable {
+public class ModelManager implements PreparableReloadListener {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final FileToIdConverter MODEL_LISTER = FileToIdConverter.json("models");
-    private static final Map<ResourceLocation, ResourceLocation> VANILLA_ATLASES = Map.of(
-        Sheets.BANNER_SHEET,
-        AtlasIds.BANNER_PATTERNS,
-        Sheets.BED_SHEET,
-        AtlasIds.BEDS,
-        Sheets.CHEST_SHEET,
-        AtlasIds.CHESTS,
-        Sheets.SHIELD_SHEET,
-        AtlasIds.SHIELD_PATTERNS,
-        Sheets.SIGN_SHEET,
-        AtlasIds.SIGNS,
-        Sheets.SHULKER_SHEET,
-        AtlasIds.SHULKER_BOXES,
-        Sheets.ARMOR_TRIMS_SHEET,
-        AtlasIds.ARMOR_TRIMS,
-        Sheets.DECORATED_POT_SHEET,
-        AtlasIds.DECORATED_POT,
-        TextureAtlas.LOCATION_BLOCKS,
-        AtlasIds.BLOCKS
-    );
     private Map<ResourceLocation, ItemModel> bakedItemStackModels = Map.of();
     private Map<ResourceLocation, ClientItem.Properties> itemProperties = Map.of();
-    private final AtlasSet atlases;
+    private final AtlasManager atlasManager;
     private final BlockModelShaper blockModelShaper;
     private final BlockColors blockColors;
     private EntityModelSet entityModelSet = EntityModelSet.EMPTY;
     private SpecialBlockModelRenderer specialBlockModelRenderer = SpecialBlockModelRenderer.EMPTY;
-    private int maxMipmapLevels;
     private ModelBakery.MissingModels missingModels;
     private Object2IntMap<BlockState> modelGroups = Object2IntMaps.emptyMap();
 
-    public ModelManager(TextureManager textureManager, BlockColors blockColors, int i) {
+    public ModelManager(BlockColors blockColors, AtlasManager atlasManager) {
         this.blockColors = blockColors;
-        this.maxMipmapLevels = i;
+        this.atlasManager = atlasManager;
         this.blockModelShaper = new BlockModelShaper(this);
-        this.atlases = new AtlasSet(VANILLA_ATLASES, textureManager);
     }
 
     public BlockStateModel getMissingBlockStateModel() {
@@ -111,10 +87,13 @@ public class ModelManager implements PreparableReloadListener, AutoCloseable {
 
     @Override
     public final CompletableFuture<Void> reload(
-        PreparableReloadListener.PreparationBarrier preparationBarrier, ResourceManager resourceManager, Executor executor, Executor executor2
+        PreparableReloadListener.SharedState sharedState, Executor executor, PreparableReloadListener.PreparationBarrier preparationBarrier, Executor executor2
     ) {
+        ResourceManager resourceManager = sharedState.resourceManager();
         CompletableFuture<EntityModelSet> completableFuture = CompletableFuture.supplyAsync(EntityModelSet::vanilla, executor);
-        CompletableFuture<SpecialBlockModelRenderer> completableFuture2 = completableFuture.thenApplyAsync(SpecialBlockModelRenderer::vanilla, executor);
+        CompletableFuture<SpecialBlockModelRenderer> completableFuture2 = completableFuture.thenApplyAsync(
+            entityModelSet -> SpecialBlockModelRenderer.vanilla(new SpecialModelRenderer.BakingContext.Simple(entityModelSet, this.atlasManager)), executor
+        );
         CompletableFuture<Map<ResourceLocation, UnbakedModel>> completableFuture3 = loadBlockModels(resourceManager, executor);
         CompletableFuture<BlockStateModelLoader.LoadedModels> completableFuture4 = BlockStateModelLoader.loadBlockStates(resourceManager, executor);
         CompletableFuture<ClientItemInfoLoader.LoadedClientInfos> completableFuture5 = ClientItemInfoLoader.scheduleLoad(resourceManager, executor);
@@ -123,25 +102,20 @@ public class ModelManager implements PreparableReloadListener, AutoCloseable {
         CompletableFuture<Object2IntMap<BlockState>> completableFuture7 = completableFuture4.thenApplyAsync(
             loadedModels -> buildModelGroups(this.blockColors, loadedModels), executor
         );
-        Map<ResourceLocation, CompletableFuture<AtlasSet.StitchResult>> map = this.atlases.scheduleLoad(resourceManager, this.maxMipmapLevels, executor);
+        CompletableFuture<SpriteLoader.Preparations> completableFuture8 = sharedState.get(AtlasManager.PENDING_STITCH).get(TextureAtlas.LOCATION_BLOCKS);
         return CompletableFuture.allOf(
-                Stream.concat(
-                        map.values().stream(),
-                        Stream.of(
-                            completableFuture6,
-                            completableFuture7,
-                            completableFuture4,
-                            completableFuture5,
-                            completableFuture,
-                            completableFuture2,
-                            completableFuture3
-                        )
-                    )
-                    .toArray(CompletableFuture[]::new)
+                completableFuture8,
+                completableFuture6,
+                completableFuture7,
+                completableFuture4,
+                completableFuture5,
+                completableFuture,
+                completableFuture2,
+                completableFuture3
             )
             .thenComposeAsync(
                 void_ -> {
-                    Map<ResourceLocation, AtlasSet.StitchResult> map2 = Util.mapValues(map, CompletableFuture::join);
+                    SpriteLoader.Preparations preparations = completableFuture8.join();
                     ModelManager.ResolvedModels resolvedModels = completableFuture6.join();
                     Object2IntMap<BlockState> object2IntMap = completableFuture7.join();
                     Set<ResourceLocation> set = Sets.difference(completableFuture3.join().keySet(), resolvedModels.models.keySet());
@@ -154,18 +128,18 @@ public class ModelManager implements PreparableReloadListener, AutoCloseable {
 
                     ModelBakery modelBakery = new ModelBakery(
                         completableFuture.join(),
+                        this.atlasManager,
                         completableFuture4.join().models(),
                         completableFuture5.join().contents(),
                         resolvedModels.models(),
                         resolvedModels.missing()
                     );
-                    return loadModels(map2, modelBakery, object2IntMap, completableFuture.join(), completableFuture2.join(), executor);
+                    return loadModels(preparations, modelBakery, object2IntMap, completableFuture.join(), completableFuture2.join(), executor);
                 },
                 executor
             )
-            .thenCompose(reloadState -> reloadState.readyForUpload.thenApply(void_ -> (ModelManager.ReloadState)reloadState))
             .thenCompose(preparationBarrier::wait)
-            .thenAcceptAsync(reloadState -> this.apply(reloadState, Profiler.get()), executor2);
+            .thenAcceptAsync(this::apply, executor2);
     }
 
     private static CompletableFuture<Map<ResourceLocation, UnbakedModel>> loadBlockModels(ResourceManager resourceManager, Executor executor) {
@@ -206,31 +180,29 @@ public class ModelManager implements PreparableReloadListener, AutoCloseable {
     }
 
     private static CompletableFuture<ModelManager.ReloadState> loadModels(
-        final Map<ResourceLocation, AtlasSet.StitchResult> map,
+        final SpriteLoader.Preparations preparations,
         ModelBakery modelBakery,
         Object2IntMap<BlockState> object2IntMap,
         EntityModelSet entityModelSet,
         SpecialBlockModelRenderer specialBlockModelRenderer,
         Executor executor
     ) {
-        CompletableFuture<Void> completableFuture = CompletableFuture.allOf(
-            map.values().stream().map(AtlasSet.StitchResult::readyForUpload).toArray(CompletableFuture[]::new)
-        );
         final Multimap<String, Material> multimap = Multimaps.synchronizedMultimap(HashMultimap.create());
         final Multimap<String, String> multimap2 = Multimaps.synchronizedMultimap(HashMultimap.create());
         return modelBakery.bakeModels(new SpriteGetter() {
-                private final TextureAtlasSprite missingSprite = map.get(TextureAtlas.LOCATION_BLOCKS).missing();
+                private final TextureAtlasSprite missingSprite = preparations.missing();
 
                 @Override
                 public TextureAtlasSprite get(Material material, ModelDebugName modelDebugName) {
-                    AtlasSet.StitchResult stitchResult = map.get(material.atlasLocation());
-                    TextureAtlasSprite textureAtlasSprite = stitchResult.getSprite(material.texture());
-                    if (textureAtlasSprite != null) {
-                        return textureAtlasSprite;
+                    if (material.atlasLocation().equals(TextureAtlas.LOCATION_BLOCKS)) {
+                        TextureAtlasSprite textureAtlasSprite = preparations.getSprite(material.texture());
+                        if (textureAtlasSprite != null) {
+                            return textureAtlasSprite;
+                        }
                     }
 
                     multimap.put(modelDebugName.debugName(), material);
-                    return stitchResult.missing();
+                    return this.missingSprite;
                 }
 
                 @Override
@@ -260,10 +232,10 @@ public class ModelManager implements PreparableReloadListener, AutoCloseable {
                                 collection.stream().sorted().map(stringx -> "    " + stringx).collect(Collectors.joining("\n"))
                             )
                         );
-                    Map<BlockState, BlockStateModel> map2 = createBlockStateToModelDispatch(
+                    Map<BlockState, BlockStateModel> map = createBlockStateToModelDispatch(
                         bakingResult.blockStateModels(), bakingResult.missingModels().block()
                     );
-                    return new ModelManager.ReloadState(bakingResult, object2IntMap, map2, map, entityModelSet, specialBlockModelRenderer, completableFuture);
+                    return new ModelManager.ReloadState(bakingResult, object2IntMap, map, entityModelSet, specialBlockModelRenderer);
                 }
             );
     }
@@ -290,19 +262,15 @@ public class ModelManager implements PreparableReloadListener, AutoCloseable {
         }
     }
 
-    private void apply(ModelManager.ReloadState reloadState, ProfilerFiller profilerFiller) {
-        profilerFiller.push("upload");
-        reloadState.atlasPreparations.values().forEach(AtlasSet.StitchResult::upload);
+    private void apply(ModelManager.ReloadState reloadState) {
         ModelBakery.BakingResult bakingResult = reloadState.bakedModels;
         this.bakedItemStackModels = bakingResult.itemStackModels();
         this.itemProperties = bakingResult.itemProperties();
         this.modelGroups = reloadState.modelGroups;
         this.missingModels = bakingResult.missingModels();
-        profilerFiller.popPush("cache");
         this.blockModelShaper.replaceCache(reloadState.modelCache);
         this.specialBlockModelRenderer = reloadState.specialBlockModelRenderer;
         this.entityModelSet = reloadState.entityModelSet;
-        profilerFiller.pop();
     }
 
     public boolean requiresRender(BlockState blockState, BlockState blockState2) {
@@ -323,19 +291,6 @@ public class ModelManager implements PreparableReloadListener, AutoCloseable {
         return true;
     }
 
-    public TextureAtlas getAtlas(ResourceLocation resourceLocation) {
-        return this.atlases.getAtlas(resourceLocation);
-    }
-
-    @Override
-    public void close() {
-        this.atlases.close();
-    }
-
-    public void updateMaxMipLevel(int i) {
-        this.maxMipmapLevels = i;
-    }
-
     public Supplier<SpecialBlockModelRenderer> specialBlockModelRenderer() {
         return () -> this.specialBlockModelRenderer;
     }
@@ -349,10 +304,8 @@ public class ModelManager implements PreparableReloadListener, AutoCloseable {
         ModelBakery.BakingResult bakedModels,
         Object2IntMap<BlockState> modelGroups,
         Map<BlockState, BlockStateModel> modelCache,
-        Map<ResourceLocation, AtlasSet.StitchResult> atlasPreparations,
         EntityModelSet entityModelSet,
-        SpecialBlockModelRenderer specialBlockModelRenderer,
-        CompletableFuture<Void> readyForUpload
+        SpecialBlockModelRenderer specialBlockModelRenderer
     ) {
     }
 

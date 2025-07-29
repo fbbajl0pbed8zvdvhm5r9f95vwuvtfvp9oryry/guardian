@@ -73,14 +73,14 @@ public class PistonBaseBlock extends DirectionalBlock {
 
     @Override
     public void setPlacedBy(Level level, BlockPos blockPos, BlockState blockState, LivingEntity livingEntity, ItemStack itemStack) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             this.checkIfExtend(level, blockPos, blockState);
         }
     }
 
     @Override
     protected void neighborChanged(BlockState blockState, Level level, BlockPos blockPos, Block block, @Nullable Orientation orientation, boolean bl) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             this.checkIfExtend(level, blockPos, blockState);
         }
     }
@@ -88,7 +88,7 @@ public class PistonBaseBlock extends DirectionalBlock {
     @Override
     protected void onPlace(BlockState blockState, Level level, BlockPos blockPos, BlockState blockState2, boolean bl) {
         if (!blockState2.is(blockState.getBlock())) {
-            if (!level.isClientSide && level.getBlockEntity(blockPos) == null) {
+            if (!level.isClientSide() && level.getBlockEntity(blockPos) == null) {
                 this.checkIfExtend(level, blockPos, blockState);
             }
         }
@@ -152,7 +152,7 @@ public class PistonBaseBlock extends DirectionalBlock {
     protected boolean triggerEvent(BlockState blockState, Level level, BlockPos blockPos, int i, int j) {
         Direction direction = blockState.getValue(FACING);
         BlockState blockState2 = blockState.setValue(EXTENDED, true);
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             boolean bl = this.getNeighborSignal(level, blockPos, direction);
             if (bl && (i == 1 || i == 2)) {
                 level.setBlock(blockPos, blockState2, 2);

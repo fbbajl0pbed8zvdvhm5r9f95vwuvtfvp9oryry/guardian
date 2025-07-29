@@ -481,7 +481,7 @@ public abstract class AbstractMinecart extends VehicleEntity {
 
     @Override
     public void push(Entity entity) {
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             if (!entity.noPhysics && !this.noPhysics) {
                 if (!this.hasPassenger(entity)) {
                     double d = entity.getX() - this.getX();

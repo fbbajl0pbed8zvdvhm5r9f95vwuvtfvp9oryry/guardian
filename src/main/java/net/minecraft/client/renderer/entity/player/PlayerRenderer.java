@@ -5,7 +5,6 @@ import com.mojang.math.Axis;
 import javax.annotation.Nullable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.HumanoidArmorModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayers;
@@ -13,6 +12,8 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.ArmorModelSet;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
@@ -58,8 +59,9 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
         this.addLayer(
             new HumanoidArmorLayer<>(
                 this,
-                new HumanoidArmorModel(context.bakeLayer(bl ? ModelLayers.PLAYER_SLIM_INNER_ARMOR : ModelLayers.PLAYER_INNER_ARMOR)),
-                new HumanoidArmorModel(context.bakeLayer(bl ? ModelLayers.PLAYER_SLIM_OUTER_ARMOR : ModelLayers.PLAYER_OUTER_ARMOR)),
+                ArmorModelSet.bake(
+                    bl ? ModelLayers.PLAYER_SLIM_ARMOR : ModelLayers.PLAYER_ARMOR, context.getModelSet(), modelPart -> new PlayerModel(modelPart, bl)
+                ),
                 context.getEquipmentRenderer()
             )
         );
@@ -147,14 +149,31 @@ public class PlayerRenderer extends LivingEntityRenderer<AbstractClientPlayer, P
         poseStack.scale(0.9375F, 0.9375F, 0.9375F);
     }
 
-    protected void renderNameTag(PlayerRenderState playerRenderState, Component component, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
+    protected void submitNameTag(PlayerRenderState playerRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
         poseStack.pushPose();
         if (playerRenderState.scoreText != null) {
-            super.renderNameTag(playerRenderState, playerRenderState.scoreText, poseStack, multiBufferSource, i);
+            submitNodeCollector.submitNameTag(
+                poseStack,
+                playerRenderState.nameTagAttachment,
+                playerRenderState.scoreText,
+                !playerRenderState.isDiscrete,
+                playerRenderState.lightCoords,
+                playerRenderState.distanceToCameraSq
+            );
             poseStack.translate(0.0F, 9.0F * 1.15F * 0.025F, 0.0F);
         }
 
-        super.renderNameTag(playerRenderState, component, poseStack, multiBufferSource, i);
+        if (playerRenderState.nameTag != null) {
+            submitNodeCollector.submitNameTag(
+                poseStack,
+                playerRenderState.nameTagAttachment,
+                playerRenderState.nameTag,
+                !playerRenderState.isDiscrete,
+                playerRenderState.lightCoords,
+                playerRenderState.distanceToCameraSq
+            );
+        }
+
         poseStack.popPose();
     }
 

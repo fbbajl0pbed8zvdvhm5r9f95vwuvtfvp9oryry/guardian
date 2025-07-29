@@ -6,26 +6,28 @@ import com.mojang.serialization.MapCodec;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.ConduitRenderer;
+import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.world.item.ItemDisplayContext;
 import org.joml.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class ConduitSpecialRenderer implements NoDataSpecialModelRenderer {
+    private final MaterialSet materials;
     private final ModelPart model;
 
-    public ConduitSpecialRenderer(ModelPart modelPart) {
+    public ConduitSpecialRenderer(MaterialSet materialSet, ModelPart modelPart) {
+        this.materials = materialSet;
         this.model = modelPart;
     }
 
     @Override
     public void render(ItemDisplayContext itemDisplayContext, PoseStack poseStack, MultiBufferSource multiBufferSource, int i, int j, boolean bl) {
-        VertexConsumer vertexConsumer = ConduitRenderer.SHELL_TEXTURE.buffer(multiBufferSource, RenderType::entitySolid);
+        VertexConsumer vertexConsumer = ConduitRenderer.SHELL_TEXTURE.buffer(this.materials, multiBufferSource, RenderType::entitySolid);
         poseStack.pushPose();
         poseStack.translate(0.5F, 0.5F, 0.5F);
         this.model.render(poseStack, vertexConsumer, i, j);
@@ -49,8 +51,8 @@ public class ConduitSpecialRenderer implements NoDataSpecialModelRenderer {
         }
 
         @Override
-        public SpecialModelRenderer<?> bake(EntityModelSet entityModelSet) {
-            return new ConduitSpecialRenderer(entityModelSet.bakeLayer(ModelLayers.CONDUIT_SHELL));
+        public SpecialModelRenderer<?> bake(SpecialModelRenderer.BakingContext bakingContext) {
+            return new ConduitSpecialRenderer(bakingContext.materials(), bakingContext.entityModelSet().bakeLayer(ModelLayers.CONDUIT_SHELL));
         }
     }
 }

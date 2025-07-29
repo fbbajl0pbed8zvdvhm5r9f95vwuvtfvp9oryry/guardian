@@ -348,7 +348,7 @@ public class Hoglin extends Animal implements Enemy, HoglinBase {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return this.level().isClientSide ? null : HoglinAi.getSoundForCurrentActivity(this).orElse(null);
+        return this.level().isClientSide() ? null : HoglinAi.getSoundForCurrentActivity(this).orElse(null);
     }
 
     @Override

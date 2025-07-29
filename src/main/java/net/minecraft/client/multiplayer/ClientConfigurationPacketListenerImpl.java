@@ -46,6 +46,7 @@ import org.slf4j.Logger;
 @Environment(EnvType.CLIENT)
 public class ClientConfigurationPacketListenerImpl extends ClientCommonPacketListenerImpl implements ClientConfigurationPacketListener, TickablePacketListener {
     static final Logger LOGGER = LogUtils.getLogger();
+    private final LevelLoadTracker levelLoadTracker;
     private final GameProfile localGameProfile;
     private FeatureFlagSet enabledFeatures;
     private final RegistryAccess.Frozen receivedRegistries;
@@ -57,6 +58,7 @@ public class ClientConfigurationPacketListenerImpl extends ClientCommonPacketLis
 
     public ClientConfigurationPacketListenerImpl(Minecraft minecraft, Connection connection, CommonListenerCookie commonListenerCookie) {
         super(minecraft, connection, commonListenerCookie);
+        this.levelLoadTracker = commonListenerCookie.levelLoadTracker();
         this.localGameProfile = commonListenerCookie.localGameProfile();
         this.receivedRegistries = commonListenerCookie.receivedRegistries();
         this.enabledFeatures = commonListenerCookie.enabledFeatures();
@@ -134,6 +136,7 @@ public class ClientConfigurationPacketListenerImpl extends ClientCommonPacketLis
                     this.minecraft,
                     this.connection,
                     new CommonListenerCookie(
+                        this.levelLoadTracker,
                         this.localGameProfile,
                         this.telemetryManager,
                         frozen,

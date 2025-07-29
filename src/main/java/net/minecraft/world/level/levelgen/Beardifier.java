@@ -1,16 +1,19 @@
 package net.minecraft.world.level.levelgen;
 
 import com.google.common.annotations.VisibleForTesting;
-import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import it.unimi.dsi.fastutil.objects.ObjectList;
-import it.unimi.dsi.fastutil.objects.ObjectListIterator;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import javax.annotation.Nullable;
 import net.minecraft.Util;
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.TerrainAdjustment;
 import net.minecraft.world.level.levelgen.structure.pools.JigsawJunction;
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
@@ -27,63 +30,101 @@ public class Beardifier implements DensityFunctions.BeardifierOrMarker {
             }
         }
     });
-    private final ObjectListIterator<Beardifier.Rigid> pieceIterator;
-    private final ObjectListIterator<JigsawJunction> junctionIterator;
+    public static final Beardifier EMPTY = new Beardifier(List.of(), List.of(), null);
+    private final List<Beardifier.Rigid> pieces;
+    private final List<JigsawJunction> junctions;
+    @Nullable
+    private final BoundingBox affectedBox;
 
     public static Beardifier forStructuresInChunk(StructureManager structureManager, ChunkPos chunkPos) {
+        List<StructureStart> list = structureManager.startsForStructure(chunkPos, structure -> structure.terrainAdaptation() != TerrainAdjustment.NONE);
+        if (list.isEmpty()) {
+            return EMPTY;
+        }
+
         int i = chunkPos.getMinBlockX();
         int j = chunkPos.getMinBlockZ();
-        ObjectList<Beardifier.Rigid> objectList = new ObjectArrayList<>(10);
-        ObjectList<JigsawJunction> objectList2 = new ObjectArrayList<>(32);
-        structureManager.startsForStructure(chunkPos, structure -> structure.terrainAdaptation() != TerrainAdjustment.NONE)
-            .forEach(
-                structureStart -> {
-                    TerrainAdjustment terrainAdjustment = structureStart.getStructure().terrainAdaptation();
+        List<Beardifier.Rigid> list2 = new ArrayList<>();
+        List<JigsawJunction> list3 = new ArrayList<>();
+        BoundingBox boundingBox = null;
 
-                    for (StructurePiece structurePiece : structureStart.getPieces()) {
-                        if (structurePiece.isCloseToChunk(chunkPos, 12)) {
-                            if (structurePiece instanceof PoolElementStructurePiece poolElementStructurePiece) {
-                                StructureTemplatePool.Projection projection = poolElementStructurePiece.getElement().getProjection();
-                                if (projection == StructureTemplatePool.Projection.RIGID) {
-                                    objectList.add(
-                                        new Beardifier.Rigid(
-                                            poolElementStructurePiece.getBoundingBox(), terrainAdjustment, poolElementStructurePiece.getGroundLevelDelta()
-                                        )
-                                    );
-                                }
+        for (StructureStart structureStart : list) {
+            TerrainAdjustment terrainAdjustment = structureStart.getStructure().terrainAdaptation();
 
-                                for (JigsawJunction jigsawJunction : poolElementStructurePiece.getJunctions()) {
-                                    int k = jigsawJunction.getSourceX();
-                                    int l = jigsawJunction.getSourceZ();
-                                    if (k > i - 12 && l > j - 12 && k < i + 15 + 12 && l < j + 15 + 12) {
-                                        objectList2.add(jigsawJunction);
-                                    }
-                                }
-                            } else {
-                                objectList.add(new Beardifier.Rigid(structurePiece.getBoundingBox(), terrainAdjustment, 0));
+            for (StructurePiece structurePiece : structureStart.getPieces()) {
+                if (structurePiece.isCloseToChunk(chunkPos, 12)) {
+                    if (structurePiece instanceof PoolElementStructurePiece poolElementStructurePiece) {
+                        StructureTemplatePool.Projection projection = poolElementStructurePiece.getElement().getProjection();
+                        if (projection == StructureTemplatePool.Projection.RIGID) {
+                            list2.add(
+                                new Beardifier.Rigid(
+                                    poolElementStructurePiece.getBoundingBox(), terrainAdjustment, poolElementStructurePiece.getGroundLevelDelta()
+                                )
+                            );
+                            boundingBox = includeBoundingBox(boundingBox, structurePiece.getBoundingBox());
+                        }
+
+                        for (JigsawJunction jigsawJunction : poolElementStructurePiece.getJunctions()) {
+                            int k = jigsawJunction.getSourceX();
+                            int l = jigsawJunction.getSourceZ();
+                            if (k > i - 12 && l > j - 12 && k < i + 15 + 12 && l < j + 15 + 12) {
+                                list3.add(jigsawJunction);
+                                BoundingBox boundingBox2 = new BoundingBox(new BlockPos(k, jigsawJunction.getSourceGroundY(), l));
+                                boundingBox = includeBoundingBox(boundingBox, boundingBox2);
                             }
                         }
+                    } else {
+                        list2.add(new Beardifier.Rigid(structurePiece.getBoundingBox(), terrainAdjustment, 0));
+                        boundingBox = includeBoundingBox(boundingBox, structurePiece.getBoundingBox());
                     }
                 }
-            );
-        return new Beardifier(objectList.iterator(), objectList2.iterator());
+            }
+        }
+
+        if (boundingBox == null) {
+            return EMPTY;
+        }
+
+        BoundingBox boundingBox3 = boundingBox.inflatedBy(24);
+        return new Beardifier(List.copyOf(list2), List.copyOf(list3), boundingBox3);
+    }
+
+    private static BoundingBox includeBoundingBox(@Nullable BoundingBox boundingBox, BoundingBox boundingBox2) {
+        return boundingBox == null ? boundingBox2 : BoundingBox.encapsulating(boundingBox, boundingBox2);
     }
 
     @VisibleForTesting
-    public Beardifier(ObjectListIterator<Beardifier.Rigid> objectListIterator, ObjectListIterator<JigsawJunction> objectListIterator2) {
-        this.pieceIterator = objectListIterator;
-        this.junctionIterator = objectListIterator2;
+    public Beardifier(List<Beardifier.Rigid> list, List<JigsawJunction> list2, @Nullable BoundingBox boundingBox) {
+        this.pieces = list;
+        this.junctions = list2;
+        this.affectedBox = boundingBox;
+    }
+
+    @Override
+    public void fillArray(double[] ds, DensityFunction.ContextProvider contextProvider) {
+        if (this.affectedBox == null) {
+            Arrays.fill(ds, 0.0);
+        } else {
+            DensityFunctions.BeardifierOrMarker.super.fillArray(ds, contextProvider);
+        }
     }
 
     @Override
     public double compute(DensityFunction.FunctionContext functionContext) {
+        if (this.affectedBox == null) {
+            return 0.0;
+        }
+
         int i = functionContext.blockX();
         int j = functionContext.blockY();
         int k = functionContext.blockZ();
+        if (!this.affectedBox.isInside(i, j, k)) {
+            return 0.0;
+        }
+
         double d = 0.0;
 
-        while (this.pieceIterator.hasNext()) {
-            Beardifier.Rigid rigid = this.pieceIterator.next();
+        for (Beardifier.Rigid rigid : this.pieces) {
             BoundingBox boundingBox = rigid.box();
             int l = rigid.groundLevelDelta();
             int m = Math.max(0, Math.max(boundingBox.minX() - i, i - boundingBox.maxX()));
@@ -106,17 +147,13 @@ public class Beardifier implements DensityFunctions.BeardifierOrMarker {
             };
         }
 
-        this.pieceIterator.back(Integer.MAX_VALUE);
-
-        while (this.junctionIterator.hasNext()) {
-            JigsawJunction jigsawJunction = this.junctionIterator.next();
+        for (JigsawJunction jigsawJunction : this.junctions) {
             int r = i - jigsawJunction.getSourceX();
             int s = j - jigsawJunction.getSourceGroundY();
             int t = k - jigsawJunction.getSourceZ();
             d += getBeardContribution(r, s, t, s) * 0.4;
         }
 
-        this.junctionIterator.back(Integer.MAX_VALUE);
         return d;
     }
 

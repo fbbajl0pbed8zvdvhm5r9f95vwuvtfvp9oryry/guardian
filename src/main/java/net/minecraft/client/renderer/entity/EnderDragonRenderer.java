@@ -2,14 +2,13 @@ package net.minecraft.client.renderer.entity;
 
 import com.google.common.collect.ImmutableList.Builder;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.dragon.EnderDragonModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.EnderDragonRenderState;
 import net.minecraft.client.renderer.entity.state.HitboxRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -49,7 +48,7 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon, EnderDragon
         this.model = new EnderDragonModel(context.bakeLayer(ModelLayers.ENDER_DRAGON));
     }
 
-    public void render(EnderDragonRenderState enderDragonRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
+    public void submit(EnderDragonRenderState enderDragonRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector) {
         poseStack.pushPose();
         float f = enderDragonRenderState.getHistoricalPos(7).yRot();
         float g = (float)(enderDragonRenderState.getHistoricalPos(5).y() - enderDragonRenderState.getHistoricalPos(10).y());
@@ -58,140 +57,172 @@ public class EnderDragonRenderer extends EntityRenderer<EnderDragon, EnderDragon
         poseStack.translate(0.0F, 0.0F, 1.0F);
         poseStack.scale(-1.0F, -1.0F, 1.0F);
         poseStack.translate(0.0F, -1.501F, 0.0F);
-        this.model.setupAnim(enderDragonRenderState);
+        int i = OverlayTexture.pack(0.0F, enderDragonRenderState.hasRedOverlay);
         if (enderDragonRenderState.deathTime > 0.0F) {
-            float h = enderDragonRenderState.deathTime / 200.0F;
-            int j = ARGB.color(Mth.floor(h * 255.0F), -1);
-            VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderType.dragonExplosionAlpha(DRAGON_EXPLODING_LOCATION));
-            this.model.renderToBuffer(poseStack, vertexConsumer, i, OverlayTexture.NO_OVERLAY, j);
-            VertexConsumer vertexConsumer2 = multiBufferSource.getBuffer(DECAL);
-            this.model.renderToBuffer(poseStack, vertexConsumer2, i, OverlayTexture.pack(0.0F, enderDragonRenderState.hasRedOverlay));
+            int j = ARGB.white(enderDragonRenderState.deathTime / 200.0F);
+            submitNodeCollector.submitModel(
+                this.model,
+                enderDragonRenderState,
+                poseStack,
+                RenderType.dragonExplosionAlpha(DRAGON_EXPLODING_LOCATION),
+                enderDragonRenderState.lightCoords,
+                OverlayTexture.NO_OVERLAY,
+                j,
+                null,
+                enderDragonRenderState.outlineColor,
+                0
+            );
+            submitNodeCollector.submitModel(
+                this.model, enderDragonRenderState, poseStack, DECAL, enderDragonRenderState.lightCoords, i, -1, null, enderDragonRenderState.outlineColor, 1
+            );
         } else {
-            VertexConsumer vertexConsumer3 = multiBufferSource.getBuffer(RENDER_TYPE);
-            this.model.renderToBuffer(poseStack, vertexConsumer3, i, OverlayTexture.pack(0.0F, enderDragonRenderState.hasRedOverlay));
+            submitNodeCollector.submitModel(
+                this.model,
+                enderDragonRenderState,
+                poseStack,
+                RENDER_TYPE,
+                enderDragonRenderState.lightCoords,
+                i,
+                -1,
+                null,
+                enderDragonRenderState.outlineColor,
+                0
+            );
         }
 
-        VertexConsumer vertexConsumer4 = multiBufferSource.getBuffer(EYES);
-        this.model.renderToBuffer(poseStack, vertexConsumer4, i, OverlayTexture.NO_OVERLAY);
+        submitNodeCollector.submitModel(
+            this.model,
+            enderDragonRenderState,
+            poseStack,
+            EYES,
+            enderDragonRenderState.lightCoords,
+            OverlayTexture.NO_OVERLAY,
+            enderDragonRenderState.outlineColor
+        );
         if (enderDragonRenderState.deathTime > 0.0F) {
-            float k = enderDragonRenderState.deathTime / 200.0F;
+            float h = enderDragonRenderState.deathTime / 200.0F;
             poseStack.pushPose();
             poseStack.translate(0.0F, -1.0F, -2.0F);
-            renderRays(poseStack, k, multiBufferSource.getBuffer(RenderType.dragonRays()));
-            renderRays(poseStack, k, multiBufferSource.getBuffer(RenderType.dragonRaysDepth()));
+            submitRays(poseStack, h, submitNodeCollector, RenderType.dragonRays());
+            submitRays(poseStack, h, submitNodeCollector, RenderType.dragonRaysDepth());
             poseStack.popPose();
         }
 
         poseStack.popPose();
         if (enderDragonRenderState.beamOffset != null) {
-            renderCrystalBeams(
+            submitCrystalBeams(
                 (float)enderDragonRenderState.beamOffset.x,
                 (float)enderDragonRenderState.beamOffset.y,
                 (float)enderDragonRenderState.beamOffset.z,
                 enderDragonRenderState.ageInTicks,
                 poseStack,
-                multiBufferSource,
-                i
+                submitNodeCollector,
+                enderDragonRenderState.lightCoords
             );
         }
 
-        super.render(enderDragonRenderState, poseStack, multiBufferSource, i);
+        super.submit(enderDragonRenderState, poseStack, submitNodeCollector);
     }
 
-    private static void renderRays(PoseStack poseStack, float f, VertexConsumer vertexConsumer) {
-        poseStack.pushPose();
-        float g = Math.min(f > 0.8F ? (f - 0.8F) / 0.2F : 0.0F, 1.0F);
-        int i = ARGB.colorFromFloat(1.0F - g, 1.0F, 1.0F, 1.0F);
-        int j = 16711935;
-        RandomSource randomSource = RandomSource.create(432L);
-        Vector3f vector3f = new Vector3f();
-        Vector3f vector3f2 = new Vector3f();
-        Vector3f vector3f3 = new Vector3f();
-        Vector3f vector3f4 = new Vector3f();
-        Quaternionf quaternionf = new Quaternionf();
-        int k = Mth.floor((f + f * f) / 2.0F * 60.0F);
+    private static void submitRays(PoseStack poseStack, float f, SubmitNodeCollector submitNodeCollector, RenderType renderType) {
+        submitNodeCollector.submitCustomGeometry(
+            poseStack,
+            renderType,
+            (pose, vertexConsumer) -> {
+                float g = Math.min(f > 0.8F ? (f - 0.8F) / 0.2F : 0.0F, 1.0F);
+                int i = ARGB.colorFromFloat(1.0F - g, 1.0F, 1.0F, 1.0F);
+                int j = 16711935;
+                RandomSource randomSource = RandomSource.create(432L);
+                Vector3f vector3f = new Vector3f();
+                Vector3f vector3f2 = new Vector3f();
+                Vector3f vector3f3 = new Vector3f();
+                Vector3f vector3f4 = new Vector3f();
+                Quaternionf quaternionf = new Quaternionf();
+                int k = Mth.floor((f + f * f) / 2.0F * 60.0F);
 
-        for (int l = 0; l < k; l++) {
-            quaternionf.rotationXYZ(
-                    randomSource.nextFloat() * (float) (Math.PI * 2),
-                    randomSource.nextFloat() * (float) (Math.PI * 2),
-                    randomSource.nextFloat() * (float) (Math.PI * 2)
-                )
-                .rotateXYZ(
-                    randomSource.nextFloat() * (float) (Math.PI * 2),
-                    randomSource.nextFloat() * (float) (Math.PI * 2),
-                    randomSource.nextFloat() * (float) (Math.PI * 2) + f * (float) (Math.PI / 2)
-                );
-            poseStack.mulPose(quaternionf);
-            float h = randomSource.nextFloat() * 20.0F + 5.0F + g * 10.0F;
-            float m = randomSource.nextFloat() * 2.0F + 1.0F + g * 2.0F;
-            vector3f2.set(-HALF_SQRT_3 * m, h, -0.5F * m);
-            vector3f3.set(HALF_SQRT_3 * m, h, -0.5F * m);
-            vector3f4.set(0.0F, h, m);
-            PoseStack.Pose pose = poseStack.last();
-            vertexConsumer.addVertex(pose, vector3f).setColor(i);
-            vertexConsumer.addVertex(pose, vector3f2).setColor(16711935);
-            vertexConsumer.addVertex(pose, vector3f3).setColor(16711935);
-            vertexConsumer.addVertex(pose, vector3f).setColor(i);
-            vertexConsumer.addVertex(pose, vector3f3).setColor(16711935);
-            vertexConsumer.addVertex(pose, vector3f4).setColor(16711935);
-            vertexConsumer.addVertex(pose, vector3f).setColor(i);
-            vertexConsumer.addVertex(pose, vector3f4).setColor(16711935);
-            vertexConsumer.addVertex(pose, vector3f2).setColor(16711935);
-        }
-
-        poseStack.popPose();
+                for (int l = 0; l < k; l++) {
+                    quaternionf.rotationXYZ(
+                            randomSource.nextFloat() * (float) (Math.PI * 2),
+                            randomSource.nextFloat() * (float) (Math.PI * 2),
+                            randomSource.nextFloat() * (float) (Math.PI * 2)
+                        )
+                        .rotateXYZ(
+                            randomSource.nextFloat() * (float) (Math.PI * 2),
+                            randomSource.nextFloat() * (float) (Math.PI * 2),
+                            randomSource.nextFloat() * (float) (Math.PI * 2) + f * (float) (Math.PI / 2)
+                        );
+                    pose.rotate(quaternionf);
+                    float h = randomSource.nextFloat() * 20.0F + 5.0F + g * 10.0F;
+                    float m = randomSource.nextFloat() * 2.0F + 1.0F + g * 2.0F;
+                    vector3f2.set(-HALF_SQRT_3 * m, h, -0.5F * m);
+                    vector3f3.set(HALF_SQRT_3 * m, h, -0.5F * m);
+                    vector3f4.set(0.0F, h, m);
+                    vertexConsumer.addVertex(pose, vector3f).setColor(i);
+                    vertexConsumer.addVertex(pose, vector3f2).setColor(16711935);
+                    vertexConsumer.addVertex(pose, vector3f3).setColor(16711935);
+                    vertexConsumer.addVertex(pose, vector3f).setColor(i);
+                    vertexConsumer.addVertex(pose, vector3f3).setColor(16711935);
+                    vertexConsumer.addVertex(pose, vector3f4).setColor(16711935);
+                    vertexConsumer.addVertex(pose, vector3f).setColor(i);
+                    vertexConsumer.addVertex(pose, vector3f4).setColor(16711935);
+                    vertexConsumer.addVertex(pose, vector3f2).setColor(16711935);
+                }
+            }
+        );
     }
 
-    public static void renderCrystalBeams(float f, float g, float h, float i, PoseStack poseStack, MultiBufferSource multiBufferSource, int j) {
+    public static void submitCrystalBeams(float f, float g, float h, float i, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int j) {
         float k = Mth.sqrt(f * f + h * h);
         float l = Mth.sqrt(f * f + g * g + h * h);
         poseStack.pushPose();
         poseStack.translate(0.0F, 2.0F, 0.0F);
         poseStack.mulPose(Axis.YP.rotation((float)(-Math.atan2(h, f)) - (float) (Math.PI / 2)));
         poseStack.mulPose(Axis.XP.rotation((float)(-Math.atan2(k, g)) - (float) (Math.PI / 2)));
-        VertexConsumer vertexConsumer = multiBufferSource.getBuffer(BEAM);
         float m = 0.0F - i * 0.01F;
         float n = l / 32.0F - i * 0.01F;
-        int o = 8;
-        float p = 0.0F;
-        float q = 0.75F;
-        float r = 0.0F;
-        PoseStack.Pose pose = poseStack.last();
+        submitNodeCollector.submitCustomGeometry(
+            poseStack,
+            BEAM,
+            (pose, vertexConsumer) -> {
+                int jx = 8;
+                float kx = 0.0F;
+                float lx = 0.75F;
+                float mx = 0.0F;
 
-        for (int s = 1; s <= 8; s++) {
-            float t = Mth.sin(s * (float) (Math.PI * 2) / 8.0F) * 0.75F;
-            float u = Mth.cos(s * (float) (Math.PI * 2) / 8.0F) * 0.75F;
-            float v = s / 8.0F;
-            vertexConsumer.addVertex(pose, p * 0.2F, q * 0.2F, 0.0F)
-                .setColor(-16777216)
-                .setUv(r, m)
-                .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(j)
-                .setNormal(pose, 0.0F, -1.0F, 0.0F);
-            vertexConsumer.addVertex(pose, p, q, l)
-                .setColor(-1)
-                .setUv(r, n)
-                .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(j)
-                .setNormal(pose, 0.0F, -1.0F, 0.0F);
-            vertexConsumer.addVertex(pose, t, u, l)
-                .setColor(-1)
-                .setUv(v, n)
-                .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(j)
-                .setNormal(pose, 0.0F, -1.0F, 0.0F);
-            vertexConsumer.addVertex(pose, t * 0.2F, u * 0.2F, 0.0F)
-                .setColor(-16777216)
-                .setUv(v, m)
-                .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(j)
-                .setNormal(pose, 0.0F, -1.0F, 0.0F);
-            p = t;
-            q = u;
-            r = v;
-        }
-
+                for (int nx = 1; nx <= 8; nx++) {
+                    float o = Mth.sin(nx * (float) (Math.PI * 2) / 8.0F) * 0.75F;
+                    float p = Mth.cos(nx * (float) (Math.PI * 2) / 8.0F) * 0.75F;
+                    float q = nx / 8.0F;
+                    vertexConsumer.addVertex(pose, kx * 0.2F, lx * 0.2F, 0.0F)
+                        .setColor(-16777216)
+                        .setUv(mx, m)
+                        .setOverlay(OverlayTexture.NO_OVERLAY)
+                        .setLight(j)
+                        .setNormal(pose, 0.0F, -1.0F, 0.0F);
+                    vertexConsumer.addVertex(pose, kx, lx, l)
+                        .setColor(-1)
+                        .setUv(mx, n)
+                        .setOverlay(OverlayTexture.NO_OVERLAY)
+                        .setLight(j)
+                        .setNormal(pose, 0.0F, -1.0F, 0.0F);
+                    vertexConsumer.addVertex(pose, o, p, l)
+                        .setColor(-1)
+                        .setUv(q, n)
+                        .setOverlay(OverlayTexture.NO_OVERLAY)
+                        .setLight(j)
+                        .setNormal(pose, 0.0F, -1.0F, 0.0F);
+                    vertexConsumer.addVertex(pose, o * 0.2F, p * 0.2F, 0.0F)
+                        .setColor(-16777216)
+                        .setUv(q, m)
+                        .setOverlay(OverlayTexture.NO_OVERLAY)
+                        .setLight(j)
+                        .setNormal(pose, 0.0F, -1.0F, 0.0F);
+                    kx = o;
+                    lx = p;
+                    mx = q;
+                }
+            }
+        );
         poseStack.popPose();
     }
 

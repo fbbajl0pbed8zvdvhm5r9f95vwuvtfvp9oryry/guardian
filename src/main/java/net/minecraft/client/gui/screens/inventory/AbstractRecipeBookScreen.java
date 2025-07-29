@@ -88,12 +88,12 @@ public abstract class AbstractRecipeBookScreen<T extends RecipeBookMenu> extends
     }
 
     @Override
-    public boolean mouseClicked(double d, double e, int i) {
-        if (this.recipeBookComponent.mouseClicked(d, e, i)) {
+    public boolean mouseClicked(double d, double e, int i, boolean bl) {
+        if (this.recipeBookComponent.mouseClicked(d, e, i, bl)) {
             this.setFocused(this.recipeBookComponent);
             return true;
         } else {
-            return this.widthTooNarrow && this.recipeBookComponent.isVisible() ? true : super.mouseClicked(d, e, i);
+            return this.widthTooNarrow && this.recipeBookComponent.isVisible() ? true : super.mouseClicked(d, e, i, bl);
         }
     }
 

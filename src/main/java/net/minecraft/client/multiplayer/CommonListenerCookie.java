@@ -15,6 +15,7 @@ import net.minecraft.world.flag.FeatureFlagSet;
 
 @Environment(EnvType.CLIENT)
 public record CommonListenerCookie(
+    LevelLoadTracker levelLoadTracker,
     GameProfile localGameProfile,
     WorldSessionTelemetryManager telemetryManager,
     RegistryAccess.Frozen receivedRegistries,

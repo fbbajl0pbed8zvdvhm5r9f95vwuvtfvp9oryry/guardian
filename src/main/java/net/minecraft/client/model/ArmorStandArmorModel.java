@@ -9,6 +9,7 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.client.renderer.entity.ArmorModelSet;
 import net.minecraft.client.renderer.entity.state.ArmorStandRenderState;
 
 @Environment(EnvType.CLIENT)
@@ -17,7 +18,12 @@ public class ArmorStandArmorModel extends HumanoidModel<ArmorStandRenderState> {
         super(modelPart);
     }
 
-    public static LayerDefinition createBodyLayer(CubeDeformation cubeDeformation) {
+    public static ArmorModelSet<LayerDefinition> createArmorLayerSet(CubeDeformation cubeDeformation, CubeDeformation cubeDeformation2) {
+        return createArmorMeshSet(ArmorStandArmorModel::createBaseMesh, cubeDeformation, cubeDeformation2)
+            .map(meshDefinition -> LayerDefinition.create(meshDefinition, 64, 32));
+    }
+
+    private static MeshDefinition createBaseMesh(CubeDeformation cubeDeformation) {
         MeshDefinition meshDefinition = HumanoidModel.createMesh(cubeDeformation, 0.0F);
         PartDefinition partDefinition = meshDefinition.getRoot();
         PartDefinition partDefinition2 = partDefinition.addOrReplaceChild(
@@ -36,7 +42,7 @@ public class ArmorStandArmorModel extends HumanoidModel<ArmorStandRenderState> {
             CubeListBuilder.create().texOffs(0, 16).mirror().addBox(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, cubeDeformation.extend(-0.1F)),
             PartPose.offset(1.9F, 11.0F, 0.0F)
         );
-        return LayerDefinition.create(meshDefinition, 64, 32);
+        return meshDefinition;
     }
 
     public void setupAnim(ArmorStandRenderState armorStandRenderState) {

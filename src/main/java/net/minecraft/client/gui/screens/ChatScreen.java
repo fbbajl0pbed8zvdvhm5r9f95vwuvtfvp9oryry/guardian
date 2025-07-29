@@ -124,7 +124,7 @@ public class ChatScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double d, double e, int i) {
+    public boolean mouseClicked(double d, double e, int i, boolean bl) {
         if (this.commandSuggestions.mouseClicked((int)d, (int)e, i)) {
             return true;
         }
@@ -142,7 +142,7 @@ public class ChatScreen extends Screen {
             }
         }
 
-        return this.input.mouseClicked(d, e, i) ? true : super.mouseClicked(d, e, i);
+        return this.input.mouseClicked(d, e, i, bl) ? true : super.mouseClicked(d, e, i, bl);
     }
 
     @Override

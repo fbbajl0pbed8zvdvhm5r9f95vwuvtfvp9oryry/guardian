@@ -77,7 +77,9 @@ public class LoadingOverlay extends Overlay {
         float o;
         if (g >= 1.0F) {
             if (this.minecraft.screen != null) {
-                this.minecraft.screen.renderWithTooltip(guiGraphics, 0, 0, f);
+                this.minecraft.screen.renderWithTooltipAndSubtitles(guiGraphics, 0, 0, f);
+            } else {
+                this.minecraft.gui.renderDeferredSubtitles();
             }
 
             int n = Mth.ceil((1.0F - Mth.clamp(g - 1.0F, 0.0F, 1.0F)) * 255.0F);
@@ -86,7 +88,9 @@ public class LoadingOverlay extends Overlay {
             o = 1.0F - Mth.clamp(g - 1.0F, 0.0F, 1.0F);
         } else if (this.fadeIn) {
             if (this.minecraft.screen != null && h < 1.0F) {
-                this.minecraft.screen.renderWithTooltip(guiGraphics, i, j, f);
+                this.minecraft.screen.renderWithTooltipAndSubtitles(guiGraphics, i, j, f);
+            } else {
+                this.minecraft.gui.renderDeferredSubtitles();
             }
 
             int p = Mth.ceil(Mth.clamp(h, 0.15, 1.0) * 255.0);

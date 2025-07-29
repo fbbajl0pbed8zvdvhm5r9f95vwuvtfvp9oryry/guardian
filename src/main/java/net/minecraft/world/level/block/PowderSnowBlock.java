@@ -62,7 +62,7 @@ public class PowderSnowBlock extends Block implements BucketPickup {
     protected void entityInside(BlockState blockState, Level level, BlockPos blockPos, Entity entity, InsideBlockEffectApplier insideBlockEffectApplier) {
         if (!(entity instanceof LivingEntity) || entity.getInBlockState().is(this)) {
             entity.makeStuckInBlock(blockState, new Vec3(0.9F, 1.5, 0.9F));
-            if (level.isClientSide) {
+            if (level.isClientSide()) {
                 RandomSource randomSource = level.getRandom();
                 boolean bl = entity.xOld != entity.getX() || entity.zOld != entity.getZ();
                 if (bl && randomSource.nextBoolean()) {

@@ -24,7 +24,6 @@ import net.minecraft.client.renderer.item.ClientItem;
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.item.MissingItemModel;
 import net.minecraft.client.renderer.item.ModelRenderProperties;
-import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.thread.ParallelMapTransform;
@@ -33,11 +32,11 @@ import org.slf4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class ModelBakery {
-    public static final Material FIRE_0 = new Material(TextureAtlas.LOCATION_BLOCKS, ResourceLocation.withDefaultNamespace("block/fire_0"));
-    public static final Material FIRE_1 = new Material(TextureAtlas.LOCATION_BLOCKS, ResourceLocation.withDefaultNamespace("block/fire_1"));
-    public static final Material LAVA_FLOW = new Material(TextureAtlas.LOCATION_BLOCKS, ResourceLocation.withDefaultNamespace("block/lava_flow"));
-    public static final Material WATER_FLOW = new Material(TextureAtlas.LOCATION_BLOCKS, ResourceLocation.withDefaultNamespace("block/water_flow"));
-    public static final Material WATER_OVERLAY = new Material(TextureAtlas.LOCATION_BLOCKS, ResourceLocation.withDefaultNamespace("block/water_overlay"));
+    public static final Material FIRE_0 = Sheets.BLOCKS_MAPPER.defaultNamespaceApply("fire_0");
+    public static final Material FIRE_1 = Sheets.BLOCKS_MAPPER.defaultNamespaceApply("fire_1");
+    public static final Material LAVA_FLOW = Sheets.BLOCKS_MAPPER.defaultNamespaceApply("lava_flow");
+    public static final Material WATER_FLOW = Sheets.BLOCKS_MAPPER.defaultNamespaceApply("water_flow");
+    public static final Material WATER_OVERLAY = Sheets.BLOCKS_MAPPER.defaultNamespaceApply("water_overlay");
     public static final Material BANNER_BASE = new Material(Sheets.BANNER_SHEET, ResourceLocation.withDefaultNamespace("entity/banner_base"));
     public static final Material SHIELD_BASE = new Material(Sheets.SHIELD_SHEET, ResourceLocation.withDefaultNamespace("entity/shield_base"));
     public static final Material NO_PATTERN_SHIELD = new Material(Sheets.SHIELD_SHEET, ResourceLocation.withDefaultNamespace("entity/shield_base_nopattern"));
@@ -51,6 +50,7 @@ public class ModelBakery {
     public static final List<RenderType> DESTROY_TYPES = BREAKING_LOCATIONS.stream().map(RenderType::crumbling).collect(Collectors.toList());
     static final Logger LOGGER = LogUtils.getLogger();
     private final EntityModelSet entityModelSet;
+    private final MaterialSet materials;
     private final Map<BlockState, BlockStateModel.UnbakedRoot> unbakedBlockStateModels;
     private final Map<ResourceLocation, ClientItem> clientInfos;
     final Map<ResourceLocation, ResolvedModel> resolvedModels;
@@ -58,12 +58,14 @@ public class ModelBakery {
 
     public ModelBakery(
         EntityModelSet entityModelSet,
+        MaterialSet materialSet,
         Map<BlockState, BlockStateModel.UnbakedRoot> map,
         Map<ResourceLocation, ClientItem> map2,
         Map<ResourceLocation, ResolvedModel> map3,
         ResolvedModel resolvedModel
     ) {
         this.entityModelSet = entityModelSet;
+        this.materials = materialSet;
         this.unbakedBlockStateModels = map;
         this.clientInfos = map2;
         this.resolvedModels = map3;
@@ -88,7 +90,9 @@ public class ModelBakery {
             (resourceLocation, clientItem) -> {
                 try {
                     return clientItem.model()
-                        .bake(new ItemModel.BakingContext(modelBakerImpl, this.entityModelSet, missingModels.item, clientItem.registrySwapper()));
+                        .bake(
+                            new ItemModel.BakingContext(modelBakerImpl, this.entityModelSet, this.materials, missingModels.item, clientItem.registrySwapper())
+                        );
                 } catch (Exception exception) {
                     LOGGER.warn("Unable to bake item model: '{}'", resourceLocation, exception);
                     return null;

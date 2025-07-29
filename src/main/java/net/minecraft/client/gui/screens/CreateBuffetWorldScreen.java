@@ -127,9 +127,9 @@ public class CreateBuffetWorldScreen extends Screen {
             }
 
             @Override
-            public boolean mouseClicked(double d, double e, int i) {
+            public boolean mouseClicked(double d, double e, int i, boolean bl) {
                 BiomeList.this.setSelected(this);
-                return super.mouseClicked(d, e, i);
+                return super.mouseClicked(d, e, i, bl);
             }
         }
     }

@@ -4,8 +4,13 @@ import com.google.common.base.Suppliers;
 import com.google.common.collect.BiMap;
 import com.google.common.collect.ImmutableBiMap;
 import com.mojang.serialization.Codec;
+import io.netty.buffer.ByteBuf;
 import java.util.Optional;
+import java.util.function.IntFunction;
 import java.util.function.Supplier;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -39,6 +44,15 @@ public interface WeatheringCopper extends ChangeOverTimeBlock<WeatheringCopper.W
             .put(Blocks.COPPER_BULB, Blocks.EXPOSED_COPPER_BULB)
             .put(Blocks.EXPOSED_COPPER_BULB, Blocks.WEATHERED_COPPER_BULB)
             .put(Blocks.WEATHERED_COPPER_BULB, Blocks.OXIDIZED_COPPER_BULB)
+            .put(Blocks.COPPER_CHEST, Blocks.EXPOSED_COPPER_CHEST)
+            .put(Blocks.EXPOSED_COPPER_CHEST, Blocks.WEATHERED_COPPER_CHEST)
+            .put(Blocks.WEATHERED_COPPER_CHEST, Blocks.OXIDIZED_COPPER_CHEST)
+            .put(Blocks.COPPER_GOLEM_STATUE, Blocks.EXPOSED_COPPER_GOLEM_STATUE)
+            .put(Blocks.EXPOSED_COPPER_GOLEM_STATUE, Blocks.WEATHERED_COPPER_GOLEM_STATUE)
+            .put(Blocks.WEATHERED_COPPER_GOLEM_STATUE, Blocks.OXIDIZED_COPPER_GOLEM_STATUE)
+            .put(Blocks.LIGHTNING_ROD, Blocks.EXPOSED_LIGHTNING_ROD)
+            .put(Blocks.EXPOSED_LIGHTNING_ROD, Blocks.WEATHERED_LIGHTNING_ROD)
+            .put(Blocks.WEATHERED_LIGHTNING_ROD, Blocks.OXIDIZED_LIGHTNING_ROD)
             .build()
     );
     Supplier<BiMap<Block, Block>> PREVIOUS_BY_BLOCK = Suppliers.memoize(() -> NEXT_BY_BLOCK.get().inverse());
@@ -85,7 +99,9 @@ public interface WeatheringCopper extends ChangeOverTimeBlock<WeatheringCopper.W
         WEATHERED("weathered"),
         OXIDIZED("oxidized");
 
+        public static final IntFunction<WeatheringCopper.WeatherState> BY_ID = ByIdMap.continuous(Enum::ordinal, values(), ByIdMap.OutOfBoundsStrategy.CLAMP);
         public static final Codec<WeatheringCopper.WeatherState> CODEC = StringRepresentable.fromEnum(WeatheringCopper.WeatherState::values);
+        public static final StreamCodec<ByteBuf, WeatheringCopper.WeatherState> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, Enum::ordinal);
         private final String name;
 
         WeatherState(final String string) {
@@ -95,6 +111,14 @@ public interface WeatheringCopper extends ChangeOverTimeBlock<WeatheringCopper.W
         @Override
         public String getSerializedName() {
             return this.name;
+        }
+
+        public WeatheringCopper.WeatherState next() {
+            return BY_ID.apply(this.ordinal() + 1);
+        }
+
+        public WeatheringCopper.WeatherState previous() {
+            return BY_ID.apply(this.ordinal() - 1);
         }
     }
 }

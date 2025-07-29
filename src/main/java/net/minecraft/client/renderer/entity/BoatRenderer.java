@@ -8,15 +8,16 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.BoatRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Unit;
 
 @Environment(EnvType.CLIENT)
 public class BoatRenderer extends AbstractBoatRenderer {
-    private final Model waterPatchModel;
+    private final Model.Simple waterPatchModel;
     private final ResourceLocation texture;
     private final EntityModel<BoatRenderState> model;
 
@@ -38,10 +39,17 @@ public class BoatRenderer extends AbstractBoatRenderer {
     }
 
     @Override
-    protected void renderTypeAdditions(BoatRenderState boatRenderState, PoseStack poseStack, MultiBufferSource multiBufferSource, int i) {
+    protected void submitTypeAdditions(BoatRenderState boatRenderState, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i) {
         if (!boatRenderState.isUnderWater) {
-            this.waterPatchModel
-                .renderToBuffer(poseStack, multiBufferSource.getBuffer(this.waterPatchModel.renderType(this.texture)), i, OverlayTexture.NO_OVERLAY);
+            submitNodeCollector.submitModel(
+                this.waterPatchModel,
+                Unit.INSTANCE,
+                poseStack,
+                this.waterPatchModel.renderType(this.texture),
+                i,
+                OverlayTexture.NO_OVERLAY,
+                boatRenderState.outlineColor
+            );
         }
     }
 }

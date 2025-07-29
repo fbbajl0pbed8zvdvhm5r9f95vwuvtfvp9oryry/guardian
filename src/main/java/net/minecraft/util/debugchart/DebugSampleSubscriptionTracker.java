@@ -32,7 +32,7 @@ public class DebugSampleSubscriptionTracker {
     }
 
     public void subscribe(ServerPlayer serverPlayer, RemoteDebugSampleType remoteDebugSampleType) {
-        if (this.playerList.isOp(serverPlayer.getGameProfile())) {
+        if (this.playerList.isOp(serverPlayer.nameAndId())) {
             this.subscriptionRequestQueue.add(new DebugSampleSubscriptionTracker.SubscriptionRequest(serverPlayer, remoteDebugSampleType));
         }
     }
@@ -54,7 +54,7 @@ public class DebugSampleSubscriptionTracker {
     private void handleUnsubscriptions(long l, int i) {
         for (Map<ServerPlayer, DebugSampleSubscriptionTracker.SubscriptionStartedAt> map : this.subscriptions.values()) {
             map.entrySet().removeIf(entry -> {
-                boolean bl = !this.playerList.isOp(entry.getKey().getGameProfile());
+                boolean bl = !this.playerList.isOp(entry.getKey().nameAndId());
                 DebugSampleSubscriptionTracker.SubscriptionStartedAt subscriptionStartedAt = entry.getValue();
                 return bl || i > subscriptionStartedAt.tick() + 200 && l > subscriptionStartedAt.millis() + 10000L;
             });

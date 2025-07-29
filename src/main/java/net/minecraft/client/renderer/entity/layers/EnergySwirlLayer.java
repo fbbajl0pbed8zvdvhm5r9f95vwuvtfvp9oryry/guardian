@@ -1,12 +1,11 @@
 package net.minecraft.client.renderer.entity.layers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -19,15 +18,22 @@ public abstract class EnergySwirlLayer<S extends EntityRenderState, M extends En
     }
 
     @Override
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, S entityRenderState, float f, float g) {
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, S entityRenderState, float f, float g) {
         if (this.isPowered(entityRenderState)) {
             float h = entityRenderState.ageInTicks;
             M entityModel = this.model();
-            VertexConsumer vertexConsumer = multiBufferSource.getBuffer(
-                RenderType.energySwirl(this.getTextureLocation(), this.xOffset(h) % 1.0F, h * 0.01F % 1.0F)
+            submitNodeCollector.submitModel(
+                entityModel,
+                entityRenderState,
+                poseStack,
+                RenderType.energySwirl(this.getTextureLocation(), this.xOffset(h) % 1.0F, h * 0.01F % 1.0F),
+                i,
+                OverlayTexture.NO_OVERLAY,
+                -8355712,
+                null,
+                entityRenderState.outlineColor,
+                1
             );
-            entityModel.setupAnim(entityRenderState);
-            entityModel.renderToBuffer(poseStack, vertexConsumer, i, OverlayTexture.NO_OVERLAY, -8355712);
         }
     }
 

@@ -89,7 +89,7 @@ public class Sheep extends Animal implements Shearable {
 
     @Override
     public void aiStep() {
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             this.eatAnimationTick = Math.max(0, this.eatAnimationTick - 1);
         }
 
@@ -160,7 +160,7 @@ public class Sheep extends Animal implements Shearable {
             itemStack,
             (serverLevelx, itemStackx) -> {
                 for (int i = 0; i < itemStackx.getCount(); i++) {
-                    ItemEntity itemEntity = this.spawnAtLocation(serverLevelx, itemStackx.copyWithCount(1), (float)1.0F);
+                    ItemEntity itemEntity = this.spawnAtLocation(serverLevelx, itemStackx.copyWithCount(1), 1.0F);
                     if (itemEntity != null) {
                         itemEntity.setDeltaMovement(
                             itemEntity.getDeltaMovement()

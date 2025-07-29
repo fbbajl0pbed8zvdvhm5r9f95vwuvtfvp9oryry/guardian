@@ -127,7 +127,7 @@ public class TrapDoorBlock extends HorizontalDirectionalBlock implements SimpleW
 
     @Override
     protected void neighborChanged(BlockState blockState, Level level, BlockPos blockPos, Block block, @Nullable Orientation orientation, boolean bl) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             boolean bl2 = level.hasNeighborSignal(blockPos);
             if (bl2 != blockState.getValue(POWERED)) {
                 if (blockState.getValue(OPEN) != bl2) {

@@ -40,6 +40,7 @@ import net.minecraft.server.packs.FilePackResources;
 import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackSelectionConfig;
 import net.minecraft.server.packs.PackType;
+import net.minecraft.server.packs.metadata.pack.PackFormat;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.server.packs.repository.RepositorySource;
@@ -243,8 +244,8 @@ public class DownloadedPackSource implements AutoCloseable {
             Path path = idAndPath.path();
             PackLocationInfo packLocationInfo = new PackLocationInfo(string, SERVER_NAME, this.packType, Optional.empty());
             Pack.ResourcesSupplier resourcesSupplier = new FilePackResources.FileResourcesSupplier(path);
-            int i = SharedConstants.getCurrentVersion().packVersion(PackType.CLIENT_RESOURCES);
-            Pack.Metadata metadata = Pack.readPackMetadata(packLocationInfo, resourcesSupplier, i);
+            PackFormat packFormat = SharedConstants.getCurrentVersion().packVersion(PackType.CLIENT_RESOURCES);
+            Pack.Metadata metadata = Pack.readPackMetadata(packLocationInfo, resourcesSupplier, packFormat, PackType.CLIENT_RESOURCES);
             if (metadata == null) {
                 LOGGER.warn("Invalid pack metadata in {}, ignoring all", path);
                 return null;

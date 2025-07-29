@@ -339,9 +339,9 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
     }
 
     @Override
-    public boolean mouseClicked(double d, double e, int i) {
+    public boolean mouseClicked(double d, double e, int i, boolean bl) {
         if (this.isVisible() && !this.minecraft.player.isSpectator()) {
-            if (this.recipeBookPage.mouseClicked(d, e, i, this.getXOrigin(), this.getYOrigin(), 147, 166)) {
+            if (this.recipeBookPage.mouseClicked(d, e, i, this.getXOrigin(), this.getYOrigin(), 147, 166, bl)) {
                 RecipeDisplayId recipeDisplayId = this.recipeBookPage.getLastClickedRecipe();
                 RecipeCollection recipeCollection = this.recipeBookPage.getLastClickedRecipeCollection();
                 if (recipeDisplayId != null && recipeCollection != null) {
@@ -359,8 +359,8 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
                 return true;
             } else {
                 if (this.searchBox != null) {
-                    boolean bl = this.magnifierIconPlacement != null && this.magnifierIconPlacement.containsPoint(Mth.floor(d), Mth.floor(e));
-                    if (bl || this.searchBox.mouseClicked(d, e, i)) {
+                    boolean bl2 = this.magnifierIconPlacement != null && this.magnifierIconPlacement.containsPoint(Mth.floor(d), Mth.floor(e));
+                    if (bl2 || this.searchBox.mouseClicked(d, e, i, bl)) {
                         this.searchBox.setFocused(true);
                         return true;
                     }
@@ -368,17 +368,17 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
                     this.searchBox.setFocused(false);
                 }
 
-                if (this.filterButton.mouseClicked(d, e, i)) {
-                    boolean bl2 = this.toggleFiltering();
-                    this.filterButton.setStateTriggered(bl2);
+                if (this.filterButton.mouseClicked(d, e, i, bl)) {
+                    boolean bl3 = this.toggleFiltering();
+                    this.filterButton.setStateTriggered(bl3);
                     this.updateFilterButtonTooltip();
                     this.sendUpdateSettings();
-                    this.updateCollections(false, bl2);
+                    this.updateCollections(false, bl3);
                     return true;
                 }
 
                 for (RecipeBookTabButton recipeBookTabButton : this.tabButtons) {
-                    if (recipeBookTabButton.mouseClicked(d, e, i)) {
+                    if (recipeBookTabButton.mouseClicked(d, e, i, bl)) {
                         if (this.selectedTab != recipeBookTabButton) {
                             if (this.selectedTab != null) {
                                 this.selectedTab.setStateTriggered(false);
@@ -563,7 +563,7 @@ public abstract class RecipeBookComponent<T extends RecipeBookMenu> implements R
         list.addAll(this.tabButtons);
         Screen.NarratableSearchResult narratableSearchResult = Screen.findNarratableWidget(list, null);
         if (narratableSearchResult != null) {
-            narratableSearchResult.entry.updateNarration(narrationElementOutput.nest());
+            narratableSearchResult.entry().updateNarration(narrationElementOutput.nest());
         }
     }
 

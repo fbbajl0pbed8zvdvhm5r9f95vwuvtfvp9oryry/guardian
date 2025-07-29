@@ -57,7 +57,7 @@ public class CollectingNeighborUpdater implements NeighborUpdater {
                 this.stack.push(neighborUpdates);
             }
         } else if (this.count - 1 == this.maxChainedNeighborUpdates) {
-            LOGGER.error("Too many chained neighbor updates. Skipping the rest. First skipped position: " + blockPos.toShortString());
+            LOGGER.error("Too many chained neighbor updates. Skipping the rest. First skipped position: {}", blockPos.toShortString());
         }
 
         if (!bl) {

@@ -146,7 +146,7 @@ public class DeathScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double d, double e, int i) {
+    public boolean mouseClicked(double d, double e, int i, boolean bl) {
         if (this.causeOfDeath != null && e > 85.0 && e < 85 + 9) {
             Style style = this.getClickedComponentStyleAt((int)d);
             if (style != null && style.getClickEvent() instanceof ClickEvent.OpenUrl openUrl) {
@@ -154,7 +154,7 @@ public class DeathScreen extends Screen {
             }
         }
 
-        return super.mouseClicked(d, e, i);
+        return super.mouseClicked(d, e, i, bl);
     }
 
     @Override

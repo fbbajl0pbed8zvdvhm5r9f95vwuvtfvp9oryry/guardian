@@ -47,13 +47,13 @@ public abstract class AbstractButton extends AbstractWidget {
     }
 
     @Override
-    public void onClick(double d, double e) {
+    public void onClick(double d, double e, boolean bl) {
         this.onPress();
     }
 
     @Override
     public boolean keyPressed(int i, int j, int k) {
-        if (!this.active || !this.visible) {
+        if (!this.isActive()) {
             return false;
         } else if (CommonInputs.selected(i)) {
             this.playDownSound(Minecraft.getInstance().getSoundManager());

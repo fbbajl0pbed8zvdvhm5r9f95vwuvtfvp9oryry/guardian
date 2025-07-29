@@ -15,7 +15,6 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.function.BiConsumer;
-import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.minecraft.server.level.ChunkHolder;
@@ -113,6 +112,18 @@ public class TicketStorage extends SavedData {
 
     public boolean hasTickets() {
         return !this.tickets.isEmpty();
+    }
+
+    public boolean shouldKeepDimensionActive() {
+        for (List<Ticket> list : this.tickets.values()) {
+            for (Ticket ticket : list) {
+                if (ticket.getType().shouldKeepDimensionActive()) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     public List<Ticket> getTickets(long l) {
@@ -258,24 +269,35 @@ public class TicketStorage extends SavedData {
     }
 
     public void purgeStaleTickets(ChunkMap chunkMap) {
-        this.removeTicketIf((long_, ticket) -> {
-            ChunkHolder chunkHolder = chunkMap.getUpdatingChunkIfPresent(long_);
-            boolean bl = chunkHolder != null && !chunkHolder.isReadyForSaving() && ticket.getType().doesSimulate();
-            if (bl) {
+        this.removeTicketIf((ticket, l) -> {
+            if (this.canTicketExpire(chunkMap, ticket, l)) {
+                ticket.decreaseTicksLeft();
+                return ticket.isTimedOut();
+            } else {
                 return false;
             }
-
-            ticket.decreaseTicksLeft();
-            return ticket.isTimedOut();
         }, null);
         this.setDirty();
     }
 
-    public void deactivateTicketsOnClosing() {
-        this.removeTicketIf((long_, ticket) -> ticket.getType() != TicketType.UNKNOWN, this.deactivatedTickets);
+    private boolean canTicketExpire(ChunkMap chunkMap, Ticket ticket, long l) {
+        if (!ticket.getType().hasTimeout()) {
+            return false;
+        }
+
+        if (ticket.getType().canExpireIfUnloaded()) {
+            return true;
+        }
+
+        ChunkHolder chunkHolder = chunkMap.getUpdatingChunkIfPresent(l);
+        return chunkHolder == null || chunkHolder.isReadyForSaving();
     }
 
-    public void removeTicketIf(BiPredicate<Long, Ticket> biPredicate, @Nullable Long2ObjectOpenHashMap<List<Ticket>> long2ObjectOpenHashMap) {
+    public void deactivateTicketsOnClosing() {
+        this.removeTicketIf((ticket, l) -> ticket.getType() != TicketType.UNKNOWN, this.deactivatedTickets);
+    }
+
+    public void removeTicketIf(TicketStorage.TicketPredicate ticketPredicate, @Nullable Long2ObjectOpenHashMap<List<Ticket>> long2ObjectOpenHashMap) {
         ObjectIterator<Entry<List<Ticket>>> objectIterator = this.tickets.long2ObjectEntrySet().fastIterator();
         boolean bl = false;
 
@@ -288,7 +310,7 @@ public class TicketStorage extends SavedData {
 
             while (iterator.hasNext()) {
                 Ticket ticket = iterator.next();
-                if (biPredicate.test(l, ticket)) {
+                if (ticketPredicate.test(ticket, l)) {
                     if (long2ObjectOpenHashMap != null) {
                         List<Ticket> list = long2ObjectOpenHashMap.computeIfAbsent(l, lx -> new ObjectArrayList<>(entry.getValue().size()));
                         list.add(ticket);
@@ -377,6 +399,10 @@ public class TicketStorage extends SavedData {
     @FunctionalInterface
     public interface ChunkUpdated {
         void update(long l, int i, boolean bl);
+    }
+
+    public interface TicketPredicate {
+        boolean test(Ticket ticket, long l);
     }
 }
 

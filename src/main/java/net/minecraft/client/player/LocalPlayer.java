@@ -13,7 +13,7 @@ import net.minecraft.client.ClientRecipeBook;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.DeathScreen;
-import net.minecraft.client.gui.screens.ReceivingLevelScreen;
+import net.minecraft.client.gui.screens.LevelLoadingScreen;
 import net.minecraft.client.gui.screens.WinScreen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.BookEditScreen;
@@ -173,8 +173,8 @@ public class LocalPlayer extends AbstractClientPlayer {
     }
 
     @Override
-    public boolean startRiding(Entity entity, boolean bl) {
-        if (!super.startRiding(entity, bl)) {
+    public boolean startRiding(Entity entity, boolean bl, boolean bl2) {
+        if (!super.startRiding(entity, bl, bl2)) {
             return false;
         }
 
@@ -347,6 +347,12 @@ public class LocalPlayer extends AbstractClientPlayer {
     @Override
     public void onUpdateAbilities() {
         this.connection.send(new ServerboundPlayerAbilitiesPacket(this.getAbilities()));
+    }
+
+    @Override
+    public void setReducedDebugInfo(boolean bl) {
+        super.setReducedDebugInfo(bl);
+        this.minecraft.debugEntries.rebuildCurrentList();
     }
 
     @Override
@@ -698,7 +704,7 @@ public class LocalPlayer extends AbstractClientPlayer {
             this.sprintTriggerTime--;
         }
 
-        if (!(this.minecraft.screen instanceof ReceivingLevelScreen)) {
+        if (!(this.minecraft.screen instanceof LevelLoadingScreen)) {
             this.handlePortalTransitionEffect(this.getActivePortalLocalTransition() == Portal.Transition.CONFUSION);
             this.processPortalCooldown();
         }
@@ -737,7 +743,7 @@ public class LocalPlayer extends AbstractClientPlayer {
                 if (this.sprintTriggerTime > 0) {
                     this.setSprinting(true);
                 } else {
-                    this.sprintTriggerTime = 7;
+                    this.sprintTriggerTime = this.minecraft.options.sprintWindow().get();
                 }
             }
 

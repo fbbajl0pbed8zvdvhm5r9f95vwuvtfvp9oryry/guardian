@@ -5,21 +5,22 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
 public class ItemPickupParticle extends Particle {
     private static final int LIFE_TIME = 3;
-    private final Entity itemEntity;
     private final Entity target;
     private int life;
     private final EntityRenderDispatcher entityRenderDispatcher;
+    private final EntityRenderState itemRenderState;
     private double targetX;
     private double targetY;
     private double targetZ;
@@ -33,15 +34,11 @@ public class ItemPickupParticle extends Particle {
 
     private ItemPickupParticle(EntityRenderDispatcher entityRenderDispatcher, ClientLevel clientLevel, Entity entity, Entity entity2, Vec3 vec3) {
         super(clientLevel, entity.getX(), entity.getY(), entity.getZ(), vec3.x, vec3.y, vec3.z);
-        this.itemEntity = this.getSafeCopy(entity);
         this.target = entity2;
         this.entityRenderDispatcher = entityRenderDispatcher;
+        this.itemRenderState = entityRenderDispatcher.extractEntity(entity, 1.0F);
         this.updatePosition();
         this.saveOldPosition();
-    }
-
-    private Entity getSafeCopy(Entity entity) {
-        return !(entity instanceof ItemEntity) ? entity : ((ItemEntity)entity).copy();
     }
 
     @Override
@@ -56,20 +53,13 @@ public class ItemPickupParticle extends Particle {
         double d = Mth.lerp(f, this.targetXOld, this.targetX);
         double e = Mth.lerp(f, this.targetYOld, this.targetY);
         double h = Mth.lerp(f, this.targetZOld, this.targetZ);
-        double i = Mth.lerp(g, this.itemEntity.getX(), d);
-        double j = Mth.lerp(g, this.itemEntity.getY(), e);
-        double k = Mth.lerp(g, this.itemEntity.getZ(), h);
+        double i = Mth.lerp(g, this.itemRenderState.x, d);
+        double j = Mth.lerp(g, this.itemRenderState.y, e);
+        double k = Mth.lerp(g, this.itemRenderState.z, h);
         Vec3 vec3 = camera.getPosition();
         this.entityRenderDispatcher
-            .render(
-                this.itemEntity,
-                i - vec3.x(),
-                j - vec3.y(),
-                k - vec3.z(),
-                f,
-                new PoseStack(),
-                multiBufferSource,
-                this.entityRenderDispatcher.getPackedLightCoords(this.itemEntity, f)
+            .submit(
+                this.itemRenderState, i - vec3.x(), j - vec3.y(), k - vec3.z(), new PoseStack(), Minecraft.getInstance().gameRenderer.getSubmitNodeStorage()
             );
     }
 

@@ -413,7 +413,7 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
 
     @Override
     public void openCustomInventoryScreen(Player player) {
-        if (!this.level().isClientSide && (!this.isVehicle() || this.hasPassenger(player)) && this.isTamed()) {
+        if (!this.level().isClientSide() && (!this.isVehicle() || this.hasPassenger(player)) && this.isTamed()) {
             player.openHorseInventory(this, this.inventory);
         }
     }
@@ -424,7 +424,7 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
             itemStack.consume(1, player);
         }
 
-        return !bl && !this.level().isClientSide ? InteractionResult.PASS : InteractionResult.SUCCESS_SERVER;
+        return !bl && !this.level().isClientSide() ? InteractionResult.PASS : InteractionResult.SUCCESS_SERVER;
     }
 
     protected boolean handleEating(Player player, ItemStack itemStack) {
@@ -455,7 +455,7 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
             f = 4.0F;
             i = 60;
             j = 5;
-            if (!this.level().isClientSide && this.isTamed() && this.getAge() == 0 && !this.isInLove()) {
+            if (!this.level().isClientSide() && this.isTamed() && this.getAge() == 0 && !this.isInLove()) {
                 bl = true;
                 this.setInLove(player);
             }
@@ -463,7 +463,7 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
             f = 10.0F;
             i = 240;
             j = 10;
-            if (!this.level().isClientSide && this.isTamed() && this.getAge() == 0 && !this.isInLove()) {
+            if (!this.level().isClientSide() && this.isTamed() && this.getAge() == 0 && !this.isInLove()) {
                 bl = true;
                 this.setInLove(player);
             }
@@ -476,13 +476,13 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
 
         if (this.isBaby() && i > 0) {
             this.level().addParticle(ParticleTypes.HAPPY_VILLAGER, this.getRandomX(1.0), this.getRandomY() + 0.5, this.getRandomZ(1.0), 0.0, 0.0, 0.0);
-            if (!this.level().isClientSide) {
+            if (!this.level().isClientSide()) {
                 this.ageUp(i);
                 bl = true;
             }
         }
 
-        if (j > 0 && (bl || !this.isTamed()) && this.getTemper() < this.getMaxTemper() && !this.level().isClientSide) {
+        if (j > 0 && (bl || !this.isTamed()) && this.getTemper() < this.getMaxTemper() && !this.level().isClientSide()) {
             this.modifyTemper(j);
             bl = true;
         }
@@ -498,7 +498,7 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
     protected void doPlayerRide(Player player) {
         this.setEating(false);
         this.clearStanding();
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             player.setYRot(this.getYRot());
             player.setXRot(this.getXRot());
             player.startRiding(this);
@@ -672,7 +672,7 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
     }
 
     private void openMouth() {
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide()) {
             this.mouthCounter = 1;
             this.setFlag(64, true);
         }
@@ -699,13 +699,13 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
     }
 
     public void standIfPossible() {
-        if (this.canPerformRearing() && (this.isEffectiveAi() || !this.level().isClientSide)) {
+        if (this.canPerformRearing() && (this.isEffectiveAi() || !this.level().isClientSide())) {
             this.setStanding(20);
         }
     }
 
     public void makeMad() {
-        if (!this.isStanding() && !this.level().isClientSide) {
+        if (!this.isStanding() && !this.level().isClientSide()) {
             this.standIfPossible();
             this.makeSound(this.getAngrySound());
         }
@@ -745,6 +745,12 @@ public abstract class AbstractHorse extends Animal implements HasCustomInventory
 
     protected Vec2 getRiddenRotation(LivingEntity livingEntity) {
         return new Vec2(livingEntity.getXRot() * 0.5F, livingEntity.getYRot());
+    }
+
+    @Override
+    protected void addPassenger(Entity entity) {
+        super.addPassenger(entity);
+        entity.absSnapRotationTo(this.getViewYRot(0.0F), this.getViewXRot(0.0F));
     }
 
     @Override

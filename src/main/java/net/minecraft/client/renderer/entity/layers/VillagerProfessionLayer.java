@@ -12,7 +12,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.Util;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.VillagerLikeModel;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.entity.state.VillagerDataHolderRenderState;
@@ -41,14 +41,18 @@ public class VillagerProfessionLayer<S extends LivingEntityRenderState & Village
     private final Object2ObjectMap<ResourceKey<VillagerProfession>, VillagerMetadataSection.Hat> professionHatCache = new Object2ObjectOpenHashMap<>();
     private final ResourceManager resourceManager;
     private final String path;
+    private final M noHatModel;
+    private final M noHatBabyModel;
 
-    public VillagerProfessionLayer(RenderLayerParent<S, M> renderLayerParent, ResourceManager resourceManager, String string) {
+    public VillagerProfessionLayer(RenderLayerParent<S, M> renderLayerParent, ResourceManager resourceManager, String string, M entityModel, M entityModel2) {
         super(renderLayerParent);
         this.resourceManager = resourceManager;
         this.path = string;
+        this.noHatModel = entityModel;
+        this.noHatBabyModel = entityModel2;
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, S livingEntityRenderState, float f, float g) {
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, S livingEntityRenderState, float f, float g) {
         if (!livingEntityRenderState.isInvisible) {
             VillagerData villagerData = livingEntityRenderState.getVillagerData();
             if (villagerData != null) {
@@ -57,20 +61,18 @@ public class VillagerProfessionLayer<S extends LivingEntityRenderState & Village
                 VillagerMetadataSection.Hat hat = this.getHatData(this.typeHatCache, "type", holder);
                 VillagerMetadataSection.Hat hat2 = this.getHatData(this.professionHatCache, "profession", holder2);
                 M entityModel = this.getParentModel();
-                entityModel.hatVisible(
-                    hat2 == VillagerMetadataSection.Hat.NONE || hat2 == VillagerMetadataSection.Hat.PARTIAL && hat != VillagerMetadataSection.Hat.FULL
-                );
                 ResourceLocation resourceLocation = this.getResourceLocation("type", holder);
-                renderColoredCutoutModel(entityModel, resourceLocation, poseStack, multiBufferSource, i, livingEntityRenderState, -1);
-                entityModel.hatVisible(true);
+                boolean bl = hat2 == VillagerMetadataSection.Hat.NONE || hat2 == VillagerMetadataSection.Hat.PARTIAL && hat != VillagerMetadataSection.Hat.FULL;
+                M entityModel2 = livingEntityRenderState.isBaby ? this.noHatBabyModel : this.noHatModel;
+                renderColoredCutoutModel(bl ? entityModel : entityModel2, resourceLocation, poseStack, submitNodeCollector, i, livingEntityRenderState, -1, 0);
                 if (!holder2.is(VillagerProfession.NONE) && !livingEntityRenderState.isBaby) {
                     ResourceLocation resourceLocation2 = this.getResourceLocation("profession", holder2);
-                    renderColoredCutoutModel(entityModel, resourceLocation2, poseStack, multiBufferSource, i, livingEntityRenderState, -1);
+                    renderColoredCutoutModel(entityModel, resourceLocation2, poseStack, submitNodeCollector, i, livingEntityRenderState, -1, 1);
                     if (!holder2.is(VillagerProfession.NITWIT)) {
                         ResourceLocation resourceLocation3 = this.getResourceLocation(
                             "profession_level", LEVEL_LOCATIONS.get(Mth.clamp(villagerData.level(), 1, LEVEL_LOCATIONS.size()))
                         );
-                        renderColoredCutoutModel(entityModel, resourceLocation3, poseStack, multiBufferSource, i, livingEntityRenderState, -1);
+                        renderColoredCutoutModel(entityModel, resourceLocation3, poseStack, submitNodeCollector, i, livingEntityRenderState, -1, 2);
                     }
                 }
             }

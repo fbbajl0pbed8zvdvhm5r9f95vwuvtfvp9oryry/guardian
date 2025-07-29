@@ -124,7 +124,7 @@ public class VanillaPackResources implements PackResources {
         IoSupplier<InputStream> ioSupplier = this.getRootResource("pack.mcmeta");
         if (ioSupplier != null) {
             try (InputStream inputStream = ioSupplier.get()) {
-                T object = AbstractPackResources.getMetadataFromStream(metadataSectionType, inputStream);
+                T object = AbstractPackResources.getMetadataFromStream(metadataSectionType, inputStream, this.location);
                 if (object != null) {
                     return object;
                 }

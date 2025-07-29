@@ -59,6 +59,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.component.UseRemainder;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -299,7 +300,7 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     }
 
     public void spawnAnim() {
-        if (this.level().isClientSide) {
+        if (this.level().isClientSide()) {
             this.makePoofParticles();
         } else {
             this.level().broadcastEntityEvent(this, (byte)20);
@@ -318,7 +319,7 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     @Override
     public void tick() {
         super.tick();
-        if (!this.level().isClientSide && this.tickCount % 5 == 0) {
+        if (!this.level().isClientSide() && this.tickCount % 5 == 0) {
             this.updateControlFlags();
         }
     }
@@ -595,13 +596,9 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         return this.isPassenger();
     }
 
-    protected boolean shouldDespawnInPeaceful() {
-        return false;
-    }
-
     @Override
     public void checkDespawn() {
-        if (this.level().getDifficulty() == Difficulty.PEACEFUL && this.shouldDespawnInPeaceful()) {
+        if (this.level().getDifficulty() == Difficulty.PEACEFUL && !this.getType().isAllowedInPeaceful()) {
             this.discard();
         } else if (!this.isPersistenceRequired() && !this.requiresCustomPersistence()) {
             Entity entity = this.level().getNearestPlayer(this, -1.0);
@@ -900,6 +897,10 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
                 i++;
             }
 
+            if (randomSource.nextFloat() < 0.095F) {
+                i++;
+            }
+
             boolean bl = true;
 
             for (EquipmentSlot equipmentSlot : EQUIPMENT_POPULATION_ORDER) {
@@ -926,48 +927,56 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
                 if (i == 0) {
                     return Items.LEATHER_HELMET;
                 } else if (i == 1) {
-                    return Items.GOLDEN_HELMET;
+                    return Items.COPPER_HELMET;
                 } else if (i == 2) {
-                    return Items.CHAINMAIL_HELMET;
+                    return Items.GOLDEN_HELMET;
                 } else if (i == 3) {
-                    return Items.IRON_HELMET;
+                    return Items.CHAINMAIL_HELMET;
                 } else if (i == 4) {
+                    return Items.IRON_HELMET;
+                } else if (i == 5) {
                     return Items.DIAMOND_HELMET;
                 }
             case CHEST:
                 if (i == 0) {
                     return Items.LEATHER_CHESTPLATE;
                 } else if (i == 1) {
-                    return Items.GOLDEN_CHESTPLATE;
+                    return Items.COPPER_CHESTPLATE;
                 } else if (i == 2) {
-                    return Items.CHAINMAIL_CHESTPLATE;
+                    return Items.GOLDEN_CHESTPLATE;
                 } else if (i == 3) {
-                    return Items.IRON_CHESTPLATE;
+                    return Items.CHAINMAIL_CHESTPLATE;
                 } else if (i == 4) {
+                    return Items.IRON_CHESTPLATE;
+                } else if (i == 5) {
                     return Items.DIAMOND_CHESTPLATE;
                 }
             case LEGS:
                 if (i == 0) {
                     return Items.LEATHER_LEGGINGS;
                 } else if (i == 1) {
-                    return Items.GOLDEN_LEGGINGS;
+                    return Items.COPPER_LEGGINGS;
                 } else if (i == 2) {
-                    return Items.CHAINMAIL_LEGGINGS;
+                    return Items.GOLDEN_LEGGINGS;
                 } else if (i == 3) {
-                    return Items.IRON_LEGGINGS;
+                    return Items.CHAINMAIL_LEGGINGS;
                 } else if (i == 4) {
+                    return Items.IRON_LEGGINGS;
+                } else if (i == 5) {
                     return Items.DIAMOND_LEGGINGS;
                 }
             case FEET:
                 if (i == 0) {
                     return Items.LEATHER_BOOTS;
                 } else if (i == 1) {
-                    return Items.GOLDEN_BOOTS;
+                    return Items.COPPER_BOOTS;
                 } else if (i == 2) {
-                    return Items.CHAINMAIL_BOOTS;
+                    return Items.GOLDEN_BOOTS;
                 } else if (i == 3) {
-                    return Items.IRON_BOOTS;
+                    return Items.CHAINMAIL_BOOTS;
                 } else if (i == 4) {
+                    return Items.IRON_BOOTS;
+                } else if (i == 5) {
                     return Items.DIAMOND_BOOTS;
                 }
             default:
@@ -1115,6 +1124,16 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
         return InteractionResult.PASS;
     }
 
+    protected void usePlayerItem(Player player, InteractionHand interactionHand, ItemStack itemStack) {
+        int i = itemStack.getCount();
+        UseRemainder useRemainder = itemStack.get(DataComponents.USE_REMAINDER);
+        itemStack.consume(1, player);
+        if (useRemainder != null) {
+            ItemStack itemStack2 = useRemainder.convertIntoRemainder(itemStack, i, player.hasInfiniteMaterials(), player::handleExtraItemsCreatedOnUse);
+            player.setItemInHand(interactionHand, itemStack2);
+        }
+    }
+
     public boolean isWithinHome() {
         return this.isWithinHome(this.blockPosition());
     }
@@ -1215,13 +1234,13 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     }
 
     @Override
-    public boolean startRiding(Entity entity, boolean bl) {
-        boolean bl2 = super.startRiding(entity, bl);
-        if (bl2 && this.isLeashed()) {
+    public boolean startRiding(Entity entity, boolean bl, boolean bl2) {
+        boolean bl3 = super.startRiding(entity, bl, bl2);
+        if (bl3 && this.isLeashed()) {
             this.dropLeash();
         }
 
-        return bl2;
+        return bl3;
     }
 
     @Override
@@ -1320,7 +1339,7 @@ public abstract class Mob extends LivingEntity implements EquipmentUser, Leashab
     }
 
     protected boolean isSunBurnTick() {
-        if (this.level().isBrightOutside() && !this.level().isClientSide) {
+        if (this.level().isBrightOutside() && !this.level().isClientSide()) {
             float f = this.getLightLevelDependentMagicValue();
             BlockPos blockPos = BlockPos.containing(this.getX(), this.getEyeY(), this.getZ());
             boolean bl = this.isInWaterOrRain() || this.isInPowderSnow || this.wasInPowderSnow;

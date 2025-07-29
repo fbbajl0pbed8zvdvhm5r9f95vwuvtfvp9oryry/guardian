@@ -20,6 +20,7 @@ import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.MaterialSet;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.level.Level;
@@ -40,6 +41,7 @@ public class BlockEntityRenderDispatcher implements ResourceManagerReloadListene
     private final ItemModelResolver itemModelResolver;
     private final ItemRenderer itemRenderer;
     private final EntityRenderDispatcher entityRenderer;
+    private final MaterialSet materials;
 
     public BlockEntityRenderDispatcher(
         Font font,
@@ -47,7 +49,8 @@ public class BlockEntityRenderDispatcher implements ResourceManagerReloadListene
         BlockRenderDispatcher blockRenderDispatcher,
         ItemModelResolver itemModelResolver,
         ItemRenderer itemRenderer,
-        EntityRenderDispatcher entityRenderDispatcher
+        EntityRenderDispatcher entityRenderDispatcher,
+        MaterialSet materialSet
     ) {
         this.itemRenderer = itemRenderer;
         this.itemModelResolver = itemModelResolver;
@@ -55,6 +58,7 @@ public class BlockEntityRenderDispatcher implements ResourceManagerReloadListene
         this.font = font;
         this.entityModelSet = supplier;
         this.blockRenderDispatcher = blockRenderDispatcher;
+        this.materials = materialSet;
     }
 
     @Nullable
@@ -113,7 +117,14 @@ public class BlockEntityRenderDispatcher implements ResourceManagerReloadListene
     @Override
     public void onResourceManagerReload(ResourceManager resourceManager) {
         BlockEntityRendererProvider.Context context = new BlockEntityRendererProvider.Context(
-            this, this.blockRenderDispatcher, this.itemModelResolver, this.itemRenderer, this.entityRenderer, this.entityModelSet.get(), this.font
+            this,
+            this.blockRenderDispatcher,
+            this.itemModelResolver,
+            this.itemRenderer,
+            this.entityRenderer,
+            this.entityModelSet.get(),
+            this.font,
+            this.materials
         );
         this.renderers = BlockEntityRenderers.createEntityRenderers(context);
     }

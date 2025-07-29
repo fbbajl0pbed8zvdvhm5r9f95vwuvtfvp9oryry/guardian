@@ -101,7 +101,7 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
     }
 
     @Override
-    public boolean mouseClicked(double d, double e, int i) {
+    public boolean mouseClicked(double d, double e, int i, boolean bl) {
         if (i == 0) {
             int j = (this.width - 252) / 2;
             int k = (this.height - 140) / 2;
@@ -114,7 +114,7 @@ public class AdvancementsScreen extends Screen implements ClientAdvancements.Lis
             }
         }
 
-        return super.mouseClicked(d, e, i);
+        return super.mouseClicked(d, e, i, bl);
     }
 
     @Override

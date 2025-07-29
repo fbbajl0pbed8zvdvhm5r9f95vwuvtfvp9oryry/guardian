@@ -140,8 +140,8 @@ public class VideoSettingsScreen extends OptionsSubScreen {
     }
 
     @Override
-    public boolean mouseClicked(double d, double e, int i) {
-        if (super.mouseClicked(d, e, i)) {
+    public boolean mouseClicked(double d, double e, int i, boolean bl) {
+        if (super.mouseClicked(d, e, i, bl)) {
             if (this.gpuWarnlistManager.isShowingWarning()) {
                 List<Component> list = Lists.newArrayList(WARNING_MESSAGE, CommonComponents.NEW_LINE);
                 String string = this.gpuWarnlistManager.getRendererWarnings();

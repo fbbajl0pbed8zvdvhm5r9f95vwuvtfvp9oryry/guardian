@@ -43,7 +43,7 @@ public abstract class AbstractCandleBlock extends Block {
 
     @Override
     protected void onProjectileHit(Level level, BlockState blockState, BlockHitResult blockHitResult, Projectile projectile) {
-        if (!level.isClientSide && projectile.isOnFire() && this.canBeLit(blockState)) {
+        if (!level.isClientSide() && projectile.isOnFire() && this.canBeLit(blockState)) {
             setLit(level, blockState, blockHitResult.getBlockPos(), true);
         }
     }

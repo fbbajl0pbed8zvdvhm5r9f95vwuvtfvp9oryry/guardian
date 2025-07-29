@@ -477,7 +477,7 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
     }
 
     @Override
-    public boolean mouseClicked(double d, double e, int i) {
+    public boolean mouseClicked(double d, double e, int i, boolean bl) {
         if (i == 0) {
             double f = d - this.leftPos;
             double g = e - this.topPos;
@@ -494,7 +494,7 @@ public class CreativeModeInventoryScreen extends AbstractContainerScreen<Creativ
             }
         }
 
-        return super.mouseClicked(d, e, i);
+        return super.mouseClicked(d, e, i, bl);
     }
 
     @Override

@@ -2,7 +2,6 @@ package net.minecraft.client.renderer.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.model.HumanoidArmorModel;
 import net.minecraft.client.model.ZombifiedPiglinModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
@@ -18,10 +17,8 @@ public class ZombifiedPiglinRenderer extends HumanoidMobRenderer<ZombifiedPiglin
         EntityRendererProvider.Context context,
         ModelLayerLocation modelLayerLocation,
         ModelLayerLocation modelLayerLocation2,
-        ModelLayerLocation modelLayerLocation3,
-        ModelLayerLocation modelLayerLocation4,
-        ModelLayerLocation modelLayerLocation5,
-        ModelLayerLocation modelLayerLocation6
+        ArmorModelSet<ModelLayerLocation> armorModelSet,
+        ArmorModelSet<ModelLayerLocation> armorModelSet2
     ) {
         super(
             context,
@@ -33,10 +30,8 @@ public class ZombifiedPiglinRenderer extends HumanoidMobRenderer<ZombifiedPiglin
         this.addLayer(
             new HumanoidArmorLayer<>(
                 this,
-                new HumanoidArmorModel(context.bakeLayer(modelLayerLocation3)),
-                new HumanoidArmorModel(context.bakeLayer(modelLayerLocation4)),
-                new HumanoidArmorModel(context.bakeLayer(modelLayerLocation5)),
-                new HumanoidArmorModel(context.bakeLayer(modelLayerLocation6)),
+                ArmorModelSet.bake(armorModelSet, context.getModelSet(), ZombifiedPiglinModel::new),
+                ArmorModelSet.bake(armorModelSet2, context.getModelSet(), ZombifiedPiglinModel::new),
                 context.getEquipmentRenderer()
             )
         );

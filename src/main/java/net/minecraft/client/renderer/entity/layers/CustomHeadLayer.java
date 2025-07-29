@@ -10,8 +10,8 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HeadedModel;
 import net.minecraft.client.model.SkullModelBase;
 import net.minecraft.client.model.geom.EntityModelSet;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.SkullBlockRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
@@ -35,7 +35,7 @@ public class CustomHeadLayer<S extends LivingEntityRenderState, M extends Entity
         this.skullModels = Util.memoize(type -> SkullBlockRenderer.createModel(entityModelSet, type));
     }
 
-    public void render(PoseStack poseStack, MultiBufferSource multiBufferSource, int i, S livingEntityRenderState, float f, float g) {
+    public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, S livingEntityRenderState, float f, float g) {
         if (!livingEntityRenderState.headItem.isEmpty() || livingEntityRenderState.wornHeadType != null) {
             poseStack.pushPose();
             poseStack.scale(this.transforms.horizontalScale(), 1.0F, this.transforms.horizontalScale());
@@ -49,12 +49,19 @@ public class CustomHeadLayer<S extends LivingEntityRenderState, M extends Entity
                 SkullBlock.Type type = livingEntityRenderState.wornHeadType;
                 SkullModelBase skullModelBase = this.skullModels.apply(type);
                 RenderType renderType = SkullBlockRenderer.getRenderType(type, livingEntityRenderState.wornHeadProfile);
-                SkullBlockRenderer.renderSkull(
-                    null, 180.0F, livingEntityRenderState.wornHeadAnimationPos, poseStack, multiBufferSource, i, skullModelBase, renderType
+                SkullBlockRenderer.submitSkull(
+                    180.0F,
+                    livingEntityRenderState.wornHeadAnimationPos,
+                    poseStack,
+                    submitNodeCollector,
+                    i,
+                    skullModelBase,
+                    renderType,
+                    livingEntityRenderState.outlineColor
                 );
             } else {
                 translateToHead(poseStack, this.transforms);
-                livingEntityRenderState.headItem.render(poseStack, multiBufferSource, i, OverlayTexture.NO_OVERLAY);
+                submitNodeCollector.submitItem(poseStack, livingEntityRenderState.headItem, i, OverlayTexture.NO_OVERLAY);
             }
 
             poseStack.popPose();
